@@ -7759,3 +7759,6 @@
 {"when": "2026-11-29T16:53:04Z", "item": "S374", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-11-29T16:53:05Z", "item": "S374", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-11-29T16:53:05Z", "item": "S374", "action": "note", "from": "", "to": "", "note": "Owner decision, 2026-11-29: keep holding S374 until 2026-12-", "by": "Jon Robbins"}
+{"when": "2026-11-29T16:54:55Z", "item": "S670", "action": "add", "from": "", "to": "open", "note": "UI pass for codex: probe a read-only worktree with the renders directory as the one writable root, then grant it"}
+{"when": "2026-11-29T16:54:55Z", "item": "S670", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T16:54:55Z", "item": "S670", "action": "edit", "from": "", "to": "", "note": "Why"}

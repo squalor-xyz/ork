@@ -1,0 +1,39 @@
+{
+  "id": "S670",
+  "title": "UI pass for codex: probe a read-only worktree with the renders directory as the one writable root, then grant it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Split from S667 (Jon chose 'Land claude-local, split codex', 2026-11-29). S667 gave claude-local the renders-directory grant; its implementer could not run the codex binary in its sandbox (denied: codex --version), so the codex part (adj 685: probe first, stop and report if none) moves here.\n\nFrom the orchestrator shell on 2026-11-29: codex-cli 0.167.0 is at ~/.local/bin/codex; codex exec has -s/--sandbox and --add-dir (\"additional directories that should be writable alongside the primary workspace\"); codex sandbox runs a plain command under a policy but requires --permission-profile, --config and --cd. One candidate: workspace-write with the renders directory as the workspace (-C), plus the temp dir for GOCACHE, so the worktree stays read-only. The implementer needs codex command forms allowed in its sandbox, saves the probe under testdata/vendors/codex/, and stops and reports if no setting keeps the worktree read-only."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
