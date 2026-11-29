@@ -7782,3 +7782,35 @@
 {"when": "2026-11-29T16:57:57Z", "item": "S322", "action": "note", "from": "", "to": "", "note": "Owner decision (key ui.status-line-vendor-out-overflow): whe", "by": "Jon Robbins"}
 {"when": "2026-11-29T17:07:47Z", "item": "S672", "action": "add", "from": "", "to": "open", "note": "for claude-local runs, check that every Edit or Write rule in the --allowedTools argv also appears in the approval hook allowlist"}
 {"when": "2026-11-29T17:07:47Z", "item": "S672", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T17:19:43Z", "item": "S671", "action": "retire", "from": "open", "to": "retired", "note": "Folded into S670 (its implementer gets codex command forms for the probe); Jon chose 'Board lines; fold S671 into S670', session 8d711f67, 2026-11-29."}
+{"when": "2026-11-29T17:19:43Z", "item": "S670", "action": "note", "from": "", "to": "", "note": "Also covers S671: allow the implementer sandbox to run the v", "by": "Jon Robbins"}
+{"when": "2026-11-29T17:20:06Z", "item": "S321", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T17:20:06Z", "item": "S321", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T17:20:06Z", "item": "S321", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T17:20:06Z", "item": "S321", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T17:20:06Z", "item": "S321", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T17:20:06Z", "item": "S322", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T17:20:07Z", "item": "S322", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T17:20:07Z", "item": "S322", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T17:20:07Z", "item": "S322", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T17:20:07Z", "item": "S322", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T17:20:07Z", "item": "S323", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T17:20:07Z", "item": "S323", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T17:20:08Z", "item": "S323", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T17:20:08Z", "item": "S323", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T17:20:08Z", "item": "S323", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T17:20:08Z", "item": "S325", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T17:20:08Z", "item": "S325", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T17:20:08Z", "item": "S325", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T17:20:08Z", "item": "S325", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T17:20:09Z", "item": "S325", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T17:20:09Z", "item": "S326", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T17:20:09Z", "item": "S326", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T17:20:09Z", "item": "S326", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T17:20:09Z", "item": "S326", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T17:20:09Z", "item": "S326", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T17:20:10Z", "item": "S286", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T17:20:10Z", "item": "S286", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T17:20:10Z", "item": "S286", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T17:20:10Z", "item": "S286", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T17:20:10Z", "item": "S286", "action": "edit", "from": "", "to": "", "note": "Check"}

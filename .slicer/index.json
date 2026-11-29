@@ -35795,7 +35795,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "3c56a2e7-1976-46c0-8719-dda234128b3c",
+          "kind": "",
+          "text": "**2026-11-29** — Also covers S671: allow the implementer sandbox to run the vendor CLI (codex) for this probe step, or have the spec check flag a probe step the role cannot run. Jon chose 'fold S671 into S670', session 8d711f67, 2026-11-29.",
+          "created_at": "2026-11-29T17:19:43Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -35820,7 +35835,7 @@
       "id": "S671",
       "title": "Allow the implementer sandbox to run the vendor CLI when the slice's step is a probe of that CLI, or have the spec check flag a probe step the role cannot run.",
       "short_title": "Allow the implementer sandbox to run the vendor CLI when the slice's step is a probe of that CLI, or have the spec check flag a probe step the role cannot run.",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -35837,7 +35852,7 @@
         "key": "tool-feedback-ork-fa760c88",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "Folded into S670 (its implementer gets codex command forms for the probe); Jon chose 'Board lines; fold S671 into S670', session 8d711f67, 2026-11-29.",
         "importance": 2,
         "urgency": 2,
         "effort": null,

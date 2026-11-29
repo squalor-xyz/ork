@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-672 items · — 38 · done 463 · retired 171
+672 items · — 37 · done 463 · retired 172
 
 ## v1.3
 
@@ -430,7 +430,7 @@ v1.2
 | 373 | [S668](slices/S668.md) | allow cp from the worktree into the reviewer temp dir so a reviewer can overlay a product file for a revert probe |  | - |  | discovered from S489 | — |
 | 374 | [S669](slices/S669.md) | Cover pipeline timeouts and a later stage that cannot start in `runSliceChecks` |  | 1 |  | discovered from S524 | — |
 | 375 | [S670](slices/S670.md) | UI pass for codex: probe a read-only worktree with the renders directory as the one writable root, then grant it | S | - |  |  | — |
-| 376 | [S671](slices/S671.md) | Allow the implementer sandbox to run the vendor CLI when the slice's step is a probe of that CLI, or have the spec check flag a probe step the role cannot run. |  | - |  | discovered from S667 | — |
+| 376 | [S671](slices/S671.md) | Allow the implementer sandbox to run the vendor CLI when the slice's step is a probe of that CLI, or have the spec check flag a probe step the role cannot run. |  | - |  | Folded into S670 (its implementer gets codex command forms for the probe); Jon chose 'Board lines; fold S671 into S670', session 8d711f67, 2026-11-29. · discovered from S667 | retired |
 | 377 | [S672](slices/S672.md) | for claude-local runs, check that every Edit or Write rule in the --allowedTools argv also appears in the approval hook allowlist |  | - |  | discovered from S667 | — |
 
 ---
