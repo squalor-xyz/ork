@@ -7916,3 +7916,14 @@
 {"when": "2026-11-29T20:13:26Z", "item": "S683", "action": "add", "from": "", "to": "open", "note": "Spec check: name missing launchers in the out-vendor refusal when both left rows out"}
 {"when": "2026-11-29T20:13:26Z", "item": "S683", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-29T20:13:26Z", "item": "S683", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-29T20:19:02Z", "item": "S644", "action": "note", "from": "", "to": "", "note": "Merged S645 into this slice (Jon, 2026-11-29, interactive qu", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:19:02Z", "item": "S645", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S644; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all)"}
+{"when": "2026-11-29T20:19:02Z", "item": "S655", "action": "note", "from": "", "to": "", "note": "Merged S656 into this slice (Jon, 2026-11-29, interactive qu", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:19:02Z", "item": "S656", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S655; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all)"}
+{"when": "2026-11-29T20:19:03Z", "item": "S659", "action": "note", "from": "", "to": "", "note": "Merged S661 into this slice (Jon, 2026-11-29, interactive qu", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:19:03Z", "item": "S661", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S659; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all)"}
+{"when": "2026-11-29T20:19:03Z", "item": "S650", "action": "note", "from": "", "to": "", "note": "Merged S662 into this slice (Jon, 2026-11-29, interactive qu", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:19:04Z", "item": "S662", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S650; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all)"}
+{"when": "2026-11-29T20:19:04Z", "item": "S650", "action": "note", "from": "", "to": "", "note": "Merged S677 into this slice (Jon, 2026-11-29, interactive qu", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:19:04Z", "item": "S677", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S650; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all)"}
+{"when": "2026-11-29T20:19:04Z", "item": "S653", "action": "retire", "from": "open", "to": "retired", "note": "covered by S654 (8-hex run-id suffix plus retry on collision, landed); Jon, 2026-11-29, interactive question (session 8d711f67): apply all"}

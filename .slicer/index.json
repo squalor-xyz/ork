@@ -34893,7 +34893,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1b18979f-c119-48eb-845c-c29bea0b2ba3",
+          "kind": "",
+          "text": "**2026-11-29** — Merged S645 into this slice (Jon, 2026-11-29, interactive question (session 8d711f67): apply all). S645 asked: in the Base overlays intro, say that an entry marked \"reverted too\" reverts more than one file",
+          "created_at": "2026-11-29T20:19:02Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -34918,7 +34933,7 @@
       "id": "S645",
       "title": "in the Base overlays intro, say that an entry marked \"reverted too\" reverts more than one file",
       "short_title": "in the Base overlays intro, say that an entry marked \"reverted too\" reverts more than one file",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -34950,7 +34965,7 @@
         "key": "tool-feedback-ork-a3205d96",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S644; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -35163,7 +35178,36 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "20046714-982f-4459-a1f6-04f93ef21ef3",
+          "kind": "",
+          "text": "**2026-11-29** — Merged S662 into this slice (Jon, 2026-11-29, interactive question (session 8d711f67): apply all). S662 asked: allow read-only rg with literal absolute paths for reviewer roles, or say in the brief that the Grep tool is the way to search",
+          "created_at": "2026-11-29T20:19:03Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "6eab737d-496b-4ce6-a10b-af7eee368c45",
+          "kind": "",
+          "text": "**2026-11-29** — Merged S677 into this slice (Jon, 2026-11-29, interactive question (session 8d711f67): apply all). S677 asked: say in the reviewer brief that git grep is denied and the Grep tool is the way to search",
+          "created_at": "2026-11-29T20:19:04Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -35273,7 +35317,7 @@
       "id": "S653",
       "title": "Make the run-id suffix longer, or retry on a directory collision, so a wave of runs started in one second cannot collide",
       "short_title": "Make the run-id suffix longer, or retry on a directory collision, so a wave of runs started in one second cannot collide",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -35290,7 +35334,7 @@
         "key": "tool-feedback-ork-860cbbca",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "covered by S654 (8-hex run-id suffix plus retry on collision, landed); Jon, 2026-11-29, interactive question (session 8d711f67): apply all",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -35361,7 +35405,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ed9b759a-fb80-4280-93ca-3e694a1a7981",
+          "kind": "",
+          "text": "**2026-11-29** — Merged S656 into this slice (Jon, 2026-11-29, interactive question (session 8d711f67): apply all). S656 asked: When a fix round's failing check output matches the previous round's byte for byte, rerun the check before starting another implementer round",
+          "created_at": "2026-11-29T20:19:02Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -35386,7 +35445,7 @@
       "id": "S656",
       "title": "When a fix round's failing check output matches the previous round's byte for byte, rerun the check before starting another implementer round",
       "short_title": "When a fix round's failing check output matches the previous round's byte for byte, rerun the check before starting another implementer round",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -35418,7 +35477,7 @@
         "key": "tool-feedback-ork-b16958bc",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S655; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -35488,7 +35547,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "83fcdc1d-0909-44b3-98af-72e00419105a",
+          "kind": "",
+          "text": "**2026-11-29** — Merged S661 into this slice (Jon, 2026-11-29, interactive question (session 8d711f67): apply all). S661 asked: in Base overlays, mention an importer that covers a new exported symbol, so \"no test covers it\" on the defining package is not misread",
+          "created_at": "2026-11-29T20:19:03Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -35584,7 +35658,7 @@
       "id": "S661",
       "title": "in Base overlays, mention an importer that covers a new exported symbol, so \"no test covers it\" on the defining package is not misread",
       "short_title": "in Base overlays, mention an importer that covers a new exported symbol, so \"no test covers it\" on the defining package is not misread",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -35616,7 +35690,7 @@
         "key": "tool-feedback-ork-98b7832f",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S659; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -35627,7 +35701,7 @@
       "id": "S662",
       "title": "allow read-only rg with literal absolute paths for reviewer roles, or say in the brief that the Grep tool is the way to search",
       "short_title": "allow read-only rg with literal absolute paths for reviewer roles, or say in the brief that the Grep tool is the way to search",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -35659,7 +35733,7 @@
         "key": "tool-feedback-ork-4a1d3d19",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S650; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -36206,7 +36280,7 @@
       "id": "S677",
       "title": "say in the reviewer brief that git grep is denied and the Grep tool is the way to search",
       "short_title": "say in the reviewer brief that git grep is denied and the Grep tool is the way to search",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -36238,7 +36312,7 @@
         "key": "tool-feedback-ork-58a19c3e",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S650; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
