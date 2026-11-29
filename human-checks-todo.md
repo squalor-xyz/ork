@@ -395,3 +395,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S321 (run ork-20261129-172233-51fb6515, 2026-11-29)
 
 - [ ] In the Waves screen with a project that has a slice item with no spec, tick it and an item with a spec, then press l. The no-spec item's row should read no slice spec; run slicer promote ID, never waits on 0 spec questions. The confirmation should end ID: no slice spec; run slicer promote ID.
+
+## S325 (run ork-20261129-172237-02afc5a1, 2026-11-29)
+
+- [ ] Run ork with an engine run that has finished a check, open its run pane with enter at 80x24, and look at the pane. You should see one dim line last check: COMMAND (ok, round N) or (red, round N), where it sits as you chose, with the command the same as ork status prints for that run.
