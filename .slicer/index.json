@@ -35233,7 +35233,7 @@
       "id": "S650",
       "title": "allow read-only git grep for reviewer roles, or say in the brief that Grep is the way to search",
       "short_title": "allow read-only git grep for reviewer roles, or say in the brief that Grep is the way to search",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -35264,6 +35264,34 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "1c563ea0-c9c3-4d9f-aa20-25da606d72d8",
+          "kind": "",
+          "text": "**2026-11-29** — Human checks at approval (S650):\n- later: In the next claude reviewer round, open the reviewer's brief under the run's role files. The ## Done when list should have an item after the \"Run one plain command per call\" item that tells the reviewer to search with the Grep tool and says git grep, rg and grep are denied. A codex reviewer's brief should not have it.",
+          "created_at": "2026-11-29T21:11:25Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "fd6cf0d5-c721-48fb-85a3-e65d58a49257",
+          "kind": "",
+          "text": "**2026-11-29** — Read-only claude and claude-local briefs now carry one Done when item, right after the denied-forms item, that says to search file contents with the Grep tool and that git grep, rg and grep are denied in the shell; codex and grok briefs and LocalReadOnlyAllowlist are unchanged; full suite green.",
+          "created_at": "2026-11-29T21:11:26Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -35283,7 +35311,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

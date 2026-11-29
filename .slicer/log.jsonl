@@ -7967,3 +7967,7 @@
 {"when": "2026-11-29T20:37:08Z", "item": "S686", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-29T20:48:04Z", "item": "S687", "action": "add", "from": "", "to": "open", "note": "Note in Base overlays that a test which lists the package directory with os.ReadDir does not see an overlay file, so a probe must swap the parsed source instead"}
 {"when": "2026-11-29T20:48:04Z", "item": "S687", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T20:59:11Z", "item": "S650", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-29T21:11:25Z", "item": "S650", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S650):", "by": "Jon Robbins"}
+{"when": "2026-11-29T21:11:26Z", "item": "S650", "action": "note", "from": "", "to": "", "note": "Read-only claude and claude-local briefs now carry one Done ", "by": "Jon Robbins"}
+{"when": "2026-11-29T21:11:26Z", "item": "S650", "action": "status", "from": "started", "to": "done", "note": "Read-only claude and claude-local briefs now carry one Done when item, right after the denied-forms item, that says to search file contents with the Grep tool and that git grep, rg and grep are denied in the shell; codex and grok briefs and LocalReadOnlyAllowlist are unchanged; full suite green.", "by": "Jon Robbins"}
