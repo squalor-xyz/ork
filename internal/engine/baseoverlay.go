@@ -31,7 +31,13 @@ const baseOverlayLimit = 20
 const baseOverlayVetTimeout = 2 * time.Minute
 const baseOverlayTestTimeout = 2 * time.Minute
 
-const baseOverlayPassNote = "Passes in full with this file reverted: no test in the package fails for this change, so no test covers it."
+const baseOverlayPassNote = "Passes in full with this file reverted: no test in the package fails for this change, so no test in this package covers it."
+
+// baseOverlayImporterPointer follows the pass note when importer lines are listed
+// for the file (S659, adj 723); baseOverlayImporterFailFormat names each listed
+// importer whose vet failed.
+const baseOverlayImporterPointer = "A test in a package that imports this one may still cover it: see the importer lines below."
+const baseOverlayImporterFailFormat = "%s does not build with this file reverted, so code or a test there uses it."
 const baseOverlayTestOnlyNote = "Every changed Go file is a test file, so a base overlay cannot isolate the product change: the tests are part of the change. Read each file's base version with `git show` instead."
 
 // baseOverlayOlderBinaryNote opens the section when the running ork binary is
@@ -125,7 +131,13 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 	var packages []string
 	commands := 0
 	hasRevertedTests := false
-	type builtOverlay struct{ file, overlay string }
+	// head and tail are the entry text before and after the pass note position;
+	// the note is put in once the importer lines are known (S659).
+	type builtOverlay struct {
+		file, overlay, head, tail string
+		index                     int
+		passed                    bool
+	}
 	var built []builtOverlay
 	for _, p := range goFiles {
 		isNew, key, replacement, err := e.writeBaseOverlay(ctx, rec, tmpDir, mergeBase, p, len(entries)+1)
@@ -194,12 +206,14 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 			continue
 		}
 		command := fmt.Sprintf("go -C %s test -overlay %s -count=1 %s", ShellWord(rec.Worktree), ShellWord(overlayFile), ShellWord(packageArg(p)))
-		entry := line + ": `" + command + "`"
+		head := line + ": `" + command + "`"
+		passed := false
 		if len(revertedTests) > 0 {
-			entry += ". Tests this slice added in `" + strings.Join(revertedTests, "`, `") + "` do not run."
-		} else if e.overlayPackagePasses(ctx, rec, overlayFile, packageArg(p)) {
-			entry += ". " + baseOverlayPassNote
+			head += ". Tests this slice added in `" + strings.Join(revertedTests, "`, `") + "` do not run."
+		} else {
+			passed = e.overlayPackagePasses(ctx, rec, overlayFile, packageArg(p))
 		}
+		var entry string
 		for _, f := range testFiles {
 			if path.Dir(f) != path.Dir(p) || slices.Contains(revertedTests, f) {
 				continue
@@ -219,13 +233,15 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 				entry += fmt.Sprintf("\n  - Product file only, with this slice's tests kept (a test that needs a new symbol fails to build, which shows it is red): `go -C %s test -overlay %s -count=1 %s`", ShellWord(rec.Worktree), ShellWord(productOverlay), ShellWord(packageArg(p)))
 			}
 		}
-		entries = append(entries, entry)
+		built = append(built, builtOverlay{file: p, overlay: overlayFile, head: head, tail: entry, index: len(entries), passed: passed})
+		entries = append(entries, head+entry)
 		commands++
-		built = append(built, builtOverlay{p, overlayFile})
 	}
 	var importerEntries []string
 	importerLeftOut := 0
 	importerIncomplete := false
+	listedImporters := make(map[string]int)
+	failedImporters := make(map[string][]string)
 	if commands > 0 {
 		importers, err := e.baseOverlayImporters(ctx, rec)
 		importerIncomplete = err != nil
@@ -236,10 +252,12 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 						importerLeftOut++
 						continue
 					}
+					listedImporters[entry.file]++
 					line := "- Importer `" + pkg + "` of `" + entry.file + "`: "
 					if output, failed := e.overlayVetOutput(ctx, rec, entry.overlay, pkg); failed {
 						noteVet(output)
 						line += "does not build: " + vetMessage(output) + "."
+						failedImporters[entry.file] = append(failedImporters[entry.file], "`"+pkg+"`")
 					} else {
 						line += fmt.Sprintf("`go -C %s test -overlay %s -count=1 %s`", ShellWord(rec.Worktree), ShellWord(entry.overlay), ShellWord(pkg))
 					}
@@ -247,6 +265,21 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 				}
 			}
 		}
+	}
+	// The pass note is scoped to the package; it points to the importer lines
+	// and names the listed importers that do not build (S659, adj 723).
+	for _, entry := range built {
+		if !entry.passed {
+			continue
+		}
+		note := ". " + baseOverlayPassNote
+		if listedImporters[entry.file] > 0 {
+			note += " " + baseOverlayImporterPointer
+		}
+		if failed := failedImporters[entry.file]; len(failed) > 0 {
+			note += " " + fmt.Sprintf(baseOverlayImporterFailFormat, strings.Join(failed, ", "))
+		}
+		entries[entry.index] = entry.head + note + entry.tail
 	}
 	if len(replacements) >= 2 && commands == 0 {
 		overlayFile := filepath.Join(tmpDir, "overlay-all.json")

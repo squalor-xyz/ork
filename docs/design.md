@@ -2265,7 +2265,14 @@ The reviewer is not told to run the suite.
     sequentially with a two-minute
     timeout (S622, adj 618, adj 622). An exit-zero run adds "Passes in full
     with this file reverted: no test in the package fails for this change, so
-    no test covers it." after the command. A non-zero exit, timeout or failure
+    no test in this package covers it." after the command. After the importer
+    step (S659, adj 723) the entry also gets "A test in a package that imports
+    this one may still cover it: see the importer lines below." when at least
+    one importer line is listed for that file, and "`./PKG` does not build with
+    this file reverted, so code or a test there uses it." when a listed
+    importer of that file failed vet (several packages are joined by ", ").
+    Importers left out by the cap are not named, and an entry with no listed
+    importer, or with the importer list failed, keeps the scoped note only. A non-zero exit, timeout or failure
     to start leaves the entry plain. Every emitted overlay test command and
     every automatic single-file test run carries `-count=1`, including combined
     overlays and importer commands, so test results are never served from the
@@ -2289,7 +2296,8 @@ The reviewer is not told to run the suite.
     and `XTestImports`, get `- Importer` lines after the Go entries. Each uses
     the same overlay as that file and is vetted separately before a test
     command is offered; a non-zero vet exit gives `does not build: ERROR`
-    instead. Self imports and transitive imports are excluded. Importer
+    instead. An importer's vet result also feeds the file's pass note (S659).
+    Self imports and transitive imports are excluded. Importer
     lines are sorted by file then package, deduplicated per file, capped at
     20 across the section, with a count of lines left out (adj 625). When no
     single-file overlay builds, ork does not list importers. A failed list,
