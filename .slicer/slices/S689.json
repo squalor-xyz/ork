@@ -1,0 +1,39 @@
+{
+  "id": "S689",
+  "title": "Bare `next:` commands sit next to backticked hints in `ork status` and `ork show`.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261129-193628-00949d6d for S234 (discovered from S234):\n\nBare `next:` commands sit next to backticked hints in `ork status` and `ork show`.\n`status-engine.txt:9` shows `next: ork answer ... TEXT` bare, and lines 20 and 22 of the same file show the backticked `file it:` hints. The same mix is in `show.txt:4` and `:19`. The `next:` text comes from the daemon reply (`internal/cli/daemoncmds.go:140`, `internal/cli/show.go:49,56,160`), so adj 704 keeps it bare. One screen now mixes the two styles. A follow-up could wrap the daemon's `Next` in backticks where `internal/cli` prints it, or could decide to leave it.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -7974,3 +7974,12 @@
 {"when": "2026-11-29T21:11:25Z", "item": "S650", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S650):", "by": "Jon Robbins"}
 {"when": "2026-11-29T21:11:26Z", "item": "S650", "action": "note", "from": "", "to": "", "note": "Read-only claude and claude-local briefs now carry one Done ", "by": "Jon Robbins"}
 {"when": "2026-11-29T21:11:26Z", "item": "S650", "action": "status", "from": "started", "to": "done", "note": "Read-only claude and claude-local briefs now carry one Done when item, right after the denied-forms item, that says to search file contents with the Grep tool and that git grep, rg and grep are denied in the shell; codex and grok briefs and LocalReadOnlyAllowlist are unchanged; full suite green.", "by": "Jon Robbins"}
+{"when": "2026-11-29T21:29:20Z", "item": "S688", "action": "add", "from": "", "to": "open", "note": "The muted `m` is cut first on a \"no slicer\" or \"removed\" row in a terminal narrower than 48 columns. PLAUSIBLE: traced in code, not rendered, because no fixture has a muted project without slicer."}
+{"when": "2026-11-29T21:29:20Z", "item": "S688", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T21:29:21Z", "item": "S688", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-29T21:29:21Z", "item": "S689", "action": "add", "from": "", "to": "open", "note": "Bare `next:` commands sit next to backticked hints in `ork status` and `ork show`."}
+{"when": "2026-11-29T21:29:22Z", "item": "S689", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T21:29:22Z", "item": "S689", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-29T21:29:23Z", "item": "S690", "action": "add", "from": "", "to": "open", "note": "Docs: the adj next step in design.md still shows bare commands"}
+{"when": "2026-11-29T21:29:23Z", "item": "S690", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T21:29:23Z", "item": "S690", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}

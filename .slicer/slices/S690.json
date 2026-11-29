@@ -1,0 +1,39 @@
+{
+  "id": "S690",
+  "title": "Docs: the adj next step in design.md still shows bare commands",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the gate in round 2 of ork run ork-20261129-193628-00949d6d for S234 (discovered from S234):\n\nDocs: the adj next step in design.md still shows bare commands\n`docs/design.md:4733-4734` (`run ork projects pin NAME --adj 1 ... or ork projects unpin NAME --adj`) and the similar line at `:4126` are bare. The code has printed these commands in backticks since before this slice (`adjPinOrUnpin`, `internal/cli/pin.go`). The gap is older than S234, and the implementer flagged it in their report.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
