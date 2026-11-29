@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-676 items · — 35 · done 469 · retired 172
+676 items · — 34 · done 470 · retired 172
 
 ## v1.3
 
@@ -64,7 +64,7 @@ v1.2
 | 7 | [S62](slices/S62.md) | Slivers as their own items under the cap | L | 3 |  |  | done |
 | 8 | [S123](slices/S123.md) | Relay stats: thin display of slicer's | S | 1 |  |  | done |
 | 9 | [S179](slices/S179.md) | Spec drafting round | L | 3 |  | discovered from S165 | done |
-| 10 | [S192](slices/S192.md) | S174 later notes: vendor_env masking in --json, error wording, removed-vendor label | S | - |  | discovered from S174 | — |
+| 10 | [S192](slices/S192.md) | S174 later notes: vendor_env masking in --json, error wording, removed-vendor label | S | - |  | discovered from S174 | done |
 | 11 | [S206](slices/S206.md) | Pin and check the adj contract | M | 2 |  | Owner 2026-10-30: adj half split out of S24. Adjudicate S45 has landed (adj v1.0.0 has adj contract; checked 2026-11-07), so the slice is specified against the real interface. · discovered from S24 | done |
 | 12 | [S221](slices/S221.md) | Daemon restart helper (options) | M | 2 |  | Covered by S431 (adj 464): the daemon drains and rebuilds itself after a code landing, so a rebuilt ork is picked up after at most one role ends | retired |
 | 13 | [S222](slices/S222.md) | Approve a wave in order | M | 2 |  |  | done |

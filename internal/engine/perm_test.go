@@ -289,6 +289,26 @@ func TestReadOnlyRolesGetReadOnlyMode(t *testing.T) {
 	}
 }
 
+func TestResolvePermissionUnknownRoleListsTheRoles(t *testing.T) {
+	_, err := ResolvePermission(registry.Project{}, "bogus")
+	if err == nil {
+		t.Fatal("an unknown role was accepted")
+	}
+	msg := err.Error()
+	if !strings.Contains(msg, `unknown role "bogus"`) {
+		t.Errorf("message does not name the role: %s", msg)
+	}
+	for _, role := range []string{RoleImplementer, RoleReviewer, RoleGate, RoleArchitect, RoleUI, RoleSpecCheck, RoleSpecDraft} {
+		if !strings.Contains(msg, role) {
+			t.Errorf("message does not list %s: %s", role, msg)
+		}
+	}
+	want := `unknown role "bogus" (roles: architect, gate, implementer, reviewer, spec-check, spec-draft, ui)`
+	if msg != want {
+		t.Errorf("message = %q, want %q", msg, want)
+	}
+}
+
 func TestImplementerPresetGoIsTheBuiltInDefault(t *testing.T) {
 	for _, check := range []string{"go test ./...", ""} {
 		got, err := ImplementerPreset("go", check)

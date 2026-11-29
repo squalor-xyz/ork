@@ -240,5 +240,13 @@ func ResolvePermission(p registry.Project, role string) (Permission, error) {
 		}
 		return Permission{Allow: DefaultImplementerAllowlist(p.CheckCommand)}, nil
 	}
-	return Permission{}, fmt.Errorf("unknown role %q", role)
+	return Permission{}, fmt.Errorf("unknown role %q (roles: %s)", role, strings.Join(PermissionRoles(), ", "))
+}
+
+// PermissionRoles returns the roles a registry permissions entry may name, in
+// sorted order: the implementer and the read-only roles (S192).
+func PermissionRoles() []string {
+	roles := []string{RoleImplementer, RoleReviewer, RoleGate, RoleArchitect, RoleUI, RoleSpecCheck, RoleSpecDraft}
+	slices.Sort(roles)
+	return roles
 }

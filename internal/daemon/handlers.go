@@ -272,7 +272,12 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 		if err != nil {
 			return nil, err
 		}
-		return ProjectsResult{Projects: nonNil(f.Projects), Unavailable: d.unavailableProjects(f)}, nil
+		// The result masks vendor_env values; the registry keeps them (S192, adj 701).
+		masked := make([]registry.Project, len(f.Projects))
+		for i, p := range f.Projects {
+			masked[i] = p.WithMaskedVendorEnv()
+		}
+		return ProjectsResult{Projects: nonNil(masked), Unavailable: d.unavailableProjects(f)}, nil
 	case MethodProjectsAdd:
 		var p AddProjectParams
 		if err := decode(params, &p); err != nil {
@@ -684,7 +689,7 @@ func (d *Daemon) removeProject(name string) error {
 func (d *Daemon) setProject(ctx context.Context, p SetProjectParams) (SetProjectResult, error) {
 	var result SetProjectResult
 	proj, err := d.updateProject(ctx, p, &result)
-	result.Project = proj
+	result.Project = proj.WithMaskedVendorEnv() // the saved registry keeps the values (S192, adj 701)
 	return result, err
 }
 

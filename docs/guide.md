@@ -190,7 +190,8 @@ runs (`docs/design.md:2604-2608`).
 *Proposed (S247):* `ork projects show NAME` prints every setting of one
 project in one read: ork's registry entry and global settings, slicer's config
 and role matrix, and adj's state. It changes nothing. Text leaves out the
-`vendor_env` values; `--json` prints the whole result.
+`vendor_env` values; `--json` prints the whole result with the `vendor_env`
+keys and every value masked as `***`.
 
 The first add creates `~/.config/ork/projects.json`; ork never seeds it
 (`docs/state.md:34-36`).
@@ -322,9 +323,13 @@ refused while the project has an unfinished run, so set it once none is left.
 
 A role or a vendor key changes alone, so you do not retype the others. ork's
 text output and error messages name vendor variables and never print their
-values; `--json` prints the project as the registry holds it, values included.
-Do not put secrets in `vendor_env`: `projects.json` is readable by other users
-of the machine (`docs/state.md`).
+values; `--json` of `projects list`, `projects show` and `projects set` prints
+the vendor keys and masks every value as `***`. `projects.json` keeps the real
+values, because a run reads them from it, and ork writes it at mode 0600 (an
+older file is tightened at its next save). Still do not put secrets in
+`vendor_env` (`docs/state.md`). When a vendor has no keys left, `projects set`
+prints `vendor_env=VENDOR:(no keys)`. A refusal about a role starts with
+`permissions.ROLE:`, and an unknown role lists the valid roles.
 
 Two settings belong to the whole registry. Change them with `ork settings set
 [--global-cap N] [--daemon-idle-minutes N]` and read them with `ork settings
