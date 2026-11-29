@@ -18819,10 +18819,39 @@
       "id": "S323",
       "title": "Docs: describe a local run's reservation and the local launchers after S301",
       "short_title": "Docs: describe a local run's reservation and the local launchers after S301",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "95e63123-6904-491d-bcc0-04ded1499a65",
+          "kind": "",
+          "text": "**2026-11-29** — Human checks at approval (S323):\n- later: Read docs/guide.md near \"Runs start as slots free\". It should say a local-primary run keeps its pool slot through pauses and that only frontier-primary runs get the resume waits for a slot notice. Read the F5 table and line 24 of docs/slivering.md. They should say adapters exist but that no headless run had reached the server at S301's handoff.",
+          "created_at": "2026-11-29T18:29:35Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "3975c92d-e8c4-4f5c-8b4a-5ee52ca55e54",
+          "kind": "",
+          "text": "**2026-11-29** — Docs now say a local-primary run keeps its local pool slot through pauses, approval waits and cloud rounds, and that the local launchers have adapters but no local role has completed in ork; docs-only, guard test and full suite green.",
+          "created_at": "2026-11-29T18:29:35Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -18840,7 +18869,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
