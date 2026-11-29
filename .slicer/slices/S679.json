@@ -1,0 +1,39 @@
+{
+  "id": "S679",
+  "title": "Mask vendor_env in the `snapshot` wire result too",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261129-193626-b857d664 for S192 (discovered from S192):\n\nMask vendor_env in the `snapshot` wire result too\n`handlers.go:384` returns `s.Project`, the whole registry entry (`wire.go:281`), so the real vendor_env values still reach any snapshot caller (TUI, `internal/cli/adj.go:64`). Adj 701 and this spec cover only list, set and show, so this is outside the slice. PLAUSIBLE that the owner wants the same mask there. Note text: \"snapshot result still carries real vendor_env values (handlers.go:384); apply Project.WithMaskedVendorEnv as in S192\".\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
