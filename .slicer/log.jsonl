@@ -8006,3 +8006,5 @@
 {"when": "2026-11-29T21:55:48Z", "item": "S693", "action": "add", "from": "", "to": "open", "note": "Test that importers cut by the cap add no pointer or failing-importer sentence to the pass note"}
 {"when": "2026-11-29T21:55:48Z", "item": "S693", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-29T21:55:49Z", "item": "S693", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-29T21:59:22Z", "item": "S694", "action": "add", "from": "", "to": "open", "note": "adj: make `adj decide` refuse a second decided record on a key, or have `adj lint` conflicts block at record time"}
+{"when": "2026-11-29T21:59:23Z", "item": "S694", "action": "promote", "from": "", "to": "", "note": ""}

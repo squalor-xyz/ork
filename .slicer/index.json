@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 694,
+  "next_id": 695,
   "preamble": "",
   "passes": [
     {
@@ -36864,6 +36864,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S694",
+      "title": "adj: make `adj decide` refuse a second decided record on a key, or have `adj lint` conflicts block at record time",
+      "short_title": "adj: make `adj decide` refuse a second decided record on a key, or have `adj lint` conflicts block at record time",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S651",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-adj-455a4391",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
