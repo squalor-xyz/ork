@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-684 items · — 33 · done 473 · retired 178
+684 items · — 32 · done 474 · retired 178
 
 ## v1.3
 
@@ -274,7 +274,7 @@ v1.2
 | 217 | [S512](slices/S512.md) | allow the reviewer's own TMPDIR as a Write target in the reviewer's permission settings |  | - |  | Duplicate of S510 (reviewer may write its own temp dir). · discovered from S508 | retired |
 | 218 | [S513](slices/S513.md) | check each read-only allowlist entry against Claude Code's real permission matcher on fixed write commands, instead of the test's own regex model |  | - |  | Duplicate of S509 (test read-only allowlist entries against write commands). · discovered from S505 | retired |
 | 219 | [S514](slices/S514.md) | Include a tool feedback entry in the pausedShow fixture used by TestRenderCLIViews so the brief's render command shows the new section |  | - |  | Folded into S499 (render test fixtures, adj 513/514/515/517). · discovered from S389 | retired |
-| 220 | [S515](slices/S515.md) | flag when a pane field that one mode overwrites is read as a default by another mode |  | - |  | discovered from S355 | — |
+| 220 | [S515](slices/S515.md) | flag when a pane field that one mode overwrites is read as a default by another mode |  | - |  | discovered from S355 | done |
 | 221 | [S516](slices/S516.md) | create the renders directory before starting the UI role, or say in the prompt that the role must create it |  | - |  | Covered by S581: ork makes the renders directory (internal/engine/round.go:589); Jon chose 'Retire all 9' in triage, session 8d711f67, 2026-11-27. · discovered from S355 | retired |
 | 222 | [S517](slices/S517.md) | create the renders directory before the UI role starts |  | - |  | Duplicate of S516 (create the renders directory before the UI role starts). · discovered from S394 | retired |
 | 223 | [S518](slices/S518.md) | flag a doc insertion that leaves a paragraph with no blank line after it, which joins the next paragraph |  | - |  | Merged into S457; Jon chose 'Merge as proposed' in triage, session 8d711f67, 2026-11-27. · discovered from S394 | retired |
