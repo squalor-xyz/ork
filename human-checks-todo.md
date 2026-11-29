@@ -403,3 +403,8 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S323 (run ork-20261129-172309-2bd7b523, 2026-11-29)
 
 - [ ] Read docs/guide.md near "Runs start as slots free". It should say a local-primary run keeps its pool slot through pauses and that only frontier-primary runs get the resume waits for a slot notice. Read the F5 table and line 24 of docs/slivering.md. They should say adapters exist but that no headless run had reached the server at S301's handoff.
+
+## S286 (run ork-20261129-172232-31c0b332, 2026-11-29)
+
+- [ ] [AFTER LAND] On a project whose slicer items carry release_target and wave, run ork wave start PROJECT --next. You should see the lowest unfinished wave of the first release target, only its items that fit one parallel set and the cap, a deferred: line for the rest, and the usual Start this wave? question.
+- [ ] [AFTER LAND] Open the Waves tab and run ork status on that project. You should see a dim Target column (v1.2 w2) on the Waves screen and a release target: v1.2, planned wave 2 line under each run. A project with only pass data shows the pass as the target and no wave.
