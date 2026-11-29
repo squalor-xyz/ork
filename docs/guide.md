@@ -675,7 +675,8 @@ slept 1h03m)` (S235, *proposed*): how long the step has run, how long ago the
 role last sent output, and how long the machine slept meanwhile.
 *Proposed (S285):* under a run with a check row, it first prints `last check:
 CMD (ok|red, round N)`, the command of the newest check, so you can tell the
-round command from the full one. *Proposed (S240, adj 526):* the first line
+round command from the full one. *Proposed (S325):* the TUI run pane shows the
+same line, dim, under the stage bar and above the run tree. *Proposed (S240, adj 526):* the first line
 reads `NAME: needs you N, in progress M, active relays K`. A run's row starts
 with its `ork-` id, the `RUN` that `ork approve`, `ork answer`, `ork retry` and
 the other commands take; a row that starts with `relay` is slicer's, and its
@@ -1056,7 +1057,8 @@ fixture, as plain text from the TUI test harnesses and without changing the
 tree. With no `-render-fixture` it writes the five default fixtures:
 `overview`, `roadmap`, `launch-confirm`, `approval-card` and
 `approval-render`. Add `-render-fixture NAME[,NAME...]` to write only the
-named ones. Add `-render-size WxH[,WxH...]` to write one more `NAME-WxH.txt`
+named ones; `pane-last-check` (S325, *proposed*; a run pane with its last
+check line) is not a default and is written only when named. Add `-render-size WxH[,WxH...]` to write one more `NAME-WxH.txt`
 for each size. Add `-render-print` (and `-v`, so go test shows it) to print each
 file's text to stdout under a `## NAME-SIZE` header, with or without
 `-renders`. No file is written without `-renders`. A slice that changes a TUI

@@ -888,7 +888,9 @@ slice.
     `-render-fixture` the five defaults are written: `overview`, `roadmap`,
     `launch-confirm` (the launch plan and its confirm bar), `approval-card`
     (a run's approval card with three human checks) and `approval-render` (the
-    card's render viewer on its first render). An unknown name fails with
+    card's render viewer on its first render). Name `pane-last-check` (S325,
+    *proposed*; a run pane with its last check line) to render a non-default
+    fixture. An unknown name fails with
     `no render fixture` and the list. `-render-size WxH[,WxH...]` adds
     `NAME-WxH.txt` for each size beside the three. `-render-print` prints each
     file's text to stdout under a `## NAME-SIZE` header line, with or without

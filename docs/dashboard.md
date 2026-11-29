@@ -2664,6 +2664,19 @@ gets a bar from its steps. UTF-8 locales use `▁▂▃▄▅▆▇█`; other l
 `._-=+#`. Locale precedence is LC_ALL, LC_CTYPE, LANG. This changes only
 sparkline glyphs; the bar is always ASCII and existing check/cross glyphs stay.
 
+*Proposed (S325, adj 696, `ui.run-pane-last-check-line`):* the pane of an
+engine run whose newest check row exists adds one dim line after the board
+lines (the bar, the pipeline, last heard and the activity line) and above the
+run tree: `last check: CMD (ok|red, round N)`. It is the line `ork status`
+prints, from the same formatter (`source.EngineCheck.Text`), so a reader can tell
+the round command from the full command and the landing re-check. A line
+wider than the pane is cut in the command, with `...`, so ` (ok|red, round N)`
+stays at its end; a pane too narrow to hold that beside a command clips the
+whole line instead. Terminal controls in the command are taken out.
+A run with no check row and a ledger-only run have no such line; Overview rows
+do not show it. The pane shows it in every state of an engine run, so a stopped
+or ended run still names the last command that ran.
+
 A separate 250 ms frame timer advances the bar and tree animation while the
 Overview has a Running-section or live ledger row, or a live run pane is open.
 It arms once and disarms on the next frame when no run qualifies. Idle ork
