@@ -361,6 +361,11 @@ count, so a narrow line drops the other fields first. The TUI only shows them;
 the owner sets and clears the memory with `ork vendor` (see docs/design.md,
 Vendors). A change made outside the TUI shows at the next snapshot.
 
+*Proposed (S322, adj 690):* when the line is too narrow for every vendor
+field, the fields that do not fit are replaced by one warning field `+N out`,
+where N is the number of vendors not shown. The cue stays within the line
+width, and a line that shows every vendor field has no cue.
+
 The six-row text mark appears above `?` help only when the pane can fit the
 mark, a blank line and every help line, and is at least twelve columns wide
 (ui.version-mark, adj #131). At 100x30 it is omitted so quit stays visible.

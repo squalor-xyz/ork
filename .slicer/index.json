@@ -18733,7 +18733,7 @@
       "id": "S322",
       "title": "Status line: vendor-out fields drop with no cue when several vendors are out",
       "short_title": "Status line: vendor-out fields drop with no cue when several vendors are out",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -18743,6 +18743,20 @@
           "text": "**2026-11-29** — Owner decision (key ui.status-line-vendor-out-overflow): when the trailing-field drop (internal/tui/view.go:763-766) removes vendor-out fields, show a '+N out' field (N vendors hidden) that fits the line; statusLine(80) with three or more vendors out shows +N, and a line where all fields fit shows no cue. Jon chose '+N cue', session 8d711f67, 2026-11-29.",
           "created_at": "2026-11-29T16:57:57Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "7c080e0d-0768-4811-ab83-f6c961ee0a60",
+          "kind": "",
+          "text": "**2026-11-29** — S322 done: `statusLine` shows a warning `+N out` field, within the width, when the trailing-field drop hides vendor-out fields; a line that shows every vendor field has no cue; three new tests, docs and changelog entry added; full suite, vet, gofmt, slicer check and adj lint pass.",
+          "created_at": "2026-11-29T18:11:58Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -18769,7 +18783,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
