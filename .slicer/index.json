@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 704,
+  "next_id": 705,
   "preamble": "",
   "passes": [
     {
@@ -37430,6 +37430,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-0f22a01a",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S704",
+      "title": "When the ork binary that ran the round predates the slice's Base overlays change, regenerate the section with the worktree build or name the missing lines",
+      "short_title": "When the ork binary that ran the round predates the slice's Base overlays change, regenerate the section with the worktree build or name the missing lines",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S675",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-00f3b932",
         "pass": "v1.2",
         "group": "",
         "reason": "",

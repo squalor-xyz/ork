@@ -8139,3 +8139,5 @@
 {"when": "2026-11-29T23:46:41Z", "item": "S681", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-11-29T23:46:41Z", "item": "S703", "action": "add", "from": "", "to": "open", "note": "when a round check fails on a test the diff does not touch, rerun that test once and show both results before it spends a fix round"}
 {"when": "2026-11-29T23:46:42Z", "item": "S703", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T23:50:01Z", "item": "S704", "action": "add", "from": "", "to": "open", "note": "When the ork binary that ran the round predates the slice's Base overlays change, regenerate the section with the worktree build or name the missing lines"}
+{"when": "2026-11-29T23:50:01Z", "item": "S704", "action": "promote", "from": "", "to": "", "note": ""}
