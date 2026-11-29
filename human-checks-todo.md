@@ -391,3 +391,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S664 (run ork-20261128-035119-16e09e6b, 2026-11-28)
 
 - [ ] In internal/engine/speccheck_test.go, the not a repository subtest holds a t.Setenv("GIT_CEILING_DIRECTORIES", ...) call. Deleting that line makes go test -run TestProjectPrefix ./internal/engine fail with project prefix outside a repository succeeded.
+
+## S321 (run ork-20261129-172233-51fb6515, 2026-11-29)
+
+- [ ] In the Waves screen with a project that has a slice item with no spec, tick it and an item with a spec, then press l. The no-spec item's row should read no slice spec; run slicer promote ID, never waits on 0 spec questions. The confirmation should end ID: no slice spec; run slicer promote ID.
