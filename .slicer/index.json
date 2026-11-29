@@ -34919,7 +34919,7 @@
       "id": "S644",
       "title": "in the Base overlays intro, say that an entry with \"reverted too\" reverts more than one file",
       "short_title": "in the Base overlays intro, say that an entry with \"reverted too\" reverts more than one file",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -34929,6 +34929,20 @@
           "text": "**2026-11-29** — Merged S645 into this slice (Jon, 2026-11-29, interactive question (session 8d711f67): apply all). S645 asked: in the Base overlays intro, say that an entry marked \"reverted too\" reverts more than one file",
           "created_at": "2026-11-29T20:19:02Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b1773e0d-f0c8-4693-bad5-f2d7418b3aec",
+          "kind": "",
+          "text": "**2026-11-29** — The Base overlays intro now drops \"only\" and says an entry marked \"reverted too\" reverts the listed file and each file named after \"with\", all in one overlay; design.md and the changelog entry match; go test ./..., go vet, gofmt, slicer check and adj lint pass.",
+          "created_at": "2026-11-29T20:49:34Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -34955,7 +34969,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
