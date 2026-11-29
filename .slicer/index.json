@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 683,
+  "next_id": 684,
   "preamble": "",
   "passes": [
     {
@@ -36354,6 +36354,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S683",
+      "title": "Spec check: name missing launchers in the out-vendor refusal when both left rows out",
+      "short_title": "Spec check: name missing launchers in the out-vendor refusal when both left rows out",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S324",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261129-193945-1e167ce1-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
