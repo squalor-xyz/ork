@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-687 items · — 33 · done 476 · retired 178
+687 items · — 32 · done 477 · retired 178
 
 ## v1.3
 
@@ -414,7 +414,7 @@ v1.2
 | 357 | [S652](slices/S652.md) | Decision keys not found: skip test-fixture citations, or treat `_test.go` files apart from other files |  | 1 |  | discovered from S537 | done |
 | 358 | [S653](slices/S653.md) | Make the run-id suffix longer, or retry on a directory collision, so a wave of runs started in one second cannot collide |  | - |  | covered by S654 (8-hex run-id suffix plus retry on collision, landed); Jon, 2026-11-29, interactive question (session 8d711f67): apply all · discovered from S631 | retired |
 | 359 | [S654](slices/S654.md) | run IDs: retry with a new suffix when the run directory already exists, and widen the 2-byte random suffix | S | - |  |  | done |
-| 360 | [S655](slices/S655.md) | When a fix round's check output is byte-identical to the previous round's, flag it as a possible replay and rerun the check before spawning another implementer |  | - |  | discovered from S631 | — |
+| 360 | [S655](slices/S655.md) | When a fix round's check output is byte-identical to the previous round's, flag it as a possible replay and rerun the check before spawning another implementer |  | - |  | discovered from S631 | done |
 | 361 | [S656](slices/S656.md) | When a fix round's failing check output matches the previous round's byte for byte, rerun the check before starting another implementer round |  | - |  | duplicate of S655; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all) · discovered from S631 | retired |
 | 362 | [S657](slices/S657.md) | when an older binary builds the Decision keys not found list, say which keys the slice's own code would drop |  | - |  | discovered from S652 | — |
 | 363 | [S658](slices/S658.md) | in the UI brief, point -renders at the renders directory instead of the temp dir plus a copy step |  | - |  | Merged into S660 (both CLI and TUI render commands write straight into the renders directory, adj 667); Jon chose 'Renders dir, both; retire S658', session 8d711f67, 2026-11-28. · discovered from S538 | retired |
