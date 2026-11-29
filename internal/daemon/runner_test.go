@@ -410,14 +410,12 @@ func TestClaudeRunnerGivesTheUIPassAWriteDir(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				i := slices.Index(args, "--allowedTools")
-				if i < 0 {
-					t.Fatalf("no --allowedTools in %q", args)
+				gaps, err := editRuleGaps(args, hook)
+				if err != nil {
+					t.Fatal(err)
 				}
-				for _, rule := range strings.Split(args[i+1], ",") {
-					if (strings.HasPrefix(rule, "Edit(") || strings.HasPrefix(rule, "Write(")) && !slices.Contains(hook, rule) {
-						t.Errorf("argv rule %s is not in the approval hook allowlist", rule)
-					}
+				for _, rule := range gaps {
+					t.Errorf("argv rule %s is not in the approval hook allowlist", rule)
 				}
 				if slices.Contains(args, tmp) {
 					t.Errorf("argv adds the process TMPDIR %s as a directory: %q", tmp, args)
@@ -439,6 +437,112 @@ func TestClaudeRunnerGivesTheUIPassAWriteDir(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// editRuleGaps returns each Edit or Write rule in the --allowedTools value of
+// args that is not in hook. On claude-local the approval hook decides, so a
+// rule only on the command line is never honored (S667, S672). It fails when
+// args has no --allowedTools, so a check cannot pass by finding nothing.
+func editRuleGaps(args, hook []string) ([]string, error) {
+	i := slices.Index(args, "--allowedTools")
+	if i < 0 || i+1 >= len(args) {
+		return nil, fmt.Errorf("no --allowedTools value in %q", args)
+	}
+	var gaps []string
+	for _, rule := range strings.Split(args[i+1], ",") {
+		isEdit := rule == "Edit" || rule == "Write" || strings.HasPrefix(rule, "Edit(") || strings.HasPrefix(rule, "Write(")
+		if isEdit && !slices.Contains(hook, rule) {
+			gaps = append(gaps, rule)
+		}
+	}
+	return gaps, nil
+}
+
+func TestEditRuleGapsNamesAnArgvRuleMissingFromTheHook(t *testing.T) {
+	args := []string{"-p", "--allowedTools", "Read,Edit(//a/**),Write(//a/**),Bash(go test*)", "--permission-prompts", "none", "brief"}
+	got, err := editRuleGaps(args, []string{"Edit(//a/**)"})
+	if err != nil || !reflect.DeepEqual(got, []string{"Write(//a/**)"}) {
+		t.Errorf("gaps = %q, err %v; want [Write(//a/**)]", got, err)
+	}
+	got, err = editRuleGaps(args, []string{"Edit(//a/**)", "Write(//a/**)"})
+	if err != nil || len(got) != 0 {
+		t.Errorf("hook holds both rules: gaps = %q, err %v; want none", got, err)
+	}
+	// Rules that are not Edit or Write are ignored, in or out of the hook.
+	got, err = editRuleGaps([]string{"--allowedTools", "Read,Bash(go test*)", "brief"}, nil)
+	if err != nil || len(got) != 0 {
+		t.Errorf("non-edit rules: gaps = %q, err %v; want none", got, err)
+	}
+	// The bare tool names are Edit and Write rules too.
+	got, err = editRuleGaps([]string{"--allowedTools", "Edit,Write", "brief"}, []string{"Edit"})
+	if err != nil || !reflect.DeepEqual(got, []string{"Write"}) {
+		t.Errorf("bare rules: gaps = %q, err %v; want [Write]", got, err)
+	}
+	if _, err := editRuleGaps([]string{"-p", "brief"}, []string{"Edit"}); err == nil {
+		t.Error("an argv without --allowedTools returned no error")
+	}
+}
+
+// For every claude-local role and request shape, each Edit or Write rule on
+// the command line must be in the allowlist the approval hook gets (S672,
+// adj 725). A later change to Args or Run cannot add a rule only to argv.
+func TestClaudeLocalArgvEditRulesAreInTheApprovalHook(t *testing.T) {
+	roles := []string{engine.RoleReviewer, engine.RoleGate, engine.RoleArchitect, engine.RoleSpecCheck, engine.RoleUI, engine.RoleImplementer}
+	for _, shape := range []struct {
+		name     string
+		readOnly bool
+		progress bool
+		allow    []string
+		// wantRules names the roles whose argv must show an Edit or Write rule.
+		wantRules func(role string) bool
+	}{
+		{"read-only with temp dirs", true, false, nil, func(role string) bool { return role == engine.RoleUI || role == engine.RoleReviewer }},
+		{"read-only with a progress file", true, true, nil, func(string) bool { return true }},
+		{"write role", false, false, []string{"Edit", "Write", "Bash(git *)"}, func(string) bool { return true }},
+	} {
+		for _, role := range roles {
+			t.Run(shape.name+"/"+role, func(t *testing.T) {
+				var args, hook []string
+				r := claudeRunner{
+					round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
+						var err error
+						args, err = s.Args()
+						return claude.Round{Class: claude.ClassOK}, err
+					},
+					approval: func(_ context.Context, _ engine.Request, allow []string, _ string) (string, func() []runrec.DeniedCommand, error) {
+						hook = slices.Clone(allow)
+						return "hook", func() []runrec.DeniedCommand { return nil }, nil
+					},
+				}
+				req := engine.Request{Vendor: "claude-local", Role: role, ReadOnly: shape.readOnly, Allowlist: shape.allow,
+					Worktree: t.TempDir(), Brief: "brief", TempDir: t.TempDir(), TMPDir: t.TempDir()}
+				if shape.progress {
+					req.ProgressFile = filepath.Join(t.TempDir(), "progress.md")
+				}
+				if _, err := r.Run(context.Background(), req); err != nil {
+					t.Fatal(err)
+				}
+				gaps, err := editRuleGaps(args, hook)
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, rule := range gaps {
+					t.Errorf("%s, %s: argv rule %s is not in the approval hook allowlist %q", role, shape.name, rule, hook)
+				}
+				// Without a rule in the argv the check above proves nothing. Count
+				// by rule, not by substring: a temp path can hold "Edit".
+				rules := 0
+				for _, rule := range strings.Split(args[slices.Index(args, "--allowedTools")+1], ",") {
+					if rule == "Edit" || rule == "Write" || strings.HasPrefix(rule, "Edit(") || strings.HasPrefix(rule, "Write(") {
+						rules++
+					}
+				}
+				if shape.wantRules(role) && rules == 0 {
+					t.Errorf("%s, %s: argv holds no Edit or Write rule: %q", role, shape.name, args)
+				}
+			})
+		}
 	}
 }
 
