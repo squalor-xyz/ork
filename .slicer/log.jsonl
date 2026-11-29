@@ -8153,3 +8153,11 @@
 {"when": "2026-11-29T23:51:11Z", "item": "S698", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-11-29T23:51:12Z", "item": "S698", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-11-29T23:51:12Z", "item": "S698", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T23:59:27Z", "item": "S701", "action": "note", "from": "", "to": "", "note": "Merged S703 into this slice (Jon's standing delegation of 20", "by": "Jon Robbins"}
+{"when": "2026-11-29T23:59:28Z", "item": "S703", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S701; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67))"}
+{"when": "2026-11-29T23:59:28Z", "item": "S702", "action": "note", "from": "", "to": "", "note": "Merged S704 into this slice (Jon's standing delegation of 20", "by": "Jon Robbins"}
+{"when": "2026-11-29T23:59:28Z", "item": "S704", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S702; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67))"}
+{"when": "2026-11-29T23:59:28Z", "item": "S691", "action": "note", "from": "", "to": "", "note": "Merged S694 into this slice (Jon's standing delegation of 20", "by": "Jon Robbins"}
+{"when": "2026-11-29T23:59:29Z", "item": "S694", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S691; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67))"}
+{"when": "2026-11-29T23:59:29Z", "item": "S688", "action": "note", "from": "", "to": "", "note": "Merged S686 into this slice (Jon's standing delegation of 20", "by": "Jon Robbins"}
+{"when": "2026-11-29T23:59:29Z", "item": "S686", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S688; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67))"}
