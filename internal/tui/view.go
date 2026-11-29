@@ -541,8 +541,22 @@ func (m *Model) sidebar(w, h int) []string {
 				marker = "~"
 			}
 		}
-		label = clip(label, max(w-4-lipgloss.Width(badge), 1))
-		label += strings.Repeat(" ", max(w-4-lipgloss.Width(label)-lipgloss.Width(badge), 0)) + badge + marker
+		// A project with its bell off (adj 702, ui.muted-bell-cue) ends its row
+		// with a dim m, so its label gives up one column.
+		muted := idx >= 0 && !m.projects[idx].reg.BellOn()
+		room := w - 4
+		if muted {
+			room--
+		}
+		label = clip(label, max(room-lipgloss.Width(badge), 1))
+		label += strings.Repeat(" ", max(room-lipgloss.Width(label)-lipgloss.Width(badge), 0)) + badge + marker
+		if muted {
+			cue := "m"
+			if idx != m.active && !dim {
+				cue = m.cfg.Theme.Dim.Render(cue)
+			}
+			label += cue
+		}
 		// A number takes the selection arrow's place on a project row, and 0
 		// on Needs you; the selected row shows the number, then the arrow
 		// (1>ork). A dim row is dimmed whole, so its number is not styled

@@ -1139,9 +1139,12 @@ func TestAcceptedContractsPhrase(t *testing.T) {
 		versions []int
 		want     string
 	}{{[]int{11}, "v11"}, {[]int{11, 12}, "v11 or v12"}, {[]int{11, 12, 13}, "v11, v12 or v13"}} {
-		if got := phrase(tc.versions); got != tc.want {
-			t.Errorf("phrase(%v) = %q, want %q", tc.versions, got, tc.want)
+		if got := ContractsPhrase(tc.versions); got != tc.want {
+			t.Errorf("ContractsPhrase(%v) = %q, want %q", tc.versions, got, tc.want)
 		}
+	}
+	if got := ContractsPhrase(nil); got != "" {
+		t.Errorf("ContractsPhrase(nil) = %q, want empty", got)
 	}
 	if got := AcceptedContractsPhrase(); got != "v12 or v13" {
 		t.Errorf("accepted phrase: %q", got)

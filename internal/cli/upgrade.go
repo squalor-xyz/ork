@@ -176,7 +176,7 @@ func contractDirection(found string) (dir, version int) {
 	return 0, v
 }
 
-func acceptedList() string { return roles.AcceptedContractsPhrase() }
+func acceptedList() string { return roles.ContractsPhrase(acceptedContracts()) }
 
 // buildHints lists, in the order slicer, adj, ork, the tools that are behind
 // or missing, or every one of them when all is set (--upgrade). A hint has the

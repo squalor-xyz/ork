@@ -243,7 +243,7 @@ func writeShow(o *output, r daemon.ShowReply) {
 		}
 	}
 	if len(showNames(r)) > 0 {
-		fmt.Fprintf(w, "read a report or log: ork show %s NAME\n", r.ID)
+		fmt.Fprintf(w, "read a report or log: `ork show %s NAME`\n", r.ID)
 	}
 }
 

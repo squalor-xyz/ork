@@ -102,7 +102,7 @@ func findingLines(runs []source.EngineRun) []string {
 				out = append(out, head+" (answer it in the TUI run pane)")
 				continue
 			}
-			out = append(out, head, fmt.Sprintf("  file it: ork file %s %d", r.ID, f.N))
+			out = append(out, head, fmt.Sprintf("  file it: `ork file %s %d`", r.ID, f.N))
 		}
 	}
 	return out

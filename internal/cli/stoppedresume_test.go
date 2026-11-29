@@ -47,7 +47,7 @@ func TestRunPrintsWhatTheStartDidWithAStoppedRun(t *testing.T) {
 	}
 	// A start with nothing to say prints the one line it always did.
 	code, out, _ = startReply(t, `{"id":"r2","state":"setup"}`, "run", "p", "S1", "--yes")
-	if code != ExitOK || !strings.HasSuffix(out, "r2 setup\nfollow: ork status --project p\nstop it: ork stop r2\n") {
+	if code != ExitOK || !strings.HasSuffix(out, "r2 setup\nfollow: `ork status --project p`\nstop it: `ork stop r2`\n") {
 		t.Fatalf("code %d, out %q", code, out)
 	}
 	// JSON carries the message as a field of the one result value.

@@ -428,7 +428,7 @@ func TestProjectsUnpinSaysWhenTheRelayPinWasCleared(t *testing.T) {
 	}
 	app, _, _ := pinWorld(t, routes, registry.Project{Name: "p", Path: P, Adj: true})
 	code, _, stderr := run(t, app, "projects", "unpin", "p")
-	if code != 1 || !strings.Contains(stderr, "cleared p's relay pin, but adj failed: adj broke. The adj pin is unchanged; run ork projects unpin p --adj") {
+	if code != 1 || !strings.Contains(stderr, "cleared p's relay pin, but adj failed: adj broke. The adj pin is unchanged; run `ork projects unpin p --adj`") {
 		t.Fatalf("exit %d: %s", code, stderr)
 	}
 	app, _, _ = pinWorld(t, routes, registry.Project{Name: "p", Path: P, Adj: true})
@@ -444,6 +444,10 @@ func TestProjectsPinNeedsRelayOrAdj(t *testing.T) {
 	code, _, stderr := run(t, app, "projects", "pin", "p")
 	if code != 2 || !strings.Contains(stderr, "--relay") || !strings.Contains(stderr, "--adj") {
 		t.Fatalf("exit %d: %s", code, stderr)
+	}
+	// The usage hint names its command in backticks (adj 704, S234).
+	if !strings.HasSuffix(stderr, "Run `ork help` for usage.\n") {
+		t.Fatalf("the usage error lacks the backticked help hint: %q", stderr)
 	}
 	if calls := fake.Calls(); len(calls) != 0 {
 		t.Fatalf("ran %v", calls)
@@ -649,11 +653,53 @@ func TestDoctorTextForAPinOutsideTheSetNamesTheAcceptedVersions(t *testing.T) {
 	pinned9 := strings.Replace(string(raw), `"pinned": 12`, `"pinned": 9`, 1)
 	app, _, _ := pinWorld(t, []clitest.Route{{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", P}, Stdout: pinned9}}, registry.Project{Name: "p", Path: P})
 	_, out, _ := run(t, app, "doctor")
-	if !strings.Contains(out, "run `ork projects pin p --relay N` with v12 or v13, or `ork projects unpin p`") {
+	if !strings.Contains(out, "run `ork projects pin p --relay 12` or `ork projects pin p --relay 13`, or `ork projects unpin p`") {
 		t.Fatalf("the text lacks the next step:\n%s", out)
 	}
 	if strings.Contains(out, "clears the slicer pin and the adj pin") {
 		t.Fatalf("adj is off, but the text warns about the adj pin:\n%s", out)
+	}
+}
+
+// pinnedNine is the slicer reply of a project pinned at relay v9.
+func pinnedNine(t *testing.T, P string) clitest.Route {
+	t.Helper()
+	raw, err := os.ReadFile(recordedSlicer("relay-v12-pinned.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", P}, Stdout: strings.Replace(string(raw), `"pinned": 12`, `"pinned": 9`, 1)}
+}
+
+// The next step of a pin outside the set names one pin command per accepted
+// version, from the set, and does not say "with v12 or v13" (S207, S234).
+func TestDoctorProjectNextStepNamesEachAcceptedPin(t *testing.T) {
+	P := t.TempDir()
+	app, _, _ := pinWorld(t, []clitest.Route{pinnedNine(t, P)}, registry.Project{Name: "p", Path: P})
+	_, out, _ := run(t, app, "doctor")
+	want := "run `ork projects pin p --relay 12` or `ork projects pin p --relay 13`, or `ork projects unpin p`"
+	if !strings.Contains(out, want+"\n") || strings.Contains(out, "with v12 or v13") {
+		t.Fatalf("adj off: the next step is not %q:\n%s", want, out)
+	}
+	app, _, _ = pinWorld(t, []clitest.Route{pinnedNine(t, P)}, registry.Project{Name: "p", Path: P, Adj: true})
+	_, out, _ = run(t, app, "doctor")
+	if !strings.Contains(out, want+" clears the slicer pin and the adj pin\n") {
+		t.Fatalf("adj on: the next step lacks the adj ending:\n%s", out)
+	}
+	old := acceptedContracts
+	acceptedContracts = func() []int { return []int{20, 21} }
+	t.Cleanup(func() { acceptedContracts = old })
+	app, _, _ = pinWorld(t, []clitest.Route{pinnedNine(t, P)}, registry.Project{Name: "p", Path: P})
+	_, out, _ = run(t, app, "doctor")
+	if !strings.Contains(out, "`ork projects pin p --relay 20` or `ork projects pin p --relay 21`, or `ork projects unpin p`") || strings.Contains(out, "--relay 12") {
+		t.Fatalf("hook {20, 21}: the next step does not follow the set:\n%s", out)
+	}
+	// The contract_mismatch step keeps its wording.
+	acceptedContracts = old
+	app, _, _ = pinWorld(t, []clitest.Route{relayRoute(P, "error-contract-mismatch.json", 2)}, registry.Project{Name: "p", Path: P})
+	_, out, _ = run(t, app, "doctor")
+	if !strings.Contains(out, "run `ork projects pin p --relay N` with the version slicer serves, or `ork projects unpin p`\n") {
+		t.Fatalf("mismatch step changed:\n%s", out)
 	}
 }
 
@@ -672,7 +718,7 @@ func TestDoctorSlicerNextStepOnAnAdjProjectSaysUnpinClearsBoth(t *testing.T) {
 	pinned9 := strings.Replace(string(raw), `"pinned": 12`, `"pinned": 9`, 1)
 	app, _, _ = pinWorld(t, []clitest.Route{{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", P}, Stdout: pinned9}}, registry.Project{Name: "p", Path: P, Adj: true})
 	_, out, _ = run(t, app, "doctor")
-	if !strings.Contains(out, "run `ork projects pin p --relay N` with v12 or v13, or `ork projects unpin p` clears the slicer pin and the adj pin") {
+	if !strings.Contains(out, "run `ork projects pin p --relay 12` or `ork projects pin p --relay 13`, or `ork projects unpin p` clears the slicer pin and the adj pin") {
 		t.Fatalf("outside set:\n%s", out)
 	}
 }
@@ -837,7 +883,7 @@ func TestProjectsPinAndUnpinUnknownNameIsNotFound(t *testing.T) {
 		t.Run(strings.Join(args, " "), func(t *testing.T) {
 			app, _, _ := pinWorld(t, nil)
 			code, _, stderr := run(t, app, args...)
-			want := "ork: no project named \"nope\"; run 'ork projects list'\n"
+			want := "ork: no project named \"nope\"; run `ork projects list`\n"
 			if code != 1 || stderr != want {
 				t.Errorf("exit %d, stderr %q, want %q", code, stderr, want)
 			}

@@ -128,7 +128,7 @@ func TestRunPrintsTheFilesLine(t *testing.T) {
 			if broken {
 				want = "files: unknown (cannot read slice)\n"
 			}
-			if code != 0 || !strings.Contains(out, want) || strings.Index(out, want) < strings.Index(out, "stop:") || !strings.HasSuffix(out, "ork-1 queued\nfollow: ork status --project p\nstop it: ork stop ork-1\n") {
+			if code != 0 || !strings.Contains(out, want) || strings.Index(out, want) < strings.Index(out, "stop:") || !strings.HasSuffix(out, "ork-1 queued\nfollow: `ork status --project p`\nstop it: `ork stop ork-1`\n") {
 				t.Fatalf("files/launch output: %d %q %q", code, out, errs)
 			}
 		})
@@ -164,7 +164,7 @@ func TestWaveStartSaysTheOnePairRuleHolds(t *testing.T) {
 			} else if !strings.Contains(out, tc.line) {
 				t.Fatalf("missing pair rule %q: %s", tc.line, out)
 			}
-			if !strings.Contains(out, "p S207\nworktree:") || !strings.HasSuffix(out, "follow: ork status --project p\nstop the wave: ork stop wave-1\n") {
+			if !strings.Contains(out, "p S207\nworktree:") || !strings.HasSuffix(out, "follow: `ork status --project p`\nstop the wave: `ork stop wave-1`\n") {
 				t.Fatalf("plan/launch: %s", out)
 			}
 		})
@@ -276,7 +276,7 @@ func TestWaveStartLaunchLinesNameTheItemAndTheNextCommands(t *testing.T) {
 			if !broken {
 				want += "S100 ork-2 setup\n"
 			}
-			want += "follow: ork status --project p\nstop the wave: ork stop wave-1\n"
+			want += "follow: `ork status --project p`\nstop the wave: `ork stop wave-1`\n"
 			if !strings.HasSuffix(out, want) {
 				t.Fatalf("launch lines: %q", out)
 			}
@@ -318,7 +318,7 @@ func TestRunLaunchPrintsHints(t *testing.T) {
 	app := launchApp(t, nil)
 	t.Run("text", func(t *testing.T) {
 		_, out, _ := run(t, app, "run", "p", "S207", "--yes")
-		if !strings.HasSuffix(out, "ork-1 queued\nfollow: ork status --project p\nstop it: ork stop ork-1\n") {
+		if !strings.HasSuffix(out, "ork-1 queued\nfollow: `ork status --project p`\nstop it: `ork stop ork-1`\n") {
 			t.Fatalf("run hints: %q", out)
 		}
 	})

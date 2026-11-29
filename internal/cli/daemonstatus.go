@@ -135,7 +135,7 @@ func (a *App) daemonStatus(ctx context.Context, o *output, args []string) int {
 	fmt.Fprintf(o.stdout, "build: %s\n", shortBuild(build))
 	switch {
 	case stale:
-		fmt.Fprintln(o.stdout, "state: stale (the CLI build differs; run ork daemon restart)")
+		fmt.Fprintln(o.stdout, "state: stale (the CLI build differs; run `ork daemon restart`)")
 	case note != "":
 		fmt.Fprintf(o.stdout, "state: current (%s)\n", note)
 	default:
