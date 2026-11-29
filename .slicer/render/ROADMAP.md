@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-696 items · — 36 · done 481 · retired 179
+696 items · — 35 · done 482 · retired 179
 
 ## v1.3
 
@@ -422,7 +422,7 @@ v1.2
 | 365 | [S660](slices/S660.md) | Gate the UI brief's ork-only render sections by project, and keep a generic TUI route in ui.md for other projects. Both `## CLI text renders` and the new `## TUI renders` are written for every UI brief with no project check (`internal/engine/brief.go:231-238`). `roles_test.go:821-822` says "The UI pass runs in any project". ui.md:65-67 now sends every project's TUI views to that ork-only section, and the generic out-of-tree route is gone. A UI pass on another project would be told to run `go test ./internal/tui -run TestRenderTUIViews`, which does not exist there, and would then render nothing. The spec's step 6 asked for this wording, so the slice is not wrong. The cross-project gap is new. CONFIRMED by reading. PLAUSIBLE as to how often ork runs UI passes on other projects. |  | 2 |  | discovered from S538 | done |
 | 366 | [S661](slices/S661.md) | in Base overlays, mention an importer that covers a new exported symbol, so "no test covers it" on the defining package is not misread |  | - |  | duplicate of S659; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all) · discovered from S538 | retired |
 | 367 | [S662](slices/S662.md) | allow read-only rg with literal absolute paths for reviewer roles, or say in the brief that the Grep tool is the way to search |  | - |  | duplicate of S650; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all) · discovered from S526 | retired |
-| 368 | [S663](slices/S663.md) | flag a strings.Index on a heading in a brief test when the prompt text also contains that heading |  | - |  | discovered from S660 | — |
+| 368 | [S663](slices/S663.md) | flag a strings.Index on a heading in a brief test when the prompt text also contains that heading |  | - |  | discovered from S660 | done |
 | 369 | [S664](slices/S664.md) | set GIT_CEILING_DIRECTORIES or document TMPDIR placement for tests that rely on a non-repo temp dir |  | - |  | discovered from S647 | done |
 | 370 | [S665](slices/S665.md) | ui.md file-name rule conflicts with the CLI render file names now written straight into renders/ |  | 1 |  | discovered from S660 | done |
 | 371 | [S666](slices/S666.md) | substitute the absolute worktree path for DIR in Check lines before running them, so a spec placeholder does not fail a round |  | - |  | discovered from S648 | — |

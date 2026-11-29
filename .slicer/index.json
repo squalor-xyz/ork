@@ -35931,10 +35931,25 @@
       "id": "S663",
       "title": "flag a strings.Index on a heading in a brief test when the prompt text also contains that heading",
       "short_title": "flag a strings.Index on a heading in a brief test when the prompt text also contains that heading",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "17dee2dc-c08d-4d04-b67e-c3b73f29c3f1",
+          "kind": "",
+          "text": "**2026-11-29** — S663 adds an engine test that parses every `*_test.go` and fails on a `strings.Index(X, \"## heading\")` whose literal a role prompt also contains; it found and I fixed the one real hit (`pause_test.go:140`), and the full suite, vet, gofmt and slicer check are green; the changelog entry `landed-changed/S663.md` is now written.",
+          "created_at": "2026-11-29T22:48:38Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -35952,7 +35967,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
