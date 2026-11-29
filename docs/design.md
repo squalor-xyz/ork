@@ -2806,7 +2806,9 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   `claude-local`, `codex-local` and `grok-local` select the existing adapters
   with those exact binary and vendor names. A missing launcher on PATH is
   skipped in a recommended or an explicit run chain, with its name in the
-  plan's note.
+  plan's note. The spec check skips a spec check row whose launcher is
+  missing the same way (S324), with no note when another row remains (adj
+  713); when no row is left it refuses, naming each missing launcher.
   The launcher inherits the daemon environment. Cloud `vendor_env` entries
   do not apply to a local twin; ork sets no local endpoint or credentials.
   Model, effort and resume arguments follow the existing adapter rules.
