@@ -2404,7 +2404,12 @@ The reviewer is not told to run the suite.
     It skips `.slicer/`, `decisions/` and `landed-changed/`, and every
     `_test.go` file, whose citation-shaped test fixtures are not citations
     (S652). It skips nonregular, binary or over-1-MiB new files. Missing evidence adds an
-    incomplete-check notice. The section is advisory and never blocks or
+    incomplete-check notice. When the running binary is behind main, a section
+    with listed keys opens with an older-binary note, and each key names the
+    files that cite it (S657, `review.decision-key-older-binary`). The note
+    gives the same warning as the Base overlays note and does not run the
+    slice's own code. A section with only an incomplete-check notice has no
+    note. The section is advisory and never blocks or
     pauses the run; the architect gets none. The implementer's section is
     built on every implementer round from the tree as it stands then, so a
     first round sees only what is already in the worktree (S651,

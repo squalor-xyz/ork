@@ -3,6 +3,7 @@
 package engine
 
 import (
+	"context"
 	"fmt"
 	"reflect"
 	"strings"
@@ -138,6 +139,102 @@ func TestUnfoundDecisionKeysSection(t *testing.T) {
 			if strings.Contains(body, key) {
 				t.Errorf("nonmissing key %s listed: %s", key, body)
 			}
+		}
+	}
+}
+
+func TestDecisionCitationPaths(t *testing.T) {
+	diff := decisionDiff("internal/engine/y.go", "+adj a.first\n+adj a.first\n") + "\n" +
+		decisionDiff("docs/x.md", "+adj a.first\n+adj b.middle\n") + "\n" +
+		decisionDiff("internal/engine/z_test.go", "+adj a.first\n+adj c.skipped\n")
+	lines, _ := decisionDiffLines(diff)
+	got := decisionCitationPaths(lines)
+	want := map[string][]string{
+		"a.first":  {"docs/x.md", "internal/engine/y.go"},
+		"b.middle": {"docs/x.md"},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("paths = %v, want %v", got, want)
+	}
+}
+
+func decisionNote(t *testing.T, h *harness, role string) string {
+	t.Helper()
+	return decisionSection(t, h, role, "Decision keys not found")
+}
+
+func TestUnfoundDecisionKeysNotesOlderBinary(t *testing.T) {
+	diff := decisionDiff("docs/x.md", "+adj test.missing\n") + "\n" + decisionDiff("internal/engine/y.go", "+adj test.missing\n")
+	h := decisionKeysHarness(t, diff, "", "", "", true, nil)
+	h.deps.Behind = behindFunc(true)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, role := range []string{RoleReviewer, RoleGate} {
+		body := decisionNote(t, h, role)
+		if !strings.HasPrefix(body, decisionKeysOlderBinaryNote+"\n\n") {
+			t.Errorf("%s body does not start with the note: %q", role, body)
+		}
+		if strings.Count(body, "older than this slice's code") != 1 {
+			t.Errorf("%s: want the note once: %q", role, body)
+		}
+		if want := "- `test.missing` (cited in `docs/x.md`, `internal/engine/y.go`)"; !strings.Contains(body, want) {
+			t.Errorf("%s lacks %q: %q", role, want, body)
+		}
+		if !strings.Contains(body, "These keys are cited as owner decisions but are not in adj.") {
+			t.Errorf("%s lacks the intro: %q", role, body)
+		}
+	}
+}
+
+func TestUnfoundDecisionKeysUntrackedCitedIn(t *testing.T) {
+	h := decisionKeysHarness(t, "", "", "docs/new.md\x00", "", true, map[string]string{"docs/new.md": "adj test.missing\n"})
+	h.deps.Behind = behindFunc(true)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, role := range []string{RoleReviewer, RoleGate} {
+		if body := decisionNote(t, h, role); !strings.Contains(body, "- `test.missing` (cited in `docs/new.md`)") {
+			t.Errorf("%s: untracked cited-in absent: %q", role, body)
+		}
+	}
+}
+
+func TestUnfoundDecisionKeysNoNoteWhenBinaryCurrent(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		behind func(context.Context, registry.Project) bool
+	}{{"nil", nil}, {"false", behindFunc(false)}} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := decisionKeysHarness(t, decisionDiff("docs/x.md", "+adj test.missing\n"), "", "", "", true, nil)
+			h.deps.Behind = tc.behind
+			requireState(t, h.start(), runrec.StateAwaitingApproval)
+			for _, role := range []string{RoleReviewer, RoleGate} {
+				body := decisionNote(t, h, role)
+				if strings.Contains(body, "older than this slice's code") || strings.Contains(body, "(cited in") {
+					t.Errorf("%s: note or cited-in with the binary current: %q", role, body)
+				}
+				if !strings.Contains(body, "- `test.missing`\n") {
+					t.Errorf("%s: plain key line absent: %q", role, body)
+				}
+			}
+		})
+	}
+}
+
+func TestUnfoundDecisionKeysNoNoteWithoutHits(t *testing.T) {
+	h := decisionKeysHarness(t, decisionDiff("docs/x.md", "+adj test.decided\n"), "", "", "", true, nil)
+	h.deps.Behind = behindFunc(true)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, role := range []string{RoleReviewer, RoleGate} {
+		brief := staleDocsRequest(t, h, role).Brief
+		if strings.Contains(brief, "## Decision keys not found\n") || strings.Contains(brief, "older than this slice's code") {
+			t.Errorf("%s: section or note without hits", role)
+		}
+	}
+	h = decisionKeysHarness(t, decisionDiff("docs/x.md", "+adj test.error\n"), "", "", "", true, nil)
+	h.deps.Behind = behindFunc(true)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, role := range []string{RoleReviewer, RoleGate} {
+		body := decisionNote(t, h, role)
+		if !strings.Contains(body, "Check incomplete: ") || strings.Contains(body, "older than this slice's code") || strings.Contains(body, "(cited in") {
+			t.Errorf("%s: want only the incomplete notice: %q", role, body)
 		}
 	}
 }

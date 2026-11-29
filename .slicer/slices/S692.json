@@ -1,0 +1,39 @@
+{
+  "id": "S692",
+  "title": "tell the reviewer that a Grep over the whole worktree also searches .slicer/ and decisions/, and suggest a glob that leaves them out",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261129-213617-26fba30d, project ork, item S651:\n\ntell the reviewer that a Grep over the whole worktree also searches .slicer/ and decisions/, and suggest a glob that leaves them out\n\nEvidence: my Grep for a section heading across the worktree returned .slicer/index.json and decisions/ matches"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

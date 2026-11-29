@@ -8002,3 +8002,19 @@
 {"when": "2026-11-29T21:40:15Z", "item": "S651", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-11-29T22:12:01Z", "item": "S651", "action": "note", "from": "", "to": "", "note": "The implementer brief carries the `Decision keys not found` ", "by": "Jon Robbins"}
 {"when": "2026-11-29T22:12:01Z", "item": "S651", "action": "status", "from": "started", "to": "done", "note": "The implementer brief carries the `Decision keys not found` and `Spec text calls a decided key open` advisory sections for the slice's own spec and diff; `adj lint` stays red in this worktree only because the branch lacks main's commit 52316a17, which I may not merge.", "by": "Jon Robbins"}
+{"when": "2026-11-29T21:40:16Z", "item": "S657", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-29T22:08:16Z", "item": "S657", "action": "note", "from": "", "to": "", "note": "When the running binary is behind main, the Decision keys no", "by": "Jon Robbins"}
+{"when": "2026-11-29T22:08:16Z", "item": "S657", "action": "status", "from": "started", "to": "done", "note": "When the running binary is behind main, the Decision keys not found section opens with an older-binary note and each listed key names the files that cite it; current-binary and no-hit output is unchanged; vet, gofmt, slicer check and the full suite pass; adj lint on this branch fails only because main's fix (52316a17) is not merged here.", "by": "Jon Robbins"}
+{"when": "2026-11-29T21:49:30Z", "item": "S691", "action": "add", "from": "", "to": "open", "note": "adj: flag a key-conflict at the point a record is decided, so it does not reach worktree lint runs as a deviation in every slice"}
+{"when": "2026-11-29T21:49:30Z", "item": "S691", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T21:55:44Z", "item": "S692", "action": "add", "from": "", "to": "open", "note": "tell the reviewer that a Grep over the whole worktree also searches .slicer/ and decisions/, and suggest a glob that leaves them out"}
+{"when": "2026-11-29T21:55:44Z", "item": "S692", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T21:55:48Z", "item": "S693", "action": "add", "from": "", "to": "open", "note": "Test that importers cut by the cap add no pointer or failing-importer sentence to the pass note"}
+{"when": "2026-11-29T21:55:48Z", "item": "S693", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T21:55:49Z", "item": "S693", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-29T21:59:22Z", "item": "S694", "action": "add", "from": "", "to": "open", "note": "adj: make `adj decide` refuse a second decided record on a key, or have `adj lint` conflicts block at record time"}
+{"when": "2026-11-29T21:59:23Z", "item": "S694", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T22:03:03Z", "item": "S695", "action": "add", "from": "", "to": "open", "note": "When an owner answer says main is fixed, merge main into the run's branch before re-running its checks"}
+{"when": "2026-11-29T22:03:03Z", "item": "S695", "action": "note", "from": "", "to": "", "note": "2026-11-29: a duplicate adj key on main (675/720) was fixed ", "by": "Jon Robbins"}
+{"when": "2026-11-29T22:08:14Z", "item": "S696", "action": "add", "from": "", "to": "open", "note": "when staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning"}
+{"when": "2026-11-29T22:08:15Z", "item": "S696", "action": "promote", "from": "", "to": "", "note": ""}
