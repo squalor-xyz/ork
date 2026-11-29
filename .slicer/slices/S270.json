@@ -1,0 +1,39 @@
+{
+  "id": "S270",
+  "title": "Decisions tab: say how to set up adj when a project has none",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "Owner 2026-11-03 (screenshot of the slicer project's Decisions tab): the tab reads 'no adj in this project' with nothing else. The slicer repo has no .adjudicate.json (adj check there: 'no repo root found: no .adjudicate.json in ...; run adj init first'), so the message is accurate but gives no way forward. Sites: internal/tui/decisions.go:124-126 (the Decisions tab) and internal/tui/pane.go:729 and :734 (the answer pane, same words). Proposed: the Decisions tab says 'no adj in this project; run adj init in its repo to start one' (wording to confirm), and the pane keeps its short form. TUI text only: ork does not run adj init (boundaries: adj is the owner's tool). Golden views for the empty state change; UI pass applies (u10). Open owner question: exact wording, and whether the pane line should change too.",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
