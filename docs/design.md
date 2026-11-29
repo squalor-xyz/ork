@@ -3028,6 +3028,13 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   temp dir (S527, adj 634 and 639), under the same reviewer-only condition as
   the temp-dir write grant (S510). The temp path must be absolute, clean and
   need no shell quoting. Other roots and trailing arguments are refused.
+
+  Under the same condition a reviewer may run `cp WORKTREE/PATH TMPDIR`, to
+  copy a worktree file into its temp dir for a revert probe (S668, adj 726,
+  pinned glob `Bash(cp WORKTREE/* TMPDIR)`). The glob cannot refuse a `-t DIR`
+  flag, a second source or a `..` in the source; the code comment on
+  `ReviewerTempCopies` names that residual risk.
+
   It allows no other edits, broad Bash or tracking-write commands. The cloud
   UI pass keeps its scoped render-directory write grant and Skill (adj 372).
   Local Claude roles use manual permission mode (adj 328-331). ork installs

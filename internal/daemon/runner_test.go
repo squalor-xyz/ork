@@ -636,6 +636,58 @@ func TestClaudeRunnerGivesOnlyTheReviewerTheTempSlicerWrites(t *testing.T) {
 	}
 }
 
+// The reviewer's temp-dir copy grant (S668, adj 726) follows the same
+// condition as the temp slicer writes: a read-only reviewer with a process temp
+// dir, on claude or claude-local. The hook allowlist holds it on claude-local.
+func TestClaudeRunnerGivesOnlyTheReviewerTheTempCopies(t *testing.T) {
+	const tmp = "/state/t/run/role-1"
+	const worktree = "/work/tree"
+	entries := engine.ReviewerTempCopies(worktree, tmp)
+	if len(entries) == 0 {
+		t.Fatal("no copy entries, so the table proves nothing")
+	}
+	for _, vendor := range []string{"claude", "claude-local"} {
+		for _, tc := range []struct {
+			name, role, tmp string
+			readOnly, want  bool
+		}{
+			{"reviewer", engine.RoleReviewer, tmp, true, true},
+			{"without TMPDir", engine.RoleReviewer, "", true, false},
+			{"gate", engine.RoleGate, tmp, true, false},
+			{"architect", engine.RoleArchitect, tmp, true, false},
+			{"spec check", engine.RoleSpecCheck, tmp, true, false},
+			{"UI pass", engine.RoleUI, tmp, true, false},
+			{"write reviewer", engine.RoleReviewer, tmp, false, false},
+		} {
+			t.Run(vendor+"/"+tc.name, func(t *testing.T) {
+				var spec claude.Spec
+				var hook []string
+				r := claudeRunner{
+					approval: func(_ context.Context, _ engine.Request, allow []string, _ string) (string, func() []runrec.DeniedCommand, error) {
+						hook = slices.Clone(allow)
+						return "hook", func() []runrec.DeniedCommand { return nil }, nil
+					},
+					round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
+						spec = s
+						return claude.Round{Class: claude.ClassOK}, nil
+					},
+				}
+				if _, err := r.Run(context.Background(), engine.Request{Vendor: vendor, Role: tc.role, ReadOnly: tc.readOnly, Worktree: worktree, TempDir: t.TempDir(), TMPDir: tc.tmp, Brief: "brief"}); err != nil {
+					t.Fatal(err)
+				}
+				for _, entry := range entries {
+					if got := slices.Contains(spec.Allowlist, entry); got != tc.want {
+						t.Errorf("Spec contains %s = %v, want %v", entry, got, tc.want)
+					}
+					if got, want := slices.Contains(hook, entry), tc.want && vendor == "claude-local"; got != want {
+						t.Errorf("hook contains %s = %v, want %v", entry, got, want)
+					}
+				}
+			})
+		}
+	}
+}
+
 // cloudLauncher installs a fake cloud claude that records its argv, waits for
 // the release file when one is named, then prints one result. It uses shell
 // builtins only, because PATH holds nothing but its directory.

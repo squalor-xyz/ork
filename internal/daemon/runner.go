@@ -59,6 +59,9 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	writeTMP := req.ReadOnly && req.Role == engine.RoleReviewer && req.TMPDir != ""
 	if writeTMP {
 		allowlist = append(slices.Clone(allowlist), engine.ReviewerTempSlicerWrites(req.TMPDir)...)
+		// The copy entry (S668, adj 726) lets a reviewer copy a worktree file
+		// into its temp dir for a revert probe.
+		allowlist = append(allowlist, engine.ReviewerTempCopies(req.Worktree, req.TMPDir)...)
 	}
 	addDir := ""
 	if req.Vendor == "claude-local" && req.ProgressFile != "" {

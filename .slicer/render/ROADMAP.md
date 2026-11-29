@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-698 items · — 34 · done 485 · retired 179
+698 items · — 33 · done 486 · retired 179
 
 ## v1.3
 
@@ -427,7 +427,7 @@ v1.2
 | 370 | [S665](slices/S665.md) | ui.md file-name rule conflicts with the CLI render file names now written straight into renders/ |  | 1 |  | discovered from S660 | done |
 | 371 | [S666](slices/S666.md) | substitute the absolute worktree path for DIR in Check lines before running them, so a spec placeholder does not fail a round |  | - |  | discovered from S648 | done |
 | 372 | [S667](slices/S667.md) | UI pass: give every vendor's UI role write access to the renders directory, so S660's render commands work for codex, grok and claude-local | S | - |  |  | done |
-| 373 | [S668](slices/S668.md) | allow cp from the worktree into the reviewer temp dir so a reviewer can overlay a product file for a revert probe |  | - |  | discovered from S489 | — |
+| 373 | [S668](slices/S668.md) | allow cp from the worktree into the reviewer temp dir so a reviewer can overlay a product file for a revert probe |  | - |  | discovered from S489 | done |
 | 374 | [S669](slices/S669.md) | Cover pipeline timeouts and a later stage that cannot start in `runSliceChecks` |  | 1 |  | discovered from S524 | — |
 | 375 | [S670](slices/S670.md) | UI pass for codex: probe a read-only worktree with the renders directory as the one writable root, then grant it | S | - |  |  | — |
 | 376 | [S671](slices/S671.md) | Allow the implementer sandbox to run the vendor CLI when the slice's step is a probe of that CLI, or have the spec check flag a probe step the role cannot run. |  | - |  | Folded into S670 (its implementer gets codex command forms for the probe); Jon chose 'Board lines; fold S671 into S670', session 8d711f67, 2026-11-29. · discovered from S667 | retired |
