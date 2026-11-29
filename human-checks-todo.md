@@ -408,3 +408,11 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 
 - [ ] [AFTER LAND] On a project whose slicer items carry release_target and wave, run ork wave start PROJECT --next. You should see the lowest unfinished wave of the first release target, only its items that fit one parallel set and the cap, a deferred: line for the rest, and the usual Start this wave? question.
 - [ ] [AFTER LAND] Open the Waves tab and run ork status on that project. You should see a dim Target column (v1.2 w2) on the Waves screen and a release target: v1.2, planned wave 2 line under each run. A project with only pass data shows the pass as the target and no wave.
+
+## S192 (run ork-20261129-193626-b857d664, 2026-11-29)
+
+- [ ] On a project that has ork projects set P --vendor-env codex:VENDOR_CODEX_NETWORK=1, run ork projects list --json, ork projects show P --json and ork projects set P --vendor-env codex:X=2 --json. You should see "VENDOR_CODEX_NETWORK": "***" (the mask text you chose) and no real value in any of them. ls -l ~/.config/ork/projects.json should show -rw-------.
+
+## S270 (run ork-20261129-193944-5b2280bf, 2026-11-29)
+
+- [ ] Open the TUI on a project without adj and switch to the Decisions view. The tab shows the project name and then the hint line. Press S, then i: the chooser offers adj-init.

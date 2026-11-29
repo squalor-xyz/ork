@@ -1,0 +1,39 @@
+{
+  "id": "S678",
+  "title": "When a slice's Files list an internal/cli output path, have the brief name the CLI render fixtures that show the changed lines, or flag that none exist",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #714 was decided to file it:\n\nProposal: When a slice's Files list an internal/cli output path, have the brief name the CLI render fixtures that show the changed lines, or flag that none exist\nRole: ui\nRun: ork-20261129-193626-b857d664\nProject: ork\nItem: S192\nEvidence: S192 changes the projects set text label and refusal wording, but no fixture in the CLI renders list shows either, so the card shows no changed line."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

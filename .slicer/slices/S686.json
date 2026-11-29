@@ -1,0 +1,39 @@
+{
+  "id": "S686",
+  "title": "add a TUI render fixture with a muted project that has no slicer, at a narrow size, so the cue is checked where the sidebar is tight",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #719 was decided to file it:\n\nProposal: add a TUI render fixture with a muted project that has no slicer, at a narrow size, so the cue is checked where the sidebar is tight\nRole: ui\nRun: ork-20261129-193628-00949d6d\nProject: ork\nItem: S234\nEvidence: bell-muted has only healthy projects; the cue drops below 48 columns, found only by tracing view.go:546-559 and :610"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

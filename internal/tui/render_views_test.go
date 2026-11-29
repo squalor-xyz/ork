@@ -65,6 +65,11 @@ func renderViews() []renderView {
 			h.deliver(press("v"))
 			return h.m
 		}},
+		{name: "decisions-no-adj", general: false, build: func(t *testing.T) *Model {
+			h := decisionsHarness(t)
+			h.send(press("3"))
+			return h.m
+		}},
 		{name: "pane-last-check", general: false, build: func(t *testing.T) *Model {
 			h := treeHarness(t, nil, liveDetailEngine)
 			h.m.byName["ork"].snap.EngineRuns[0].LastCheck = &source.EngineCheck{Round: 2, Command: "go vet ./... && go test ./...", OK: false}

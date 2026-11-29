@@ -64,6 +64,14 @@ func validateProjectExtras(p SetProjectParams) error {
 	return nil
 }
 
+// permissionError is the bad_params error for a role whose permission does not
+// resolve. It names the registry key, permissions.ROLE, the form
+// registry.ValidatePermissionEntry uses, so a --allow call reads as the
+// registry entry it would write (S192).
+func permissionError(role string, err error) error {
+	return &ipc.Error{Code: CodeBadParams, Message: "permissions." + role + ": " + err.Error()}
+}
+
 // withProjectExtras returns proj with the environment_lines, permissions,
 // implementer_preset, allow_add and vendor_env changes of p applied, in that
 // order (proj holds the check command the call saves), on copies: proj is not changed. Every role
@@ -101,7 +109,7 @@ func withProjectExtras(proj registry.Project, p SetProjectParams) (registry.Proj
 				continue
 			}
 			if _, err := engine.ResolvePermission(proj, role); err != nil {
-				return registry.Project{}, &ipc.Error{Code: CodeBadParams, Message: err.Error()}
+				return registry.Project{}, permissionError(role, err)
 			}
 		}
 	}
@@ -125,7 +133,7 @@ func withProjectExtras(proj registry.Project, p SetProjectParams) (registry.Proj
 				// No entry means the built-in default, which the owner then edits.
 				current, err := engine.ResolvePermission(proj, role)
 				if err != nil {
-					return registry.Project{}, &ipc.Error{Code: CodeBadParams, Message: err.Error()}
+					return registry.Project{}, permissionError(role, err)
 				}
 				if current.ReadOnly {
 					return registry.Project{}, &ipc.Error{Code: CodeBadParams, Message: "role implementer has the read-only preset, so allow_add cannot add to it (reset it with permissions, or replace the list)"}
@@ -141,7 +149,7 @@ func withProjectExtras(proj registry.Project, p SetProjectParams) (registry.Proj
 		}
 		for _, role := range slices.Sorted(maps.Keys(p.AllowAdd)) {
 			if _, err := engine.ResolvePermission(proj, role); err != nil {
-				return registry.Project{}, &ipc.Error{Code: CodeBadParams, Message: err.Error()}
+				return registry.Project{}, permissionError(role, err)
 			}
 		}
 	}

@@ -71,6 +71,11 @@ const gapPriority = 9
 const minBodyRoom = 8
 
 // runPane keeps its run target while snapshots reorder Overview rows.
+//
+// One mode's write to a field can change what another mode reads as its
+// starting value (S355). A new field must be added to paneFieldWriters in
+// panefields_test.go, and so must each new function that writes a field;
+// TestPaneFieldWritersAreListed fails until it is listed.
 type runPane struct {
 	landCheck                 engine.LandCheck
 	landSeq                   uint64

@@ -126,7 +126,7 @@ func (m *Model) decisions(w int) overviewView {
 	finish := func() overviewView { return out }
 
 	if !all && !m.projects[m.active].reg.Adj {
-		add("no adj in this project")
+		add("no adj in this project; press S, then i, to run adj init")
 		return finish()
 	}
 	nameW := 0

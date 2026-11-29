@@ -1,0 +1,39 @@
+{
+  "id": "S644",
+  "title": "in the Base overlays intro, say that an entry with \"reverted too\" reverts more than one file",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in run ork-20261127-183633-38ab, item S594. The Base overlays intro in the reviewer brief says each command runs a package's tests \"with only that file reverted\". That stopped being true once an entry could read \"(with `other.go` reverted too)\". Such an entry reverts the listed file and every file named in the parentheses, in one overlay (S634, adj 630; S594, adj 633). A reviewer who reads the intro alone would think every command reverts exactly one file.\n\nS645 asked the same thing and was merged into this slice (Jon, 2026-11-29, session 8d711f67). The fix is wording only: the intro says an entry marked \"reverted too\" reverts more than one file. No entry, overlay or command changes."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/baseoverlay.go:281`\n- `internal/engine/baseoverlay_test.go:665`\n- `internal/engine/baseoverlay_test.go:759`\n- `internal/engine/baseoverlay_test.go:907`\n- `docs/design.md:2239-2242`\n- `landed-changed/S644.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "All are in `internal/engine/baseoverlay_test.go`.\n- TestBaseOverlayIntroSaysRerevertedTooRevertsMoreThanOneFile (new): the intro of a section with a \"(with `internal/x/b.go` reverted too)\" entry contains the sentence naming \"reverted too\" and saying the entry reverts more than one file. It does not contain \"only that file reverted\". The setup is that of TestBaseOverlayRevertsANamedChangedFileToo (line 1293).\n- TestBaseOverlayBuildFailureReplacesCommand (line 651, updated): the intro must contain \"reverted to the base version\", \"reverted too\", \"-run NAME\" and \"one test per command\". It no longer expects \"only that file reverted\".\n- TestBaseOverlaySectionForChangedGoFile (line 875, updated): the same intro strings, plus \"never join test names in one `-run` pattern\". \"only that file reverted\" is dropped.\n- TestBaseOverlayAllTogetherWhenEverySingleFailFails (line 724, updated): the combined-only body still has no per-file intro. It must not contain \"Each command runs one package's tests\", and the old \"only that file reverted\" check is replaced by that string. It still has no pipe."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/engine/baseoverlay.go:281`, reword the intro string:\n   - Change \"with only that file reverted to the base version (the merge base with the main checkout's branch)\" to \"with that file reverted to the base version (the merge base with the main checkout's branch)\".\n   - After the sentence \"A test this slice added for that file should fail with the file reverted.\", add: `An entry marked \"(with ... reverted too)\" reverts more than one file: the listed file and each file named after \"with\", all together in one overlay.`\n   - Keep the rest as it is: the `-run NAME` advice, the one-test-per-command rule and \"A command changes nothing in the tree.\"\n   - Always write the sentence when the intro is written. Do not make it conditional.\n2. In `internal/engine/baseoverlay_test.go`, add TestBaseOverlayIntroSaysRerevertedTooRevertsMoreThanOneFile. Update the assertions at lines 665, 759 and 907 as listed under Failing tests.\n3. In `docs/design.md:2239-2242`, change \"with only that file reverted\" to \"with that file reverted\". Add one sentence saying the intro tells the reviewer that an entry marked \"reverted too\" reverts more than one file (S644).\n4. Run `slicer changelog add S644 --text \"...\"` to write `landed-changed/S644.md`: the Base overlays intro now says an entry marked \"reverted too\" reverts more than one file. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the intro no longer claims every command reverts only one file. It says an entry marked \"reverted too\" reverts the listed file and the files named in it. Entries, overlays and commands are unchanged.\n\n- `go test -run TestBaseOverlayIntroSaysRerevertedTooRevertsMoreThanOneFile ./internal/engine`\n- `go test -run TestBaseOverlayBuildFailureReplacesCommand ./internal/engine`\n- `go test -run TestBaseOverlaySectionForChangedGoFile ./internal/engine`\n- `go test -run TestBaseOverlayAllTogetherWhenEverySingleFileFails ./internal/engine`\n- `go test -run TestBaseOverlayRevertsANamedChangedFileToo ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

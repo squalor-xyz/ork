@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 677,
+  "next_id": 688,
   "preamble": "",
   "passes": [
     {
@@ -11039,7 +11039,7 @@
       "id": "S192",
       "title": "S174 later notes: vendor_env masking in --json, error wording, removed-vendor label",
       "short_title": "S174 later notes: vendor_env masking in --json, error wording, removed-vendor label",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -11070,6 +11070,34 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "c8e61e2b-d942-4af4-8188-3626ef4e673e",
+          "kind": "",
+          "text": "**2026-11-29** — Human checks at approval (S192):\n- later: On a project that has ork projects set P --vendor-env codex:VENDOR_CODEX_NETWORK=1, run ork projects list --json, ork projects show P --json and ork projects set P --vendor-env codex:X=2 --json. You should see \"VENDOR_CODEX_NETWORK\": \"***\" (the mask text you chose) and no real value in any of them. ls -l ~/.config/ork/projects.json should show -rw-------.",
+          "created_at": "2026-11-29T20:10:12Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "1c5d0c44-6a16-4d35-9bf7-7583708e3981",
+          "kind": "",
+          "text": "**2026-11-29** — S192 done: projects list/show/set --json keep vendor_env keys and mask every value as `***` (registry file keeps real values), projects.json is saved at mode 0600, projects set role refusals start with `permissions.ROLE: ` and an unknown role lists the valid roles, and an emptied vendor prints `vendor_env=VENDOR:(no keys)`; docs, help text and changelog entry updated; full suite, vet, gofmt, slicer check and adj lint are clean.",
+          "created_at": "2026-11-29T20:10:13Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -11089,7 +11117,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -14522,10 +14550,25 @@
       "id": "S253",
       "title": "S213 later notes: guard that the changelog section and tag message reach release-notes.md; gate stale after fixes",
       "short_title": "S213 later notes: guard that the changelog section and tag message reach release-notes.md; gate stale after fixes",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "8c40f741-1926-4ab0-b10b-57e8a9abc535",
+          "kind": "",
+          "text": "**2026-11-29** — S253 adds the `release_notes` guard and six mutation rows (all fail the guard, reformat variants pass), plus the changelog entry `landed-changed/S253.md`; `internal/release` tests, vet, gofmt and `slicer check` are green.",
+          "created_at": "2026-11-29T20:04:22Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -14543,7 +14586,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -15589,10 +15632,39 @@
       "id": "S270",
       "title": "Decisions tab: say how to set up adj when a project has none",
       "short_title": "No-adj hint",
-      "status": "open",
-      "has_slice": false,
+      "status": "done",
+      "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "f892092a-a52c-4871-8842-19f99620b947",
+          "kind": "",
+          "text": "**2026-11-29** — Human checks at approval (S270):\n- later: Open the TUI on a project without adj and switch to the Decisions view. The tab shows the project name and then the hint line. Press S, then i: the chooser offers adj-init.",
+          "created_at": "2026-11-29T20:11:20Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "67fdf372-9433-4535-a29f-90f84e67584e",
+          "kind": "",
+          "text": "**2026-11-29** — The Decisions tab for a project without adj reads `no adj in this project; press S, then i, to run adj init`; the answer pane keeps its short form; tests, goldens, docs and the full suite pass.",
+          "created_at": "2026-11-29T20:11:20Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -15610,7 +15682,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -18934,10 +19006,25 @@
       "id": "S324",
       "title": "Spec check: skip a missing local launcher in the spec-check chain",
       "short_title": "Spec check: skip a missing local launcher in the spec-check chain",
-      "status": "open",
-      "has_slice": false,
+      "status": "done",
+      "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "0b319baf-493e-4b6b-9b5c-c0797080ea2e",
+          "kind": "",
+          "text": "**2026-11-29** — The spec-check chain (`specChain`) now skips a row whose local launcher is not on PATH, and refuses with the PATH reason only when no row is left; three new tests plus the local-first fallback test pass and the full suite is green.",
+          "created_at": "2026-11-29T20:08:12Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -18955,7 +19042,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -28212,10 +28299,25 @@
       "id": "S515",
       "title": "flag when a pane field that one mode overwrites is read as a default by another mode",
       "short_title": "flag when a pane field that one mode overwrites is read as a default by another mode",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "d414e5d3-13c5-40a0-bd17-7254c665ca37",
+          "kind": "",
+          "text": "**2026-11-29** — A new test, TestPaneFieldWritersAreListed, parses internal/tui and fails when a function writes a runPane field without being listed in paneFieldWriters (or a listed writer is gone or a field is unlisted); adding m.pane.adj = false to a second function fails it and names adj and that function, and reverting passes.",
+          "created_at": "2026-11-29T20:50:56Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -28233,7 +28335,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -34861,10 +34963,39 @@
       "id": "S644",
       "title": "in the Base overlays intro, say that an entry with \"reverted too\" reverts more than one file",
       "short_title": "in the Base overlays intro, say that an entry with \"reverted too\" reverts more than one file",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1b18979f-c119-48eb-845c-c29bea0b2ba3",
+          "kind": "",
+          "text": "**2026-11-29** — Merged S645 into this slice (Jon, 2026-11-29, interactive question (session 8d711f67): apply all). S645 asked: in the Base overlays intro, say that an entry marked \"reverted too\" reverts more than one file",
+          "created_at": "2026-11-29T20:19:02Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b1773e0d-f0c8-4693-bad5-f2d7418b3aec",
+          "kind": "",
+          "text": "**2026-11-29** — The Base overlays intro now drops \"only\" and says an entry marked \"reverted too\" reverts the listed file and each file named after \"with\", all in one overlay; design.md and the changelog entry match; go test ./..., go vet, gofmt, slicer check and adj lint pass.",
+          "created_at": "2026-11-29T20:49:34Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -34882,14 +35013,14 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S645",
       "title": "in the Base overlays intro, say that an entry marked \"reverted too\" reverts more than one file",
       "short_title": "in the Base overlays intro, say that an entry marked \"reverted too\" reverts more than one file",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -34921,7 +35052,7 @@
         "key": "tool-feedback-ork-a3205d96",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S644; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -35134,7 +35265,36 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "20046714-982f-4459-a1f6-04f93ef21ef3",
+          "kind": "",
+          "text": "**2026-11-29** — Merged S662 into this slice (Jon, 2026-11-29, interactive question (session 8d711f67): apply all). S662 asked: allow read-only rg with literal absolute paths for reviewer roles, or say in the brief that the Grep tool is the way to search",
+          "created_at": "2026-11-29T20:19:03Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "6eab737d-496b-4ce6-a10b-af7eee368c45",
+          "kind": "",
+          "text": "**2026-11-29** — Merged S677 into this slice (Jon, 2026-11-29, interactive question (session 8d711f67): apply all). S677 asked: say in the reviewer brief that git grep is denied and the Grep tool is the way to search",
+          "created_at": "2026-11-29T20:19:04Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -35244,7 +35404,7 @@
       "id": "S653",
       "title": "Make the run-id suffix longer, or retry on a directory collision, so a wave of runs started in one second cannot collide",
       "short_title": "Make the run-id suffix longer, or retry on a directory collision, so a wave of runs started in one second cannot collide",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -35261,7 +35421,7 @@
         "key": "tool-feedback-ork-860cbbca",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "covered by S654 (8-hex run-id suffix plus retry on collision, landed); Jon, 2026-11-29, interactive question (session 8d711f67): apply all",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -35332,7 +35492,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ed9b759a-fb80-4280-93ca-3e694a1a7981",
+          "kind": "",
+          "text": "**2026-11-29** — Merged S656 into this slice (Jon, 2026-11-29, interactive question (session 8d711f67): apply all). S656 asked: When a fix round's failing check output matches the previous round's byte for byte, rerun the check before starting another implementer round",
+          "created_at": "2026-11-29T20:19:02Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -35357,7 +35532,7 @@
       "id": "S656",
       "title": "When a fix round's failing check output matches the previous round's byte for byte, rerun the check before starting another implementer round",
       "short_title": "When a fix round's failing check output matches the previous round's byte for byte, rerun the check before starting another implementer round",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -35389,7 +35564,7 @@
         "key": "tool-feedback-ork-b16958bc",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S655; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -35459,7 +35634,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "83fcdc1d-0909-44b3-98af-72e00419105a",
+          "kind": "",
+          "text": "**2026-11-29** — Merged S661 into this slice (Jon, 2026-11-29, interactive question (session 8d711f67): apply all). S661 asked: in Base overlays, mention an importer that covers a new exported symbol, so \"no test covers it\" on the defining package is not misread",
+          "created_at": "2026-11-29T20:19:03Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -35555,7 +35745,7 @@
       "id": "S661",
       "title": "in Base overlays, mention an importer that covers a new exported symbol, so \"no test covers it\" on the defining package is not misread",
       "short_title": "in Base overlays, mention an importer that covers a new exported symbol, so \"no test covers it\" on the defining package is not misread",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -35587,7 +35777,7 @@
         "key": "tool-feedback-ork-98b7832f",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S659; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -35598,7 +35788,7 @@
       "id": "S662",
       "title": "allow read-only rg with literal absolute paths for reviewer roles, or say in the brief that the Grep tool is the way to search",
       "short_title": "allow read-only rg with literal absolute paths for reviewer roles, or say in the brief that the Grep tool is the way to search",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -35630,7 +35820,7 @@
         "key": "tool-feedback-ork-4a1d3d19",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S650; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -36164,6 +36354,329 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-788324a8",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S677",
+      "title": "say in the reviewer brief that git grep is denied and the Grep tool is the way to search",
+      "short_title": "say in the reviewer brief that git grep is denied and the Grep tool is the way to search",
+      "status": "retired",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "9799879f-73c1-4fd4-997f-4009fa40b9c4",
+          "kind": "",
+          "text": "**2026-11-29** — possible duplicate of S650",
+          "created_at": "2026-11-29T19:55:54Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S192",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-58a19c3e",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "duplicate of S650; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all)",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S678",
+      "title": "When a slice's Files list an internal/cli output path, have the brief name the CLI render fixtures that show the changed lines, or flag that none exist",
+      "short_title": "When a slice's Files list an internal/cli output path, have the brief name the CLI render fixtures that show the changed lines, or flag that none exist",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S192",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-b7eddb98",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S679",
+      "title": "Mask vendor_env in the `snapshot` wire result too",
+      "short_title": "Mask vendor_env in the `snapshot` wire result too",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S192",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261129-193626-b857d664-later-3",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S680",
+      "title": "The read-only refusal still says \"the registry gives it an allowlist\" for an `--allow` call.",
+      "short_title": "The read-only refusal still says \"the registry gives it an allowlist\" for an `--allow` call.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S192",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261129-193626-b857d664-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S681",
+      "title": "Add CLI render fixtures for the `(no keys)` label and the `permissions.ROLE:` refusal.",
+      "short_title": "Add CLI render fixtures for the `(no keys)` label and the `permissions.ROLE:` refusal.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S192",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261129-193626-b857d664-later-2",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S682",
+      "title": "in Base overlays, mark a new test that passes on base by design (a guard against over-skipping) so the reviewer does not have to work out why it stays green",
+      "short_title": "in Base overlays, mark a new test that passes on base by design (a guard against over-skipping) so the reviewer does not have to work out why it stays green",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S324",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-122c59ef",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S683",
+      "title": "Spec check: name missing launchers in the out-vendor refusal when both left rows out",
+      "short_title": "Spec check: name missing launchers in the out-vendor refusal when both left rows out",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S324",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261129-193945-1e167ce1-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S684",
+      "title": "adj: let a worktree role read records decided on main after the worktree branched",
+      "short_title": "adj: let a worktree role read records decided on main after the worktree branched",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S252",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-adj-98497062",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S685",
+      "title": "add a TUI render fixture for an open run pane paused on a landing conflict, so pane-wrap changes reach the approval card",
+      "short_title": "add a TUI render fixture for an open run pane paused on a landing conflict, so pane-wrap changes reach the approval card",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S252",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-b075183f",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S686",
+      "title": "add a TUI render fixture with a muted project that has no slicer, at a narrow size, so the cue is checked where the sidebar is tight",
+      "short_title": "add a TUI render fixture with a muted project that has no slicer, at a narrow size, so the cue is checked where the sidebar is tight",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S234",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-4957bab8",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S687",
+      "title": "Note in Base overlays that a test which lists the package directory with os.ReadDir does not see an overlay file, so a probe must swap the parsed source instead",
+      "short_title": "Note in Base overlays that a test which lists the package directory with os.ReadDir does not see an overlay file, so a probe must swap the parsed source instead",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S515",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-265a20a0",
         "pass": "v1.2",
         "group": "",
         "reason": "",

@@ -1,6 +1,6 @@
 {
-  "id": "S644",
-  "title": "in the Base overlays intro, say that an entry with \"reverted too\" reverts more than one file",
+  "id": "S677",
+  "title": "say in the reviewer brief that git grep is denied and the Grep tool is the way to search",
   "lead": [],
   "depends_note": null,
   "findings_note": "",
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261127-183633-38ab, project ork, item S594:\n\nin the Base overlays intro, say that an entry with \"reverted too\" reverts more than one file\n\nEvidence: the intro says \"with only that file reverted\", which no longer holds for closure entries after S594"
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261129-193626-b857d664, project ork, item S192:\n\nsay in the reviewer brief that git grep is denied and the Grep tool is the way to search\n\nEvidence: git -C ... grep was auto-denied; the brief says only that git grep is not on the read-only list"
     },
     {
       "heading": "Files",

@@ -79,8 +79,9 @@ func TestProjectsShowGathersEveryPart(t *testing.T) {
 	raw := showRaw(t, d, "p")
 	got := decodeShow(t, raw)
 
-	if !reflect.DeepEqual(got.Project, proj) {
-		t.Errorf("project %+v, want the registry entry %+v", got.Project, proj)
+	// The entry with vendor_env masked (S192, adj 701).
+	if want := proj.WithMaskedVendorEnv(); !reflect.DeepEqual(got.Project, want) {
+		t.Errorf("project %+v, want the masked registry entry %+v", got.Project, want)
 	}
 	if got.Global.GlobalCap != 3 || got.Global.EffectiveGlobalCap != 3 || got.Global.Owner != "jon" || !got.Global.FileAnswers {
 		t.Errorf("global %+v, want settings.get's result", got.Global)
@@ -107,8 +108,8 @@ func TestProjectsShowGathersEveryPart(t *testing.T) {
 	if !got.Adj.Enabled || got.Adj.ConfigFile {
 		t.Errorf("adj %+v, want enabled from the registry and no config file", got.Adj)
 	}
-	// --json prints vendor_env as projects list --json does (owner, 2026-11-16).
-	if got.Project.VendorEnv["claude"]["K"] != "secret-value" {
+	// --json keeps the keys and masks the values (adj 701).
+	if got.Project.VendorEnv["claude"]["K"] != registry.MaskedValue {
 		t.Errorf("vendor_env %+v", got.Project.VendorEnv)
 	}
 	// Keys come in the order of the slice's result shape.
@@ -122,6 +123,37 @@ func TestProjectsShowGathersEveryPart(t *testing.T) {
 	}
 	if !strings.Contains(string(raw), `"errors":[]`) {
 		t.Errorf("the wire carries no empty errors list: %s", raw)
+	}
+}
+
+func TestProjectsShowMasksVendorEnv(t *testing.T) {
+	proj := registry.Project{
+		Name: "p", Path: waveRoot, Adj: true,
+		VendorEnv: map[string]map[string]string{"claude": {"K": "s3cr3t", "L": "other-secret"}, "codex": {"M": "third"}},
+	}
+	d, reg := showDaemon(t, proj, nil,
+		configRoute(waveRoot, showConfig, 0), matrixRouteAt(waveRoot, matrixShow(t), 0))
+	raw := showRaw(t, d, "p")
+	for _, value := range []string{"s3cr3t", "other-secret", "third"} {
+		if strings.Contains(string(raw), value) {
+			t.Errorf("projects.show holds the value %q:\n%s", value, raw)
+		}
+	}
+	got := decodeShow(t, raw)
+	want := map[string]map[string]string{
+		"claude": {"K": registry.MaskedValue, "L": registry.MaskedValue},
+		"codex":  {"M": registry.MaskedValue},
+	}
+	if !reflect.DeepEqual(got.Project.VendorEnv, want) {
+		t.Errorf("project.vendor_env = %+v, want %+v", got.Project.VendorEnv, want)
+	}
+	// The matrix and the adj flag still come from the unmasked project.
+	if !got.Adj.Enabled || got.Slicer.Matrix == nil || len(got.Slicer.Matrix.Rows) == 0 {
+		t.Errorf("adj %+v, matrix %+v", got.Adj, got.Slicer.Matrix)
+	}
+	file, err := os.ReadFile(reg)
+	if err != nil || !strings.Contains(string(file), "s3cr3t") {
+		t.Errorf("the registry file lost the value: %v", err)
 	}
 }
 

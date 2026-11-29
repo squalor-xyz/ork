@@ -143,11 +143,11 @@ ork (TUI)  ork status --json (CLI)
   | `subscribe` | `{"focus":[names]}` | none; the connection gets notices (below) and the named projects become visible |
   | `run.landcheck` (*proposed*, S217) | `{"run"}` | `{"base"?,"blockers"?,"reason"?,"error"?}`; current advisory landing check; absent fields are empty |
   | `refresh` | `{"project"}` | none; reads every part of the project now and returns once they are read |
-  | `projects.list` | none | `{"projects":[...]}`; an empty registry is valid |
-  | `projects.show` (*proposed*, S247) | `{"name"}` | `{"project","global","slicer":{"config","matrix","errors"},"adj"}`, in that key order, every part present: `project` is the registry entry as `projects.list` returns it (`vendor_env` values included, until S192 decides the masking, owner 2026-11-16); `global` is the `settings.get` result; `slicer.config` is the object `slicer config --json` prints, unchanged; `slicer.matrix` is `{"rows":[...as roles.matrix...],"rules":[...],"revision"?}` from `slicer relay-roles show --json`, with `revision` copied when slicer prints one and omitted otherwise; a part slicer could not read is `null` and `slicer.errors` holds `{"part":"config"\|"matrix","code","message"}` with slicer's own code and message (a project without `.slicer/` has both null), and the call still succeeds; `adj` is `{"enabled","config_file"}`: `enabled` is the registry flag and `config_file` is true when `.adjudicate.json` is a regular file (a stat; ork does not read it); a blank name is `bad_params` and an unknown project `not_found`, with no slicer call; read-only, nothing is written and no lock is held beyond the registry read; slicer runs on each call |
+  | `projects.list` | none | `{"projects":[...]}`; an empty registry is valid; each project's `vendor_env` keeps its vendors and keys and masks every value as `***` (S192, adj 701) |
+  | `projects.show` (*proposed*, S247) | `{"name"}` | `{"project","global","slicer":{"config","matrix","errors"},"adj"}`, in that key order, every part present: `project` is the registry entry as `projects.list` returns it (`vendor_env` keeps its keys and masks every value as `***`; S192, adj 701); `global` is the `settings.get` result; `slicer.config` is the object `slicer config --json` prints, unchanged; `slicer.matrix` is `{"rows":[...as roles.matrix...],"rules":[...],"revision"?}` from `slicer relay-roles show --json`, with `revision` copied when slicer prints one and omitted otherwise; a part slicer could not read is `null` and `slicer.errors` holds `{"part":"config"\|"matrix","code","message"}` with slicer's own code and message (a project without `.slicer/` has both null), and the call still succeeds; `adj` is `{"enabled","config_file"}`: `enabled` is the registry flag and `config_file` is true when `.adjudicate.json` is a regular file (a stat; ork does not read it); a blank name is `bad_params` and an unknown project `not_found`, with no slicer call; read-only, nothing is written and no lock is held beyond the registry read; slicer runs on each call |
   | `projects.add` | `{"path","name"?}` | the added project; the first add creates the registry |
   | `projects.rm` | `{"name"}` | none; *proposed* `project_busy` refuses unfinished runs |
-  | `projects.set` (*proposed*, S161) | `{"name", ...}` plus at least one of `push`, `bell` (a boolean, S224, *proposed*), `ui_doc`, `ui_pass_skills` (a list, S209), `spec_check_rows` (a list, S258), `ui_pass_rows` (a list, S344), `worktree_pattern`, `branch_pattern`, `check_command`, `check_minutes`, `cap`, `budget_minutes`, `budget_tokens` and, from S174, `environment_lines` (a list), `permissions` (`{ROLE: "read-only" or [patterns] or null}`) and `vendor_env` (`{VENDOR: {KEY: "value" or null}}`), and, from S265 (*proposed*), `implementer_preset` (`go` or `python`) and `allow_add` (`{ROLE: [patterns]}`), and `dry_run` (a boolean, S248, *proposed*), which the field check ignores | `SetProjectResult` (`{project,added?,already_listed?}`, S307, adj 512), with pattern lists grouped by role; with `dry_run` the project as it would be saved, without saving it, every check of a real call running; otherwise the project as saved; an omitted field keeps its value, `""` or 0 clears one, `[]` clears `ui_pass_skills`, `spec_check_rows` or `ui_pass_rows`; `null` removes one role or one vendor key, and the other roles and keys stay; `allow_add` appends the patterns not yet in the role's list (from the built-in default when the role has no entry) and `implementer_preset` sets the implementer's list first, so `allow_add` in the same call follows it; `bad_params` for an unknown field, no field, an invalid value, an unknown preset, or `permissions` naming a role that `allow_add` or `implementer_preset` names; `not_found`; `project_busy` while a run is unfinished and the call sets a field other than `cap`, `bell`, `budget_minutes`, `budget_tokens`, `worktree_pattern` or `branch_pattern` (S265, S224, *proposed*; the message names the refused fields as command line flags, for example `--push`); a call that sets `cap` also starts the queued runs that now fit, as `settings.set` does |
+  | `projects.set` (*proposed*, S161) | `{"name", ...}` plus at least one of `push`, `bell` (a boolean, S224, *proposed*), `ui_doc`, `ui_pass_skills` (a list, S209), `spec_check_rows` (a list, S258), `ui_pass_rows` (a list, S344), `worktree_pattern`, `branch_pattern`, `check_command`, `check_minutes`, `cap`, `budget_minutes`, `budget_tokens` and, from S174, `environment_lines` (a list), `permissions` (`{ROLE: "read-only" or [patterns] or null}`) and `vendor_env` (`{VENDOR: {KEY: "value" or null}}`), and, from S265 (*proposed*), `implementer_preset` (`go` or `python`) and `allow_add` (`{ROLE: [patterns]}`), and `dry_run` (a boolean, S248, *proposed*), which the field check ignores | `SetProjectResult` (`{project,added?,already_listed?}`, S307, adj 512), with pattern lists grouped by role; with `dry_run` the project as it would be saved, without saving it, every check of a real call running; otherwise the project as saved; in both the project's `vendor_env` masks every value as `***` and the saved registry keeps the real values (S192, adj 701); an omitted field keeps its value, `""` or 0 clears one, `[]` clears `ui_pass_skills`, `spec_check_rows` or `ui_pass_rows`; `null` removes one role or one vendor key, and the other roles and keys stay; `allow_add` appends the patterns not yet in the role's list (from the built-in default when the role has no entry) and `implementer_preset` sets the implementer's list first, so `allow_add` in the same call follows it; `bad_params` for an unknown field, no field, an invalid value, an unknown preset, or `permissions` naming a role that `allow_add` or `implementer_preset` names (a refusal about a role starts with `permissions.ROLE: `, and an unknown role lists the valid roles; S192); `not_found`; `project_busy` while a run is unfinished and the call sets a field other than `cap`, `bell`, `budget_minutes`, `budget_tokens`, `worktree_pattern` or `branch_pattern` (S265, S224, *proposed*; the message names the refused fields as command line flags, for example `--push`); a call that sets `cap` also starts the queued runs that now fit, as `settings.set` does |
   | `project.setup` (*proposed*, S249) | `{"project","step","preview"?}` | `{"command","done","adj"?}`; steps `slicer-init`, `relay-roles-init`, `adj-init`, `adj-off`; previews run nothing; adj steps return the current registry flag and refuse writes while runs are unfinished (`project_busy`); tool errors retain their code and message |
   | `settings.get` (*proposed*, S174) | none | `{"global_cap","daemon_idle_minutes","effective_global_cap","effective_daemon_idle_minutes","owner"?,"file_answers"}`; the first two are the stored values (0 is unset); from S314 (*proposed*) `owner` is the stored name (absent when unset) and `file_answers` is true unless the registry turns it off |
   | `settings.set` (*proposed*, S174) | `{"global_cap"?,"daemon_idle_minutes"?,"owner"?,"file_answers"?}`, at least one | the same shape as `settings.get`; 0 clears one, `""` clears `owner` and `true` clears `file_answers` (on is the default and is not written); `bad_params` for no field, a negative number or an owner that is not one line; not refused while runs are unfinished; a raised `global_cap` starts the queued runs that now fit |
@@ -907,7 +907,8 @@ slice.
     (a run's approval card with three human checks) and `approval-render` (the
     card's render viewer on its first render). Name `waves-target` (the Waves
     screen with release targets and planned waves), `pane-last-check` (S325,
-    *proposed*; a run pane with its last check line) or `bell-muted` (S234,
+    *proposed*; a run pane with its last check line), `decisions-no-adj`
+    (S270; the Decisions tab of a project without adj) or `bell-muted` (S234,
     *proposed*; the sidebar cue of a project with bell off) to render a
     non-default fixture. An unknown name fails with
     `no render fixture` and the list. `-render-size WxH[,WxH...]` adds
@@ -2239,7 +2240,9 @@ The reviewer is not told to run the suite.
     For each remaining file, the section names
     one plain `go -C WORKTREE test -overlay TMPDIR/overlay-N.json -count=1
     ./DIR` command, so a read-only reviewer can run the package's tests with
-    only that file reverted and see a test the slice added fail. ork also runs
+    that file reverted and see a test the slice added fail. The intro tells
+    the reviewer that an entry marked "reverted too" reverts more than one
+    file (S644). ork also runs
     each of these single-file test commands, except those reverting test files,
     sequentially with a two-minute
     timeout (S622, adj 618, adj 622). An exit-zero run adds "Passes in full
@@ -2807,7 +2810,9 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   `claude-local`, `codex-local` and `grok-local` select the existing adapters
   with those exact binary and vendor names. A missing launcher on PATH is
   skipped in a recommended or an explicit run chain, with its name in the
-  plan's note.
+  plan's note. The spec check skips a spec check row whose launcher is
+  missing the same way (S324), with no note when another row remains (adj
+  713); when no row is left it refuses, naming each missing launcher.
   The launcher inherits the daemon environment. Cloud `vendor_env` entries
   do not apply to a local twin; ork sets no local endpoint or credentials.
   Model, effort and resume arguments follow the existing adapter rules.
@@ -4341,16 +4346,18 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   and exits 0. Project commands (`run`, `wave suggest`, `wave start`, and
   `status --project`) report that guide as an error and exit 1. JSON status
   keeps an empty projects array; JSON project errors use the usual error object.
-- `projects list`: `{"projects":[...]}`, each as in `projects.json`.
+- `projects list`: `{"projects":[...]}`, each as in `projects.json`, except
+  that `vendor_env` keeps its keys and prints every value as `***` (S192,
+  adj 701).
   *Proposed (S241):* text columns are name, path, then space-joined `adj`,
   `push`, `ui-pass-skills=a,b`, only when set, in that order. With none set,
   the third column is `-`. `notify_command=CMD` still follows when set.
   The notification cell is cleaned to one line without terminal controls.
 - `projects show NAME` (S247, *proposed*): every setting of one project, from
   every tool that owns one, in one read through `projects.show`. `--json`
-  prints the wire result unchanged, `vendor_env` values included as
-  `projects list --json` prints them (owner 2026-11-16; S192 changes
-  `projects list`, `projects set` and `projects show` together). Text has one
+  prints the wire result unchanged, with `vendor_env` keys kept and every
+  value masked as `***`, as `projects list --json` prints them (S192, adj
+  701). Text has one
   block per owner, in this order, with a blank line between blocks and no
   indent: `ork (projects.json)`, `ork (global)`, `slicer config`,
   `slicer relay-roles` and `adj`. A line is `KEY  VALUE`; an empty string or
@@ -4559,10 +4566,13 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   usage error (exit 2) before the daemon starts, and a usage error never
   quotes a `--vendor-env` value. The text line names the fields and counts
   (`environment_lines=2 lines`, `permissions=implementer:2 patterns;
-  reviewer:read-only`, `vendor_env=codex:A,B`, with `unset` or `default` for
-  a removal) and never prints a `vendor_env` value; `--json` prints the
-  project as the registry holds it, as `projects list --json` does, so it
-  includes the `vendor_env` values. `--push` takes `on` or `off`. `--bell`
+  reviewer:read-only`, `vendor_env=codex:A,B`, with `default` for a removed
+  role and `codex:(no keys)` for a vendor left with no keys) and never prints
+  a `vendor_env` value; `--json` prints the saved project with `vendor_env`
+  keys kept and every value masked as `***` (S192, adj 701; the registry
+  file keeps the real values and is written at mode 0600). A refusal about a
+  role starts with `permissions.ROLE: `, and an unknown role lists the valid
+  roles. `--push` takes `on` or `off`. `--bell`
   (*proposed*, S224) takes `on` or `off` too and sets the registry field `bell`
   (`bell` on the wire, a boolean): `on` stores `true`, `off` stores `false`,
   and the text line says `bell=on` or `bell=off`. The TUI reads the setting at
