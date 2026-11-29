@@ -8008,3 +8008,5 @@
 {"when": "2026-11-29T21:55:49Z", "item": "S693", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
 {"when": "2026-11-29T21:59:22Z", "item": "S694", "action": "add", "from": "", "to": "open", "note": "adj: make `adj decide` refuse a second decided record on a key, or have `adj lint` conflicts block at record time"}
 {"when": "2026-11-29T21:59:23Z", "item": "S694", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T22:03:03Z", "item": "S695", "action": "add", "from": "", "to": "open", "note": "When an owner answer says main is fixed, merge main into the run's branch before re-running its checks"}
+{"when": "2026-11-29T22:03:03Z", "item": "S695", "action": "note", "from": "", "to": "", "note": "2026-11-29: a duplicate adj key on main (675/720) was fixed ", "by": "Jon Robbins"}
