@@ -1,0 +1,39 @@
+{
+  "id": "S675",
+  "title": "list ownerMarks-style test helpers the slice adds in Base overlays so a probe can reuse them without reading the diff",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #698 was decided to file it:\n\nProposal: list ownerMarks-style test helpers the slice adds in Base overlays so a probe can reuse them without reading the diff\nRole: reviewer\nRun: ork-20261129-172235-f1a547d1\nProject: ork\nItem: S322\nEvidence: my probe reused vendorModel and ownerMarks from vendors_test.go:24,135"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
