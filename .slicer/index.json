@@ -35488,7 +35488,7 @@
       "id": "S655",
       "title": "When a fix round's check output is byte-identical to the previous round's, flag it as a possible replay and rerun the check before spawning another implementer",
       "short_title": "When a fix round's check output is byte-identical to the previous round's, flag it as a possible replay and rerun the check before spawning another implementer",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -35498,6 +35498,20 @@
           "text": "**2026-11-29** — Merged S656 into this slice (Jon, 2026-11-29, interactive question (session 8d711f67): apply all). S656 asked: When a fix round's failing check output matches the previous round's byte for byte, rerun the check before starting another implementer round",
           "created_at": "2026-11-29T20:19:02Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "32354657-59bd-45db-aa35-acf1031d8ed1",
+          "kind": "",
+          "text": "**2026-11-29** — A red round check whose log is byte-identical to the previous round's, with the tree changed, is rerun once (checks-replay-N.log) before the next implementer; a green rerun continues, a red rerun feeds the fix round, and a rerun that repeats the previous log opens the \"Checks failed\" brief section with a possible-replay notice (adj 718).",
+          "created_at": "2026-11-29T21:00:46Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -35524,7 +35538,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

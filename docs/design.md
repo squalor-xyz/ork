@@ -778,6 +778,17 @@ slice.
   `FAIL` lines, a panic, a data race report and build errors), then the end
   of the log (30 KB) as before. Output that is not Go test output shows only
   the end of the log, as before. The landing re-check follows the same rule.
+
+  *Proposed (S655, adj 718):* a red round check whose whole log is byte-identical
+  to the previous round's, with the worktree changed, is run once more
+  (`checks-replay-<round>.log`, with the S239 rerun of a red run) before the next
+  implementer starts, because a real run would almost never print the same text
+  twice. A green rerun lets the round go on. A red rerun with new output is the
+  fix round's feedback. A red rerun that repeats the previous round's log again
+  still starts the fix round, and the brief's "Checks failed" section opens with
+  a notice that the output may be a replay and tells the implementer to run the
+  failing test itself and say in its report what it saw.
+
   *Proposed (S279, adj #178, `checks.outside-problems`):* a red `slicer check`
   does not make a round check red when the branch is behind its base branch
   (the base is not an ancestor of the worktree's HEAD) and every problem names

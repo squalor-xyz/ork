@@ -161,7 +161,12 @@ func (e *Engine) feedbackSection(fb *runrec.Feedback) BriefSection {
 	}
 	switch fb.Kind {
 	case "checks":
-		return BriefSection{Title: "Checks failed", Body: "The project checks are red. Fix the failures below. No review was spent on this diff.\n\n" + checkFailureBody(body, e.checkCommandFor(fb.File), e.checkAttempts(fb.File))}
+		notice := ""
+		if repeatedReplay(e.run.Snapshot(), fb.File) {
+			// S655, adj 718 (checks.replay-output, flag-in-brief).
+			notice = "Possible replay: this output is byte-identical to the previous round's, and ork ran the check again once before sending this round and got it again. It may be a replayed result and not a failure of your change. Run the failing test yourself and say in your report what you saw.\n\n"
+		}
+		return BriefSection{Title: "Checks failed", Body: notice + "The project checks are red. Fix the failures below. No review was spent on this diff.\n\n" + checkFailureBody(body, e.checkCommandFor(fb.File), e.checkAttempts(fb.File))}
 	case "findings":
 		if strings.HasPrefix(fb.File, "findings-") {
 			return BriefSection{Title: "Review findings", Body: "The reports below hold findings: the reviewer's, the UI pass's, or both. Apply only the findings in them; owner and later findings go to the owner, not to you. The UI pass gives suggested design edits for the screens this slice changes. If a finding is wrong, say so in your report with your evidence.\n\n" + body}
@@ -188,7 +193,6 @@ func (e *Engine) roundLimit(rec runrec.Record) int {
 // Missing fingerprints from older run records cannot prove no progress.
 func noProgress(rec runrec.Record) bool {
 	var trees [2]string
-	var logs [2]string
 	for i := len(rec.Roles) - 1; i >= 0; i-- {
 		r := rec.Roles[i]
 		d := rec.Round - r.Round
@@ -196,6 +200,14 @@ func noProgress(rec runrec.Record) bool {
 			trees[d] = r.TreeSHA256
 		}
 	}
+	return trees[0] != "" && trees[0] == trees[1] && sameCheckLog(rec)
+}
+
+// sameCheckLog says the newest round check log (checks-N.log) hashes the same
+// as the previous round's (S655). Both hashes must be present. Replay reruns
+// (checks-replay-N.log), the full check and other rows are not read.
+func sameCheckLog(rec runrec.Record) bool {
+	var logs [2]string
 	for i := len(rec.Checks) - 1; i >= 0; i-- {
 		c := rec.Checks[i]
 		d := rec.Round - c.Round
@@ -203,7 +215,33 @@ func noProgress(rec runrec.Record) bool {
 			logs[d] = c.LogSHA256
 		}
 	}
-	return trees[0] != "" && trees[0] == trees[1] && logs[0] != "" && logs[0] == logs[1]
+	return logs[0] != "" && logs[0] == logs[1]
+}
+
+// replayPrefix names the log of the replay rerun: checks-replay-ROUND.log.
+const replayPrefix = "checks-replay"
+
+// repeatedReplay says the replay rerun that wrote log (checks-replay-N.log)
+// is byte-identical to round N-1's check log (S655, adj 718). The rows say so;
+// the feedback record carries no flag of its own.
+func repeatedReplay(rec runrec.Record, log string) bool {
+	var round int
+	var hash string
+	for _, c := range rec.Checks {
+		if c.Log == log {
+			round, hash = c.Round, c.LogSHA256
+		}
+	}
+	if round < 2 || hash == "" || log != fmt.Sprintf("%s-%d.log", replayPrefix, round) {
+		return false
+	}
+	prev := fmt.Sprintf("checks-%d.log", round-1)
+	for i := len(rec.Checks) - 1; i >= 0; i-- {
+		if c := rec.Checks[i]; c.Log == prev {
+			return c.LogSHA256 == hash
+		}
+	}
+	return false
 }
 
 // bumpRound preserves feedback at a pause, before the next round starts.
@@ -349,6 +387,18 @@ func (e *Engine) checks(ctx context.Context) error {
 	run, paused, err := e.runChecks(ctx, rec, runrec.StateChecks, "checks", e.roundCommand())
 	if paused || err != nil {
 		return err
+	}
+	if !run.ok {
+		// S655: the tree changed but the whole log is byte-identical to the
+		// previous round's, which a real run would almost never print again. The
+		// check runs once more before another implementer round is spent on it.
+		// An unchanged tree with the same log pauses at once, in bumpRound.
+		if now := e.run.Snapshot(); !noProgress(now) && sameCheckLog(now) {
+			run, paused, err = e.runChecks(ctx, rec, runrec.StateChecks, replayPrefix, e.roundCommand())
+			if paused || err != nil {
+				return err
+			}
+		}
 	}
 	if !run.ok {
 		return e.bumpRound(ctx, runrec.Feedback{Kind: "checks", File: run.log}, run.failure)

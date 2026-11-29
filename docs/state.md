@@ -641,6 +641,15 @@ failed)`, the second run, and the `slicer check --json` output. A run's output
 longer than 30 KB keeps its last 30 KB, with the failing tests of the cut part
 ahead of them. A log of two runs can be longer than the 64 KiB that `ork show
 RUN NAME` prints, which then cuts it at a line end; read the file for the rest.
+
+*Proposed (S655):* a red round check whose log hash equals the previous round's,
+with the tree changed, adds one more row for the same round, with log
+`checks-replay-ROUND.log`, from running the round check once more before the
+next implementer starts. That row has no field of its own. The no-progress test
+reads `checks-ROUND.log` rows only and ignores it. When the rerun is red, it is
+the fix round's `feedback` file, and its hash equal to the previous round's
+makes the brief's "Checks failed" section open with a possible-replay notice.
+
 *Proposed (S279):* `checks[].deferred` (omitted when empty) lists the
 `slicer check` problems on other items that did not make a round check red
 because the branch was behind its base. ork's landing merge and re-check
