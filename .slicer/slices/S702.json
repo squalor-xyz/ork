@@ -1,0 +1,39 @@
+{
+  "id": "S702",
+  "title": "When the run's ork binary predates a Base overlays change in the slice, say so in the section, so the reviewer does not look for lines the slice adds",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261129-231516-ace5b713, project ork, item S675:\n\nWhen the run's ork binary predates a Base overlays change in the slice, say so in the section, so the reviewer does not look for lines the slice adds\n\nEvidence: this brief's Base overlays section has no Helper lines although the slice adds overlayHelperLines and wantOverlayHelperLine to a changed test file"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

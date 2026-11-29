@@ -8115,3 +8115,27 @@
 {"when": "2026-11-29T23:35:51Z", "item": "S701", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-29T23:40:22Z", "item": "S698", "action": "note", "from": "", "to": "", "note": "2026-11-29: hit again in S673 round 2 (slice check go test .", "by": "Jon Robbins"}
 {"when": "2026-11-29T23:40:23Z", "item": "S698", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T23:46:26Z", "item": "S702", "action": "add", "from": "", "to": "open", "note": "When the run's ork binary predates a Base overlays change in the slice, say so in the section, so the reviewer does not look for lines the slice adds"}
+{"when": "2026-11-29T23:46:26Z", "item": "S702", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T23:46:37Z", "item": "S676", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T23:46:37Z", "item": "S676", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T23:46:37Z", "item": "S676", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T23:46:37Z", "item": "S676", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T23:46:37Z", "item": "S676", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T23:46:38Z", "item": "S678", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T23:46:38Z", "item": "S678", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T23:46:38Z", "item": "S678", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T23:46:38Z", "item": "S678", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T23:46:39Z", "item": "S678", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T23:46:39Z", "item": "S680", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T23:46:39Z", "item": "S680", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T23:46:39Z", "item": "S680", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T23:46:39Z", "item": "S680", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T23:46:40Z", "item": "S680", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T23:46:40Z", "item": "S681", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T23:46:40Z", "item": "S681", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T23:46:40Z", "item": "S681", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T23:46:40Z", "item": "S681", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T23:46:41Z", "item": "S681", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T23:46:41Z", "item": "S703", "action": "add", "from": "", "to": "open", "note": "when a round check fails on a test the diff does not touch, rerun that test once and show both results before it spends a fix round"}
+{"when": "2026-11-29T23:46:42Z", "item": "S703", "action": "promote", "from": "", "to": "", "note": ""}
