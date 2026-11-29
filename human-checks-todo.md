@@ -425,3 +425,9 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 
 - [ ] With "bell": false on one project in ~/.config/ork/projects.json and the TUI restarted, the owner sees a dim m at the right edge of that project's sidebar row at 100x30 and 80x24, the label is not cut off beyond one column, and no other row changed.
 - [ ] ork doctor with a project pinned outside the accepted set shows the next step run  then one ork projects pin NAME --relay V per accepted version, joined by or, then , or  and the unpin command, each command in backticks.
+
+## S252 (run ork-20261129-193630-b98a276e, 2026-11-29)
+
+- [ ] Run ork in an 80x24 terminal with a run paused on a five-file landing conflict. The pane shows the reason wrapped, with no cut file name, and the reason does not name ork retry. It says to use git rm FILE for a file resolved by deleting it. ork status shows ork retry RUN once, on the next: line.
+- [ ] Press ? on the Roadmap with an item pane open. The j/k and g/G line says it moves a pane line and goes to the pane top or bottom.
+- [ ] With no vendor out, ork vendor prints "no vendor is out" and one line that says the end time is learned on a failure and that ork vendor out NAME --until TIME sets it.
