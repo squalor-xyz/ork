@@ -312,7 +312,26 @@ func (m *Model) boardLines(steps []runTreeStep, width int) []string {
 			lines = append(lines, m.cfg.Theme.Dim.Render(treeClip("activity "+sparkline(activity, m.cfg.ASCII)+"  last 5m", width)))
 		}
 	}
+	// The newest check row's command, as `ork status` says it (S325, adj 696).
+	if run, ok := m.paneEngineRun(); ok && run.LastCheck != nil {
+		lines = append(lines, m.cfg.Theme.Dim.Render(lastCheckLine(*run.LastCheck, width)))
+	}
 	return lines
+}
+
+// lastCheckLine is the check's text cut to width. A line too long is cut in the
+// command, so the result and the round, which the line is there to show, stay.
+// A pane too narrow to keep them beside a command clips the whole line.
+func lastCheckLine(c source.EngineCheck, width int) string {
+	text := c.Text()
+	if lipgloss.Width(text) <= width {
+		return text
+	}
+	prefix, command, suffix := c.Parts()
+	if room := width - lipgloss.Width(prefix) - lipgloss.Width(suffix); room >= 4 {
+		return prefix + treeClip(command, room) + suffix
+	}
+	return treeClip(text, width)
 }
 
 // boardTail lists the roles that have not begun. In a sliver's tree (nested)

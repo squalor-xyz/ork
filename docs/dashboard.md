@@ -361,6 +361,11 @@ count, so a narrow line drops the other fields first. The TUI only shows them;
 the owner sets and clears the memory with `ork vendor` (see docs/design.md,
 Vendors). A change made outside the TUI shows at the next snapshot.
 
+*Proposed (S322, adj 690):* when the line is too narrow for every vendor
+field, the fields that do not fit are replaced by one warning field `+N out`,
+where N is the number of vendors not shown. The cue stays within the line
+width, and a line that shows every vendor field has no cue.
+
 The six-row text mark appears above `?` help only when the pane can fit the
 mark, a blank line and every help line, and is at least twelve columns wide
 (ui.version-mark, adj #131). At 100x30 it is omitted so quit stays visible.
@@ -1754,6 +1759,10 @@ each ticked item's lineup, and an item the check or its answers carved into
 slivers is planned again before the confirmation; its Lineup column adds
 `slivers: N` and `y` starts the plan that lists them. A ready item's row says `spec ready` after
 its title; an item with open questions says `waits on N spec questions`.
+
+*Proposed (S321):* an item with no slice spec shows
+`no slice spec; run slicer promote ID`.
+
 *Proposed (S563):* an item whose Check holds an entry that is not a command
 shows its spec-check findings on its row, joined with `; `. The confirmation,
 launch status and all-held status repeat the findings, and `l` checks again.
@@ -1794,7 +1803,11 @@ questions` instead of `l launch`. Pressing `l` again checks the ticked
 items again and reopens the sitting. *Proposed (S313):* adj holds keep
 `l launch` to recheck; the confirmation, launch status and all-held status
 repeat each item's `waits on adj N` note. Lookup-failure notices from all
-checked items appear together in the status. A check error shows its code and message
+checked items appear together in the status. *Proposed (S321):* for an item
+with no slice spec, the confirmation, launch status and all-held status repeat
+`ID: no slice spec; run slicer promote ID`. No sitting opens for it, and its
+hint stays `l launch`.
+A check error shows its code and message
 and leaves the ticks alone. A check automatically retries once if HEAD moves
 or the checkout changes outside the check. If the report has a shape error, or
 the role's commands were denied, the check gives the role its error once in the
@@ -2103,6 +2116,10 @@ recorded with `spec.answer` before confirmation. `s` or `esc` skips the rest
 with open questions closes the launch with `ITEM waits on N spec questions;
 l starts the launch again`; nothing starts (`l` runs the whole flow again,
 S190, *proposed*).
+
+*Proposed (S321):* an item with no slice spec closes the launch with
+`ITEM: no slice spec; run slicer promote ITEM; l starts the launch again`.
+
 *Proposed (S563):* a slice held by Check-command findings closes the launch
 with `ITEM: FINDINGS; edit Check, then l starts the launch again`; edit the
 slice's Check section before pressing `l` to check again. When the write of
@@ -2681,6 +2698,19 @@ starts empty. A source-less started-elsewhere run has no sparkline, but still
 gets a bar from its steps. UTF-8 locales use `▁▂▃▄▅▆▇█`; other locales use
 `._-=+#`. Locale precedence is LC_ALL, LC_CTYPE, LANG. This changes only
 sparkline glyphs; the bar is always ASCII and existing check/cross glyphs stay.
+
+*Proposed (S325, adj 696, `ui.run-pane-last-check-line`):* the pane of an
+engine run whose newest check row exists adds one dim line after the board
+lines (the bar, the pipeline, last heard and the activity line) and above the
+run tree: `last check: CMD (ok|red, round N)`. It is the line `ork status`
+prints, from the same formatter (`source.EngineCheck.Text`), so a reader can tell
+the round command from the full command and the landing re-check. A line
+wider than the pane is cut in the command, with `...`, so ` (ok|red, round N)`
+stays at its end; a pane too narrow to hold that beside a command clips the
+whole line instead. Terminal controls in the command are taken out.
+A run with no check row and a ledger-only run have no such line; Overview rows
+do not show it. The pane shows it in every state of an engine run, so a stopped
+or ended run still names the last command that ran.
 
 A separate 250 ms frame timer advances the bar and tree animation while the
 Overview has a Running-section or live ledger row, or a live run pane is open.

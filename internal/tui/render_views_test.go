@@ -17,6 +17,7 @@ import (
 	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
+	"github.com/squalor-xyz/ork/internal/source"
 )
 
 // The TUI render flags mirror the CLI's (adj 644, adj 649, adj 651): a UI pass
@@ -62,6 +63,11 @@ func renderViews() []renderView {
 		{name: "approval-render", general: true, build: func(t *testing.T) *Model {
 			h := rendersHarness(t)
 			h.deliver(press("v"))
+			return h.m
+		}},
+		{name: "pane-last-check", general: false, build: func(t *testing.T) *Model {
+			h := treeHarness(t, nil, liveDetailEngine)
+			h.m.byName["ork"].snap.EngineRuns[0].LastCheck = &source.EngineCheck{Round: 2, Command: "go vet ./... && go test ./...", OK: false}
 			return h.m
 		}},
 	}
