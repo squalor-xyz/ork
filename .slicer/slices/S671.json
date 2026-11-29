@@ -1,0 +1,39 @@
+{
+  "id": "S671",
+  "title": "Allow the implementer sandbox to run the vendor CLI when the slice's step is a probe of that CLI, or have the spec check flag a probe step the role cannot run.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261128-040821-01d45080, project ork, item S667:\n\nAllow the implementer sandbox to run the vendor CLI when the slice's step is a probe of that CLI, or have the spec check flag a probe step the role cannot run.\n\nEvidence: codex --version was denied (\"this session has no approval surface\"), which blocked S667 steps 7-8 and forced an owner round trip (adj 689)."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

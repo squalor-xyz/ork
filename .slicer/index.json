@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 671,
+  "next_id": 672,
   "preamble": "",
   "passes": [
     {
@@ -18736,7 +18736,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "6c504c94-c4e6-416d-b356-98d944f43bdc",
+          "kind": "",
+          "text": "**2026-11-29** — Owner decision (key ui.status-line-vendor-out-overflow): when the trailing-field drop (internal/tui/view.go:763-766) removes vendor-out fields, show a '+N out' field (N vendors hidden) that fits the line; statusLine(80) with three or more vendors out shows +N, and a line where all fields fit shows no cue. Jon chose '+N cue', session 8d711f67, 2026-11-29.",
+          "created_at": "2026-11-29T16:57:57Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -35778,6 +35793,34 @@
         "parent": "",
         "cites": [],
         "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S671",
+      "title": "Allow the implementer sandbox to run the vendor CLI when the slice's step is a probe of that CLI, or have the spec check flag a probe step the role cannot run.",
+      "short_title": "Allow the implementer sandbox to run the vendor CLI when the slice's step is a probe of that CLI, or have the spec check flag a probe step the role cannot run.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S667",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-fa760c88",
         "pass": "v1.2",
         "group": "",
         "reason": "",

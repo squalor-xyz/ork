@@ -7768,3 +7768,6 @@
 {"when": "2026-11-29T16:55:06Z", "item": "S323", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-29T16:55:06Z", "item": "S325", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-29T16:55:06Z", "item": "S326", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T16:57:39Z", "item": "S671", "action": "add", "from": "", "to": "open", "note": "Allow the implementer sandbox to run the vendor CLI when the slice's step is a probe of that CLI, or have the spec check flag a probe step the role cannot run."}
+{"when": "2026-11-29T16:57:39Z", "item": "S671", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T16:57:57Z", "item": "S322", "action": "note", "from": "", "to": "", "note": "Owner decision (key ui.status-line-vendor-out-overflow): whe", "by": "Jon Robbins"}
