@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 691,
+  "next_id": 692,
   "preamble": "",
   "passes": [
     {
@@ -36780,6 +36780,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S691",
+      "title": "adj: flag a key-conflict at the point a record is decided, so it does not reach worktree lint runs as a deviation in every slice",
+      "short_title": "adj: flag a key-conflict at the point a record is decided, so it does not reach worktree lint runs as a deviation in every slice",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S657",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-adj-01103f3e",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
