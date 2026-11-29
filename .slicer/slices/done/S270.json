@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/tui/decisions.go:128-129`\n- `internal/tui/decisions_test.go:99-105`\n- `internal/tui/render_views_test.go:68-72`\n- `docs/dashboard.md:2582`\n- `testdata/golden/decisions-no-adj-100x30-color.txt` (new)\n- `testdata/golden/decisions-no-adj-100x30-mono.txt` (new)"
+      "body": "- `internal/tui/decisions.go:128-129`\n- `internal/tui/decisions_test.go:99-105`\n- `internal/tui/render_views_test.go:68-72`\n- `docs/dashboard.md:2582`\n- `docs/guide.md:1093-1095` (the TUI render fixture list names `decisions-no-adj`, which `TestRenderTUIFixtureDocsListEveryFixture` requires)\n- `docs/design.md:908-911` (the same list)\n- `testdata/golden/decisions-no-adj-100x30-color.txt` (new)\n- `testdata/golden/decisions-no-adj-100x30-mono.txt` (new)"
     },
     {
       "heading": "Failing tests",

@@ -1091,7 +1091,8 @@ tree. With no `-render-fixture` it writes the five default fixtures:
 `overview`, `roadmap`, `launch-confirm`, `approval-card` and
 `approval-render`. Add `-render-fixture NAME[,NAME...]` to write only the
 named ones; `waves-target` (the Waves release target column) and
-`pane-last-check` (S325, *proposed*; a run pane with its last check line) are
+`pane-last-check` (S325, *proposed*; a run pane with its last check line) and
+`decisions-no-adj` (S270; the Decisions tab of a project without adj) are
 not defaults and are written only when named. Add `-render-size WxH[,WxH...]` to write one more `NAME-WxH.txt`
 for each size. Add `-render-print` (and `-v`, so go test shows it) to print each
 file's text to stdout under a `## NAME-SIZE` header, with or without

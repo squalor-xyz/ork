@@ -907,7 +907,8 @@ slice.
     (a run's approval card with three human checks) and `approval-render` (the
     card's render viewer on its first render). Name `waves-target` (the Waves
     screen with release targets and planned waves) or `pane-last-check` (S325,
-    *proposed*; a run pane with its last check line) to render a non-default
+    *proposed*; a run pane with its last check line) or `decisions-no-adj`
+    (S270; the Decisions tab of a project without adj) to render a non-default
     fixture. An unknown name fails with
     `no render fixture` and the list. `-render-size WxH[,WxH...]` adds
     `NAME-WxH.txt` for each size beside the three. `-render-print` prints each
