@@ -1,0 +1,39 @@
+{
+  "id": "S683",
+  "title": "Spec check: name missing launchers in the out-vendor refusal when both left rows out",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261129-193945-1e167ce1 for S324 (discovered from S324):\n\nSpec check: name missing launchers in the out-vendor refusal when both left rows out\nWhen some spec-check rows are on a vendor that is out and the others have a missing launcher, `speccheck.go:260-267` refuses and names only the out vendors. The missing launchers collected at :250-254 are dropped from the message. The owner may then mark the vendor back and still get a \"no available launcher\" refusal. This follows the slice's specified branch order, so it is not a defect in this slice.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -304,6 +304,29 @@ type Project struct {
 	AutoLand *bool `json:"auto_land,omitempty"`
 }
 
+// MaskedValue replaces every vendor_env value in a result that leaves the
+// daemon (S192, adj 701, adj 708).
+const MaskedValue = "***"
+
+// WithMaskedVendorEnv returns a copy of the project whose vendor_env values
+// are all MaskedValue (S192, adj 701). The vendors and keys stay. The receiver
+// and its maps are not changed. A project with no vendor_env keeps nil.
+func (p Project) WithMaskedVendorEnv() Project {
+	if p.VendorEnv == nil {
+		return p
+	}
+	masked := make(map[string]map[string]string, len(p.VendorEnv))
+	for vendor, keys := range p.VendorEnv {
+		m := make(map[string]string, len(keys))
+		for key := range keys {
+			m[key] = MaskedValue
+		}
+		masked[vendor] = m
+	}
+	p.VendorEnv = masked
+	return p
+}
+
 // BellOn reports whether the project rings the bell; absent means on.
 func (p Project) BellOn() bool { return p.Bell == nil || *p.Bell }
 
@@ -492,7 +515,9 @@ func Save(path string, f *File) error {
 	if err := writeTemp(tmp, data); err != nil {
 		return fail(err)
 	}
-	if err := tmp.Chmod(0o644); err != nil {
+	// 0600: vendor_env holds values other users of the machine must not read
+	// (S192, adj 701). The rename replaces an older 0644 file.
+	if err := tmp.Chmod(0o600); err != nil {
 		return fail(err)
 	}
 	if err := tmp.Sync(); err != nil {

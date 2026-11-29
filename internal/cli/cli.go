@@ -203,6 +203,7 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               owner: ork's registry entry and global settings,
                               slicer's config and role matrix, and adj; text
                               leaves out vendor_env values, --json prints them
+                              masked
   ork projects add [PATH] [--name N]
                               register a project
   ork projects add --scan DIR [--yes]

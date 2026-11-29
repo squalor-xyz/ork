@@ -178,6 +178,23 @@ var workflowChecks = []workflowCheck{
 			}
 		}
 	}},
+	{"release_notes", func(t reporter, s string) {
+		release := publishStep(t, s)
+		printf := `printf '%s\n\n' "${msg%"$sig"}" > release-notes.md`
+		cat := "cat changelog-section.md >> release-notes.md"
+		require(t, release, printf, "' CHANGELOG.md > changelog-section.md; then", cat, "--notes-file release-notes.md")
+		check := strings.Index(release, `git cat-file -t "refs/tags/$TAG"`)
+		write := strings.Index(release, printf)
+		add := strings.Index(release, cat)
+		create := strings.Index(release, "gh release create")
+		if check < 0 || write < 0 || add < 0 || create < 0 {
+			t.Errorf("missing a release notes part: cat-file %d printf %d cat %d create %d", check, write, add, create)
+			return
+		}
+		if !(check < write && write < add && add < create) {
+			t.Errorf("release notes steps out of order: cat-file %d printf %d cat %d create %d", check, write, add, create)
+		}
+	}},
 	{"secrets", func(t reporter, s string) {
 		for _, secret := range regexp.MustCompile(`secrets\.[A-Za-z0-9_]+`).FindAllString(s, -1) {
 			if secret != "secrets.GITHUB_TOKEN" {

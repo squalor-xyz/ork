@@ -861,7 +861,8 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 		for _, vendor := range slices.Sorted(maps.Keys(p.VendorEnv)) {
 			keys := slices.Sorted(maps.Keys(proj.VendorEnv[vendor]))
 			if len(keys) == 0 {
-				vendors = append(vendors, vendor+":unset")
+				// A shell name has no parentheses, so the label is no key.
+				vendors = append(vendors, vendor+":(no keys)")
 			} else {
 				vendors = append(vendors, vendor+":"+strings.Join(keys, ","))
 			}

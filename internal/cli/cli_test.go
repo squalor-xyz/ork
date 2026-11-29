@@ -2550,7 +2550,7 @@ func TestProjectsSetEnvLinePermissionAndAllowFlags(t *testing.T) {
 		t.Fatalf("after unsetting every key:\n got %+v\nwant %+v", got, wantKeep)
 	}
 	code, stdout, _ = run(t, w.app, "projects", "set", "keep", "--unset-vendor-env", "codex:URL")
-	if code != 0 || stdout != "updated keep: vendor_env=codex:unset\n" {
+	if code != 0 || stdout != "updated keep: vendor_env=codex:(no keys)\n" {
 		t.Fatalf("unset a missing key: exit %d: %q", code, stdout)
 	}
 }
@@ -2608,6 +2608,53 @@ func TestProjectsSetNeverPrintsVendorEnvValues(t *testing.T) {
 	code, stdout, stderr = run(t, w.app, "projects", "set", "keep", "--vendor-env", "codex:MYKEY="+secret)
 	if code != 1 || !strings.Contains(stderr, "unfinished runs") || strings.Contains(stdout+stderr, secret) {
 		t.Fatalf("busy: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
+	}
+}
+
+func TestProjectsJSONMasksVendorEnv(t *testing.T) {
+	const secret = "s3cr3t"
+	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep",
+		VendorEnv: map[string]map[string]string{"codex": {"K1": secret}}})
+
+	code, stdout, stderr := run(t, w.app, "projects", "list", "--json")
+	if code != 0 || strings.Contains(stdout, secret) {
+		t.Fatalf("list --json: exit %d\nstdout: %s\nstderr: %s", code, stdout, stderr)
+	}
+	var list struct{ Projects []registry.Project }
+	mustJSON(t, stdout, &list)
+	if want := map[string]map[string]string{"codex": {"K1": registry.MaskedValue}}; len(list.Projects) != 1 || !reflect.DeepEqual(list.Projects[0].VendorEnv, want) {
+		t.Fatalf("list --json vendor_env: %s", stdout)
+	}
+
+	code, stdout, stderr = run(t, w.app, "projects", "set", "keep", "--vendor-env", "codex:K2="+secret, "--json")
+	if code != 0 || strings.Contains(stdout, secret) {
+		t.Fatalf("set --json: exit %d\nstdout: %s\nstderr: %s", code, stdout, stderr)
+	}
+	var res struct{ Project registry.Project }
+	mustJSON(t, stdout, &res)
+	if want := map[string]map[string]string{"codex": {"K1": registry.MaskedValue, "K2": registry.MaskedValue}}; !reflect.DeepEqual(res.Project.VendorEnv, want) {
+		t.Fatalf("set --json vendor_env: %s", stdout)
+	}
+
+	f, err := registry.Load(w.regPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := map[string]map[string]string{"codex": {"K1": secret, "K2": secret}}; !reflect.DeepEqual(f.Projects[0].VendorEnv, want) {
+		t.Fatalf("the registry file holds %v, want the real values", f.Projects[0].VendorEnv)
+	}
+}
+
+func TestProjectsSetUnsetLastVendorKeyLabel(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep",
+		VendorEnv: map[string]map[string]string{"codex": {"K": "v"}}})
+	code, stdout, stderr := run(t, w.app, "projects", "set", "keep", "--unset-vendor-env", "codex:K")
+	if code != 0 || stdout != "updated keep: vendor_env=codex:(no keys)\n" {
+		t.Fatalf("unset the last key: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
+	}
+	code, stdout, stderr = run(t, w.app, "projects", "set", "keep", "--unset-vendor-env", "codex:K")
+	if code != 0 || stdout != "updated keep: vendor_env=codex:(no keys)\n" {
+		t.Fatalf("unset a key that is not there: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
 	}
 }
 
@@ -2728,8 +2775,9 @@ func TestProjectsSetUIPassSkillsRejectsControlCharacters(t *testing.T) {
 
 // ---- projects show (S247, proposed) ----
 
-// showSecret is a vendor_env value: --json prints it as projects list --json
-// does, and the text never does.
+// showSecret is a vendor_env value in the stubbed wire result. The CLI prints
+// the wire result as it receives it, so --json shows it; the real daemon masks
+// the values (S192, adj 701). The text never prints a value.
 const showSecret = "http://secret-host.example"
 
 var showFixture = daemon.ProjectsShowResult{
@@ -2921,9 +2969,10 @@ func TestProjectsShowJSONIsTheWireResult(t *testing.T) {
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %s\nwant the daemon's result %s", stdout, b)
 	}
-	// vendor_env is printed as projects list --json prints it (owner, 2026-11-16).
+	// The CLI prints the wire result as it receives it, vendor_env included;
+	// the daemon is what masks the values (S192, adj 701).
 	if !strings.Contains(stdout, showSecret) {
-		t.Errorf("--json leaves out the vendor_env value:\n%s", stdout)
+		t.Errorf("--json changed the wire result's vendor_env:\n%s", stdout)
 	}
 }
 

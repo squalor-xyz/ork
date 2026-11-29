@@ -343,11 +343,13 @@ Notes on the fields:
   (empty clears it) and `--file-answers on|off` write `owner` and
   `file_answers`, and `show` prints both.
 - `vendor_env` is not a place for secrets. `projects.json` is written at mode
-  0644, so other users of the machine can read it, and ork never reads vendor
-  credentials. Use it for switches such as `VENDOR_CODEX_NETWORK`. ork's text
-  output and error messages name the keys of `vendor_env` and never a value.
-  `--json` output prints a project as the registry holds it, as `projects list
-  --json` does, so it includes the values.
+  0600 (S192, adj 701); a file an older ork wrote at 0644 is tightened at its
+  next save. ork never reads vendor credentials. Use `vendor_env` for switches
+  such as `VENDOR_CODEX_NETWORK`. ork's text output and error messages name
+  the keys of `vendor_env` and never a value. `--json` output of `projects
+  list`, `projects show` and `projects set` keeps the vendors and keys and
+  masks every value as `***`. The file keeps the real values, and a run
+  reads them from it.
 - `vendor_env` is shown as an example. The DataBall entry reflects the
   agents repo's note that Codex needs network access for `dotnet test`
   (`agents/setup/lib/workflow-vendor.sh`).

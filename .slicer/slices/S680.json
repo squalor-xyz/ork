@@ -1,0 +1,39 @@
+{
+  "id": "S680",
+  "title": "The read-only refusal still says \"the registry gives it an allowlist\" for an `--allow` call.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261129-193626-b857d664 for S192 (discovered from S192):\n\nThe read-only refusal still says \"the registry gives it an allowlist\" for an `--allow` call.\nWith `--allow reviewer=Read`, the owner sees `ork: permissions.reviewer: role reviewer is read-only, but the registry gives it an allowlist` (`perm.go:225` wrapped by `settings.go:72`).\nThe new prefix makes the line read as the registry entry the call would write, which is what the spec asked for.\nTwo smaller issues remain: the role is named twice, and \"gives it\" still sounds like something already stored.\nA later wording pass could say \"would give it\" for `projects set`.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -192,7 +192,9 @@ const noRowProblem = "no Spec check row is set: spec_check_rows is empty and no 
 // left out, so the next listed row is the fallback. When no row is left, the
 // error has code no_spec_check_row. A row whose vendor is out is left out too
 // (S379, *proposed*); when that leaves no row, the error has code refused and
-// names the vendors and when each one ends.
+// names the vendors and when each one ends. A local row whose launcher is not
+// on PATH is left out too (S324); when that leaves no row, the error names the
+// launchers.
 func (d *Daemon) specChain(ctx context.Context, deps engine.Deps, proj registry.Project, item string) ([]runrec.LineupEntry, error) {
 	rules, err := deps.Slicer.RelayRules(ctx, proj.Path)
 	if err != nil {
@@ -231,6 +233,7 @@ func (d *Daemon) specChain(ctx context.Context, deps engine.Deps, proj registry.
 	}
 	var marked []chainEntry
 	var outVendors []VendorOut // the vendors that left a row out, in row order (S379)
+	var missing []string       // the missing launchers that left a row out, one reason each (S324)
 	for _, id := range wanted {
 		for _, r := range usable {
 			if r.ID == id {
@@ -239,6 +242,14 @@ func (d *Daemon) specChain(ctx context.Context, deps engine.Deps, proj registry.
 				if out, isOut := deps.Vendors.Lookup(entry.Vendor); isOut {
 					if !slices.ContainsFunc(outVendors, func(v VendorOut) bool { return v.Vendor == out.Vendor }) {
 						outVendors = append(outVendors, VendorOut{Vendor: out.Vendor, Reason: out.Reason, Since: out.Since.Local(), Until: out.Until.Local()})
+					}
+					continue
+				}
+				// A local row whose launcher is not on PATH is skipped, as a run
+				// plan skips it (S324, adj 713).
+				if reason := launcherMissing(entry.Vendor); reason != "" {
+					if !slices.Contains(missing, reason) {
+						missing = append(missing, reason)
 					}
 					continue
 				}
@@ -253,6 +264,9 @@ func (d *Daemon) specChain(ctx context.Context, deps engine.Deps, proj registry.
 		}
 		lines = append(lines, "end one with: ork vendor back VENDOR")
 		return nil, &ipc.Error{Code: CodeRefused, Message: strings.Join(lines, "\n")}
+	}
+	if len(marked) == 0 && len(missing) > 0 {
+		return nil, fmt.Errorf("spec check lineup has no available launcher: %s", strings.Join(missing, "; "))
 	}
 	if len(marked) == 0 {
 		noun, verb := "row (%s) is", "rows (%s) are"
