@@ -223,6 +223,21 @@ func TestGuardsStillFailOnRealChanges(t *testing.T) {
 		{"cross_vet", func(s string) string { return removeLine(s, "- name: Vet another unix target") }},
 		{"changelog_section", func(s string) string { return removeLine(s, "END { exit !found }") }},
 		{"tag_signature", func(s string) string { return removeLine(s, "%(contents:signature)") }},
+		{"release_notes", func(s string) string { return removeLine(s, "cat changelog-section.md >> release-notes.md") }},
+		{"release_notes", func(s string) string {
+			return strings.Replace(s, "cat changelog-section.md >> release-notes.md", "cat changelog-section.md > release-notes.md", 1)
+		}},
+		{"release_notes", func(s string) string { return removeLine(s, "printf '%s\\n\\n'") }},
+		{"release_notes", func(s string) string {
+			return strings.Replace(s, "' CHANGELOG.md > changelog-section.md; then", "' CHANGELOG.md > /dev/null; then", 1)
+		}},
+		{"release_notes", func(s string) string {
+			moved := removeLine(s, "cat changelog-section.md >> release-notes.md")
+			return insertBefore(moved, "printf '%s\\n\\n'", strings.Repeat(" ", 28)+"cat changelog-section.md >> release-notes.md")
+		}},
+		{"release_notes", func(s string) string {
+			return strings.Replace(s, "--notes-file release-notes.md", `--notes ""`, 1)
+		}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.guard, func(t *testing.T) {

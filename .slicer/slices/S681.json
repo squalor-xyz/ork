@@ -1,0 +1,39 @@
+{
+  "id": "S681",
+  "title": "Add CLI render fixtures for the `(no keys)` label and the `permissions.ROLE:` refusal.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261129-193626-b857d664 for S192 (discovered from S192):\n\nAdd CLI render fixtures for the `(no keys)` label and the `permissions.ROLE:` refusal.\nNeither the `projects-set` nor the `projects-set-refusals` fixture shows the lines this slice changed. So the approval card cannot show them, and only unit tests cover them.\nFix: add one `--unset-vendor-env` call to the `projects-set` fixture and one `--allow bogus=Read` call to `projects-set-refusals`.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

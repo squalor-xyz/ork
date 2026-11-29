@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 677,
+  "next_id": 684,
   "preamble": "",
   "passes": [
     {
@@ -14521,10 +14521,25 @@
       "id": "S253",
       "title": "S213 later notes: guard that the changelog section and tag message reach release-notes.md; gate stale after fixes",
       "short_title": "S213 later notes: guard that the changelog section and tag message reach release-notes.md; gate stale after fixes",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "8c40f741-1926-4ab0-b10b-57e8a9abc535",
+          "kind": "",
+          "text": "**2026-11-29** — S253 adds the `release_notes` guard and six mutation rows (all fail the guard, reformat variants pass), plus the changelog entry `landed-changed/S253.md`; `internal/release` tests, vet, gofmt and `slicer check` are green.",
+          "created_at": "2026-11-29T20:04:22Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -14542,7 +14557,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -15589,7 +15604,7 @@
       "title": "Decisions tab: say how to set up adj when a project has none",
       "short_title": "No-adj hint",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
@@ -18933,10 +18948,25 @@
       "id": "S324",
       "title": "Spec check: skip a missing local launcher in the spec-check chain",
       "short_title": "Spec check: skip a missing local launcher in the spec-check chain",
-      "status": "open",
-      "has_slice": false,
+      "status": "done",
+      "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "0b319baf-493e-4b6b-9b5c-c0797080ea2e",
+          "kind": "",
+          "text": "**2026-11-29** — The spec-check chain (`specChain`) now skips a row whose local launcher is not on PATH, and refuses with the PATH reason only when no row is left; three new tests plus the local-first fallback test pass and the full suite is green.",
+          "created_at": "2026-11-29T20:08:12Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -18954,7 +18984,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -36169,6 +36199,217 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S677",
+      "title": "say in the reviewer brief that git grep is denied and the Grep tool is the way to search",
+      "short_title": "say in the reviewer brief that git grep is denied and the Grep tool is the way to search",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "9799879f-73c1-4fd4-997f-4009fa40b9c4",
+          "kind": "",
+          "text": "**2026-11-29** — possible duplicate of S650",
+          "created_at": "2026-11-29T19:55:54Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S192",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-58a19c3e",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S678",
+      "title": "When a slice's Files list an internal/cli output path, have the brief name the CLI render fixtures that show the changed lines, or flag that none exist",
+      "short_title": "When a slice's Files list an internal/cli output path, have the brief name the CLI render fixtures that show the changed lines, or flag that none exist",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S192",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-b7eddb98",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S679",
+      "title": "Mask vendor_env in the `snapshot` wire result too",
+      "short_title": "Mask vendor_env in the `snapshot` wire result too",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S192",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261129-193626-b857d664-later-3",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S680",
+      "title": "The read-only refusal still says \"the registry gives it an allowlist\" for an `--allow` call.",
+      "short_title": "The read-only refusal still says \"the registry gives it an allowlist\" for an `--allow` call.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S192",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261129-193626-b857d664-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S681",
+      "title": "Add CLI render fixtures for the `(no keys)` label and the `permissions.ROLE:` refusal.",
+      "short_title": "Add CLI render fixtures for the `(no keys)` label and the `permissions.ROLE:` refusal.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S192",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261129-193626-b857d664-later-2",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S682",
+      "title": "in Base overlays, mark a new test that passes on base by design (a guard against over-skipping) so the reviewer does not have to work out why it stays green",
+      "short_title": "in Base overlays, mark a new test that passes on base by design (a guard against over-skipping) so the reviewer does not have to work out why it stays green",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S324",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-122c59ef",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S683",
+      "title": "Spec check: name missing launchers in the out-vendor refusal when both left rows out",
+      "short_title": "Spec check: name missing launchers in the out-vendor refusal when both left rows out",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S324",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261129-193945-1e167ce1-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
