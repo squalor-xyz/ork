@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-690 items · — 35 · done 477 · retired 178
+690 items · — 34 · done 477 · retired 179
 
 ## v1.3
 
@@ -405,7 +405,7 @@ v1.2
 | 348 | [S643](slices/S643.md) | Base overlays: a per-test or FAIL-lines-only revert command, and a short sample of real go vet type-error output | S | - |  |  | done |
 | 349 | [S644](slices/S644.md) | in the Base overlays intro, say that an entry with "reverted too" reverts more than one file |  | - |  | discovered from S594 | done |
 | 350 | [S645](slices/S645.md) | in the Base overlays intro, say that an entry marked "reverted too" reverts more than one file |  | - |  | duplicate of S644; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all) · discovered from S594 | retired |
-| 351 | [S646](slices/S646.md) | start the reviewer from a build that includes the slice's own permission change, so the reviewer can run a new grant's Check lines |  | - |  | discovered from S527 | — |
+| 351 | [S646](slices/S646.md) | start the reviewer from a build that includes the slice's own permission change, so the reviewer can run a new grant's Check lines |  | - |  | covered by adj 675 (brief-note) and S463 (landed); retired under Jon's standing delegation of 2026-11-29 · discovered from S527 | retired |
 | 352 | [S647](slices/S647.md) | flag a doc insertion that leaves a paragraph with no blank line after it, which joins the next paragraph | S | - |  |  | done |
 | 353 | [S648](slices/S648.md) | flag a brief sentence that is gated on role only when the matching permission grant is gated on vendor too | S | - |  |  | done |
 | 354 | [S649](slices/S649.md) | give the gate a separate place to report an intended base-overlay revert failure, so it is not counted on the Tests line |  | - |  | discovered from S527 | done |
