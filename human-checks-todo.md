@@ -399,3 +399,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S325 (run ork-20261129-172237-02afc5a1, 2026-11-29)
 
 - [ ] Run ork with an engine run that has finished a check, open its run pane with enter at 80x24, and look at the pane. You should see one dim line last check: COMMAND (ok, round N) or (red, round N), where it sits as you chose, with the command the same as ork status prints for that run.
+
+## S323 (run ork-20261129-172309-2bd7b523, 2026-11-29)
+
+- [ ] Read docs/guide.md near "Runs start as slots free". It should say a local-primary run keeps its pool slot through pauses and that only frontier-primary runs get the resume waits for a slot notice. Read the F5 table and line 24 of docs/slivering.md. They should say adapters exist but that no headless run had reached the server at S301's handoff.
