@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 673,
+  "next_id": 674,
   "preamble": "",
   "passes": [
     {
@@ -35950,6 +35950,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-d130eb47",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S673",
+      "title": "Add CLI render fixtures whose items carry a release target and planned wave.",
+      "short_title": "Add CLI render fixtures whose items carry a release target and planned wave.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S286",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261129-172232-31c0b332-later-1",
         "pass": "v1.2",
         "group": "",
         "reason": "",
