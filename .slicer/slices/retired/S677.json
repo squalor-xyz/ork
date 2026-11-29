@@ -1,6 +1,6 @@
 {
-  "id": "S650",
-  "title": "allow read-only git grep for reviewer roles, or say in the brief that Grep is the way to search",
+  "id": "S677",
+  "title": "say in the reviewer brief that git grep is denied and the Grep tool is the way to search",
   "lead": [],
   "depends_note": null,
   "findings_note": "",
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261127-183723-3908, project ork, item S521:\n\nallow read-only git grep for reviewer roles, or say in the brief that Grep is the way to search\n\nEvidence: git -C WORKTREE grep -n \"CheckReport(\" -- internal was denied, but the brief only says git grep is not on the read-only list for base reads"
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261129-193626-b857d664, project ork, item S192:\n\nsay in the reviewer brief that git grep is denied and the Grep tool is the way to search\n\nEvidence: git -C ... grep was auto-denied; the brief says only that git grep is not on the read-only list"
     },
     {
       "heading": "Files",

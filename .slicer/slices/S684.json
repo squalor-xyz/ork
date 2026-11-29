@@ -1,6 +1,6 @@
 {
-  "id": "S644",
-  "title": "in the Base overlays intro, say that an entry with \"reverted too\" reverts more than one file",
+  "id": "S684",
+  "title": "adj: let a worktree role read records decided on main after the worktree branched",
   "lead": [],
   "depends_note": null,
   "findings_note": "",
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261127-183633-38ab, project ork, item S594:\n\nin the Base overlays intro, say that an entry with \"reverted too\" reverts more than one file\n\nEvidence: the intro says \"with only that file reverted\", which no longer holds for closure entries after S594"
+      "body": "The ui reported this as tool feedback (friction) on adj in ork run ork-20261129-193630-b98a276e, project ork, item S252:\n\nlet a worktree role read records decided on main after the worktree branched\n\nEvidence: adj show 715 -> \"record not found: id 715\" while the brief cites adj 715 as decided"
     },
     {
       "heading": "Files",

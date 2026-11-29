@@ -1,0 +1,39 @@
+{
+  "id": "S685",
+  "title": "add a TUI render fixture for an open run pane paused on a landing conflict, so pane-wrap changes reach the approval card",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #716 was decided to file it:\n\nProposal: add a TUI render fixture for an open run pane paused on a landing conflict, so pane-wrap changes reach the approval card\nRole: ui\nRun: ork-20261129-193630-b98a276e\nProject: ork\nItem: S252\nEvidence: render_views_test.go lists overview, roadmap, launch-confirm, approval-card, approval-render, pane-last-check, waves-target; none shows a pause reason"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

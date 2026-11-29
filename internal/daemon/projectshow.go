@@ -33,7 +33,7 @@ func (d *Daemon) showProject(ctx context.Context, p ProjectsShowParams) (*Projec
 		return nil, notFound(p.Name, f)
 	}
 	out := &ProjectsShowResult{
-		Project: project,
+		Project: project.WithMaskedVendorEnv(), // matrixRows and Adj below read the unmasked entry (S192, adj 701)
 		Global:  settingsResult(f),
 		Slicer:  ShowSlicer{Errors: []PartError{}},
 		Adj:     ShowAdj{Enabled: project.Adj},

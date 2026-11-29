@@ -2579,7 +2579,7 @@ open-record keys. On "Needs you", it omits the scope toggle hint. `left` and
 `right` switch the Open and Decided tabs; `[` and `]` switch projects or entries. `A`
 (shift-a) toggles between the selected project and all projects that use adj. The toggle
 persists when switching projects. With "Needs you" selected, Decisions shows
-all projects that use adj. A project without adj shows `no adj in this project`.
+all projects that use adj. A project without adj shows `no adj in this project; press S, then i, to run adj init`.
 If no registered project uses adj, the all-projects view says `No project uses adj`.
 
 All-projects rows put the project name first, padded to the widest adj project

@@ -343,11 +343,13 @@ Notes on the fields:
   (empty clears it) and `--file-answers on|off` write `owner` and
   `file_answers`, and `show` prints both.
 - `vendor_env` is not a place for secrets. `projects.json` is written at mode
-  0644, so other users of the machine can read it, and ork never reads vendor
-  credentials. Use it for switches such as `VENDOR_CODEX_NETWORK`. ork's text
-  output and error messages name the keys of `vendor_env` and never a value.
-  `--json` output prints a project as the registry holds it, as `projects list
-  --json` does, so it includes the values.
+  0600 (S192, adj 701); a file an older ork wrote at 0644 is tightened at its
+  next save. ork never reads vendor credentials. Use `vendor_env` for switches
+  such as `VENDOR_CODEX_NETWORK`. ork's text output and error messages name
+  the keys of `vendor_env` and never a value. `--json` output of `projects
+  list`, `projects show` and `projects set` keeps the vendors and keys and
+  masks every value as `***`. The file keeps the real values, and a run
+  reads them from it.
 - `vendor_env` is shown as an example. The DataBall entry reflects the
   agents repo's note that Codex needs network access for `dotnet test`
   (`agents/setup/lib/workflow-vendor.sh`).
@@ -639,6 +641,15 @@ failed)`, the second run, and the `slicer check --json` output. A run's output
 longer than 30 KB keeps its last 30 KB, with the failing tests of the cut part
 ahead of them. A log of two runs can be longer than the 64 KiB that `ork show
 RUN NAME` prints, which then cuts it at a line end; read the file for the rest.
+
+*Proposed (S655):* a red round check whose log hash equals the previous round's,
+with the tree changed, adds one more row for the same round, with log
+`checks-replay-ROUND.log`, from running the round check once more before the
+next implementer starts. That row has no field of its own. The no-progress test
+reads `checks-ROUND.log` rows only and ignores it. When the rerun is red, it is
+the fix round's `feedback` file, and its hash equal to the previous round's
+makes the brief's "Checks failed" section open with a possible-replay notice.
+
 *Proposed (S279):* `checks[].deferred` (omitted when empty) lists the
 `slicer check` problems on other items that did not make a round check red
 because the branch was behind its base. ork's landing merge and re-check

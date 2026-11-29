@@ -475,6 +475,91 @@ func TestSaveFailureKeepsOldFileAndLeavesNoTemp(t *testing.T) {
 	})
 }
 
+func TestSaveWritesRegistryAtMode0600(t *testing.T) {
+	f := &File{Version: Version, Projects: []Project{{Name: "a", Path: "/p/a"}}}
+
+	t.Run("new file", func(t *testing.T) {
+		path := filepath.Join(t.TempDir(), "ork", "projects.json")
+		if err := Save(path, f); err != nil {
+			t.Fatal(err)
+		}
+		info, err := os.Stat(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := info.Mode().Perm(); got != 0o600 {
+			t.Fatalf("new registry mode = %o, want 600", got)
+		}
+	})
+
+	t.Run("existing 0644 file", func(t *testing.T) {
+		dir := t.TempDir()
+		path := filepath.Join(dir, "projects.json")
+		writeFile(t, path, []byte(`{"version": 1, "projects": []}`)) // mode 0644
+		if err := os.Chmod(path, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := Save(path, f); err != nil {
+			t.Fatal(err)
+		}
+		info, err := os.Stat(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := info.Mode().Perm(); got != 0o600 {
+			t.Fatalf("saved registry mode = %o, want 600", got)
+		}
+		got, err := Load(path)
+		if err != nil || len(got.Projects) != 1 || got.Projects[0].Name != "a" {
+			t.Fatalf("content changed: %+v, %v", got, err)
+		}
+		if names := dirNames(t, dir); !reflect.DeepEqual(names, []string{"projects.json"}) {
+			t.Fatalf("directory holds %v", names)
+		}
+	})
+}
+
+func TestWithMaskedVendorEnvKeepsKeysAndHidesValues(t *testing.T) {
+	orig := Project{
+		Name: "p",
+		Path: "/p",
+		VendorEnv: map[string]map[string]string{
+			"codex":  {"A": "s3cr3t", "EMPTY": ""},
+			"gemini": {"B": "other"},
+		},
+	}
+	before := map[string]map[string]string{
+		"codex":  {"A": "s3cr3t", "EMPTY": ""},
+		"gemini": {"B": "other"},
+	}
+	got := orig.WithMaskedVendorEnv()
+	want := map[string]map[string]string{
+		"codex":  {"A": MaskedValue, "EMPTY": MaskedValue},
+		"gemini": {"B": MaskedValue},
+	}
+	if !reflect.DeepEqual(got.VendorEnv, want) {
+		t.Fatalf("masked vendor_env = %v, want %v", got.VendorEnv, want)
+	}
+	if !reflect.DeepEqual(orig.VendorEnv, before) {
+		t.Fatalf("receiver changed: %v", orig.VendorEnv)
+	}
+	got.VendorEnv["codex"]["A"] = "changed"
+	if orig.VendorEnv["codex"]["A"] != "s3cr3t" {
+		t.Fatal("the copy shares a map with the receiver")
+	}
+
+	// Only vendor_env differs.
+	got.VendorEnv = orig.VendorEnv
+	if !reflect.DeepEqual(got, orig) {
+		t.Fatalf("other fields changed: %+v", got)
+	}
+
+	none := Project{Name: "q", Path: "/q"}
+	if m := none.WithMaskedVendorEnv(); m.VendorEnv != nil || !reflect.DeepEqual(m, none) {
+		t.Fatalf("project without vendor_env = %+v", m)
+	}
+}
+
 func TestDefaultPaths(t *testing.T) {
 	t.Run("XDG_CONFIG_HOME", func(t *testing.T) {
 		t.Setenv("XDG_CONFIG_HOME", "/xdg")

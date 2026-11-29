@@ -7860,6 +7860,9 @@
 {"when": "2026-11-29T19:33:32Z", "item": "S253", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-11-29T19:33:32Z", "item": "S253", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-11-29T19:33:32Z", "item": "S253", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T19:34:06Z", "item": "S253", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:04:22Z", "item": "S253", "action": "note", "from": "", "to": "", "note": "S253 adds the `release_notes` guard and six mutation rows (a", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:04:22Z", "item": "S253", "action": "status", "from": "started", "to": "done", "note": "S253 adds the `release_notes` guard and six mutation rows (all fail the guard, reformat variants pass), plus the changelog entry `landed-changed/S253.md`; `internal/release` tests, vet, gofmt and `slicer check` are green.", "by": "Jon Robbins"}
 {"when": "2026-11-29T19:34:37Z", "item": "S192", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-11-29T19:34:37Z", "item": "S192", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-11-29T19:34:37Z", "item": "S192", "action": "edit", "from": "", "to": "", "note": "Files"}
@@ -7882,3 +7885,124 @@
 {"when": "2026-11-29T21:36:32Z", "item": "S252", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S252):", "by": "Jon Robbins"}
 {"when": "2026-11-29T21:36:33Z", "item": "S252", "action": "note", "from": "", "to": "", "note": "The two owner findings are fixed: `ork vendor` with none out", "by": "Jon Robbins"}
 {"when": "2026-11-29T21:36:33Z", "item": "S252", "action": "status", "from": "started", "to": "done", "note": "The two owner findings are fixed: `ork vendor` with none out prints its second sentence on two lines (all at most 80 columns, the command whole on one line), and the j/k and g/G help line names home/end again in 71 columns; the full suite, vet, gofmt, slicer check and adj lint are clean.", "by": "Jon Robbins"}
+{"when": "2026-11-29T19:36:29Z", "item": "S192", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:10:12Z", "item": "S192", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S192):", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:10:13Z", "item": "S192", "action": "note", "from": "", "to": "", "note": "S192 done: projects list/show/set --json keep vendor_env key", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:10:13Z", "item": "S192", "action": "status", "from": "started", "to": "done", "note": "S192 done: projects list/show/set --json keep vendor_env keys and mask every value as `***` (registry file keeps real values), projects.json is saved at mode 0600, projects set role refusals start with `permissions.ROLE: ` and an unknown role lists the valid roles, and an emptied vendor prints `vendor_env=VENDOR:(no keys)`; docs, help text and changelog entry updated; full suite, vet, gofmt, slicer check and adj lint are clean.", "by": "Jon Robbins"}
+{"when": "2026-11-29T19:36:36Z", "item": "S270", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T19:36:37Z", "item": "S324", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T19:39:01Z", "item": "S270", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T19:39:02Z", "item": "S270", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T19:39:02Z", "item": "S270", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T19:39:02Z", "item": "S270", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T19:39:02Z", "item": "S270", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T19:39:02Z", "item": "S324", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T19:39:02Z", "item": "S324", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T19:39:03Z", "item": "S324", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T19:39:03Z", "item": "S324", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T19:39:03Z", "item": "S324", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T19:55:30Z", "item": "S270", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:00:07Z", "item": "S270", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T20:11:20Z", "item": "S270", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S270):", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:11:20Z", "item": "S270", "action": "note", "from": "", "to": "", "note": "The Decisions tab for a project without adj reads `no adj in", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:11:20Z", "item": "S270", "action": "status", "from": "started", "to": "done", "note": "The Decisions tab for a project without adj reads `no adj in this project; press S, then i, to run adj init`; the answer pane keeps its short form; tests, goldens, docs and the full suite pass.", "by": "Jon Robbins"}
+{"when": "2026-11-29T19:55:43Z", "item": "S324", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:08:12Z", "item": "S324", "action": "note", "from": "", "to": "", "note": "The spec-check chain (`specChain`) now skips a row whose loc", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:08:12Z", "item": "S324", "action": "status", "from": "started", "to": "done", "note": "The spec-check chain (`specChain`) now skips a row whose local launcher is not on PATH, and refuses with the PATH reason only when no row is left; three new tests plus the local-first fallback test pass and the full suite is green.", "by": "Jon Robbins"}
+{"when": "2026-11-29T19:55:53Z", "item": "S677", "action": "add", "from": "", "to": "open", "note": "say in the reviewer brief that git grep is denied and the Grep tool is the way to search"}
+{"when": "2026-11-29T19:55:53Z", "item": "S677", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T19:55:54Z", "item": "S677", "action": "note", "from": "", "to": "", "note": "possible duplicate of S650", "by": "Jon Robbins"}
+{"when": "2026-11-29T19:56:00Z", "item": "S678", "action": "add", "from": "", "to": "open", "note": "When a slice's Files list an internal/cli output path, have the brief name the CLI render fixtures that show the changed lines, or flag that none exist"}
+{"when": "2026-11-29T19:56:01Z", "item": "S678", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T19:56:37Z", "item": "S679", "action": "add", "from": "", "to": "open", "note": "Mask vendor_env in the `snapshot` wire result too"}
+{"when": "2026-11-29T19:56:37Z", "item": "S679", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T19:56:38Z", "item": "S679", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-11-29T19:56:38Z", "item": "S680", "action": "add", "from": "", "to": "open", "note": "The read-only refusal still says \"the registry gives it an allowlist\" for an `--allow` call."}
+{"when": "2026-11-29T19:56:38Z", "item": "S680", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T19:56:39Z", "item": "S680", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-29T19:56:39Z", "item": "S681", "action": "add", "from": "", "to": "open", "note": "Add CLI render fixtures for the `(no keys)` label and the `permissions.ROLE:` refusal."}
+{"when": "2026-11-29T19:56:40Z", "item": "S681", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T19:56:40Z", "item": "S681", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-29T20:04:02Z", "item": "S682", "action": "add", "from": "", "to": "open", "note": "in Base overlays, mark a new test that passes on base by design (a guard against over-skipping) so the reviewer does not have to work out why it stays green"}
+{"when": "2026-11-29T20:04:02Z", "item": "S682", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T20:13:26Z", "item": "S683", "action": "add", "from": "", "to": "open", "note": "Spec check: name missing launchers in the out-vendor refusal when both left rows out"}
+{"when": "2026-11-29T20:13:26Z", "item": "S683", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T20:13:26Z", "item": "S683", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-29T20:19:02Z", "item": "S644", "action": "note", "from": "", "to": "", "note": "Merged S645 into this slice (Jon, 2026-11-29, interactive qu", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:19:02Z", "item": "S645", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S644; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all)"}
+{"when": "2026-11-29T20:19:02Z", "item": "S655", "action": "note", "from": "", "to": "", "note": "Merged S656 into this slice (Jon, 2026-11-29, interactive qu", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:19:02Z", "item": "S656", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S655; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all)"}
+{"when": "2026-11-29T20:19:03Z", "item": "S659", "action": "note", "from": "", "to": "", "note": "Merged S661 into this slice (Jon, 2026-11-29, interactive qu", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:19:03Z", "item": "S661", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S659; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all)"}
+{"when": "2026-11-29T20:19:03Z", "item": "S650", "action": "note", "from": "", "to": "", "note": "Merged S662 into this slice (Jon, 2026-11-29, interactive qu", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:19:04Z", "item": "S662", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S650; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all)"}
+{"when": "2026-11-29T20:19:04Z", "item": "S650", "action": "note", "from": "", "to": "", "note": "Merged S677 into this slice (Jon, 2026-11-29, interactive qu", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:19:04Z", "item": "S677", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S650; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all)"}
+{"when": "2026-11-29T20:19:04Z", "item": "S653", "action": "retire", "from": "open", "to": "retired", "note": "covered by S654 (8-hex run-id suffix plus retry on collision, landed); Jon, 2026-11-29, interactive question (session 8d711f67): apply all"}
+{"when": "2026-11-29T20:31:28Z", "item": "S684", "action": "add", "from": "", "to": "open", "note": "adj: let a worktree role read records decided on main after the worktree branched"}
+{"when": "2026-11-29T20:31:28Z", "item": "S684", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T20:35:07Z", "item": "S515", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T20:35:07Z", "item": "S515", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T20:35:08Z", "item": "S515", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T20:35:08Z", "item": "S515", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T20:35:08Z", "item": "S515", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T20:35:08Z", "item": "S644", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T20:35:08Z", "item": "S644", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T20:35:08Z", "item": "S644", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T20:35:09Z", "item": "S644", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T20:35:09Z", "item": "S644", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T20:35:09Z", "item": "S650", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T20:35:09Z", "item": "S650", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T20:35:09Z", "item": "S650", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T20:35:09Z", "item": "S650", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T20:35:10Z", "item": "S650", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T20:35:10Z", "item": "S655", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T20:35:10Z", "item": "S655", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T20:35:10Z", "item": "S655", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T20:35:10Z", "item": "S655", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T20:35:11Z", "item": "S655", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T20:41:22Z", "item": "S655", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-29T21:00:46Z", "item": "S655", "action": "note", "from": "", "to": "", "note": "A red round check whose log is byte-identical to the previou", "by": "Jon Robbins"}
+{"when": "2026-11-29T21:00:46Z", "item": "S655", "action": "status", "from": "started", "to": "done", "note": "A red round check whose log is byte-identical to the previous round's, with the tree changed, is rerun once (checks-replay-N.log) before the next implementer; a green rerun continues, a red rerun feeds the fix round, and a rerun that repeats the previous log opens the \"Checks failed\" brief section with a possible-replay notice (adj 718).", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:37:16Z", "item": "S515", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:39:19Z", "item": "S515", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T20:50:56Z", "item": "S515", "action": "note", "from": "", "to": "", "note": "A new test, TestPaneFieldWritersAreListed, parses internal/t", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:50:56Z", "item": "S515", "action": "status", "from": "started", "to": "done", "note": "A new test, TestPaneFieldWritersAreListed, parses internal/tui and fails when a function writes a runPane field without being listed in paneFieldWriters (or a listed writer is gone or a field is unlisted); adding m.pane.adj = false to a second function fails it and names adj and that function, and reverting passes.", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:37:15Z", "item": "S644", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:49:34Z", "item": "S644", "action": "note", "from": "", "to": "", "note": "The Base overlays intro now drops \"only\" and says an entry m", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:49:35Z", "item": "S644", "action": "status", "from": "started", "to": "done", "note": "The Base overlays intro now drops \"only\" and says an entry marked \"reverted too\" reverts the listed file and each file named after \"with\", all in one overlay; design.md and the changelog entry match; go test ./..., go vet, gofmt, slicer check and adj lint pass.", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:37:07Z", "item": "S685", "action": "add", "from": "", "to": "open", "note": "add a TUI render fixture for an open run pane paused on a landing conflict, so pane-wrap changes reach the approval card"}
+{"when": "2026-11-29T20:37:07Z", "item": "S685", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T20:37:07Z", "item": "S686", "action": "add", "from": "", "to": "open", "note": "add a TUI render fixture with a muted project that has no slicer, at a narrow size, so the cue is checked where the sidebar is tight"}
+{"when": "2026-11-29T20:37:08Z", "item": "S686", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T20:48:04Z", "item": "S687", "action": "add", "from": "", "to": "open", "note": "Note in Base overlays that a test which lists the package directory with os.ReadDir does not see an overlay file, so a probe must swap the parsed source instead"}
+{"when": "2026-11-29T20:48:04Z", "item": "S687", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T20:59:11Z", "item": "S650", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-29T21:11:25Z", "item": "S650", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S650):", "by": "Jon Robbins"}
+{"when": "2026-11-29T21:11:26Z", "item": "S650", "action": "note", "from": "", "to": "", "note": "Read-only claude and claude-local briefs now carry one Done ", "by": "Jon Robbins"}
+{"when": "2026-11-29T21:11:26Z", "item": "S650", "action": "status", "from": "started", "to": "done", "note": "Read-only claude and claude-local briefs now carry one Done when item, right after the denied-forms item, that says to search file contents with the Grep tool and that git grep, rg and grep are denied in the shell; codex and grok briefs and LocalReadOnlyAllowlist are unchanged; full suite green.", "by": "Jon Robbins"}
+{"when": "2026-11-29T21:29:20Z", "item": "S688", "action": "add", "from": "", "to": "open", "note": "The muted `m` is cut first on a \"no slicer\" or \"removed\" row in a terminal narrower than 48 columns. PLAUSIBLE: traced in code, not rendered, because no fixture has a muted project without slicer."}
+{"when": "2026-11-29T21:29:20Z", "item": "S688", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T21:29:21Z", "item": "S688", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-29T21:29:21Z", "item": "S689", "action": "add", "from": "", "to": "open", "note": "Bare `next:` commands sit next to backticked hints in `ork status` and `ork show`."}
+{"when": "2026-11-29T21:29:22Z", "item": "S689", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T21:29:22Z", "item": "S689", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-29T21:29:23Z", "item": "S690", "action": "add", "from": "", "to": "open", "note": "Docs: the adj next step in design.md still shows bare commands"}
+{"when": "2026-11-29T21:29:23Z", "item": "S690", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T21:29:23Z", "item": "S690", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-29T21:34:51Z", "item": "S646", "action": "retire", "from": "open", "to": "retired", "note": "covered by adj 675 (brief-note) and S463 (landed); retired under Jon's standing delegation of 2026-11-29"}
+{"when": "2026-11-29T21:35:05Z", "item": "S651", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T21:35:05Z", "item": "S651", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T21:35:05Z", "item": "S651", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T21:35:05Z", "item": "S651", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T21:35:05Z", "item": "S651", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T21:35:06Z", "item": "S657", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T21:35:06Z", "item": "S657", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T21:35:06Z", "item": "S657", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T21:35:06Z", "item": "S657", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T21:35:06Z", "item": "S657", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T21:35:07Z", "item": "S659", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T21:35:07Z", "item": "S659", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T21:35:07Z", "item": "S659", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T21:35:07Z", "item": "S659", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T21:35:07Z", "item": "S659", "action": "edit", "from": "", "to": "", "note": "Why"}

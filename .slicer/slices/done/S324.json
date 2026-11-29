@@ -1,0 +1,39 @@
+{
+  "id": "S324",
+  "title": "Spec check: skip a missing local launcher in the spec-check chain",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "internal/daemon/speccheck.go:192-198 copies a mapped Agent into the spec lineup and never calls launcherMissing. A run plan skips a missing launcher in recommended and explicit chains (internal/daemon/runs.go:547-580). A spec-check row whose launcher is absent fails at exec instead of being dropped with the PATH note. Found by the S301 reviewer.",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`specChain` in `internal/daemon/speccheck.go:196-270` builds the spec-check lineup from the project's spec-check rows. It turns each reviewer row with an adapter into a `LineupEntry` and drops rows whose vendor is marked out (S379). It never calls `launcherMissing` (`internal/daemon/runs.go:576`).\n\nA row on `claude-local`, `codex-local` or `grok-local` whose launcher is not on PATH therefore stays in the chain. The role fails at exec instead of falling through to the next listed row. A run plan already drops such a row from the recommended and explicit chains (`internal/daemon/runs.go:815-831`) and keeps the note \"skipped: launcher X is not on PATH\". `matrixUse` (`internal/daemon/matrix.go:270`) reports the same. Found by the S301 reviewer.\n\nThis slice makes the spec-check chain skip a missing local launcher the way the run plan does. When no row is left, the check refuses with the PATH reason."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/speccheck.go:232-270` (`specChain`: skip a row whose launcher is missing, and fail when none is left)\n- `internal/daemon/speccheck_test.go:1691-1721` (the existing local-first test must not depend on the host having `claude-local`; add the new tests near line 1857)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestSpecChainSkipsAMissingLocalLauncher: the rig has spec-check rows r35 (`claude-local`) then r16 (`claude`), and PATH has no `claude-local`. `specChain` returns only the r16 entry `{claude, sonnet-spec, low}`. A spec check through `rig.check` runs one round, on `claude`, and reports the item Ready.\n- TestSpecChainKeepsALocalLauncherOnPATH: the same rows, with a stub executable named `claude-local` in a temp dir on PATH. The chain is `claude-local` (qwen3.8-27b, medium) then `claude` (sonnet-spec, low), so the skip applies only to a missing launcher.\n- TestSpecChainAllLaunchersMissingIsAnError: the spec-check rows are only local rows, and PATH has none of their launchers. `specChain` returns an error that contains \"launcher claude-local is not on PATH\". No role runs (`rig.requests()` is empty). The error is not `CodeNoSpecCheckRow`, because the rows are valid and only the launcher is absent."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/daemon/speccheck.go`, in the `specChain` loop at lines 234-247, call `launcherMissing(entry.Vendor)` after the out-vendor check. When it returns a reason, record the reason in a `[]string` (`missing`, one entry per vendor, no duplicates) and `continue`, so the row is not appended to `marked`.\n2. After the out-vendor refusal at line 249, add a branch for `len(marked) == 0 && len(missing) > 0`. It returns `fmt.Errorf(\"spec check lineup has no available launcher: %s\", strings.Join(missing, \"; \"))`. This matches the run plan's wording at `internal/daemon/runs.go:828`. The `no_spec_check_row` branch at line 257 stays for the case where no row matched at all.\n3. In `internal/daemon/speccheck_test.go`, add a helper that writes an executable stub named `claude-local` into `t.TempDir()` and puts that directory on PATH with `t.Setenv(\"PATH\", ...)`, following `internal/daemon/runs_test.go:583-589`. Use it in `TestSpecCheckLocalFirstFallsBackToCloud` and in `TestSpecChainKeepsALocalLauncherOnPATH`. For the two missing-launcher tests, set PATH to an empty temp dir, as `internal/daemon/matrix_test.go:224` does.\n4. Add the three tests above. Build the recommend route with `localCheckRow(\"r35\")` and `matrixRow(\"r16\", \"sonnet-spec\", \"low\")`, and the rules with `rulesJSON(u11, localCheckRule)`, as `TestSpecCheckLocalFirstFallsBackToCloud` does. Set the rows with `setSpecCheckRows`."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance: a spec-check chain row whose local launcher is not on PATH is dropped silently when other rows remain, and the PATH reason shows only when no row is left (adj 713, speccheck.missing-launcher-note); a launcher on PATH is kept; a local-first chain falls back to cloud rows.\n\n- `go test -run TestSpecChainSkipsAMissingLocalLauncher ./internal/daemon`\n- `go test -run TestSpecChainKeepsALocalLauncherOnPATH ./internal/daemon`\n- `go test -run TestSpecChainAllLaunchersMissingIsAnError ./internal/daemon`\n- `go test -run TestSpecCheckLocalFirstFallsBackToCloud ./internal/daemon`\n- Without step 1, the first and third new tests fail, as expected. Confirm this before the fix.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

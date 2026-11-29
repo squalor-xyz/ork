@@ -2318,6 +2318,113 @@ func TestStalledRoundWithARerunStillPausesAtOnce(t *testing.T) {
 	}
 }
 
+func TestIdenticalRedLogAfterATreeChangeRerunsTheCheckBeforeTheNextRound(t *testing.T) {
+	h := redLoop(t, true, false)
+	h.deps.MaxRounds = 2
+	r := requireRoundsPause(t, h.start(), 2)
+	if got := h.runner.roles(); len(got) != 2 || got[0] != "implementer-1" || got[1] != "implementer-2" {
+		t.Errorf("roles %v, want implementer-1 and implementer-2 only", got)
+	}
+	// Rounds 1 and 2 run the project command twice each (S239); the replay rerun twice more.
+	if len(h.checks.calls) != 6 {
+		t.Errorf("project command %d times, want 6: %v", len(h.checks.calls), h.checks.calls)
+	}
+	if len(r.Checks) != 3 {
+		t.Fatalf("check rows: %+v", r.Checks)
+	}
+	for i, want := range []struct {
+		round int
+		log   string
+	}{{1, "checks-1.log"}, {2, "checks-2.log"}, {2, "checks-replay-2.log"}} {
+		if c := r.Checks[i]; c.Round != want.round || c.Log != want.log {
+			t.Errorf("row %d: round %d log %s, want round %d log %s", i, c.Round, c.Log, want.round, want.log)
+		}
+	}
+	if r.Feedback == nil || r.Feedback.File != "checks-replay-2.log" {
+		t.Errorf("feedback %+v, want checks-replay-2.log", r.Feedback)
+	}
+}
+
+func TestReplayRerunThatPassesLetsTheRoundGoOn(t *testing.T) {
+	h := redLoop(t, true, false)
+	h.checks.outputs = []CheckOutput{{Output: "broken\n"}, {Output: "broken\n"}, {Output: "broken\n"}, {Output: "broken\n"}, {OK: true, Output: "ok\n"}}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	want := []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}
+	if got := h.runner.roles(); strings.Join(got, ",") != strings.Join(want, ",") {
+		t.Errorf("roles %v, want %v", got, want)
+	}
+}
+
+func TestReplayRerunWithNewOutputBecomesTheFixFeedback(t *testing.T) {
+	h := redLoop(t, true, false)
+	h.checks.outputs = []CheckOutput{{Output: "broken\n"}, {Output: "broken\n"}, {Output: "broken\n"}, {Output: "broken\n"}, {Output: "other failure\n"}}
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fb *runrec.Feedback
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if n == 2 {
+			fb = e.Snapshot().Feedback
+		}
+		return Result{}, nil
+	}
+	if err := e.Run(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if fb == nil || fb.File != "checks-replay-2.log" {
+		t.Errorf("feedback of implementer-3: %+v, want checks-replay-2.log", fb)
+	}
+	reqs := h.runner.requests()
+	if len(reqs) < 3 || !strings.Contains(reqs[2].Brief, "other failure") {
+		t.Fatalf("implementer-3's brief lacks the rerun's output: %d requests", len(reqs))
+	}
+	if strings.Contains(reqs[2].Brief, "Possible replay") {
+		t.Error("a rerun with new output is not flagged as a replay")
+	}
+}
+
+func TestRedLogThatDiffersFromThePreviousRoundIsNotRerun(t *testing.T) {
+	h := redLoop(t, true, true)
+	h.deps.MaxRounds = 2
+	r := requireRoundsPause(t, h.start(), 2)
+	if len(h.checks.calls) != 4 || len(r.Checks) != 2 {
+		t.Errorf("project command %d times and %d check rows, want 4 and 2: %+v", len(h.checks.calls), len(r.Checks), r.Checks)
+	}
+}
+
+func TestReplayRerunThatCannotRunPausesLikeTheFirstRun(t *testing.T) {
+	// The default round limit leaves room for a third round, so a rerun that
+	// failed to run but let the round go on would start implementer-3.
+	h := redLoop(t, true, false)
+	h.checks.errAt = map[int]error{4: errors.New("sh went away")}
+	rec := requireState(t, h.start(), runrec.StatePaused)
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingError || rec.Pending.State != runrec.StateChecks || rec.Pending.Reason != "check command: sh went away" {
+		t.Fatalf("pending: %+v", rec.Pending)
+	}
+	if got := h.runner.roles(); len(got) != 2 {
+		t.Errorf("no third implementer starts: %v", got)
+	}
+}
+
+func TestRepeatedReplayFlagsTheChecksFailedSection(t *testing.T) {
+	h := redLoop(t, true, false)
+	requireState(t, h.start(), runrec.StatePaused)
+	reqs := h.runner.requests()
+	if len(reqs) < 3 {
+		t.Fatalf("roles %v: the fix round still starts", h.runner.roles())
+	}
+	for _, text := range []string{"## Checks failed\n\nPossible replay", "Run the failing test yourself", "what you saw"} {
+		if !strings.Contains(reqs[2].Brief, text) {
+			t.Errorf("implementer-3's brief lacks %q", text)
+		}
+	}
+	// Round 2's own brief follows a first-time red round: no notice.
+	if strings.Contains(reqs[1].Brief, "Possible replay") {
+		t.Error("implementer-2's brief carries the replay notice")
+	}
+}
+
 func TestCheckRecordOmitsAttemptsAndFlakyWhenAbsent(t *testing.T) {
 	h := newHarness(t)
 	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)

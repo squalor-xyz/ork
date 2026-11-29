@@ -2126,7 +2126,8 @@ func TestProjectsSetEnvironmentPermissionsAndVendorEnv(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(*after, want) || !reflect.DeepEqual(res, want.Projects[0]) {
+	// The file keeps the real values; the result masks them (S192, adj 701).
+	if !reflect.DeepEqual(*after, want) || !reflect.DeepEqual(res, want.Projects[0].WithMaskedVendorEnv()) {
 		t.Fatalf("first call:\n got %+v\nwant %+v\n res %+v", *after, want, res)
 	}
 
@@ -2180,6 +2181,113 @@ func TestProjectsSetEnvironmentPermissionsAndVendorEnv(t *testing.T) {
 	after, _ = registry.Load(d.registryPath())
 	if !reflect.DeepEqual(*after, want) {
 		t.Fatalf("clear env lines:\n got %+v\nwant %+v", *after, want)
+	}
+}
+
+func TestProjectsListMasksVendorEnv(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	f, err := registry.Load(d.registryPath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.Projects[0].VendorEnv = map[string]map[string]string{"codex": {"K": "s3cr3t"}}
+	if err := registry.Save(d.registryPath(), f); err != nil {
+		t.Fatal(err)
+	}
+	raw := request(t, d, MethodProjectsList, `{}`)
+	if strings.Contains(string(raw), "s3cr3t") {
+		t.Fatalf("projects.list holds the value:\n%s", raw)
+	}
+	var got ProjectsResult
+	if err := json.Unmarshal(raw, &got); err != nil {
+		t.Fatal(err)
+	}
+	if want := map[string]map[string]string{"codex": {"K": registry.MaskedValue}}; len(got.Projects) != 1 || !reflect.DeepEqual(got.Projects[0].VendorEnv, want) {
+		t.Fatalf("projects.list vendor_env = %+v, want %v", got.Projects, want)
+	}
+	file, err := os.ReadFile(d.registryPath())
+	if err != nil || !strings.Contains(string(file), "s3cr3t") {
+		t.Fatalf("the registry file lost the value: %v\n%s", err, file)
+	}
+}
+
+func TestProjectsSetResultMasksVendorEnv(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	seedSetFixture(t, d)
+	for _, dry := range []bool{false, true} {
+		before, err := os.ReadFile(d.registryPath())
+		if err != nil {
+			t.Fatal(err)
+		}
+		loaded, _ := registry.Load(d.registryPath())
+		wantProject := loaded.Projects[0]
+		call := `{"name":"p","vendor_env":{"codex":{"A":"s3cr3t"}}`
+		if dry {
+			call += `,"dry_run":true`
+		}
+		call += `}`
+		got, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, call))
+		if err != nil {
+			t.Fatalf("dry_run=%v: %v", dry, err)
+		}
+		raw, _ := json.Marshal(got)
+		if strings.Contains(string(raw), "s3cr3t") {
+			t.Errorf("dry_run=%v: the result holds the value:\n%s", dry, raw)
+		}
+		res := got.(SetProjectResult).Project
+		if res.VendorEnv["codex"]["A"] != registry.MaskedValue {
+			t.Errorf("dry_run=%v: A = %q, want %q", dry, res.VendorEnv["codex"]["A"], registry.MaskedValue)
+		}
+		// Only vendor_env differs from the project before the call.
+		wantProject.VendorEnv = map[string]map[string]string{"codex": {"A": registry.MaskedValue}}
+		if !reflect.DeepEqual(res, wantProject) {
+			t.Errorf("dry_run=%v: other fields changed:\n got %+v\nwant %+v", dry, res, wantProject)
+		}
+		after, err := os.ReadFile(d.registryPath())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if dry {
+			if string(after) != string(before) {
+				t.Errorf("dry_run changed the registry:\n%s", after)
+			}
+		} else if !strings.Contains(string(after), "s3cr3t") {
+			t.Errorf("the saved registry lost the value:\n%s", after)
+		}
+	}
+}
+
+func TestProjectsSetPermissionErrorsNameTheRegistryKey(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	before, _ := os.ReadFile(d.registryPath())
+	roles := "roles: architect, gate, implementer, reviewer, spec-check, spec-draft, ui"
+	for raw, want := range map[string][]string{
+		`{"name":"p","allow_add":{"reviewer":["Read"]}}`:   {"permissions.reviewer: ", "is read-only"},
+		`{"name":"p","permissions":{"reviewer":["Read"]}}`: {"permissions.reviewer: ", "is read-only"},
+		`{"name":"p","permissions":{"bogus":"read-only"}}`: {"permissions.bogus: ", `unknown role "bogus"`, roles},
+		`{"name":"p","allow_add":{"bogus":["Read"]}}`:      {"permissions.bogus: ", `unknown role "bogus"`, roles},
+	} {
+		_, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, raw))
+		var re *ipc.Error
+		if !errors.As(err, &re) || re.Code != CodeBadParams {
+			t.Errorf("%s: %v, want bad_params", raw, err)
+			continue
+		}
+		if !strings.HasPrefix(re.Message, want[0]) {
+			t.Errorf("%s: message %q does not start with %q", raw, re.Message, want[0])
+		}
+		for _, part := range want[1:] {
+			if !strings.Contains(re.Message, part) {
+				t.Errorf("%s: message %q lacks %q", raw, re.Message, part)
+			}
+		}
+		if strings.Count(re.Message, "permissions.") != 1 {
+			t.Errorf("%s: want the permissions.ROLE prefix once: %q", raw, re.Message)
+		}
+	}
+	after, _ := os.ReadFile(d.registryPath())
+	if string(after) != string(before) {
+		t.Fatalf("a refusal changed the registry:\n%s", after)
 	}
 }
 

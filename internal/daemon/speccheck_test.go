@@ -1688,10 +1688,90 @@ func TestSpecChainUsesTheProjectSetting(t *testing.T) {
 	}
 }
 
-func TestSpecCheckLocalFirstFallsBackToCloud(t *testing.T) {
+// claudeLocalOnPATH writes a stub executable named claude-local into a temp
+// dir and makes that dir the whole PATH, as the run plan tests do.
+func claudeLocalOnPATH(t *testing.T) {
+	t.Helper()
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "claude-local"), []byte("#!/bin/sh\nexit 0\n"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", dir)
+}
+
+// localFirstSpecRig is a project whose spec check rows are r35 (claude-local)
+// then r16 (claude).
+func localFirstSpecRig(t *testing.T) *specRig {
+	t.Helper()
 	recommend := `{"roles":[{"role":"reviewer","row":` + localCheckRow("r35") + `,"alternatives":[` + matrixRow("r16", "sonnet-spec", "low") + `]}]}`
 	rig := newSpecRig(t, rulesJSON(u11, localCheckRule), clitest.Route{Tool: "slicer", Args: []string{"relay-roles", "recommend"}, Prefix: true, Stdout: recommend})
 	setSpecCheckRows(t, rig.d, "r35", "r16")
+	return rig
+}
+
+// A local row whose launcher is not on PATH is dropped, as a run plan drops it
+// (S324, adj 713): the next row runs.
+func TestSpecChainSkipsAMissingLocalLauncher(t *testing.T) {
+	rig := localFirstSpecRig(t)
+	t.Setenv("PATH", t.TempDir())
+	chain, err := specChainOf(t, rig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet-spec", Effort: "low"}}; !reflect.DeepEqual(chain, want) {
+		t.Fatalf("chain %+v, want %+v", chain, want)
+	}
+	rig.report = "## Slice S1\nReady\n\n## Owner needed\n\nnone\n"
+	res := rig.check(t, "S1")
+	if !rig.item(res, "S1").Ready {
+		t.Errorf("result %+v", res)
+	}
+	if reqs := rig.requests(); len(reqs) != 1 || reqs[0].Vendor != "claude" || reqs[0].Model != "sonnet-spec" {
+		t.Fatalf("the spec check ran %+v, want one round on claude", reqs)
+	}
+}
+
+func TestSpecChainKeepsALocalLauncherOnPATH(t *testing.T) {
+	rig := localFirstSpecRig(t)
+	claudeLocalOnPATH(t)
+	chain, err := specChainOf(t, rig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []runrec.LineupEntry{{Vendor: "claude-local", Model: "qwen3.8-27b", Effort: "medium"}, {Vendor: "claude", Model: "sonnet-spec", Effort: "low"}}
+	if !reflect.DeepEqual(chain, want) {
+		t.Fatalf("chain %+v, want %+v", chain, want)
+	}
+}
+
+// When every row's launcher is missing, the check refuses with the PATH
+// reason; the rows are valid, so the code is not no_spec_check_row.
+func TestSpecChainAllLaunchersMissingIsAnError(t *testing.T) {
+	recommend := `{"roles":[{"role":"reviewer","row":` + localCheckRow("r35") + `,"alternatives":[` + localCheckRow("r36") + `]}]}`
+	rig := newSpecRig(t, rulesJSON(localCheckRule), clitest.Route{Tool: "slicer", Args: []string{"relay-roles", "recommend"}, Prefix: true, Stdout: recommend})
+	setSpecCheckRows(t, rig.d, "r35", "r36")
+	t.Setenv("PATH", t.TempDir())
+	_, err := specChainOf(t, rig)
+	if err == nil || !strings.Contains(err.Error(), "launcher claude-local is not on PATH") {
+		t.Fatalf("error %v, want the missing launcher reason", err)
+	}
+	if got := ipc.ErrorOf(err); got.Code == CodeNoSpecCheckRow {
+		t.Errorf("error code %q, want not %s", got.Code, CodeNoSpecCheckRow)
+	}
+	if strings.Count(err.Error(), "claude-local") != 1 {
+		t.Errorf("the vendor is named more than once: %v", err)
+	}
+	if _, err := rig.d.handle(context.Background(), MethodSpecCheck, json.RawMessage(`{"project":"p","items":["S1"]}`)); err == nil {
+		t.Error("the spec check ran with no launcher")
+	}
+	if n := len(rig.requests()); n != 0 {
+		t.Errorf("%d roles ran with no launcher", n)
+	}
+}
+
+func TestSpecCheckLocalFirstFallsBackToCloud(t *testing.T) {
+	rig := localFirstSpecRig(t)
+	claudeLocalOnPATH(t)
 	localFailed := false
 	rig.d.runs.deps.Runner = roundRunner(func(_ context.Context, req engine.Request) (engine.Result, error) {
 		rig.mu.Lock()

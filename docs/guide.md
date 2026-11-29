@@ -190,7 +190,8 @@ runs (`docs/design.md:2604-2608`).
 *Proposed (S247):* `ork projects show NAME` prints every setting of one
 project in one read: ork's registry entry and global settings, slicer's config
 and role matrix, and adj's state. It changes nothing. Text leaves out the
-`vendor_env` values; `--json` prints the whole result.
+`vendor_env` values; `--json` prints the whole result with the `vendor_env`
+keys and every value masked as `***`.
 
 The first add creates `~/.config/ork/projects.json`; ork never seeds it
 (`docs/state.md:34-36`).
@@ -322,9 +323,13 @@ refused while the project has an unfinished run, so set it once none is left.
 
 A role or a vendor key changes alone, so you do not retype the others. ork's
 text output and error messages name vendor variables and never print their
-values; `--json` prints the project as the registry holds it, values included.
-Do not put secrets in `vendor_env`: `projects.json` is readable by other users
-of the machine (`docs/state.md`).
+values; `--json` of `projects list`, `projects show` and `projects set` prints
+the vendor keys and masks every value as `***`. `projects.json` keeps the real
+values, because a run reads them from it, and ork writes it at mode 0600 (an
+older file is tightened at its next save). Still do not put secrets in
+`vendor_env` (`docs/state.md`). When a vendor has no keys left, `projects set`
+prints `vendor_env=VENDOR:(no keys)`. A refusal about a role starts with
+`permissions.ROLE:`, and an unknown role lists the valid roles.
 
 Two settings belong to the whole registry. Change them with `ork settings set
 [--global-cap N] [--daemon-idle-minutes N]` and read them with `ork settings
@@ -592,6 +597,14 @@ The roles run in this order (`docs/design.md:391-631`):
    round back; if the rerun passes, the round goes on and `run.json` marks the
    check `flaky`. If it fails again, the implementer's brief starts with the
    failing Go tests and their assertion lines. A timeout is not run again.
+
+   *Proposed (S655):* when a red check prints exactly the same log as the
+   previous round's although the code changed, ork runs the check once more
+   before it starts another implementer. If that run is green, the round goes
+   on. If it is red again with the same text, the round still goes back, and the
+   implementer's brief opens with a notice that the output may be a replay and
+   asks it to run the failing test and report what it saw.
+
    *Proposed (S285):* with a round check command set (`--round-check`), this
    step runs it instead of your check command, and when it differs from your
    check command a green result is followed by one run of your check command
@@ -1094,7 +1107,8 @@ tree. With no `-render-fixture` it writes the five default fixtures:
 `overview`, `roadmap`, `launch-confirm`, `approval-card` and
 `approval-render`. Add `-render-fixture NAME[,NAME...]` to write only the
 named ones; `waves-target` (the Waves release target column) and
-`pane-last-check` (S325, *proposed*; a run pane with its last check line) are
+`pane-last-check` (S325, *proposed*; a run pane with its last check line) and
+`decisions-no-adj` (S270; the Decisions tab of a project without adj) are
 not defaults and are written only when named. Add `-render-size WxH[,WxH...]` to write one more `NAME-WxH.txt`
 for each size. Add `-render-print` (and `-v`, so go test shows it) to print each
 file's text to stdout under a `## NAME-SIZE` header, with or without

@@ -662,7 +662,7 @@ func TestBaseOverlayBuildFailureReplacesCommand(t *testing.T) {
 	if !strings.Contains(entries[0], baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x")) {
 		t.Errorf("first entry lost command: %s", entries[0])
 	}
-	for _, want := range []string{"only that file reverted", "-run NAME", "one test per command"} {
+	for _, want := range []string{"reverted to the base version", "reverted too", "-run NAME", "one test per command"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("intro lacks %q: %s", want, body)
 		}
@@ -756,7 +756,7 @@ func TestBaseOverlayAllTogetherWhenEverySingleFileFails(t *testing.T) {
 			t.Errorf("combined entry lacks %q: %s", want, entry)
 		}
 	}
-	if strings.Contains(body, "|") || strings.Contains(body, "only that file reverted") {
+	if strings.Contains(body, "|") || strings.Contains(body, "Each command runs one package's tests") {
 		t.Errorf("combined-only guidance contains pipe or single-file intro: %s", body)
 	}
 	if strings.TrimSpace(body) != strings.Join(append(entries, entry), "\n")+"\n\nSample of a real `go vet` failure from these overlays: `undefined helper`" {
@@ -904,7 +904,7 @@ func TestBaseOverlaySectionForChangedGoFile(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(req.TMPDir, "overlay-2.json")); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("overlay-2.json: %v, want it absent", err)
 	}
-	for _, line := range []string{"only that file reverted", "-run NAME", "one test per command", "never join test names in one `-run` pattern"} {
+	for _, line := range []string{"reverted to the base version", "reverted too", "-run NAME", "one test per command", "never join test names in one `-run` pattern"} {
 		if !strings.Contains(body, line) {
 			t.Errorf("section lacks %q:\n%s", line, body)
 		}
@@ -1288,6 +1288,22 @@ func baseOverlayWantReplace(h *harness, tmp string, files ...string) map[string]
 		want[filepath.Join(h.W, p)] = filepath.Join(tmp, "base", p)
 	}
 	return want
+}
+
+func TestBaseOverlayIntroSaysRerevertedTooRevertsMoreThanOneFile(t *testing.T) {
+	fail := clitest.Reply{Exit: 1, Stderr: "# pkg\ninternal/x/b.go:20:12: w.quoted undefined"}
+	h := overlayVetHarness(t, "internal/x/a.go\x00internal/x/b.go\x00", false, fail, clitest.Reply{}, clitest.Reply{})
+	_, body, entries := overlayVetResult(t, h)
+	if len(entries) == 0 || !strings.Contains(entries[0], "(with `internal/x/b.go` reverted too)") {
+		t.Fatalf("entries = %q, want a reverted-too entry", entries)
+	}
+	const sentence = `An entry marked "(with ... reverted too)" reverts more than one file: the listed file and each file named after "with", all together in one overlay.`
+	if !strings.Contains(body, sentence) {
+		t.Errorf("intro lacks %q:\n%s", sentence, body)
+	}
+	if strings.Contains(body, "only that file reverted") {
+		t.Errorf("intro still says only one file is reverted:\n%s", body)
+	}
 }
 
 func TestBaseOverlayRevertsANamedChangedFileToo(t *testing.T) {

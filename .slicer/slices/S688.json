@@ -1,0 +1,39 @@
+{
+  "id": "S688",
+  "title": "The muted `m` is cut first on a \"no slicer\" or \"removed\" row in a terminal narrower than 48 columns. PLAUSIBLE: traced in code, not rendered, because no fixture has a muted project without slicer.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261129-193628-00949d6d for S234 (discovered from S234):\n\nThe muted `m` is cut first on a \"no slicer\" or \"removed\" row in a terminal narrower than 48 columns. PLAUSIBLE: traced in code, not rendered, because no fixture has a muted project without slicer.\nBelow 60 columns the sidebar is w/3 wide (`view.go:61-64`). At 45-47 columns it is 15, so a muted row with the 10-column badge ` no slicer` needs 15 cells. `MaxWidth(w-1)` (`view.go:610`) then cuts the last cell, which is the `m`. An unmuted row with the same badge still fits in 14. Possible edit: when the badge leaves no room for the label, drop the badge's leading space before dropping the cue.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
