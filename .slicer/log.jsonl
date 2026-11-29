@@ -7814,3 +7814,8 @@
 {"when": "2026-11-29T17:20:10Z", "item": "S286", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-11-29T17:20:10Z", "item": "S286", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-11-29T17:20:10Z", "item": "S286", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T17:59:04Z", "item": "S321", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T17:59:04Z", "item": "S321", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-29T18:14:05Z", "item": "S321", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S321):", "by": "Jon Robbins"}
+{"when": "2026-11-29T18:14:05Z", "item": "S321", "action": "note", "from": "", "to": "", "note": "S321 verified: a no-spec item shows `no slice spec; run slic", "by": "Jon Robbins"}
+{"when": "2026-11-29T18:14:06Z", "item": "S321", "action": "status", "from": "started", "to": "done", "note": "S321 verified: a no-spec item shows `no slice spec; run slicer promote ID` (colon form in held statuses) instead of `waits on 0 spec questions`; 5 new tests and a new golden pass, and go test ./..., go vet, gofmt, slicer check and adj lint are clean.", "by": "Jon Robbins"}

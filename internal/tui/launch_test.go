@@ -1341,6 +1341,23 @@ func TestLaunchSittingAnswersRecordThenConfirm(t *testing.T) {
 	}
 }
 
+func TestLaunchNoSpecStatusNamesPromote(t *testing.T) {
+	h, l := launchHarness(t)
+	l.check = func([]string) (*daemon.SpecCheckResult, error) {
+		return &daemon.SpecCheckResult{Items: []daemon.SpecItemResult{{Item: "S90", NoSpec: true}}}, nil
+	}
+	h.deliver(launchPlanning(t, h)())
+	if h.m.launch != nil || h.m.confirm != nil || len(l.starts) != 0 {
+		t.Errorf("launch %v confirm %v starts %v", h.m.launch, h.m.confirm, l.starts)
+	}
+	if want := "S90: no slice spec; run slicer promote S90; l starts the launch again"; h.m.actionStatus != want {
+		t.Errorf("status %q, want %q", h.m.actionStatus, want)
+	}
+	if strings.Contains(h.view(), "waits on 0") {
+		t.Errorf("no-spec launch contains waits on 0: %s", h.view())
+	}
+}
+
 func TestLaunchCheckFindingNamesTheEditBeforeRetry(t *testing.T) {
 	const finding = `Check entry "q quit": first word "q" is not a runnable command`
 	const want = "S90: " + finding + "; edit Check, then l starts the launch again"

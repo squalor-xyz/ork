@@ -18705,10 +18705,39 @@
       "id": "S321",
       "title": "TUI: a Waves item with no spec says waits on 0 spec questions",
       "short_title": "TUI: a Waves item with no spec says waits on 0 spec questions",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1c1df1bf-ab05-4c51-9456-a7ed5d7adb76",
+          "kind": "",
+          "text": "**2026-11-29** — Human checks at approval (S321):\n- later: In the Waves screen with a project that has a slice item with no spec, tick it and an item with a spec, then press l. The no-spec item's row should read no slice spec; run slicer promote ID, never waits on 0 spec questions. The confirmation should end ID: no slice spec; run slicer promote ID.",
+          "created_at": "2026-11-29T18:14:05Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "0c5ed731-e631-4333-8f35-772739b8a75a",
+          "kind": "",
+          "text": "**2026-11-29** — S321 verified: a no-spec item shows `no slice spec; run slicer promote ID` (colon form in held statuses) instead of `waits on 0 spec questions`; 5 new tests and a new golden pass, and go test ./..., go vet, gofmt, slicer check and adj lint are clean.",
+          "created_at": "2026-11-29T18:14:05Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -18726,7 +18755,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

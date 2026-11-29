@@ -18,6 +18,34 @@ import (
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
+func TestSpecNoteSaysAnItemHasNoSpec(t *testing.T) {
+	got := specNote(daemon.SpecItemResult{Item: "S2", NoSpec: true})
+	if want := "no slice spec; run slicer promote S2"; got != want {
+		t.Errorf("note %q, want %q", got, want)
+	}
+	if strings.Contains(got, "waits on") {
+		t.Errorf("no-spec note contains waits on: %q", got)
+	}
+}
+
+func TestHeldNoteForANoSpecItemUsesAColon(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		result daemon.SpecItemResult
+		want   string
+	}{
+		{"no spec", daemon.SpecItemResult{Item: "S2", NoSpec: true}, "S2: no slice spec; run slicer promote S2"},
+		{"finding", daemon.SpecItemResult{Item: "S2", Findings: []string{"fix Check"}}, "S2: fix Check"},
+		{"questions", daemon.SpecItemResult{Item: "S2", Questions: twoQuestions()}, "S2 waits on 2 spec questions"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := heldNote("S2", tc.result); got != tc.want {
+				t.Errorf("held note %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestSpecNoteNamesACheckFinding(t *testing.T) {
 	var result daemon.SpecItemResult
 	const finding = "Check entry q quit is not a runnable command"
@@ -49,6 +77,53 @@ func questionsForB(l *wavesLive) {
 			out.Items = append(out.Items, r)
 		}
 		return out, nil
+	}
+}
+
+func TestWavesOpenNoSpecRowAndHeldPrompt(t *testing.T) {
+	h, l := wavesHarness(t)
+	twoWaveItems(t, h)
+	l.check = func([]string) (*daemon.SpecCheckResult, error) {
+		return &daemon.SpecCheckResult{Items: []daemon.SpecItemResult{{Item: "A", Ready: true}, {Item: "B", NoSpec: true}}}, nil
+	}
+	h.deliver(press("l"))
+	if h.m.confirm == nil {
+		t.Fatal("missing ready-item confirmation")
+	}
+	if len(h.m.confirm.items) != 1 || h.m.confirm.items[0].Item != "A" {
+		t.Errorf("confirmation items %v, want [A]", h.m.confirm.items)
+	}
+	if !reflect.DeepEqual(h.m.confirm.held, []string{"B: no slice spec; run slicer promote B"}) {
+		t.Errorf("held notes %v, want [B: no slice spec; run slicer promote B]", h.m.confirm.held)
+	}
+	if h.m.waves.sitting != nil {
+		t.Error("no-spec item opened a sitting")
+	}
+	h.deliver(press("n"))
+	v := h.view()
+	if !strings.Contains(v, "no slice spec; run slicer promote B") {
+		t.Errorf("missing no-spec row: %s", v)
+	}
+	if strings.Contains(v, "waits on") {
+		t.Errorf("no-spec row contains waits on: %s", v)
+	}
+	if hint := hintLine(v); !strings.Contains(hint, "l launch") || strings.Contains(hint, "answer spec questions") {
+		t.Errorf("no-spec hint: %s", hint)
+	}
+	checkGolden(t, "waves-open-no-spec.txt", h.m.View().Content)
+}
+
+func TestWavesOnlyNoSpecHoldStatus(t *testing.T) {
+	h, l := wavesHarness(t)
+	openWaves(t, h)
+	h.deliver(press("down"))
+	tickWave(t, h)
+	l.check = func([]string) (*daemon.SpecCheckResult, error) {
+		return &daemon.SpecCheckResult{Items: []daemon.SpecItemResult{{Item: "B", NoSpec: true}}}, nil
+	}
+	h.deliver(press("l"))
+	if want := "No item is ready: B: no slice spec; run slicer promote B"; h.m.actionStatus != want {
+		t.Errorf("status %q, want %q", h.m.actionStatus, want)
 	}
 }
 

@@ -408,10 +408,10 @@ func (w *wavesState) heldNotes(items []string) []string {
 	return notes
 }
 
-// heldNote joins an item and its spec note: "ID: finding" for a Check finding,
+// heldNote joins an item and its spec note: "ID: note" for a Check finding or no spec,
 // as the CLI prints it, and "ID note" for the other holds.
 func heldNote(id string, r daemon.SpecItemResult) string {
-	if len(r.Findings) > 0 {
+	if len(r.Findings) > 0 || r.NoSpec {
 		return id + ": " + specNote(r)
 	}
 	return id + " " + specNote(r)
@@ -548,11 +548,14 @@ func (m *Model) applyAnswer(w *specState, done func() tea.Cmd, msg specAnswerMsg
 	return m.finishSitting(w, done)
 }
 
-// specNote is the row's note on its spec check: ready, or the open questions
-// the item waits on.
+// specNote is the row's note on its spec check: ready, missing spec, findings,
+// or the open questions the item waits on.
 func specNote(r daemon.SpecItemResult) string {
 	if r.Ready {
 		return "spec ready"
+	}
+	if r.NoSpec {
+		return "no slice spec; run slicer promote " + r.Item
 	}
 	if len(r.Findings) > 0 {
 		return strings.Join(r.Findings, "; ")
