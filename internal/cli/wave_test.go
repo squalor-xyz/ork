@@ -838,7 +838,7 @@ func TestWaveStartSkipsAnItemWithNoSpec(t *testing.T) {
 	if stub.waveStarts() != 1 || !reflect.DeepEqual(stub.started, []string{"S1"}) {
 		t.Errorf("want one wave.start with S1 alone: calls %v started %v", stub.calls, stub.started)
 	}
-	if !strings.Contains(out, "S2: no slice spec; run slicer promote S2\n") {
+	if !strings.Contains(out, "S2: no slice spec; run `slicer promote S2`\n") {
 		t.Errorf("the skipped item is not named with its fix:\n%s%s", out, errs)
 	}
 	if strings.Contains(out, "S1: no slice spec") || strings.Contains(out, "held:") {
@@ -852,7 +852,7 @@ func TestWaveStartAllItemsWithoutASpecStartsNothing(t *testing.T) {
 	if code != ExitFailure || stub.waveStarts() != 0 || len(stub.started) != 0 {
 		t.Fatalf("code %d calls %v: %s %s", code, stub.calls, out, errs)
 	}
-	for _, want := range []string{"S1: no slice spec; run slicer promote S1\n", "S2: no slice spec; run slicer promote S2\n", "no item is ready to start"} {
+	for _, want := range []string{"S1: no slice spec; run `slicer promote S1`\n", "S2: no slice spec; run `slicer promote S2`\n", "no item is ready to start"} {
 		if !strings.Contains(out+errs, want) {
 			t.Errorf("missing %q:\n%s%s", want, out, errs)
 		}
@@ -876,7 +876,7 @@ func TestWaveStartJSONListsTheSkippedItems(t *testing.T) {
 	if string(result["wave"]) != `"wave-1"` {
 		t.Errorf("the wave result is kept: %s", out)
 	}
-	if strings.Contains(out, "slicer promote") || !strings.Contains(errs, "S2: no slice spec; run slicer promote S2") {
+	if strings.Contains(out, "slicer promote") || !strings.Contains(errs, "S2: no slice spec; run `slicer promote S2`") {
 		t.Errorf("the hint goes to stderr with --json:\nstdout %s\nstderr %s", out, errs)
 	}
 	// Nothing starts: the same array shows beside started false, also when the
@@ -930,7 +930,7 @@ func TestWaveStartMissingSpecAfterAnOpenQuestion(t *testing.T) {
 	if !reflect.DeepEqual(stub.started, []string{"S1"}) || stub.waveStarts() != 1 {
 		t.Errorf("started %v, calls %v", stub.started, stub.calls)
 	}
-	if !strings.Contains(out, "S2: no slice spec; run slicer promote S2") || strings.Contains(out, "S2 needs") {
+	if !strings.Contains(out, "S2: no slice spec; run `slicer promote S2`") || strings.Contains(out, "S2 needs") {
 		t.Errorf("S2 is skipped, never asked about:\n%s", out)
 	}
 }

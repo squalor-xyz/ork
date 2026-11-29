@@ -33,7 +33,7 @@ func (a *App) registeredProject(o *output, name string) (registry.Project, int, 
 			return p, ExitOK, true
 		}
 	}
-	return registry.Project{}, o.fail(ExitFailure, daemon.CodeNotFound, fmt.Sprintf("no project named %q; run 'ork projects list'", name)), false
+	return registry.Project{}, o.fail(ExitFailure, daemon.CodeNotFound, fmt.Sprintf("no project named %q; run `ork projects list`", name)), false
 }
 
 // projectsPin is `ork projects pin NAME [--relay N] [--adj M]` (*proposed*):
@@ -157,6 +157,17 @@ func slicerUnpinStep(p registry.Project) string {
 	return step
 }
 
+// relayPinOrUnpin names the relay pin command for each version ork accepts,
+// then the unpin step (S207, S234). The versions are the accepted set, not a
+// placeholder.
+func relayPinOrUnpin(p registry.Project) string {
+	var parts []string
+	for _, v := range acceptedContracts() {
+		parts = append(parts, fmt.Sprintf("`ork projects pin %s --relay %d`", p.Name, v))
+	}
+	return fmt.Sprintf("%s, or %s", strings.Join(parts, " or "), slicerUnpinStep(p))
+}
+
 // adjPinOrUnpin names the adj pin commands ork accepts. The version is the
 // accepted set, not a placeholder.
 func adjPinOrUnpin(name string) string {
@@ -212,7 +223,7 @@ func (a *App) projectsUnpin(ctx context.Context, o *output, fs *flag.FlagSet, ar
 	if p.Adj {
 		if err := (adjcli.Client{Bin: a.Tools.Adj}).UnsetPin(ctx, p.Path); err != nil {
 			e := ipc.ErrorOf(err)
-			return o.fail(ExitFailure, e.Code, fmt.Sprintf("cleared %s's relay pin, but adj failed: %s. The adj pin is unchanged; run ork projects unpin %s --adj", p.Name, e.Message, p.Name))
+			return o.fail(ExitFailure, e.Code, fmt.Sprintf("cleared %s's relay pin, but adj failed: %s. The adj pin is unchanged; run `ork projects unpin %s --adj`", p.Name, e.Message, p.Name))
 		}
 		clearedAdj = true
 	}

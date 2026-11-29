@@ -79,7 +79,7 @@ func TestShowPrintsTheSummaryAndThePendingReport(t *testing.T) {
 		"answer: yes",
 		"2 later  Later work",
 		"filed as S99",
-		"read a report or log: ork show r1 NAME",
+		"read a report or log: `ork show r1 NAME`",
 		"-- reviewer-3-attempt-3.md --\nPENDING REPORT BODY\nline two",
 	} {
 		if !strings.Contains(out, want) {

@@ -39,7 +39,11 @@ func (d *Daemon) snapshotOf(ctx context.Context, p registry.Project) source.Snap
 		}()
 	}
 	wg.Wait()
-	s.EngineRuns = d.engineRuns(p.Name)
+	runs, err := d.engineRunsRead(p.Name)
+	s.EngineRuns = runs
+	if err != nil {
+		s.EngineRunsError = err.Error()
+	}
 	for i := range s.EngineRuns {
 		for _, item := range s.Items.Value {
 			if item.ID == s.EngineRuns[i].Item {

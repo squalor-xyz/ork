@@ -13433,10 +13433,39 @@
       "id": "S234",
       "title": "S100 and S207 later notes: muted-bell cue, bell baseline, doctor wording, acceptedList hook",
       "short_title": "S100 and S207 later notes: muted-bell cue, bell baseline, doctor wording, acceptedList hook",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "9619a55d-396e-46fa-b5cb-9d35a3fbc0cd",
+          "kind": "",
+          "text": "**2026-11-29** — Human checks at approval (S234):\n- later: With \"bell\": false on one project in ~/.config/ork/projects.json and the TUI restarted, the owner sees a dim m at the right edge of that project's sidebar row at 100x30 and 80x24, the label is not cut off beyond one column, and no other row changed.\n- later: ork doctor with a project pinned outside the accepted set shows the next step run  then one ork projects pin NAME --relay V per accepted version, joined by or, then , or  and the unpin command, each command in backticks.",
+          "created_at": "2026-11-29T20:59:01Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "1f1b7df9-2b32-4b97-8897-76247fca6fef",
+          "kind": "",
+          "text": "**2026-11-29** — S234 done: a bell-off project shows a dim `m` at the end of its sidebar row (label one column shorter), a failed run-store read (`engine_runs_error`) rings nothing and takes no baseline, `acceptedList` follows the `acceptedContracts` hook through `roles.ContractsPhrase`, doctor's relay pin next step names one backticked pin command per accepted version, CLI command hints in sentences use backticks, and the docs quote the changed output; `go vet`, `gofmt -l`, `go test ./...`, `slicer check` and `adj lint` pass.",
+          "created_at": "2026-11-29T20:59:01Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -13454,7 +13483,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

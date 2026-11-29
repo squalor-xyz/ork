@@ -745,8 +745,23 @@ func TestContractDirectionFollowsTheAcceptedSet(t *testing.T) {
 			t.Errorf("%s: (%d,%d), want (%d,%d)", tc.line, d, v, tc.dir, tc.version)
 		}
 	}
+}
+
+func TestAcceptedListFollowsTheContractsHook(t *testing.T) {
+	old := acceptedContracts
+	t.Cleanup(func() { acceptedContracts = old })
+	for _, tc := range []struct {
+		set  []int
+		want string
+	}{{[]int{20, 21}, "v20 or v21"}, {[]int{20}, "v20"}, {[]int{10, 11, 12}, "v10, v11 or v12"}} {
+		acceptedContracts = func() []int { return tc.set }
+		if got := acceptedList(); got != tc.want {
+			t.Errorf("acceptedList() with %v = %q, want %q", tc.set, got, tc.want)
+		}
+	}
+	acceptedContracts = old
 	if got := acceptedList(); got != roles.AcceptedContractsPhrase() {
-		t.Errorf("accepted list %q", got)
+		t.Errorf("acceptedList() with the real set = %q, want %q", got, roles.AcceptedContractsPhrase())
 	}
 }
 

@@ -98,10 +98,10 @@ func pairRule(items []string, engine map[string]bool) (line string, conflict str
 }
 
 func printLaunch(o *output, project, id string, wave bool) {
-	fmt.Fprintf(o.stdout, "follow: ork status --project %s\n", project)
+	fmt.Fprintf(o.stdout, "follow: `ork status --project %s`\n", project)
 	if wave {
-		fmt.Fprintf(o.stdout, "stop the wave: ork stop %s\n", id)
+		fmt.Fprintf(o.stdout, "stop the wave: `ork stop %s`\n", id)
 	} else {
-		fmt.Fprintf(o.stdout, "stop it: ork stop %s\n", id)
+		fmt.Fprintf(o.stdout, "stop it: `ork stop %s`\n", id)
 	}
 }

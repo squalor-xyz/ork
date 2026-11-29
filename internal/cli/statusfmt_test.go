@@ -195,9 +195,9 @@ func TestStatusListsEveryFindingTheCountIncludes(t *testing.T) {
 		"  ork-a S1 awaiting-approval (wait: owner approval)\n" +
 		"  finding ork-a 1 owner: Pick one (answer it in the TUI run pane)\n" +
 		"  finding ork-b 1 later: First\n" +
-		"    file it: ork file ork-b 1\n" +
+		"    file it: `ork file ork-b 1`\n" +
 		"  finding ork-b 2 later: Second\n" +
-		"    file it: ork file ork-b 2\n"
+		"    file it: `ork file ork-b 2`\n"
 	if out != want {
 		t.Fatalf("got:\n%swant:\n%s", out, want)
 	}
@@ -216,7 +216,7 @@ func TestStatusListsEveryFindingTheCountIncludes(t *testing.T) {
 	// 80 columns.
 	long := "ork-20261120-120000-7a8b"
 	fl := findingLines([]source.EngineRun{{ID: long, Item: "S1", State: "committed", Findings: []source.EngineFinding{{N: 2, Kind: "later", Title: "T"}}}})
-	if len(fl) != 2 || len("  "+fl[1]) > 80 || !strings.HasSuffix(fl[1], "file it: ork file "+long+" 2") {
+	if len(fl) != 2 || len("  "+fl[1]) > 80 || !strings.HasSuffix(fl[1], "file it: `ork file "+long+" 2`") {
 		t.Fatalf("long id lines: %q", fl)
 	}
 }

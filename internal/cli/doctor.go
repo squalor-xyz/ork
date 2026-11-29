@@ -180,7 +180,7 @@ func checkProject(ctx context.Context, p registry.Project, source string) projec
 		{"worktree_pattern", p.WorktreePattern}, {"branch_pattern", p.BranchPattern},
 	} {
 		if pattern.value != "" && !strings.Contains(pattern.value, "{id}") && !strings.Contains(pattern.value, "{id_lower}") {
-			check.addFinding("%s %q has no {id} or {id_lower} (fix: ork projects set %s --%s PATTERN)",
+			check.addFinding("%s %q has no {id} or {id_lower} (fix: `ork projects set %s --%s PATTERN`)",
 				pattern.name, pattern.value, engine.ShellWord(p.Name), strings.ReplaceAll(pattern.name, "_", "-"))
 		}
 	}
@@ -293,7 +293,7 @@ func checkProjectContract(ctx context.Context, client slicercli.Client, adj adjc
 	pc.Found = contract.Contract
 	if contract.Pinned != nil && !roles.ContractAccepted(*contract.Pinned) {
 		pc.Error = fmt.Sprintf("pin v%d is outside what ork accepts (%s)", *contract.Pinned, acceptedList())
-		pc.next = fmt.Sprintf("run `ork projects pin %s --relay N` with %s, or %s", p.Name, acceptedList(), slicerUnpinStep(p))
+		pc.next = "run " + relayPinOrUnpin(p)
 		return pc
 	}
 	if _, err := roles.CheckContractLine("Contract: " + contract.Contract); err != nil {
@@ -624,14 +624,14 @@ func (a *App) doctor(ctx context.Context, o *output, args []string) int {
 	} else {
 		switch {
 		case rep.Owner == "":
-			fmt.Fprintln(o.stdout, "[--] owner  not set; spec answers not filed: ork settings set --owner NAME")
+			fmt.Fprintln(o.stdout, "[--] owner  not set; spec answers not filed: `ork settings set --owner NAME`")
 		case !rep.FileAnswers:
 			fmt.Fprintf(o.stdout, "[ok] owner  %s (%s); spec answers not filed (file_answers off)\n", rep.Owner, ownerSourceLabel(rep.OwnerSource))
 		default:
 			fmt.Fprintf(o.stdout, "[ok] owner  %s (%s); spec answers are filed in adj\n", rep.Owner, ownerSourceLabel(rep.OwnerSource))
 		}
 		if len(rep.Projects) == 0 {
-			fmt.Fprintln(o.stdout, "[--] projects  none registered: run ork projects add PATH")
+			fmt.Fprintln(o.stdout, "[--] projects  none registered: run `ork projects add PATH`")
 		}
 	}
 	for _, p := range rep.Projects {

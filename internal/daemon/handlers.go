@@ -370,21 +370,22 @@ func (d *Daemon) snapshot(ctx context.Context, p SnapshotParams) (*SnapshotResul
 	now := d.cfg.Clock.Now()
 	selfHost, behindMain := d.projectBuild(ctx, proj)
 	return &SnapshotResult{
-		DaemonBuild:  d.cfg.BuildID,
-		SelfHost:     selfHost,
-		BehindMain:   behindMain,
-		Rebuild:      d.rebuildStatus(proj),
-		RolesRunning: d.cfg.WaveRunning() || d.activeRuns(),
-		VendorsOut:   d.vendorsOut(),
-		Project:      s.Project,
-		EngineRuns:   s.EngineRuns,
-		Items:        partOf(s.Items, now),
-		Deps:         partOf(s.Deps, now),
-		Goals:        partOf(s.Goals, now),
-		Runs:         partOf(s.Runs, now),
-		BoardRuns:    partOf(s.BoardRuns, now),
-		Open:         partOf(s.Open, now),
-		Decided:      partOf(s.Decided, now),
+		DaemonBuild:     d.cfg.BuildID,
+		SelfHost:        selfHost,
+		BehindMain:      behindMain,
+		Rebuild:         d.rebuildStatus(proj),
+		RolesRunning:    d.cfg.WaveRunning() || d.activeRuns(),
+		VendorsOut:      d.vendorsOut(),
+		Project:         s.Project,
+		EngineRuns:      s.EngineRuns,
+		EngineRunsError: s.EngineRunsError,
+		Items:           partOf(s.Items, now),
+		Deps:            partOf(s.Deps, now),
+		Goals:           partOf(s.Goals, now),
+		Runs:            partOf(s.Runs, now),
+		BoardRuns:       partOf(s.BoardRuns, now),
+		Open:            partOf(s.Open, now),
+		Decided:         partOf(s.Decided, now),
 	}, nil
 }
 

@@ -123,7 +123,7 @@ func TestStaleCodeChangeIsStale(t *testing.T) {
 	p := t.TempDir()
 	a, _ := staleApp(t, []string{p}, staleRoutes(p, 1)...)
 	code, _, err := run(t, a, "status", "--json")
-	want := "ork: warning: stale daemon build " + rev1 + "+modified=false differs from CLI build " + rev2 + "+modified=false; run ork daemon restart\n"
+	want := "ork: warning: stale daemon build " + rev1 + "+modified=false differs from CLI build " + rev2 + "+modified=false; run `ork daemon restart`\n"
 	if code != 0 || err != want {
 		t.Fatalf("code diff: %d stderr %q want %q", code, err, want)
 	}

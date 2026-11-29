@@ -24,5 +24,5 @@
   git -C ORK_CHECKOUT pull --ff-only
   go -C ORK_CHECKOUT build -o ORK_BIN ./cmd/ork
   ORK_BIN daemon restart
-[--] owner  not set; spec answers not filed: ork settings set --owner NAME
-[--] projects  none registered: run ork projects add PATH
+[--] owner  not set; spec answers not filed: `ork settings set --owner NAME`
+[--] projects  none registered: run `ork projects add PATH`

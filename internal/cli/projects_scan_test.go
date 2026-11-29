@@ -18,7 +18,7 @@ import (
 
 // S302 (*proposed*): ork projects add --scan DIR.
 
-const legend = "[ ] plain git repos are not added; use ork projects add PATH"
+const legend = "[ ] plain git repos are not added; use `ork projects add PATH`"
 
 // scanTree makes DIR/code with a slicer project, an adj project, a plain git
 // repo and a plain folder, and returns the folder.

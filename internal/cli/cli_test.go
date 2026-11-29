@@ -1351,7 +1351,7 @@ func TestDoctorPatternWithoutIdIsReported(t *testing.T) {
 			if tc.finding == "" && got != "" || tc.finding != "" && (!strings.Contains(got, tc.finding) || !strings.Contains(got, "has no {id} or {id_lower}") || !strings.Contains(got, fmt.Sprintf("%q", tc.worktree+tc.branch))) {
 				t.Fatalf("findings %q, want %q", got, tc.finding)
 			}
-			if hint := "(fix: ork projects set demo --" + strings.ReplaceAll(tc.finding, "_", "-") + " PATTERN)"; tc.finding != "" && !strings.Contains(got, hint) {
+			if hint := "(fix: `ork projects set demo --" + strings.ReplaceAll(tc.finding, "_", "-") + " PATTERN`)"; tc.finding != "" && !strings.Contains(got, hint) {
 				t.Fatalf("findings %q lack the hint %q", got, hint)
 			}
 		})
@@ -1362,7 +1362,7 @@ func TestDoctorPatternHintQuotesAnAwkwardName(t *testing.T) {
 	app, _ := doctorProjects(t, registry.Project{Name: "my proj", Path: t.TempDir(), BranchPattern: "fixed"})
 	d := projectReport(t, app)
 	got := strings.Join(d.Projects[0].Findings, " ")
-	if !strings.Contains(got, "(fix: ork projects set 'my proj' --branch-pattern PATTERN)") {
+	if !strings.Contains(got, "(fix: `ork projects set 'my proj' --branch-pattern PATTERN`)") {
 		t.Fatalf("findings %q", got)
 	}
 }
@@ -2429,7 +2429,7 @@ func TestDoctorTimeIsOnTheShellWordSkipList(t *testing.T) {
 }
 
 func TestDoctorShowsNoneRegisteredForAnEmptyRegistry(t *testing.T) {
-	const want = "[--] projects  none registered: run ork projects add PATH\n"
+	const want = "[--] projects  none registered: run `ork projects add PATH`\n"
 	t.Run("missing", func(t *testing.T) {
 		app, _ := doctorProjects(t)
 		_, out, _ := run(t, app, "doctor")

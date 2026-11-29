@@ -119,14 +119,18 @@ type Snapshot struct {
 	VendorsOut   []VendorOut // proposed: vendors the daemon remembers as out (S169); global, not per project
 	Unavailable  bool        // proposed: display group for runs without a registered project
 	EngineRuns   []EngineRun
-	Project      registry.Project
-	Items        Result[[]slicercli.Item]
-	Deps         Result[[]slicercli.Item]
-	Goals        Result[*slicercli.Goals]
-	Runs         Result[[]slicercli.RelayRun] // active runs only
-	BoardRuns    Result[[]slicercli.RelayRun] // proposed: stale and recently ended runs
-	Open         Result[[]adjcli.Record]
-	Decided      Result[[]adjcli.Record]
+	// EngineRunsError is the text of a failed run-store read (adj 703, S234,
+	// *proposed*). It is empty when the read worked. EngineRuns then holds what
+	// the daemon could list, and a reader does not treat it as a full list.
+	EngineRunsError string
+	Project         registry.Project
+	Items           Result[[]slicercli.Item]
+	Deps            Result[[]slicercli.Item]
+	Goals           Result[*slicercli.Goals]
+	Runs            Result[[]slicercli.RelayRun] // active runs only
+	BoardRuns       Result[[]slicercli.RelayRun] // proposed: stale and recently ended runs
+	Open            Result[[]adjcli.Record]
+	Decided         Result[[]adjcli.Record]
 }
 
 // Source reads the state of registered projects.

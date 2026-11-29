@@ -263,7 +263,7 @@ func TestRebuildExecutionRefusals(t *testing.T) {
 		{"engine", func(p *daemon.ProjectStatus) {
 			p.EngineRuns = []daemon.EngineRun{{ID: "engine-busy", State: "running"}}
 		}, "engine-busy"},
-		{"missing", func(p *daemon.ProjectStatus) { p.BuildCommand = "" }, "ork projects set ork --build CMD"},
+		{"missing", func(p *daemon.ProjectStatus) { p.BuildCommand = "" }, "set it with `ork projects set ork --build CMD`"},
 		{"other", func(p *daemon.ProjectStatus) { p.SelfHost = false }, "not self-host"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

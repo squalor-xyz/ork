@@ -80,7 +80,7 @@ func TestDaemonStatusDoesNotStartADaemon(t *testing.T) {
 
 func TestDaemonStatusSaysStale(t *testing.T) {
 	a := statusApp(t, "old", daemon.StatusResult{}, nil)
-	wantStatusText(t, a, "state: stale (the CLI build differs; run ork daemon restart)\n")
+	wantStatusText(t, a, "state: stale (the CLI build differs; run `ork daemon restart`)\n")
 	code, out, err := run(t, a, "daemon", "status", "--json")
 	if code != 0 || err != "" || !strings.Contains(out, `"stale": true`) {
 		t.Fatalf("stale JSON: %d %s %s", code, out, err)

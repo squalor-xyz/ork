@@ -56,7 +56,7 @@ func (a *App) staleWarning(ctx context.Context, build string) string {
 	if build == "" {
 		build = "unknown"
 	}
-	return fmt.Sprintf("stale daemon build %s differs from CLI build %s; run ork daemon restart", build, a.buildID())
+	return fmt.Sprintf("stale daemon build %s differs from CLI build %s; run `ork daemon restart`", build, a.buildID())
 }
 
 func (a *App) warnStale(ctx context.Context, o *output, build string) {
@@ -201,7 +201,7 @@ func rebuildProject(ctx context.Context, status daemon.StatusResult) error {
 			continue
 		}
 		if p.BuildCommand == "" {
-			return fmt.Errorf("daemon not restarted: no build_command; set it with ork projects set %s --build CMD", engine.ShellWord(p.Name))
+			return fmt.Errorf("daemon not restarted: no build_command; set it with `ork projects set %s --build CMD`", engine.ShellWord(p.Name))
 		}
 		// The build is the daemon's own code too (S431): one helper, one timeout.
 		if berr := daemon.RunBuild(ctx, p.Path, p.BuildCommand); berr != nil {

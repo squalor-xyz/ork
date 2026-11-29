@@ -1013,7 +1013,7 @@ func TestRunJSONKeepsTheSittingOffStdout(t *testing.T) {
 func TestRunLeavesOutAnItemWithNoSpec(t *testing.T) {
 	const check = `{"items":[{"item":"S1","ready":false,"no_spec":true}]}`
 	code, out, errs, stub := singleSpecRun(t, "", check, nil, "--yes")
-	if code != ExitFailure || len(stub.started) != 0 || !strings.Contains(out+errs, "S1: no slice spec; run slicer promote S1\n") {
+	if code != ExitFailure || len(stub.started) != 0 || !strings.Contains(out+errs, "S1: no slice spec; run `slicer promote S1`\n") {
 		t.Fatalf("text: exit %d: %s %s", code, out, errs)
 	}
 	code, out, errs, stub = singleSpecRun(t, "", check, nil, "--yes", "--json")
@@ -1021,7 +1021,7 @@ func TestRunLeavesOutAnItemWithNoSpec(t *testing.T) {
 	if json.Unmarshal([]byte(out), &value) != nil || code != ExitFailure || len(stub.started) != 0 || value["started"] != false || !reflect.DeepEqual(value["held"], []any{}) {
 		t.Fatalf("json: exit %d: %s %s", code, out, errs)
 	}
-	if !strings.Contains(errs, "S1: no slice spec; run slicer promote S1") {
+	if !strings.Contains(errs, "S1: no slice spec; run `slicer promote S1`") {
 		t.Errorf("the hint goes to stderr with --json: %s", errs)
 	}
 }

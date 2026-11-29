@@ -695,7 +695,7 @@ func (a *App) specCheck(ctx context.Context, o *output, in *bufio.Reader, w io.W
 	}
 	for _, item := range params.Items {
 		if missing[item.Item] {
-			fmt.Fprintf(w, "%s: no slice spec; run slicer promote %s\n", item.Item, item.Item)
+			fmt.Fprintf(w, "%s: no slice spec; run `slicer promote %s`\n", item.Item, item.Item)
 			noSpec = append(noSpec, item.Item)
 		}
 	}

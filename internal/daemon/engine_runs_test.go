@@ -5,6 +5,8 @@ package daemon
 import (
 	"context"
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -77,6 +79,37 @@ func TestEngineSnapshotMatchesStatus(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestSnapshotReportsARunListError(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	for _, id := range []string{"bad", "good"} {
+		if _, err := store.Create(runrec.Record{ID: id, Project: p.Name, State: runrec.StateAwaitingApproval}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Healthy records first: no error key.
+	healthy := captureRunErrors(t, func() {
+		raw := request(t, d, "snapshot", `{"project":"p"}`)
+		if strings.Contains(string(raw), `"engine_runs_error"`) {
+			t.Errorf("healthy snapshot carries engine_runs_error: %s", raw)
+		}
+	})
+	if healthy != "" {
+		t.Errorf("healthy snapshot wrote to stderr: %q", healthy)
+	}
+	if err := os.WriteFile(filepath.Join(store.RunDir("bad"), "run.json"), []byte("broken"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	captureRunErrors(t, func() {
+		raw := request(t, d, "snapshot", `{"project":"p"}`)
+		if !strings.Contains(string(raw), `"engine_runs_error":"`) || !strings.Contains(string(raw), "run record") {
+			t.Errorf("snapshot lacks the list error: %s", raw)
+		}
+		if !strings.Contains(string(raw), `"id":"good"`) {
+			t.Errorf("snapshot lost the healthy run: %s", raw)
+		}
+	})
 }
 
 func TestEngineSnapshotAndStatusShowEachDenialsCommand(t *testing.T) {
