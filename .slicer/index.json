@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 697,
+  "next_id": 698,
   "preamble": "",
   "passes": [
     {
@@ -37044,6 +37044,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-68f14e6c",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S697",
+      "title": "When every changed Go file is a test file, suggest a ready mutation overlay for the product lines the slice's Check says to delete",
+      "short_title": "When every changed Go file is a test file, suggest a ready mutation overlay for the product lines the slice's Check says to delete",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S672",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-3d4c8d6f",
         "pass": "v1.2",
         "group": "",
         "reason": "",
