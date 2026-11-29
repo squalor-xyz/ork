@@ -137,7 +137,7 @@ func TestAReportThatBreaksTheShapePausesWithTheProblemsAndRetryResumesTheRole(t 
 	}{
 		"gate first line": {RoleGate, "Looks good.\nTests: 1 passed, 0 failed\n\n## Owner needed\nnone\n", "VERDICT"},
 		"no tests line":   {RoleImplementer, "Done.\n\n## Owner needed\n\nnone\n", "Tests:"},
-		"no owner needed": {RoleReviewer, review("nothing", "nothing", "nothing", "nothing")[:strings.Index(review("nothing", "nothing", "nothing", "nothing"), "## Owner needed")], "Owner needed"},
+		"no owner needed": {RoleReviewer, strings.TrimSuffix(review("nothing", "nothing", "nothing", "nothing"), "## Owner needed\n\nnone\n"), "Owner needed"},
 		"no sections":     {RoleReviewer, "Looks fine.\n\n## Owner needed\n\nnone\n", "section (A)"},
 	}
 	for name, tc := range cases {

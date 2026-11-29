@@ -1165,9 +1165,56 @@ const notRunChainFailed = "not run by ork: an earlier part of the chain failed"
 func sliceChecks(raw, worktree string) []sliceCheck {
 	var rows []sliceCheck
 	for i, command := range sliceCheckCommands(raw) {
+		command.command = substituteWorktreeDir(command.command, worktree)
 		rows = append(rows, checkRows(command, worktree, i+1)...)
 	}
 	return rows
+}
+
+// substituteWorktreeDir replaces the placeholder DIR in a Check line with the
+// worktree path (S666, adj 724). An unquoted word that is exactly DIR becomes
+// worktree, and one that starts with DIR/ becomes worktree plus the rest of the
+// word. Every other word stays as written: DIRECT, a quoted "DIR", NAME=DIR.
+// A word ends at whitespace, & or | outside quotes. The quote and escape rules
+// are those of splitPipeline.
+func substituteWorktreeDir(command, worktree string) string {
+	var out strings.Builder
+	var quote byte
+	start := 0 // start of the current word, or -1 between words
+	flush := func(end int) {
+		word := command[start:end]
+		if word == "DIR" || strings.HasPrefix(word, "DIR/") {
+			word = worktree + word[len("DIR"):]
+		}
+		out.WriteString(word)
+	}
+	for i := 0; i < len(command); i++ {
+		c := command[i]
+		if quote == 0 && (c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '&' || c == '|') {
+			if start >= 0 {
+				flush(i)
+				start = -1
+			}
+			out.WriteByte(c)
+			continue
+		}
+		if start < 0 {
+			start = i
+		}
+		switch {
+		case c == '\\' && quote != '\'':
+			i++
+		case c == quote:
+			quote = 0
+		case quote != 0:
+		case c == '\'' || c == '"':
+			quote = c
+		}
+	}
+	if start >= 0 {
+		flush(len(command))
+	}
+	return out.String()
 }
 
 // checkRows is the rows ork runs for one Check line. A plain line is one row. A
