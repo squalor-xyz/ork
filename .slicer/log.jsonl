@@ -8010,3 +8010,5 @@
 {"when": "2026-11-29T21:59:23Z", "item": "S694", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-29T22:03:03Z", "item": "S695", "action": "add", "from": "", "to": "open", "note": "When an owner answer says main is fixed, merge main into the run's branch before re-running its checks"}
 {"when": "2026-11-29T22:03:03Z", "item": "S695", "action": "note", "from": "", "to": "", "note": "2026-11-29: a duplicate adj key on main (675/720) was fixed ", "by": "Jon Robbins"}
+{"when": "2026-11-29T22:08:14Z", "item": "S696", "action": "add", "from": "", "to": "open", "note": "when staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning"}
+{"when": "2026-11-29T22:08:15Z", "item": "S696", "action": "promote", "from": "", "to": "", "note": ""}

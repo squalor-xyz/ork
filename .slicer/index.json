@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 696,
+  "next_id": 697,
   "preamble": "",
   "passes": [
     {
@@ -36929,6 +36929,34 @@
         "parent": "",
         "cites": [],
         "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S696",
+      "title": "when staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning",
+      "short_title": "when staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S657",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-68f14e6c",
         "pass": "v1.2",
         "group": "",
         "reason": "",
