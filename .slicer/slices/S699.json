@@ -1,0 +1,39 @@
+{
+  "id": "S699",
+  "title": "for a new Bash glob grant, have Base overlays or the brief list the binary's dangerous flags that the glob's `*` admits (for cp: -t, -l, -s, --target-directory) so the residual-risk check is mechanical",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261129-230558-c11c6a75, project ork, item S668:\n\nfor a new Bash glob grant, have Base overlays or the brief list the binary's dangerous flags that the glob's `*` admits (for cp: -t, -l, -s, --target-directory) so the residual-risk check is mechanical\n\nEvidence: `Bash(cp WORKTREE/* TMPDIR)` admits `-l` and `-s` between the source and the destination, and the residual-risk comment lists only -t"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
