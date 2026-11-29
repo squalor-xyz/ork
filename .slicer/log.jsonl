@@ -7983,3 +7983,4 @@
 {"when": "2026-11-29T21:29:23Z", "item": "S690", "action": "add", "from": "", "to": "open", "note": "Docs: the adj next step in design.md still shows bare commands"}
 {"when": "2026-11-29T21:29:23Z", "item": "S690", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-29T21:29:23Z", "item": "S690", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-29T21:34:51Z", "item": "S646", "action": "retire", "from": "open", "to": "retired", "note": "covered by adj 675 (brief-note) and S463 (landed); retired under Jon's standing delegation of 2026-11-29"}
