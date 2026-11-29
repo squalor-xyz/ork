@@ -8049,3 +8049,14 @@
 {"when": "2026-11-29T22:35:29Z", "item": "S666", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-11-29T22:49:06Z", "item": "S666", "action": "note", "from": "", "to": "", "note": "ork replaces an unquoted DIR word, or a DIR/ prefix, in a Ch", "by": "Jon Robbins"}
 {"when": "2026-11-29T22:49:06Z", "item": "S666", "action": "status", "from": "started", "to": "done", "note": "ork replaces an unquoted DIR word, or a DIR/ prefix, in a Check line with the absolute worktree path before it runs the row, so a spec's go -C DIR test line no longer fails a round; go test ./..., go vet and gofmt are clean.", "by": "Jon Robbins"}
+{"when": "2026-11-29T22:35:40Z", "item": "S663", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T22:35:48Z", "item": "S663", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T22:35:48Z", "item": "S663", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-29T22:48:38Z", "item": "S663", "action": "note", "from": "", "to": "", "note": "S663 adds an engine test that parses every `*_test.go` and f", "by": "Jon Robbins"}
+{"when": "2026-11-29T22:48:38Z", "item": "S663", "action": "status", "from": "started", "to": "done", "note": "S663 adds an engine test that parses every `*_test.go` and fails on a `strings.Index(X, \"## heading\")` whose literal a role prompt also contains; it found and I fixed the one real hit (`pause_test.go:140`), and the full suite, vet, gofmt and slicer check are green; the changelog entry `landed-changed/S663.md` is now written.", "by": "Jon Robbins"}
+{"when": "2026-11-29T22:35:31Z", "item": "S672", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-29T22:45:13Z", "item": "S672", "action": "note", "from": "", "to": "", "note": "Added editRuleGaps and a role-by-shape table test proving ev", "by": "Jon Robbins"}
+{"when": "2026-11-29T22:45:13Z", "item": "S672", "action": "status", "from": "started", "to": "done", "note": "Added editRuleGaps and a role-by-shape table test proving every Edit or Write rule in the claude-local --allowedTools argv is also in the approval hook allowlist; mutation of runner.go turned it red; runner.go has no diff.", "by": "Jon Robbins"}
+{"when": "2026-11-29T22:35:24Z", "item": "S663", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T22:43:17Z", "item": "S697", "action": "add", "from": "", "to": "open", "note": "When every changed Go file is a test file, suggest a ready mutation overlay for the product lines the slice's Check says to delete"}
+{"when": "2026-11-29T22:43:18Z", "item": "S697", "action": "promote", "from": "", "to": "", "note": ""}
