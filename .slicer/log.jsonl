@@ -7836,3 +7836,16 @@
 {"when": "2026-11-29T18:11:58Z", "item": "S322", "action": "note", "from": "", "to": "", "note": "S322 done: `statusLine` shows a warning `+N out` field, with", "by": "Jon Robbins"}
 {"when": "2026-11-29T18:11:59Z", "item": "S322", "action": "status", "from": "started", "to": "done", "note": "S322 done: `statusLine` shows a warning `+N out` field, within the width, when the trailing-field drop hides vendor-out fields; a line that shows every vendor field has no cue; three new tests, docs and changelog entry added; full suite, vet, gofmt, slicer check and adj lint pass.", "by": "Jon Robbins"}
 {"when": "2026-11-29T17:23:08Z", "item": "S323", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T18:21:13Z", "item": "S323", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-29T18:29:35Z", "item": "S323", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S323):", "by": "Jon Robbins"}
+{"when": "2026-11-29T18:29:35Z", "item": "S323", "action": "note", "from": "", "to": "", "note": "Docs now say a local-primary run keeps its local pool slot t", "by": "Jon Robbins"}
+{"when": "2026-11-29T18:29:36Z", "item": "S323", "action": "status", "from": "started", "to": "done", "note": "Docs now say a local-primary run keeps its local pool slot through pauses, approval waits and cloud rounds, and that the local launchers have adapters but no local role has completed in ork; docs-only, guard test and full suite green.", "by": "Jon Robbins"}
+{"when": "2026-11-29T18:29:22Z", "item": "S673", "action": "add", "from": "", "to": "open", "note": "Add CLI render fixtures whose items carry a release target and planned wave."}
+{"when": "2026-11-29T18:29:22Z", "item": "S673", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T18:29:42Z", "item": "S674", "action": "add", "from": "", "to": "open", "note": "add a waves fixture (ticked items with spec-check results) to render_views_test.go so Waves-screen changes reach the approval card"}
+{"when": "2026-11-29T18:29:43Z", "item": "S674", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T18:29:43Z", "item": "S675", "action": "add", "from": "", "to": "open", "note": "list ownerMarks-style test helpers the slice adds in Base overlays so a probe can reuse them without reading the diff"}
+{"when": "2026-11-29T18:29:44Z", "item": "S675", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T18:29:44Z", "item": "S676", "action": "add", "from": "", "to": "open", "note": "let the pane-last-check render fixture take a long-command variant so the clip behaviour shows at 80x24"}
+{"when": "2026-11-29T18:29:45Z", "item": "S676", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T18:30:24Z", "item": "S192", "action": "promote", "from": "", "to": "", "note": ""}

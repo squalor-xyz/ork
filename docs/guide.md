@@ -406,7 +406,10 @@ y/n --split y/n` (with yes and no unless you override them, *proposed*, adj 189;
 the spec check holds a slice that is not ready) and turns the answer into the lineup for implementer,
 reviewer, gate, and an architect when the lineup has one (the matrix gives one on size L) (`docs/design.md:189-208`, `docs/design.md:485-488`,
 `internal/slicercli/write.go:108`). A matrix row for a vendor ork has no adapter
-for is skipped; ork runs `claude`, `codex` and `grok` (`docs/design.md:207-222`). Grok
+for is skipped; ork runs `claude`, `codex` and `grok` (`docs/design.md:207-222`)
+and the local launchers `claude-local`, `codex-local` and `grok-local` when an
+executable of that name is on PATH; a missing launcher is skipped with its name
+in the plan's note (`docs/design.md:2785-2789`). Grok
 runs read-only roles (reviewer, gate, architect, spec check) in plan mode and
 write roles (the implementer) under `--permission-mode dontAsk` with `--allow`
 rules (adj 373, S305, *proposed*): `Edit` becomes `search_replace`, `Write`
@@ -917,10 +920,20 @@ Runs start as slots free. The global cap is 2 and a project's cap is its
 `cap` setting. A run over a cap waits as `queued`
 (`docs/design.md:315-316,330-332`). One failed run does not stop the others.
 
-A paused run holds no slot, so other runs start while it waits for you. When
-you then answer or retry it and the project cap or the global cap leaves no
-room (S274, *proposed*), the command replies at once with `resume waits for a
-slot; it starts before queued runs`. The run stays `paused`, `ork status` shows
+A paused frontier-primary run holds no slot, so other runs start while it waits
+for you. A paused local-primary run (the first implementer row of its admitted
+plan is `claude-local`, `codex-local` or `grok-local`) keeps its one slot in the
+shared local pool of four through pauses, approval waits and cloud review and
+gate rounds, until it stops or commits. It takes no global or project slot
+(`docs/design.md:434-444`). Answering or retrying it reuses that reservation
+and does not wait for a slot (`docs/design.md:486`). The rest of this paragraph
+(the notice, the `ork status` line, the queued-ahead start and the refusal of a
+second answer) applies to frontier-primary runs only; a local-primary resume or
+approval reuses its held reservation (`docs/design.md:486`). When you then
+answer or retry a frontier-primary run and the project cap or the global cap
+leaves no room (S274, *proposed*), the command replies at once with `resume
+waits for a slot; it starts before queued runs`. The run stays `paused`, `ork
+status` shows
 `resume waits for a slot under project cap N; next: ork stop RUN` (or `under
 global cap N`), and it
 starts as soon as a slot frees, ahead of any queued run. An answer you file in
