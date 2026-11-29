@@ -18,7 +18,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `.slicer/` relay roles (via `slicer relay-roles` commands; no hand edits)\n- `docs/guide.md` (the vendor-out step for a cancelled account)\n- `docs/design.md`\n- `CHANGELOG.md`"
+      "body": "\n- `.slicer/` relay roles (via `slicer relay-roles` commands; no hand edits)\n- `docs/guide.md` (the vendor-out step for a cancelled account)\n- `docs/design.md`\n- `landed-changed/S374.md` (new)"
     },
     {
       "heading": "Failing tests",
@@ -26,7 +26,7 @@
     },
     {
       "heading": "Implement",
-      "body": "1. `adj ask` Q1 and Q2 with `--ref` this slice; wait for the owner's answers.\n2. Red test, then the matrix and docs changes.\n3. File the matching slicer item for slicer's matrix (r15, r16, r17).\n4. CHANGELOG.md: one bullet under `## Unreleased`."
+      "body": "1. The owner questions are decided: adj 380 (reorder-and-hold-out: move every grok row in ork's role matrix after its Claude or Codex fallback and mark it retired with the date 2026-12-09) and adj 381 (keep grok-local). Do not run adj ask.\n2. Write the red test, then make the matrix changes with `slicer relay-roles` commands (no hand edits) and update docs/guide.md (the vendor-out step for a cancelled account) and docs/design.md.\n3. Do not write to ../slicer. Say in the report that slicer's own matrix rows r15, r16 and r17 need the same reorder, so the owner can file it there.\n4. Record the changelog entry with `slicer changelog add S374 --text \"...\"`; never edit CHANGELOG.md."
     },
     {
       "heading": "Check",

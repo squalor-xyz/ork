@@ -21641,6 +21641,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "efc9f346-a664-48a7-8a63-a06ac857d4b1",
+          "kind": "",
+          "text": "**2026-11-29** — Owner decision, 2026-11-29: keep holding S374 until 2026-12-07 (adj 380 'Hold until Dec 7'); start it on Dec 7; ork vendor out grok runs on Dec 8. Jon chose 'Keep holding until Dec 7', session 8d711f67.",
+          "created_at": "2026-11-29T16:53:05Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
