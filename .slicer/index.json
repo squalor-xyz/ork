@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 688,
+  "next_id": 691,
   "preamble": "",
   "passes": [
     {
@@ -35063,7 +35063,7 @@
       "id": "S646",
       "title": "start the reviewer from a build that includes the slice's own permission change, so the reviewer can run a new grant's Check lines",
       "short_title": "start the reviewer from a build that includes the slice's own permission change, so the reviewer can run a new grant's Check lines",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -35080,7 +35080,7 @@
         "key": "tool-feedback-ork-0612efe6",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "covered by adj 675 (brief-note) and S463 (landed); retired under Jon's standing delegation of 2026-11-29",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -35262,7 +35262,7 @@
       "id": "S650",
       "title": "allow read-only git grep for reviewer roles, or say in the brief that Grep is the way to search",
       "short_title": "allow read-only git grep for reviewer roles, or say in the brief that Grep is the way to search",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -35293,6 +35293,34 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "1c563ea0-c9c3-4d9f-aa20-25da606d72d8",
+          "kind": "",
+          "text": "**2026-11-29** — Human checks at approval (S650):\n- later: In the next claude reviewer round, open the reviewer's brief under the run's role files. The ## Done when list should have an item after the \"Run one plain command per call\" item that tells the reviewer to search with the Grep tool and says git grep, rg and grep are denied. A codex reviewer's brief should not have it.",
+          "created_at": "2026-11-29T21:11:25Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "fd6cf0d5-c721-48fb-85a3-e65d58a49257",
+          "kind": "",
+          "text": "**2026-11-29** — Read-only claude and claude-local briefs now carry one Done when item, right after the denied-forms item, that says to search file contents with the Grep tool and that git grep, rg and grep are denied in the shell; codex and grok briefs and LocalReadOnlyAllowlist are unchanged; full suite green.",
+          "created_at": "2026-11-29T21:11:26Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -35312,7 +35340,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -35489,7 +35517,7 @@
       "id": "S655",
       "title": "When a fix round's check output is byte-identical to the previous round's, flag it as a possible replay and rerun the check before spawning another implementer",
       "short_title": "When a fix round's check output is byte-identical to the previous round's, flag it as a possible replay and rerun the check before spawning another implementer",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -35499,6 +35527,20 @@
           "text": "**2026-11-29** — Merged S656 into this slice (Jon, 2026-11-29, interactive question (session 8d711f67): apply all). S656 asked: When a fix round's failing check output matches the previous round's byte for byte, rerun the check before starting another implementer round",
           "created_at": "2026-11-29T20:19:02Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "32354657-59bd-45db-aa35-acf1031d8ed1",
+          "kind": "",
+          "text": "**2026-11-29** — A red round check whose log is byte-identical to the previous round's, with the tree changed, is rerun once (checks-replay-N.log) before the next implementer; a green rerun continues, a red rerun feeds the fix round, and a rerun that repeats the previous log opens the \"Checks failed\" brief section with a possible-replay notice (adj 718).",
+          "created_at": "2026-11-29T21:00:46Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -35525,7 +35567,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -36683,6 +36725,90 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S688",
+      "title": "The muted `m` is cut first on a \"no slicer\" or \"removed\" row in a terminal narrower than 48 columns. PLAUSIBLE: traced in code, not rendered, because no fixture has a muted project without slicer.",
+      "short_title": "The muted `m` is cut first on a \"no slicer\" or \"removed\" row in a terminal narrower than 48 columns. PLAUSIBLE: traced in code, not rendered, because no fixture has a muted project without slicer.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S234",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261129-193628-00949d6d-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S689",
+      "title": "Bare `next:` commands sit next to backticked hints in `ork status` and `ork show`.",
+      "short_title": "Bare `next:` commands sit next to backticked hints in `ork status` and `ork show`.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S234",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261129-193628-00949d6d-later-2",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S690",
+      "title": "Docs: the adj next step in design.md still shows bare commands",
+      "short_title": "Docs: the adj next step in design.md still shows bare commands",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S234",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261129-193628-00949d6d-later-3",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }

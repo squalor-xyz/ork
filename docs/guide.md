@@ -597,6 +597,14 @@ The roles run in this order (`docs/design.md:391-631`):
    round back; if the rerun passes, the round goes on and `run.json` marks the
    check `flaky`. If it fails again, the implementer's brief starts with the
    failing Go tests and their assertion lines. A timeout is not run again.
+
+   *Proposed (S655):* when a red check prints exactly the same log as the
+   previous round's although the code changed, ork runs the check once more
+   before it starts another implementer. If that run is green, the round goes
+   on. If it is red again with the same text, the round still goes back, and the
+   implementer's brief opens with a notice that the output may be a replay and
+   asks it to run the failing test and report what it saw.
+
    *Proposed (S285):* with a round check command set (`--round-check`), this
    step runs it instead of your check command, and when it differs from your
    check command a green result is followed by one run of your check command

@@ -778,6 +778,17 @@ slice.
   `FAIL` lines, a panic, a data race report and build errors), then the end
   of the log (30 KB) as before. Output that is not Go test output shows only
   the end of the log, as before. The landing re-check follows the same rule.
+
+  *Proposed (S655, adj 718):* a red round check whose whole log is byte-identical
+  to the previous round's, with the worktree changed, is run once more
+  (`checks-replay-<round>.log`, with the S239 rerun of a red run) before the next
+  implementer starts, because a real run would almost never print the same text
+  twice. A green rerun lets the round go on. A red rerun with new output is the
+  fix round's feedback. A red rerun that repeats the previous round's log again
+  still starts the fix round, and the brief's "Checks failed" section opens with
+  a notice that the output may be a replay and tells the implementer to run the
+  failing test itself and say in its report what it saw.
+
   *Proposed (S279, adj #178, `checks.outside-problems`):* a red `slicer check`
   does not make a round check red when the branch is behind its base branch
   (the base is not an ancestor of the worktree's HEAD) and every problem names
@@ -2150,7 +2161,15 @@ The reviewer is not told to run the suite.
     heredocs and file redirects, and to run one plain shell command per call
     without pipes, `&&`, `;`, command substitution or `cd`. A denied command
     calls for an allowed form. These items also appear in finish briefs.
-    The existing resolved allowlist appears once; prompts stay vendor-neutral;
+    The existing resolved allowlist appears once and prompts stay vendor-neutral;
+    *proposed (S650, S662, S677):* the checklist of a read-only `claude` or
+    `claude-local` role adds one item, right after the denied-forms item, that
+    names the Grep tool as the way to search file contents and says that
+    `git grep`, `rg` and `grep` are denied in the shell. adj 594
+    (`roles.reviewer-git-grep`) decided no allowlist change, because
+    `git grep -O` can run a program, so no allowlist entry was added.
+    `codex` and `grok` roles do not get the item, because their search tools are
+    not established here;
   - *proposed (S383):* for the reviewer and the architect, a `## Direction`
     section. Before each such round ork reads `slicer goals --json --lean`, the
     open list (`slicer list --json --lean`, with done and retired items and the

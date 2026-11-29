@@ -233,6 +233,29 @@ func TestReadOnlyBriefsNameTheDeniedForms(t *testing.T) {
 	}
 }
 
+func TestReadOnlyBriefsNameTheGrepTool(t *testing.T) {
+	const want = "Search file contents with the Grep tool. `git grep`, `rg` and `grep` are denied in the shell."
+	for _, vendor := range []string{"claude", "claude-local", "codex", "grok"} {
+		wantCount := 0
+		if vendor == "claude" || vendor == "claude-local" {
+			wantCount = 1
+		}
+		for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleSpecCheck, RoleSpecDraft, RoleUI} {
+			t.Run(vendor+"/"+role, func(t *testing.T) {
+				in := baseBrief()
+				in.Role, in.Vendor, in.ReadOnly = role, vendor, true
+				got, err := BuildBrief(in)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if n := strings.Count(got, want); n != wantCount {
+					t.Errorf("brief has the Grep tool line %d times, want %d", n, wantCount)
+				}
+			})
+		}
+	}
+}
+
 func TestReadOnlyBriefsNameTheRunAnchorRule(t *testing.T) {
 	anchoredExample := regexp.MustCompile("`[^`\n]*-run[ \\t]+[^`\n]*\\$`")
 	for _, vendor := range []string{"claude", "claude-local", "codex", "grok"} {
@@ -2368,7 +2391,12 @@ func TestClaudeAndCodexReadOnlyDoneWhen(t *testing.T) {
 			if role == RoleReviewer || role == RoleGate {
 				want = strings.Replace(want, "\n", "\n- [ ] Socket-bound tests may fail in sandbox; report them as sandbox-limited, not as findings. ork's round check is the evidence: its result and captured log, with the failing lines, are in the Ork round check result section; you need not run go test ./....\n", 1)
 			}
-			want = strings.Replace(want, "\n", "\n- [ ] Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME.\n", 1)
+			deniedForms := "- [ ] Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME.\n"
+			if vendor == "claude" {
+				// S650: the Grep tool item follows the denied-forms item directly.
+				deniedForms += "- [ ] Search file contents with the Grep tool. `git grep`, `rg` and `grep` are denied in the shell.\n"
+			}
+			want = strings.Replace(want, "\n", "\n"+deniedForms, 1)
 			if got != want {
 				t.Errorf("%s %s checklist changed", vendor, role)
 			}

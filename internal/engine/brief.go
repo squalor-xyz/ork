@@ -132,6 +132,11 @@ func readOnlyReportPrompt(role, prompt string) (string, error) {
 
 const deniedCommandForms = "Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME."
 
+// grepToolLine tells a read-only Claude role how to search (S650, S662, S677).
+// adj 594 (roles.reviewer-git-grep) decided no allowlist change: `git grep -O`
+// can run a program, so the shell forms stay denied and the Grep tool is the way.
+const grepToolLine = "Search file contents with the Grep tool. `git grep`, `rg` and `grep` are denied in the shell."
+
 // BuildBrief returns the brief for a role: the role prompt with its
 // placeholders filled, then the slice, the tracking rule, the workspace
 // limit, the environment lines, the role's temp directory and report path,
@@ -394,6 +399,9 @@ func doneWhen(in BriefInput) string {
 	if in.ReadOnly || readOnlyRole(in.Role) {
 		add("You may only read the tree; no git or tracking writes. Give the whole report as your final message when the report path is read-only.")
 		add(deniedCommandForms)
+		if in.Vendor == "claude" || in.Vendor == "claude-local" {
+			add(grepToolLine)
+		}
 		if in.Role == RoleUI && in.Vendor == "claude" {
 			// S416: a cloud UI pass runs on an allowlist, not plan mode (adj 372),
 			// so it is told the forms it may run. Same list the runner sends.
