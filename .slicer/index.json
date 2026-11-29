@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 695,
+  "next_id": 697,
   "preamble": "",
   "passes": [
     {
@@ -35631,10 +35631,25 @@
       "id": "S657",
       "title": "when an older binary builds the Decision keys not found list, say which keys the slice's own code would drop",
       "short_title": "when an older binary builds the Decision keys not found list, say which keys the slice's own code would drop",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "4131c4f6-9e05-4e0c-a2fc-1ecabc2e9c8b",
+          "kind": "",
+          "text": "**2026-11-29** — When the running binary is behind main, the Decision keys not found section opens with an older-binary note and each listed key names the files that cite it; current-binary and no-hit output is unchanged; vet, gofmt, slicer check and the full suite pass; adj lint on this branch fails only because main's fix (52316a17) is not merged here.",
+          "created_at": "2026-11-29T22:08:16Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -35652,7 +35667,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -36929,6 +36944,77 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-adj-455a4391",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S695",
+      "title": "When an owner answer says main is fixed, merge main into the run's branch before re-running its checks",
+      "short_title": "When an owner answer says main is fixed, merge main into the run's branch before re-running its checks",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "7d3864d7-71d5-44e5-8a9d-1685a5b5a79b",
+          "kind": "",
+          "text": "**2026-11-29** — 2026-11-29: a duplicate adj key on main (675/720) was fixed on main in 52316a17, but S252, S651, S657 and S659 kept failing adj lint in their round checks because their branches still had the old records; answering 'merge main' did not merge it, S252 spent five rounds, and the orchestrator had to copy the two record files into each worktree by hand (the merge aborted on uncommitted .slicer files). Proposed: when main has a fix for a red check that is not in the branch, ork merges main (or the changed tracking files) before the next round's checks. Filed under Jon's standing delegation of 2026-11-29.",
+          "created_at": "2026-11-29T22:03:03Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S696",
+      "title": "when staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning",
+      "short_title": "when staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S657",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-68f14e6c",
         "pass": "v1.2",
         "group": "",
         "reason": "",
