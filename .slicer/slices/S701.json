@@ -1,0 +1,39 @@
+{
+  "id": "S701",
+  "title": "name a flaky test in the round check output so a slice round is not spent on it, or rerun a failed test once before failing the round",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261129-231513-c057d304, project ork, item S673:\n\nname a flaky test in the round check output so a slice round is not spent on it, or rerun a failed test once before failing the round\n\nEvidence: round 2 check failed on TestSubscriberGetsANoticeOnlyWhenAPartChanges in internal/daemon, which the diff does not touch; it passed 20 of 20 alone and in the full suite after."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

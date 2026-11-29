@@ -1,0 +1,39 @@
+{
+  "id": "S700",
+  "title": "say in the brief that the -renders directory must already exist, or have the test create it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261129-231513-c057d304, project ork, item S673:\n\nsay in the brief that the -renders directory must already exist, or have the test create it\n\nEvidence: -renders TEMPDIR/r failed with \"open .../r/status-release-target.txt: no such file or directory\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
