@@ -7992,3 +7992,5 @@
 {"when": "2026-11-29T21:29:23Z", "item": "S690", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-29T21:29:23Z", "item": "S690", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
 {"when": "2026-11-29T21:34:51Z", "item": "S646", "action": "retire", "from": "open", "to": "retired", "note": "covered by adj 675 (brief-note) and S463 (landed); retired under Jon's standing delegation of 2026-11-29"}
+{"when": "2026-11-29T21:36:58Z", "item": "S646", "action": "retire", "from": "retired", "to": "retired", "note": "covered by adj 675 (brief-note) and S463 (landed); retired under Jon's standing delegation of 2026-11-29"}
+{"when": "2026-11-29T21:52:16Z", "item": "S234", "action": "note", "from": "", "to": "", "note": "S234 done: a bell-off project shows a dim `m` at the end of ", "by": "Jon Robbins"}

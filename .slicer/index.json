@@ -13492,6 +13492,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "a33bb2a3-56c6-4d56-aa4a-5e76305a95ad",
+          "kind": "",
+          "text": "**2026-11-29** — S234 done: a bell-off project shows a dim `m` at the end of its sidebar row (label one column shorter), a failed run-store read (`engine_runs_error`) rings nothing and takes no baseline, `acceptedList` follows the `acceptedContracts` hook through `roles.ContractsPhrase`, doctor's relay pin next step names one backticked pin command per accepted version, CLI command hints in sentences use backticks, and the docs quote the changed output; `go vet`, `gofmt -l`, `go test ./...`, `slicer check` and `adj lint` pass after the merge of main.",
+          "created_at": "2026-11-29T21:52:16Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
