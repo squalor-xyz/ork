@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-690 items · — 34 · done 477 · retired 179
+690 items · — 33 · done 478 · retired 179
 
 ## v1.3
 
@@ -416,7 +416,7 @@ v1.2
 | 359 | [S654](slices/S654.md) | run IDs: retry with a new suffix when the run directory already exists, and widen the 2-byte random suffix | S | - |  |  | done |
 | 360 | [S655](slices/S655.md) | When a fix round's check output is byte-identical to the previous round's, flag it as a possible replay and rerun the check before spawning another implementer |  | - |  | discovered from S631 | done |
 | 361 | [S656](slices/S656.md) | When a fix round's failing check output matches the previous round's byte for byte, rerun the check before starting another implementer round |  | - |  | duplicate of S655; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all) · discovered from S631 | retired |
-| 362 | [S657](slices/S657.md) | when an older binary builds the Decision keys not found list, say which keys the slice's own code would drop |  | - |  | discovered from S652 | — |
+| 362 | [S657](slices/S657.md) | when an older binary builds the Decision keys not found list, say which keys the slice's own code would drop |  | - |  | discovered from S652 | done |
 | 363 | [S658](slices/S658.md) | in the UI brief, point -renders at the renders directory instead of the temp dir plus a copy step |  | - |  | Merged into S660 (both CLI and TUI render commands write straight into the renders directory, adj 667); Jon chose 'Renders dir, both; retire S658', session 8d711f67, 2026-11-28. · discovered from S538 | retired |
 | 364 | [S659](slices/S659.md) | Base overlays could flag a new exported symbol whose only test sits in an importer, so a "no test covers it" note on the defining package is not misread |  | - |  | discovered from S538 | — |
 | 365 | [S660](slices/S660.md) | Gate the UI brief's ork-only render sections by project, and keep a generic TUI route in ui.md for other projects. Both `## CLI text renders` and the new `## TUI renders` are written for every UI brief with no project check (`internal/engine/brief.go:231-238`). `roles_test.go:821-822` says "The UI pass runs in any project". ui.md:65-67 now sends every project's TUI views to that ork-only section, and the generic out-of-tree route is gone. A UI pass on another project would be told to run `go test ./internal/tui -run TestRenderTUIViews`, which does not exist there, and would then render nothing. The spec's step 6 asked for this wording, so the slice is not wrong. The cross-project gap is new. CONFIRMED by reading. PLAUSIBLE as to how often ork runs UI passes on other projects. |  | 2 |  | discovered from S538 | done |

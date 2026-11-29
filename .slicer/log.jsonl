@@ -7999,3 +7999,6 @@
 {"when": "2026-11-29T21:35:07Z", "item": "S659", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-11-29T21:35:07Z", "item": "S659", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-11-29T21:35:07Z", "item": "S659", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T21:40:16Z", "item": "S657", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-29T22:08:16Z", "item": "S657", "action": "note", "from": "", "to": "", "note": "When the running binary is behind main, the Decision keys no", "by": "Jon Robbins"}
+{"when": "2026-11-29T22:08:16Z", "item": "S657", "action": "status", "from": "started", "to": "done", "note": "When the running binary is behind main, the Decision keys not found section opens with an older-binary note and each listed key names the files that cite it; current-binary and no-hit output is unchanged; vet, gofmt, slicer check and the full suite pass; adj lint on this branch fails only because main's fix (52316a17) is not merged here.", "by": "Jon Robbins"}

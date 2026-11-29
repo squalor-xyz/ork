@@ -29,6 +29,15 @@
   },
   "decision": "brief-note",
   "rationale": "Owner chose 'Brief note' in an interactive question, relay session 8d711f67, 2026-11-27.",
+  "supersedes": [
+    720
+  ],
+  "narrowed_by": [
+    {
+      "id": 720,
+      "scope": "S646's fresh-build request: retired as covered by the brief-note and S463"
+    }
+  ],
   "refs": [
     "S463"
   ],
@@ -40,6 +49,16 @@
     {
       "date": "2026-11-27",
       "event": "decide"
+    },
+    {
+      "date": "2026-11-29",
+      "event": "narrow",
+      "note": "by 720: S646's fresh-build request: retired as covered by the brief-note and S463"
+    },
+    {
+      "date": "2026-11-29",
+      "event": "supersede",
+      "note": "supersedes 720"
     }
   ]
 }

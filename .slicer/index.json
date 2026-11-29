@@ -35588,10 +35588,25 @@
       "id": "S657",
       "title": "when an older binary builds the Decision keys not found list, say which keys the slice's own code would drop",
       "short_title": "when an older binary builds the Decision keys not found list, say which keys the slice's own code would drop",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "4131c4f6-9e05-4e0c-a2fc-1ecabc2e9c8b",
+          "kind": "",
+          "text": "**2026-11-29** — When the running binary is behind main, the Decision keys not found section opens with an older-binary note and each listed key names the files that cite it; current-binary and no-hit output is unchanged; vet, gofmt, slicer check and the full suite pass; adj lint on this branch fails only because main's fix (52316a17) is not merged here.",
+          "created_at": "2026-11-29T22:08:16Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -35609,7 +35624,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
