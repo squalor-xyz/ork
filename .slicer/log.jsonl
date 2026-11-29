@@ -8068,3 +8068,11 @@
 {"when": "2026-11-29T22:35:24Z", "item": "S663", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-11-29T22:43:17Z", "item": "S697", "action": "add", "from": "", "to": "open", "note": "When every changed Go file is a test file, suggest a ready mutation overlay for the product lines the slice's Check says to delete"}
 {"when": "2026-11-29T22:43:18Z", "item": "S697", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T23:04:37Z", "item": "S698", "action": "add", "from": "", "to": "open", "note": "Flaky TestSubscriberGetsANoticeOnlyWhenAPartChanges again after S544"}
+{"when": "2026-11-29T23:04:38Z", "item": "S698", "action": "note", "from": "", "to": "", "note": "2026-11-29: S252's land slice check go test ./... (round 6) ", "by": "Jon Robbins"}
+{"when": "2026-11-29T23:04:51Z", "item": "S668", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T23:04:51Z", "item": "S668", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T23:04:51Z", "item": "S668", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T23:04:51Z", "item": "S668", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T23:04:51Z", "item": "S668", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T23:05:35Z", "item": "S668", "action": "edit", "from": "", "to": "", "note": "Check"}
