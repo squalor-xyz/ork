@@ -104,6 +104,40 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 
 	var entries, unread []string
 	testLines, testLeftOut := 0, 0
+	helperLines, helperLeftOut := 0, 0
+	// baseRead reads a changed file's base version once, for the helper lines and
+	// the other-file lines alike.
+	type baseVersion struct {
+		source string
+		err    error
+	}
+	baseReads := make(map[string]baseVersion)
+	baseRead := func(f string) (string, error) {
+		read, ok := baseReads[f]
+		if !ok {
+			read.source, read.err = e.gitRead(ctx, rec.Worktree, "show", mergeBase+":"+f)
+			baseReads[f] = read
+		}
+		return read.source, read.err
+	}
+	// helpersOf lists the helpers the slice added to a changed test file; a base
+	// read error other than a path the base lacks leaves the file without helpers
+	// (the other-file lines report it), as an unparseable file does.
+	helperCache := make(map[string][]testHelper)
+	helpersOf := func(f string) []testHelper {
+		if helpers, ok := helperCache[f]; ok {
+			return helpers
+		}
+		var helpers []testHelper
+		if filepath.IsLocal(f) {
+			base, err := baseRead(f)
+			if err == nil || notInBase(err) {
+				helpers = testHelpers(rec.Worktree, f, []byte(base), err == nil)
+			}
+		}
+		helperCache[f] = helpers
+		return helpers
+	}
 	var sample string
 	vetNoted := false
 	noteVet := func(output string) {
@@ -227,6 +261,21 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 				testLines++
 			}
 		}
+		// Helpers the slice added to the changed test files of this package, which
+		// a probe in the package may call (S675, adj 727: per entry).
+		for _, f := range testFiles {
+			if path.Dir(f) != path.Dir(p) || slices.Contains(revertedTests, f) {
+				continue
+			}
+			for _, helper := range helpersOf(f) {
+				if helperLines >= baseOverlayLimit {
+					helperLeftOut++
+					continue
+				}
+				entry += fmt.Sprintf("\n  - Helper `%s` (`%s:%d`): `%s`", helper.Name, f, helper.Line, helper.Signature)
+				helperLines++
+			}
+		}
 		if len(revertedTests) > 0 {
 			productOverlay := filepath.Join(tmpDir, fmt.Sprintf("overlay-%d-product.json", n))
 			if writeOverlayJSON(productOverlay, map[string]string{key: replacement}) == nil {
@@ -311,7 +360,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		body.WriteString(baseOverlayOlderBinaryNote + "\n\n")
 	}
 	if commands > 0 {
-		body.WriteString("Each command runs one package's tests with that file reverted to the base version (the merge base with the main checkout's branch). ork wrote the base copies and the overlay files under your temp directory. A test this slice added for that file should fail with the file reverted. An entry marked \"(with ... reverted too)\" reverts more than one file: the listed file and each file named after \"with\", all together in one overlay. To run one test, add `-run NAME` before the package in a command. Run one test per command and never join test names in one `-run` pattern: a pipe makes the command compound and it is denied as multiple operations. A command changes nothing in the tree.\n\n")
+		body.WriteString("Each command runs one package's tests with that file reverted to the base version (the merge base with the main checkout's branch). ork wrote the base copies and the overlay files under your temp directory. A test this slice added for that file should fail with the file reverted. An entry marked \"(with ... reverted too)\" reverts more than one file: the listed file and each file named after \"with\", all together in one overlay. To run one test, add `-run NAME` before the package in a command. Run one test per command and never join test names in one `-run` pattern: a pipe makes the command compound and it is denied as multiple operations. A command changes nothing in the tree. A Helper line names a function this slice added to a changed test file of the package (name, path:line, signature); a probe test in the same package may call it.\n\n")
 	}
 	if len(entries) > 0 {
 		body.WriteString(strings.Join(entries, "\n"))
@@ -340,6 +389,9 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 	if testLeftOut > 0 {
 		fmt.Fprintf(&body, "\n%d more test lines were left out (ork lists at most %d).\n", testLeftOut, baseOverlayLimit)
 	}
+	if helperLeftOut > 0 {
+		fmt.Fprintf(&body, "\n%d more helper lines were left out (ork lists at most %d).\n", helperLeftOut, baseOverlayLimit)
+	}
 	if sample != "" {
 		fmt.Fprintf(&body, "\nSample of a real `go vet` failure from these overlays: `%s`\n", sample)
 	}
@@ -348,7 +400,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 			unread = append(unread, "`"+p+"`")
 			continue
 		}
-		_, err := e.gitRead(ctx, rec.Worktree, "show", mergeBase+":"+p)
+		_, err := baseRead(p)
 		switch {
 		case err == nil:
 			fmt.Fprintf(&body, "- Other file `%s`: `git -C %s show %s`\n", p, ShellWord(rec.Worktree), ShellWord(mergeBase+":"+p))
@@ -419,6 +471,86 @@ func testNames(worktree, file string) []string {
 		}
 	}
 	return names
+}
+
+// testHelper is a top-level function of a test file that a probe test in the
+// same package can call (S675).
+type testHelper struct {
+	Name      string
+	Line      int
+	Signature string
+}
+
+// helperFuncs parses source and returns its top-level functions that are not
+// methods and that go test does not run, in source order. A name that go test
+// runs is Test, Benchmark, Fuzz or Example followed by no lowercase letter
+// (this covers TestMain). init is left out because nothing can call it.
+func helperFuncs(file string, source []byte) ([]testHelper, bool) {
+	fset := token.NewFileSet()
+	parsed, err := parser.ParseFile(fset, file, source, 0)
+	if err != nil {
+		return nil, false
+	}
+	var helpers []testHelper
+	for _, decl := range parsed.Decls {
+		fn, ok := decl.(*ast.FuncDecl)
+		if !ok || fn.Recv != nil {
+			continue
+		}
+		name := fn.Name.Name
+		if name == "init" {
+			continue
+		}
+		runs := false
+		for _, prefix := range []string{"Test", "Benchmark", "Fuzz", "Example"} {
+			if rest, found := strings.CutPrefix(name, prefix); found {
+				r, _ := utf8.DecodeRuneInString(rest)
+				runs = !unicode.IsLower(r)
+				break
+			}
+		}
+		if runs {
+			continue
+		}
+		end := fn.End()
+		if fn.Body != nil {
+			end = fn.Body.Lbrace
+		}
+		text := string(source[fset.Position(fn.Pos()).Offset:fset.Position(end).Offset])
+		signature := strings.NewReplacer("`", "'").Replace(strings.Join(strings.Fields(text), " "))
+		helpers = append(helpers, testHelper{Name: name, Line: fset.Position(fn.Pos()).Line, Signature: signature})
+	}
+	return helpers, true
+}
+
+// testHelpers returns the helper functions of the worktree's test file that
+// the base version of the file does not declare. baseKnown is false when the
+// base has no such file, so every helper is new. Unreadable or unparseable
+// files, and an unparseable base, give nil: the listing is advisory.
+func testHelpers(worktree, file string, base []byte, baseKnown bool) []testHelper {
+	if !filepath.IsLocal(file) {
+		return nil
+	}
+	source, err := os.ReadFile(filepath.Join(worktree, filepath.FromSlash(file)))
+	if err != nil {
+		return nil
+	}
+	helpers, ok := helperFuncs(file, source)
+	if !ok {
+		return nil
+	}
+	if !baseKnown {
+		return helpers
+	}
+	old, ok := helperFuncs(file, base)
+	if !ok {
+		return nil
+	}
+	declared := make(map[string]bool, len(old))
+	for _, h := range old {
+		declared[h.Name] = true
+	}
+	return slices.DeleteFunc(helpers, func(h testHelper) bool { return declared[h.Name] })
 }
 
 func perTestRunPattern(name string) string { return name }

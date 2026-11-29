@@ -36499,10 +36499,39 @@
       "id": "S675",
       "title": "list ownerMarks-style test helpers the slice adds in Base overlays so a probe can reuse them without reading the diff",
       "short_title": "list ownerMarks-style test helpers the slice adds in Base overlays so a probe can reuse them without reading the diff",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "016aff1b-e565-41c0-8c15-b829e7338da8",
+          "kind": "",
+          "text": "**2026-11-29** — Human checks at approval (S675):\n- later: In the next reviewer round on a slice that adds a helper function to a changed _test.go file, open the reviewer's brief under the run's role files. The ## Base overlays section should list that helper by name, path:line and signature, beside the Test lines for the same package. A helper that the base file already had should not appear.",
+          "created_at": "2026-11-29T23:50:02Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "46158e16-add6-457d-89df-c7daeed7765f",
+          "kind": "",
+          "text": "**2026-11-29** — S675 done: the Base overlays section now lists, under each built overlay entry, a Helper line (name, path:line, signature) for each function the slice adds to a changed same-package test file, capped at 20 apart from the per-test lines; go test ./..., go vet and gofmt are clean.",
+          "created_at": "2026-11-29T23:50:02Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -36520,7 +36549,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -1704,12 +1704,33 @@ func TestBaseOverlayOnlyForReviewerAndGate(t *testing.T) {
 // overlaySourceHarness keeps the changed test sources on disk while routing vet.
 func overlaySourceHarness(t *testing.T, files map[string]string, changed string, newProduct bool, replies ...clitest.Reply) *harness {
 	t.Helper()
+	return overlayBaseSourceHarness(t, files, nil, changed, newProduct, replies...)
+}
+
+// overlayBaseAbsent marks a path in the bases map of overlayBaseSourceHarness
+// that the base lacks.
+const overlayBaseAbsent = "\x00absent"
+
+// overlayBaseUnreadable marks a path whose base read fails for another reason.
+const overlayBaseUnreadable = "\x00unreadable"
+
+// overlayBaseSourceHarness is overlaySourceHarness with the base version of
+// chosen paths: bases maps a path to its base source or to overlayBaseAbsent.
+// Every other changed path has the base source "package x\n".
+func overlayBaseSourceHarness(t *testing.T, files, bases map[string]string, changed string, newProduct bool, replies ...clitest.Reply) *harness {
+	t.Helper()
 	return ucsReviewerHarness(t, files, changed, func(W string) []clitest.Route {
 		routes := []clitest.Route{{Tool: "go", Args: []string{"-C", W, "vet"}, Prefix: true, Seq: replies}}
 		for _, p := range strings.Split(strings.TrimSuffix(changed, "\x00"), "\x00") {
-			if newProduct && p == "internal/x/a.go" {
+			base, custom := bases[p]
+			switch {
+			case custom && base == overlayBaseAbsent, !custom && newProduct && p == "internal/x/a.go":
 				routes = append(routes, baseOverlayNotInBase(W, p))
-			} else {
+			case custom && base == overlayBaseUnreadable:
+				routes = append(routes, clitest.Route{Tool: "git", Args: []string{"-C", W, "show", "base:" + p}, Exit: 1, Stderr: "fatal: unreadable\n"})
+			case custom:
+				routes = append(routes, baseOverlayShow(W, p, base))
+			default:
 				routes = append(routes, baseOverlayShow(W, p, "package x\n"))
 			}
 		}
@@ -1806,6 +1827,194 @@ func checkOverlayTestLimit(t *testing.T, products, tests int) {
 	wantNotice := fmt.Sprintf("%d more test lines were left out (ork lists at most 20).", products*tests-20)
 	if !strings.Contains(body, wantNotice) {
 		t.Fatalf("missing %q", wantNotice)
+	}
+}
+
+// overlayHelperLines returns the section's helper lines (S675).
+func overlayHelperLines(body string) []string {
+	var lines []string
+	for _, line := range strings.Split(body, "\n") {
+		if strings.Contains(line, "Helper `") {
+			lines = append(lines, line)
+		}
+	}
+	return lines
+}
+
+func wantOverlayHelperLine(name, file string, line int, signature string) string {
+	return fmt.Sprintf("  - Helper `%s` (`%s:%d`): `%s`", name, file, line, signature)
+}
+
+const overlayHelperChanged = "internal/x/a.go\x00internal/x/a_test.go\x00"
+
+func TestBaseOverlayListsHelpersTheSliceAdds(t *testing.T) {
+	source := "package x\nfunc TestOne(t *T) {}\nfunc ownerMarks(names ...string) []string {\n\treturn nil\n}\n\nfunc vendorModel(w, h int) *Model {\n\treturn nil\n}\n"
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": source}, overlayHelperChanged, false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	want := []string{
+		wantOverlayHelperLine("ownerMarks", "internal/x/a_test.go", 3, "func ownerMarks(names ...string) []string"),
+		wantOverlayHelperLine("vendorModel", "internal/x/a_test.go", 7, "func vendorModel(w, h int) *Model"),
+	}
+	if got := overlayHelperLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("helper lines = %q, want %q", got, want)
+	}
+	if !strings.Contains(body, "\n  - Test `TestOne`") || strings.Index(body, "  - Test `TestOne`") > strings.Index(body, want[0]) {
+		t.Fatalf("helper lines do not follow the test lines: %s", body)
+	}
+}
+
+func TestBaseOverlayHelperSignatureJoinsLines(t *testing.T) {
+	source := "package x\nfunc wide(\n\ta int,\n\tb string,\n) (\n\tint, error,\n) {\n\treturn 0, nil\n}\n"
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": source}, overlayHelperChanged, false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	want := []string{wantOverlayHelperLine("wide", "internal/x/a_test.go", 2, "func wide( a int, b string, ) ( int, error, )")}
+	if got := overlayHelperLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("helper lines = %q, want %q", got, want)
+	}
+}
+
+func TestBaseOverlayHelpersSkipFunctionsAlreadyInBase(t *testing.T) {
+	source := "package x\nfunc oldHelper() {}\nfunc newHelper() {}\n"
+	h := overlayBaseSourceHarness(t, map[string]string{"internal/x/a_test.go": source}, map[string]string{"internal/x/a_test.go": "package x\nfunc oldHelper() {}\n"}, overlayHelperChanged, false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	want := []string{wantOverlayHelperLine("newHelper", "internal/x/a_test.go", 3, "func newHelper()")}
+	if got := overlayHelperLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("helper lines = %q, want %q", got, want)
+	}
+}
+
+func TestBaseOverlayHelpersOfNewTestFileAreAllNew(t *testing.T) {
+	source := "package x\nfunc oldHelper() {}\nfunc newHelper() {}\n"
+	h := overlayBaseSourceHarness(t, map[string]string{"internal/x/a_test.go": source}, map[string]string{"internal/x/a_test.go": overlayBaseAbsent}, overlayHelperChanged, false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	want := []string{
+		wantOverlayHelperLine("oldHelper", "internal/x/a_test.go", 2, "func oldHelper()"),
+		wantOverlayHelperLine("newHelper", "internal/x/a_test.go", 3, "func newHelper()"),
+	}
+	if got := overlayHelperLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("helper lines = %q, want %q", got, want)
+	}
+}
+
+func TestBaseOverlayHelpersExcludeTestsMethodsAndSpecialNames(t *testing.T) {
+	source := "package x\nfunc TestMain(m *M) {}\nfunc BenchmarkX(b *B) {}\nfunc FuzzX(f *F) {}\nfunc ExampleX() {}\nfunc (r R) helper() {}\nfunc Testlower(t *T) {}\nfunc build() {}\nfunc init() {}\n"
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": source}, overlayHelperChanged, false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	want := []string{
+		wantOverlayHelperLine("Testlower", "internal/x/a_test.go", 7, "func Testlower(t *T)"),
+		wantOverlayHelperLine("build", "internal/x/a_test.go", 8, "func build()"),
+	}
+	if got := overlayHelperLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("helper lines = %q, want %q", got, want)
+	}
+}
+
+func TestBaseOverlayHelpersOnlySamePackage(t *testing.T) {
+	files := map[string]string{"internal/x/a_test.go": "package x\nfunc mine() {}\n", "internal/y/b_test.go": "package y\nfunc other() {}\n"}
+	h := overlaySourceHarness(t, files, overlayHelperChanged+"internal/y/b_test.go\x00", false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	want := []string{wantOverlayHelperLine("mine", "internal/x/a_test.go", 2, "func mine()")}
+	if got := overlayHelperLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("same-package helper lines = %q, want %q", got, want)
+	}
+}
+
+func TestBaseOverlayHelpersSkipRevertedTestFile(t *testing.T) {
+	files := map[string]string{"internal/x/a_test.go": "package x\nfunc revertedHelper() {}\n", "internal/x/b_test.go": "package x\nfunc keptHelper() {}\n"}
+	h := overlaySourceHarness(t, files, overlayHelperChanged+"internal/x/b_test.go\x00", false, clitest.Reply{Exit: 1, Stderr: "internal/x/a_test.go:1:1: undefined"}, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	want := []string{wantOverlayHelperLine("keptHelper", "internal/x/b_test.go", 2, "func keptHelper()")}
+	if got := overlayHelperLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("kept-test helper lines = %q, want %q", got, want)
+	}
+}
+
+func TestBaseOverlayHelpersUnreadableFileIsSilent(t *testing.T) {
+	for _, source := range []string{"", "package x\nfunc broken("} {
+		t.Run(fmt.Sprintf("source-%d", len(source)), func(t *testing.T) {
+			files := map[string]string{"internal/x/a_test.go": "package x\nfunc readable() {}\n"}
+			if source != "" {
+				files["internal/x/b_test.go"] = source
+			}
+			h := overlaySourceHarness(t, files, overlayHelperChanged+"internal/x/b_test.go\x00", false, clitest.Reply{})
+			req, body, entries := overlayVetResult(t, h)
+			want := []string{wantOverlayHelperLine("readable", "internal/x/a_test.go", 2, "func readable()")}
+			if got := overlayHelperLines(body); !reflect.DeepEqual(got, want) {
+				t.Fatalf("readable-file helper lines = %q, want %q", got, want)
+			}
+			if strings.Contains(body, "Check incomplete") || len(entries) != 1 || entries[0] != "- `internal/x/a.go`: `"+baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x")+"`" {
+				t.Fatalf("unreadable source changed entry: %s", body)
+			}
+		})
+	}
+}
+
+func TestBaseOverlayHelpersUnreadableBaseIsSilent(t *testing.T) {
+	for name, base := range map[string]string{"read-error": overlayBaseUnreadable, "unparseable": "package x\nfunc broken("} {
+		t.Run(name, func(t *testing.T) {
+			h := overlayBaseSourceHarness(t, map[string]string{"internal/x/a_test.go": "package x\nfunc newHelper() {}\n"}, map[string]string{"internal/x/a_test.go": base}, overlayHelperChanged, false, clitest.Reply{})
+			req, body, entries := overlayVetResult(t, h)
+			if got := overlayHelperLines(body); len(got) != 0 {
+				t.Fatalf("helper lines = %q, want none", got)
+			}
+			if len(entries) != 1 || entries[0] != "- `internal/x/a.go`: `"+baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x")+"`" {
+				t.Fatalf("unreadable base changed entry: %s", body)
+			}
+			// The other-file lines already report a base that git cannot read; the
+			// helper lines add no notice of their own.
+			if got, want := strings.Count(body, "Check incomplete"), map[string]int{"read-error": 1, "unparseable": 0}[name]; got != want {
+				t.Fatalf("%d Check incomplete notices, want %d: %s", got, want, body)
+			}
+		})
+	}
+}
+
+func TestBaseOverlayHelpersReadEachBaseOnce(t *testing.T) {
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": "package x\nfunc newHelper() {}\n"}, overlayHelperChanged+"internal/x/b.go\x00", false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	if got := len(overlayHelperLines(body)); got != 2 {
+		t.Fatalf("helper lines = %d, want one under each of the two entries: %s", got, body)
+	}
+	// Two reads in all, with the Base overlays section sharing one read between
+	// both entries and its other-file line; a separate read for any of them adds
+	// to the count.
+	if reads := h.calls("git", "-C", h.W, "show", "base:internal/x/a_test.go"); len(reads) != 2 {
+		t.Fatalf("%d reads of the test file's base version, want 2", len(reads))
+	}
+}
+
+func TestBaseOverlayHelpersLimit(t *testing.T) {
+	source := "package x\n"
+	for i := range 22 {
+		source += fmt.Sprintf("func Test%02d(t *T) {}\n", i)
+	}
+	for i := range 25 {
+		source += fmt.Sprintf("func helper%02d() {}\n", i)
+	}
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": source}, overlayHelperChanged, false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	var want []string
+	for i := range 20 {
+		want = append(want, wantOverlayHelperLine(fmt.Sprintf("helper%02d", i), "internal/x/a_test.go", 24+i, fmt.Sprintf("func helper%02d()", i)))
+	}
+	if got := overlayHelperLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("capped helper lines = %q, want %q", got, want)
+	}
+	if got := len(overlayTestLines(body)); got != 20 {
+		t.Fatalf("test lines = %d, want 20 (the helper lines must not share their cap): %s", got, body)
+	}
+	testNotice := "2 more test lines were left out (ork lists at most 20)."
+	helperNotice := "5 more helper lines were left out (ork lists at most 20)."
+	if !strings.Contains(body, testNotice) || strings.Index(body, helperNotice) < strings.Index(body, testNotice) {
+		t.Fatalf("want %q then %q in: %s", testNotice, helperNotice, body)
+	}
+}
+
+func TestBaseOverlayNoHelperLinesWhenNoneAdded(t *testing.T) {
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": "package x\nfunc TestOne(t *T) {}\nfunc TestTwo(t *T) {}\n"}, overlayHelperChanged, false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	if strings.Contains(body, "Helper `") || strings.Contains(body, "helper lines were left out") {
+		t.Fatalf("helper text without a helper: %s", body)
 	}
 }
 

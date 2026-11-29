@@ -2303,7 +2303,22 @@ The reviewer is not told to run the suite.
     no results and no lowercase letter after Test qualify; methods and TestMain
     are excluded. Unreadable or unparseable files silently add no lines. The
     section lists at most 20 per-test lines in total, then says how many were
-    left out. This command guidance appears only
+    left out. Each built entry also gets indented `Helper` lines after its
+    test lines for the helper functions the slice added to those same changed
+    test files (S675, adj 727: per entry). A helper is a top-level function
+    that is not a method and that go test does not run: it excludes TestMain,
+    init, and any Test, Benchmark or Fuzz name, and any Example name, with no
+    lowercase letter after the prefix, so `Testlower` counts. A function the
+    base version of the file also declares is not new and is dropped; a test
+    file new in the slice counts all its helpers as new. Test files reverted in
+    that overlay are skipped, since their helpers would not exist there. The
+    line reads "Helper `NAME` (`PATH:LINE`): `SIGNATURE`", where the signature
+    is the source from `func` up to the body's opening brace, joined on one
+    line, and names follow source order. Unreadable or unparseable files (and
+    an unparseable base version) add no line. At most 20 helper lines are
+    listed in total, counted apart from the per-test lines, then the section
+    says how many were left out. The lines are advisory: a probe test in the
+    same package may call them. This command guidance appears only
     when at least one single-file test command remains (S593). In that case,
     ork also runs `go -C WORKTREE list -e -json ./...` once with a two-minute
     timeout and reads the module packages (S620, S628, adj 611, adj 617).
