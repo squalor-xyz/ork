@@ -36577,7 +36577,7 @@
       "title": "add a TUI render fixture with a muted project that has no slicer, at a narrow size, so the cue is checked where the sidebar is tight",
       "short_title": "add a TUI render fixture with a muted project that has no slicer, at a narrow size, so the cue is checked where the sidebar is tight",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
