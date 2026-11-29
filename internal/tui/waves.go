@@ -547,6 +547,20 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 	}
 	// Reserve the key columns before giving the remaining width to titles.
 	rows := w.rows()
+	targetText := func(it slicercli.ParallelItem) string {
+		text := it.ReleaseTarget
+		if text != "" && it.PlannedWave != 0 {
+			text += fmt.Sprintf(" w%d", it.PlannedWave)
+		}
+		return text
+	}
+	targetWidth := 0
+	for _, it := range rows {
+		if it.ReleaseTarget != "" {
+			targetWidth = max(targetWidth, len("Target"), lipgloss.Width(targetText(it)))
+		}
+	}
+	targetWidth = min(targetWidth, max((width-2)/4, 1))
 	idWidth, sharesWidth := 1, len("Shares")
 	for _, it := range rows {
 		idWidth = max(idWidth, lipgloss.Width(it.ID))
@@ -571,6 +585,11 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 	if showLineup {
 		titleWidth = max(titleWidth-lineupWidth-2, 1)
 	}
+	if targetWidth > 0 {
+		// Reserve Lineup first, and leave room for clip's three-dot title.
+		targetWidth = min(targetWidth, max(titleWidth-5, 3))
+		titleWidth = max(titleWidth-targetWidth-2, 3)
+	}
 	titleCol := len(indent) + 4 + idWidth + 2
 	// cell pads text to n columns. A dim cell is dimmed on its text alone, so
 	// the style survives the resets that end every other cell.
@@ -591,8 +610,13 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 		}
 		return text + gap
 	}
-	columns := func(left, title, shares, lineup string, dimShares, dimAll, selected bool) string {
+	// dimTarget dims the target cell on item rows. The header leaves it plain:
+	// a dim cell would end the heading style for the cells after it.
+	columns := func(left, title, target, shares, lineup string, dimTarget, dimShares, dimAll, selected bool) string {
 		line := cell(indent+left, titleCol, dimAll, selected) + cell(clip(title, titleWidth), titleWidth, dimAll, selected) + cell("", 2, false, selected)
+		if targetWidth > 0 {
+			line += cell(clip(target, targetWidth), targetWidth, dimTarget, selected) + cell("", 2, false, selected)
+		}
 		line += cell(shares, sharesWidth, dimAll || (dimShares && !selected), selected)
 		if showLineup {
 			line += cell("", 2, false, selected) + cell(clip(lineup, lineupWidth), lineupWidth, dimAll, selected)
@@ -608,7 +632,7 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 			out.body = append(out.body, strings.Repeat(" ", titleCol)+line)
 		}
 	}
-	header := columns("", "Items", "Shares", "Lineup (* edited)", false, false, false)
+	header := columns("", "Items", "Target", "Shares", "Lineup (* edited)", false, false, false, false)
 	out.body = append(out.body, th.Heading.Render(header))
 	rule := func(label string, count int) {
 		_, h := th.rules(m.cfg.ASCII)
@@ -619,6 +643,12 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 		prefix := h + h + " " + label + " "
 		suffix := fmt.Sprintf(" %d %s", count, noun)
 		out.body = append(out.body, th.Group.Render(prefix+strings.Repeat(h, max(width-lipgloss.Width(prefix)-len(suffix), 1))+suffix))
+	}
+	// A compact note spans the title, Target and Shares columns, so the Lineup
+	// lines beside it stay in the Lineup column.
+	noteWidth := titleWidth + 2 + sharesWidth
+	if targetWidth > 0 {
+		noteWidth += targetWidth + 2
 	}
 	row := 0
 	draw := func(it slicercli.ParallelItem) {
@@ -663,7 +693,7 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 		if selected {
 			out.sel = len(out.body)
 		}
-		out.body = append(out.body, columns(tick+" "+it.ID, title, shares, first, true, run != "", selected))
+		out.body = append(out.body, columns(tick+" "+it.ID, title, targetText(it), shares, first, true, true, run != "", selected))
 		if reasonBelow {
 			addAt(waveReason(it.Reason), true)
 		}
@@ -673,7 +703,7 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 		}
 		var noteParts []string
 		if compactNote {
-			noteParts = wrapText(note, max(titleWidth+2+sharesWidth, 1))
+			noteParts = wrapText(note, max(noteWidth, 1))
 		}
 		noteRow := 0
 		// Wrap the compact role summaries within their column.
@@ -685,11 +715,11 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 			for _, part := range parts {
 				fallback := strings.HasPrefix(strings.TrimSpace(part), "+")
 				if noteRow < len(noteParts) {
-					line := cell(indent, titleCol, false, selected) + cell(noteParts[noteRow], titleWidth+2+sharesWidth, !selected, selected) + cell("", 2, false, selected) + cell(part, lineupWidth, fallback, selected)
+					line := cell(indent, titleCol, false, selected) + cell(noteParts[noteRow], noteWidth, !selected, selected) + cell("", 2, false, selected) + cell(part, lineupWidth, fallback, selected)
 					out.body = append(out.body, line)
 					noteRow++
 				} else {
-					out.body = append(out.body, columns("", "", "", part, false, fallback, selected))
+					out.body = append(out.body, columns("", "", "", "", part, true, false, fallback, selected))
 				}
 			}
 		}

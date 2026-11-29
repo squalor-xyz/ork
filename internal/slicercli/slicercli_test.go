@@ -150,6 +150,31 @@ func TestRelayStatsKeepsSlicersErrorCode(t *testing.T) {
 	}
 }
 
+func TestItemFieldsReadReleaseTargetAndWave(t *testing.T) {
+	var item Item
+	if err := json.Unmarshal([]byte(`{"fields":{"release_target":"v1.2","wave":2}}`), &item); err != nil {
+		t.Fatal(err)
+	}
+	if item.Fields.Target() != "v1.2" || item.Fields.Wave != 2 {
+		t.Fatalf("fields: %+v", item.Fields)
+	}
+}
+
+func TestItemFieldsFallBackToPassWhenOnlyPassIsPresent(t *testing.T) {
+	for _, tc := range []struct{ raw, want string }{
+		{`{"fields":{"pass":"v1.1"}}`, "v1.1"},
+		{`{"fields":{"pass":"old","release_target":"v1.2","wave":null}}`, "v1.2"},
+	} {
+		var item Item
+		if err := json.Unmarshal([]byte(tc.raw), &item); err != nil {
+			t.Fatal(err)
+		}
+		if item.Fields.Target() != tc.want || item.Fields.Wave != 0 {
+			t.Fatalf("fields: %+v, want %s without wave", item.Fields, tc.want)
+		}
+	}
+}
+
 func TestList(t *testing.T) {
 	c, fake := client(t, route("list.json", "list", "--json", "--lean", "--root", root))
 	items, err := c.List(context.Background(), root)

@@ -203,6 +203,119 @@ func waveApp(t *testing.T, failure bool) (*App, *clitest.Fake) {
 	return app, fake
 }
 
+func TestWaveStartNextSuggestsTheNextPlannedWave(t *testing.T) {
+	for _, overrides := range [][]string{nil, {"--release-target", "v1.2", "--wave", "1"}} {
+		stub := &specStub{t: t, check: specCheckTwoQuestions}
+		var planned, started []string
+		app := &App{Call: func(ctx context.Context, m string, p, r any) error {
+			if m == daemon.MethodWaveSuggest {
+				b, _ := json.Marshal(p)
+				want := `{"project":"p","next":true}`
+				if len(overrides) > 0 {
+					want = `{"project":"p","next":true,"release_target":"v1.2","wave":1}`
+				}
+				if string(b) != want {
+					t.Errorf("suggest params: %s", b)
+				}
+				return json.Unmarshal([]byte(`{"waves":[{"wave":1,"items":[{"id":"A"},{"id":"B"}]}],"next":{"release_target":"v1.2","wave":1,"cap":2,"deferred":[{"id":"C","reason":"cap 2"}]}}`), r)
+			}
+			if m == daemon.MethodRunPlan {
+				planned = append(planned, p.(daemon.RunParams).Item)
+			}
+			if m == daemon.MethodWaveStart {
+				for _, it := range p.(daemon.WaveStartParams).Items {
+					started = append(started, it.Item)
+				}
+			}
+			return stub.call(ctx, m, p, r)
+		}}
+		args := append([]string{"wave", "start", "p", "--next", "--yes", "--spec-check", "off"}, overrides...)
+		code, out, errs := runCLI(app, args...)
+		if code != ExitOK || !strings.Contains(out, "suggested: release target v1.2, planned wave 1: A, B\n") || !strings.Contains(out, "deferred: C (cap 2)\n") || !reflect.DeepEqual(planned, []string{"A", "B"}) || !reflect.DeepEqual(started, []string{"A", "B"}) {
+			t.Fatalf("exit %d planned=%v started=%v\n%s\n%s", code, planned, started, out, errs)
+		}
+	}
+}
+
+func TestWaveStartNextSuggestionLineNamesOnlyWhatSlicerHas(t *testing.T) {
+	for _, c := range []struct{ next, want string }{
+		{`"waves":[{"wave":1,"items":[{"id":"A"}]}],"next":{"release_target":"v1.1","wave":0,"cap":2}`, "suggested: release target v1.1: A\n"},
+		{`"waves":[{"wave":1,"items":[{"id":"A"}]}],"next":{"release_target":"","wave":0,"cap":2}`, "suggested: no release target: A\n"},
+		{`"waves":[{"wave":1,"items":[{"id":"A"}]}],"next":{"release_target":"","wave":3,"cap":2}`, "suggested: no release target, planned wave 3: A\n"},
+		{`"next":{"release_target":"v1.2","wave":1,"cap":2,"deferred":[{"id":"A","reason":"in flight"}]}`, "suggested: release target v1.2, planned wave 1: none\n"},
+	} {
+		stub := &specStub{t: t, check: specCheckTwoQuestions}
+		app := &App{Call: func(ctx context.Context, m string, p, r any) error {
+			if m == daemon.MethodWaveSuggest {
+				return json.Unmarshal([]byte("{"+c.next+"}"), r)
+			}
+			return stub.call(ctx, m, p, r)
+		}}
+		_, out, _ := runCLI(app, "wave", "start", "p", "--next", "--yes", "--spec-check", "off")
+		if !strings.Contains(out, c.want) {
+			t.Errorf("want %q in:\n%s", c.want, out)
+		}
+	}
+}
+
+func TestWaveStartNextRefusesItemsAndNeedsAProject(t *testing.T) {
+	for _, args := range [][]string{{"--next"}, {"p", "A", "--next"}, {"p", "--release-target", "v1"}, {"p", "--wave", "2"}, {"name", "--next", "--project", "p"}, {"p", "--next", "--wave", "-1"}} {
+		app := &App{Call: func(context.Context, string, any, any) error { t.Error("usage must not call daemon"); return nil }}
+		code, _, errs := runCLI(app, append([]string{"wave", "start"}, args...)...)
+		if code != ExitUsage || !strings.Contains(errs, "--") {
+			t.Errorf("%v: %d %s", args, code, errs)
+		}
+	}
+}
+
+func TestWaveStartNextWithNothingReadyStartsNothing(t *testing.T) {
+	app := &App{Call: func(_ context.Context, m string, _, r any) error {
+		if m != daemon.MethodWaveSuggest {
+			t.Fatalf("unexpected call %s", m)
+		}
+		return json.Unmarshal([]byte(`{"next":{"release_target":"v1.2","wave":1,"deferred":[{"id":"A","reason":"no_files"}]}}`), r)
+	}}
+	code, out, errs := runCLI(app, "wave", "start", "p", "--next", "--yes")
+	if code != ExitFailure || !strings.Contains(out, "deferred: A (no_files)") || !strings.Contains(out+errs, "no item is ready to start") {
+		t.Fatalf("%d %s %s", code, out, errs)
+	}
+}
+
+func TestWaveStartTypedItemsDoNotAskForASuggestion(t *testing.T) {
+	stub := &specStub{t: t, check: specCheckTwoQuestions}
+	var started []string
+	app := &App{Call: func(ctx context.Context, m string, p, r any) error {
+		if m == daemon.MethodWaveSuggest {
+			t.Fatal("typed launch requested suggestion")
+		}
+		if m == daemon.MethodWaveStart {
+			for _, it := range p.(daemon.WaveStartParams).Items {
+				started = append(started, it.Item)
+			}
+		}
+		return stub.call(ctx, m, p, r)
+	}}
+	code, out, errs := runCLI(app, "wave", "start", "p", "A", "B", "--yes", "--spec-check", "off")
+	if code != ExitOK || !reflect.DeepEqual(started, []string{"A", "B"}) {
+		t.Fatalf("%d started=%v %s %s", code, started, out, errs)
+	}
+}
+
+func TestWaveSuggestPrintsReleaseTargetAndWave(t *testing.T) {
+	app, _ := waveApp(t, false)
+	fake := clitest.Install(t,
+		clitest.Route{Tool: "slicer", Args: []string{"plan-parallel"}, Prefix: true, Stdout: `{"waves":[{"wave":1,"items":[{"id":"S55","title":"Run tree","reason":"after: S1"},{"id":"S38","title":"Other"}]}],"unplaced":[{"id":"U","title":"Unready","reason":"no_files"}]}`},
+		clitest.Route{Tool: "slicer", Args: []string{"list"}, Prefix: true, Stdout: `[{"id":"S55","fields":{"release_target":"v1.2","wave":2}},{"id":"U","fields":{"pass":"v1.1"}}]`})
+	app.Tools.Slicer = fake.Bin("slicer")
+	code, out, errs := runCLI(app, "wave", "suggest", "p")
+	if code != ExitOK || !strings.Contains(out, "  S55 Run tree [v1.2 wave 2] (after: S1)\n  S38 Other\n") {
+		t.Fatalf("%d %s %s", code, out, errs)
+	}
+	if !strings.Contains(out, "Unplaced: U Unready [v1.1] (no_files)\n") {
+		t.Fatalf("unplaced target missing: %s", out)
+	}
+}
+
 func TestWaveSuggestPrintsPlanParallelWaves(t *testing.T) {
 	app, fake := waveApp(t, false)
 	var out, errs bytes.Buffer
@@ -293,7 +406,8 @@ func TestWaveSuggestStillWorksWithoutAShowRoute(t *testing.T) {
 	if out.String() != want {
 		t.Fatalf("text:\n%s\nwant:\n%s", &out, want)
 	}
-	if n := planParallelCalls(fake); n != 1 || len(fake.CallsTo("slicer")) != 6 {
+	// One plan, five engine-rule shows, and the current metadata list.
+	if n := planParallelCalls(fake); n != 1 || len(fake.CallsTo("slicer")) != 7 {
 		t.Fatalf("calls: %+v", fake.CallsTo("slicer"))
 	}
 }

@@ -42,6 +42,14 @@ func roadmapHarness(t *testing.T) *harness {
 	return h
 }
 
+func TestRoadmapGroupsByTheReleaseTargetWhenPassIsAbsent(t *testing.T) {
+	items := []slicercli.Item{{Fields: slicercli.Fields{ReleaseTarget: "v1.2"}}, {Fields: slicercli.Fields{ReleaseTarget: "v1.2", Pass: "old"}}, {Fields: slicercli.Fields{Pass: "v1.1"}}}
+	got := passRuns(items)
+	if len(got) != 2 || got[0].pass != "v1.2" || got[0].n != 2 || got[1].pass != "v1.1" {
+		t.Fatalf("groups: %+v", got)
+	}
+}
+
 func roadmapGoalsHarness(t *testing.T) *harness {
 	t.Helper()
 	h := roadmapHarness(t)

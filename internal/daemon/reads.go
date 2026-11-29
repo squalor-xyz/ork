@@ -40,6 +40,15 @@ func (d *Daemon) snapshotOf(ctx context.Context, p registry.Project) source.Snap
 	}
 	wg.Wait()
 	s.EngineRuns = d.engineRuns(p.Name)
+	for i := range s.EngineRuns {
+		for _, item := range s.Items.Value {
+			if item.ID == s.EngineRuns[i].Item {
+				s.EngineRuns[i].ReleaseTarget = item.Fields.Target()
+				s.EngineRuns[i].PlannedWave = item.Fields.Wave
+				break
+			}
+		}
+	}
 	return s
 }
 
@@ -63,7 +72,30 @@ func (d *Daemon) waveSuggest(ctx context.Context, p WaveSuggestParams) (*slicerc
 	if err != nil {
 		return nil, err
 	}
-	return SuggestWithEngineRule(ctx, d.runs.deps.Slicer, project.Path, plan), nil
+	plan = SuggestWithEngineRule(ctx, d.runs.deps.Slicer, project.Path, plan)
+	items, listErr := d.runs.deps.Slicer.List(ctx, project.Path)
+	if listErr != nil {
+		if p.Next {
+			return nil, listErr
+		}
+		return plan, nil
+	}
+	plan = AnnotatePlan(plan, items)
+	if p.Next {
+		f, err := d.loadRegistry()
+		if err != nil {
+			return nil, err
+		}
+		cap := f.GlobalCap
+		if cap == 0 {
+			cap = defaultGlobalCap
+		}
+		if project.Cap != 0 && project.Cap < cap {
+			cap = project.Cap
+		}
+		plan = NextWave(items, plan, cap, p.ReleaseTarget, p.Wave)
+	}
+	return plan, nil
 }
 
 // waveOverlap reads the paths that the given items share. Slicer computes the

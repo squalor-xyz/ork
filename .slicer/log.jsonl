@@ -7814,3 +7814,11 @@
 {"when": "2026-11-29T17:20:10Z", "item": "S286", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-11-29T17:20:10Z", "item": "S286", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-11-29T17:20:10Z", "item": "S286", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T17:22:42Z", "item": "S286", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-29T17:23:55Z", "item": "S286", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T17:23:55Z", "item": "S286", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T17:42:45Z", "item": "S286", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T17:47:45Z", "item": "S286", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T18:25:49Z", "item": "S286", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S286):", "by": "Jon Robbins"}
+{"when": "2026-11-29T18:25:50Z", "item": "S286", "action": "note", "from": "", "to": "", "note": "S286 reads release targets and planned waves from slicer wit", "by": "Jon Robbins"}
+{"when": "2026-11-29T18:25:50Z", "item": "S286", "action": "status", "from": "started", "to": "done", "note": "S286 reads release targets and planned waves from slicer with pass fallback, selects the lowest unfinished planned wave within one capped, engine-safe parallel set (deferring in-flight items), and shows target and wave in status, summary and the Waves screen; fix-round findings are applied, mutation-checked and the full suite, vet and gofmt are clean.", "by": "Jon Robbins"}

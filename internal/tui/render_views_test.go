@@ -44,6 +44,7 @@ type renderView struct {
 // renderViews lists every fixture.
 func renderViews() []renderView {
 	return []renderView{
+		{name: "waves-target", build: wavesTargetModel},
 		{name: "overview", general: true, build: func(t *testing.T) *Model {
 			return goldenModel(plainTheme(), 80, 24)
 		}},

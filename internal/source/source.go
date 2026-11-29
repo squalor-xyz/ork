@@ -404,6 +404,8 @@ type EngineCheck struct {
 
 // EngineRun is the daemon's display of one engine run. Wire fields are proposed.
 type EngineRun struct {
+	ReleaseTarget  string                `json:"release_target,omitempty"`
+	PlannedWave    int                   `json:"planned_wave,omitempty"`
 	HumanChecks    []runrec.HumanCheck   `json:"human_checks,omitempty"`    // proposed (S318): marks retained after approval, with original check indexes
 	LastCheck      *EngineCheck          `json:"last_check,omitempty"`      // proposed (S285): the newest check row, so a status names the command that ran
 	ShapeRetry     bool                  `json:"shape_retry,omitempty"`     // proposed (S275): automatic retry active

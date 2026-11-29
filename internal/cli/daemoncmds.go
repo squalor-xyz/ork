@@ -144,6 +144,13 @@ func (a *App) status(ctx context.Context, o *output, args []string) int {
 				if r.Wave != "" {
 					fmt.Fprintf(o.stdout, "    wave: %s\n", plainLine(r.Wave))
 				}
+				if r.ReleaseTarget != "" {
+					fmt.Fprintf(o.stdout, "    release target: %s", plainLine(r.ReleaseTarget))
+					if r.PlannedWave != 0 {
+						fmt.Fprintf(o.stdout, ", planned wave %d", r.PlannedWave)
+					}
+					fmt.Fprintln(o.stdout)
+				}
 				if c := r.LastCheck; c != nil {
 					fmt.Fprintf(o.stdout, "    %s\n", lastCheckLine(*c))
 				}

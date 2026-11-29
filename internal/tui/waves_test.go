@@ -143,6 +143,108 @@ func openWaves(t *testing.T, h *harness) {
 	}
 }
 
+func wavesTargetModel(t *testing.T) *Model {
+	t.Helper()
+	h, l := wavesHarness(t)
+	l.suggest.Waves[0].Items[0].ReleaseTarget = "v1.2"
+	l.suggest.Waves[0].Items[0].PlannedWave = 2
+	l.suggest.Waves[1].Items[0].ReleaseTarget = "v1.3"
+	openWaves(t, h)
+	return h.m
+}
+
+func TestWavesShowsReleaseTargetAndWavePerItem(t *testing.T) {
+	m := wavesTargetModel(t)
+	view := plainView(m)
+	for _, text := range []string{"Target", "v1.2 w2", "v1.3"} {
+		if !strings.Contains(view, text) {
+			t.Errorf("missing %s:\n%s", text, view)
+		}
+	}
+	// A long target gives up width after the Lineup column is reserved too.
+	h, l := wavesHarness(t)
+	l.suggest.Waves[0].Items[0].ReleaseTarget = strings.Repeat("release", 8)
+	openWaves(t, h)
+	tickWave(t, h)
+	body, _ := h.m.wavesParts(60)
+	for _, line := range body.body {
+		if lipgloss.Width(line) > 60 {
+			t.Errorf("target and lineup overflow: width %d: %s", lipgloss.Width(line), line)
+		}
+	}
+}
+
+// The dim Target cells must not end the header's heading style: every header
+// cell keeps it, as it does in the views without the column.
+func TestWavesHeaderKeepsItsHeadingStyleAcrossTheTargetColumn(t *testing.T) {
+	m := wavesTargetModel(t)
+	m.cfg.Theme = NewTheme(false)
+	m.Update(tea.WindowSizeMsg{Width: 100, Height: 30})
+	header := ""
+	for _, line := range m.wavesBody(100).body {
+		if strings.Contains(line, "Shares") {
+			header = line
+			break
+		}
+	}
+	if header == "" {
+		t.Fatal("no header line")
+	}
+	if want := m.cfg.Theme.Heading.Render(stripANSI(header)); header != want {
+		t.Errorf("header style broken across Target:\n got %q\nwant %q", header, want)
+	}
+}
+
+// A note wrapped beside a multi-line lineup sits under the title, Target and
+// Shares columns, so the Lineup lines stay in one column.
+func TestWavesLineupContinuationsStayInColumnWithTheTargetColumn(t *testing.T) {
+	h, l := wavesHarness(t)
+	l.suggest.Waves[0].Items[0].ReleaseTarget = "v1.2"
+	l.suggest.Waves[0].Items[0].PlannedWave = 2
+	openWaves(t, h)
+	tickWave(t, h)
+	h.m.waves.specs = map[string]daemon.SpecItemResult{"A": {Item: "A", Findings: []string{strings.Repeat("finding ", 12)}}}
+	body := h.m.wavesBody(100).body
+	first, cont := -1, -1
+	for _, raw := range body {
+		plain := stripANSI(raw)
+		if strings.Contains(plain, "Alpha") {
+			first = strings.Index(plain, "impl")
+		}
+		if strings.Contains(plain, "rev:") {
+			cont = strings.Index(plain, "rev:")
+		}
+	}
+	if first < 0 || cont != first {
+		t.Errorf("Lineup column: first line at %d, continuation at %d:\n%s", first, cont, strings.Join(body, "\n"))
+	}
+}
+
+func TestWavesHidesTheTargetColumnWhenNoItemHasATarget(t *testing.T) {
+	h, _ := wavesHarness(t)
+	openWaves(t, h)
+	if view := plainView(h.m); strings.Contains(view, "Target") {
+		t.Fatalf("unexpected column:\n%s", view)
+	}
+}
+func TestWavesTargetGolden(t *testing.T) {
+	for _, tc := range []struct {
+		w, h  int
+		theme string
+	}{{80, 24, "mono"}, {100, 30, "color"}, {120, 40, "mono"}} {
+		t.Run(fmt.Sprintf("%dx%d-%s", tc.w, tc.h, tc.theme), func(t *testing.T) {
+			m := wavesTargetModel(t)
+			m.cfg.Theme = NewTheme(tc.theme == "mono")
+			m.Update(tea.WindowSizeMsg{Width: tc.w, Height: tc.h})
+			// Keep a behavioral assertion before the golden so update cannot bless a missing column.
+			if !strings.Contains(plainView(m), "v1.2 w2") {
+				t.Fatal("target missing before golden")
+			}
+			checkGolden(t, fmt.Sprintf("waves-target-%dx%d-%s.txt", tc.w, tc.h, tc.theme), m.View().Content)
+		})
+	}
+}
+
 func TestWavesLaunchShowsTheNoCheckRefusalBeforeTheSpecCheck(t *testing.T) {
 	for _, mono := range []bool{true, false} {
 		t.Run(fmt.Sprint(mono), func(t *testing.T) {

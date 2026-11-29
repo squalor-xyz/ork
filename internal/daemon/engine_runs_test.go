@@ -3,6 +3,7 @@
 package daemon
 
 import (
+	"context"
 	"encoding/json"
 	"reflect"
 	"strings"
@@ -16,6 +17,40 @@ import (
 	"github.com/squalor-xyz/ork/internal/slicercli"
 	"github.com/squalor-xyz/ork/internal/source"
 )
+
+func TestEngineRunRowCarriesReleaseTargetAndPlannedWave(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	var items []slicercli.Item
+	json.Unmarshal([]byte(`[{"id":"S1","fields":{"release_target":"v1.2","wave":2}},{"id":"S2","fields":{"pass":"v1.1"}}]`), &items)
+	src := d.cfg.Source.(*stubSource)
+	src.snaps = map[string]source.Snapshot{p.Name: {Items: source.Result[[]slicercli.Item]{Value: items}}}
+	for _, id := range []string{"S1", "S2", "missing"} {
+		if _, err := store.Create(runrec.Record{ID: id, Item: id, Project: p.Name, State: runrec.StatePaused}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, method := range []string{"snapshot", "status"} {
+		var rows []source.EngineRun
+		if method == "snapshot" {
+			rows = d.snapshotOf(context.Background(), p).EngineRuns
+		} else {
+			var out StatusResult
+			json.Unmarshal(request(t, d, "status", `{"project":"p"}`), &out)
+			rows = out.Projects[0].EngineRuns
+		}
+		got := map[string]string{}
+		for _, r := range rows {
+			b, _ := json.Marshal(r)
+			var fields map[string]json.RawMessage
+			json.Unmarshal(b, &fields)
+			got[r.Item] = string(fields["release_target"]) + "/" + string(fields["planned_wave"])
+		}
+		want := map[string]string{"S1": `"v1.2"/2`, "S2": `"v1.1"/`, "missing": "/"}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: %v, want %v", method, got, want)
+		}
+	}
+}
 
 func TestEngineSnapshotMatchesStatus(t *testing.T) {
 	d, store, p := runDaemon(t, nil)

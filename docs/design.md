@@ -134,7 +134,7 @@ ork (TUI)  ork status --json (CLI)
   | `wave.rm` (proposed wire, S215) | `{"project","name"}` | the saved wave that was removed; `not_found` when the project has no wave of that name |
   | `wave.stop` (proposed wire) | `{"wave"}` | the same wave result; stops each unfinished member through `run.stop`, skips final members |
   | `wave.approve` (*proposed* wire, S222) | `{"wave"}` (a `wave-` id: anything else is `bad_params`; an unknown wave is `not_found`) | `{"wave","items":[{"item","run","outcome","error"?,"state"}]}`, every run of the wave in start order; approves each run that awaits approval one after the other through the path of `run.approve`, which returns once the run rests again, and stops at the first run that does not end `committed`; `outcome` is `landed` (committed with `landed_at`), `committed` (committed without a landing, `stop_after` `commit`), `failed` (an error, or the run rests in another state: a landing that went to its fix round is `awaiting-approval` with `land_fixes` above 0, and `state` says which; the loop stops here), `not-attempted` (waits for approval, after the stop), `not-waiting` (in another state, left alone) or `done` (already committed). A wave with no run awaiting approval, or with a human check open on any waiting run, is `refused` before anything is approved; the refusal names each run and its open checks. It never ticks or marks a check. The call checks its context between runs: when it is cancelled the runs not yet approved are `not-attempted` and the one in flight finishes |
-  | `wave.suggest` (proposed wire) | `{"project"}` | slicer's `plan-parallel` result for the registered project, limited to the fields `ParallelPlan` reads, with a second engine, daemon or cmd slice of a wave moved into a wave of its own after it (S218, *proposed*; see Self-hosting); slicer runs on each call, not from the cache |
+  | `wave.suggest` (proposed wire) | `{"project", "next"?, "release_target"?, "wave"?}` | slicer's `plan-parallel` result with the engine rule applied (S218; see Self-hosting), annotated from the current list with each item's `release_target` (falling back to `pass`) and `planned_wave`; `next` narrows to one planned wave's first parallel set within the effective cap and adds `next: {release_target, wave, cap, deferred}` (adj 691-693). Slicer runs on each call, not from the cache |
   | `roles.matrix` (proposed wire, S168) | `{"project"}` | `{"markdown","rows":[{"id","role","agent","vendor","model","reasoning","note","use"}],"rules":[{"id","text"}]}` from `slicer relay-roles show --json`: slicer's own text (*proposed*, S173: `vendor`, `model`, `reasoning` and `note` are omitted when empty), and for each row what ork does with it (`use`: `used as claude\|codex\|grok`, `UI pass row, ...`, `Spec check row, ...` (every row that the project's role row setting or a rule classifies), `skipped: no adapter for AGENT`, `not used: the gate runs the reviewer's lineup`, `not run by ork`, `not used: ork has no role ROLE`); read-only, no slicer write; slicer's error keeps its code and message; slicer runs on each call |
   | `matrix.apply` (*proposed*, S250) | `{"project","set","dry_run"?}`; `set` is a JSON object with exactly one of `ops` and `replace` | `{"slicer": RESULT,"warnings": [...]}`; passes the set unchanged on stdin to `slicer relay-roles apply --stdin --render --json --root ROOT` in the registered project's main checkout, with no run record and the write left uncommitted. A dry run replaces `--render` with `--dry-run`. Slicer validates all other set contents and owns the atomic save and revision guard. Its result is preserved under `slicer`. Each resulting row with no ork adapter whose `add` or `set` step has `changed: true` gets `ID: agent "AGENT" has no ork adapter: a plan skips this row`. Untouched rows get no warning. Slicer's refusals keep their code and message, including `stale_revision` and `usage` for an unsupported `replace`. An argparse `invalid choice: 'apply'` refusal (exit 2) becomes `slicer_too_old: slicer relay-roles apply is not available in this slicer; upgrade slicer (ork doctor --upgrade)`. Missing project or invalid set shape is `bad_params`, an unknown project is `not_found`, and neither calls slicer. Doctor's minimum version stays unchanged. |
   | `matrix.copy` (*proposed*, S261) | `{"from","to"?,"all"?,"dry_run"?,"expect_steps"?,"expect_rows"?}`; exactly one of `to` (project names) and `all` (every registered project except `from`); `from` is never a target; `expect_steps` maps a project name to the `steps` its preview showed (S548, owner decision `matrix.copy-bind-preview`); `expect_rows` maps a project name to the `digest` its preview showed (S558, owner decision `matrix.copy-bind-content`) | `{"from","projects":[{"project","status","steps"?,"digest"?,"warnings"?,"error"?}],"partial"}` in request order. Copies the matrix of the registered project `from` to each target (owner decisions 2026-11-25: the owner names the source on each call; rows and rules; each target keeps its own Spec check and UI pass rows and rules). It reads both matrices with `slicer relay-roles show --json` and sends a whole-matrix `replace` to `slicer relay-roles apply --stdin` in each target's main checkout, with no run record; slicer owns the file and the write is left uncommitted. Rows are the source's, in order, without ids, so slicer adds them; the target keeps by id its spec check and UI pass rows (owner decision 2026-11-24, `matrix.copy-settings-rows`: the rows that a rule names as `Spec check row (rNN)` or `UI pass row (rNN)`, the rows listed in the target's `spec_check_rows` and `ui_pass_rows` settings, and its `Local spec check row (rNN)` and `Local UI pass row (rNN)` trial rows) at the places of the source's own such rows, which are not copied, and a source row equal to a target row (role, `when`, agent, vendor, model, reasoning and note) is kept by id too, so that a second copy changes nothing. Rules are the target's rules that name those rows first (slicer moves no rule), then the source's other rules (a source rule that names a row of the source's own sets is not copied); a copied rule of the same text as a target rule keeps its id. Row ids in copied rule text are rewritten to the target's, whole tokens `rNN` only: when a rule names a row that slicer adds, a first dry run learns its id from the `add` steps, which keep the order given, and a second dry run checks the rewritten set and must add the rows under the same ids as the first (otherwise the project fails with `add_id_mismatch`, comma-separated id lists, a statement that nothing was written to it and a `preview again, then copy` hint). Every target is checked with a dry run first; with `dry_run`, or when any check fails, nothing is written. In a write with `expect_steps`, a target that has an entry there must make exactly those steps (the same `op`, `id`, `changed` and changed set `fields`, in order) in its dry run, else it is refused with `stale_preview`, written nothing and counted in `partial` when others changed; the other targets go on. A target without an entry is not bound, and `dry_run` ignores `expect_steps`. A would-change preview carries `digest` for the project: a SHA-256 (`sha256:` and hex) of the rows and rules the copy plans for it (each row's id, role, `when`, agent, vendor, model, reasoning and note, and each rule's id and final text). In a write with `expect_rows`, a target that has an entry there whose planned rows now hash to another digest (a source row or copied rule text was edited after the preview, which leaves the steps as they were) is refused with `stale_preview` in the same way, written nothing, while the other targets go on; a target without an entry is not bound, and `dry_run` ignores `expect_rows`. Otherwise each target is written, one at a time, with `expect` set to its dry run's `revision_before`, and a refusal does not stop the others. `status` is `would change` (checked, not written), `unchanged` (slicer reports `changed: false`; no write), `changed`, `skipped` (the project has no matrix: `error` has `no_relay_roles` and `run ork projects setup P relay-roles-init`) or `failed` (`error` is slicer's or ork's code and message, unchanged); `partial` is true when a write changed some projects and failed others. `warnings` name a kept rule that names a row the copy removes (`u6 names r4, which the copy removes`) and, once per agent, an agent with no ork adapter among the rows slicer adds. ork's own refusals, per project: `no_spec_check_row` (the target has no rule that names a Spec check row; the message names `slicer relay-roles rule-add` without repeating the project name) and `copy_conflict` (a copied rule names a source row that the copy does not copy, such as a row of the source's spec check or UI pass sets). A missing `from`, both or neither of `to` and `all`, an empty `to` or a target equal to `from` is `bad_params`, an unknown project is `not_found`, and neither calls slicer; an unreadable source keeps slicer's code and message; an argparse `invalid choice: 'apply'` refusal becomes `slicer_too_old`. |
@@ -225,8 +225,25 @@ ork (TUI)  ork status --json (CLI)
 
 ## Wave lifecycle
 
-1. **Suggest.** For one project, ork shows `slicer plan-parallel` (or
-   `slicer next --batch`) as a proposed wave (`wave.selection`). The owner
+1. **Suggest.** For one project, ork shows `slicer plan-parallel` as
+   parallel sets (`wave.selection`). `ork wave start PROJECT --next` selects
+   the release target of the first unfinished item in slicer's list order,
+   then the lowest unfinished planned wave of that target. Slicer's list
+   orders by readiness before target and wave, so ork takes the lowest
+   wave number among the target's items, not the first list position. A
+   target with no numbered wave uses its wave-less items; items without a
+   target form a group of their own. `--release-target T` and
+   `--wave N` override that choice and require `--next` (adj 691-693).
+   ork applies the engine rule first, keeps only the first parallel set
+   containing candidates, and limits it to the smaller of the global cap
+   (default 2) and a set project cap. It prints the suggestion and each
+   deferred item with its plan reason, `in flight` for an item already
+   started, `later parallel set`, or `cap N`.
+   With none placed it starts nothing and exits 1. List failures prevent
+   `--next`; ordinary suggestions keep slicer's plan if annotations cannot
+   be read. Metadata is read on each use, never stored by ork.
+   A launched wave gets ork's fresh `wave-` id; the planned wave stays
+   slicer's owner label. The owner
    adds or removes items, and ork warns when two items' `Files` overlap.
    *Proposed (S215):* a wave may be named. The owner saves a set of items of
    one project under a name (`ork wave define`, `wave.define`; kept in
@@ -888,7 +905,8 @@ slice.
     `-render-fixture` the five defaults are written: `overview`, `roadmap`,
     `launch-confirm` (the launch plan and its confirm bar), `approval-card`
     (a run's approval card with three human checks) and `approval-render` (the
-    card's render viewer on its first render). An unknown name fails with
+    card's render viewer on its first render). `waves-target` renders the
+    Waves screen with release targets and planned waves. An unknown name fails with
     `no render fixture` and the list. `-render-size WxH[,WxH...]` adds
     `NAME-WxH.txt` for each size beside the three. `-render-print` prints each
     file's text to stdout under a `## NAME-SIZE` header line, with or without
@@ -4818,7 +4836,7 @@ launch. One such slice may run with other slices.
 
 *Proposed (S218):* `wave.suggest` and `ork wave suggest` put a second such
 slice in a wave of its own after the first, so every suggested wave can be
-launched as shown. In each of slicer's waves the first slice whose Files
+launched as shown. In each of slicer's parallel sets the first slice whose Files
 `EngineSlice` flags stays; every further one moves, alone, into a new wave
 right after that wave, with the reason `engine: ID` naming the slice kept.
 The waves are renumbered 1 to n, so a slice that waited on a deferred one
@@ -4828,7 +4846,9 @@ A read that fails leaves that item as a plain slice and the suggestion still
 succeeds; the refusal at `wave.start` stays the guard. A deferred slice runs
 alone unless the owner adds another slice by hand. This is an exception to
 showing slicer's suggestion as is (`wave.selection`; owner decision
-2026-11-07).
+2026-11-07). `--next` narrows this engine-safe result to the selected
+planned wave and its first parallel set within the cap (adj 692), so
+filtering never recombines engine slices that the rule separated.
 
 *Proposed wire fields:* each status project carries `self_host` and
 `behind_main`. A self-hosted daemon is behind when its build revision differs

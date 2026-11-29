@@ -805,6 +805,26 @@ suggested waves. For each item you want:
     ork wave start PROJECT ITEM... [--yes] [--well-specified y/n] [--split y/n]
     ork stop WAVE-ID
 
+    ork wave start PROJECT --next [--release-target T] [--wave N] [--yes]
+
+`--next` reads unfinished items from slicer and chooses the first release
+target in slicer's list order, then that target's lowest unfinished planned
+wave (adj 691-693). It keeps only that
+group's first engine-safe parallel set, bounded by the global cap (default 2)
+and any smaller project cap. `--release-target T` and `--wave N` override
+the choice and require `--next`. ork prints `suggested:` with the selected
+ids and `deferred:` with each remaining item's reason (`in flight` for an
+item already started). The `suggested:` line names only what slicer has: no
+wave number for pass-only data, and `no release target` for items without
+one; it ends in `none` when nothing is ready. Nothing ready starts
+nothing and exits 1. The selected ids follow the same plans, spec checks and
+confirmation as typed ids; `--next` takes only PROJECT, not a saved-wave name.
+Release target and planned wave come from slicer's current list, with `pass`
+as the fallback target. ork stores no copy. `ork status` shows them below
+each run's launched wave id; `status --summary` adds `(v1.2, wave 2)` to
+Next rows. The Waves screen shows a dim Target column when any visible item
+has a target, using `v1.2 w2` or just the target when no wave is set.
+
 **Save a wave and start it by name** (S215, *proposed*). A wave you start
 often can be saved under a name. ork keeps the name and the item ids of one
 project in `waves.json`, beside `projects.json`, and nothing in the project's
@@ -1056,7 +1076,8 @@ fixture, as plain text from the TUI test harnesses and without changing the
 tree. With no `-render-fixture` it writes the five default fixtures:
 `overview`, `roadmap`, `launch-confirm`, `approval-card` and
 `approval-render`. Add `-render-fixture NAME[,NAME...]` to write only the
-named ones. Add `-render-size WxH[,WxH...]` to write one more `NAME-WxH.txt`
+named ones, including `waves-target` (the Waves release target column).
+Add `-render-size WxH[,WxH...]` to write one more `NAME-WxH.txt`
 for each size. Add `-render-print` (and `-v`, so go test shows it) to print each
 file's text to stdout under a `## NAME-SIZE` header, with or without
 `-renders`. No file is written without `-renders`. A slice that changes a TUI

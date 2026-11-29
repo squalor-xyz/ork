@@ -191,6 +191,13 @@ func buildStatusSummary(p daemon.ProjectStatus, status slicercli.Status, next []
 		}
 		seen[it.ID] = true
 		row := it.ID + " " + it.Title
+		if target := it.Fields.Target(); target != "" {
+			row += " (" + target
+			if it.Fields.Wave != 0 {
+				row += fmt.Sprintf(", wave %d", it.Fields.Wave)
+			}
+			row += ")"
+		}
 		if n := questions[it.ID]; n > 0 {
 			row += fmt.Sprintf(" (waits on %d spec %s)", n, plural(n, "question"))
 		}

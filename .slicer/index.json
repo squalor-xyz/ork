@@ -16400,12 +16400,41 @@
       "id": "S286",
       "title": "Read release target and wave from slicer: wave start, status and the Waves screen",
       "short_title": "Read release target and wave from slicer: wave start, status and the Waves screen",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S285"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "3da04250-fe7e-4fab-8dd4-fb0ef827b093",
+          "kind": "",
+          "text": "**2026-11-29** — Human checks at approval (S286):\n- later: deferred to land: On a project whose slicer items carry release_target and wave, run ork wave start PROJECT --next. You should see the lowest unfinished wave of the first release target, only its items that fit one parallel set and the cap, a deferred: line for the rest, and the usual Start this wave? question.\n- later: deferred to land: Open the Waves tab and run ork status on that project. You should see a dim Target column (v1.2 w2) on the Waves screen and a release target: v1.2, planned wave 2 line under each run. A project with only pass data shows the pass as the target and no wave.",
+          "created_at": "2026-11-29T18:25:49Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "6dd812f5-943a-4a61-bc35-ddac41a596ff",
+          "kind": "",
+          "text": "**2026-11-29** — S286 reads release targets and planned waves from slicer with pass fallback, selects the lowest unfinished planned wave within one capped, engine-safe parallel set (deferring in-flight items), and shows target and wave in status, summary and the Waves screen; fix-round findings are applied, mutation-checked and the full suite, vet and gofmt are clean.",
+          "created_at": "2026-11-29T18:25:50Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -16423,7 +16452,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -452,11 +452,11 @@ func (r passRun) label() string {
 func passRuns(items []slicercli.Item) []passRun {
 	var runs []passRun
 	for i, it := range items {
-		if i > 0 && it.Fields.Pass == runs[len(runs)-1].pass {
+		if i > 0 && it.Fields.Target() == runs[len(runs)-1].pass {
 			runs[len(runs)-1].n++
 			continue
 		}
-		runs = append(runs, passRun{pass: it.Fields.Pass, start: i, n: 1})
+		runs = append(runs, passRun{pass: it.Fields.Target(), start: i, n: 1})
 	}
 	return runs
 }
