@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 699,
+  "next_id": 701,
   "preamble": "",
   "passes": [
     {
@@ -36273,10 +36273,25 @@
       "id": "S668",
       "title": "allow cp from the worktree into the reviewer temp dir so a reviewer can overlay a product file for a revert probe",
       "short_title": "allow cp from the worktree into the reviewer temp dir so a reviewer can overlay a product file for a revert probe",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "e50f3a30-03f6-4fe4-a23d-5c5a5f6bc0cc",
+          "kind": "",
+          "text": "**2026-11-29** — S668 adds `engine.ReviewerTempCopies` (pinned glob `Bash(cp WORKTREE/* TMPDIR)`, adj 726), grants it to the read-only reviewer with a process temp dir on claude and claude-local (Spec and hook allowlist), tells the reviewer in its brief, and names the `-t DIR` and second-source residual risk in a pinned code comment; `go test ./...`, `go vet ./...`, `gofmt -l`, `slicer check` pass.",
+          "created_at": "2026-11-29T23:28:11Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -36294,7 +36309,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -37232,6 +37247,62 @@
         "parent": "",
         "cites": [],
         "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S699",
+      "title": "for a new Bash glob grant, have Base overlays or the brief list the binary's dangerous flags that the glob's `*` admits (for cp: -t, -l, -s, --target-directory) so the residual-risk check is mechanical",
+      "short_title": "for a new Bash glob grant, have Base overlays or the brief list the binary's dangerous flags that the glob's `*` admits (for cp: -t, -l, -s, --target-directory) so the residual-risk check is mechanical",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S668",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-23273ef1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S700",
+      "title": "say in the brief that the -renders directory must already exist, or have the test create it",
+      "short_title": "say in the brief that the -renders directory must already exist, or have the test create it",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S673",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-c02c6fc7",
         "pass": "v1.2",
         "group": "",
         "reason": "",
