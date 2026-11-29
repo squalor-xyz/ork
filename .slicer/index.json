@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 701,
+  "next_id": 702,
   "preamble": "",
   "passes": [
     {
@@ -37274,6 +37274,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-c02c6fc7",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S701",
+      "title": "name a flaky test in the round check output so a slice round is not spent on it, or rerun a failed test once before failing the round",
+      "short_title": "name a flaky test in the round check output so a slice round is not spent on it, or rerun a failed test once before failing the round",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S673",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-b82ec02f",
         "pass": "v1.2",
         "group": "",
         "reason": "",

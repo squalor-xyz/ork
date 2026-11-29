@@ -8103,3 +8103,5 @@
 {"when": "2026-11-29T23:22:44Z", "item": "S699", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-29T23:24:31Z", "item": "S700", "action": "add", "from": "", "to": "open", "note": "say in the brief that the -renders directory must already exist, or have the test create it"}
 {"when": "2026-11-29T23:24:32Z", "item": "S700", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T23:35:51Z", "item": "S701", "action": "add", "from": "", "to": "open", "note": "name a flaky test in the round check output so a slice round is not spent on it, or rerun a failed test once before failing the round"}
+{"when": "2026-11-29T23:35:51Z", "item": "S701", "action": "promote", "from": "", "to": "", "note": ""}
