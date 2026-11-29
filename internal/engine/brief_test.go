@@ -739,6 +739,42 @@ func TestReviewerBriefSaysItMayWriteItsTempDir(t *testing.T) {
 	}
 }
 
+// The copy sentence (S668, adj 726) is shown under the same condition as the
+// temp-dir write sentence, and names the form the grant allows.
+func TestReviewerBriefSaysItMayCopyIntoItsTempDir(t *testing.T) {
+	const copySentence = "You may copy a file from the worktree into your temp directory with `cp WORKTREE/PATH TMPDIR`, then change the copy there, for example to overlay a product file for a revert probe."
+	for _, tc := range []struct {
+		name, vendor, role, tmp string
+		want                    bool
+	}{
+		{"cloud reviewer", "claude", RoleReviewer, "/state/t/r1/reviewer-1", true},
+		{"local reviewer", "claude-local", RoleReviewer, "/state/t/r1/reviewer-1", true},
+		{"reviewer without a process temp dir", "claude", RoleReviewer, "", false},
+		{"codex reviewer", "codex", RoleReviewer, "/state/t/r1/reviewer-1", false},
+		{"grok reviewer", "grok", RoleReviewer, "/state/t/r1/reviewer-1", false},
+		{"codex-local reviewer", "codex-local", RoleReviewer, "/state/t/r1/reviewer-1", false},
+		{"grok-local reviewer", "grok-local", RoleReviewer, "/state/t/r1/reviewer-1", false},
+		{"gate", "claude", RoleGate, "/state/t/r1/gate-1", false},
+		{"architect", "claude", RoleArchitect, "/state/t/r1/architect-1", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Vendor, in.Role, in.ReadOnly, in.TMPDir = tc.vendor, tc.role, true, tc.tmp
+			in.ProgressFile = "/state/runs/r1/tmp/progress-reviewer.md"
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Contains(got, copySentence) != tc.want {
+				t.Fatalf("copy sentence present = %v, want %v", !tc.want, tc.want)
+			}
+			if tc.want && !strings.Contains(got, "That is the only place you may write; the tree stays unchanged.") {
+				t.Fatal("the only-place sentence is gone")
+			}
+		})
+	}
+}
+
 func TestLocalBriefHasTargetedReads(t *testing.T) {
 	for _, vendor := range []string{"claude-local", "codex-local", "grok-local", "claude", "codex", "grok"} {
 		for _, role := range []string{RoleImplementer, RoleReviewer, RoleGate, RoleArchitect, RoleSpecCheck, RoleUI} {

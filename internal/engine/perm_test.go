@@ -3,6 +3,7 @@
 package engine
 
 import (
+	"os"
 	"reflect"
 	"regexp"
 	"slices"
@@ -603,6 +604,91 @@ func TestReviewerTempSlicerWritesNeedASafeTempDir(t *testing.T) {
 	b := ReviewerTempSlicerWrites("/t/run/reviewer-1")
 	if len(a) == 0 || len(b) == 0 {
 		t.Fatal("missing temp slicer writes")
+	}
+	a[0] = "changed"
+	if !slices.Equal(b, snapshot) {
+		t.Errorf("calls share their backing array: %q", b)
+	}
+}
+
+func TestReviewerTempCopiesPinWorktreeAndTempDir(t *testing.T) {
+	list := ReviewerTempCopies("/w", "/t/run/reviewer-1")
+	for _, command := range []string{
+		"cp /w/internal/engine/brief.go /t/run/reviewer-1",
+		"cp /w/a /t/run/reviewer-1",
+	} {
+		t.Run(command, func(t *testing.T) {
+			if len(matchingEntries(list, command)) == 0 {
+				t.Errorf("no entry matches %q", command)
+			}
+		})
+	}
+}
+
+func TestReviewerTempCopiesRefuseOtherTargets(t *testing.T) {
+	list := append(LocalReadOnlyAllowlist("/w"), ReviewerTempCopies("/w", "/t/run/reviewer-1")...)
+	if len(ReviewerTempCopies("/w", "/t/run/reviewer-1")) == 0 {
+		t.Fatal("no copy entries, so the refusals prove nothing")
+	}
+	for _, command := range []string{
+		"cp /w/a /w/b",
+		"cp /w/a /t/run/reviewer-10",
+		"cp /w/a /t/run/reviewer-1/sub",
+		"cp /t/run/reviewer-1/a /w/a",
+		"cp /etc/passwd /t/run/reviewer-1",
+		"cp /w/a /t/run/reviewer-1 /w",
+		"cp -t /w/d /w/a /t/run/reviewer-1",
+		"cp /w/a /t/run/reviewer-1 ; rm /w/a",
+	} {
+		t.Run(command, func(t *testing.T) {
+			if got := matchingEntries(list, command); len(got) != 0 {
+				t.Errorf("entries %q match %q", got, command)
+			}
+		})
+	}
+}
+
+// The glob cannot refuse a -t DIR flag after the first source or a second
+// source. The code comment on ReviewerTempCopies names that residual risk
+// (adj 726, roles.reviewer-temp-copy); this test pins the note.
+func TestReviewerTempCopiesCommentNamesResidualRisk(t *testing.T) {
+	src, err := os.ReadFile("perm.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(src)
+	at := strings.Index(text, "func ReviewerTempCopies(")
+	if at < 0 {
+		t.Fatal("perm.go has no ReviewerTempCopies")
+	}
+	doc := text[:at]
+	doc = doc[strings.LastIndex(doc, "\n\n")+2:]
+	for _, want := range []string{"Residual risk", "-t DIR", "second source", "adj 726", "S668"} {
+		if !strings.Contains(doc, want) {
+			t.Errorf("the ReviewerTempCopies comment lacks %q:\n%s", want, doc)
+		}
+	}
+}
+
+func TestReviewerTempCopiesNeedSafeDirs(t *testing.T) {
+	bads := []string{"", "t", "rel/t", "/t/../u", "/a b", "/a*b", "/a,b", "/a'b", `/a"b`, "/a(b", "/a)b"}
+	for _, bad := range bads {
+		t.Run("tmp "+bad, func(t *testing.T) {
+			if got := ReviewerTempCopies("/w", bad); len(got) != 0 {
+				t.Errorf("unsafe temp dir %q: %q", bad, got)
+			}
+		})
+		t.Run("worktree "+bad, func(t *testing.T) {
+			if got := ReviewerTempCopies(bad, "/t/run/reviewer-1"); len(got) != 0 {
+				t.Errorf("unsafe worktree %q: %q", bad, got)
+			}
+		})
+	}
+	a := ReviewerTempCopies("/w", "/t/run/reviewer-1")
+	snapshot := slices.Clone(a)
+	b := ReviewerTempCopies("/w", "/t/run/reviewer-1")
+	if len(a) == 0 || len(b) == 0 {
+		t.Fatal("missing temp copies")
 	}
 	a[0] = "changed"
 	if !slices.Equal(b, snapshot) {

@@ -58,6 +58,30 @@ func ReviewerTempSlicerWrites(tmpDir string) []string {
 	return out
 }
 
+// ReviewerTempCopies lets a reviewer copy a file from its worktree into its
+// process temp dir with `cp WORKTREE/PATH TMPDIR`, the first step of a revert
+// probe: copy, change the copy with Edit, overlay it with `go test -overlay`
+// (S668, adj 726, roles.reviewer-temp-copy, pinned glob). It is one entry,
+// `Bash(cp WORKTREE/* TMPDIR)`: the command starts with the worktree and ends
+// with the temp dir, so a copy to any other target, a copy out of the temp
+// dir and a command that ends in anything else do not match. The runner grants
+// it under S510's reviewer-only temp-dir condition. Unsafe paths grant nothing.
+// Each call returns its own slice.
+//
+// Residual risk: the glob cannot refuse a `-t DIR` flag after the first source
+// (`cp /w/a -t /w/d TMPDIR` would copy into /w/d), a second source (`cp /w/a
+// /etc/passwd TMPDIR` copies a file from outside the worktree into the temp
+// dir), or a `..` in the source. The first can write under the tree. The
+// owner accepted this when choosing the pinned glob (adj 726).
+func ReviewerTempCopies(worktree, tmpDir string) []string {
+	for _, p := range []string{worktree, tmpDir} {
+		if !filepath.IsAbs(p) || filepath.Clean(p) != p || ShellWord(p) != p {
+			return nil
+		}
+	}
+	return []string{"Bash(cp " + worktree + "/* " + tmpDir + ")"}
+}
+
 // gitCTemplate and goCTemplate start entries whose `*` stands for the worktree
 // (S586, S595). The mid-pattern `*` also spans the subcommand: for example,
 // Bash(git -C * show*) matches `git -C /w commit -m show`, and

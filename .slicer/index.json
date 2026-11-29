@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 699,
+  "next_id": 705,
   "preamble": "",
   "passes": [
     {
@@ -36273,10 +36273,25 @@
       "id": "S668",
       "title": "allow cp from the worktree into the reviewer temp dir so a reviewer can overlay a product file for a revert probe",
       "short_title": "allow cp from the worktree into the reviewer temp dir so a reviewer can overlay a product file for a revert probe",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "e50f3a30-03f6-4fe4-a23d-5c5a5f6bc0cc",
+          "kind": "",
+          "text": "**2026-11-29** — S668 adds `engine.ReviewerTempCopies` (pinned glob `Bash(cp WORKTREE/* TMPDIR)`, adj 726), grants it to the read-only reviewer with a process temp dir on claude and claude-local (Spec and hook allowlist), tells the reviewer in its brief, and names the `-t DIR` and second-source residual risk in a pinned code comment; `go test ./...`, `go vet ./...`, `gofmt -l`, `slicer check` pass.",
+          "created_at": "2026-11-29T23:28:11Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -36294,7 +36309,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -36486,10 +36501,39 @@
       "id": "S674",
       "title": "add a waves fixture (ticked items with spec-check results) to render_views_test.go so Waves-screen changes reach the approval card",
       "short_title": "add a waves fixture (ticked items with spec-check results) to render_views_test.go so Waves-screen changes reach the approval card",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "2825c194-1331-4dbe-800c-067d68c8a78a",
+          "kind": "",
+          "text": "**2026-11-29** — Human checks at approval (S674):\n- later: Read the printed waves-spec-check-120x40 text. Three rows should be ticked [x] with the notes spec ready, no slice spec; run slicer promote B and fix Check. The Waves hint line should still show l launch.",
+          "created_at": "2026-11-29T23:29:16Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "d2a0c044-6631-4971-93bb-213a50685779",
+          "kind": "",
+          "text": "**2026-11-29** — S674 added the non-default `waves-spec-check` TUI render fixture (three ticked items showing ready, no-spec and Check-finding notes) and named it in docs/guide.md and docs/design.md; the fix round found nothing to change, and the checks pass.",
+          "created_at": "2026-11-29T23:29:17Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -36507,17 +36551,46 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S675",
       "title": "list ownerMarks-style test helpers the slice adds in Base overlays so a probe can reuse them without reading the diff",
       "short_title": "list ownerMarks-style test helpers the slice adds in Base overlays so a probe can reuse them without reading the diff",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "016aff1b-e565-41c0-8c15-b829e7338da8",
+          "kind": "",
+          "text": "**2026-11-29** — Human checks at approval (S675):\n- later: In the next reviewer round on a slice that adds a helper function to a changed _test.go file, open the reviewer's brief under the run's role files. The ## Base overlays section should list that helper by name, path:line and signature, beside the Test lines for the same package. A helper that the base file already had should not appear.",
+          "created_at": "2026-11-29T23:50:02Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "46158e16-add6-457d-89df-c7daeed7765f",
+          "kind": "",
+          "text": "**2026-11-29** — S675 done: the Base overlays section now lists, under each built overlay entry, a Helper line (name, path:line, signature) for each function the slice adds to a changed same-package test file, capped at 20 apart from the per-test lines; go test ./..., go vet and gofmt are clean.",
+          "created_at": "2026-11-29T23:50:02Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -36535,7 +36608,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -36641,10 +36714,39 @@
       "id": "S679",
       "title": "Mask vendor_env in the `snapshot` wire result too",
       "short_title": "Mask vendor_env in the `snapshot` wire result too",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "6fd55efb-e54c-41d7-a26e-fff19909666d",
+          "kind": "",
+          "text": "**2026-11-29** — Human checks at approval (S679):\n- later: On a project with ork projects set P --vendor-env codex:VENDOR_CODEX_NETWORK=1, call the snapshot method for P, for example by opening the TUI and checking the raw wire call. You should see \"VENDOR_CODEX_NETWORK\": \"***\" and no 1 as a value. projects.json should still hold \"1\".",
+          "created_at": "2026-11-29T23:24:02Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "bf4cb715-1dbe-486f-b6a8-299346b67404",
+          "kind": "",
+          "text": "**2026-11-29** — The snapshot wire result now masks every vendor_env value as `***` (keys kept) via `WithMaskedVendorEnv`; the registry file and runs keep the real values; design.md and state.md name snapshot; full suite, vet, gofmt, slicer check green.",
+          "created_at": "2026-11-29T23:24:02Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -36662,7 +36764,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -37189,7 +37291,7 @@
       "title": "Flaky TestSubscriberGetsANoticeOnlyWhenAPartChanges again after S544",
       "short_title": "Flaky TestSubscriberGetsANoticeOnlyWhenAPartChanges again after S544",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -37197,6 +37299,20 @@
           "kind": "",
           "text": "**2026-11-29** — 2026-11-29: S252's land slice check go test ./... (round 6) failed daemon_test.go:1163 'a notice for a subscription with nothing changed: {Project:alpha Parts:[runs] Runs:[] ...}'; the same test passes -count=3 on main. S544 (done) fixed a settle() race in this test; this is a recurrence. Filed under Jon's standing delegation of 2026-11-29.",
           "created_at": "2026-11-29T23:04:38Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "cd2f0392-38b0-4e25-8984-d91b327a9a11",
+          "kind": "",
+          "text": "**2026-11-29** — 2026-11-29: hit again in S673 round 2 (slice check go test ./..., daemon_test.go:1163); it cost S673 a round. Priority over other tool-feedback slices.",
+          "created_at": "2026-11-29T23:40:22Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
@@ -37218,6 +37334,174 @@
         "parent": "",
         "cites": [],
         "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S699",
+      "title": "for a new Bash glob grant, have Base overlays or the brief list the binary's dangerous flags that the glob's `*` admits (for cp: -t, -l, -s, --target-directory) so the residual-risk check is mechanical",
+      "short_title": "for a new Bash glob grant, have Base overlays or the brief list the binary's dangerous flags that the glob's `*` admits (for cp: -t, -l, -s, --target-directory) so the residual-risk check is mechanical",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S668",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-23273ef1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S700",
+      "title": "say in the brief that the -renders directory must already exist, or have the test create it",
+      "short_title": "say in the brief that the -renders directory must already exist, or have the test create it",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S673",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-c02c6fc7",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S701",
+      "title": "name a flaky test in the round check output so a slice round is not spent on it, or rerun a failed test once before failing the round",
+      "short_title": "name a flaky test in the round check output so a slice round is not spent on it, or rerun a failed test once before failing the round",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S673",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-b82ec02f",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S702",
+      "title": "When the run's ork binary predates a Base overlays change in the slice, say so in the section, so the reviewer does not look for lines the slice adds",
+      "short_title": "When the run's ork binary predates a Base overlays change in the slice, say so in the section, so the reviewer does not look for lines the slice adds",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S675",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-72f349ee",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S703",
+      "title": "when a round check fails on a test the diff does not touch, rerun that test once and show both results before it spends a fix round",
+      "short_title": "when a round check fails on a test the diff does not touch, rerun that test once and show both results before it spends a fix round",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S673",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-0f22a01a",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S704",
+      "title": "When the ork binary that ran the round predates the slice's Base overlays change, regenerate the section with the worktree build or name the missing lines",
+      "short_title": "When the ork binary that ran the round predates the slice's Base overlays change, regenerate the section with the worktree build or name the missing lines",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S675",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-00f3b932",
         "pass": "v1.2",
         "group": "",
         "reason": "",

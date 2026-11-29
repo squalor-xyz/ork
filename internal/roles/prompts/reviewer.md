@@ -131,7 +131,8 @@ a test of your own against the tree without changing the tree. For a revert chec
 read `## Base overlays` in the brief first: it holds ready commands that run a
 package's tests with one changed Go file reverted to the base. A probe test imports
 a library by the path listed under `## Go module imports` in the brief, not by a
-path from memory.
+path from memory. The `Helper` lines under the same section name functions the slice
+added to the package's changed test files; a probe test in that package can call them.
 
 1. Write a probe test file with Write in {{temp_dir}}, in the package you probe
    (`{{temp_dir}}/probe_test.go`).
