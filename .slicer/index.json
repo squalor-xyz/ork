@@ -37247,7 +37247,7 @@
       "title": "Flaky TestSubscriberGetsANoticeOnlyWhenAPartChanges again after S544",
       "short_title": "Flaky TestSubscriberGetsANoticeOnlyWhenAPartChanges again after S544",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -37255,6 +37255,20 @@
           "kind": "",
           "text": "**2026-11-29** — 2026-11-29: S252's land slice check go test ./... (round 6) failed daemon_test.go:1163 'a notice for a subscription with nothing changed: {Project:alpha Parts:[runs] Runs:[] ...}'; the same test passes -count=3 on main. S544 (done) fixed a settle() race in this test; this is a recurrence. Filed under Jon's standing delegation of 2026-11-29.",
           "created_at": "2026-11-29T23:04:38Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "cd2f0392-38b0-4e25-8984-d91b327a9a11",
+          "kind": "",
+          "text": "**2026-11-29** — 2026-11-29: hit again in S673 round 2 (slice check go test ./..., daemon_test.go:1163); it cost S673 a round. Priority over other tool-feedback slices.",
+          "created_at": "2026-11-29T23:40:22Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",

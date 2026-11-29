@@ -8113,3 +8113,5 @@
 {"when": "2026-11-29T23:24:32Z", "item": "S700", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-29T23:35:51Z", "item": "S701", "action": "add", "from": "", "to": "open", "note": "name a flaky test in the round check output so a slice round is not spent on it, or rerun a failed test once before failing the round"}
 {"when": "2026-11-29T23:35:51Z", "item": "S701", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T23:40:22Z", "item": "S698", "action": "note", "from": "", "to": "", "note": "2026-11-29: hit again in S673 round 2 (slice check go test .", "by": "Jon Robbins"}
+{"when": "2026-11-29T23:40:23Z", "item": "S698", "action": "promote", "from": "", "to": "", "note": ""}
