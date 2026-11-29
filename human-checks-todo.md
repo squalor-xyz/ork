@@ -416,3 +416,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S270 (run ork-20261129-193944-5b2280bf, 2026-11-29)
 
 - [ ] Open the TUI on a project without adj and switch to the Decisions view. The tab shows the project name and then the hint line. Press S, then i: the chooser offers adj-init.
+
+## S650 (run ork-20261129-203732-d3735786, 2026-11-29)
+
+- [ ] In the next claude reviewer round, open the reviewer's brief under the run's role files. The ## Done when list should have an item after the "Run one plain command per call" item that tells the reviewer to search with the Grep tool and says git grep, rg and grep are denied. A codex reviewer's brief should not have it.
