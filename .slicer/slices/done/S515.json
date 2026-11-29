@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/tui/panefields_test.go` (new)\n- `internal/tui/pane.go:74-101`\n- `internal/tui/pane.go:431-433`"
+      "body": "- `internal/tui/panefields_test.go` (new)\n- `internal/tui/pane.go:73-106`\n- `internal/tui/pane.go:436-438`"
     },
     {
       "heading": "Failing tests",

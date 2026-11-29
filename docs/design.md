@@ -2250,7 +2250,9 @@ The reviewer is not told to run the suite.
     For each remaining file, the section names
     one plain `go -C WORKTREE test -overlay TMPDIR/overlay-N.json -count=1
     ./DIR` command, so a read-only reviewer can run the package's tests with
-    only that file reverted and see a test the slice added fail. ork also runs
+    that file reverted and see a test the slice added fail. The intro tells
+    the reviewer that an entry marked "reverted too" reverts more than one
+    file (S644). ork also runs
     each of these single-file test commands, except those reverting test files,
     sequentially with a two-minute
     timeout (S622, adj 618, adj 622). An exit-zero run adds "Passes in full
