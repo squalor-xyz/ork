@@ -12,11 +12,12 @@ import (
 // localTools are the built-in tools a relay role on claude-local is sent
 // (S364, adj 352, *proposed*). A write role gets six. A read-only role loses
 // Edit and Write unless it holds the progress-note grant (AddDir): that grant
-// is an Edit rule the approval hook applies to Edit and Write. A UI pass loads
-// skills, so it keeps Skill.
+// is an Edit rule the approval hook applies to Edit and Write, or holds a
+// write directory (S667), the UI pass's temp dir. A UI pass loads skills, so it
+// keeps Skill.
 func (s Spec) localTools() []string {
 	tools := []string{"Read", "Grep", "Glob"}
-	if !s.ReadOnly || s.AddDir != "" || s.writesTMP() {
+	if !s.ReadOnly || s.AddDir != "" || s.writesTMP() || s.WriteDir != "" {
 		tools = append(tools, "Edit", "Write")
 	}
 	tools = append(tools, "Bash")
@@ -32,6 +33,10 @@ var patternEscape = strings.NewReplacer(`\`, `\\`, "*", `\*`, "?", `\?`, "[", `\
 // writesTMP reports whether a read-only role holds the temp-dir write grant
 // (S510): WriteTMP with a TMPDir to apply it to.
 func (s Spec) writesTMP() bool { return s.WriteTMP && s.TMPDir != "" }
+
+// writesDirOnCloud reports whether a read-only role holds a write directory on
+// cloud Claude (the UI pass), where it also gets its TMPDir rules.
+func (s Spec) writesDirOnCloud() bool { return s.WriteDir != "" && s.Bin != "claude-local" }
 
 // EditRules are the Edit and Write allow rules for everything under an
 // absolute directory. The leading // makes the path absolute in a rule. The
@@ -54,7 +59,8 @@ func EditRules(dir string) []string {
 //
 // Every role needs an allowlist. Cloud read-only roles use the fixed read-only
 // list with no mode flag (adj 489); a UI pass also gets its WriteDir rules
-// (adj 372), and a reviewer (WriteTMP) gets rules for its TMPDIR (S510).
+// (adj 372; claude-local too, S667), and a reviewer (WriteTMP) gets rules for
+// its TMPDIR (S510).
 // claude-local uses manual mode and ork's PreToolUse hook
 // with a read-only allowlist for read-only roles (adj 307, 328-331).
 // `--include-partial-messages` gives the
@@ -106,16 +112,20 @@ func (s Spec) Args() ([]string, error) {
 			args = append(args, "--add-dir", s.AddDir)
 		}
 	}
-	cloudReadOnly := s.ReadOnly && s.Bin != "claude-local"
-	if s.TMPDir != "" && (!s.ReadOnly || s.WriteDir != "" || s.WriteTMP) {
+	// A cloud UI pass (WriteDir) also gets its process TMPDIR. A claude-local UI
+	// pass does not: its approval hook holds only the write directory's rules
+	// (S667), so the command line grants no more than the hook.
+	if s.TMPDir != "" && (!s.ReadOnly || s.writesDirOnCloud() || s.WriteTMP) {
 		if !filepath.IsAbs(s.TMPDir) || filepath.Clean(s.TMPDir) != s.TMPDir {
 			return nil, errors.New("claude: TMPDIR is not an absolute clean path")
 		}
 		args = append(args, "--add-dir", s.TMPDir)
 	}
 	allow := s.Allowlist
-	if cloudReadOnly && s.WriteDir != "" {
-		// A cloud UI pass (S369, adj 372, *proposed*). Plan mode refuses
+	if s.ReadOnly && s.WriteDir != "" {
+		// A UI pass on claude or claude-local (S369, S667, adj 372, 687,
+		// *proposed*). On claude-local the approval hook gets the same rules
+		// and decides, with its usual manual mode. On cloud, plan mode refuses
 		// every write, even under an allow rule (probe, claude 2.1,
 		// 2026-11-16), and accept-edits mode auto-approves shell file
 		// commands in the worktree (adj 371). So it has no permission
@@ -129,7 +139,7 @@ func (s Spec) Args() ([]string, error) {
 		}
 		args = append(args, "--add-dir", s.WriteDir)
 		allow = append(slices.Clone(allow), EditRules(s.WriteDir)...)
-		if s.TMPDir != "" {
+		if s.TMPDir != "" && s.writesDirOnCloud() {
 			allow = append(allow, EditRules(s.TMPDir)...)
 		}
 	} else if len(allow) == 0 {

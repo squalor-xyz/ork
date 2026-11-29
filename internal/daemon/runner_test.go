@@ -364,34 +364,79 @@ func TestUIPassStillGetsItsWriteRule(t *testing.T) {
 	}
 }
 
-// Only a cloud UI pass gets a write directory, its run temp dir (S369).
-func TestClaudeRunnerGivesOnlyTheCloudUIPassAWriteDir(t *testing.T) {
+// Only a UI pass on claude or claude-local gets a write directory, its run
+// temp dir (S369, S667, adj 687). On claude-local the approval hook decides, so
+// its allowlist holds the same Edit and Write rules; the Spec allowlist does
+// not, because Args adds them.
+func TestClaudeRunnerGivesTheUIPassAWriteDir(t *testing.T) {
 	for _, tc := range []struct {
-		name, vendor, role, want string
+		name, vendor, role string
+		wantWrite          bool
 	}{
-		{"cloud UI pass", "claude", engine.RoleUI, "temp"},
-		{"cloud reviewer", "claude", engine.RoleReviewer, ""},
-		{"local UI pass", "claude-local", engine.RoleUI, ""},
+		{"cloud UI pass", "claude", engine.RoleUI, true},
+		{"cloud reviewer", "claude", engine.RoleReviewer, false},
+		{"local UI pass", "claude-local", engine.RoleUI, true},
+		{"local reviewer", "claude-local", engine.RoleReviewer, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			temp := t.TempDir()
-			if tc.want != "" {
-				tc.want = temp
+			want := ""
+			if tc.wantWrite {
+				want = temp
 			}
 			var got claude.Spec
-			r := claudeRunner{round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
-				got = s
-				return claude.Round{Class: claude.ClassOK}, nil
-			}}
-			_, err := r.Run(context.Background(), engine.Request{Vendor: tc.vendor, Role: tc.role, ReadOnly: true, Worktree: "/work/tree", TempDir: temp, Brief: "brief"})
+			var hook []string
+			r := claudeRunner{
+				round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
+					got = s
+					return claude.Round{Class: claude.ClassOK}, nil
+				},
+				approval: func(_ context.Context, _ engine.Request, allow []string, _ string) (string, func() []runrec.DeniedCommand, error) {
+					hook = slices.Clone(allow)
+					return "hook", func() []runrec.DeniedCommand { return nil }, nil
+				},
+			}
+			// Every role gets a process TMPDIR in production (round.go); the
+			// command line must not grant it to a UI pass beyond the hook.
+			tmp := t.TempDir()
+			_, err := r.Run(context.Background(), engine.Request{Vendor: tc.vendor, Role: tc.role, ReadOnly: true, Worktree: "/work/tree", TempDir: temp, TMPDir: tmp, Brief: "brief"})
 			if err != nil {
 				t.Fatal(err)
 			}
-			if got.WriteDir != tc.want {
-				t.Fatalf("WriteDir = %q, want %q", got.WriteDir, tc.want)
+			if tc.wantWrite && tc.vendor == "claude-local" {
+				// The hook decides on claude-local, so every Edit or Write rule
+				// the command line carries must be in the hook's allowlist.
+				args, err := got.Args()
+				if err != nil {
+					t.Fatal(err)
+				}
+				i := slices.Index(args, "--allowedTools")
+				if i < 0 {
+					t.Fatalf("no --allowedTools in %q", args)
+				}
+				for _, rule := range strings.Split(args[i+1], ",") {
+					if (strings.HasPrefix(rule, "Edit(") || strings.HasPrefix(rule, "Write(")) && !slices.Contains(hook, rule) {
+						t.Errorf("argv rule %s is not in the approval hook allowlist", rule)
+					}
+				}
+				if slices.Contains(args, tmp) {
+					t.Errorf("argv adds the process TMPDIR %s as a directory: %q", tmp, args)
+				}
 			}
-			if tc.want != "" && strings.Join(got.Allowlist, ",") != localReadOnlyToolsFor("/work/tree")+",Skill" {
+			if got.WriteDir != want {
+				t.Fatalf("WriteDir = %q, want %q", got.WriteDir, want)
+			}
+			if tc.wantWrite && strings.Join(got.Allowlist, ",") != localReadOnlyToolsFor("/work/tree")+",Skill" {
 				t.Fatalf("UI pass allowlist = %q", got.Allowlist)
+			}
+			for _, rule := range claude.EditRules(temp) {
+				if slices.Contains(got.Allowlist, rule) {
+					t.Errorf("Spec allowlist holds %s; Args adds it", rule)
+				}
+				wantHook := tc.wantWrite && tc.vendor == "claude-local"
+				if slices.Contains(hook, rule) != wantHook {
+					t.Errorf("approval hook allowlist holds %s = %v, want %v: %q", rule, !wantHook, wantHook, hook)
+				}
 			}
 		})
 	}
@@ -778,6 +823,7 @@ func TestClaudeProgressPermissionIsOneAbsoluteFile(t *testing.T) {
 	}
 }
 
+// A claude-local UI pass also gets the write rule for its temp dir (S667).
 func TestClaudeReadOnlyRoleArguments(t *testing.T) {
 	for _, role := range []string{engine.RoleReviewer, engine.RoleGate, engine.RoleArchitect, engine.RoleSpecCheck, engine.RoleUI} {
 		for _, vendor := range []string{"claude-local", "claude"} {
@@ -795,13 +841,18 @@ func TestClaudeReadOnlyRoleArguments(t *testing.T) {
 					want := []string{"-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages"}
 					if vendor == "claude-local" {
 						tools, slash := "Read,Grep,Glob,Bash", []string{"--disable-slash-commands"}
+						allow, addDir := localReadOnlyTools, []string(nil)
 						if role == engine.RoleUI {
-							// A UI pass loads skills (brief.go), so it keeps Skill.
-							tools, slash = "Read,Grep,Glob,Bash,Skill", nil
+							// A UI pass loads skills (brief.go), so it keeps Skill,
+							// and it may write its temp dir (S667).
+							tools, slash = "Read,Grep,Glob,Edit,Write,Bash,Skill", nil
+							addDir = []string{"--add-dir", temp}
+							allow = localReadOnlyTools + ",Skill,Edit(/" + temp + "/**),Write(/" + temp + "/**)"
 						}
 						want = append(want, "--system-prompt-file", filepath.Join(temp, "local-system.md"), "--tools", tools)
 						want = append(want, slash...)
-						want = append(want, "--allowedTools", localReadOnlyTools, "--permission-prompts", "none")
+						want = append(want, addDir...)
+						want = append(want, "--allowedTools", allow, "--permission-prompts", "none")
 						want = append(want, "--permission-mode", "manual", "--settings", claude.HookSettings(""))
 					} else if role == engine.RoleUI {
 						// A cloud UI pass has no plan mode: a read-only allowlist plus

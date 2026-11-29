@@ -33,8 +33,10 @@ var briefGrantPairs = []briefGrantPair{
 	},
 	{
 		name: "UI renders directory", sentence: "The UI renders directory",
-		role: RoleUI, grantSite: "internal/daemon/runner.go:49-52",
-		vendors: []string{"claude"},
+		role: RoleUI, grantSite: "internal/daemon/runner.go:51-54,86-88",
+		// codex and codex-local wait for a follow-up slice's probe (adj 685,
+		// 689); grok and grok-local are deferred (adj 686).
+		vendors: []string{"claude", "claude-local"},
 		input: func(role, vendor string) BriefInput {
 			in := baseBrief()
 			in.Role, in.Vendor, in.ReadOnly = role, vendor, true
@@ -74,10 +76,10 @@ func TestBriefGrantLintFlagsASentenceGatedOnRoleOnly(t *testing.T) {
 		}
 		return "", nil
 	})
-	if len(violations) != 5 {
-		t.Fatalf("got %d violations, want 5: %v", len(violations), violations)
+	if len(violations) != 4 {
+		t.Fatalf("got %d violations, want 4: %v", len(violations), violations)
 	}
-	for i, vendor := range []string{"claude-local", "codex", "codex-local", "grok", "grok-local"} {
+	for i, vendor := range []string{"codex", "codex-local", "grok", "grok-local"} {
 		for _, detail := range []string{pair.sentence, pair.role, vendor, pair.grantSite, "present"} {
 			if !strings.Contains(violations[i].Error(), detail) {
 				t.Errorf("violation %q missing %q", violations[i], detail)
@@ -98,12 +100,14 @@ func TestBriefGrantLintPassesAVendorGatedSentence(t *testing.T) {
 		t.Fatalf("vendor-gated sentence: %v", violations)
 	}
 	violations := briefGrantViolations(pair, func(BriefInput) (string, error) { return "", nil })
-	if len(violations) != 1 {
-		t.Fatalf("missing sentence: got %d violations, want 1: %v", len(violations), violations)
+	if len(violations) != len(pair.vendors) {
+		t.Fatalf("missing sentence: got %d violations, want %d: %v", len(violations), len(pair.vendors), violations)
 	}
-	for _, detail := range []string{pair.sentence, pair.role, "claude", pair.grantSite, "missing"} {
-		if !strings.Contains(violations[0].Error(), detail) {
-			t.Errorf("violation %q missing %q", violations[0], detail)
+	for i, vendor := range pair.vendors {
+		for _, detail := range []string{pair.sentence, pair.role, vendor, pair.grantSite, "missing"} {
+			if !strings.Contains(violations[i].Error(), detail) {
+				t.Errorf("violation %q missing %q", violations[i], detail)
+			}
 		}
 	}
 }

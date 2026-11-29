@@ -41,12 +41,14 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	if req.ReadOnly {
 		allowlist = engine.LocalReadOnlyAllowlist(req.Worktree)
 	}
-	// A cloud UI pass may write its renders under its run temp dir (S369,
-	// adj 372 and 374, *proposed*). Plan mode cannot allow that write, so the
-	// pass runs on an allowlist instead: the read-only tools a reviewer gets,
-	// Skill (it loads skills), plus the write rule Args adds.
+	// A UI pass on claude or claude-local may write its renders under its run
+	// temp dir (S369, S667, adj 372, 374 and 687, *proposed*). Plan mode cannot
+	// allow that write, so the pass runs on an allowlist instead: the read-only
+	// tools a reviewer gets, Skill (it loads skills), plus the write rule Args
+	// adds. A claude-local approval hook gets the same rule below, and Args adds
+	// no TMPDIR rule on claude-local, so the command line and the hook agree.
 	writeDir := ""
-	if req.ReadOnly && req.Vendor == "claude" && req.Role == engine.RoleUI && req.TempDir != "" {
+	if req.ReadOnly && req.Role == engine.RoleUI && req.TempDir != "" {
 		writeDir = req.TempDir
 		allowlist = engine.CloudUIAllowlist(req.Worktree)
 	}
@@ -80,6 +82,9 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 		hookAllow := allowlist
 		if writeTMP && req.Vendor == "claude-local" {
 			hookAllow = append(slices.Clone(allowlist), claude.EditRules(req.TMPDir)...)
+		}
+		if writeDir != "" && req.Vendor == "claude-local" {
+			hookAllow = append(slices.Clone(hookAllow), claude.EditRules(writeDir)...)
 		}
 		hookCommand, finishApproval, err = r.approval(ctx, req, hookAllow, addDir)
 		if err != nil {

@@ -903,6 +903,22 @@ slice.
     (the fixed read-only list plus Skill, `engine.CloudUIAllowlist()`), the Edit
     and Write rule under the temp directory, and says any other command is
     denied. No permission is added.
+
+    A UI pass on `claude` and `claude-local` may write its run temp directory,
+    where the renders directory lives (S667, adj 679, 687). A cloud `claude`
+    pass may also write its process TMPDIR, as before. A `claude-local` pass
+    may write nothing else: the runner keeps the Edit and Write tools, passes
+    the run temp directory as `--add-dir`, and adds the same rule to
+    `--allowedTools` and to the approval hook's allowlist, but not a TMPDIR
+    rule, so the command line grants no more than the hook, which decides
+    there. Only those two vendors' briefs say the renders
+    directory is an exception to the workspace limit. *Proposed:* `codex` and
+    `codex-local` get the same after a probe finds a setting that keeps the
+    worktree read-only with the renders directory as the one writable root
+    (adj 685); a follow-up slice does the probe (adj 689), and until then their
+    UI pass cannot write it. `grok` and `grok-local` are deferred and do not
+    get it (adj 686).
+
 - **architect:** one read-only review with the fingerprint applied. The report
   needs only the shared `## Owner needed` section. The whole report goes to an
   implementer fix round, even when it has no findings; ork adds no parser

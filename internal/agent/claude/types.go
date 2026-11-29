@@ -173,12 +173,12 @@ type Spec struct {
 	Effort      string // omitted when empty
 	ReadOnly    bool   // cloud: read-only allowlist, no mode flag (adj 489); claude-local: manual mode and read-only allowlist
 	Allowlist   []string
-	// WriteDir is the one directory a cloud read-only role may write (S369,
-	// *proposed*): the UI pass's run temp dir. Set, it adds Edit and Write
-	// rules for this directory to Allowlist. Empty, the role needs a non-empty
-	// Allowlist and gets no write rules. Both cloud forms use
-	// --permission-prompts none and no mode flag (adj 489). claude-local
-	// ignores it (AddDir).
+	// WriteDir is the one directory a read-only role may write (S369, S667,
+	// *proposed*): the UI pass's run temp dir, on claude and claude-local. Set,
+	// it adds Edit and Write rules for this directory to Allowlist, and on
+	// claude-local keeps the Edit and Write tools and adds --add-dir for it.
+	// Empty, the role needs a non-empty Allowlist and gets no write rules. Both
+	// cloud forms use --permission-prompts none and no mode flag (adj 489).
 	WriteDir string
 	// WriteTMP lets a read-only role write its own TMPDir (S510,
 	// roles.read-only-temp-write, *proposed*): the reviewer. Set with a

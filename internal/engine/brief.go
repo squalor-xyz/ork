@@ -231,7 +231,10 @@ func BuildBrief(in BriefInput) (string, error) {
 		b.WriteString("\n")
 	}
 	if in.Role == RoleUI {
-		if in.Vendor == "claude" {
+		// Only a vendor whose runner grants the write shows it: claude and
+		// claude-local (S667). codex waits for a follow-up slice's probe (adj
+		// 685, 689); grok is deferred (adj 686).
+		if in.Vendor == "claude" || in.Vendor == "claude-local" {
 			fmt.Fprintf(&b, "The UI renders directory `%s` is also an exception to the workspace limit. Keep renders there, separately from TMPDIR.\n\n", filepath.Join(in.TempDir, "renders"))
 		}
 		renders := filepath.Join(in.TempDir, "renders")

@@ -143,6 +143,41 @@ func TestArgsLocalUIPassKeepsSkill(t *testing.T) {
 	}
 }
 
+// A claude-local UI pass with a write directory (S667, adj 687) keeps Edit and
+// Write, gets the directory as --add-dir and the Edit and Write rules for it,
+// and refuses a relative or unclean directory.
+func TestArgsLocalUIPassWriteDirAddsEditWrite(t *testing.T) {
+	spec := Spec{Bin: "claude-local", Prompt: "ui", ReadOnly: true, KeepSkills: true, WriteDir: "/run/tmp/ui-1", SystemPromptFile: localSystemPath, Allowlist: []string{"Read"}}
+	got, err := spec.Args()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
+		"--system-prompt-file", localSystemPath, "--tools", "Read,Grep,Glob,Edit,Write,Bash,Skill",
+		"--add-dir", "/run/tmp/ui-1",
+		"--allowedTools", "Read,Edit(//run/tmp/ui-1/**),Write(//run/tmp/ui-1/**)", "--permission-prompts", "none", "--permission-mode", "manual", "--settings", HookSettings(""), "ui"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("local UI pass with write dir argv: got %q; want %q", got, want)
+	}
+	// A process TMPDIR is not granted to a claude-local UI pass: the approval
+	// hook knows only the write directory, so the command line adds no more.
+	spec.TMPDir = "/run/tmp/proc-1"
+	got, err = spec.Args()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("local UI pass with write dir and TMPDIR argv: got %q; want %q", got, want)
+	}
+	spec.TMPDir = ""
+	for _, dir := range []string{"run/tmp/ui-1", "/run/tmp/../tmp/ui-1", "/run/tmp/ui-1/"} {
+		spec.WriteDir = dir
+		if _, err := spec.Args(); err == nil {
+			t.Errorf("WriteDir %q was accepted", dir)
+		}
+	}
+}
+
 func TestArgsLocalSystemPromptFileMustBeAbsolute(t *testing.T) {
 	_, err := (Spec{Bin: "claude-local", Prompt: "implement", SystemPromptFile: "local-system.md", Allowlist: []string{"Read"}}).Args()
 	if err == nil {

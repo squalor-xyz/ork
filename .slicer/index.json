@@ -35594,7 +35594,7 @@
       "id": "S667",
       "title": "UI pass: give every vendor's UI role write access to the renders directory, so S660's render commands work for codex, grok and claude-local",
       "short_title": "UI pass: give every vendor's UI role write access to the renders directory, so S660's render commands work for codex, grok and claude-local",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -35625,6 +35625,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "7082961c-1e26-4ed4-95b4-90fe7bcf045d",
+          "kind": "",
+          "text": "**2026-11-29** — claude-local UI passes get a write rule for only their run temp dir, with the command line and the approval hook agreeing (no TMPDIR rule or --add-dir for claude-local); the renders-directory sentence shows for claude and claude-local only; codex is split out per adj 689; go test ./..., go vet, gofmt and slicer check pass.",
+          "created_at": "2026-11-29T17:16:25Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -35644,7 +35658,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     }
   ],
