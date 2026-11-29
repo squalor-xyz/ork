@@ -7901,3 +7901,5 @@
 {"when": "2026-11-29T19:56:39Z", "item": "S681", "action": "add", "from": "", "to": "open", "note": "Add CLI render fixtures for the `(no keys)` label and the `permissions.ROLE:` refusal."}
 {"when": "2026-11-29T19:56:40Z", "item": "S681", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-29T19:56:40Z", "item": "S681", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-29T20:04:02Z", "item": "S682", "action": "add", "from": "", "to": "open", "note": "in Base overlays, mark a new test that passes on base by design (a guard against over-skipping) so the reviewer does not have to work out why it stays green"}
+{"when": "2026-11-29T20:04:02Z", "item": "S682", "action": "promote", "from": "", "to": "", "note": ""}

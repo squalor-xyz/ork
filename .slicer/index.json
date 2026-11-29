@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 682,
+  "next_id": 683,
   "preamble": "",
   "passes": [
     {
@@ -36296,6 +36296,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S682",
+      "title": "in Base overlays, mark a new test that passes on base by design (a guard against over-skipping) so the reviewer does not have to work out why it stays green",
+      "short_title": "in Base overlays, mark a new test that passes on base by design (a guard against over-skipping) so the reviewer does not have to work out why it stays green",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S324",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-122c59ef",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
