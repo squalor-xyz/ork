@@ -205,6 +205,19 @@ func (e *Engine) unfoundDecisionKeysSection(ctx context.Context, rec runrec.Reco
 	return decisionKeysSection(title, hits, unavailable)
 }
 
+// decisionAdvisorySections returns the two advisory decision sections that the
+// implementer, reviewer and gate briefs share (S651, adj 721). It adds no rule.
+func (e *Engine) decisionAdvisorySections(ctx context.Context, rec runrec.Record, sliceJSON []byte, change branchChangeResult, check func(string) decisionKeyResult) []BriefSection {
+	var sections []BriefSection
+	if section := e.unfoundDecisionKeysSection(ctx, rec, change, check); section != nil {
+		sections = append(sections, *section)
+	}
+	if section := e.specOpenKeysSection(ctx, sliceJSON, check); section != nil {
+		sections = append(sections, *section)
+	}
+	return sections
+}
+
 func (e *Engine) specOpenKeysSection(ctx context.Context, raw []byte, check func(string) decisionKeyResult) *BriefSection {
 	if !e.proj.Adj {
 		return nil

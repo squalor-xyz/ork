@@ -203,17 +203,17 @@ func TestUnfoundDecisionKeysAdvisory(t *testing.T) {
 func TestUnfoundDecisionKeysOneCheckPerKey(t *testing.T) {
 	h := decisionKeysHarness(t, decisionDiff("docs/x.md", "+adj test.missing\n+adj test.missing\n+adj test.decided\n"), "`test.decided` is open", "", "", true, nil)
 	requireState(t, h.start(), runrec.StateAwaitingApproval)
-	for _, role := range []string{RoleReviewer, RoleGate} {
+	for _, role := range []string{RoleImplementer, RoleReviewer, RoleGate} {
 		decisionSection(t, h, role, "Decision keys not found")
 		decisionSection(t, h, role, "Spec text calls a decided key open")
 	}
-	if got := len(h.calls("adj", "check", "test.missing")); got != 2 {
-		t.Fatalf("duplicate citation checks = %d, want 2", got)
+	if got := len(h.calls("adj", "check", "test.missing")); got != 3 {
+		t.Fatalf("duplicate citation checks = %d, want 3", got)
 	}
-	// decisionPathsSection keeps its independent reviewer check; the two new
-	// sections share one additional check in each role round.
-	if got := len(h.calls("adj", "check", "test.decided")); got != 3 {
-		t.Fatalf("shared key checks = %d, want 3", got)
+	// decisionPathsSection keeps its independent reviewer check; the two
+	// sections share one additional check in each of the three role rounds.
+	if got := len(h.calls("adj", "check", "test.decided")); got != 4 {
+		t.Fatalf("shared key checks = %d, want 4", got)
 	}
 }
 
@@ -236,6 +236,58 @@ func TestSpecCallsDecidedKeyOpen(t *testing.T) {
 						t.Errorf("missing %q: %s", want, body)
 					}
 				}
+			}
+		})
+	}
+}
+
+// The implementer sees both advisory sections for its own spec and diff (S651,
+// adj 721).
+func TestImplementerBriefDecisionSections(t *testing.T) {
+	spec := "`test.decided` is open\\n`test.open` is open"
+	h := decisionKeysHarness(t, decisionDiff("docs/x.md", "+adj test.missing\n+adj test.decided\n"), spec, "", "", true, nil)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	specBody := decisionSection(t, h, RoleImplementer, "Spec text calls a decided key open")
+	if !strings.Contains(specBody, "test.decided") {
+		t.Errorf("decided key absent: %s", specBody)
+	}
+	if strings.Contains(specBody, "test.open") {
+		t.Errorf("open key listed: %s", specBody)
+	}
+	diffBody := decisionSection(t, h, RoleImplementer, "Decision keys not found")
+	if !strings.Contains(diffBody, "- `test.missing`") {
+		t.Errorf("missing key absent: %s", diffBody)
+	}
+	if strings.Contains(diffBody, "test.decided") {
+		t.Errorf("decided key listed: %s", diffBody)
+	}
+	brief := staleDocsRequest(t, h, RoleImplementer).Brief
+	if strings.Index(brief, "## Decision keys not found") > strings.Index(brief, "## Spec text calls a decided key open") {
+		t.Error("sections out of order")
+	}
+}
+
+func TestImplementerBriefDecisionSectionsAdvisory(t *testing.T) {
+	for _, failure := range []string{"adj", "diff", "branch", "disabled"} {
+		t.Run(failure, func(t *testing.T) {
+			h := decisionKeysHarness(t, decisionDiff("docs/x.md", "+adj test.error\n"), "", "", failure, failure != "disabled", nil)
+			requireState(t, h.start(), runrec.StateAwaitingApproval)
+			brief := staleDocsRequest(t, h, RoleImplementer).Brief
+			if failure == "disabled" {
+				for _, title := range []string{"Decision keys not found", "Spec text calls a decided key open"} {
+					if strings.Contains(brief, "## "+title+"\n") {
+						t.Fatalf("%s section without adj", title)
+					}
+				}
+				return
+			}
+			body := decisionSection(t, h, RoleImplementer, "Decision keys not found")
+			want := "Check incomplete"
+			if failure == "adj" {
+				want = "Check incomplete: adj check test.error could not be read"
+			}
+			if !strings.Contains(body, want) {
+				t.Fatalf("missing %q: %s", want, body)
 			}
 		})
 	}

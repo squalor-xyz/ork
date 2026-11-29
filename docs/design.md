@@ -2394,7 +2394,7 @@ The reviewer is not told to run the suite.
     blocks or pauses the run. The reviewer and the gate get it and the
     architect gets none. The reviewer round shares its branch read with its
     other sections; the gate round makes its own;
-  - before the reviewer and gate start, a `## Decision keys not found`
+  - before the implementer, reviewer and gate start, a `## Decision keys not found`
     section lists keys cited as owner decisions in added branch lines when
     `adj check` reports `not found` (S537, `review.decision-key-citation`).
     Citations use a lowercase dotted key after `owner DATE`, `adj N`, or
@@ -2405,8 +2405,11 @@ The reviewer is not told to run the suite.
     `_test.go` file, whose citation-shaped test fixtures are not citations
     (S652). It skips nonregular, binary or over-1-MiB new files. Missing evidence adds an
     incomplete-check notice. The section is advisory and never blocks or
-    pauses the run; the architect gets none;
-  - before the reviewer and gate start, a `## Spec text calls a decided key
+    pauses the run; the architect gets none. The implementer's section is
+    built on every implementer round from the tree as it stands then, so a
+    first round sees only what is already in the worktree (S651,
+    `review.advisory-before-review`);
+  - before the implementer, reviewer and gate start, a `## Spec text calls a decided key
     open` section names spec headings and lines that cite a bracketed or
     backticked key and say `open`, `undecided`, or `not decided` on the same
     line, when `adj check` reports `decided` (S537, `review.spec-open-key`).
@@ -2414,9 +2417,14 @@ The reviewer is not told to run the suite.
     It scans the lead, boundary and section bodies and gives the decided
     record's id. Failed checks add incomplete-check notices. Both sections
     require adj and share one check per key per role round, separately from
-    Decision changelog paths. They reuse the role's existing branch read.
+    Decision changelog paths. The reviewer and the gate reuse their round's
+    branch read; the implementer round makes one branch read of its own for
+    the two sections.
     This section is advisory and never blocks or pauses the run; the
-    architect gets none;
+    architect gets none. The implementer cannot edit the spec, so it
+    states in its report any hit it cannot fix (S651). A project without
+    adj gives the implementer neither section, and the implementer round
+    then makes no branch read for them;
   - earlier reports, when the role is not resumed.
 
   A tracking step denied to the implementer is a Deviation for the orchestrator,
