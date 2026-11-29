@@ -269,22 +269,23 @@ func (p Part[T]) result() source.Result[T] {
 
 // SnapshotResult is source.Snapshot over the wire.
 type SnapshotResult struct {
-	DaemonBuild  string                     `json:"daemon_build,omitempty"` // proposed
-	SelfHost     bool                       `json:"self_host"`              // proposed
-	BehindMain   bool                       `json:"behind_main"`            // proposed
-	Rebuild      *RebuildStatus             `json:"rebuild,omitempty"`      // S431, *proposed*: as in status
-	RolesRunning bool                       `json:"roles_running"`          // global activity, as in status
-	VendorsOut   []VendorOut                `json:"vendors_out,omitempty"`  // proposed (S169): as in status
-	Unavailable  bool                       `json:"unavailable,omitempty"`  // proposed: stored runs only
-	BoardRuns    Part[[]slicercli.RelayRun] `json:"board_runs"`             // proposed: stale and recently ended runs
-	EngineRuns   []EngineRun                `json:"engine_runs"`
-	Project      registry.Project           `json:"project"`
-	Items        Part[[]slicercli.Item]     `json:"items"`
-	Deps         Part[[]slicercli.Item]     `json:"deps"`
-	Goals        Part[*slicercli.Goals]     `json:"goals"`
-	Runs         Part[[]slicercli.RelayRun] `json:"runs"`
-	Open         Part[[]adjcli.Record]      `json:"open"`
-	Decided      Part[[]adjcli.Record]      `json:"decided"`
+	DaemonBuild     string                     `json:"daemon_build,omitempty"` // proposed
+	SelfHost        bool                       `json:"self_host"`              // proposed
+	BehindMain      bool                       `json:"behind_main"`            // proposed
+	Rebuild         *RebuildStatus             `json:"rebuild,omitempty"`      // S431, *proposed*: as in status
+	RolesRunning    bool                       `json:"roles_running"`          // global activity, as in status
+	VendorsOut      []VendorOut                `json:"vendors_out,omitempty"`  // proposed (S169): as in status
+	Unavailable     bool                       `json:"unavailable,omitempty"`  // proposed: stored runs only
+	BoardRuns       Part[[]slicercli.RelayRun] `json:"board_runs"`             // proposed: stale and recently ended runs
+	EngineRuns      []EngineRun                `json:"engine_runs"`
+	EngineRunsError string                     `json:"engine_runs_error,omitempty"` // S234, *proposed* (adj 703): the text of a failed run-store read
+	Project         registry.Project           `json:"project"`
+	Items           Part[[]slicercli.Item]     `json:"items"`
+	Deps            Part[[]slicercli.Item]     `json:"deps"`
+	Goals           Part[*slicercli.Goals]     `json:"goals"`
+	Runs            Part[[]slicercli.RelayRun] `json:"runs"`
+	Open            Part[[]adjcli.Record]      `json:"open"`
+	Decided         Part[[]adjcli.Record]      `json:"decided"`
 }
 
 // AddProjectParams is a projects.add call. An empty Name means the base name

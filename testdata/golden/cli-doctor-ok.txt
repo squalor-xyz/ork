@@ -15,5 +15,5 @@
 [--] codex-local  not found (optional)
 [--] grok-local  not found (optional)
 [ok] contract  accepts v12 or v13, slicer prints "Contract: relay v12"
-[--] owner  not set; spec answers not filed: ork settings set --owner NAME
-[--] projects  none registered: run ork projects add PATH
+[--] owner  not set; spec answers not filed: `ork settings set --owner NAME`
+[--] projects  none registered: run `ork projects add PATH`

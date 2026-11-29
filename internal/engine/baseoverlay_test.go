@@ -411,7 +411,8 @@ func overlayVetResult(t *testing.T, h *harness) (Request, string, []string) {
 	return req, body, baseOverlayEntries(body)
 }
 
-const overlayPassWant = "Passes in full with this file reverted: no test in the package fails for this change, so no test covers it."
+const overlayPassWant = "Passes in full with this file reverted: no test in the package fails for this change, so no test in this package covers it."
+const overlayPointerWant = "A test in a package that imports this one may still cover it: see the importer lines below."
 const overlayTestOnlyWant = "Every changed Go file is a test file, so a base overlay cannot isolate the product change: the tests are part of the change. Read each file's base version with `git show` instead."
 
 func overlayPassHarness(t *testing.T, changed string, isNew bool, vet clitest.Reply, tests ...clitest.Reply) *harness {
@@ -534,6 +535,90 @@ func TestBaseOverlayPassNoteOnNewFile(t *testing.T) {
 	want := "- `internal/x/new.go` (new in this slice; the overlay hides it): `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`. " + overlayPassWant
 	if !reflect.DeepEqual(entries, []string{want}) {
 		t.Errorf("entries = %q, want %q", entries, want)
+	}
+}
+
+// overlayImporterPassHarness routes go list, go vet (replies in call order: each
+// file's own vet, then each importer's) and go test, with the base reads.
+func overlayImporterPassHarness(t *testing.T, changed, listed string, listExit int, vets, tests []clitest.Reply) *harness {
+	t.Helper()
+	return newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			extra := []clitest.Route{
+				{Tool: "go", Args: []string{"-C", W, "list", "-e", "-json", "./..."}, Stdout: listed, Exit: listExit},
+				{Tool: "go", Args: []string{"-C", W, "vet"}, Prefix: true, Seq: vets},
+				{Tool: "go", Args: []string{"-C", W, "test"}, Prefix: true, Seq: tests},
+			}
+			for _, p := range strings.Split(strings.TrimSuffix(changed, "\x00"), "\x00") {
+				extra = append(extra, baseOverlayShow(W, p, "package x\n"))
+			}
+			return baseOverlayRoutes(W, changed, "", extra...)
+		}
+	})
+}
+
+func TestBaseOverlayPassNoteNamesImporterThatDoesNotBuild(t *testing.T) {
+	listed := importerJSON("internal/x", "") + importerJSON("internal/cli", "Imports", "m/internal/x") + importerJSON("internal/tui", "Imports", "m/internal/x")
+	h := overlayImporterPassHarness(t, "internal/x/x.go\x00", listed, 0,
+		[]clitest.Reply{{}, {Exit: 1, Stderr: "undefined helper"}, {}}, []clitest.Reply{{}})
+	req, body, entries := overlayVetResult(t, h)
+	want := "- `internal/x/x.go`: `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`. " + overlayPassWant + " " + overlayPointerWant +
+		" `./internal/cli` does not build with this file reverted, so code or a test there uses it."
+	if !reflect.DeepEqual(entries, []string{want}) {
+		t.Errorf("entries = %q, want %q", entries, want)
+	}
+	wantImporters := []string{"- Importer `./internal/cli` of `internal/x/x.go`: does not build: undefined helper.", importerLine(h.W, req.TMPDir, "internal/x/x.go", 1, "internal/tui")}
+	if got := importerLines(body); !reflect.DeepEqual(got, wantImporters) {
+		t.Errorf("importer lines = %q, want %q", got, wantImporters)
+	}
+}
+
+func TestBaseOverlayPassNotePointsToImporterLines(t *testing.T) {
+	listed := importerJSON("internal/x", "") + importerJSON("internal/cli", "Imports", "m/internal/x") + importerJSON("internal/tui", "TestImports", "m/internal/x")
+	h := overlayImporterPassHarness(t, "internal/x/x.go\x00", listed, 0, []clitest.Reply{{}}, []clitest.Reply{{}})
+	req, _, entries := overlayVetResult(t, h)
+	want := "- `internal/x/x.go`: `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`. " + overlayPassWant + " " + overlayPointerWant
+	if !reflect.DeepEqual(entries, []string{want}) {
+		t.Errorf("entries = %q, want %q", entries, want)
+	}
+	if strings.Contains(entries[0], "does not build") {
+		t.Errorf("entry names a failing importer: %q", entries[0])
+	}
+}
+
+func TestBaseOverlayPassNoteNamesOnlyThatFilesImporters(t *testing.T) {
+	listed := importerJSON("internal/a", "") + importerJSON("internal/b", "") +
+		importerJSON("internal/ca", "Imports", "m/internal/a") + importerJSON("internal/cb", "Imports", "m/internal/b")
+	h := overlayImporterPassHarness(t, "internal/a/a.go\x00internal/b/b.go\x00", listed, 0,
+		[]clitest.Reply{{}, {}, {Exit: 1, Stderr: "undefined helper"}, {}}, []clitest.Reply{{}})
+	req, _, entries := overlayVetResult(t, h)
+	want := []string{
+		"- `internal/a/a.go`: `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/a") + "`. " + overlayPassWant + " " + overlayPointerWant +
+			" `./internal/ca` does not build with this file reverted, so code or a test there uses it.",
+		"- `internal/b/b.go`: `" + baseOverlayCommand(h.W, req.TMPDir, 2, "internal/b") + "`. " + overlayPassWant + " " + overlayPointerWant,
+	}
+	if !reflect.DeepEqual(entries, want) {
+		t.Errorf("entries = %q, want %q", entries, want)
+	}
+}
+
+func TestBaseOverlayPassNoteHasNoImporterSentenceWithoutImporters(t *testing.T) {
+	for _, mode := range []string{"none", "exit", "json"} {
+		t.Run(mode, func(t *testing.T) {
+			listed, exit := importerJSON("internal/x", "")+importerJSON("internal/far", "Imports", "m/internal/cli"), 0
+			switch mode {
+			case "exit":
+				listed, exit = "", 1
+			case "json":
+				listed = "{invalid"
+			}
+			h := overlayImporterPassHarness(t, "internal/x/x.go\x00", listed, exit, []clitest.Reply{{}}, []clitest.Reply{{}})
+			req, _, entries := overlayVetResult(t, h)
+			want := "- `internal/x/x.go`: `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`. " + overlayPassWant
+			if !reflect.DeepEqual(entries, []string{want}) {
+				t.Errorf("entries = %q, want %q", entries, want)
+			}
+		})
 	}
 }
 

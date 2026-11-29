@@ -13461,10 +13461,53 @@
       "id": "S234",
       "title": "S100 and S207 later notes: muted-bell cue, bell baseline, doctor wording, acceptedList hook",
       "short_title": "S100 and S207 later notes: muted-bell cue, bell baseline, doctor wording, acceptedList hook",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "9619a55d-396e-46fa-b5cb-9d35a3fbc0cd",
+          "kind": "",
+          "text": "**2026-11-29** — Human checks at approval (S234):\n- later: With \"bell\": false on one project in ~/.config/ork/projects.json and the TUI restarted, the owner sees a dim m at the right edge of that project's sidebar row at 100x30 and 80x24, the label is not cut off beyond one column, and no other row changed.\n- later: ork doctor with a project pinned outside the accepted set shows the next step run  then one ork projects pin NAME --relay V per accepted version, joined by or, then , or  and the unpin command, each command in backticks.",
+          "created_at": "2026-11-29T20:59:01Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "1f1b7df9-2b32-4b97-8897-76247fca6fef",
+          "kind": "",
+          "text": "**2026-11-29** — S234 done: a bell-off project shows a dim `m` at the end of its sidebar row (label one column shorter), a failed run-store read (`engine_runs_error`) rings nothing and takes no baseline, `acceptedList` follows the `acceptedContracts` hook through `roles.ContractsPhrase`, doctor's relay pin next step names one backticked pin command per accepted version, CLI command hints in sentences use backticks, and the docs quote the changed output; `go vet`, `gofmt -l`, `go test ./...`, `slicer check` and `adj lint` pass.",
+          "created_at": "2026-11-29T20:59:01Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "a33bb2a3-56c6-4d56-aa4a-5e76305a95ad",
+          "kind": "",
+          "text": "**2026-11-29** — S234 done: a bell-off project shows a dim `m` at the end of its sidebar row (label one column shorter), a failed run-store read (`engine_runs_error`) rings nothing and takes no baseline, `acceptedList` follows the `acceptedContracts` hook through `roles.ContractsPhrase`, doctor's relay pin next step names one backticked pin command per accepted version, CLI command hints in sentences use backticks, and the docs quote the changed output; `go vet`, `gofmt -l`, `go test ./...`, `slicer check` and `adj lint` pass after the merge of main.",
+          "created_at": "2026-11-29T21:52:16Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -13482,7 +13525,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -35674,7 +35717,7 @@
       "id": "S659",
       "title": "Base overlays could flag a new exported symbol whose only test sits in an importer, so a \"no test covers it\" note on the defining package is not misread",
       "short_title": "Base overlays could flag a new exported symbol whose only test sits in an importer, so a \"no test covers it\" note on the defining package is not misread",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -35684,6 +35727,20 @@
           "text": "**2026-11-29** — Merged S661 into this slice (Jon, 2026-11-29, interactive question (session 8d711f67): apply all). S661 asked: in Base overlays, mention an importer that covers a new exported symbol, so \"no test covers it\" on the defining package is not misread",
           "created_at": "2026-11-29T20:19:03Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "53ea38ac-215b-4aeb-8069-0b90faf88c80",
+          "kind": "",
+          "text": "**2026-11-29** — The Base overlays pass note now says no test in this package covers the reverted file, points to the importer lines when importers are listed for the file, and names only that file's listed importers whose vet failed; no new go runs; `go test ./...`, `go vet ./...`, `gofmt -l .` and `slicer check` are clean and `adj lint` has 0 errors (one warning on record 675).",
+          "created_at": "2026-11-29T22:15:18Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -35710,7 +35767,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

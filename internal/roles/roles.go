@@ -145,7 +145,7 @@ func CheckContractLine(line string) (int, error) {
 }
 
 // AcceptedContractsPhrase returns the accepted versions as a readable list.
-func AcceptedContractsPhrase() string { return phrase(acceptedContracts) }
+func AcceptedContractsPhrase() string { return ContractsPhrase(acceptedContracts) }
 
 // acceptedAdjContracts is the adj JSON contract ork accepts (adj 97,
 // boundary.contract-pin, decided ork-sets-checks).
@@ -181,7 +181,9 @@ func CheckAdjContract(contract string, version int, pinned *int) error {
 	return nil
 }
 
-func phrase(versions []int) string {
+// ContractsPhrase formats relay versions as a readable list: v12, v11 or v12,
+// v10, v11 or v12 (adj 709, cli.accepted-list-hook).
+func ContractsPhrase(versions []int) string {
 	parts := make([]string, len(versions))
 	for i, v := range versions {
 		parts[i] = "v" + strconv.Itoa(v)

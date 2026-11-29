@@ -54,7 +54,7 @@ func TestDoctorShowsTheOwnerAndWhetherAnswersAreFiled(t *testing.T) {
 		{"file-answers off", "Jon Setting", "", &off, doctorOwnerOut{"Jon Setting", "setting", false},
 			"[ok] owner  Jon Setting (setting); spec answers not filed (file_answers off)\n"},
 		{"none", "", "", nil, doctorOwnerOut{"", "", true},
-			"[--] owner  not set; spec answers not filed: ork settings set --owner NAME\n"},
+			"[--] owner  not set; spec answers not filed: `ork settings set --owner NAME`\n"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			app := ownerWorld(t, tc.owner, tc.fileAnswers, tc.env)

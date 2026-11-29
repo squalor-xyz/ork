@@ -917,10 +917,11 @@ slice.
     `launch-confirm` (the launch plan and its confirm bar), `approval-card`
     (a run's approval card with three human checks) and `approval-render` (the
     card's render viewer on its first render). Name `waves-target` (the Waves
-    screen with release targets and planned waves) or `pane-last-check` (S325,
-    *proposed*; a run pane with its last check line) or `decisions-no-adj`
-    (S270; the Decisions tab of a project without adj) to render a non-default
-    fixture. An unknown name fails with
+    screen with release targets and planned waves), `pane-last-check` (S325,
+    *proposed*; a run pane with its last check line), `decisions-no-adj`
+    (S270; the Decisions tab of a project without adj) or `bell-muted` (S234,
+    *proposed*; the sidebar cue of a project with bell off) to render a
+    non-default fixture. An unknown name fails with
     `no render fixture` and the list. `-render-size WxH[,WxH...]` adds
     `NAME-WxH.txt` for each size beside the three. `-render-print` prints each
     file's text to stdout under a `## NAME-SIZE` header line, with or without
@@ -2265,7 +2266,14 @@ The reviewer is not told to run the suite.
     sequentially with a two-minute
     timeout (S622, adj 618, adj 622). An exit-zero run adds "Passes in full
     with this file reverted: no test in the package fails for this change, so
-    no test covers it." after the command. A non-zero exit, timeout or failure
+    no test in this package covers it." after the command. After the importer
+    step (S659, adj 723) the entry also gets "A test in a package that imports
+    this one may still cover it: see the importer lines below." when at least
+    one importer line is listed for that file, and "`./PKG` does not build with
+    this file reverted, so code or a test there uses it." when a listed
+    importer of that file failed vet (several packages are joined by ", ").
+    Importers left out by the cap are not named, and an entry with no listed
+    importer, or with the importer list failed, keeps the scoped note only. A non-zero exit, timeout or failure
     to start leaves the entry plain. Every emitted overlay test command and
     every automatic single-file test run carries `-count=1`, including combined
     overlays and importer commands, so test results are never served from the
@@ -2289,7 +2297,8 @@ The reviewer is not told to run the suite.
     and `XTestImports`, get `- Importer` lines after the Go entries. Each uses
     the same overlay as that file and is vetted separately before a test
     command is offered; a non-zero vet exit gives `does not build: ERROR`
-    instead. Self imports and transitive imports are excluded. Importer
+    instead. An importer's vet result also feeds the file's pass note (S659).
+    Self imports and transitive imports are excluded. Importer
     lines are sorted by file then package, deduplicated per file, capped at
     20 across the section, with a count of lines left out (adj 625). When no
     single-file overlay builds, ork does not list importers. A failed list,
@@ -3524,8 +3533,8 @@ the one plan failure that does not abort the wave. `spec.check` answers an
 item whose `slicer show` has no slice with a row `{"item","ready":false,
 "no_spec":true}` instead of an error (`engine.ErrNoSpec`); no role runs for it
 and the daemon remembers nothing. `wave start` leaves such an item out before
-the sitting and the confirmation, prints `ID: no slice spec; run slicer
-promote ID` on the prompts stream (stderr with `--json`) and starts the rest.
+the sitting and the confirmation, prints ``ID: no slice spec; run `slicer
+promote ID` `` on the prompts stream (stderr with `--json`) and starts the rest.
 Exit is 0 when a wave starts; with no item left it does not start and exits 1.
 The wave start or cancellation JSON result has a `no_spec` array of skipped
 IDs beside `held`, `[]` when none. Every other failure, including a `run.plan`
@@ -4234,14 +4243,14 @@ fails (`adj.answer`, `adj.ask`, `item.new`, `item.park`, `item.unpark`,
   word `registry` of the error text dropped so the label is not repeated;
   the JSON field keeps the full text. With a readable registry that holds no
   projects (missing or empty), text prints
-  `[--] projects  none registered: run ork projects add PATH` in the same
+  ``[--] projects  none registered: run `ork projects add PATH` `` in the same
   place. Neither line changes `ok` or the exit code.
   *Proposed (S314):* with a readable registry, text also prints one owner
   line before the project lines, in one of three forms (each fits 80 columns
   for a name of about 11 characters): `[ok] owner  NAME (SOURCE); spec answers
   are filed in adj`, `[ok] owner  NAME (SOURCE); spec answers not filed
-  (file_answers off)` and `[--] owner  not set; spec answers not filed: ork
-  settings set --owner NAME`. SOURCE is `ADJ_DECIDED_BY` when the variable is
+  (file_answers off)` and ``[--] owner  not set; spec answers not filed: `ork
+  settings set --owner NAME` ``. SOURCE is `ADJ_DECIDED_BY` when the variable is
   set, else `setting`. The line speaks of spec answers only (*proposed, S355:*
   run answers also use the setting and `file_answers`, but the line does not
   say so); ledger answers still need `ADJ_DECIDED_BY`. JSON has `owner` (empty when
@@ -4367,8 +4376,8 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   the daemon adds as `    next: COMMAND`; terminal controls are removed. A run
   with a `wave` prints `    wave: ID` after the question lines and the `next:`
   line (S553, adj `ui.status-wave-line-order`). After the
-  engine rows, `  finding RUN N later: TITLE` followed by `    file it: ork file
-  RUN N` on its own line, or one line `  finding RUN N owner: TITLE (answer it in
+  engine rows, `  finding RUN N later: TITLE` followed by ``    file it: `ork file
+  RUN N` `` on its own line, or one line `  finding RUN N owner: TITLE (answer it in
   the TUI run pane)`, lists each open finding that `needs you` counts, in a
   hidden run too. `--json` is
   the daemon's result and has none of these.
@@ -4438,7 +4447,7 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   "project"|"error"}],"skipped":[{"name","path","reason"}]}`; exit 1 when any row failed. `--scan` takes no
   PATH and no `--name`, and `--yes` is valid only with `--scan` (usage, exit 2).
   A plain git repo is listed and skipped; add it with `projects add PATH`, and
-  a line `[ ] plain git repos are not added; use ork projects add PATH` follows
+  a line ``[ ] plain git repos are not added; use `ork projects add PATH` `` follows
   the rows when one is listed (owner 2026-11-07: `--yes` stays tracked-only).
   Of free rows with one folder name one holds it and the rest are blocked
   (`name "N" is also found at PATH; add it with ork projects add PATH --name N`,
@@ -4767,9 +4776,12 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   `--root`: `pinned` is the pin or null when the project is unpinned or when
   slicer refused (the `error` then names the pinned and the served version),
   and `found` is the bare contract string ("relay vN"). Both formats are
-  kept on purpose. A failed project's text line ends with ork's next step,
-  `run ork projects pin NAME --relay N ... or ork projects unpin NAME`,
-  for a refused slicer pin or a slicer pin outside the accepted set. On a
+  kept on purpose. A failed project's text line ends with ork's next step.
+  For a refused slicer pin it is ``run `ork projects pin NAME --relay N` with
+  the version slicer serves, or `ork projects unpin NAME` ``. For a slicer pin
+  outside the accepted set (S234, *proposed*) it names one backticked
+  `ork projects pin NAME --relay V` per accepted version, joined by `or`, then
+  `, or` and the backticked unpin command. On a
   project with adj on, that `unpin NAME` clears the slicer pin and the adj
   pin. An adj failure names `run ork projects pin NAME --adj 1 ... or ork
   projects unpin NAME --adj`.
@@ -4846,6 +4858,13 @@ times. Recent counts all recorded
 steps of each role, including nested steps and repeated rounds. Review and
 gate show a dash when no step of that role is recorded, also for relays
 started elsewhere. The dash makes no claim about unrecorded work.
+
+The proposed `source.Snapshot.EngineRunsError` and snapshot wire
+`engine_runs_error` (omitempty; adj 703, S234) carry the text of a failed
+run-store list, and are absent when the read worked. The snapshot still lists
+the runs it could read. A reading with the field set neither rings the bell nor
+takes the engine-run baseline, so a failed first read does not make every old
+run ring on the next good read. `ork status` is unchanged.
 
 ### Live role activity (S07)
 

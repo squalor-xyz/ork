@@ -579,8 +579,8 @@ The UI role lists configured skills as `  skills: a, b` after permissions.
 After the plan, `files:` says whether the slice touches `internal/engine`,
 `internal/daemon` or `cmd`, has no engine path, lists no files, or could not
 be read. A failed file read does not block launch. A started run prints
-`RUNID STATE`, then `follow: ork status --project PROJECT` and
-`stop it: ork stop RUNID`. JSON results keep their existing shape.
+`RUNID STATE`, then ``follow: `ork status --project PROJECT` `` and
+``stop it: `ork stop RUNID` ``. JSON results keep their existing shape.
 The run is now in the daemon. Closing the TUI or the shell does not stop it.
 
 An agent that drives these commands can read `ork ai instructions` for the
@@ -916,13 +916,13 @@ run `--questions` and then `--answer`. With `--json` it first prints
 slices are refused with exit 1 before the spec check, including with `--yes`
 or `--json`. `--questions` plans nothing, so it prints no pair rule line and
 refuses nothing. A started wave prints its wave id, one `ITEM RUNID STATE`
-line per successful item, `follow: ork status --project PROJECT` and
-`stop the wave: ork stop WAVEID`. Item errors stay on stderr. When no item
+line per successful item, ``follow: `ork status --project PROJECT` `` and
+``stop the wave: `ork stop WAVEID` ``. Item errors stay on stderr. When no item
 started, the two commands are not printed.
 
 An item that has no slice spec does not fail the wave (S283, *proposed*, adj
-245). `wave start` leaves it out, prints `ID: no slice spec; run slicer
-promote ID`, and starts the others; the exit code is 0 when a wave starts. If
+245). `wave start` leaves it out, prints ``ID: no slice spec; run `slicer
+promote ID` ``, and starts the others; the exit code is 0 when a wave starts. If
 no item is left, nothing starts, it prints `no item is ready to start` and
 exits 1. With `--json`, the line goes to stderr and the result has a
 `no_spec` array of the skipped IDs beside `held` (`[]` when none). Any other
@@ -1105,7 +1105,8 @@ tree. With no `-render-fixture` it writes the five default fixtures:
 `approval-render`. Add `-render-fixture NAME[,NAME...]` to write only the
 named ones; `waves-target` (the Waves release target column) and
 `pane-last-check` (S325, *proposed*; a run pane with its last check line) and
-`decisions-no-adj` (S270; the Decisions tab of a project without adj) are
+`decisions-no-adj` (S270; the Decisions tab of a project without adj) and
+`bell-muted` (S234, *proposed*; the sidebar cue of a project with bell off) are
 not defaults and are written only when named. Add `-render-size WxH[,WxH...]` to write one more `NAME-WxH.txt`
 for each size. Add `-render-print` (and `-v`, so go test shows it) to print each
 file's text to stdout under a `## NAME-SIZE` header, with or without
@@ -1190,7 +1191,9 @@ An engine run ends at `committed` or `stopped`; a ledger-only relay ends at
 `ended`. Linked engine and ledger runs ring only once. The first good
 reading is a baseline and rings nothing. The per-project registry field
 `bell` (*proposed*) is on when absent or `true`; `"bell": false` silences
-every bell for that project. Counts and sidebar badges still update.
+every bell for that project. Counts and sidebar badges still update, and the
+project's sidebar row ends with a dim `m` so the silence shows on screen.
+A failed read of the run store rings nothing and does not set the baseline.
 The TUI reads the setting at start, so restart ork after changing it.
 Set it with `ork projects set NAME --bell on|off` (*proposed*, S224).
 
