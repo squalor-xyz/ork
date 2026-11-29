@@ -1,0 +1,39 @@
+{
+  "id": "S322",
+  "title": "Status line: vendor-out fields drop with no cue when several vendors are out",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "internal/tui/view.go:596-603 adds one 'NAME out until ...' field per vendor out and drops whole fields from the end until the line fits. With six vendor identities (claude-local out is 34 cells) three or more out at 80 columns hide marks with no +N cue. Found by the S301 reviewer; traced, not rendered. Needed: a +N cue or shortening, with a test at 80 columns.",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

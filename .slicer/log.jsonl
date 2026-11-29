@@ -7762,3 +7762,9 @@
 {"when": "2026-11-29T16:54:55Z", "item": "S670", "action": "add", "from": "", "to": "open", "note": "UI pass for codex: probe a read-only worktree with the renders directory as the one writable root, then grant it"}
 {"when": "2026-11-29T16:54:55Z", "item": "S670", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-29T16:54:55Z", "item": "S670", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T16:55:05Z", "item": "S286", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T16:55:05Z", "item": "S321", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T16:55:05Z", "item": "S322", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T16:55:06Z", "item": "S323", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T16:55:06Z", "item": "S325", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T16:55:06Z", "item": "S326", "action": "promote", "from": "", "to": "", "note": ""}

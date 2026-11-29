@@ -1,0 +1,39 @@
+{
+  "id": "S325",
+  "title": "TUI run detail: name the last check command that ran",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "Found by the S285 UI pass 2026-11-09: the TUI run detail has no line for the last check command that ran (round command, full command or landing re-check); CLI ork status and ork show name it after S285. Owner chose CLI only for S285 (adj 257). Needed: a last-check line in the TUI run detail with a golden view, using the same source as ork show.",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
