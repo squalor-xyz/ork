@@ -7890,3 +7890,14 @@
 {"when": "2026-11-29T19:55:53Z", "item": "S677", "action": "add", "from": "", "to": "open", "note": "say in the reviewer brief that git grep is denied and the Grep tool is the way to search"}
 {"when": "2026-11-29T19:55:53Z", "item": "S677", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-29T19:55:54Z", "item": "S677", "action": "note", "from": "", "to": "", "note": "possible duplicate of S650", "by": "Jon Robbins"}
+{"when": "2026-11-29T19:56:00Z", "item": "S678", "action": "add", "from": "", "to": "open", "note": "When a slice's Files list an internal/cli output path, have the brief name the CLI render fixtures that show the changed lines, or flag that none exist"}
+{"when": "2026-11-29T19:56:01Z", "item": "S678", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T19:56:37Z", "item": "S679", "action": "add", "from": "", "to": "open", "note": "Mask vendor_env in the `snapshot` wire result too"}
+{"when": "2026-11-29T19:56:37Z", "item": "S679", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T19:56:38Z", "item": "S679", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-11-29T19:56:38Z", "item": "S680", "action": "add", "from": "", "to": "open", "note": "The read-only refusal still says \"the registry gives it an allowlist\" for an `--allow` call."}
+{"when": "2026-11-29T19:56:38Z", "item": "S680", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T19:56:39Z", "item": "S680", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-29T19:56:39Z", "item": "S681", "action": "add", "from": "", "to": "open", "note": "Add CLI render fixtures for the `(no keys)` label and the `permissions.ROLE:` refusal."}
+{"when": "2026-11-29T19:56:40Z", "item": "S681", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T19:56:40Z", "item": "S681", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
