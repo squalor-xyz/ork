@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-683 items · — 40 · done 471 · retired 172
+683 items · — 35 · done 471 · retired 177
 
 ## v1.3
 
@@ -404,7 +404,7 @@ v1.2
 | 347 | [S642](slices/S642.md) | list a ready overlay command that prints each new render fixture's text so a reviewer can read the views without writing a probe test |  | - |  | Merged into S538; Jon chose 'Merge as proposed' in triage, session 8d711f67, 2026-11-27. · discovered from S633 | retired |
 | 348 | [S643](slices/S643.md) | Base overlays: a per-test or FAIL-lines-only revert command, and a short sample of real go vet type-error output | S | - |  |  | done |
 | 349 | [S644](slices/S644.md) | in the Base overlays intro, say that an entry with "reverted too" reverts more than one file |  | - |  | discovered from S594 | — |
-| 350 | [S645](slices/S645.md) | in the Base overlays intro, say that an entry marked "reverted too" reverts more than one file |  | - |  | discovered from S594 | — |
+| 350 | [S645](slices/S645.md) | in the Base overlays intro, say that an entry marked "reverted too" reverts more than one file |  | - |  | duplicate of S644; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all) · discovered from S594 | retired |
 | 351 | [S646](slices/S646.md) | start the reviewer from a build that includes the slice's own permission change, so the reviewer can run a new grant's Check lines |  | - |  | discovered from S527 | — |
 | 352 | [S647](slices/S647.md) | flag a doc insertion that leaves a paragraph with no blank line after it, which joins the next paragraph | S | - |  |  | done |
 | 353 | [S648](slices/S648.md) | flag a brief sentence that is gated on role only when the matching permission grant is gated on vendor too | S | - |  |  | done |
@@ -415,13 +415,13 @@ v1.2
 | 358 | [S653](slices/S653.md) | Make the run-id suffix longer, or retry on a directory collision, so a wave of runs started in one second cannot collide |  | - |  | discovered from S631 | — |
 | 359 | [S654](slices/S654.md) | run IDs: retry with a new suffix when the run directory already exists, and widen the 2-byte random suffix | S | - |  |  | done |
 | 360 | [S655](slices/S655.md) | When a fix round's check output is byte-identical to the previous round's, flag it as a possible replay and rerun the check before spawning another implementer |  | - |  | discovered from S631 | — |
-| 361 | [S656](slices/S656.md) | When a fix round's failing check output matches the previous round's byte for byte, rerun the check before starting another implementer round |  | - |  | discovered from S631 | — |
+| 361 | [S656](slices/S656.md) | When a fix round's failing check output matches the previous round's byte for byte, rerun the check before starting another implementer round |  | - |  | duplicate of S655; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all) · discovered from S631 | retired |
 | 362 | [S657](slices/S657.md) | when an older binary builds the Decision keys not found list, say which keys the slice's own code would drop |  | - |  | discovered from S652 | — |
 | 363 | [S658](slices/S658.md) | in the UI brief, point -renders at the renders directory instead of the temp dir plus a copy step |  | - |  | Merged into S660 (both CLI and TUI render commands write straight into the renders directory, adj 667); Jon chose 'Renders dir, both; retire S658', session 8d711f67, 2026-11-28. · discovered from S538 | retired |
 | 364 | [S659](slices/S659.md) | Base overlays could flag a new exported symbol whose only test sits in an importer, so a "no test covers it" note on the defining package is not misread |  | - |  | discovered from S538 | — |
 | 365 | [S660](slices/S660.md) | Gate the UI brief's ork-only render sections by project, and keep a generic TUI route in ui.md for other projects. Both `## CLI text renders` and the new `## TUI renders` are written for every UI brief with no project check (`internal/engine/brief.go:231-238`). `roles_test.go:821-822` says "The UI pass runs in any project". ui.md:65-67 now sends every project's TUI views to that ork-only section, and the generic out-of-tree route is gone. A UI pass on another project would be told to run `go test ./internal/tui -run TestRenderTUIViews`, which does not exist there, and would then render nothing. The spec's step 6 asked for this wording, so the slice is not wrong. The cross-project gap is new. CONFIRMED by reading. PLAUSIBLE as to how often ork runs UI passes on other projects. |  | 2 |  | discovered from S538 | done |
-| 366 | [S661](slices/S661.md) | in Base overlays, mention an importer that covers a new exported symbol, so "no test covers it" on the defining package is not misread |  | - |  | discovered from S538 | — |
-| 367 | [S662](slices/S662.md) | allow read-only rg with literal absolute paths for reviewer roles, or say in the brief that the Grep tool is the way to search |  | - |  | discovered from S526 | — |
+| 366 | [S661](slices/S661.md) | in Base overlays, mention an importer that covers a new exported symbol, so "no test covers it" on the defining package is not misread |  | - |  | duplicate of S659; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all) · discovered from S538 | retired |
+| 367 | [S662](slices/S662.md) | allow read-only rg with literal absolute paths for reviewer roles, or say in the brief that the Grep tool is the way to search |  | - |  | duplicate of S650; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all) · discovered from S526 | retired |
 | 368 | [S663](slices/S663.md) | flag a strings.Index on a heading in a brief test when the prompt text also contains that heading |  | - |  | discovered from S660 | — |
 | 369 | [S664](slices/S664.md) | set GIT_CEILING_DIRECTORIES or document TMPDIR placement for tests that rely on a non-repo temp dir |  | - |  | discovered from S647 | done |
 | 370 | [S665](slices/S665.md) | ui.md file-name rule conflicts with the CLI render file names now written straight into renders/ |  | 1 |  | discovered from S660 | done |
@@ -436,7 +436,7 @@ v1.2
 | 379 | [S674](slices/S674.md) | add a waves fixture (ticked items with spec-check results) to render_views_test.go so Waves-screen changes reach the approval card |  | - |  | discovered from S321 | — |
 | 380 | [S675](slices/S675.md) | list ownerMarks-style test helpers the slice adds in Base overlays so a probe can reuse them without reading the diff |  | - |  | discovered from S322 | — |
 | 381 | [S676](slices/S676.md) | let the pane-last-check render fixture take a long-command variant so the clip behaviour shows at 80x24 |  | - |  | discovered from S325 | — |
-| 382 | [S677](slices/S677.md) | say in the reviewer brief that git grep is denied and the Grep tool is the way to search |  | - |  | discovered from S192 | — |
+| 382 | [S677](slices/S677.md) | say in the reviewer brief that git grep is denied and the Grep tool is the way to search |  | - |  | duplicate of S650; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all) · discovered from S192 | retired |
 | 383 | [S678](slices/S678.md) | When a slice's Files list an internal/cli output path, have the brief name the CLI render fixtures that show the changed lines, or flag that none exist |  | - |  | discovered from S192 | — |
 | 384 | [S679](slices/S679.md) | Mask vendor_env in the `snapshot` wire result too |  | 1 |  | discovered from S192 | — |
 | 385 | [S680](slices/S680.md) | The read-only refusal still says "the registry gives it an allowlist" for an `--allow` call. |  | 1 |  | discovered from S192 | — |
