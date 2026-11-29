@@ -381,7 +381,7 @@ func (d *Daemon) snapshot(ctx context.Context, p SnapshotParams) (*SnapshotResul
 		Rebuild:         d.rebuildStatus(proj),
 		RolesRunning:    d.cfg.WaveRunning() || d.activeRuns(),
 		VendorsOut:      d.vendorsOut(),
-		Project:         s.Project,
+		Project:         s.Project.WithMaskedVendorEnv(), // the registry keeps the values (S679, adj 701)
 		EngineRuns:      s.EngineRuns,
 		EngineRunsError: s.EngineRunsError,
 		Items:           partOf(s.Items, now),

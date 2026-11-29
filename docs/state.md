@@ -347,9 +347,9 @@ Notes on the fields:
   next save. ork never reads vendor credentials. Use `vendor_env` for switches
   such as `VENDOR_CODEX_NETWORK`. ork's text output and error messages name
   the keys of `vendor_env` and never a value. `--json` output of `projects
-  list`, `projects show` and `projects set` keeps the vendors and keys and
-  masks every value as `***`. The file keeps the real values, and a run
-  reads them from it.
+  list`, `projects show` and `projects set`, and the `snapshot` wire result
+  (S679), keep the vendors and keys and mask every value as `***`. The file
+  keeps the real values, and a run reads them from it.
 - `vendor_env` is shown as an example. The DataBall entry reflects the
   agents repo's note that Codex needs network access for `dotnet test`
   (`agents/setup/lib/workflow-vendor.sh`).

@@ -431,3 +431,11 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 - [ ] Run ork in an 80x24 terminal with a run paused on a five-file landing conflict. The pane shows the reason wrapped, with no cut file name, and the reason does not name ork retry. It says to use git rm FILE for a file resolved by deleting it. ork status shows ork retry RUN once, on the next: line.
 - [ ] Press ? on the Roadmap with an item pane open. The j/k and g/G line says it moves a pane line and goes to the pane top or bottom.
 - [ ] With no vendor out, ork vendor prints "no vendor is out" and one line that says the end time is learned on a failure and that ork vendor out NAME --until TIME sets it.
+
+## S674 (run ork-20261129-231515-259fe1ab, 2026-11-29)
+
+- [ ] Read the printed waves-spec-check-120x40 text. Three rows should be ticked [x] with the notes spec ready, no slice spec; run slicer promote B and fix Check. The Waves hint line should still show l launch.
+
+## S679 (run ork-20261129-231511-6c42dfdf, 2026-11-29)
+
+- [ ] On a project with ork projects set P --vendor-env codex:VENDOR_CODEX_NETWORK=1, call the snapshot method for P, for example by opening the TUI and checking the raw wire call. You should see "VENDOR_CODEX_NETWORK": "***" and no 1 as a value. projects.json should still hold "1".

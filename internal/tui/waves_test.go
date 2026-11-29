@@ -153,6 +153,29 @@ func wavesTargetModel(t *testing.T) *Model {
 	return h.m
 }
 
+// wavesSpecCheckModel is the Waves screen with A, B and C ticked and a spec
+// check run: A is ready, B has no slice spec and C has a Check finding (S674).
+func wavesSpecCheckModel(t *testing.T) *Model {
+	t.Helper()
+	h, l := wavesHarness(t)
+	openWaves(t, h)
+	tickWave(t, h)
+	h.deliver(press("down"))
+	tickWave(t, h)
+	h.deliver(press("down"))
+	tickWave(t, h)
+	l.check = func([]string) (*daemon.SpecCheckResult, error) {
+		return &daemon.SpecCheckResult{Items: []daemon.SpecItemResult{
+			{Item: "A", Ready: true},
+			{Item: "B", NoSpec: true},
+			{Item: "C", Findings: []string{"fix Check"}},
+		}}, nil
+	}
+	h.deliver(press("l"))
+	h.deliver(press("n"))
+	return h.m
+}
+
 func TestWavesShowsReleaseTargetAndWavePerItem(t *testing.T) {
 	m := wavesTargetModel(t)
 	view := plainView(m)

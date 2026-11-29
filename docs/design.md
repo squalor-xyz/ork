@@ -122,7 +122,7 @@ ork (TUI)  ork status --json (CLI)
   | `status` | `{"project"?}` | `{"build_id","roles_running","projects":[{name, path, adj, needs_you, open?, held?, spec_questions?, active_relays, engine_runs, errors?}]}` |
   | `daemon.info` (proposed wire) | none | `{"build_id"}`; no registry or project reads |
   | `daemon.stop` (proposed wire) | `{"force"?}` | `{"stopped":true}`; `daemon_busy` refuses active work without force |
-  | `snapshot` | `{"project"}` | the project's `source.Snapshot` (`items`, `deps`, `goals`, `runs`, `open`, `decided`) from the cache, plus the daemon's `engine_runs` array and *proposed* `board_runs` (neither is a Part); *proposed (S103)* `daemon_build` is the daemon's build ID, omitted when empty, for refreshing the TUI stale-build marker; each part is `{"value", "age_ms", "read_at"?, "stale"?, "error"?}`: the last good value, its age in ms (0 if never read), when it was read (absent if never), and the last read's error |
+  | `snapshot` | `{"project"}` | the project's `source.Snapshot` (`items`, `deps`, `goals`, `runs`, `open`, `decided`) from the cache, plus the daemon's `engine_runs` array and *proposed* `board_runs` (neither is a Part); *proposed (S103)* `daemon_build` is the daemon's build ID, omitted when empty, for refreshing the TUI stale-build marker; each part is `{"value", "age_ms", "read_at"?, "stale"?, "error"?}`: the last good value, its age in ms (0 if never read), when it was read (absent if never), and the last read's error; the result's `project` is the registry entry as `projects.list` returns it, with `vendor_env` keeping its keys and masking every value as `***` (adj 701) |
   | `item.park` (proposed wire, S67) | `{"project","item"}` | `{"item"}`; slicer park at the registered root, then refresh Items and Deps; an unfinished run on the item is `refused`, naming the run; *proposed (S396):* an unfinished run found after the write undoes the park with slicer unpark, then Items and Deps are refreshed and the call is still `refused`, naming the run; a failed unpark is `internal` and says the item is parked although the run is unfinished; an item id that starts with `-` is `bad_params` |
   | `item.unpark` (proposed wire, S67) | `{"project","item"}` | `{"item"}`; slicer unpark at the registered root, then refresh Items and Deps; runs do not block unpark; an item id that starts with `-` is `bad_params` |
   | `item.move` (proposed wire, S67) | `{"project","item","other","position"}` | `{"item","changed"}`; position is `before` or `after`; compare the item's index in slicer list before and after the write, then refresh Items and Deps; blank fields or an invalid position are `bad_params`; an item or other id that starts with `-` is `bad_params`; slicer errors keep code and message |
@@ -920,7 +920,9 @@ slice.
     screen with release targets and planned waves), `pane-last-check` (S325,
     *proposed*; a run pane with its last check line), `decisions-no-adj`
     (S270; the Decisions tab of a project without adj) or `bell-muted` (S234,
-    *proposed*; the sidebar cue of a project with bell off) to render a
+    *proposed*; the sidebar cue of a project with bell off) or
+    `waves-spec-check` (S674, *proposed*; the Waves screen with three ticked
+    items showing ready, no-spec and Check-finding notes) to render a
     non-default fixture. An unknown name fails with
     `no render fixture` and the list. `-render-size WxH[,WxH...]` adds
     `NAME-WxH.txt` for each size beside the three. `-render-print` prints each
@@ -3043,6 +3045,13 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   temp dir (S527, adj 634 and 639), under the same reviewer-only condition as
   the temp-dir write grant (S510). The temp path must be absolute, clean and
   need no shell quoting. Other roots and trailing arguments are refused.
+
+  Under the same condition a reviewer may run `cp WORKTREE/PATH TMPDIR`, to
+  copy a worktree file into its temp dir for a revert probe (S668, adj 726,
+  pinned glob `Bash(cp WORKTREE/* TMPDIR)`). The glob cannot refuse a `-t DIR`
+  flag, a second source or a `..` in the source; the code comment on
+  `ReviewerTempCopies` names that residual risk.
+
   It allows no other edits, broad Bash or tracking-write commands. The cloud
   UI pass keeps its scoped render-directory write grant and Skill (adj 372).
   Local Claude roles use manual permission mode (adj 328-331). ork installs
