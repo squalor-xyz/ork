@@ -412,3 +412,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S192 (run ork-20261129-193626-b857d664, 2026-11-29)
 
 - [ ] On a project that has ork projects set P --vendor-env codex:VENDOR_CODEX_NETWORK=1, run ork projects list --json, ork projects show P --json and ork projects set P --vendor-env codex:X=2 --json. You should see "VENDOR_CODEX_NETWORK": "***" (the mask text you chose) and no real value in any of them. ls -l ~/.config/ork/projects.json should show -rw-------.
+
+## S270 (run ork-20261129-193944-5b2280bf, 2026-11-29)
+
+- [ ] Open the TUI on a project without adj and switch to the Decisions view. The tab shows the project name and then the hint line. Press S, then i: the chooser offers adj-init.
