@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 687,
+  "next_id": 688,
   "preamble": "",
   "passes": [
     {
@@ -36591,6 +36591,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-4957bab8",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S687",
+      "title": "Note in Base overlays that a test which lists the package directory with os.ReadDir does not see an overlay file, so a probe must swap the parsed source instead",
+      "short_title": "Note in Base overlays that a test which lists the package directory with os.ReadDir does not see an overlay file, so a probe must swap the parsed source instead",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S515",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-265a20a0",
         "pass": "v1.2",
         "group": "",
         "reason": "",

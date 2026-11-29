@@ -1,0 +1,39 @@
+{
+  "id": "S687",
+  "title": "Note in Base overlays that a test which lists the package directory with os.ReadDir does not see an overlay file, so a probe must swap the parsed source instead",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261129-203705-6537f974, project ork, item S515:\n\nNote in Base overlays that a test which lists the package directory with os.ReadDir does not see an overlay file, so a probe must swap the parsed source instead\n\nEvidence: realPaneFiles uses os.ReadDir(\".\") (panefields_test.go:318), so the acceptance probe had to rewrite pane.go source in memory rather than overlay a new .go file"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

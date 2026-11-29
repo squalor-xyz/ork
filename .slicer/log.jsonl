@@ -7954,3 +7954,9 @@
 {"when": "2026-11-29T20:35:10Z", "item": "S655", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-11-29T20:35:10Z", "item": "S655", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-11-29T20:35:11Z", "item": "S655", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T20:37:07Z", "item": "S685", "action": "add", "from": "", "to": "open", "note": "add a TUI render fixture for an open run pane paused on a landing conflict, so pane-wrap changes reach the approval card"}
+{"when": "2026-11-29T20:37:07Z", "item": "S685", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T20:37:07Z", "item": "S686", "action": "add", "from": "", "to": "open", "note": "add a TUI render fixture with a muted project that has no slicer, at a narrow size, so the cue is checked where the sidebar is tight"}
+{"when": "2026-11-29T20:37:08Z", "item": "S686", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T20:48:04Z", "item": "S687", "action": "add", "from": "", "to": "open", "note": "Note in Base overlays that a test which lists the package directory with os.ReadDir does not see an overlay file, so a probe must swap the parsed source instead"}
+{"when": "2026-11-29T20:48:04Z", "item": "S687", "action": "promote", "from": "", "to": "", "note": ""}
