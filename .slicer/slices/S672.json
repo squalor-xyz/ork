@@ -1,0 +1,39 @@
+{
+  "id": "S672",
+  "title": "for claude-local runs, check that every Edit or Write rule in the --allowedTools argv also appears in the approval hook allowlist",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261128-040821-01d45080, project ork, item S667:\n\nfor claude-local runs, check that every Edit or Write rule in the --allowedTools argv also appears in the approval hook allowlist\n\nEvidence: probe in this review: the argv had Edit and Write rules for TMPDir that the hook allowlist (runner.go:85-87) did not."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

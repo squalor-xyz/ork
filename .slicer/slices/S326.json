@@ -1,0 +1,39 @@
+{
+  "id": "S326",
+  "title": "ork status --json: show the wave name on engine runs",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "Found by the S215 implementer 2026-11-10: NW-Q9 (a) assumed the wave name is in ork status --json, but source.EngineRun (internal/source/source.go:273) has neither wave nor wave_name, so only run.json carries them. Owner chose a follow-up slice (adj wave.name-in-status). Needed: add wave and wave_name to source.EngineRun and engineRuns so ork status --json shows them, with tests; update docs/state.md, which S215 words as 'run.json only'.",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

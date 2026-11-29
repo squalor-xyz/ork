@@ -1,0 +1,39 @@
+{
+  "id": "S321",
+  "title": "TUI: a Waves item with no spec says waits on 0 spec questions",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "Found by the S283 UI pass 2026-11-09: after S283, an item with no spec shows 'waits on 0 spec questions' on the Waves screen (internal/tui/speccheck.go specNote and the held status). Adj 218 left the TUI out of S283; the owner chose a follow-up slice. Needed: a NoSpec branch in specNote and held status that says the item has no spec and shows the slicer promote hint, with a TUI test and golden update.",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
