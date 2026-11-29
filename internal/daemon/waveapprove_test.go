@@ -468,3 +468,42 @@ func TestEngineRunRowsCarryTheWave(t *testing.T) {
 		}
 	}
 }
+
+func TestEngineRunRowsCarryTheWaveName(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	const wave = "wave-20261116-090000-abcd"
+	type stored struct{ wave, name string }
+	want := map[string]stored{
+		"named":   {wave, "pair-a"},
+		"unnamed": {wave, ""},
+		"no-wave": {"", ""},
+	}
+	for id, s := range want {
+		if _, err := store.Create(runrec.Record{ID: id, Item: id, Project: p.Name, Wave: s.wave, WaveName: s.name, State: runrec.StateAwaitingApproval}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rows := d.engineRuns(p.Name)
+	if len(rows) != len(want) {
+		t.Fatalf("%d rows, want %d", len(rows), len(want))
+	}
+	for _, row := range rows {
+		raw, err := json.Marshal(row)
+		if err != nil {
+			t.Fatal(err)
+		}
+		s := want[row.ID]
+		if row.WaveName != s.name {
+			t.Errorf("%s: wave_name %q, want %q", row.ID, row.WaveName, s.name)
+		}
+		if has := strings.Contains(string(raw), `"wave_name"`); has != (s.name != "") {
+			t.Errorf("%s: wave_name in the JSON = %v: %s", row.ID, has, raw)
+		}
+		if s.name != "" && !strings.Contains(string(raw), `"wave_name":"pair-a"`) {
+			t.Errorf("%s: JSON lacks wave_name pair-a: %s", row.ID, raw)
+		}
+		if row.Wave != s.wave {
+			t.Errorf("%s: wave %q, want %q", row.ID, row.Wave, s.wave)
+		}
+	}
+}

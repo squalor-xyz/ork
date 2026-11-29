@@ -559,8 +559,10 @@ started. They are not a copy of slicer state. The ledger link is
 saved wave gets a fresh `wave` id, and `ork stop` still takes that id. It is
 omitted for a run that was not started from a saved wave. The version stays 1;
 an older ork refuses a `run.json` with `wave_name` because `Store.Open` uses
-strict keys, as for `dismissed_at`. The engine rows of `ork status --json` and
-the TUI carry `wave` (*proposed*, S222) and still omit `wave_name`.
+strict keys, as for `dismissed_at`. The engine rows of `ork status --json` carry
+`wave` (*proposed*, S222) and `wave_name` (*proposed*, S326, adj 265);
+`wave_name` is omitted when the run has none. The TUI does not display the
+name.
 
 *Proposed (S342; adj 477 `wave.overlap-order` = hold):* `after` is a list of
 item ids of the same wave. `wave.start` sets it on a member whose Files share a
@@ -777,7 +779,9 @@ row, and `ork status` marks a repeat approval with it. A run that landed is
 `committed` with its worktree and branch removed; if the cleanup failed,
 `reason` says so.
 The daemon echoes the record's `wave` on the engine-run row (omitted when
-empty; *proposed*, S222), so the TUI can tell which runs share a wave.
+empty; *proposed*, S222), so the TUI can tell which runs share a wave. It
+also echoes `wave_name` on the engine-run row (omitted when empty; *proposed*,
+S326), so `ork status --json` shows which saved wave started the run.
 The `architect` state runs only when the lineup includes that role (adj #151),
 after accepted reviewer findings and before the gate (adj #123). Its whole
 report becomes `architect` feedback for a fix round (adj #150).
