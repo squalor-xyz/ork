@@ -439,3 +439,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S679 (run ork-20261129-231511-6c42dfdf, 2026-11-29)
 
 - [ ] On a project with ork projects set P --vendor-env codex:VENDOR_CODEX_NETWORK=1, call the snapshot method for P, for example by opening the TUI and checking the raw wire call. You should see "VENDOR_CODEX_NETWORK": "***" and no 1 as a value. projects.json should still hold "1".
+
+## S675 (run ork-20261129-231516-ace5b713, 2026-11-29)
+
+- [ ] In the next reviewer round on a slice that adds a helper function to a changed _test.go file, open the reviewer's brief under the run's role files. The ## Base overlays section should list that helper by name, path:line and signature, beside the Test lines for the same package. A helper that the base file already had should not appear.
