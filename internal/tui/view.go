@@ -764,6 +764,22 @@ func (m *Model) statusLine(w int) string {
 		fields = fields[:len(fields)-1]
 		line = " " + strings.Join(fields, " | ")
 	}
+	// A drop that removed vendor fields leaves a "+N out" cue, so the owner knows
+	// that an out mark is hidden. It must fit: kept vendor fields give way to it
+	// and count in N (S322, adj 690).
+	if hidden := max(0, notices+len(out)-len(fields)); hidden > 0 {
+		kept := fields
+		for {
+			cue := m.cfg.Theme.Warn.Render(fmt.Sprintf("+%d out", hidden))
+			fields = append(slices.Clone(kept), cue)
+			line = " " + strings.Join(fields, " | ")
+			if lipgloss.Width(line) <= w || len(kept) <= max(notices, 1) {
+				break
+			}
+			kept = kept[:len(kept)-1]
+			hidden++
+		}
+	}
 	if m.sidebarHidden && m.cfg.Version != "" && lipgloss.Width(line)+1+lipgloss.Width(m.cfg.Version) <= w {
 		line += strings.Repeat(" ", w-lipgloss.Width(line)-lipgloss.Width(m.cfg.Version)) + m.cfg.Theme.Dim.Render(m.cfg.Version)
 	}

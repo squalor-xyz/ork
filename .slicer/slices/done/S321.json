@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/tui/speccheck.go:413-418` (`heldNote`: colon form for `NoSpec`) and `:551-572` (`specNote`: a `NoSpec` branch before the question count)\n- `internal/tui/speccheck_test.go` (new tests beside `TestSpecNoteNamesACheckFinding` and `TestWavesOpenAdjHold`)\n- `internal/tui/launch_test.go` (one launch-status test beside `TestLaunchCheckFindingNamesTheEditBeforeRetry`)\n- `testdata/golden/waves-open-no-spec.txt` (new)\n- `docs/dashboard.md:1737-1738` (Waves row notes), `:1769-1778` (held items) and `:2084-2090` (Roadmap launch status)"
+      "body": "- `internal/tui/speccheck.go:413-418` (`heldNote`: colon form for `NoSpec`) and `internal/tui/speccheck.go:553-575` (`specNote`: `NoSpec` before Findings)\n- `internal/tui/speccheck_test.go:21-139` (new tests beside `TestSpecNoteNamesACheckFinding`, `TestWavesOpenAdjHold` and `TestWavesOnlyAdjHold`)\n- `internal/tui/launch_test.go:1344-1368` (new test beside `TestLaunchCheckFindingNamesTheEditBeforeRetry`)\n- `testdata/golden/waves-open-no-spec.txt` (new)\n- `docs/dashboard.md:1737-1738` (Waves row notes), `docs/dashboard.md:1769-1778` (held items) and `docs/dashboard.md:2084-2093` (Roadmap launch status)"
     },
     {
       "heading": "Failing tests",
