@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 695,
+  "next_id": 697,
   "preamble": "",
   "passes": [
     {
@@ -13461,10 +13461,53 @@
       "id": "S234",
       "title": "S100 and S207 later notes: muted-bell cue, bell baseline, doctor wording, acceptedList hook",
       "short_title": "S100 and S207 later notes: muted-bell cue, bell baseline, doctor wording, acceptedList hook",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "9619a55d-396e-46fa-b5cb-9d35a3fbc0cd",
+          "kind": "",
+          "text": "**2026-11-29** — Human checks at approval (S234):\n- later: With \"bell\": false on one project in ~/.config/ork/projects.json and the TUI restarted, the owner sees a dim m at the right edge of that project's sidebar row at 100x30 and 80x24, the label is not cut off beyond one column, and no other row changed.\n- later: ork doctor with a project pinned outside the accepted set shows the next step run  then one ork projects pin NAME --relay V per accepted version, joined by or, then , or  and the unpin command, each command in backticks.",
+          "created_at": "2026-11-29T20:59:01Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "1f1b7df9-2b32-4b97-8897-76247fca6fef",
+          "kind": "",
+          "text": "**2026-11-29** — S234 done: a bell-off project shows a dim `m` at the end of its sidebar row (label one column shorter), a failed run-store read (`engine_runs_error`) rings nothing and takes no baseline, `acceptedList` follows the `acceptedContracts` hook through `roles.ContractsPhrase`, doctor's relay pin next step names one backticked pin command per accepted version, CLI command hints in sentences use backticks, and the docs quote the changed output; `go vet`, `gofmt -l`, `go test ./...`, `slicer check` and `adj lint` pass.",
+          "created_at": "2026-11-29T20:59:01Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "a33bb2a3-56c6-4d56-aa4a-5e76305a95ad",
+          "kind": "",
+          "text": "**2026-11-29** — S234 done: a bell-off project shows a dim `m` at the end of its sidebar row (label one column shorter), a failed run-store read (`engine_runs_error`) rings nothing and takes no baseline, `acceptedList` follows the `acceptedContracts` hook through `roles.ContractsPhrase`, doctor's relay pin next step names one backticked pin command per accepted version, CLI command hints in sentences use backticks, and the docs quote the changed output; `go vet`, `gofmt -l`, `go test ./...`, `slicer check` and `adj lint` pass after the merge of main.",
+          "created_at": "2026-11-29T21:52:16Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -13482,7 +13525,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -35361,10 +35404,25 @@
       "id": "S651",
       "title": "run the new spec-open-key and decision-key checks on the slice's own spec and diff before the review, so a slice that adds such a check can see its own false positives",
       "short_title": "run the new spec-open-key and decision-key checks on the slice's own spec and diff before the review, so a slice that adds such a check can see its own false positives",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "3592705e-857d-45f8-9cc7-481f34f42ecd",
+          "kind": "",
+          "text": "**2026-11-29** — The implementer brief carries the `Decision keys not found` and `Spec text calls a decided key open` advisory sections for the slice's own spec and diff; `adj lint` stays red in this worktree only because the branch lacks main's commit 52316a17, which I may not merge.",
+          "created_at": "2026-11-29T22:12:01Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -35382,7 +35440,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -35631,10 +35689,25 @@
       "id": "S657",
       "title": "when an older binary builds the Decision keys not found list, say which keys the slice's own code would drop",
       "short_title": "when an older binary builds the Decision keys not found list, say which keys the slice's own code would drop",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "4131c4f6-9e05-4e0c-a2fc-1ecabc2e9c8b",
+          "kind": "",
+          "text": "**2026-11-29** — When the running binary is behind main, the Decision keys not found section opens with an older-binary note and each listed key names the files that cite it; current-binary and no-hit output is unchanged; vet, gofmt, slicer check and the full suite pass; adj lint on this branch fails only because main's fix (52316a17) is not merged here.",
+          "created_at": "2026-11-29T22:08:16Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -35652,7 +35725,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -35687,7 +35760,7 @@
       "id": "S659",
       "title": "Base overlays could flag a new exported symbol whose only test sits in an importer, so a \"no test covers it\" note on the defining package is not misread",
       "short_title": "Base overlays could flag a new exported symbol whose only test sits in an importer, so a \"no test covers it\" note on the defining package is not misread",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -35697,6 +35770,20 @@
           "text": "**2026-11-29** — Merged S661 into this slice (Jon, 2026-11-29, interactive question (session 8d711f67): apply all). S661 asked: in Base overlays, mention an importer that covers a new exported symbol, so \"no test covers it\" on the defining package is not misread",
           "created_at": "2026-11-29T20:19:03Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "53ea38ac-215b-4aeb-8069-0b90faf88c80",
+          "kind": "",
+          "text": "**2026-11-29** — The Base overlays pass note now says no test in this package covers the reverted file, points to the importer lines when importers are listed for the file, and names only that file's listed importers whose vet failed; no new go runs; `go test ./...`, `go vet ./...`, `gofmt -l .` and `slicer check` are clean and `adj lint` has 0 errors (one warning on record 675).",
+          "created_at": "2026-11-29T22:15:18Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -35723,7 +35810,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -36929,6 +37016,77 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-adj-455a4391",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S695",
+      "title": "When an owner answer says main is fixed, merge main into the run's branch before re-running its checks",
+      "short_title": "When an owner answer says main is fixed, merge main into the run's branch before re-running its checks",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "7d3864d7-71d5-44e5-8a9d-1685a5b5a79b",
+          "kind": "",
+          "text": "**2026-11-29** — 2026-11-29: a duplicate adj key on main (675/720) was fixed on main in 52316a17, but S252, S651, S657 and S659 kept failing adj lint in their round checks because their branches still had the old records; answering 'merge main' did not merge it, S252 spent five rounds, and the orchestrator had to copy the two record files into each worktree by hand (the merge aborted on uncommitted .slicer files). Proposed: when main has a fix for a red check that is not in the branch, ork merges main (or the changed tracking files) before the next round's checks. Filed under Jon's standing delegation of 2026-11-29.",
+          "created_at": "2026-11-29T22:03:03Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S696",
+      "title": "when staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning",
+      "short_title": "when staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S657",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-68f14e6c",
         "pass": "v1.2",
         "group": "",
         "reason": "",

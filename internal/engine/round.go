@@ -657,18 +657,20 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		in.RenderCLI, in.RenderTUI = renderTestsIn(rec.Worktree)
 	}
 	decisionChecker := e.decisionKeyChecker(ctx)
+	if r.role == RoleImplementer && e.proj.Adj {
+		// Information only: the implementer sees the spec and diff checks
+		// before the review (S651, adj 721).
+		mergeBase, paths, err := e.branchChange(ctx, rec)
+		change := branchChangeResult{MergeBase: mergeBase, Paths: paths, Err: err}
+		in.Sections = append(in.Sections, e.decisionAdvisorySections(ctx, rec, sliceJSON, change, decisionChecker)...)
+	}
 	if r.role == RoleReviewer {
 		if section := e.decisionPathsSection(ctx, rec, sliceJSON); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
 		mergeBase, paths, err := e.branchChange(ctx, rec)
 		change := branchChangeResult{MergeBase: mergeBase, Paths: paths, Err: err}
-		if section := e.unfoundDecisionKeysSection(ctx, rec, change, decisionChecker); section != nil {
-			in.Sections = append(in.Sections, *section)
-		}
-		if section := e.specOpenKeysSection(ctx, sliceJSON, decisionChecker); section != nil {
-			in.Sections = append(in.Sections, *section)
-		}
+		in.Sections = append(in.Sections, e.decisionAdvisorySections(ctx, rec, sliceJSON, change, decisionChecker)...)
 		if section := e.baseOverlaySection(ctx, rec, tmpDir, change); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
@@ -716,12 +718,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	if r.role == RoleGate {
 		mergeBase, paths, err := e.branchChange(ctx, rec)
 		change := branchChangeResult{MergeBase: mergeBase, Paths: paths, Err: err}
-		if section := e.unfoundDecisionKeysSection(ctx, rec, change, decisionChecker); section != nil {
-			in.Sections = append(in.Sections, *section)
-		}
-		if section := e.specOpenKeysSection(ctx, sliceJSON, decisionChecker); section != nil {
-			in.Sections = append(in.Sections, *section)
-		}
+		in.Sections = append(in.Sections, e.decisionAdvisorySections(ctx, rec, sliceJSON, change, decisionChecker)...)
 		if section := e.baseOverlaySection(ctx, rec, tmpDir, change); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}

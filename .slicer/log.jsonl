@@ -7885,6 +7885,14 @@
 {"when": "2026-11-29T21:36:32Z", "item": "S252", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S252):", "by": "Jon Robbins"}
 {"when": "2026-11-29T21:36:33Z", "item": "S252", "action": "note", "from": "", "to": "", "note": "The two owner findings are fixed: `ork vendor` with none out", "by": "Jon Robbins"}
 {"when": "2026-11-29T21:36:33Z", "item": "S252", "action": "status", "from": "started", "to": "done", "note": "The two owner findings are fixed: `ork vendor` with none out prints its second sentence on two lines (all at most 80 columns, the command whole on one line), and the j/k and g/G help line names home/end again in 71 columns; the full suite, vet, gofmt, slicer check and adj lint are clean.", "by": "Jon Robbins"}
+{"when": "2026-11-29T19:36:32Z", "item": "S234", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-29T19:53:49Z", "item": "S234", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T19:54:05Z", "item": "S234", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T20:28:46Z", "item": "S234", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T20:44:01Z", "item": "S234", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T20:59:01Z", "item": "S234", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S234):", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:59:01Z", "item": "S234", "action": "note", "from": "", "to": "", "note": "S234 done: a bell-off project shows a dim `m` at the end of ", "by": "Jon Robbins"}
+{"when": "2026-11-29T20:59:01Z", "item": "S234", "action": "status", "from": "started", "to": "done", "note": "S234 done: a bell-off project shows a dim `m` at the end of its sidebar row (label one column shorter), a failed run-store read (`engine_runs_error`) rings nothing and takes no baseline, `acceptedList` follows the `acceptedContracts` hook through `roles.ContractsPhrase`, doctor's relay pin next step names one backticked pin command per accepted version, CLI command hints in sentences use backticks, and the docs quote the changed output; `go vet`, `gofmt -l`, `go test ./...`, `slicer check` and `adj lint` pass.", "by": "Jon Robbins"}
 {"when": "2026-11-29T19:36:29Z", "item": "S192", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-11-29T20:10:12Z", "item": "S192", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S192):", "by": "Jon Robbins"}
 {"when": "2026-11-29T20:10:13Z", "item": "S192", "action": "note", "from": "", "to": "", "note": "S192 done: projects list/show/set --json keep vendor_env key", "by": "Jon Robbins"}
@@ -7991,6 +7999,8 @@
 {"when": "2026-11-29T21:29:23Z", "item": "S690", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-29T21:29:23Z", "item": "S690", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
 {"when": "2026-11-29T21:34:51Z", "item": "S646", "action": "retire", "from": "open", "to": "retired", "note": "covered by adj 675 (brief-note) and S463 (landed); retired under Jon's standing delegation of 2026-11-29"}
+{"when": "2026-11-29T21:36:58Z", "item": "S646", "action": "retire", "from": "retired", "to": "retired", "note": "covered by adj 675 (brief-note) and S463 (landed); retired under Jon's standing delegation of 2026-11-29"}
+{"when": "2026-11-29T21:52:16Z", "item": "S234", "action": "note", "from": "", "to": "", "note": "S234 done: a bell-off project shows a dim `m` at the end of ", "by": "Jon Robbins"}
 {"when": "2026-11-29T21:35:05Z", "item": "S651", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-11-29T21:35:05Z", "item": "S651", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-11-29T21:35:05Z", "item": "S651", "action": "edit", "from": "", "to": "", "note": "Files"}
@@ -8006,6 +8016,15 @@
 {"when": "2026-11-29T21:35:07Z", "item": "S659", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-11-29T21:35:07Z", "item": "S659", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-11-29T21:35:07Z", "item": "S659", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T21:40:15Z", "item": "S651", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-29T22:12:01Z", "item": "S651", "action": "note", "from": "", "to": "", "note": "The implementer brief carries the `Decision keys not found` ", "by": "Jon Robbins"}
+{"when": "2026-11-29T22:12:01Z", "item": "S651", "action": "status", "from": "started", "to": "done", "note": "The implementer brief carries the `Decision keys not found` and `Spec text calls a decided key open` advisory sections for the slice's own spec and diff; `adj lint` stays red in this worktree only because the branch lacks main's commit 52316a17, which I may not merge.", "by": "Jon Robbins"}
+{"when": "2026-11-29T21:40:15Z", "item": "S659", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-29T22:15:18Z", "item": "S659", "action": "note", "from": "", "to": "", "note": "The Base overlays pass note now says no test in this package", "by": "Jon Robbins"}
+{"when": "2026-11-29T22:15:18Z", "item": "S659", "action": "status", "from": "started", "to": "done", "note": "The Base overlays pass note now says no test in this package covers the reverted file, points to the importer lines when importers are listed for the file, and names only that file's listed importers whose vet failed; no new go runs; `go test ./...`, `go vet ./...`, `gofmt -l .` and `slicer check` are clean and `adj lint` has 0 errors (one warning on record 675).", "by": "Jon Robbins"}
+{"when": "2026-11-29T21:40:16Z", "item": "S657", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-29T22:08:16Z", "item": "S657", "action": "note", "from": "", "to": "", "note": "When the running binary is behind main, the Decision keys no", "by": "Jon Robbins"}
+{"when": "2026-11-29T22:08:16Z", "item": "S657", "action": "status", "from": "started", "to": "done", "note": "When the running binary is behind main, the Decision keys not found section opens with an older-binary note and each listed key names the files that cite it; current-binary and no-hit output is unchanged; vet, gofmt, slicer check and the full suite pass; adj lint on this branch fails only because main's fix (52316a17) is not merged here.", "by": "Jon Robbins"}
 {"when": "2026-11-29T21:49:30Z", "item": "S691", "action": "add", "from": "", "to": "open", "note": "adj: flag a key-conflict at the point a record is decided, so it does not reach worktree lint runs as a deviation in every slice"}
 {"when": "2026-11-29T21:49:30Z", "item": "S691", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-29T21:55:44Z", "item": "S692", "action": "add", "from": "", "to": "open", "note": "tell the reviewer that a Grep over the whole worktree also searches .slicer/ and decisions/, and suggest a glob that leaves them out"}
@@ -8016,3 +8035,23 @@
 {"when": "2026-11-29T21:59:22Z", "item": "S694", "action": "add", "from": "", "to": "open", "note": "adj: make `adj decide` refuse a second decided record on a key, or have `adj lint` conflicts block at record time"}
 {"when": "2026-11-29T21:59:23Z", "item": "S694", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-29T22:35:34Z", "item": "S252", "action": "note", "from": "", "to": "", "note": "The only red check was `slicer check` (ROADMAP.html and ROAD", "by": "Jon Robbins"}
+{"when": "2026-11-29T22:03:03Z", "item": "S695", "action": "add", "from": "", "to": "open", "note": "When an owner answer says main is fixed, merge main into the run's branch before re-running its checks"}
+{"when": "2026-11-29T22:03:03Z", "item": "S695", "action": "note", "from": "", "to": "", "note": "2026-11-29: a duplicate adj key on main (675/720) was fixed ", "by": "Jon Robbins"}
+{"when": "2026-11-29T22:08:14Z", "item": "S696", "action": "add", "from": "", "to": "open", "note": "when staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning"}
+{"when": "2026-11-29T22:08:15Z", "item": "S696", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T22:33:57Z", "item": "S663", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T22:33:57Z", "item": "S663", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T22:33:57Z", "item": "S663", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T22:33:57Z", "item": "S663", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T22:33:57Z", "item": "S663", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T22:33:57Z", "item": "S666", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T22:33:58Z", "item": "S666", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T22:33:58Z", "item": "S666", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T22:33:58Z", "item": "S666", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T22:33:58Z", "item": "S666", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T22:33:58Z", "item": "S672", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-29T22:33:58Z", "item": "S672", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T22:33:59Z", "item": "S672", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T22:33:59Z", "item": "S672", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-29T22:33:59Z", "item": "S672", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T22:35:24Z", "item": "S663", "action": "edit", "from": "", "to": "", "note": "Implement"}

@@ -30,7 +30,8 @@ owner approves that section.
   message. ork does not guess.
 - **Bell.** A terminal bell when an open or held count rises or a run ends
   (`ui.notify`, S100). A project with `bell: false` rings nothing; its
-  counts and sidebar badge still update. The TUI reads the setting at start.
+  counts and sidebar badge still update, and its sidebar row ends with a dim
+  `m` (`ui.muted-bell-cue`, adj 702, S234). The TUI reads the setting at start.
 
 ## Welcome
 
@@ -616,10 +617,19 @@ count rises past an earlier good reading, or when a run ends (S100). An engine
 run ends at `committed` or `stopped`; a ledger-only relay ends at `ended`.
 An engine run and its linked ledger run ring only once. The first good reading
 is a baseline: counts and runs already ended at startup ring nothing.
+
+A reading whose run-store read failed (`engine_runs_error` on the snapshot,
+adj 703, S234) is not a good reading for engine runs: it rings nothing,
+records no ended run and takes no baseline, so the first good read after a
+failed first read is the baseline and old runs do not ring.
+
 The optional per-project registry field `bell` (*proposed*) is on when absent
 or `true`. With `"bell": false`, every bell for that project is silent;
-counts and sidebar badges still update. The TUI reads the setting at start,
-so restart ork after editing it. The setter command lands in S224.
+counts and sidebar badges still update. The project's sidebar row ends with a
+dim `m` in its last column, and its label is clipped one column shorter on that
+row only (`ui.muted-bell-cue`, adj 702, S234); the `Needs you` and `Running`
+rows and projects with the bell on do not change. The TUI reads the setting at
+start, so restart ork after editing it. The setter command lands in S224.
 The status line shows project count, last refresh,
 and the pending count only when it is nonzero. Daemon uptime and token
 charts await their slices.
@@ -991,7 +1001,7 @@ uses the same Needs, Running and Hidden classification as the Overview, so
 the needs list matches the count (`ui.status-list`, adj #125).
 *Proposed (S240, adj 526 `ui.status-text-layout`):* the text also lists every
 open finding the count includes, one line each after the engine rows, as
-`  finding RUN N later: TITLE` followed by the line `    file it: ork file RUN N`
+`  finding RUN N later: TITLE` followed by the line ``    file it: `ork file RUN N` ``
 (its own line, so a long run id does not wrap inside the command) or
 `  finding RUN N owner: TITLE (answer it in the TUI run pane)`, including the
 findings of a hidden (committed, not landed) run. The project line reads

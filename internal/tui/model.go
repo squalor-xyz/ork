@@ -1376,11 +1376,14 @@ func (m *Model) apply(msg snapshotMsg) tea.Cmd {
 		}
 		linked := map[string]bool{}
 		engineActive := false
+		// A failed run-store read lists what it could, and that is not the whole
+		// list: it rings nothing, records no id and takes no baseline (adj 703).
+		engineRead := msg.snap.EngineRunsError == ""
 		for _, r := range msg.snap.EngineRuns {
 			if r.RelayRun != "" {
 				linked[r.RelayRun] = true
 			}
-			if !r.Unavailable && runrec.IsFinal(r.State) {
+			if engineRead && !r.Unavailable && runrec.IsFinal(r.State) {
 				id := "engine:" + r.ID
 				endedRose = endedRose || (ps.hasEngineEnds && !ps.ended[id])
 				ps.ended[id] = true
@@ -1389,7 +1392,7 @@ func (m *Model) apply(msg snapshotMsg) tea.Cmd {
 				engineActive = true
 			}
 		}
-		ps.hasEngineEnds = true
+		ps.hasEngineEnds = ps.hasEngineEnds || engineRead
 		if msg.snap.BoardRuns.Err == nil {
 			for _, r := range msg.snap.BoardRuns.Value {
 				if r.State == "ended" && !linked[r.ID] {

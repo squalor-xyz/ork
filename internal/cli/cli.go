@@ -394,7 +394,7 @@ func (o *output) fail(code int, errCode, msg string) int {
 	}
 	fmt.Fprintf(o.stderr, "ork: %s\n", msg)
 	if code == ExitUsage {
-		fmt.Fprintln(o.stderr, "Run 'ork help' for usage.")
+		fmt.Fprintln(o.stderr, "Run `ork help` for usage.")
 	}
 	return code
 }

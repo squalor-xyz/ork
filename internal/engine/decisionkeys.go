@@ -60,10 +60,13 @@ func skipDecisionKeyPath(path string) bool {
 	return false
 }
 
+// decisionLine is one scanned line and the path it comes from.
+type decisionLine struct{ path, text string }
+
 // decisionDiffLines keeps hunk additions and the paths with new-side headers.
 // Header state matters: an added source line itself may start with "+++".
-func decisionDiffLines(diff string) ([]string, map[string]bool) {
-	var lines []string
+func decisionDiffLines(diff string) ([]decisionLine, map[string]bool) {
+	var lines []decisionLine
 	paths := map[string]bool{}
 	path := ""
 	hunk := false
@@ -84,21 +87,39 @@ func decisionDiffLines(diff string) ([]string, map[string]bool) {
 		case strings.HasPrefix(line, "@@"):
 			hunk = true
 		case hunk && path != "" && !skipDecisionKeyPath(path) && strings.HasPrefix(line, "+"):
-			lines = append(lines, line[1:])
+			lines = append(lines, decisionLine{path, line[1:]})
 		}
 	}
 	return lines, paths
 }
 
-func citedDecisionKeys(lines []string) []string {
+func citedDecisionKeys(lines []decisionLine) []string {
 	var keys []string
 	for _, line := range lines {
-		for _, m := range decisionCitation.FindAllStringSubmatch(line, -1) {
+		for _, m := range decisionCitation.FindAllStringSubmatch(line.text, -1) {
 			keys = append(keys, m[1])
 		}
 	}
 	slices.Sort(keys)
 	return slices.Compact(keys)
+}
+
+const decisionKeysOlderBinaryNote = "Note: an ork binary older than this slice's code made this list. If the slice changes how this check works, a key listed here may be one the slice's own code would skip. The files after each key show where it is cited."
+
+// decisionCitationPaths maps each cited key to the sorted, unique paths of the
+// lines that cite it (S657).
+func decisionCitationPaths(lines []decisionLine) map[string][]string {
+	out := map[string][]string{}
+	for _, line := range lines {
+		for _, m := range decisionCitation.FindAllStringSubmatch(line.text, -1) {
+			out[m[1]] = append(out[m[1]], line.path)
+		}
+	}
+	for key, paths := range out {
+		slices.Sort(paths)
+		out[key] = slices.Compact(paths)
+	}
+	return out
 }
 
 func diffCitedKeys(diff string) []string {
@@ -188,21 +209,48 @@ func (e *Engine) unfoundDecisionKeysSection(ctx context.Context, rec runrec.Reco
 			unavailable = append(unavailable, path+" could not be read")
 			continue
 		}
-		lines = append(lines, strings.Split(src, "\n")...)
+		for _, text := range strings.Split(src, "\n") {
+			lines = append(lines, decisionLine{path, text})
+		}
 	}
+	cited := decisionCitationPaths(lines)
+	behind, behindKnown := false, false
 	var hits []string
 	for _, key := range citedDecisionKeys(lines) {
 		r := check(key)
 		if r.err != nil {
 			unavailable = append(unavailable, "adj check "+key+" could not be read")
 		} else if r.state == "not found" {
-			hits = append(hits, "- `"+key+"`")
+			if !behindKnown {
+				behind, behindKnown = e.d.behind(ctx, e.proj), true
+			}
+			hit := "- `" + key + "`"
+			if behind {
+				hit += " (cited in `" + strings.Join(cited[key], "`, `") + "`)"
+			}
+			hits = append(hits, hit)
 		}
 	}
 	if len(hits) > 0 {
 		hits = append([]string{"These keys are cited as owner decisions but are not in adj. Check that each decision exists.\n"}, hits...)
+		if behind {
+			hits = append([]string{decisionKeysOlderBinaryNote + "\n"}, hits...)
+		}
 	}
 	return decisionKeysSection(title, hits, unavailable)
+}
+
+// decisionAdvisorySections returns the two advisory decision sections that the
+// implementer, reviewer and gate briefs share (S651, adj 721). It adds no rule.
+func (e *Engine) decisionAdvisorySections(ctx context.Context, rec runrec.Record, sliceJSON []byte, change branchChangeResult, check func(string) decisionKeyResult) []BriefSection {
+	var sections []BriefSection
+	if section := e.unfoundDecisionKeysSection(ctx, rec, change, check); section != nil {
+		sections = append(sections, *section)
+	}
+	if section := e.specOpenKeysSection(ctx, sliceJSON, check); section != nil {
+		sections = append(sections, *section)
+	}
+	return sections
 }
 
 func (e *Engine) specOpenKeysSection(ctx context.Context, raw []byte, check func(string) decisionKeyResult) *BriefSection {

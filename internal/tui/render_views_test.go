@@ -75,6 +75,16 @@ func renderViews() []renderView {
 			h.m.byName["ork"].snap.EngineRuns[0].LastCheck = &source.EngineCheck{Round: 2, Command: "go vet ./... && go test ./...", OK: false}
 			return h.m
 		}},
+		// S234 (adj 702): the sidebar row of a project with bell false ends with m.
+		{name: "bell-muted", general: false, build: func(t *testing.T) *Model {
+			off := false
+			muted := proj("slicer", true)
+			muted.Bell = &off
+			h := newHarness(t, muted, four[1])
+			bellRead(h, snap(muted, nil, nil))
+			bellRead(h, snap(four[1], nil, nil))
+			return h.m
+		}},
 	}
 }
 

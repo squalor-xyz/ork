@@ -2943,6 +2943,13 @@ func runTokens(roles []runrec.RoleRecord, live map[string]engine.Live) int {
 }
 
 func (d *Daemon) engineRuns(project string) []EngineRun {
+	runs, _ := d.engineRunsRead(project)
+	return runs
+}
+
+// engineRunsRead is engineRuns with the error of the run-store listing. A failed
+// listing still returns the runs it could read (adj 703, *proposed*).
+func (d *Daemon) engineRunsRead(project string) ([]EngineRun, error) {
 	d.runs.mu.Lock()
 	defer d.runs.mu.Unlock()
 	stored, err := d.runs.deps.Store.List()
@@ -3093,7 +3100,7 @@ func (d *Daemon) engineRuns(project string) []EngineRun {
 			runs[len(runs)-1].HumanChecks = rec.Card.HumanChecks
 		}
 	}
-	return runs
+	return runs, err
 }
 
 // PausedNext is pausedNext for a caller outside the package, so a render

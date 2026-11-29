@@ -1,0 +1,39 @@
+{
+  "id": "S696",
+  "title": "when staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261129-213619-0165c795, project ork, item S657:\n\nwhen staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning\n\nEvidence: git diff --cached 52316a17 -- decisions is empty, but both files are still listed under Out of scope files"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
