@@ -1,0 +1,39 @@
+{
+  "id": "S674",
+  "title": "add a waves fixture (ticked items with spec-check results) to render_views_test.go so Waves-screen changes reach the approval card",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #697 was decided to file it:\n\nProposal: add a waves fixture (ticked items with spec-check results) to render_views_test.go so Waves-screen changes reach the approval card\nRole: ui\nRun: ork-20261129-172233-51fb6515\nProject: ork\nItem: S321\nEvidence: render_views_test.go:45-66 has no Waves fixture; S321 changes only the Waves row and statuses, and none of the 15 default renders show them"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -292,6 +292,20 @@ func TestStatusPrintsEngineStateAndWait(t *testing.T) {
 	}
 }
 
+func TestStatusPrintsReleaseTargetAndPlannedWave(t *testing.T) {
+	for _, tc := range []struct{ fields, want string }{
+		{`,"release_target":"v1.2","planned_wave":2`, "    release target: v1.2, planned wave 2\n"},
+		{`,"release_target":"v1.1"`, "    release target: v1.1\n"},
+		{"", ""},
+	} {
+		app := workingApp(`{"projects":[{"name":"p","engine_runs":[{"id":"r1","item":"S1","state":"paused","wave":"wave-1"`+tc.fields+`}]}]}`, time.Now())
+		code, out, errs := runCLI(app, "status")
+		if code != ExitOK || !strings.Contains(out, "    wave: wave-1\n"+tc.want) || strings.Count(out, "release target:") != strings.Count(tc.want, "release target:") {
+			t.Errorf("%d %s %s", code, out, errs)
+		}
+	}
+}
+
 // A running role or the checks step shows how long it has run, how long ago
 // the role sent output and how long the machine slept meanwhile (S235).
 func workingApp(raw string, now time.Time) *App {

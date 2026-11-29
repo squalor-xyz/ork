@@ -21,15 +21,18 @@ type LogEntry struct {
 
 // ParallelItem is an item in a plan-parallel wave or its unplaced list.
 type ParallelItem struct {
-	ID     string `json:"id"`
-	Title  string `json:"title"`
-	Reason string `json:"reason,omitempty"`
+	ReleaseTarget string `json:"release_target,omitempty"`
+	PlannedWave   int    `json:"planned_wave,omitempty"`
+	ID            string `json:"id"`
+	Title         string `json:"title"`
+	Reason        string `json:"reason,omitempty"`
 }
 
 // ParallelPlan follows the recorded plan-parallel output. InFlight elements
 // are left raw: the recorded fixture has no elements to establish their shape.
 type ParallelPlan struct {
-	Width int `json:"width"`
+	Next  *NextWave `json:"next,omitempty"`
+	Width int       `json:"width"`
 	Waves []struct {
 		Wave  int            `json:"wave"`
 		Items []ParallelItem `json:"items"`
@@ -49,6 +52,14 @@ type ParallelPlan struct {
 		ID      string   `json:"id"`
 		Missing []string `json:"missing"`
 	} `json:"unspecified"`
+}
+
+// NextWave describes the planned wave selected from slicer's current items.
+type NextWave struct {
+	ReleaseTarget string         `json:"release_target"`
+	Wave          int            `json:"wave"`
+	Cap           int            `json:"cap"`
+	Deferred      []ParallelItem `json:"deferred"`
 }
 
 // ItemDeps is the dependency state from `slicer deps ID --json --lean`.
@@ -83,14 +94,24 @@ type Claim struct {
 // is the zero value. Flags holds the item's flags, among them any hold flag
 // such as "needs-owner".
 type Fields struct {
-	Flags      []string `json:"flags"`
-	Size       string   `json:"size"`
-	Key        string   `json:"key"`
-	Pass       string   `json:"pass"`
-	Importance int      `json:"importance"`
-	Urgency    int      `json:"urgency"`
-	Effort     int      `json:"effort"`
-	Attempts   int      `json:"attempts"`
+	ReleaseTarget string   `json:"release_target"`
+	Wave          int      `json:"wave"`
+	Flags         []string `json:"flags"`
+	Size          string   `json:"size"`
+	Key           string   `json:"key"`
+	Pass          string   `json:"pass"`
+	Importance    int      `json:"importance"`
+	Urgency       int      `json:"urgency"`
+	Effort        int      `json:"effort"`
+	Attempts      int      `json:"attempts"`
+}
+
+// Target reads the release target, falling back to slicer's deprecated pass.
+func (f Fields) Target() string {
+	if f.ReleaseTarget != "" {
+		return f.ReleaseTarget
+	}
+	return f.Pass
 }
 
 // Item is one row of `slicer list --json --lean`.

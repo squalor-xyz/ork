@@ -204,14 +204,27 @@ func (a *App) waveSuggest(ctx context.Context, o *output, args []string) int {
 		}
 		// At most one engine, daemon or cmd slice per wave (S218, *proposed*).
 		plan = daemon.SuggestWithEngineRule(ctx, client, project.Path, plan)
+		if items, err := client.List(ctx, project.Path); err == nil {
+			plan = daemon.AnnotatePlan(plan, items)
+		}
 		if o.json {
 			return o.printJSON(plan)
 		}
 		fmt.Fprintf(o.stdout, "Width: %d\n", plan.Width)
+		printTarget := func(item slicercli.ParallelItem) {
+			if item.ReleaseTarget != "" {
+				fmt.Fprintf(o.stdout, " [%s", item.ReleaseTarget)
+				if item.PlannedWave != 0 {
+					fmt.Fprintf(o.stdout, " wave %d", item.PlannedWave)
+				}
+				fmt.Fprint(o.stdout, "]")
+			}
+		}
 		for _, wave := range plan.Waves {
 			fmt.Fprintf(o.stdout, "Wave %d\n", wave.Wave)
 			for _, item := range wave.Items {
 				fmt.Fprintf(o.stdout, "  %s %s", item.ID, item.Title)
+				printTarget(item)
 				if item.Reason != "" {
 					fmt.Fprintf(o.stdout, " (%s)", item.Reason)
 				}
@@ -219,7 +232,9 @@ func (a *App) waveSuggest(ctx context.Context, o *output, args []string) int {
 			}
 		}
 		for _, item := range plan.Unplaced {
-			fmt.Fprintf(o.stdout, "Unplaced: %s %s (%s)\n", item.ID, item.Title, item.Reason)
+			fmt.Fprintf(o.stdout, "Unplaced: %s %s", item.ID, item.Title)
+			printTarget(item)
+			fmt.Fprintf(o.stdout, " (%s)\n", item.Reason)
 		}
 		for _, item := range plan.Blocked {
 			fmt.Fprintf(o.stdout, "Blocked: %s (waiting on %s)\n", item.ID, strings.Join(item.WaitingOn, ", "))
@@ -258,6 +273,9 @@ func (a *App) waveStart(ctx context.Context, o *output, args []string) int {
 	split := fs.String("split", "", "y/n for every item")
 	allowNoCheck := fs.Bool("allow-no-check", false, "start although the project has no check command")
 	project := fs.String("project", "", "the project of the saved wave NAME")
+	next := fs.Bool("next", false, "suggest the next planned wave for PROJECT")
+	target := fs.String("release-target", "", "override the release target with --next")
+	plannedWave := fs.Int("wave", 0, "override the planned wave with --next")
 	var lineup lineupFlags
 	lineup.register(fs)
 	fs.BoolVar(&o.json, "json", o.json, "print JSON")
@@ -267,6 +285,24 @@ func (a *App) waveStart(ctx context.Context, o *output, args []string) int {
 	}
 	if err := spec.validate(*yes); err != nil {
 		return o.usage("wave start: %v", err)
+	}
+	var targetSet, waveSet bool
+	fs.Visit(func(f *flag.Flag) {
+		if f.Name == "release-target" {
+			targetSet = true
+		}
+		if f.Name == "wave" {
+			waveSet = true
+		}
+	})
+	if !*next && (targetSet || waveSet) {
+		return o.usage("wave start: --release-target and --wave require --next")
+	}
+	if *next && (len(pos) != 1 || *project != "") {
+		return o.usage("wave start --next takes PROJECT alone, without items or --project")
+	}
+	if waveSet && *plannedWave < 1 {
+		return o.usage("wave start: --wave must be at least 1")
 	}
 	// One argument is the name of a saved wave; two or more are PROJECT ITEM...
 	// as before (NW-Q1).
@@ -294,6 +330,42 @@ func (a *App) waveStart(ctx context.Context, o *output, args []string) int {
 	prompts := o.stdout
 	if o.json {
 		prompts = o.stderr
+	}
+	if *next {
+		var plan slicercli.ParallelPlan
+		p := daemon.WaveSuggestParams{Project: pos[0], Next: true, ReleaseTarget: *target, Wave: *plannedWave}
+		if code := a.call(ctx, o, daemon.MethodWaveSuggest, p, &plan); code != ExitOK {
+			return code
+		}
+		var ids []string
+		for _, set := range plan.Waves {
+			for _, it := range set.Items {
+				ids = append(ids, it.ID)
+			}
+		}
+		if plan.Next != nil {
+			// Name only what slicer has: pass-only data has no wave, and a
+			// group with no target has no release target.
+			which := "no release target"
+			if plan.Next.ReleaseTarget != "" {
+				which = "release target " + plan.Next.ReleaseTarget
+			}
+			if plan.Next.Wave != 0 {
+				which += fmt.Sprintf(", planned wave %d", plan.Next.Wave)
+			}
+			list := "none"
+			if len(ids) > 0 {
+				list = strings.Join(ids, ", ")
+			}
+			fmt.Fprintf(prompts, "suggested: %s: %s\n", which, list)
+			for _, it := range plan.Next.Deferred {
+				fmt.Fprintf(prompts, "deferred: %s (%s)\n", it.ID, it.Reason)
+			}
+		}
+		if len(ids) == 0 {
+			return o.fail(ExitFailure, daemon.CodeRefused, "no item is ready to start")
+		}
+		return a.startWave(ctx, o, reader, prompts, opts, pos[0], ids, "", nil)
 	}
 	if len(pos) > 1 {
 		return a.startWave(ctx, o, reader, prompts, opts, pos[0], pos[1:], "", nil)

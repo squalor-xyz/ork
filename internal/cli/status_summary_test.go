@@ -59,6 +59,20 @@ func TestStatusSummaryEmpty(t *testing.T) {
 	}
 }
 
+func TestStatusSummaryNextRowsShowReleaseTargetAndWave(t *testing.T) {
+	for _, tc := range []struct{ fields, want string }{
+		{`{"release_target":"v1.2","wave":2}`, "S12 Title (v1.2, wave 2)"},
+		{`{"pass":"v1.1"}`, "S12 Title (v1.1)"},
+		{`{}`, "S12 Title"},
+	} {
+		app := summaryApp(t, daemon.ProjectStatus{Name: "p", Path: "/projects/p"}, `{"next":{"id":"S12","title":"Title","fields":`+tc.fields+`}}`, `[]`)
+		code, out, errs := runCLI(app, "status", "--summary")
+		if code != ExitOK || !strings.HasSuffix(out, "Next\n  "+tc.want+"\n") {
+			t.Errorf("%d %s %s", code, out, errs)
+		}
+	}
+}
+
 func TestStatusSummaryDeferredCheckAfterApproval(t *testing.T) {
 	p := daemon.ProjectStatus{Name: "p", Path: "/projects/p", EngineRuns: []source.EngineRun{{ID: "r1", Item: "S1", State: runrec.StateCommitted, HumanChecks: []runrec.HumanCheck{{Text: "Done", State: runrec.CheckTicked}, {Text: "Inspect screen", State: runrec.CheckLater}}}}}
 	app := summaryApp(t, p, `{}`, `[]`)

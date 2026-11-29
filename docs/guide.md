@@ -406,7 +406,10 @@ y/n --split y/n` (with yes and no unless you override them, *proposed*, adj 189;
 the spec check holds a slice that is not ready) and turns the answer into the lineup for implementer,
 reviewer, gate, and an architect when the lineup has one (the matrix gives one on size L) (`docs/design.md:189-208`, `docs/design.md:485-488`,
 `internal/slicercli/write.go:108`). A matrix row for a vendor ork has no adapter
-for is skipped; ork runs `claude`, `codex` and `grok` (`docs/design.md:207-222`). Grok
+for is skipped; ork runs `claude`, `codex` and `grok` (`docs/design.md:207-222`)
+and the local launchers `claude-local`, `codex-local` and `grok-local` when an
+executable of that name is on PATH; a missing launcher is skipped with its name
+in the plan's note (`docs/design.md:2785-2789`). Grok
 runs read-only roles (reviewer, gate, architect, spec check) in plan mode and
 write roles (the implementer) under `--permission-mode dontAsk` with `--allow`
 rules (adj 373, S305, *proposed*): `Edit` becomes `search_replace`, `Write`
@@ -675,7 +678,8 @@ slept 1h03m)` (S235, *proposed*): how long the step has run, how long ago the
 role last sent output, and how long the machine slept meanwhile.
 *Proposed (S285):* under a run with a check row, it first prints `last check:
 CMD (ok|red, round N)`, the command of the newest check, so you can tell the
-round command from the full one. *Proposed (S240, adj 526):* the first line
+round command from the full one. *Proposed (S325):* the TUI run pane shows the
+same line, dim, under the stage bar and above the run tree. *Proposed (S240, adj 526):* the first line
 reads `NAME: needs you N, in progress M, active relays K`. A run's row starts
 with its `ork-` id, the `RUN` that `ork approve`, `ork answer`, `ork retry` and
 the other commands take; a row that starts with `relay` is slicer's, and its
@@ -805,6 +809,26 @@ suggested waves. For each item you want:
     ork wave start PROJECT ITEM... [--yes] [--well-specified y/n] [--split y/n]
     ork stop WAVE-ID
 
+    ork wave start PROJECT --next [--release-target T] [--wave N] [--yes]
+
+`--next` reads unfinished items from slicer and chooses the first release
+target in slicer's list order, then that target's lowest unfinished planned
+wave (adj 691-693). It keeps only that
+group's first engine-safe parallel set, bounded by the global cap (default 2)
+and any smaller project cap. `--release-target T` and `--wave N` override
+the choice and require `--next`. ork prints `suggested:` with the selected
+ids and `deferred:` with each remaining item's reason (`in flight` for an
+item already started). The `suggested:` line names only what slicer has: no
+wave number for pass-only data, and `no release target` for items without
+one; it ends in `none` when nothing is ready. Nothing ready starts
+nothing and exits 1. The selected ids follow the same plans, spec checks and
+confirmation as typed ids; `--next` takes only PROJECT, not a saved-wave name.
+Release target and planned wave come from slicer's current list, with `pass`
+as the fallback target. ork stores no copy. `ork status` shows them below
+each run's launched wave id; `status --summary` adds `(v1.2, wave 2)` to
+Next rows. The Waves screen shows a dim Target column when any visible item
+has a target, using `v1.2 w2` or just the target when no wave is set.
+
 **Save a wave and start it by name** (S215, *proposed*). A wave you start
 often can be saved under a name. ork keeps the name and the item ids of one
 project in `waves.json`, beside `projects.json`, and nothing in the project's
@@ -896,10 +920,20 @@ Runs start as slots free. The global cap is 2 and a project's cap is its
 `cap` setting. A run over a cap waits as `queued`
 (`docs/design.md:315-316,330-332`). One failed run does not stop the others.
 
-A paused run holds no slot, so other runs start while it waits for you. When
-you then answer or retry it and the project cap or the global cap leaves no
-room (S274, *proposed*), the command replies at once with `resume waits for a
-slot; it starts before queued runs`. The run stays `paused`, `ork status` shows
+A paused frontier-primary run holds no slot, so other runs start while it waits
+for you. A paused local-primary run (the first implementer row of its admitted
+plan is `claude-local`, `codex-local` or `grok-local`) keeps its one slot in the
+shared local pool of four through pauses, approval waits and cloud review and
+gate rounds, until it stops or commits. It takes no global or project slot
+(`docs/design.md:434-444`). Answering or retrying it reuses that reservation
+and does not wait for a slot (`docs/design.md:486`). The rest of this paragraph
+(the notice, the `ork status` line, the queued-ahead start and the refusal of a
+second answer) applies to frontier-primary runs only; a local-primary resume or
+approval reuses its held reservation (`docs/design.md:486`). When you then
+answer or retry a frontier-primary run and the project cap or the global cap
+leaves no room (S274, *proposed*), the command replies at once with `resume
+waits for a slot; it starts before queued runs`. The run stays `paused`, `ork
+status` shows
 `resume waits for a slot under project cap N; next: ork stop RUN` (or `under
 global cap N`), and it
 starts as soon as a slot frees, ahead of any queued run. An answer you file in
@@ -1056,7 +1090,9 @@ fixture, as plain text from the TUI test harnesses and without changing the
 tree. With no `-render-fixture` it writes the five default fixtures:
 `overview`, `roadmap`, `launch-confirm`, `approval-card` and
 `approval-render`. Add `-render-fixture NAME[,NAME...]` to write only the
-named ones. Add `-render-size WxH[,WxH...]` to write one more `NAME-WxH.txt`
+named ones; `waves-target` (the Waves release target column) and
+`pane-last-check` (S325, *proposed*; a run pane with its last check line) are
+not defaults and are written only when named. Add `-render-size WxH[,WxH...]` to write one more `NAME-WxH.txt`
 for each size. Add `-render-print` (and `-v`, so go test shows it) to print each
 file's text to stdout under a `## NAME-SIZE` header, with or without
 `-renders`. No file is written without `-renders`. A slice that changes a TUI

@@ -521,6 +521,24 @@ func TestDenialsText(t *testing.T) {
 	}
 }
 
+func TestEngineCheckText(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		check EngineCheck
+		want  string
+	}{
+		{"ok", EngineCheck{Round: 2, Command: "fast", OK: true}, "last check: fast (ok, round 2)"},
+		{"red", EngineCheck{Round: 2, Command: "fast", OK: false}, "last check: fast (red, round 2)"},
+		{"control", EngineCheck{Round: 3, Command: "full\x1b[31m", OK: true}, "last check: full (ok, round 3)"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := tc.check.Text(); got != tc.want {
+				t.Fatalf("Text() = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
 // The findings status lists are the findings the needs-you count includes.
 func TestOpenFindingsMatchesFindingNeeds(t *testing.T) {
 	f := []EngineFinding{

@@ -21,7 +21,10 @@ until an adj record decides it. Written 2026-11-07 at main `820945c`.
 - Keep reviewer and gate rows as they are, on the combined diff. Leave
   effort 2 out until the effort 1 pilot has data.
 - Today the cheap tier is Haiku only on this host: Codex does not start here
-  (S307) and local cannot be spawned yet (S301). Plan for that.
+  (S307). The local launchers have adapters since S301, but at S301's handoff
+  (slicer note 2026-11-09) the headless runs did not reach the server
+  (`claude-local` exit 1 ECONNREFUSED; `grok-local` exit 1, policy lock file;
+  `codex-local` not run), so no local role has completed in ork. Plan for that.
 
 ## What slivering means here
 
@@ -133,7 +136,9 @@ engine. The points that matter here:
 - Lineup: for each role ork takes the recommended row plus every
   alternative as an ordered fallback chain, skipping rows with no adapter
   (`internal/daemon/runs.go:407-451`). Adapters exist for Claude Code, Codex
-  and Grok only (`runs.go:354`), so r33 (Local) is skipped.
+  and Grok and for `claude-local`, `codex-local` and `grok-local`
+  (`internal/daemon/runs.go:572`, S301). r33 (Agent `claude-local`) is skipped
+  only when no `claude-local` executable is on PATH.
 - The gate runs the reviewer's chain (`runs.go:495`); the matrix gate rows
   (r23, r6, r18, r20) are not used by ork.
 - For S306 (effort 1, S) the implementer chain is r9 sol medium, then r26
@@ -150,7 +155,9 @@ engine. The points that matter here:
   (`runs.go:849-873`; adj 20). One Codex slot daemon-wide
   (`internal/daemon/vendors.go:17`). A run whose implementer is local takes
   a slot in a shared local pool of 4 and no global or project slot (adj 187,
-  192). No role defaults to local; an unreachable local endpoint falls back
+  192). The slot is reserved for the run's whole lifetime, through pauses,
+  approval waits and cloud review and gate rounds (`docs/design.md:434-444`).
+  No role defaults to local; an unreachable local endpoint falls back
   to the next cloud row (adj 181).
 - Checks: ork runs the project check and `slicer check` after each
   implementer round, before review. Out-of-Files changes produce an
@@ -162,15 +169,17 @@ engine. The points that matter here:
 
 | Tier | Rows | Runs in ork on this host today |
 |---|---|---|
-| local | r33 qwen3.8-27b (candidate; Agent "Local (vLLM)") | no: no adapter; launchers are `~/.bashrc` functions (S301 Implement); S303, S304 open |
+| local | r33 qwen3.8-27b (Agent `claude-local`; fallback only, size S and well specified) | adapter yes (S301); needs the launcher on PATH; the S301 headless runs did not reach the server (2026-11-09); S303, S304 open |
 | cheap | r8, r4 haiku xhigh; r27 to r30 terra medium or high | haiku yes; terra no (Codex fails to start, S307 Environment; S258 ledger step 2) |
 | mid | r26 terra high, r32 terra xhigh (whole slice) | no (Codex) |
 | strong | r3 sonnet high; r9 sol medium; r12, r15 sol high | sonnet yes; sol no (Codex) |
 | review | r22 Grok, r5 opus medium; r17, r19 opus high | yes |
 
 - There is no opus or fable implementer row.
-- r33's Agent value ("Local (vLLM)") is not one of the launcher names that
-  adj 188 decided (`claude-local`, `codex-local`, `grok-local`).
+- r33's Agent value is `claude-local`, one of the launcher names adj 188
+  decided (`claude-local`, `codex-local`, `grok-local`). The matrix has no
+  `codex-local` or `grok-local` implementer row, and r35 and r36 are
+  `claude-local` trial rows (rule u12).
 - The owner put sol first for every whole slice, terra after it (slicer
   s445 note, 2026-11-03). That is quality first, the opposite of cheap first.
 - `.scratch/local-eval/report.md` does not exist at the time of writing.
@@ -348,7 +357,8 @@ later cleanup.
   sol to terra (F4). A quality ladder must be ordered by strength.
 - **Weak trigger.** Effort is a filer's estimate, not separability (F3). Use
   it to rule slices out, not in.
-- **Host limits.** Codex and local do not run here (F5). A ladder whose cheap
+- **Host limits.** Codex does not run here and no local role has completed in
+  ork (F5). A ladder whose cheap
   rungs cannot start falls to the strong rung and saves nothing.
 - **Caps.** N parts multiply vendor sessions inside one slot (S61). A strong
   lead with local parts is not covered by adj 192.

@@ -96,6 +96,8 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
   ork wave start [--project P] NAME [the flags below]
                               start the saved wave NAME; a member that is done,
                               retired or gone from slicer is skipped and named
+  ork wave start P --next [--release-target T] [--wave N] [the flags below]
+                              suggest the next planned wave within the cap
   ork wave start P ITEM... [--yes] [--well-specified y/n] [--split y/n]
                               [--spec-check off]
                               [--questions | --answer ITEM:KEY=LABEL ...]

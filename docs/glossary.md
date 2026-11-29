@@ -184,9 +184,17 @@ one chain in the parent's worktree and branch (`ork run PARENT --slivers`,
 one landing of the parent's branch after the last sliver. A lone sliver is
 one record with no chain id.
 
-**Wave.** A set of items that can run in parallel, from dependencies and
-`Files` paths. Printed by `slicer plan-parallel` (s376, done
-2026-10-18). Owner: slicer.
+**Release target.** The release an item aims for, stored by slicer as
+`release_target`. `pass` is its deprecated alias. ork reads the target on
+each use and falls back to `pass` when no release target is set. Owner: slicer.
+
+**Planned wave.** The owner's numbered stage inside a release target,
+stored by slicer as `wave`. It does not guarantee parallel execution.
+Owner: slicer.
+
+**Parallel set.** A set of items that can run in parallel, computed from
+dependencies and `Files` paths. Printed as `waves` by `slicer plan-parallel`
+(s376). It is separate from a planned wave. Owner: slicer.
 
 **Handoff.** Moving a started slice to review (`slicer handoff`). One of the
 two finish policies (`implement_finish`: `done` or `handoff`). Owner: slicer.
@@ -234,9 +242,12 @@ implement, checks, review, fix round, architect (when its lineup has an
 entry), gate, awaiting approval, commit. See
 [design.md](design.md).
 
-**Wave.** In ork, a set of items from one project that the owner launched
-together (`wave.scope`). It is suggested from slicer's wave
-(`wave.selection`), and its items run under the caps (`wave.limits`).
+**Wave.** In ork, a **launched wave** is a set of items from one project
+that the owner launched together (`wave.scope`), with a fresh `wave-` id.
+Its suggestion comes from slicer's parallel sets (`wave.selection`).
+`ork wave start PROJECT --next` narrows those sets to the lowest unfinished
+planned wave of the first release target and applies the cap (adj 691-693).
+Its items run under the caps (`wave.limits`).
 *Proposed (S215):* a **named wave** is a set of items of one project that the
 owner saved under a name (`ork wave define`) in `waves.json`, and starts by name
 (`ork wave start NAME`). It holds only the name and the item ids; status is

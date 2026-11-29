@@ -1623,6 +1623,12 @@ one slice that touches `internal/engine`, `internal/daemon` or `cmd`. It reads
 Reasons that do not fit beside the title appear on the following lines, dim
 and indented to the title column.
 Long titles shorten to keep the tick, id and Shares columns visible.
+
+When any visible item has a release target, a dim Target column appears
+left of Shares. It reads `v1.2 w2` for a release target and planned wave,
+or just `v1.2` without a wave. Items without a target have a blank cell.
+Metadata comes from slicer's current list; `pass` is the fallback target.
+
 The cursor bar spans the row's full width, including its Lineup continuation
 lines. The single hint line stays above the status line while the body
 scrolls; no body footer repeats the keys. A dim cell stays dim across all its columns.
@@ -1630,7 +1636,19 @@ scrolls; no body footer repeats the keys. A dim cell stays dim across all its co
 S60 provides the CLI: `ork wave suggest PROJECT` prints the ordered waves
 from `slicer plan-parallel`, including reasons, with a second engine slice of
 a wave moved into a wave of its own as `(engine: A)` (*proposed*, S218; the
-JSON carries the same reason). `ork wave start PROJECT
+JSON carries the same reason). These are parallel sets, separate from the
+owner's planned wave inside a release target. `ork wave start PROJECT --next`
+selects the first release target in slicer's list order and that target's
+lowest unfinished planned wave. `--release-target T` and `--wave N` override
+the choice and require `--next`. ork keeps the first engine-safe parallel set
+within the effective cap, prints `suggested:` and `deferred:` lines (the
+suggestion names no wave for pass-only data and ends in `none` when nothing
+is ready; a started item is deferred as `in flight`), then follows
+the usual plan, spec-check and confirmation flow. Nothing ready starts
+nothing and exits 1. Status run rows show `release target: v1.2, planned wave 2`
+after ork's launched `wave:` id; `--summary` Next rows use `(v1.2, wave 2)`.
+The planned wave is slicer's label; the launched wave has ork's `wave-` id.
+`ork wave start PROJECT
 ITEM...` takes the chosen item ids (`wave.start-input`), plans each item,
 runs the spec check and asks its open questions (S116; see design.md, Wave
 lifecycle), then asks for confirmation. Every item plans as well specified =
@@ -1670,18 +1688,18 @@ errors show their code and message verbatim, including per-item launch errors.
 
 ```
 Suggested (slicer plan-parallel)
-         Items                 Shares  Lineup (* edited)
--- Wave 2 --------------------------------------------------- 2 items
-  [x] A  Alpha                         impl*: claude custom-model high
-                                              +2 fallbacks
-                                       rev:   claude opus medium
-                                       gate:  claude opus medium
-  [x] B  Beta                          impl:  claude sonnet high
-                                       rev:   claude opus medium
-                                       gate:  claude opus medium
--- Wave 4 ---------------------------------------------------- 1 item
-  [ ] C  Gamma                 <A
--- Unplaced -------------------------------------------------- 1 item
+         Items           Target   Shares  Lineup (* edited)
+-- Wave 2 ------------------------------------------------------- 2 items
+  [x] A  Alpha           v1.2 w2          impl*: claude custom-model high
+                                                 +2 fallbacks
+                                          rev:   claude opus medium
+                                          gate:  claude opus medium
+  [x] B  Beta            v1.2 w2          impl:  claude sonnet high
+                                          rev:   claude opus medium
+                                          gate:  claude opus medium
+-- Wave 4 -------------------------------------------------------- 1 item
+  [ ] C  Gamma           v1.3     <A
+-- Unplaced ------------------------------------------------------ 1 item
   [ ] D  Delta (no files listed)
   ! A and B both touch shared.go
   ! A and B both touch second.go
@@ -2680,6 +2698,19 @@ starts empty. A source-less started-elsewhere run has no sparkline, but still
 gets a bar from its steps. UTF-8 locales use `▁▂▃▄▅▆▇█`; other locales use
 `._-=+#`. Locale precedence is LC_ALL, LC_CTYPE, LANG. This changes only
 sparkline glyphs; the bar is always ASCII and existing check/cross glyphs stay.
+
+*Proposed (S325, adj 696, `ui.run-pane-last-check-line`):* the pane of an
+engine run whose newest check row exists adds one dim line after the board
+lines (the bar, the pipeline, last heard and the activity line) and above the
+run tree: `last check: CMD (ok|red, round N)`. It is the line `ork status`
+prints, from the same formatter (`source.EngineCheck.Text`), so a reader can tell
+the round command from the full command and the landing re-check. A line
+wider than the pane is cut in the command, with `...`, so ` (ok|red, round N)`
+stays at its end; a pane too narrow to hold that beside a command clips the
+whole line instead. Terminal controls in the command are taken out.
+A run with no check row and a ledger-only run have no such line; Overview rows
+do not show it. The pane shows it in every state of an engine run, so a stopped
+or ended run still names the last command that ran.
 
 A separate 250 ms frame timer advances the bar and tree animation while the
 Overview has a Running-section or live ledger row, or a live run pane is open.

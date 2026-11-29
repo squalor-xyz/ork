@@ -530,7 +530,10 @@ type ItemNoteResult struct {
 // WaveSuggestParams names the project whose plan-parallel waves are read.
 // Proposed wire field.
 type WaveSuggestParams struct {
-	Project string `json:"project"`
+	Project       string `json:"project"`
+	Next          bool   `json:"next,omitempty"`
+	ReleaseTarget string `json:"release_target,omitempty"`
+	Wave          int    `json:"wave,omitempty"`
 }
 
 // WaveOverlapParams names the project and the items whose shared paths are

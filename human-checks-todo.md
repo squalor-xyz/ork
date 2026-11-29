@@ -395,3 +395,16 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S321 (run ork-20261129-172233-51fb6515, 2026-11-29)
 
 - [ ] In the Waves screen with a project that has a slice item with no spec, tick it and an item with a spec, then press l. The no-spec item's row should read no slice spec; run slicer promote ID, never waits on 0 spec questions. The confirmation should end ID: no slice spec; run slicer promote ID.
+
+## S325 (run ork-20261129-172237-02afc5a1, 2026-11-29)
+
+- [ ] Run ork with an engine run that has finished a check, open its run pane with enter at 80x24, and look at the pane. You should see one dim line last check: COMMAND (ok, round N) or (red, round N), where it sits as you chose, with the command the same as ork status prints for that run.
+
+## S323 (run ork-20261129-172309-2bd7b523, 2026-11-29)
+
+- [ ] Read docs/guide.md near "Runs start as slots free". It should say a local-primary run keeps its pool slot through pauses and that only frontier-primary runs get the resume waits for a slot notice. Read the F5 table and line 24 of docs/slivering.md. They should say adapters exist but that no headless run had reached the server at S301's handoff.
+
+## S286 (run ork-20261129-172232-31c0b332, 2026-11-29)
+
+- [ ] [AFTER LAND] On a project whose slicer items carry release_target and wave, run ork wave start PROJECT --next. You should see the lowest unfinished wave of the first release target, only its items that fit one parallel set and the cap, a deferred: line for the rest, and the usual Start this wave? question.
+- [ ] [AFTER LAND] Open the Waves tab and run ork status on that project. You should see a dim Target column (v1.2 w2) on the Waves screen and a release target: v1.2, planned wave 2 line under each run. A project with only pass data shows the pass as the target and no wave.
