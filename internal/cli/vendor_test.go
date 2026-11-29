@@ -23,12 +23,62 @@ func TestLocalVendorCommandsAcceptLauncherNames(t *testing.T) {
 	}
 }
 
+// vendorNothingOut is what `ork vendor` prints with no vendor out: the end time
+// of a mark is learned only when a role of that vendor fails (adj 705).
+// It is wrapped so no line is wider than 80 columns, and the command stays whole
+// on one line.
+const vendorNothingOut = "no vendor is out\n" +
+	"a vendor's end time is learned when one of its roles fails;\n" +
+	"`ork vendor out NAME --until TIME` sets it\n"
+
+func TestVendorListNothingOut(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep"})
+	for _, args := range [][]string{{"vendor"}, {"vendor", "list"}} {
+		code, stdout, stderr := run(t, w.app, args...)
+		if code != 0 || stdout != vendorNothingOut {
+			t.Fatalf("%v: exit %d\nstdout: %q\nstderr: %q", args, code, stdout, stderr)
+		}
+	}
+}
+
+func TestVendorListSaysTheEndTimeIsLearnedOnFailure(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep"})
+	code, stdout, stderr := run(t, w.app, "vendor")
+	lines := strings.Split(strings.TrimSuffix(stdout, "\n"), "\n")
+	if code != 0 || len(lines) != 3 || lines[0] != "no vendor is out" {
+		t.Fatalf("exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
+	}
+	for _, line := range lines {
+		if len(line) > 80 {
+			t.Errorf("line is %d columns, want at most 80: %q", len(line), line)
+		}
+	}
+	if !strings.Contains(lines[1], "end time is learned when one of its roles fails") {
+		t.Errorf("the second line lacks the end-time sentence: %q", lines[1])
+	}
+	if !strings.Contains(lines[2], "`ork vendor out NAME --until TIME`") {
+		t.Errorf("the command is not whole on the third line: %q", lines[2])
+	}
+	// --json is unchanged: the same object, no text.
+	code, stdout, _ = run(t, w.app, "vendor", "--json")
+	var listed daemon.VendorsResult
+	mustJSON(t, stdout, &listed)
+	if code != 0 || len(listed.VendorsOut) != 0 || strings.Contains(stdout, "learned") {
+		t.Errorf("list --json: exit %d: %s", code, stdout)
+	}
+	// With a vendor out, the line is not printed.
+	run(t, w.app, "vendor", "out", "codex", "--reason", "usage limit")
+	if code, stdout, _ = run(t, w.app, "vendor"); code != 0 || strings.Contains(stdout, "learned") || strings.Contains(stdout, "no vendor is out") {
+		t.Errorf("with a vendor out: exit %d: %q", code, stdout)
+	}
+}
+
 func TestVendorCommandListsMarksAndClears(t *testing.T) {
 	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep"})
 
 	for _, args := range [][]string{{"vendor"}, {"vendor", "list"}} {
 		code, stdout, stderr := run(t, w.app, args...)
-		if code != 0 || stdout != "no vendor is out\n" {
+		if code != 0 || stdout != vendorNothingOut {
 			t.Fatalf("%v: exit %d\nstdout: %q\nstderr: %q", args, code, stdout, stderr)
 		}
 	}

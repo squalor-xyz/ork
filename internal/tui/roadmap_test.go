@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/squalor-xyz/ork/internal/daemon"
+	"reflect"
 	"regexp"
 	"strings"
 	"testing"
@@ -874,6 +875,72 @@ func TestRoadmapItemPaneScrollsByLinePageAndEnds(t *testing.T) {
 			t.Fatalf("%s moved a short pane to %d", k, h.m.itemPane.offset)
 		}
 	}
+}
+
+// hangWrap keeps the hang width for the lines after the first, also across a
+// newline: every later paragraph wraps at rest columns (S190 note 3).
+func TestHangWrapKeepsTheHangWidthAcrossANewline(t *testing.T) {
+	want := []string{"one two", "three", "four", "five six", "seven", "eight"}
+	for name, text := range map[string]string{
+		"lf":   "one two three four\nfive six seven eight",
+		"crlf": "one two three four\r\nfive six seven eight",
+		"cr":   "one two three four\rfive six seven eight",
+	} {
+		if got := hangWrap(text, 12, 8); !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: hangWrap = %q, want %q", name, got, want)
+		}
+	}
+	for _, line := range hangWrap("one two three four\nfive six seven eight", 12, 8)[1:] {
+		if w := lipgloss.Width(line); w > 8 {
+			t.Errorf("line %q is %d columns, want at most 8", line, w)
+		}
+	}
+}
+
+// The stored offset of a Roadmap pane is clamped when the content or the window
+// changes, before any draw; the draw keeps its own clamp (adj 710,
+// ui.pane-offset-clamp, S190 note 2).
+func TestRoadmapPaneOffsetClampsOnLoadAndResize(t *testing.T) {
+	// drawn is the offset the draw leaves; it is the last top line.
+	drawn := func(h *harness) int {
+		plainView(h.m)
+		return h.m.itemPane.offset
+	}
+	t.Run("a shorter item load", func(t *testing.T) {
+		h := openLongItemPane(t)
+		pane := h.m.itemPane
+		h.deliver(press("G"))
+		h.view()
+		bottom := pane.offset
+		if bottom == 0 {
+			t.Fatal("the long pane did not scroll")
+		}
+		short := longItemDetail()
+		short.Slice.Sections = short.Slice.Sections[:35]
+		h.m.Update(itemShowMsg{project: pane.project, id: pane.id, request: pane.request, detail: short})
+		stored := pane.offset
+		if stored >= bottom {
+			t.Errorf("the stored offset is %d after a shorter load, was %d: not clamped before the draw", stored, bottom)
+		}
+		if last := drawn(h); stored != last {
+			t.Errorf("the stored offset is %d, the draw leaves %d", stored, last)
+		}
+	})
+	t.Run("a taller window", func(t *testing.T) {
+		h := openLongItemPane(t)
+		pane := h.m.itemPane
+		h.deliver(press("G"))
+		h.view()
+		bottom := pane.offset
+		h.m.Update(tea.WindowSizeMsg{Width: 100, Height: 50})
+		stored := pane.offset
+		if stored >= bottom {
+			t.Errorf("the stored offset is %d after a taller window, was %d: not clamped before the draw", stored, bottom)
+		}
+		if last := drawn(h); stored != last {
+			t.Errorf("the stored offset is %d, the draw leaves %d", stored, last)
+		}
+	})
 }
 
 // The Roadmap item pane offers the page and line keys in its hint, and they go

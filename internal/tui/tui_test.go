@@ -2689,12 +2689,17 @@ func TestNavigationKeysTypeIntoFields(t *testing.T) {
 
 // The help lists the number, first, last, page and group keys on four lines
 // that fit the 44 column main area of a 64 column terminal uncut, and the page
-// keys appear once: one entry covers paging rows and scrolling a pane.
+// keys appear once: one entry covers paging rows and scrolling a pane. The
+// j/k line is longer and is checked at 80 columns.
 func TestHelpListsTheRowKeys(t *testing.T) {
 	h := newHarness(t, four...)
 	h.start()
+	wide := strings.Split(strings.Join(h.m.helpLines(80, 40), "\n"), "\n")
+	if !slices.Contains(wide, rowKeysHelp) {
+		t.Errorf("the help has no j/k line at 80 columns:\n%s", strings.Join(wide, "\n"))
+	}
 	help := strings.Split(strings.Join(h.m.helpLines(44, 40), "\n"), "\n")
-	for _, want := range []string{"1-9 jump to project; 0 Needs you", "j/k down/up row; g/G home/end first/last", "pgdown/pgup page rows or scroll a pane", "}/{ next/previous group, pass or wave"} {
+	for _, want := range []string{"1-9 jump to project; 0 Needs you", "pgdown/pgup page rows or scroll a pane", "}/{ next/previous group, pass or wave"} {
 		if !slices.Contains(help, want) {
 			t.Errorf("the help has no line %q:\n%s", want, strings.Join(help, "\n"))
 		}
@@ -2706,6 +2711,29 @@ func TestHelpListsTheRowKeys(t *testing.T) {
 		if strings.Contains(line, "(rows)") {
 			t.Errorf("the help still says (rows): %q", line)
 		}
+	}
+}
+
+// rowKeysHelp is the j/k and g/G help line. It is at most 72 columns, the main
+// area of a 100 column terminal, so the 100x30 help keeps its height (adj 715,
+// ui.help-row-keys-line).
+const rowKeysHelp = "j/k down/up row or pane line; g/G home/end: first/last, pane top/bottom"
+
+// The j/k and g/G help line says the keys also scroll a pane (S190 notes 1, 4),
+// and fits the 72 column main area of a 100 column terminal uncut.
+func TestHelpRowKeysNamePanes(t *testing.T) {
+	h := newHarness(t, four...)
+	h.start()
+	help := strings.Split(strings.Join(h.m.helpLines(80, 40), "\n"), "\n")
+	if !slices.Contains(help, rowKeysHelp) {
+		t.Errorf("the help has no line %q:\n%s", rowKeysHelp, strings.Join(help, "\n"))
+	}
+	if w := lipgloss.Width(rowKeysHelp); w > 72 {
+		t.Errorf("the line is %d columns, want at most 72", w)
+	}
+	narrow := strings.Split(strings.Join(h.m.helpLines(72, 40), "\n"), "\n")
+	if !slices.Contains(narrow, rowKeysHelp) {
+		t.Errorf("the help at 72 columns wraps the line:\n%s", strings.Join(narrow, "\n"))
 	}
 }
 

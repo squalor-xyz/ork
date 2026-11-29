@@ -115,6 +115,7 @@ func (m *Model) applySpecDraft(msg specDraftMsg) {
 			}
 		}
 	}
+	m.clampPaneOffset()
 }
 
 // approvable is "" when section i can be approved, else why not.

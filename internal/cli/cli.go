@@ -163,12 +163,15 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               it runs, --wait waits until it rests
   ork dismiss RUN             clear a stopped run from Needs you
   ork retry RUN [TEXT] [--wait] [--rounds N] [--accept-shape | --again]
-                              [--allow PATTERN ...]
+                              [--allow PATTERN ...] [--restart-chain]
                               retry a paused role or step, with an optional
                               note for the rerun; returns like answer;
                               a stopped run resumes from its worktree with
                               N more implementer rounds (default 2) and
-                              takes no TEXT; --allow grants a tool pattern
+                              takes no TEXT; --restart-chain restarts the
+                              role's vendor chain at its first row, skipping
+                              a vendor still out (a plain retry keeps the
+                              row it was on); --allow grants a tool pattern
                               to this run's implementer only, also while
                               other runs of the project run, and writes
                               no registry; after two shape pauses in a

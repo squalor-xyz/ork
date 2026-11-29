@@ -1459,6 +1459,53 @@ func setPaneWait(h *harness, wait string) {
 	h.m.apply(snapshotMsg{name: "ork", snap: s})
 }
 
+// A landing conflict reason names up to five files, a worktree and the fix. At
+// 80x24 the pane wraps it: no line is wider than the screen and no file name is
+// cut (S238 notes 2 and 5).
+func TestPaneFiveFileConflictReasonWrapsAt80x24(t *testing.T) {
+	h := paneHarness(t, "paused", "error")
+	files := []string{
+		"internal/engine/landmerge_conflict_one.go",
+		"internal/engine/landmerge_conflict_two_test.go",
+		"internal/daemon/runs_conflict_three.go",
+		"docs/design/conflict_four_notes_long_name.md",
+		"internal/tui/testdata/golden/conflict-five-80x24.txt",
+	}
+	const worktree = "/home/jon/code/squalor-xyz/ork/.worktrees/S252"
+	reason := "merging main into S252 stopped on conflicts in " + strings.Join(files, ", ") + " +2 more; resolve them in " +
+		worktree + " (no need to git add; a file resolved by deleting it needs git rm FILE), then retry; ork commits the merge"
+	setPaneWait(h, reason)
+	view := h.view80()
+	for _, line := range strings.Split(view, "\n") {
+		if w := lipgloss.Width(line); w > 80 {
+			t.Errorf("line is %d columns wide: %q", w, line)
+		}
+	}
+	for _, f := range files {
+		found := false
+		for _, line := range strings.Split(view, "\n") {
+			if strings.Contains(line, f) {
+				found = true
+			}
+		}
+		if !found {
+			t.Errorf("file name %s is not whole on one line:\n%s", f, view)
+		}
+	}
+	var pane []string
+	for _, line := range strings.Split(view, "\n") {
+		if _, right, ok := strings.Cut(line, "│"); ok {
+			pane = append(pane, strings.TrimSpace(right))
+		}
+	}
+	flat := strings.Join(strings.Fields(strings.Join(pane, " ")), " ")
+	for _, want := range []string{"+2 more", worktree, "git rm FILE", "then retry; ork commits the merge"} {
+		if !strings.Contains(flat, want) {
+			t.Errorf("the wrapped reason lacks %q:\n%s", want, view)
+		}
+	}
+}
+
 // restingLive takes an answer without changing the run's state, as when the
 // run resumes and pauses again between two snapshots.
 type restingLive struct{ *actionLive }

@@ -44,7 +44,9 @@ relay row is slicer's, and the commands refuse it. A wave id starts with wave-.
 - ork answer RUN TEXT: answer a run paused on a question. It returns once the
   run has resumed; --wait waits until the run rests again.
 - ork retry RUN [TEXT]: run the paused role or step again, with an optional
-  note. It returns like answer. It also resumes a stopped run.
+  note. It returns like answer. It also resumes a stopped run. A retry keeps the
+  vendor row the role was on; ork retry RUN --restart-chain restarts the role's
+  vendor chain at its first row, skipping a vendor still out.
 - ork fix RUN TEXT: send a fix note to a run at its approval card. It returns
   when the run rests again.
 - ork stop RUN: stop a run. ork dismiss RUN: clear a stopped run from Needs you.

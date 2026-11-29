@@ -44,7 +44,7 @@ func TestLandMergeDriverPause(t *testing.T) {
 			rec := requireConflictPause(t, env)
 			want := conflictReason("main", rec.Branch, env.W, rec.ID, []string{tc.path})
 			if tc.clause {
-				want += "; slicer merge drivers are not configured in this clone; run slicer setup-git and the lines it prints, then git -C " + ShellWord(env.W) + " merge --abort and ork retry " + rec.ID
+				want += "; slicer merge drivers are not configured in this clone; run slicer setup-git and the lines it prints, then git -C " + ShellWord(env.W) + " merge --abort and retry"
 			}
 			if rec.Reason != want {
 				t.Errorf("pause reason = %q; want %q", rec.Reason, want)
@@ -203,7 +203,7 @@ func wantTrackingPause(rec runrec.Record, path string) string {
 		"; slicer tracking files: both sides changed them; inspect branch with git -C " + ShellWord(rec.Worktree) +
 		" show " + ShellWord(":2:"+path) + "; inspect base with git -C " + ShellWord(rec.Worktree) +
 		" show " + ShellWord(":3:"+path) + "; keep both changes and remove the markers in " + rec.Worktree +
-		" (no need to git add), then ork retry " + rec.ID + "; ork commits the merge"
+		" (no need to git add), then retry; ork commits the merge"
 }
 
 func TestLandTrackingOnlyConflictPauseNamesTheFix(t *testing.T) {
@@ -278,7 +278,7 @@ func wantMovedPause(rec runrec.Record) string {
 		"; slicer tracking files: both sides changed them; inspect branch with git -C " + ShellWord(rec.Worktree) +
 		" show " + ShellWord("HEAD:"+movedDonePath) + "; inspect base with git -C " + ShellWord(rec.Worktree) +
 		" show " + ShellWord(":3:"+movedOldPath) + "; keep both changes and remove the markers in " + rec.Worktree +
-		" (no need to git add), then ork retry " + rec.ID + "; ork commits the merge"
+		" (no need to git add), then retry; ork commits the merge"
 }
 
 func pathOnMain(env *landEnv, path string) bool {
@@ -505,7 +505,7 @@ func TestLandConflictPauseIsOneLineAndNamesFilesWorktreeAndRetry(t *testing.T) {
 			t.Errorf("reason names %s beyond the fifth: %q", n, rec.Reason)
 		}
 	}
-	for _, want := range []string{"+2 more", env.W, "ork retry " + rec.ID, "no need to git add"} {
+	for _, want := range []string{"+2 more", env.W, "then retry; ork commits the merge", "no need to git add"} {
 		if !strings.Contains(rec.Reason, want) {
 			t.Errorf("reason lacks %q: %q", want, rec.Reason)
 		}
@@ -523,6 +523,33 @@ func TestConflictReasonNamesEveryFileUpToFive(t *testing.T) {
 	got = conflictReason("main", "S04", "/w", "run-1", []string{"a", "b", "c", "d", "e", "f"})
 	if !strings.Contains(got, "+1 more") || strings.Contains(got, "f,") {
 		t.Errorf("six files: %q", got)
+	}
+}
+
+func TestLandConflictReasonNamesRetryOnce(t *testing.T) {
+	files := []string{"a.txt", "b.txt"}
+	reasons := map[string]string{
+		"conflictReason":         conflictReason("main", "S04", "/w", "run-1", files),
+		"trackingConflictReason": trackingConflictReason("main", "S04", "/w", "run-1", files),
+		"movedConflictReason":    movedConflictReason("main", "S04", "/w", "run-1", movedOldPath, movedDonePath),
+	}
+	for name, got := range reasons {
+		if !strings.Contains(got, "retry") {
+			t.Errorf("%s lacks retry: %q", name, got)
+		}
+		if strings.Contains(got, "ork retry") || strings.Contains(got, "run-1") {
+			t.Errorf("%s names the command or the run: %q", name, got)
+		}
+	}
+}
+
+func TestConflictReasonSaysHowToResolveADeletion(t *testing.T) {
+	got := conflictReason("main", "S04", "/w", "run-1", []string{"a.txt"})
+	if !strings.Contains(got, "a file resolved by deleting it needs git rm FILE") {
+		t.Errorf("reason does not say how to resolve a deletion: %q", got)
+	}
+	if strings.Contains(got, "\n") {
+		t.Errorf("reason has a newline: %q", got)
 	}
 }
 

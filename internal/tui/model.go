@@ -387,6 +387,7 @@ func (m *Model) Update(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 		return m, nil
 	case tea.WindowSizeMsg:
 		m.width, m.height = msg.Width, msg.Height
+		m.clampPaneOffset()
 	case frameMsg:
 		m.frameArmed = false
 		m.treeFrame = (m.treeFrame + 1) % 4
@@ -436,6 +437,7 @@ func (m *Model) Update(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 			m.projects[m.active].reg.Name == msg.project {
 			pane.pending = false
 			pane.detail, pane.err = msg.detail, msg.err
+			m.clampPaneOffset()
 		}
 	case matrixMsg:
 		if pane := m.itemPane; pane != nil && m.matrixPaneOpen() && m.active >= 0 &&
@@ -443,6 +445,7 @@ func (m *Model) Update(msg tea.Msg) (model tea.Model, cmd tea.Cmd) {
 			m.projects[m.active].reg.Name == msg.project {
 			pane.pending, pane.reloading = false, false
 			pane.matrix, pane.err = msg.result, msg.err
+			m.clampPaneOffset()
 		}
 	case matrixEditMsg:
 		return m, m.applyMatrixEdit(msg)

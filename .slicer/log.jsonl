@@ -7875,3 +7875,10 @@
 {"when": "2026-11-29T19:34:38Z", "item": "S252", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-11-29T19:34:39Z", "item": "S252", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-11-29T19:34:39Z", "item": "S252", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T19:36:33Z", "item": "S252", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-29T19:49:49Z", "item": "S252", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-29T20:27:02Z", "item": "S252", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T21:28:58Z", "item": "S252", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-29T21:36:32Z", "item": "S252", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S252):", "by": "Jon Robbins"}
+{"when": "2026-11-29T21:36:33Z", "item": "S252", "action": "note", "from": "", "to": "", "note": "The two owner findings are fixed: `ork vendor` with none out", "by": "Jon Robbins"}
+{"when": "2026-11-29T21:36:33Z", "item": "S252", "action": "status", "from": "started", "to": "done", "note": "The two owner findings are fixed: `ork vendor` with none out prints its second sentence on two lines (all at most 80 columns, the command whole on one line), and the j/k and g/G help line names home/end again in 71 columns; the full suite, vet, gofmt, slicer check and adj lint are clean.", "by": "Jon Robbins"}

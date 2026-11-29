@@ -380,7 +380,7 @@ func (a *App) ownerCommand(ctx context.Context, o *output, command string, args 
 	fs.BoolVar(&o.json, "json", o.json, "print JSON")
 	// answer and retry return once the run has resumed; --wait waits until it
 	// rests again, as the TUI's calls do (S237, *proposed*).
-	var wait, acceptShape, again, laterChecks bool
+	var wait, acceptShape, again, laterChecks, restartChain bool
 	var rounds int
 	var allows stringList
 	// approve --later-checks marks every open human check later, then approves
@@ -392,6 +392,7 @@ func (a *App) ownerCommand(ctx context.Context, o *output, command string, args 
 		fs.IntVar(&rounds, "rounds", 0, "grant additional implementer rounds (default 2 at a rounds pause or a resume)")
 		fs.BoolVar(&acceptShape, "accept-shape", false, "keep a refused report's owner findings that have no options (S298, proposed)")
 		fs.BoolVar(&again, "again", false, "run the role once more after a repeated shape pause (S298, proposed)")
+		fs.BoolVar(&restartChain, "restart-chain", false, "restart the role's vendor chain at its first row (adj 706)")
 		fs.Var(&allows, "allow", "PATTERN grants a tool pattern to this run's implementer; repeat to grant several (S346, proposed)")
 	}
 	if command == "answer" || command == "retry" {
@@ -453,7 +454,7 @@ func (a *App) ownerCommand(ctx context.Context, o *output, command string, args 
 		}
 		return printWaveApprove(o, result)
 	}
-	p := daemon.RunAction{Run: pos[0], Rounds: rounds, AcceptShape: acceptShape, Again: again, Allow: allows, NoWait: (command == "answer" || command == "retry") && !wait, WaitQueued: (command == "answer" || command == "retry") && wait}
+	p := daemon.RunAction{Run: pos[0], Rounds: rounds, AcceptShape: acceptShape, Again: again, Allow: allows, NoWait: (command == "answer" || command == "retry") && !wait, WaitQueued: (command == "answer" || command == "retry") && wait, RestartChain: restartChain}
 	if command == "file" {
 		n, err := strconv.Atoi(pos[1])
 		if err != nil || n < 1 {

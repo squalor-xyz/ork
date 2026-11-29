@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -221,6 +222,63 @@ func cappedShapeDaemon(t *testing.T, report string, calls *int) *Daemon {
 		t.Fatal(err)
 	}
 	return d
+}
+
+// adj 706 (retry.vendor-after-fallback): a retry with RestartChain that waits
+// for a slot keeps the flag in its resume request, and the flag reaches the
+// engine's retry when the slot frees: the chain restarts after the roles the
+// record holds. A plain retry leaves the chain where it was.
+func TestRetryRestartChainWaitsForASlotAndKeepsTheFlag(t *testing.T) {
+	for _, restart := range []bool{true, false} {
+		t.Run(fmt.Sprintf("restart=%t", restart), func(t *testing.T) {
+			w := newWaveRig(t, 0, 1)
+			_, err := w.store.Create(runrec.Record{ID: "s1", Project: "p", Item: "S1", State: runrec.StatePaused, Pending: errorPause(),
+				Worktree: filepath.Join(w.p.Path, ".worktrees", "S1"),
+				Lineup: map[string][]runrec.LineupEntry{
+					engine.RoleImplementer: {{Vendor: "codex", Model: "sol"}, {Vendor: "claude", Model: "sonnet"}},
+					engine.RoleReviewer:    {{Vendor: "claude", Model: "opus"}}},
+				Roles: []runrec.RoleRecord{
+					{Role: engine.RoleImplementer, Round: 1, Vendor: "codex", Model: "sol", Exit: string(engine.ExitRateLimited)},
+					{Role: engine.RoleImplementer, Round: 1, Vendor: "claude", Model: "sonnet", Exit: string(engine.ExitOK)},
+				}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := w.d.recoverRuns(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			w.start(t, "S2") // the paused run holds no slot, so S2 starts
+			w.expectStart(t, "S2")
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			reply, err := w.d.ownerRunReply(ctx, MethodRunRetry, RunAction{Run: "s1", RestartChain: restart, NoWait: true})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if reply.Resume == nil || reply.Resume.RestartChain != restart {
+				t.Fatalf("reply resume %+v, want restart_chain %t", reply.Resume, restart)
+			}
+			if got := w.record(t, "s1"); got.Resume == nil || got.Resume.RestartChain != restart {
+				t.Fatalf("stored resume %+v, want restart_chain %t", got.Resume, restart)
+			}
+			if b, _ := json.Marshal(reply.Resume); strings.Contains(string(b), "restart_chain") != restart {
+				t.Errorf("resume JSON %s, restart_chain present should be %t", b, restart)
+			}
+			if got := w.record(t, "s1"); got.ChainFrom != 0 {
+				t.Fatalf("the chain restarted before the slot freed: ChainFrom %d", got.ChainFrom)
+			}
+			w.free <- struct{}{} // S2 ends
+			w.expectStart(t, "S1")
+			want := 0
+			if restart {
+				want = 2
+			}
+			waitFor(t, "retry applied", func() bool { return w.record(t, "s1").Resume == nil })
+			if got := w.record(t, "s1"); got.ChainFrom != want {
+				t.Errorf("ChainFrom %d after the retry, want %d", got.ChainFrom, want)
+			}
+		})
+	}
 }
 
 func TestRunRetryCarriesAcceptShape(t *testing.T) {

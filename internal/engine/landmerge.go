@@ -180,7 +180,7 @@ func (e *Engine) settleMerge(ctx context.Context, rec runrec.Record, base string
 		for _, f := range files {
 			if strings.HasPrefix(f, ".slicer/") {
 				if missing, err := MissingMergeDrivers(ctx, W, e.d.gitBin()); err == nil && len(missing) > 0 {
-					note += "; slicer merge drivers are not configured in this clone; run slicer setup-git and the lines it prints, then git -C " + ShellWord(W) + " merge --abort and ork retry " + rec.ID
+					note += "; slicer merge drivers are not configured in this clone; run slicer setup-git and the lines it prints, then git -C " + ShellWord(W) + " merge --abort and retry"
 				}
 				break
 			}
@@ -195,15 +195,15 @@ func (e *Engine) settleMerge(ctx context.Context, rec runrec.Record, base string
 
 // trackingConflictReason leaves both sides for the owner to merge. Git's
 // stage 2 is the slice branch and stage 3 is the base being merged into it.
-func trackingConflictReason(base, branch, worktree, runID string, files []string) string {
+func trackingConflictReason(base, branch, worktree, _ string, files []string) string {
 	names, more := conflictNames(files)
 	var commands []string
 	for _, f := range names {
 		commands = append(commands, "inspect branch with git -C "+ShellWord(worktree)+" show "+ShellWord(":2:"+f),
 			"inspect base with git -C "+ShellWord(worktree)+" show "+ShellWord(":3:"+f))
 	}
-	return fmt.Sprintf("merging %s into %s stopped on conflicts in %s%s; slicer tracking files: both sides changed them; %s; keep both changes and remove the markers in %s (no need to git add), then ork retry %s; ork commits the merge",
-		base, branch, strings.Join(names, ", "), more, strings.Join(commands, "; "), worktree, runID)
+	return fmt.Sprintf("merging %s into %s stopped on conflicts in %s%s; slicer tracking files: both sides changed them; %s; keep both changes and remove the markers in %s (no need to git add), then retry; ork commits the merge",
+		base, branch, strings.Join(names, ", "), more, strings.Join(commands, "; "), worktree)
 }
 
 // deletedByUs reports whether git marks path unmerged as deleted by the slice
@@ -284,17 +284,17 @@ func (e *Engine) mergeMovedSliceJSON(ctx context.Context, rec runrec.Record, bas
 // movedConflictReason is trackingConflictReason for the branch's done/ copy of
 // the item's slice JSON: the branch's text is in HEAD, the base's edit of the
 // old path is git's stage 3.
-func movedConflictReason(base, branch, worktree, runID, oldJSON, doneJSON string) string {
-	return fmt.Sprintf("merging %s into %s stopped on conflicts in %s; slicer tracking files: both sides changed them; inspect branch with git -C %s show %s; inspect base with git -C %s show %s; keep both changes and remove the markers in %s (no need to git add), then ork retry %s; ork commits the merge",
-		base, branch, doneJSON, ShellWord(worktree), ShellWord("HEAD:"+doneJSON), ShellWord(worktree), ShellWord(":3:"+oldJSON), worktree, runID)
+func movedConflictReason(base, branch, worktree, _, oldJSON, doneJSON string) string {
+	return fmt.Sprintf("merging %s into %s stopped on conflicts in %s; slicer tracking files: both sides changed them; inspect branch with git -C %s show %s; inspect base with git -C %s show %s; keep both changes and remove the markers in %s (no need to git add), then retry; ork commits the merge",
+		base, branch, doneJSON, ShellWord(worktree), ShellWord("HEAD:"+doneJSON), ShellWord(worktree), ShellWord(":3:"+oldJSON), worktree)
 }
 
 // conflictReason is the one line a paused landing shows: the files (at most
 // five, then "+N more"), the worktree and how to go on.
-func conflictReason(base, branch, worktree, runID string, files []string) string {
+func conflictReason(base, branch, worktree, _ string, files []string) string {
 	names, more := conflictNames(files)
-	return fmt.Sprintf("merging %s into %s stopped on conflicts in %s%s; resolve them in %s (no need to git add), then ork retry %s; ork commits the merge",
-		base, branch, strings.Join(names, ", "), more, worktree, runID)
+	return fmt.Sprintf("merging %s into %s stopped on conflicts in %s%s; resolve them in %s (no need to git add; a file resolved by deleting it needs git rm FILE), then retry; ork commits the merge",
+		base, branch, strings.Join(names, ", "), more, worktree)
 }
 
 func conflictNames(files []string) ([]string, string) {

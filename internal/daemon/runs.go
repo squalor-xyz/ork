@@ -90,6 +90,9 @@ type RunAction struct {
 	Allow      []string `json:"allow,omitempty"`
 	NoWait     bool     `json:"no_wait,omitempty"`     // proposed, run.answer and run.retry: return once the action is applied and the run has left its pause (S237)
 	WaitQueued bool     `json:"wait_queued,omitempty"` // CLI answer/retry --wait also waits for a stored resume (adj 511)
+	// run.retry --restart-chain (adj 706): restart the role's vendor chain at its
+	// first row, whatever the pause kind.
+	RestartChain bool `json:"restart_chain,omitempty"`
 	// S316 (*proposed*; adj 233, 234): run.check with All marks every open check
 	// later (State must be "later"); run.approve with LaterChecks does the same
 	// and then approves.
@@ -2217,7 +2220,7 @@ func (d *Daemon) startResumesLocked(f *registry.File) {
 			continue
 		}
 		req := w.rec.Resume
-		d.launchRun(w.r, d.resumeJob(w.r, req.Method, RunAction{Run: w.rec.ID, Text: req.Text, Rounds: req.Rounds, AcceptShape: req.AcceptShape, Again: req.Again, Allow: req.Allow, Adj: req.Adj, By: req.By}, nil))
+		d.launchRun(w.r, d.resumeJob(w.r, req.Method, RunAction{Run: w.rec.ID, Text: req.Text, Rounds: req.Rounds, AcceptShape: req.AcceptShape, Again: req.Again, Allow: req.Allow, RestartChain: req.RestartChain, Adj: req.Adj, By: req.By}, nil))
 	}
 }
 
@@ -2309,7 +2312,7 @@ func (d *Daemon) resumeJob(r *managedRun, method string, p RunAction, message *s
 		}
 	}
 	return func(ctx context.Context) error {
-		return r.engine.RetryWith(ctx, engine.RetryOptions{Note: p.Text, Rounds: p.Rounds, AcceptShape: p.AcceptShape, Again: p.Again, Allow: p.Allow})
+		return r.engine.RetryWith(ctx, engine.RetryOptions{Note: p.Text, Rounds: p.Rounds, AcceptShape: p.AcceptShape, Again: p.Again, Allow: p.Allow, RestartChain: p.RestartChain})
 	}
 }
 
@@ -2529,7 +2532,7 @@ func (d *Daemon) ownerRunReply(ctx context.Context, method string, p RunAction) 
 			return RunReply{}, fmt.Errorf("run %s waits for an answer; use ork answer %s TEXT or ork stop %s", p.Run, p.Run, p.Run)
 		}
 		fn = d.resumeJob(r, method, p, nil)
-		resume = &runrec.ResumeRequest{Method: runrec.ResumeRetry, Text: p.Text, Rounds: p.Rounds, AcceptShape: p.AcceptShape, Again: p.Again, Allow: p.Allow}
+		resume = &runrec.ResumeRequest{Method: runrec.ResumeRetry, Text: p.Text, Rounds: p.Rounds, AcceptShape: p.AcceptShape, Again: p.Again, Allow: p.Allow, RestartChain: p.RestartChain}
 	case MethodRunApprove:
 		fn = r.engine.Approve
 		if p.LaterChecks {

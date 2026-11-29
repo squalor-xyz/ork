@@ -4,7 +4,7 @@
 [90m1[m slicer                 3*│tab next view; shift+tab previous view
 [90m2[m adjudicate             1 │] next project or entry; [ previous project or entry
 [90m3[m DataBall                 │1-9 jump to project; 0 Needs you
-[90m4[m agents                   │j/k down/up row; g/G home/end first/last
+[90m4[m agents                   │j/k down/up row or pane line; g/G home/end: first/last, pane top/bottom
                            │pgdown/pgup page rows or scroll a pane
                            │ctrl+d/u scroll a pane half a page; ctrl+u clears a field
                            │}/{ next/previous group, pass or wave; E expand or collapse all

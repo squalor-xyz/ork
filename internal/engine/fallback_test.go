@@ -1264,6 +1264,59 @@ func TestRetrySamePauseKeepsTheStickyRow(t *testing.T) {
 	}
 }
 
+// stickyRowPause is TestRetrySamePauseKeepsTheStickyRow's setup: codex is out
+// in round one, and a refused report pauses round 2 on row 1 (claude). The
+// report is fixed after it, and the clock has not moved.
+func stickyRowPause(t *testing.T) (*harness, *Engine, *vendorClock) {
+	t.Helper()
+	h, clock := chainResetHarness(t, RoleImplementer)
+	var broken atomic.Bool
+	broken.Store(true)
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleImplementer && req.Round == 2 && broken.Load() {
+			res := defaultResult(req)
+			res.Report = "Done.\n" + ownerNone
+			return res, nil
+		}
+		return codexOutInRoundOne(req, n)
+	}
+	h.checks.outputs = redRounds("red", 12)
+	e := h.start()
+	rec := requireState(t, e, runrec.StatePaused)
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingShape || rec.Pending.Round != 2 || currentEntry(rec, RoleImplementer) != 1 {
+		t.Fatalf("pause: %+v row %d, want a shape pause in round 2 on row 1", rec.Pending, currentEntry(rec, RoleImplementer))
+	}
+	broken.Store(false)
+	h.checks.reset(CheckOutput{OK: true, Output: "ok\n"})
+	return h, e, clock
+}
+
+func TestRetryRestartChainRestartsTheChainInsideARound(t *testing.T) {
+	h, e, clock := stickyRowPause(t)
+	// Codex is back, so a chain restart picks it again (adj 706).
+	clock.Advance(VendorOutFor)
+	before := len(h.runner.requests())
+	if err := e.RetryWith(context.Background(), RetryOptions{RestartChain: true}); err != nil {
+		t.Fatal(err)
+	}
+	next := h.runner.requests()[before]
+	if next.Role != RoleImplementer || next.Round != 2 || next.Vendor != "codex" {
+		t.Fatalf("next request %s round %d on %s, want implementer round 2 on codex (row 0)", next.Role, next.Round, next.Vendor)
+	}
+}
+
+func TestRetryRestartChainSkipsAVendorStillOut(t *testing.T) {
+	h, e, _ := stickyRowPause(t)
+	before := len(h.runner.requests())
+	if err := e.RetryWith(context.Background(), RetryOptions{RestartChain: true}); err != nil {
+		t.Fatal(err)
+	}
+	next := h.runner.requests()[before]
+	if next.Role != RoleImplementer || next.Round != 2 || next.Vendor != "claude" {
+		t.Fatalf("next request %s round %d on %s, want implementer round 2 on claude (codex is still out)", next.Role, next.Round, next.Vendor)
+	}
+}
+
 func TestCurrentEntryWalksOnlyTheRecordsFromChainFrom(t *testing.T) {
 	entries := []runrec.LineupEntry{{Vendor: "codex", Model: "sol", Effort: "high"}, {Vendor: "claude", Model: "sonnet", Effort: "medium"}}
 	rec := func(from int) runrec.Record {

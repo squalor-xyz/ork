@@ -98,8 +98,8 @@ func (m *Model) openMatrix() tea.Cmd {
 
 // scrollRoadmapPane moves the item pane or the matrix pane by a line (j, k), a
 // page (pgdown, pgup) or to an end (g, G), as the Waves item pane does; ctrl+d
-// and ctrl+u are scrollHalf's. The draw clamps an offset past the end
-// (scrollItemPane).
+// and ctrl+u are scrollHalf's. A load or a resize clamps an offset past the end
+// (clampPaneOffset) and the draw does too (scrollItemPane).
 func (m *Model) scrollRoadmapPane(msg tea.KeyPressMsg) {
 	pane := m.itemPane
 	if m.specDraft != nil {
@@ -157,6 +157,20 @@ func (m *Model) openItem() tea.Cmd {
 	}
 }
 
+// clampPaneOffset clamps the stored offset of the open Roadmap pane (item,
+// matrix or spec draft) to the lines it has at the current width and height. It
+// runs when the pane's content loads and when the window changes, so the offset
+// does not stay past the end until the next draw (adj 710). The draw keeps its
+// own clamp (scrollItemPane). It lays the pane out as the draw does and drops the
+// lines.
+func (m *Model) clampPaneOffset() {
+	if m.view != roadmapView || m.itemPane == nil || m.active < 0 || !m.projects[m.active].loaded {
+		return
+	}
+	w, _, sideW := m.layoutSize()
+	m.roadmap(max(w-sideW, 1))
+}
+
 // scrollItemPane keeps the heading of the item pane and shows the rest from
 // the pane's offset, as the Waves item pane does. It notes how many lines the
 // scrolling part has for ctrl+d and ctrl+u (S152).
@@ -174,14 +188,20 @@ func (m *Model) scrollItemPane(pane *itemPane, out *overviewView, head int) {
 
 // hangWrap wraps text with its first line at first columns and the lines that
 // follow at rest columns, which leaves room for the hang the caller adds under
-// the first line. The words break as wrapText breaks them.
+// the first line. The words break as wrapText breaks them. A newline starts a
+// paragraph: the first wraps as above and every later one at rest columns.
 func hangWrap(text string, first, rest int) []string {
-	lines := wrapText(text, first)
-	if len(lines) < 2 || strings.Contains(text, "\n") {
-		return lines
+	text = strings.NewReplacer("\r\n", "\n", "\r", "\n").Replace(text)
+	head, tail, more := strings.Cut(text, "\n")
+	lines := wrapText(head, first)
+	if len(lines) >= 2 {
+		remainder := strings.TrimLeft(strings.TrimPrefix(head, lines[0]), " ")
+		lines = append(lines[:1:1], wrapText(remainder, rest)...)
 	}
-	remainder := strings.TrimLeft(strings.TrimPrefix(text, lines[0]), " ")
-	return append(lines[:1:1], wrapText(remainder, rest)...)
+	if more {
+		lines = append(lines, wrapText(tail, rest)...)
+	}
+	return lines
 }
 
 // matrixLines draws the role matrix pane's body: ork's section first, with the

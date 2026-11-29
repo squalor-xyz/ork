@@ -652,7 +652,10 @@ TIME (S299, *proposed*), and `ork vendor back NAME` clears it. TIME is `HH:MM`
 date and time with a zone such as `2026-11-04T07:12:00+01:00`. It must be in
 the future. When the end is not the day the mark began, the footer and the list
 show the day too (`codex out until 4 Nov 07:12`), and the year when that
-differs. The list also shows the day of a start that is not today.
+differs. The list also shows the day of a start that is not today. `ork vendor`
+shows no vendor out until a role of that vendor fails, because ork learns the
+end time only then (adj 705). With none out it says so and names `ork vendor
+out NAME --until TIME`, which sets the end before a failure.
 
 Marks you set are kept in the state directory, so a daemon restart or an idle
 exit does not lose them. A mark whose end passed while the daemon was down is
@@ -1151,7 +1154,9 @@ id. For a single run use `a` or `ork approve RUN` as before.
 *Proposed (S238):* if the merge has a conflict, ork merges the `CHANGELOG.md`
 entries itself and pauses the run on any other file, with a one-line message
 that names the files and the worktree. Resolve them in the worktree (no need
-to `git add`), then run `ork retry RUN`: ork stages the files, commits the
+to `git add`; a file you resolve by deleting it needs `git rm FILE`), then run
+`ork retry RUN` (the message says "then retry"; `ork status` shows `next: ork
+retry RUN` once, and `t` in the TUI retries): ork stages the files, commits the
 merge, renders, re-checks and lands. No role takes part. If the re-check is
 red, the slice gets one implementer fix round and comes back for a new
 approval; `ork status` then says the approval is a repeat. A second red
@@ -1192,7 +1197,7 @@ Set it with `ork projects set NAME --bell on|off` (*proposed*, S224).
 | A run is stopped | Read the reason in the pane. Fix the cause and continue, or clear it with `ork dismiss RUN`. *Proposed (S296):* `ork retry RUN [--rounds N]` resumes a stopped run that has no commit and whose worktree is intact: it grants N more implementer rounds (2 by default), reloads the project's settings, begins a new ledger run and resets the gate FAIL count. It re-enters the checks (a green check goes on to review) when the stopped run's last pause held a red check or no feedback; it starts an implementer fix round that carries the findings (the gate's, the reviewer's, the architect's or the owner's) when the pause held those (*proposed*, S349); and it starts implementer round 1 when no implementer round has run. A dismissed run can be resumed too, which clears the dismissal. `ork status` and `ork show RUN` name the command (`ork retry RUN [--rounds N] or ork dismiss RUN`), and name none for a run that a newer run of the item has superseded. `ork retry` gets past the project and global caps, like every owner action. `ork run` or `ork wave start` on the same item resumes the newest stopped run by itself when its worktree is exactly what the last implementer round left; it joins the new run's wave and keeps the stopped run's lineup, budgets and stop-after (the message says so). Otherwise it starts a new run at implementer round 1 in the same worktree and prints why. A dismissed run is not resumed that way. With no free slot the start is refused, naming the stopped run: resume it with `ork retry RUN`, or `ork dismiss RUN` to start a new run. A committed run that stopped while landing (`land blocked: ...`) is different (adj 458, adj 459): `ork retry RUN` merges the base branch again, re-runs the landing checks and lands when they are green. A red re-check gets one implementer fix round, then stops with `land blocked` again if it is still red. `ork retry RUN --rounds N` is refused, because that landing gets one fix round. A committed run that stopped in any other state, or whose worktree or branch is gone, is refused with a line that says why. `ork run` and `ork wave start` do not resume a committed run stopped in land |
 | A run is paused with a reason like `implementer round 1 hung: no output for 30m` | ork killed a role that sent nothing for 30 minutes. Time the machine slept does not count, so a wake alone does not cause this (S235, *proposed*). Read the reason in the pane, then retry with `t` or `ork retry RUN`: the same role runs again and is told that the earlier process was lost. ork does not retry for you |
 | A relay that ork did not start shows `!!` and `stale` | Open its pane and press `x`. It ends the ledger run as stopped (`internal/tui/pane.go:413-416`, `internal/tui/ledgerend.go:21`), but only when the run is stale and no unfinished ork run owns it (`internal/daemon/runs.go:2515-2531`). `ork stop RUN` does not take such a run: it names ork runs and waves, and the daemon answers `no run` for a ledger id (`internal/daemon/runs.go:1624-1635`) |
-| Codex is out of credits or at a limit | Nothing is needed: ork marks it out for 60 minutes and starts new rounds on the next row of another vendor. Check with `ork vendor`. To keep it out longer, `ork vendor out codex` holds until you run `back` (it survives a daemon restart), and `ork vendor out codex --until 07:12` holds until then. `ork vendor back codex` ends the mark early, for example after you add credits. A run that waits for the one Codex slot is not stuck: it starts when the other Codex role ends |
+| Codex is out of credits or at a limit | Nothing is needed: ork marks it out for 60 minutes and starts new rounds on the next row of another vendor. Check with `ork vendor`. To keep it out longer, `ork vendor out codex` holds until you run `back` (it survives a daemon restart), and `ork vendor out codex --until 07:12` holds until then. `ork vendor back codex` ends the mark early, for example after you add credits. A run that waits for the one Codex slot is not stuck: it starts when the other Codex role ends. A retry keeps the row a run fell back to, so a run on Claude stays there after Codex is back; `ork retry RUN --restart-chain` (adj 706) restarts its chain at the first row instead, skipping a vendor that is still out |
 | You want to stop work | `x` on a row or `ork stop RUN`; `ork stop WAVE-ID` for a wave |
 | Status or the TUI status line says `rebuild pending: waiting for N roles` (*proposed*, S431) | The project has `ork projects set NAME --auto-rebuild on`, a landing left the daemon behind main, and the daemon is draining: it starts no new role, lets the N running roles finish and kills none, then builds and restarts itself. A run that reaches its next role waits with `waiting for daemon rebuild`. Nothing is needed. After the restart each held run is paused as interrupted: `t` or `ork retry RUN` starts its role on the new build. While the drain runs `ork daemon stop` is refused, because the held runs still count as active work; `ork daemon stop --force` ends the drain but also cancels any role that runs |
 | Status says `daemon not rebuilt: build failed (exit 1)` with output lines (*proposed*, S431) | The build command of a project with `--auto-rebuild on` failed, the built file was not an executable, or the build left the daemon's own executable at its old revision (the message names the file: the build command must write the file the daemon runs from). The old daemon keeps running, the hold is released and held runs went on with the old build. Fix the build, then land the next change: the daemon tries again only when main moves. Or run `ork daemon restart --rebuild` by hand when no role runs. `ork projects set NAME --auto-rebuild off` returns to the manual restart |
@@ -1279,7 +1284,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork approve RUN [--later-checks]
     ork approve WAVE-ID
     ork retry RUN [TEXT] [--wait] [--rounds N] [--accept-shape | --again]
-              [--allow PATTERN ...]
+              [--allow PATTERN ...] [--restart-chain]
     ork stop RUN|WAVE
     ork dismiss RUN
     ork file RUN N

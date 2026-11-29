@@ -4,7 +4,8 @@
 [2m1[m slicer         3*│tab next view; shift+tab previous view
 [2m2[m adjudicate     1 │] next project or entry; [ previous project or entry
 [2m3[m DataBall         │1-9 jump to project; 0 Needs you
-[2m4[m agents           │j/k down/up row; g/G home/end first/last
+[2m4[m agents           │j/k down/up row or pane line;
+                   │  g/G home/end: first/last, pane top/bottom
                    │pgdown/pgup page rows or scroll a pane
                    │ctrl+d/u scroll a pane half a page; ctrl+u clears a field
                    │}/{ next/previous group, pass or wave
@@ -17,8 +18,7 @@
                    │space tick item and plan it (Waves);
                    │  e edit lineup (Waves, launch)
                    │l launch a ready slice (Roadmap) or wave (Waves)
-                   │a approve; F fix round; x stop; t retry; v view renders
-                   │[2m  +12 more lines[m
+                   │[2m  +13 more lines[m
                    │[2m────────────────────────────────────────────────────────────[m
                    │ up/down pgup/pgdown [2mscroll[m; ? or esc [2mclose help[m; q [2mquit[m
                    │ 4 projects | refreshed 16:42:07 | pending 1

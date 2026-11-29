@@ -1208,15 +1208,19 @@ slice.
      changelog step it commits the merge as `Merge BASE into BRANCH` when no
      unmerged file is left. Otherwise it pauses the run (`paused`, pending
      kind `error`, state `land`) with a one-line reason that names up to five
-     files and `+N more`, the worktree and `ork retry RUN`; `ork retry`
-     and `t` work. The files are the owner's, as the relay contract says
+     files and `+N more`, the worktree and "then retry; ork commits the
+     merge". The reason does not name the command or the run: `ork status`
+     and `ork show` add `next: ork retry RUN` (S252). The generic reason also
+     says that a file resolved by deleting it needs `git rm FILE`, since a
+     deleted but still unmerged file stays unmerged. `ork retry` and `t`
+     work. The files are the owner's, as the relay contract says
      (`slicer ai relay`, Land). When every remaining conflict is under this
      project's `.slicer/slices/` (including its repository prefix for a
      project in a subdirectory), the reason names them as slicer tracking
      files changed on both sides (S289, adj 292). It gives shell-quoted
      `git -C WORKTREE show :2:FILE` (branch) and `:3:FILE` (base) commands
      for each named file, says to keep both changes and remove the markers,
-     then `ork retry RUN`; no `git add` is needed. Mixed conflicts retain
+     then retry; no `git add` is needed. Mixed conflicts retain
      the generic reason. ork does not pick a side.
      *Proposed (S334, adj 303 and 304):* when the only unmerged path is the
      item's own `.slicer/slices/ID.json`, deleted by the branch (git's stage 2
@@ -1241,8 +1245,8 @@ slice.
      config,
      the reason adds: "slicer merge drivers are not configured in this clone;
      run slicer setup-git and the lines it prints, then git -C WORKTREE merge
-     --abort and ork retry RUN" (S328, adj 288). WORKTREE is the shell-quoted
-     worktree path and RUN is the run ID.
+     --abort and retry" (S328, adj 288; S252). WORKTREE is the shell-quoted
+     worktree path.
      The check is advisory and does not block starting runs.
      No role resolves them: roles do not commit
      (`git.commit`) and the default implementer allowlist has no `git add` or
@@ -2782,6 +2786,17 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   is still out is skipped, so the chain starts at the first row whose vendor is
   back. Session resume is unchanged (same vendor and model), and a brief for
   the first row has no earlier-rows note.
+
+  *Proposed (S252; adj 706, `retry.vendor-after-fallback`):* `ork retry RUN
+  --restart-chain` restarts the chain at the first row at any retry, whatever
+  the pause kind (including a retry that waits for a slot, which keeps the flag
+  as `restart_chain` in its stored `resume`, and one that asks a queued owner
+  question first). The S169 out marks still apply: a vendor that is still out
+  is skipped. A plain retry is unchanged, so a run that fell back to Claude
+  stays there after Codex is back unless the owner adds the flag. A stopped
+  run and a `rounds` pause already restart the chain, so the flag changes
+  nothing there.
+
   Daemon runs copy the reviewer's lineup into the gate. An equal copy or an
   empty gate lineup follows the reviewer: with no gate records, it starts on
   the reviewer's current row. Existing gate records determine its own sticky
@@ -2864,7 +2879,12 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
     with `--until TIME` (S299, *proposed*). Owner marks are written to
     `vendors-out.json` in the state directory (docs/state.md, Vendor memory)
     and loaded when the daemon starts, so a restart or an idle exit keeps
-    them; exit marks are memory only. ork reads no reset time from a vendor's
+    them; exit marks are memory only. `ork vendor` shows no vendor out until a
+    role of that vendor fails, because the end time is learned only then; with
+    none out it says so and names `ork vendor out NAME --until TIME`, which
+    sets the end before a failure (S252; adj 705,
+    `vendor.out-until-before-failure`). `--json` is unchanged. ork reads no
+    reset time from a vendor's
     message: a real captured message with one must exist as a test fixture
     first. A second exit mark renews the exit text and the expiry and keeps the
     first time; an exit mark does not change an owner mark, with or without an

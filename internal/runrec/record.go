@@ -301,10 +301,13 @@ type ResumeRequest struct {
 	Again       bool `json:"again,omitempty"`
 	// Allow is ork retry --allow (S346, *proposed*; adj 479): patterns for the
 	// run's implementer, stored in Record.Grants when the retry starts.
-	Allow []string  `json:"allow,omitempty"`
-	Adj   bool      `json:"adj,omitempty"`
-	By    string    `json:"by,omitempty"`
-	At    time.Time `json:"at"`
+	Allow []string `json:"allow,omitempty"`
+	// RestartChain is ork retry --restart-chain (adj 706): the retry restarts the
+	// role's vendor chain at its first row.
+	RestartChain bool      `json:"restart_chain,omitempty"`
+	Adj          bool      `json:"adj,omitempty"`
+	By           string    `json:"by,omitempty"`
+	At           time.Time `json:"at"`
 }
 
 // Feedback names the file that holds what the next implementer round must

@@ -685,7 +685,9 @@ count takes `pending` from a lower one and the displaced role keeps its own in
 not an automatic retry, and status does not label that row "shape retry". An
 accepted gate round opens a new ledger gate step and closes it with the
 report's verdict. A waiting resume
-(`resume`) carries the same two flags as `accept_shape` and `again`. Older
+(`resume`) carries the same two flags as `accept_shape` and `again`, and
+`restart_chain` (omitted when false; S252, *proposed*; adj 706) for
+`ork retry RUN --restart-chain`. Older
 records without these fields load; an older ork rejects them (strict keys).
 The proposed optional `queued_questions[]` (S135) keeps sibling owner questions
 as pending objects while `pending` stays single. Answering the current question
@@ -741,7 +743,8 @@ with `cleaned_at` because `Store.Open` uses strict keys.
 The optional `resume` (S274, *proposed*; adj 177) is an answer or retry of a
 paused run that waits for a slot under the project cap or the global cap:
 `method` (`answer` or `retry`), `text`, `rounds`, `allow` (S346, *proposed*; the
-patterns of `ork retry --allow`), `adj`, `by` and `at`. An answer
+patterns of `ork retry --allow`), `restart_chain` (S252, *proposed*), `adj`, `by`
+and `at`. An answer
 that is filed in adj is filed when it is asked for, so `adj` is then false and
 the start does not file it again. The run
 stays `paused` and holds no slot. A freed slot starts it, oldest `at` first and
@@ -904,7 +907,9 @@ The vendor chain of every role is derived from the role records from that
 index on, so a retry that starts a fresh round restarts each role at its first
 lineup row (decisions 214, 215, 216). A retry at a `rounds` pause and the
 resume of a stopped run set it to the number of role records, in the same
-update that advances `round`. No other retry sets it. The older records stay.
+update that advances `round`. `ork retry RUN --restart-chain` (S252, *proposed*;
+adj 706) sets it at any other retry too. No other retry sets it. The older
+records stay.
 The version stays 1; an older ork refuses a `run.json` with `chain_from`
 because `Store.Open` uses strict keys.
 

@@ -14465,10 +14465,39 @@
       "id": "S252",
       "title": "S238 and S190 later notes: pause reason wording, pane clamp, vendor-out timing, retry keeps vendor",
       "short_title": "S238 and S190 later notes: pause reason wording, pane clamp, vendor-out timing, retry keeps vendor",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "591cf9d4-ed69-4ef9-99dc-d55c642c31d9",
+          "kind": "",
+          "text": "**2026-11-29** — Human checks at approval (S252):\n- later: Run ork in an 80x24 terminal with a run paused on a five-file landing conflict. The pane shows the reason wrapped, with no cut file name, and the reason does not name ork retry. It says to use git rm FILE for a file resolved by deleting it. ork status shows ork retry RUN once, on the next: line.\n- later: Press ? on the Roadmap with an item pane open. The j/k and g/G line says it moves a pane line and goes to the pane top or bottom.\n- later: With no vendor out, ork vendor prints \"no vendor is out\" and one line that says the end time is learned on a failure and that ork vendor out NAME --until TIME sets it.",
+          "created_at": "2026-11-29T21:36:32Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "f2d2f0c3-e490-431a-b863-342b31f453f1",
+          "kind": "",
+          "text": "**2026-11-29** — The two owner findings are fixed: `ork vendor` with none out prints its second sentence on two lines (all at most 80 columns, the command whole on one line), and the j/k and g/G help line names home/end again in 71 columns; the full suite, vet, gofmt, slicer check and adj lint are clean.",
+          "created_at": "2026-11-29T21:36:32Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -14486,7 +14515,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -153,7 +153,7 @@ func newKeyMap() keyMap {
 		NextView:    key.NewBinding(key.WithKeys("tab"), key.WithHelp("tab", "next view")),
 		PrevView:    key.NewBinding(key.WithKeys("shift+tab"), key.WithHelp("shift+tab", "previous view")),
 		Jump:        key.NewBinding(key.WithKeys("0", "1", "2", "3", "4", "5", "6", "7", "8", "9"), key.WithHelp("1-9", "jump to project; 0 Needs you")),
-		RowNext:     key.NewBinding(key.WithKeys("down", "j"), key.WithHelp("j/k", "down/up row; g/G home/end first/last")),
+		RowNext:     key.NewBinding(key.WithKeys("down", "j"), key.WithHelp("j/k", "down/up row or pane line; g/G home/end: first/last, pane top/bottom")),
 		RowPrev:     key.NewBinding(key.WithKeys("up", "k"), key.WithHelp("up/k", "previous row")),
 		First:       key.NewBinding(key.WithKeys("g", "home"), key.WithHelp("g/home", "first row")),
 		Last:        key.NewBinding(key.WithKeys("G", "shift+g", "end"), key.WithHelp("G/end", "last row")),

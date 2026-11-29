@@ -724,7 +724,7 @@ func (e *Engine) SetResume(req runrec.ResumeRequest) error {
 	defer e.mu.Unlock()
 	rec := e.run.Snapshot()
 	if req.Method == runrec.ResumeRetry {
-		o := RetryOptions{Rounds: req.Rounds, AcceptShape: req.AcceptShape, Again: req.Again, Allow: req.Allow}
+		o := RetryOptions{Rounds: req.Rounds, AcceptShape: req.AcceptShape, Again: req.Again, Allow: req.Allow, RestartChain: req.RestartChain}
 		if _, err := retryGrant(rec, []int{req.Rounds}, o); err != nil {
 			return err
 		}
@@ -782,6 +782,10 @@ type RetryOptions struct {
 	// adj 479). They are kept in the record's Grants; the registry is not
 	// written.
 	Allow []string
+	// RestartChain restarts the role's vendor chain at its first row on this
+	// retry, whatever the pause kind (adj 706, retry.vendor-after-fallback).
+	// Vendors still out are skipped as usual. A plain retry keeps the sticky row.
+	RestartChain bool
 }
 
 // checkAllow refuses a grant before anything changes (S346): a bad pattern, or
@@ -854,6 +858,11 @@ func (e *Engine) RetryWith(ctx context.Context, o RetryOptions) error {
 			r.Round++
 			// A fresh round restarts the vendor chain at the first entry (S255,
 			// *proposed*; adj 244). Vendors still out are skipped as usual.
+			r.ChainFrom = len(r.Roles)
+		}
+		// ork retry --restart-chain restarts the chain at any pause kind
+		// (adj 706). The S169 out marks still apply when the row is chosen.
+		if o.RestartChain {
 			r.ChainFrom = len(r.Roles)
 		}
 	}
