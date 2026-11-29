@@ -1,0 +1,39 @@
+{
+  "id": "S253",
+  "title": "S213 later notes: guard that the changelog section and tag message reach release-notes.md; gate stale after fixes",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "S213 gate: no test requires the cat changelog-section.md line that feeds release-notes.md (.github/workflows/release.yml:120), so dropping it would pass every guard. Wave 6 friction: a resumed gate session re-reports a fixed state as open; the gate ran in plan mode and could not write its report; the Sonnet implementer sandbox denies rm and a script run in its own worktree.",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

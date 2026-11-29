@@ -7852,3 +7852,6 @@
 {"when": "2026-11-29T18:29:44Z", "item": "S676", "action": "add", "from": "", "to": "open", "note": "let the pane-last-check render fixture take a long-command variant so the clip behaviour shows at 80x24"}
 {"when": "2026-11-29T18:29:45Z", "item": "S676", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-29T18:30:24Z", "item": "S192", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T18:46:56Z", "item": "S234", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T18:46:57Z", "item": "S252", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T18:46:57Z", "item": "S253", "action": "promote", "from": "", "to": "", "note": ""}
