@@ -8096,3 +8096,7 @@
 {"when": "2026-11-29T23:13:35Z", "item": "S675", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-11-29T23:13:35Z", "item": "S675", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-11-29T23:13:35Z", "item": "S675", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T23:22:44Z", "item": "S699", "action": "add", "from": "", "to": "open", "note": "for a new Bash glob grant, have Base overlays or the brief list the binary's dangerous flags that the glob's `*` admits (for cp: -t, -l, -s, --target-directory) so the residual-risk check is mechanical"}
+{"when": "2026-11-29T23:22:44Z", "item": "S699", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-29T23:24:31Z", "item": "S700", "action": "add", "from": "", "to": "open", "note": "say in the brief that the -renders directory must already exist, or have the test create it"}
+{"when": "2026-11-29T23:24:32Z", "item": "S700", "action": "promote", "from": "", "to": "", "note": ""}

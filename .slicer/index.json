@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 700,
+  "next_id": 701,
   "preamble": "",
   "passes": [
     {
@@ -37231,6 +37231,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-23273ef1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S700",
+      "title": "say in the brief that the -renders directory must already exist, or have the test create it",
+      "short_title": "say in the brief that the -renders directory must already exist, or have the test create it",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S673",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-c02c6fc7",
         "pass": "v1.2",
         "group": "",
         "reason": "",
