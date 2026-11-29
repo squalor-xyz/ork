@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 684,
+  "next_id": 685,
   "preamble": "",
   "passes": [
     {
@@ -36513,6 +36513,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S684",
+      "title": "adj: let a worktree role read records decided on main after the worktree branched",
+      "short_title": "adj: let a worktree role read records decided on main after the worktree branched",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S252",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-adj-98497062",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

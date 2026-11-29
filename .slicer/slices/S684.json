@@ -1,0 +1,39 @@
+{
+  "id": "S684",
+  "title": "adj: let a worktree role read records decided on main after the worktree branched",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on adj in ork run ork-20261129-193630-b98a276e, project ork, item S252:\n\nlet a worktree role read records decided on main after the worktree branched\n\nEvidence: adj show 715 -> \"record not found: id 715\" while the brief cites adj 715 as decided"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
