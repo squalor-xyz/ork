@@ -645,6 +645,12 @@ backticked entry, because ork applies the entry's wording to the backticked
 command only; an entry whose text names a second command outside the
 backticks is flagged the same way.
 
+*Proposed (S666, `checks.dir-placeholder`, adj 724):* `go -C DIR test ...` in a
+Check line runs in the slice's worktree. Before it runs a line, ork replaces an
+unquoted `DIR` word, or a `DIR/` prefix, with the absolute worktree path. A word
+that only contains `DIR`, such as `DIRECT`, and a quoted `"DIR"` stay as
+written.
+
 ## 8. Watch it
 
 The Overview shows **Needs you** first, then **Running**, then recent and

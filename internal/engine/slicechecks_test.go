@@ -857,3 +857,65 @@ func TestSliceChecksRecordUnsupportedPipelines(t *testing.T) {
 		t.Errorf("unsupported pipeline ran: trace stat = %v", err)
 	}
 }
+
+// runSliceCheckRows runs the slice checks of body and returns the slice rows.
+func runSliceCheckRows(t *testing.T, h *harness) (*Engine, []runrec.CheckRecord) {
+	t.Helper()
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, paused, err := e.runSliceChecks(context.Background(), e.Snapshot(), runrec.StateGate, "slice-checks", false); err != nil || paused {
+		t.Fatalf("runSliceChecks: paused=%v err=%v", paused, err)
+	}
+	return e, sliceCheckRows(e)
+}
+
+// S666 (adj 724): an unquoted DIR word in a Check line is the worktree.
+func TestSliceChecksSubstituteDIRInPlainCommand(t *testing.T) {
+	h := sliceChecksHarness(t, "- `go -C DIR test ./pkg`")
+	e, rows := runSliceCheckRows(t, h)
+	if len(rows) != 1 {
+		t.Fatalf("got %d rows, want 1: %+v", len(rows), rows)
+	}
+	row := rows[0]
+	if want := "go -C " + h.W + " test ./pkg"; row.Command != want || !row.OK || row.NotRun != "" {
+		t.Errorf("row = %+v, want command %q, OK and no NotRun", row, want)
+	}
+	b, err := os.ReadFile(filepath.Join(e.run.Dir(), row.Log))
+	if want := "-C " + h.W + " test ./pkg"; err != nil || !strings.Contains(string(b), want) {
+		t.Errorf("log = %q, %v; want it to hold %q", b, err, want)
+	}
+}
+
+func TestSliceChecksSubstituteDIRInChain(t *testing.T) {
+	h := sliceChecksHarness(t, "- `go -C DIR vet ./pkg && gofmt -l DIR/internal`")
+	_, rows := runSliceCheckRows(t, h)
+	want := []string{"go -C " + h.W + " vet ./pkg", "gofmt -l " + h.W + "/internal"}
+	if len(rows) != len(want) {
+		t.Fatalf("got %d rows, want %d: %+v", len(rows), len(want), rows)
+	}
+	for i, row := range rows {
+		if row.Command != want[i] || !row.OK || row.NotRun != "" {
+			t.Errorf("row %d = %+v, want command %q and OK", i, row, want[i])
+		}
+	}
+}
+
+func TestSliceChecksKeepDIRInsideWordsAndQuotes(t *testing.T) {
+	commands := []string{`go test -run DIRECT ./pkg`, `go test -run "DIR" ./pkg`, `gofmt -l DIRS`}
+	var body string
+	for _, command := range commands {
+		body += "- `" + command + "`\n"
+	}
+	h := sliceChecksHarness(t, body)
+	_, rows := runSliceCheckRows(t, h)
+	if len(rows) != len(commands) {
+		t.Fatalf("got %d rows, want %d: %+v", len(rows), len(commands), rows)
+	}
+	for i, row := range rows {
+		if row.Command != commands[i] || strings.Contains(row.Command, h.W) {
+			t.Errorf("row %d command = %q, want %q unchanged", i, row.Command, commands[i])
+		}
+	}
+}

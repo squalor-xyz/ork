@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-696 items · — 36 · done 481 · retired 179
+696 items · — 35 · done 482 · retired 179
 
 ## v1.3
 
@@ -425,7 +425,7 @@ v1.2
 | 368 | [S663](slices/S663.md) | flag a strings.Index on a heading in a brief test when the prompt text also contains that heading |  | - |  | discovered from S660 | — |
 | 369 | [S664](slices/S664.md) | set GIT_CEILING_DIRECTORIES or document TMPDIR placement for tests that rely on a non-repo temp dir |  | - |  | discovered from S647 | done |
 | 370 | [S665](slices/S665.md) | ui.md file-name rule conflicts with the CLI render file names now written straight into renders/ |  | 1 |  | discovered from S660 | done |
-| 371 | [S666](slices/S666.md) | substitute the absolute worktree path for DIR in Check lines before running them, so a spec placeholder does not fail a round |  | - |  | discovered from S648 | — |
+| 371 | [S666](slices/S666.md) | substitute the absolute worktree path for DIR in Check lines before running them, so a spec placeholder does not fail a round |  | - |  | discovered from S648 | done |
 | 372 | [S667](slices/S667.md) | UI pass: give every vendor's UI role write access to the renders directory, so S660's render commands work for codex, grok and claude-local | S | - |  |  | done |
 | 373 | [S668](slices/S668.md) | allow cp from the worktree into the reviewer temp dir so a reviewer can overlay a product file for a revert probe |  | - |  | discovered from S489 | — |
 | 374 | [S669](slices/S669.md) | Cover pipeline timeouts and a later stage that cannot start in `runSliceChecks` |  | 1 |  | discovered from S524 | — |

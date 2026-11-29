@@ -1976,6 +1976,16 @@ entries. Quoted literal arguments are supported; shell operators, expansions
 and paths outside the worktree are left as "not run by ork: orchestrator".
 Relative arguments are resolved against the worktree and cleaned before this
 containment check.
+
+*Proposed (S666, `checks.dir-placeholder`, adj 724):* before it parses a line,
+ork replaces an unquoted word that is exactly `DIR` with the absolute worktree
+path, and an unquoted word that starts with `DIR/` with the path followed by
+the rest of the word. A word ends at whitespace, `&` or `|` outside quotes.
+Any other word stays as written (`DIRECT`, a quoted `"DIR"`, `NAME=DIR`). The
+row, its log and its check record hold the substituted command; the Check
+section's fingerprint still hashes the text as stored, and the briefs show the
+section as stored.
+
 *Proposed (S406, `checks.three-way-split`, adj 454):* a line that is a chain of
 plain commands joined only by `&&` outside quotes is run as its parts, in
 order: each part has its own row, log and check record, and a failed part
