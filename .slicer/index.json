@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 672,
+  "next_id": 673,
   "preamble": "",
   "passes": [
     {
@@ -35821,6 +35821,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-fa760c88",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S672",
+      "title": "for claude-local runs, check that every Edit or Write rule in the --allowedTools argv also appears in the approval hook allowlist",
+      "short_title": "for claude-local runs, check that every Edit or Write rule in the --allowedTools argv also appears in the approval hook allowlist",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S667",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-d130eb47",
         "pass": "v1.2",
         "group": "",
         "reason": "",

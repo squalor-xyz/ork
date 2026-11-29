@@ -7771,3 +7771,5 @@
 {"when": "2026-11-29T16:57:39Z", "item": "S671", "action": "add", "from": "", "to": "open", "note": "Allow the implementer sandbox to run the vendor CLI when the slice's step is a probe of that CLI, or have the spec check flag a probe step the role cannot run."}
 {"when": "2026-11-29T16:57:39Z", "item": "S671", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-29T16:57:57Z", "item": "S322", "action": "note", "from": "", "to": "", "note": "Owner decision (key ui.status-line-vendor-out-overflow): whe", "by": "Jon Robbins"}
+{"when": "2026-11-29T17:07:47Z", "item": "S672", "action": "add", "from": "", "to": "open", "note": "for claude-local runs, check that every Edit or Write rule in the --allowedTools argv also appears in the approval hook allowlist"}
+{"when": "2026-11-29T17:07:47Z", "item": "S672", "action": "promote", "from": "", "to": "", "note": ""}
