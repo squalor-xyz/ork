@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-698 items · — 34 · done 485 · retired 179
+698 items · — 33 · done 486 · retired 179
 
 ## v1.3
 
@@ -432,7 +432,7 @@ v1.2
 | 375 | [S670](slices/S670.md) | UI pass for codex: probe a read-only worktree with the renders directory as the one writable root, then grant it | S | - |  |  | — |
 | 376 | [S671](slices/S671.md) | Allow the implementer sandbox to run the vendor CLI when the slice's step is a probe of that CLI, or have the spec check flag a probe step the role cannot run. |  | - |  | Folded into S670 (its implementer gets codex command forms for the probe); Jon chose 'Board lines; fold S671 into S670', session 8d711f67, 2026-11-29. · discovered from S667 | retired |
 | 377 | [S672](slices/S672.md) | for claude-local runs, check that every Edit or Write rule in the --allowedTools argv also appears in the approval hook allowlist |  | - |  | discovered from S667 | done |
-| 378 | [S673](slices/S673.md) | Add CLI render fixtures whose items carry a release target and planned wave. |  | - |  | discovered from S286 | — |
+| 378 | [S673](slices/S673.md) | Add CLI render fixtures whose items carry a release target and planned wave. |  | - |  | discovered from S286 | done |
 | 379 | [S674](slices/S674.md) | add a waves fixture (ticked items with spec-check results) to render_views_test.go so Waves-screen changes reach the approval card |  | - |  | discovered from S321 | — |
 | 380 | [S675](slices/S675.md) | list ownerMarks-style test helpers the slice adds in Base overlays so a probe can reuse them without reading the diff |  | - |  | discovered from S322 | — |
 | 381 | [S676](slices/S676.md) | let the pane-last-check render fixture take a long-command variant so the clip behaviour shows at 80x24 |  | - |  | discovered from S325 | — |

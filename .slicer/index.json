@@ -36443,10 +36443,25 @@
       "id": "S673",
       "title": "Add CLI render fixtures whose items carry a release target and planned wave.",
       "short_title": "Add CLI render fixtures whose items carry a release target and planned wave.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "283afa47-f720-4e0b-bff1-44c8419058fb",
+          "kind": "",
+          "text": "**2026-11-29** — Added the non-default CLI render fixtures status-release-target and summary-release-target (`ork status` release target / planned wave lines and `ork status --summary` Next row suffixes), named in the UI pass brief, docs/guide.md and docs/design.md, with the changelog entry landed-changed/S673.md; go test ./..., go vet, gofmt and slicer check pass, and the one daemon test failure of the round check does not reproduce.",
+          "created_at": "2026-11-29T23:50:12Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -36464,7 +36479,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

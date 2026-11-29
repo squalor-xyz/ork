@@ -872,8 +872,12 @@ slice.
     Check finding and starts the other), `wait-block` (`ork wait` on one run:
     the text block of a question pause with its decision key, a shape pause
     with none, and the slot-wait run that stops on a new question),
-    `wait-lines` (several runs, one line each) and `wait-stop` (the stage-end
-    line, the timeout message and the nothing-active messages) (adj 542,
+    `wait-lines` (several runs, one line each), `wait-stop` (the stage-end
+    line, the timeout message and the nothing-active messages),
+    `status-release-target` (`ork status` with runs that carry a release
+    target and planned wave, and one run that has none) and
+    `summary-release-target` (`ork status --summary` with `Next` rows that
+    carry a release target and wave, a target only, or neither) (adj 542,
     adj 629). With no flag it writes nothing.
     Files contain the command output as printed; no width is imposed
     (adj 509). The commands write straight into `renders/`; ork's approval

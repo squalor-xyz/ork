@@ -78,6 +78,12 @@ func renderViews() []renderView {
 		{name: "wait-block", text: renderWaitBlock},
 		{name: "wait-lines", text: renderWaitLines},
 		{name: "wait-stop", text: renderWaitStop},
+		{name: "status-release-target", text: func(t *testing.T) string {
+			return renderOK(t, renderStatusApp(t, renderStatusReleaseTargetReply), "status")
+		}},
+		{name: "summary-release-target", text: func(t *testing.T) string {
+			return renderOK(t, summaryApp(t, daemon.ProjectStatus{Name: "ork", Path: "/home/jon/code/squalor-xyz/ork"}, `{"next":{"id":"S12","title":"Show the release target on the approval card","fields":{"release_target":"v1.2","wave":2}}}`, `[{"id":"S13","title":"Name the release target fixtures","fields":{"pass":"v1.1"}},{"id":"S14","title":"Plan the next wave"}]`), "status", "--summary")
+		}},
 	}
 }
 
@@ -428,6 +434,15 @@ const renderStatusEngineReply = `{"build_id":"dev","projects":[{"name":"ork","pa
 {"id":"ork-20261125-121500-dd04","item":"S510","state":"implement","shape_retry":true,"error":"the implementer report had no Outcome line","working":[{"what":"implementer round 3","since":"2026-11-25T11:40:00Z","last_output":"2026-11-25T11:58:00Z"}]},
 {"id":"ork-20261125-110000-ee05","item":"S511","state":"committed","findings":[{"n":1,"kind":"later","title":"Name the render fixtures in docs/dashboard.md"}]}]}]}`
 
+// renderStatusReleaseTargetReply is a status with three engine runs of one
+// wave: one with a release target and a planned wave, one with a target only
+// and one with neither (S673, adj 728).
+const renderStatusReleaseTargetReply = `{"build_id":"dev","projects":[{"name":"ork","path":"/home/jon/code/squalor-xyz/ork","needs_you":1,
+"engine_runs":[
+{"id":"ork-20261125-100000-aa01","item":"S520","state":"implement","wave":"wave-20261125-ab","release_target":"v1.2","planned_wave":2,"updated_at":"2026-11-25T11:58:00Z"},
+{"id":"ork-20261125-100100-bb02","item":"S521","state":"queued","wave":"wave-20261125-ab","release_target":"v1.1"},
+{"id":"ork-20261125-100200-cc03","item":"S522","state":"paused","wave":"wave-20261125-ab","wait_started_at":"2026-11-25T10:02:00Z","wait":"waiting for a free slot to resume; next: ork retry ork-20261125-100200-cc03"}]}]}`
+
 // summaryRealFixture is summaryFixture with the ids, titles and paths of a
 // real project, so a width problem shows (adj 517).
 func summaryRealFixture() daemon.ProjectStatus {
@@ -568,7 +583,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "status-release-target", "summary-release-target"}
 
 func TestUIPassBriefListsEveryRenderFixture(t *testing.T) {
 	brief, err := engine.BuildBrief(engine.BriefInput{
@@ -766,6 +781,25 @@ func TestRenderStatusEngineFixture(t *testing.T) {
 // A held item with a real-length title, wrapped to its own line.
 func TestRenderSummaryRealFixture(t *testing.T) {
 	assertRenderLine(t, "summary-real", "  S512 Rewrite the launcher configuration so a self-host daemon keeps its build")
+}
+
+// The release target line of a run with a target and a planned wave, and of a
+// run with a target only. The run with neither prints no such line (S673, adj 728).
+func TestRenderStatusReleaseTargetFixture(t *testing.T) {
+	assertRenderLine(t, "status-release-target", "    release target: v1.2, planned wave 2")
+	assertRenderLine(t, "status-release-target", "    release target: v1.1")
+	text := renderViewText(t, "status-release-target")
+	if n := strings.Count(text, "release target:"); n != 2 {
+		t.Errorf("status-release-target has %d release target lines, want 2:\n%s", n, text)
+	}
+}
+
+// The Next rows of a summary: a release target and wave, a pass only, and
+// neither (S673, adj 728).
+func TestRenderSummaryReleaseTargetFixture(t *testing.T) {
+	assertRenderLine(t, "summary-release-target", "  S12 Show the release target on the approval card (v1.2, wave 2)")
+	assertRenderLine(t, "summary-release-target", "  S13 Name the release target fixtures (v1.1)")
+	assertRenderLine(t, "summary-release-target", "  S14 Plan the next wave")
 }
 
 // The confirmation line of a projects setup step that ran.
