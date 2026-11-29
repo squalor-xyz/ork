@@ -46,6 +46,7 @@ type renderView struct {
 func renderViews() []renderView {
 	return []renderView{
 		{name: "waves-target", build: wavesTargetModel},
+		{name: "waves-spec-check", build: wavesSpecCheckModel},
 		{name: "overview", general: true, build: func(t *testing.T) *Model {
 			return goldenModel(plainTheme(), 80, 24)
 		}},
@@ -350,6 +351,31 @@ func TestRenderTUIViewsFitTheirSize(t *testing.T) {
 				t.Errorf("%s-ascii has box-drawing runes:\n%s", name, ascii)
 			}
 		})
+	}
+}
+
+// The waves-spec-check fixture (S674) shows what the Waves screen says about
+// three ticked items after a spec check: ready, no slice spec, a Check finding.
+func TestRenderWavesSpecCheckFixtureShowsSpecResults(t *testing.T) {
+	const name = "waves-spec-check"
+	texts := renderViewTexts(name, renderViewByName(t, name).build(t))
+	text, ok := texts[name+"-120x40"]
+	if !ok {
+		t.Fatalf("no %s-120x40 render", name)
+	}
+	if got := strings.Count(text, "[x]"); got != 3 {
+		t.Errorf("%d ticked rows, want 3:\n%s", got, text)
+	}
+	for _, note := range []string{"spec ready", "no slice spec; run slicer promote B", "fix Check"} {
+		if !strings.Contains(text, note) {
+			t.Errorf("missing note %q:\n%s", note, text)
+		}
+	}
+	if strings.Contains(text, "waits on") {
+		t.Errorf("render contains waits on:\n%s", text)
+	}
+	if strings.Contains(text, "\x1b") {
+		t.Errorf("render contains an ESC byte:\n%q", text)
 	}
 }
 
