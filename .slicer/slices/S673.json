@@ -1,0 +1,39 @@
+{
+  "id": "S673",
+  "title": "Add CLI render fixtures whose items carry a release target and planned wave.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261129-172232-31c0b332 for S286 (discovered from S286):\n\nAdd CLI render fixtures whose items carry a release target and planned wave.\n- The existing fixtures (status, status-summary, status-engine, wave-start) have no target, so the new `release target:` line and the `(v1.2, wave 2)` suffix never appear on the approval card. I grepped my renders for them and found no match.\n- Today, only string checks in `run_test.go` and `status_summary_test.go` cover these lines.\n- Importance: 1\n- Urgency: 1\n- Effort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

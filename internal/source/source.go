@@ -402,6 +402,25 @@ type EngineCheck struct {
 	Log     string `json:"log,omitempty"`
 }
 
+// Text is the line `ork status` and the TUI run pane show for the check
+// (S325, proposed): the command, its result and the round. Terminal controls in
+// the command are taken out.
+func (c EngineCheck) Text() string {
+	prefix, command, suffix := c.Parts()
+	return prefix + command + suffix
+}
+
+// Parts splits Text into the label before the command, the command with its
+// terminal controls taken out, and the result and round after it, so a narrow
+// view can cut the command and keep the result (S325, proposed).
+func (c EngineCheck) Parts() (prefix, command, suffix string) {
+	result := "red"
+	if c.OK {
+		result = "ok"
+	}
+	return "last check: ", runrec.PlainText(c.Command), fmt.Sprintf(" (%s, round %d)", result, c.Round)
+}
+
 // EngineRun is the daemon's display of one engine run. Wire fields are proposed.
 type EngineRun struct {
 	HumanChecks    []runrec.HumanCheck   `json:"human_checks,omitempty"`    // proposed (S318): marks retained after approval, with original check indexes

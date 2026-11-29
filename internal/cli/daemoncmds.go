@@ -145,7 +145,7 @@ func (a *App) status(ctx context.Context, o *output, args []string) int {
 					fmt.Fprintf(o.stdout, "    wave: %s\n", plainLine(r.Wave))
 				}
 				if c := r.LastCheck; c != nil {
-					fmt.Fprintf(o.stdout, "    %s\n", lastCheckLine(*c))
+					fmt.Fprintf(o.stdout, "    %s\n", c.Text())
 				}
 				for _, w := range r.Working {
 					fmt.Fprintf(o.stdout, "    %s\n", workingLine(w, now))
@@ -177,17 +177,6 @@ func statusDenialsText(denials []string) string {
 		text = string(first[:37]) + "..."
 	}
 	return fmt.Sprintf("(denied: %d %s, first: %s)", len(denials), command, text)
-}
-
-// lastCheckLine names the command of the run's newest check row and its result,
-// so the round command and the full command can be told apart (S285, proposed).
-// Terminal controls in the command are taken out.
-func lastCheckLine(c source.EngineCheck) string {
-	result := "red"
-	if c.OK {
-		result = "ok"
-	}
-	return fmt.Sprintf("last check: %s (%s, round %d)", runrec.PlainText(c.Command), result, c.Round)
 }
 
 // workingLine says what runs, for how long, how long ago a role last sent
