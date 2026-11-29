@@ -677,6 +677,46 @@ func TestSnapshotOverTheSocketKeepsValuesAndToolErrorCodes(t *testing.T) {
 	}
 }
 
+func TestSnapshotMasksVendorEnv(t *testing.T) {
+	e := newEnv(t)
+	secret := registry.Project{Name: "alpha", Path: "/p/alpha", VendorEnv: map[string]map[string]string{"codex": {"K": "s3cr3t"}}}
+	plain := registry.Project{Name: "beta", Path: "/p/beta"}
+	e.writeRegistry(t, 7, secret, plain)
+	e.start(t)
+	c := e.dial(t)
+	ctx := context.Background()
+
+	var raw json.RawMessage
+	if err := c.Call(ctx, MethodSnapshot, SnapshotParams{Project: "alpha"}, &raw); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(raw), "s3cr3t") {
+		t.Fatalf("snapshot holds the value:\n%s", raw)
+	}
+	var got SnapshotResult
+	if err := json.Unmarshal(raw, &got); err != nil {
+		t.Fatal(err)
+	}
+	if want := map[string]map[string]string{"codex": {"K": registry.MaskedValue}}; !reflect.DeepEqual(got.Project.VendorEnv, want) {
+		t.Fatalf("snapshot vendor_env = %+v, want %v", got.Project.VendorEnv, want)
+	}
+	if got.Project.Name != "alpha" || got.Project.Path != "/p/alpha" {
+		t.Fatalf("project: %+v", got.Project)
+	}
+	file, err := os.ReadFile(e.regPath)
+	if err != nil || !strings.Contains(string(file), "s3cr3t") {
+		t.Fatalf("the registry file lost the value: %v\n%s", err, file)
+	}
+
+	var none SnapshotResult
+	if err := c.Call(ctx, MethodSnapshot, SnapshotParams{Project: "beta"}, &none); err != nil {
+		t.Fatal(err)
+	}
+	if none.Project.VendorEnv != nil || !reflect.DeepEqual(none.Project, plain) {
+		t.Fatalf("a project without vendor_env changed: %+v, want %+v", none.Project, plain)
+	}
+}
+
 func TestProjectsAddListRemoveSaveTheRegistry(t *testing.T) {
 	e := newEnv(t)
 	e.writeRegistry(t, 7, registry.Project{Name: "keep", Path: "/p/keep"})

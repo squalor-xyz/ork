@@ -36626,10 +36626,39 @@
       "id": "S679",
       "title": "Mask vendor_env in the `snapshot` wire result too",
       "short_title": "Mask vendor_env in the `snapshot` wire result too",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "6fd55efb-e54c-41d7-a26e-fff19909666d",
+          "kind": "",
+          "text": "**2026-11-29** — Human checks at approval (S679):\n- later: On a project with ork projects set P --vendor-env codex:VENDOR_CODEX_NETWORK=1, call the snapshot method for P, for example by opening the TUI and checking the raw wire call. You should see \"VENDOR_CODEX_NETWORK\": \"***\" and no 1 as a value. projects.json should still hold \"1\".",
+          "created_at": "2026-11-29T23:24:02Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "bf4cb715-1dbe-486f-b6a8-299346b67404",
+          "kind": "",
+          "text": "**2026-11-29** — The snapshot wire result now masks every vendor_env value as `***` (keys kept) via `WithMaskedVendorEnv`; the registry file and runs keep the real values; design.md and state.md name snapshot; full suite, vet, gofmt, slicer check green.",
+          "created_at": "2026-11-29T23:24:02Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -36647,7 +36676,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
