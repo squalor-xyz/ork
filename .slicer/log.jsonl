@@ -9005,3 +9005,6 @@
 {"when": "2026-11-30T23:27:32Z", "item": "S784", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-11-30T23:27:32Z", "item": "S784", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-11-30T23:27:32Z", "item": "S784", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T23:28:27Z", "item": "S786", "action": "add", "from": "", "to": "open", "note": "spec check: do not hold a Check line whose -renders path the render test creates"}
+{"when": "2026-11-30T23:28:27Z", "item": "S786", "action": "note", "from": "", "to": "", "note": "2026-11-30: the spec check held S784 on its Check line go -C", "by": "Jon Robbins"}
+{"when": "2026-11-30T23:28:27Z", "item": "S786", "action": "set", "from": "", "to": "", "note": "effort -→1"}
