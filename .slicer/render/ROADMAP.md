@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-712 items · — 26 · done 503 · retired 183
+712 items · — 24 · done 505 · retired 183
 
 ## v1.3
 
@@ -448,14 +448,14 @@ v1.2
 | 391 | [S686](slices/S686.md) | add a TUI render fixture with a muted project that has no slicer, at a narrow size, so the cue is checked where the sidebar is tight |  | - |  | duplicate of S688; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67)) · discovered from S234 | retired |
 | 392 | [S687](slices/S687.md) | Note in Base overlays that a test which lists the package directory with os.ReadDir does not see an overlay file, so a probe must swap the parsed source instead |  | - |  | discovered from S515 | done |
 | 393 | [S688](slices/S688.md) | The muted `m` is cut first on a "no slicer" or "removed" row in a terminal narrower than 48 columns. PLAUSIBLE: traced in code, not rendered, because no fixture has a muted project without slicer. |  | 1 |  | discovered from S234 | done |
-| 394 | [S689](slices/S689.md) | Bare `next:` commands sit next to backticked hints in `ork status` and `ork show`. |  | 1 |  | discovered from S234 | — |
+| 394 | [S689](slices/S689.md) | Bare `next:` commands sit next to backticked hints in `ork status` and `ork show`. |  | 1 |  | discovered from S234 | done |
 | 395 | [S690](slices/S690.md) | Docs: the adj next step in design.md still shows bare commands |  | 1 |  | discovered from S234 | done |
 | 396 | [S691](slices/S691.md) | adj: flag a key-conflict at the point a record is decided, so it does not reach worktree lint runs as a deviation in every slice |  | - |  | discovered from S657 | — |
 | 397 | [S692](slices/S692.md) | tell the reviewer that a Grep over the whole worktree also searches .slicer/ and decisions/, and suggest a glob that leaves them out |  | - |  | discovered from S651 | done |
 | 398 | [S693](slices/S693.md) | Test that importers cut by the cap add no pointer or failing-importer sentence to the pass note |  | 1 |  | discovered from S659 | — |
 | 399 | [S694](slices/S694.md) | adj: make `adj decide` refuse a second decided record on a key, or have `adj lint` conflicts block at record time |  | - |  | duplicate of S691; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67)) · discovered from S651 | retired |
 | 400 | [S695](slices/S695.md) | When an owner answer says main is fixed, merge main into the run's branch before re-running its checks | S | - |  |  | — |
-| 401 | [S696](slices/S696.md) | when staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning |  | - |  | discovered from S657 | — |
+| 401 | [S696](slices/S696.md) | when staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning |  | - |  | discovered from S657 | done |
 | 402 | [S697](slices/S697.md) | When every changed Go file is a test file, suggest a ready mutation overlay for the product lines the slice's Check says to delete |  | - |  | discovered from S672 | — |
 | 403 | [S698](slices/S698.md) | Flaky TestSubscriberGetsANoticeOnlyWhenAPartChanges again after S544 | S | - |  |  | done |
 | 404 | [S699](slices/S699.md) | for a new Bash glob grant, have Base overlays or the brief list the binary's dangerous flags that the glob's `*` admits (for cp: -t, -l, -s, --target-directory) so the residual-risk check is mechanical |  | - |  | discovered from S668 | — |
