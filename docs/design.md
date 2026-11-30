@@ -997,7 +997,11 @@ slice.
     written. A diff whose remaining paths are all `_test.go` files under
     `internal/cli` or `docs/*.md` directly under `docs/` gets a
     "No renders expected for CLI tests and docs" section and the matching
-    Done-when item (adj 643). When the diff changes only `internal/cli`
+    Done-when item (adj 643). A diff whose remaining paths are all `_test.go`
+    files under `internal/cli` or `internal/tui` or `docs/*.md` directly under
+    `docs/`, and that matches neither shape above, gets a "No renders expected
+    for tests and docs" section and the matching Done-when item (S774,
+    adj 643). The UI pass still runs. When the diff changes only `internal/cli`
     output and docs, with at least one non-test CLI path, the brief adds
     "Renders are identical at every size": the 80x24, 120x40 and ascii
     renders are identical, so the role writes one `VIEW-80x24.txt` per view

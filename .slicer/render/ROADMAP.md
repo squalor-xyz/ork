@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-783 items · — 27 · done 553 · retired 203
+783 items · — 26 · done 554 · retired 203
 
 ## v1.3
 
@@ -533,7 +533,7 @@ v1.2
 | 476 | [S771](slices/S771.md) | resolve a relative -renders path in a Check line against the worktree root, or skip render output when scanning for out-of-scope files and adj keys |  | - |  | merged into S770 (2026-11-30, same render-path stray-file problem) · discovered from S756 | retired |
 | 477 | [S772](slices/S772.md) | Make render Check lines write outside the package directory |  | 1 |  | merged into S770 (2026-11-30, same render-path stray-file problem) · discovered from S756 | retired |
 | 478 | [S773](slices/S773.md) | keep a flag table for gofmt (-w writes in place; -cpuprofile writes any path) so the Bash glob grant check can compare the residual-risk comment by itself |  | - |  | discovered from S760 | — |
-| 479 | [S774](slices/S774.md) | skip the UI pass or mark it informational when a slice's diff touches only *_test.go render helpers and docs and no view code |  | - |  | discovered from S770 | — |
+| 479 | [S774](slices/S774.md) | skip the UI pass or mark it informational when a slice's diff touches only *_test.go render helpers and docs and no view code |  | - |  | discovered from S770 | done |
 | 480 | [S775](slices/S775.md) | For a negative-only test, say in Base overlays that it passes on revert by design, so the reviewer does not read the pass as a gap |  | - |  | discovered from S726 | — |
 | 481 | [S776](slices/S776.md) | Stop landings from waiting on uncommitted files in the main checkout; settle or commit them without the owner |  | - |  |  | done |
 | 482 | [S777](slices/S777.md) | Shorten the wait for a daemon rebuild, or let held roles run on while it builds |  | - |  |  | — |
