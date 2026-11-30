@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 708,
+  "next_id": 710,
   "preamble": "",
   "passes": [
     {
@@ -37015,10 +37015,39 @@
       "id": "S685",
       "title": "add a TUI render fixture for an open run pane paused on a landing conflict, so pane-wrap changes reach the approval card",
       "short_title": "add a TUI render fixture for an open run pane paused on a landing conflict, so pane-wrap changes reach the approval card",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "3473729b-dbeb-47e9-b92d-e0d117d038d0",
+          "kind": "",
+          "text": "**2026-11-30** — Human checks at approval (S685):\n- later: Run go -C /home/jon/code/squalor-xyz/ork test ./internal/tui -run TestRenderTUIViews -v -render-fixture pane-landing-conflict -render-print and read the printed pane-landing-conflict-80x24 text. You should see the open run pane titled Run engine and the conflict reason wrapped inside the pane. All five file names should be whole on their lines, and the worktree path and git rm FILE should be there. The hint line should show t retry, and no line should be wider than 80 columns.",
+          "created_at": "2026-11-30T00:38:48Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "4d296b8c-373a-4c79-9919-dd1ea03032b9",
+          "kind": "",
+          "text": "**2026-11-30** — Added the `pane-landing-conflict` TUI render fixture (open run pane paused on the five-file landing conflict, reason wrapped, no line over 80 columns), listed it in docs/design.md and docs/guide.md, and shared the reason text with the existing pane test; the default fixtures are unchanged and the full suite is green.",
+          "created_at": "2026-11-30T00:38:48Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -37036,7 +37065,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -37241,10 +37270,25 @@
       "id": "S692",
       "title": "tell the reviewer that a Grep over the whole worktree also searches .slicer/ and decisions/, and suggest a glob that leaves them out",
       "short_title": "tell the reviewer that a Grep over the whole worktree also searches .slicer/ and decisions/, and suggest a glob that leaves them out",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "52b76712-3dea-43ad-8a81-1374ba53329a",
+          "kind": "",
+          "text": "**2026-11-30** — Read-only claude and claude-local briefs now carry one Done when item, directly after the Grep tool item, saying a whole-worktree Grep also searches .slicer/ and decisions/ and giving the glob !{.slicer,decisions}/**; codex and grok briefs do not; full suite, vet, gofmt, slicer check green.",
+          "created_at": "2026-11-30T00:59:44Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -37262,7 +37306,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -37326,7 +37370,7 @@
       "title": "When an owner answer says main is fixed, merge main into the run's branch before re-running its checks",
       "short_title": "When an owner answer says main is fixed, merge main into the run's branch before re-running its checks",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -37764,6 +37808,62 @@
         "parent": "",
         "cites": [],
         "key": "ork-20261130-000455-55751045-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S708",
+      "title": "Assert the unchanged first line, and no launcher line, in the out-vendor-only refusal",
+      "short_title": "Assert the unchanged first line, and no launcher line, in the out-vendor-only refusal",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S683",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261130-003409-0360f931-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S709",
+      "title": "docs/design.md:2707-2709: describe the mixed out-vendor and missing-launcher refusal",
+      "short_title": "docs/design.md:2707-2709: describe the mixed out-vendor and missing-launcher refusal",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S683",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261130-003409-0360f931-later-2",
         "pass": "v1.2",
         "group": "",
         "reason": "",

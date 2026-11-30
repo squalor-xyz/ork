@@ -947,8 +947,9 @@ slice.
     (S270; the Decisions tab of a project without adj) or `bell-muted` (S234,
     *proposed*; the sidebar cue of a project with bell off) or
     `waves-spec-check` (S674, *proposed*; the Waves screen with three ticked
-    items showing ready, no-spec and Check-finding notes) to render a
-    non-default fixture. An unknown name fails with
+    items showing ready, no-spec and Check-finding notes) or
+    `pane-landing-conflict` (S685, *proposed*; a run pane paused on a landing
+    conflict, with the wrapped reason) to render a non-default fixture. An unknown name fails with
     `no render fixture` and the list. `-render-size WxH[,WxH...]` adds
     `NAME-WxH.txt` for each size beside the three. `-render-print` prints each
     file's text to stdout under a `## NAME-SIZE` header line, with or without
@@ -2203,14 +2204,18 @@ The reviewer is not told to run the suite.
     without pipes, `&&`, `;`, command substitution or `cd`. A denied command
     calls for an allowed form. These items also appear in finish briefs.
     The existing resolved allowlist appears once and prompts stay vendor-neutral;
-    *proposed (S650, S662, S677):* the checklist of a read-only `claude` or
+    *proposed (S650, S662, S677, S692):* the checklist of a read-only `claude` or
     `claude-local` role adds one item, right after the denied-forms item, that
     names the Grep tool as the way to search file contents and says that
     `git grep`, `rg` and `grep` are denied in the shell. adj 594
     (`roles.reviewer-git-grep`) decided no allowlist change, because
     `git grep -O` can run a program, so no allowlist entry was added.
-    `codex` and `grok` roles do not get the item, because their search tools are
-    not established here;
+    The item after the Grep tool item names `.slicer/` and `decisions/` as
+    searched by a Grep over the whole worktree and gives the glob
+    `!{.slicer,decisions}/**` that leaves them out, or a `path` inside the code
+    being searched. It goes to the same roles as the Grep tool item.
+    `codex` and `grok` roles do not get either item, because their search tools
+    are not established here;
   - *proposed (S383):* for the reviewer and the architect, a `## Direction`
     section. Before each such round ork reads `slicer goals --json --lean`, the
     open list (`slicer list --json --lean`, with done and retired items and the

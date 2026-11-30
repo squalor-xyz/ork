@@ -1123,7 +1123,9 @@ for 80x24, cut in the middle) and
 `decisions-no-adj` (S270; the Decisions tab of a project without adj) and
 `bell-muted` (S234, *proposed*; the sidebar cue of a project with bell off) and
 `waves-spec-check` (S674, *proposed*; the Waves screen with three ticked items
-showing ready, no-spec and Check-finding notes) are
+showing ready, no-spec and Check-finding notes) and
+`pane-landing-conflict` (S685, *proposed*; a run pane paused on a landing
+conflict, with the wrapped reason) are
 not defaults and are written only when named. Add `-render-size WxH[,WxH...]` to write one more `NAME-WxH.txt`
 for each size. Add `-render-print` (and `-v`, so go test shows it) to print each
 file's text to stdout under a `## NAME-SIZE` header, with or without
