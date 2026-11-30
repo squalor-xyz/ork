@@ -291,16 +291,25 @@ func renderProjectsSet(t *testing.T) string {
 	return renderSteps(t,
 		renderStep{reply(updated), []string{"projects", "set", "demo", "--push", "on", "--bell", "off", "--cap", "3", "--ui-doc", "docs/ui.md", "--ui-pass-skills", "frontend-design,ux-review", "--preset", "go", "--allow", "implementer=Bash(gofmt *)"}},
 		renderStep{reply(cleared), []string{"projects", "set", "demo", "--dry-run", "--ui-doc", "", "--ui-pass-skills", "", "--cap", "0"}},
+		renderStep{reply(cleared), []string{"projects", "set", "demo", "--unset-vendor-env", "codex:K"}},
 	)
 }
 
 // renderProjectsSetRefusals shows the texts a projects set refusal and a run
-// error print on stderr: the command's own usage errors, the daemon's refusals
-// and the no-check refusal of ork run.
+// error print on stderr: the command's own usage errors, the daemon's refusals,
+// the role refusal that starts with its permissions key, and the no-check
+// refusal of ork run.
 func renderProjectsSetRefusals(t *testing.T) string {
 	refused := func(message string) *App {
 		return fakeReplyApp(nil, map[string]error{daemon.MethodProjectsSet: &ipc.Error{Code: daemon.CodeRefused, Message: message}})
 	}
+	// The daemon refuses an unknown role with CodeBadParams (internal/daemon/settings.go);
+	// the engine builds the role list, so the text cannot drift from it.
+	_, roleErr := engine.ResolvePermission(registry.Project{}, "bogus")
+	if roleErr == nil {
+		t.Fatal("engine.ResolvePermission accepted the role bogus")
+	}
+	badRole := fakeReplyApp(nil, map[string]error{daemon.MethodProjectsSet: &ipc.Error{Code: daemon.CodeBadParams, Message: "permissions.bogus: " + roleErr.Error()}})
 	noProject := fakeReplyApp(nil, map[string]error{daemon.MethodProjectsSet: &ipc.Error{Code: daemon.CodeNotFound, Message: `no project "nope"`}})
 	plan := daemon.RunPlan{Project: registry.Project{Name: "demo"}, Item: "S1", Worktree: "/home/jon/code/squalor-xyz/demo/.worktrees/S1", Branch: "S1", StopAfter: "", Lineup: map[string][]runrec.LineupEntry{
 		"implementer": {{Vendor: "claude", Model: "claude-sonnet-5-5", Effort: "medium"}},
@@ -323,6 +332,7 @@ func renderProjectsSetRefusals(t *testing.T) string {
 		renderStep{&App{}, []string{"projects", "set", "demo", "--push", "maybe"}},
 		renderStep{&App{}, []string{"projects", "set", "demo", "--cap", "many"}},
 		renderStep{refused("round_check_command needs a check_command: the check before the gate and the landing re-check run it; set --check with --round-check, or clear --round-check"), []string{"projects", "set", "demo", "--round-check", "make fast"}},
+		renderStep{badRole, []string{"projects", "set", "demo", "--allow", "bogus=Read"}},
 		renderStep{noProject, []string{"projects", "set", "nope", "--push", "on"}},
 		renderStep{runNoCheck, []string{"run", "demo", "S1", "--yes"}},
 		renderStep{runBusy, []string{"run", "demo", "S1", "--yes"}},
@@ -585,6 +595,43 @@ func TestRenderCLIViews(t *testing.T) {
 // default files (adj 542, owner 2026-11-25).
 var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "status-release-target", "summary-release-target"}
 
+// TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
+// files each fixture prints in step with renderViews (S678, adj 729): every
+// fixture has an entry with a file, every entry names a fixture, and every file
+// is a non-test source file of this package.
+func TestCLIRenderFixtureFilesCoverEveryFixture(t *testing.T) {
+	fixtures := make(map[string]bool)
+	for _, view := range renderViews() {
+		fixtures[view.name] = true
+	}
+	entries := make(map[string][]string)
+	for _, entry := range engine.CLIRenderFixtureFiles() {
+		if !fixtures[entry.Fixture] {
+			t.Errorf("the table names %q, which is not a fixture of renderViews", entry.Fixture)
+		}
+		if _, dup := entries[entry.Fixture]; dup {
+			t.Errorf("the table lists %q twice", entry.Fixture)
+		}
+		entries[entry.Fixture] = entry.Files
+	}
+	for _, view := range renderViews() {
+		files := entries[view.name]
+		if len(files) == 0 {
+			t.Errorf("fixture %q has no file in the table", view.name)
+		}
+		for _, file := range files {
+			dir, base := filepath.Split(file)
+			if dir != "internal/cli/" || !strings.HasSuffix(base, ".go") || strings.HasSuffix(base, "_test.go") {
+				t.Errorf("fixture %q lists %q, which is not a non-test .go file directly under internal/cli", view.name, file)
+				continue
+			}
+			if info, err := os.Stat(base); err != nil || !info.Mode().IsRegular() {
+				t.Errorf("fixture %q lists %q, which does not exist in this package: %v", view.name, file, err)
+			}
+		}
+	}
+}
+
 func TestUIPassBriefListsEveryRenderFixture(t *testing.T) {
 	brief, err := engine.BuildBrief(engine.BriefInput{
 		RenderCLI: true,
@@ -742,9 +789,22 @@ func TestRenderProjectsSetFixture(t *testing.T) {
 	assertRenderLine(t, "projects-set", `updated demo: push=on, bell=off, ui_doc="docs/ui.md", ui_pass_skills="frontend-design,ux-review", cap=3, permissions=implementer: 1 pattern added, 1 already listed (preset go)`)
 }
 
+// The label an emptied vendor prints (S192): the unset call and its summary line.
+func TestRenderProjectsSetFixtureNoKeysLabel(t *testing.T) {
+	assertRenderLine(t, "projects-set", "$ ork projects set demo --unset-vendor-env 'codex:K'")
+	assertRenderLine(t, "projects-set", "updated demo: vendor_env=codex:(no keys)")
+}
+
 // The run error: the no-check refusal of ork run.
 func TestRenderProjectsSetRefusalsFixture(t *testing.T) {
 	assertRenderLine(t, "projects-set-refusals", "ork: project demo: no check command: ork refuses to start a run (fix: slicer config check_command CMD, ork projects set demo --check CMD, or start with --allow-no-check)")
+}
+
+// The daemon's refusal of an unknown role (S192): the call exits 1 and the
+// stderr line starts with the permissions key and lists the valid roles.
+func TestRenderProjectsSetRefusalsFixturePermissionsKey(t *testing.T) {
+	assertRenderLine(t, "projects-set-refusals", "$ ork projects set demo --allow 'bogus=Read' (exit 1)")
+	assertRenderLine(t, "projects-set-refusals", `ork: permissions.bogus: unknown role "bogus" (roles: architect, gate, implementer, reviewer, spec-check, spec-draft, ui)`)
 }
 
 // The S337 line a wave start prints with no terminal and no --yes.

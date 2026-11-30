@@ -443,3 +443,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S675 (run ork-20261129-231516-ace5b713, 2026-11-29)
 
 - [ ] In the next reviewer round on a slice that adds a helper function to a changed _test.go file, open the reviewer's brief under the run's role files. The ## Base overlays section should list that helper by name, path:line and signature, beside the Test lines for the same package. A helper that the base file already had should not appear.
+
+## S681 (run ork-20261129-235135-59d4f893, 2026-11-30)
+
+- [ ] Run go -C /home/jon/code/squalor-xyz/ork test -run TestRenderCLIViews ./internal/cli -renders DIR -render-fixture projects-set,projects-set-refusals for a scratch DIR. In projects-set.txt you should see $ ork projects set demo --unset-vendor-env 'codex:K' followed by updated demo: vendor_env=codex:(no keys). In projects-set-refusals.txt you should see $ ork projects set demo --allow 'bogus=Read' (exit 1) followed by ork: permissions.bogus: unknown role "bogus" (roles: architect, gate, implementer, reviewer, spec-check, spec-draft, ui).

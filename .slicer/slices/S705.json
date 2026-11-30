@@ -1,0 +1,39 @@
+{
+  "id": "S705",
+  "title": "Cache Get: wait again if a newer read's notice started while it waited",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261129-235128-01afe4f9 for S698 (discovered from S698):\n\nCache Get: wait again if a newer read's notice started while it waited\n`cache.go:514-515` can start a pending read before read 1's notice goes out. If that read finishes while read 1's `onChange` is still running, it sets `e.noticing = n2` and a new value. A `Get` that picked up `n1` returns after `n1` closes. It then hands out the newer value while that value's notice (`n2`) may still be in progress. A client that subscribes in that gap gets a stale notice. This is PLAUSIBLE: I traced it but did not run it. It needs a pending read and a slow `onChange`, and the daemon test does not reach it. The implementer followed spec step 3 exactly. Fix: in `Get` at `cache.go:574-579`, after locking again, wait again while `e.noticing` is non-nil.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

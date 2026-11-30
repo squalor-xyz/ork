@@ -301,6 +301,59 @@ func TestChangeNoticeIsSentBeforeTheReadReturns(t *testing.T) {
 	}
 }
 
+// A Get that finds a read finished, but its change notice still being sent,
+// waits for the notice (S698). Otherwise a client that reads a part and then
+// subscribes gets the read's notice, because the Get fast path hands out the
+// value before the notice is out.
+func TestGetDuringAChangeNoticeWaitsForTheNotice(t *testing.T) {
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	var sent atomic.Bool
+	c := newCache(t, newFetcher(), &fakeClock{}, func(_ string, part source.Part) {
+		if part != source.Items {
+			return
+		}
+		close(entered)
+		<-release
+		sent.Store(true)
+	})
+	var once sync.Once
+	unblock := func() { once.Do(func() { close(release) }) }
+	t.Cleanup(unblock) // runs before the cache's own cleanup, so a failed test does not hang
+	first := make(chan Value, 1)
+	go func() { first <- c.Get(context.Background(), alpha, source.Items) }()
+	select {
+	case <-entered:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the change notice for items was never sent")
+	}
+	second := make(chan Value, 1)
+	go func() {
+		v := c.Get(context.Background(), alpha, source.Items)
+		second <- v
+	}()
+	settle()
+	select {
+	case v := <-second:
+		t.Fatalf("a Get returned while the change notice was still being sent: %+v", v)
+	default:
+	}
+	unblock()
+	for name, ch := range map[string]chan Value{"first": first, "second": second} {
+		select {
+		case v := <-ch:
+			if v.Err != nil || v.Value == nil {
+				t.Fatalf("%s Get after the notice: %+v", name, v)
+			}
+			if !sent.Load() {
+				t.Fatalf("%s Get returned before the notice was sent", name)
+			}
+		case <-time.After(5 * time.Second):
+			t.Fatalf("%s Get did not return after the notice was released", name)
+		}
+	}
+}
+
 func TestNoMoreThanFourCallsRunAtOnce(t *testing.T) {
 	f := newFetcher()
 	gate := make(chan struct{})

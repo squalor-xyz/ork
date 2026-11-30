@@ -2302,8 +2302,8 @@ func TestProjectsSetPermissionErrorsNameTheRegistryKey(t *testing.T) {
 	before, _ := os.ReadFile(d.registryPath())
 	roles := "roles: architect, gate, implementer, reviewer, spec-check, spec-draft, ui"
 	for raw, want := range map[string][]string{
-		`{"name":"p","allow_add":{"reviewer":["Read"]}}`:   {"permissions.reviewer: ", "is read-only"},
-		`{"name":"p","permissions":{"reviewer":["Read"]}}`: {"permissions.reviewer: ", "is read-only"},
+		`{"name":"p","allow_add":{"reviewer":["Read"]}}`:   {"permissions.reviewer: ", "is read-only, so it takes no allowlist"},
+		`{"name":"p","permissions":{"reviewer":["Read"]}}`: {"permissions.reviewer: ", "is read-only, so it takes no allowlist"},
 		`{"name":"p","permissions":{"bogus":"read-only"}}`: {"permissions.bogus: ", `unknown role "bogus"`, roles},
 		`{"name":"p","allow_add":{"bogus":["Read"]}}`:      {"permissions.bogus: ", `unknown role "bogus"`, roles},
 	} {
@@ -2320,6 +2320,9 @@ func TestProjectsSetPermissionErrorsNameTheRegistryKey(t *testing.T) {
 			if !strings.Contains(re.Message, part) {
 				t.Errorf("%s: message %q lacks %q", raw, re.Message, part)
 			}
+		}
+		if strings.Contains(re.Message, "gives it") {
+			t.Errorf("%s: message %q still says \"gives it\"", raw, re.Message)
 		}
 		if strings.Count(re.Message, "permissions.") != 1 {
 			t.Errorf("%s: want the permissions.ROLE prefix once: %q", raw, re.Message)
@@ -2765,7 +2768,7 @@ func TestProjectsSetAllowAddAppendsToTheList(t *testing.T) {
 
 	before, _ := os.ReadFile(d.registryPath())
 	for raw, want := range map[string]string{
-		`{"name":"p","allow_add":{"reviewer":["Read"]}}`:                                           "role reviewer is read-only, but the registry gives it an allowlist",
+		`{"name":"p","allow_add":{"reviewer":["Read"]}}`:                                           "role reviewer is read-only, so it takes no allowlist",
 		`{"name":"p","allow_add":{"implementer":["Read"]},"permissions":{"implementer":["Edit"]}}`: "permissions and allow_add both set implementer",
 		`{"name":"p","allow_add":{"implementer":[""]}}`:                                            "permissions.implementer has a blank pattern",
 		`{"name":"p","allow_add":{"implementer":[]}}`:                                              "permissions.implementer must be the preset read-only or a non-empty list of patterns",
