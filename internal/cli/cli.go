@@ -115,7 +115,11 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               its new text, and ask y or n for each; a y
                               replaces that section with slicer edit, and
                               nothing is written before it; needs a terminal;
-                              --json prints the draft and applies nothing
+                              --json prints the draft and applies nothing;
+                              --answer KEY=LABEL (proposed, repeatable; #N=...
+                              for a question with no key) files the answer to
+                              a question of the last draft in adj and drafts
+                              again, so the sections cite it
   ork approve RUN [--later-checks]
                               finish and commit a passed slice; it stops on an
                               open human check, unless --later-checks marks
@@ -136,6 +140,9 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
   ork note P ITEM [--] TEXT   add a slice note; quote TEXT; leading - is literal
                               TEXT - reads stdin; --json before P or after TEXT
   ork file RUN N              file a later finding as a slice
+  ork finding RUN N (accept | TEXT)
+                              answer an owner finding; accept takes the
+                              recommended option
   ork adj answer P ID (--option LABEL | --text TEXT)
                               show the question and confirm an adj answer
   ork adj ask P TITLE [--key K] [--context TEXT|-]
@@ -486,6 +493,8 @@ func (a *App) Run(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		return a.cardCommand(ctx, o, cmd, rest)
 	case "approve", "stop", "answer", "retry", "dismiss", "file":
 		return a.ownerCommand(ctx, o, cmd, rest)
+	case "finding":
+		return a.findingCommand(ctx, o, rest)
 	case "status":
 		return a.status(ctx, o, rest)
 	case "stats":

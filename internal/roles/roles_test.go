@@ -1116,6 +1116,27 @@ func TestSpecDraftPrompt(t *testing.T) {
 	}
 }
 
+// S730 (adj 759, draft.answer-fold): a redraft after the owner answered gets
+// an Owner answers section in its brief; the prompt says how to use it.
+func TestSpecDraftPromptTellsTheRoleHowToUseOwnerAnswers(t *testing.T) {
+	p := prompts(t)["spec-draft"]
+	for _, want := range []string{
+		"An `Owner answers` section in the brief holds decisions the owner has settled",
+		"Do not reopen them",
+		"Write every section to follow them",
+		"cite the chosen option and `adj N` where the choice matters",
+		"Write no \"see Owner needed\" text",
+		"In `## Owner needed` list only the questions that are still open, or write `none`",
+	} {
+		if !has(p, want) {
+			t.Errorf("spec-draft does not say %q", want)
+		}
+	}
+	if !ascii(p) {
+		t.Error("spec-draft prompt holds a non-ASCII character")
+	}
+}
+
 // S571: the spec draft writes each focused test command in Check as one
 // command per test, never a -run pattern that joins names.
 func TestSpecDraftPromptSaysOneTestPerCommand(t *testing.T) {

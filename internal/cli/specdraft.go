@@ -58,6 +58,14 @@ func (a *App) terminal() bool {
 func (a *App) specDraft(ctx context.Context, o *output, args []string) int {
 	fs := flag.NewFlagSet("spec draft", flag.ContinueOnError)
 	fs.BoolVar(&o.json, "json", o.json, "print the draft as JSON; apply nothing")
+	var answers []string
+	fs.Func("answer", "answer a question of the last draft: KEY=LABEL, KEY=N or KEY=text (#N for a question with no key); repeat for each question", func(s string) error {
+		if key, _, ok := strings.Cut(s, "="); !ok {
+			return fmt.Errorf("answer %s needs KEY=value", key)
+		}
+		answers = append(answers, s)
+		return nil
+	})
 	pos, err := parse(fs, args)
 	if err != nil {
 		return o.usage("spec draft: %v", err)
@@ -76,8 +84,13 @@ func (a *App) specDraft(ctx context.Context, o *output, args []string) int {
 		}
 		c.Close()
 	}
+	params := daemon.SpecDraftParams{Project: project, Item: item}
+	if len(answers) > 0 {
+		// The owner files the answers in adj under their own name (S730).
+		params.Answers, params.By = answers, os.Getenv("ADJ_DECIDED_BY")
+	}
 	var draft daemon.SpecDraftResult
-	if code := a.callWith(ctx, o, "spec draft failed: ", daemon.MethodSpecDraft, daemon.SpecDraftParams{Project: project, Item: item}, &draft); code != ExitOK {
+	if code := a.callWith(ctx, o, "spec draft failed: ", daemon.MethodSpecDraft, params, &draft); code != ExitOK {
 		return code
 	}
 	if o.json {
@@ -89,6 +102,9 @@ func (a *App) specDraft(ctx context.Context, o *output, args []string) int {
 	}
 	reader := bufio.NewReader(input)
 	w := o.stdout
+	for _, notice := range draft.Notices {
+		fmt.Fprintln(w, plainLine(notice))
+	}
 	fmt.Fprintf(w, "Spec draft of %s (nothing is written until you answer y):\n", plainLine(draft.Item))
 	applied := 0
 	for _, s := range draft.Sections {

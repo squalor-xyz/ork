@@ -379,6 +379,61 @@ func TestSpecDraftRefusesAFilesPathThatDoesNotExist(t *testing.T) {
 	}
 }
 
+// S730: a draft made with the owner's answers carries them in the role's brief.
+func TestSpecDraftBriefCarriesOwnerAnswers(t *testing.T) {
+	brief := func(answers []FiledAnswer) string {
+		h := specHarness(t)
+		h.runner.script = func(Request, int) (Result, error) {
+			return Result{Exit: ExitOK, Report: draftReport}, nil
+		}
+		_, err := RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{Project: h.proj, Item: "S10", Dir: t.TempDir(), Answers: answers,
+			Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		reqs := h.runner.requests()
+		if len(reqs) != 1 {
+			t.Fatalf("%d role rounds, want 1", len(reqs))
+		}
+		// The role prompt names the section too; look in the brief after it.
+		_, body, ok := strings.Cut(reqs[0].Brief, "\n# Brief\n")
+		if !ok {
+			t.Fatal("the brief has no # Brief marker")
+		}
+		return body
+	}
+
+	got := brief([]FiledAnswer{
+		{Title: "Which store holds the index?", Key: "cache.index-store", Answer: "memory: rebuilt at each start", ID: 42},
+		{Title: "What names the flag?", Answer: "--extra"},
+		{Title: "Which path?", Key: "cli.path", Answer: "free text"},
+	})
+	before, section, ok := strings.Cut(got, "\n## Owner answers\n")
+	if !ok || !strings.Contains(before, "\n## Spec draft\n") {
+		t.Fatalf("the Owner answers section must follow the Spec draft section:\n%s", got)
+	}
+	section, _, _ = strings.Cut(section, "\n## ")
+	for _, want := range []string{
+		"Which store holds the index? -> memory: rebuilt at each start [cache.index-store, adj 42]",
+		"What names the flag? -> --extra",
+		"Which path? -> free text [cli.path]",
+		"settled",
+	} {
+		if !strings.Contains(section, want) {
+			t.Errorf("Owner answers lacks %q:\n%s", want, section)
+		}
+	}
+	if strings.Contains(section, "What names the flag? -> --extra [") {
+		t.Errorf("an unkeyed answer has no key or record:\n%s", section)
+	}
+
+	for name, none := range map[string][]FiledAnswer{"nil": nil, "empty": {}} {
+		if b := brief(none); strings.Contains(b, "Owner answers") {
+			t.Errorf("%s answers: the brief has an Owner answers section:\n%s", name, b)
+		}
+	}
+}
+
 // S720 (adj 748, adj 749): the draft's Owner needed text is checked against
 // adj for each proposed Decision key.
 

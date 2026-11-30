@@ -1,0 +1,39 @@
+{
+  "id": "S742",
+  "title": "Shorten the give-up line when the last error already names the socket.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261130-045526-7a9538cb for S734 (discovered from S734):\n\nShorten the give-up line when the last error already names the socket.\nWhen the socket is refused, the last error is Go's `dial unix SOCKET: connect: connection refused`. The line then names the socket twice, for example `ork: the daemon did not answer at /home/.../ork.sock within 5s: dial unix /home/.../ork.sock: connect: connection refused`. That runs past 80 columns and the terminal wraps it. PLAUSIBLE: I traced it from `internal/cli/cli.go:604` and the implementer's note on Go's net error text; I did not render it. It is readable as it is, so this is polish only.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
