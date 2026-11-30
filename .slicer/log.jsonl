@@ -8807,3 +8807,21 @@
 {"when": "2026-11-30T15:09:21Z", "item": "S775", "action": "add", "from": "", "to": "open", "note": "For a negative-only test, say in Base overlays that it passes on revert by design, so the reviewer does not read the pass as a gap"}
 {"when": "2026-11-30T15:09:21Z", "item": "S775", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T15:49:09Z", "item": "S776", "action": "add", "from": "", "to": "open", "note": "Stop landings from waiting on uncommitted files in the main checkout; settle or commit them without the owner"}
+{"when": "2026-11-30T15:49:09Z", "item": "S776", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T15:49:18Z", "item": "S736", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S684, which landed 2026-11-30 (adj 777)"}
+{"when": "2026-11-30T15:49:18Z", "item": "S738", "action": "note", "from": "", "to": "", "note": "2026-11-30: merged S739 (flag a doc line marked proposed tha", "by": "Jon Robbins"}
+{"when": "2026-11-30T15:49:18Z", "item": "S739", "action": "retire", "from": "open", "to": "retired", "note": "merged into S738 (2026-11-30, same problem)"}
+{"when": "2026-11-30T15:49:19Z", "item": "S738", "action": "note", "from": "", "to": "", "note": "2026-11-30: merged S744 (before review, flag a diff line tha", "by": "Jon Robbins"}
+{"when": "2026-11-30T15:49:19Z", "item": "S744", "action": "retire", "from": "open", "to": "retired", "note": "merged into S738 (2026-11-30, same problem)"}
+{"when": "2026-11-30T15:49:19Z", "item": "S746", "action": "note", "from": "", "to": "", "note": "2026-11-30: merged S748 (Rerun a failing check once before a", "by": "Jon Robbins"}
+{"when": "2026-11-30T15:49:20Z", "item": "S748", "action": "retire", "from": "open", "to": "retired", "note": "merged into S746 (2026-11-30, same problem)"}
+{"when": "2026-11-30T15:49:20Z", "item": "S746", "action": "note", "from": "", "to": "", "note": "2026-11-30: merged S750 (When the check fails in a package t", "by": "Jon Robbins"}
+{"when": "2026-11-30T15:49:20Z", "item": "S750", "action": "retire", "from": "open", "to": "retired", "note": "merged into S746 (2026-11-30, same problem)"}
+{"when": "2026-11-30T15:49:20Z", "item": "S746", "action": "note", "from": "", "to": "", "note": "2026-11-30: merged S757 (Before sending a fix round for a fa", "by": "Jon Robbins"}
+{"when": "2026-11-30T15:49:21Z", "item": "S757", "action": "retire", "from": "open", "to": "retired", "note": "merged into S746 (2026-11-30, same problem)"}
+{"when": "2026-11-30T15:49:21Z", "item": "S737", "action": "note", "from": "", "to": "", "note": "2026-11-30: merged S749 (when no CLI fixture covers a change", "by": "Jon Robbins"}
+{"when": "2026-11-30T15:49:21Z", "item": "S749", "action": "retire", "from": "open", "to": "retired", "note": "merged into S737 (2026-11-30, same problem)"}
+{"when": "2026-11-30T15:49:22Z", "item": "S737", "action": "note", "from": "", "to": "", "note": "2026-11-30: merged S752 (When the brief lists CLI render fix", "by": "Jon Robbins"}
+{"when": "2026-11-30T15:49:22Z", "item": "S752", "action": "retire", "from": "open", "to": "retired", "note": "merged into S737 (2026-11-30, same problem)"}
+{"when": "2026-11-30T15:49:22Z", "item": "S740", "action": "note", "from": "", "to": "", "note": "2026-11-30: merged S755 (in the gate prompt, say that a gate", "by": "Jon Robbins"}
+{"when": "2026-11-30T15:49:22Z", "item": "S755", "action": "retire", "from": "open", "to": "retired", "note": "merged into S740 (2026-11-30, same problem)"}
