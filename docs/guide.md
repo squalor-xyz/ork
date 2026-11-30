@@ -1097,7 +1097,8 @@ run that stops on a new question), `wait-lines` (several runs, one line each), `
 planned wave, and one run that has none), `summary-release-target`
 (`ork status --summary` with `Next` rows that carry a release target and wave,
 a target only, or neither), `spec-draft` (`ork spec draft` with a prompt for
-each section, with `--answer` notices, and without a terminal) and
+each section and the typed answers echoed after each prompt, with `--answer`
+notices, and without a terminal) and
 `spec-draft-apply` (`ork spec draft --apply`: applied, nothing to apply, a
 daemon refusal and the `--json` usage error) (adj 629; S743, adj 763). A view of several commands puts a `$ ork ARGS` line, with the
 arguments quoted for a shell, above each command's output. The files contain

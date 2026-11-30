@@ -957,8 +957,9 @@ slice.
     target and planned wave, and one run that has none),
     `summary-release-target` (`ork status --summary` with `Next` rows that
     carry a release target and wave, a target only, or neither), `spec-draft`
-    (`ork spec draft` with a prompt for each section, with `--answer`
-    notices, and without a terminal) and `spec-draft-apply` (`ork spec draft
+    (`ork spec draft` with a prompt for each section and the typed answers
+    echoed after each prompt, with `--answer` notices, and without a
+    terminal) and `spec-draft-apply` (`ork spec draft
     --apply`: applied, nothing to apply, a daemon refusal and the `--json`
     usage error) (adj 542, adj 629; S743, adj 763). With no flag it writes nothing.
     Files contain the command output as printed; no width is imposed
