@@ -222,6 +222,12 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 			return nil, err
 		}
 		return d.itemNew(ctx, p)
+	case MethodFeedbackFile:
+		var p FeedbackFileParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.feedbackFile(ctx, p)
 	case MethodItemPark, MethodItemUnpark:
 		var p ItemParkParams
 		if err := decode(params, &p); err != nil {
