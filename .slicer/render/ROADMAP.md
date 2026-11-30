@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-776 items · — 31 · done 543 · retired 202
+776 items · — 30 · done 544 · retired 202
 
 ## v1.3
 
@@ -499,7 +499,7 @@ v1.2
 | 442 | [S737](slices/S737.md) | The brief maps changed files to CLI fixtures, but no fixture exercises the changed path (a daemon restart), so the renders cannot show the new lines; flag when the mapped fixtures do not cover the diff's new output strings |  | - |  | discovered from S734 | — |
 | 443 | [S738](slices/S738.md) | when a decided adj record is cited next to the word proposed in the diff, flag it before review |  | - |  | discovered from S733 | — |
 | 444 | [S739](slices/S739.md) | flag a doc line marked proposed that cites an adj record already decided |  | - |  | merged into S738 (2026-11-30, same problem) · discovered from S733 | retired |
-| 445 | [S740](slices/S740.md) | let the gate report a base-overlay-only run without a forced zero Tests line, or accept Intended red alone |  | - |  | discovered from S729 | — |
+| 445 | [S740](slices/S740.md) | let the gate report a base-overlay-only run without a forced zero Tests line, or accept Intended red alone |  | - |  | discovered from S729 | done |
 | 446 | [S741](slices/S741.md) | Name the section on each `Problem:` line in `ork spec draft --apply` output |  | 1 |  | discovered from S729 | done |
 | 447 | [S742](slices/S742.md) | Shorten the give-up line when the last error already names the socket. |  | 1 |  | discovered from S734 | done |
 | 448 | [S743](slices/S743.md) | add a CLI render fixture for ork spec draft (interactive and --apply) so the UI pass can render specdraft.go output instead of tracing it |  | - |  | discovered from S729 | done |
