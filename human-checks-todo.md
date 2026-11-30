@@ -488,3 +488,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S743 (run ork-20261130-064046-87a352ea, 2026-11-30)
 
 - [ ] Write the two views with the render command from docs/guide.md and -render-fixture spec-draft,spec-draft-apply. Open spec-draft.txt and spec-draft-apply.txt. Each step has a $ ork spec draft ... header. The refusal and usage steps show (exit 1) and (exit 2). You see the section text, the problem and owner-needed lines, and the N of M sections applied line.
+
+## S727 (run ork-20261130-075016-95be2d3a, 2026-11-30)
+
+- [ ] After the daemon is rebuilt, run ork stats ork --friction and look at the counts, minutes and drafts: the kinds you filed by hand on 2026-11-29 and 2026-11-30 should appear with their run ids, and a draft should read as a complete entry you could file or drop.
