@@ -2419,7 +2419,13 @@ The reviewer is not told to run the suite.
     binary older than this slice's code made this list, so it may offer
     commands that do not build." (S598, adj 591), only when the section lists
     Go entries. The failed-diff-read notice and a brief with no section do not
-    get it. The section is advisory and never
+    get it. When the slice's changed paths include
+    `internal/engine/baseoverlay.go`, the section also carries a note, after
+    the older-binary note when that applies, that the running binary predates
+    the slice's change to the code that builds the section and that lines the
+    slice adds are not in the list; it appears whether or not the binary is
+    behind main (S702, adj 741). A changed `baseoverlay_test.go` alone does not
+    trigger it. The section is advisory and never
     blocks the run. The gate and the architect get none;
   - before the reviewer starts, a `## Go module imports` section when the
     worktree has a `go.mod` (S589, adj 590, `roles.probe-import-paths`). ork
