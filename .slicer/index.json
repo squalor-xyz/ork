@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 705,
+  "next_id": 706,
   "preamble": "",
   "passes": [
     {
@@ -37597,6 +37597,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S705",
+      "title": "Cache Get: wait again if a newer read's notice started while it waited",
+      "short_title": "Cache Get: wait again if a newer read's notice started while it waited",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S698",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261129-235128-01afe4f9-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
