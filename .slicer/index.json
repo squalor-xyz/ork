@@ -36944,10 +36944,25 @@
       "id": "S683",
       "title": "Spec check: name missing launchers in the out-vendor refusal when both left rows out",
       "short_title": "Spec check: name missing launchers in the out-vendor refusal when both left rows out",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "95c549d4-9eb6-44df-8ddd-953d7f20b8dc",
+          "kind": "",
+          "text": "**2026-11-30** — The spec check out-vendor refusal also names the local launchers missing from PATH (first line adjusted for the mixed case); the new test and the full suite pass.",
+          "created_at": "2026-11-30T01:00:36Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -36965,7 +36980,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

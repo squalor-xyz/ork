@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-707 items · — 28 · done 496 · retired 183
+707 items · — 27 · done 497 · retired 183
 
 ## v1.3
 
@@ -442,7 +442,7 @@ v1.2
 | 385 | [S680](slices/S680.md) | The read-only refusal still says "the registry gives it an allowlist" for an `--allow` call. |  | 1 |  | discovered from S192 | done |
 | 386 | [S681](slices/S681.md) | Add CLI render fixtures for the `(no keys)` label and the `permissions.ROLE:` refusal. |  | 1 |  | discovered from S192 | done |
 | 387 | [S682](slices/S682.md) | in Base overlays, mark a new test that passes on base by design (a guard against over-skipping) so the reviewer does not have to work out why it stays green |  | - |  | discovered from S324 | done |
-| 388 | [S683](slices/S683.md) | Spec check: name missing launchers in the out-vendor refusal when both left rows out |  | 1 |  | discovered from S324 | — |
+| 388 | [S683](slices/S683.md) | Spec check: name missing launchers in the out-vendor refusal when both left rows out |  | 1 |  | discovered from S324 | done |
 | 389 | [S684](slices/S684.md) | adj: let a worktree role read records decided on main after the worktree branched |  | - |  | discovered from S252 | — |
 | 390 | [S685](slices/S685.md) | add a TUI render fixture for an open run pane paused on a landing conflict, so pane-wrap changes reach the approval card |  | - |  | discovered from S252 | — |
 | 391 | [S686](slices/S686.md) | add a TUI render fixture with a muted project that has no slicer, at a narrow size, so the cue is checked where the sidebar is tight |  | - |  | duplicate of S688; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67)) · discovered from S234 | retired |
