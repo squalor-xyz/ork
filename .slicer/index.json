@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 748,
+  "next_id": 749,
   "preamble": "",
   "passes": [
     {
@@ -39785,6 +39785,34 @@
         "parent": "",
         "cites": [],
         "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S748",
+      "title": "Rerun a failing check once before a fix round, and say in the brief whether the failure output is new or the earlier one resent",
+      "short_title": "Rerun a failing check once before a fix round, and say in the brief whether the failure output is new or the earlier one resent",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S721",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-b86fac59",
         "pass": "v1.2",
         "group": "",
         "reason": "",

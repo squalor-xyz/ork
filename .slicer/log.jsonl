@@ -8559,3 +8559,5 @@
 {"when": "2026-11-30T06:05:48Z", "item": "S747", "action": "add", "from": "", "to": "open", "note": "TestSubscriberGetsANoticeOnlyWhenAPartChanges still flakes after S698 and S705"}
 {"when": "2026-11-30T06:05:49Z", "item": "S747", "action": "note", "from": "", "to": "", "note": "2026-11-30 01:00 EST: S721 round 2 slice check go test ./...", "by": "Jon Robbins"}
 {"when": "2026-11-30T06:19:10Z", "item": "S747", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T06:20:50Z", "item": "S748", "action": "add", "from": "", "to": "open", "note": "Rerun a failing check once before a fix round, and say in the brief whether the failure output is new or the earlier one resent"}
+{"when": "2026-11-30T06:20:50Z", "item": "S748", "action": "promote", "from": "", "to": "", "note": ""}

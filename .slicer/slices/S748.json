@@ -1,0 +1,39 @@
+{
+  "id": "S748",
+  "title": "Rerun a failing check once before a fix round, and say in the brief whether the failure output is new or the earlier one resent",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261130-051345-fee26928, project ork, item S721:\n\nRerun a failing check once before a fix round, and say in the brief whether the failure output is new or the earlier one resent\n\nEvidence: S721 rounds 2 and 3 both carried the same 62.425s failure of daemon_test.go:1203 while the tree was unchanged and every run here passed"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
