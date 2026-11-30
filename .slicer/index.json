@@ -38579,7 +38579,9 @@
       "short_title": "ork feedback: file owner and orchestrator feedback through the same pipeline as role tool feedback",
       "status": "open",
       "has_slice": false,
-      "depends_on": [],
+      "depends_on": [
+        "S722"
+      ],
       "note_records": [
         {
           "id": "1f5d821c-8a1b-401d-a3c1-1d061fa39f83",
@@ -38622,7 +38624,9 @@
       "short_title": "slicer: accept the shared feedback entry in slicer feedback and dedupe by its key",
       "status": "open",
       "has_slice": false,
-      "depends_on": [],
+      "depends_on": [
+        "S722"
+      ],
       "note_records": [
         {
           "id": "cde1c3b1-23fd-4a7b-bac0-1a4cd9b08e93",
@@ -38665,7 +38669,9 @@
       "short_title": "adj: add an adj feedback command that takes the shared feedback entry",
       "status": "open",
       "has_slice": false,
-      "depends_on": [],
+      "depends_on": [
+        "S722"
+      ],
       "note_records": [
         {
           "id": "52dd8bc5-6080-4e2d-b183-0b3bbf13d8a6",
@@ -38708,7 +38714,10 @@
       "short_title": "Bring each tool's feedback log into ork's triage",
       "status": "open",
       "has_slice": false,
-      "depends_on": [],
+      "depends_on": [
+        "S722",
+        "S725"
+      ],
       "note_records": [
         {
           "id": "07fa45e0-bc45-42c0-8d58-890b6e4ba153",
@@ -38751,7 +38760,9 @@
       "short_title": "Record relay friction automatically and attach it as feedback evidence",
       "status": "open",
       "has_slice": false,
-      "depends_on": [],
+      "depends_on": [
+        "S722"
+      ],
       "note_records": [
         {
           "id": "969a5ee3-0b4c-4940-b9da-3a7b0a34a217",
