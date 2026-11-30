@@ -210,8 +210,8 @@ func cliFixturesFor(path string) []string {
 
 // cliFixturesSection is the UI round's section that names, for each changed
 // internal/cli source file, the render fixtures that print it, or says that
-// none does (S678, *proposed*; adj 714, adj 729). From the diff (S737,
-// *proposed*, merging S749 and S752) it names the fixtures the slice adds, which
+// none does (S678; decided in adj 714 and adj 729, declared table). From the
+// diff (S737, *proposed*, merging S749 and S752) it names the fixtures the slice adds, which
 // the table cannot list, and flags a path that adds output strings when the
 // slice adds no fixture and leaves render_test.go as it is: no fixture is then
 // known to print them. The flag is advisory; the pass still renders and searches.
