@@ -65,6 +65,29 @@ func TestCLIFixturesForSpecDraft(t *testing.T) {
 	}
 }
 
+// stats.go is printed by the stats-friction fixture, so a change to it points the
+// UI pass at it instead of none (S768, adj 781).
+func TestCLIFixturesForStatsFriction(t *testing.T) {
+	path := "internal/cli/stats.go"
+	want := []string{"stats-friction"}
+	if got := cliFixturesFor(path); !reflect.DeepEqual(got, want) {
+		t.Fatalf("cliFixturesFor(%s) = %v, want %v", path, got, want)
+	}
+	body := cliFixturesSection([]string{path}, cliChange{}).Body
+	var line string
+	for _, l := range strings.Split(body, "\n") {
+		if strings.HasPrefix(l, "- `"+path+"`") {
+			line = l
+		}
+	}
+	if line != "- `"+path+"`: stats-friction" {
+		t.Errorf("the line for %s is %q, want it to name stats-friction", path, line)
+	}
+	if strings.Contains(body, "No fixture prints this file's output") {
+		t.Errorf("the section says no fixture prints %s:\n%s", path, body)
+	}
+}
+
 const s734Diff = "diff --git a/internal/cli/cli.go b/internal/cli/cli.go\n" +
 	"--- a/internal/cli/cli.go\n" +
 	"+++ b/internal/cli/cli.go\n" +

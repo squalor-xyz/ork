@@ -628,7 +628,9 @@ slice.
     `config.json` and `relay-roles.json`, and the files in the adj store folder
     that `.adjudicate.json` names. It calls the same literal-path commit as the
     launch and landing commits (`commitLiteralPaths`), with a plain `git -C P`
-    runner because no run exists. The checkout must be on the base branch
+    runner because no run exists. It runs `slicer render` on the main checkout
+    first, so the render it commits is current (slicer renders lazily); a
+    render error stops it with nothing committed (S776). The checkout must be on the base branch
     (`--base`, default `main`). Any other staged path, or no tracking file to
     commit, refuses and commits nothing. `--leave PATH` keeps a tracking path
     out. The subject is `Tracking edits on BASE: S387-S389; adj 402-405,
@@ -969,9 +971,11 @@ slice.
     carry a release target and wave, a target only, or neither), `spec-draft`
     (`ork spec draft` with a prompt for each section and the typed answers
     echoed after each prompt, with `--answer` notices, and without a
-    terminal) and `spec-draft-apply` (`ork spec draft
+    terminal), `spec-draft-apply` (`ork spec draft
     --apply`: applied, nothing to apply, a daemon refusal and the `--json`
-    usage error) (adj 542, adj 629; S743, adj 763). A relative `-renders` path
+    usage error) and `stats-friction` (`ork stats --friction`: the report with
+    its per-day, per-run and drafts tables, and the empty report)
+    (adj 542, adj 629; S743, adj 763; S768, adj 781). A relative `-renders` path
     is resolved against the module root (the worktree), not the package
     directory, and an absolute path is used as given (S770).
     With no flag it writes nothing.
@@ -2290,6 +2294,19 @@ The brief and the gate and spec-draft prompts tell the roles to write one
 `go -C DIR test -run NAME PKG` command per test, never a `-run` pattern that
 joins names (S571); the classifier text above describes what runs, not what
 ork writes.
+
+*Decided (S754, adj 790, `launch.check-line-go-run`, brief-marks):* no
+allowlist gains a `go run` entry. The implementer's Done-when marks a Check
+entry that only ork runs, such as `go -C DIR run ./cmd/ork ai feedback`, with
+"Ork runs this line after the round; do not run it". ork judges the entry after
+it replaces `DIR` by the worktree: the allowlist is set, the entry has a
+command, no command is implementer-runnable and every command is run by ork.
+Any other entry, such as a `go -C DIR test` line, an orchestrator-run line or a
+mixed entry, keeps "Run or report blocked". The reviewer brief tells the
+reviewer to run only the "Implementer-runnable Check commands" that its allowed
+forms permit and to leave "Check commands ork runs" and "Orchestrator-run
+Check commands" to ork's rows; a denial of such a line is not a finding. The
+gate prompt already says this.
 
 *Proposed (S718):* the spec-draft prompt also tells the role to write each
 **Check** entry in the shape the Check lint accepts: one plain-prose acceptance

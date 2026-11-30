@@ -1,0 +1,39 @@
+{
+  "id": "S782",
+  "title": "Name --textconv in ImplementerPreset's git grep residual-risk comment",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261130-220607-4ef061d3 for S779 (discovered from S779):\n\nName --textconv in ImplementerPreset's git grep residual-risk comment\n`git grep --textconv` runs the textconv programs set in git config. Confirm it, and the three flags already named, against git-grep(1). Then add it to the note at `perm.go:159-164` and to `docs/design.md:3511-3513`.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1109,9 +1109,11 @@ planned wave, and one run that has none), `summary-release-target`
 (`ork status --summary` with `Next` rows that carry a release target and wave,
 a target only, or neither), `spec-draft` (`ork spec draft` with a prompt for
 each section and the typed answers echoed after each prompt, with `--answer`
-notices, and without a terminal) and
+notices, and without a terminal),
 `spec-draft-apply` (`ork spec draft --apply`: applied, nothing to apply, a
-daemon refusal and the `--json` usage error) (adj 629; S743, adj 763). A view of several commands puts a `$ ork ARGS` line, with the
+daemon refusal and the `--json` usage error) and `stats-friction`
+(`ork stats --friction`: the report with its per-day, per-run and drafts
+tables, and the empty report) (adj 629; S743, adj 763; S768, adj 781). A view of several commands puts a `$ ork ARGS` line, with the
 arguments quoted for a shell, above each command's output. The files contain
 plain text as printed, without imposing a terminal width. Without `-renders`
 the render test writes nothing. The command writes straight into `renders/`;
@@ -1441,7 +1443,9 @@ tracking path out. It refuses, committing nothing, when any other path is
 staged, when the main checkout is not on the base branch (`--base BRANCH`,
 default `main`), or when there is nothing to commit (code `nothing_to_commit`,
 exit 1). An unstaged edit to another file stays as it is. It prints
-`committed 3b1c2d4 Tracking edits on main: S9; adj 7 (3 files)`.
+`committed 3b1c2d4 Tracking edits on main: S9; adj 7 (3 files)`. It runs
+`slicer render` first, so the render it commits is current and none is left
+modified; a render error stops it with nothing committed.
 
 Every command takes `--json`. Exit codes: 0 ok, 1 failure, 2 usage
 (`internal/cli/cli.go:212`); `ork wait` also returns 3 question pending, 4
