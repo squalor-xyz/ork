@@ -1,0 +1,39 @@
+{
+  "id": "S706",
+  "title": "Join the fixture names in the CLI fixtures section with a bare comma so they can be pasted into -render-fixture",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261129-235131-a5ba7e41 for S678 (discovered from S678):\n\nJoin the fixture names in the CLI fixtures section with a bare comma so they can be pasted into -render-fixture\n`clifixtures.go:80` joins the names with \", \" (comma and space). The flag form in the same section is `NAME[,NAME...]`, with no space. If a pass copies the list into the flag as it stands, the space could break the name split. I did not check how the flag parser handles spaces. PLAUSIBLE.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
