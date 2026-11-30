@@ -1,0 +1,39 @@
+{
+  "id": "S766",
+  "title": "Wording of entries filed from outside a run that assumes a role",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 3 of ork run ork-20261130-075017-5cc0cc98 for S723 (discovered from S723):\n\nWording of entries filed from outside a run that assumes a role\nPLAUSIBLE, from reading the code. The outline says \"The %s reported this\" with `Role` set to `--by` (`internal/engine/toolfeedback.go:279`), so it reads \"The Jon Robbins reported this\". The feature question's Reasoning still says \"A role proposed it\" (`internal/engine/toolfeedback.go:163`). The decided-file Why also says \"A role proposed this\" (`:260`). Fix: use wording that suits an outside-run source.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

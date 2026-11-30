@@ -8588,6 +8588,9 @@
 {"when": "2026-11-30T06:22:53Z", "item": "S742", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-11-30T06:22:53Z", "item": "S742", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-11-30T06:22:53Z", "item": "S742", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T06:32:05Z", "item": "S741", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-30T07:42:18Z", "item": "S741", "action": "note", "from": "", "to": "", "note": "`ork spec draft --apply` prints each problem as `Problem in ", "by": "Jon Robbins"}
+{"when": "2026-11-30T07:42:18Z", "item": "S741", "action": "status", "from": "started", "to": "done", "note": "`ork spec draft --apply` prints each problem as `Problem in NAME: ...` (interactive mode keeps `Problem: ...`); the owner chose to land S741 as it is, and the full suite, vet, gofmt, slicer check pass on this tree.", "by": "Jon Robbins"}
 {"when": "2026-11-30T06:32:04Z", "item": "S747", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-11-30T07:02:41Z", "item": "S747", "action": "note", "from": "", "to": "", "note": "TestSubscriberGetsANoticeOnlyWhenAPartChanges now waits for ", "by": "Jon Robbins"}
 {"when": "2026-11-30T07:02:41Z", "item": "S747", "action": "status", "from": "started", "to": "done", "note": "TestSubscriberGetsANoticeOnlyWhenAPartChanges now waits for the first Head read before subscribing (200 runs under -race green; without the wait it fails intermittently at the reported assertion), a new test pins that a late subscriber gets exactly one Runs notice from that read, and the S747 changelog entry is written.", "by": "Jon Robbins"}
@@ -8665,6 +8668,7 @@
 {"when": "2026-11-30T07:25:42Z", "item": "S757", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T07:25:57Z", "item": "S758", "action": "add", "from": "", "to": "open", "note": "Flaky TestParallelRoundsKeepSeparateActivity under load"}
 {"when": "2026-11-30T07:25:57Z", "item": "S758", "action": "note", "from": "", "to": "", "note": "2026-11-30: S741's implementer reported TestParallelRoundsKe", "by": "Jon Robbins"}
+{"when": "2026-11-30T07:50:29Z", "item": "S741", "action": "note", "from": "", "to": "", "note": "after merging main, the `--apply` render test from S743 now ", "by": "Jon Robbins"}
 {"when": "2026-11-30T07:48:49Z", "item": "S723", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-11-30T07:48:49Z", "item": "S723", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-11-30T07:48:49Z", "item": "S723", "action": "edit", "from": "", "to": "", "note": "Files"}
@@ -8683,3 +8687,53 @@
 {"when": "2026-11-30T07:50:23Z", "item": "S723", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-11-30T13:57:31Z", "item": "S723", "action": "note", "from": "", "to": "", "note": "ork feedback files an owner or orchestrator tool feedback en", "by": "Jon Robbins"}
 {"when": "2026-11-30T13:57:31Z", "item": "S723", "action": "status", "from": "started", "to": "done", "note": "ork feedback files an owner or orchestrator tool feedback entry (--by NAME required, adj 771) through engine.FileToolFeedback via the new feedback.file wire method, with the same key, dedupe, routing, near-duplicate notes and adj question as a role's; go vet and go test ./... (26 packages) pass.", "by": "Jon Robbins"}
+{"when": "2026-11-30T07:50:23Z", "item": "S751", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-30T13:46:47Z", "item": "S751", "action": "note", "from": "", "to": "", "note": "The implementer prompt and the gate's missing-changelog feed", "by": "Jon Robbins"}
+{"when": "2026-11-30T13:46:47Z", "item": "S751", "action": "status", "from": "started", "to": "done", "note": "The implementer prompt and the gate's missing-changelog feedback now show `slicer changelog add ID --text '...'` with single quotes and say why; docs, tests and baselines match, and go vet, go test ./..., gofmt -l . and slicer check are clean.", "by": "Jon Robbins"}
+{"when": "2026-11-30T07:50:14Z", "item": "S727", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-30T13:32:15Z", "item": "S758", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T13:33:11Z", "item": "S756", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T13:33:11Z", "item": "S756", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T13:33:11Z", "item": "S756", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-30T13:33:11Z", "item": "S756", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-30T13:33:11Z", "item": "S756", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T13:33:11Z", "item": "S758", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T13:33:12Z", "item": "S758", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T13:33:12Z", "item": "S758", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-30T13:33:12Z", "item": "S758", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-30T13:33:12Z", "item": "S758", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T13:34:14Z", "item": "S726", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T13:36:00Z", "item": "S759", "action": "add", "from": "", "to": "open", "note": "include gofmt -l . in the ork round check so formatting failures surface before review"}
+{"when": "2026-11-30T13:36:01Z", "item": "S759", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T13:36:01Z", "item": "S760", "action": "add", "from": "", "to": "open", "note": "allow gofmt -d on worktree files for read-only roles"}
+{"when": "2026-11-30T13:36:01Z", "item": "S760", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T13:38:21Z", "item": "S684", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T13:38:22Z", "item": "S684", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T13:38:22Z", "item": "S684", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-30T13:38:22Z", "item": "S684", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-30T13:38:22Z", "item": "S684", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T13:43:44Z", "item": "S726", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T13:43:45Z", "item": "S726", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T13:43:45Z", "item": "S726", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-30T13:43:45Z", "item": "S726", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-30T13:43:45Z", "item": "S726", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T13:45:00Z", "item": "S761", "action": "add", "from": "", "to": "open", "note": "allow go -C WORKTREE doc for the implementer, as S527 did for reviewers"}
+{"when": "2026-11-30T13:45:05Z", "item": "S761", "action": "note", "from": "", "to": "", "note": "2026-11-30: S723's implementer (claude sonnet high, run ork-", "by": "Jon Robbins"}
+{"when": "2026-11-30T13:45:05Z", "item": "S761", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-11-30T13:46:45Z", "item": "S762", "action": "add", "from": "", "to": "open", "note": "add gofmt -l . to the ork round check so a formatting failure shows up before review"}
+{"when": "2026-11-30T13:46:45Z", "item": "S762", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T13:46:46Z", "item": "S762", "action": "note", "from": "", "to": "", "note": "possible duplicate of S759", "by": "Jon Robbins"}
+{"when": "2026-11-30T13:46:55Z", "item": "S763", "action": "add", "from": "", "to": "open", "note": "Tell the implementer which tests belong to a slice that has no failing test names for its recording sites"}
+{"when": "2026-11-30T13:46:55Z", "item": "S763", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T13:57:22Z", "item": "S764", "action": "add", "from": "", "to": "open", "note": "Show each friction draft's adj state in `ork stats --friction`."}
+{"when": "2026-11-30T13:57:22Z", "item": "S764", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T13:57:23Z", "item": "S764", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→2"}
+{"when": "2026-11-30T13:57:23Z", "item": "S765", "action": "add", "from": "", "to": "open", "note": "Show \"possibly covered by done\" items in the ork feedback output"}
+{"when": "2026-11-30T13:57:23Z", "item": "S765", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T13:57:24Z", "item": "S765", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-30T13:57:24Z", "item": "S766", "action": "add", "from": "", "to": "open", "note": "Wording of entries filed from outside a run that assumes a role"}
+{"when": "2026-11-30T13:57:24Z", "item": "S766", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T13:57:25Z", "item": "S766", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-30T13:57:25Z", "item": "S767", "action": "add", "from": "", "to": "open", "note": "Name the filed item when a near-duplicate step fails after filing"}
+{"when": "2026-11-30T13:57:25Z", "item": "S767", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T13:57:26Z", "item": "S767", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}

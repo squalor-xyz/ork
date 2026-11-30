@@ -561,6 +561,25 @@ func TestImplementerPromptWritesTheChangelogEntryWithSlicer(t *testing.T) {
 	}
 }
 
+// S751 (adj 776): the changelog text is single-quoted, because a backtick in
+// double quotes is command substitution and the permission check denies it.
+func TestImplementerPromptQuotesTheChangelogTextInSingleQuotes(t *testing.T) {
+	p := prompts(t)["implementer"]
+	for _, want := range []string{
+		"slicer changelog add {{slice_id}} --text '...'",
+		"single quotes and never double quotes",
+		"a backtick inside double quotes is command substitution and the command is denied",
+		"reword the text rather than put an apostrophe in it",
+	} {
+		if !has(p, want) {
+			t.Errorf("implementer does not mention %q", want)
+		}
+	}
+	if strings.Contains(strings.Join(strings.Fields(p), " "), "slicer changelog add {{slice_id}} --text \"") {
+		t.Error("implementer shows the double-quoted changelog command")
+	}
+}
+
 func TestImplementerSearchAndDenialRules(t *testing.T) {
 	p := prompts(t)["implementer"]
 	for _, want := range []string{

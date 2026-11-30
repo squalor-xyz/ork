@@ -1,0 +1,39 @@
+{
+  "id": "S763",
+  "title": "Tell the implementer which tests belong to a slice that has no failing test names for its recording sites",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261130-075016-95be2d3a, project ork, item S727:\n\nTell the implementer which tests belong to a slice that has no failing test names for its recording sites\n\nEvidence: S727's Failing tests list covers only the fold, the daemon read and the CLI; the five recording sites and the ask had no named tests, so I added eight with no spec line to cite"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -455,7 +455,8 @@ func TestGateFailsWithoutTheChangelogEntryWhenTheProjectUsesTheFolder(t *testing
 		t.Fatalf("the gate role ran: %v", h.runner.roles())
 	}
 	want := "VERDICT: FAIL\n\nThe changelog entry landed-changed/S04.md is missing. This project keeps one changelog entry per slice in landed-changed/ (adj 404). " +
-		"Write it with `slicer changelog add S04 --text \"...\"`, adding `--category NAME` when `slicer config changelog_categories` lists any. Do not edit CHANGELOG.md.\n"
+		"Write it with `slicer changelog add S04 --text '...'`. Quote the text with single quotes and never double quotes: the shell reads a backtick inside double quotes as command substitution and the command is denied. Put no apostrophe in the text; reword it if it needs one. " +
+		"Add `--category NAME` when `slicer config changelog_categories` lists any. Do not edit CHANGELOG.md.\n"
 	if got := h.readReport(rec, "changelog-entry-1.md"); got != want {
 		t.Errorf("changelog-entry-1.md:\n%q\nwant\n%q", got, want)
 	}

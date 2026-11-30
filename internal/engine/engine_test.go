@@ -2216,7 +2216,7 @@ func TestFixBriefKeepsTheAssertionWhenTheOutputIsLong(t *testing.T) {
 	}
 	// S417 adds named-report guidance to the implementer prompt. S586 adds the
 	// worktree path to six git -C entries in the Allowed forms item.
-	if n := len(brief); n > 30000+8200+8000+1500 {
+	if n := len(brief); n > 30000+8200+8000+1500+300 { // S751: single-quote sentence
 		t.Errorf("the brief grew to %d bytes", n)
 	}
 }

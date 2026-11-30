@@ -1055,7 +1055,7 @@ func TestRenderSpecDraftApplyFixture(t *testing.T) {
 	applied, nothing, refused, usage := steps[0], steps[1], steps[2], steps[3]
 	requireRender(t, "applied step", applied, false,
 		"Spec draft of S1:", "Failing tests: unchanged",
-		"Problem: b.go is not in the checkout", "Files has a problem and cannot be applied.",
+		"Problem in Files: b.go is not in the checkout", "Files has a problem and cannot be applied.",
 		"Applied Why (uncommitted)", "Applied Implement (uncommitted)", "Applied Check (uncommitted)",
 		"3 of 5 sections applied", "Owner needed:")
 	requireRender(t, "nothing-to-apply step", nothing, false, "0 of 2 sections applied")
