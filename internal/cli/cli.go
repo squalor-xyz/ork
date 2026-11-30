@@ -144,6 +144,14 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               file a slice from a request or note
   ork note P ITEM [--] TEXT   add a slice note; quote TEXT; leading - is literal
                               TEXT - reads stdin; --json before P or after TEXT
+  ork feedback P --tool T --kind K --proposal TEXT --evidence TEXT --by NAME
+                              [--item ID] [--run RUN] [--json]
+                              file tool feedback from outside a run (proposed,
+                              S723) with the key, dedupe, routing and
+                              near-duplicate notes of a role's entry; kind is
+                              friction, feature or deterministic-check; a
+                              feature entry is asked in adj; prints the item
+                              id or the adj number; see ork ai feedback
   ork file RUN N              file a later finding as a slice
   ork finding RUN N (accept | TEXT)
                               answer an owner finding; accept takes the
@@ -495,6 +503,8 @@ func (a *App) Run(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		return a.newSlice(ctx, o, rest)
 	case "note":
 		return a.note(ctx, o, rest)
+	case "feedback":
+		return a.feedbackCommand(ctx, o, rest)
 	case "run":
 		return a.runSlice(ctx, o, rest)
 	case "wave":

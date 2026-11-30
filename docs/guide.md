@@ -1097,7 +1097,8 @@ run that stops on a new question), `wait-lines` (several runs, one line each), `
 planned wave, and one run that has none), `summary-release-target`
 (`ork status --summary` with `Next` rows that carry a release target and wave,
 a target only, or neither), `spec-draft` (`ork spec draft` with a prompt for
-each section, with `--answer` notices, and without a terminal) and
+each section and the typed answers echoed after each prompt, with `--answer`
+notices, and without a terminal) and
 `spec-draft-apply` (`ork spec draft --apply`: applied, nothing to apply, a
 daemon refusal and the `--json` usage error) (adj 629; S743, adj 763). A view of several commands puts a `$ ork ARGS` line, with the
 arguments quoted for a shell, above each command's output. The files contain
@@ -1370,7 +1371,9 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork daemon status
     ork daemon run | stop [--force] | restart [--force] [--rebuild]
     ork doctor
-    ork ai instructions          print the guide for an agent
+    ork feedback P --tool T --kind K --proposal TEXT --evidence TEXT --by NAME
+              [--item ID] [--run RUN]
+    ork ai instructions          print the guide for an agent that drives ork
     ork ai feedback              print the shared tool feedback entry
     ork ai skill [--output PATH | --install] [--force]
 
@@ -1394,6 +1397,16 @@ evidence, source, project, item, run, date, key), its three kinds (`friction`,
 and the report line that roles end a report with. It needs no daemon, and
 `--json` prints `{"text": ...}`. slicer and adj adopt the entry in their own
 slices.
+
+*Proposed (S723; adj 768, 771):* `ork feedback P --tool T --kind K --proposal
+TEXT --evidence TEXT --by NAME` files that entry from outside a run, for an
+owner or an orchestrator, in place of `slicer add` and `slicer note` by hand.
+It gets the key, the dedupe, the routing to the tool's registered project, the
+near-duplicate notes and, for a `feature` entry, the adj question that a role's
+entry gets. `--by` names who reports it and has no default. `--item ID` is the
+item it came up on and `--run RUN` names an ork run in the filed text. It
+prints `filed ID in PROJECT`, or `asked adj #N in PROJECT` for a `feature`
+entry; a key that is already filed prints `ID in PROJECT is already filed`.
 
 *Proposed (S405; adj 462 for the ranges):* `ork tracking commit P` commits the tracking files that
 filing slices, spec answers and owner decisions leave uncommitted on the base

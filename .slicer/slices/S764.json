@@ -1,0 +1,39 @@
+{
+  "id": "S764",
+  "title": "Show each friction draft's adj state in `ork stats --friction`.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 3 of ork run ork-20261130-075016-95be2d3a for S727 (discovered from S727):\n\nShow each friction draft's adj state in `ork stats --friction`.\nThe `drafts (file or drop)` header (stats.go:159) prints every draft the fold computes. The daemon read never checks adj (internal/daemon/friction.go:63-91), so a draft the owner already filed or dropped still appears under \"file or drop\", next to drafts that are still open. The output also does not say where to file or drop: that happens through the adj question the daemon asks. Showing each draft's state (open / filed / dropped / not asked) and naming where to answer would make the screen tell these apart. PLAUSIBLE as an owner-visible problem: I traced the code but did not see a live run.\nImportance: 2\nUrgency: 1\nEffort: 2"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

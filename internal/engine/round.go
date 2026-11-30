@@ -744,6 +744,11 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			in.Sections = append(in.Sections, BriefSection{Title: "Owner answer", Body: q.Text + "\n\nOwner answered: " + q.Answer})
 		}
 	}
+	if section := e.citedDecisionsSection(ctx, sliceJSON, rec.Decisions, decisionChecker); section != nil {
+		// A worktree's adj copy lacks records decided on main since the
+		// branch was cut (S684, adj 777).
+		in.Sections = append(in.Sections, *section)
+	}
 	if rec.Decisions != "" {
 		// The worktree's spec lacks the owner's spec check answers (S116).
 		first := []BriefSection{{Title: "Owner decisions", Body: e.ownerDecisionBody(ctx, rec.Decisions)}}

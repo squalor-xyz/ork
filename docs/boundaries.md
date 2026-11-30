@@ -78,7 +78,9 @@ Two things keep them in line
    entry definition, with `ork ai feedback`. That text defines the entry for
    ork, slicer and adj and does not change the contract. slicer's and adj's
    adoption of it are their own slices (slicer s493, adjudicate S57), not
-   ork's.
+   ork's. *Proposed* (S723; adj 771): ork also files an owner's or an
+   orchestrator's entry from `ork feedback` through the same pipeline as a
+   role's, so the filing rules above apply to it as well.
 
 Where ork's model differs from the contract, because there is no
 orchestrator agent and ork plays both the outer session and the

@@ -172,8 +172,9 @@ func (a *App) applyDraft(ctx context.Context, o *output, project, item string, d
 			fmt.Fprintf(w, "%s: unchanged\n", plainLine(s.Name))
 			continue
 		}
+		// No == NAME == header here, so each problem line names its section.
 		for _, p := range s.Problems {
-			fmt.Fprintf(w, "Problem: %s\n", plainLine(p))
+			fmt.Fprintf(w, "Problem in %s: %s\n", plainLine(s.Name), plainLine(p))
 		}
 		if len(s.Problems) > 0 {
 			fmt.Fprintf(w, "%s has a problem and cannot be applied.\n", plainLine(s.Name))

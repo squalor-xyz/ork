@@ -1,0 +1,39 @@
+{
+  "id": "S767",
+  "title": "Name the filed item when a near-duplicate step fails after filing",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 3 of ork run ork-20261130-075017-5cc0cc98 for S723 (discovered from S723):\n\nName the filed item when a near-duplicate step fails after filing\nPLAUSIBLE, from reading the code. `FileToolFeedback` sets `Err` from a failed `slicer list` or `slicer note` after `Filed` is set (`internal/engine/toolfeedback.go:326-340`). `feedbackFile` then returns only that error (`internal/daemon/toolfeedback.go:98-100`), so `ork feedback` exits with an error that does not name the item it already filed. Running it again is safe, because the key dedupes to the same item.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

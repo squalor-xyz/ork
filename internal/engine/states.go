@@ -1162,7 +1162,8 @@ func (e *Engine) gate(ctx context.Context) error {
 			name := fmt.Sprintf("changelog-entry-%d.md", rec.Round)
 			dir := pathpkg.Dir(entry)
 			text := "VERDICT: FAIL\n\nThe changelog entry " + entry + " is missing. This project keeps one changelog entry per slice in " + dir + "/ (adj 404). " +
-				"Write it with `slicer changelog add " + rec.Item + " --text \"...\"`, adding `--category NAME` when `slicer config changelog_categories` lists any. Do not edit CHANGELOG.md.\n"
+				"Write it with `slicer changelog add " + rec.Item + " --text '...'`. Quote the text with single quotes and never double quotes: the shell reads a backtick inside double quotes as command substitution and the command is denied. Put no apostrophe in the text; reword it if it needs one. " +
+				"Add `--category NAME` when `slicer config changelog_categories` lists any. Do not edit CHANGELOG.md.\n"
 			if err := os.WriteFile(filepath.Join(e.run.Dir(), name), []byte(text), 0o600); err != nil {
 				return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateGate, Reason: "changelog entry file: " + err.Error()})
 			}

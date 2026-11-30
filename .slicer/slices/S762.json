@@ -1,6 +1,6 @@
 {
-  "id": "S684",
-  "title": "adj: let a worktree role read records decided on main after the worktree branched",
+  "id": "S762",
+  "title": "add gofmt -l . to the ork round check so a formatting failure shows up before review",
   "lead": [],
   "depends_note": null,
   "findings_note": "",
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The ui reported this as tool feedback (friction) on adj in ork run ork-20261129-193630-b98a276e, project ork, item S252:\n\nlet a worktree role read records decided on main after the worktree branched\n\nEvidence: adj show 715 -> \"record not found: id 715\" while the brief cites adj 715 as decided"
+      "body": "The gate reported this as tool feedback (deterministic-check) on ork in ork run ork-20261130-075019-45466a2c, project ork, item S751:\n\nadd gofmt -l . to the ork round check so a formatting failure shows up before review\n\nEvidence: the round-2 round check ran only go vet and go test; gofmt -l listed internal/engine/brief_test.go, and only the reviewer caught it"
     },
     {
       "heading": "Files",

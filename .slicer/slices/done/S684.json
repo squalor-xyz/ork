@@ -1,0 +1,39 @@
+{
+  "id": "S684",
+  "title": "adj: let a worktree role read records decided on main after the worktree branched",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role that runs in a run's worktree cannot read some adj records that the brief cites. The ui reported this as tool feedback in ork run ork-20261129-193630-b98a276e (item S252): `adj show 715` printed `record not found: id 715` while the brief cited adj 715 as decided.\n\nThe cause, as read from the code:\n- A role runs `adj` with the worktree as its working directory. adj's default root is the nearest `.adjudicate.json` above the working directory (`adjudicate/.claude/skills/adj/reference.md:3`), so it reads the worktree's own `decisions/` copy.\n- A record decided on main after the branch was cut is absent from that copy. A record that is still an uncommitted file in main's `decisions/` is absent from every worktree.\n- ork itself reads adj in the project's main checkout, through `AdjRoot()` (`internal/engine/engine.go:503`). `decisionPathsSection` (`internal/engine/decisionpaths.go:68`) and `ownerDecisionBody` (`internal/engine/brief.go:60`) already do this.\n- The role's prompt tells it to stay inside the worktree. It has no sanctioned way to read the record, and nothing in the brief shows the record's text.\n\nThis slice makes ork put the cited records into the brief, read from the main checkout (adj 777, `roles.worktree-adj-records`)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/citeddecisions.go` (new)\n- `internal/engine/citeddecisions_test.go` (new)\n- `internal/engine/brief_test.go:2626-2640`\n- `internal/engine/round.go:747-754`\n- `docs/design.md:2376-2391`\n- `landed-changed/S684.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "All tests are in `internal/engine/citeddecisions_test.go`. They use the `newHarness` fixture and the `clitest.Route` fakes of `internal/engine/decisionpaths_test.go`, with the project's `Adj` set to true. Each test reads the briefs from `h.runner.requests()`.\n- TestCitedDecisionsBriefNumber: the slice's Why cites `(adj 12)`, and the fake `adj show 12 --json --root P` (P is the main checkout) returns a decided record. The implementer, reviewer and gate briefs each hold a `## Cited decisions` section naming `adj 12`, its title and its decision text. The only adj read is the one with `--root P`, not `--root W`.\n- TestCitedDecisionsBriefKey: the slice cites `[changelog.correct-entry]` and the fake `adj check ... --json --root P` reports it decided as id 12. The section names the key, id 12 and the decision text.\n- TestCitedDecisionsBriefOwnerDecisions: `h.cfg.Decisions` holds `Owner decisions (2026-11-25):` with a line `Which entry? -> edit it [changelog.correct-entry, adj 12].` The section lists adj 12 although the slice text does not cite it.\n- TestCitedDecisionsBriefDedupes: adj 12 is cited in the slice, in the owner decisions and by its key. The section lists it once, and the `adj show 12` fake is called once.\n- TestCitedDecisionsBriefOrdersByID: the slice cites adj 20 and then adj 12. The section lists adj 12 before adj 20.\n- TestCitedDecisionsBriefOpenRecord: a cited record with status `open` is listed with its id, status and title, with no decision or rationale text.\n- TestCitedDecisionsBriefUnreadable: the `adj show 12` fake exits 1. The section says `Check incomplete: adj 12 could not be read`, and the run still reaches `awaiting_approval`.\n- TestCitedDecisionsBriefNoAdj: the project has adj off. No brief has the section, and no `adj show` or `adj check` call is made.\n- TestCitedDecisionsBriefNoCitations: neither the slice nor the owner decisions cite a record. No brief has the section, and no adj call is made."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Create `internal/engine/citeddecisions.go` with `func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, decisions string, check func(string) decisionKeyResult) *BriefSection`. It returns nil when `e.proj.Adj` is false or nothing is cited.\n2. Collect the citation text. Take the slice's lead, boundary and section bodies from `slicercli.Detail`, the same way `decisionPathsSection` does in `internal/engine/decisionpaths.go:47-59`. Then append `decisions`, the run's owner decision text, whole (not just the part after `->`). When the slice JSON cannot be parsed, scan `decisions` alone and add a `Check incomplete: slice text could not be read` line.\n3. Find citations with the existing package vars `decisionNumber` and `decisionPathKey` (`internal/engine/decisionpaths.go:19-20`). Read each distinct number with `e.d.Adj.Show(ctx, e.AdjRoot(), id)`. Read each distinct key through the `check` closure, which is `decisionKeyChecker`'s shared cache. Keep one entry for each record id, so a record cited both by number and by key appears once. Order the entries by id.\n4. Build the body. It opens with one line saying these records are cited in the slice or the owner decisions, ork read them in the project's main checkout, and the worktree's own copy may not hold them. Each entry is `- adj N (key KEY, STATUS): TITLE`. A `decided` record adds `Decision:` and `Rationale:` lines. Other statuses add none. Add `Check incomplete: adj N could not be read.` for each failed read, and close with the same advisory line as `decisionKeysSection` (`internal/engine/decisionkeys.go:155`). The section never blocks or pauses the run. Use the title `Cited decisions`.\n5. In `internal/engine/round.go`, append the section to `in.Sections` for every role round that has a worktree. Do this just before the `rec.Decisions != \"\"` block at `:747`, passing `sliceJSON`, `rec.Decisions` and the round's `decisionChecker` from `:659`.\n6. Fix any existing engine test that now fails because its fixture cites `adj N` or a key and lacks a route for the new read. Do not weaken an existing assertion.\n7. In `docs/design.md`, add a bullet after the `## Decision changelog paths` bullet (`:2363-2378`). It names the `## Cited decisions` section, says what is scanned and where the records are read, says it is advisory, and is marked *proposed* (S684) until an adj record decides it.\n8. Write the changelog entry with `slicer changelog add S684 --text \"...\"`, which creates `landed-changed/S684.md`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a role in a worktree sees every adj record the slice or the owner decisions cite, with its decision text, in a ## Cited decisions section of its brief. This holds for a record decided on main after the branch was cut or still uncommitted on main. An unreadable record adds a notice and never blocks the run.\n\n- `go -C DIR test -run TestCitedDecisionsBriefNumber ./internal/engine`\n- `go -C DIR test -run TestCitedDecisionsBriefKey ./internal/engine`\n- `go -C DIR test -run TestCitedDecisionsBriefOwnerDecisions ./internal/engine`\n- `go -C DIR test -run TestCitedDecisionsBriefDedupes ./internal/engine`\n- `go -C DIR test -run TestCitedDecisionsBriefOpenRecord ./internal/engine`\n- `go -C DIR test -run TestCitedDecisionsBriefUnreadable ./internal/engine`\n- `go -C DIR test -run TestCitedDecisionsBriefNoAdj ./internal/engine`\n- `go -C DIR test -run TestCitedDecisionsBriefNoCitations ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

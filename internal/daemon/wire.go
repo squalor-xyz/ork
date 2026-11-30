@@ -37,6 +37,7 @@ const (
 	MethodDaemonStop     = "daemon.stop"     // params StopParams, result StopResult
 	MethodStatus         = "status"          // params StatusParams, result StatusResult
 	MethodItemNew        = "item.new"        // proposed; params ItemNewParams, result ItemNewResult
+	MethodFeedbackFile   = "feedback.file"   // proposed (S723); params FeedbackFileParams, result FeedbackFileResult
 	MethodItemPark       = "item.park"       // proposed; params ItemParkParams, result ItemParkResult
 	MethodItemUnpark     = "item.unpark"     // proposed; params ItemParkParams, result ItemParkResult
 	MethodItemMove       = "item.move"       // proposed; params ItemMoveParams, result ItemMoveResult
@@ -581,6 +582,33 @@ type ItemNewParams struct {
 type ItemNewResult struct {
 	ID       string `json:"id"`
 	Existing bool   `json:"existing"`
+}
+
+// FeedbackFileParams is one tool feedback entry from outside a run: an owner or
+// an orchestrator. By names who reports it (adj 771). Item is the entry's item
+// and Run names an ork run in the filed text only. Proposed wire fields (S723).
+type FeedbackFileParams struct {
+	Project  string `json:"project"`
+	Tool     string `json:"tool"`
+	Kind     string `json:"kind"`
+	Proposal string `json:"proposal"`
+	Evidence string `json:"evidence"`
+	By       string `json:"by"`
+	Item     string `json:"item,omitempty"`
+	Run      string `json:"run,omitempty"`
+}
+
+// FeedbackFileResult says where the entry went: its filing key, the project it
+// was filed or asked in, the item filed (or the item the key already named,
+// Existing), the adj record asked for a feature entry, and the open items that
+// look like it. Proposed wire fields (S723).
+type FeedbackFileResult struct {
+	Key      string   `json:"key"`
+	Project  string   `json:"project"`
+	Filed    string   `json:"filed,omitempty"`
+	Existing bool     `json:"existing,omitempty"`
+	Asked    int      `json:"asked,omitempty"`
+	Near     []string `json:"near,omitempty"`
 }
 
 // AdjAnswerParams records the answer explicitly confirmed by the owner.
