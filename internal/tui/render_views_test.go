@@ -205,11 +205,39 @@ func renderSelected(spec string) []string {
 	return names
 }
 
+// rendersDir returns the directory -renders names. An empty or absolute value is
+// used as given. A relative one resolves against the module root, the nearest
+// parent of the working directory that holds go.mod, because go test runs the
+// binary in the package directory (S770). With no go.mod it stays relative.
+func rendersDir() (string, error) {
+	if *renders == "" || filepath.IsAbs(*renders) {
+		return *renders, nil
+	}
+	dir, err := os.Getwd()
+	if err != nil {
+		return "", err
+	}
+	for {
+		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
+			return filepath.Join(dir, *renders), nil
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return *renders, nil
+		}
+		dir = parent
+	}
+}
+
 // TestRenderTUIViews renders the TUI fixtures. With no flag it does no work and
 // writes and prints nothing.
 func TestRenderTUIViews(t *testing.T) {
 	if *renders == "" && !*renderPrint {
 		return
+	}
+	outDir, err := rendersDir()
+	if err != nil {
+		t.Fatal(err)
 	}
 	sizes, err := parseRenderSizes(*renderSize)
 	if err != nil {
@@ -224,10 +252,10 @@ func TestRenderTUIViews(t *testing.T) {
 		files := renderViewTexts(view.name, view.build(t), sizes...)
 		for _, key := range renderFileNames(view.name, sizes) {
 			if *renders != "" {
-				if err := os.MkdirAll(*renders, 0o700); err != nil {
+				if err := os.MkdirAll(outDir, 0o700); err != nil {
 					t.Fatal(err)
 				}
-				if err := os.WriteFile(filepath.Join(*renders, key+".txt"), []byte(files[key]), 0o600); err != nil {
+				if err := os.WriteFile(filepath.Join(outDir, key+".txt"), []byte(files[key]), 0o600); err != nil {
 					t.Fatal(err)
 				}
 			}
@@ -395,6 +423,40 @@ func TestRenderTUIViewsCreatesRendersDir(t *testing.T) {
 		if strings.TrimSpace(string(text)) == "" {
 			t.Errorf("%s is empty", name)
 		}
+	}
+}
+
+// A relative -renders path resolves against the module root, not the package
+// directory the test binary runs in (S770, S771, S772).
+func TestRenderTUIViewsResolvesRelativeRendersDir(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module x\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	pkg := filepath.Join(root, "internal", "pkg")
+	if err := os.MkdirAll(pkg, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	out, err := renderRunArgs(t, pkg, "-renders", ".scratch/r", "-render-fixture", "overview")
+	if err != nil {
+		t.Fatalf("render command: %v\n%s", err, renderHead(out))
+	}
+	names := renderFiles(t, filepath.Join(root, ".scratch", "r"))
+	want := renderFixtureFiles("overview")
+	if strings.Join(names, " ") != strings.Join(want, " ") {
+		t.Fatalf("render files %q, want %q", names, want)
+	}
+	if _, err := os.Stat(filepath.Join(pkg, ".scratch")); !os.IsNotExist(err) {
+		t.Errorf("the package directory has a .scratch directory: stat error %v", err)
+	}
+	// An absolute path is used as given, even below a module root.
+	abs := filepath.Join(t.TempDir(), "abs")
+	out, err = renderRunArgs(t, pkg, "-renders", abs, "-render-fixture", "overview")
+	if err != nil {
+		t.Fatalf("render command with an absolute path: %v\n%s", err, renderHead(out))
+	}
+	if got := renderFiles(t, abs); strings.Join(got, " ") != strings.Join(want, " ") {
+		t.Errorf("absolute path files %q, want %q", got, want)
 	}
 }
 

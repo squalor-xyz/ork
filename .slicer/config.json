@@ -83,5 +83,6 @@
   },
   "changelog_path": "CHANGELOG.md",
   "changelog_unreleased_heading": "## Unreleased",
-  "changelog_require_entry": true
+  "changelog_require_entry": true,
+  "check_command": "go vet ./... && go test ./... && test -z \"$(gofmt -l .)\""
 }
