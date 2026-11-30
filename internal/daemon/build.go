@@ -344,6 +344,60 @@ func (d *Daemon) mainHead(ctx context.Context, p registry.Project) string {
 	return ""
 }
 
+// inertPath reports whether a changed file, as git names it (a slash path from
+// the repository root), cannot change the ork binary (S721; adj 761,
+// selfhost.rebuild-skip-inert). The inert set is: a _test.go file; any file under
+// docs/, decisions/, landed-changed/, .slicer/ or a testdata/ directory; and a
+// *.md file in the repository root. A non-test .go file is never inert, nor is
+// anything else, so a file that could enter the binary (go.mod, go.sum, scripts,
+// the .md files embedded from internal/) is never skipped.
+func inertPath(p string) bool {
+	p = path.Clean(p)
+	if p == "." || p == ".." || strings.HasPrefix(p, "../") || strings.HasPrefix(p, "/") {
+		return false
+	}
+	if strings.HasSuffix(p, ".go") {
+		return strings.HasSuffix(p, "_test.go")
+	}
+	if !strings.Contains(p, "/") {
+		return strings.HasSuffix(p, ".md")
+	}
+	for _, dir := range []string{"docs/", "decisions/", "landed-changed/", ".slicer/"} {
+		if strings.HasPrefix(p, dir) {
+			return true
+		}
+	}
+	return strings.HasPrefix(p, "testdata/") || strings.Contains(p, "/testdata/")
+}
+
+// landingNeedsRebuild reports whether a rebuild could change the daemon: true
+// unless every file that differs between the running build and head is inert
+// (S721; adj 761, selfhost.rebuild-skip-inert). The diff always runs
+// from the running build, not from the last landing, so a later landing that
+// changes code drains and the skipped files go into that rebuild. A modified
+// running build, a diff that fails and an empty diff cannot be trusted and
+// return true.
+func (d *Daemon) landingNeedsRebuild(ctx context.Context, p registry.Project, head string) bool {
+	revision, modified, _ := strings.Cut(d.cfg.BuildID, "+modified=")
+	if modified == "true" {
+		return true
+	}
+	// --no-renames: with rename detection git lists only the new path, so a file
+	// moved from the binary to an inert path would look inert.
+	res, err := d.git(ctx, p, "diff", "--name-only", "--no-renames", "-z", revision, head)
+	if err != nil {
+		return true
+	}
+	files := strings.Split(strings.TrimSuffix(string(res.Stdout), "\x00"), "\x00")
+	// Empty output splits into one empty path, which inertPath refuses.
+	for _, f := range files {
+		if !inertPath(f) {
+			return true
+		}
+	}
+	return false
+}
+
 // checkRebuild starts a drain for the first project that opted in to the
 // daemon's own rebuild (S431, *proposed*; adj 464, selfhost.auto-rebuild), is
 // self-host, has a build command and leaves the daemon behind main. It is called
@@ -366,9 +420,11 @@ func (d *Daemon) checkRebuild() {
 			continue
 		}
 		selfHost, behind := d.projectBuild(ctx, p)
-		head := ""
+		head, needsRebuild := "", true
 		if selfHost && behind {
 			head = d.mainHead(ctx, p)
+			// Run git before the lock, not under it.
+			needsRebuild = d.landingNeedsRebuild(ctx, p, head)
 		}
 		d.rebuild.mu.Lock()
 		if !selfHost || !behind {
@@ -382,6 +438,12 @@ func (d *Daemon) checkRebuild() {
 				continue
 			}
 			delete(d.rebuild.failures, p.Path)
+		}
+		if !needsRebuild {
+			// Every file that differs from the running build is inert (S721; adj
+			// 761): no drain, no hold. The daemon stays reported behind main.
+			d.rebuild.mu.Unlock()
+			continue
 		}
 		if d.rebuild.active != "" {
 			d.rebuild.mu.Unlock()

@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-740 items · — 36 · done 518 · retired 186
+740 items · — 35 · done 519 · retired 186
 
 ## v1.3
 
@@ -480,7 +480,7 @@ v1.2
 | 423 | [S718](slices/S718.md) | Spec draft: write Check sections in the runnable shape the slice checks need | S | - |  |  | done |
 | 424 | [S719](slices/S719.md) | Classify a role exit caused by a vendor usage limit as out of credits, not unclassified | S | - |  |  | — |
 | 425 | [S720](slices/S720.md) | Spec draft: check a proposed Decision key with adj check, and propose a free key when it is taken | S | - |  |  | done |
-| 426 | [S721](slices/S721.md) | Shorten the wait for a daemon rebuild after a landing | S | - |  |  | — |
+| 426 | [S721](slices/S721.md) | Shorten the wait for a daemon rebuild after a landing | S | - |  |  | done |
 | 427 | S722 | One feedback entry format shared by ork, slicer and adj | M | - |  |  | — |
 | 428 | S723 | ork feedback: file owner and orchestrator feedback through the same pipeline as role tool feedback | S | - |  |  | — |
 | 429 | S724 | slicer: accept the shared feedback entry in slicer feedback and dedupe by its key | S | - |  | moved to slicer s493 (with Jon's permission, 2026-11-30) | retired |

@@ -393,9 +393,16 @@ var (
 // and is behind main: a landing has moved main past the daemon's build.
 func rebuildDaemon(t *testing.T, autoRebuild bool, runner roundRunner) (*Daemon, *runrec.Store, registry.Project, *rebuildFake) {
 	t.Helper()
-	root := t.TempDir()
+	return rebuildDaemonIn(t, t.TempDir(), autoRebuild, runner)
+}
+
+// rebuildDaemonIn is rebuildDaemon with its own root directory and extra routes,
+// so a test can name the project's path (root/p) in a git route. The extra routes
+// go before the catch-all git route, which answers with empty output.
+func rebuildDaemonIn(t *testing.T, root string, autoRebuild bool, runner roundRunner, routes ...clitest.Route) (*Daemon, *runrec.Store, registry.Project, *rebuildFake) {
+	t.Helper()
 	pp := filepath.Join(root, "p")
-	d, store, p := runDaemonIn(t, root, runner, clitest.Route{Tool: "git", Args: []string{"-C", pp, "rev-parse", "HEAD", "--symbolic-full-name", "HEAD"}, Stdout: rebuildNew + " refs/heads/main\n"})
+	d, store, p := runDaemonIn(t, root, runner, append([]clitest.Route{{Tool: "git", Args: []string{"-C", pp, "rev-parse", "HEAD", "--symbolic-full-name", "HEAD"}, Stdout: rebuildNew + " refs/heads/main\n"}}, routes...)...)
 	f, err := registry.Load(d.cfg.RegistryPath)
 	if err != nil {
 		t.Fatal(err)
@@ -584,6 +591,161 @@ func TestAutoRebuildDrainsThenRestarts(t *testing.T) {
 	}
 	if first := r1.Snapshot().Roles[0]; first.Exit != string(engine.ExitOK) || first.EndedAt.IsZero() {
 		t.Fatalf("the running role was cut short: %+v", first)
+	}
+}
+
+// landingDiffRoute answers `git diff --name-only -z <running build> <main>` in
+// the project at pp with the paths, NUL-separated as git writes them (S721).
+func landingDiffRoute(pp string, paths ...string) clitest.Route {
+	out := ""
+	for _, p := range paths {
+		out += p + "\x00"
+	}
+	return clitest.Route{Tool: "git", Args: []string{"-C", pp, "diff", "--name-only", "--no-renames", "-z", rebuildOld, rebuildNew}, Stdout: out}
+}
+
+// A landing that changed only files that cannot enter the binary starts no drain:
+// no hold, no status notice, no build (S721; adj 761).
+func TestAutoRebuildSkipsALandingThatChangedOnlyInertFiles(t *testing.T) {
+	roles := newBlockingFirstRunner(t)
+	root := t.TempDir()
+	d, store, p, fake := rebuildDaemonIn(t, root, true, roles.run, landingDiffRoute(filepath.Join(root, "p"),
+		"docs/design.md", "decisions/0410-x.md", "landed-changed/S1.md", ".slicer/tracking.json", "internal/daemon/build_test.go"))
+	exited := captureExit(d)
+	pausedRun(t, d, store, p, "r1")
+	pausedRun(t, d, store, p, "r2")
+	request(t, d, "run.retry", `{"run":"r1","no_wait":true}`)
+	roles.waitEntered(t)
+
+	d.checkRebuild()
+	if d.runs.deps.Hold.Held() {
+		t.Fatal("the hold is set after a landing of inert files")
+	}
+	if r := rebuildOf(t, d); r != nil {
+		t.Fatalf("status carries a rebuild notice %+v after a landing of inert files", r)
+	}
+	// A second run's role starts at once, with no wait at the hold.
+	request(t, d, "run.retry", `{"run":"r2","no_wait":true}`)
+	waitFor(t, "r2's role starts", func() bool {
+		for _, s := range roles.starts() {
+			if s == "r2 implementer" {
+				return true
+			}
+		}
+		return false
+	})
+	if got := engineRunWait(d, "r2"); got == engine.HoldReason {
+		t.Fatalf("r2 waits with %q after a landing of inert files", got)
+	}
+	time.Sleep(30 * time.Millisecond)
+	if builds, starts := fake.counts(); builds != 0 || starts != 0 {
+		t.Fatalf("%d builds and %d restarts after a landing of inert files, want none", builds, starts)
+	}
+	neverExited(t, exited, "after a landing of inert files")
+}
+
+// One code file among inert ones drains as before.
+func TestAutoRebuildDrainsWhenALandingChangedACodeFile(t *testing.T) {
+	roles := newBlockingFirstRunner(t)
+	root := t.TempDir()
+	d, store, p, fake := rebuildDaemonIn(t, root, true, roles.run, landingDiffRoute(filepath.Join(root, "p"), "docs/design.md", "internal/engine/hold.go"))
+	exited := captureExit(d)
+	pausedRun(t, d, store, p, "r1")
+	pausedRun(t, d, store, p, "r2")
+	request(t, d, "run.retry", `{"run":"r1","no_wait":true}`)
+	roles.waitEntered(t)
+
+	d.checkRebuild()
+	waitFor(t, "the drain names the running role", func() bool {
+		r := rebuildOf(t, d)
+		return r != nil && r.Message == "rebuild pending: waiting for 1 role"
+	})
+	request(t, d, "run.retry", `{"run":"r2","no_wait":true}`)
+	waitFor(t, "r2's role start is held", func() bool { return engineRunWait(d, "r2") == engine.HoldReason })
+	if builds, starts := fake.counts(); builds != 0 || starts != 0 {
+		t.Fatalf("while a role runs: %d builds and %d restarts, want none", builds, starts)
+	}
+	neverExited(t, exited, "under a running role")
+}
+
+// A diff that cannot be read, is empty, lists a file that enters the binary or
+// starts from a modified build says nothing safe: the drain starts as before.
+func TestAutoRebuildDrainsWhenTheDiffCannotBeTrusted(t *testing.T) {
+	cases := []struct {
+		name    string
+		route   func(pp string) clitest.Route
+		buildID string
+	}{
+		{"the diff exits non-zero", func(pp string) clitest.Route {
+			r := landingDiffRoute(pp, "docs/design.md")
+			r.Exit, r.Stderr = 128, "fatal: bad revision\n"
+			return r
+		}, ""},
+		{"the diff is empty", func(pp string) clitest.Route { return landingDiffRoute(pp) }, ""},
+		{"a file is embedded in the binary", func(pp string) clitest.Route {
+			return landingDiffRoute(pp, "docs/design.md", "internal/roles/prompts/implementer.md")
+		}, ""},
+		// With rename detection git lists only the new path of a moved file, here
+		// an inert one. The diff must not ask for it: it asks with --no-renames,
+		// which this route does not answer, so the catch-all route gives no paths.
+		{"a diff with rename detection would hide a moved file", func(pp string) clitest.Route {
+			r := landingDiffRoute(pp, "docs/carve.md")
+			r.Args = []string{"-C", pp, "diff", "--name-only", "-z", rebuildOld, rebuildNew}
+			return r
+		}, ""},
+		{"the daemon build is modified", func(pp string) clitest.Route {
+			return landingDiffRoute(pp, "docs/design.md")
+		}, rebuildOld + "+modified=true"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			roles := newBlockingFirstRunner(t)
+			root := t.TempDir()
+			d, store, p, _ := rebuildDaemonIn(t, root, true, roles.run, c.route(filepath.Join(root, "p")))
+			if c.buildID != "" {
+				d.cfg.BuildID = c.buildID
+			}
+			captureExit(d)
+			pausedRun(t, d, store, p, "r1")
+			request(t, d, "run.retry", `{"run":"r1","no_wait":true}`)
+			roles.waitEntered(t)
+			d.checkRebuild()
+			waitFor(t, "the drain names the running role", func() bool {
+				r := rebuildOf(t, d)
+				return r != nil && r.Message == "rebuild pending: waiting for 1 role"
+			})
+			if !d.runs.deps.Hold.Held() {
+				t.Fatal("the hold is not set")
+			}
+		})
+	}
+}
+
+func TestInertLandingPath(t *testing.T) {
+	for p, want := range map[string]bool{
+		"docs/x.md":                        true,
+		"README.md":                        true,
+		"PROJECT.md":                       true,
+		"decisions/1.md":                   true,
+		".slicer/a/b.json":                 true,
+		"landed-changed/S1.md":             true,
+		"internal/x/y_test.go":             true,
+		"internal/x/testdata/golden/a.txt": true,
+		"internal/daemon/build.go":         false,
+		"go.mod":                           false,
+		"go.sum":                           false,
+		"build-only-in-home-dir.sh":        false,
+		"internal/roles/prompts/a.md":      false,
+		"internal/cli/ai_instructions.md":  false,
+		"docs/embedded.go":                 false,
+		"docs/../go.mod":                   false,
+		"../x_test.go":                     false,
+		"/docs/x.md":                       false,
+		"":                                 false,
+	} {
+		if got := inertPath(p); got != want {
+			t.Errorf("inertPath(%q) = %v, want %v", p, got, want)
+		}
 	}
 }
 

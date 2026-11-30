@@ -5196,7 +5196,20 @@ and refuses clearing the command under it. A started run does not read it.
 - **Trigger.** The daemon looks after a landing (the run record gets its
   landing time), when it starts, and when `auto_rebuild` is set on. It acts
   when the project is self-host, behind main, opted in and has a build command.
-  One project drains at a time.
+  One project drains at a time. By S721 (adj 761
+  `selfhost.rebuild-skip-inert`) it starts no drain, holds no role and builds
+  nothing when every file that differs from the running build to main is inert.
+  The inert files are `*_test.go` files, files under `docs/`, `decisions/`,
+  `landed-changed/`, `.slicer/` or a `testdata/` directory, and `*.md` files in
+  the repository root. Any other file, such as `go.mod`, a script, a non-test
+  `.go` file or an `.md` file embedded in the binary (`internal/roles/prompts/`,
+  `internal/cli/ai_instructions.md`), drains. So does a diff that cannot be read,
+  an empty diff and a daemon build id that ends in `+modified=true`. The diff
+  turns off rename detection (`--no-renames`), so a file moved to an inert path
+  still lists its old path. It runs from the running build, not from the last
+  landing, so a later landing
+  that changes code drains and the skipped files go into that rebuild. The
+  daemon is still reported behind main.
 - **Drain.** The daemon holds every new role start: an engine run's role
   (before it takes its vendor slot, and again after it) and each spec check
   role. The hold only blocks a start; no drain code path cancels a role. A
