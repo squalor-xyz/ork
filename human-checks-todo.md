@@ -484,3 +484,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 
 - [ ] The owner runs ork status with an unanswered owner finding. They should see the finding line, then an indented answer it: ork finding RUN N TEXT  line with real ids, and no mention of the TUI run pane.
 - [ ] The owner runs ork finding RUN N accept on a finding with a recommended option. They should see the recorded answer message, and ork status should no longer list the finding.
+
+## S743 (run ork-20261130-064046-87a352ea, 2026-11-30)
+
+- [ ] Write the two views with the render command from docs/guide.md and -render-fixture spec-draft,spec-draft-apply. Open spec-draft.txt and spec-draft-apply.txt. Each step has a $ ork spec draft ... header. The refusal and usage steps show (exit 1) and (exit 2). You see the section text, the problem and owner-needed lines, and the N of M sections applied line.
