@@ -17,6 +17,7 @@ import (
 	"unicode/utf8"
 
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/squalor-xyz/ork/internal/source"
 )
 
@@ -76,6 +77,7 @@ func renderViews() []renderView {
 			h.m.byName["ork"].snap.EngineRuns[0].LastCheck = &source.EngineCheck{Round: 2, Command: "go vet ./... && go test ./...", OK: false}
 			return h.m
 		}},
+		{name: "pane-landing-conflict", general: false, build: landingConflictPaneModel},
 		// S234 (adj 702): the sidebar row of a project with bell false ends with m.
 		{name: "bell-muted", general: false, build: func(t *testing.T) *Model {
 			off := false
@@ -87,6 +89,16 @@ func renderViews() []renderView {
 			return h.m
 		}},
 	}
+}
+
+// landingConflictPaneModel is the pane-landing-conflict fixture (S685): an open
+// run pane, paused with a pending error, whose reason is the landing conflict
+// text. renderViewTexts sets each size.
+func landingConflictPaneModel(t *testing.T) *Model {
+	h := paneHarness(t, "paused", "error")
+	reason, _, _ := landingConflictReason()
+	setPaneWait(h, reason)
+	return h.m
 }
 
 // renderDims is a view's width and height.
@@ -376,6 +388,61 @@ func TestRenderWavesSpecCheckFixtureShowsSpecResults(t *testing.T) {
 	}
 	if strings.Contains(text, "\x1b") {
 		t.Errorf("render contains an ESC byte:\n%q", text)
+	}
+}
+
+// The pane-landing-conflict fixture (S685) shows an open run pane paused on the
+// five-file landing conflict, so a UI pass sees the pane's wrapped reason.
+func TestRenderLandingConflictPaneFixtureShowsReason(t *testing.T) {
+	const name = "pane-landing-conflict"
+	texts := renderViewTexts(name, renderViewByName(t, name).build(t))
+	_, files, worktree := landingConflictReason()
+	small, ok := texts[name+"-80x24"]
+	if !ok {
+		t.Fatalf("no %s-80x24 render", name)
+	}
+	lines := strings.Split(small, "\n")
+	for _, line := range lines {
+		if w := lipgloss.Width(line); w > 80 {
+			t.Errorf("line is %d columns wide: %q", w, line)
+		}
+	}
+	for _, f := range files {
+		found := false
+		for _, line := range lines {
+			if strings.Contains(line, f) {
+				found = true
+			}
+		}
+		if !found {
+			t.Errorf("file name %s is not whole on one line:\n%s", f, small)
+		}
+	}
+	var pane []string
+	for _, line := range lines {
+		if _, right, ok := strings.Cut(line, "│"); ok {
+			pane = append(pane, strings.TrimSpace(right))
+		}
+	}
+	flat := strings.Join(strings.Fields(strings.Join(pane, " ")), " ")
+	for _, want := range []string{"+2 more", worktree, "git rm FILE", "then retry; ork commits the merge"} {
+		if !strings.Contains(flat, want) {
+			t.Errorf("the wrapped reason lacks %q:\n%s", want, small)
+		}
+	}
+	for _, key := range []string{name + "-120x40", name + "-ascii"} {
+		text, ok := texts[key]
+		if !ok {
+			t.Fatalf("no %s render", key)
+		}
+		for _, want := range []string{"+2 more", worktree} {
+			if !strings.Contains(strings.Join(strings.Fields(text), " "), want) {
+				t.Errorf("%s lacks %q:\n%s", key, want, text)
+			}
+		}
+	}
+	if strings.ContainsAny(texts[name+"-ascii"], "│─") {
+		t.Errorf("%s-ascii has box-drawing runes:\n%s", name, texts[name+"-ascii"])
 	}
 }
 
