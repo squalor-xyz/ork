@@ -1,0 +1,39 @@
+{
+  "id": "S709",
+  "title": "docs/design.md:2707-2709: describe the mixed out-vendor and missing-launcher refusal",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261130-003409-0360f931 for S683 (discovered from S683):\n\ndocs/design.md:2707-2709: describe the mixed out-vendor and missing-launcher refusal\nThe S379 paragraph describes the refusal only for \"every row is on a vendor that is out\". It does not say that the message now also names missing launchers when some rows were left out for that reason. The paragraph is still true for the case it covers, and docs are not in the slice's Files. The `specChain` doc comment (`speccheck.go:192-198`) and the changelog entry (`landed-changed/S683.md:1`) are accurate. CONFIRMED by reading.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
