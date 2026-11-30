@@ -1,0 +1,39 @@
+{
+  "id": "S768",
+  "title": "Add a CLI render fixture for ork stats --friction so the approval card shows the new report",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #781 was decided to file it:\n\nProposal: Add a CLI render fixture for ork stats --friction so the approval card shows the new report\nRole: ui\nRun: ork-20261130-075016-95be2d3a\nProject: ork\nItem: S727\nEvidence: the brief lists internal/cli/stats.go with no fixture, so the friction report reached the UI pass only as test strings in stats_test.go"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
