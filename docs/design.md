@@ -2731,6 +2731,25 @@ The reviewer is not told to run the suite.
     blocks or pauses the run. The reviewer and the gate get it and the
     architect gets none. The reviewer round shares its branch read with its
     other sections; the gate round makes its own;
+
+  - before the reviewer starts, a `## Timed events` section built from the
+    `Timed event:` lines of the newest implementer report (S769, adj 800,
+    `roles.reviewer-timed-events`). The implementer writes one line for each
+    timed event the slice records (a span that opens and closes, such as a
+    wait, hold or timeout): `Timed event: NAME | opens: FUNCTION PATH:LINE |
+    closes: FUNCTION PATH:LINE`, anywhere in the report, after an optional
+    list marker, with no `|` inside a value. FUNCTION is the function whose
+    body starts or stops the event. The section says ork did not check the
+    lines, tells the reviewer to read each named function and check that the
+    event opens and closes where the Owner decisions or the slice text say
+    (a mismatch is a `[fix]`), and lists `NAME: opens in WHERE; closes in
+    WHERE` for each line in report order. A `Timed event:` line that does not
+    match the shape is listed as written under a note that ork could not
+    parse it. A report with no `Timed event:` line gives no section. The
+    section is advisory and never blocks or pauses the run. The gate and the
+    architect get none; the reviewer prompt tells the reviewer that a diff
+    which records a timed event with no section is a `[fix]`;
+
   - before the implementer, reviewer and gate start, a `## Decision keys not found`
     section lists keys cited as owner decisions in added branch lines when
     `adj check` reports `not found` (S537, `review.decision-key-citation`).

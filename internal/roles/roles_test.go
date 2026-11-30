@@ -1471,6 +1471,48 @@ func TestCheckContractLineAcceptsV13(t *testing.T) {
 	}
 }
 
+// S769 (adj 800): the implementer reports one line per timed event and the
+// reviewer checks each against the owner decision.
+func TestImplementerPromptTimedEvents(t *testing.T) {
+	p := prompts(t)["implementer"]
+	_, section, found := strings.Cut(p, "\n## Report\n")
+	if !found {
+		t.Fatal("implementer prompt has no Report section")
+	}
+	for _, want := range []string{
+		"`Timed event: NAME | opens: FUNCTION PATH:LINE | closes: FUNCTION PATH:LINE`",
+		"one line for each event",
+		"a span that opens and closes, such as a wait, hold or timeout",
+		"FUNCTION is the function whose body starts the event (opens) or stops it (closes), not a caller further up",
+		"Write no line when the slice records no timed event.",
+		"Use no `|` inside a value.",
+	} {
+		if !has(section, want) {
+			t.Errorf("implementer Report section lacks %q", want)
+		}
+	}
+}
+
+func TestReviewerPromptTimedEvents(t *testing.T) {
+	p := prompts(t)["reviewer"]
+	start, end := strings.Index(p, "\n## Review\n"), strings.Index(p, "\n## Finding kinds\n")
+	if start < 0 || end < 0 || start >= end {
+		t.Fatal("reviewer prompt lacks the Review section before Finding kinds")
+	}
+	section := p[start:end]
+	for _, want := range []string{
+		"When the brief has a `## Timed events` section, read the function named for each opens and closes",
+		"check that the event opens and closes in that function where the owner decisions or the slice text say",
+		"A mismatch is a `[fix]` in section (A).",
+		"When the diff records a timed event",
+		"the brief has no `## Timed events` section, say so as a `[fix]`",
+	} {
+		if !has(section, want) {
+			t.Errorf("reviewer Review section lacks %q", want)
+		}
+	}
+}
+
 func TestCheckContractLineRefusesV11(t *testing.T) {
 	v, err := CheckContractLine("Contract: relay v11")
 	if v != 11 || err == nil || !strings.Contains(err.Error(), "v12 or v13") {
