@@ -8369,3 +8369,7 @@
 {"when": "2026-11-30T03:53:22Z", "item": "S718", "action": "note", "from": "", "to": "", "note": "Every spec draft this session needed a normalizing pass on i", "by": "Jon Robbins"}
 {"when": "2026-11-30T03:53:23Z", "item": "S719", "action": "add", "from": "", "to": "open", "note": "Classify a role exit caused by a vendor usage limit as out of credits, not unclassified"}
 {"when": "2026-11-30T03:53:23Z", "item": "S719", "action": "note", "from": "", "to": "", "note": "2026-11-30: when the Claude usage limit hit, S697 and S699 i", "by": "Jon Robbins"}
+{"when": "2026-11-30T03:56:26Z", "item": "S720", "action": "add", "from": "", "to": "open", "note": "Spec draft: check a proposed Decision key with adj check, and propose a free key when it is taken"}
+{"when": "2026-11-30T03:56:26Z", "item": "S720", "action": "note", "from": "", "to": "", "note": "2026-11-29/30: the S673 draft proposed 'Decision key: ui.ren", "by": "Jon Robbins"}
+{"when": "2026-11-30T03:56:27Z", "item": "S721", "action": "add", "from": "", "to": "open", "note": "Shorten the wait for a daemon rebuild after a landing"}
+{"when": "2026-11-30T03:56:27Z", "item": "S721", "action": "note", "from": "", "to": "", "note": "2026-11-29/30: after most landings, new or resuming roles sh", "by": "Jon Robbins"}

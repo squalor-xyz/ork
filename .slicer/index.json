@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 720,
+  "next_id": 722,
   "preamble": "",
   "passes": [
     {
@@ -38414,6 +38414,92 @@
           "kind": "",
           "text": "**2026-11-30** — 2026-11-30: when the Claude usage limit hit, S697 and S699 implementer round 1 and S705 reviewer round 1 ended 'exited unclassified' and the runs stopped (needing ork retry), while a later S697 attempt was classified out_of_credits. Existing detection reads 'You've hit your usage limit', 'out of credits' and HTTP 429; the message at limit time evidently did not match. Proposed: capture the raw output of such an exit from the run's role logs, add the pattern, and have an out-of-credits exit wait for the vendor to come back (or fall back) instead of stopping the run. Filed 2026-11-30 at Jon's request (\"File them\") from the orchestrator's review of how ork ran this session.",
           "created_at": "2026-11-30T03:53:23Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S720",
+      "title": "Spec draft: check a proposed Decision key with adj check, and propose a free key when it is taken",
+      "short_title": "Spec draft: check a proposed Decision key with adj check, and propose a free key when it is taken",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "57818b43-8298-49b1-a0ef-8855f5c6b0d9",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-29/30: the S673 draft proposed 'Decision key: ui.render-fixture-select', already decided as adj 542 for a different question; the orchestrator's helper refused it and recorded under ui.release-target-fixtures. Earlier the orchestrator recorded adj 720 under brief.reviewer-allowlist-build, already held by adj 675, which broke adj lint on main and in four run branches (S252, S651, S657, S659). Proposed: before ork spec draft prints an owner question, it runs adj check on the key; when the key is decided or open for another question it says so and proposes a distinct key, and ork answer refuses to file a record on a key that is already decided. Filed 2026-11-30 under Jon's standing ask to keep filing tool feedback.",
+          "created_at": "2026-11-30T03:56:26Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S721",
+      "title": "Shorten the wait for a daemon rebuild after a landing",
+      "short_title": "Shorten the wait for a daemon rebuild after a landing",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "9c42bc1a-bdba-44f7-8eca-d4e8c2bd19fe",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-29/30: after most landings, new or resuming roles showed 'waiting for daemon rebuild' for 5-10 minutes (S252, S234, S675, S689, S690, S695, S702, S685) while the daemon let 3-4 running roles end before rebuilding; slots sat idle. Candidates: rebuild in the background and swap at the next idle moment without holding new role starts when the landed change does not touch the daemon or engine packages; or start held roles on the old build when the landing changed only docs, tests or tracking files. Filed 2026-11-30 under Jon's standing ask to keep filing tool feedback.",
+          "created_at": "2026-11-30T03:56:27Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
