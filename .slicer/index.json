@@ -37340,7 +37340,7 @@
       "title": "When an owner answer says main is fixed, merge main into the run's branch before re-running its checks",
       "short_title": "When an owner answer says main is fixed, merge main into the run's branch before re-running its checks",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
