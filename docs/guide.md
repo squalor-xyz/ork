@@ -1125,7 +1125,9 @@ for 80x24, cut in the middle) and
 `bell-muted-no-slicer` (S688, *proposed*; a narrow sidebar with muted no-slicer
 and removed rows) and
 `waves-spec-check` (S674, *proposed*; the Waves screen with three ticked items
-showing ready, no-spec and Check-finding notes) are
+showing ready, no-spec and Check-finding notes) and
+`pane-landing-conflict` (S685, *proposed*; a run pane paused on a landing
+conflict, with the wrapped reason) are
 not defaults and are written only when named. Add `-render-size WxH[,WxH...]` to write one more `NAME-WxH.txt`
 for each size. Add `-render-print` (and `-v`, so go test shows it) to print each
 file's text to stdout under a `## NAME-SIZE` header, with or without

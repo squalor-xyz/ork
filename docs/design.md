@@ -949,8 +949,9 @@ slice.
     `bell-muted-no-slicer` (S688, *proposed*; a narrow sidebar with muted
     no-slicer and removed rows) or
     `waves-spec-check` (S674, *proposed*; the Waves screen with three ticked
-    items showing ready, no-spec and Check-finding notes) to render a
-    non-default fixture. An unknown name fails with
+    items showing ready, no-spec and Check-finding notes) or
+    `pane-landing-conflict` (S685, *proposed*; a run pane paused on a landing
+    conflict, with the wrapped reason) to render a non-default fixture. An unknown name fails with
     `no render fixture` and the list. `-render-size WxH[,WxH...]` adds
     `NAME-WxH.txt` for each size beside the three. `-render-print` prints each
     file's text to stdout under a `## NAME-SIZE` header line, with or without
