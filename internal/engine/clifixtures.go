@@ -46,6 +46,7 @@ var cliRenderFixtureFiles = []CLIFixtureSource{
 	{"summary-release-target", []string{"internal/cli/status_summary.go", "internal/cli/prompt.go"}},
 	{"spec-draft", []string{"internal/cli/specdraft.go", "internal/cli/prompt.go", "internal/cli/show.go", "internal/cli/run.go", "internal/cli/cli.go"}},
 	{"spec-draft-apply", []string{"internal/cli/specdraft.go", "internal/cli/prompt.go", "internal/cli/show.go", "internal/cli/run.go", "internal/cli/cli.go"}},
+	{"stats-friction", []string{"internal/cli/stats.go", "internal/cli/wave.go"}},
 }
 
 // CLIRenderFixtureFiles returns a copy of the table, so a caller cannot change

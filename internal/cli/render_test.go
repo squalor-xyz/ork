@@ -90,6 +90,7 @@ func renderViews() []renderView {
 		}},
 		{name: "spec-draft", text: renderSpecDraft},
 		{name: "spec-draft-apply", text: renderSpecDraftApply},
+		{name: "stats-friction", text: renderStatsFriction},
 	}
 }
 
@@ -398,6 +399,17 @@ func renderSpecDraftApply(t *testing.T) string {
 			map[string]error{daemon.MethodSpecDraftApply: &ipc.Error{Code: daemon.CodeRefused, Message: "spec changed since the draft"}}), args},
 		renderStep{noTerminal(map[string]string{daemon.MethodSpecDraft: draftThreeSections}, nil), append(slices.Clone(args), "--json")},
 	)
+}
+
+// renderStatsFriction is ork stats --friction (S768, adj 781): the report of the
+// fixed friction result of stats_test.go, then the empty report. Each app has its
+// own params record, as frictionApp needs one.
+func renderStatsFriction(t *testing.T) string {
+	args := []string{"stats", "p", "--friction"}
+	var gotReport, gotEmpty daemon.FrictionParams
+	report := frictionApp(t, frictionFixture(), &gotReport)
+	empty := frictionApp(t, frictionResult("p", ""), &gotEmpty)
+	return renderSteps(t, renderStep{report, args}, renderStep{empty, args})
 }
 
 // renderProjectsSetRefusals shows the texts a projects set refusal and a run
@@ -729,7 +741,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every
@@ -1220,6 +1232,27 @@ func TestRenderSpecDraftApplyFixture(t *testing.T) {
 	for i, step := range steps {
 		requireRender(t, fmt.Sprintf("step %d", i+1), step, true, "Apply Why? [y/N]")
 	}
+}
+
+// ork stats --friction: the report with its tables and drafts, and the empty
+// report (S768, adj 781).
+func TestRenderStatsFrictionFixture(t *testing.T) {
+	steps := renderStepTexts(t, "stats-friction", 2)
+	report, empty := steps[0], steps[1]
+	if header, _, _ := strings.Cut(report, "\n"); header != "stats p --friction" {
+		t.Errorf("report step header %q, want stats p --friction", header)
+	}
+	requireRender(t, "report step", report, false,
+		"friction: 4 events in 3 runs, 15.5 minutes", "per day", "per run", "drafts (file or drop)",
+		"key: ", "tool feedback: 1. ork | tool: ork | kind: friction")
+	requireRender(t, "report step", report, true, "(exit", "no friction recorded")
+	if header, _, _ := strings.Cut(empty, "\n"); header != "stats p --friction" {
+		t.Errorf("empty step header %q, want stats p --friction", header)
+	}
+	if _, body, _ := strings.Cut(empty, "\n"); body != "no friction recorded\n" {
+		t.Errorf("empty step prints %q, want exactly no friction recorded", body)
+	}
+	requireRender(t, "empty step", empty, true, "per day", "(exit")
 }
 
 // The confirmation line of a projects setup step that ran.

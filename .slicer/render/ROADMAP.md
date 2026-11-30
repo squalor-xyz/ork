@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-778 items · — 29 · done 547 · retired 202
+778 items · — 28 · done 548 · retired 202
 
 ## v1.3
 
@@ -527,7 +527,7 @@ v1.2
 | 470 | [S765](slices/S765.md) | Show "possibly covered by done" items in the ork feedback output |  | 1 |  | discovered from S723 | — |
 | 471 | [S766](slices/S766.md) | Wording of entries filed from outside a run that assumes a role |  | 1 |  | discovered from S723 | — |
 | 472 | [S767](slices/S767.md) | Name the filed item when a near-duplicate step fails after filing |  | 1 |  | discovered from S723 | — |
-| 473 | [S768](slices/S768.md) | Add a CLI render fixture for ork stats --friction so the approval card shows the new report |  | - |  | discovered from S727 | — |
+| 473 | [S768](slices/S768.md) | Add a CLI render fixture for ork stats --friction so the approval card shows the new report |  | - |  | discovered from S727 | done |
 | 474 | [S769](slices/S769.md) | When a slice records a timed event, list in the brief the function where each event opens and closes, so the reviewer can check them against the owner decision without tracing call chains |  | - |  | discovered from S727 | — |
 | 475 | [S770](slices/S770.md) | give Check lines with -renders an absolute path in the slice, or resolve the path against the worktree, so the run leaves no internal/cli/.scratch directory |  | - |  | discovered from S756 | done |
 | 476 | [S771](slices/S771.md) | resolve a relative -renders path in a Check line against the worktree root, or skip render output when scanning for out-of-scope files and adj keys |  | - |  | merged into S770 (2026-11-30, same render-path stray-file problem) · discovered from S756 | retired |

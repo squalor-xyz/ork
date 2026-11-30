@@ -1953,8 +1953,8 @@ func TestUIPromptHasNoOverlayRecipe(t *testing.T) {
 }
 
 // The UI pass brief says that -renders alone writes five files and names the
-// -render-fixture flag with the nineteen fixtures it adds (S607, adj 542; S633,
-// adj 629; S673, adj 728; S743, adj 763).
+// -render-fixture flag with the twenty fixtures it adds (S607, adj 542; S633,
+// adj 629; S673, adj 728; S743, adj 763; S768, adj 781).
 func TestUIPassBriefNamesRenderFixtures(t *testing.T) {
 	in := baseBrief()
 	in.RenderCLI, in.RenderTUI = true, true
@@ -1967,7 +1967,7 @@ func TestUIPassBriefNamesRenderFixtures(t *testing.T) {
 		"This writes status.txt, status-summary.txt, status-summary-long.txt, show.txt and help.txt into the renders directory",
 		"`-render-fixture NAME[,NAME...]`",
 		"writes only NAME.txt for each name",
-		"projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, status-release-target, summary-release-target, spec-draft and spec-draft-apply",
+		"projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, status-release-target, summary-release-target, spec-draft, spec-draft-apply and stats-friction",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("UI brief lacks %q", want)

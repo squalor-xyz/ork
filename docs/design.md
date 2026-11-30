@@ -969,9 +969,11 @@ slice.
     carry a release target and wave, a target only, or neither), `spec-draft`
     (`ork spec draft` with a prompt for each section and the typed answers
     echoed after each prompt, with `--answer` notices, and without a
-    terminal) and `spec-draft-apply` (`ork spec draft
+    terminal), `spec-draft-apply` (`ork spec draft
     --apply`: applied, nothing to apply, a daemon refusal and the `--json`
-    usage error) (adj 542, adj 629; S743, adj 763). A relative `-renders` path
+    usage error) and `stats-friction` (`ork stats --friction`: the report with
+    its per-day, per-run and drafts tables, and the empty report)
+    (adj 542, adj 629; S743, adj 763; S768, adj 781). A relative `-renders` path
     is resolved against the module root (the worktree), not the package
     directory, and an absolute path is used as given (S770).
     With no flag it writes nothing.
