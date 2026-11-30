@@ -682,18 +682,46 @@ func renderSelected(t *testing.T, spec string) []string {
 	return names
 }
 
+// rendersDir returns the directory -renders names. An empty or absolute value is
+// used as given. A relative one resolves against the module root, the nearest
+// parent of the working directory that holds go.mod, because go test runs the
+// binary in the package directory (S770). With no go.mod it stays relative.
+func rendersDir() (string, error) {
+	if *renders == "" || filepath.IsAbs(*renders) {
+		return *renders, nil
+	}
+	dir, err := os.Getwd()
+	if err != nil {
+		return "", err
+	}
+	for {
+		if _, err := os.Stat(filepath.Join(dir, "go.mod")); err == nil {
+			return filepath.Join(dir, *renders), nil
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return *renders, nil
+		}
+		dir = parent
+	}
+}
+
 // TestRenderCLIViews runs the real command printers with existing CLI fixtures.
 // With no flag it does no work and writes nothing.
 func TestRenderCLIViews(t *testing.T) {
 	if *renders == "" {
 		return
 	}
+	outDir, err := rendersDir()
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, name := range renderSelected(t, *renderFixture) {
 		text := renderViewText(t, name)
-		if err := os.MkdirAll(*renders, 0o700); err != nil {
+		if err := os.MkdirAll(outDir, 0o700); err != nil {
 			t.Fatal(err)
 		}
-		if err := os.WriteFile(filepath.Join(*renders, name+".txt"), []byte(text), 0o600); err != nil {
+		if err := os.WriteFile(filepath.Join(outDir, name+".txt"), []byte(text), 0o600); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -911,6 +939,46 @@ func TestRenderCLIViewsCreatesRendersDir(t *testing.T) {
 	}
 	if strings.TrimSpace(string(text)) == "" {
 		t.Error("wave-start.txt is empty")
+	}
+}
+
+// A relative -renders path resolves against the module root, not the package
+// directory the test binary runs in (S770, S771, S772).
+func TestRenderCLIViewsResolvesRelativeRendersDir(t *testing.T) {
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module x\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	pkg := filepath.Join(root, "internal", "pkg")
+	if err := os.MkdirAll(pkg, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestRenderCLIViews$", "-renders", ".scratch/r", "-render-fixture", "wave-start")
+	cmd.Dir = pkg
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("render command: %v\n%s", err, out)
+	}
+	text, err := os.ReadFile(filepath.Join(root, ".scratch", "r", "wave-start.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.TrimSpace(string(text)) == "" {
+		t.Error("wave-start.txt is empty")
+	}
+	if _, err := os.Stat(filepath.Join(pkg, ".scratch")); !os.IsNotExist(err) {
+		t.Errorf("the package directory has a .scratch directory: stat error %v", err)
+	}
+	// An absolute path is used as given, even below a module root.
+	abs := filepath.Join(t.TempDir(), "abs")
+	cmd = exec.CommandContext(ctx, os.Args[0], "-test.run=^TestRenderCLIViews$", "-renders", abs, "-render-fixture", "wave-start")
+	cmd.Dir = pkg
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("render command with an absolute path: %v\n%s", err, out)
+	}
+	if _, err := os.Stat(filepath.Join(abs, "wave-start.txt")); err != nil {
+		t.Errorf("an absolute -renders path was not used as given: %v", err)
 	}
 }
 

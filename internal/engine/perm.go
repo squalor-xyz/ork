@@ -151,7 +151,9 @@ func PresetNames() []string { return []string{"go", "python"} }
 // ImplementerPreset is the full implementer allowlist of a language (S265,
 // *proposed*): the base list, the language's entries, then the check
 // command's entry when the project has a check command. The go preset is the
-// built-in default (launch.default-allowlist). Each call returns its own slice.
+// built-in default (launch.default-allowlist). The go preset includes go doc and
+// the go -C doc template, which rolePermission pins to the worktree (S761, adj
+// 634). Each call returns its own slice.
 func ImplementerPreset(name, checkCommand string) ([]string, error) {
 	head := []string{
 		"Read", "Grep", "Glob", "Edit", "Write",
@@ -167,7 +169,7 @@ func ImplementerPreset(name, checkCommand string) ([]string, error) {
 	var list []string
 	switch name {
 	case "go":
-		list = append(head, "Bash(go -C * test*)", "Bash(go -C * vet*)", "Bash(go test*)", "Bash(go vet*)", "Bash(gofmt *)")
+		list = append(head, "Bash(go -C * test*)", "Bash(go -C * vet*)", "Bash(go test*)", "Bash(go vet*)", "Bash(go doc*)", "Bash(go -C * doc*)", "Bash(gofmt *)")
 		list = append(list, tail...)
 	case "python":
 		list = append(head, tail...)

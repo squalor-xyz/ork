@@ -962,7 +962,10 @@ slice.
     echoed after each prompt, with `--answer` notices, and without a
     terminal) and `spec-draft-apply` (`ork spec draft
     --apply`: applied, nothing to apply, a daemon refusal and the `--json`
-    usage error) (adj 542, adj 629; S743, adj 763). With no flag it writes nothing.
+    usage error) (adj 542, adj 629; S743, adj 763). A relative `-renders` path
+    is resolved against the module root (the worktree), not the package
+    directory, and an absolute path is used as given (S770).
+    With no flag it writes nothing.
     Files contain the command output as printed; no width is imposed
     (adj 509). The commands write straight into `renders/`; ork's approval
     card lists every `.txt` file there. The UI brief and prompt tell the role
@@ -1041,7 +1044,9 @@ slice.
     `NAME-WxH.txt` for each size beside the three. `-render-print` prints each
     file's text to stdout under a `## NAME-SIZE` header line, with or without
     `-renders`. No file is written without `-renders`. When the `-renders`
-    directory is missing, the test creates it, with its parents.
+    directory is missing, the test creates it, with its parents. A relative
+    `-renders` path is resolved against the module root (the worktree), not
+    the package directory, and an absolute path is used as given (S770).
     The slice that changes a TUI view adds its fixture to
     `internal/tui/render_views_test.go`; a view with no fixture is reported, not
     rendered. `TestRenderTUIFixtureDocsListEveryFixture` checks that this
@@ -1889,6 +1894,30 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     orchestrator's direct `adj decide` (`--by` the owner, `--why` citing the
     session) is seen on the next scheduled refresh. ork itself never runs `adj
     decide` for these records.
+
+  - **Ask each entry of slicer's feedback log** (*proposed*, S726; adj 778
+    `feedback.triage-state`, 779 `feedback.log-scope`, 780
+    `feedback.log-triage`). In the same decided-part wrapper, after the filing
+    above, the daemon reads the log of the registered project that the slug
+    `slicer` names, when it has adj, with `slicer feedback --json --lean`
+    (`askSlicerFeedbackLog`, `internal/daemon/feedbacklog.go`); it never reads
+    the log file, and other projects' logs are not read (slicer only). An
+    entry's proposal is the first non-empty line of its text and the evidence
+    is the rest; kind `bug` is `friction`, and `friction`, `feature` and
+    `deterministic-check` keep their kind; any other kind, or an empty text, is
+    printed and skipped. The filing key is `ToolFeedbackKey("slicer", KIND,
+    PROPOSAL)`. The daemon lists the project's adj records once and asks, with
+    the question of **Ask a feature entry** (the context also names the log,
+    the entry's time and item, and the reasoning says it came from the log; no
+    `--ref`), about each entry whose ask key no record holds. An open, decided
+    or closed record holds it, so a `drop` is never asked again and ork keeps no
+    state file (`engine.AskFeedbackLog`, `internal/engine/toolfeedback.go`). Two
+    entries with the same key in one pass are asked once, and a mutex makes
+    overlapping fetches one pass at a time. A failed read, list or ask is
+    printed and the next fetch tries again. The new question shows in Needs you
+    after the open part's next read; the pass does not refresh it. `file` is
+    filed by the step above. ork never decides these records.
+
   - **In `ork show`** (*proposed*, S389; owner decision of 2026-11-17: adj 417
     `feedback.scope-extras`, `both`). `run.show` carries `tool_feedback`, a
     list of `{n, role, tool, kind, proposal, filed, asked, error}` (`asked` is
@@ -3413,10 +3442,13 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   diff*)`, `Bash(git log*)` and `Bash(<check command>*)`
   (`launch.default-allowlist`, adj 75). The default also includes
   `Bash(go -C * test*)`, `Bash(go -C * vet*)`, `Bash(go test*)`,
-  `Bash(go vet*)`, `Bash(gofmt *)`, `Bash(git -C * status*)`,
+  `Bash(go vet*)`, `Bash(go doc*)`, `Bash(go -C * doc*)`, `Bash(gofmt *)`,
+  `Bash(git -C * status*)`,
   `Bash(git -C * diff*)`, `Bash(git -C * log*)`, `Bash(adj check*)`,
   `Bash(adj lint*)`, `Bash(adj show*)` and `Bash(adj inbox*)`
-  (`engine.default-allowlist`, adj 94). Both presets and the built-in default
+  (`engine.default-allowlist`, adj 94; the two go doc entries are S761, adj
+  634, so an implementer can read a Go doc comment, and the `go -C * doc*`
+  entry is pinned to the worktree at launch like the other go -C entries). Both presets and the built-in default
   also include `Bash(git ls-files*)`, `Bash(git -C * ls-files*)`,
   `Bash(git mv*)`, `Bash(git -C * mv*)`, `Bash(git rm *)`,
   `Bash(git -C * rm *)` and `Bash(rm *)` (adj 478).
@@ -3466,8 +3498,9 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   fingerprint, project check, review and gate as limits.
   *Proposed* (S265): the built-in default is the `go` preset, and `python`
   is the second one. Both start from the same base, today's default without its
-  five Go entries (`Bash(go -C * test*)`, `Bash(go -C * vet*)`,
-  `Bash(go test*)`, `Bash(go vet*)`, `Bash(gofmt *)`); `go` adds them back
+  seven Go entries (`Bash(go -C * test*)`, `Bash(go -C * vet*)`,
+  `Bash(go test*)`, `Bash(go vet*)`, `Bash(go doc*)`, `Bash(go -C * doc*)`,
+  `Bash(gofmt *)`); `go` adds them back
   and `python` adds `Bash(python3 -m unittest*)`; each ends with
   `Bash(<check command>*)` when the command is set. `ork projects set --preset`
   writes the expanded list into the registry as plain patterns.

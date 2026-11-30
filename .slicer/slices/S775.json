@@ -1,0 +1,39 @@
+{
+  "id": "S775",
+  "title": "For a negative-only test, say in Base overlays that it passes on revert by design, so the reviewer does not read the pass as a gap",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261130-144905-4331e015, project ork, item S726:\n\nFor a negative-only test, say in Base overlays that it passes on revert by design, so the reviewer does not read the pass as a gap\n\nEvidence: TestSlicerFeedbackLogOtherProjectsAreNotRead passes under overlay-3 because it asserts the absence of calls"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

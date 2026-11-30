@@ -93,6 +93,7 @@ type Daemon struct {
 
 	toolFeedback toolFeedbackFiling // the decided tool feedback records handled since start (S388, *proposed*)
 	frictionAsk  sync.Mutex         // one friction draft ask at a time (S727, *proposed*)
+	feedbackLog  sync.Mutex         // one pass over slicer's feedback log at a time (S726, *proposed*)
 
 	buildMu sync.Mutex
 	builds  map[string]buildEntry // at most one tip/ref/build per registered path

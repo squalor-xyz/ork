@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/perm.go:161` (`ImplementerPreset`, `go` case: add `\"Bash(go doc*)\"` and `\"Bash(go -C * doc*)\"`; the doc comment of `ImplementerPreset` names them)\n- `internal/engine/perm_test.go:209-233` (`TestDefaultImplementerAllowlistIsExactlyTheDecidedOne`: `want` gains the two entries)\n- `internal/engine/perm_test.go:856-877` (new tests beside `TestImplementerGoCEntriesRefuseWritesEndingInTestOrVet`)\n- `docs/design.md:3394-3406` (the built-in default paragraph: the new entries)\n- `docs/design.md:3451-3458` (the S265 preset paragraph: \"five Go entries\" becomes seven)\n- `landed-changed/S761.md` (new)"
+      "body": "- `internal/engine/perm.go:161` (`ImplementerPreset`, `go` case: add `\"Bash(go doc*)\"` and `\"Bash(go -C * doc*)\"`; the doc comment of `ImplementerPreset` names them)\n- `internal/engine/perm_test.go:209-233` (`TestDefaultImplementerAllowlistIsExactlyTheDecidedOne`: `want` gains the two entries)\n- `internal/engine/perm_test.go:856-877` (new tests beside `TestImplementerGoCEntriesRefuseWritesEndingInTestOrVet`)\n- `internal/engine/engine_test.go:1200` (`TestChecksWithoutACheckCommandRunOnlySlicerCheck`: the default list length goes from 29 to 31)\n- `docs/design.md:3409-3421` (the built-in default paragraph: the new entries)\n- `docs/design.md:3466-3473` (the S265 preset paragraph: \"five Go entries\" becomes seven)\n- `landed-changed/S761.md` (new)"
     },
     {
       "heading": "Failing tests",

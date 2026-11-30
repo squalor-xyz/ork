@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/slicercli/slicercli.go:53-60`\n- `internal/slicercli/types.go:117`\n- `internal/slicercli/feedback_test.go` (new)\n- `internal/engine/toolfeedback.go:97-166`\n- `internal/engine/toolfeedback_test.go`\n- `internal/daemon/feedbacklog.go` (new)\n- `internal/daemon/feedbacklog_test.go` (new)\n- `internal/daemon/landed.go:59-70`\n- `internal/daemon/daemon.go:94`\n- `internal/cli/ai_feedback.md:48-53`\n- `docs/design.md:1863-1877`\n- `docs/guide.md:1366-1372`\n- `docs/boundaries.md:69-81`\n- `landed-changed/S726.md` (new)"
+      "body": "- `internal/slicercli/slicercli.go:53-60`\n- `internal/slicercli/types.go:117`\n- `internal/slicercli/feedback_test.go` (new)\n- `internal/engine/toolfeedback.go:97-166`\n- `internal/engine/toolfeedback_test.go`\n- `internal/daemon/feedbacklog.go` (new)\n- `internal/daemon/feedbacklog_test.go` (new)\n- `internal/daemon/landed.go:64-70`\n- `internal/daemon/daemon.go:94`\n- `internal/cli/ai_feedback.md:48-53`\n- `docs/design.md:1877-1891`\n- `docs/guide.md:1393-1399`\n- `docs/boundaries.md:69-83`\n- `landed-changed/S726.md` (new)"
     },
     {
       "heading": "Failing tests",
