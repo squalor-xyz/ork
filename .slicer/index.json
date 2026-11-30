@@ -38364,7 +38364,7 @@
       "title": "Before landing, commit or regenerate stray tracking render files on main instead of stopping the landing",
       "short_title": "Before landing, commit or regenerate stray tracking render files on main instead of stopping the landing",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -38372,6 +38372,20 @@
           "kind": "",
           "text": "**2026-11-30** — 2026-11-30: S689, S701, S702 and S700 each stopped with 'landing stopped: uncommitted changes ... to another item's tracking files: .slicer/render/slices/S705.md' and sat 26-42 minutes; ork wait did not wake on it. When the orchestrator ran ork tracking commit it reported 'no uncommitted tracking files' because the file had settled, and a plain ork retry then landed. Earlier the same day S234 and S679 stopped the same way. Proposed: when the only dirty files on main are render outputs of other items (or slicer index/log), ork re-renders or commits them itself (as ork tracking commit would) and continues the landing, or at least retries once after a short wait; and ork wait wakes on such a stop. Filed 2026-11-30 at Jon's request (\"File them\") from the orchestrator's review of how ork ran this session.",
           "created_at": "2026-11-30T03:53:20Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "12a50776-9baa-4a16-94b1-284b22ebf5bd",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-30 again: S697 and S705 stopped on .slicer/render/slices/S709.md for 16-20 minutes (S709 was just queued, so its render was being written); ork tracking commit again found nothing and a plain retry landed. Raising priority: spec next.",
+          "created_at": "2026-11-30T04:09:19Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
@@ -38407,7 +38421,7 @@
       "title": "Spec draft: write Check sections in the runnable shape the slice checks need",
       "short_title": "Spec draft: write Check sections in the runnable shape the slice checks need",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -38450,7 +38464,7 @@
       "title": "Classify a role exit caused by a vendor usage limit as out of credits, not unclassified",
       "short_title": "Classify a role exit caused by a vendor usage limit as out of credits, not unclassified",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -38493,7 +38507,7 @@
       "title": "Spec draft: check a proposed Decision key with adj check, and propose a free key when it is taken",
       "short_title": "Spec draft: check a proposed Decision key with adj check, and propose a free key when it is taken",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
