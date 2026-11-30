@@ -3352,8 +3352,10 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   says a `go test -run` pattern must not end in `$`, because that command is
   denied before it runs. It gives `-run NAME` with the full test name and no
   anchor, noting that this also runs tests whose names start with NAME
-  (S610, from tool feedback). These
-  additions grant no shell variables, chains, env prefixes or `git init`.
+  (S610, from tool feedback). The line also says a `-run` pattern must not
+  join test names with `|`, because that command is denied as multiple
+  operations, and that each test runs in its own command (S745, from tool
+  feedback). These additions grant no shell variables, chains, env prefixes or `git init`.
   Implementer briefs say socket-bound tests may fail inside their sandbox,
   report those as sandbox-limited, and use ork's round check outside the
   sandbox as the evidence (adj 519).
