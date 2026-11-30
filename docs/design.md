@@ -70,7 +70,9 @@ ork (TUI)  ork status --json (CLI)
   a second time after the request was sent fails with `the daemon dropped the
   call again at SOCKET after it was sent a second time: ERROR`. When the time
   passes first the call fails with `the daemon did not answer at SOCKET within
-  TIME: ERROR`. Both name the socket and the last error. An error the daemon
+  TIME: ERROR`. Both name the socket and the last error. When the last error
+  is a refused or failed dial, the error text is cut to its cause (`connect:
+  connection refused`), so the socket is named once. An error the daemon
   sends is never retried, and a cancelled context ends the wait at once.
   A command that makes one request through `callRewriting` retries that
   request. A command that makes its own requests inside `withDaemon` retries

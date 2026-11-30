@@ -1,0 +1,39 @@
+{
+  "id": "S722",
+  "title": "One feedback entry format shared by ork, slicer and adj",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Three tools take feedback in three ways. ork roles end a report with `tool feedback: N. ROLE | tool: | kind: | proposal: | evidence:` lines, which ork keys as `tool-feedback-SLUG-HASH` and files (`internal/engine/toolfeedback.go`, adj 325, 410-414, 493). slicer has `slicer feedback --kind friction|bug|feature` into a local log. adj has no feedback command. The orchestrator and the owner file by hand with `slicer add` and `slicer note`. Nothing defines one entry that all three could share.\n\nThis slice defines that entry once, in ork. Per adj 767 (`feedback.entry-home`, option ork-prints), a new command, `ork ai feedback`, prints the definition embedded in the binary. The ork docs, slicer and adj refer to that command and do not copy its text. The entry has the fields tool, kind, proposal, evidence, source (a role or a person), project, item, run, date and key. Per adj 768 (`feedback.entry-kinds`, option three) it has three kinds: `friction`, `feature` and `deterministic-check`; slicer's `bug` maps to `friction`. The key rule is the one already decided and built: adj 414 `feedback.dedupe` and `ToolFeedbackKey`. ork's report line form does not change. slicer adopts the entry in its own s493 and adj in adjudicate S57, outside this slice. ork's guide (`ork ai instructions`) points to the new command."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/ai_feedback.md` (new)\n- `internal/cli/ai.go:20-36`\n- `internal/cli/ai.go:50-103`\n- `internal/cli/ai_instructions.md`\n- `internal/cli/cli.go:333-340`\n- `internal/cli/ai_test.go`\n- `docs/design.md:1778-1790`\n- `docs/guide.md:1346-1360`\n- `docs/boundaries.md:69-77`\n- `landed-changed/S722.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "All in `internal/cli/ai_test.go`.\n- TestAIFeedbackPrintsDefinitionWithoutDaemon: `ork ai feedback` exits 0 with empty stderr and makes no daemon call (`aiApp`). Stdout equals the embedded `aiFeedback` text and starts with a `# ` heading line.\n- TestAIFeedbackJSON: `ork ai feedback --json` prints `{\"text\": ...}` holding `aiFeedback`.\n- TestAIFeedbackNamesFieldsAndKinds: the text names each field (tool, kind, proposal, evidence, source, project, item, run, date, key). It lists exactly the kinds `friction`, `feature` and `deterministic-check`, says slicer's `bug` is `friction`, and names no other kind.\n- TestAIFeedbackKeyRuleMatchesEngine: the text states the `tool-feedback-SLUG-HASH` rule (slug, first 8 hex digits of sha256 over slug, kind and proposal). Its worked example key equals `engine.ToolFeedbackKey` for the example's tool, kind and proposal.\n- TestAIFeedbackLineMatchesRolePrompts: the report line template in the text, with `ROLE` replaced by `implementer`, is a substring of `roles.Prompt(\"implementer\")`. The definition and the prompts cannot drift apart.\n- TestAIFeedbackIsPlainASCII: no rune above 126 and at most 70 lines.\n- TestAIGuideRefersToFeedback: `aiGuide` has a line starting `ork ai feedback`. The existing `TestAIGuideCommandsAreInUsage` then checks that line against the usage text.\n- Changed, existing tests that fail until the command exists:\n  - TestAIUnknownSubcommandIsUsageError: also tries `{\"ai\",\"feedback\",\"extra\"}`, exit 2, and requires the usage line to list `ork ai feedback`.\n  - TestAIHelpPrintsItsBlocks: adds `{\"ai\",\"feedback\",\"-h\"}`.\n  - TestUsageListsAI: also wants `  ork ai feedback`.\n  - TestAIGuideIsPlainASCII: the line cap rises from 90 to 100, because the guide is at 89 lines and gains a short section."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write `internal/cli/ai_feedback.md` (ASCII, at most 70 lines, starting `# `). It covers:\n   - The entry fields: tool, kind, proposal, evidence, source (role name or person), project, item (optional), run (optional, an ork run id or spec check), date (RFC 3339 UTC, as ork's `filed_at`), and key.\n   - The three kinds (adj 768) and the `bug` to `friction` mapping.\n   - The key rule, `tool-feedback-SLUG-HASH` (adj 414), with one worked example whose key is computed with `engine.ToolFeedbackKey` and pasted in.\n   - The report line form, `tool feedback: N. ROLE | tool: slicer|ork|NAME | kind: friction|feature|deterministic-check | proposal: TEXT | evidence: TEXT`, unchanged from the role prompts, up to 3 per report, evidence last.\n   - Where each tool files it: ork as it does today, and slicer (s493) and adj (adjudicate S57) as slices not yet built.\n2. In `internal/cli/ai.go`, embed it as `aiFeedback` (`//go:embed ai_feedback.md`). Add the `feedback` case to `ai`, built like `instructions`: it takes `--json`, no arguments, and returns `o.printText(aiFeedback)`. Extend `aiUsage` to `ork ai instructions | ork ai feedback | ork ai skill ...`. The `ai skill` text stays as it is.\n3. In `internal/cli/cli.go`, add the usage block after `ork ai instructions` (description starts at column 30, 80 columns max): `ork ai feedback`, printing the shared tool feedback entry, with no daemon. `groupCommands` already holds `ai`.\n4. In `internal/cli/ai_instructions.md`, add a short \"Tool feedback\" section. It has a line starting `ork ai feedback` and says one entry format is shared by ork, slicer and adj. Raise the line cap in `TestAIGuideIsPlainASCII` to 100.\n5. Update `docs/design.md` (the Tool feedback bullet, adding a pointer to `ork ai feedback`, adj 767, adj 768) and `docs/guide.md` (add `ork ai feedback` to the command list and a short paragraph). In `docs/boundaries.md` (lines 69-77), say ork now prints the shared entry definition and that slicer's and adj's adoption are their own slices.\n6. Write `slicer changelog add S722 --text \"ork ai feedback: prints the one tool feedback entry that ork, slicer and adj share (fields, three kinds, key rule). It needs no daemon.\"`. Do not edit `CHANGELOG.md`.\n7. Write the tests listed under Failing tests, run them red first, then green. Compute the worked example key with a throwaway test and keep it out of the final diff."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: ork ai feedback prints one shared feedback entry definition with its fields, the three kinds and the key rule, needs no daemon, and ork's guide points to it.\n\n- `go -C DIR test -run TestAIFeedbackPrintsDefinitionWithoutDaemon ./internal/cli`\n- `go -C DIR test -run TestAIFeedbackJSON ./internal/cli`\n- `go -C DIR test -run TestAIFeedbackNamesFieldsAndKinds ./internal/cli`\n- `go -C DIR test -run TestAIFeedbackKeyRuleMatchesEngine ./internal/cli`\n- `go -C DIR test -run TestAIFeedbackLineMatchesRolePrompts ./internal/cli`\n- `go -C DIR test -run TestAIFeedbackIsPlainASCII ./internal/cli`\n- `go -C DIR test -run TestAIGuideRefersToFeedback ./internal/cli`\n- `go -C DIR test -run TestAIUnknownSubcommandIsUsageError ./internal/cli`\n- `go -C DIR test -run TestAIHelpPrintsItsBlocks ./internal/cli`\n- `go -C DIR test -run TestUsageListsAI ./internal/cli`\n- `go -C DIR run ./cmd/ork ai feedback`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
