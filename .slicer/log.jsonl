@@ -8277,11 +8277,28 @@
 {"when": "2026-11-30T01:01:50Z", "item": "S709", "action": "add", "from": "", "to": "open", "note": "docs/design.md:2707-2709: describe the mixed out-vendor and missing-launcher refusal"}
 {"when": "2026-11-30T01:01:50Z", "item": "S709", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T01:01:50Z", "item": "S709", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-30T01:22:29Z", "item": "S695", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-30T03:35:56Z", "item": "S695", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S695):", "by": "Jon Robbins"}
+{"when": "2026-11-30T03:35:57Z", "item": "S695", "action": "note", "from": "", "to": "", "note": "`ork retry RUN --merge-main` fast-forwards a paused run's br", "by": "Jon Robbins"}
+{"when": "2026-11-30T03:35:57Z", "item": "S695", "action": "status", "from": "started", "to": "done", "note": "`ork retry RUN --merge-main` fast-forwards a paused run's branch to main (git merge --ff-only in the worktree, uncommitted work kept), re-enters the checks before any role at a rounds pause (at another pause the step the pause names runs as usual), and refuses with git's text and no change when git, the run's state or the branch refuses; the listed tests are red-then-green and mutation-checked, and the full suite, go vet, gofmt and slicer check are clean.", "by": "Jon Robbins"}
+{"when": "2026-11-30T01:22:29Z", "item": "S701", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-30T01:51:30Z", "item": "S701", "action": "note", "from": "", "to": "", "note": "A `go test` project check that fails in both full runs on te", "by": "Jon Robbins"}
+{"when": "2026-11-30T01:51:31Z", "item": "S701", "action": "status", "from": "started", "to": "done", "note": "A `go test` project check that fails in both full runs on tests in packages the branch does not touch now runs those tests alone once; if they pass alone the round (or the landing re-check) goes on with `flaky` true and `flaky_tests` naming them, and any other case stays red as before.", "by": "Jon Robbins"}
+{"when": "2026-11-30T01:22:29Z", "item": "S689", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-30T01:24:19Z", "item": "S689", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-30T01:24:22Z", "item": "S689", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T01:40:57Z", "item": "S689", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S689):", "by": "Jon Robbins"}
+{"when": "2026-11-30T01:40:57Z", "item": "S689", "action": "note", "from": "", "to": "", "note": "ork status and ork show print the next: command in backticks", "by": "Jon Robbins"}
+{"when": "2026-11-30T01:40:58Z", "item": "S689", "action": "status", "from": "started", "to": "done", "note": "ork status and ork show print the next: command in backticks at all four sites (show.go x3, daemoncmds.go x1) through one hintCommand helper; ork wait, daemon text and JSON are unchanged; go test ./..., go vet, gofmt, slicer check are clean.", "by": "Jon Robbins"}
 {"when": "2026-11-30T01:22:28Z", "item": "S690", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-11-30T01:22:34Z", "item": "S690", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-11-30T01:27:13Z", "item": "S690", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S690):", "by": "Jon Robbins"}
 {"when": "2026-11-30T01:27:13Z", "item": "S690", "action": "note", "from": "", "to": "", "note": "docs/design.md now shows the adj next step (run, backticked ", "by": "Jon Robbins"}
 {"when": "2026-11-30T01:27:14Z", "item": "S690", "action": "status", "from": "started", "to": "done", "note": "docs/design.md now shows the adj next step (run, backticked pin command, `, or`, backticked unpin command) in both places, matching adjPinOrUnpin; docscheck, vet, gofmt, slicer check and the full suite pass.", "by": "Jon Robbins"}
+{"when": "2026-11-30T01:35:33Z", "item": "S702", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-30T01:49:12Z", "item": "S702", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S702):", "by": "Jon Robbins"}
+{"when": "2026-11-30T01:49:12Z", "item": "S702", "action": "note", "from": "", "to": "", "note": "The reviewer's Base overlays section now opens with a slice-", "by": "Jon Robbins"}
+{"when": "2026-11-30T01:49:12Z", "item": "S702", "action": "status", "from": "started", "to": "done", "note": "The reviewer's Base overlays section now opens with a slice-change note (after the older-binary note when that applies) whenever the slice's changed paths include internal/engine/baseoverlay.go, independent of behind; other files and a changed baseoverlay_test.go alone get none; full suite, vet, gofmt, slicer check green.", "by": "Jon Robbins"}
 {"when": "2026-11-30T01:33:17Z", "item": "S710", "action": "add", "from": "", "to": "open", "note": "let the landing test harness (`newLandEnv`) have a helper that puts the run at a rounds pause, since each rounds-pause test has to build the record by hand"}
 {"when": "2026-11-30T01:33:18Z", "item": "S710", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T01:36:30Z", "item": "S696", "action": "edit", "from": "", "to": "", "note": "Check"}
@@ -8306,9 +8323,19 @@
 {"when": "2026-11-30T01:36:33Z", "item": "S705", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-11-30T01:37:30Z", "item": "S711", "action": "add", "from": "", "to": "open", "note": "Allow cp from the worktree into the role temp dir, as the brief's probe recipe says"}
 {"when": "2026-11-30T01:37:31Z", "item": "S711", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T01:45:39Z", "item": "S700", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-30T01:49:14Z", "item": "S700", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T02:00:47Z", "item": "S700", "action": "note", "from": "", "to": "", "note": "The CLI and TUI render tests create a missing -renders direc", "by": "Jon Robbins"}
+{"when": "2026-11-30T02:00:47Z", "item": "S700", "action": "status", "from": "started", "to": "done", "note": "The CLI and TUI render tests create a missing -renders directory with its parents (0o700); -render-print without -renders creates nothing; guide.md and design.md say so; the changelog entry landed-changed/S700.md is written; tests and slicer check are clean.", "by": "Jon Robbins"}
+{"when": "2026-11-30T01:45:57Z", "item": "S696", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-30T02:01:26Z", "item": "S696", "action": "note", "from": "", "to": "", "note": "The gate brief's Out of scope files section now marks a list", "by": "Jon Robbins"}
+{"when": "2026-11-30T02:01:26Z", "item": "S696", "action": "status", "from": "started", "to": "done", "note": "The gate brief's Out of scope files section now marks a listed file whose content equals the same path at the tip of the main checkout's branch with `(identical to BASE)`, keeps it listed, and leaves the line plain on any unreadable comparison; verified by three new tests, mutation checks, and the full suite.", "by": "Jon Robbins"}
 {"when": "2026-11-30T01:52:20Z", "item": "S712", "action": "add", "from": "", "to": "open", "note": "allow cp from the worktree into the role temp dir so the brief's revert-probe recipe works"}
 {"when": "2026-11-30T01:52:20Z", "item": "S712", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T01:52:21Z", "item": "S712", "action": "note", "from": "", "to": "", "note": "possible duplicate of S711", "by": "Jon Robbins"}
 {"when": "2026-11-30T02:00:51Z", "item": "S705", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-11-30T03:41:55Z", "item": "S705", "action": "note", "from": "", "to": "", "note": "Cache Get now waits again while any change notice is being s", "by": "Jon Robbins"}
 {"when": "2026-11-30T03:41:56Z", "item": "S705", "action": "status", "from": "started", "to": "done", "note": "Cache Get now waits again while any change notice is being sent, on both the finished-read and first-read paths, so a Get never returns a value before its notice is out; the new test is red before the fix and green after, and the full suite, vet, gofmt, race and slicer check pass.", "by": "Jon Robbins"}
+{"when": "2026-11-30T03:35:55Z", "item": "S713", "action": "add", "from": "", "to": "open", "note": "Help does not say that `--merge-main` takes no TEXT at a rounds pause"}
+{"when": "2026-11-30T03:35:55Z", "item": "S713", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T03:35:56Z", "item": "S713", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}

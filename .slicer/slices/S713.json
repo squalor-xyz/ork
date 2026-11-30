@@ -1,0 +1,39 @@
+{
+  "id": "S713",
+  "title": "Help does not say that `--merge-main` takes no TEXT at a rounds pause",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261130-005643-8d40d0dc for S695 (discovered from S695):\n\nHelp does not say that `--merge-main` takes no TEXT at a rounds pause\nAt a rounds pause, `ork retry --merge-main` with a note is refused (`internal/engine/engine.go:843`). The implementer added this refusal; the slice did not ask for it. The help (`help.txt:116-120`) and `internal/cli/ai_instructions.md:49-52` do not mention it. The refusal text itself tells the owner what to do, so nothing is lost; the owner only learns the rule when they hit it. Whether the refusal stays is the reviewer's and the owner's call, not a UI defect. If it stays, add \"and takes no TEXT at a rounds pause\" to the help sentence. PLAUSIBLE that this is worth a line.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
+	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/roles"
 	"github.com/squalor-xyz/ork/internal/runrec"
@@ -724,9 +725,14 @@ func (e *Engine) SetResume(req runrec.ResumeRequest) error {
 	defer e.mu.Unlock()
 	rec := e.run.Snapshot()
 	if req.Method == runrec.ResumeRetry {
-		o := RetryOptions{Rounds: req.Rounds, AcceptShape: req.AcceptShape, Again: req.Again, Allow: req.Allow, RestartChain: req.RestartChain}
+		o := RetryOptions{Rounds: req.Rounds, AcceptShape: req.AcceptShape, Again: req.Again, Allow: req.Allow, RestartChain: req.RestartChain, MergeMain: req.MergeMain}
 		if _, err := retryGrant(rec, []int{req.Rounds}, o); err != nil {
 			return err
+		}
+		if o.MergeMain {
+			if err := checkMergeMain(rec, strings.TrimSpace(req.Text)); err != nil {
+				return err
+			}
 		}
 		if err := e.checkAllow(o.Allow); err != nil {
 			return err
@@ -786,6 +792,12 @@ type RetryOptions struct {
 	// retry, whatever the pause kind (adj 706, retry.vendor-after-fallback).
 	// Vendors still out are skipped as usual. A plain retry keeps the sticky row.
 	RestartChain bool
+	// MergeMain fast-forwards the run's branch to the base branch before the
+	// checks run again (adj 738, retry.merge-main). A plain pause only; git or
+	// the run's state refusing it refuses the retry and changes nothing (adj 739,
+	// retry.merge-main-failure). At a rounds pause the checks run before the next
+	// implementer round (adj 740, retry.merge-main-checks-first).
+	MergeMain bool
 }
 
 // checkAllow refuses a grant before anything changes (S346): a bad pattern, or
@@ -803,6 +815,66 @@ func (e *Engine) checkAllow(allow []string) error {
 	}
 	if perm.ReadOnly {
 		return refusef("the project's implementer is read-only, so --allow cannot grant it a tool")
+	}
+	return nil
+}
+
+// checkMergeMain refuses ork retry --merge-main from the record and the note
+// alone (adj 738, retry.merge-main): only a paused run whose branch holds no
+// commit of its own and that waits for no question can take the fast-forward.
+// SetResume and RetryWith share it.
+func checkMergeMain(rec runrec.Record, note string) error {
+	switch {
+	case rec.State == runrec.StateStopped:
+		return refusef("run %s is stopped; ork retry %s resumes it without --merge-main", rec.ID, rec.ID)
+	case rec.State != runrec.StatePaused || rec.Pending == nil:
+		return refusef("--merge-main applies to a paused run; the slice is not paused")
+	case rec.Pending.Kind == runrec.PendingQuestion:
+		return refusef("--merge-main cannot answer a question; the slice waits for an answer")
+	case rec.Pending.State == runrec.StateLand:
+		return refusef("--merge-main does not apply to a land pause; the landing merges the base branch itself")
+	case rec.Commit != nil:
+		return refusef("--merge-main needs a branch without ork's commit; this run has committed")
+	case len(rec.QueuedQuestions) > 0:
+		return refusef("--merge-main: a sibling's owner question is queued; answer it first")
+	case note != "" && rec.Pending.Kind == runrec.PendingRounds:
+		// The checks run before the implementer's next round, which is where a
+		// note goes.
+		return refusef("--merge-main at a rounds pause runs the checks first, so it takes no note; retry with the note after the checks")
+	}
+	return nil
+}
+
+// mergeMainIn fast-forwards the run's branch to the base branch in the
+// worktree (adj 738, retry.merge-main). Before the commit step the branch has
+// no commit of its own and the work is uncommitted, so the fast-forward keeps
+// that work. Git refuses it, and changes nothing, when an uncommitted file is
+// also changed on the base or the branch has commits of its own; ork then
+// refuses the retry with git's text and never merges for the owner, aborts or
+// stashes (adj 739, retry.merge-main-failure). It writes only the worktree, so
+// it takes no main lock. It is a git write that the owner asks for on one retry;
+// the no-git-write rule of S279's deferral (adj 178) is unchanged.
+func (e *Engine) mergeMainIn(ctx context.Context, rec runrec.Record) error {
+	out, err := e.gitRead(ctx, e.proj.Path, "symbolic-ref", "--short", "HEAD")
+	base := strings.TrimSpace(out)
+	if err != nil || base == "" {
+		return refusef("--merge-main: the main checkout is not on a branch (%s); merge the base branch by hand", oneLine(errText(err)))
+	}
+	W := rec.Worktree
+	has, err := e.isAncestor(ctx, W, base, "HEAD")
+	if err != nil {
+		return refusef("--merge-main: git merge-base --is-ancestor %s HEAD: %s", base, oneLine(err.Error()))
+	}
+	if has {
+		return refusef("the branch already has %s; nothing to merge", base)
+	}
+	if _, err := e.gitWrite(ctx, W, "merge", "--ff-only", base); err != nil {
+		text := err.Error()
+		var exit *clirun.ExitError
+		if errors.As(err, &exit) && strings.TrimSpace(string(exit.Result.Stderr)) != "" {
+			text = string(exit.Result.Stderr)
+		}
+		return refusef("git merge --ff-only %s refused: %s; nothing changed, merge %s by hand", base, oneLine(text), base)
 	}
 	return nil
 }
@@ -836,6 +908,9 @@ func (e *Engine) RetryWith(ctx context.Context, o RetryOptions) error {
 		if o.AcceptShape {
 			return refusef("run %s is stopped; --accept-shape applies only to a report-shape pause", rec.ID)
 		}
+		if o.MergeMain {
+			return checkMergeMain(rec, note)
+		}
 		return e.resumeStopped(ctx, rec, note, rounds, o.Allow)
 	case runrec.StateCommitted:
 		return refusef("run %s is committed; there is nothing to resume", rec.ID)
@@ -849,12 +924,29 @@ func (e *Engine) RetryWith(ctx context.Context, o RetryOptions) error {
 			return err
 		}
 	}
+	// ork retry --merge-main (adj 738): the fast-forward is the last thing that
+	// can refuse, so a refusal leaves the run as it was (adj 739).
+	merged := false
+	if o.MergeMain {
+		if err := checkMergeMain(rec, note); err != nil {
+			return err
+		}
+		if err := e.mergeMainIn(ctx, rec); err != nil {
+			return err
+		}
+		merged = true
+	}
 	grantRounds := func(r *runrec.Record) {
 		// An owner retry reruns a red slice check that nothing has changed
 		// since (S545, adj checks.red-evidence-retry).
 		r.RecheckSlice = true
 		if rec.Pending.Kind == runrec.PendingRounds {
 			r.RoundLimit = r.Round + grant
+			if merged {
+				// The checks run first (adj 740): the entered round is not an
+				// implementer round, so the grant follows it, as in resumeStopped.
+				r.RoundLimit++
+			}
 			r.Round++
 			// A fresh round restarts the vendor chain at the first entry (S255,
 			// *proposed*; adj 244). Vendors still out are skipped as usual.
@@ -896,6 +988,14 @@ func (e *Engine) RetryWith(ctx context.Context, o RetryOptions) error {
 		r.Grants = mergeGrants(r.Grants, o.Allow)
 		r.State = r.Pending.State
 		r.Reason = ""
+		if merged && rec.Pending.Kind == runrec.PendingRounds {
+			// adj 740: the merged tree is checked before the next implementer
+			// round. The stored findings are stale after the merge.
+			r.State = runrec.StateChecks
+			r.Feedback = nil
+			r.Pending = nil
+			return
+		}
 		if note != "" {
 			r.Pending.Note = note
 		}

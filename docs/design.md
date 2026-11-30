@@ -779,6 +779,29 @@ slice.
   of the log (30 KB) as before. Output that is not Go test output shows only
   the end of the log, as before. The landing re-check follows the same rule.
 
+  *Proposed (S701):* when both full runs failed, ork may run the failing tests
+  alone once before it spends a fix round, because a test can fail the same way
+  in two full runs under load and pass on its own. It does so only for a plain
+  `go test` command (flags that carry their value after `=` or have none, then
+  package patterns, with no shell metacharacter), and only when the second run
+  shows nothing but plain test failures: every `--- FAIL:` line is followed by
+  the `FAIL<TAB>package` line of its package, and the output holds no panic,
+  fatal error, data race, build failure or setup failure. It reads the changed
+  paths of the branch and runs `go list -test -deps -f '{{.Dir}}' PKG` for each
+  failing package. If any changed path is a `go.mod`, `go.sum` or `go.work`, or
+  lies in a directory the listing names under the worktree (the package, a
+  package it imports, or a `testdata` folder under them), or the paths or the
+  listing cannot be read, no focused rerun happens and the round is red as before.
+  Otherwise each package's tests run alone with the command's flags minus `-run`,
+  `-count` and `-v`, then `-count=1 -run '^(A|B)$' PKG`. If all of them pass, the
+  project command counts as green and `checks[]` records `flaky` true and
+  `flaky_tests`, so `flaky` now means a later run passed, or all the failing tests
+  passed alone. If one fails alone, the round is red as before and the fix-round
+  brief reads the second full run, not the focused one. A timeout is not run
+  again, and a focused run that cannot run pauses like the first run. The
+  landing re-check follows the same rule: a pass alone lets the landing go on,
+  with its row in `checks[]` marked the same way.
+
   *Proposed (S655, adj 718):* a red round check whose whole log is byte-identical
   to the previous round's, with the worktree changed, is run once more
   (`checks-replay-<round>.log`, with the S239 rerun of a red run) before the next
@@ -955,7 +978,8 @@ slice.
     `no render fixture` and the list. `-render-size WxH[,WxH...]` adds
     `NAME-WxH.txt` for each size beside the three. `-render-print` prints each
     file's text to stdout under a `## NAME-SIZE` header line, with or without
-    `-renders`. No file is written without `-renders`.
+    `-renders`. No file is written without `-renders`. When the `-renders`
+    directory is missing, the test creates it, with its parents.
     The slice that changes a TUI view adds its fixture to
     `internal/tui/render_views_test.go`; a view with no fixture is reported, not
     rendered. `TestRenderTUIFixtureDocsListEveryFixture` checks that this
@@ -1107,6 +1131,12 @@ slice.
   paths under it; `.slicer/` is exempt. An empty Files paths list or a failed
   read adds no section. The gate decides whether each file is needed; this
   warning alone does not fail the gate (`engine.files-scope`, adj 119).
+
+  *Proposed* (S696): a listed path whose content equals the same path at the
+  tip of the main checkout's branch is marked `(identical to BASE)`, with BASE
+  that branch's name. It stays listed, and an unreadable comparison leaves it
+  plain.
+
   *Proposed:* the check reads `git status`, so after the slice commit (a
   landing fix round, S119) it sees only that round's uncommitted edits
   (adj 438).
@@ -2419,7 +2449,13 @@ The reviewer is not told to run the suite.
     binary older than this slice's code made this list, so it may offer
     commands that do not build." (S598, adj 591), only when the section lists
     Go entries. The failed-diff-read notice and a brief with no section do not
-    get it. The section is advisory and never
+    get it. When the slice's changed paths include
+    `internal/engine/baseoverlay.go`, the section also carries a note, after
+    the older-binary note when that applies, that the running binary predates
+    the slice's change to the code that builds the section and that lines the
+    slice adds are not in the list; it appears whether or not the binary is
+    behind main (S702, adj 741). A changed `baseoverlay_test.go` alone does not
+    trigger it. The section is advisory and never
     blocks the run. The gate and the architect get none;
   - before the reviewer starts, a `## Go module imports` section when the
     worktree has a `go.mod` (S589, adj 590, `roles.probe-import-paths`). ork
@@ -2915,6 +2951,30 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   stays there after Codex is back unless the owner adds the flag. A stopped
   run and a `rounds` pause already restart the chain, so the flag changes
   nothing there.
+
+  *Proposed (S695; adj 738 `retry.merge-main`, adj 739
+  `retry.merge-main-failure`, adj 740 `retry.merge-main-checks-first`):* `ork
+  retry RUN --merge-main` is for a check that is red for a reason main has
+  fixed. Before the commit step the branch holds no commit of its own and the
+  implementer's work is uncommitted in the worktree, so the engine runs `git
+  merge --ff-only BASE` there (BASE is the main checkout's branch). That moves
+  the branch to the base's tip and keeps the uncommitted work. It is allowed
+  only at a paused run that has no `commit`, waits for no question, is not at a
+  land pause and has no sibling question queued; a stopped run is resumed by a
+  plain `ork retry RUN`. At a `rounds` pause the run then re-enters the checks,
+  not an implementer round, and the stored findings are dropped (they are stale
+  after the merge): the entered round is the old round plus one and the
+  granted rounds follow it, as in the resume of a stopped run (S296). A note
+  is refused at a `rounds` pause, because no implementer round follows. At any
+  other pause kind the step the pause names runs as usual. A retry that waits
+  for a slot keeps the flag as `merge_main` in its stored `resume`, and the
+  merge happens when it starts. The merge is never forced: when the branch
+  already has BASE, has commits of its own, or an uncommitted file is also
+  changed on BASE, git refuses and so does ork, with git's one-line text, and
+  nothing changes (no merge commit, no abort, no stash). ork writes only the
+  worktree, so it takes no main lock. A plain retry writes no git. adj 178's
+  rule that S279's deferral of another item's `slicer check` problem writes no
+  git is not changed: this is a git write the owner asks for on one retry.
 
   Daemon runs copy the reviewer's lineup into the gate. An equal copy or an
   empty gate lineup follows the reviewer: with no gate records, it starts on
@@ -4095,7 +4155,8 @@ report name and, when it had denials, `denied N:` and the first three, the
 checks with their log names, the findings with their text and, for a paused
 run, `latest_report` (the pending role and round's newest report when it has
 one, else the last report of the run) under a `-- NAME --` rule, followed by
-the `next:` line again so a long report does not scroll the command away. With a NAME it
+the `next:` line again so a long report does not scroll the command away. The command
+prints in backticks, as ``next: `COMMAND` `` (adj 704, S689). With a NAME it
 prints that one report or check log, and an unknown name exits 1 with the
 names the run has. Both forms take `--json` (the `run.show` reply, or
 `{name,text}`). `ork status` is unchanged.
@@ -4475,7 +4536,8 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   reads `MM-DD HH:MM`; a zero time prints nothing. AGE is `45s`, `4m`, `2h10m`
   or `1d03h`. The wait prints its first line on the row, as `(wait: LINE)`, each
   later line on its own line with a six-space indent, and the `; next: ` suffix
-  the daemon adds as `    next: COMMAND`; terminal controls are removed. A run
+  the daemon adds with the command in backticks, as ``    next: `COMMAND` ``
+  (adj 704, S689); terminal controls are removed. A run
   with a `wave` prints `    wave: ID` after the question lines and the `next:`
   line (S553, adj `ui.status-wave-line-order`). After the
   engine rows, `  finding RUN N later: TITLE` followed by ``    file it: `ork file

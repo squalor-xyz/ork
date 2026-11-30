@@ -145,11 +145,11 @@ func TestStatusPrintsAMultiLineQuestionOnSeparateLines(t *testing.T) {
 	const question = `Which scope?\n1. update the assertion: edit the test\n2. leave it: ask later`
 	for _, tc := range []struct{ name, wait, want string }{
 		{"with next", question + `; next: ork answer ork-1 TEXT`,
-			"  ork-1 S207 paused (wait: Which scope?)\n      1. update the assertion: edit the test\n      2. leave it: ask later\n    next: ork answer ork-1 TEXT\n"},
+			"  ork-1 S207 paused (wait: Which scope?)\n      1. update the assertion: edit the test\n      2. leave it: ask later\n    next: `ork answer ork-1 TEXT`\n"},
 		{"without next", question,
 			"  ork-1 S207 paused (wait: Which scope?)\n      1. update the assertion: edit the test\n      2. leave it: ask later\n"},
 		{"one line with next", `Which library?; next: ork retry ork-1`,
-			"  ork-1 S207 paused (wait: Which library?)\n    next: ork retry ork-1\n"},
+			"  ork-1 S207 paused (wait: Which library?)\n    next: `ork retry ork-1`\n"},
 		{"empty lines dropped", `A\n\n\nB`,
 			"  ork-1 S207 paused (wait: A)\n      B\n"},
 	} {
@@ -168,7 +168,7 @@ func TestStatusRemovesControlCharactersFromAWait(t *testing.T) {
 	if strings.ContainsAny(out, "\x1b\x07") {
 		t.Fatalf("a control character reached the status: %q", out)
 	}
-	if want := "(wait: Red words)\n      second line\n    next: ork retry ork-1\n"; !strings.Contains(out, want) {
+	if want := "(wait: Red words)\n      second line\n    next: `ork retry ork-1`\n"; !strings.Contains(out, want) {
 		t.Fatalf("got:\n%swant %q", out, want)
 	}
 }
@@ -228,7 +228,7 @@ func TestStatusShowsTheWaveOfARow(t *testing.T) {
 {"id":"ork-2","item":"S2","state":"implement"}]}]}`
 	out := statusOut(t, raw, now)
 	// The wave comes last of the wait block: after the options and the next: line.
-	want := "  ork-1 S1 paused (wait: Which scope?)\n      1. a\n      2. b\n    next: ork answer ork-1 TEXT\n    wave: wave-20261120-ab\n  ork-2 S2 implement\n"
+	want := "  ork-1 S1 paused (wait: Which scope?)\n      1. a\n      2. b\n    next: `ork answer ork-1 TEXT`\n    wave: wave-20261120-ab\n  ork-2 S2 implement\n"
 	if !strings.Contains(out, want) {
 		t.Fatalf("got:\n%swant:\n%s", out, want)
 	}

@@ -117,6 +117,41 @@ func TestRetryFlagRestartChainSendsIt(t *testing.T) {
 	}
 }
 
+// adj 738 (retry.merge-main): --merge-main merges main into the run's branch
+// before the checks run again. Only retry takes it, and the help lists it.
+func TestRetryFlagMergeMainSendsIt(t *testing.T) {
+	for _, tc := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{"retry", "r1", "--merge-main"}, `run.retry {"run":"r1","no_wait":true,"merge_main":true}`},
+		{[]string{"retry", "--merge-main", "r1"}, `run.retry {"run":"r1","no_wait":true,"merge_main":true}`},
+		{[]string{"retry", "r1", "--merge-main", "--wait"}, `run.retry {"run":"r1","wait_queued":true,"merge_main":true}`},
+	} {
+		calls, code, _, stderr := ownerCalls(t, tc.args...)
+		if code != ExitOK || len(calls) != 1 || calls[0] != tc.want {
+			t.Errorf("%v: code %d, stderr %q, calls %q, want %q", tc.args, code, stderr, calls, tc.want)
+		}
+	}
+	if calls, code, _, _ := ownerCalls(t, "answer", "r1", "text", "--merge-main"); code != ExitUsage || len(calls) != 0 {
+		t.Errorf("answer --merge-main: code %d, calls %q, want a usage error", code, calls)
+	}
+	var out, errs bytes.Buffer
+	(&App{}).Run(context.Background(), []string{"help"}, &out, &errs)
+	listed := false
+	for _, line := range strings.Split(out.String(), "\n") {
+		if strings.Contains(line, "--merge-main") {
+			listed = true
+			if len(line) > 80 {
+				t.Errorf("help line over 80 columns: %q", line)
+			}
+		}
+	}
+	if !listed {
+		t.Errorf("help does not list --merge-main:\n%s", &out)
+	}
+}
+
 // ownerCalls runs the command against a fake daemon that answers every call
 // with a run in state implement, and returns the calls it saw as
 // "method params" and the CLI result.
