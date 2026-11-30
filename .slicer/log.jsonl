@@ -8373,3 +8373,15 @@
 {"when": "2026-11-30T03:56:26Z", "item": "S720", "action": "note", "from": "", "to": "", "note": "2026-11-29/30: the S673 draft proposed 'Decision key: ui.ren", "by": "Jon Robbins"}
 {"when": "2026-11-30T03:56:27Z", "item": "S721", "action": "add", "from": "", "to": "open", "note": "Shorten the wait for a daemon rebuild after a landing"}
 {"when": "2026-11-30T03:56:27Z", "item": "S721", "action": "note", "from": "", "to": "", "note": "2026-11-29/30: after most landings, new or resuming roles sh", "by": "Jon Robbins"}
+{"when": "2026-11-30T03:58:53Z", "item": "S722", "action": "add", "from": "", "to": "open", "note": "One feedback entry format shared by ork, slicer and adj"}
+{"when": "2026-11-30T03:58:53Z", "item": "S722", "action": "note", "from": "", "to": "", "note": "Today each tool takes feedback differently. ork roles end a ", "by": "Jon Robbins"}
+{"when": "2026-11-30T03:58:54Z", "item": "S723", "action": "add", "from": "", "to": "open", "note": "ork feedback: file owner and orchestrator feedback through the same pipeline as role tool feedback"}
+{"when": "2026-11-30T03:58:54Z", "item": "S723", "action": "note", "from": "", "to": "", "note": "Outside a run there is no ork command for feedback. In this ", "by": "Jon Robbins"}
+{"when": "2026-11-30T03:58:54Z", "item": "S724", "action": "add", "from": "", "to": "open", "note": "slicer: accept the shared feedback entry in slicer feedback and dedupe by its key"}
+{"when": "2026-11-30T03:58:54Z", "item": "S724", "action": "note", "from": "", "to": "", "note": "Belongs on slicer's roadmap; filed here because ork may not ", "by": "Jon Robbins"}
+{"when": "2026-11-30T03:58:54Z", "item": "S725", "action": "add", "from": "", "to": "open", "note": "adj: add an adj feedback command that takes the shared feedback entry"}
+{"when": "2026-11-30T03:58:55Z", "item": "S725", "action": "note", "from": "", "to": "", "note": "Belongs on adj's roadmap (../adjudicate); filed here because", "by": "Jon Robbins"}
+{"when": "2026-11-30T03:58:55Z", "item": "S726", "action": "add", "from": "", "to": "open", "note": "Bring each tool's feedback log into ork's triage"}
+{"when": "2026-11-30T03:58:55Z", "item": "S726", "action": "note", "from": "", "to": "", "note": "Feedback recorded directly in slicer's feedback log (and in ", "by": "Jon Robbins"}
+{"when": "2026-11-30T03:58:55Z", "item": "S727", "action": "add", "from": "", "to": "open", "note": "Record relay friction automatically and attach it as feedback evidence"}
+{"when": "2026-11-30T03:58:56Z", "item": "S727", "action": "note", "from": "", "to": "", "note": "Most of the friction filed on 2026-11-29/30 was found by the", "by": "Jon Robbins"}
