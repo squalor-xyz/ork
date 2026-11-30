@@ -1094,9 +1094,12 @@ block of a question pause with its decision key, a shape pause with none, and th
 run that stops on a new question), `wait-lines` (several runs, one line each), `wait-stop`
 (the stage-end line, the timeout message and the nothing-active messages),
 `status-release-target` (`ork status` with runs that carry a release target and
-planned wave, and one run that has none) and `summary-release-target`
+planned wave, and one run that has none), `summary-release-target`
 (`ork status --summary` with `Next` rows that carry a release target and wave,
-a target only, or neither) (adj 629). A view of several commands puts a `$ ork ARGS` line, with the
+a target only, or neither), `spec-draft` (`ork spec draft` with a prompt for
+each section, with `--answer` notices, and without a terminal) and
+`spec-draft-apply` (`ork spec draft --apply`: applied, nothing to apply, a
+daemon refusal and the `--json` usage error) (adj 629; S743, adj 763). A view of several commands puts a `$ ork ARGS` line, with the
 arguments quoted for a shell, above each command's output. The files contain
 plain text as printed, without imposing a terminal width. Without `-renders`
 the render test writes nothing. The command writes straight into `renders/`;

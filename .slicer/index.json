@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 751,
+  "next_id": 759,
   "preamble": "",
   "passes": [
     {
@@ -37328,7 +37328,7 @@
       "id": "S691",
       "title": "adj: flag a key-conflict at the point a record is decided, so it does not reach worktree lint runs as a deviation in every slice",
       "short_title": "adj: flag a key-conflict at the point a record is decided, so it does not reach worktree lint runs as a deviation in every slice",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -37373,6 +37373,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "be4d5fef-5f56-4f52-b300-5c0a6bd97f31",
+          "kind": "",
+          "text": "**2026-11-30** — AnswerRecord now refuses an open adj record whose key another record already decided (error names the key and `#N`), before any `adj decide` call; free-key and keyless records decide as before; both new tests and the full suite pass.",
+          "created_at": "2026-11-30T07:19:35Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -37392,7 +37406,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -38908,7 +38922,7 @@
       "title": "ork feedback: file owner and orchestrator feedback through the same pipeline as role tool feedback",
       "short_title": "ork feedback: file owner and orchestrator feedback through the same pipeline as role tool feedback",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S722"
       ],
@@ -39102,7 +39116,7 @@
       "title": "Record relay friction automatically and attach it as feedback evidence",
       "short_title": "Record relay friction automatically and attach it as feedback evidence",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S722"
       ],
@@ -39799,10 +39813,39 @@
       "id": "S743",
       "title": "add a CLI render fixture for ork spec draft (interactive and --apply) so the UI pass can render specdraft.go output instead of tracing it",
       "short_title": "add a CLI render fixture for ork spec draft (interactive and --apply) so the UI pass can render specdraft.go output instead of tracing it",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ca4815fd-a854-4c32-abd5-dbc30803cbe0",
+          "kind": "",
+          "text": "**2026-11-30** — Human checks at approval (S743):\n- later: Write the two views with the render command from docs/guide.md and -render-fixture spec-draft,spec-draft-apply. Open spec-draft.txt and spec-draft-apply.txt. Each step has a $ ork spec draft ... header. The refusal and usage steps show (exit 1) and (exit 2). You see the section text, the problem and owner-needed lines, and the N of M sections applied line.",
+          "created_at": "2026-11-30T07:21:35Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "723de903-1710-4c23-a7cc-cf9bbfe84285",
+          "kind": "",
+          "text": "**2026-11-30** — Added the `spec-draft` and `spec-draft-apply` CLI render fixtures (real `ork spec draft` printer, canned daemon replies), listed both for `internal/cli/specdraft.go` in the engine fixture table, the UI brief and both docs; full suite, vet, gofmt, slicer check and adj lint pass.",
+          "created_at": "2026-11-30T07:21:35Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -39820,7 +39863,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -39911,7 +39954,7 @@
       "id": "S747",
       "title": "TestSubscriberGetsANoticeOnlyWhenAPartChanges still flakes after S698 and S705",
       "short_title": "TestSubscriberGetsANoticeOnlyWhenAPartChanges still flakes after S698 and S705",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -39921,6 +39964,20 @@
           "text": "**2026-11-30** — 2026-11-30 01:00 EST: S721 round 2 slice check go test ./... failed daemon_test.go:1203 'a notice for a subscription with nothing changed: {Project:alpha Parts:[runs] Runs:[] ...}' after S698 (cache Get waits for the notice) and S705 (wait again for a newer read) landed. Third recurrence (S252, S673 before). The fix is in the cache ordering or the test still has a race; S701's alone-rerun did not apply (daemon build may predate it). Filed under Jon's standing ask to file tool feedback.",
           "created_at": "2026-11-30T06:05:49Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "bc46ea04-16cd-4c6f-a2ae-50a3de5f0fb9",
+          "kind": "",
+          "text": "**2026-11-30** — TestSubscriberGetsANoticeOnlyWhenAPartChanges now waits for the first Head read before subscribing (200 runs under -race green; without the wait it fails intermittently at the reported assertion), a new test pins that a late subscriber gets exactly one Runs notice from that read, and the S747 changelog entry is written.",
+          "created_at": "2026-11-30T07:02:41Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -39947,7 +40004,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -40025,6 +40082,260 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-a4d74143",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S751",
+      "title": "Let implementers run slicer changelog add with backticks in the text, or say how to quote it",
+      "short_title": "Let implementers run slicer changelog add with backticks in the text, or say how to quote it",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "4b066909-42aa-4f50-97eb-4615e502ac1a",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-30: implementer roles were denied 'slicer changelog add ID --text \"...\"' when the text held backticks (command substitution in double quotes): S733 ('denied: 1 command, first: Bash: slicer changelog add S733 --tex...') and S741 ('slicer changelog add S741 --text \"`ork spec draft --apply` now prints...'). The changelog step is the implementer's own tracking step (AGENTS.md, adj 402). Candidates: the brief tells implementers to single-quote the text or use --file with a file in the worktree temp dir; or the allowlist admits the single-quoted form. Filed under Jon's standing ask to file tool feedback.",
+          "created_at": "2026-11-30T07:02:57Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S752",
+      "title": "When the brief lists CLI render fixtures, name the new fixtures of the slice under review so the UI role does not have to read the diff to pick them",
+      "short_title": "When the brief lists CLI render fixtures, name the new fixtures of the slice under review so the UI role does not have to read the diff to pick them",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S743",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-d5480578",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S753",
+      "title": "Let the docs blank-line check skip pure insertions into a fenced command list",
+      "short_title": "Let the docs blank-line check skip pure insertions into a fenced command list",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S722",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-deca4e86",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S754",
+      "title": "allow go -C WORKTREE run ./cmd/ork for a Check line the slice lists, or drop such lines from the reviewer Check list",
+      "short_title": "allow go -C WORKTREE run ./cmd/ork for a Check line the slice lists, or drop such lines from the reviewer Check list",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S722",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-8abfa94d",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S755",
+      "title": "in the gate prompt, say that a gate whose only test runs are base-overlay runs must use Tests: relied on ork round results and not a Tests line with failures",
+      "short_title": "in the gate prompt, say that a gate whose only test runs are base-overlay runs must use Tests: relied on ork round results and not a Tests line with failures",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S691",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-2cac9967",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S756",
+      "title": "Make the typed answers in the `spec-draft` render visible",
+      "short_title": "Make the typed answers in the `spec-draft` render visible",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S743",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261130-064046-87a352ea-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S757",
+      "title": "Before sending a fix round for a failing test, rerun that test and show whether it also failed on the previous round's identical output; a repeated byte-identical failure with unchanged code should not count as a new fix round",
+      "short_title": "Before sending a fix round for a failing test, rerun that test and show whether it also failed on the previous round's identical output; a repeated byte-identical failure with unchanged code should not count as a new fix round",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S741",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-da3627ca",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S758",
+      "title": "Flaky TestParallelRoundsKeepSeparateActivity under load",
+      "short_title": "Flaky TestParallelRoundsKeepSeparateActivity under load",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "0392d5a1-0668-4ad6-b7f1-c40b107d7464",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-30: S741's implementer reported TestParallelRoundsKeepSeparateActivity (internal/engine) failing intermittently under the full go test ./... load, in code S741 does not touch, alongside the subscriber flake fixed by S747. Make it deterministic (no wall-clock waits). Filed under Jon's standing ask to file tool feedback.",
+          "created_at": "2026-11-30T07:25:57Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
         "pass": "v1.2",
         "group": "",
         "reason": "",

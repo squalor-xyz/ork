@@ -5,6 +5,7 @@ package engine
 import (
 	"reflect"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -38,6 +39,29 @@ func TestCLIFixturesFor(t *testing.T) {
 		if got := cliFixturesFor(path); len(got) != 0 {
 			t.Errorf("cliFixturesFor(%q) = %v, want none", path, got)
 		}
+	}
+}
+
+// specdraft.go is printed by the spec-draft and spec-draft-apply fixtures, so a
+// change to it points the UI pass at them (S743, adj 763).
+func TestCLIFixturesForSpecDraft(t *testing.T) {
+	path := "internal/cli/specdraft.go"
+	want := []string{"spec-draft", "spec-draft-apply"}
+	if got := cliFixturesFor(path); !reflect.DeepEqual(got, want) {
+		t.Fatalf("cliFixturesFor(%s) = %v, want %v", path, got, want)
+	}
+	body := cliFixturesSection([]string{path}).Body
+	var line string
+	for _, l := range strings.Split(body, "\n") {
+		if strings.HasPrefix(l, "- `"+path+"`") {
+			line = l
+		}
+	}
+	if line != "- `"+path+"`: spec-draft,spec-draft-apply" {
+		t.Errorf("the line for %s is %q, want it to name spec-draft,spec-draft-apply", path, line)
+	}
+	if strings.Contains(body, "No fixture prints this file's output") {
+		t.Errorf("the section says no fixture prints %s:\n%s", path, body)
 	}
 }
 
