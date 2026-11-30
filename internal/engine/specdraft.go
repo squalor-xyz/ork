@@ -12,6 +12,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
@@ -409,6 +410,84 @@ entries:
 	if err := os.WriteFile(reportPath, []byte(text), 0o600); err != nil {
 		return nil, fmt.Errorf("save spec draft: %w", err)
 	}
+	// The saved report keeps the role's own text; only the text ork shows is
+	// checked against adj (S720, adj 748, adj 749).
+	draft.OwnerNeeded = checkDraftKeys(ctx, d, cfg.Project, draft.OwnerNeeded)
 	problems := append(CheckDraftFiles(root, draft.Sections), CheckDraftCheck(root, draft.Sections, raw)...)
 	return &SpecDraftResult{Draft: draft, Problems: problems, Fingerprint: fp, Raw: raw}, nil
+}
+
+// lastDraftKeyTry is the highest suffix checkDraftKeys tries for a free key.
+const lastDraftKeyTry = 9
+
+// draftKeyLookup is one `adj check` answer, kept for a key that repeats.
+type draftKeyLookup struct {
+	state  string
+	record *adjcli.Record
+	err    error
+}
+
+// checkDraftKeys looks up each Decision key the draft's Owner needed text
+// proposes (S720, adj 748, adj 749, *proposed*). A key adj holds in any state is
+// replaced by the first free KEY-2 to KEY-9, and a line after it names the
+// taken key, its state and record. A key adj does not know stays as written,
+// and so does every key when adj cannot be read; the lookup never fails the
+// draft. A project without adj gets its text back unchanged.
+func checkDraftKeys(ctx context.Context, d Deps, project registry.Project, ownerNeeded string) string {
+	if !project.Adj || ownerNeeded == "" {
+		return ownerNeeded
+	}
+	w := runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}
+	seen := map[string]draftKeyLookup{}
+	lookup := func(key string) draftKeyLookup {
+		if l, ok := seen[key]; ok {
+			return l
+		}
+		state, record, err := d.Adj.CheckRecord(ctx, w, project.Path, key)
+		seen[key] = draftKeyLookup{state, record, err}
+		return seen[key]
+	}
+	var out []string
+	for _, line := range strings.Split(ownerNeeded, "\n") {
+		trimmed := strings.TrimSpace(line)
+		if !strings.HasPrefix(trimmed, "Decision key:") {
+			out = append(out, line)
+			continue
+		}
+		key := strings.TrimSpace(strings.TrimPrefix(trimmed, "Decision key:"))
+		if !decisionKey.MatchString(key) {
+			out = append(out, line)
+			continue
+		}
+		l := lookup(key)
+		if l.err != nil {
+			out = append(out, line, "adj check "+key+" could not be read")
+			continue
+		}
+		if l.record == nil || l.state == "not found" {
+			out = append(out, line)
+			continue
+		}
+		taken := fmt.Sprintf("adj check %s: %s as adj %d", key, l.state, l.record.ID)
+		free, readErr := "", ""
+		for n := 2; n <= lastDraftKeyTry && free == "" && readErr == ""; n++ {
+			cand := fmt.Sprintf("%s-%d", key, n)
+			c := lookup(cand)
+			switch {
+			case c.err != nil:
+				readErr = cand
+			case c.record == nil || c.state == "not found":
+				free = cand
+			}
+		}
+		switch {
+		case free != "":
+			out = append(out, line[:strings.Index(line, "Decision key:")]+"Decision key: "+free, taken+"; proposed key "+free+".")
+		case readErr != "":
+			out = append(out, line, taken+"; adj check "+readErr+" could not be read, so no free key is proposed.")
+		default:
+			out = append(out, line, fmt.Sprintf("%s; no free key was found from %s-2 to %s-%d.", taken, key, key, lastDraftKeyTry))
+		}
+	}
+	return strings.Join(out, "\n")
 }

@@ -431,7 +431,16 @@ ork (TUI)  ork status --json (CLI)
    `spec-draft-failed-N.md` in `spec-checks/<project-key>/<item-key>/draft/`,
    with N counting this draft's failed reports from 1. The error ends with
    `[report kept in PATH]`. A new draft removes old failed reports, and a
-   draft that passes removes its own. ork
+   draft that passes removes its own.
+   *Proposed (S720; `draft.taken-key`, adj 748, adj 749):* ork runs
+   `adj check KEY` on each Decision key the Owner needed text proposes. A key
+   adj holds in any state (decided, open or closed) is replaced in the shown
+   text by the first free `KEY-2` to `KEY-9`, and a line after it names the
+   taken key, its state and `adj N`; with no free key in that range the key
+   stays and the line says so. A key adj does not know stays as written, and a
+   project without adj, or a lookup that fails (one line, `adj check KEY could
+   not be read`), never fails the draft. The saved `spec-draft.md` keeps the
+   role's own text. ork
    checks that every path a proposed Files section names is in the checkout
    (`(new)` marks a file the slice creates) and attaches each failure to the
    section as a problem. The daemon method `spec.draft` returns, for each
@@ -1214,7 +1223,14 @@ slice.
     (adj 483, `landing.tracking-commit-scope`, narrows adj 193). Its one-line
     reason names at most five such files, then `+N more`, and says to commit
     them with `ork tracking commit` or discard them, then `ork retry`.
-    The same rule applies to edits made during the re-check.
+    The same rule applies to edits made during the re-check. *Proposed
+    (S717, adj 746, adj 747):* before this pause the landing releases the
+    main lock `ork-main.lock`, waits 5 seconds and reads the main checkout
+    again, up to 3 times (each of the two checks has its own budget), and
+    pauses only if another item's files are still dirty. ork still commits
+    none of them (adj 483). The landing keeps its in-process slot during the
+    waits, so no other landing starts. A canceled wait ends the landing
+    without a pause. A dirty file that is not a tracking file pauses at once.
   - If every overlapping path is the item's own or a shared tracking file,
     ork commits them on the
     base branch as `Tracking edits on main before landing ID`, by name
@@ -3803,6 +3819,11 @@ record without rerunning the role. Other questions for the held item wait
 until its adj records are resolved. The spec-check and spec-draft roles look
 up decisions by topic with `adj check TEXT` before inventing a decision key,
 reuse an existing key for the same topic, and never use `adj find`.
+
+*Proposed (S720; `draft.taken-key`):* ork does not trust the draft's proposed
+key either. It runs `adj check KEY` on each Decision key of the draft's Owner
+needed text and, for a key adj already holds, shows the taken key, its state
+and record, and a free key instead.
 
 The Roadmap launch uses the same sitting after its plan and before its
 confirmation (S184). Skipping leaves the slice held and closes the launch;

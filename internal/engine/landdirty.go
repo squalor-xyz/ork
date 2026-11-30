@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
@@ -263,6 +264,13 @@ func (e *Engine) listedUntrackedSlices(ctx context.Context, P string, tracking [
 	return nil, nil
 }
 
+// Before the landing pauses on another item's tracking files it releases the
+// main lock, waits and reads again, up to otherItemSettleReads times (S717).
+const (
+	otherItemSettleReads = 3
+	otherItemSettleDelay = 5 * time.Second
+)
+
 // checkMain looks at the main checkout P before the landing merges the base
 // branch in, and again before the fast-forward (S254). A non-empty reason
 // pauses the landing. Dirty files that the slice does not change are left
@@ -272,20 +280,44 @@ func (e *Engine) listedUntrackedSlices(ctx context.Context, P string, tracking [
 // the slice branch with slicer's merge drivers, and returns committed true:
 // the base moved. Any other overlap stops the landing and ork commits nothing.
 func (e *Engine) checkMain(ctx context.Context, P, base, B, item string, commit bool) (committed bool, reason string) {
+	committed, reason, _ = e.checkMainState(ctx, P, base, B, item, commit)
+	return committed, reason
+}
+
+// sleep waits d, or until ctx ends, and returns the context's error then. It
+// uses the engine's Sleep when set.
+func (e *Engine) sleep(ctx context.Context, d time.Duration) error {
+	if e.d.Sleep != nil {
+		return e.d.Sleep(ctx, d)
+	}
+	timer := time.NewTimer(d)
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-timer.C:
+		return nil
+	}
+}
+
+// checkMainState is checkMain plus strayOthers: true only when reason is the
+// pause for another item's tracking files, the one the landing may wait out
+// (S717).
+func (e *Engine) checkMainState(ctx context.Context, P, base, B, item string, commit bool) (committed bool, reason string, strayOthers bool) {
 	files, err := e.dirtyOverlap(ctx, P, base, B)
 	if err != nil {
-		return false, oneLine(err.Error())
+		return false, oneLine(err.Error()), false
 	}
 	if len(files) == 0 {
-		return false, ""
+		return false, "", false
 	}
 	out, err := e.gitRead(ctx, P, "rev-parse", "--show-prefix")
 	if err != nil {
-		return false, oneLine("git rev-parse: " + err.Error())
+		return false, oneLine("git rev-parse: " + err.Error()), false
 	}
 	tracking, other := splitTracking(strings.TrimSpace(out), files)
 	if len(other) > 0 {
-		return false, dirtyReason(P, other)
+		return false, dirtyReason(P, other), false
 	}
 	var otherItems []string
 	for _, rel := range tracking {
@@ -294,14 +326,14 @@ func (e *Engine) checkMain(ctx context.Context, P, base, B, item string, commit 
 		}
 	}
 	if len(otherItems) > 0 {
-		return false, oneLine(runrec.PlainText("landing stopped: uncommitted changes in " + P + " to another item's tracking files: " + nameList(otherItems) + "; commit them with ork tracking commit or discard them, then ork retry"))
+		return false, oneLine(runrec.PlainText("landing stopped: uncommitted changes in " + P + " to another item's tracking files: " + nameList(otherItems) + "; commit them with ork tracking commit or discard them, then ork retry")), true
 	}
 	if !commit {
-		return false, dirtyReason(P, files)
+		return false, dirtyReason(P, files), false
 	}
 	listed, err := e.listedUntrackedSlices(ctx, P, tracking)
 	if err != nil {
-		return false, oneLine(err.Error())
+		return false, oneLine(err.Error()), false
 	}
 	seen := map[string]bool{}
 	for _, rel := range tracking {
@@ -313,7 +345,7 @@ func (e *Engine) checkMain(ctx context.Context, P, base, B, item string, commit 
 		}
 	}
 	reason = e.commitTracking(ctx, P, tracking, "Tracking edits on main before landing "+item)
-	return reason == "", reason
+	return reason == "", reason, false
 }
 
 // commitTracking commits literal paths, preserving unrelated staged changes.
