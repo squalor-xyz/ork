@@ -2460,8 +2460,19 @@ its new text and any problem, and asks `Apply NAME? [y/N]` for each section
 that can be applied. A `y` calls `spec.draft-apply` for that section alone; any
 other answer, Enter, or the end of input skips it. It needs a terminal to ask
 on and refuses without one, before it calls the daemon. `--json` prints the draft
-and applies nothing. Without a daemon it prints `No daemon connection; action
-unavailable`.
+and applies nothing. `--apply` (S729, adj 756, adj 757) writes every section
+that can be applied, without a terminal and without a question, in one
+`spec.draft-apply` call. It prints `NAME: unchanged` for an unchanged section
+and each problem for a section that has one, and skips both. It prints `Applied
+NAME (uncommitted)` for each section written, the `Owner needed:` text and `N of
+M sections applied`. It makes no apply call when no section can be applied, and
+it exits 0 when the apply call succeeds, even with skipped sections. When the
+apply call fails it exits non-zero and prints no `Applied` line; a refusal
+prints the daemon's reason bare, as every command does (adj 758), and any other
+error prints it after `spec draft failed: `. `--apply` is the caller's
+approval; the default stays the question for each section (`cli.spec-draft`,
+adj 397). `--apply` with `--json` is a usage error. Without a daemon it prints
+`No daemon connection; action unavailable`.
 
 Filing from an existing note is CLI-only:
 `ork new PROJECT TITLE --from ITEM --from-note N`, with one-based N.

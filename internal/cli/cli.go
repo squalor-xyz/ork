@@ -115,6 +115,9 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               its new text, and ask y or n for each; a y
                               replaces that section with slicer edit, and
                               nothing is written before it; needs a terminal;
+                              --apply writes every section that can be applied
+                              without a terminal or a question, prints the
+                              problems and the owner question, and exits 0;
                               --json prints the draft and applies nothing
   ork approve RUN [--later-checks]
                               finish and commit a passed slice; it stops on an
