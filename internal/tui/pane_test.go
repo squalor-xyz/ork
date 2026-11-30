@@ -1514,6 +1514,58 @@ func TestPaneFiveFileConflictReasonWrapsAt80x24(t *testing.T) {
 	}
 }
 
+// The wrap keeps a "+N more" count on one line (S707). Only a plus sign, digits
+// and then a word that starts with "more" are held together.
+func TestWrapTextKeepsPlusNMoreTogether(t *testing.T) {
+	got := wrapText("aaaa bbbb +2 more; cccc", 14)
+	want := []string{"aaaa bbbb", "+2 more; cccc"}
+	if strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Errorf("wrapText keeps +2 more together: got %q, want %q", got, want)
+	}
+	for _, line := range got {
+		if w := lipgloss.Width(line); w > 14 {
+			t.Errorf("line is %d columns wide: %q", w, line)
+		}
+	}
+	// A count that is not followed by "more" still breaks after the digits.
+	if got, want := wrapText("a +2 b", 4), []string{"a +2", "b"}; strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Errorf("a +2 not followed by more: got %q, want %q", got, want)
+	}
+	// A bare number before "more" is not a count: it breaks between 5 and more.
+	if got, want := wrapText("5 more words", 5), []string{"5", "more", "words"}; strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Errorf("5 more without a plus: got %q, want %q", got, want)
+	}
+	// A plus without digits is not a count either.
+	if got, want := wrapText("a +x more", 5), []string{"a +x", "more"}; strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Errorf("+x more: got %q, want %q", got, want)
+	}
+}
+
+// At 80x24 the five-file landing conflict reason wraps with "+2 more" whole on
+// one pane line (S707).
+func TestPaneLandingConflictKeepsPlusNMoreOnOneLine(t *testing.T) {
+	h := paneHarness(t, "paused", "error")
+	reason, _, _ := landingConflictReason()
+	setPaneWait(h, reason)
+	found := false
+	for _, line := range strings.Split(h.view80(), "\n") {
+		_, right, ok := strings.Cut(line, "│")
+		if !ok {
+			continue
+		}
+		right = strings.TrimSpace(right)
+		if strings.Contains(right, "+2 more") {
+			found = true
+		}
+		if strings.HasSuffix(right, "+2") {
+			t.Errorf("a pane line ends with +2: %q", right)
+		}
+	}
+	if !found {
+		t.Errorf("no pane line contains +2 more:\n%s", h.view80())
+	}
+}
+
 // restingLive takes an answer without changing the run's state, as when the
 // run resumes and pauses again between two snapshots.
 type restingLive struct{ *actionLive }

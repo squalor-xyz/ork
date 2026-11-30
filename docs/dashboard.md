@@ -1326,8 +1326,10 @@ the action area under the run tree, in this order:
   round (`ork status` then says the approval is a repeat), or stops in Needs
   you with `land blocked: ...` and the worktree kept. A merge conflict pauses
   the run with a one-line reason that names the files and the worktree
-  (*proposed*, S238); the owner resolves them there and retries. When
-  the pane is short, lines drop in this order: the blank lines between the
+  (*proposed*, S238); the owner resolves them there and retries. The pane's
+  wrap keeps a `+N more` count on one line, so a reason that lists files and
+  ends `+2 more` never leaves `+2` at the end of a line (*proposed*, S707).
+  When the pane is short, lines drop in this order: the blank lines between the
   blocks, the later findings, then this line, then each owner finding whole
   (the last first), then the status line (its last wrapped line first), then
   the landing warning (whole), and the human checks last (S141: this line

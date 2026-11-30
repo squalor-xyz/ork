@@ -77,7 +77,7 @@ func cliFixturesSection(paths []string) BriefSection {
 	for _, path := range paths {
 		b.WriteString("\n- `" + path + "`: ")
 		if names := cliFixturesFor(path); len(names) > 0 {
-			b.WriteString(strings.Join(names, ", "))
+			b.WriteString(strings.Join(names, ","))
 			continue
 		}
 		b.WriteString("none. No fixture prints this file's output, so the pass names the changed output lines that no render shows in its report, and writes no render for them.")
