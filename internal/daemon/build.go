@@ -449,21 +449,24 @@ func (d *Daemon) checkRebuild() {
 			d.rebuild.mu.Unlock()
 			return
 		}
-		d.rebuild.active, d.rebuild.state = p.Path, RebuildDraining
+		d.rebuild.active, d.rebuild.state = p.Path, RebuildBuilding
 		d.rebuild.mu.Unlock()
 		go d.drain(ctx, p, head)
 		return
 	}
 }
 
-// drain holds every new role start, waits until no role runs, builds, checks the
-// new executable and then ends the daemon with a successor to start (S431,
-// *proposed*; adj 464 and adj 465). It never cancels a role: the hold only
-// blocks a start, and the daemon ends only when every run is held or at rest.
-// A failed build keeps this daemon and releases the hold.
+// drain builds and checks the new executable while roles run, then holds every
+// new role start, waits until no role runs and ends the daemon with a successor
+// to start (S431; adj 464 and adj 465, decided). The build comes first, so a
+// held start waits only for the roles that run, not for the build (S777; adj 797,
+// adj 798). The build takes the project's landing slot: a landing in progress
+// finishes first, and a landing that wants to start waits for the build to end.
+// It never cancels a role: the hold only blocks a start, and the daemon ends only
+// when every run is held or at rest. A failed build keeps this daemon and never
+// sets the hold.
 func (d *Daemon) drain(ctx context.Context, p registry.Project, head string) {
 	hold := d.runs.deps.Hold
-	hold.Set(true)
 	d.changed(p.Name, source.Runs)
 	build := d.cfg.Rebuild.Build
 	if build == nil {
@@ -489,9 +492,48 @@ func (d *Daemon) drain(ctx context.Context, p registry.Project, head string) {
 	if poll <= 0 {
 		poll = time.Second
 	}
+	// The landing slot is held for the build only: roles run on meanwhile, and a
+	// landing waits for it (owner decision 2026-11-30).
+	release, err := d.runs.deps.Landings.Acquire(ctx, p.Path)
+	if err != nil {
+		d.rebuildEnd(p)
+		return
+	}
+	start, ok := func() (func(context.Context) error, bool) {
+		defer release()
+		if berr := build(ctx, p); berr != nil {
+			d.rebuildFail(p, head, "build failed ("+berr.Reason+")", berr.Lines)
+			return nil, false
+		}
+		s, err := prepare(ctx)
+		if err != nil {
+			d.rebuildFail(p, head, "new executable not usable", []string{err.Error()})
+			return nil, false
+		}
+		// A build that did not replace the file this daemon runs from would
+		// start the same build again, and the successor would rebuild again,
+		// with no end. Compare the revisions and keep this daemon.
+		rev, path, rerr := revision(ctx)
+		if rerr != nil {
+			d.rebuildFail(p, head, "new executable not readable", []string{rerr.Error()})
+			return nil, false
+		}
+		if running, _, _ := strings.Cut(d.cfg.BuildID, "+modified="); rev != "" && rev == running {
+			d.rebuildFail(p, head, "the build did not change the daemon executable "+path, []string{"the executable still holds revision " + rev, "the build command must write the file the daemon runs from"})
+			return nil, false
+		}
+		return s, true
+	}()
+	if !ok {
+		return
+	}
+	// The build is good: hold role starts from here. A run that started during
+	// the build is waited for too, by the loop below.
+	hold.Set(true)
+	d.rebuildSetState(RebuildDraining)
+	d.changed(p.Name, source.Runs)
 	tick := time.NewTicker(poll)
 	defer tick.Stop()
-	var start func(context.Context) error
 	for {
 		d.runs.mu.Lock()
 		_, _, idle := d.drainStateLocked()
@@ -501,40 +543,8 @@ func (d *Daemon) drain(ctx context.Context, p registry.Project, head string) {
 			d.rebuildEnd(p)
 			return
 		}
-		if idle {
-			if start == nil {
-				d.rebuildSetState(RebuildBuilding)
-				d.changed(p.Name, source.Runs)
-				if berr := build(ctx, p); berr != nil {
-					d.rebuildFail(p, head, "build failed ("+berr.Reason+")", berr.Lines)
-					return
-				}
-				s, err := prepare(ctx)
-				if err != nil {
-					d.rebuildFail(p, head, "new executable not usable", []string{err.Error()})
-					return
-				}
-				// A build that did not replace the file this daemon runs from would
-				// start the same build again, and the successor would rebuild again,
-				// with no end. Compare the revisions and keep this daemon.
-				rev, path, rerr := revision(ctx)
-				if rerr != nil {
-					d.rebuildFail(p, head, "new executable not readable", []string{rerr.Error()})
-					return
-				}
-				if running, _, _ := strings.Cut(d.cfg.BuildID, "+modified="); rev != "" && rev == running {
-					d.rebuildFail(p, head, "the build did not change the daemon executable "+path, []string{"the executable still holds revision " + rev, "the build command must write the file the daemon runs from"})
-					return
-				}
-				start = s
-				d.rebuildSetState(RebuildDraining)
-				// Look again: a run may have started during the build, and then the
-				// daemon waits for it too.
-				continue
-			}
-			if d.exitForRebuild(start) {
-				return
-			}
+		if idle && d.exitForRebuild(start) {
+			return
 		}
 		select {
 		case <-ctx.Done():
@@ -559,8 +569,9 @@ func (d *Daemon) rebuildEnd(p registry.Project) {
 	d.changed(p.Name, source.Runs)
 }
 
-// rebuildFail records the failure, keeps this daemon and releases the hold, so
-// held runs go on with the old build. It is not tried again until main moves.
+// rebuildFail records the failure and keeps this daemon. The hold is not set
+// before the build ends, so there is none to release (S777). It is not tried
+// again until main moves.
 func (d *Daemon) rebuildFail(p registry.Project, head, reason string, lines []string) {
 	d.rebuild.mu.Lock()
 	if d.rebuild.failures == nil {
@@ -569,7 +580,6 @@ func (d *Daemon) rebuildFail(p registry.Project, head, reason string, lines []st
 	d.rebuild.failures[p.Path] = rebuildFailure{head: head, reason: reason, lines: lines}
 	d.rebuild.active, d.rebuild.state = "", ""
 	d.rebuild.mu.Unlock()
-	d.runs.deps.Hold.Set(false)
 	fmt.Fprintf(os.Stderr, "daemon not rebuilt: %s: %s\n", reason, strings.Join(lines, "\n"))
 	d.changed(p.Name, source.Runs)
 }

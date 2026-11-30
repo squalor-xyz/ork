@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-783 items · — 27 · done 553 · retired 203
+783 items · — 26 · done 554 · retired 203
 
 ## v1.3
 
@@ -536,7 +536,7 @@ v1.2
 | 479 | [S774](slices/S774.md) | skip the UI pass or mark it informational when a slice's diff touches only *_test.go render helpers and docs and no view code |  | - |  | discovered from S770 | — |
 | 480 | [S775](slices/S775.md) | For a negative-only test, say in Base overlays that it passes on revert by design, so the reviewer does not read the pass as a gap |  | - |  | discovered from S726 | — |
 | 481 | [S776](slices/S776.md) | Stop landings from waiting on uncommitted files in the main checkout; settle or commit them without the owner |  | - |  |  | done |
-| 482 | [S777](slices/S777.md) | Shorten the wait for a daemon rebuild, or let held roles run on while it builds |  | - |  |  | — |
+| 482 | [S777](slices/S777.md) | Shorten the wait for a daemon rebuild, or let held roles run on while it builds |  | - |  |  | done |
 | 483 | [S778](slices/S778.md) | when a landing check fails in a package the slice does not touch, say which files the slice touches, or retry that package once before blocking the landing |  | - |  | discovered from S737 | — |
 | 484 | [S779](slices/S779.md) | allow git -C WORKTREE grep for the implementer | S | 1 |  |  | done |
 | 485 | [S780](slices/S780.md) | Classify role exits that end unclassified, so that each one retries or names its cause |  | - |  |  | — |

@@ -565,8 +565,9 @@ the pause or hold starts, and closed when the run leaves it (close-on-resume):
 the merge-conflict pause and the stray-tracking stop end when the run is no
 longer paused (retry, resume, stop or land). The rebuild wait starts when a
 role start first waits at the daemon's hold, so its minutes include the drain
-for other runs' roles; it ends when the hold is released (a failed rebuild) or
-when the successor daemon resumes the run. An event still open keeps 0 seconds.
+for other runs' roles but not the build, which runs before the hold is set
+(S777); it ends when the hold is released (the daemon stops) or when the
+successor daemon resumes the run. An event still open keeps 0 seconds.
 `ork stats --friction` reads the list; it is omitted for a run with none.
 The version stays 1; an older ork refuses a `run.json` with `friction` because
 `Store.Open` uses strict keys. ork keeps only the latest finished runs

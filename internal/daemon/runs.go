@@ -243,6 +243,11 @@ func (d *Daemon) initRunManager() {
 		// a rebuild sets it, and a role start waits while it is set.
 		deps.Hold = engine.NewHold(d.rebuildKick)
 	}
+	if deps.Landings == nil {
+		// One slot per project for every landing of the daemon, which a rebuild's
+		// build takes too (S777).
+		deps.Landings = &engine.Landings{}
+	}
 	if deps.Behind == nil {
 		// The same signal as behind_main in status (S598, adj 591).
 		deps.Behind = func(ctx context.Context, p registry.Project) bool {
