@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 712,
+  "next_id": 713,
   "preamble": "",
   "passes": [
     {
@@ -37214,10 +37214,39 @@
       "id": "S689",
       "title": "Bare `next:` commands sit next to backticked hints in `ork status` and `ork show`.",
       "short_title": "Bare `next:` commands sit next to backticked hints in `ork status` and `ork show`.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "8115ca08-e5da-42e5-8ae1-26f4d0415af6",
+          "kind": "",
+          "text": "**2026-11-30** — Human checks at approval (S689):\n- later: In the status-engine and show renders (go -C /home/jon/code/squalor-xyz/ork test ./internal/cli -run TestRenderCLIViews -renders RENDERS_DIR), every next: line shows its command in backticks, like the file it: hints on the same screen.",
+          "created_at": "2026-11-30T01:40:57Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "9b825ea9-f9b3-4c59-bf92-bea20a0771c5",
+          "kind": "",
+          "text": "**2026-11-30** — ork status and ork show print the next: command in backticks at all four sites (show.go x3, daemoncmds.go x1) through one hintCommand helper; ork wait, daemon text and JSON are unchanged; go test ./..., go vet, gofmt, slicer check are clean.",
+          "created_at": "2026-11-30T01:40:57Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -37235,7 +37264,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -37484,10 +37513,25 @@
       "id": "S696",
       "title": "when staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning",
       "short_title": "when staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "54857339-9733-4070-bc4a-7d52b5f908a1",
+          "kind": "",
+          "text": "**2026-11-30** — The gate brief's Out of scope files section now marks a listed file whose content equals the same path at the tip of the main checkout's branch with `(identical to BASE)`, keeps it listed, and leaves the line plain on any unreadable comparison; verified by three new tests, mutation checks, and the full suite.",
+          "created_at": "2026-11-30T02:01:26Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -37505,7 +37549,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -37682,7 +37726,7 @@
       "id": "S701",
       "title": "name a flaky test in the round check output so a slice round is not spent on it, or rerun a failed test once before failing the round",
       "short_title": "name a flaky test in the round check output so a slice round is not spent on it, or rerun a failed test once before failing the round",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -37692,6 +37736,20 @@
           "text": "**2026-11-29** — Merged S703 into this slice (Jon's standing delegation of 2026-11-29 (session 8d711f67)). S703 asked: when a round check fails on a test the diff does not touch, rerun that test once and show both results before it spends a fix round",
           "created_at": "2026-11-29T23:59:27Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "f0bf90fd-e206-4252-9426-8ae4802d1a8b",
+          "kind": "",
+          "text": "**2026-11-30** — A `go test` project check that fails in both full runs on tests in packages the branch does not touch now runs those tests alone once; if they pass alone the round (or the landing re-check) goes on with `flaky` true and `flaky_tests` naming them, and any other case stays red as before.",
+          "created_at": "2026-11-30T01:51:30Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -37718,14 +37776,14 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S702",
       "title": "When the run's ork binary predates a Base overlays change in the slice, say so in the section, so the reviewer does not look for lines the slice adds",
       "short_title": "When the run's ork binary predates a Base overlays change in the slice, say so in the section, so the reviewer does not look for lines the slice adds",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -37735,6 +37793,34 @@
           "text": "**2026-11-29** — Merged S704 into this slice (Jon's standing delegation of 2026-11-29 (session 8d711f67)). S704 asked: When the ork binary that ran the round predates the slice's Base overlays change, regenerate the section with the worktree build or name the missing lines",
           "created_at": "2026-11-29T23:59:28Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "ea9184c7-d039-4fd2-98d4-6395a399d9d1",
+          "kind": "",
+          "text": "**2026-11-30** — Human checks at approval (S702):\n- later: In the next reviewer round on a slice that changes internal/engine/baseoverlay.go, open the reviewer's brief under the run's role files. The ## Base overlays section should open with the slice-change note, with or without the older-binary note above it.",
+          "created_at": "2026-11-30T01:49:12Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "6c09e355-1707-400f-8e78-b4daa3ae463a",
+          "kind": "",
+          "text": "**2026-11-30** — The reviewer's Base overlays section now opens with a slice-change note (after the older-binary note when that applies) whenever the slice's changed paths include internal/engine/baseoverlay.go, independent of behind; other files and a changed baseoverlay_test.go alone get none; full suite, vet, gofmt, slicer check green.",
+          "created_at": "2026-11-30T01:49:12Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -37761,7 +37847,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -38007,6 +38093,49 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-fc9c04da",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S712",
+      "title": "allow cp from the worktree into the role temp dir so the brief's revert-probe recipe works",
+      "short_title": "allow cp from the worktree into the role temp dir so the brief's revert-probe recipe works",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "94462205-860a-40e9-ab6a-d95bc915e989",
+          "kind": "",
+          "text": "**2026-11-30** — possible duplicate of S711",
+          "created_at": "2026-11-30T01:52:21Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S700",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-74ecfcce",
         "pass": "v1.2",
         "group": "",
         "reason": "",

@@ -598,6 +598,14 @@ The roles run in this order (`docs/design.md:391-631`):
    check `flaky`. If it fails again, the implementer's brief starts with the
    failing Go tests and their assertion lines. A timeout is not run again.
 
+   *Proposed (S701):* when your check command is a plain `go test` and both
+   runs failed with plain test failures (no panic or build error) in packages
+   the branch does not change and whose imports it does not change, ork runs
+   those tests alone once. If they pass alone, the round goes on and `run.json`
+   marks the check `flaky` and names the tests in `flaky_tests`; the check log
+   shows the third run. If one fails alone, or the check is anything else, the
+   round goes back as before.
+
    *Proposed (S655):* when a red check prints exactly the same log as the
    previous round's although the code changed, ork runs the check once more
    before it starts another implementer. If that run is green, the round goes
@@ -707,7 +715,8 @@ with its `ork-` id, the `RUN` that `ork approve`, `ork answer`, `ork retry` and
 the other commands take; a row that starts with `relay` is slicer's, and its
 `run-` id is not a `RUN` (a command given one says so). Each run row says when its
 state began, as `waiting since 00:55 (2h10m)` or `updated 02:41 (4m ago)`. A
-question with several lines prints one line per line, then `next: COMMAND`.
+question with several lines prints one line per line, then ``next: `COMMAND` ``
+(the command in backticks, like the `file it:` hint).
 Every open finding that `needs you` counts has a `finding RUN N ...` line.
 Add `--json` to any command for scripts (`internal/cli/cli.go:54`,
 `internal/cli/cli.go:212`).
@@ -1190,8 +1199,8 @@ id. For a single run use `a` or `ork approve RUN` as before.
 entries itself and pauses the run on any other file, with a one-line message
 that names the files and the worktree. Resolve them in the worktree (no need
 to `git add`; a file you resolve by deleting it needs `git rm FILE`), then run
-`ork retry RUN` (the message says "then retry"; `ork status` shows `next: ork
-retry RUN` once, and `t` in the TUI retries): ork stages the files, commits the
+`ork retry RUN` (the message says "then retry"; `ork status` shows ``next: `ork
+retry RUN` `` once, and `t` in the TUI retries): ork stages the files, commits the
 merge, renders, re-checks and lands. No role takes part. If the re-check is
 red, the slice gets one implementer fix round and comes back for a new
 approval; `ork status` then says the approval is a repeat. A second red

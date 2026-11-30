@@ -459,3 +459,11 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S690 (run ork-20261130-003414-fb009562, 2026-11-30)
 
 - [ ] Read docs/design.md around lines 4248 and 4863. Both adj next steps should show run, then the backticked ork projects pin NAME --adj 1, then , or, then the backticked ork projects unpin NAME --adj, matching adjPinOrUnpin.
+
+## S689 (run ork-20261130-003412-f2e240ed, 2026-11-30)
+
+- [ ] In the status-engine and show renders (go -C /home/jon/code/squalor-xyz/ork test ./internal/cli -run TestRenderCLIViews -renders RENDERS_DIR), every next: line shows its command in backticks, like the file it: hints on the same screen.
+
+## S702 (run ork-20261130-005646-f0093ece, 2026-11-30)
+
+- [ ] In the next reviewer round on a slice that changes internal/engine/baseoverlay.go, open the reviewer's brief under the run's role files. The ## Base overlays section should open with the slice-change note, with or without the older-binary note above it.
