@@ -8696,3 +8696,13 @@
 {"when": "2026-11-30T13:33:12Z", "item": "S758", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-11-30T13:33:12Z", "item": "S758", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-11-30T13:33:12Z", "item": "S758", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T13:34:14Z", "item": "S726", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T13:36:00Z", "item": "S759", "action": "add", "from": "", "to": "open", "note": "include gofmt -l . in the ork round check so formatting failures surface before review"}
+{"when": "2026-11-30T13:36:01Z", "item": "S759", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T13:36:01Z", "item": "S760", "action": "add", "from": "", "to": "open", "note": "allow gofmt -d on worktree files for read-only roles"}
+{"when": "2026-11-30T13:36:01Z", "item": "S760", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T13:38:21Z", "item": "S684", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T13:38:22Z", "item": "S684", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T13:38:22Z", "item": "S684", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-30T13:38:22Z", "item": "S684", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-30T13:38:22Z", "item": "S684", "action": "edit", "from": "", "to": "", "note": "Check"}
