@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-740 items · — 35 · done 519 · retired 186
+740 items · — 34 · done 520 · retired 186
 
 ## v1.3
 
@@ -492,7 +492,7 @@ v1.2
 | 435 | [S730](slices/S730.md) | ork spec draft --answer: record an owner answer and fold it into the drafted sections | M | - |  |  | — |
 | 436 | [S731](slices/S731.md) | Let a run in its land step free its slot, or skip land checks that repeat green round checks | M | - |  |  | — |
 | 437 | [S732](slices/S732.md) | Merge repeated later findings within one run | S | - |  |  | — |
-| 438 | [S733](slices/S733.md) | Answer an owner finding from the CLI | S | - |  |  | — |
+| 438 | [S733](slices/S733.md) | Answer an owner finding from the CLI | S | - |  |  | done |
 | 439 | [S734](slices/S734.md) | Retry a CLI call that gets EOF while the daemon restarts after a rebuild | S | - |  |  | — |
 | 440 | [S735](slices/S735.md) | when a spec step says to mark a doc change proposed until an adj key is decided, and adj check says that key is already decided, flag the step before the run starts |  | - |  | discovered from S720 | — |
 | 441 | [S736](slices/S736.md) | adj: let a worktree read adj records decided on main after the branch was cut, so cited records can be checked |  | - |  | discovered from S729 | — |
