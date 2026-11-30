@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 784,
+  "next_id": 786,
   "preamble": "",
   "passes": [
     {
@@ -41332,10 +41332,25 @@
       "id": "S774",
       "title": "skip the UI pass or mark it informational when a slice's diff touches only *_test.go render helpers and docs and no view code",
       "short_title": "skip the UI pass or mark it informational when a slice's diff touches only *_test.go render helpers and docs and no view code",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "44781778-caab-40fb-9d90-1399d0e266c8",
+          "kind": "",
+          "text": "**2026-11-30** — A UI round whose diff, tracking paths skipped, is only _test.go files under internal/cli or internal/tui plus docs/*.md now gets a \"No renders expected for tests and docs\" section and a Done-when item saying no renders are expected; all other shapes are unchanged; go test ./..., go vet, gofmt, slicer check pass.",
+          "created_at": "2026-11-30T22:56:03Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -41353,7 +41368,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -41445,10 +41460,25 @@
       "id": "S777",
       "title": "Shorten the wait for a daemon rebuild, or let held roles run on while it builds",
       "short_title": "Shorten the wait for a daemon rebuild, or let held roles run on while it builds",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "7cfb8469-b844-4b77-8bd7-397ed60585d7",
+          "kind": "",
+          "text": "**2026-11-30** — The daemon auto-rebuild now builds under the project landing slot while roles run, and sets the hold only after build, prepare and revision succeed; a failed build never holds a role start; go test, go vet, gofmt, slicer check and adj lint pass.",
+          "created_at": "2026-11-30T23:12:08Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -41466,17 +41496,32 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S778",
       "title": "when a landing check fails in a package the slice does not touch, say which files the slice touches, or retry that package once before blocking the landing",
       "short_title": "when a landing check fails in a package the slice does not touch, say which files the slice touches, or retry that package once before blocking the landing",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a205a9ca-5e43-4ee3-a390-7a08a796d25e",
+          "kind": "",
+          "text": "**2026-11-30** — A red project check at landing now adds a note to the fix brief and land-N.md naming the files the slice changes (up to 30, then \"and M more\") and saying what to do with a failing test in a package those files do not reach; green re-checks, red slice checks and unreadable diffs are unchanged.",
+          "created_at": "2026-11-30T22:55:13Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -41494,7 +41539,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -41678,6 +41723,62 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S784",
+      "title": "Show why a landing is waiting while the daemon builds",
+      "short_title": "Show why a landing is waiting while the daemon builds",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S777",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261130-222726-812a8acc-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S785",
+      "title": "Add a render fixture for the rebuild status line",
+      "short_title": "Add a render fixture for the rebuild status line",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S777",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261130-222726-812a8acc-later-2",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }

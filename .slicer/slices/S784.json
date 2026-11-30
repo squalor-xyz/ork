@@ -1,0 +1,39 @@
+{
+  "id": "S784",
+  "title": "Show why a landing is waiting while the daemon builds",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261130-222726-812a8acc for S777 (discovered from S777):\n\nShow why a landing is waiting while the daemon builds\nWith the owner's landing-slot decision, a run that wants to land now waits on `Landings.Acquire` (`internal/engine/land.go:38`) for the whole rebuild build, which has a ten-minute timeout. The drain holds that same slot at `internal/daemon/build.go:497`. Nothing on screen says the landing is waiting for the rebuild and not for another landing; the status line only shows `rebuild pending: building`. PLAUSIBLE: I traced the code but did not render it, because no fixture exists.\nImportance: 1\nUrgency: 1\nEffort: 2"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

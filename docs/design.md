@@ -997,7 +997,11 @@ slice.
     written. A diff whose remaining paths are all `_test.go` files under
     `internal/cli` or `docs/*.md` directly under `docs/` gets a
     "No renders expected for CLI tests and docs" section and the matching
-    Done-when item (adj 643). When the diff changes only `internal/cli`
+    Done-when item (adj 643). A diff whose remaining paths are all `_test.go`
+    files under `internal/cli` or `internal/tui` or `docs/*.md` directly under
+    `docs/`, and that matches neither shape above, gets a "No renders expected
+    for tests and docs" section and the matching Done-when item (S774,
+    adj 643). The UI pass still runs. When the diff changes only `internal/cli`
     output and docs, with at least one non-test CLI path, the brief adds
     "Renders are identical at every size": the 80x24, 120x40 and ascii
     renders are identical, so the role writes one `VIEW-80x24.txt` per view
@@ -1495,7 +1499,14 @@ slice.
   file write or stage-add makes a best-effort attempt to restore the conflict
   markers. A red re-check after the merge (for example goldens another slice
   changed on the base branch) goes to one implementer fix round
-  (`feedback.kind` `land`) with the red output as the brief. The role does not
+  (`feedback.kind` `land`) with the red output as the brief. For a red project
+  check, the brief (and `land-N.md`) first names the files the slice changes
+  against the merge base, up to 30 and then a count of the rest, and says what
+  to do with a failing test in a package those files do not reach, directly or
+  by import: say so in the report and leave it alone when it passes alone
+  (S778). The line is advice; ork does not judge package reach there, and an
+  unreadable diff leaves the brief as it was. A red slice check gets no such
+  line. The reruns of S239, S701 and S746 are unchanged. The role does not
   commit: ork commits its change at the next approval. Then the checks, the
   gate and a new approval follow. `land_fixes` counts that round only, and
   `ork status` says the approval is a repeat (`again: the landing was blocked
@@ -5430,21 +5441,27 @@ and refuses clearing the command under it. A started run does not read it.
   landing, so a later landing
   that changes code drains and the skipped files go into that rebuild. The
   daemon is still reported behind main.
-- **Drain.** The daemon holds every new role start: an engine run's role
-  (before it takes its vendor slot, and again after it) and each spec check
-  role. The hold only blocks a start; no drain code path cancels a role. A
-  running role, a check or a landing finishes. A held run reports the wait
-  `waiting for daemon rebuild`. Status, `ork status` and the TUI status line say
-  `rebuild pending: waiting for N roles` while roles run, then
-  `rebuild pending: building`. A queued run, a pause and an approval wait count
-  as nothing: none has a role. A run counts as held only when a start waits at
-  the hold and none of its roles or checks runs.
-- **Build.** When every run is held or at rest, the daemon builds through the
-  same code as `ork daemon restart --rebuild` (`daemon.RunBuild`: `sh -c`, in
-  the project directory, ten minute timeout, process-group cleanup), writing the
-  installed path the command writes. It then validates the executable as the
-  CLI restart does (`daemon.PrepareRestartExe`, moved from `cmd/ork/start.go`).
-  If runs started meanwhile, it waits for them too before it ends.
+- **Build (S777; adj 797 `selfhost.rebuild-hold-timing`, adj 798
+  `selfhost.rebuild-hold-after-build`).** The daemon builds first, while roles
+  run and role starts are free: through the same code as
+  `ork daemon restart --rebuild` (`daemon.RunBuild`: `sh -c`, in the project
+  directory, ten minute timeout, process-group cleanup), writing the installed
+  path the command writes. It then validates the executable as the CLI restart
+  does (`daemon.PrepareRestartExe`, moved from `cmd/ork/start.go`). The build
+  takes the project's landing slot (`Landings.Acquire`), so a landing in
+  progress finishes first and a landing that wants to start waits for the build
+  to end. Status says `rebuild pending: building` meanwhile. A failed build
+  sets no hold: no role start waited for it.
+- **Drain.** After a good build, the daemon holds every new role start: an
+  engine run's role (before it takes its vendor slot, and again after it) and
+  each spec check role. The hold only blocks a start; no drain code path
+  cancels a role. A running role, a check or a landing finishes. A held run
+  reports the wait `waiting for daemon rebuild`, which does not include the
+  build time. Status, `ork status` and the TUI status line say
+  `rebuild pending: waiting for N roles` while roles run. A queued run, a pause
+  and an approval wait count as nothing: none has a role. A run counts as held
+  only when a start waits at the hold and none of its roles or checks runs. A
+  role that started during the build is waited for too.
 - **Restart (adj 465).** The daemon closes admission under the manager lock and
   ends. Once `Run` has joined its runs, and before it releases the lock, it
   starts `ork daemon run` from the new executable, detached, in its own session

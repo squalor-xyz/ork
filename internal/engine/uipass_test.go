@@ -1184,6 +1184,110 @@ func TestUIPassBriefHasNoCLISectionsWhenTheDiffCannotBeRead(t *testing.T) {
 	}
 }
 
+func TestOnlyTestAndDocFiles(t *testing.T) {
+	s770 := []string{"internal/cli/render_test.go", "internal/tui/render_views_test.go", "docs/guide.md", "docs/design.md"}
+	for name, tc := range map[string]struct {
+		paths []string
+		want  bool
+	}{
+		"tui test and doc":        {[]string{"internal/tui/x_test.go", "docs/design.md"}, true},
+		"cli test and tui test":   {[]string{"internal/cli/x_test.go", "internal/tui/x_test.go"}, true},
+		"s770 diff":               {s770, true},
+		"s770 diff with tracking": {append([]string{".slicer/index.json", "landed-changed/S1.md"}, s770...), true},
+		"tui subfolder test":      {[]string{"internal/tui/sub/x_test.go"}, true},
+		"empty":                   {nil, false},
+		"tracking only":           {[]string{".slicer/index.json", "landed-changed/S1.md"}, false},
+		"tui source":              {[]string{"internal/tui/model.go"}, false},
+		"cli source":              {[]string{"internal/cli/status.go"}, false},
+		"cli golden":              {[]string{"internal/cli/testdata/golden/x.txt"}, false},
+		"tui golden":              {[]string{"internal/tui/testdata/golden/x.txt"}, false},
+		"engine test":             {[]string{"internal/engine/x_test.go"}, false},
+		"lookalike tui":           {[]string{"internal/tui2/x_test.go"}, false},
+		"lookalike cli":           {[]string{"internal/cli2/x_test.go"}, false},
+		"nested doc":              {[]string{"docs/sub/x.md"}, false},
+		"readme":                  {[]string{"README.md"}, false},
+		"tui test with tui code":  {[]string{"internal/tui/x_test.go", "internal/tui/model.go"}, false},
+		"cli test with engine":    {[]string{"internal/cli/x_test.go", "internal/engine/x.go"}, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if got := onlyTestAndDocFiles(tc.paths); got != tc.want {
+				t.Fatalf("onlyTestAndDocFiles(%q) = %v, want %v", tc.paths, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestUIPassBriefSaysNoRendersWhenCLIAndTUITestsAndDocsChanged(t *testing.T) {
+	files := "- `internal/cli/render_test.go`\n- `internal/tui/render_views_test.go`\n- `docs/guide.md`\n- `docs/design.md`"
+	h := noRendersHarness(t, files, "internal/cli/render_test.go", "internal/tui/render_views_test.go", "docs/guide.md", "docs/design.md")
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	reviewer, ui, runs := briefsOf(h)
+	if runs != 1 {
+		t.Fatalf("the UI pass ran %d times", runs)
+	}
+	for _, want := range []string{
+		"## No renders expected for tests and docs",
+		"No renders are expected: the diff changes only CLI and TUI test files and docs. Write no render files and say so in your report.",
+		"Complete sections (A)-(D)",
+	} {
+		if !strings.Contains(ui, want) {
+			t.Errorf("UI brief lacks %q", want)
+		}
+	}
+	if strings.Contains(ui, "Produce the required renders") {
+		t.Error("UI brief still asks for renders")
+	}
+	for _, text := range []string{"## No renders expected for CLI tests and docs", "## Renders are identical at every size"} {
+		if strings.Contains(ui, text) {
+			t.Errorf("UI brief holds %q", text)
+		}
+	}
+	for _, text := range []string{"No renders expected", "No renders are expected", "Renders are identical at every size"} {
+		if strings.Contains(reviewer, text) {
+			t.Errorf("reviewer brief holds %q", text)
+		}
+	}
+}
+
+func TestUIPassBriefSaysNoRendersWhenTUITestsAndDocsChanged(t *testing.T) {
+	h := noRendersHarness(t, "- `internal/tui/x_test.go`\n- `docs/design.md`", "internal/tui/x_test.go", "docs/design.md")
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	reviewer, ui, runs := briefsOf(h)
+	if runs != 1 {
+		t.Fatalf("the UI pass ran %d times", runs)
+	}
+	for _, want := range []string{
+		"## No renders expected for tests and docs",
+		"No renders are expected: the diff changes only CLI and TUI test files and docs. Write no render files and say so in your report.",
+	} {
+		if !strings.Contains(ui, want) {
+			t.Errorf("UI brief lacks %q", want)
+		}
+	}
+	for _, text := range []string{"No renders expected", "No renders are expected"} {
+		if strings.Contains(reviewer, text) {
+			t.Errorf("reviewer brief holds %q", text)
+		}
+	}
+}
+
+func TestUIPassBriefKeepsRendersWhenATUITestMixesWithCLISource(t *testing.T) {
+	h := noRendersHarness(t, "- `internal/tui/x_test.go`\n- `internal/cli/status.go`", "internal/tui/x_test.go", "internal/cli/status.go")
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	_, ui, runs := briefsOf(h)
+	if runs != 1 {
+		t.Fatalf("the UI pass ran %d times", runs)
+	}
+	for _, text := range []string{"No renders expected", "No renders are expected", "Renders are identical at every size"} {
+		if strings.Contains(ui, text) {
+			t.Errorf("UI brief holds %q", text)
+		}
+	}
+	if !strings.Contains(ui, "Produce the required renders") {
+		t.Error("UI brief lost the renders Done-when item")
+	}
+}
+
 func TestSliceCLISourcePaths(t *testing.T) {
 	files := strings.Join([]string{
 		"- `internal/cli/status.go:40-60` (the rows)",

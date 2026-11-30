@@ -333,6 +333,12 @@ func (e *Engine) mergeBaseIn(ctx context.Context, rec runrec.Record, base string
 	if !run.ok {
 		b, _ := os.ReadFile(filepath.Join(e.run.Dir(), run.log))
 		detail := fmt.Sprintf("The checks are red after `git merge %s` and `slicer render`:\n\n%s", base, checkFailureBody(string(b), e.proj.CheckCommand, run.attempts))
+		// An unreadable diff leaves the detail as it was: no note, no pause (S778).
+		if paths, perr := e.branchPaths(ctx, e.run.Snapshot()); perr == nil {
+			if note := changedFilesNote(paths); note != "" {
+				detail = note + "\n\n" + detail
+			}
+		}
 		return false, e.landBlocked(ctx, "checks red after merging "+base, detail)
 	}
 	run, paused, err = e.runSliceChecks(ctx, e.run.Snapshot(), runrec.StateLand, "land-slice-checks", true)
@@ -347,6 +353,38 @@ func (e *Engine) mergeBaseIn(ctx context.Context, rec runrec.Record, base string
 		return false, err
 	}
 	return true, nil
+}
+
+// changedFilesNoteMax is how many changed paths changedFilesNote names.
+const changedFilesNoteMax = 30
+
+// changedFilesNote is the paragraph a red landing re-check adds to the fix
+// brief (S778): the files the slice changes, and what to do with a failing
+// test in a package they do not reach. It is advice only; ork does not judge
+// package reach here (rerunAlone does, with go list). No paths give "".
+func changedFilesNote(paths []string) string {
+	if len(paths) == 0 {
+		return ""
+	}
+	noun := "files"
+	if len(paths) == 1 {
+		noun = "file"
+	}
+	named := paths
+	if len(named) > changedFilesNoteMax {
+		named = named[:changedFilesNoteMax]
+	}
+	list := make([]string, 0, len(named)+1)
+	for _, p := range named {
+		list = append(list, "`"+p+"`")
+	}
+	if rest := len(paths) - len(named); rest > 0 {
+		list = append(list, fmt.Sprintf("and %d more", rest))
+	}
+	return fmt.Sprintf("The slice changes %d %s (git diff against the merge base): %s.", len(paths), noun, strings.Join(list, ", ")) +
+		" A failing test in a package none of these files reach, directly or by import, is outside the diff." +
+		" If such a test passes when you run it alone, change nothing for it and say in your report what you saw." +
+		" Otherwise fix it as the rest of this brief says."
 }
 
 // landBlocked sends a landing whose re-check is red to its one implementer

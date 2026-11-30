@@ -11,7 +11,8 @@ import (
 )
 
 // HoldReason is the wait text of a run whose next role start is held while
-// the daemon drains for a rebuild (S431, *proposed*; adj 464).
+// the daemon drains for a rebuild (S431; adj 464, decided). The drain sets
+// the hold after the build, so the wait does not cover the build (S777; adj 797).
 const HoldReason = "waiting for daemon rebuild"
 
 // Hold stops new role starts while it is set (S431, *proposed*; adj 464,
@@ -138,7 +139,8 @@ func (w *holdWaiting) add(n int) {
 //
 // The wait is rebuild-wait friction (S727): its event opens when the start
 // first waits, before holdWait counts it, so a run that HeldForRebuild reports
-// has the event. It closes when the hold is released. A wait that ends with the
+// has the event. The hold is set after the build, so the event does not count
+// the build time (S777). It closes when the hold is released. A wait that ends with the
 // context stays open; the successor daemon closes it when it resumes the run.
 func (e *Engine) waitForHold(ctx context.Context) error {
 	return e.d.Hold.wait(ctx, false, func() {
