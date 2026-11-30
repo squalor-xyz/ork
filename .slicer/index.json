@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 751,
+  "next_id": 752,
   "preamble": "",
   "passes": [
     {
@@ -40011,6 +40011,49 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-a4d74143",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S751",
+      "title": "Let implementers run slicer changelog add with backticks in the text, or say how to quote it",
+      "short_title": "Let implementers run slicer changelog add with backticks in the text, or say how to quote it",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "4b066909-42aa-4f50-97eb-4615e502ac1a",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-30: implementer roles were denied 'slicer changelog add ID --text \"...\"' when the text held backticks (command substitution in double quotes): S733 ('denied: 1 command, first: Bash: slicer changelog add S733 --tex...') and S741 ('slicer changelog add S741 --text \"`ork spec draft --apply` now prints...'). The changelog step is the implementer's own tracking step (AGENTS.md, adj 402). Candidates: the brief tells implementers to single-quote the text or use --file with a file in the worktree temp dir; or the allowlist admits the single-quoted form. Filed under Jon's standing ask to file tool feedback.",
+          "created_at": "2026-11-30T07:02:57Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
         "pass": "v1.2",
         "group": "",
         "reason": "",
