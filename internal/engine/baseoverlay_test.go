@@ -1940,10 +1940,11 @@ func checkOverlayTestLimit(t *testing.T, products, tests int) {
 	}
 }
 
-// The guard marker, note and intro sentence of S682 (adj 732).
+// The guard marker, note and intro sentence of S682 (adj 732); the note also
+// covers a negative-only test (S775, adj 801).
 const (
 	overlayGuardMarker = "// ork:passes-on-base\n"
-	overlayGuardNote   = "Passes on the base by design: it guards against over-skipping, so green with the file reverted is expected."
+	overlayGuardNote   = "Passes on the base by design: it guards against over-skipping or asserts that something does not happen, so green with the file reverted is expected."
 	overlayGuardIntro  = "A `Test` line that ends with the guard note is meant to stay green with the file reverted."
 )
 
@@ -1954,6 +1955,21 @@ func TestBaseOverlayMarksATestThatPassesOnBaseByDesign(t *testing.T) {
 	want := []string{wantOverlayTestLine(h, req, "TestOne", 1) + ". " + overlayGuardNote, wantOverlayTestLine(h, req, "TestTwo", 1)}
 	if got := overlayTestLines(body); !reflect.DeepEqual(got, want) {
 		t.Fatalf("per-test lines = %q, want %q", got, want)
+	}
+}
+
+func TestBaseOverlayGuardNoteNamesANegativeOnlyTest(t *testing.T) {
+	source := "package x\n" + overlayGuardMarker + "func TestNever(t *T) {}\n"
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": source}, "internal/x/a.go\x00internal/x/a_test.go\x00", false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	lines := overlayTestLines(body)
+	if len(lines) != 1 {
+		t.Fatalf("per-test lines = %q, want one", lines)
+	}
+	for _, phrase := range []string{"guards against over-skipping", "asserts that something does not happen"} {
+		if !strings.Contains(lines[0], phrase) {
+			t.Fatalf("marked test line lacks %q: %s", phrase, lines[0])
+		}
 	}
 }
 
