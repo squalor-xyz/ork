@@ -158,8 +158,9 @@ func PresetNames() []string { return []string{"go", "python"} }
 //
 // The grep entry's trailing `*` admits any flag after `grep`. That residual
 // risk is accepted (adj 793, launch.implementer-git-grep): -O and
-// --open-files-in-pager run a pager program, --no-index searches paths outside
-// the worktree, and -f reads patterns from a file. Compare adj 457, which
+// --open-files-in-pager run a pager program, --textconv runs the textconv
+// programs set in git config, --no-index searches paths outside the worktree,
+// and -f reads patterns from a file. Compare adj 457, which
 // dropped rg because rg --pre runs a program, and the gofmt -d note in
 // LocalReadOnlyAllowlist. Each call returns its own slice.
 func ImplementerPreset(name, checkCommand string) ([]string, error) {

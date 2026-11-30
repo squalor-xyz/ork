@@ -3537,7 +3537,8 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   `Bash(git -C * rm *)` and `Bash(rm *)` (adj 478). They also include
   `Bash(git -C * grep*)` (S779, adj 793), which is pinned to the worktree at
   launch like the other `git -C` entries. Its trailing `*` admits any flag
-  after `grep`, such as `-O` (runs a pager program), `--no-index` and `-f`;
+  after `grep`, such as `-O` (runs a pager program), `--textconv` (runs the
+  textconv programs set in git config), `--no-index` and `-f`;
   that residual risk is accepted (adj 793).
   The registry stores and the settings views show the `git -C *` and `go -C *` entries as a
   template. At launch the implementer's and a part's entries take the run's
