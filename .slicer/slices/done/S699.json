@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/globflags.go` (new)\n- `internal/engine/globflags_test.go` (new)\n- `internal/engine/perm.go:61-83` (extend the residual-risk comment of `ReviewerTempCopies` with `-l` and `-s`)\n- `internal/engine/perm_test.go:654-674` (new test beside `TestReviewerTempCopiesCommentNamesResidualRisk`)\n- `internal/engine/round.go:667-691` (add the section to the reviewer's sections, beside `staleDocsSection`)\n- `docs/design.md:3097-3101` (name the table and the section next to the cp grant paragraph)"
+      "body": "- `internal/engine/globflags.go` (new)\n- `internal/engine/globflags_test.go` (new)\n- `internal/engine/perm.go:61-89` (extend the residual-risk comment of `ReviewerTempCopies` with `-l` and `-s`)\n- `internal/engine/perm_test.go:654-703` (new test beside `TestReviewerTempCopiesCommentNamesResidualRisk`)\n- `internal/engine/round.go:667-694` (add the section to the reviewer's sections, beside `staleDocsSection`)\n- `docs/design.md:3097-3112` (name the table and the section next to the cp grant paragraph)\n- `landed-changed/S699.md` (the changelog entry, written with `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",

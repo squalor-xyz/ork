@@ -69,10 +69,16 @@ func ReviewerTempSlicerWrites(tmpDir string) []string {
 // Each call returns its own slice.
 //
 // Residual risk: the glob cannot refuse a `-t DIR` flag after the first source
-// (`cp /w/a -t /w/d TMPDIR` would copy into /w/d), a second source (`cp /w/a
-// /etc/passwd TMPDIR` copies a file from outside the worktree into the temp
-// dir), or a `..` in the source. The first can write under the tree. The
-// owner accepted this when choosing the pinned glob (adj 726).
+// (`cp /w/a -t /w/d TMPDIR` would copy into /w/d; the long form is
+// --target-directory), a second source (`cp /w/a /etc/passwd TMPDIR` copies a
+// file from outside the worktree into the temp dir), or a `..` in the source.
+// The first can write under the tree. It cannot refuse -l (--link) or -s
+// (--symbolic-link) after the first source either: `cp /w/a -l TMPDIR` or `cp
+// /w/a -s TMPDIR` puts a hard link or a symbolic link to the worktree file
+// under the temp dir, so an Edit or Write of the "copy" changes the worktree
+// file. The flags the glob's `*` admits are the cp entry of globFlagRisks in
+// globflags.go, and the reviewer's brief lists them (S699, adj 744). The owner
+// accepted this when choosing the pinned glob (adj 726).
 func ReviewerTempCopies(worktree, tmpDir string) []string {
 	for _, p := range []string{worktree, tmpDir} {
 		if !filepath.IsAbs(p) || filepath.Clean(p) != p || ShellWord(p) != p {

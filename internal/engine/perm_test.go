@@ -673,6 +673,35 @@ func TestReviewerTempCopiesCommentNamesResidualRisk(t *testing.T) {
 	}
 }
 
+// The glob's `*` admits every flag cp takes. The comment on ReviewerTempCopies
+// must name each one the table in globflags.go lists for cp, so a flag added to
+// the table fails here until the comment names it (S699, adj 744).
+func TestReviewerTempCopiesCommentNamesEveryAdmittedFlag(t *testing.T) {
+	src, err := os.ReadFile("perm.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(src)
+	at := strings.Index(text, "func ReviewerTempCopies(")
+	if at < 0 {
+		t.Fatal("perm.go has no ReviewerTempCopies")
+	}
+	doc := text[:at]
+	doc = doc[strings.LastIndex(doc, "\n\n")+2:]
+	risks := globFlagsFor("cp")
+	if len(risks) == 0 {
+		t.Fatal("the cp table is empty, so the comment check proves nothing")
+	}
+	for _, risk := range risks {
+		for _, flag := range risk.Flags {
+			// A flag is a whole word: `-s` must not match inside `--symbolic-link`.
+			if !regexp.MustCompile(`(^|[^A-Za-z0-9-])` + regexp.QuoteMeta(flag) + `($|[^A-Za-z0-9-])`).MatchString(doc) {
+				t.Errorf("the ReviewerTempCopies comment does not name the cp flag %q:\n%s", flag, doc)
+			}
+		}
+	}
+}
+
 func TestReviewerTempCopiesNeedSafeDirs(t *testing.T) {
 	bads := []string{"", "t", "rel/t", "/t/../u", "/a b", "/a*b", "/a,b", "/a'b", `/a"b`, "/a(b", "/a)b"}
 	for _, bad := range bads {
