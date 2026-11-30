@@ -8534,3 +8534,5 @@
 {"when": "2026-11-30T05:36:02Z", "item": "S742", "action": "add", "from": "", "to": "open", "note": "Shorten the give-up line when the last error already names the socket."}
 {"when": "2026-11-30T05:36:02Z", "item": "S742", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T05:36:03Z", "item": "S742", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-30T05:39:31Z", "item": "S743", "action": "add", "from": "", "to": "open", "note": "add a CLI render fixture for ork spec draft (interactive and --apply) so the UI pass can render specdraft.go output instead of tracing it"}
+{"when": "2026-11-30T05:39:32Z", "item": "S743", "action": "promote", "from": "", "to": "", "note": ""}
