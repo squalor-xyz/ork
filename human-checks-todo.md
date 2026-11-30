@@ -471,3 +471,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S695 (run ork-20261130-005643-8d40d0dc, 2026-11-30)
 
 - [ ] [AFTER LAND] On a run paused at a rounds pause whose branch is behind main, run ork retry RUN --merge-main. git -C WORKTREE log --oneline -1 shows main's tip, git -C WORKTREE status still shows the implementer's uncommitted files, and ork status shows the run in checks or review, not a new implementer round.
+
+## S699 (run ork-20261130-013817-7574823f, 2026-11-30)
+
+- [ ] In the next real reviewer round of a slice that adds a Bash(BIN ...*) literal to a non-test Go file, open the reviewer's brief under the run's role files. You should see a ## Bash glob grants section that names the binary and lists its dangerous flags. The gate's brief should have no such section, and the run should not have paused for it.
