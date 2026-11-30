@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-734 items · — 35 · done 514 · retired 185
+734 items · — 34 · done 515 · retired 185
 
 ## v1.3
 
@@ -468,7 +468,7 @@ v1.2
 | 411 | [S706](slices/S706.md) | Join the fixture names in the CLI fixtures section with a bare comma so they can be pasted into -render-fixture |  | 1 |  | discovered from S678 | done |
 | 412 | [S707](slices/S707.md) | Keep the `+N more` file count on one line when the pane wraps a landing-conflict reason |  | 1 |  | discovered from S685 | done |
 | 413 | [S708](slices/S708.md) | Assert the unchanged first line, and no launcher line, in the out-vendor-only refusal |  | 1 |  | discovered from S683 | done |
-| 414 | [S709](slices/S709.md) | docs/design.md:2707-2709: describe the mixed out-vendor and missing-launcher refusal |  | 1 |  | discovered from S683 | — |
+| 414 | [S709](slices/S709.md) | docs/design.md:2707-2709: describe the mixed out-vendor and missing-launcher refusal |  | 1 |  | discovered from S683 | done |
 | 415 | [S710](slices/S710.md) | let the landing test harness (`newLandEnv`) have a helper that puts the run at a rounds pause, since each rounds-pause test has to build the record by hand |  | - |  | discovered from S695 | — |
 | 416 | [S711](slices/S711.md) | Allow cp from the worktree into the role temp dir, as the brief's probe recipe says |  | - |  | discovered from S695 | — |
 | 417 | [S712](slices/S712.md) | allow cp from the worktree into the role temp dir so the brief's revert-probe recipe works |  | - |  | discovered from S700 | — |
