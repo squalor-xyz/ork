@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-728 items · — 37 · done 508 · retired 183
+728 items · — 36 · done 508 · retired 184
 
 ## v1.3
 
@@ -483,7 +483,7 @@ v1.2
 | 426 | S721 | Shorten the wait for a daemon rebuild after a landing | S | - |  |  | — |
 | 427 | S722 | One feedback entry format shared by ork, slicer and adj | M | - |  |  | — |
 | 428 | S723 | ork feedback: file owner and orchestrator feedback through the same pipeline as role tool feedback | S | - |  |  | — |
-| 429 | S724 | slicer: accept the shared feedback entry in slicer feedback and dedupe by its key | S | - |  |  | — |
+| 429 | S724 | slicer: accept the shared feedback entry in slicer feedback and dedupe by its key | S | - |  | moved to slicer s493 (with Jon's permission, 2026-11-30) | retired |
 | 430 | S725 | adj: add an adj feedback command that takes the shared feedback entry | S | - |  |  | — |
 | 431 | S726 | Bring each tool's feedback log into ork's triage | M | - |  |  | — |
 | 432 | S727 | Record relay friction automatically and attach it as feedback evidence | M | - |  |  | — |
