@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 707,
+  "next_id": 708,
   "preamble": "",
   "passes": [
     {
@@ -37706,6 +37706,34 @@
         "parent": "",
         "cites": [],
         "key": "ork-20261129-235131-a5ba7e41-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S707",
+      "title": "Keep the `+N more` file count on one line when the pane wraps a landing-conflict reason",
+      "short_title": "Keep the `+N more` file count on one line when the pane wraps a landing-conflict reason",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S685",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261130-000455-55751045-later-1",
         "pass": "v1.2",
         "group": "",
         "reason": "",

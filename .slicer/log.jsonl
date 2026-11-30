@@ -8224,3 +8224,6 @@
 {"when": "2026-11-30T00:32:44Z", "item": "S690", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-11-30T00:32:44Z", "item": "S690", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-11-30T00:32:44Z", "item": "S690", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T00:39:23Z", "item": "S707", "action": "add", "from": "", "to": "open", "note": "Keep the `+N more` file count on one line when the pane wraps a landing-conflict reason"}
+{"when": "2026-11-30T00:39:23Z", "item": "S707", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T00:39:23Z", "item": "S707", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
