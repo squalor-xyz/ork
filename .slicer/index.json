@@ -36771,10 +36771,25 @@
       "id": "S680",
       "title": "The read-only refusal still says \"the registry gives it an allowlist\" for an `--allow` call.",
       "short_title": "The read-only refusal still says \"the registry gives it an allowlist\" for an `--allow` call.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "82c111e2-548c-4738-9e5b-04750f765bea",
+          "kind": "",
+          "text": "**2026-11-30** — The read-only refusal now reads \"role ROLE is read-only, so it takes no allowlist\" for a projects set or --allow call and at run start; the old \"gives it an allowlist\" text is gone from internal, and the full suite, vet, gofmt, slicer check pass.",
+          "created_at": "2026-11-30T00:13:04Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -36792,7 +36807,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

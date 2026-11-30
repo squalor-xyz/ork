@@ -246,7 +246,7 @@ func ResolvePermission(p registry.Project, role string) (Permission, error) {
 	switch {
 	case readOnlyRole(role):
 		if has && len(entry.Allow) > 0 {
-			return Permission{}, fmt.Errorf("role %s is read-only, but the registry gives it an allowlist", role)
+			return Permission{}, fmt.Errorf("role %s is read-only, so it takes no allowlist", role)
 		}
 		if has && entry.Preset != "" && entry.Preset != presetReadOnly {
 			return Permission{}, fmt.Errorf("role %s: unknown permission preset %q", role, entry.Preset)

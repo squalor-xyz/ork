@@ -281,8 +281,11 @@ func TestReadOnlyRolesGetReadOnlyMode(t *testing.T) {
 			}
 		}
 		p := registry.Project{Permissions: map[string]registry.Permission{role: {Allow: []string{"Edit"}}}}
-		if _, err := ResolvePermission(p, role); err == nil || !strings.Contains(err.Error(), role) {
+		_, err := ResolvePermission(p, role)
+		if err == nil || !strings.Contains(err.Error(), role) {
 			t.Errorf("%s with an allowlist must be an error naming the role: %v", role, err)
+		} else if want := "role " + role + " is read-only, so it takes no allowlist"; err.Error() != want {
+			t.Errorf("%s with an allowlist: got %q, want %q", role, err.Error(), want)
 		}
 	}
 	if _, err := ResolvePermission(registry.Project{}, "janitor"); err == nil {
