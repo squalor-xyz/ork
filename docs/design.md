@@ -4270,7 +4270,7 @@ fails (`adj.answer`, `adj.ask`, `item.new`, `item.park`, `item.unpark`,
   repo is checked against the accepted set alone (adj-json v1). An ok text
   line names the slicer pin, and the next indented line is `adj-json v1
   pinned`, `adj-json v1 unpinned`, or `adj -` when adj is off. A failed adj
-  check ends with `run ork projects pin NAME --adj 1` or `ork projects unpin
+  check ends with run `ork projects pin NAME --adj 1`, or `ork projects unpin
   NAME --adj`. Engine start reads the same contract after the slicer
   check and refuses on the same rules, before any other adj read and before a
   run record exists. A project whose path is gone is skipped (its project finding says so). The pin
@@ -4885,8 +4885,10 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   `ork projects pin NAME --relay V` per accepted version, joined by `or`, then
   `, or` and the backticked unpin command. On a
   project with adj on, that `unpin NAME` clears the slicer pin and the adj
-  pin. An adj failure names `run ork projects pin NAME --adj 1 ... or ork
-  projects unpin NAME --adj`.
+  pin. An adj failure ends with run, then one backticked
+  `ork projects pin NAME --adj V` per accepted adj version, joined by `or`,
+  then `, or` and the backticked `ork projects unpin NAME --adj`
+  (`adjPinOrUnpin`, `internal/cli/pin.go`).
   Projects have one `project NAME  PATH` line each, with
   findings indented below. Every finding is stored on one line.
 

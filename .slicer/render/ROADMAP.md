@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-709 items · — 25 · done 501 · retired 183
+709 items · — 24 · done 502 · retired 183
 
 ## v1.3
 
@@ -449,7 +449,7 @@ v1.2
 | 392 | [S687](slices/S687.md) | Note in Base overlays that a test which lists the package directory with os.ReadDir does not see an overlay file, so a probe must swap the parsed source instead |  | - |  | discovered from S515 | done |
 | 393 | [S688](slices/S688.md) | The muted `m` is cut first on a "no slicer" or "removed" row in a terminal narrower than 48 columns. PLAUSIBLE: traced in code, not rendered, because no fixture has a muted project without slicer. |  | 1 |  | discovered from S234 | done |
 | 394 | [S689](slices/S689.md) | Bare `next:` commands sit next to backticked hints in `ork status` and `ork show`. |  | 1 |  | discovered from S234 | — |
-| 395 | [S690](slices/S690.md) | Docs: the adj next step in design.md still shows bare commands |  | 1 |  | discovered from S234 | — |
+| 395 | [S690](slices/S690.md) | Docs: the adj next step in design.md still shows bare commands |  | 1 |  | discovered from S234 | done |
 | 396 | [S691](slices/S691.md) | adj: flag a key-conflict at the point a record is decided, so it does not reach worktree lint runs as a deviation in every slice |  | - |  | discovered from S657 | — |
 | 397 | [S692](slices/S692.md) | tell the reviewer that a Grep over the whole worktree also searches .slicer/ and decisions/, and suggest a glob that leaves them out |  | - |  | discovered from S651 | done |
 | 398 | [S693](slices/S693.md) | Test that importers cut by the cap add no pointer or failing-importer sentence to the pass note |  | 1 |  | discovered from S659 | — |

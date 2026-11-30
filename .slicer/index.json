@@ -37242,10 +37242,39 @@
       "id": "S690",
       "title": "Docs: the adj next step in design.md still shows bare commands",
       "short_title": "Docs: the adj next step in design.md still shows bare commands",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "03ea1ba9-a262-408d-a068-5f8ec2679f74",
+          "kind": "",
+          "text": "**2026-11-30** — Human checks at approval (S690):\n- later: Read docs/design.md around lines 4248 and 4863. Both adj next steps should show run, then the backticked ork projects pin NAME --adj 1, then , or, then the backticked ork projects unpin NAME --adj, matching adjPinOrUnpin.",
+          "created_at": "2026-11-30T01:27:13Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b55e803f-8223-44a3-9486-c3fdec051494",
+          "kind": "",
+          "text": "**2026-11-30** — docs/design.md now shows the adj next step (run, backticked pin command, `, or`, backticked unpin command) in both places, matching adjPinOrUnpin; docscheck, vet, gofmt, slicer check and the full suite pass.",
+          "created_at": "2026-11-30T01:27:13Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -37263,7 +37292,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
