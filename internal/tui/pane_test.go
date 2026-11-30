@@ -1459,21 +1459,29 @@ func setPaneWait(h *harness, wait string) {
 	h.m.apply(snapshotMsg{name: "ork", snap: s})
 }
 
-// A landing conflict reason names up to five files, a worktree and the fix. At
-// 80x24 the pane wraps it: no line is wider than the screen and no file name is
-// cut (S238 notes 2 and 5).
-func TestPaneFiveFileConflictReasonWrapsAt80x24(t *testing.T) {
-	h := paneHarness(t, "paused", "error")
-	files := []string{
+// landingConflictReason is the five-file landing conflict reason, the file
+// names it lists and the worktree it names. The pane test and the
+// pane-landing-conflict render fixture (S685) share it.
+func landingConflictReason() (reason string, files []string, worktree string) {
+	files = []string{
 		"internal/engine/landmerge_conflict_one.go",
 		"internal/engine/landmerge_conflict_two_test.go",
 		"internal/daemon/runs_conflict_three.go",
 		"docs/design/conflict_four_notes_long_name.md",
 		"internal/tui/testdata/golden/conflict-five-80x24.txt",
 	}
-	const worktree = "/home/jon/code/squalor-xyz/ork/.worktrees/S252"
-	reason := "merging main into S252 stopped on conflicts in " + strings.Join(files, ", ") + " +2 more; resolve them in " +
+	worktree = "/home/jon/code/squalor-xyz/ork/.worktrees/S252"
+	reason = "merging main into S252 stopped on conflicts in " + strings.Join(files, ", ") + " +2 more; resolve them in " +
 		worktree + " (no need to git add; a file resolved by deleting it needs git rm FILE), then retry; ork commits the merge"
+	return reason, files, worktree
+}
+
+// A landing conflict reason names up to five files, a worktree and the fix. At
+// 80x24 the pane wraps it: no line is wider than the screen and no file name is
+// cut (S238 notes 2 and 5).
+func TestPaneFiveFileConflictReasonWrapsAt80x24(t *testing.T) {
+	h := paneHarness(t, "paused", "error")
+	reason, files, worktree := landingConflictReason()
 	setPaneWait(h, reason)
 	view := h.view80()
 	for _, line := range strings.Split(view, "\n") {
