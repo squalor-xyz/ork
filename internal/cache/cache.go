@@ -116,17 +116,20 @@ type key struct {
 
 // entry is one part of one project.
 type entry struct {
-	reg     registry.Project  // as last registered; reads use it
-	value   any               // the last good value
-	readAt  time.Time         // when value was read; zero if never
-	sum     [sha256.Size]byte // hash of the value's JSON, to tell a change
-	rev     string            // slicer's revision of value, from a batched read; empty after a read of the part alone
-	err     error             // the last read's error; nil if it worked
-	done    bool              // a read has finished
-	started time.Time         // when the last read started
-	flight  *flight           // the read in progress, if any
-	pending bool              // a read came due during one in flight; it starts when that ends
-	timer   Timer             // the next scheduled read
+	reg    registry.Project  // as last registered; reads use it
+	value  any               // the last good value
+	readAt time.Time         // when value was read; zero if never
+	sum    [sha256.Size]byte // hash of the value's JSON, to tell a change
+	rev    string            // slicer's revision of value, from a batched read; empty after a read of the part alone
+	err    error             // the last read's error; nil if it worked
+	done   bool              // a read has finished
+	// noticing is closed once the change notice of the read that last finished
+	// has been sent; nil when none is being sent.
+	noticing chan struct{}
+	started  time.Time // when the last read started
+	flight   *flight   // the read in progress, if any
+	pending  bool      // a read came due during one in flight; it starts when that ends
+	timer    Timer     // the next scheduled read
 }
 
 // flight is one read in progress. done closes when it has finished.
@@ -514,12 +517,26 @@ func (c *Cache) finishRead(k key, f *flight, out readOut) {
 		// A run began or ended: the next read is due by the new interval.
 		c.scheduleLocked(k)
 	}
+	notify := changed && k.part != source.Head && c.onChange != nil
+	var n chan struct{}
+	if notify {
+		n = make(chan struct{})
+		e.noticing = n
+	}
 	c.mu.Unlock()
 	// The notice goes out before the read's waiters are released, so a client
 	// whose Get or Refresh has returned has already had it sent, and a
-	// subscription made after the call does not get it (S544).
-	if changed && k.part != source.Head && c.onChange != nil {
+	// subscription made after the call does not get it (S544). A Get that finds
+	// the read finished but its notice still being sent waits for the notice too
+	// (S698).
+	if notify {
 		c.onChange(k.project, k.part)
+		c.mu.Lock()
+		if e.noticing == n {
+			e.noticing = nil
+		}
+		c.mu.Unlock()
+		close(n)
 	}
 	close(f.done)
 }
@@ -540,9 +557,26 @@ func (c *Cache) Get(ctx context.Context, p registry.Project, part source.Part) V
 		return Value{}
 	}
 	if e.done {
-		v := e.valueLocked()
+		n := e.noticing
+		if n == nil {
+			v := e.valueLocked()
+			c.mu.Unlock()
+			return v
+		}
+		// The read has finished but its change notice is still being sent: wait
+		// for it, so a caller never sees the value before the notice is out (S698).
 		c.mu.Unlock()
-		return v
+		select {
+		case <-n:
+		case <-ctx.Done():
+			return Value{Err: ctx.Err()}
+		}
+		c.mu.Lock()
+		defer c.mu.Unlock()
+		if c.entries[key{p.Name, part}] != e {
+			return Value{Err: ErrForgotten}
+		}
+		return e.valueLocked()
 	}
 	f := c.startLocked(key{p.Name, part})
 	c.mu.Unlock()

@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-704 items · — 35 · done 490 · retired 179
+704 items · — 34 · done 491 · retired 179
 
 ## v1.3
 
@@ -457,7 +457,7 @@ v1.2
 | 400 | S695 | When an owner answer says main is fixed, merge main into the run's branch before re-running its checks | S | - |  |  | — |
 | 401 | [S696](slices/S696.md) | when staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning |  | - |  | discovered from S657 | — |
 | 402 | [S697](slices/S697.md) | When every changed Go file is a test file, suggest a ready mutation overlay for the product lines the slice's Check says to delete |  | - |  | discovered from S672 | — |
-| 403 | [S698](slices/S698.md) | Flaky TestSubscriberGetsANoticeOnlyWhenAPartChanges again after S544 | S | - |  |  | — |
+| 403 | [S698](slices/S698.md) | Flaky TestSubscriberGetsANoticeOnlyWhenAPartChanges again after S544 | S | - |  |  | done |
 | 404 | [S699](slices/S699.md) | for a new Bash glob grant, have Base overlays or the brief list the binary's dangerous flags that the glob's `*` admits (for cp: -t, -l, -s, --target-directory) so the residual-risk check is mechanical |  | - |  | discovered from S668 | — |
 | 405 | [S700](slices/S700.md) | say in the brief that the -renders directory must already exist, or have the test create it |  | - |  | discovered from S673 | — |
 | 406 | [S701](slices/S701.md) | name a flaky test in the round check output so a slice round is not spent on it, or rerun a failed test once before failing the round |  | - |  | discovered from S673 | — |
