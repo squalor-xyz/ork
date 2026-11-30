@@ -78,6 +78,12 @@ approve is rare. Ask the owner in an interactive question. Relay the owner
 pick from an interactive question only. Do not guess an answer or pipe stock
 answers.
 
+## Tool feedback
+
+One entry format is shared by ork, slicer and adj.
+
+- ork ai feedback: print it (fields, kinds, key rule, report line).
+
 ## Watch without polling
 
 - ork wait RUN --until awaiting-approval,paused,stopped,landed --timeout 30m

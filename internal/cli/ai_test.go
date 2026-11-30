@@ -10,6 +10,9 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/squalor-xyz/ork/internal/engine"
+	"github.com/squalor-xyz/ork/internal/roles"
 )
 
 // S233 (*proposed*): ork ai instructions and ork ai skill print the agent guide
@@ -211,6 +214,7 @@ func TestAIUnknownSubcommandIsUsageError(t *testing.T) {
 		{"ai"},
 		{"ai", "bogus"},
 		{"ai", "instructions", "extra"},
+		{"ai", "feedback", "extra"},
 		{"ai", "skill", "extra"},
 		{"ai", "skill", "--output", "a", "--install"},
 		{"ai", "skill", "--force"},
@@ -219,14 +223,16 @@ func TestAIUnknownSubcommandIsUsageError(t *testing.T) {
 		if code != ExitUsage || stdout != "" {
 			t.Errorf("%v: exit %d, stdout %q; want exit 2 and no stdout", args, code, stdout)
 		}
-		if !strings.Contains(stderr, "ork ai instructions") || !strings.Contains(stderr, "ork ai skill") {
-			t.Errorf("%v: the usage line does not list both subcommands: %q", args, stderr)
+		for _, want := range []string{"ork ai instructions", "ork ai feedback", "ork ai skill"} {
+			if !strings.Contains(stderr, want) {
+				t.Errorf("%v: the usage line does not list %q: %q", args, want, stderr)
+			}
 		}
 	}
 }
 
 func TestAIHelpPrintsItsBlocks(t *testing.T) {
-	for _, args := range [][]string{{"ai", "--help"}, {"ai", "instructions", "-h"}, {"ai", "skill", "--help"}} {
+	for _, args := range [][]string{{"ai", "--help"}, {"ai", "instructions", "-h"}, {"ai", "feedback", "-h"}, {"ai", "skill", "--help"}} {
 		code, stdout, stderr := run(t, helpApp(t), args...)
 		if code != 0 || stderr != "" || !strings.Contains(stdout, "  ork ai ") {
 			t.Errorf("%v: exit %d, stdout %q, stderr %q", args, code, stdout, stderr)
@@ -314,7 +320,7 @@ func TestAIGuideNamesOwnerOnlySteps(t *testing.T) {
 }
 
 func TestUsageListsAI(t *testing.T) {
-	for _, want := range []string{"  ork ai instructions", "  ork ai skill "} {
+	for _, want := range []string{"  ork ai instructions", "  ork ai feedback", "  ork ai skill "} {
 		if !strings.Contains(usageText, want) {
 			t.Errorf("the usage text lacks %q", want)
 		}
@@ -333,7 +339,138 @@ func TestAIGuideIsPlainASCII(t *testing.T) {
 			t.Errorf("line %d is not ASCII: %q", i+1, line)
 		}
 	}
-	if n := strings.Count(aiGuide, "\n"); n > 90 {
-		t.Errorf("the guide has %d lines, want about 80 at most", n)
+	if n := strings.Count(aiGuide, "\n"); n > 100 {
+		t.Errorf("the guide has %d lines, want about 100 at most", n)
+	}
+}
+
+// S722 (*proposed*; adj 767, 768): ork ai feedback prints the one tool feedback
+// entry that ork, slicer and adj share, with no daemon.
+
+// feedbackSection is the lines of the "## NAME" section of aiFeedback, up to the
+// next heading.
+func feedbackSection(t *testing.T, name string) []string {
+	t.Helper()
+	var out []string
+	in, found := false, false
+	for _, line := range strings.Split(aiFeedback, "\n") {
+		switch {
+		case strings.HasPrefix(line, "## "):
+			in = line == "## "+name
+			found = found || in
+		case in:
+			out = append(out, line)
+		}
+	}
+	if !found {
+		t.Fatalf("the feedback text has no %q section", name)
+	}
+	return out
+}
+
+// feedbackListNames are the names that start the "- NAME: ..." list lines.
+func feedbackListNames(lines []string) []string {
+	var names []string
+	for _, line := range lines {
+		if rest, ok := strings.CutPrefix(line, "- "); ok {
+			name, _, _ := strings.Cut(rest, ":")
+			names = append(names, name)
+		}
+	}
+	return names
+}
+
+func TestAIFeedbackPrintsDefinitionWithoutDaemon(t *testing.T) {
+	code, stdout, stderr := run(t, aiApp(t, t.TempDir()), "ai", "feedback")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q; want exit 0", code, stderr)
+	}
+	if !strings.HasPrefix(stdout, "# ") {
+		t.Errorf("the text does not start with a heading line: %.60q", stdout)
+	}
+	if stdout != aiFeedback {
+		t.Errorf("ai feedback did not print the embedded text")
+	}
+}
+
+func TestAIFeedbackJSON(t *testing.T) {
+	code, stdout, stderr := run(t, aiApp(t, t.TempDir()), "ai", "feedback", "--json")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q; want exit 0", code, stderr)
+	}
+	var text struct{ Text string }
+	mustJSON(t, stdout, &text)
+	if text.Text == "" || text.Text != aiFeedback {
+		t.Errorf("--json text is not the feedback text: %.80q", text.Text)
+	}
+}
+
+func TestAIFeedbackNamesFieldsAndKinds(t *testing.T) {
+	wantFields := []string{"tool", "kind", "proposal", "evidence", "source", "project", "item", "run", "date", "key"}
+	if got := feedbackListNames(feedbackSection(t, "Fields")); !slices.Equal(got, wantFields) {
+		t.Errorf("fields = %v, want %v", got, wantFields)
+	}
+	wantKinds := []string{"friction", "feature", "deterministic-check"}
+	if got := feedbackListNames(feedbackSection(t, "Kinds")); !slices.Equal(got, wantKinds) {
+		t.Errorf("kinds = %v, want %v", got, wantKinds)
+	}
+	if !strings.Contains(strings.Join(feedbackSection(t, "Kinds"), " "), "slicer's old kind bug is friction") {
+		t.Errorf("the kinds section does not say that bug is friction")
+	}
+	// The report line lists the same three kinds and no other.
+	if !strings.Contains(aiFeedback, "| kind: friction|feature|deterministic-check |") {
+		t.Errorf("the report line does not list exactly the three kinds")
+	}
+}
+
+func TestAIFeedbackKeyRuleMatchesEngine(t *testing.T) {
+	section := strings.Join(feedbackSection(t, "Key"), "\n")
+	for _, want := range []string{"tool-feedback-SLUG-HASH", "first 8 hex digits of the sha256", "slug, the kind and the proposal"} {
+		if !strings.Contains(section, want) {
+			t.Errorf("the key section lacks %q:\n%s", want, section)
+		}
+	}
+	m := regexp.MustCompile(`(?m)^Example: tool (\S+), kind (\S+), proposal "([^"]+)"\.\nKey: (\S+)$`).FindStringSubmatch(section)
+	if m == nil {
+		t.Fatalf("the key section has no worked example:\n%s", section)
+	}
+	if want := engine.ToolFeedbackKey(m[1], m[2], m[3]); m[4] != want {
+		t.Errorf("the example key is %s, engine.ToolFeedbackKey gives %s", m[4], want)
+	}
+}
+
+func TestAIFeedbackLineMatchesRolePrompts(t *testing.T) {
+	var template string
+	for _, line := range strings.Split(aiFeedback, "\n") {
+		if strings.HasPrefix(line, "tool feedback: N. ROLE | ") {
+			template = line
+		}
+	}
+	if template == "" {
+		t.Fatalf("the feedback text has no report line template")
+	}
+	prompt, err := roles.Prompt("implementer")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if line := strings.Replace(template, "ROLE", "implementer", 1); !strings.Contains(prompt, line) {
+		t.Errorf("the implementer prompt lacks the report line %q", line)
+	}
+}
+
+func TestAIFeedbackIsPlainASCII(t *testing.T) {
+	for i, line := range strings.Split(aiFeedback, "\n") {
+		if strings.ContainsFunc(line, func(r rune) bool { return r > 126 }) {
+			t.Errorf("line %d is not ASCII: %q", i+1, line)
+		}
+	}
+	if n := strings.Count(aiFeedback, "\n"); n > 70 {
+		t.Errorf("the feedback text has %d lines, want 70 at most", n)
+	}
+}
+
+func TestAIGuideRefersToFeedback(t *testing.T) {
+	if !slices.ContainsFunc(guideCommandLines(), func(l string) bool { return strings.HasPrefix(l, "ork ai feedback") }) {
+		t.Errorf("the guide has no line that starts ork ai feedback")
 	}
 }

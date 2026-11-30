@@ -954,10 +954,13 @@ slice.
     `wait-lines` (several runs, one line each), `wait-stop` (the stage-end
     line, the timeout message and the nothing-active messages),
     `status-release-target` (`ork status` with runs that carry a release
-    target and planned wave, and one run that has none) and
+    target and planned wave, and one run that has none),
     `summary-release-target` (`ork status --summary` with `Next` rows that
-    carry a release target and wave, a target only, or neither) (adj 542,
-    adj 629). With no flag it writes nothing.
+    carry a release target and wave, a target only, or neither), `spec-draft`
+    (`ork spec draft` with a prompt for each section, with `--answer`
+    notices, and without a terminal) and `spec-draft-apply` (`ork spec draft
+    --apply`: applied, nothing to apply, a daemon refusal and the `--json`
+    usage error) (adj 542, adj 629; S743, adj 763). With no flag it writes nothing.
     Files contain the command output as printed; no width is imposed
     (adj 509). The commands write straight into `renders/`; ork's approval
     card lists every `.txt` file there. The UI brief and prompt tell the role
@@ -1790,6 +1793,13 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   and the next brief do not carry them, and nothing runs `slicer feedback` for
   them. A spec check has no run, so it keeps none (see **Spec check** below).
   The TUI does not show them; `ork show` does (see **In `ork show`** below).
+
+  *Proposed* (S722; adj 767 `feedback.entry-home`, adj 768
+  `feedback.entry-kinds`): `ork ai feedback` prints the one entry that ork,
+  slicer and adj share (fields, the three kinds, the key rule and this report
+  line), from text embedded in the binary and with no daemon. The other docs
+  and the other tools refer to that command and do not copy its text. The line
+  form above does not change.
 
   *Proposed* (S387, owner decisions of 2026-11-17: adj 410 `feedback.auto-file`,
   411 `feedback.safe-kinds`, 412 `feedback.target`, 413 `feedback.when`, 414

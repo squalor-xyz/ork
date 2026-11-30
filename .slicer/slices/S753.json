@@ -1,0 +1,39 @@
+{
+  "id": "S753",
+  "title": "Let the docs blank-line check skip pure insertions into a fenced command list",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261130-064451-997155f8, project ork, item S722:\n\nLet the docs blank-line check skip pure insertions into a fenced command list\n\nEvidence: TestDocsInsertionsKeepParagraphsApart failed with \"docs/guide.md:1347-1347: inserted lines touch unchanged line 1346\" on one new line inside the `ork ai` command block"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

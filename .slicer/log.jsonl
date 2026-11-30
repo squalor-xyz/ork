@@ -8627,13 +8627,41 @@
 {"when": "2026-11-30T06:44:10Z", "item": "S714", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-11-30T06:44:11Z", "item": "S714", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-11-30T06:44:11Z", "item": "S714", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T06:55:43Z", "item": "S743", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-30T07:21:35Z", "item": "S743", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S743):", "by": "Jon Robbins"}
+{"when": "2026-11-30T07:21:35Z", "item": "S743", "action": "note", "from": "", "to": "", "note": "Added the `spec-draft` and `spec-draft-apply` CLI render fix", "by": "Jon Robbins"}
+{"when": "2026-11-30T07:21:36Z", "item": "S743", "action": "status", "from": "started", "to": "done", "note": "Added the `spec-draft` and `spec-draft-apply` CLI render fixtures (real `ork spec draft` printer, canned daemon replies), listed both for `internal/cli/specdraft.go` in the engine fixture table, the UI brief and both docs; full suite, vet, gofmt, slicer check and adj lint pass.", "by": "Jon Robbins"}
+{"when": "2026-11-30T06:55:43Z", "item": "S691", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-30T07:19:35Z", "item": "S691", "action": "note", "from": "", "to": "", "note": "AnswerRecord now refuses an open adj record whose key anothe", "by": "Jon Robbins"}
+{"when": "2026-11-30T07:19:36Z", "item": "S691", "action": "status", "from": "started", "to": "done", "note": "AnswerRecord now refuses an open adj record whose key another record already decided (error names the key and `#N`), before any `adj decide` call; free-key and keyless records decide as before; both new tests and the full suite pass.", "by": "Jon Robbins"}
 {"when": "2026-11-30T06:53:04Z", "item": "S749", "action": "add", "from": "", "to": "open", "note": "when no CLI fixture covers a changed output line, the brief should say so instead of listing unrelated fixtures for the changed file"}
 {"when": "2026-11-30T06:53:04Z", "item": "S749", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T06:53:26Z", "item": "S750", "action": "add", "from": "", "to": "open", "note": "When the check fails in a package the diff does not touch, show whether the same test passes on main so a flake is not sent back to the implementer as a fix round"}
 {"when": "2026-11-30T06:53:26Z", "item": "S750", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T07:10:01Z", "item": "S722", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-30T07:24:23Z", "item": "S722", "action": "note", "from": "", "to": "", "note": "ork ai feedback prints the embedded shared tool feedback ent", "by": "Jon Robbins"}
+{"when": "2026-11-30T07:24:24Z", "item": "S722", "action": "status", "from": "started", "to": "done", "note": "ork ai feedback prints the embedded shared tool feedback entry (ten fields, three kinds, key rule with an engine-checked example, report line) with no daemon; the guide and usage point to it; docs and changelog entry updated; the UI pass found nothing to change, and cli, docscheck and roles tests are green.", "by": "Jon Robbins"}
 {"when": "2026-11-30T07:02:56Z", "item": "S751", "action": "add", "from": "", "to": "open", "note": "Let implementers run slicer changelog add with backticks in the text, or say how to quote it"}
 {"when": "2026-11-30T07:02:57Z", "item": "S751", "action": "note", "from": "", "to": "", "note": "2026-11-30: implementer roles were denied 'slicer changelog ", "by": "Jon Robbins"}
 {"when": "2026-11-30T07:10:01Z", "item": "S714", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-11-30T07:10:09Z", "item": "S714", "action": "note", "from": "", "to": "", "note": "Evidence (implementer, 2026-11-30, ork show ork-20261130-013", "by": "Jon Robbins"}
 {"when": "2026-11-30T07:24:29Z", "item": "S714", "action": "note", "from": "", "to": "", "note": "The reviewer brief now says a cp into its temp dir must end ", "by": "Jon Robbins"}
 {"when": "2026-11-30T07:24:29Z", "item": "S714", "action": "status", "from": "started", "to": "done", "note": "The reviewer brief now says a cp into its temp dir must end with exactly the temp directory path (no trailing slash, sub-directory or file name) and may list several worktree files first; the grant is unchanged and pinned by new tests, and design.md and the changelog entry are updated.", "by": "Jon Robbins"}
+{"when": "2026-11-30T07:10:36Z", "item": "S752", "action": "add", "from": "", "to": "open", "note": "When the brief lists CLI render fixtures, name the new fixtures of the slice under review so the UI role does not have to read the diff to pick them"}
+{"when": "2026-11-30T07:10:36Z", "item": "S752", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T07:15:49Z", "item": "S753", "action": "add", "from": "", "to": "open", "note": "Let the docs blank-line check skip pure insertions into a fenced command list"}
+{"when": "2026-11-30T07:15:49Z", "item": "S753", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T07:19:30Z", "item": "S754", "action": "add", "from": "", "to": "open", "note": "allow go -C WORKTREE run ./cmd/ork for a Check line the slice lists, or drop such lines from the reviewer Check list"}
+{"when": "2026-11-30T07:19:30Z", "item": "S754", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T07:19:34Z", "item": "S755", "action": "add", "from": "", "to": "open", "note": "in the gate prompt, say that a gate whose only test runs are base-overlay runs must use Tests: relied on ork round results and not a Tests line with failures"}
+{"when": "2026-11-30T07:19:34Z", "item": "S755", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T07:25:30Z", "item": "S756", "action": "add", "from": "", "to": "open", "note": "Make the typed answers in the `spec-draft` render visible"}
+{"when": "2026-11-30T07:25:30Z", "item": "S756", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T07:25:31Z", "item": "S756", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-30T07:25:39Z", "item": "S723", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T07:25:39Z", "item": "S727", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T07:25:39Z", "item": "S751", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T07:25:42Z", "item": "S757", "action": "add", "from": "", "to": "open", "note": "Before sending a fix round for a failing test, rerun that test and show whether it also failed on the previous round's identical output; a repeated byte-identical failure with unchanged code should not count as a new fix round"}
+{"when": "2026-11-30T07:25:42Z", "item": "S757", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T07:25:57Z", "item": "S758", "action": "add", "from": "", "to": "open", "note": "Flaky TestParallelRoundsKeepSeparateActivity under load"}
+{"when": "2026-11-30T07:25:57Z", "item": "S758", "action": "note", "from": "", "to": "", "note": "2026-11-30: S741's implementer reported TestParallelRoundsKe", "by": "Jon Robbins"}

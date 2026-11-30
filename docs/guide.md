@@ -1094,9 +1094,12 @@ block of a question pause with its decision key, a shape pause with none, and th
 run that stops on a new question), `wait-lines` (several runs, one line each), `wait-stop`
 (the stage-end line, the timeout message and the nothing-active messages),
 `status-release-target` (`ork status` with runs that carry a release target and
-planned wave, and one run that has none) and `summary-release-target`
+planned wave, and one run that has none), `summary-release-target`
 (`ork status --summary` with `Next` rows that carry a release target and wave,
-a target only, or neither) (adj 629). A view of several commands puts a `$ ork ARGS` line, with the
+a target only, or neither), `spec-draft` (`ork spec draft` with a prompt for
+each section, with `--answer` notices, and without a terminal) and
+`spec-draft-apply` (`ork spec draft --apply`: applied, nothing to apply, a
+daemon refusal and the `--json` usage error) (adj 629; S743, adj 763). A view of several commands puts a `$ ork ARGS` line, with the
 arguments quoted for a shell, above each command's output. The files contain
 plain text as printed, without imposing a terminal width. Without `-renders`
 the render test writes nothing. The command writes straight into `renders/`;
@@ -1343,7 +1346,8 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork daemon status
     ork daemon run | stop [--force] | restart [--force] [--rebuild]
     ork doctor
-    ork ai instructions
+    ork ai instructions          print the guide for an agent
+    ork ai feedback              print the shared tool feedback entry
     ork ai skill [--output PATH | --install] [--force]
 
 *Proposed (S233):* `ork ai instructions` prints a short guide for an agent that
@@ -1358,6 +1362,14 @@ it, with nothing written, unless you add `--force`; a file that already holds
 the text is left alone. With `--json`, `ai instructions` prints `{"text": ...}`
 and a write prints `{"written": [PATH, ...]}`, plus `unchanged` when a file
 needed no write. Checking a skill into a project is the owner's call.
+
+*Proposed (S722; adj 767, 768):* `ork ai feedback` prints the one tool feedback
+entry that ork, slicer and adj share: its fields (tool, kind, proposal,
+evidence, source, project, item, run, date, key), its three kinds (`friction`,
+`feature`, `deterministic-check`; slicer's `bug` is `friction`), the key rule
+and the report line that roles end a report with. It needs no daemon, and
+`--json` prints `{"text": ...}`. slicer and adj adopt the entry in their own
+slices.
 
 *Proposed (S405; adj 462 for the ranges):* `ork tracking commit P` commits the tracking files that
 filing slices, spec answers and owner decisions leave uncommitted on the base
