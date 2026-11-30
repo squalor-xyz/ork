@@ -47,7 +47,9 @@ value but evidence. Put no secret in evidence. The line is advisory.
 
 ## Where it is filed
 
-- ork: files friction and deterministic-check entries from a report as slices in
-  the tool's registered project, and asks the owner about a feature entry.
+- ork: files friction and deterministic-check entries, from a role's report and
+  from ork feedback (outside a run), as slices in the tool's registered
+  project, and asks the owner about a feature entry. ork feedback needs --by
+  NAME, the source, and takes no default.
 - slicer (slicer s493) and adj (adjudicate S57): not built yet; each will take
   this entry in its own feedback command.

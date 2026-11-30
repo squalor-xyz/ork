@@ -1034,6 +1034,82 @@ func TestToolFeedbackRepeatInOneRunIsFiledOnce(t *testing.T) {
 	}
 }
 
+// ValidateToolFeedback refuses what the report line's shape refuses, and names
+// the field (S723, *proposed*; adj 768).
+func TestValidateToolFeedbackRefusesBadEntries(t *testing.T) {
+	good := ToolFeedback{Role: "owner", Tool: "slicer", Kind: "friction", Proposal: "Print the id", Evidence: "ran a | b twice"}
+	if err := ValidateToolFeedback(good); err != nil {
+		t.Fatalf("valid entry refused: %v", err)
+	}
+	for _, kind := range []string{"friction", "feature", "deterministic-check"} {
+		f := good
+		f.Kind = kind
+		if err := ValidateToolFeedback(f); err != nil {
+			t.Errorf("kind %s refused: %v", kind, err)
+		}
+	}
+	for name, tc := range map[string]struct {
+		edit  func(*ToolFeedback)
+		field string
+	}{
+		"blank tool":          {func(f *ToolFeedback) { f.Tool = "  " }, "tool"},
+		"blank proposal":      {func(f *ToolFeedback) { f.Proposal = "" }, "proposal"},
+		"blank evidence":      {func(f *ToolFeedback) { f.Evidence = " \t" }, "evidence"},
+		"pipe in tool":        {func(f *ToolFeedback) { f.Tool = "a|b" }, "tool"},
+		"pipe in proposal":    {func(f *ToolFeedback) { f.Proposal = "a | b" }, "proposal"},
+		"newline in tool":     {func(f *ToolFeedback) { f.Tool = "a\nb" }, "tool"},
+		"newline in proposal": {func(f *ToolFeedback) { f.Proposal = "a\nb" }, "proposal"},
+		"newline in evidence": {func(f *ToolFeedback) { f.Evidence = "a\nb" }, "evidence"},
+		"newline in kind":     {func(f *ToolFeedback) { f.Kind = "friction\n" }, "kind"},
+		"bug kind":            {func(f *ToolFeedback) { f.Kind = "bug" }, "kind"},
+		"blank kind":          {func(f *ToolFeedback) { f.Kind = "" }, "kind"},
+		"unknown kind":        {func(f *ToolFeedback) { f.Kind = "wish" }, "kind"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			f := good
+			tc.edit(&f)
+			err := ValidateToolFeedback(f)
+			if err == nil {
+				t.Fatalf("entry %+v accepted", f)
+			}
+			if !strings.Contains(err.Error(), tc.field) {
+				t.Errorf("error %q does not name %q", err, tc.field)
+			}
+		})
+	}
+}
+
+// A source with no run and no spec check is a session outside a run (S723,
+// *proposed*); the run and spec-check texts do not change.
+func TestToolFeedbackSourceWithoutARunOrSpecCheckNamesNoRun(t *testing.T) {
+	for name, tc := range map[string]struct {
+		src        ToolFeedbackSource
+		where, ctx string
+	}{
+		"no run":     {ToolFeedbackSource{}, "a session outside a run", "Source: outside a run"},
+		"a run":      {ToolFeedbackSource{RunID: "run-7"}, "ork run run-7", "Run: run-7"},
+		"spec check": {ToolFeedbackSource{SpecItems: []string{"S1", "S2"}}, "spec check of S1, S2", "Spec check: S1, S2"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if got := tc.src.where(); got != tc.where {
+				t.Errorf("where() = %q, want %q", got, tc.where)
+			}
+			if got := tc.src.contextLine(); got != tc.ctx {
+				t.Errorf("contextLine() = %q, want %q", got, tc.ctx)
+			}
+		})
+	}
+	own := registry.Project{Name: "ork", Path: "/p/ork"}
+	f := ToolFeedback{Role: "owner", Tool: "ork", Kind: "friction", Proposal: "P", Evidence: "E"}
+	t1 := FeedbackTarget{Project: own, Title: "P"}
+	if got := toolFeedbackWhy(t1, f, own, "", ToolFeedbackSource{}); !strings.Contains(got, "project ork, no item:") || strings.Contains(got, "item no item") {
+		t.Errorf("an outline outside a run does not say no item:\n%s", got)
+	}
+	if got := toolFeedbackWhy(t1, f, own, "", ToolFeedbackSource{RunID: "run-7"}); !strings.Contains(got, "item :") {
+		t.Errorf("a run's outline changed:\n%s", got)
+	}
+}
+
 // A check log is not a role report: a line in it that starts with "tool
 // feedback:" stays in the fix round's brief.
 func TestChecksFailedBriefKeepsTheLogsToolFeedbackLine(t *testing.T) {

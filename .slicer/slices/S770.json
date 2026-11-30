@@ -1,0 +1,39 @@
+{
+  "id": "S770",
+  "title": "give Check lines with -renders an absolute path in the slice, or resolve the path against the worktree, so the run leaves no internal/cli/.scratch directory",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261130-135710-7e83a633, project ork, item S756:\n\ngive Check lines with -renders an absolute path in the slice, or resolve the path against the worktree, so the run leaves no internal/cli/.scratch directory\n\nEvidence: the implementer report says that `-renders .scratch/s756-renders` wrote under internal/cli/.scratch/ and that the empty directories could not be removed"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

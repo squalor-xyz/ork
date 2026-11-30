@@ -8,12 +8,14 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"sync"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
+	"github.com/squalor-xyz/ork/internal/source"
 )
 
 // toolFeedbackFiling remembers the decided tool feedback records that the
@@ -60,6 +62,47 @@ func (d *Daemon) fileDecidedToolFeedback(ctx context.Context, p registry.Project
 			fmt.Fprintf(os.Stderr, "tool feedback %s adj #%d: %v\n", p.Name, rec.ID, err)
 		}
 	}
+}
+
+// feedbackFile files one tool feedback entry from outside a run through the
+// same steps as a role's (S723, *proposed*; adj 768, 771): key, dedupe by the
+// key, target routing, near-duplicate notes, and for a feature entry the adj
+// question. It writes no run record. Item is the entry's item, and Run only
+// names an ork run in the filed text.
+func (d *Daemon) feedbackFile(ctx context.Context, p FeedbackFileParams) (*FeedbackFileResult, error) {
+	f := runrec.ToolFeedback{Role: p.By, Tool: p.Tool, Kind: p.Kind, Proposal: p.Proposal, Evidence: p.Evidence}
+	if strings.TrimSpace(p.By) == "" {
+		return nil, badParams(fmt.Errorf("by is required"))
+	}
+	if err := engine.ValidateToolFeedback(f); err != nil {
+		return nil, badParams(err)
+	}
+	if err := rejectLeadingDash("item", p.Item); err != nil {
+		return nil, err
+	}
+	for _, field := range []struct{ name, value string }{{"by", p.By}, {"item", p.Item}, {"run", p.Run}} {
+		if strings.ContainsAny(field.value, "\r\n") {
+			return nil, badParams(fmt.Errorf("%s must be on one line", field.name))
+		}
+	}
+	proj, err := d.registered(p.Project)
+	if err != nil {
+		return nil, err
+	}
+	dir := d.toolFeedbackDir()
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return nil, err
+	}
+	deps := d.runDeps(proj)
+	w := runrec.Writer{Now: deps.Now, Sleep: deps.Sleep, Backoff: deps.Backoff}
+	res := engine.FileToolFeedback(ctx, deps, w, dir, proj, p.Item, engine.ToolFeedbackSource{RunID: p.Run}, []runrec.ToolFeedback{f})[0]
+	if res.Err != nil {
+		return nil, res.Err
+	}
+	target := engine.ToolFeedbackTarget(proj, p.Item, d.toolProject, f).Project
+	// The write is done; the refresh is only freshness.
+	_ = d.cache.Refresh(ctx, target, source.Items, source.Deps)
+	return &FeedbackFileResult{Key: res.Key, Project: target.Name, Filed: res.Filed, Existing: res.Existing, Asked: res.Asked, Near: res.Near}, nil
 }
 
 func (d *Daemon) fileToolFeedbackRecord(ctx context.Context, p registry.Project, rec adjcli.Record) error {

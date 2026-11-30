@@ -83,15 +83,41 @@ func ToolFeedbackTarget(own registry.Project, item string, lookup func(name stri
 	return t
 }
 
+// ValidateToolFeedback checks an entry that does not come from a report line
+// (S723, *proposed*; adj 768 feedback.entry-kinds). The tool, the proposal and
+// the evidence are non-blank and on one line, the tool and the proposal hold no
+// "|" (the evidence comes last in a report line, so it may), and the kind is
+// friction, feature or deterministic-check. Each error names the field.
+func ValidateToolFeedback(f ToolFeedback) error {
+	for _, field := range []struct{ name, value string }{{"tool", f.Tool}, {"proposal", f.Proposal}, {"evidence", f.Evidence}} {
+		if strings.TrimSpace(field.value) == "" {
+			return fmt.Errorf("%s must not be blank", field.name)
+		}
+		if strings.ContainsAny(field.value, "\r\n") {
+			return fmt.Errorf("%s must be on one line", field.name)
+		}
+		if field.name != "evidence" && strings.Contains(field.value, "|") {
+			return fmt.Errorf("%s must not contain %q", field.name, "|")
+		}
+	}
+	switch f.Kind {
+	case "friction", ToolFeedbackAskKind, "deterministic-check":
+		return nil
+	}
+	return fmt.Errorf("kind must be friction, feature or deterministic-check, not %q", f.Kind)
+}
+
 // ToolFeedbackResult is what filing one entry came to: its key, the filed
-// item's id (empty when nothing was filed), the adj record id of the question
-// asked about it (0 when none was) and the failure, if any.
+// item's id (empty when nothing was filed), whether the key already named it
+// (S723, *proposed*), the adj record id of the question asked about it (0 when
+// none was) and the failure, if any.
 type ToolFeedbackResult struct {
-	Key   string
-	Filed string
-	Asked int
-	Near  []string
-	Err   error
+	Key      string
+	Filed    string
+	Existing bool
+	Asked    int
+	Near     []string
+	Err      error
 }
 
 // ToolFeedbackAskKind is the kind that ork asks about in the target's adj
@@ -143,15 +169,25 @@ func toolFeedbackAskSpec(t FeedbackTarget, f ToolFeedback, own registry.Project,
 }
 
 // ToolFeedbackSource is where entries came from: a run (RunID) or a spec check
-// of SpecItems, which has no run (S389, *proposed*; adj 417).
+// of SpecItems, which has no run (S389, *proposed*; adj 417). With neither, it
+// is a session outside a run (S723, *proposed*).
 type ToolFeedbackSource struct {
 	RunID     string
 	SpecItems []string
 }
 
+// outsideRun says whether the source is a session that has no run and no spec
+// check.
+func (s ToolFeedbackSource) outsideRun() bool {
+	return s.RunID == "" && len(s.SpecItems) == 0
+}
+
 // where names the source in the text of a slice or a question.
 func (s ToolFeedbackSource) where() string {
-	if s.RunID == "" && len(s.SpecItems) > 0 {
+	if s.outsideRun() {
+		return "a session outside a run"
+	}
+	if s.RunID == "" {
 		return "spec check of " + strings.Join(s.SpecItems, ", ")
 	}
 	return "ork run " + s.RunID
@@ -159,7 +195,10 @@ func (s ToolFeedbackSource) where() string {
 
 // contextLine is the line of a question's context that names the source.
 func (s ToolFeedbackSource) contextLine() string {
-	if s.RunID == "" && len(s.SpecItems) > 0 {
+	if s.outsideRun() {
+		return "Source: outside a run"
+	}
+	if s.RunID == "" {
 		return "Spec check: " + strings.Join(s.SpecItems, ", ")
 	}
 	return "Run: " + s.RunID
@@ -233,8 +272,12 @@ func FileDecidedToolFeedback(ctx context.Context, d Deps, w runrec.Writer, dir s
 // run, the project, the item and the evidence, so that the slice reads on its
 // own in a project that has no link to the run.
 func toolFeedbackWhy(t FeedbackTarget, f ToolFeedback, own registry.Project, item string, src ToolFeedbackSource) string {
-	return fmt.Sprintf("## %s\n\n### Why\n\nThe %s reported this as tool feedback (%s) on %s in %s, project %s, item %s:\n\n%s\n\nEvidence: %s\n",
-		t.Title, f.Role, f.Kind, f.Tool, src.where(), own.Name, item, f.Proposal, f.Evidence)
+	itemText := "item " + item
+	if src.outsideRun() && item == "" {
+		itemText = "no item" // S723, *proposed*
+	}
+	return fmt.Sprintf("## %s\n\n### Why\n\nThe %s reported this as tool feedback (%s) on %s in %s, project %s, %s:\n\n%s\n\nEvidence: %s\n",
+		t.Title, f.Role, f.Kind, f.Tool, src.where(), own.Name, itemText, f.Proposal, f.Evidence)
 }
 
 // FileToolFeedback files each entry of a safe kind as an unscored slice and
@@ -278,7 +321,7 @@ func FileToolFeedback(ctx context.Context, d Deps, w runrec.Writer, dir string, 
 				continue
 			}
 		}
-		out[i].Filed = added.ID
+		out[i].Filed, out[i].Existing = added.ID, added.Existing
 		if !added.Existing {
 			items, err := d.Slicer.List(ctx, t.Project.Path)
 			if err != nil {

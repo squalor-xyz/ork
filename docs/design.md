@@ -148,7 +148,8 @@ ork (TUI)  ork status --json (CLI)
   | `item.park` (proposed wire, S67) | `{"project","item"}` | `{"item"}`; slicer park at the registered root, then refresh Items and Deps; an unfinished run on the item is `refused`, naming the run; *proposed (S396):* an unfinished run found after the write undoes the park with slicer unpark, then Items and Deps are refreshed and the call is still `refused`, naming the run; a failed unpark is `internal` and says the item is parked although the run is unfinished; an item id that starts with `-` is `bad_params` |
   | `item.unpark` (proposed wire, S67) | `{"project","item"}` | `{"item"}`; slicer unpark at the registered root, then refresh Items and Deps; runs do not block unpark; an item id that starts with `-` is `bad_params` |
   | `item.move` (proposed wire, S67) | `{"project","item","other","position"}` | `{"item","changed"}`; position is `before` or `after`; compare the item's index in slicer list before and after the write, then refresh Items and Deps; blank fields or an invalid position are `bad_params`; an item or other id that starts with `-` is `bad_params`; slicer errors keep code and message |
-  | `item.note` (proposed wire, S171) | `{"project","item","text"}` | `{"item"}`; slicer note at the registered project root, then refresh Items; a failed refresh after the write is not an error; blank item or text is `bad_params`; an item id that starts with `-` is `bad_params`; slicer errors keep their code |
+  | `item.note` (proposed wire, S171) | `{"project","item","text"}` | `{"item"}`; slicer note at the registered project root, then refresh Items; a failed refresh after the write is not an error; blank item or text is `bad_params`; an item id that starts with `-` is `bad_params`; slicer errors keep their code and message |
+  | `feedback.file` (proposed wire, S723) | `{"project","tool","kind","proposal","evidence","by","item","run"}` (item and run optional) | `{"key","project","filed","existing","asked","near"}`; files one tool feedback entry from outside a run through `engine.FileToolFeedback` (key, dedupe by `slicer add --key`, target routing, near-duplicate notes; a `feature` entry is asked in adj); `project` is where it was filed or asked; a refresh of the target's Items and Deps follows and a failed refresh is not an error; a blank or bad field, a kind other than the three, a blank `by` or an item that starts with `-` is `bad_params`; an unknown project is `not_found`; slicer errors keep their code; writes no run record |
   | `item.show` (proposed wire) | `{"project","id"}` | `{"detail"}`; slicer show for the registered project; an id that starts with `-` is `bad_params` |
   | `wave.start` (`run.launch-wire`; proposed shape) | `{"items":[RunParams...]}`; each item has `project`, `item`, `well_specified`, `split`, optional `lineup`, `budgets`, `expected` and, from S265 (*proposed*, adj 191), `allow_no_check` as in `run.start` | `{"wave","items":[{"item","run"?,"error"?}]}`; one wave id, one project, admission errors kept per item; a project with no check command refuses the whole wave with `refused`, before any member is admitted, unless every item has `allow_no_check`; *proposed (S215):* an optional `"name"` starts a saved wave: the project must have a wave of that name (else `not_found`) and every item must be one of its members (else `bad_params`), both checked before any read of slicer or admission; the name is stamped on each run record as `wave_name` and returned as `"name"`, and the wave id is still a fresh one |
   | `wave.define` (proposed wire, S215) | `{"project","name","items":[ID...],"replace"?}` | the saved wave `{"project","name","items","created_at","updated_at"}`; the project must be registered (`not_found`, with the registry guide text); the name and items follow the rules in docs/state.md (`bad_params`) and every item must be listed by `slicer list --all` (`bad_params` names the unknown one); a name the project already has is `duplicate_name` unless `replace` is true; written to `waves.json` under a lock of its own |
@@ -1803,6 +1804,16 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   line), from text embedded in the binary and with no daemon. The other docs
   and the other tools refer to that command and do not copy its text. The line
   form above does not change.
+
+  *Proposed (S723; adj 768, 771):* an owner or an orchestrator files an entry
+  outside a run with `ork feedback` (`feedback.file`). The daemon runs the same
+  `engine.FileToolFeedback` as for a role: the key, the dedupe, the target, the
+  near-duplicate notes and the adj question for a `feature` entry are the ones
+  described below. The entry's source (`Role`) is `--by NAME`, which is required
+  and has no default (adj 771 `feedback.source`). The source is "a session
+  outside a run" and no run record is written; `--item` is the entry's item and
+  `--run` only names an ork run in the filed text. Dedupe outside a run comes from
+  slicer: `slicer add --key` returns the item that the key already names.
 
   *Proposed* (S387, owner decisions of 2026-11-17: adj 410 `feedback.auto-file`,
   411 `feedback.safe-kinds`, 412 `feedback.target`, 413 `feedback.when`, 414
@@ -4368,6 +4379,18 @@ ID and a retry promotes that same item. Success refreshes Items and Deps.
 Text output is `filed ID` or `ID is already filed`; JSON is
 `{"id":"ID","existing":false}` (true on an already filed request).
 Filing is in v1.0 (`scope.v1-ork-edits`, owner decision 2026-10-29).
+
+*Proposed (S723):* `ork feedback PROJECT --tool T --kind K --proposal TEXT
+--evidence TEXT --by NAME [--item ID] [--run RUN] [--json]` calls
+`feedback.file`. It exits 2 before dialing the daemon when PROJECT is not
+exactly one argument, when a flag but `--item` and `--run` is missing, when the
+kind is not `friction`, `feature` or `deterministic-check` (`bug` included), or
+when a field holds a newline or, for the tool and the proposal, a `|`. Text
+output is `filed ID in PROJECT`, `ID in PROJECT is already filed` for an item
+the key already names, or `asked adj #N in PROJECT` for a `feature` entry, then
+`possible duplicate of ID, ...` when near items were found. PROJECT in that text
+is where the entry went: the tool's registered project, else the one named.
+`--json` prints the result object.
 
 `ork note PROJECT ITEM [--] TEXT [--json]` calls `item.note` (S171).
 Quote TEXT as one argument. Text after ITEM is literal even when it starts
