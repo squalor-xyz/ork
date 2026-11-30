@@ -211,7 +211,8 @@ func TestDefaultImplementerAllowlistIsExactlyTheDecidedOne(t *testing.T) {
 		"Read", "Grep", "Glob", "Edit", "Write",
 		"Bash(slicer *)", "Bash(git status*)", "Bash(git diff*)", "Bash(git log*)",
 		"Bash(git ls-files*)", "Bash(git mv*)", "Bash(git rm *)", "Bash(rm *)",
-		"Bash(go -C * test*)", "Bash(go -C * vet*)", "Bash(go test*)", "Bash(go vet*)", "Bash(gofmt *)",
+		"Bash(go -C * test*)", "Bash(go -C * vet*)", "Bash(go test*)", "Bash(go vet*)",
+		"Bash(go doc*)", "Bash(go -C * doc*)", "Bash(gofmt *)",
 		"Bash(git -C * status*)", "Bash(git -C * diff*)", "Bash(git -C * log*)",
 		"Bash(git -C * ls-files*)", "Bash(git -C * mv*)", "Bash(git -C * rm *)",
 		"Bash(adj check*)", "Bash(adj lint*)", "Bash(adj show*)", "Bash(adj inbox*)",
@@ -872,6 +873,79 @@ func TestImplementerGoCEntriesRefuseWritesEndingInTestOrVet(t *testing.T) {
 	for _, entry := range pinned {
 		if strings.HasPrefix(entry, "Bash(go -C *") {
 			t.Errorf("unpinned entry %s", entry)
+		}
+	}
+}
+
+func TestImplementerPresetGoAllowsGoDoc(t *testing.T) {
+	goList, err := ImplementerPreset("go", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range []string{"Bash(go doc*)", "Bash(go -C * doc*)"} {
+		if !slices.Contains(goList, entry) {
+			t.Errorf("go preset missing %s", entry)
+		}
+	}
+	pyList, err := ImplementerPreset("python", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, entry := range pyList {
+		if strings.HasPrefix(entry, "Bash(go") {
+			t.Errorf("python preset holds %s", entry)
+		}
+	}
+}
+
+func TestImplementerGoCEntriesRefuseWritesEndingInDoc(t *testing.T) {
+	list, err := ImplementerPreset("go", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pinned := PinGitC(list, "/w")
+	for _, entry := range pinned {
+		if strings.HasPrefix(entry, "Bash(go -C *") {
+			t.Errorf("unpinned entry %s", entry)
+		}
+	}
+	for _, command := range []string{"go -C /w doc ./internal/clitest Route", "go doc ./internal/clitest Route"} {
+		if len(matchingEntries(pinned, command)) == 0 {
+			t.Errorf("no entry matches %q", command)
+		}
+	}
+	for _, command := range append(goWritesEndingIn("doc"), "go -C /other doc ./x", "go -C /w/sub doc ./x") {
+		if got := matchingEntries(pinned, command); len(got) != 0 {
+			t.Errorf("entries %q match %q", got, command)
+		}
+	}
+}
+
+func TestRolePermissionPinsTheImplementersGoDocEntry(t *testing.T) {
+	e := &Engine{proj: registry.Project{CheckCommand: "go test ./..."}}
+	got, err := e.rolePermission(runrec.Record{Worktree: "/w"}, RoleImplementer)
+	if err != nil || got.ReadOnly {
+		t.Fatalf("%+v, %v", got, err)
+	}
+	for _, entry := range []string{"Bash(go -C /w doc*)", "Bash(go doc*)"} {
+		if !slices.Contains(got.Allow, entry) {
+			t.Errorf("missing %s in %q", entry, got.Allow)
+		}
+	}
+	if slices.Contains(got.Allow, "Bash(go -C * doc*)") {
+		t.Errorf("unpinned doc entry in %q", got.Allow)
+	}
+	// A worktree that cannot be pinned drops the go -C entry and keeps go doc.
+	got, err = e.rolePermission(runrec.Record{Worktree: ""}, RoleImplementer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Contains(got.Allow, "Bash(go doc*)") {
+		t.Errorf("unpinned worktree dropped Bash(go doc*): %q", got.Allow)
+	}
+	for _, entry := range got.Allow {
+		if strings.HasPrefix(entry, "Bash(go -C ") && strings.Contains(entry, " doc*") {
+			t.Errorf("unpinned worktree kept %s", entry)
 		}
 	}
 }

@@ -40562,7 +40562,7 @@
       "id": "S761",
       "title": "allow go -C WORKTREE doc for the implementer, as S527 did for reviewers",
       "short_title": "allow go -C WORKTREE doc for the implementer, as S527 did for reviewers",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -40572,6 +40572,20 @@
           "text": "**2026-11-30** — 2026-11-30: S723's implementer (claude sonnet high, run ork-20261130-075017-5cc0cc98, round 1) exited error on a permission denial of `go -C .worktrees/S723 doc ./internal/clitest Route`; the run stopped and needed a retry. S527 added go doc for read-only reviewer roles only. Proposed: give the implementer the same go -C WORKTREE doc entry, pinned to its worktree. Filed under Jon's standing ask to file tool feedback.",
           "created_at": "2026-11-30T13:45:05Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "8ef46b0d-722a-4e76-8826-1d46b95254ac",
+          "kind": "",
+          "text": "**2026-11-30** — The go implementer preset and the built-in default allowlist now allow `go doc*` and `go -C * doc*` (pinned to the worktree at launch, so no go -C write form ending in doc matches); four tests, design.md and a changelog entry cover it, and the full suite is green.",
+          "created_at": "2026-11-30T15:04:31Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -40598,7 +40612,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -8774,3 +8774,8 @@
 {"when": "2026-11-30T14:20:54Z", "item": "S760", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-11-30T14:20:54Z", "item": "S760", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-11-30T14:20:54Z", "item": "S760", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T14:48:35Z", "item": "S761", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-30T14:49:35Z", "item": "S761", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T14:53:48Z", "item": "S761", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T15:04:31Z", "item": "S761", "action": "note", "from": "", "to": "", "note": "The go implementer preset and the built-in default allowlist", "by": "Jon Robbins"}
+{"when": "2026-11-30T15:04:31Z", "item": "S761", "action": "status", "from": "started", "to": "done", "note": "The go implementer preset and the built-in default allowlist now allow `go doc*` and `go -C * doc*` (pinned to the worktree at launch, so no go -C write form ending in doc matches); four tests, design.md and a changelog entry cover it, and the full suite is green.", "by": "Jon Robbins"}

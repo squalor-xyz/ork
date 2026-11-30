@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-772 items · — 44 · done 539 · retired 189
+772 items · — 43 · done 540 · retired 189
 
 ## v1.3
 
@@ -520,7 +520,7 @@ v1.2
 | 463 | [S758](slices/S758.md) | Flaky TestParallelRoundsKeepSeparateActivity under load | S | - |  |  | done |
 | 464 | [S759](slices/S759.md) | include gofmt -l . in the ork round check so formatting failures surface before review |  | - |  | discovered from S751 | — |
 | 465 | [S760](slices/S760.md) | allow gofmt -d on worktree files for read-only roles |  | - |  | discovered from S751 | — |
-| 466 | [S761](slices/S761.md) | allow go -C WORKTREE doc for the implementer, as S527 did for reviewers | S | 1 |  |  | — |
+| 466 | [S761](slices/S761.md) | allow go -C WORKTREE doc for the implementer, as S527 did for reviewers | S | 1 |  |  | done |
 | 467 | [S762](slices/S762.md) | add gofmt -l . to the ork round check so a formatting failure shows up before review |  | - |  | discovered from S751 | — |
 | 468 | [S763](slices/S763.md) | Tell the implementer which tests belong to a slice that has no failing test names for its recording sites |  | - |  | discovered from S727 | — |
 | 469 | [S764](slices/S764.md) | Show each friction draft's adj state in `ork stats --friction`. |  | 2 |  | discovered from S727 | — |

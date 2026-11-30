@@ -3412,10 +3412,13 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   diff*)`, `Bash(git log*)` and `Bash(<check command>*)`
   (`launch.default-allowlist`, adj 75). The default also includes
   `Bash(go -C * test*)`, `Bash(go -C * vet*)`, `Bash(go test*)`,
-  `Bash(go vet*)`, `Bash(gofmt *)`, `Bash(git -C * status*)`,
+  `Bash(go vet*)`, `Bash(go doc*)`, `Bash(go -C * doc*)`, `Bash(gofmt *)`,
+  `Bash(git -C * status*)`,
   `Bash(git -C * diff*)`, `Bash(git -C * log*)`, `Bash(adj check*)`,
   `Bash(adj lint*)`, `Bash(adj show*)` and `Bash(adj inbox*)`
-  (`engine.default-allowlist`, adj 94). Both presets and the built-in default
+  (`engine.default-allowlist`, adj 94; the two go doc entries are S761, adj
+  634, so an implementer can read a Go doc comment, and the `go -C * doc*`
+  entry is pinned to the worktree at launch like the other go -C entries). Both presets and the built-in default
   also include `Bash(git ls-files*)`, `Bash(git -C * ls-files*)`,
   `Bash(git mv*)`, `Bash(git -C * mv*)`, `Bash(git rm *)`,
   `Bash(git -C * rm *)` and `Bash(rm *)` (adj 478).
@@ -3465,8 +3468,9 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   fingerprint, project check, review and gate as limits.
   *Proposed* (S265): the built-in default is the `go` preset, and `python`
   is the second one. Both start from the same base, today's default without its
-  five Go entries (`Bash(go -C * test*)`, `Bash(go -C * vet*)`,
-  `Bash(go test*)`, `Bash(go vet*)`, `Bash(gofmt *)`); `go` adds them back
+  seven Go entries (`Bash(go -C * test*)`, `Bash(go -C * vet*)`,
+  `Bash(go test*)`, `Bash(go vet*)`, `Bash(go doc*)`, `Bash(go -C * doc*)`,
+  `Bash(gofmt *)`); `go` adds them back
   and `python` adds `Bash(python3 -m unittest*)`; each ends with
   `Bash(<check command>*)` when the command is set. `ork projects set --preset`
   writes the expanded list into the registry as plain patterns.
