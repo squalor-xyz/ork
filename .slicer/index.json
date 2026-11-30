@@ -38836,7 +38836,7 @@
       "id": "S722",
       "title": "One feedback entry format shared by ork, slicer and adj",
       "short_title": "One feedback entry format shared by ork, slicer and adj",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -38867,6 +38867,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "6d329ce1-65c1-40d0-b27b-567d35d4ce64",
+          "kind": "",
+          "text": "**2026-11-30** — ork ai feedback prints the embedded shared tool feedback entry (ten fields, three kinds, key rule with an engine-checked example, report line) with no daemon; the guide and usage point to it; docs and changelog entry updated; the UI pass found nothing to change, and cli, docscheck and roles tests are green.",
+          "created_at": "2026-11-30T07:24:23Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -38886,7 +38900,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

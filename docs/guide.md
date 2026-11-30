@@ -1343,7 +1343,8 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork daemon status
     ork daemon run | stop [--force] | restart [--force] [--rebuild]
     ork doctor
-    ork ai instructions
+    ork ai instructions          print the guide for an agent
+    ork ai feedback              print the shared tool feedback entry
     ork ai skill [--output PATH | --install] [--force]
 
 *Proposed (S233):* `ork ai instructions` prints a short guide for an agent that
@@ -1358,6 +1359,14 @@ it, with nothing written, unless you add `--force`; a file that already holds
 the text is left alone. With `--json`, `ai instructions` prints `{"text": ...}`
 and a write prints `{"written": [PATH, ...]}`, plus `unchanged` when a file
 needed no write. Checking a skill into a project is the owner's call.
+
+*Proposed (S722; adj 767, 768):* `ork ai feedback` prints the one tool feedback
+entry that ork, slicer and adj share: its fields (tool, kind, proposal,
+evidence, source, project, item, run, date, key), its three kinds (`friction`,
+`feature`, `deterministic-check`; slicer's `bug` is `friction`), the key rule
+and the report line that roles end a report with. It needs no daemon, and
+`--json` prints `{"text": ...}`. slicer and adj adopt the entry in their own
+slices.
 
 *Proposed (S405; adj 462 for the ranges):* `ork tracking commit P` commits the tracking files that
 filing slices, spec answers and owner decisions leave uncommitted on the base

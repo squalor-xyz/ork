@@ -74,7 +74,11 @@ Two things keep them in line
    through slicer, without a confirmation (adj 410 `feedback.auto-file`, 411
    `feedback.safe-kinds`, 412 `feedback.target`, 413 `feedback.when`, 414
    `feedback.dedupe`). The slice record stays slicer's; a `feature` entry is
-   only kept.
+   only kept. *Proposed* (S722; adj 767, 768): ork also prints the shared
+   entry definition, with `ork ai feedback`. That text defines the entry for
+   ork, slicer and adj and does not change the contract. slicer's and adj's
+   adoption of it are their own slices (slicer s493, adjudicate S57), not
+   ork's.
 
 Where ork's model differs from the contract, because there is no
 orchestrator agent and ork plays both the outer session and the

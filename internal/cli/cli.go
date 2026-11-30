@@ -333,6 +333,8 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               none of them
   ork ai instructions         print the guide for an agent that drives ork
                               (proposed, S233); needs no daemon
+  ork ai feedback             print the shared tool feedback entry (proposed,
+                              S722); needs no daemon
   ork ai skill [--output PATH | --install] [--force]
                               print the ork SKILL.md built from that guide;
                               --output writes one file; --install writes

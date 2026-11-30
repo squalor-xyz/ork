@@ -8628,3 +8628,6 @@
 {"when": "2026-11-30T06:53:04Z", "item": "S749", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T06:53:26Z", "item": "S750", "action": "add", "from": "", "to": "open", "note": "When the check fails in a package the diff does not touch, show whether the same test passes on main so a flake is not sent back to the implementer as a fix round"}
 {"when": "2026-11-30T06:53:26Z", "item": "S750", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T07:10:01Z", "item": "S722", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-30T07:24:23Z", "item": "S722", "action": "note", "from": "", "to": "", "note": "ork ai feedback prints the embedded shared tool feedback ent", "by": "Jon Robbins"}
+{"when": "2026-11-30T07:24:24Z", "item": "S722", "action": "status", "from": "started", "to": "done", "note": "ork ai feedback prints the embedded shared tool feedback entry (ten fields, three kinds, key rule with an engine-checked example, report line) with no daemon; the guide and usage point to it; docs and changelog entry updated; the UI pass found nothing to change, and cli, docscheck and roles tests are green.", "by": "Jon Robbins"}

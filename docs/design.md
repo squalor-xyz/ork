@@ -1791,6 +1791,13 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   them. A spec check has no run, so it keeps none (see **Spec check** below).
   The TUI does not show them; `ork show` does (see **In `ork show`** below).
 
+  *Proposed* (S722; adj 767 `feedback.entry-home`, adj 768
+  `feedback.entry-kinds`): `ork ai feedback` prints the one entry that ork,
+  slicer and adj share (fields, the three kinds, the key rule and this report
+  line), from text embedded in the binary and with no daemon. The other docs
+  and the other tools refer to that command and do not copy its text. The line
+  form above does not change.
+
   *Proposed* (S387, owner decisions of 2026-11-17: adj 410 `feedback.auto-file`,
   411 `feedback.safe-kinds`, 412 `feedback.target`, 413 `feedback.when`, 414
   `feedback.dedupe`): ork files the entries of a report as it routes the
