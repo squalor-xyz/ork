@@ -67,6 +67,9 @@ func (f landingFetcher) Fetch(ctx context.Context, p registry.Project, part sour
 		if records, ok := v.([]adjcli.Record); ok {
 			f.d.fileDecidedToolFeedback(ctx, p, records)
 		}
+		// An entry of slicer's feedback log that adj does not hold is asked
+		// once (S726, *proposed*; adj 778, 780).
+		f.d.askSlicerFeedbackLog(ctx, p)
 	}
 	return v, err
 }

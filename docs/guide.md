@@ -1083,7 +1083,11 @@ renders directory in place of DIR:
 It writes `status.txt`, `status-summary.txt`, `status-summary-long.txt`,
 `show.txt` and `help.txt` from the CLI test fixtures to that directory,
 without changing the tree. The test creates the directory, with its parents,
-when it is missing. Add `-render-fixture NAME[,NAME...]` to
+when it is missing. A relative `-renders` path is resolved against the module
+root (the worktree, the nearest parent directory with a `go.mod`), not the
+package directory `go test` runs in, so `-renders .scratch/NAME` writes into
+the ignored `.scratch/NAME` at the worktree root; an absolute path is used as
+given (S770). Add `-render-fixture NAME[,NAME...]` to
 write only `NAME.txt` for each name. The names are the five above (without
 `.txt`) and `projects-set`, `projects-set-refusals`, `wave-start`,
 `status-queued-held`, `status-engine`, `summary-real`, `projects-setup`,
@@ -1146,7 +1150,9 @@ not defaults and are written only when named. Add `-render-size WxH[,WxH...]` to
 for each size. Add `-render-print` (and `-v`, so go test shows it) to print each
 file's text to stdout under a `## NAME-SIZE` header, with or without
 `-renders`. No file is written without `-renders`. When the `-renders`
-directory is missing, the test creates it, with its parents. A slice that changes a TUI
+directory is missing, the test creates it, with its parents. A relative
+`-renders` path is resolved against the module root (the worktree), not the
+package directory, and an absolute path is used as given (S770). A slice that changes a TUI
 view adds its fixture in `internal/tui/render_views_test.go`; a view with no
 fixture is reported, not rendered.
 
@@ -1397,6 +1403,15 @@ evidence, source, project, item, run, date, key), its three kinds (`friction`,
 and the report line that roles end a report with. It needs no daemon, and
 `--json` prints `{"text": ...}`. slicer and adj adopt the entry in their own
 slices.
+
+*Proposed (S726; adj 778, 779, 780):* ork also reads the feedback log of the
+registered project named `slicer` (through `slicer feedback --json`, never the
+log file) and asks, in that project's adj, to file or drop each entry that adj
+does not hold yet. The question is the one a role's `feature` entry gets, so it
+shows under Needs you in `ork status` and under Open in the TUI. Answering
+`file` files a slice as before; `drop` is kept in adj, so the entry is not asked
+again. The daemon reads the log when it reads the project's decided records, at
+most every five minutes.
 
 *Proposed (S723; adj 768, 771):* `ork feedback P --tool T --kind K --proposal
 TEXT --evidence TEXT --by NAME` files that entry from outside a run, for an

@@ -80,7 +80,12 @@ Two things keep them in line
    adoption of it are their own slices (slicer s493, adjudicate S57), not
    ork's. *Proposed* (S723; adj 771): ork also files an owner's or an
    orchestrator's entry from `ork feedback` through the same pipeline as a
-   role's, so the filing rules above apply to it as well.
+   role's, so the filing rules above apply to it as well. *Proposed* (S726;
+   adj 778, 779, 780): ork also reads slicer's feedback log through
+   `slicer feedback --json` and asks the owner, in an adj question, to file
+   or drop each entry that adj does not hold yet. ork does not write the log
+   and does not read its file. slicer's adoption of the shared entry (slicer
+   s493) stays its own slice.
 
 Where ork's model differs from the contract, because there is no
 orchestrator agent and ork plays both the outer session and the
