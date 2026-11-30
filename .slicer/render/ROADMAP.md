@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-704 items · — 35 · done 490 · retired 179
+704 items · — 34 · done 491 · retired 179
 
 ## v1.3
 
@@ -437,7 +437,7 @@ v1.2
 | 380 | [S675](slices/S675.md) | list ownerMarks-style test helpers the slice adds in Base overlays so a probe can reuse them without reading the diff |  | - |  | discovered from S322 | done |
 | 381 | [S676](slices/S676.md) | let the pane-last-check render fixture take a long-command variant so the clip behaviour shows at 80x24 |  | - |  | discovered from S325 | — |
 | 382 | [S677](slices/S677.md) | say in the reviewer brief that git grep is denied and the Grep tool is the way to search |  | - |  | duplicate of S650; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all) · discovered from S192 | retired |
-| 383 | [S678](slices/S678.md) | When a slice's Files list an internal/cli output path, have the brief name the CLI render fixtures that show the changed lines, or flag that none exist |  | - |  | discovered from S192 | — |
+| 383 | [S678](slices/S678.md) | When a slice's Files list an internal/cli output path, have the brief name the CLI render fixtures that show the changed lines, or flag that none exist |  | - |  | discovered from S192 | done |
 | 384 | [S679](slices/S679.md) | Mask vendor_env in the `snapshot` wire result too |  | 1 |  | discovered from S192 | done |
 | 385 | [S680](slices/S680.md) | The read-only refusal still says "the registry gives it an allowlist" for an `--allow` call. |  | 1 |  | discovered from S192 | — |
 | 386 | [S681](slices/S681.md) | Add CLI render fixtures for the `(no keys)` label and the `permissions.ROLE:` refusal. |  | 1 |  | discovered from S192 | — |

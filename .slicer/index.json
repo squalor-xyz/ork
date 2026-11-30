@@ -36686,10 +36686,25 @@
       "id": "S678",
       "title": "When a slice's Files list an internal/cli output path, have the brief name the CLI render fixtures that show the changed lines, or flag that none exist",
       "short_title": "When a slice's Files list an internal/cli output path, have the brief name the CLI render fixtures that show the changed lines, or flag that none exist",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "62f44505-d04f-41db-a44e-c8cf4ba33458",
+          "kind": "",
+          "text": "**2026-11-30** — The UI pass brief now has a \"CLI render fixtures for the changed output\" section that lists, for each Files-listed non-test internal/cli source file, the CLI render fixtures that print it (from a declared 22-fixture table kept in step by a test) or says none does; the full suite, vet, gofmt, slicer check and adj lint are green.",
+          "created_at": "2026-11-30T00:24:41Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -36707,7 +36722,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
