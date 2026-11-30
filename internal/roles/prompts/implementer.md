@@ -165,6 +165,13 @@ line with the verified outcome, which becomes the closing note. A plain run need
 it, and ork refuses a report without it. A split run, a sliver, a relay v12 run
 and the report of a finish step do not need it.
 
+When the slice records a timed event (a span that opens and closes, such as a wait,
+hold or timeout), write one line for each event, anywhere in the report:
+`Timed event: NAME | opens: FUNCTION PATH:LINE | closes: FUNCTION PATH:LINE`.
+FUNCTION is the function whose body starts the event (opens) or stops it (closes),
+not a caller further up. Write no line when the slice records no timed event. Use no
+`|` inside a value. ork lists these lines for the reviewer.
+
 When you finish, write your final report to {{report_path}} and exit. If you cannot
 write that file, put the whole report in your final message instead. Keep it
 concise, as Markdown, with these parts in order:

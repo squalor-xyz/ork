@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/roles/prompts/implementer.md`\n- `internal/roles/prompts/reviewer.md`\n- `internal/roles/roles_test.go`\n- `internal/engine/timedevents.go` (new)\n- `internal/engine/timedevents_test.go` (new)\n- `internal/engine/round.go:667-694`\n- `docs/design.md:2701`\n- `landed-changed/S769.md` (new)"
+      "body": "- `internal/roles/prompts/implementer.md`\n- `internal/roles/prompts/reviewer.md`\n- `internal/roles/roles_test.go`\n- `internal/engine/timedevents.go` (new)\n- `internal/engine/timedevents_test.go` (new)\n- `internal/engine/round.go:667-697`\n- `docs/design.md:2712`\n- `landed-changed/S769.md` (new)"
     },
     {
       "heading": "Failing tests",

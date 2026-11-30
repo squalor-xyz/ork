@@ -8980,6 +8980,10 @@
 {"when": "2026-11-30T22:59:31Z", "item": "S785", "action": "add", "from": "", "to": "open", "note": "Add a render fixture for the rebuild status line"}
 {"when": "2026-11-30T22:59:32Z", "item": "S785", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T22:59:32Z", "item": "S785", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-30T23:08:38Z", "item": "S769", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-30T23:10:36Z", "item": "S769", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T23:30:46Z", "item": "S769", "action": "note", "from": "", "to": "", "note": "The reviewer brief gets a Timed events section built from th", "by": "Jon Robbins"}
+{"when": "2026-11-30T23:30:47Z", "item": "S769", "action": "status", "from": "started", "to": "done", "note": "The reviewer brief gets a Timed events section built from the implementer's Timed event lines (function where each event opens and closes, listed unparsed lines, advisory), with matching implementer and reviewer prompt text, design.md bullet and changelog entry.", "by": "Jon Robbins"}
 {"when": "2026-11-30T23:11:26Z", "item": "S775", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-11-30T23:11:26Z", "item": "S775", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-11-30T23:11:26Z", "item": "S775", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
@@ -8990,6 +8994,9 @@
 {"when": "2026-11-30T23:11:27Z", "item": "S782", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-11-30T23:11:28Z", "item": "S782", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-11-30T23:11:28Z", "item": "S782", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T23:12:05Z", "item": "S775", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-30T23:30:16Z", "item": "S775", "action": "note", "from": "", "to": "", "note": "The guard note on a marked `Test` line in Base overlays now ", "by": "Jon Robbins"}
+{"when": "2026-11-30T23:30:16Z", "item": "S775", "action": "status", "from": "started", "to": "done", "note": "The guard note on a marked `Test` line in Base overlays now ends \"it guards against over-skipping or asserts that something does not happen, so green with the file reverted is expected.\"; design.md and the changelog entry match, and the full suite, vet, gofmt and slicer check pass.", "by": "Jon Robbins"}
 {"when": "2026-11-30T23:26:51Z", "item": "S784", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-11-30T23:26:51Z", "item": "S784", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-11-30T23:26:51Z", "item": "S784", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
@@ -9008,3 +9015,11 @@
 {"when": "2026-11-30T23:27:39Z", "item": "S785", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-11-30T23:47:08Z", "item": "S785", "action": "note", "from": "", "to": "", "note": "Added the TUI render fixtures rebuild-building and rebuild-d", "by": "Jon Robbins"}
 {"when": "2026-11-30T23:47:09Z", "item": "S785", "action": "status", "from": "started", "to": "done", "note": "Added the TUI render fixtures rebuild-building and rebuild-draining and the CLI render fixture status-rebuild-building for the daemon rebuild status line, with engine table, UI brief, docs and changelog entries; full suite, vet, gofmt, slicer check green.", "by": "Jon Robbins"}
+{"when": "2026-11-30T23:28:27Z", "item": "S786", "action": "add", "from": "", "to": "open", "note": "spec check: do not hold a Check line whose -renders path the render test creates"}
+{"when": "2026-11-30T23:28:27Z", "item": "S786", "action": "note", "from": "", "to": "", "note": "2026-11-30: the spec check held S784 on its Check line go -C", "by": "Jon Robbins"}
+{"when": "2026-11-30T23:28:27Z", "item": "S786", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-11-30T23:30:46Z", "item": "S787", "action": "add", "from": "", "to": "open", "note": "allow read-only `git -C WORKTREE grep -h` for reviewers when the slice is about git grep flags, or put the usage text in the brief"}
+{"when": "2026-11-30T23:30:46Z", "item": "S787", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T23:39:49Z", "item": "S716", "action": "note", "from": "", "to": "", "note": "2026-11-30 18:39 Eastern: S769 paused on conflicts in intern", "by": "Jon Robbins"}
+{"when": "2026-11-30T23:49:54Z", "item": "S788", "action": "add", "from": "", "to": "open", "note": "When a landing check fails in a package the slice does not touch, tell the implementer to rerun the failing test before editing, or retry the check once automatically"}
+{"when": "2026-11-30T23:49:54Z", "item": "S788", "action": "promote", "from": "", "to": "", "note": ""}

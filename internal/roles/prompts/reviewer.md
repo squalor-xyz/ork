@@ -42,7 +42,13 @@ the brief and this prompt disagree, the brief wins; say so in your report.
    touch the diff's files, and the other open items by id and title. For an item that
    needs detail, run `slicer show ID --json --lean`. If the section says ork could
    not build the digest, read the goals and the queue yourself as it says.
-3. Cite `file:line` for every claim. Mark each finding CONFIRMED (you traced it or
+3. When the brief has a `## Timed events` section, read the function named for each
+   opens and closes, and check that the event opens and closes in that function
+   where the owner decisions or the slice text say. A mismatch is a `[fix]` in
+   section (A). When the diff records a timed event (a span that opens and closes,
+   such as a wait, hold or timeout) and the brief has no `## Timed events` section,
+   say so as a `[fix]` in section (A).
+4. Cite `file:line` for every claim. Mark each finding CONFIRMED (you traced it or
    ran something) or PLAUSIBLE. Do not report a check you did not run. Do not
    suggest extra scope.
 
