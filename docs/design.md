@@ -1021,6 +1021,24 @@ slice.
     the pass still checks that a render shows the changed lines. The renders
     Done-when item stays and the reviewer's brief gets no such section.
 
+    The section also reads the worktree diff (*proposed*, S737, merging S749
+    and S752; adj 729): ork runs `git diff -U0` against the merge base for each
+    changed path and for `internal/cli/render_test.go`; for an untracked new
+    file it reads the file and counts every line as added. From the added lines
+    of a CLI source path that call a print or error function it takes up to six
+    literal output fragments (at least 8 bytes, split at format verbs and
+    newlines). A path that adds fragments, when the diff adds no fixture to
+    `renderViews` and does not change `render_test.go`, gets a `none` line that
+    quotes the fragments, says the diff adds no render fixture, and names the
+    fixtures the table maps to the file only as "mapped by file" and not known
+    to print them. When the diff adds fixtures to `renderViews`, the section
+    names them, says the table does not list them, and tells the pass to render
+    them with `-render-fixture`; the mapped lines stay as they were. The flag
+    is advisory and static: ork does not run the render test, "none" means no
+    fixture is known to print the strings, and the pass still renders the
+    fixtures and searches each text for each string. A diff that cannot be read
+    leaves the section as described above.
+
     The UI brief also tells the pass that a `go test -run` pattern holds no
     pipe, because a pipe makes a compound command that the permission check
     denies, and gives the one-test-per-command form (S565).

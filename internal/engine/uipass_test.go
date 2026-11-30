@@ -1330,6 +1330,142 @@ func TestUIPassBriefFlagsACLIPathNoFixtureShows(t *testing.T) {
 	}
 }
 
+// diffU0Route routes the `git diff -U0` the brief reads for one path to stdout.
+func diffU0Route(W, path, stdout string) clitest.Route {
+	return clitest.Route{Tool: "git", Args: []string{"-C", W, "diff", "-U0", "--no-renames", "--no-relative", "base", "--", path}, Stdout: stdout}
+}
+
+// cliDiffHarness is a UI harness whose Files section is files and whose routed
+// name-only diff lists changed. extra adds routes (the -U0 diffs). The
+// implementer writes render_test.go, and each file of writes, into the worktree.
+func cliDiffHarness(t *testing.T, files string, changed []string, writes map[string]string, extra func(W string) []clitest.Route) *harness {
+	t.Helper()
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			routes := []clitest.Route{
+				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W}, Stdout: uiSliceJSON(files)},
+				{Tool: "git", Args: []string{"-C", W, "merge-base", "main", "HEAD"}, Stdout: "base\n"},
+				diffRoute(W, "base", changed...),
+				{Tool: "git", Args: []string{"-C", W, "ls-files", "--others", "--exclude-standard", "-z", "--full-name"}},
+			}
+			if extra != nil {
+				routes = append(routes, extra(W)...)
+			}
+			return routes
+		}
+	})
+	h.cfg.Lineup[RoleUI] = []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "medium"}}
+	h.runner.script = func(req Request, _ int) (Result, error) {
+		if req.Role != RoleImplementer {
+			return Result{}, nil
+		}
+		files := map[string]string{"internal/cli/render_test.go": "func TestRenderCLIViews("}
+		for path, text := range writes {
+			files[path] = text
+		}
+		for path, text := range files {
+			abs := filepath.Join(h.W, filepath.FromSlash(path))
+			if err := os.MkdirAll(filepath.Dir(abs), 0755); err != nil {
+				return Result{}, err
+			}
+			if err := os.WriteFile(abs, []byte(text), 0644); err != nil {
+				return Result{}, err
+			}
+		}
+		return Result{}, nil
+	}
+	return h
+}
+
+// cliFixturesSectionOf returns the body of the CLI fixtures section of a UI
+// brief, or fails the test.
+func cliFixturesSectionOf(t *testing.T, ui string) string {
+	t.Helper()
+	_, section, ok := strings.Cut(ui, "\n## "+cliFixturesTitleForTest+"\n")
+	if !ok {
+		t.Fatalf("UI brief lacks the section:\n%s", ui)
+	}
+	section, _, _ = strings.Cut(section, "\n## ")
+	return section
+}
+
+func TestUIPassBriefFlagsAddedOutputNoFixtureShows(t *testing.T) {
+	h := cliDiffHarness(t, "- `internal/cli/cli.go`", []string{"internal/cli/cli.go"}, nil, func(W string) []clitest.Route {
+		return []clitest.Route{diffU0Route(W, "internal/cli/cli.go", s734Diff)}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	ui, reviewer := cliFixtureBriefs(t, h)
+	section := cliFixturesSectionOf(t, ui)
+	line := pathLine(section, "internal/cli/cli.go")
+	if !strings.HasPrefix(line, "- `internal/cli/cli.go`: none") {
+		t.Fatalf("the cli.go line does not start with none: %q\n%s", line, section)
+	}
+	if want := `"ork: waiting for the daemon to restart"`; !strings.Contains(line, want) {
+		t.Errorf("line lacks %s: %s", want, line)
+	}
+	if strings.Contains(reviewer, cliFixturesTitleForTest) || strings.Contains(reviewer, "ork: waiting for the daemon to restart") {
+		t.Errorf("reviewer brief holds the section:\n%s", reviewer)
+	}
+}
+
+func TestUIPassBriefNamesTheSlicesNewFixtures(t *testing.T) {
+	added := "@@ -40,0 +41 @@\n+\t\t{name: \"daemon-restart\", text: renderDaemonRestart},\n"
+	h := cliDiffHarness(t, "- `internal/cli/cli.go`", []string{"internal/cli/cli.go", "internal/cli/render_test.go"}, nil, func(W string) []clitest.Route {
+		return []clitest.Route{
+			diffU0Route(W, "internal/cli/cli.go", s734Diff),
+			diffU0Route(W, "internal/cli/render_test.go", added),
+		}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	ui, reviewer := cliFixtureBriefs(t, h)
+	section := cliFixturesSectionOf(t, ui)
+	for _, want := range []string{"daemon-restart", "-render-fixture daemon-restart"} {
+		if !strings.Contains(section, want) {
+			t.Errorf("section lacks %q:\n%s", want, section)
+		}
+	}
+	if line := pathLine(section, "internal/cli/cli.go"); strings.Contains(line, "none") {
+		t.Errorf("a path of a slice with a new fixture is flagged none: %s", line)
+	}
+	if strings.Contains(reviewer, "daemon-restart") {
+		t.Errorf("reviewer brief names the fixture:\n%s", reviewer)
+	}
+}
+
+func TestUIPassBriefCountsEveryFragmentOfANewCLIFile(t *testing.T) {
+	// A new file is untracked, so its diff is empty: the brief reads the file.
+	src := "package cli\n\nfunc newcmd() {\n\tfmt.Fprintln(os.Stderr, \"ork: a brand new command prints this\")\n\treturn fmt.Errorf(\"the new command failed on %s\", name)\n}\n"
+	h := cliDiffHarness(t, "- `internal/cli/newcmd.go`", []string{"internal/cli/newcmd.go"}, map[string]string{"internal/cli/newcmd.go": src}, func(W string) []clitest.Route {
+		return []clitest.Route{diffU0Route(W, "internal/cli/newcmd.go", "")}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	ui, _ := cliFixtureBriefs(t, h)
+	line := pathLine(cliFixturesSectionOf(t, ui), "internal/cli/newcmd.go")
+	if !strings.HasPrefix(line, "- `internal/cli/newcmd.go`: none") {
+		t.Fatalf("the new file is not flagged none: %q", line)
+	}
+	for _, want := range []string{`"ork: a brand new command prints this"`, `"the new command failed on"`} {
+		if !strings.Contains(line, want) {
+			t.Errorf("line lacks %s: %s", want, line)
+		}
+	}
+}
+
+func TestUIPassBriefKeepsFixtureLinesWhenTheDiffCannotBeRead(t *testing.T) {
+	// No `git diff -U0` route: the call fails.
+	h := cliDiffHarness(t, "- `internal/cli/cli.go`\n- `internal/cli/wait.go`", []string{"internal/cli/cli.go", "internal/cli/wait.go"}, nil, nil)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	ui, _ := cliFixtureBriefs(t, h)
+	got := strings.TrimSpace(cliFixturesSectionOf(t, ui))
+	want := strings.TrimSpace(cliFixturesSection([]string{"internal/cli/cli.go", "internal/cli/wait.go"}, cliChange{}).Body)
+	if got != want {
+		t.Errorf("the section changed when the diff could not be read:\n got: %s\nwant: %s", got, want)
+	}
+	if strings.Contains(got, ": none") {
+		t.Errorf("section flags a path:\n%s", got)
+	}
+}
+
 func TestUIPassBriefHasNoCLIFixtureSectionWithoutCLIPaths(t *testing.T) {
 	h := cliFixtureHarness(t, "- `internal/tui/model.go`\n- `internal/cli/x_test.go`\n- `internal/cli/testdata/golden/status.txt`\n- `docs/design.md`", true)
 	requireState(t, h.start(), runrec.StateAwaitingApproval)

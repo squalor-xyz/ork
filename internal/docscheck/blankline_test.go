@@ -53,13 +53,74 @@ func parseInsertions(diff string) []insertion {
 	return result
 }
 
+// fenceRun returns the fence character and run length when text, left-trimmed
+// of spaces, starts with three or more backticks or three or more tildes.
+func fenceRun(text string) (char byte, n int) {
+	text = strings.TrimLeft(text, " ")
+	if text == "" || (text[0] != '`' && text[0] != '~') {
+		return 0, 0
+	}
+	for n < len(text) && text[n] == text[0] {
+		n++
+	}
+	if n < 3 {
+		return 0, 0
+	}
+	return text[0], n
+}
+
+// codeBlocks returns a block id for each line; 0 means the line is not in a
+// code block. All lines of one fenced or indented block share one id.
+func codeBlocks(lines []string) []int {
+	ids := make([]int, len(lines))
+	next := 0
+	var fenceChar byte
+	fenceLen := 0
+	indented := 0 // id of the open indented block, 0 when none
+	for i, line := range lines {
+		blank := strings.TrimSpace(line) == ""
+		if fenceChar != 0 {
+			ids[i] = next
+			trimmed := strings.TrimSpace(line)
+			if c, n := fenceRun(line); c == fenceChar && n >= fenceLen && strings.Trim(trimmed, string(fenceChar)) == "" {
+				fenceChar = 0
+			}
+			continue
+		}
+		if blank {
+			continue
+		}
+		if c, n := fenceRun(line); c != 0 {
+			next++
+			ids[i] = next
+			fenceChar, fenceLen = c, n
+			indented = 0
+			continue
+		}
+		if strings.HasPrefix(line, "    ") || strings.HasPrefix(line, "\t") {
+			if indented == 0 && (i == 0 || strings.TrimSpace(lines[i-1]) == "") {
+				next++
+				indented = next
+			}
+			ids[i] = indented
+			continue
+		}
+		indented = 0
+	}
+	return ids
+}
+
 // checkInsertion checks the two boundaries of a pure insertion, not its interior.
+// Two lines of the same code block, indented or fenced, never count as touching
+// paragraphs. Each boundary is checked on its own.
 func checkInsertion(lines []string, ins insertion) error {
 	blank := func(n int) bool { return strings.TrimSpace(lines[n-1]) == "" }
+	ids := codeBlocks(lines)
+	sameBlock := func(a, b int) bool { return ids[a-1] != 0 && ids[a-1] == ids[b-1] }
 	touched := 0
-	if ins.first > 1 && !blank(ins.first) && !blank(ins.first-1) {
+	if ins.first > 1 && !blank(ins.first) && !blank(ins.first-1) && !sameBlock(ins.first, ins.first-1) {
 		touched = ins.first - 1
-	} else if ins.last < len(lines) && !blank(ins.last) && !blank(ins.last+1) {
+	} else if ins.last < len(lines) && !blank(ins.last) && !blank(ins.last+1) && !sameBlock(ins.last, ins.last+1) {
 		touched = ins.last + 1
 	}
 	if touched != 0 {
@@ -153,6 +214,76 @@ func TestInsertionKeepingBlankLinesPasses(t *testing.T) {
 	}
 }
 
+func TestInsertionInsideIndentedCodeBlockPasses(t *testing.T) {
+	for _, tt := range []struct {
+		name        string
+		lines       []string
+		first, last int
+	}{
+		{"between", []string{"intro", "", "    ork a", "    ork new", "    ork b", "", "next"}, 4, 4},
+		{"end", []string{"intro", "", "    ork a", "    ork new", "", "next"}, 4, 4},
+		{"tab", []string{"intro", "", "\tork a", "\tork new", "\tork b", "", "next"}, 4, 4},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			if err := checkInsertion(tt.lines, insertion{"docs/a.md", tt.first, tt.last}); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func TestInsertionInsideFencedCodeBlockPasses(t *testing.T) {
+	for _, fence := range []string{"```", "~~~"} {
+		for _, tt := range []struct {
+			name        string
+			lines       []string
+			first, last int
+		}{
+			{"between", []string{"intro", "", fence, "ork a", "ork new", "ork b", fence, "", "next"}, 5, 5},
+			{"afterOpen", []string{"intro", "", fence + "sh", "ork new", "ork a", fence, "", "next"}, 4, 4},
+			{"beforeClose", []string{"intro", "", fence, "ork a", "ork new", fence, "", "next"}, 5, 5},
+			{"indentedFence", []string{"- item", "", "  " + fence, "  ork a", "  ork new", "  ork b", "  " + fence}, 5, 5},
+		} {
+			t.Run(fence+"/"+tt.name, func(t *testing.T) {
+				if err := checkInsertion(tt.lines, insertion{"docs/a.md", tt.first, tt.last}); err != nil {
+					t.Fatal(err)
+				}
+			})
+		}
+	}
+}
+
+func TestInsertionTouchingCodeFromProseStillFlagged(t *testing.T) {
+	for _, tt := range []struct {
+		name        string
+		lines       []string
+		first, last int
+		touched     int
+	}{
+		{"afterIndented", []string{"intro", "", "    old code", "new prose", "", "x"}, 4, 4, 3},
+		{"afterClosingFence", []string{"intro", "", "```", "old", "```", "new prose", "", "x"}, 6, 6, 5},
+		{"indentedAfterParagraph", []string{"para", "    new", "", "x"}, 2, 2, 1},
+		{"indentedContinuesParagraph", []string{"para", "    old", "    new", "", "x"}, 3, 3, 2},
+		{"fenceAfterIndented", []string{"intro", "", "    old", "```", "new", "```", "", "x"}, 4, 6, 3},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			err := checkInsertion(tt.lines, insertion{"docs/a.md", tt.first, tt.last})
+			want := fmt.Sprintf("docs/a.md:%d-%d: inserted lines touch unchanged line %d; put a blank line between paragraphs", tt.first, tt.last, tt.touched)
+			if err == nil || err.Error() != want {
+				t.Fatalf("error = %v; want %q", err, want)
+			}
+		})
+	}
+}
+
+func TestInsertionCodeBoundaryDoesNotHideProseBoundary(t *testing.T) {
+	err := checkInsertion([]string{"    a", "    new", "new prose", "old prose"}, insertion{"docs/a.md", 2, 3})
+	want := "docs/a.md:2-3: inserted lines touch unchanged line 4; put a blank line between paragraphs"
+	if err == nil || err.Error() != want {
+		t.Fatalf("error = %v; want %q", err, want)
+	}
+}
+
 func blanklineGit(t *testing.T, root string, args ...string) {
 	t.Helper()
 	if _, err := exec.LookPath("git"); err != nil {
@@ -196,6 +327,37 @@ func TestDocInsertionCheckFlagsAJoinedParagraphInAGitRepo(t *testing.T) {
 				}
 			} else if len(errs) != 1 || errs[0].Error() != tt.want {
 				t.Fatalf("errors = %v; want %q", errs, tt.want)
+			}
+		})
+	}
+}
+
+func TestDocInsertionCheckAllowsALineInsideACommandList(t *testing.T) {
+	for _, tt := range []struct{ name, base, text string }{
+		{"indented", "intro\n\n    ork a\n    ork b\n\nnext\n", "intro\n\n    ork a\n    ork new\n    ork b\n\nnext\n"},
+		{"fenced", "intro\n\n```\nork a\nork b\n```\n\nnext\n", "intro\n\n```\nork a\nork new\nork b\n```\n\nnext\n"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			root := t.TempDir()
+			blanklineGit(t, root, "init", "-b", "main")
+			if err := os.Mkdir(filepath.Join(root, "docs"), 0700); err != nil {
+				t.Fatal(err)
+			}
+			path := filepath.Join(root, "docs", "a.md")
+			if err := os.WriteFile(path, []byte(tt.base), 0600); err != nil {
+				t.Fatal(err)
+			}
+			blanklineGit(t, root, "add", "docs/a.md")
+			blanklineGit(t, root, "commit", "-m", "base")
+			if err := os.WriteFile(path, []byte(tt.text), 0600); err != nil {
+				t.Fatal(err)
+			}
+			errs, skip := docInsertionErrors(root)
+			if skip != "" {
+				t.Fatalf("unexpected skip: %s", skip)
+			}
+			if len(errs) != 0 {
+				t.Fatalf("errors = %v; want none", errs)
 			}
 		})
 	}
