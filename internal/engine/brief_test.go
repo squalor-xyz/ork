@@ -216,7 +216,7 @@ func TestSliceCheckCommandWarningsFlagsAnExistingFilesPathThatDoesNotRun(t *test
 }
 
 func TestReadOnlyBriefsNameTheDeniedForms(t *testing.T) {
-	const want = "Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME."
+	const want = "Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. Do not join test names in one `-run` pattern with `|`: that command is denied as multiple operations, so run one test per command."
 	for _, vendor := range []string{"claude", "claude-local", "codex", "grok"} {
 		for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleSpecCheck, RoleSpecDraft, RoleUI} {
 			t.Run(vendor+"/"+role, func(t *testing.T) {
@@ -303,6 +303,26 @@ func TestReadOnlyBriefsNameTheRunAnchorRule(t *testing.T) {
 				}
 				if example := anchoredExample.FindString(got); example != "" {
 					t.Errorf("brief gives an end-anchored -run example: %s", example)
+				}
+			})
+		}
+	}
+}
+
+// S745: a -run pattern joined with a pipe is denied as multiple operations.
+func TestReadOnlyBriefsNameTheRunPipeRule(t *testing.T) {
+	const want = "Do not join test names in one `-run` pattern with `|`: that command is denied as multiple operations, so run one test per command."
+	for _, vendor := range []string{"claude", "claude-local", "codex", "grok"} {
+		for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleSpecCheck, RoleSpecDraft, RoleUI} {
+			t.Run(vendor+"/"+role, func(t *testing.T) {
+				in := baseBrief()
+				in.Role, in.Vendor, in.ReadOnly = role, vendor, true
+				got, err := BuildBrief(in)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if n := strings.Count(got, want); n != 1 {
+					t.Errorf("brief has the -run pipe rule %d times, want 1", n)
 				}
 			})
 		}
@@ -2493,7 +2513,7 @@ func TestClaudeAndCodexReadOnlyDoneWhen(t *testing.T) {
 			if role == RoleReviewer || role == RoleGate {
 				want = strings.Replace(want, "\n", "\n- [ ] Socket-bound tests may fail in sandbox; report them as sandbox-limited, not as findings. ork's round check is the evidence: its result and captured log, with the failing lines, are in the Ork round check result section; you need not run go test ./....\n", 1)
 			}
-			deniedForms := "- [ ] Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME.\n"
+			deniedForms := "- [ ] Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. Do not join test names in one `-run` pattern with `|`: that command is denied as multiple operations, so run one test per command.\n"
 			if vendor == "claude" {
 				// S650: the Grep tool item follows the denied-forms item directly.
 				deniedForms += "- [ ] Search file contents with the Grep tool. `git grep`, `rg` and `grep` are denied in the shell.\n"

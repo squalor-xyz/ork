@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/brief.go:133`\n- `internal/engine/brief_test.go:218-235`\n- `internal/engine/brief_test.go:288-310`\n- `internal/engine/brief_test.go:2496`\n- `docs/design.md:3305-3312`"
+      "body": "- `internal/engine/brief.go:133`\n- `internal/engine/brief_test.go:218-235`\n- `internal/engine/brief_test.go:288-310`\n- `internal/engine/brief_test.go:2496`\n- `docs/design.md:3305-3312`\n- `landed-changed/S745.md`"
     },
     {
       "heading": "Failing tests",
