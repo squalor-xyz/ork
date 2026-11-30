@@ -545,7 +545,7 @@ v1.2
 | 488 | [S783](slices/S783.md) | when a slice must confirm a binary's flags, put the binary's help text (for example git grep -h) in the brief, so the implementer and reviewer can confirm them |  | - |  | discovered from S779 | — |
 | 489 | [S784](slices/S784.md) | Show why a landing is waiting while the daemon builds |  | 2 |  | discovered from S777 | — |
 | 490 | [S785](slices/S785.md) | Add a render fixture for the rebuild status line |  | 1 |  | discovered from S777 | — |
-| 491 | S786 | spec check: do not hold a Check line whose -renders path the render test creates | S | 1 |  |  | — |
+| 491 | [S786](slices/S786.md) | spec check: do not hold a Check line whose -renders path the render test creates | S | 1 |  |  | — |
 | 492 | [S787](slices/S787.md) | allow read-only `git -C WORKTREE grep -h` for reviewers when the slice is about git grep flags, or put the usage text in the brief |  | - |  | discovered from S782 | — |
 | 493 | [S788](slices/S788.md) | When a landing check fails in a package the slice does not touch, tell the implementer to rerun the failing test before editing, or retry the check once automatically |  | - |  | discovered from S782 | — |
 
