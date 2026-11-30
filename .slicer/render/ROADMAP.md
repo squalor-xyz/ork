@@ -482,11 +482,11 @@ v1.2
 | 425 | [S720](slices/S720.md) | Spec draft: check a proposed Decision key with adj check, and propose a free key when it is taken | S | - |  |  | done |
 | 426 | [S721](slices/S721.md) | Shorten the wait for a daemon rebuild after a landing | S | - |  |  | done |
 | 427 | [S722](slices/S722.md) | One feedback entry format shared by ork, slicer and adj | M | - |  |  | — |
-| 428 | S723 | ork feedback: file owner and orchestrator feedback through the same pipeline as role tool feedback | S | - |  |  | — |
+| 428 | [S723](slices/S723.md) | ork feedback: file owner and orchestrator feedback through the same pipeline as role tool feedback | S | - |  |  | — |
 | 429 | S724 | slicer: accept the shared feedback entry in slicer feedback and dedupe by its key | S | - |  | moved to slicer s493 (with Jon's permission, 2026-11-30) | retired |
 | 430 | S725 | adj: add an adj feedback command that takes the shared feedback entry | S | - |  | moved to adjudicate S57 (with Jon's permission, 2026-11-30) | retired |
 | 431 | S726 | Bring each tool's feedback log into ork's triage | M | - |  |  | — |
-| 432 | S727 | Record relay friction automatically and attach it as feedback evidence | M | - |  |  | — |
+| 432 | [S727](slices/S727.md) | Record relay friction automatically and attach it as feedback evidence | M | - |  |  | — |
 | 433 | [S728](slices/S728.md) | allow cp from the worktree into the role temp dir so the revert-probe recipe in the brief works |  | - |  | duplicate of S714; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67)) · discovered from S708 | retired |
 | 434 | [S729](slices/S729.md) | ork spec draft --apply: write the drafted sections without a terminal | S | - |  |  | done |
 | 435 | [S730](slices/S730.md) | ork spec draft --answer: record an owner answer and fold it into the drafted sections | M | - |  |  | done |
@@ -510,7 +510,7 @@ v1.2
 | 453 | [S748](slices/S748.md) | Rerun a failing check once before a fix round, and say in the brief whether the failure output is new or the earlier one resent |  | - |  | discovered from S721 | — |
 | 454 | [S749](slices/S749.md) | when no CLI fixture covers a changed output line, the brief should say so instead of listing unrelated fixtures for the changed file |  | - |  | discovered from S742 | — |
 | 455 | [S750](slices/S750.md) | When the check fails in a package the diff does not touch, show whether the same test passes on main so a flake is not sent back to the implementer as a fix round |  | - |  | discovered from S741 | — |
-| 456 | S751 | Let implementers run slicer changelog add with backticks in the text, or say how to quote it | S | - |  |  | — |
+| 456 | [S751](slices/S751.md) | Let implementers run slicer changelog add with backticks in the text, or say how to quote it | S | - |  |  | — |
 | 457 | [S752](slices/S752.md) | When the brief lists CLI render fixtures, name the new fixtures of the slice under review so the UI role does not have to read the diff to pick them |  | - |  | discovered from S743 | — |
 | 458 | [S753](slices/S753.md) | Let the docs blank-line check skip pure insertions into a fenced command list |  | - |  | discovered from S722 | — |
 | 459 | [S754](slices/S754.md) | allow go -C WORKTREE run ./cmd/ork for a Check line the slice lists, or drop such lines from the reviewer Check list |  | - |  | discovered from S722 | — |

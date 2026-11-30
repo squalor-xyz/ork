@@ -38908,7 +38908,7 @@
       "title": "ork feedback: file owner and orchestrator feedback through the same pipeline as role tool feedback",
       "short_title": "ork feedback: file owner and orchestrator feedback through the same pipeline as role tool feedback",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S722"
       ],
@@ -39102,7 +39102,7 @@
       "title": "Record relay friction automatically and attach it as feedback evidence",
       "short_title": "Record relay friction automatically and attach it as feedback evidence",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S722"
       ],
@@ -40053,7 +40053,7 @@
       "title": "Let implementers run slicer changelog add with backticks in the text, or say how to quote it",
       "short_title": "Let implementers run slicer changelog add with backticks in the text, or say how to quote it",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
