@@ -1121,7 +1121,9 @@ named ones; `waves-target` (the Waves release target column) and
 `pane-last-check-long` (S676, *proposed*; the same pane with a command too long
 for 80x24, cut in the middle) and
 `decisions-no-adj` (S270; the Decisions tab of a project without adj) and
-`bell-muted` (S234, *proposed*; the sidebar cue of a project with bell off) and
+`bell-muted` (S234, *proposed*; the sidebar cue of a project with bell off),
+`bell-muted-no-slicer` (S688, *proposed*; a narrow sidebar with muted no-slicer
+and removed rows) and
 `waves-spec-check` (S674, *proposed*; the Waves screen with three ticked items
 showing ready, no-spec and Check-finding notes) are
 not defaults and are written only when named. Add `-render-size WxH[,WxH...]` to write one more `NAME-WxH.txt`

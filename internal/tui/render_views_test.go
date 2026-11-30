@@ -88,6 +88,20 @@ func renderViews() []renderView {
 			bellRead(h, snap(four[1], nil, nil))
 			return h.m
 		}},
+		// S688 (adj 702, adj 733): two muted projects with long names, one with no
+		// slicer and one removed, so a narrow sidebar shows the cue where it is tight.
+		{name: "bell-muted-no-slicer", general: false, build: func(t *testing.T) *Model {
+			off := false
+			bare := proj("a-project-with-a-very-long-name", false)
+			bare.Bell = &off
+			gone := proj("another-project-with-a-long-name", false)
+			gone.Bell = &off
+			h := newHarness(t, bare, gone)
+			bellRead(h, noSlicer(bare))
+			bellRead(h, snap(gone, nil, nil))
+			h.m.projects[1].snap.Unavailable = true
+			return h.m
+		}},
 	}
 }
 
@@ -386,6 +400,30 @@ func TestRenderWavesSpecCheckFixtureShowsSpecResults(t *testing.T) {
 	}
 	if strings.Contains(text, "\x1b") {
 		t.Errorf("render contains an ESC byte:\n%q", text)
+	}
+}
+
+// S688: in a narrow sidebar a muted no-slicer row and a muted removed row keep
+// their badge (cut from the right only when it alone exceeds the row) and end
+// with the m cue before the rule.
+func TestRenderBellMutedNoSlicerFixtureShowsTheCue(t *testing.T) {
+	const name = "bell-muted-no-slicer"
+	files := renderViewTexts(name, renderViewByName(t, name).build(t), renderDims{45, 24}, renderDims{42, 24})
+	for _, size := range []struct{ key, side int }{{45, 15}, {42, 14}} {
+		text := files[fmt.Sprintf("%s-%dx24", name, size.key)]
+		for _, badge := range []string{" no slicer", " removed"} {
+			want := string([]rune(badge)[:min(len([]rune(badge)), size.side-5)])
+			var row string
+			for _, line := range strings.Split(text, "\n") {
+				cells := []rune(line)
+				if len(cells) >= size.side && strings.HasSuffix(string(cells[:size.side]), want+" m│") {
+					row = string(cells[:size.side])
+				}
+			}
+			if row == "" {
+				t.Errorf("%dx24 has no sidebar row of %d columns that ends with %q and the m cue:\n%s", size.key, size.side, want, text)
+			}
+		}
 	}
 }
 

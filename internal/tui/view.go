@@ -548,7 +548,18 @@ func (m *Model) sidebar(w, h int) []string {
 		if muted {
 			room--
 		}
-		label = clip(label, max(room-lipgloss.Width(badge), 1))
+		// The name gives way first. With 3 or more columns for it, or when it
+		// fits, it ends in "..." as clip does; with fewer it is cut with no
+		// ellipsis, and the badge is cut from the right only when it alone is
+		// wider than the room (S688, adj 733). So the marker and the m cue
+		// keep their columns at every width.
+		avail := room - lipgloss.Width(badge)
+		if avail >= 3 || lipgloss.Width(label) <= avail {
+			label = clip(label, max(avail, 1))
+		} else {
+			label = cutWidth(label, max(avail, 0))
+			badge = cutWidth(badge, room)
+		}
 		label += strings.Repeat(" ", max(room-lipgloss.Width(label)-lipgloss.Width(badge), 0)) + badge + marker
 		if muted {
 			cue := "m"
@@ -611,6 +622,15 @@ func (m *Model) sidebar(w, h int) []string {
 		lines[i] = l + strings.Repeat(" ", max(w-lipgloss.Width(l)-1, 0)) + vertical
 	}
 	return lines
+}
+
+// cutWidth cuts s from the right to at most n display columns, with no ellipsis.
+func cutWidth(s string, n int) string {
+	r := []rune(s)
+	for len(r) > 0 && lipgloss.Width(string(r)) > n {
+		r = r[:len(r)-1]
+	}
+	return string(r)
 }
 
 // views is the view bar, in order (ui.view-list). A view that is not built yet is

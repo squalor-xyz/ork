@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-707 items · — 28 · done 496 · retired 183
+707 items · — 27 · done 497 · retired 183
 
 ## v1.3
 
@@ -447,7 +447,7 @@ v1.2
 | 390 | [S685](slices/S685.md) | add a TUI render fixture for an open run pane paused on a landing conflict, so pane-wrap changes reach the approval card |  | - |  | discovered from S252 | — |
 | 391 | [S686](slices/S686.md) | add a TUI render fixture with a muted project that has no slicer, at a narrow size, so the cue is checked where the sidebar is tight |  | - |  | duplicate of S688; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67)) · discovered from S234 | retired |
 | 392 | [S687](slices/S687.md) | Note in Base overlays that a test which lists the package directory with os.ReadDir does not see an overlay file, so a probe must swap the parsed source instead |  | - |  | discovered from S515 | — |
-| 393 | [S688](slices/S688.md) | The muted `m` is cut first on a "no slicer" or "removed" row in a terminal narrower than 48 columns. PLAUSIBLE: traced in code, not rendered, because no fixture has a muted project without slicer. |  | 1 |  | discovered from S234 | — |
+| 393 | [S688](slices/S688.md) | The muted `m` is cut first on a "no slicer" or "removed" row in a terminal narrower than 48 columns. PLAUSIBLE: traced in code, not rendered, because no fixture has a muted project without slicer. |  | 1 |  | discovered from S234 | done |
 | 394 | [S689](slices/S689.md) | Bare `next:` commands sit next to backticked hints in `ork status` and `ork show`. |  | 1 |  | discovered from S234 | — |
 | 395 | [S690](slices/S690.md) | Docs: the adj next step in design.md still shows bare commands |  | 1 |  | discovered from S234 | — |
 | 396 | [S691](slices/S691.md) | adj: flag a key-conflict at the point a record is decided, so it does not reach worktree lint runs as a deviation in every slice |  | - |  | discovered from S657 | — |

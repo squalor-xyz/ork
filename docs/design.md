@@ -945,7 +945,9 @@ slice.
     (S676, *proposed*; the same pane with a command too long for 80x24, cut in
     the middle), `decisions-no-adj`
     (S270; the Decisions tab of a project without adj) or `bell-muted` (S234,
-    *proposed*; the sidebar cue of a project with bell off) or
+    *proposed*; the sidebar cue of a project with bell off),
+    `bell-muted-no-slicer` (S688, *proposed*; a narrow sidebar with muted
+    no-slicer and removed rows) or
     `waves-spec-check` (S674, *proposed*; the Waves screen with three ticked
     items showing ready, no-spec and Check-finding notes) to render a
     non-default fixture. An unknown name fails with
