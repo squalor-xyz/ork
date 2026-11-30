@@ -1,0 +1,39 @@
+{
+  "id": "S707",
+  "title": "Keep the `+N more` file count on one line when the pane wraps a landing-conflict reason",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261130-000455-55751045 for S685 (discovered from S685):\n\nKeep the `+N more` file count on one line when the pane wraps a landing-conflict reason\nAt 80x24, `+2` ends line 12 and `more;` starts line 13 (`pane-landing-conflict-80x24.txt:12-13`). The owner can read the `+2` as part of the file name above it. CONFIRMED from the render. The wrap is product code from S252, so it does not belong in this slice.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

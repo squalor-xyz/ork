@@ -595,6 +595,43 @@ func TestRenderCLIViews(t *testing.T) {
 // default files (adj 542, owner 2026-11-25).
 var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "status-release-target", "summary-release-target"}
 
+// TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
+// files each fixture prints in step with renderViews (S678, adj 729): every
+// fixture has an entry with a file, every entry names a fixture, and every file
+// is a non-test source file of this package.
+func TestCLIRenderFixtureFilesCoverEveryFixture(t *testing.T) {
+	fixtures := make(map[string]bool)
+	for _, view := range renderViews() {
+		fixtures[view.name] = true
+	}
+	entries := make(map[string][]string)
+	for _, entry := range engine.CLIRenderFixtureFiles() {
+		if !fixtures[entry.Fixture] {
+			t.Errorf("the table names %q, which is not a fixture of renderViews", entry.Fixture)
+		}
+		if _, dup := entries[entry.Fixture]; dup {
+			t.Errorf("the table lists %q twice", entry.Fixture)
+		}
+		entries[entry.Fixture] = entry.Files
+	}
+	for _, view := range renderViews() {
+		files := entries[view.name]
+		if len(files) == 0 {
+			t.Errorf("fixture %q has no file in the table", view.name)
+		}
+		for _, file := range files {
+			dir, base := filepath.Split(file)
+			if dir != "internal/cli/" || !strings.HasSuffix(base, ".go") || strings.HasSuffix(base, "_test.go") {
+				t.Errorf("fixture %q lists %q, which is not a non-test .go file directly under internal/cli", view.name, file)
+				continue
+			}
+			if info, err := os.Stat(base); err != nil || !info.Mode().IsRegular() {
+				t.Errorf("fixture %q lists %q, which does not exist in this package: %v", view.name, file, err)
+			}
+		}
+	}
+}
+
 func TestUIPassBriefListsEveryRenderFixture(t *testing.T) {
 	brief, err := engine.BuildBrief(engine.BriefInput{
 		RenderCLI: true,

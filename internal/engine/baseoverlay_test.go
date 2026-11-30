@@ -1830,6 +1830,161 @@ func checkOverlayTestLimit(t *testing.T, products, tests int) {
 	}
 }
 
+// The guard marker, note and intro sentence of S682 (adj 732).
+const (
+	overlayGuardMarker = "// ork:passes-on-base\n"
+	overlayGuardNote   = "Passes on the base by design: it guards against over-skipping, so green with the file reverted is expected."
+	overlayGuardIntro  = "A `Test` line that ends with the guard note is meant to stay green with the file reverted."
+)
+
+func TestBaseOverlayMarksATestThatPassesOnBaseByDesign(t *testing.T) {
+	source := "package x\n" + overlayGuardMarker + "func TestOne(t *T) {}\nfunc TestTwo(t *T) {}\n"
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": source}, "internal/x/a.go\x00internal/x/a_test.go\x00", false, clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	want := []string{wantOverlayTestLine(h, req, "TestOne", 1) + ". " + overlayGuardNote, wantOverlayTestLine(h, req, "TestTwo", 1)}
+	if got := overlayTestLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("per-test lines = %q, want %q", got, want)
+	}
+}
+
+func TestBaseOverlayGuardMarkOnlyCountsOnATestFunction(t *testing.T) {
+	source := "package x\n" +
+		overlayGuardMarker + "func helper() {}\n" +
+		overlayGuardMarker + "func (r R) TestM(t *T) {}\n" +
+		overlayGuardMarker + "func Testlower(t *T) {}\n" +
+		overlayGuardMarker + "\nfunc TestDetached(t *T) {}\n" +
+		"func TestInBody(t *T) {\n\t" + overlayGuardMarker + "\t_ = 1\n}\n" +
+		"func TestPlain(t *T) {}\n" +
+		"// TestProse has a doc comment without the marker.\nfunc TestProse(t *T) {}\n" +
+		"// ork:passes-on-base later\nfunc TestNearMiss(t *T) {}\n" +
+		"// TestMulti has more doc lines.\n" + overlayGuardMarker + "func TestMulti(t *T) {}\n" +
+		overlayGuardMarker + "func TestMarked(t *T) {}\n"
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": source}, "internal/x/a.go\x00internal/x/a_test.go\x00", false, clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	want := []string{
+		wantOverlayTestLine(h, req, "TestDetached", 1),
+		wantOverlayTestLine(h, req, "TestInBody", 1),
+		wantOverlayTestLine(h, req, "TestPlain", 1),
+		wantOverlayTestLine(h, req, "TestProse", 1),
+		wantOverlayTestLine(h, req, "TestNearMiss", 1),
+		wantOverlayTestLine(h, req, "TestMulti", 1) + ". " + overlayGuardNote,
+		wantOverlayTestLine(h, req, "TestMarked", 1) + ". " + overlayGuardNote,
+	}
+	if got := overlayTestLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("per-test lines = %q, want %q", got, want)
+	}
+	if n := strings.Count(body, overlayGuardNote); n != 2 {
+		t.Fatalf("guard note appears %d times, want 2: %s", n, body)
+	}
+}
+
+func TestBaseOverlayGuardNoteSurvivesTheLineLimit(t *testing.T) {
+	build := func(marked int) string {
+		source := "package x\n"
+		for i := range 25 {
+			if i == marked {
+				source += overlayGuardMarker
+			}
+			source += fmt.Sprintf("func Test%02d(t *T) {}\n", i)
+		}
+		return source
+	}
+	run := func(t *testing.T, marked int) (*harness, Request, string) {
+		h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": build(marked)}, "internal/x/a.go\x00internal/x/a_test.go\x00", false, clitest.Reply{})
+		req, body, _ := overlayVetResult(t, h)
+		return h, req, body
+	}
+	t.Run("listed", func(t *testing.T) {
+		h, req, body := run(t, 19)
+		lines := overlayTestLines(body)
+		if len(lines) != 20 {
+			t.Fatalf("listed %d test lines, want 20", len(lines))
+		}
+		if want := wantOverlayTestLine(h, req, "Test19", 1) + ". " + overlayGuardNote; lines[19] != want {
+			t.Fatalf("last line = %q, want %q", lines[19], want)
+		}
+		if !strings.Contains(body, "5 more test lines were left out (ork lists at most 20).") {
+			t.Fatalf("missing left-out count: %s", body)
+		}
+	})
+	t.Run("left out", func(t *testing.T) {
+		h, req, body := run(t, 20)
+		lines := overlayTestLines(body)
+		if len(lines) != 20 || lines[19] != wantOverlayTestLine(h, req, "Test19", 1) {
+			t.Fatalf("test lines = %q", lines)
+		}
+		if strings.Contains(body, overlayGuardNote) || strings.Contains(body, overlayGuardIntro) {
+			t.Fatalf("a marked test left out by the cap added a guard text: %s", body)
+		}
+		if !strings.Contains(body, "5 more test lines were left out (ork lists at most 20).") {
+			t.Fatalf("missing left-out count: %s", body)
+		}
+	})
+}
+
+func TestBaseOverlayIntroNamesGuardLinesOnlyWhenListed(t *testing.T) {
+	const anchor = "A test this slice added for that file should fail with the file reverted. "
+	for _, tc := range []struct {
+		name   string
+		source string
+		want   bool
+	}{
+		{"marked", "package x\n" + overlayGuardMarker + "func TestOne(t *T) {}\nfunc TestTwo(t *T) {}\n", true},
+		{"unmarked", "package x\nfunc TestOne(t *T) {}\nfunc TestTwo(t *T) {}\n", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": tc.source}, "internal/x/a.go\x00internal/x/a_test.go\x00", false, clitest.Reply{})
+			_, body, _ := overlayVetResult(t, h)
+			if n := strings.Count(body, overlayGuardIntro); (n == 1) != tc.want || n > 1 {
+				t.Fatalf("intro holds the guard sentence %d times, want present = %v: %s", n, tc.want, body)
+			}
+			wantIntro := anchor + "An entry marked"
+			if tc.want {
+				wantIntro = anchor + overlayGuardIntro + " An entry marked"
+			}
+			if !strings.Contains(body, wantIntro) {
+				t.Fatalf("intro does not hold %q: %s", wantIntro, body)
+			}
+		})
+	}
+}
+
+func TestBaseOverlayMarkedTestInRevertedFileGetsNoLine(t *testing.T) {
+	changed := "internal/x/a.go\x00internal/x/a_test.go\x00internal/x/b_test.go\x00"
+	vet := []clitest.Reply{{Exit: 1, Stderr: "internal/x/a_test.go:1:1: undefined"}, {}}
+	t.Run("only the reverted file is marked", func(t *testing.T) {
+		files := map[string]string{
+			"internal/x/a_test.go": "package x\n" + overlayGuardMarker + "func TestReverted(t *T) {}\n",
+			"internal/x/b_test.go": "package x\nfunc TestKept(t *T) {}\n",
+		}
+		h := overlaySourceHarness(t, files, changed, false, vet...)
+		req, body, _ := overlayVetResult(t, h)
+		if got, want := overlayTestLines(body), []string{wantOverlayTestLine(h, req, "TestKept", 1)}; !reflect.DeepEqual(got, want) {
+			t.Fatalf("test lines = %q, want %q", got, want)
+		}
+		if strings.Contains(body, overlayGuardNote) || strings.Contains(body, overlayGuardIntro) {
+			t.Fatalf("a marked test in a reverted file added a guard text: %s", body)
+		}
+	})
+	t.Run("the kept file is marked too", func(t *testing.T) {
+		files := map[string]string{
+			"internal/x/a_test.go": "package x\n" + overlayGuardMarker + "func TestReverted(t *T) {}\n",
+			"internal/x/b_test.go": "package x\n" + overlayGuardMarker + "func TestKept(t *T) {}\n",
+		}
+		h := overlaySourceHarness(t, files, changed, false, vet...)
+		req, body, _ := overlayVetResult(t, h)
+		if got, want := overlayTestLines(body), []string{wantOverlayTestLine(h, req, "TestKept", 1) + ". " + overlayGuardNote}; !reflect.DeepEqual(got, want) {
+			t.Fatalf("test lines = %q, want %q", got, want)
+		}
+		if strings.Contains(body, "TestReverted") {
+			t.Fatalf("the reverted file's test is listed: %s", body)
+		}
+		if n := strings.Count(body, overlayGuardIntro); n != 1 {
+			t.Fatalf("intro holds the guard sentence %d times, want 1", n)
+		}
+	})
+}
+
 // overlayHelperLines returns the section's helper lines (S675).
 func overlayHelperLines(body string) []string {
 	var lines []string

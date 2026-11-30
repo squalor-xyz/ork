@@ -8153,6 +8153,13 @@
 {"when": "2026-11-29T23:51:11Z", "item": "S698", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-11-29T23:51:12Z", "item": "S698", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-11-29T23:51:12Z", "item": "S698", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-29T23:59:10Z", "item": "S676", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-30T00:28:44Z", "item": "S676", "action": "note", "from": "", "to": "", "note": "Added the non-default `pane-last-check-long` render fixture ", "by": "Jon Robbins"}
+{"when": "2026-11-30T00:28:44Z", "item": "S676", "action": "status", "from": "started", "to": "done", "note": "Added the non-default `pane-last-check-long` render fixture (command cut visibly at 80x24 as `go test -r... (red, round 2)`), listed it in docs/guide.md and docs/design.md, covered it with TestRenderPaneLastCheckLongFixtureClipsAt80x24, and wrote its changelog entry; default fixtures and goldens unchanged, no product code changed.", "by": "Jon Robbins"}
+{"when": "2026-11-29T23:59:11Z", "item": "S678", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-30T00:07:02Z", "item": "S678", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T00:24:41Z", "item": "S678", "action": "note", "from": "", "to": "", "note": "The UI pass brief now has a \"CLI render fixtures for the cha", "by": "Jon Robbins"}
+{"when": "2026-11-30T00:24:42Z", "item": "S678", "action": "status", "from": "started", "to": "done", "note": "The UI pass brief now has a \"CLI render fixtures for the changed output\" section that lists, for each Files-listed non-test internal/cli source file, the CLI render fixtures that print it (from a declared 22-fixture table kept in step by a test) or says none does; the full suite, vet, gofmt, slicer check and adj lint are green.", "by": "Jon Robbins"}
 {"when": "2026-11-29T23:59:11Z", "item": "S698", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-11-30T00:16:51Z", "item": "S698", "action": "note", "from": "", "to": "", "note": "A Get that finds a finished read whose change notice is stil", "by": "Jon Robbins"}
 {"when": "2026-11-30T00:16:51Z", "item": "S698", "action": "status", "from": "started", "to": "done", "note": "A Get that finds a finished read whose change notice is still being sent now waits for the notice (cache `entry.noticing`); the new cache test is red before and green after, and the daemon test passes under -race and -count=20.", "by": "Jon Robbins"}
@@ -8194,6 +8201,9 @@
 {"when": "2026-11-30T00:11:59Z", "item": "S705", "action": "add", "from": "", "to": "open", "note": "Cache Get: wait again if a newer read's notice started while it waited"}
 {"when": "2026-11-30T00:11:59Z", "item": "S705", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T00:12:00Z", "item": "S705", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-30T00:16:35Z", "item": "S682", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-30T00:36:47Z", "item": "S682", "action": "note", "from": "", "to": "", "note": "Base overlays now mark a test whose doc comment carries `// ", "by": "Jon Robbins"}
+{"when": "2026-11-30T00:36:47Z", "item": "S682", "action": "status", "from": "started", "to": "done", "note": "Base overlays now mark a test whose doc comment carries `// ork:passes-on-base` with a guard note on its Test line and a one-sentence intro, read via go/parser, only for qualifying listed tests; full suite, vet, gofmt, slicer check green.", "by": "Jon Robbins"}
 {"when": "2026-11-30T00:16:46Z", "item": "S706", "action": "add", "from": "", "to": "open", "note": "Join the fixture names in the CLI fixtures section with a bare comma so they can be pasted into -render-fixture"}
 {"when": "2026-11-30T00:16:46Z", "item": "S706", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T00:16:46Z", "item": "S706", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
@@ -8201,3 +8211,26 @@
 {"when": "2026-11-30T00:38:48Z", "item": "S685", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S685):", "by": "Jon Robbins"}
 {"when": "2026-11-30T00:38:48Z", "item": "S685", "action": "note", "from": "", "to": "", "note": "Added the `pane-landing-conflict` TUI render fixture (open r", "by": "Jon Robbins"}
 {"when": "2026-11-30T00:38:48Z", "item": "S685", "action": "status", "from": "started", "to": "done", "note": "Added the `pane-landing-conflict` TUI render fixture (open run pane paused on the five-file landing conflict, reason wrapped, no line over 80 columns), listed it in docs/design.md and docs/guide.md, and shared the reason text with the existing pane test; the default fixtures are unchanged and the full suite is green.", "by": "Jon Robbins"}
+{"when": "2026-11-30T00:32:37Z", "item": "S683", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T00:32:37Z", "item": "S683", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-30T00:32:38Z", "item": "S683", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T00:32:38Z", "item": "S683", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-30T00:32:39Z", "item": "S683", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T00:32:39Z", "item": "S688", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T00:32:40Z", "item": "S688", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-30T00:32:40Z", "item": "S688", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T00:32:40Z", "item": "S688", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-30T00:32:41Z", "item": "S688", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T00:32:41Z", "item": "S689", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T00:32:41Z", "item": "S689", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-30T00:32:42Z", "item": "S689", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T00:32:42Z", "item": "S689", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-30T00:32:43Z", "item": "S689", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T00:32:43Z", "item": "S690", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T00:32:43Z", "item": "S690", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-30T00:32:44Z", "item": "S690", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T00:32:44Z", "item": "S690", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-30T00:32:44Z", "item": "S690", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T00:39:23Z", "item": "S707", "action": "add", "from": "", "to": "open", "note": "Keep the `+N more` file count on one line when the pane wraps a landing-conflict reason"}
+{"when": "2026-11-30T00:39:23Z", "item": "S707", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T00:39:23Z", "item": "S707", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}

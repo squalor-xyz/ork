@@ -667,7 +667,7 @@ func (e *Engine) review(ctx context.Context) error {
 	}
 	rounds[0].sections = append(rounds[0].sections, e.directionSection(ctx, rec))
 	if _, ok := lineup(rec.Lineup, RoleUI); ok {
-		ui, err := e.touchesUI(ctx, rec)
+		ui, cliPaths, err := e.touchesUI(ctx, rec)
 		if err != nil {
 			return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateReview, Reason: "slicer show: " + err.Error()})
 		}
@@ -684,6 +684,11 @@ func (e *Engine) review(ctx context.Context) error {
 				case cliOutputOnly(paths):
 					sections = append(sections, BriefSection{Title: uiIdenticalRendersTitle, Body: "The diff changes only CLI output, which does not depend on terminal width, so the 80x24, 120x40 and ascii renders of a view are identical.\n\nWrite one file per view, `VIEW-80x24.txt`, and no `VIEW-120x40.txt` or `VIEW-ascii.txt`.\n\nSay in your report that the sizes are identical."})
 				}
+			}
+			// The slice's own CLI source files name the fixtures that print their
+			// output, whether or not the diff could be read (S678, adj 729).
+			if cliRender, _ := renderTestsIn(rec.Worktree); cliRender && len(cliPaths) > 0 {
+				sections = append(sections, cliFixturesSection(cliPaths))
 			}
 			rounds = append(rounds, round{role: RoleUI, n: rec.Round, state: runrec.StateReview, task: rec.Item + " ui", sections: sections})
 		}
@@ -870,17 +875,21 @@ func (e *Engine) reviewDone(rec runrec.Record, pend *runrec.Pending, role string
 	return false
 }
 
-// touchesUI reports whether the slice's Files section names a UI path.
-func (e *Engine) touchesUI(ctx context.Context, rec runrec.Record) (bool, error) {
+// touchesUI reports whether the slice's Files section names a UI path, and
+// which internal/cli source files it names (S678).
+func (e *Engine) touchesUI(ctx context.Context, rec runrec.Record) (bool, []string, error) {
 	raw, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)
 	if err != nil {
-		return false, err
+		return false, nil, err
 	}
 	var detail slicercli.Detail
 	if err := json.Unmarshal(raw, &detail); err != nil {
-		return false, err
+		return false, nil, err
 	}
-	return detail.Slice != nil && sliceTouchesUI(detail.Slice.Sections), nil
+	if detail.Slice == nil {
+		return false, nil, nil
+	}
+	return sliceTouchesUI(detail.Slice.Sections), sliceCLISourcePaths(detail.Slice.Sections), nil
 }
 
 var (
@@ -912,6 +921,30 @@ func sliceTouchesUI(sections []slicercli.Section) bool {
 		}
 	}
 	return false
+}
+
+// sliceCLISourcePaths returns the non-test .go paths under internal/cli that the
+// slice's Files section names in backticks, except those under
+// internal/cli/testdata. A line anchor and a leading ./ are dropped, a repeated
+// path appears once, and the order is the section's (S678).
+func sliceCLISourcePaths(sections []slicercli.Section) []string {
+	var paths []string
+	for _, s := range sections {
+		if !strings.EqualFold(s.Heading, "Files") {
+			continue
+		}
+		for _, m := range backticked.FindAllStringSubmatch(s.Body, -1) {
+			token := strings.TrimPrefix(lineAnchor.ReplaceAllString(strings.TrimSpace(m[1]), ""), "./")
+			if !strings.HasPrefix(token, "internal/cli/") || strings.HasPrefix(token, "internal/cli/testdata/") ||
+				!strings.HasSuffix(token, ".go") || strings.HasSuffix(token, "_test.go") {
+				continue
+			}
+			if !slices.Contains(paths, token) {
+				paths = append(paths, token)
+			}
+		}
+	}
+	return paths
 }
 
 // onlyTUITestFiles reports whether the changed paths are a diff that changes no
