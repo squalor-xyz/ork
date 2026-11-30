@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 710,
+  "next_id": 711,
   "preamble": "",
   "passes": [
     {
@@ -37942,6 +37942,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S710",
+      "title": "let the landing test harness (`newLandEnv`) have a helper that puts the run at a rounds pause, since each rounds-pause test has to build the record by hand",
+      "short_title": "let the landing test harness (`newLandEnv`) have a helper that puts the run at a rounds pause, since each rounds-pause test has to build the record by hand",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S695",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-5b4ce6e2",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
