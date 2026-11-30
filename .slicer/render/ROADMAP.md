@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-735 items · — 32 · done 518 · retired 185
+735 items · — 31 · done 519 · retired 185
 
 ## v1.3
 
@@ -491,7 +491,7 @@ v1.2
 | 434 | [S729](slices/S729.md) | ork spec draft --apply: write the drafted sections without a terminal | S | - |  |  | — |
 | 435 | S730 | ork spec draft --answer: record an owner answer and fold it into the drafted sections | M | - |  |  | — |
 | 436 | S731 | Let a run in its land step free its slot, or skip land checks that repeat green round checks | M | - |  |  | — |
-| 437 | [S732](slices/S732.md) | Merge repeated later findings within one run | S | - |  |  | — |
+| 437 | [S732](slices/S732.md) | Merge repeated later findings within one run | S | - |  |  | done |
 | 438 | [S733](slices/S733.md) | Answer an owner finding from the CLI | S | - |  |  | — |
 | 439 | [S734](slices/S734.md) | Retry a CLI call that gets EOF while the daemon restarts after a rebuild | S | - |  |  | — |
 | 440 | [S735](slices/S735.md) | when a spec step says to mark a doc change proposed until an adj key is decided, and adj check says that key is already decided, flag the step before the run starts |  | - |  | discovered from S720 | — |

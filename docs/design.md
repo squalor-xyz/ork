@@ -1078,7 +1078,11 @@ slice.
     open finding. These ledger calls are advisory: a failed ask, write or read
     leaves the finding as it was and the run goes on. None is made once the run
     has a commit.
-  - *later*: ork keeps it in `findings[]` as an offer. Nothing is filed until
+  - *later*: ork keeps it in `findings[]` as an offer. A later finding whose
+    title is similar to an earlier later finding in the same run (word-set
+    similarity 0.5, adj 493) is merged into it: ork keeps the first and adds
+    the line "Also reported by the ROLE in round N." to its text (*proposed*,
+    S732). Nothing is filed until
     the owner confirms in the pane (`run.file`). Then ork itself runs
     `slicer add TITLE --discovered-from ITEM --key RUN-later-N --render` in
     the project's main checkout, and `slicer promote ID --file later-N.md`
