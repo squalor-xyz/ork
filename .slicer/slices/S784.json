@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: a run that waits to land while the daemon builds shows landing waits for daemon build on line 2 of its Running row and in its pane. The text appears only while the build holds the landing slot, and it is gone when the build ends.\n\n- `go -C DIR test -run TestLandingWaitingForTheSlotIsReported ./internal/engine`\n- `go -C DIR test -run TestLandingWaitingForTheLockGivesUpOnCancel ./internal/engine`\n- `go -C DIR test -run TestAutoRebuildLandingShowsItWaitsForTheBuild ./internal/daemon`\n- `go -C DIR test -run TestAutoRebuildLandingBehindALandingShowsNoBuildWait ./internal/daemon`\n- `go -C DIR test -run TestLandingRunShowsTheBuildWait ./internal/tui`\n- `go -C DIR test -run TestRenderTUIViews ./internal/tui -renders DIR/.scratch/renders -render-fixture running-landing-wait`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+      "body": "- Acceptance: a run that waits to land while the daemon builds shows landing waits for daemon build on line 2 of its Running row and in its pane. The text appears only while the build holds the landing slot, and it is gone when the build ends.\n\n- `go -C DIR test -run TestLandingWaitingForTheSlotIsReported ./internal/engine`\n- `go -C DIR test -run TestLandingWaitingForTheLockGivesUpOnCancel ./internal/engine`\n- `go -C DIR test -run TestAutoRebuildLandingShowsItWaitsForTheBuild ./internal/daemon`\n- `go -C DIR test -run TestAutoRebuildLandingBehindALandingShowsNoBuildWait ./internal/daemon`\n- `go -C DIR test -run TestLandingRunShowsTheBuildWait ./internal/tui`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
