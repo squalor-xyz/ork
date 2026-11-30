@@ -8497,3 +8497,19 @@
 {"when": "2026-11-30T05:06:36Z", "item": "S730", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T05:06:36Z", "item": "S731", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T05:06:36Z", "item": "S721", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T05:11:48Z", "item": "S710", "action": "retire", "from": "open", "to": "retired", "note": "done by S695 (pauseAtRounds helper exists); adj 762 under Jon's standing delegation"}
+{"when": "2026-11-30T05:11:56Z", "item": "S730", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T05:11:57Z", "item": "S730", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-30T05:11:57Z", "item": "S730", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T05:11:57Z", "item": "S730", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-30T05:11:57Z", "item": "S730", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T05:11:57Z", "item": "S731", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T05:11:58Z", "item": "S731", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-30T05:11:58Z", "item": "S731", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T05:11:58Z", "item": "S731", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-30T05:11:58Z", "item": "S731", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T05:11:58Z", "item": "S721", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T05:11:59Z", "item": "S721", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-30T05:11:59Z", "item": "S721", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T05:11:59Z", "item": "S721", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-30T05:11:59Z", "item": "S721", "action": "edit", "from": "", "to": "", "note": "Why"}
