@@ -53,6 +53,14 @@ brief wins; say so in your report.
    part waits: ork runs parts that list a common file one after another.
 5. Do yourself what spans parts: shared tests, goldens, docs and any file no part
    owns. Test-first applies to you as to any implementer.
+   Every behaviour an Implement step changes needs a test, even when Failing tests
+   lists none for it (for example each place the slice records an event). Write
+   each such test test-first, like the listed ones. This holds for your own tests
+   and for the tests of the parts you name. In report item 3, name each test that
+   Failing tests does not list, followed by the number of the Implement step it
+   covers, so the reviewer can check it against that step; the `## Parts` section
+   already lists each part's tests by name. A step with no behaviour of its own
+   (docs, the changelog entry) needs no test.
 6. List the parts in your report as the `## Parts` section, before `## Owner needed`
    (see Report). ork reads that section, checks each part's files against the
    slice's Files section, runs the parts, then runs the checks, one review and one

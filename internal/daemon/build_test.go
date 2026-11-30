@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -351,24 +352,81 @@ type rebuildFake struct {
 	starts   int
 	fail     *BuildError
 	built    string // the revision the built executable holds; rebuildNew unless a test sets it
+
+	hold    *engine.Hold // the daemon's hold; each build step notes whether it is set
+	heldAt  []string     // the build steps that ran while the hold was set (S777)
+	gate    chan struct{}
+	entered chan struct{}
+	once    sync.Once
+}
+
+// note records a build step that ran while the hold was set. The caller holds mu.
+func (f *rebuildFake) note(step string) {
+	if f.hold.Held() {
+		f.heldAt = append(f.heldAt, step)
+	}
+}
+
+// blockBuild makes the build wait until releaseBuild, so a test looks at the
+// daemon while the build runs. The build ends with the test at the latest.
+func (f *rebuildFake) blockBuild(t *testing.T) {
+	t.Helper()
+	f.mu.Lock()
+	f.gate, f.entered = make(chan struct{}), make(chan struct{})
+	f.mu.Unlock()
+	t.Cleanup(f.releaseBuild)
+}
+
+func (f *rebuildFake) releaseBuild() {
+	f.mu.Lock()
+	gate := f.gate
+	f.mu.Unlock()
+	f.once.Do(func() { close(gate) })
+}
+
+func (f *rebuildFake) waitBuilding(t *testing.T) {
+	t.Helper()
+	select {
+	case <-f.entered:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the build never started")
+	}
+}
+
+// heldSteps is the build steps that ran with the hold set.
+func (f *rebuildFake) heldSteps() []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return append([]string(nil), f.heldAt...)
 }
 
 func (f *rebuildFake) revision(context.Context) (string, string, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	f.note("revision")
 	return f.built, "/fake/bin/ork", nil
 }
 
-func (f *rebuildFake) build(context.Context, registry.Project) *BuildError {
+func (f *rebuildFake) build(ctx context.Context, _ registry.Project) *BuildError {
 	f.mu.Lock()
-	defer f.mu.Unlock()
 	f.builds++
-	return f.fail
+	f.note("build")
+	gate, entered, fail := f.gate, f.entered, f.fail
+	f.mu.Unlock()
+	if gate != nil {
+		close(entered)
+		select {
+		case <-gate:
+		case <-ctx.Done():
+		}
+	}
+	return fail
 }
 
 func (f *rebuildFake) prepare(context.Context) (func(context.Context) error, error) {
 	f.mu.Lock()
 	f.prepares++
+	f.note("prepare")
 	f.mu.Unlock()
 	return func(context.Context) error {
 		f.mu.Lock()
@@ -412,7 +470,7 @@ func rebuildDaemonIn(t *testing.T, root string, autoRebuild bool, runner roundRu
 		t.Fatal(err)
 	}
 	p = f.Projects[0]
-	fake := &rebuildFake{built: rebuildNew}
+	fake := &rebuildFake{built: rebuildNew, hold: d.runs.deps.Hold}
 	d.cfg.BuildID = rebuildOld + "+modified=false"
 	d.cfg.Rebuild = RebuildConfig{Build: fake.build, Prepare: fake.prepare, Revision: fake.revision, Poll: 5 * time.Millisecond}
 	d.runs.deps.Check = func(context.Context, string, string, time.Duration) (engine.CheckOutput, error) {
@@ -550,8 +608,19 @@ func TestAutoRebuildDrainsThenRestarts(t *testing.T) {
 	request(t, d, "run.retry", `{"run":"r1","no_wait":true}`)
 	roles.waitEntered(t)
 
-	// A landing leaves the daemon behind main: it drains and waits for the role.
+	// A landing leaves the daemon behind main: it builds while the role runs, with
+	// no hold yet (S777; adj 797).
+	fake.blockBuild(t)
 	d.checkRebuild()
+	fake.waitBuilding(t)
+	if builds, starts := fake.counts(); builds != 1 || starts != 0 {
+		t.Fatalf("while a role runs: %d builds and %d restarts, want 1 and 0", builds, starts)
+	}
+	if d.runs.deps.Hold.Held() {
+		t.Fatal("the hold is set while the build runs")
+	}
+	// The build ends: the hold is set and the drain waits for the role.
+	fake.releaseBuild()
 	waitFor(t, "the drain names the running role", func() bool {
 		r := rebuildOf(t, d)
 		return r != nil && r.Message == "rebuild pending: waiting for 1 role"
@@ -559,13 +628,13 @@ func TestAutoRebuildDrainsThenRestarts(t *testing.T) {
 	// No new role starts meanwhile: r2's start waits, and says why.
 	request(t, d, "run.retry", `{"run":"r2","no_wait":true}`)
 	waitFor(t, "r2's role start is held", func() bool { return engineRunWait(d, "r2") == engine.HoldReason })
-	if builds, starts := fake.counts(); builds != 0 || starts != 0 {
-		t.Fatalf("while a role runs: %d builds and %d restarts, want none", builds, starts)
+	if builds, starts := fake.counts(); builds != 1 || starts != 0 {
+		t.Fatalf("under a running role: %d builds and %d restarts, want 1 and 0", builds, starts)
 	}
 	neverExited(t, exited, "under a running role")
 
 	// The role finishes; the runs are held at their next role start; then the
-	// daemon builds once and ends with its successor to start once.
+	// daemon ends with its successor to start once, with no second build.
 	roles.open()
 	select {
 	case <-exited:
@@ -591,6 +660,188 @@ func TestAutoRebuildDrainsThenRestarts(t *testing.T) {
 	}
 	if first := r1.Snapshot().Roles[0]; first.Exit != string(engine.ExitOK) || first.EndedAt.IsZero() {
 		t.Fatalf("the running role was cut short: %+v", first)
+	}
+	if got := fake.heldSteps(); len(got) != 0 {
+		t.Fatalf("build steps ran with the hold set: %v", got)
+	}
+}
+
+// A landing that leaves the daemon behind main builds while roles still run: the
+// hold is not set during the build, and a role start goes on (S777; adj 797).
+func TestAutoRebuildBuildsBeforeItHoldsRoleStarts(t *testing.T) {
+	roles := newBlockingFirstRunner(t)
+	d, store, p, fake := rebuildDaemon(t, true, roles.run)
+	captureExit(d)
+	pausedRun(t, d, store, p, "r1")
+	pausedRun(t, d, store, p, "r2")
+	request(t, d, "run.retry", `{"run":"r1","no_wait":true}`)
+	roles.waitEntered(t)
+
+	fake.blockBuild(t)
+	d.checkRebuild()
+	fake.waitBuilding(t)
+	if builds, _ := fake.counts(); builds != 1 {
+		t.Fatalf("builds = %d while a role runs, want 1", builds)
+	}
+	if d.runs.deps.Hold.Held() {
+		t.Fatal("the hold is set while the build runs")
+	}
+	if r := rebuildOf(t, d); r == nil || r.State != RebuildBuilding || r.Message != "rebuild pending: building" {
+		t.Fatalf("status during the build: %+v", r)
+	}
+	// A run retried now starts its role: nothing holds it.
+	request(t, d, "run.retry", `{"run":"r2","no_wait":true}`)
+	waitFor(t, "r2's role starts during the build", func() bool {
+		return slices.Contains(roles.starts(), "r2 implementer")
+	})
+	if got := engineRunWait(d, "r2"); got == engine.HoldReason {
+		t.Fatalf("r2 waits with %q during the build", got)
+	}
+	fake.releaseBuild()
+	roles.open()
+}
+
+// Once the build has succeeded and the executable is validated, the hold is set:
+// a run retried then waits for the rebuild, and status names the role that runs.
+func TestAutoRebuildHoldsRoleStartsAfterTheBuild(t *testing.T) {
+	roles := newBlockingFirstRunner(t)
+	d, store, p, fake := rebuildDaemon(t, true, roles.run)
+	captureExit(d)
+	pausedRun(t, d, store, p, "r1")
+	pausedRun(t, d, store, p, "r2")
+	request(t, d, "run.retry", `{"run":"r1","no_wait":true}`)
+	roles.waitEntered(t)
+
+	fake.blockBuild(t)
+	d.checkRebuild()
+	fake.waitBuilding(t)
+	fake.releaseBuild()
+	waitFor(t, "the hold is set", func() bool { return d.runs.deps.Hold.Held() })
+	// The hold came after the build, the prepare and the revision check.
+	fake.mu.Lock()
+	prepares := fake.prepares
+	fake.mu.Unlock()
+	if builds, _ := fake.counts(); builds != 1 || prepares != 1 {
+		t.Fatalf("%d builds and %d prepares when the hold was set, want 1 and 1", builds, prepares)
+	}
+	if got := fake.heldSteps(); len(got) != 0 {
+		t.Fatalf("build steps ran with the hold set: %v", got)
+	}
+	waitFor(t, "status names the running role", func() bool {
+		r := rebuildOf(t, d)
+		return r != nil && r.State == RebuildDraining && r.Message == "rebuild pending: waiting for 1 role"
+	})
+	request(t, d, "run.retry", `{"run":"r2","no_wait":true}`)
+	waitFor(t, "r2's role start is held", func() bool { return engineRunWait(d, "r2") == engine.HoldReason })
+	if got := roles.starts(); !reflect.DeepEqual(got, []string{"r1 implementer"}) {
+		t.Fatalf("roles started: %v, want only r1's implementer", got)
+	}
+	roles.open()
+}
+
+// A build that failed never held a role start: the hold stays unset from the
+// first look, and the head is kept so the build is not tried again.
+func TestAutoRebuildFailedBuildNeverHoldsRoles(t *testing.T) {
+	roles := newBlockingFirstRunner(t)
+	d, store, p, fake := rebuildDaemon(t, true, roles.run)
+	fake.fail = &BuildError{Reason: "exit 1", Lines: []string{"internal/engine/x.go:1: undefined: y", "make: *** [build] Error 1"}}
+	exited := captureExit(d)
+	pausedRun(t, d, store, p, "r1")
+	pausedRun(t, d, store, p, "r2")
+	request(t, d, "run.retry", `{"run":"r1","no_wait":true}`)
+	roles.waitEntered(t)
+	d.checkRebuild()
+	// The role still runs when the build fails.
+	waitFor(t, "the failed build is in status", func() bool {
+		r := rebuildOf(t, d)
+		return r != nil && r.State == RebuildFailed
+	})
+	r := rebuildOf(t, d)
+	if r.Message != "daemon not rebuilt: build failed (exit 1)" || !reflect.DeepEqual(r.Output, fake.fail.Lines) {
+		t.Fatalf("status of the failed build: %+v", r)
+	}
+	if d.runs.deps.Hold.Held() {
+		t.Fatal("the hold is set after the build failed")
+	}
+	if got := fake.heldSteps(); len(got) != 0 {
+		t.Fatalf("build steps ran with the hold set: %v", got)
+	}
+	// No run's role start waits: r2 starts at once.
+	request(t, d, "run.retry", `{"run":"r2","no_wait":true}`)
+	waitFor(t, "r2's role starts", func() bool { return slices.Contains(roles.starts(), "r2 implementer") })
+	if got := engineRunWait(d, "r2"); got == engine.HoldReason {
+		t.Fatalf("r2 waits with %q after the build failed", got)
+	}
+	roles.open()
+	waitState(t, store, "r1", runrec.StateAwaitingApproval)
+	waitState(t, store, "r2", runrec.StateAwaitingApproval)
+	neverExited(t, exited, "after a failed build")
+	if _, starts := fake.counts(); starts != 0 {
+		t.Fatalf("a failed build started a successor %d times", starts)
+	}
+	// Not tried again until main moves: the same commit builds nothing.
+	d.checkRebuild()
+	if r := rebuildOf(t, d); r == nil || r.State != RebuildFailed {
+		t.Fatalf("a second check of the same main left the status at %+v, want the failure kept", r)
+	}
+	time.Sleep(30 * time.Millisecond)
+	if builds, _ := fake.counts(); builds != 1 {
+		t.Fatalf("builds = %d after a second check of the same main, want 1", builds)
+	}
+}
+
+// The build takes the project's landing slot (S777; owner decision 2026-11-30): a
+// landing in progress finishes first, and a landing that wants to start waits
+// for the build to end.
+func TestAutoRebuildWaitsForALandingInProgress(t *testing.T) {
+	d, _, p, fake := rebuildDaemon(t, true, nil)
+	captureExit(d)
+	release, err := d.runs.deps.Landings.Acquire(context.Background(), p.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	released := false
+	t.Cleanup(func() {
+		if !released {
+			release()
+		}
+	})
+	d.checkRebuild()
+	waitFor(t, "status shows the rebuild", func() bool { return rebuildOf(t, d) != nil })
+	time.Sleep(50 * time.Millisecond)
+	if builds, _ := fake.counts(); builds != 0 {
+		t.Fatalf("built %d times while a landing was in progress", builds)
+	}
+	release()
+	released = true
+	waitFor(t, "the build after the landing", func() bool { b, _ := fake.counts(); return b == 1 })
+}
+
+func TestAutoRebuildBlocksALandingDuringTheBuild(t *testing.T) {
+	d, _, p, fake := rebuildDaemon(t, true, nil)
+	captureExit(d)
+	fake.blockBuild(t)
+	d.checkRebuild()
+	fake.waitBuilding(t)
+	got := make(chan func(), 1)
+	go func() {
+		rel, err := d.runs.deps.Landings.Acquire(context.Background(), p.Path)
+		if err != nil {
+			rel = func() {}
+		}
+		got <- rel
+	}()
+	select {
+	case <-got:
+		t.Fatal("a landing started while the build ran")
+	case <-time.After(50 * time.Millisecond):
+	}
+	fake.releaseBuild()
+	select {
+	case rel := <-got:
+		rel()
+	case <-time.After(5 * time.Second):
+		t.Fatal("the landing did not start after the build")
 	}
 }
 
@@ -662,8 +913,8 @@ func TestAutoRebuildDrainsWhenALandingChangedACodeFile(t *testing.T) {
 	})
 	request(t, d, "run.retry", `{"run":"r2","no_wait":true}`)
 	waitFor(t, "r2's role start is held", func() bool { return engineRunWait(d, "r2") == engine.HoldReason })
-	if builds, starts := fake.counts(); builds != 0 || starts != 0 {
-		t.Fatalf("while a role runs: %d builds and %d restarts, want none", builds, starts)
+	if builds, starts := fake.counts(); builds != 1 || starts != 0 {
+		t.Fatalf("while a role runs: %d builds and %d restarts, want 1 and 0", builds, starts)
 	}
 	neverExited(t, exited, "under a running role")
 }
@@ -770,7 +1021,9 @@ func TestAutoRebuildHoldsAStartQueuedForASlot(t *testing.T) {
 		return false
 	})
 	d.checkRebuild()
-	waitFor(t, "the drain is pending", func() bool { return rebuildOf(t, d) != nil })
+	// The build runs first; the hold is set after it (S777). Wait for the hold, or
+	// r2 would take the slot when r1 ends.
+	waitFor(t, "the drain waits for the role", func() bool { return d.runs.deps.Hold.Held() })
 	roles.open()
 	select {
 	case <-exited:
@@ -783,50 +1036,6 @@ func TestAutoRebuildHoldsAStartQueuedForASlot(t *testing.T) {
 	endLikeRun(d)
 	if builds, starts := fake.counts(); builds != 1 || starts != 1 {
 		t.Fatalf("%d builds and %d restarts, want 1 and 1", builds, starts)
-	}
-}
-
-func TestAutoRebuildFailedBuildReleasesHold(t *testing.T) {
-	roles := newBlockingFirstRunner(t)
-	d, store, p, fake := rebuildDaemon(t, true, roles.run)
-	fake.fail = &BuildError{Reason: "exit 1", Lines: []string{"internal/engine/x.go:1: undefined: y", "make: *** [build] Error 1"}}
-	exited := captureExit(d)
-	pausedRun(t, d, store, p, "r1")
-	pausedRun(t, d, store, p, "r2")
-	request(t, d, "run.retry", `{"run":"r1","no_wait":true}`)
-	roles.waitEntered(t)
-	d.checkRebuild()
-	waitFor(t, "the drain waits for the role", func() bool { return rebuildOf(t, d) != nil })
-	request(t, d, "run.retry", `{"run":"r2","no_wait":true}`)
-	waitFor(t, "r2's role start is held", func() bool { return engineRunWait(d, "r2") == engine.HoldReason })
-	roles.open()
-
-	waitFor(t, "the failed build is in status", func() bool {
-		r := rebuildOf(t, d)
-		return r != nil && r.State == RebuildFailed
-	})
-	r := rebuildOf(t, d)
-	if !strings.Contains(r.Message, "daemon not rebuilt") || !strings.Contains(r.Message, "exit 1") || !reflect.DeepEqual(r.Output, fake.fail.Lines) {
-		t.Fatalf("status of the failed build: %+v", r)
-	}
-	// The old daemon keeps running and the hold is released: both runs go on.
-	waitState(t, store, "r1", runrec.StateAwaitingApproval)
-	waitState(t, store, "r2", runrec.StateAwaitingApproval)
-	if d.runs.deps.Hold.Held() {
-		t.Fatal("the hold is still set after the build failed")
-	}
-	neverExited(t, exited, "after a failed build")
-	if _, starts := fake.counts(); starts != 0 {
-		t.Fatalf("a failed build started a successor %d times", starts)
-	}
-	// Not tried again until main moves: the same commit builds nothing.
-	d.checkRebuild()
-	if r := rebuildOf(t, d); r == nil || r.State != RebuildFailed {
-		t.Fatalf("a second check of the same main left the status at %+v, want the failure kept", r)
-	}
-	time.Sleep(30 * time.Millisecond)
-	if builds, _ := fake.counts(); builds != 1 {
-		t.Fatalf("builds = %d after a second check of the same main, want 1", builds)
 	}
 }
 
@@ -939,11 +1148,15 @@ func TestAutoRebuildNeverKillsARole(t *testing.T) {
 	if err != nil {
 		t.Fatalf("the drain cancelled the running role: %v", err)
 	}
-	if builds, _ := fake.counts(); builds != 0 {
-		t.Fatalf("built %d times under a running role", builds)
+	// The build ran under the role, and did not cut it short (S777).
+	if builds, _ := fake.counts(); builds != 1 {
+		t.Fatalf("built %d times under a running role, want 1", builds)
 	}
 	roles.open()
-	waitFor(t, "the build after the role", func() bool { b, _ := fake.counts(); return b == 1 })
+	waitFor(t, "the role ends", func() bool {
+		r, err := store.Open("r1")
+		return err == nil && len(r.Snapshot().Roles) > 0 && !r.Snapshot().Roles[0].EndedAt.IsZero()
+	})
 	r1, err := store.Open("r1")
 	if err != nil {
 		t.Fatal(err)
