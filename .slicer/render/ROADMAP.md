@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-772 items · — 41 · done 539 · retired 192
+772 items · — 40 · done 539 · retired 193
 
 ## v1.3
 
@@ -518,7 +518,7 @@ v1.2
 | 461 | [S756](slices/S756.md) | Make the typed answers in the `spec-draft` render visible |  | 1 |  | discovered from S743 | done |
 | 462 | [S757](slices/S757.md) | Before sending a fix round for a failing test, rerun that test and show whether it also failed on the previous round's identical output; a repeated byte-identical failure with unchanged code should not count as a new fix round |  | - |  | discovered from S741 | — |
 | 463 | [S758](slices/S758.md) | Flaky TestParallelRoundsKeepSeparateActivity under load | S | - |  |  | done |
-| 464 | [S759](slices/S759.md) | include gofmt -l . in the ork round check so formatting failures surface before review |  | - |  | discovered from S751 | — |
+| 464 | [S759](slices/S759.md) | include gofmt -l . in the ork round check so formatting failures surface before review |  | - |  | resolved by a config change (adj 782), no code slice needed · discovered from S751 | retired |
 | 465 | [S760](slices/S760.md) | allow gofmt -d on worktree files for read-only roles |  | - |  | discovered from S751 | — |
 | 466 | [S761](slices/S761.md) | allow go -C WORKTREE doc for the implementer, as S527 did for reviewers | S | 1 |  |  | — |
 | 467 | [S762](slices/S762.md) | add gofmt -l . to the ork round check so a formatting failure shows up before review |  | - |  | duplicate of S759 (merged 2026-11-30 under Jon's standing delegation) · discovered from S751 | retired |
