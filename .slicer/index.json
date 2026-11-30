@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 776,
+  "next_id": 777,
   "preamble": "",
   "passes": [
     {
@@ -41071,6 +41071,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-ae9f3107",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S776",
+      "title": "Stop landings from waiting on uncommitted files in the main checkout; settle or commit them without the owner",
+      "short_title": "Stop landings from waiting on uncommitted files in the main checkout; settle or commit them without the owner",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-00fd7900",
         "pass": "v1.2",
         "group": "",
         "reason": "",
