@@ -291,16 +291,25 @@ func renderProjectsSet(t *testing.T) string {
 	return renderSteps(t,
 		renderStep{reply(updated), []string{"projects", "set", "demo", "--push", "on", "--bell", "off", "--cap", "3", "--ui-doc", "docs/ui.md", "--ui-pass-skills", "frontend-design,ux-review", "--preset", "go", "--allow", "implementer=Bash(gofmt *)"}},
 		renderStep{reply(cleared), []string{"projects", "set", "demo", "--dry-run", "--ui-doc", "", "--ui-pass-skills", "", "--cap", "0"}},
+		renderStep{reply(cleared), []string{"projects", "set", "demo", "--unset-vendor-env", "codex:K"}},
 	)
 }
 
 // renderProjectsSetRefusals shows the texts a projects set refusal and a run
-// error print on stderr: the command's own usage errors, the daemon's refusals
-// and the no-check refusal of ork run.
+// error print on stderr: the command's own usage errors, the daemon's refusals,
+// the role refusal that starts with its permissions key, and the no-check
+// refusal of ork run.
 func renderProjectsSetRefusals(t *testing.T) string {
 	refused := func(message string) *App {
 		return fakeReplyApp(nil, map[string]error{daemon.MethodProjectsSet: &ipc.Error{Code: daemon.CodeRefused, Message: message}})
 	}
+	// The daemon refuses an unknown role with CodeBadParams (internal/daemon/settings.go);
+	// the engine builds the role list, so the text cannot drift from it.
+	_, roleErr := engine.ResolvePermission(registry.Project{}, "bogus")
+	if roleErr == nil {
+		t.Fatal("engine.ResolvePermission accepted the role bogus")
+	}
+	badRole := fakeReplyApp(nil, map[string]error{daemon.MethodProjectsSet: &ipc.Error{Code: daemon.CodeBadParams, Message: "permissions.bogus: " + roleErr.Error()}})
 	noProject := fakeReplyApp(nil, map[string]error{daemon.MethodProjectsSet: &ipc.Error{Code: daemon.CodeNotFound, Message: `no project "nope"`}})
 	plan := daemon.RunPlan{Project: registry.Project{Name: "demo"}, Item: "S1", Worktree: "/home/jon/code/squalor-xyz/demo/.worktrees/S1", Branch: "S1", StopAfter: "", Lineup: map[string][]runrec.LineupEntry{
 		"implementer": {{Vendor: "claude", Model: "claude-sonnet-5-5", Effort: "medium"}},
@@ -323,6 +332,7 @@ func renderProjectsSetRefusals(t *testing.T) string {
 		renderStep{&App{}, []string{"projects", "set", "demo", "--push", "maybe"}},
 		renderStep{&App{}, []string{"projects", "set", "demo", "--cap", "many"}},
 		renderStep{refused("round_check_command needs a check_command: the check before the gate and the landing re-check run it; set --check with --round-check, or clear --round-check"), []string{"projects", "set", "demo", "--round-check", "make fast"}},
+		renderStep{badRole, []string{"projects", "set", "demo", "--allow", "bogus=Read"}},
 		renderStep{noProject, []string{"projects", "set", "nope", "--push", "on"}},
 		renderStep{runNoCheck, []string{"run", "demo", "S1", "--yes"}},
 		renderStep{runBusy, []string{"run", "demo", "S1", "--yes"}},
@@ -742,9 +752,22 @@ func TestRenderProjectsSetFixture(t *testing.T) {
 	assertRenderLine(t, "projects-set", `updated demo: push=on, bell=off, ui_doc="docs/ui.md", ui_pass_skills="frontend-design,ux-review", cap=3, permissions=implementer: 1 pattern added, 1 already listed (preset go)`)
 }
 
+// The label an emptied vendor prints (S192): the unset call and its summary line.
+func TestRenderProjectsSetFixtureNoKeysLabel(t *testing.T) {
+	assertRenderLine(t, "projects-set", "$ ork projects set demo --unset-vendor-env 'codex:K'")
+	assertRenderLine(t, "projects-set", "updated demo: vendor_env=codex:(no keys)")
+}
+
 // The run error: the no-check refusal of ork run.
 func TestRenderProjectsSetRefusalsFixture(t *testing.T) {
 	assertRenderLine(t, "projects-set-refusals", "ork: project demo: no check command: ork refuses to start a run (fix: slicer config check_command CMD, ork projects set demo --check CMD, or start with --allow-no-check)")
+}
+
+// The daemon's refusal of an unknown role (S192): the call exits 1 and the
+// stderr line starts with the permissions key and lists the valid roles.
+func TestRenderProjectsSetRefusalsFixturePermissionsKey(t *testing.T) {
+	assertRenderLine(t, "projects-set-refusals", "$ ork projects set demo --allow 'bogus=Read' (exit 1)")
+	assertRenderLine(t, "projects-set-refusals", `ork: permissions.bogus: unknown role "bogus" (roles: architect, gate, implementer, reviewer, spec-check, spec-draft, ui)`)
 }
 
 // The S337 line a wave start prints with no terminal and no --yes.

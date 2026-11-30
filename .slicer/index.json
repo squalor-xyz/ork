@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 705,
+  "next_id": 706,
   "preamble": "",
   "passes": [
     {
@@ -36814,10 +36814,39 @@
       "id": "S681",
       "title": "Add CLI render fixtures for the `(no keys)` label and the `permissions.ROLE:` refusal.",
       "short_title": "Add CLI render fixtures for the `(no keys)` label and the `permissions.ROLE:` refusal.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "87a1841a-467a-424c-ac93-ec2a8d61cf58",
+          "kind": "",
+          "text": "**2026-11-30** — Human checks at approval (S681):\n- later: Run go -C /home/jon/code/squalor-xyz/ork test -run TestRenderCLIViews ./internal/cli -renders DIR -render-fixture projects-set,projects-set-refusals for a scratch DIR. In projects-set.txt you should see $ ork projects set demo --unset-vendor-env 'codex:K' followed by updated demo: vendor_env=codex:(no keys). In projects-set-refusals.txt you should see $ ork projects set demo --allow 'bogus=Read' (exit 1) followed by ork: permissions.bogus: unknown role \"bogus\" (roles: architect, gate, implementer, reviewer, spec-check, spec-draft, ui).",
+          "created_at": "2026-11-30T00:11:41Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "1982dfed-a365-419c-acd3-f765d8625c7b",
+          "kind": "",
+          "text": "**2026-11-30** — Added the `projects-set` `--unset-vendor-env codex:K` step (prints `vendor_env=codex:(no keys)`) and the `projects-set-refusals` `--allow bogus=Read` step (prints `ork: permissions.bogus: unknown role ...` with the engine's role list), each with a named test; `go vet`, `gofmt`, `go test ./...`, `slicer check` pass.",
+          "created_at": "2026-11-30T00:11:41Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -36835,7 +36864,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -36954,7 +36983,7 @@
       "id": "S686",
       "title": "add a TUI render fixture with a muted project that has no slicer, at a narrow size, so the cue is checked where the sidebar is tight",
       "short_title": "add a TUI render fixture with a muted project that has no slicer, at a narrow size, so the cue is checked where the sidebar is tight",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -36971,7 +37000,7 @@
         "key": "tool-feedback-ork-4957bab8",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S688; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67))",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -37013,7 +37042,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "8402bb44-76e1-41d6-a101-2699462b1193",
+          "kind": "",
+          "text": "**2026-11-29** — Merged S686 into this slice (Jon's standing delegation of 2026-11-29 (session 8d711f67)). S686 asked: add a TUI render fixture with a muted project that has no slicer, at a narrow size, so the cue is checked where the sidebar is tight",
+          "created_at": "2026-11-29T23:59:29Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -37097,7 +37141,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b2adca3c-d2b8-4548-bddc-4ddcd4289750",
+          "kind": "",
+          "text": "**2026-11-29** — Merged S694 into this slice (Jon's standing delegation of 2026-11-29 (session 8d711f67)). S694 asked: adj: make `adj decide` refuse a second decided record on a key, or have `adj lint` conflicts block at record time",
+          "created_at": "2026-11-29T23:59:28Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -37178,7 +37237,7 @@
       "id": "S694",
       "title": "adj: make `adj decide` refuse a second decided record on a key, or have `adj lint` conflicts block at record time",
       "short_title": "adj: make `adj decide` refuse a second decided record on a key, or have `adj lint` conflicts block at record time",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -37195,7 +37254,7 @@
         "key": "tool-feedback-adj-455a4391",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S691; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67))",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -37421,7 +37480,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "9840dceb-b5df-4608-b49b-57d11907fff3",
+          "kind": "",
+          "text": "**2026-11-29** — Merged S703 into this slice (Jon's standing delegation of 2026-11-29 (session 8d711f67)). S703 asked: when a round check fails on a test the diff does not touch, rerun that test once and show both results before it spends a fix round",
+          "created_at": "2026-11-29T23:59:27Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -37449,7 +37523,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "3bccf1e4-0cf4-40c7-965b-fc876960aad5",
+          "kind": "",
+          "text": "**2026-11-29** — Merged S704 into this slice (Jon's standing delegation of 2026-11-29 (session 8d711f67)). S704 asked: When the ork binary that ran the round predates the slice's Base overlays change, regenerate the section with the worktree build or name the missing lines",
+          "created_at": "2026-11-29T23:59:28Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -37474,7 +37563,7 @@
       "id": "S703",
       "title": "when a round check fails on a test the diff does not touch, rerun that test once and show both results before it spends a fix round",
       "short_title": "when a round check fails on a test the diff does not touch, rerun that test once and show both results before it spends a fix round",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -37491,7 +37580,7 @@
         "key": "tool-feedback-ork-0f22a01a",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S701; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67))",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -37502,7 +37591,7 @@
       "id": "S704",
       "title": "When the ork binary that ran the round predates the slice's Base overlays change, regenerate the section with the worktree build or name the missing lines",
       "short_title": "When the ork binary that ran the round predates the slice's Base overlays change, regenerate the section with the worktree build or name the missing lines",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -37519,10 +37608,38 @@
         "key": "tool-feedback-ork-00f3b932",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S702; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67))",
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S705",
+      "title": "Cache Get: wait again if a newer read's notice started while it waited",
+      "short_title": "Cache Get: wait again if a newer read's notice started while it waited",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S698",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261129-235128-01afe4f9-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
