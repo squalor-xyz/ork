@@ -14,6 +14,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net"
 	"slices"
 	"strings"
 	"time"
@@ -523,6 +524,19 @@ func (a *App) Run(ctx context.Context, args []string, stdout, stderr io.Writer) 
 	return o.usage("unknown command %q", cmd)
 }
 
+// dialCause cuts a failed dial to its cause (S742, *proposed*): Go's
+// "dial unix SOCKET: connect: connection refused" becomes
+// "connect: connection refused", so a message that names the socket does not
+// name it twice. The cause keeps its chain, so errors.Is still matches. Any
+// other error comes back unchanged.
+func dialCause(err error) error {
+	var op *net.OpError
+	if errors.As(err, &op) && op.Op == "dial" && op.Err != nil {
+		return op.Err
+	}
+	return err
+}
+
 // connect dials the daemon. When nothing answers it calls Start once and
 // tries the socket again for StartWait.
 func (a *App) connect(ctx context.Context) (*daemon.Client, error) {
@@ -531,7 +545,7 @@ func (a *App) connect(ctx context.Context) (*daemon.Client, error) {
 		return c, nil
 	}
 	if a.Start == nil {
-		return nil, fmt.Errorf("no daemon answers at %s and none can be started: %w", a.Socket, err)
+		return nil, fmt.Errorf("no daemon answers at %s and none can be started: %w", a.Socket, dialCause(err))
 	}
 	if err := a.Start(ctx); err != nil {
 		return nil, fmt.Errorf("start the daemon: %w", err)
@@ -550,7 +564,7 @@ func (a *App) connect(ctx context.Context) (*daemon.Client, error) {
 			return c, nil
 		}
 		if time.Now().After(deadline) || ctx.Err() != nil {
-			return nil, fmt.Errorf("the daemon did not answer at %s within %v of starting: %w", a.Socket, wait, err)
+			return nil, fmt.Errorf("the daemon did not answer at %s within %v of starting: %w", a.Socket, wait, dialCause(err))
 		}
 		select {
 		case <-ctx.Done():
