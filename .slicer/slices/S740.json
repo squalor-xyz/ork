@@ -1,0 +1,39 @@
+{
+  "id": "S740",
+  "title": "let the gate report a base-overlay-only run without a forced zero Tests line, or accept Intended red alone",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261130-045521-97a8ca3d, project ork, item S729:\n\nlet the gate report a base-overlay-only run without a forced zero Tests line, or accept Intended red alone\n\nEvidence: the only test run was the overlay-2 revert run (5 intended failures), so the Tests line reads 0 passed, 0 failed"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
