@@ -41458,10 +41458,25 @@
       "id": "S778",
       "title": "when a landing check fails in a package the slice does not touch, say which files the slice touches, or retry that package once before blocking the landing",
       "short_title": "when a landing check fails in a package the slice does not touch, say which files the slice touches, or retry that package once before blocking the landing",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a205a9ca-5e43-4ee3-a390-7a08a796d25e",
+          "kind": "",
+          "text": "**2026-11-30** — A red project check at landing now adds a note to the fix brief and land-N.md naming the files the slice changes (up to 30, then \"and M more\") and saying what to do with a failing test in a package those files do not reach; green re-checks, red slice checks and unreadable diffs are unchanged.",
+          "created_at": "2026-11-30T22:55:13Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -41479,7 +41494,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
