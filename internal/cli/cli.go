@@ -184,12 +184,12 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               role's vendor chain at its first row, skipping
                               a vendor still out (a plain retry keeps the
                               row it was on); --merge-main fast-forwards the
-                              run's branch to main, and at a rounds pause the
-                              checks run before the next implementer round;
-                              git or the run's state refusing it refuses the
-                              retry and changes nothing; --allow grants a
-                              tool pattern
-                              to this run's implementer only, also while
+                              run's branch to main and takes no TEXT at a
+                              rounds pause, where the checks run before the
+                              next implementer round; git or the run's state
+                              refusing it refuses the retry and changes
+                              nothing; --allow grants a tool pattern to
+                              this run's implementer only, also while
                               other runs of the project run, and writes
                               no registry; after two shape pauses in a
                               row a plain retry is refused: --accept-shape

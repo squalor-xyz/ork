@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-748 items · — 37 · done 525 · retired 186
+748 items · — 36 · done 526 · retired 186
 
 ## v1.3
 
@@ -472,7 +472,7 @@ v1.2
 | 415 | [S710](slices/S710.md) | let the landing test harness (`newLandEnv`) have a helper that puts the run at a rounds pause, since each rounds-pause test has to build the record by hand |  | - |  | done by S695 (pauseAtRounds helper exists); adj 762 under Jon's standing delegation · discovered from S695 | retired |
 | 416 | [S711](slices/S711.md) | Allow cp from the worktree into the role temp dir, as the brief's probe recipe says |  | - |  | discovered from S695 | — |
 | 417 | [S712](slices/S712.md) | allow cp from the worktree into the role temp dir so the brief's revert-probe recipe works |  | - |  | discovered from S700 | — |
-| 418 | [S713](slices/S713.md) | Help does not say that `--merge-main` takes no TEXT at a rounds pause |  | 1 |  | discovered from S695 | — |
+| 418 | [S713](slices/S713.md) | Help does not say that `--merge-main` takes no TEXT at a rounds pause |  | 1 |  | discovered from S695 | done |
 | 419 | [S714](slices/S714.md) | allow cp from the worktree into the role temp dir, as the brief already says it may (S711/S712) |  | - |  | discovered from S697 | — |
 | 420 | [S715](slices/S715.md) | in Base overlays, mark a test that reads its own source with os.ReadFile as unaffected by overlays, instead of saying the package passes in full with the file reverted |  | - |  | discovered from S699 | — |
 | 421 | S716 | Avoid recurring merge conflicts when parallel slices add fixtures or doc list entries to the same file | S | - |  |  | — |
