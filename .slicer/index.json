@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 788,
+  "next_id": 789,
   "preamble": "",
   "passes": [
     {
@@ -41873,6 +41873,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-49e641d9",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S788",
+      "title": "When a landing check fails in a package the slice does not touch, tell the implementer to rerun the failing test before editing, or retry the check once automatically",
+      "short_title": "When a landing check fails in a package the slice does not touch, tell the implementer to rerun the failing test before editing, or retry the check once automatically",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S782",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-baadfbe1",
         "pass": "v1.2",
         "group": "",
         "reason": "",
