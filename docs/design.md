@@ -941,7 +941,9 @@ slice.
     (a run's approval card with three human checks) and `approval-render` (the
     card's render viewer on its first render). Name `waves-target` (the Waves
     screen with release targets and planned waves), `pane-last-check` (S325,
-    *proposed*; a run pane with its last check line), `decisions-no-adj`
+    *proposed*; a run pane with its last check line), `pane-last-check-long`
+    (S676, *proposed*; the same pane with a command too long for 80x24, cut in
+    the middle), `decisions-no-adj`
     (S270; the Decisions tab of a project without adj) or `bell-muted` (S234,
     *proposed*; the sidebar cue of a project with bell off) or
     `waves-spec-check` (S674, *proposed*; the Waves screen with three ticked
@@ -2331,7 +2333,20 @@ The reviewer is not told to run the suite.
     no results and no lowercase letter after Test qualify; methods and TestMain
     are excluded. Unreadable or unparseable files silently add no lines. The
     section lists at most 20 per-test lines in total, then says how many were
-    left out. Each built entry also gets indented `Helper` lines after its
+    left out. A test that passes on the base by design (a guard against
+    over-skipping) marks itself with a `// ork:passes-on-base` line in its doc
+    comment (S682, adj 732). ork reads the marker with `go/parser` and
+    `go/ast`, from the doc comment of a qualifying test function only; the
+    marker on a helper, a method, a `Testlower` function, a detached comment or
+    inside a function body counts for nothing. A marked test's `Test` line ends
+    with ". Passes on the base by design: it guards against over-skipping, so
+    green with the file reverted is expected." and the command is unchanged.
+    When at least one such line is listed, the section intro adds one sentence
+    saying that a `Test` line that ends with the guard note is meant to stay
+    green with the file reverted; with no listed marked line the intro is
+    unchanged. A marked test in a reverted test file, or left out by the cap,
+    is not listed and adds neither note nor sentence. ork does not run the
+    marked test. Each built entry also gets indented `Helper` lines after its
     test lines for the helper functions the slice added to those same changed
     test files (S675, adj 727: per entry). A helper is a top-level function
     that is not a method and that go test does not run: it excludes TestMain,

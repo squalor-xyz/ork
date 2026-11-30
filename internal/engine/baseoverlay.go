@@ -33,6 +33,15 @@ const baseOverlayTestTimeout = 2 * time.Minute
 
 const baseOverlayPassNote = "Passes in full with this file reverted: no test in the package fails for this change, so no test in this package covers it."
 
+// baseOverlayGuardMarker is the doc-comment line (`// ork:passes-on-base`) with
+// which a test says it passes on the base by design, as a guard against
+// over-skipping (S682, adj 732). The Test line then ends with
+// baseOverlayGuardNote, and the intro adds baseOverlayGuardIntro when such a
+// line is listed.
+const baseOverlayGuardMarker = "ork:passes-on-base"
+const baseOverlayGuardNote = "Passes on the base by design: it guards against over-skipping, so green with the file reverted is expected."
+const baseOverlayGuardIntro = "A `Test` line that ends with the guard note is meant to stay green with the file reverted."
+
 // baseOverlayImporterPointer follows the pass note when importer lines are listed
 // for the file (S659, adj 723); baseOverlayImporterFailFormat names each listed
 // importer whose vet failed.
@@ -104,6 +113,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 
 	var entries, unread []string
 	testLines, testLeftOut := 0, 0
+	guardListed := false
 	helperLines, helperLeftOut := 0, 0
 	// baseRead reads a changed file's base version once, for the helper lines and
 	// the other-file lines alike.
@@ -252,12 +262,16 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 			if path.Dir(f) != path.Dir(p) || slices.Contains(revertedTests, f) {
 				continue
 			}
-			for _, name := range testNames(rec.Worktree, f) {
+			for _, test := range testNames(rec.Worktree, f) {
 				if testLines >= baseOverlayLimit {
 					testLeftOut++
 					continue
 				}
-				entry += fmt.Sprintf("\n  - Test `%s`: `go -C %s test -overlay %s -count=1 -run %s %s`", name, ShellWord(rec.Worktree), ShellWord(overlayFile), ShellWord(perTestRunPattern(name)), ShellWord(packageArg(p)))
+				entry += fmt.Sprintf("\n  - Test `%s`: `go -C %s test -overlay %s -count=1 -run %s %s`", test.name, ShellWord(rec.Worktree), ShellWord(overlayFile), ShellWord(perTestRunPattern(test.name)), ShellWord(packageArg(p)))
+				if test.guard {
+					entry += ". " + baseOverlayGuardNote
+					guardListed = true
+				}
 				testLines++
 			}
 		}
@@ -360,7 +374,11 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		body.WriteString(baseOverlayOlderBinaryNote + "\n\n")
 	}
 	if commands > 0 {
-		body.WriteString("Each command runs one package's tests with that file reverted to the base version (the merge base with the main checkout's branch). ork wrote the base copies and the overlay files under your temp directory. A test this slice added for that file should fail with the file reverted. An entry marked \"(with ... reverted too)\" reverts more than one file: the listed file and each file named after \"with\", all together in one overlay. To run one test, add `-run NAME` before the package in a command. Run one test per command and never join test names in one `-run` pattern: a pipe makes the command compound and it is denied as multiple operations. A command changes nothing in the tree. A Helper line names a function this slice added to a changed test file of the package (name, path:line, signature); a probe test in the same package may call it. A test that lists the package directory itself, for example with `os.ReadDir(\".\")`, reads the real disk, not the overlay, so it does not see a file an overlay adds or reverts: a probe for such a test must swap the source the test parses, in memory, instead of overlaying a file.\n\n")
+		guardIntro := ""
+		if guardListed {
+			guardIntro = baseOverlayGuardIntro + " "
+		}
+		body.WriteString("Each command runs one package's tests with that file reverted to the base version (the merge base with the main checkout's branch). ork wrote the base copies and the overlay files under your temp directory. A test this slice added for that file should fail with the file reverted. " + guardIntro + "An entry marked \"(with ... reverted too)\" reverts more than one file: the listed file and each file named after \"with\", all together in one overlay. To run one test, add `-run NAME` before the package in a command. Run one test per command and never join test names in one `-run` pattern: a pipe makes the command compound and it is denied as multiple operations. A command changes nothing in the tree. A Helper line names a function this slice added to a changed test file of the package (name, path:line, signature); a probe test in the same package may call it. A test that lists the package directory itself, for example with `os.ReadDir(\".\")`, reads the real disk, not the overlay, so it does not see a file an overlay adds or reverts: a probe for such a test must swap the source the test parses, in memory, instead of overlaying a file.\n\n")
 	}
 	if len(entries) > 0 {
 		body.WriteString(strings.Join(entries, "\n"))
@@ -442,8 +460,28 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 	return &BriefSection{Title: title, Body: strings.TrimRight(body.String(), "\n")}
 }
 
+// overlayTest is a test function of a changed test file; guard is true when its
+// doc comment carries baseOverlayGuardMarker (S682).
+type overlayTest struct {
+	name  string
+	guard bool
+}
+
+// guardMarked reports whether a doc comment holds the marker as a `//` line.
+func guardMarked(doc *ast.CommentGroup) bool {
+	if doc == nil {
+		return false
+	}
+	for _, c := range doc.List {
+		if text, ok := strings.CutPrefix(c.Text, "//"); ok && strings.TrimSpace(text) == baseOverlayGuardMarker {
+			return true
+		}
+	}
+	return false
+}
+
 // testNames reads only source declarations; unreadable or invalid files are advisory.
-func testNames(worktree, file string) []string {
+func testNames(worktree, file string) []overlayTest {
 	if !filepath.IsLocal(file) {
 		return nil
 	}
@@ -451,11 +489,11 @@ func testNames(worktree, file string) []string {
 	if err != nil {
 		return nil
 	}
-	parsed, err := parser.ParseFile(token.NewFileSet(), file, source, 0)
+	parsed, err := parser.ParseFile(token.NewFileSet(), file, source, parser.ParseComments)
 	if err != nil {
 		return nil
 	}
-	var names []string
+	var names []overlayTest
 	for _, decl := range parsed.Decls {
 		fn, ok := decl.(*ast.FuncDecl)
 		if !ok || fn.Recv != nil || fn.Type.Results.NumFields() != 0 || fn.Type.Params.NumFields() != 1 {
@@ -467,7 +505,7 @@ func testNames(worktree, file string) []string {
 		}
 		r, _ := utf8.DecodeRuneInString(strings.TrimPrefix(name, "Test"))
 		if !unicode.IsLower(r) {
-			names = append(names, name)
+			names = append(names, overlayTest{name: name, guard: guardMarked(fn.Doc)})
 		}
 	}
 	return names
