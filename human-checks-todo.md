@@ -451,3 +451,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S685 (run ork-20261130-000455-55751045, 2026-11-30)
 
 - [ ] Run go -C /home/jon/code/squalor-xyz/ork test ./internal/tui -run TestRenderTUIViews -v -render-fixture pane-landing-conflict -render-print and read the printed pane-landing-conflict-80x24 text. You should see the open run pane titled Run engine and the conflict reason wrapped inside the pane. All five file names should be whole on their lines, and the worktree path and git rm FILE should be there. The hint line should show t retry, and no line should be wider than 80 columns.
+
+## S688 (run ork-20261130-003411-ec9c07e5, 2026-11-30)
+
+- [ ] Look at bell-muted-no-slicer-45x24 and bell-muted-no-slicer-42x24 from the render command. The muted no slicer and removed rows should still show their badge and the dim m before the rule, with the name cut short or gone, and no row should lose a letter of its badge at 45 columns.
