@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-758 items · — 37 · done 532 · retired 189
+758 items · — 36 · done 533 · retired 189
 
 ## v1.3
 
@@ -510,7 +510,7 @@ v1.2
 | 453 | [S748](slices/S748.md) | Rerun a failing check once before a fix round, and say in the brief whether the failure output is new or the earlier one resent |  | - |  | discovered from S721 | — |
 | 454 | [S749](slices/S749.md) | when no CLI fixture covers a changed output line, the brief should say so instead of listing unrelated fixtures for the changed file |  | - |  | discovered from S742 | — |
 | 455 | [S750](slices/S750.md) | When the check fails in a package the diff does not touch, show whether the same test passes on main so a flake is not sent back to the implementer as a fix round |  | - |  | discovered from S741 | — |
-| 456 | [S751](slices/S751.md) | Let implementers run slicer changelog add with backticks in the text, or say how to quote it | S | - |  |  | — |
+| 456 | [S751](slices/S751.md) | Let implementers run slicer changelog add with backticks in the text, or say how to quote it | S | - |  |  | done |
 | 457 | [S752](slices/S752.md) | When the brief lists CLI render fixtures, name the new fixtures of the slice under review so the UI role does not have to read the diff to pick them |  | - |  | discovered from S743 | — |
 | 458 | [S753](slices/S753.md) | Let the docs blank-line check skip pure insertions into a fenced command list |  | - |  | discovered from S722 | — |
 | 459 | [S754](slices/S754.md) | allow go -C WORKTREE run ./cmd/ork for a Check line the slice lists, or drop such lines from the reviewer Check list |  | - |  | discovered from S722 | — |

@@ -1165,7 +1165,9 @@ slice.
   absent). A missing key reads as off, so a slicer older than 1.22 skips the
   check. With the project on and no regular file at that path, ork writes
   `changelog-entry-ROUND.md` (`VERDICT: FAIL`, the missing path and the
-  `slicer changelog add ITEM --text "..."` command) and sends it to the
+  `slicer changelog add ITEM --text '...'` command, with the reminder to
+  single-quote the text, because a backtick inside double quotes is command
+  substitution and the command is denied) and sends it to the
   implementer as `fail` feedback (`## Gate FAIL`). No gate role runs, no
   `slicer note` is written and `fails` is not counted. The round limit applies
   as for any red round. A failed config read pauses the run in `gate` (pending

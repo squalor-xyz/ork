@@ -47,7 +47,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">758 items · — 37 · done 532 · retired 189</p>
+<p class="summary">758 items · — 36 · done 533 · retired 189</p>
 <h2>v1.3</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>1</td><td>S374</td><td>Grok cutover by 2026-12-09</td><td>S</td><td>1</td><td></td><td>Owner, 2026-11-16 (relay session 8d711f67, chat): &quot;my grok accounts will be cancelled effective December 9th. so let&#x27;s ensure we maximize that account use through then&quot;. Grok is first choice in ork&#x27;s matrix for reviewer (r22), gate (r23), architect (r31), orchestrator (r21) and spec check (r24), and in slicer&#x27;s matrix for reviewer (r15), gate (r16) and architect (r17) (`slicer relay-roles show`, 2026-11-16). S305 adds grok write rows. · discovered from S305</td><td class="status">—</td></tr>
@@ -508,7 +508,7 @@
 <tr class="open"><td>453</td><td>S748</td><td>Rerun a failing check once before a fix round, and say in the brief whether the failure output is new or the earlier one resent</td><td></td><td>-</td><td></td><td>discovered from S721</td><td class="status">—</td></tr>
 <tr class="open"><td>454</td><td>S749</td><td>when no CLI fixture covers a changed output line, the brief should say so instead of listing unrelated fixtures for the changed file</td><td></td><td>-</td><td></td><td>discovered from S742</td><td class="status">—</td></tr>
 <tr class="open"><td>455</td><td>S750</td><td>When the check fails in a package the diff does not touch, show whether the same test passes on main so a flake is not sent back to the implementer as a fix round</td><td></td><td>-</td><td></td><td>discovered from S741</td><td class="status">—</td></tr>
-<tr class="open"><td>456</td><td>S751</td><td>Let implementers run slicer changelog add with backticks in the text, or say how to quote it</td><td>S</td><td>-</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="done"><td>456</td><td>S751</td><td>Let implementers run slicer changelog add with backticks in the text, or say how to quote it</td><td>S</td><td>-</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>457</td><td>S752</td><td>When the brief lists CLI render fixtures, name the new fixtures of the slice under review so the UI role does not have to read the diff to pick them</td><td></td><td>-</td><td></td><td>discovered from S743</td><td class="status">—</td></tr>
 <tr class="open"><td>458</td><td>S753</td><td>Let the docs blank-line check skip pure insertions into a fenced command list</td><td></td><td>-</td><td></td><td>discovered from S722</td><td class="status">—</td></tr>
 <tr class="open"><td>459</td><td>S754</td><td>allow go -C WORKTREE run ./cmd/ork for a Check line the slice lists, or drop such lines from the reviewer Check list</td><td></td><td>-</td><td></td><td>discovered from S722</td><td class="status">—</td></tr>

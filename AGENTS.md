@@ -51,7 +51,8 @@ before any other dependency. Every new Go file starts with
   `internal/tui/model.go`, so slicer can read it. Inside the backticks, allow
   only a `:N` or `:N-M` line anchor; put any other anchor after the backtick.
 - *Proposed:* a slice's changelog entry is written with
-  `slicer changelog add ID --text "..."` into `landed-changed/ID.md`. Never
+  `slicer changelog add ID --text '...'` (single quotes, so a backtick stays
+  literal) into `landed-changed/ID.md`. Never
   edit `CHANGELOG.md`; `slicer changelog assemble` fills it at release. A spec
   step that says "CHANGELOG.md: one bullet" means this command (adj 402,
   adj 404, adj 445).

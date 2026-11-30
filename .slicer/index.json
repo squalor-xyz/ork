@@ -40123,7 +40123,7 @@
       "id": "S751",
       "title": "Let implementers run slicer changelog add with backticks in the text, or say how to quote it",
       "short_title": "Let implementers run slicer changelog add with backticks in the text, or say how to quote it",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -40133,6 +40133,20 @@
           "text": "**2026-11-30** — 2026-11-30: implementer roles were denied 'slicer changelog add ID --text \"...\"' when the text held backticks (command substitution in double quotes): S733 ('denied: 1 command, first: Bash: slicer changelog add S733 --tex...') and S741 ('slicer changelog add S741 --text \"`ork spec draft --apply` now prints...'). The changelog step is the implementer's own tracking step (AGENTS.md, adj 402). Candidates: the brief tells implementers to single-quote the text or use --file with a file in the worktree temp dir; or the allowlist admits the single-quoted form. Filed under Jon's standing ask to file tool feedback.",
           "created_at": "2026-11-30T07:02:57Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b96db669-4c48-49e6-a5c7-7d519b2a9bba",
+          "kind": "",
+          "text": "**2026-11-30** — The implementer prompt and the gate's missing-changelog feedback now show `slicer changelog add ID --text '...'` with single quotes and say why; docs, tests and baselines match, and go vet, go test ./..., gofmt -l . and slicer check are clean.",
+          "created_at": "2026-11-30T13:46:47Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -40159,7 +40173,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
