@@ -2300,7 +2300,10 @@ The reviewer is not told to run the suite.
     ./DIR` command, so a read-only reviewer can run the package's tests with
     that file reverted and see a test the slice added fail. The intro tells
     the reviewer that an entry marked "reverted too" reverts more than one
-    file (S644). ork also runs
+    file (S644). It also tells the reviewer that a test which lists the
+    package directory itself, for example with `os.ReadDir(".")`, reads the
+    real disk and does not see an overlay file, so a probe for such a test
+    swaps the source the test parses, in memory (S687). ork also runs
     each of these single-file test commands, except those reverting test files,
     sequentially with a two-minute
     timeout (S622, adj 618, adj 622). An exit-zero run adds "Passes in full

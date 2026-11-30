@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-706 items · — 29 · done 494 · retired 183
+706 items · — 28 · done 495 · retired 183
 
 ## v1.3
 
@@ -446,7 +446,7 @@ v1.2
 | 389 | [S684](slices/S684.md) | adj: let a worktree role read records decided on main after the worktree branched |  | - |  | discovered from S252 | — |
 | 390 | [S685](slices/S685.md) | add a TUI render fixture for an open run pane paused on a landing conflict, so pane-wrap changes reach the approval card |  | - |  | discovered from S252 | — |
 | 391 | [S686](slices/S686.md) | add a TUI render fixture with a muted project that has no slicer, at a narrow size, so the cue is checked where the sidebar is tight |  | - |  | duplicate of S688; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67)) · discovered from S234 | retired |
-| 392 | [S687](slices/S687.md) | Note in Base overlays that a test which lists the package directory with os.ReadDir does not see an overlay file, so a probe must swap the parsed source instead |  | - |  | discovered from S515 | — |
+| 392 | [S687](slices/S687.md) | Note in Base overlays that a test which lists the package directory with os.ReadDir does not see an overlay file, so a probe must swap the parsed source instead |  | - |  | discovered from S515 | done |
 | 393 | [S688](slices/S688.md) | The muted `m` is cut first on a "no slicer" or "removed" row in a terminal narrower than 48 columns. PLAUSIBLE: traced in code, not rendered, because no fixture has a muted project without slicer. |  | 1 |  | discovered from S234 | — |
 | 394 | [S689](slices/S689.md) | Bare `next:` commands sit next to backticked hints in `ork status` and `ork show`. |  | 1 |  | discovered from S234 | — |
 | 395 | [S690](slices/S690.md) | Docs: the adj next step in design.md still shows bare commands |  | 1 |  | discovered from S234 | — |

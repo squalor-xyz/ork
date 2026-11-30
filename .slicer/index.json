@@ -37026,10 +37026,25 @@
       "id": "S687",
       "title": "Note in Base overlays that a test which lists the package directory with os.ReadDir does not see an overlay file, so a probe must swap the parsed source instead",
       "short_title": "Note in Base overlays that a test which lists the package directory with os.ReadDir does not see an overlay file, so a probe must swap the parsed source instead",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a4248900-2e56-44e2-9222-34fa883ff2cf",
+          "kind": "",
+          "text": "**2026-11-30** — The Base overlays intro now tells the reviewer that a test listing the package directory with os.ReadDir does not see an overlay file and that a probe must swap the parsed source; sections with no command carry no such sentence.",
+          "created_at": "2026-11-30T00:47:40Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -37047,7 +37062,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
