@@ -1,0 +1,191 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package engine
+
+import (
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/squalor-xyz/ork/internal/runrec"
+)
+
+const proposedTitle = "Proposed text cites a decided record"
+
+func TestProposedCitedLines(t *testing.T) {
+	for _, tc := range []struct {
+		name, text string
+		ids        []int
+		keys       []string
+	}{
+		{"star proposed with adj id", "(*proposed*, S733, adj 752)", []int{752}, nil},
+		{"capital proposed with semicolon", "*Proposed* (S731; adj 760)", []int{760}, nil},
+		{"decision id", "proposed, decision 12", []int{12}, nil},
+		{"adj key", "proposed, adj a.key", nil, []string{"a.key"}},
+		{"id and key", "proposed, adj 12 and adj 12, adj b.key, adj a.key", []int{12}, []string{"a.key", "b.key"}},
+		{"no proposed word", "adj 752 decided it", nil, nil},
+		{"proposed only inside a cited key", "adj a.proposed-key", nil, nil},
+		{"proposed inside a bracketed key", "see [a.proposed-key] and adj 7", nil, nil},
+		{"reproposed", "reproposed, adj 752", nil, nil},
+		{"proposedly", "proposedly, adj 752", nil, nil},
+		{"proposed without a record", "proposed in S733 only", nil, nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := proposedCitedLines([]decisionLine{{"docs/x.md", tc.text}})
+			if tc.ids == nil && tc.keys == nil {
+				if len(got) != 0 {
+					t.Fatalf("got %+v, want nothing", got)
+				}
+				return
+			}
+			if len(got) != 1 {
+				t.Fatalf("got %+v, want one line", got)
+			}
+			if got[0].path != "docs/x.md" || got[0].text != tc.text {
+				t.Errorf("path/text = %q %q", got[0].path, got[0].text)
+			}
+			if !slices.Equal(got[0].ids, tc.ids) {
+				t.Errorf("ids = %v, want %v", got[0].ids, tc.ids)
+			}
+			if !slices.Equal(got[0].keys, tc.keys) {
+				t.Errorf("keys = %v, want %v", got[0].keys, tc.keys)
+			}
+		})
+	}
+}
+
+func TestProposedDecidedSectionFlagsDecidedRecord(t *testing.T) {
+	h := decisionKeysHarness(t, decisionDiff("docs/x.md", "+(*proposed*, S733, adj 42)\n"), "", "", "", true, nil)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, role := range []string{RoleImplementer, RoleReviewer, RoleGate} {
+		body := decisionSection(t, h, role, proposedTitle)
+		for _, want := range []string{"`docs/x.md`", "(*proposed*, S733, adj 42)", "adj 42", "decided", "This check is advisory and does not block the run."} {
+			if !strings.Contains(body, want) {
+				t.Errorf("%s lacks %q: %s", role, want, body)
+			}
+		}
+	}
+}
+
+func TestProposedDecidedSectionSkipsUndecided(t *testing.T) {
+	h := decisionKeysHarness(t, decisionDiff("docs/x.md", "+(*proposed*, adj 43)\n+proposed, adj 44\n"), "", "", "", true, nil)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, role := range []string{RoleImplementer, RoleReviewer, RoleGate} {
+		if strings.Contains(staleDocsRequest(t, h, role).Brief, "## "+proposedTitle+"\n") {
+			t.Errorf("%s flags an open or closed record", role)
+		}
+	}
+}
+
+func TestProposedDecidedSectionKey(t *testing.T) {
+	h := decisionKeysHarness(t, decisionDiff("docs/x.md", "+proposed, adj test.decided\n+proposed, adj test.open\n+proposed, adj test.missing\n"), "", "", "", true, nil)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, role := range []string{RoleImplementer, RoleReviewer, RoleGate} {
+		body := decisionSection(t, h, role, proposedTitle)
+		for _, want := range []string{"proposed, adj test.decided", "adj 42", "key test.decided"} {
+			if !strings.Contains(body, want) {
+				t.Errorf("%s lacks %q: %s", role, want, body)
+			}
+		}
+		for _, bad := range []string{"test.open", "test.missing"} {
+			if strings.Contains(body, bad) {
+				t.Errorf("%s flags %s: %s", role, bad, body)
+			}
+		}
+	}
+}
+
+func TestProposedDecidedSectionSkipsExcludedPaths(t *testing.T) {
+	line := "+(*proposed*, adj 42)\n"
+	var diff []string
+	for _, path := range []string{".slicer/x.md", "decisions/x.md", "landed-changed/S1.md", "internal/engine/y_test.go", "internal/engine/x.go", "docs/x_test.md"} {
+		diff = append(diff, decisionDiff(path, line))
+	}
+	h := decisionKeysHarness(t, strings.Join(diff, "\n"), "", "", "", true, nil)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, role := range []string{RoleImplementer, RoleReviewer, RoleGate} {
+		body := decisionSection(t, h, role, proposedTitle)
+		for _, want := range []string{"`internal/engine/x.go`", "`docs/x_test.md`"} {
+			if !strings.Contains(body, want) {
+				t.Errorf("%s lacks %s: %s", role, want, body)
+			}
+		}
+		for _, bad := range []string{"`.slicer/x.md`", "`decisions/x.md`", "`landed-changed/S1.md`", "`internal/engine/y_test.go`"} {
+			if strings.Contains(body, bad) {
+				t.Errorf("%s flags %s: %s", role, bad, body)
+			}
+		}
+	}
+}
+
+func TestProposedDecidedSectionUntrackedFile(t *testing.T) {
+	h := decisionKeysHarness(t, "", "", "docs/new.md\x00", "", true, map[string]string{"docs/new.md": "(*proposed*, adj 42)\n"})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, role := range []string{RoleImplementer, RoleReviewer, RoleGate} {
+		body := decisionSection(t, h, role, proposedTitle)
+		if !strings.Contains(body, "`docs/new.md`") || !strings.Contains(body, "adj 42") {
+			t.Errorf("%s: untracked line absent: %s", role, body)
+		}
+	}
+}
+
+func TestProposedDecidedSectionAdvisory(t *testing.T) {
+	for _, failure := range []string{"adj", "diff", "branch", "disabled"} {
+		t.Run(failure, func(t *testing.T) {
+			h := decisionKeysHarness(t, decisionDiff("docs/x.md", "+(*proposed*, adj 45)\n"), "", "", failure, failure != "disabled", nil)
+			requireState(t, h.start(), runrec.StateAwaitingApproval)
+			for _, role := range []string{RoleImplementer, RoleReviewer, RoleGate} {
+				if failure == "disabled" {
+					if strings.Contains(staleDocsRequest(t, h, role).Brief, "## "+proposedTitle+"\n") {
+						t.Fatalf("%s: section without adj", role)
+					}
+					continue
+				}
+				body := decisionSection(t, h, role, proposedTitle)
+				want := "Check incomplete"
+				if failure == "adj" {
+					want = "Check incomplete: adj 45 could not be read"
+				}
+				if !strings.Contains(body, want) {
+					t.Fatalf("%s lacks %q: %s", role, want, body)
+				}
+				if strings.Contains(body, "`docs/x.md`") {
+					t.Errorf("%s lists a line for an unreadable record: %s", role, body)
+				}
+			}
+		})
+	}
+}
+
+func TestProposedDecidedReadsEachRecordOnce(t *testing.T) {
+	h := decisionKeysHarness(t, decisionDiff("docs/x.md", "+(*proposed*, adj 42)\n+proposed, decision 42\n"), "", "", "", true, nil)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, role := range []string{RoleImplementer, RoleReviewer, RoleGate} {
+		body := decisionSection(t, h, role, proposedTitle)
+		for _, want := range []string{"(*proposed*, adj 42)", "proposed, decision 42"} {
+			if !strings.Contains(body, want) {
+				t.Errorf("%s lacks %q: %s", role, want, body)
+			}
+		}
+	}
+	if got := len(h.calls("adj", "show", "42")); got != 3 {
+		t.Fatalf("adj show 42 calls = %d, want 3", got)
+	}
+}
+
+func TestDecisionAdvisorySectionsOrder(t *testing.T) {
+	h := decisionKeysHarness(t, decisionDiff("docs/x.md", "+adj test.missing\n+(*proposed*, adj 42)\n"), "`test.decided` is open", "", "", true, nil)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	brief := staleDocsRequest(t, h, RoleImplementer).Brief
+	last := -1
+	for _, title := range []string{"Decision keys not found", "Spec text calls a decided key open", proposedTitle} {
+		i := strings.Index(brief, "\n## "+title+"\n")
+		if i < 0 {
+			t.Fatalf("brief lacks %s", title)
+		}
+		if i <= last {
+			t.Errorf("%s is out of order", title)
+		}
+		last = i
+	}
+}
