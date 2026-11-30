@@ -387,6 +387,10 @@ func deferredSection(checks []runrec.CheckRecord, finish bool) *BriefSection {
 const uiNoRendersTitle = "No renders expected"
 
 const uiNoRendersCLITitle = "No renders expected for CLI tests and docs"
+
+// uiNoRendersTestsTitle titles the section for a diff of only CLI and TUI test
+// files and docs that matches neither shape above (S774).
+const uiNoRendersTestsTitle = "No renders expected for tests and docs"
 const uiIdenticalRendersTitle = "Renders are identical at every size"
 
 // uiCLIFixturesTitle titles the UI round's section that names the CLI render
@@ -530,6 +534,9 @@ func doneWhen(in BriefInput) string {
 				}
 				if section.Title == uiNoRendersCLITitle {
 					renders = "No renders are expected: the diff changes only CLI test files and docs. Write no render files and say so in your report."
+				}
+				if section.Title == uiNoRendersTestsTitle {
+					renders = "No renders are expected: the diff changes only CLI and TUI test files and docs. Write no render files and say so in your report."
 				}
 			}
 			add("Complete sections (A)-(D): findings name the view, size, visible defect, file:line, concrete edit and CONFIRMED or PLAUSIBLE. " + renders)

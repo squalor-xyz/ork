@@ -997,7 +997,11 @@ slice.
     written. A diff whose remaining paths are all `_test.go` files under
     `internal/cli` or `docs/*.md` directly under `docs/` gets a
     "No renders expected for CLI tests and docs" section and the matching
-    Done-when item (adj 643). When the diff changes only `internal/cli`
+    Done-when item (adj 643). A diff whose remaining paths are all `_test.go`
+    files under `internal/cli` or `internal/tui` or `docs/*.md` directly under
+    `docs/`, and that matches neither shape above, gets a "No renders expected
+    for tests and docs" section and the matching Done-when item (S774,
+    adj 643). The UI pass still runs. When the diff changes only `internal/cli`
     output and docs, with at least one non-test CLI path, the brief adds
     "Renders are identical at every size": the 80x24, 120x40 and ascii
     renders are identical, so the role writes one `VIEW-80x24.txt` per view
@@ -1495,7 +1499,14 @@ slice.
   file write or stage-add makes a best-effort attempt to restore the conflict
   markers. A red re-check after the merge (for example goldens another slice
   changed on the base branch) goes to one implementer fix round
-  (`feedback.kind` `land`) with the red output as the brief. The role does not
+  (`feedback.kind` `land`) with the red output as the brief. For a red project
+  check, the brief (and `land-N.md`) first names the files the slice changes
+  against the merge base, up to 30 and then a count of the rest, and says what
+  to do with a failing test in a package those files do not reach, directly or
+  by import: say so in the report and leave it alone when it passes alone
+  (S778). The line is advice; ork does not judge package reach there, and an
+  unreadable diff leaves the brief as it was. A red slice check gets no such
+  line. The reruns of S239, S701 and S746 are unchanged. The role does not
   commit: ork commits its change at the next approval. Then the checks, the
   gate and a new approval follow. `land_fixes` counts that round only, and
   `ork status` says the approval is a repeat (`again: the landing was blocked

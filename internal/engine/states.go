@@ -816,6 +816,8 @@ func (e *Engine) review(ctx context.Context) error {
 					sections = append(sections, BriefSection{Title: uiNoRendersTitle, Body: "The diff changes only `_test.go` files under `internal/tui`, so no view, golden file or doc changed.\n\nNo renders are expected: write no files in the renders directory.\n\nSay so in your report, naming the changed files, and write \"nothing\" for each empty section."})
 				case onlyCLITestAndDocFiles(paths):
 					sections = append(sections, BriefSection{Title: uiNoRendersCLITitle, Body: "The diff changes only `_test.go` files under `internal/cli` and docs, so no view or golden file changed.\n\nNo renders are expected: write no files in the renders directory.\n\nSay so in your report, naming the changed files, and write \"nothing\" for each empty section."})
+				case onlyTestAndDocFiles(paths):
+					sections = append(sections, BriefSection{Title: uiNoRendersTestsTitle, Body: "The diff changes only `_test.go` files under `internal/cli` and `internal/tui` and docs, so no view or golden file changed.\n\nNo renders are expected: write no files in the renders directory.\n\nSay so in your report, naming the changed files, and write \"nothing\" for each empty section."})
 				case cliOutputOnly(paths):
 					sections = append(sections, BriefSection{Title: uiIdenticalRendersTitle, Body: "The diff changes only CLI output, which does not depend on terminal width, so the 80x24, 120x40 and ascii renders of a view are identical.\n\nWrite one file per view, `VIEW-80x24.txt`, and no `VIEW-120x40.txt` or `VIEW-ascii.txt`.\n\nSay in your report that the sizes are identical."})
 				}
@@ -1111,6 +1113,26 @@ func onlyCLITestAndDocFiles(paths []string) bool {
 		}
 		if !(strings.HasPrefix(p, "internal/cli/") && strings.HasSuffix(p, "_test.go")) &&
 			!(strings.HasPrefix(p, "docs/") && strings.HasSuffix(p, ".md") && !strings.Contains(strings.TrimPrefix(p, "docs/"), "/")) {
+			return false
+		}
+		found = true
+	}
+	return found
+}
+
+// onlyTestAndDocFiles recognizes a diff whose paths, with the run's tracking
+// paths skipped, are all _test.go files under internal/cli or internal/tui or
+// direct docs/*.md paths, and at least one path is left (S774, adj 600,
+// adj 643).
+func onlyTestAndDocFiles(paths []string) bool {
+	found := false
+	for _, p := range paths {
+		if strings.HasPrefix(p, ".slicer/") || strings.HasPrefix(p, "landed-changed/") {
+			continue
+		}
+		isTest := (strings.HasPrefix(p, "internal/cli/") || strings.HasPrefix(p, "internal/tui/")) && strings.HasSuffix(p, "_test.go")
+		isDoc := strings.HasPrefix(p, "docs/") && strings.HasSuffix(p, ".md") && !strings.Contains(strings.TrimPrefix(p, "docs/"), "/")
+		if !isTest && !isDoc {
 			return false
 		}
 		found = true
