@@ -476,10 +476,10 @@ v1.2
 | 419 | [S714](slices/S714.md) | allow cp from the worktree into the role temp dir, as the brief already says it may (S711/S712) |  | - |  | discovered from S697 | — |
 | 420 | [S715](slices/S715.md) | in Base overlays, mark a test that reads its own source with os.ReadFile as unaffected by overlays, instead of saying the package passes in full with the file reverted |  | - |  | discovered from S699 | — |
 | 421 | S716 | Avoid recurring merge conflicts when parallel slices add fixtures or doc list entries to the same file | S | - |  |  | — |
-| 422 | S717 | Before landing, commit or regenerate stray tracking render files on main instead of stopping the landing | S | - |  |  | — |
+| 422 | [S717](slices/S717.md) | Before landing, commit or regenerate stray tracking render files on main instead of stopping the landing | S | - |  |  | — |
 | 423 | S718 | Spec draft: write Check sections in the runnable shape the slice checks need | S | - |  |  | — |
-| 424 | S719 | Classify a role exit caused by a vendor usage limit as out of credits, not unclassified | S | - |  |  | — |
-| 425 | S720 | Spec draft: check a proposed Decision key with adj check, and propose a free key when it is taken | S | - |  |  | — |
+| 424 | [S719](slices/S719.md) | Classify a role exit caused by a vendor usage limit as out of credits, not unclassified | S | - |  |  | — |
+| 425 | [S720](slices/S720.md) | Spec draft: check a proposed Decision key with adj check, and propose a free key when it is taken | S | - |  |  | — |
 | 426 | S721 | Shorten the wait for a daemon rebuild after a landing | S | - |  |  | — |
 | 427 | S722 | One feedback entry format shared by ork, slicer and adj | M | - |  |  | — |
 | 428 | S723 | ork feedback: file owner and orchestrator feedback through the same pipeline as role tool feedback | S | - |  |  | — |

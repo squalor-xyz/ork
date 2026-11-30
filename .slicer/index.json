@@ -38406,7 +38406,7 @@
       "title": "Spec draft: write Check sections in the runnable shape the slice checks need",
       "short_title": "Spec draft: write Check sections in the runnable shape the slice checks need",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -38449,7 +38449,7 @@
       "title": "Classify a role exit caused by a vendor usage limit as out of credits, not unclassified",
       "short_title": "Classify a role exit caused by a vendor usage limit as out of credits, not unclassified",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -38492,7 +38492,7 @@
       "title": "Spec draft: check a proposed Decision key with adj check, and propose a free key when it is taken",
       "short_title": "Spec draft: check a proposed Decision key with adj check, and propose a free key when it is taken",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
