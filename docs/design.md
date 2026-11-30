@@ -922,7 +922,9 @@ slice.
     (a run's approval card with three human checks) and `approval-render` (the
     card's render viewer on its first render). Name `waves-target` (the Waves
     screen with release targets and planned waves), `pane-last-check` (S325,
-    *proposed*; a run pane with its last check line), `decisions-no-adj`
+    *proposed*; a run pane with its last check line), `pane-last-check-long`
+    (S676, *proposed*; the same pane with a command too long for 80x24, cut in
+    the middle), `decisions-no-adj`
     (S270; the Decisions tab of a project without adj) or `bell-muted` (S234,
     *proposed*; the sidebar cue of a project with bell off) or
     `waves-spec-check` (S674, *proposed*; the Waves screen with three ticked

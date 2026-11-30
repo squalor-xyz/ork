@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-704 items · — 35 · done 490 · retired 179
+704 items · — 34 · done 491 · retired 179
 
 ## v1.3
 
@@ -435,7 +435,7 @@ v1.2
 | 378 | [S673](slices/S673.md) | Add CLI render fixtures whose items carry a release target and planned wave. |  | - |  | discovered from S286 | done |
 | 379 | [S674](slices/S674.md) | add a waves fixture (ticked items with spec-check results) to render_views_test.go so Waves-screen changes reach the approval card |  | - |  | discovered from S321 | done |
 | 380 | [S675](slices/S675.md) | list ownerMarks-style test helpers the slice adds in Base overlays so a probe can reuse them without reading the diff |  | - |  | discovered from S322 | done |
-| 381 | [S676](slices/S676.md) | let the pane-last-check render fixture take a long-command variant so the clip behaviour shows at 80x24 |  | - |  | discovered from S325 | — |
+| 381 | [S676](slices/S676.md) | let the pane-last-check render fixture take a long-command variant so the clip behaviour shows at 80x24 |  | - |  | discovered from S325 | done |
 | 382 | [S677](slices/S677.md) | say in the reviewer brief that git grep is denied and the Grep tool is the way to search |  | - |  | duplicate of S650; merged (Jon, 2026-11-29, interactive question (session 8d711f67): apply all) · discovered from S192 | retired |
 | 383 | [S678](slices/S678.md) | When a slice's Files list an internal/cli output path, have the brief name the CLI render fixtures that show the changed lines, or flag that none exist |  | - |  | discovered from S192 | — |
 | 384 | [S679](slices/S679.md) | Mask vendor_env in the `snapshot` wire result too |  | 1 |  | discovered from S192 | done |

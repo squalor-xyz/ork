@@ -1117,7 +1117,9 @@ tree. With no `-render-fixture` it writes the five default fixtures:
 `overview`, `roadmap`, `launch-confirm`, `approval-card` and
 `approval-render`. Add `-render-fixture NAME[,NAME...]` to write only the
 named ones; `waves-target` (the Waves release target column) and
-`pane-last-check` (S325, *proposed*; a run pane with its last check line) and
+`pane-last-check` (S325, *proposed*; a run pane with its last check line),
+`pane-last-check-long` (S676, *proposed*; the same pane with a command too long
+for 80x24, cut in the middle) and
 `decisions-no-adj` (S270; the Decisions tab of a project without adj) and
 `bell-muted` (S234, *proposed*; the sidebar cue of a project with bell off) and
 `waves-spec-check` (S674, *proposed*; the Waves screen with three ticked items
