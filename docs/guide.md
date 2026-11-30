@@ -598,6 +598,14 @@ The roles run in this order (`docs/design.md:391-631`):
    check `flaky`. If it fails again, the implementer's brief starts with the
    failing Go tests and their assertion lines. A timeout is not run again.
 
+   *Proposed (S701):* when your check command is a plain `go test` and both
+   runs failed with plain test failures (no panic or build error) in packages
+   the branch does not change and whose imports it does not change, ork runs
+   those tests alone once. If they pass alone, the round goes on and `run.json`
+   marks the check `flaky` and names the tests in `flaky_tests`; the check log
+   shows the third run. If one fails alone, or the check is anything else, the
+   round goes back as before.
+
    *Proposed (S655):* when a red check prints exactly the same log as the
    previous round's although the code changed, ork runs the check once more
    before it starts another implementer. If that run is green, the round goes

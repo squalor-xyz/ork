@@ -779,6 +779,29 @@ slice.
   of the log (30 KB) as before. Output that is not Go test output shows only
   the end of the log, as before. The landing re-check follows the same rule.
 
+  *Proposed (S701):* when both full runs failed, ork may run the failing tests
+  alone once before it spends a fix round, because a test can fail the same way
+  in two full runs under load and pass on its own. It does so only for a plain
+  `go test` command (flags that carry their value after `=` or have none, then
+  package patterns, with no shell metacharacter), and only when the second run
+  shows nothing but plain test failures: every `--- FAIL:` line is followed by
+  the `FAIL<TAB>package` line of its package, and the output holds no panic,
+  fatal error, data race, build failure or setup failure. It reads the changed
+  paths of the branch and runs `go list -test -deps -f '{{.Dir}}' PKG` for each
+  failing package. If any changed path is a `go.mod`, `go.sum` or `go.work`, or
+  lies in a directory the listing names under the worktree (the package, a
+  package it imports, or a `testdata` folder under them), or the paths or the
+  listing cannot be read, no focused rerun happens and the round is red as before.
+  Otherwise each package's tests run alone with the command's flags minus `-run`,
+  `-count` and `-v`, then `-count=1 -run '^(A|B)$' PKG`. If all of them pass, the
+  project command counts as green and `checks[]` records `flaky` true and
+  `flaky_tests`, so `flaky` now means a later run passed, or all the failing tests
+  passed alone. If one fails alone, the round is red as before and the fix-round
+  brief reads the second full run, not the focused one. A timeout is not run
+  again, and a focused run that cannot run pauses like the first run. The
+  landing re-check follows the same rule: a pass alone lets the landing go on,
+  with its row in `checks[]` marked the same way.
+
   *Proposed (S655, adj 718):* a red round check whose whole log is byte-identical
   to the previous round's, with the worktree changed, is run once more
   (`checks-replay-<round>.log`, with the S239 rerun of a red run) before the next
