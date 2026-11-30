@@ -2528,6 +2528,122 @@ func TestDefaultGlobalCapQueuesTheThirdRunUntilASlotFrees(t *testing.T) {
 	w.expectStart(t, "S3")
 }
 
+// mkBusy installs a run whose job the test holds open: the record rests in
+// the given state and the manager counts it busy. The returned handle is the
+// engine's own, so a record update through it is seen by the daemon.
+func (w *waveRig) mkBusy(t *testing.T, id, item, state string) *runrec.Run {
+	t.Helper()
+	run, err := w.store.Create(runrec.Record{ID: id, Project: "p", Item: item, State: state})
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.d.runs.mu.Lock()
+	w.d.runs.runs[id] = &managedRun{engine: engine.Load(w.d.runDeps(w.p), w.p, run), busy: true}
+	w.d.runs.mu.Unlock()
+	return run
+}
+
+// setState moves a run's record to state, as the engine does between steps.
+func setState(t *testing.T, run *runrec.Run, state string) {
+	t.Helper()
+	if err := run.Update(func(r *runrec.Record) { r.State = state }); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// blockedBy is blockedByLocked for project p, read under the manager lock.
+func (w *waveRig) blockedBy(t *testing.T) string {
+	t.Helper()
+	f, err := w.d.loadRegistry()
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.d.runs.mu.Lock()
+	defer w.d.runs.mu.Unlock()
+	return w.d.blockedByLocked(f, "p")
+}
+
+// endBusy ends the held job of a busy run and starts the queue, as launchRun
+// does at the end of every job.
+func (w *waveRig) endBusy(t *testing.T, id string) {
+	t.Helper()
+	w.d.runs.mu.Lock()
+	defer w.d.runs.mu.Unlock()
+	w.d.runs.runs[id].busy = false
+	f, err := w.d.loadRunRegistryLocked()
+	if err != nil {
+		t.Fatal(err)
+	}
+	w.d.startQueuedLocked(f)
+}
+
+func TestLandingRunHoldsNoFrontierSlot(t *testing.T) {
+	w := newWaveRig(t, 2, 0)
+	w.mkBusy(t, "busy", "B1", runrec.StateImplement)
+	landing := w.mkBusy(t, "landing", "L1", runrec.StateImplement)
+	if got := w.blockedBy(t); got != "global cap 2" {
+		t.Fatalf("two busy runs: blockedBy %q, want global cap 2", got)
+	}
+	setState(t, landing, runrec.StateLand)
+	if got := w.blockedBy(t); got != "" {
+		t.Fatalf("one busy run and one landing: blockedBy %q, want empty", got)
+	}
+	third := w.start(t, "S3")
+	if third.State == runrec.StateQueued {
+		t.Fatalf("third run queued while one run lands")
+	}
+	w.expectStart(t, "S3")
+}
+
+func TestLandingRunDoesNotCountAgainstTheProjectCap(t *testing.T) {
+	w := newWaveRig(t, 0, 1)
+	w.mkBusy(t, "landing", "L1", runrec.StateLand)
+	queued := w.start(t, "S2")
+	if queued.State == runrec.StateQueued {
+		t.Fatalf("run queued behind a landing run under project cap 1")
+	}
+	w.expectStart(t, "S2")
+}
+
+func TestRunLeavingLandCountsAgainstTheCapAgain(t *testing.T) {
+	w := newWaveRig(t, 2, 0)
+	w.mkBusy(t, "busy", "B1", runrec.StateImplement)
+	leaving := w.mkBusy(t, "leaving", "L1", runrec.StateLand)
+	w.start(t, "S3")
+	w.expectStart(t, "S3")                      // B1 and S3 hold the slots; L1 lands
+	setState(t, leaving, runrec.StateImplement) // a red re-check sends it to a fix round
+	if got := w.blockedBy(t); got != "global cap 2" {
+		t.Fatalf("run back in implement: blockedBy %q, want global cap 2", got)
+	}
+	fourth := w.start(t, "S4")
+	if fourth.State != runrec.StateQueued {
+		t.Fatalf("fourth run state %q, want queued", fourth.State)
+	}
+	w.endBusy(t, "busy") // the slots held are now L1 and S3: still full
+	w.expectNoStart(t)
+	w.endBusy(t, "leaving")
+	w.expectStart(t, "S4")
+}
+
+func TestFinishingLandFreesAQueuedRun(t *testing.T) {
+	w := newWaveRig(t, 2, 0)
+	w.mkBusy(t, "other", "O1", runrec.StateImplement)
+	landing := w.mkBusy(t, "landing", "L1", runrec.StateImplement)
+	for _, item := range []string{"S1", "S2"} { // global cap 2 is full: both queue
+		if rec := w.start(t, item); rec.State != runrec.StateQueued {
+			t.Fatalf("%s state %q, want queued", item, rec.State)
+		}
+	}
+	setState(t, landing, runrec.StateLand) // no job ends: the state change wakes the queue
+	w.expectStart(t, "S1")
+	w.expectNoStart(t) // one slot opened, so S2 still waits
+	w.endBusy(t, "landing")
+	w.expectNoStart(t) // the landing run's job ending frees nothing more, and S1 starts once
+	w.endBusy(t, "other")
+	w.expectStart(t, "S2")
+	w.expectNoStart(t)
+}
+
 func TestNewChainIDEndsInEightHexDigits(t *testing.T) {
 	if id := newChainID(time.Now()); !regexp.MustCompile(`^chain-\d{8}-\d{6}-[0-9a-f]{8}$`).MatchString(id) {
 		t.Errorf("chain id %q, want eight hex digits", id)

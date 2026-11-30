@@ -453,6 +453,27 @@ ork (TUI)  ork status --json (CLI)
    a section is unchanged, has a problem or is already applied). Drafts, spec
    checks and approvals run one at a time. The edit is left uncommitted. Slicer
    still owns the spec; ork only writes the sections the owner approved.
+
+   *Proposed (S730; `draft.answer-fold`, adj 759):* `spec.draft` also takes
+   `Answers`, each `KEY=value` for one question of the remembered draft's Owner
+   needed text (`#N` for the Nth question when it has no key; the value is an
+   option's number or label, or free text, resolved as a run's `--answer` is),
+   and `By`, the caller's `ADJ_DECIDED_BY`. With answers it refuses (`refused`,
+   before any adj call) when there is no remembered draft, or an answer has no
+   `=`, an empty or out-of-range value, an unknown key or a repeated key. It
+   files each picked option in adj as the spec check's answers are filed
+   (`adj check`, `adj ask`, `adj decide`; a key adj already holds as decided is
+   left unchanged; free text is not filed; none of it when the project has no
+   adj or `file_answers` is off), then runs the role again with an `Owner
+   answers` section in its brief. The section lists each question, the chosen
+   `Label: summary` and `[KEY, adj N]`, and says the decisions are settled, so
+   the new sections cite the record and name the option and leave no "see Owner
+   needed" text. The result carries the notices (`filed in adj: KEY (adj N)`).
+   The new draft replaces the old one and nothing is written to the spec until
+   the owner approves a section. If the role fails on the redraft, the earlier
+   draft and its questions stay in memory, and the same call can be repeated: a
+   key already filed is then reported as already decided.
+
 5. **Approve.** The owner approves the wave. This is checkpoint 1.
 6. **Run.** Items start as slots free up under the global cap (default 2, `engine.default-cap`, adj 172)
    and the per-project cap (`wave.limits`) for frontier-primary runs. The
@@ -494,7 +515,11 @@ ork (TUI)  ork status --json (CLI)
    before. ork does not read an adj answer for an order: the typed order and
    slicer's overlap decide (adj 139 `wave.start-input`).
    Only a busy frontier run holds a frontier slot, so it holds none while
-   paused and other frontier runs may start (adj 122). The owner's answer or
+   paused and other frontier runs may start (adj 122). A busy run in its land
+   step holds none either (S731; adj 760 `land.slot-cap`), because landing is
+   serialized per project and runs no role; a queued run starts at once when
+   a run enters that step, and a run that leaves it for a fix round takes a
+   slot again. The owner's answer or
    retry of a paused frontier run then needs a slot under the project cap and the global cap
    (S274, *proposed*; adj 177). With room it starts at once. With none, ork stores the request in
    the run's record (`resume`), replies at once that the resume waits for a
@@ -1078,7 +1103,11 @@ slice.
     open finding. These ledger calls are advisory: a failed ask, write or read
     leaves the finding as it was and the run goes on. None is made once the run
     has a commit.
-  - *later*: ork keeps it in `findings[]` as an offer. Nothing is filed until
+  - *later*: ork keeps it in `findings[]` as an offer. A later finding whose
+    title is similar to an earlier later finding in the same run (word-set
+    similarity 0.5, adj 493) is merged into it: ork keeps the first and adds
+    the line "Also reported by the ROLE in round N." to its text (*proposed*,
+    S732). Nothing is filed until
     the owner confirms in the pane (`run.file`). Then ork itself runs
     `slicer add TITLE --discovered-from ITEM --key RUN-later-N --render` in
     the project's main checkout, and `slicer promote ID --file later-N.md`

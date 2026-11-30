@@ -2476,6 +2476,20 @@ approval; the default stays the question for each section (`cli.spec-draft`,
 adj 397). `--apply` with `--json` is a usage error. Without a daemon it prints
 `No daemon connection; action unavailable`.
 
+*Proposed (S730; `draft.answer-fold`, adj 759):* when the draft asks owner
+questions, `ork spec draft PROJECT ID --answer KEY=LABEL` answers them. Repeat
+the flag for each question; the value is an option's number or label (any case)
+or free text, and `#N=value` answers the Nth question when it has no key. The
+command sends the answers with `ADJ_DECIDED_BY` to `spec.draft`, which files
+each picked option in adj and drafts again with the answers in the role's brief.
+The command prints each notice (`filed in adj: KEY (adj N)`, `already decided in
+adj: KEY (adj N); not changed`) and then the new draft's sections, and asks
+`Apply NAME? [y/N]` as above, so the new sections cite the record and name the
+option. A value with no `=` is a usage error. An answer the daemon cannot match
+(no earlier draft in the daemon, an unknown or repeated key, an empty value) is
+refused and nothing is filed. `--json` prints the new draft, notices included,
+and applies nothing.
+
 Filing from an existing note is CLI-only:
 `ork new PROJECT TITLE --from ITEM --from-note N`, with one-based N.
 `--why TEXT` supplies the description; `--why -` reads stdin. Optional

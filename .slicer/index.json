@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 743,
+  "next_id": 748,
   "preamble": "",
   "passes": [
     {
@@ -39119,7 +39119,7 @@
       "id": "S730",
       "title": "ork spec draft --answer: record an owner answer and fold it into the drafted sections",
       "short_title": "ork spec draft --answer: record an owner answer and fold it into the drafted sections",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -39136,42 +39136,13 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
-        }
-      ],
-      "claim": null,
-      "fields": {
-        "size": "M",
-        "flags": [],
-        "trees": [],
-        "trees_literal": false,
-        "findings": "",
-        "discovered_from": "",
-        "parent": "",
-        "cites": [],
-        "key": "",
-        "pass": "v1.2",
-        "group": "",
-        "reason": "",
-        "importance": 2,
-        "urgency": 2,
-        "effort": null,
-        "attempts": 0
-      }
-    },
-    {
-      "id": "S731",
-      "title": "Let a run in its land step free its slot, or skip land checks that repeat green round checks",
-      "short_title": "Let a run in its land step free its slot, or skip land checks that repeat green round checks",
-      "status": "open",
-      "has_slice": true,
-      "depends_on": [],
-      "note_records": [
+        },
         {
-          "id": "586e6f11-3f0e-449c-8fe3-e35cec26eb22",
+          "id": "7065cfd9-916b-405a-9f8f-2bee37997466",
           "kind": "",
-          "text": "**2026-11-30** — Runs spend minutes in the land step re-running the full slice checks after merging main (S697 land 23:10 to 23:17+, S706 23:02 to 23:14, S705 23:14 onwards on 2026-11-30), and each holds one of the 4 slots meanwhile; S705 waited 21 minutes for a slot while three runs were landing. Candidates: count a landing run against a separate land cap rather than the role cap; or, when merging main changed no file the slice's checks read (a fast-forward of tracking-only commits), skip the land re-run of checks that were green at the gate. Filed 2026-11-30 under Jon's standing ask to keep filing tool feedback (\"Any new slices to file, improvements wise?\").",
-          "created_at": "2026-11-30T04:20:26Z",
-          "attempt": 0,
+          "text": "**2026-11-30** — `ork spec draft P ID --answer KEY=LABEL` files each picked answer in adj through the shared `FileSpecAnswers`, redrafts with an `Owner answers` section in the role's brief, and keeps the earlier draft when the redraft fails; all slice tests, mutation checks, `go test ./...`, `go vet ./...`, `gofmt -l .`, `slicer check` and `adj lint` pass.",
+          "created_at": "2026-11-30T05:57:08Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -39198,14 +39169,71 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
+      }
+    },
+    {
+      "id": "S731",
+      "title": "Let a run in its land step free its slot, or skip land checks that repeat green round checks",
+      "short_title": "Let a run in its land step free its slot, or skip land checks that repeat green round checks",
+      "status": "done",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "586e6f11-3f0e-449c-8fe3-e35cec26eb22",
+          "kind": "",
+          "text": "**2026-11-30** — Runs spend minutes in the land step re-running the full slice checks after merging main (S697 land 23:10 to 23:17+, S706 23:02 to 23:14, S705 23:14 onwards on 2026-11-30), and each holds one of the 4 slots meanwhile; S705 waited 21 minutes for a slot while three runs were landing. Candidates: count a landing run against a separate land cap rather than the role cap; or, when merging main changed no file the slice's checks read (a fast-forward of tracking-only commits), skip the land re-run of checks that were green at the gate. Filed 2026-11-30 under Jon's standing ask to keep filing tool feedback (\"Any new slices to file, improvements wise?\").",
+          "created_at": "2026-11-30T04:20:26Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "ddf4379d-9f8a-4770-8440-84e24570dd50",
+          "kind": "",
+          "text": "**2026-11-30** — A busy run in state `land` no longer counts toward the global or project frontier cap, and a run entering `land` wakes the queue; a run that leaves `land` for a fix round counts again. The change is marked as decided by adj 760 (`land.slot-cap`). Verified by four new daemon tests, a clean full suite, vet, gofmt and slicer check.",
+          "created_at": "2026-11-30T05:59:21Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 1
       }
     },
     {
       "id": "S732",
       "title": "Merge repeated later findings within one run",
       "short_title": "Merge repeated later findings within one run",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -39215,6 +39243,20 @@
           "text": "**2026-11-30** — Reviewers and the gate often report the same later finding twice in one run, worded slightly differently: S324 findings 1 and 2, S683 findings 1 and 3, S234 findings 1 and 4, S695 findings 1 and 3 (2026-11-29/30). Each shows as its own needs-you line and the orchestrator must skip the copy by hand. Proposed: before listing findings, ork merges a later finding whose words match an earlier one in the same run (the word-set similarity of adj 493 for tool feedback), keeping the first and noting the role that repeated it. Filed 2026-11-30 under Jon's standing ask to keep filing tool feedback (\"Any new slices to file, improvements wise?\").",
           "created_at": "2026-11-30T04:20:27Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "24b227d4-9ce2-4291-8e57-fdd665dd63b6",
+          "kind": "",
+          "text": "**2026-11-30** — A later finding whose title is similar (word-set 0.5, adj 493) to an earlier later finding of the same run is merged into it, and the kept finding gains \"Also reported by the ROLE in round N.\"; go vet, go test ./..., gofmt, slicer check pass.",
+          "created_at": "2026-11-30T05:20:55Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -39241,7 +39283,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -39594,6 +39636,161 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S743",
+      "title": "add a CLI render fixture for ork spec draft (interactive and --apply) so the UI pass can render specdraft.go output instead of tracing it",
+      "short_title": "add a CLI render fixture for ork spec draft (interactive and --apply) so the UI pass can render specdraft.go output instead of tracing it",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S729",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ac5f3234",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S744",
+      "title": "before review, flag a diff line that marks a change proposed while citing an adj record that adj check reports decided",
+      "short_title": "before review, flag a diff line that marks a change proposed while citing an adj record that adj check reports decided",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S731",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-41718468",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S745",
+      "title": "say in the Done-when list that a -run pattern joined with a pipe is denied, so the reviewer runs one test per command from the start",
+      "short_title": "say in the Done-when list that a -run pattern joined with a pipe is denied, so the reviewer runs one test per command from the start",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S730",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-3eb834a7",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S746",
+      "title": "When a round check fails in a test the diff does not reach, rerun the failed test (and the package once) before it sends the failure to the implementer as a fix round",
+      "short_title": "When a round check fails in a test the diff does not reach, rerun the failed test (and the package once) before it sends the failure to the implementer as a fix round",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S721",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-88452795",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S747",
+      "title": "TestSubscriberGetsANoticeOnlyWhenAPartChanges still flakes after S698 and S705",
+      "short_title": "TestSubscriberGetsANoticeOnlyWhenAPartChanges still flakes after S698 and S705",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "93c00db2-3d68-4262-944b-68a47cc09838",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-30 01:00 EST: S721 round 2 slice check go test ./... failed daemon_test.go:1203 'a notice for a subscription with nothing changed: {Project:alpha Parts:[runs] Runs:[] ...}' after S698 (cache Get waits for the notice) and S705 (wait again for a newer read) landed. Third recurrence (S252, S673 before). The fix is in the cache ordering or the test still has a race; S701's alone-rerun did not apply (daemon build may predate it). Filed under Jon's standing ask to file tool feedback.",
+          "created_at": "2026-11-30T06:05:49Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

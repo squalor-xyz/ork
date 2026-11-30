@@ -118,7 +118,11 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               --apply writes every section that can be applied
                               without a terminal or a question, prints the
                               problems and the owner question, and exits 0;
-                              --json prints the draft and applies nothing
+                              --json prints the draft and applies nothing;
+                              --answer KEY=LABEL (proposed, repeatable; #N=...
+                              for a question with no key) files the answer to
+                              a question of the last draft in adj and drafts
+                              again, so the sections cite it
   ork approve RUN [--later-checks]
                               finish and commit a passed slice; it stops on an
                               open human check, unless --later-checks marks

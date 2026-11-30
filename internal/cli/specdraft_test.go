@@ -113,6 +113,82 @@ func TestSpecDraftCLIAppliesOnlyApprovedSections(t *testing.T) {
 	}
 }
 
+// S730 (adj 759, draft.answer-fold): --answer KEY=LABEL goes to spec.draft with
+// the owner's name; the new draft prints and asks as any other.
+
+const draftAnsweredTwo = `{"item":"S1","sections":[
+{"name":"Why","current":"The old why.","text":"The store is memory (adj 42).","command":"slicer edit S1 --section Why --text 'The store is memory (adj 42).' --render"},
+{"name":"Files","unchanged":true,"current":"- a.go"}],
+"notices":["filed in adj: cache.store (adj 42)","already decided in adj: cli.flag (adj 77); not changed"]}`
+
+func TestSpecDraftCLIAnswerSendsAnswersAndOwner(t *testing.T) {
+	t.Setenv("ADJ_DECIDED_BY", "Jon Test")
+	code, out, errs, log := draftCLI(t, draftAnsweredTwo, "y\n", true, "--answer", "cache.store=memory", "--answer", "#2=2")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+	want := []string{
+		`spec.draft {"project":"p","item":"S1","answers":["cache.store=memory","#2=2"],"by":"Jon Test"}`,
+		`spec.draft-apply {"project":"p","item":"S1","sections":["Why"]}`,
+	}
+	if strings.Join(log.calls, "\n") != strings.Join(want, "\n") {
+		t.Fatalf("calls:\n%s\nwant:\n%s", strings.Join(log.calls, "\n"), strings.Join(want, "\n"))
+	}
+	// The new draft is printed and asked about as any draft is.
+	for _, line := range []string{"The store is memory (adj 42).", "Apply Why? [y/N]", "Applied Why", "1 of 2 sections applied"} {
+		if !strings.Contains(out, line) {
+			t.Errorf("output lacks %q:\n%s", line, out)
+		}
+	}
+
+	// --json prints the new draft, notices included, and applies nothing.
+	code, out, _, log = draftCLI(t, draftAnsweredTwo, "y\n", true, "--json", "--answer", "cache.store=memory")
+	var got daemon.SpecDraftResult
+	mustJSON(t, out, &got)
+	if code != ExitOK || len(got.Sections) != 2 || len(got.Notices) != 2 || len(log.calls) != 1 || strings.Contains(out, "Apply ") {
+		t.Fatalf("--json: exit %d, %d sections, %d notices, calls %q:\n%s", code, len(got.Sections), len(got.Notices), log.calls, out)
+	}
+	if want := `spec.draft {"project":"p","item":"S1","answers":["cache.store=memory"],"by":"Jon Test"}`; log.calls[0] != want {
+		t.Errorf("call %q, want %q", log.calls[0], want)
+	}
+
+	// A draft with no answers sends neither answers nor owner.
+	_, _, _, log = draftCLI(t, draftAnsweredTwo, "n\n", true)
+	if want := `spec.draft {"project":"p","item":"S1"}`; len(log.calls) == 0 || log.calls[0] != want {
+		t.Errorf("calls %q, want %q first", log.calls, want)
+	}
+
+	// A value with no = is a usage error, and nothing is called.
+	for _, args := range [][]string{{"--answer", "cache.store"}, {"--answer", "cache.store=memory", "--answer", "#2"}} {
+		code, _, errs, log := draftCLI(t, draftAnsweredTwo, "", true, args...)
+		if code != ExitUsage || len(log.calls) != 0 || !strings.Contains(errs, "KEY=") {
+			t.Errorf("%v: exit %d, calls %q, stderr %q", args, code, log.calls, errs)
+		}
+	}
+}
+
+func TestSpecDraftCLIAnswerPrintsNotices(t *testing.T) {
+	code, out, errs, _ := draftCLI(t, draftAnsweredTwo, "n\n", true, "--answer", "cache.store=memory")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+	why := strings.Index(out, "== Why ==")
+	if why < 0 {
+		t.Fatalf("no Why section:\n%s", out)
+	}
+	for _, notice := range []string{"filed in adj: cache.store (adj 42)", "already decided in adj: cli.flag (adj 77); not changed"} {
+		at := strings.Index(out, notice)
+		if at < 0 || at > why {
+			t.Errorf("notice %q must print before the sections (at %d, Why at %d):\n%s", notice, at, why, out)
+		}
+	}
+	// A draft with no notices prints none.
+	_, out, _, _ = draftCLI(t, draftThreeSections, "n\nn\nn\n", true)
+	if strings.Contains(out, "filed in adj") {
+		t.Errorf("a notice with no answers:\n%s", out)
+	}
+}
+
 func TestSpecDraftCLIRefusesWithoutATerminal(t *testing.T) {
 	code, out, errs, log := draftCLI(t, draftThreeSections, "y\ny\ny\n", false)
 	if code == ExitOK {

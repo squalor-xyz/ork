@@ -1047,29 +1047,19 @@ func (f *specFlags) mapAnswers(items []daemon.RunParams, open map[string]daemon.
 			return nil, nil, fmt.Errorf("duplicate answer for %s", key)
 		}
 		seen[key] = true
-		value = strings.Join(strings.Fields(value), " ")
-		if value == "" {
+		// The same rules as the spec draft's answers; the text is what
+		// RecordSpecAnswers records, so JSON reports it.
+		resolved, err := engine.ResolveSpecAnswer(t.question, value)
+		var outOfRange *engine.AnswerRangeError
+		switch {
+		case errors.Is(err, engine.ErrEmptyAnswer):
 			return nil, nil, fmt.Errorf("empty answer for %s", key)
+		case errors.As(err, &outOfRange):
+			return nil, nil, fmt.Errorf("answer for %s must be 1-%d or text", key, outOfRange.Max)
+		case err != nil:
+			return nil, nil, err
 		}
-		if t.question.Ask != nil {
-			if n, err := strconv.Atoi(value); err == nil || errors.Is(err, strconv.ErrRange) {
-				if err != nil || n < 1 || n > len(t.question.Ask.Options) {
-					return nil, nil, fmt.Errorf("answer for %s must be 1-%d or text", key, len(t.question.Ask.Options))
-				}
-				o := t.question.Ask.Options[n-1]
-				value = o.Label + ": " + o.Summary
-			} else {
-				// S404: the text of an option's label picks that option.
-				for _, o := range t.question.Ask.Options {
-					if strings.EqualFold(strings.TrimSpace(o.Label), value) {
-						value = o.Label + ": " + o.Summary
-						break
-					}
-				}
-			}
-		}
-		// Match RecordSpecAnswers so JSON reports the text that is recorded.
-		answers[t.item][t.index] = strings.Join(strings.Fields(value), " ")
+		answers[t.item][t.index] = resolved
 	}
 	var missing []string
 	for _, key := range order {

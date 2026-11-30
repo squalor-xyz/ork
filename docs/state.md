@@ -816,7 +816,10 @@ block, with the structured `ask` and an optional `key`) or `later` (an offer to
 file a slice). `title` is the finding's one-line title and `text` its body.
 `filed` and `filed_at` are set once the owner confirmed and ork ran
 `slicer add` and `slicer promote` for it; `filed` is the new slice id. A finding
-raised again under the same title is kept once.
+raised again under the same title is kept once. A later finding whose title is
+similar to an earlier later finding of the run (word-set similarity 0.5, adj
+493) is merged into it, and the kept finding's `text` gains the line "Also
+reported by the ROLE in round N." (*proposed*, S732).
 Proposed (S137): optional `scores` carries a role's proposed `importance`,
 `urgency` and `effort` (each 1 to 3). ork applies a complete proposal with
 `slicer set` after filing; absent scores leave the slice unscored.
