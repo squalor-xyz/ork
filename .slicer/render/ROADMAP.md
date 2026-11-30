@@ -480,7 +480,7 @@ v1.2
 | 423 | [S718](slices/S718.md) | Spec draft: write Check sections in the runnable shape the slice checks need | S | - |  |  | done |
 | 424 | [S719](slices/S719.md) | Classify a role exit caused by a vendor usage limit as out of credits, not unclassified | S | - |  |  | — |
 | 425 | [S720](slices/S720.md) | Spec draft: check a proposed Decision key with adj check, and propose a free key when it is taken | S | - |  |  | done |
-| 426 | S721 | Shorten the wait for a daemon rebuild after a landing | S | - |  |  | — |
+| 426 | [S721](slices/S721.md) | Shorten the wait for a daemon rebuild after a landing | S | - |  |  | — |
 | 427 | S722 | One feedback entry format shared by ork, slicer and adj | M | - |  |  | — |
 | 428 | S723 | ork feedback: file owner and orchestrator feedback through the same pipeline as role tool feedback | S | - |  |  | — |
 | 429 | S724 | slicer: accept the shared feedback entry in slicer feedback and dedupe by its key | S | - |  | moved to slicer s493 (with Jon's permission, 2026-11-30) | retired |
@@ -489,8 +489,8 @@ v1.2
 | 432 | S727 | Record relay friction automatically and attach it as feedback evidence | M | - |  |  | — |
 | 433 | [S728](slices/S728.md) | allow cp from the worktree into the role temp dir so the revert-probe recipe in the brief works |  | - |  | discovered from S708 | — |
 | 434 | [S729](slices/S729.md) | ork spec draft --apply: write the drafted sections without a terminal | S | - |  |  | — |
-| 435 | S730 | ork spec draft --answer: record an owner answer and fold it into the drafted sections | M | - |  |  | — |
-| 436 | S731 | Let a run in its land step free its slot, or skip land checks that repeat green round checks | M | - |  |  | — |
+| 435 | [S730](slices/S730.md) | ork spec draft --answer: record an owner answer and fold it into the drafted sections | M | - |  |  | — |
+| 436 | [S731](slices/S731.md) | Let a run in its land step free its slot, or skip land checks that repeat green round checks | M | - |  |  | — |
 | 437 | [S732](slices/S732.md) | Merge repeated later findings within one run | S | - |  |  | — |
 | 438 | [S733](slices/S733.md) | Answer an owner finding from the CLI | S | - |  |  | — |
 | 439 | [S734](slices/S734.md) | Retry a CLI call that gets EOF while the daemon restarts after a rebuild | S | - |  |  | — |

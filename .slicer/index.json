@@ -38681,7 +38681,7 @@
       "title": "Shorten the wait for a daemon rebuild after a landing",
       "short_title": "Shorten the wait for a daemon rebuild after a landing",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -39106,7 +39106,7 @@
       "title": "ork spec draft --answer: record an owner answer and fold it into the drafted sections",
       "short_title": "ork spec draft --answer: record an owner answer and fold it into the drafted sections",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -39149,7 +39149,7 @@
       "title": "Let a run in its land step free its slot, or skip land checks that repeat green round checks",
       "short_title": "Let a run in its land step free its slot, or skip land checks that repeat green round checks",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
