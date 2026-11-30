@@ -279,6 +279,45 @@ func TestGatePromptNamesTheIntendedRedLine(t *testing.T) {
 	}
 }
 
+func TestGatePromptTellsABaseOverlayOnlyGateToRelyOnRoundResults(t *testing.T) {
+	const lead = "When every test you ran was a base overlay run"
+	p := prompts(t)["gate"]
+	i := strings.Index(p, lead)
+	if i < 0 {
+		t.Fatalf("gate prompt lacks %q", lead)
+	}
+	// The guidance is one paragraph: the lead sentence up to the next blank line.
+	para := p[i:]
+	if j := strings.Index(para, "\n\n"); j >= 0 {
+		para = para[:j]
+	}
+	for _, want := range []string{
+		"`Tests: relied on ork round results`",
+		"`Intended red: N failed`",
+		"not counted on the Tests line",
+		"`Tests: 0 passed, 0 failed`",
+	} {
+		t.Run(want, func(t *testing.T) {
+			if !has(para, want) {
+				t.Fatalf("base overlay paragraph lacks %q", want)
+			}
+		})
+	}
+}
+
+func TestGatePromptBaseOverlayOnlyGuidanceIsGateOnly(t *testing.T) {
+	ps := prompts(t)
+	for _, name := range []string{"implementer", "reviewer", "architect"} {
+		for _, bad := range []string{"Intended red:", "When every test you ran was a base overlay run"} {
+			t.Run(name+"/"+bad, func(t *testing.T) {
+				if strings.Contains(ps[name], bad) {
+					t.Fatalf("%s prompt holds %q", name, bad)
+				}
+			})
+		}
+	}
+}
+
 func TestPromptsTellRolesListNumbersAreNotHeadings(t *testing.T) {
 	if !has(prompts(t)["implementer"], "They are not part of the report: never number a heading.") {
 		t.Error("implementer does not explain list numbers are not part of the report and headings are never numbered")
