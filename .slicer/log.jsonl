@@ -8361,3 +8361,11 @@
 {"when": "2026-11-30T03:44:37Z", "item": "S709", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-11-30T03:46:03Z", "item": "S715", "action": "add", "from": "", "to": "open", "note": "in Base overlays, mark a test that reads its own source with os.ReadFile as unaffected by overlays, instead of saying the package passes in full with the file reverted"}
 {"when": "2026-11-30T03:46:03Z", "item": "S715", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T03:53:19Z", "item": "S716", "action": "add", "from": "", "to": "open", "note": "Avoid recurring merge conflicts when parallel slices add fixtures or doc list entries to the same file"}
+{"when": "2026-11-30T03:53:19Z", "item": "S716", "action": "note", "from": "", "to": "", "note": "2026-11-29/30: merging main into a run stopped on conflicts ", "by": "Jon Robbins"}
+{"when": "2026-11-30T03:53:20Z", "item": "S717", "action": "add", "from": "", "to": "open", "note": "Before landing, commit or regenerate stray tracking render files on main instead of stopping the landing"}
+{"when": "2026-11-30T03:53:20Z", "item": "S717", "action": "note", "from": "", "to": "", "note": "2026-11-30: S689, S701, S702 and S700 each stopped with 'lan", "by": "Jon Robbins"}
+{"when": "2026-11-30T03:53:21Z", "item": "S718", "action": "add", "from": "", "to": "open", "note": "Spec draft: write Check sections in the runnable shape the slice checks need"}
+{"when": "2026-11-30T03:53:22Z", "item": "S718", "action": "note", "from": "", "to": "", "note": "Every spec draft this session needed a normalizing pass on i", "by": "Jon Robbins"}
+{"when": "2026-11-30T03:53:23Z", "item": "S719", "action": "add", "from": "", "to": "open", "note": "Classify a role exit caused by a vendor usage limit as out of credits, not unclassified"}
+{"when": "2026-11-30T03:53:23Z", "item": "S719", "action": "note", "from": "", "to": "", "note": "2026-11-30: when the Claude usage limit hit, S697 and S699 i", "by": "Jon Robbins"}
