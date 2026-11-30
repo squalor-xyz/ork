@@ -193,7 +193,8 @@ func TestStatusListsEveryFindingTheCountIncludes(t *testing.T) {
 	out := statusOut(t, raw, now)
 	want := "p: needs you 4, in progress 0, active relays 0\n" +
 		"  ork-a S1 awaiting-approval (wait: owner approval)\n" +
-		"  finding ork-a 1 owner: Pick one (answer it in the TUI run pane)\n" +
+		"  finding ork-a 1 owner: Pick one\n" +
+		"    answer it: `ork finding ork-a 1 TEXT`\n" +
 		"  finding ork-b 1 later: First\n" +
 		"    file it: `ork file ork-b 1`\n" +
 		"  finding ork-b 2 later: Second\n" +
@@ -202,7 +203,7 @@ func TestStatusListsEveryFindingTheCountIncludes(t *testing.T) {
 		t.Fatalf("got:\n%swant:\n%s", out, want)
 	}
 	// needs_you is the count these lines add up to: the run row and the finding
-	// lines; the "file it" line belongs to its finding.
+	// lines; the "file it" and "answer it" lines belong to their finding.
 	counted := 0
 	for _, line := range strings.Split(strings.TrimSuffix(out, "\n"), "\n")[1:] {
 		if !strings.HasPrefix(line, "    ") {
@@ -218,6 +219,13 @@ func TestStatusListsEveryFindingTheCountIncludes(t *testing.T) {
 	fl := findingLines([]source.EngineRun{{ID: long, Item: "S1", State: "committed", Findings: []source.EngineFinding{{N: 2, Kind: "later", Title: "T"}}}})
 	if len(fl) != 2 || len("  "+fl[1]) > 80 || !strings.HasSuffix(fl[1], "file it: `ork file "+long+" 2`") {
 		t.Fatalf("long id lines: %q", fl)
+	}
+	fl = findingLines([]source.EngineRun{{ID: long, Item: "S1", State: "committed", Findings: []source.EngineFinding{{N: 2, Kind: "owner", Title: "T"}}}})
+	if len(fl) != 2 || len("  "+fl[1]) > 80 || !strings.HasSuffix(fl[1], "answer it: `ork finding "+long+" 2 TEXT`") {
+		t.Fatalf("long id owner lines: %q", fl)
+	}
+	if strings.Contains(out, "TUI run pane") {
+		t.Fatalf("status still names the TUI run pane:\n%s", out)
 	}
 }
 

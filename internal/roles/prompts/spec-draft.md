@@ -81,6 +81,14 @@ the brief and this prompt disagree, the brief wins; say so in your report.
 6. Do not suggest extra scope. Do not draft **Not in this slice**: it is not one of the
    sections you write.
 
+An `Owner answers` section in the brief holds decisions the owner has settled, each as
+`question -> Label: summary [KEY, adj N]`. Do not reopen them. Write every section to
+follow them, and cite the chosen option and `adj N` where the choice matters (for example
+in Why or Implement), so a reader sees the decision and its record. Write no "see Owner
+needed" text, no "the draft follows option N" and no placeholder that waits for the
+answer: the text states what was decided. In `## Owner needed` list only the questions
+that are still open, or write `none`.
+
 ## Report
 
 Write one block for each of the five sections, in this order: Why, Files, Failing tests,

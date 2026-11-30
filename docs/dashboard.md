@@ -1006,8 +1006,8 @@ the needs list matches the count (`ui.status-list`, adj #125).
 open finding the count includes, one line each after the engine rows, as
 `  finding RUN N later: TITLE` followed by the line ``    file it: `ork file RUN N` ``
 (its own line, so a long run id does not wrap inside the command) or
-`  finding RUN N owner: TITLE (answer it in the TUI run pane)`, including the
-findings of a hidden (committed, not landed) run. The project line reads
+`  finding RUN N owner: TITLE` followed by the line
+``    answer it: `ork finding RUN N TEXT` ``, including the findings of a hidden (committed, not landed) run. The project line reads
 `NAME: needs you N, in progress M, active relays K`. A relay row starts with
 `relay`; an engine row starts with the `ork-` id that the owner commands take.
 A row says when its state began (`, waiting since HH:MM (AGE)` or
@@ -1510,7 +1510,9 @@ group and contribute one each to the counts only until their run is landed,
 dismissed or superseded. Those findings remain visible in an open run pane.
 Enter on a Ready-to-land row
 opens its run pane, where `f` works too. `ork file RUN N` files a later
-finding through the daemon. The filing confirmation says ork adds a Why section.
+finding through the daemon. `ork finding RUN N accept|TEXT` answers an owner
+finding as `o` does: `accept` records the recommended option and TEXT records a
+free-text answer (S733, adj 752). The filing confirmation says ork adds a Why section.
 A role's complete proposed importance, urgency and effort scores are applied
 after filing; absent scores leave it unscored.
 An owner finding marked a blocker pauses the slice as an ordinary structured
@@ -2462,6 +2464,20 @@ other answer, Enter, or the end of input skips it. It needs a terminal to ask
 on and refuses without one, before it calls the daemon. `--json` prints the draft
 and applies nothing. Without a daemon it prints `No daemon connection; action
 unavailable`.
+
+*Proposed (S730; `draft.answer-fold`, adj 759):* when the draft asks owner
+questions, `ork spec draft PROJECT ID --answer KEY=LABEL` answers them. Repeat
+the flag for each question; the value is an option's number or label (any case)
+or free text, and `#N=value` answers the Nth question when it has no key. The
+command sends the answers with `ADJ_DECIDED_BY` to `spec.draft`, which files
+each picked option in adj and drafts again with the answers in the role's brief.
+The command prints each notice (`filed in adj: KEY (adj N)`, `already decided in
+adj: KEY (adj N); not changed`) and then the new draft's sections, and asks
+`Apply NAME? [y/N]` as above, so the new sections cite the record and name the
+option. A value with no `=` is a usage error. An answer the daemon cannot match
+(no earlier draft in the daemon, an unknown or repeated key, an empty value) is
+refused and nothing is filed. `--json` prints the new draft, notices included,
+and applies nothing.
 
 Filing from an existing note is CLI-only:
 `ork new PROJECT TITLE --from ITEM --from-note N`, with one-based N.
