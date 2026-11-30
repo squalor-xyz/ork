@@ -8498,3 +8498,33 @@
 {"when": "2026-11-30T05:30:44Z", "item": "S733", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S733):", "by": "Jon Robbins"}
 {"when": "2026-11-30T05:30:44Z", "item": "S733", "action": "note", "from": "", "to": "", "note": "`ork finding RUN N (accept | TEXT)` answers an owner finding", "by": "Jon Robbins"}
 {"when": "2026-11-30T05:30:45Z", "item": "S733", "action": "status", "from": "started", "to": "done", "note": "`ork finding RUN N (accept | TEXT)` answers an owner finding through `run.answer` (accept sends the recommended option as `Label: Summary`), `ork status` names the command on its own line under each owner finding, and the changelog entry is in `landed-changed/S733.md`; go test ./..., go vet and gofmt are clean.", "by": "Jon Robbins"}
+{"when": "2026-11-30T05:06:36Z", "item": "S730", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T05:06:36Z", "item": "S731", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T05:06:36Z", "item": "S721", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T05:11:48Z", "item": "S710", "action": "retire", "from": "open", "to": "retired", "note": "done by S695 (pauseAtRounds helper exists); adj 762 under Jon's standing delegation"}
+{"when": "2026-11-30T05:11:56Z", "item": "S730", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T05:11:57Z", "item": "S730", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-30T05:11:57Z", "item": "S730", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T05:11:57Z", "item": "S730", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-30T05:11:57Z", "item": "S730", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T05:11:57Z", "item": "S731", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T05:11:58Z", "item": "S731", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-30T05:11:58Z", "item": "S731", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T05:11:58Z", "item": "S731", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-30T05:11:58Z", "item": "S731", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T05:11:58Z", "item": "S721", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T05:11:59Z", "item": "S721", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-30T05:11:59Z", "item": "S721", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T05:11:59Z", "item": "S721", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-30T05:11:59Z", "item": "S721", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T05:15:58Z", "item": "S736", "action": "add", "from": "", "to": "open", "note": "adj: let a worktree read adj records decided on main after the branch was cut, so cited records can be checked"}
+{"when": "2026-11-30T05:15:58Z", "item": "S736", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T05:15:58Z", "item": "S736", "action": "note", "from": "", "to": "", "note": "possible duplicate of S684", "by": "Jon Robbins"}
+{"when": "2026-11-30T05:16:37Z", "item": "S737", "action": "add", "from": "", "to": "open", "note": "The brief maps changed files to CLI fixtures, but no fixture exercises the changed path (a daemon restart), so the renders cannot show the new lines; flag when the mapped fixtures do not cover the diff's new output strings"}
+{"when": "2026-11-30T05:16:37Z", "item": "S737", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T05:16:52Z", "item": "S738", "action": "add", "from": "", "to": "open", "note": "when a decided adj record is cited next to the word proposed in the diff, flag it before review"}
+{"when": "2026-11-30T05:16:53Z", "item": "S738", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T05:17:58Z", "item": "S739", "action": "add", "from": "", "to": "open", "note": "flag a doc line marked proposed that cites an adj record already decided"}
+{"when": "2026-11-30T05:17:58Z", "item": "S739", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T05:19:17Z", "item": "S740", "action": "add", "from": "", "to": "open", "note": "let the gate report a base-overlay-only run without a forced zero Tests line, or accept Intended red alone"}
+{"when": "2026-11-30T05:19:17Z", "item": "S740", "action": "promote", "from": "", "to": "", "note": ""}
