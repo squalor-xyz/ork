@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 771,
+  "next_id": 772,
   "preamble": "",
   "passes": [
     {
@@ -40787,6 +40787,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-1f523904",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S771",
+      "title": "resolve a relative -renders path in a Check line against the worktree root, or skip render output when scanning for out-of-scope files and adj keys",
+      "short_title": "resolve a relative -renders path in a Check line against the worktree root, or skip render output when scanning for out-of-scope files and adj keys",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S756",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-41338197",
         "pass": "v1.2",
         "group": "",
         "reason": "",
