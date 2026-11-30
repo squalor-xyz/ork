@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 711,
+  "next_id": 712,
   "preamble": "",
   "passes": [
     {
@@ -37964,6 +37964,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-5b4ce6e2",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S711",
+      "title": "Allow cp from the worktree into the role temp dir, as the brief's probe recipe says",
+      "short_title": "Allow cp from the worktree into the role temp dir, as the brief's probe recipe says",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S695",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-fc9c04da",
         "pass": "v1.2",
         "group": "",
         "reason": "",
