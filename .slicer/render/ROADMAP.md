@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-734 items · — 35 · done 514 · retired 185
+734 items · — 34 · done 515 · retired 185
 
 ## v1.3
 
@@ -477,7 +477,7 @@ v1.2
 | 420 | [S715](slices/S715.md) | in Base overlays, mark a test that reads its own source with os.ReadFile as unaffected by overlays, instead of saying the package passes in full with the file reverted |  | - |  | discovered from S699 | — |
 | 421 | S716 | Avoid recurring merge conflicts when parallel slices add fixtures or doc list entries to the same file | S | - |  |  | — |
 | 422 | [S717](slices/S717.md) | Before landing, commit or regenerate stray tracking render files on main instead of stopping the landing | S | - |  |  | — |
-| 423 | [S718](slices/S718.md) | Spec draft: write Check sections in the runnable shape the slice checks need | S | - |  |  | — |
+| 423 | [S718](slices/S718.md) | Spec draft: write Check sections in the runnable shape the slice checks need | S | - |  |  | done |
 | 424 | [S719](slices/S719.md) | Classify a role exit caused by a vendor usage limit as out of credits, not unclassified | S | - |  |  | — |
 | 425 | [S720](slices/S720.md) | Spec draft: check a proposed Decision key with adj check, and propose a free key when it is taken | S | - |  |  | — |
 | 426 | S721 | Shorten the wait for a daemon rebuild after a landing | S | - |  |  | — |

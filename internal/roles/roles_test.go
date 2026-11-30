@@ -1134,6 +1134,33 @@ func TestSpecDraftPromptSaysOneTestPerCommand(t *testing.T) {
 	}
 }
 
+// S718: the spec draft writes Check in the shape the Check lint accepts: a
+// plain-prose acceptance line, one backticked runnable command per entry,
+// worktree-relative paths and the project's closing commands.
+func TestSpecDraftPromptSaysHowToWriteCheck(t *testing.T) {
+	p := prompts(t)["spec-draft"]
+	for _, want := range []string{
+		"Open **Check** with one plain-prose acceptance line that has no backticks",
+		"Put each command in backticks as its own list item",
+		"Join no two commands in one entry",
+		"Put nothing in backticks that is not a runnable command",
+		"Write a path relative to the worktree, or `DIR` for the worktree itself; never an absolute path",
+		"End **Check** with the project's own closing commands from its `AGENTS.md`, one entry each",
+		"- `go vet ./...`",
+		"- `gofmt -l .` prints nothing",
+		"- `slicer check`",
+		"- `adj lint`",
+	} {
+		if !has(p, want) {
+			t.Errorf("spec-draft does not say %q", want)
+		}
+	}
+	runLinesHoldNoPipe(t, "spec-draft prompt", p)
+	if !ascii(p) {
+		t.Error("spec-draft prompt holds a non-ASCII character")
+	}
+}
+
 func TestAcceptedContractsPhrase(t *testing.T) {
 	for _, tc := range []struct {
 		versions []int

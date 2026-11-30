@@ -59,6 +59,21 @@ the brief and this prompt disagree, the brief wins; say so in your report.
    Use the project's own test command from its `AGENTS.md`. Write each focused test
    command in **Check** as `go -C DIR test -run NAME PKG`, one command for each test,
    as its own entry; DIR is the worktree. Never write a `-run` pattern that joins names.
+   Write **Check** in the shape ork's Check lint accepts, so the owner needs no
+   normalizing pass:
+   - Open **Check** with one plain-prose acceptance line that has no backticks. It says
+     what the owner sees when the slice is done.
+   - Put each command in backticks as its own list item. Join no two commands in one
+     entry, whether by "and", "then", a comma or `&&`.
+   - Put nothing in backticks that is not a runnable command. File names, test names and
+     expected output go in plain prose, after the command or in the acceptance line.
+   - Write a path relative to the worktree, or `DIR` for the worktree itself; never an
+     absolute path. The draft reads the main checkout, but the implementer works in a
+     worktree, and an absolute path points back at the main checkout.
+   - End **Check** with the project's own closing commands from its `AGENTS.md`, one
+     entry each. In this project they are `go test ./...`, `go vet ./...`, `gofmt -l .`
+     (worded "prints nothing"), `slicer check` and `adj lint`; use the project's own
+     equivalents elsewhere.
 5. **Implement**: the steps in order, naming the symbols and files. Leave no design
    choice that is the owner's open in the text: interfaces, data models, new
    components and tradeoffs. Ask the owner about them in `## Owner needed` instead and
@@ -91,7 +106,12 @@ One or two paragraphs.
 1. Add the check in `internal/example/example.go`.
 
 ## Section Check
+- Acceptance: an empty input is rejected with an error that names the field.
 - `go test ./...`
+- `go vet ./...`
+- `gofmt -l .` prints nothing
+- `slicer check`
+- `adj lint`
 ```
 
 End the report with `## Owner needed`. Write "none" there, or one block for each

@@ -2137,6 +2137,12 @@ The brief and the gate and spec-draft prompts tell the roles to write one
 `go -C DIR test -run NAME PKG` command per test, never a `-run` pattern that
 joins names (S571); the classifier text above describes what runs, not what
 ork writes.
+
+*Proposed (S718):* the spec-draft prompt also tells the role to write each
+**Check** entry in the shape the Check lint accepts: one plain-prose acceptance
+line, one runnable command in backticks per entry, worktree-relative paths and
+the project's closing commands.
+
 Only backtick spans identify commands; prose bullets without backticks are
 absent from the command lists.
 The gate names ork-run commands from ork's recorded rows, and names the
