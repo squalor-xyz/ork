@@ -56,6 +56,26 @@ ork (TUI)  ork status --json (CLI)
   (decision 118). The owner runs the kill, then `ork daemon restart`.
   An unreadable or invalid
   pid file gives the pid file path instead of a pid. *Proposed:* the wording.
+
+- **Waiting through a restart (S734, *proposed*; adj 753-755).** A CLI call
+  whose connection ends with EOF or a reset before the daemon replies is a
+  daemon restarting, for example after its own auto-rebuild. The call prints
+  `ork: waiting for the daemon to restart` on stderr once and tries again
+  against the restarted daemon, polling for the same time that the command
+  waits for a started daemon (five seconds by default). A dial that is refused
+  goes through the existing start-and-wait of the connect step and prints no
+  waiting line; a refused dial after a dropped connection is part of the retry.
+  The request itself is sent again once (adj 753): the retry polls the socket
+  and the build check until the time passes, but a call whose connection ends
+  a second time after the request was sent fails with `the daemon dropped the
+  call again at SOCKET after it was sent a second time: ERROR`. When the time
+  passes first the call fails with `the daemon did not answer at SOCKET within
+  TIME: ERROR`. Both name the socket and the last error. An error the daemon
+  sends is never retried, and a cancelled context ends the wait at once.
+  A command that makes one request through `callRewriting` retries that
+  request. A command that makes its own requests inside `withDaemon` retries
+  only the connect and the build check. *Proposed:* the wording.
+
 - **Build identity** (`daemon.build-id`, adj #102). The executable reads
   `vcs.revision` and `vcs.modified` from `runtime/debug.ReadBuildInfo`.
   Without a revision it uses the build-time `version` variable. *Proposed:*
