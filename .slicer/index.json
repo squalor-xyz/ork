@@ -39756,7 +39756,7 @@
       "title": "TestSubscriberGetsANoticeOnlyWhenAPartChanges still flakes after S698 and S705",
       "short_title": "TestSubscriberGetsANoticeOnlyWhenAPartChanges still flakes after S698 and S705",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {

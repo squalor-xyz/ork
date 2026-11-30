@@ -506,7 +506,7 @@ v1.2
 | 449 | [S744](slices/S744.md) | before review, flag a diff line that marks a change proposed while citing an adj record that adj check reports decided |  | - |  | discovered from S731 | — |
 | 450 | [S745](slices/S745.md) | say in the Done-when list that a -run pattern joined with a pipe is denied, so the reviewer runs one test per command from the start |  | - |  | discovered from S730 | — |
 | 451 | [S746](slices/S746.md) | When a round check fails in a test the diff does not reach, rerun the failed test (and the package once) before it sends the failure to the implementer as a fix round |  | - |  | discovered from S721 | — |
-| 452 | S747 | TestSubscriberGetsANoticeOnlyWhenAPartChanges still flakes after S698 and S705 | S | - |  |  | — |
+| 452 | [S747](slices/S747.md) | TestSubscriberGetsANoticeOnlyWhenAPartChanges still flakes after S698 and S705 | S | - |  |  | — |
 
 ---
 
