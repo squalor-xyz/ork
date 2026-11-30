@@ -628,6 +628,30 @@ func TestReviewerTempCopiesPinWorktreeAndTempDir(t *testing.T) {
 	}
 }
 
+// The grant admits several worktree sources before the exact temp dir, and
+// refuses a destination with a trailing slash or a path under the temp dir
+// (S714, adj 766). The reviewer brief names the same form.
+func TestReviewerTempCopiesAdmitSeveralSources(t *testing.T) {
+	list := ReviewerTempCopies("/w", "/t/run/reviewer-1")
+	if len(list) == 0 {
+		t.Fatal("no copy entries, so the cases prove nothing")
+	}
+	for _, tc := range []struct {
+		command string
+		want    bool
+	}{
+		{"cp /w/a /w/b /t/run/reviewer-1", true},
+		{"cp /w/a /t/run/reviewer-1/", false},
+		{"cp /w/a /t/run/reviewer-1/a", false},
+	} {
+		t.Run(tc.command, func(t *testing.T) {
+			if got := len(matchingEntries(list, tc.command)) > 0; got != tc.want {
+				t.Errorf("%q matches = %v, want %v", tc.command, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestReviewerTempCopiesRefuseOtherTargets(t *testing.T) {
 	list := append(LocalReadOnlyAllowlist("/w"), ReviewerTempCopies("/w", "/t/run/reviewer-1")...)
 	if len(ReviewerTempCopies("/w", "/t/run/reviewer-1")) == 0 {

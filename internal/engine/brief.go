@@ -287,7 +287,7 @@ func BuildBrief(in BriefInput) (string, error) {
 		// message there (adj 27, role.report-io; S256, *proposed*).
 		fmt.Fprintf(&b, "## Your files\n\nYour temp directory: %s\nYour report path: %s (ork saves your final message there; you cannot write it)\nGive your whole report as your final message, as plain text. Do not wrap it or any part of it in a code fence.\n\n", processTemp, in.ReportPath)
 		if reviewerWritesTMP {
-			b.WriteString("You may create and change files under your temp directory with Edit or Write (for example a probe test). That is the only place you may write; the tree stays unchanged. You may copy a file from the worktree into your temp directory with `cp WORKTREE/PATH TMPDIR`, then change the copy there, for example to overlay a product file for a revert probe.\n\n")
+			b.WriteString("You may create and change files under your temp directory with Edit or Write (for example a probe test). That is the only place you may write; the tree stays unchanged. You may copy a file from the worktree into your temp directory with `cp WORKTREE/PATH TMPDIR`, then change the copy there, for example to overlay a product file for a revert probe. The destination must be exactly the temp directory path printed under \"Your temp directory\", with no trailing slash, no sub-directory and no file name; more than one worktree file may come before it, for example `cp WORKTREE/PATH1 WORKTREE/PATH2 TMPDIR`.\n\n")
 		}
 	} else {
 		fmt.Fprintf(&b, "## Your files\n\nYour temp directory: %s\nYour report path: %s\n\n", processTemp, in.ReportPath)

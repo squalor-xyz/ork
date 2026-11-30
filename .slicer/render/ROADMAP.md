@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-751 items · — 34 · done 528 · retired 189
+751 items · — 33 · done 529 · retired 189
 
 ## v1.3
 
@@ -473,7 +473,7 @@ v1.2
 | 416 | [S711](slices/S711.md) | Allow cp from the worktree into the role temp dir, as the brief's probe recipe says |  | - |  | duplicate of S714; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67)) · discovered from S695 | retired |
 | 417 | [S712](slices/S712.md) | allow cp from the worktree into the role temp dir so the brief's revert-probe recipe works |  | - |  | duplicate of S714; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67)) · discovered from S700 | retired |
 | 418 | [S713](slices/S713.md) | Help does not say that `--merge-main` takes no TEXT at a rounds pause |  | 1 |  | discovered from S695 | done |
-| 419 | [S714](slices/S714.md) | allow cp from the worktree into the role temp dir, as the brief already says it may (S711/S712) |  | - |  | discovered from S697 | — |
+| 419 | [S714](slices/S714.md) | allow cp from the worktree into the role temp dir, as the brief already says it may (S711/S712) |  | - |  | discovered from S697 | done |
 | 420 | [S715](slices/S715.md) | in Base overlays, mark a test that reads its own source with os.ReadFile as unaffected by overlays, instead of saying the package passes in full with the file reverted |  | - |  | discovered from S699 | — |
 | 421 | S716 | Avoid recurring merge conflicts when parallel slices add fixtures or doc list entries to the same file | S | - |  |  | — |
 | 422 | [S717](slices/S717.md) | Before landing, commit or regenerate stray tracking render files on main instead of stopping the landing | S | - |  |  | done |

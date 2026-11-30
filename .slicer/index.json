@@ -38381,7 +38381,7 @@
       "id": "S714",
       "title": "allow cp from the worktree into the role temp dir, as the brief already says it may (S711/S712)",
       "short_title": "allow cp from the worktree into the role temp dir, as the brief already says it may (S711/S712)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -38454,6 +38454,34 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "287f3655-e0b8-48c2-89dc-45f6bffa1ddb",
+          "kind": "",
+          "text": "**2026-11-30** — Evidence (implementer, 2026-11-30, ork show ork-20261130-013815-ae1fdf7c reviewer-2.md): the denied cp ran in the reviewer, round 2. It was cp SRC1 SRC2 TMPDIR/ with the role's own TMPDIR /home/jon/.local/state/ork/t/81fc2b71cef00904/68c2690041dc8cb7 plus a trailing slash. Cause: a destination that was not the exact role TMPDIR (trailing slash), not the role and not a stale build. The pinned glob refuses the trailing slash, so the fix is the brief naming the exact form.",
+          "created_at": "2026-11-30T07:10:09Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "2c4da08a-acfe-4e7f-bdaa-af84dc685910",
+          "kind": "",
+          "text": "**2026-11-30** — The reviewer brief now says a cp into its temp dir must end with exactly the temp directory path (no trailing slash, sub-directory or file name) and may list several worktree files first; the grant is unchanged and pinned by new tests, and design.md and the changelog entry are updated.",
+          "created_at": "2026-11-30T07:24:29Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -38473,7 +38501,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
