@@ -175,6 +175,13 @@ nothing before it and nothing else on that line. Then:
 - one evidence line per criterion;
 - one line `Tests: N passed, M failed` with the counts of tests you ran, or, when you ran no tests and relied on ork's round check, `Tests: relied on ork round results`;
 - when you ran a base overlay to show that a test fails without the product change, report that run on its own line `Intended red: N failed`, with N the integer count of tests that failed by design, and not on the Tests line; the line may start with a list marker; ork does not count it as a failed test, so it does not stop a PASS;
+
+When every test you ran was a base overlay run, those runs are not tests that count.
+Report them on the `Intended red: N failed` line and use `Tests: relied on ork round results`
+on the Tests line. An overlay run is not counted on the Tests line. Do not write
+`Tests: 0 passed, 0 failed`, and do not put the overlay's failures on the Tests line.
+The rule applies even when the overlay run was the only test run of the round.
+
 - if FAIL, only what must change, each as `file:line` and the fix, tagged `[fix]`;
 - non-blocking nits under "Non-blocking", tagged `[later]` when one deserves a
   slice; they do not make it FAIL;
@@ -197,7 +204,10 @@ When you ran no tests and relied on ork's round check, use:
 
 ```text
 Tests: relied on ork round results
+Intended red: N failed
 ```
+
+The second line appears only when you ran a base overlay.
 
 For each [later] finding, propose scores on three indented lines, each 1 to 3:
   Importance: N
