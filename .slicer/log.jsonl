@@ -8631,3 +8631,5 @@
 {"when": "2026-11-30T06:53:04Z", "item": "S749", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T06:53:26Z", "item": "S750", "action": "add", "from": "", "to": "open", "note": "When the check fails in a package the diff does not touch, show whether the same test passes on main so a flake is not sent back to the implementer as a fix round"}
 {"when": "2026-11-30T06:53:26Z", "item": "S750", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T07:02:56Z", "item": "S751", "action": "add", "from": "", "to": "open", "note": "Let implementers run slicer changelog add with backticks in the text, or say how to quote it"}
+{"when": "2026-11-30T07:02:57Z", "item": "S751", "action": "note", "from": "", "to": "", "note": "2026-11-30: implementer roles were denied 'slicer changelog ", "by": "Jon Robbins"}
