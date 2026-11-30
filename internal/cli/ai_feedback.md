@@ -51,5 +51,7 @@ value but evidence. Put no secret in evidence. The line is advisory.
   from ork feedback (outside a run), as slices in the tool's registered
   project, and asks the owner about a feature entry. ork feedback needs --by
   NAME, the source, and takes no default.
+- ork also reads slicer's feedback log (slicer feedback --json) and asks the
+  owner to file or drop each entry, as for a feature entry.
 - slicer (slicer s493) and adj (adjudicate S57): not built yet; each will take
   this entry in its own feedback command.

@@ -14,6 +14,7 @@ import (
 	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
+	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
 // Tool feedback filing (S387, *proposed*; adj 410-414). A role's tool feedback
@@ -162,6 +163,9 @@ func toolFeedbackAskSpec(t FeedbackTarget, f ToolFeedback, own registry.Project,
 		Recommend: "file",
 		Reasoning: "A role proposed it; code cannot judge its cost.",
 	}
+	if src.Log != "" {
+		spec.Reasoning = "Taken from the slicer feedback log; code cannot judge its cost." // S726, *proposed*
+	}
 	if t.DiscoveredFrom != "" {
 		spec.Refs = []string{t.DiscoveredFrom}
 	}
@@ -170,10 +174,13 @@ func toolFeedbackAskSpec(t FeedbackTarget, f ToolFeedback, own registry.Project,
 
 // ToolFeedbackSource is where entries came from: a run (RunID) or a spec check
 // of SpecItems, which has no run (S389, *proposed*; adj 417). With neither, it
-// is a session outside a run (S723, *proposed*).
+// is a session outside a run (S723, *proposed*). Log names an entry of a
+// tool's feedback log instead (S726, *proposed*), for example `slicer feedback
+// log, entry at AT`; it wins over the other two.
 type ToolFeedbackSource struct {
 	RunID     string
 	SpecItems []string
+	Log       string
 }
 
 // outsideRun says whether the source is a session that has no run and no spec
@@ -184,6 +191,9 @@ func (s ToolFeedbackSource) outsideRun() bool {
 
 // where names the source in the text of a slice or a question.
 func (s ToolFeedbackSource) where() string {
+	if s.Log != "" {
+		return s.Log
+	}
 	if s.outsideRun() {
 		return "a session outside a run"
 	}
@@ -195,6 +205,9 @@ func (s ToolFeedbackSource) where() string {
 
 // contextLine is the line of a question's context that names the source.
 func (s ToolFeedbackSource) contextLine() string {
+	if s.Log != "" {
+		return "Log: " + s.Log
+	}
 	if s.outsideRun() {
 		return "Source: outside a run"
 	}
@@ -226,6 +239,104 @@ func askToolFeedback(ctx context.Context, d Deps, own registry.Project, item str
 // question that was answered "file".
 func ToolFeedbackDecidedFile(rec adjcli.Record) bool {
 	return strings.HasPrefix(rec.Key, toolFeedbackAskPrefix) && rec.Decision == "file"
+}
+
+// FeedbackLogProposal splits the text of a feedback log entry (S726,
+// *proposed*; adj 780): the proposal is its first non-empty line, trimmed, and
+// the evidence is the rest of the text, trimmed. Text with no non-empty line
+// has neither.
+func FeedbackLogProposal(text string) (proposal, evidence string) {
+	lines := strings.Split(text, "\n")
+	for i, line := range lines {
+		if strings.TrimSpace(line) != "" {
+			return strings.TrimSpace(line), strings.TrimSpace(strings.Join(lines[i+1:], "\n"))
+		}
+	}
+	return "", ""
+}
+
+// feedbackLogKind maps the kind of a slicer feedback log entry to the kind of
+// its tool feedback entry: bug is friction; friction, feature and
+// deterministic-check stay. Any other kind is not ok.
+func feedbackLogKind(kind string) (string, bool) {
+	switch kind {
+	case "bug", "friction":
+		return "friction", true
+	case ToolFeedbackAskKind, "deterministic-check":
+		return kind, true
+	}
+	return "", false
+}
+
+// FeedbackLogKey is the filing key of an entry of slicer's feedback log (S726,
+// *proposed*): the key of tool slicer, the entry's kind (bug as friction) and
+// the proposal. An unknown kind or a text with no proposal is not ok.
+func FeedbackLogKey(e slicercli.FeedbackEntry) (key string, ok bool) {
+	kind, ok := feedbackLogKind(e.Kind)
+	if !ok {
+		return "", false
+	}
+	proposal, _ := FeedbackLogProposal(e.Text)
+	if proposal == "" {
+		return "", false
+	}
+	return ToolFeedbackKey("slicer", kind, proposal), true
+}
+
+// AskFeedbackLog asks, in project p's adj, about each entry of slicer's feedback
+// log that adj does not hold yet (S726, *proposed*; adj 778, 779, 780, 415).
+// An entry is triaged once adj holds a record with its ask key, open, decided
+// or closed, so a drop is never asked again; ork keeps no state of its own.
+// Two entries with the same key are asked once. It returns one result per
+// entry, in order: an entry that was asked has Asked; one that adj holds, or
+// that an earlier entry of the call covers, has Existing; a bad kind or an
+// empty text, or a failed ask, is that entry's Err and the entries after it
+// are still asked. A project without adj, or no entries, asks and reads
+// nothing; a failed list returns the error and asks nothing. It never decides
+// a record, and passes no refs, as slicer stores an entry's item as written.
+func AskFeedbackLog(ctx context.Context, d Deps, p registry.Project, entries []slicercli.FeedbackEntry) ([]ToolFeedbackResult, error) {
+	if !p.Adj || len(entries) == 0 {
+		return nil, nil
+	}
+	records, err := d.Adj.List(ctx, p.Path, "")
+	if err != nil {
+		return nil, fmt.Errorf("adj list in %s: %w", p.Name, err)
+	}
+	held := make(map[string]bool, len(records))
+	for _, rec := range records {
+		held[rec.Key] = true
+	}
+	out := make([]ToolFeedbackResult, len(entries))
+	for i, e := range entries {
+		key, ok := FeedbackLogKey(e)
+		if !ok {
+			if strings.TrimSpace(e.Text) == "" {
+				out[i].Err = fmt.Errorf("feedback log entry at %s has no text", e.At)
+			} else {
+				out[i].Err = fmt.Errorf("feedback log entry at %s has kind %q, not friction, bug, feature or deterministic-check", e.At, e.Kind)
+			}
+			continue
+		}
+		out[i].Key = key
+		askKey := ToolFeedbackAskKey(key)
+		if held[askKey] {
+			out[i].Existing = true
+			continue
+		}
+		held[askKey] = true
+		kind, _ := feedbackLogKind(e.Kind)
+		proposal, evidence := FeedbackLogProposal(e.Text)
+		f := ToolFeedback{Role: "feedback log", Tool: "slicer", Kind: kind, Proposal: proposal, Evidence: evidence}
+		src := ToolFeedbackSource{Log: "slicer feedback log, entry at " + e.At}
+		spec := toolFeedbackAskSpec(FeedbackTarget{Project: p, Title: proposal}, f, p, e.Item, src, key)
+		id, err := AskRecord(ctx, d, AskRecordConfig{Project: p, Spec: spec})
+		if err != nil {
+			out[i].Err = fmt.Errorf("adj ask in %s: %w", p.Name, err)
+			continue
+		}
+		out[i].Asked = id
+	}
+	return out, nil
 }
 
 // FileDecidedToolFeedback files the slice for a tool feedback question that

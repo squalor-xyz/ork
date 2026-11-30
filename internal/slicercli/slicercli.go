@@ -59,6 +59,23 @@ func (c Client) List(ctx context.Context, root string) ([]Item, error) {
 	return items, nil
 }
 
+// Feedback runs `slicer feedback --json --lean --root ROOT` and returns the
+// entries of the project's feedback log, oldest first as slicer lists them
+// (S726, *proposed*). A log with no entries is an empty slice. ork never reads
+// the log file.
+func (c Client) Feedback(ctx context.Context, root string) ([]FeedbackEntry, error) {
+	var out struct {
+		Entries []FeedbackEntry `json:"entries"`
+	}
+	if err := clirun.RunJSON(ctx, c.call("feedback", "--json", "--lean", "--root", root), &out); err != nil {
+		return nil, err
+	}
+	if out.Entries == nil {
+		return []FeedbackEntry{}, nil
+	}
+	return out.Entries, nil
+}
+
 // ListChildren runs `slicer list --parent PARENT --json --lean --root ROOT`.
 // The order is slicer's order for that parent (S62).
 func (c Client) ListChildren(ctx context.Context, root, parent string) ([]Item, error) {

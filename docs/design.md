@@ -1889,6 +1889,30 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     orchestrator's direct `adj decide` (`--by` the owner, `--why` citing the
     session) is seen on the next scheduled refresh. ork itself never runs `adj
     decide` for these records.
+
+  - **Ask each entry of slicer's feedback log** (*proposed*, S726; adj 778
+    `feedback.triage-state`, 779 `feedback.log-scope`, 780
+    `feedback.log-triage`). In the same decided-part wrapper, after the filing
+    above, the daemon reads the log of the registered project that the slug
+    `slicer` names, when it has adj, with `slicer feedback --json --lean`
+    (`askSlicerFeedbackLog`, `internal/daemon/feedbacklog.go`); it never reads
+    the log file, and other projects' logs are not read (slicer only). An
+    entry's proposal is the first non-empty line of its text and the evidence
+    is the rest; kind `bug` is `friction`, and `friction`, `feature` and
+    `deterministic-check` keep their kind; any other kind, or an empty text, is
+    printed and skipped. The filing key is `ToolFeedbackKey("slicer", KIND,
+    PROPOSAL)`. The daemon lists the project's adj records once and asks, with
+    the question of **Ask a feature entry** (the context also names the log,
+    the entry's time and item, and the reasoning says it came from the log; no
+    `--ref`), about each entry whose ask key no record holds. An open, decided
+    or closed record holds it, so a `drop` is never asked again and ork keeps no
+    state file (`engine.AskFeedbackLog`, `internal/engine/toolfeedback.go`). Two
+    entries with the same key in one pass are asked once, and a mutex makes
+    overlapping fetches one pass at a time. A failed read, list or ask is
+    printed and the next fetch tries again. The new question shows in Needs you
+    after the open part's next read; the pass does not refresh it. `file` is
+    filed by the step above. ork never decides these records.
+
   - **In `ork show`** (*proposed*, S389; owner decision of 2026-11-17: adj 417
     `feedback.scope-extras`, `both`). `run.show` carries `tool_feedback`, a
     list of `{n, role, tool, kind, proposal, filed, asked, error}` (`asked` is

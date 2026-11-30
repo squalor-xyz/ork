@@ -1110,6 +1110,266 @@ func TestToolFeedbackSourceWithoutARunOrSpecCheckNamesNoRun(t *testing.T) {
 	}
 }
 
+// The proposal of a feedback log entry is the first non-empty line of its text
+// and the evidence is the rest (S726, *proposed*; adj 780).
+func TestFeedbackLogProposalIsTheFirstLine(t *testing.T) {
+	for name, tc := range map[string]struct{ text, proposal, evidence string }{
+		"one line":        {"Print the run id", "Print the run id", ""},
+		"two lines":       {"  Print the run id  \nhad to run ork status", "Print the run id", "had to run ork status"},
+		"leading blanks":  {"\n \t\nPrint the run id\nline two\n\nline four\n", "Print the run id", "line two\n\nline four"},
+		"only blank text": {" \n\t\n", "", ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			proposal, evidence := FeedbackLogProposal(tc.text)
+			if proposal != tc.proposal || evidence != tc.evidence {
+				t.Errorf("FeedbackLogProposal(%q) = %q, %q; want %q, %q", tc.text, proposal, evidence, tc.proposal, tc.evidence)
+			}
+		})
+	}
+}
+
+// Kind bug is a friction entry in the key, so a bug and a friction entry of
+// the same first line are one filing (S726, *proposed*).
+func TestFeedbackLogKeyMapsBugToFriction(t *testing.T) {
+	entry := func(kind, text string) slicercli.FeedbackEntry {
+		return slicercli.FeedbackEntry{At: "2026-11-30T01:00:00Z", Kind: kind, Text: text}
+	}
+	bug, ok := FeedbackLogKey(entry("bug", "Same line\nwith more"))
+	if !ok {
+		t.Fatal("kind bug is not accepted")
+	}
+	friction, ok := FeedbackLogKey(entry("friction", "Same line"))
+	if !ok || bug != friction {
+		t.Errorf("bug key %q, friction key %q, want one key", bug, friction)
+	}
+	if want := ToolFeedbackKey("slicer", "friction", "Same line"); bug != want {
+		t.Errorf("bug key %q, want %q", bug, want)
+	}
+	feature, ok := FeedbackLogKey(entry("feature", "Same line"))
+	if !ok || feature != ToolFeedbackKey("slicer", "feature", "Same line") || feature == friction {
+		t.Errorf("feature key %q (ok %v), want its own kind in the key", feature, ok)
+	}
+	check, ok := FeedbackLogKey(entry("deterministic-check", "Same line"))
+	if !ok || check != ToolFeedbackKey("slicer", "deterministic-check", "Same line") {
+		t.Errorf("deterministic-check key %q (ok %v)", check, ok)
+	}
+	for name, e := range map[string]slicercli.FeedbackEntry{
+		"unknown kind": entry("praise", "Same line"),
+		"no kind":      entry("", "Same line"),
+		"blank text":   entry("friction", " \n "),
+	} {
+		if key, ok := FeedbackLogKey(e); ok || key != "" {
+			t.Errorf("%s: key %q, ok %v; want not ok", name, key, ok)
+		}
+	}
+}
+
+// feedbackLogRig is a harness whose adj answers list with list, check with
+// nothing found, and ask with record 12, and the project slicer. Routes in
+// first are answered before these.
+func feedbackLogRig(t *testing.T, adj bool, list clitest.Route, first ...clitest.Route) (*harness, registry.Project) {
+	t.Helper()
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routes = append(append(o.routes, first...),
+			list,
+			clitest.Route{Tool: "adj", Args: []string{"contract", "--json"}, Prefix: true, Stdout: `{"contract":"adj-json v1","version":1,"pinned":null}`},
+			clitest.Route{Tool: "adj", Args: []string{"check"}, Prefix: true, Stdout: `{}`},
+			clitest.Route{Tool: "adj", Args: []string{"ask"}, Prefix: true, Stdout: "12\n"},
+		)
+	})
+	h.deps.Adj = adjcli.Client{Bin: h.fake.Bin("adj")}
+	return h, registry.Project{Name: "slicer", Path: filepath.Join(filepath.Dir(h.P), "slicer"), Adj: adj}
+}
+
+// adjList is the route of `adj list --json --root ROOT` that holds records.
+func adjList(t *testing.T, records ...adjcli.Record) clitest.Route {
+	t.Helper()
+	raw, err := json.Marshal(struct {
+		Records []adjcli.Record `json:"records"`
+	}{records})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return clitest.Route{Tool: "adj", Args: []string{"list", "--json"}, Prefix: true, Stdout: string(raw)}
+}
+
+func logEntry(kind, text string) slicercli.FeedbackEntry {
+	return slicercli.FeedbackEntry{At: "2026-11-30T01:00:00Z", Kind: kind, Text: text}
+}
+
+func TestAskFeedbackLogAsksAnEntryWhoseKeyIsNotHeld(t *testing.T) {
+	h, p := feedbackLogRig(t, true, adjList(t))
+	entry := slicercli.FeedbackEntry{At: "2026-11-30T01:00:00Z", Kind: "friction", Text: "Print the run id\nhad to run ork status", Item: "S10"}
+	results, err := AskFeedbackLog(context.Background(), h.deps, p, []slicercli.FeedbackEntry{entry})
+	if err != nil {
+		t.Fatal(err)
+	}
+	filing := ToolFeedbackKey("slicer", "friction", "Print the run id")
+	if len(results) != 1 || results[0].Key != filing || results[0].Asked != 12 || results[0].Err != nil {
+		t.Fatalf("results %+v, want one asked as 12 with key %s", results, filing)
+	}
+	asks := h.calls("adj", "ask")
+	if len(asks) != 1 {
+		t.Fatalf("adj ask ran %d times, want 1: %q", len(asks), asks)
+	}
+	ask := asks[0]
+	if !slices.Contains(ask, p.Path) || !reflect.DeepEqual(flagValues(ask, "--root"), []string{p.Path}) {
+		t.Errorf("adj ask %q, want --root %s (the slicer project)", ask, p.Path)
+	}
+	if ask[1] != "Tool feedback (friction, slicer): Print the run id" {
+		t.Errorf("title %q", ask[1])
+	}
+	if got := flagValues(ask, "--key"); !reflect.DeepEqual(got, []string{ToolFeedbackAskKey(filing)}) || !regexp.MustCompile(`^tool-feedback\.slicer-[0-9a-f]{8}$`).MatchString(got[0]) {
+		t.Errorf("key %q, want the ask key of %s", got, filing)
+	}
+	if got := flagValues(ask, "--option"); !reflect.DeepEqual(got, []string{"file:ork files it as a slice in slicer", "drop:not acted on"}) {
+		t.Errorf("options %q", got)
+	}
+	if got := flagValues(ask, "--recommend"); !reflect.DeepEqual(got, []string{"file"}) {
+		t.Errorf("recommend %q", got)
+	}
+	if got := flagValues(ask, "--reasoning"); !reflect.DeepEqual(got, []string{"Taken from the slicer feedback log; code cannot judge its cost."}) {
+		t.Errorf("reasoning %q", got)
+	}
+	if got := flagValues(ask, "--ref"); len(got) != 0 {
+		t.Errorf("refs %q, want none: slicer does not look the item up", got)
+	}
+	ctx := flagValues(ask, "--context")
+	if len(ctx) != 1 || !strings.HasPrefix(ctx[0], "Proposal: Print the run id\n") {
+		t.Fatalf("context %q", ctx)
+	}
+	for _, want := range []string{"slicer feedback log", "2026-11-30T01:00:00Z", "S10", "had to run ork status"} {
+		if !strings.Contains(ctx[0], want) {
+			t.Errorf("context lacks %q:\n%s", want, ctx[0])
+		}
+	}
+	if n := len(h.calls("slicer", "add")) + len(h.calls("slicer", "promote")); n != 0 {
+		t.Errorf("an entry is asked, not filed: %d filing calls", n)
+	}
+}
+
+// An entry whose ask key adj holds is triaged, whatever the record's state
+// (adj 778 feedback.triage-state): a drop is never asked again.
+func TestAskFeedbackLogSkipsAnEntryWhoseKeyAdjHolds(t *testing.T) {
+	entry := logEntry("friction", "Print the run id")
+	key, _ := FeedbackLogKey(entry)
+	askKey := ToolFeedbackAskKey(key)
+	for name, rec := range map[string]adjcli.Record{
+		"open":         {ID: 5, Key: askKey, Status: "open"},
+		"decided file": {ID: 5, Key: askKey, Status: "decided", Decision: "file"},
+		"decided drop": {ID: 5, Key: askKey, Status: "decided", Decision: "drop"},
+		"closed":       {ID: 5, Key: askKey, Status: "closed"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			h, p := feedbackLogRig(t, true, adjList(t, rec, adjcli.Record{ID: 6, Key: "feedback.when", Status: "open"}))
+			results, err := AskFeedbackLog(context.Background(), h.deps, p, []slicercli.FeedbackEntry{entry})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if asks := h.calls("adj", "ask"); len(asks) != 0 {
+				t.Fatalf("adj ask ran for a held key: %q", asks)
+			}
+			if len(results) != 1 || results[0].Asked != 0 || results[0].Err != nil || !results[0].Existing {
+				t.Errorf("results %+v, want one that is not asked, has no error and names an existing record", results)
+			}
+		})
+	}
+	// Another record's key does not hold this entry.
+	h, p := feedbackLogRig(t, true, adjList(t, adjcli.Record{ID: 6, Key: ToolFeedbackAskKey(ToolFeedbackKey("slicer", "feature", "Print the run id")), Status: "open"}))
+	if _, err := AskFeedbackLog(context.Background(), h.deps, p, []slicercli.FeedbackEntry{entry}); err != nil {
+		t.Fatal(err)
+	}
+	if asks := h.calls("adj", "ask"); len(asks) != 1 {
+		t.Errorf("a record of another kind holds nothing: %d asks, want 1", len(asks))
+	}
+}
+
+func TestAskFeedbackLogSameFirstLineIsAskedOnce(t *testing.T) {
+	h, p := feedbackLogRig(t, true, adjList(t))
+	entries := []slicercli.FeedbackEntry{
+		logEntry("friction", "Print the run id\nfirst evidence"),
+		logEntry("friction", "print  the RUN id\nsecond evidence"),
+		logEntry("bug", "Print the run id"),
+		logEntry("feature", "Print the run id"),
+	}
+	results, err := AskFeedbackLog(context.Background(), h.deps, p, entries)
+	if err != nil {
+		t.Fatal(err)
+	}
+	asks := h.calls("adj", "ask")
+	if len(asks) != 2 {
+		t.Fatalf("adj ask ran %d times, want 2 (friction once, feature once): %q", len(asks), asks)
+	}
+	if len(results) != 4 || results[0].Asked != 12 || results[1].Asked != 0 || results[1].Err != nil || results[2].Asked != 0 || results[3].Asked != 12 {
+		t.Errorf("results %+v", results)
+	}
+}
+
+func TestAskFeedbackLogSkipsUnknownKindAndEmptyText(t *testing.T) {
+	h, p := feedbackLogRig(t, true, adjList(t))
+	entries := []slicercli.FeedbackEntry{
+		logEntry("praise", "Print the run id"),
+		logEntry("friction", " \n\t"),
+		logEntry("", "Print the run id"),
+		logEntry("friction", "Print the run id"),
+	}
+	results, err := AskFeedbackLog(context.Background(), h.deps, p, entries)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(results) != 4 {
+		t.Fatalf("results %+v, want one per entry", results)
+	}
+	for i := 0; i < 3; i++ {
+		if results[i].Err == nil || results[i].Asked != 0 {
+			t.Errorf("entry %d: %+v, want an error and no ask", i, results[i])
+		}
+	}
+	if results[3].Err != nil || results[3].Asked != 12 {
+		t.Errorf("the entry after the bad ones: %+v, want asked", results[3])
+	}
+	if asks := h.calls("adj", "ask"); len(asks) != 1 {
+		t.Errorf("adj ask ran %d times, want 1", len(asks))
+	}
+}
+
+// A failed ask is that entry's result; the entries after it are still asked.
+func TestAskFeedbackLogAskFailureDoesNotStopTheNextEntry(t *testing.T) {
+	failing := clitest.Route{Tool: "adj", Args: []string{"ask", "Tool feedback (friction, slicer): First"}, Prefix: true, Exit: 3, Stderr: "adj: broken"}
+	h, p := feedbackLogRig(t, true, adjList(t), failing)
+	entries := []slicercli.FeedbackEntry{logEntry("friction", "First"), logEntry("friction", "Second")}
+	results, err := AskFeedbackLog(context.Background(), h.deps, p, entries)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(results) != 2 || results[0].Err == nil || results[0].Asked != 0 || results[1].Err != nil || results[1].Asked != 12 {
+		t.Fatalf("results %+v, want the first failed and the second asked", results)
+	}
+}
+
+func TestAskFeedbackLogAdjListFailureAsksNothing(t *testing.T) {
+	list := clitest.Route{Tool: "adj", Args: []string{"list", "--json"}, Prefix: true, Exit: 3, Stderr: "adj: broken"}
+	h, p := feedbackLogRig(t, true, list)
+	results, err := AskFeedbackLog(context.Background(), h.deps, p, []slicercli.FeedbackEntry{logEntry("friction", "Print the run id")})
+	if err == nil {
+		t.Fatalf("no error; results %+v", results)
+	}
+	if asks := h.calls("adj", "ask"); len(asks) != 0 {
+		t.Errorf("adj ask ran after a failed list: %q", asks)
+	}
+}
+
+func TestAskFeedbackLogProjectWithoutAdjAsksNothing(t *testing.T) {
+	h, p := feedbackLogRig(t, false, adjList(t))
+	results, err := AskFeedbackLog(context.Background(), h.deps, p, []slicercli.FeedbackEntry{logEntry("friction", "Print the run id")})
+	if err != nil || len(results) != 0 {
+		t.Fatalf("results %+v, err %v; want none", results, err)
+	}
+	if calls := h.fake.CallsTo("adj"); len(calls) != 0 {
+		t.Errorf("adj was called in a project without adj: %q", calls)
+	}
+}
+
 // A check log is not a role report: a line in it that starts with "tool
 // feedback:" stays in the fix round's brief.
 func TestChecksFailedBriefKeepsTheLogsToolFeedbackLine(t *testing.T) {

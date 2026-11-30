@@ -128,6 +128,15 @@ type Item struct {
 	Parent     string   `json:"parent,omitempty"` // the slice this sliver was carved from (S62)
 }
 
+// FeedbackEntry is one entry of `slicer feedback --json --lean` (S726,
+// *proposed*). Item is empty when the entry was taken without an item.
+type FeedbackEntry struct {
+	At   string `json:"at"`
+	Kind string `json:"kind"`
+	Text string `json:"text"`
+	Item string `json:"item,omitempty"`
+}
+
 // Section is one headed part of a slice spec.
 type Section struct {
 	Heading string `json:"heading"`

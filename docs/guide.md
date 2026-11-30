@@ -1398,6 +1398,15 @@ and the report line that roles end a report with. It needs no daemon, and
 `--json` prints `{"text": ...}`. slicer and adj adopt the entry in their own
 slices.
 
+*Proposed (S726; adj 778, 779, 780):* ork also reads the feedback log of the
+registered project named `slicer` (through `slicer feedback --json`, never the
+log file) and asks, in that project's adj, to file or drop each entry that adj
+does not hold yet. The question is the one a role's `feature` entry gets, so it
+shows under Needs you in `ork status` and under Open in the TUI. Answering
+`file` files a slice as before; `drop` is kept in adj, so the entry is not asked
+again. The daemon reads the log when it reads the project's decided records, at
+most every five minutes.
+
 *Proposed (S723; adj 768, 771):* `ork feedback P --tool T --kind K --proposal
 TEXT --evidence TEXT --by NAME` files that entry from outside a run, for an
 owner or an orchestrator, in place of `slicer add` and `slicer note` by hand.
