@@ -319,6 +319,54 @@ func TestSidebarBellOffMarkCostsTheLabelOneColumn(t *testing.T) {
 	}
 }
 
+// A muted row (adj 702) cuts its name first with no ellipsis and keeps the badge
+// and the m cue at every sidebar width; the badge is cut from the right only
+// when it alone exceeds the row (S688, adj 733).
+func TestSidebarMutedRowFitsAndKeepsTheCueInANarrowSidebar(t *testing.T) {
+	off := false
+	badges := []struct {
+		name   string
+		badge  string
+		mutate func(h *harness, p registry.Project)
+	}{
+		{"no slicer", " no slicer", func(h *harness, p registry.Project) { bellRead(h, noSlicer(p)) }},
+		{"removed", " removed", func(h *harness, p registry.Project) { h.m.projects[0].snap.Unavailable = true }},
+		{"count", " 1", func(h *harness, p registry.Project) {
+			bellRead(h, snap(p, []adjcli.Record{openRec(1, "bell.test", "q")}, nil))
+		}},
+	}
+	for _, b := range badges {
+		for w := 13; w <= 20; w++ {
+			t.Run(fmt.Sprintf("%s/%d", b.name, w), func(t *testing.T) {
+				p := proj("a-project-with-a-very-long-name", true)
+				p.Bell = &off
+				h := newHarness(t, p)
+				bellRead(h, snap(p, nil, nil))
+				b.mutate(h, p)
+				h.m.Update(tea.WindowSizeMsg{Width: 100, Height: 30})
+				lines := h.m.sidebar(w, 30)
+				for i, l := range lines {
+					plain := sgr.ReplaceAllString(l, "")
+					if got := lipgloss.Width(plain); got != w {
+						t.Errorf("sidebar row %d is %d wide, want %d: %q", i, got, w, plain)
+					}
+				}
+				// Rows: the header, Running, Needs you, then the project.
+				row := sgr.ReplaceAllString(lines[3], "")
+				if !strings.HasSuffix(row, "m│") {
+					t.Errorf("muted row is %q, want it to end with m and the rule", row)
+				}
+				if lipgloss.Width(b.badge) <= w-5 && !strings.Contains(row, b.badge) {
+					t.Errorf("muted row is %q, want the whole badge %q", row, b.badge)
+				}
+				if w-5-lipgloss.Width(b.badge) < 3 && strings.Contains(row, "...") {
+					t.Errorf("muted row is %q, want no ellipsis when the name has under 3 columns", row)
+				}
+			})
+		}
+	}
+}
+
 func TestBellEngineBaselineWaitsForAGoodRunRead(t *testing.T) {
 	h := newHarness(t, four[0])
 	failed := snap(four[0], nil, nil)

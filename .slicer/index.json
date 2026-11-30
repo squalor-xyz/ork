@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 710,
+  "next_id": 712,
   "preamble": "",
   "passes": [
     {
@@ -37100,10 +37100,25 @@
       "id": "S687",
       "title": "Note in Base overlays that a test which lists the package directory with os.ReadDir does not see an overlay file, so a probe must swap the parsed source instead",
       "short_title": "Note in Base overlays that a test which lists the package directory with os.ReadDir does not see an overlay file, so a probe must swap the parsed source instead",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a4248900-2e56-44e2-9222-34fa883ff2cf",
+          "kind": "",
+          "text": "**2026-11-30** — The Base overlays intro now tells the reviewer that a test listing the package directory with os.ReadDir does not see an overlay file and that a probe must swap the parsed source; sections with no command carry no such sentence.",
+          "created_at": "2026-11-30T00:47:40Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -37121,14 +37136,14 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S688",
       "title": "The muted `m` is cut first on a \"no slicer\" or \"removed\" row in a terminal narrower than 48 columns. PLAUSIBLE: traced in code, not rendered, because no fixture has a muted project without slicer.",
       "short_title": "The muted `m` is cut first on a \"no slicer\" or \"removed\" row in a terminal narrower than 48 columns. PLAUSIBLE: traced in code, not rendered, because no fixture has a muted project without slicer.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -37138,6 +37153,34 @@
           "text": "**2026-11-29** — Merged S686 into this slice (Jon's standing delegation of 2026-11-29 (session 8d711f67)). S686 asked: add a TUI render fixture with a muted project that has no slicer, at a narrow size, so the cue is checked where the sidebar is tight",
           "created_at": "2026-11-29T23:59:29Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "7c8a1c8f-64ae-4c51-977c-2dcdbe5e7b72",
+          "kind": "",
+          "text": "**2026-11-30** — Human checks at approval (S688):\n- later: Look at bell-muted-no-slicer-45x24 and bell-muted-no-slicer-42x24 from the render command. The muted no slicer and removed rows should still show their badge and the dim m before the rule, with the name cut short or gone, and no row should lose a letter of its badge at 45 columns.",
+          "created_at": "2026-11-30T00:58:21Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "465b6f68-1c81-4530-bc24-4f0c8840f16f",
+          "kind": "",
+          "text": "**2026-11-30** — A muted sidebar row now cuts its name first (no ellipsis under 3 name columns) and keeps its badge and the dim `m` at every width; the badge is cut from the right only when it alone exceeds the row; new fixture `bell-muted-no-slicer` and tests pass, full suite green.",
+          "created_at": "2026-11-30T00:58:22Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -37164,7 +37207,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -37228,10 +37271,39 @@
       "id": "S690",
       "title": "Docs: the adj next step in design.md still shows bare commands",
       "short_title": "Docs: the adj next step in design.md still shows bare commands",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "03ea1ba9-a262-408d-a068-5f8ec2679f74",
+          "kind": "",
+          "text": "**2026-11-30** — Human checks at approval (S690):\n- later: Read docs/design.md around lines 4248 and 4863. Both adj next steps should show run, then the backticked ork projects pin NAME --adj 1, then , or, then the backticked ork projects unpin NAME --adj, matching adjPinOrUnpin.",
+          "created_at": "2026-11-30T01:27:13Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b55e803f-8223-44a3-9486-c3fdec051494",
+          "kind": "",
+          "text": "**2026-11-30** — docs/design.md now shows the adj next step (run, backticked pin command, `, or`, backticked unpin command) in both places, matching adjPinOrUnpin; docscheck, vet, gofmt, slicer check and the full suite pass.",
+          "created_at": "2026-11-30T01:27:13Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -37249,7 +37321,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -37899,6 +37971,62 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S710",
+      "title": "let the landing test harness (`newLandEnv`) have a helper that puts the run at a rounds pause, since each rounds-pause test has to build the record by hand",
+      "short_title": "let the landing test harness (`newLandEnv`) have a helper that puts the run at a rounds pause, since each rounds-pause test has to build the record by hand",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S695",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-5b4ce6e2",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S711",
+      "title": "Allow cp from the worktree into the role temp dir, as the brief's probe recipe says",
+      "short_title": "Allow cp from the worktree into the role temp dir, as the brief's probe recipe says",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S695",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-fc9c04da",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

@@ -945,7 +945,9 @@ slice.
     (S676, *proposed*; the same pane with a command too long for 80x24, cut in
     the middle), `decisions-no-adj`
     (S270; the Decisions tab of a project without adj) or `bell-muted` (S234,
-    *proposed*; the sidebar cue of a project with bell off) or
+    *proposed*; the sidebar cue of a project with bell off),
+    `bell-muted-no-slicer` (S688, *proposed*; a narrow sidebar with muted
+    no-slicer and removed rows) or
     `waves-spec-check` (S674, *proposed*; the Waves screen with three ticked
     items showing ready, no-spec and Check-finding notes) or
     `pane-landing-conflict` (S685, *proposed*; a run pane paused on a landing
@@ -2307,7 +2309,10 @@ The reviewer is not told to run the suite.
     ./DIR` command, so a read-only reviewer can run the package's tests with
     that file reverted and see a test the slice added fail. The intro tells
     the reviewer that an entry marked "reverted too" reverts more than one
-    file (S644). ork also runs
+    file (S644). It also tells the reviewer that a test which lists the
+    package directory itself, for example with `os.ReadDir(".")`, reads the
+    real disk and does not see an overlay file, so a probe for such a test
+    swaps the source the test parses, in memory (S687). ork also runs
     each of these single-file test commands, except those reverting test files,
     sequentially with a two-minute
     timeout (S622, adj 618, adj 622). An exit-zero run adds "Passes in full
@@ -4266,7 +4271,7 @@ fails (`adj.answer`, `adj.ask`, `item.new`, `item.park`, `item.unpark`,
   repo is checked against the accepted set alone (adj-json v1). An ok text
   line names the slicer pin, and the next indented line is `adj-json v1
   pinned`, `adj-json v1 unpinned`, or `adj -` when adj is off. A failed adj
-  check ends with `run ork projects pin NAME --adj 1` or `ork projects unpin
+  check ends with run `ork projects pin NAME --adj 1`, or `ork projects unpin
   NAME --adj`. Engine start reads the same contract after the slicer
   check and refuses on the same rules, before any other adj read and before a
   run record exists. A project whose path is gone is skipped (its project finding says so). The pin
@@ -4882,8 +4887,10 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   `ork projects pin NAME --relay V` per accepted version, joined by `or`, then
   `, or` and the backticked unpin command. On a
   project with adj on, that `unpin NAME` clears the slicer pin and the adj
-  pin. An adj failure names `run ork projects pin NAME --adj 1 ... or ork
-  projects unpin NAME --adj`.
+  pin. An adj failure ends with run, then one backticked
+  `ork projects pin NAME --adj V` per accepted adj version, joined by `or`,
+  then `, or` and the backticked `ork projects unpin NAME --adj`
+  (`adjPinOrUnpin`, `internal/cli/pin.go`).
   Projects have one `project NAME  PATH` line each, with
   findings indented below. Every finding is stored on one line.
 

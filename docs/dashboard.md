@@ -528,7 +528,10 @@ When it is selected, its detail line says to run `slicer init`
 
 The list scrolls to keep selection visible and shows `+N more` for hidden
 rows. Below 100 columns the sidebar narrows; names that do not fit end in
-`...` and keep their badges. `s` hides or shows the sidebar at any width.
+`...` and keep their badges. When a sidebar is too narrow for the name beside
+its badge, the name is cut with no ellipsis, and the badge and the muted `m`
+stay, in that order. Only a badge wider than the row is cut, from the right
+(S688). `s` hides or shows the sidebar at any width.
 In every view, keys `]` (next) and `[` (previous) move selection and wrap
 through "Running", "Needs you" and the sorted projects
 (`ui.project-keys`, adj 160). `left` and `right` never change the project:
