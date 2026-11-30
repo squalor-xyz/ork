@@ -8361,3 +8361,6 @@
 {"when": "2026-11-30T03:44:37Z", "item": "S709", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-11-30T03:46:03Z", "item": "S715", "action": "add", "from": "", "to": "open", "note": "in Base overlays, mark a test that reads its own source with os.ReadFile as unaffected by overlays, instead of saying the package passes in full with the file reverted"}
 {"when": "2026-11-30T03:46:03Z", "item": "S715", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T03:52:46Z", "item": "S708", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-30T03:59:55Z", "item": "S708", "action": "note", "from": "", "to": "", "note": "TestSpecCheckAllRowsOutRefuses now pins the unchanged vendor", "by": "Jon Robbins"}
+{"when": "2026-11-30T03:59:56Z", "item": "S708", "action": "status", "from": "started", "to": "done", "note": "TestSpecCheckAllRowsOutRefuses now pins the unchanged vendors-only first line and no launcher/PATH text; both new assertions went red under mutation of speccheck.go and speccheck.go is unchanged.", "by": "Jon Robbins"}

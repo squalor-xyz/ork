@@ -2048,6 +2048,17 @@ func TestSpecCheckAllRowsOutRefuses(t *testing.T) {
 			t.Errorf("message lacks %q:\n%s", want, got.Message)
 		}
 	}
+	// With no missing launcher the first line is the unchanged vendors-only
+	// form and no line names a launcher or PATH (S708).
+	const wantFirst = "every spec check row is on a vendor that is out, so the check cannot run:"
+	if first, _, _ := strings.Cut(got.Message, "\n"); first != wantFirst {
+		t.Errorf("first line %q, want %q", first, wantFirst)
+	}
+	for _, bad := range []string{"launcher", "PATH"} {
+		if strings.Contains(got.Message, bad) {
+			t.Errorf("message names %q with no missing launcher:\n%s", bad, got.Message)
+		}
+	}
 	if len(rig.requests()) != 0 {
 		t.Error("a role ran with every row out")
 	}
