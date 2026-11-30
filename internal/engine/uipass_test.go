@@ -1270,8 +1270,14 @@ func TestUIPassBriefNamesCLIFixturesForTheChangedOutput(t *testing.T) {
 		if len(names) == 0 {
 			t.Fatalf("the table maps no fixture to %s", path)
 		}
-		if line := "- `" + path + "`: " + strings.Join(names, ", "); !slices.Contains(strings.Split(section, "\n"), line) {
+		if line := "- `" + path + "`: " + strings.Join(names, ","); !slices.Contains(strings.Split(section, "\n"), line) {
 			t.Errorf("section lacks the line %q:\n%s", line, section)
+		}
+	}
+	// A fixture line pastes into -render-fixture, so it holds no ", ".
+	for _, l := range strings.Split(section, "\n") {
+		if strings.HasPrefix(l, "- `") && strings.Contains(l, ", ") {
+			t.Errorf("fixture line holds a comma and a space: %q", l)
 		}
 	}
 	for _, text := range []string{"-render-fixture NAME[,NAME...]", "changed file", "changed output line"} {
@@ -1315,7 +1321,7 @@ func TestUIPassBriefFlagsACLIPathNoFixtureShows(t *testing.T) {
 		}
 	}
 	// The mapped path beside it keeps its fixtures.
-	if mapped := "- `internal/cli/status_summary.go`: " + strings.Join(cliFixturesFor("internal/cli/status_summary.go"), ", "); !strings.Contains(section, mapped) {
+	if mapped := "- `internal/cli/status_summary.go`: " + strings.Join(cliFixturesFor("internal/cli/status_summary.go"), ","); !strings.Contains(section, mapped) {
 		t.Errorf("section lacks %q:\n%s", mapped, section)
 	}
 	if !strings.Contains(ui, "Produce the required renders") {

@@ -938,7 +938,8 @@ slice.
     print each changed file's output, that the pass names them with
     `-render-fixture NAME[,NAME...]`, and that it checks whether a render shows
     each changed output line. Then one line per path gives the path and the
-    names of the fixtures that print it, or `none`; a `none` line says that
+    names of the fixtures that print it, joined with a comma and no space so
+    the list can be pasted into `-render-fixture`, or `none`; a `none` line says that
     the pass names the changed lines no render shows in its report and writes
     no render for them. The fixtures come from a table of each fixture's
     non-test `internal/cli` files in `internal/engine/clifixtures.go`, which
