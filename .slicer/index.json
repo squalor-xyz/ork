@@ -38681,7 +38681,7 @@
       "id": "S725",
       "title": "adj: add an adj feedback command that takes the shared feedback entry",
       "short_title": "adj: add an adj feedback command that takes the shared feedback entry",
-      "status": "open",
+      "status": "retired",
       "has_slice": false,
       "depends_on": [
         "S722"
@@ -38715,7 +38715,7 @@
         "key": "",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "moved to adjudicate S57 (with Jon's permission, 2026-11-30)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
