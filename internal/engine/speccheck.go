@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -827,6 +828,57 @@ type SpecAnswerConfig struct {
 	By        string   // the owner's name for adj, from ResolveOwner
 }
 
+// FiledAnswer is one answered question as FileSpecAnswers returns it: the
+// question's title and decision key, the answer as recorded and the adj record
+// that holds it (0 when nothing was filed).
+type FiledAnswer struct {
+	Title  string
+	Key    string
+	Answer string
+	ID     int
+}
+
+// ErrEmptyAnswer is the error of ResolveSpecAnswer for an answer with no text.
+var ErrEmptyAnswer = errors.New("empty answer")
+
+// AnswerRangeError is the error of ResolveSpecAnswer for a number that names
+// no option; Max is the number of options.
+type AnswerRangeError struct{ Max int }
+
+func (e *AnswerRangeError) Error() string {
+	return fmt.Sprintf("answer must be 1-%d or text", e.Max)
+}
+
+// ResolveSpecAnswer turns an owner's value for a question into the answer that
+// is recorded. Whitespace is collapsed. For a question with options, a number
+// picks that option, and the text of an option's label, in any case, picks it
+// too; both give "Label: summary" (S404). Any other text is a free answer, and
+// so is every value for a question with no options. An empty value is
+// ErrEmptyAnswer, and a number out of range is an *AnswerRangeError.
+func ResolveSpecAnswer(q SpecQuestion, value string) (string, error) {
+	value = strings.Join(strings.Fields(value), " ")
+	if value == "" {
+		return "", ErrEmptyAnswer
+	}
+	if q.Ask == nil {
+		return value, nil
+	}
+	options := q.Ask.Options
+	if n, err := strconv.Atoi(value); err == nil || errors.Is(err, strconv.ErrRange) {
+		if err != nil || n < 1 || n > len(options) {
+			return "", &AnswerRangeError{Max: len(options)}
+		}
+		return strings.Join(strings.Fields(options[n-1].Label+": "+options[n-1].Summary), " "), nil
+	}
+	// S404: the text of an option's label picks that option.
+	for _, o := range options {
+		if strings.EqualFold(strings.TrimSpace(o.Label), value) {
+			return strings.Join(strings.Fields(o.Label+": "+o.Summary), " "), nil
+		}
+	}
+	return value, nil
+}
+
 // RecordSpecAnswers writes the answers into the slice's spec as one
 // "Owner decisions (date):" paragraph appended to its Implement section: the
 // header on the first line, then one "title -> answer [key]." line for each
@@ -868,51 +920,75 @@ func RecordSpecAnswers(ctx context.Context, d Deps, cfg SpecAnswerConfig) (strin
 	if err := d.Slicer.EditAppend(ctx, wr, root, cfg.Item, "Implement", para.String()); err != nil {
 		return "", nil, err
 	}
-	var notices []string
-	if !cfg.Adj {
-		return para.String(), notices, nil
-	}
-	if strings.TrimSpace(cfg.By) == "" {
-		// One notice for the whole item, not one for each key (S314).
-		var keys []string
-		for _, q := range cfg.Questions {
-			if q.Key != "" {
-				keys = append(keys, q.Key)
-			}
-		}
-		if len(keys) > 0 {
-			notices = append(notices, "no owner set; run ork settings set --owner NAME (not filed in adj: "+strings.Join(keys, ", ")+")")
-		}
-		return para.String(), notices, nil
-	}
+	_, notices := FileSpecAnswers(ctx, d, cfg)
+	return para.String(), notices, nil
+}
+
+// FileSpecAnswers files each answered question that has a decision key in adj
+// through the answer path of a run (S28), when cfg.Adj is set, and writes
+// nothing to the spec. It returns one FiledAnswer for each answered question,
+// in order, with the adj record's ID when the answer was filed or the key was
+// already decided (0 when nothing is in adj), and notices that say what went
+// to adj, or why not. Answers are parallel to Questions; whitespace in them
+// is collapsed, as RecordSpecAnswers records them.
+func FileSpecAnswers(ctx context.Context, d Deps, cfg SpecAnswerConfig) ([]FiledAnswer, []string) {
+	var out []FiledAnswer
 	for i, q := range cfg.Questions {
-		if q.Key == "" {
-			continue
+		if i >= len(cfg.Answers) {
+			break
 		}
 		title := ""
 		if q.Ask != nil {
 			title = q.Ask.Title
 		}
+		out = append(out, FiledAnswer{Title: title, Key: q.Key, Answer: strings.Join(strings.Fields(cfg.Answers[i]), " ")})
+	}
+	if !cfg.Adj {
+		return out, nil
+	}
+	var notices []string
+	if strings.TrimSpace(cfg.By) == "" {
+		// One notice for the whole item, not one for each key (S314).
+		var keys []string
+		for _, a := range out {
+			if a.Key != "" {
+				keys = append(keys, a.Key)
+			}
+		}
+		if len(keys) > 0 {
+			notices = append(notices, "no owner set; run ork settings set --owner NAME (not filed in adj: "+strings.Join(keys, ", ")+")")
+		}
+		return out, notices
+	}
+	wr := runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}
+	date := d.now().Format("2006-01-02")
+	for i, a := range out {
+		if a.Key == "" {
+			continue
+		}
+		q := cfg.Questions[i]
 		// Adj's rule: only an option the owner picked is an option decision.
 		// Free text is recorded in the slice and not filed.
-		if !pickedOption(q, answers[i]) {
-			notices = append(notices, "not filed in adj: "+q.Key+" (free text answer, not one of the options)")
+		if !pickedOption(q, a.Answer) {
+			notices = append(notices, "not filed in adj: "+a.Key+" (free text answer, not one of the options)")
 			continue
 		}
 		// The why names the date and the slice the question came from (the
 		// answer comes before any run of it).
-		why := "Answered in ork on " + date + ": " + title + " (" + cfg.Item + ")"
-		id, already, err := decideInAdj(ctx, d, wr, root, q.Key, title, cfg.Item, q.Text, answers[i], why, cfg.By)
+		why := "Answered in ork on " + date + ": " + a.Title + " (" + cfg.Item + ")"
+		id, already, err := decideInAdj(ctx, d, wr, cfg.Project.Path, a.Key, a.Title, cfg.Item, q.Text, a.Answer, why, cfg.By)
 		switch {
 		case err != nil:
-			notices = append(notices, "not filed in adj: "+q.Key+": "+err.Error())
+			notices = append(notices, "not filed in adj: "+a.Key+": "+err.Error())
 		case already:
-			notices = append(notices, fmt.Sprintf("already decided in adj: %s (adj %d); not changed", q.Key, id))
+			out[i].ID = id
+			notices = append(notices, fmt.Sprintf("already decided in adj: %s (adj %d); not changed", a.Key, id))
 		default:
-			notices = append(notices, fmt.Sprintf("filed in adj: %s (adj %d)", q.Key, id))
+			out[i].ID = id
+			notices = append(notices, fmt.Sprintf("filed in adj: %s (adj %d)", a.Key, id))
 		}
 	}
-	return para.String(), notices, nil
+	return out, notices
 }
 
 // SpecReuse is the unresolved part of a verdict after exact-key adj lookup.

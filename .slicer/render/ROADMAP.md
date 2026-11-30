@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-740 items · — 36 · done 518 · retired 186
+740 items · — 35 · done 519 · retired 186
 
 ## v1.3
 
@@ -489,7 +489,7 @@ v1.2
 | 432 | S727 | Record relay friction automatically and attach it as feedback evidence | M | - |  |  | — |
 | 433 | [S728](slices/S728.md) | allow cp from the worktree into the role temp dir so the revert-probe recipe in the brief works |  | - |  | discovered from S708 | — |
 | 434 | [S729](slices/S729.md) | ork spec draft --apply: write the drafted sections without a terminal | S | - |  |  | — |
-| 435 | [S730](slices/S730.md) | ork spec draft --answer: record an owner answer and fold it into the drafted sections | M | - |  |  | — |
+| 435 | [S730](slices/S730.md) | ork spec draft --answer: record an owner answer and fold it into the drafted sections | M | - |  |  | done |
 | 436 | [S731](slices/S731.md) | Let a run in its land step free its slot, or skip land checks that repeat green round checks | M | - |  |  | — |
 | 437 | [S732](slices/S732.md) | Merge repeated later findings within one run | S | - |  |  | — |
 | 438 | [S733](slices/S733.md) | Answer an owner finding from the CLI | S | - |  |  | — |

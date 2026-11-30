@@ -115,7 +115,11 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               its new text, and ask y or n for each; a y
                               replaces that section with slicer edit, and
                               nothing is written before it; needs a terminal;
-                              --json prints the draft and applies nothing
+                              --json prints the draft and applies nothing;
+                              --answer KEY=LABEL (proposed, repeatable; #N=...
+                              for a question with no key) files the answer to
+                              a question of the last draft in adj and drafts
+                              again, so the sections cite it
   ork approve RUN [--later-checks]
                               finish and commit a passed slice; it stops on an
                               open human check, unless --later-checks marks

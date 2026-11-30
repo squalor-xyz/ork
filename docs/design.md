@@ -453,6 +453,27 @@ ork (TUI)  ork status --json (CLI)
    a section is unchanged, has a problem or is already applied). Drafts, spec
    checks and approvals run one at a time. The edit is left uncommitted. Slicer
    still owns the spec; ork only writes the sections the owner approved.
+
+   *Proposed (S730; `draft.answer-fold`, adj 759):* `spec.draft` also takes
+   `Answers`, each `KEY=value` for one question of the remembered draft's Owner
+   needed text (`#N` for the Nth question when it has no key; the value is an
+   option's number or label, or free text, resolved as a run's `--answer` is),
+   and `By`, the caller's `ADJ_DECIDED_BY`. With answers it refuses (`refused`,
+   before any adj call) when there is no remembered draft, or an answer has no
+   `=`, an empty or out-of-range value, an unknown key or a repeated key. It
+   files each picked option in adj as the spec check's answers are filed
+   (`adj check`, `adj ask`, `adj decide`; a key adj already holds as decided is
+   left unchanged; free text is not filed; none of it when the project has no
+   adj or `file_answers` is off), then runs the role again with an `Owner
+   answers` section in its brief. The section lists each question, the chosen
+   `Label: summary` and `[KEY, adj N]`, and says the decisions are settled, so
+   the new sections cite the record and name the option and leave no "see Owner
+   needed" text. The result carries the notices (`filed in adj: KEY (adj N)`).
+   The new draft replaces the old one and nothing is written to the spec until
+   the owner approves a section. If the role fails on the redraft, the earlier
+   draft and its questions stay in memory, and the same call can be repeated: a
+   key already filed is then reported as already decided.
+
 5. **Approve.** The owner approves the wave. This is checkpoint 1.
 6. **Run.** Items start as slots free up under the global cap (default 2, `engine.default-cap`, adj 172)
    and the per-project cap (`wave.limits`) for frontier-primary runs. The
