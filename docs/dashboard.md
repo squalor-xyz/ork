@@ -2465,7 +2465,10 @@ on and refuses without one, before it calls the daemon. `--json` prints the draf
 and applies nothing. `--apply` (S729, adj 756, adj 757) writes every section
 that can be applied, without a terminal and without a question, in one
 `spec.draft-apply` call. It prints `NAME: unchanged` for an unchanged section
-and each problem for a section that has one, and skips both. It prints `Applied
+and each problem for a section that has one, and skips both. With `--apply`
+each problem line names its section, `Problem in NAME: ...`, because `--apply`
+prints no section header; the interactive mode keeps `Problem: ...` under its
+`== NAME ==` header. It prints `Applied
 NAME (uncommitted)` for each section written, the `Owner needed:` text and `N of
 M sections applied`. It makes no apply call when no section can be applied, and
 it exits 0 when the apply call succeeds, even with skipped sections. When the

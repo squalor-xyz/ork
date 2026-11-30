@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 759,
+  "next_id": 763,
   "preamble": "",
   "passes": [
     {
@@ -39085,7 +39085,7 @@
       "title": "Bring each tool's feedback log into ork's triage",
       "short_title": "Bring each tool's feedback log into ork's triage",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S722"
       ],
@@ -39770,10 +39770,39 @@
       "id": "S741",
       "title": "Name the section on each `Problem:` line in `ork spec draft --apply` output",
       "short_title": "Name the section on each `Problem:` line in `ork spec draft --apply` output",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b221cd03-0ff1-4150-9653-214eb090fca0",
+          "kind": "",
+          "text": "**2026-11-30** — `ork spec draft --apply` prints each problem as `Problem in NAME: ...` (interactive mode keeps `Problem: ...`); the owner chose to land S741 as it is, and the full suite, vet, gofmt, slicer check pass on this tree.",
+          "created_at": "2026-11-30T07:42:18Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "0547b709-6ac7-472d-917f-7fb3b404b69e",
+          "kind": "",
+          "text": "**2026-11-30** — after merging main, the `--apply` render test from S743 now expects `Problem in Files: ...`, so `ork spec draft --apply` naming each problem's section passes the full suite, vet, gofmt and slicer check.",
+          "created_at": "2026-11-30T07:50:29Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -39791,7 +39820,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -40349,7 +40378,7 @@
       "title": "Flaky TestParallelRoundsKeepSeparateActivity under load",
       "short_title": "Flaky TestParallelRoundsKeepSeparateActivity under load",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -40378,6 +40407,148 @@
         "parent": "",
         "cites": [],
         "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S759",
+      "title": "include gofmt -l . in the ork round check so formatting failures surface before review",
+      "short_title": "include gofmt -l . in the ork round check so formatting failures surface before review",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S751",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-3a2392a0",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S760",
+      "title": "allow gofmt -d on worktree files for read-only roles",
+      "short_title": "allow gofmt -d on worktree files for read-only roles",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S751",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-9fbe1279",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S761",
+      "title": "allow go -C WORKTREE doc for the implementer, as S527 did for reviewers",
+      "short_title": "allow go -C WORKTREE doc for the implementer, as S527 did for reviewers",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "d49d56fb-bbf7-4847-833d-d1fe0c962960",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-30: S723's implementer (claude sonnet high, run ork-20261130-075017-5cc0cc98, round 1) exited error on a permission denial of `go -C .worktrees/S723 doc ./internal/clitest Route`; the run stopped and needed a retry. S527 added go doc for read-only reviewer roles only. Proposed: give the implementer the same go -C WORKTREE doc entry, pinned to its worktree. Filed under Jon's standing ask to file tool feedback.",
+          "created_at": "2026-11-30T13:45:05Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S762",
+      "title": "add gofmt -l . to the ork round check so a formatting failure shows up before review",
+      "short_title": "add gofmt -l . to the ork round check so a formatting failure shows up before review",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "4758a5a6-f227-4866-838c-2d24c68468c3",
+          "kind": "",
+          "text": "**2026-11-30** — possible duplicate of S759",
+          "created_at": "2026-11-30T13:46:46Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S751",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-e0a2ff60",
         "pass": "v1.2",
         "group": "",
         "reason": "",

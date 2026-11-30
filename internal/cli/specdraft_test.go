@@ -263,7 +263,7 @@ func TestSpecDraftCLIApplyPrintsProblemsAndSkipsThoseSections(t *testing.T) {
 	if code != ExitOK {
 		t.Fatalf("a skipped problem section must still exit 0: exit %d: %s %s", code, out, errs)
 	}
-	for _, line := range []string{"Problem: b.go is not in the checkout", "Files has a problem and cannot be applied.", "Failing tests: unchanged"} {
+	for _, line := range []string{"Problem in Files: b.go is not in the checkout", "Files has a problem and cannot be applied.", "Failing tests: unchanged"} {
 		if !strings.Contains(out, line) {
 			t.Errorf("output lacks %q:\n%s", line, out)
 		}
@@ -276,6 +276,54 @@ func TestSpecDraftCLIApplyPrintsProblemsAndSkipsThoseSections(t *testing.T) {
 		if strings.Contains(apply, bad) {
 			t.Errorf("apply call names %s: %s", bad, apply)
 		}
+	}
+}
+
+// S741: --apply prints no == NAME == header, so each problem line names its
+// own section. The interactive mode keeps Problem: under its header.
+
+const draftTwoProblemSections = `{"item":"S1","sections":[
+{"name":"Why","current":"The old why.","text":"A new why.","command":"slicer edit S1 --section Why --text 'A new why.' --render"},
+{"name":"Files","current":"- a.go","text":"- b.go","problems":["b.go is not in the checkout"]},
+{"name":"Failing tests","current":"- TestA: a.","text":"- TestB: b.","problems":["TestA is not named in the slice"]},
+{"name":"Check","current":"- go test","text":"- go test ./...","command":"slicer edit S1 --section Check --text '- go test ./...' --render"}]}`
+
+func TestSpecDraftCLIApplyNamesTheSectionOnEachProblemLine(t *testing.T) {
+	code, out, errs, log := draftCLI(t, draftTwoProblemSections, "", false, "--apply")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+	for _, line := range strings.Split(out, "\n") {
+		if strings.HasPrefix(line, "Problem: ") {
+			t.Errorf("a problem line names no section: %q\n%s", line, out)
+		}
+	}
+	files := strings.Index(out, "\nProblem in Files: b.go is not in the checkout\n")
+	filesSkipped := strings.Index(out, "\nFiles has a problem and cannot be applied.\n")
+	tests := strings.Index(out, "\nProblem in Failing tests: TestA is not named in the slice\n")
+	if files < 0 || tests < 0 || filesSkipped < 0 {
+		t.Fatalf("output lacks a problem line (Files %d, skipped %d, Failing tests %d):\n%s", files, filesSkipped, tests, out)
+	}
+	if files > filesSkipped || filesSkipped > tests {
+		t.Errorf("Problem in Files must come before the Files line, which comes before Problem in Failing tests:\n%s", out)
+	}
+	if len(log.calls) != 2 || log.calls[1] != `spec.draft-apply {"project":"p","item":"S1","sections":["Why","Check"]}` {
+		t.Errorf("calls %q", log.calls)
+	}
+}
+
+func TestSpecDraftCLIInteractiveKeepsPlainProblemLine(t *testing.T) {
+	code, out, errs, _ := draftCLI(t, draftThreeSections, "n\nn\nn\n", true)
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+	header := strings.Index(out, "== Files ==")
+	problem := strings.Index(out, "Problem: b.go is not in the checkout")
+	if header < 0 || problem < header {
+		t.Errorf("Problem: must follow == Files == (header %d, problem %d):\n%s", header, problem, out)
+	}
+	if strings.Contains(out, "Problem in ") {
+		t.Errorf("the interactive mode names the section on a problem line:\n%s", out)
 	}
 }
 
