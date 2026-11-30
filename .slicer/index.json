@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 716,
+  "next_id": 729,
   "preamble": "",
   "passes": [
     {
@@ -37698,10 +37698,39 @@
       "id": "S699",
       "title": "for a new Bash glob grant, have Base overlays or the brief list the binary's dangerous flags that the glob's `*` admits (for cp: -t, -l, -s, --target-directory) so the residual-risk check is mechanical",
       "short_title": "for a new Bash glob grant, have Base overlays or the brief list the binary's dangerous flags that the glob's `*` admits (for cp: -t, -l, -s, --target-directory) so the residual-risk check is mechanical",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "2e3f32b5-6b2c-4d5d-8023-c3170886ffba",
+          "kind": "",
+          "text": "**2026-11-30** — Human checks at approval (S699):\n- later: In the next real reviewer round of a slice that adds a Bash(BIN ...*) literal to a non-test Go file, open the reviewer's brief under the run's role files. You should see a ## Bash glob grants section that names the binary and lists its dangerous flags. The gate's brief should have no such section, and the run should not have paused for it.",
+          "created_at": "2026-11-30T03:57:05Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "d6e2abda-1109-48d8-9de3-233a502edf17",
+          "kind": "",
+          "text": "**2026-11-30** — S699 lists the dangerous flags of each new Bash glob grant's binary in the reviewer's brief only (Bash glob grants section, cp table: -t, --target-directory, -l, --link, -s, --symbolic-link), and the ReviewerTempCopies comment names every table flag; full suite, vet, gofmt, slicer check green.",
+          "created_at": "2026-11-30T03:57:06Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -37719,7 +37748,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -37981,10 +38010,25 @@
       "id": "S706",
       "title": "Join the fixture names in the CLI fixtures section with a bare comma so they can be pasted into -render-fixture",
       "short_title": "Join the fixture names in the CLI fixtures section with a bare comma so they can be pasted into -render-fixture",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "f997d476-cad2-4123-9a69-8581ca7093af",
+          "kind": "",
+          "text": "**2026-11-30** — The UI brief's CLI render fixtures section joins each mapped path's fixture names with a bare comma, so the list pastes into `-render-fixture`; both listed tests are green and the full suite, vet, gofmt, slicer check pass.",
+          "created_at": "2026-11-30T04:06:52Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -38002,17 +38046,46 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S707",
       "title": "Keep the `+N more` file count on one line when the pane wraps a landing-conflict reason",
       "short_title": "Keep the `+N more` file count on one line when the pane wraps a landing-conflict reason",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "4b37316e-c755-4e21-8de5-fda4878041f0",
+          "kind": "",
+          "text": "**2026-11-30** — Human checks at approval (S707):\n- later: Run go -C /home/jon/code/squalor-xyz/ork test ./internal/tui -run TestRenderTUIViews -v -render-fixture pane-landing-conflict -render-print and read the printed pane-landing-conflict-80x24 text. You should see +2 more; together on one line, not +2 at the end of a line and more; at the start of the next. All five file names should still be whole, and no line should be wider than 80 columns.",
+          "created_at": "2026-11-30T04:02:52Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "f2a4d61d-1c5f-4a1d-98ac-57d79ac28013",
+          "kind": "",
+          "text": "**2026-11-30** — The pane's wrap (`breakAt`) keeps a `+N more` count on one line via the new `plusCountBreak`; at 80x24 the landing-conflict reason shows `+2 more;` together, and the full suite, vet, gofmt and slicer check pass.",
+          "created_at": "2026-11-30T04:02:53Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -38030,17 +38103,32 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S708",
       "title": "Assert the unchanged first line, and no launcher line, in the out-vendor-only refusal",
       "short_title": "Assert the unchanged first line, and no launcher line, in the out-vendor-only refusal",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "d78681f7-6698-469b-83ae-75c6955e9b6d",
+          "kind": "",
+          "text": "**2026-11-30** — TestSpecCheckAllRowsOutRefuses now pins the unchanged vendors-only first line and no launcher/PATH text; both new assertions went red under mutation of speccheck.go and speccheck.go is unchanged.",
+          "created_at": "2026-11-30T03:59:55Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -38058,7 +38146,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -38278,6 +38366,617 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-9aa35a45",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S716",
+      "title": "Avoid recurring merge conflicts when parallel slices add fixtures or doc list entries to the same file",
+      "short_title": "Avoid recurring merge conflicts when parallel slices add fixtures or doc list entries to the same file",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "cd1a1487-a5c4-498e-9ec8-d10a9bb1043e",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-29/30: merging main into a run stopped on conflicts about five times, each where two parallel slices appended to the same list or added a function at the same spot: internal/tui/render_views_test.go (S685 vs S676, S688 vs S685), docs/design.md and docs/guide.md fixture lists (S286, S234, S651 vs S657), internal/engine/baseoverlay.go intro string (S687 vs S682). Each needed a hand resolve, test and ork retry. Candidates: a keep-both resolver for append-only regions (fixture tables, fixture-name lists, adjacent new funcs) that ork tries before pausing; or plan-parallel / wave start treating such shared files as a conflict so the slices run in sequence. Filed 2026-11-30 at Jon's request (\"File them\") from the orchestrator's review of how ork ran this session.",
+          "created_at": "2026-11-30T03:53:19Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S717",
+      "title": "Before landing, commit or regenerate stray tracking render files on main instead of stopping the landing",
+      "short_title": "Before landing, commit or regenerate stray tracking render files on main instead of stopping the landing",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "62431b1a-0212-4f4e-a0e0-11ac08fc5eed",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-30: S689, S701, S702 and S700 each stopped with 'landing stopped: uncommitted changes ... to another item's tracking files: .slicer/render/slices/S705.md' and sat 26-42 minutes; ork wait did not wake on it. When the orchestrator ran ork tracking commit it reported 'no uncommitted tracking files' because the file had settled, and a plain ork retry then landed. Earlier the same day S234 and S679 stopped the same way. Proposed: when the only dirty files on main are render outputs of other items (or slicer index/log), ork re-renders or commits them itself (as ork tracking commit would) and continues the landing, or at least retries once after a short wait; and ork wait wakes on such a stop. Filed 2026-11-30 at Jon's request (\"File them\") from the orchestrator's review of how ork ran this session.",
+          "created_at": "2026-11-30T03:53:20Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "12a50776-9baa-4a16-94b1-284b22ebf5bd",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-30 again: S697 and S705 stopped on .slicer/render/slices/S709.md for 16-20 minutes (S709 was just queued, so its render was being written); ork tracking commit again found nothing and a plain retry landed. Raising priority: spec next.",
+          "created_at": "2026-11-30T04:09:19Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S718",
+      "title": "Spec draft: write Check sections in the runnable shape the slice checks need",
+      "short_title": "Spec draft: write Check sections in the runnable shape the slice checks need",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "838496a8-d13c-40b2-8f43-f51dc3807468",
+          "kind": "",
+          "text": "**2026-11-30** — Every spec draft this session needed a normalizing pass on its Check section before it was usable: acceptance prose with backticked non-commands (flagged as 'first word is not a runnable command'), two commands joined on one line ('go vet ... exits 0 and gofmt ... prints nothing'), absolute paths (go -C /home/.../ork, --root /home/.../ork, gofmt -l /home/.../ork/internal) instead of worktree-relative ones, and missing go vet / gofmt -l . / slicer check / adj lint lines. The orchestrator ran .scratch/fixcheck.py and .scratch/normcheck.py on each draft. Proposed: the spec-draft role (or a deterministic post-pass in ork spec draft) emits acceptance criteria as plain prose, one backticked worktree-relative command per line, and the standard closing commands, so the draft passes the Check lint as written. Filed 2026-11-30 at Jon's request (\"File them\") from the orchestrator's review of how ork ran this session.",
+          "created_at": "2026-11-30T03:53:22Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S719",
+      "title": "Classify a role exit caused by a vendor usage limit as out of credits, not unclassified",
+      "short_title": "Classify a role exit caused by a vendor usage limit as out of credits, not unclassified",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "e0cef0d8-7503-47e3-a4db-5cc24e253726",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-30: when the Claude usage limit hit, S697 and S699 implementer round 1 and S705 reviewer round 1 ended 'exited unclassified' and the runs stopped (needing ork retry), while a later S697 attempt was classified out_of_credits. Existing detection reads 'You've hit your usage limit', 'out of credits' and HTTP 429; the message at limit time evidently did not match. Proposed: capture the raw output of such an exit from the run's role logs, add the pattern, and have an out-of-credits exit wait for the vendor to come back (or fall back) instead of stopping the run. Filed 2026-11-30 at Jon's request (\"File them\") from the orchestrator's review of how ork ran this session.",
+          "created_at": "2026-11-30T03:53:23Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S720",
+      "title": "Spec draft: check a proposed Decision key with adj check, and propose a free key when it is taken",
+      "short_title": "Spec draft: check a proposed Decision key with adj check, and propose a free key when it is taken",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "57818b43-8298-49b1-a0ef-8855f5c6b0d9",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-29/30: the S673 draft proposed 'Decision key: ui.render-fixture-select', already decided as adj 542 for a different question; the orchestrator's helper refused it and recorded under ui.release-target-fixtures. Earlier the orchestrator recorded adj 720 under brief.reviewer-allowlist-build, already held by adj 675, which broke adj lint on main and in four run branches (S252, S651, S657, S659). Proposed: before ork spec draft prints an owner question, it runs adj check on the key; when the key is decided or open for another question it says so and proposes a distinct key, and ork answer refuses to file a record on a key that is already decided. Filed 2026-11-30 under Jon's standing ask to keep filing tool feedback.",
+          "created_at": "2026-11-30T03:56:26Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S721",
+      "title": "Shorten the wait for a daemon rebuild after a landing",
+      "short_title": "Shorten the wait for a daemon rebuild after a landing",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "9c42bc1a-bdba-44f7-8eca-d4e8c2bd19fe",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-29/30: after most landings, new or resuming roles showed 'waiting for daemon rebuild' for 5-10 minutes (S252, S234, S675, S689, S690, S695, S702, S685) while the daemon let 3-4 running roles end before rebuilding; slots sat idle. Candidates: rebuild in the background and swap at the next idle moment without holding new role starts when the landed change does not touch the daemon or engine packages; or start held roles on the old build when the landing changed only docs, tests or tracking files. Filed 2026-11-30 under Jon's standing ask to keep filing tool feedback.",
+          "created_at": "2026-11-30T03:56:27Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S722",
+      "title": "One feedback entry format shared by ork, slicer and adj",
+      "short_title": "One feedback entry format shared by ork, slicer and adj",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "c36dbd05-8b39-41d5-85c6-31c9ce3c5b9e",
+          "kind": "",
+          "text": "**2026-11-30** — Today each tool takes feedback differently. ork roles end a report with 'tool feedback: N. ROLE | tool: | kind: friction|feature|deterministic-check | proposal: | evidence:' lines that ork keys (tool-feedback-SLUG-HASH), dedupes and files as slices in the tool's registered project (docs/design.md 'Tool feedback', adj 325, 410-414, 493). slicer has 'slicer feedback --kind friction|bug|feature --item --text' appending to a local log, plus 'slicer feedback-report' that files GitHub issues. adj has no feedback command at all. The orchestrator and owner have no command either and file by hand with slicer add plus slicer note. Proposed: define one entry (tool, kind, proposal, evidence, source role or person, project, item or run, date, key) with one kind set and one key rule, documented once (candidate home: a contract each tool prints, as slicer ai relay does) and referenced from each tool's ai guide. The follow-up slices adopt it in ork, slicer and adj. Filed 2026-11-30 at Jon's request: \"Add slices for the tools to receive better feedback, and in a more uniform way across all 3 of them (ork, slicer, adj)\".",
+          "created_at": "2026-11-30T03:58:53Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b079a206-fde0-4280-9e6b-de7ef668ff88",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-30: the slicer and adj parts moved to their own roadmaps (with Jon's permission, 2026-11-30): slicer s493 (slicer feedback takes the shared entry) and adjudicate S57 (adj feedback command); ork S724 and S725 are retired.",
+          "created_at": "2026-11-30T04:03:04Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S723",
+      "title": "ork feedback: file owner and orchestrator feedback through the same pipeline as role tool feedback",
+      "short_title": "ork feedback: file owner and orchestrator feedback through the same pipeline as role tool feedback",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [
+        "S722"
+      ],
+      "note_records": [
+        {
+          "id": "1f5d821c-8a1b-401d-a3c1-1d061fa39f83",
+          "kind": "",
+          "text": "**2026-11-30** — Outside a run there is no ork command for feedback. In this session the orchestrator filed S695, S698, S716-S721 by hand (slicer add, then slicer note with the evidence), with no key, no dedupe against earlier entries and no near-duplicate note, unlike role feedback. Proposed: 'ork feedback PROJECT --tool T --kind K --proposal TEXT --evidence TEXT [--item ID] [--run RUN]' takes the shared entry (see S722), applies the same key, dedupe, target routing and near-duplicate rules as a run's tool feedback, files it, and prints the item id. Feature entries follow the same adj ask as role feature entries. Filed 2026-11-30 at Jon's request: \"Add slices for the tools to receive better feedback, and in a more uniform way across all 3 of them (ork, slicer, adj)\".",
+          "created_at": "2026-11-30T03:58:54Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S724",
+      "title": "slicer: accept the shared feedback entry in slicer feedback and dedupe by its key",
+      "short_title": "slicer: accept the shared feedback entry in slicer feedback and dedupe by its key",
+      "status": "retired",
+      "has_slice": false,
+      "depends_on": [
+        "S722"
+      ],
+      "note_records": [
+        {
+          "id": "cde1c3b1-23fd-4a7b-bac0-1a4cd9b08e93",
+          "kind": "",
+          "text": "**2026-11-30** — Belongs on slicer's roadmap; filed here because ork may not write ../slicer (owner may move it). slicer feedback today takes --kind friction|bug|feature, --item and free text, and appends to a local log; it has no deterministic-check kind, no tool, proposal or evidence fields, and no key, so the same friction reported twice is logged twice. Proposed: slicer feedback accepts the fields of the shared entry (see S722), dedupes by its key, and slicer ai instructions tells agents to use it with that shape. Filed 2026-11-30 at Jon's request: \"Add slices for the tools to receive better feedback, and in a more uniform way across all 3 of them (ork, slicer, adj)\".",
+          "created_at": "2026-11-30T03:58:54Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "moved to slicer s493 (with Jon's permission, 2026-11-30)",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S725",
+      "title": "adj: add an adj feedback command that takes the shared feedback entry",
+      "short_title": "adj: add an adj feedback command that takes the shared feedback entry",
+      "status": "retired",
+      "has_slice": false,
+      "depends_on": [
+        "S722"
+      ],
+      "note_records": [
+        {
+          "id": "52dd8bc5-6080-4e2d-b183-0b3bbf13d8a6",
+          "kind": "",
+          "text": "**2026-11-30** — Belongs on adj's roadmap (../adjudicate); filed here because ork may not write there (owner may move it). adj has no way to receive feedback: friction with adj today (for example the duplicate decided key of adj 675 and 720 on 2026-11-29, which broke adj lint in four ork run branches; see S691, S720) reaches adj only through ork slices titled 'adj: ...'. Proposed: 'adj feedback --kind --proposal --evidence [--ref]' with the shared entry (see S722), stored in the repo next to the decision store, deduped by key, and named in adj ai. Filed 2026-11-30 at Jon's request: \"Add slices for the tools to receive better feedback, and in a more uniform way across all 3 of them (ork, slicer, adj)\".",
+          "created_at": "2026-11-30T03:58:55Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "moved to adjudicate S57 (with Jon's permission, 2026-11-30)",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S726",
+      "title": "Bring each tool's feedback log into ork's triage",
+      "short_title": "Bring each tool's feedback log into ork's triage",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [
+        "S722"
+      ],
+      "note_records": [
+        {
+          "id": "07fa45e0-bc45-42c0-8d58-890b6e4ba153",
+          "kind": "",
+          "text": "**2026-11-30** — Feedback recorded directly in slicer's feedback log (and in adj's, once S725 lands) never reaches the owner unless someone reads the log; role feedback instead shows in ork show and as adj asks. Proposed: ork reads the feedback logs of registered projects for the tools ork, slicer and adj, shows unfiled entries as a needs-you count in ork status and the TUI, and offers the same file or drop choice as a role's feature entry, so all feedback is triaged in one place whatever tool took it. Filed 2026-11-30 at Jon's request: \"Add slices for the tools to receive better feedback, and in a more uniform way across all 3 of them (ork, slicer, adj)\".",
+          "created_at": "2026-11-30T03:58:55Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "52099eaa-d47d-41db-872b-a43613103822",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-30: the slicer and adj parts moved to their own roadmaps (with Jon's permission, 2026-11-30): slicer s493 (slicer feedback takes the shared entry) and adjudicate S57 (adj feedback command); ork S724 and S725 are retired.",
+          "created_at": "2026-11-30T04:03:04Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S727",
+      "title": "Record relay friction automatically and attach it as feedback evidence",
+      "short_title": "Record relay friction automatically and attach it as feedback evidence",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [
+        "S722"
+      ],
+      "note_records": [
+        {
+          "id": "969a5ee3-0b4c-4940-b9da-3a7b0a34a217",
+          "kind": "",
+          "text": "**2026-11-30** — Most of the friction filed on 2026-11-29/30 was found by the orchestrator reading status by hand: merge-conflict pauses (about five), landings stopped on stray tracking files (S689, S700, S701, S702: 26-42 minutes), roles that exited unclassified (S697, S699, S705), daemon rebuild waits of 5-10 minutes, and retries after a flaky test (S252, S673). ork already has each of these events in its run records. Proposed: count them per run and per day, show them in 'ork stats --friction' with the minutes each cost, and when one kind repeats (twice in a day, or once over a threshold of minutes) draft a shared feedback entry (see S722) with the run ids as evidence for the owner to file or drop. Filed 2026-11-30 at Jon's request: \"Add slices for the tools to receive better feedback, and in a more uniform way across all 3 of them (ork, slicer, adj)\".",
+          "created_at": "2026-11-30T03:58:56Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S728",
+      "title": "allow cp from the worktree into the role temp dir so the revert-probe recipe in the brief works",
+      "short_title": "allow cp from the worktree into the role temp dir so the revert-probe recipe in the brief works",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "fa822267-1376-409f-a94c-12403f49d0d7",
+          "kind": "",
+          "text": "**2026-11-30** — possible duplicate of S711, S712",
+          "created_at": "2026-11-30T03:59:40Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S708",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-4a6a5df6",
         "pass": "v1.2",
         "group": "",
         "reason": "",
