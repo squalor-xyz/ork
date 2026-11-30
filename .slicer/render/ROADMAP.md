@@ -493,7 +493,7 @@ v1.2
 | 436 | S731 | Let a run in its land step free its slot, or skip land checks that repeat green round checks | M | - |  |  | — |
 | 437 | [S732](slices/S732.md) | Merge repeated later findings within one run | S | - |  |  | — |
 | 438 | [S733](slices/S733.md) | Answer an owner finding from the CLI | S | - |  |  | — |
-| 439 | S734 | Retry a CLI call that gets EOF while the daemon restarts after a rebuild | S | - |  |  | — |
+| 439 | [S734](slices/S734.md) | Retry a CLI call that gets EOF while the daemon restarts after a rebuild | S | - |  |  | — |
 
 ---
 
