@@ -26,6 +26,15 @@ type Permission struct {
 // write command that ends in a subcommand name matches (S586, adj 577,
 // launch.read-only-git-c-form); a worktree that cannot be pinned drops them
 // (PinGitC). It includes go doc and slicer relay-roles show (S527, adj 634).
+// It includes gofmt -d, which prints a diff and writes nothing; it comes from
+// S760 tool feedback, so a reviewer can see what gofmt -l lists.
+//
+// Residual risk: the trailing `*` of `gofmt -d*` and of `gofmt -l*` admits a
+// later `-w`, which formats the file in place (`gofmt -d -w /w/a.go`). The
+// pattern cannot refuse it. It also admits `-cpuprofile FILE`, which writes a
+// CPU profile to any path. The other gofmt flags (-e, -s, -l, -d, -r rule) only
+// change output unless -w is also given. The entry takes no -C pin, because
+// gofmt has no -C flag. `gofmt -w` on its own stays denied.
 func LocalReadOnlyAllowlist(worktree string) []string {
 	return PinGitC([]string{
 		"Read", "Grep", "Glob",
@@ -39,7 +48,7 @@ func LocalReadOnlyAllowlist(worktree string) []string {
 		"Bash(adj show*)", "Bash(adj check*)", "Bash(adj lint*)",
 		"Bash(go test*)", "Bash(go vet*)", "Bash(go -C * test*)", "Bash(go -C * vet*)",
 		"Bash(go doc*)", "Bash(go -C * doc*)",
-		"Bash(gofmt -l*)",
+		"Bash(gofmt -l*)", "Bash(gofmt -d*)",
 	}, worktree)
 }
 

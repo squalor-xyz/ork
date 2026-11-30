@@ -3255,8 +3255,9 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   `slicer show`, `slicer goals`, `slicer list`, `slicer deps`, `slicer find`,
   `slicer check` (adj 504, including `slicer check --root DIR`),
   `slicer relay-roles show` (adj 634), `adj show`, `adj check`, `adj lint` (adj 499), `go test`, `go vet`, `go doc` (also
-  with `go -C`) and `gofmt -l`, with trailing argument wildcards, including
-  `adj lint --root DIR`. S358 adds an exact-file Edit/Write exception for
+  with `go -C`), `gofmt -l` and `gofmt -d` (S760: a diff, so a reviewer can
+  see what `gofmt -l` lists; `gofmt -w` stays denied), with trailing argument
+  wildcards, including `adj lint --root DIR`. S358 adds an exact-file Edit/Write exception for
   the local progress note described under Roles.
   adj 519 adds plain `slicer COMMAND --help` (the command must end in
   `--help`, so a quoted value cannot carry it), exactly `slicer ai relay` (no

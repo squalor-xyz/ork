@@ -782,6 +782,33 @@ func TestReadOnlyAllowlistIncludesGoDoc(t *testing.T) {
 	}
 }
 
+func TestReadOnlyAllowlistIncludesGofmtDiff(t *testing.T) {
+	for name, list := range map[string][]string{"local": LocalReadOnlyAllowlist("/w"), "cloudui": CloudUIAllowlist("/w")} {
+		for _, entry := range []string{"Bash(gofmt -d*)", "Bash(gofmt -l*)"} {
+			if !slices.Contains(list, entry) {
+				t.Errorf("%s missing %s", name, entry)
+			}
+		}
+		for _, command := range []string{"gofmt -d /w/internal/engine/brief_test.go", "gofmt -d .", "gofmt -l ."} {
+			if len(matchingEntries(list, command)) == 0 {
+				t.Errorf("%s: no entry matches %q", name, command)
+			}
+		}
+	}
+}
+
+func TestReadOnlyAllowlistRefusesGofmtWrites(t *testing.T) {
+	for name, list := range map[string][]string{"local": LocalReadOnlyAllowlist("/w"), "cloudui": CloudUIAllowlist("/w")} {
+		for _, command := range []string{"gofmt -w /w/a.go", "gofmt -s -w /w/a.go", "gofmt -w -d /w/a.go", "gofmt /w/a.go -w"} {
+			t.Run(name+"/"+command, func(t *testing.T) {
+				if got := matchingEntries(list, command); len(got) != 0 {
+					t.Errorf("entries %q match %q", got, command)
+				}
+			})
+		}
+	}
+}
+
 func TestReadOnlyAllowlistRefusesGoWritesEndingInDoc(t *testing.T) {
 	for name, list := range map[string][]string{"local": LocalReadOnlyAllowlist("/w"), "cloudui": CloudUIAllowlist("/w")} {
 		for _, command := range append(goWritesEndingIn("doc"), "go -C /other doc ./x", "go -C /w/sub doc ./x") {
