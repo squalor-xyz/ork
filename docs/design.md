@@ -905,6 +905,25 @@ slice.
     Done-when item stays. The reviewer's brief gets none of these sections.
     A diff that cannot be read adds none, does not pause the review, and
     any other diff leaves the brief as it is.
+
+    CLI render fixtures for the changed output (*proposed*, S678; adj 714,
+    adj 729, `ui.cli-fixture-lookup`, declared table): when the slice's Files
+    section names a non-test `.go` path under `internal/cli` (not under
+    `internal/cli/testdata`) and the worktree has `TestRenderCLIViews`, the UI
+    brief gets a "CLI render fixtures for the changed output" section, whether
+    or not the diff could be read. One sentence says that the fixtures below
+    print each changed file's output, that the pass names them with
+    `-render-fixture NAME[,NAME...]`, and that it checks whether a render shows
+    each changed output line. Then one line per path gives the path and the
+    names of the fixtures that print it, or `none`; a `none` line says that
+    the pass names the changed lines no render shows in its report and writes
+    no render for them. The fixtures come from a table of each fixture's
+    non-test `internal/cli` files in `internal/engine/clifixtures.go`, which
+    `TestCLIRenderFixtureFilesCoverEveryFixture` keeps in step with
+    `renderViews`. The table lists fixtures per file, not per changed line, so
+    the pass still checks that a render shows the changed lines. The renders
+    Done-when item stays and the reviewer's brief gets no such section.
+
     The UI brief also tells the pass that a `go test -run` pattern holds no
     pipe, because a pipe makes a compound command that the permission check
     denies, and gives the one-test-per-command form (S565).
@@ -922,7 +941,9 @@ slice.
     (a run's approval card with three human checks) and `approval-render` (the
     card's render viewer on its first render). Name `waves-target` (the Waves
     screen with release targets and planned waves), `pane-last-check` (S325,
-    *proposed*; a run pane with its last check line), `decisions-no-adj`
+    *proposed*; a run pane with its last check line), `pane-last-check-long`
+    (S676, *proposed*; the same pane with a command too long for 80x24, cut in
+    the middle), `decisions-no-adj`
     (S270; the Decisions tab of a project without adj) or `bell-muted` (S234,
     *proposed*; the sidebar cue of a project with bell off) or
     `waves-spec-check` (S674, *proposed*; the Waves screen with three ticked

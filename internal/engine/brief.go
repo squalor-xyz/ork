@@ -384,6 +384,10 @@ const uiNoRendersTitle = "No renders expected"
 const uiNoRendersCLITitle = "No renders expected for CLI tests and docs"
 const uiIdenticalRendersTitle = "Renders are identical at every size"
 
+// uiCLIFixturesTitle titles the UI round's section that names the CLI render
+// fixtures that print a changed internal/cli file (S678).
+const uiCLIFixturesTitle = "CLI render fixtures for the changed output"
+
 // doneWhen adds acceptance criteria without replacing any role's report format.
 func doneWhen(in BriefInput) string {
 	var items []string

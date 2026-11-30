@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/clifixtures.go` (new)\n- `internal/engine/clifixtures_test.go` (new)\n- `internal/engine/states.go:674-689`\n- `internal/engine/states.go:873-915`\n- `internal/engine/brief.go:380-385`\n- `internal/engine/uipass_test.go`\n- `internal/cli/render_test.go:569-571`\n- `docs/design.md:887-903`"
+      "body": "- `internal/engine/clifixtures.go` (new)\n- `internal/engine/clifixtures_test.go` (new)\n- `internal/engine/states.go:674-689`\n- `internal/engine/states.go:873-915`\n- `internal/engine/brief.go:380-385`\n- `internal/engine/uipass_test.go`\n- `internal/cli/render_test.go:570-572`\n- `docs/design.md:891-907`"
     },
     {
       "heading": "Failing tests",

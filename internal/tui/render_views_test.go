@@ -72,9 +72,11 @@ func renderViews() []renderView {
 			return h.m
 		}},
 		{name: "pane-last-check", general: false, build: func(t *testing.T) *Model {
-			h := treeHarness(t, nil, liveDetailEngine)
-			h.m.byName["ork"].snap.EngineRuns[0].LastCheck = &source.EngineCheck{Round: 2, Command: "go vet ./... && go test ./...", OK: false}
-			return h.m
+			return paneLastCheckModel(t, "go vet ./... && go test ./...")
+		}},
+		// S676: the same pane with a command too long for the 80x24 pane body.
+		{name: "pane-last-check-long", general: false, build: func(t *testing.T) *Model {
+			return paneLastCheckModel(t, "go vet ./... && go test -race ./... && go build ./... && gofmt -l .")
 		}},
 		// S234 (adj 702): the sidebar row of a project with bell false ends with m.
 		{name: "bell-muted", general: false, build: func(t *testing.T) *Model {
@@ -87,6 +89,14 @@ func renderViews() []renderView {
 			return h.m
 		}},
 	}
+}
+
+// paneLastCheckModel is the run pane of liveDetailEngine with a red last check
+// of the given command in round 2.
+func paneLastCheckModel(t *testing.T, command string) *Model {
+	h := treeHarness(t, nil, liveDetailEngine)
+	h.m.byName["ork"].snap.EngineRuns[0].LastCheck = &source.EngineCheck{Round: 2, Command: command, OK: false}
+	return h.m
 }
 
 // renderDims is a view's width and height.
@@ -432,6 +442,35 @@ func TestRenderTUIViewsPrintsText(t *testing.T) {
 			t.Errorf("printed with no -render-print:\n%s", renderHead(out))
 		}
 	})
+}
+
+// The pane-last-check-long fixture draws a command too long for the 80x24 pane
+// body, so the render shows the cut in the middle that lastCheckLine makes. The
+// spec's command ended its cut inside "./...", which reads as the whole command,
+// so this fixture's command has "-race" for the cut to land in.
+func TestRenderPaneLastCheckLongFixtureClipsAt80x24(t *testing.T) {
+	const suffix = " (red, round 2)"
+	files := renderViewTexts("pane-last-check-long", renderViewByName(t, "pane-last-check-long").build(t))
+	for _, key := range []string{"pane-last-check-long-80x24", "pane-last-check-long-ascii"} {
+		var rows []string
+		for _, line := range strings.Split(files[key], "\n") {
+			if strings.Contains(line, "last check: go vet") {
+				rows = append(rows, line)
+			}
+		}
+		if len(rows) != 1 {
+			t.Fatalf("%s: %d rows with %q, want 1:\n%s", key, len(rows), "last check: go vet", files[key])
+		}
+		row := strings.TrimRight(rows[0], " ")
+		// The command holds "./..." itself, so the cut is shown by a word cut short:
+		// "-race" loses its end to the ellipsis and the rest of the command is gone.
+		if !strings.HasSuffix(row, "go test -r..."+suffix) || strings.Contains(row, "-race") || strings.Contains(row, "gofmt") {
+			t.Errorf("%s: want the command cut to %q and the row ending in %q: %q", key, "go test -r...", suffix, row)
+		}
+		if n := utf8.RuneCountInString(rows[0]); n > 80 {
+			t.Errorf("%s: row is %d runes, want at most 80: %q", key, n, rows[0])
+		}
+	}
 }
 
 func TestRenderTUIFixtureDocsListEveryFixture(t *testing.T) {
