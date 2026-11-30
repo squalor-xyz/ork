@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-734 items · — 35 · done 514 · retired 185
+734 items · — 34 · done 515 · retired 185
 
 ## v1.3
 
@@ -479,7 +479,7 @@ v1.2
 | 422 | [S717](slices/S717.md) | Before landing, commit or regenerate stray tracking render files on main instead of stopping the landing | S | - |  |  | — |
 | 423 | [S718](slices/S718.md) | Spec draft: write Check sections in the runnable shape the slice checks need | S | - |  |  | — |
 | 424 | [S719](slices/S719.md) | Classify a role exit caused by a vendor usage limit as out of credits, not unclassified | S | - |  |  | — |
-| 425 | [S720](slices/S720.md) | Spec draft: check a proposed Decision key with adj check, and propose a free key when it is taken | S | - |  |  | — |
+| 425 | [S720](slices/S720.md) | Spec draft: check a proposed Decision key with adj check, and propose a free key when it is taken | S | - |  |  | done |
 | 426 | S721 | Shorten the wait for a daemon rebuild after a landing | S | - |  |  | — |
 | 427 | S722 | One feedback entry format shared by ork, slicer and adj | M | - |  |  | — |
 | 428 | S723 | ork feedback: file owner and orchestrator feedback through the same pipeline as role tool feedback | S | - |  |  | — |

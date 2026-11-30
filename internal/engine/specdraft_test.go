@@ -5,12 +5,14 @@ package engine
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
 
+	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
@@ -374,5 +376,210 @@ func TestSpecDraftRefusesAFilesPathThatDoesNotExist(t *testing.T) {
 	secs[1] = SpecDraftSection{Name: "Files", Unchanged: true, Text: "- `internal/a/gone.go`"}
 	if got := CheckDraftFiles(root, secs); len(got) != 0 {
 		t.Fatalf("unchanged Files: %+v", got)
+	}
+}
+
+// S720 (adj 748, adj 749): the draft's Owner needed text is checked against
+// adj for each proposed Decision key.
+
+const adjNoRecord = `{"decided":[],"open":[],"closed":[]}`
+
+// adjHolds is what `adj check KEY --json` prints for a key held in state.
+func adjHolds(state string, id int, key string) string {
+	groups := map[string]string{"decided": "[]", "open": "[]", "closed": "[]"}
+	groups[state] = fmt.Sprintf(`[{"id":%d,"key":%q}]`, id, key)
+	return `{"decided":` + groups["decided"] + `,"open":` + groups["open"] + `,"closed":` + groups["closed"] + `}`
+}
+
+func adjCheckRoute(key, stdout string) clitest.Route {
+	return clitest.Route{Tool: "adj", Args: []string{"check", key, "--json"}, Prefix: true, Stdout: stdout}
+}
+
+// keyedQuestion is one question block that ends with its Decision key line.
+func keyedQuestion(key string) string {
+	return "Question: Which flag?\nOptions:\n1. A: first\n2. B: second\nRecommend: 1 - simple\nDecision key: " + key
+}
+
+func keyDraftReport(owner string) string {
+	return strings.Replace(draftReport, "## Owner needed\nnone\n", "## Owner needed\n"+owner+"\n", 1)
+}
+
+func keyDraftHarness(t *testing.T, adj bool, routes ...clitest.Route) *harness {
+	t.Helper()
+	h := specHarnessRoutes(t, routes, nil, "", "", "")
+	h.deps.Adj = adjcli.Client{Bin: h.fake.Bin("adj")}
+	h.proj.Adj = adj
+	return h
+}
+
+func runKeyDraft(t *testing.T, h *harness, owner string) (*SpecDraft, string) {
+	t.Helper()
+	dir := t.TempDir()
+	h.runner.script = func(Request, int) (Result, error) {
+		return Result{Exit: ExitOK, Report: keyDraftReport(owner)}, nil
+	}
+	got, err := RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{Project: h.proj, Item: "S10", Dir: dir, Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return got.Draft, dir
+}
+
+// adjKeysChecked lists the key of each `adj check` call, in order.
+func adjKeysChecked(h *harness) []string {
+	var keys []string
+	for _, a := range h.calls("adj", "check") {
+		keys = append(keys, a[1])
+	}
+	return keys
+}
+
+func TestSpecDraftNamesATakenDecisionKey(t *testing.T) {
+	const key = "ui.render-fixture-select"
+	for _, tc := range []struct {
+		state string
+		id    int
+	}{{"decided", 542}, {"open", 42}, {"closed", 7}} {
+		t.Run(tc.state, func(t *testing.T) {
+			h := keyDraftHarness(t, true,
+				adjCheckRoute(key, adjHolds(tc.state, tc.id, key)),
+				adjCheckRoute(key+"-2", adjNoRecord))
+			got, _ := runKeyDraft(t, h, keyedQuestion(key))
+			want := keyedQuestion(key+"-2") + fmt.Sprintf("\nadj check %s: %s as adj %d; proposed key %s-2.", key, tc.state, tc.id, key)
+			if got.OwnerNeeded != want {
+				t.Fatalf("owner text:\n%s\nwant:\n%s", got.OwnerNeeded, want)
+			}
+		})
+	}
+}
+
+func TestSpecDraftProposesTheFirstFreeKey(t *testing.T) {
+	const key = "ui.render-fixture-select"
+	h := keyDraftHarness(t, true,
+		adjCheckRoute(key, adjHolds("decided", 542, key)),
+		adjCheckRoute(key+"-2", adjHolds("open", 600, key+"-2")),
+		adjCheckRoute(key+"-3", adjNoRecord))
+	got, _ := runKeyDraft(t, h, keyedQuestion(key))
+	if want := keyedQuestion(key+"-3") + "\nadj check " + key + ": decided as adj 542; proposed key " + key + "-3."; got.OwnerNeeded != want {
+		t.Fatalf("owner text:\n%s\nwant:\n%s", got.OwnerNeeded, want)
+	}
+	if want := []string{key, key + "-2", key + "-3"}; !reflect.DeepEqual(adjKeysChecked(h), want) {
+		t.Fatalf("adj check calls %v, want %v", adjKeysChecked(h), want)
+	}
+}
+
+func TestSpecDraftStopsLookingForAFreeKeyAtNine(t *testing.T) {
+	const key = "ui.render-fixture-select"
+	routes := []clitest.Route{adjCheckRoute(key, adjHolds("decided", 542, key))}
+	for n := 2; n <= 10; n++ {
+		k := fmt.Sprintf("%s-%d", key, n)
+		routes = append(routes, adjCheckRoute(k, adjHolds("decided", 600+n, k)))
+	}
+	h := keyDraftHarness(t, true, routes...)
+	got, _ := runKeyDraft(t, h, keyedQuestion(key))
+	want := keyedQuestion(key) + "\nadj check " + key + ": decided as adj 542; no free key was found from " + key + "-2 to " + key + "-9."
+	if got.OwnerNeeded != want {
+		t.Fatalf("owner text:\n%s\nwant:\n%s", got.OwnerNeeded, want)
+	}
+	if n := len(adjKeysChecked(h)); n != 9 {
+		t.Fatalf("%d adj check calls, want 9: %v", n, adjKeysChecked(h))
+	}
+}
+
+func TestSpecDraftKeepsAFreeKeyAsWritten(t *testing.T) {
+	const key = "ui.brand-new-key"
+	h := keyDraftHarness(t, true, adjCheckRoute(key, adjNoRecord))
+	owner := "Some context.\n  " + keyedQuestion(key) + "\nTrailing line."
+	got, _ := runKeyDraft(t, h, owner)
+	if got.OwnerNeeded != owner {
+		t.Fatalf("owner text %q, want %q", got.OwnerNeeded, owner)
+	}
+	if want := []string{key}; !reflect.DeepEqual(adjKeysChecked(h), want) {
+		t.Fatalf("adj check calls %v, want %v", adjKeysChecked(h), want)
+	}
+}
+
+func TestSpecDraftChecksEveryQuestionKey(t *testing.T) {
+	const taken, free = "ui.taken-key", "ui.free-key"
+	h := keyDraftHarness(t, true,
+		adjCheckRoute(taken, adjHolds("decided", 542, taken)),
+		adjCheckRoute(taken+"-2", adjNoRecord),
+		adjCheckRoute(free, adjNoRecord))
+	got, _ := runKeyDraft(t, h, keyedQuestion(free)+"\n\n"+keyedQuestion(taken)+"\n\n"+keyedQuestion(free))
+	want := keyedQuestion(free) + "\n\n" + keyedQuestion(taken+"-2") + "\nadj check " + taken + ": decided as adj 542; proposed key " + taken + "-2.\n\n" + keyedQuestion(free)
+	if got.OwnerNeeded != want {
+		t.Fatalf("owner text:\n%s\nwant:\n%s", got.OwnerNeeded, want)
+	}
+	// A key that repeats is read from adj once.
+	if want := []string{free, taken, taken + "-2"}; !reflect.DeepEqual(adjKeysChecked(h), want) {
+		t.Fatalf("adj check calls %v, want %v", adjKeysChecked(h), want)
+	}
+}
+
+func TestSpecDraftSkipsTheKeyCheckWithoutAdj(t *testing.T) {
+	const key = "ui.render-fixture-select"
+	h := keyDraftHarness(t, false, adjCheckRoute(key, adjHolds("decided", 542, key)))
+	got, _ := runKeyDraft(t, h, keyedQuestion(key))
+	if got.OwnerNeeded != keyedQuestion(key) {
+		t.Fatalf("owner text %q, want it unchanged", got.OwnerNeeded)
+	}
+	if n := len(h.fake.CallsTo("adj")); n != 0 {
+		t.Fatalf("%d adj calls with adj off", n)
+	}
+}
+
+func TestSpecDraftKeepsTheTextWhenAdjCheckFails(t *testing.T) {
+	const key = "ui.render-fixture-select"
+	h := keyDraftHarness(t, true, clitest.Route{Tool: "adj", Args: []string{"check"}, Prefix: true, Stderr: "adj: store locked", Exit: 1})
+	got, _ := runKeyDraft(t, h, keyedQuestion(key))
+	want := keyedQuestion(key) + "\nadj check " + key + " could not be read"
+	if got.OwnerNeeded != want {
+		t.Fatalf("owner text:\n%s\nwant:\n%s", got.OwnerNeeded, want)
+	}
+	if n := strings.Count(got.OwnerNeeded, "could not be read"); n != 1 {
+		t.Fatalf("%d could-not-be-read lines, want 1", n)
+	}
+}
+
+func TestSpecDraftKeyCheckLeavesTheSavedReport(t *testing.T) {
+	const key = "ui.render-fixture-select"
+	h := keyDraftHarness(t, true,
+		adjCheckRoute(key, adjHolds("decided", 542, key)),
+		adjCheckRoute(key+"-2", adjNoRecord))
+	got, dir := runKeyDraft(t, h, keyedQuestion(key))
+	if got.OwnerNeeded == keyedQuestion(key) {
+		t.Fatal("the shown text was not adjusted, so this test shows nothing")
+	}
+	saved, err := os.ReadFile(filepath.Join(dir, "spec-draft.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(saved) != keyDraftReport(keyedQuestion(key)) {
+		t.Fatalf("saved report:\n%s\nwant the role's text", saved)
+	}
+}
+
+func TestSpecDraftIgnoresNoneAndMarkedKeyLines(t *testing.T) {
+	const key = "ui.render-fixture-select"
+	marked := "Question: Which flag?\nOptions:\n1. A: first\n2. B: second\nRecommend: 1 - simple\n- Decision key: " + key
+	for name, owner := range map[string]string{
+		"none":   "none",
+		"marked": marked,
+		"bad":    keyedQuestion("Not A Key"),
+	} {
+		t.Run(name, func(t *testing.T) {
+			h := keyDraftHarness(t, true, adjCheckRoute(key, adjHolds("decided", 542, key)))
+			got, _ := runKeyDraft(t, h, owner)
+			want := owner
+			if owner == "none" {
+				want = ""
+			}
+			if got.OwnerNeeded != want {
+				t.Fatalf("owner text %q, want %q", got.OwnerNeeded, want)
+			}
+			if n := len(h.fake.CallsTo("adj")); n != 0 {
+				t.Fatalf("%d adj calls: %v", n, h.fake.CallsTo("adj"))
+			}
+		})
 	}
 }

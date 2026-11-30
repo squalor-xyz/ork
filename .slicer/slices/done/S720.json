@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/specdraft.go`\n- `internal/engine/specdraft_test.go`\n- `docs/design.md:418-445`\n- `docs/design.md:3786-3792`"
+      "body": "- `internal/engine/specdraft.go`\n- `internal/engine/specdraft_test.go`\n- `docs/design.md:418-455`\n- `docs/design.md:3800-3807`"
     },
     {
       "heading": "Failing tests",
