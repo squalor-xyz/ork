@@ -8972,3 +8972,13 @@
 {"when": "2026-11-30T22:59:31Z", "item": "S785", "action": "add", "from": "", "to": "open", "note": "Add a render fixture for the rebuild status line"}
 {"when": "2026-11-30T22:59:32Z", "item": "S785", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T22:59:32Z", "item": "S785", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-30T23:11:26Z", "item": "S775", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T23:11:26Z", "item": "S775", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T23:11:26Z", "item": "S775", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-30T23:11:27Z", "item": "S775", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-30T23:11:27Z", "item": "S775", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T23:11:27Z", "item": "S782", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T23:11:27Z", "item": "S782", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T23:11:27Z", "item": "S782", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-30T23:11:28Z", "item": "S782", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-30T23:11:28Z", "item": "S782", "action": "edit", "from": "", "to": "", "note": "Check"}
