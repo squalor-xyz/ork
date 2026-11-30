@@ -1,0 +1,39 @@
+{
+  "id": "S744",
+  "title": "before review, flag a diff line that marks a change proposed while citing an adj record that adj check reports decided",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261130-051342-e4a8bc80, project ork, item S731:\n\nbefore review, flag a diff line that marks a change proposed while citing an adj record that adj check reports decided\n\nEvidence: docs/design.md:497 \"*Proposed* (S731; adj 760)\" while adj show 760 prints Status: decided (same pattern as open S735/S738/S739)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
