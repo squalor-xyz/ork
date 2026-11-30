@@ -1069,7 +1069,12 @@ func (e *Engine) stop(ctx context.Context, reason string) error {
 // lost pause of the same state and round adds its reason to the first, so the
 // pause names every role that was lost (S391, *proposed*).
 // stop() is the stronger of the two: it refuses only when already stopped.
-func (e *Engine) pause(p runrec.Pending) error {
+func (e *Engine) pause(p runrec.Pending) error { return e.pauseFriction(p, "") }
+
+// pauseFriction is pause that also records a friction event of the given kind
+// (S727; "" records none) when this call is the one that pauses the slice. The
+// event stays open until the run leaves the pause (runrec.Run.Update).
+func (e *Engine) pauseFriction(p runrec.Pending, friction string) error {
 	return e.run.Update(func(r *runrec.Record) {
 		if r.State == runrec.StateStopped {
 			return
@@ -1087,6 +1092,9 @@ func (e *Engine) pause(p runrec.Pending) error {
 		r.State = runrec.StatePaused
 		r.Reason = p.Reason
 		r.Pending = &p
+		if friction != "" {
+			r.OpenFriction(friction, e.d.now())
+		}
 	})
 }
 

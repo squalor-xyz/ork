@@ -6,7 +6,7 @@ defined in [glossary.md](glossary.md).
 
 ## Ownership
 
-Relay-run statistics belong to slicer; ork only displays them through `slicer relay-run stats --json` (S123).
+Relay-run statistics belong to slicer; ork only displays them through `slicer relay-run stats --json` (S123). One carve-out, *proposed* (S727, adj 772-775): the friction counts of `ork stats --friction` (merge-conflict pauses, stray-tracking landing stops, unclassified exits, rebuild waits, flaky retries, with the minutes each cost) come from ork's own run records, which are the only place those events live; slicer's statistics stay slicer's.
 
 | Concern | Owner | Source |
 |---|---|---|

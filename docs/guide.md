@@ -1306,6 +1306,30 @@ slicer's units; `-` means no measurement. `--json` returns slicer's aggregate
 keys with their null values and omits `per_run`. Ork computes no statistics,
 caches nothing and preserves slicer's error code and message when it fails.
 
+*Proposed (S727):* `ork stats [PROJECT] [--since DATE] [--friction] [--json]`
+prints, instead of slicer's statistics, the relay friction in ork's own run
+records. It asks the daemon and shows, per kind, per UTC day and per run, how
+many times each of five kinds happened and the minutes it cost: merge-conflict
+pauses, landings stopped on uncommitted files in the main checkout
+(stray-tracking), roles that exited unclassified, daemon rebuild waits and
+retries after a flaky check. A pause-type event costs the time from its start
+to the retry, resume, stop or land that ends it. The rebuild wait runs from the
+moment a role start first waits for the rebuild to the release of the hold, or
+to the new daemon resuming the run. An event that has not ended counts 0 minutes. An
+unclassified exit costs the round's run time and a flaky retry the check's run
+time. Only the runs ork still keeps are counted (the latest 100 finished
+runs). Without PROJECT the registered project at the current directory is used.
+`--since` takes a `YYYY-MM-DD` date and leaves earlier events out. With no
+events the text is `no friction recorded`; `--json` carries every number the
+text shows, the events and the drafts.
+
+When one kind happens twice on one UTC date, or one event costs 20 minutes or
+more, the report drafts one feedback entry in the shared format of
+`ork ai feedback` (tool `ork`, kind `friction`, a fixed proposal line per kind,
+the run ids as evidence, the key from the proposal). The daemon also asks each
+draft as a file-or-drop question in the adj of the `ork` project, once per key;
+`file` files a slice, `drop` ends it. Plain `ork stats` does not change.
+
 ### Command list
 
 *Proposed (S103):* `ork --version` prints the mark only on a terminal;

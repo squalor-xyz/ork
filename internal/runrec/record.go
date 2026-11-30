@@ -450,8 +450,55 @@ func (r *Record) AddToolFeedback(entries []ToolFeedback) []ToolFeedback {
 	return added
 }
 
+// FrictionEvent is one relay friction event of the run, kept so that
+// `ork stats --friction` can count it and the minutes it cost (S727,
+// *proposed*; adj 772). Kind is one of the engine's friction kinds. A pause-type
+// event is recorded when the pause or hold starts with Open set and 0 Seconds;
+// Seconds is filled, and Open cleared, when the run leaves that state
+// (close-on-resume, owner decision 2026-11-30). An open event keeps 0 seconds.
+type FrictionEvent struct {
+	Kind    string    `json:"kind"`
+	At      time.Time `json:"at"`
+	Seconds int       `json:"seconds,omitempty"`
+	Open    bool      `json:"open,omitempty"`
+}
+
+// The friction kinds that a pause starts. The store closes their open events
+// when the run is no longer paused. The rebuild wait is closed by the daemon
+// that resumes the run (FrictionRebuildWait).
+const (
+	FrictionMergeConflict = "merge-conflict"
+	FrictionStrayTracking = "stray-tracking"
+	FrictionRebuildWait   = "rebuild-wait"
+)
+
+// AddFriction appends a closed event that cost seconds.
+func (r *Record) AddFriction(kind string, at time.Time, seconds int) {
+	r.Friction = append(r.Friction, FrictionEvent{Kind: kind, At: at, Seconds: max(seconds, 0)})
+}
+
+// OpenFriction appends an event that is still going on.
+func (r *Record) OpenFriction(kind string, at time.Time) {
+	r.Friction = append(r.Friction, FrictionEvent{Kind: kind, At: at, Open: true})
+}
+
+// CloseFriction closes every open event of one kind at now and returns how
+// many it closed. An event that began after now closes at 0 seconds.
+func (r *Record) CloseFriction(kind string, now time.Time) int {
+	n := 0
+	for i := range r.Friction {
+		if f := &r.Friction[i]; f.Open && f.Kind == kind {
+			f.Open = false
+			f.Seconds = max(int(now.Sub(f.At).Seconds()), 0)
+			n++
+		}
+	}
+	return n
+}
+
 // Record is the content of run.json.
 type Record struct {
+	Friction         []FrictionEvent          `json:"friction,omitempty"`       // relay friction events (S727, *proposed*; adj 772)
 	RebuildResume    bool                     `json:"rebuild_resume,omitempty"` // held role start to retry once after an auto-rebuild (adj 467)
 	RoundLimit       int                      `json:"round_limit,omitempty"`    // proposed: durable owner grant
 	ChainFrom        int                      `json:"chain_from,omitempty"`     // proposed (S255): index into Roles; the vendor chain walks the records from here

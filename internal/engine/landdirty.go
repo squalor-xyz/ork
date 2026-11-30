@@ -73,10 +73,15 @@ func nameList(files []string) string {
 	return strings.Join(names, ", ") + more
 }
 
+// landingStoppedPrefix starts the two reasons that stop a landing on
+// uncommitted files in the main checkout; the landing records them as
+// stray-tracking friction (S727).
+const landingStoppedPrefix = "landing stopped: "
+
 // dirtyReason is the one line a landing pauses with when the main checkout
 // holds uncommitted changes to files the slice changes.
 func dirtyReason(dir string, files []string) string {
-	return oneLine(runrec.PlainText("landing stopped: uncommitted changes in " + dir + " to files the slice changes: " + nameList(files) + "; commit or stash them"))
+	return oneLine(runrec.PlainText(landingStoppedPrefix + "uncommitted changes in " + dir + " to files the slice changes: " + nameList(files) + "; commit or stash them"))
 }
 
 // trackingPath reports whether rel (relative to the project) is one of the files slicer writes for items, notes, the log, the
@@ -326,7 +331,7 @@ func (e *Engine) checkMainState(ctx context.Context, P, base, B, item string, co
 		}
 	}
 	if len(otherItems) > 0 {
-		return false, oneLine(runrec.PlainText("landing stopped: uncommitted changes in " + P + " to another item's tracking files: " + nameList(otherItems) + "; commit them with ork tracking commit or discard them, then ork retry")), true
+		return false, oneLine(runrec.PlainText(landingStoppedPrefix + "uncommitted changes in " + P + " to another item's tracking files: " + nameList(otherItems) + "; commit them with ork tracking commit or discard them, then ork retry")), true
 	}
 	if !commit {
 		return false, dirtyReason(P, files), false

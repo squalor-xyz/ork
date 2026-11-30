@@ -3,14 +3,187 @@
 package cli
 
 import (
+	"context"
+	"encoding/json"
 	"os"
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/squalor-xyz/ork/internal/clitest"
+	"github.com/squalor-xyz/ork/internal/daemon"
+	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/registry"
 )
+
+func frictionEvent(kind, run, item, at string, seconds int) engine.FrictionEvent {
+	t, err := time.Parse(time.RFC3339, at)
+	if err != nil {
+		panic(err)
+	}
+	return engine.FrictionEvent{Kind: kind, Run: run, Item: item, At: t, Seconds: seconds}
+}
+
+func frictionResult(project, since string, events ...engine.FrictionEvent) daemon.FrictionResult {
+	if events == nil {
+		events = []engine.FrictionEvent{}
+	}
+	return daemon.FrictionResult{Project: project, Since: since, Events: events, FrictionReport: engine.FoldFriction(events)}
+}
+
+// frictionApp is an app whose daemon answers the friction read with res and
+// records the params it was called with. The registry holds project p at
+// /projects/stats.
+func frictionApp(t *testing.T, res daemon.FrictionResult, got *daemon.FrictionParams) *App {
+	t.Helper()
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	path, err := registry.DefaultPath()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Save(path, &registry.File{Version: registry.Version, Projects: []registry.Project{{Name: "p", Path: "/projects/stats"}}}); err != nil {
+		t.Fatal(err)
+	}
+	return &App{
+		Getwd: func() (string, error) { return "/projects/stats", nil },
+		Call: func(_ context.Context, method string, params, result any) error {
+			if method != daemon.MethodStatsFriction {
+				t.Fatalf("method %s", method)
+			}
+			*got = params.(daemon.FrictionParams)
+			b, _ := json.Marshal(res)
+			return json.Unmarshal(b, result)
+		},
+	}
+}
+
+func frictionFixture() daemon.FrictionResult {
+	return frictionResult("p", "",
+		frictionEvent(engine.FrictionMergeConflict, "r1", "S1", "2026-11-29T10:00:00Z", 600),
+		frictionEvent(engine.FrictionMergeConflict, "r2", "S2", "2026-11-29T11:00:00Z", 300),
+		frictionEvent(engine.FrictionFlakyRetry, "r2", "S2", "2026-11-30T09:00:00Z", 30),
+		frictionEvent(engine.FrictionRebuildWait, "r3", "S3", "2026-11-30T10:00:00Z", 0),
+	)
+}
+
+func TestStatsFrictionPrintsCountsMinutesAndDrafts(t *testing.T) {
+	res := frictionFixture()
+	if len(res.Drafts) != 1 {
+		t.Fatalf("fixture drafts %+v", res.Drafts)
+	}
+	d := res.Drafts[0]
+	var got daemon.FrictionParams
+	app := frictionApp(t, res, &got)
+	code, out, stderr := run(t, app, "stats", "p", "--friction")
+	want := "friction: 4 events in 3 runs, 15.5 minutes\n" +
+		"kind            events  minutes\n" +
+		"merge-conflict       2     15.0\n" +
+		"rebuild-wait         1      0.0\n" +
+		"flaky-retry          1      0.5\n" +
+		"\n" +
+		"per day\n" +
+		"day         kind            events  minutes\n" +
+		"2026-11-29  merge-conflict       2     15.0\n" +
+		"2026-11-30  rebuild-wait         1      0.0\n" +
+		"2026-11-30  flaky-retry          1      0.5\n" +
+		"\n" +
+		"per run\n" +
+		"run  item  kind            events  minutes\n" +
+		"r1   S1    merge-conflict       1     10.0\n" +
+		"r2   S2    merge-conflict       1      5.0\n" +
+		"r2   S2    flaky-retry          1      0.5\n" +
+		"r3   S3    rebuild-wait         1      0.0\n" +
+		"\n" +
+		"drafts (file or drop)\n" +
+		"tool feedback: 1. ork | tool: ork | kind: friction | proposal: " + d.Proposal + " | evidence: " + d.Evidence + "\n" +
+		"key: " + d.Key + "\n"
+	if code != 0 || out != want || stderr != "" {
+		t.Fatalf("exit %d stderr %q\nstdout:\n%s\nwant:\n%s", code, stderr, out, want)
+	}
+	if got.Project != "p" || got.Since != "" {
+		t.Errorf("params %+v", got)
+	}
+	if !strings.Contains(out, "r1, r2") {
+		t.Errorf("the draft does not name its run ids: %s", out)
+	}
+}
+
+func TestStatsFrictionDefaultsToTheCurrentProject(t *testing.T) {
+	var got daemon.FrictionParams
+	app := frictionApp(t, frictionFixture(), &got)
+	if code, _, stderr := run(t, app, "stats", "--friction"); code != 0 || got.Project != "p" {
+		t.Fatalf("exit %d %s, params %+v", code, stderr, got)
+	}
+	app.Getwd = func() (string, error) { return "/somewhere/else", nil }
+	got = daemon.FrictionParams{}
+	if code, out, _ := run(t, app, "stats", "--friction", "--json"); code != 1 || !strings.Contains(out, "not_found") || got.Project != "" {
+		t.Fatalf("an unregistered directory: exit %d %s, params %+v", code, out, got)
+	}
+}
+
+func TestStatsFrictionJSON(t *testing.T) {
+	res := frictionFixture()
+	var got daemon.FrictionParams
+	app := frictionApp(t, res, &got)
+	code, out, stderr := run(t, app, "stats", "p", "--friction", "--json")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d %s", code, stderr)
+	}
+	var back, want daemon.FrictionResult
+	mustJSON(t, out, &back)
+	b, _ := json.Marshal(res)
+	mustJSON(t, string(b), &want)
+	if !reflect.DeepEqual(back, want) {
+		t.Fatalf("json %s\nwant %+v", out, want)
+	}
+	if len(back.Totals) != 3 || back.Totals[0].Minutes != 15 || len(back.Days) != 3 || len(back.Runs) != 4 || len(back.Drafts) != 1 || len(back.Drafts[0].Runs) != 2 || back.Drafts[0].Key == "" || len(back.Events) != 4 {
+		t.Errorf("the numbers the text shows are not all in the JSON: %s", out)
+	}
+	if strings.Contains(out, "relay runs") {
+		t.Errorf("slicer's statistics came with it: %s", out)
+	}
+}
+
+func TestStatsFrictionSince(t *testing.T) {
+	res := frictionResult("p", "2026-11-30",
+		frictionEvent(engine.FrictionFlakyRetry, "r2", "S2", "2026-11-30T09:00:00Z", 30),
+	)
+	var got daemon.FrictionParams
+	app := frictionApp(t, res, &got)
+	code, out, stderr := run(t, app, "stats", "--since", "2026-11-30", "p", "--friction")
+	if code != 0 || stderr != "" || got.Since != "2026-11-30" || got.Project != "p" {
+		t.Fatalf("exit %d %s, params %+v", code, stderr, got)
+	}
+	if !strings.HasPrefix(out, "friction: 1 event in 1 run, 0.5 minutes\n") || strings.Contains(out, "2026-11-29") || strings.Contains(out, "merge-conflict") {
+		t.Errorf("output %q", out)
+	}
+}
+
+func TestStatsFrictionEmpty(t *testing.T) {
+	var got daemon.FrictionParams
+	app := frictionApp(t, frictionResult("p", ""), &got)
+	code, out, stderr := run(t, app, "stats", "p", "--friction")
+	if code != 0 || out != "no friction recorded\n" || stderr != "" {
+		t.Fatalf("exit %d out %q err %q", code, out, stderr)
+	}
+}
+
+func TestStatsFrictionUsage(t *testing.T) {
+	for _, args := range [][]string{{"stats", "--help"}, {"help", "stats"}} {
+		code, out, stderr := run(t, &App{}, args...)
+		if code != 0 || !strings.Contains(out, "ork stats [PROJECT] [--since DATE] [--friction]") || !strings.Contains(out, "--friction") || stderr != "" {
+			t.Fatalf("%v: exit %d %q %q", args, code, out, stderr)
+		}
+	}
+	src, err := os.ReadFile("cli.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(src), "ork stats [PROJECT] [--since DATE] [--friction]") {
+		t.Error("the usage block in cli.go does not name --friction")
+	}
+}
 
 func statsApp(t *testing.T, file, since string) *App {
 	t.Helper()

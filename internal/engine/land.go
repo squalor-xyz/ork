@@ -43,7 +43,13 @@ func (e *Engine) land(ctx context.Context) error {
 	rec := e.run.Snapshot()
 	P, W, B := e.proj.Path, rec.Worktree, rec.Branch
 	pauseWith := func(reason string) error {
-		return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateLand, Reason: reason})
+		// A stop on uncommitted files in the main checkout is stray-tracking
+		// friction (S727); every other landing pause records none.
+		friction := ""
+		if strings.HasPrefix(reason, landingStoppedPrefix) {
+			friction = FrictionStrayTracking
+		}
+		return e.pauseFriction(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateLand, Reason: reason}, friction)
 	}
 	releaseMain, err := e.lockMain(ctx)
 	if err != nil {

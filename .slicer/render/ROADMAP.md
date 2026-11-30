@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-758 items · — 37 · done 532 · retired 189
+758 items · — 36 · done 533 · retired 189
 
 ## v1.3
 
@@ -486,7 +486,7 @@ v1.2
 | 429 | S724 | slicer: accept the shared feedback entry in slicer feedback and dedupe by its key | S | - |  | moved to slicer s493 (with Jon's permission, 2026-11-30) | retired |
 | 430 | S725 | adj: add an adj feedback command that takes the shared feedback entry | S | - |  | moved to adjudicate S57 (with Jon's permission, 2026-11-30) | retired |
 | 431 | S726 | Bring each tool's feedback log into ork's triage | M | - |  |  | — |
-| 432 | [S727](slices/S727.md) | Record relay friction automatically and attach it as feedback evidence | M | - |  |  | — |
+| 432 | [S727](slices/S727.md) | Record relay friction automatically and attach it as feedback evidence | M | - |  |  | done |
 | 433 | [S728](slices/S728.md) | allow cp from the worktree into the role temp dir so the revert-probe recipe in the brief works |  | - |  | duplicate of S714; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67)) · discovered from S708 | retired |
 | 434 | [S729](slices/S729.md) | ork spec draft --apply: write the drafted sections without a terminal | S | - |  |  | done |
 | 435 | [S730](slices/S730.md) | ork spec draft --answer: record an owner answer and fold it into the drafted sections | M | - |  |  | done |

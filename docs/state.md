@@ -552,6 +552,26 @@ sliver waits for the owner's approval and lands the parent.
 }
 ```
 
+*Proposed (S727; adj 772):* `friction` is an optional list of relay friction
+events of the run, for example
+`[{"kind": "merge-conflict", "at": "...", "seconds": 600}, {"kind": "rebuild-wait", "at": "...", "open": true}]`.
+Each has `kind`, `at` and `seconds`, and `open` while the event goes on. The kinds are `merge-conflict` (a landing paused on conflicts),
+`stray-tracking` (a landing stopped on uncommitted files in the main checkout),
+`unclassified-exit` (a role round that exited unclassified; `seconds` is the
+round's run time), `rebuild-wait` (a role start held for a daemon rebuild) and
+`flaky-retry` (a check that failed and passed on the retry; `seconds` is the
+check's run time). A pause-type event is written with `open` and 0 seconds when
+the pause or hold starts, and closed when the run leaves it (close-on-resume):
+the merge-conflict pause and the stray-tracking stop end when the run is no
+longer paused (retry, resume, stop or land). The rebuild wait starts when a
+role start first waits at the daemon's hold, so its minutes include the drain
+for other runs' roles; it ends when the hold is released (a failed rebuild) or
+when the successor daemon resumes the run. An event still open keeps 0 seconds.
+`ork stats --friction` reads the list; it is omitted for a run with none.
+The version stays 1; an older ork refuses a `run.json` with `friction` because
+`Store.Open` uses strict keys. ork keeps only the latest finished runs
+(`state.runs-retention`), so the report covers the runs still on disk.
+
 `state` and the role fields are ork's own record of the processes it
 started. They are not a copy of slicer state. The ledger link is
 `relay_run`, and `orchestrator_step` is ork's own step in it.

@@ -308,6 +308,12 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 			return nil, err
 		}
 		return d.showProject(ctx, p)
+	case MethodStatsFriction:
+		var p FrictionParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.statsFriction(p)
 	case MethodVendorsList:
 		return d.listVendors()
 	case MethodVendorsSet:

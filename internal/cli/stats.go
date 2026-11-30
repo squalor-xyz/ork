@@ -8,7 +8,10 @@ import (
 	"fmt"
 	"os"
 	"slices"
+	"strings"
 
+	"github.com/squalor-xyz/ork/internal/daemon"
+	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
@@ -17,6 +20,7 @@ func (a *App) stats(ctx context.Context, o *output, args []string) int {
 	fs := flag.NewFlagSet("stats", flag.ContinueOnError)
 	fs.BoolVar(&o.json, "json", o.json, "print JSON")
 	since := fs.String("since", "", "pass the date through to slicer")
+	friction := fs.Bool("friction", false, "show ork's relay friction instead of slicer's statistics")
 	pos, err := parse(fs, args)
 	if err != nil {
 		return o.usage("stats: %v", err)
@@ -25,12 +29,13 @@ func (a *App) stats(ctx context.Context, o *output, args []string) int {
 		return o.usage("stats takes at most one PROJECT, got %d arguments", len(pos))
 	}
 	var root string
+	var project registry.Project
 	if len(pos) == 1 {
 		p, code, ok := a.registeredProject(o, pos[0])
 		if !ok {
 			return code
 		}
-		root = p.Path
+		root, project = p.Path, p
 	} else {
 		getwd := a.Getwd
 		if getwd == nil {
@@ -41,6 +46,9 @@ func (a *App) stats(ctx context.Context, o *output, args []string) int {
 			return o.failErr(err)
 		}
 	}
+	if *friction {
+		return a.statsFriction(ctx, o, project, root, *since)
+	}
 	stats, err := (slicercli.Client{Bin: a.Tools.Slicer}).RelayStats(ctx, root, *since)
 	if err != nil {
 		return o.failErr(err)
@@ -50,6 +58,109 @@ func (a *App) stats(ctx context.Context, o *output, args []string) int {
 	}
 	printStats(o, stats)
 	return ExitOK
+}
+
+// statsFriction is `ork stats --friction` (S727, *proposed*; adj 772-775): the
+// daemon folds the friction events of the project's run records, and this
+// prints the fold. It prints nothing of slicer's statistics. The project is
+// the named one, else the registered project at the current directory.
+func (a *App) statsFriction(ctx context.Context, o *output, project registry.Project, root, since string) int {
+	if project.Name == "" {
+		path, err := registry.DefaultPath()
+		if err != nil {
+			return o.fail(ExitFailure, "registry", err.Error())
+		}
+		file, err := registry.Load(path)
+		if err != nil {
+			return o.fail(ExitFailure, "registry", err.Error())
+		}
+		for _, p := range file.Projects {
+			if p.Path == root {
+				project = p
+				break
+			}
+		}
+		if project.Name == "" {
+			return o.fail(ExitFailure, daemon.CodeNotFound, fmt.Sprintf("no registered project at %s; name one: ork stats PROJECT --friction", root))
+		}
+	}
+	var res daemon.FrictionResult
+	if code := a.call(ctx, o, daemon.MethodStatsFriction, daemon.FrictionParams{Project: project.Name, Since: since}, &res); code != ExitOK {
+		return code
+	}
+	if o.json {
+		return o.printJSON(res)
+	}
+	printFriction(o, res)
+	return ExitOK
+}
+
+// frictionTable prints rows (the first is the header) with the columns in
+// right set right-aligned and the others left-aligned, two spaces apart.
+func frictionTable(o *output, rows [][]string, right ...int) {
+	widths := make([]int, len(rows[0]))
+	for _, row := range rows {
+		for i, col := range row {
+			widths[i] = max(widths[i], len(col))
+		}
+	}
+	for _, row := range rows {
+		var line strings.Builder
+		for i, col := range row {
+			if i > 0 {
+				line.WriteString("  ")
+			}
+			if slices.Contains(right, i) {
+				fmt.Fprintf(&line, "%*s", widths[i], col)
+			} else if i < len(row)-1 {
+				fmt.Fprintf(&line, "%-*s", widths[i], col)
+			} else {
+				line.WriteString(col)
+			}
+		}
+		fmt.Fprintln(o.stdout, line.String())
+	}
+}
+
+func printFriction(o *output, res daemon.FrictionResult) {
+	if len(res.Events) == 0 {
+		fmt.Fprintln(o.stdout, "no friction recorded")
+		return
+	}
+	var seconds int
+	for _, t := range res.Totals {
+		seconds += t.Seconds
+	}
+	runs := map[string]bool{}
+	for _, ev := range res.Events {
+		runs[ev.Run] = true
+	}
+	fmt.Fprintf(o.stdout, "friction: %d %s in %d %s, %.1f minutes\n", len(res.Events), plural(len(res.Events), "event"), len(runs), plural(len(runs), "run"), float64(seconds)/60)
+	rows := [][]string{{"kind", "events", "minutes"}}
+	for _, t := range res.Totals {
+		rows = append(rows, []string{t.Kind, fmt.Sprint(t.Count), fmt.Sprintf("%.1f", t.Minutes)})
+	}
+	frictionTable(o, rows, 1, 2)
+	fmt.Fprintln(o.stdout, "\nper day")
+	rows = [][]string{{"day", "kind", "events", "minutes"}}
+	for _, d := range res.Days {
+		rows = append(rows, []string{d.Day, d.Kind, fmt.Sprint(d.Count), fmt.Sprintf("%.1f", d.Minutes)})
+	}
+	frictionTable(o, rows, 2, 3)
+	fmt.Fprintln(o.stdout, "\nper run")
+	rows = [][]string{{"run", "item", "kind", "events", "minutes"}}
+	for _, r := range res.Runs {
+		rows = append(rows, []string{r.Run, r.Item, r.Kind, fmt.Sprint(r.Count), fmt.Sprintf("%.1f", r.Minutes)})
+	}
+	frictionTable(o, rows, 3, 4)
+	if len(res.Drafts) == 0 {
+		return
+	}
+	fmt.Fprintln(o.stdout, "\ndrafts (file or drop)")
+	for i, d := range res.Drafts {
+		fmt.Fprintf(o.stdout, "tool feedback: %d. ork | tool: %s | kind: %s | proposal: %s | evidence: %s\n", i+1, d.Tool, d.Kind, d.Proposal, d.Evidence)
+		fmt.Fprintf(o.stdout, "key: %s\n", d.Key)
+	}
 }
 
 // statsSeconds uses slicer's text units, including truncation below hours.

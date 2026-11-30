@@ -282,6 +282,12 @@ func (r *Run) Update(fn func(*Record)) error {
 	} else if r.rec.State != before.State {
 		r.rec.WaitStartedAt = r.rec.UpdatedAt
 	}
+	// A pause-type friction event ends when the run leaves the pause: retry,
+	// resume, stop or land (S727, close-on-resume).
+	if r.rec.State != StatePaused {
+		r.rec.CloseFriction(FrictionMergeConflict, r.rec.UpdatedAt)
+		r.rec.CloseFriction(FrictionStrayTracking, r.rec.UpdatedAt)
+	}
 	r.rec = normalize(r.rec)
 	if err := r.save(); err != nil {
 		r.rec = before

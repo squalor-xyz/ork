@@ -265,6 +265,11 @@ func (d *Daemon) initRunManager() {
 		if runNoticeDue(before, after) {
 			d.changedRuns(after.Project, source.Runs, []string{after.ID})
 		}
+		// A friction event can make a kind repeat: ask its draft (S727). The ask
+		// calls adj, so it runs on its own goroutine, as the look below does.
+		if frictionChanged(before, after) {
+			go d.askFrictionDrafts(after.Project)
+		}
 		// A landing can leave the daemon behind main (S431, *proposed*; adj 464).
 		if before.LandedAt.IsZero() && !after.LandedAt.IsZero() {
 			go d.checkRebuild()
@@ -430,7 +435,10 @@ func (d *Daemon) recoverRuns(ctx context.Context) error {
 		if rec.RebuildResume {
 			// Consume before retrying, including failed recovery or a refused
 			// retry. A later daemon must not repeat this automatic attempt.
-			if err := r.Update(func(rec *runrec.Record) { rec.RebuildResume = false }); err != nil {
+			if err := r.Update(func(rec *runrec.Record) {
+				rec.RebuildResume = false
+				rec.CloseFriction(engine.FrictionRebuildWait, time.Now().UTC())
+			}); err != nil {
 				fmt.Fprintf(os.Stderr, "clear rebuild resume %s: %v\n", rec.ID, err)
 			} else {
 				rebuildResumes = append(rebuildResumes, rec.ID)

@@ -3704,8 +3704,11 @@ ork status [--project P] [--summary]
                             (S240, proposed: each run row starts with the
                             RUN id and shows when its state began);
                             --summary shows one project
-ork stats [PROJECT] [--since DATE] [--json]
-                            slicer's relay-run statistics (S123, proposed)
+ork stats [PROJECT] [--since DATE] [--friction] [--json]
+                            slicer's relay-run statistics (S123, proposed);
+                            --friction: ork's own count and cost of relay
+                            friction from the run records, and drafts of
+                            shared feedback entries (S727, proposed)
 ork wave suggest P          slicer's suggested waves, in order, with reasons
 ork wave start P ITEM...    check the specs, then launch (asks unless --yes)
 ork wave define --project P NAME ITEM... [--replace]

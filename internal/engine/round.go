@@ -1004,6 +1004,10 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		role := &rr.Roles[idx]
 		role.EndedAt = e.d.now()
 		role.Exit = string(class)
+		if class == ExitUnclassified {
+			// The round's own run time is what the exit cost (S727).
+			rr.AddFriction(FrictionUnclassifiedExit, role.EndedAt, int(role.EndedAt.Sub(role.StartedAt).Seconds()))
+		}
 		role.Session = res.Session
 		role.Tokens = res.Tokens
 		role.CostUSD = res.CostUSD

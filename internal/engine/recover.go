@@ -17,6 +17,8 @@ import (
 // retry once. The caller keeps the rebuild hold set until shutdown. Use the
 // engine's live record handle so cancellation cannot overwrite the marker.
 func (e *Engine) MarkRebuildResume() error {
+	// The rebuild-wait friction event opened when the start first waited
+	// (waitForHold); the successor daemon closes it when it resumes the run.
 	return e.run.Update(func(rec *runrec.Record) { rec.RebuildResume = true })
 }
 

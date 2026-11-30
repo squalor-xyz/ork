@@ -652,7 +652,12 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 	}
 	err = e.run.Update(func(r *runrec.Record) {
 		r.Pending = nil
-		r.Checks = append(r.Checks, runrec.CheckRecord{Round: rec.Round, Command: command, OK: ok, Seconds: int(e.d.now().Sub(start).Seconds()), Log: logName, LogSHA256: fmt.Sprintf("%x", sha256.Sum256([]byte(log.String()))), Deferred: deferred, Attempts: attempts, Flaky: flaky, FlakyTests: flakyTests})
+		seconds := int(e.d.now().Sub(start).Seconds())
+		r.Checks = append(r.Checks, runrec.CheckRecord{Round: rec.Round, Command: command, OK: ok, Seconds: seconds, Log: logName, LogSHA256: fmt.Sprintf("%x", sha256.Sum256([]byte(log.String()))), Deferred: deferred, Attempts: attempts, Flaky: flaky, FlakyTests: flakyTests})
+		if flaky {
+			// The check's whole run time, retry included, is what the flake cost (S727).
+			r.AddFriction(FrictionFlakyRetry, e.d.now(), seconds)
+		}
 	})
 	return checkRun{ok: ok, attempts: attempts, log: logName, failure: failure}, false, err
 }

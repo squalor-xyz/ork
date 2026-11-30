@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
+	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/slicercli"
@@ -52,6 +53,7 @@ const (
 	MethodSettingsSet    = "settings.set"    // proposed (S174); params SetSettingsParams, result SettingsResult
 	MethodVendorsList    = "vendors.list"    // proposed (S169); no params, result VendorsResult
 	MethodVendorsSet     = "vendors.set"     // proposed (S169); params SetVendorParams, result VendorsResult
+	MethodStatsFriction  = "stats.friction"  // proposed (S727); params FrictionParams, result FrictionResult
 	MethodSubscribe      = "subscribe"       // params SubscribeParams, no result
 	MethodRefresh        = "refresh"         // params RefreshParams, no result
 )
@@ -86,6 +88,24 @@ const (
 	// owner decision 2026-11-25, matrix.copy-keep).
 	CodeCopyConflict = "copy_conflict"
 )
+
+// FrictionParams selects the runs of a friction read (S727, *proposed*). An
+// empty Project means every project's runs. Since is a YYYY-MM-DD date: events
+// before 00:00 UTC of it are left out.
+type FrictionParams struct {
+	Project string `json:"project,omitempty"`
+	Since   string `json:"since,omitempty"`
+}
+
+// FrictionResult is what `ork stats --friction --json` prints (S727,
+// *proposed*): the recorded events, oldest first, and their fold. It carries no
+// report or record text.
+type FrictionResult struct {
+	Project string                 `json:"project"`
+	Since   string                 `json:"since,omitempty"`
+	Events  []engine.FrictionEvent `json:"events"`
+	engine.FrictionReport
+}
 
 // StatusParams selects the projects of a status call. An empty Project means
 // every registered project.

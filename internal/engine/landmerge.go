@@ -185,7 +185,7 @@ func (e *Engine) settleMerge(ctx context.Context, rec runrec.Record, base string
 				break
 			}
 		}
-		return pauseWith(reason + note)
+		return false, e.pauseFriction(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateLand, Reason: oneLine(reason + note)}, FrictionMergeConflict)
 	}
 	if _, cerr := e.gitWrite(ctx, W, "commit", "-m", "Merge "+base+" into "+rec.Branch); cerr != nil {
 		return pauseWith("git commit: " + cerr.Error())
