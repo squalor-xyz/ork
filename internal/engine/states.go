@@ -662,23 +662,29 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 	return checkRun{ok: ok, attempts: attempts, log: logName, failure: failure}, false, err
 }
 
-// rerunAlone is the focused rerun of S701. output is the second full run of
-// the project command, which failed. It runs the failing tests alone once,
-// package by package, when cmd is a plain `go test`, every failure in output
-// is a plain test failure, the diff changed no go.mod, go.sum or go.work, and
-// no changed path lies in the directory of a failing package or of a package
-// it imports (`go list -test -deps`). Each run is written to log under the
-// aloneMarker heading. green is true, with the tests that passed alone, when
-// every focused run passed; any other outcome leaves the round as the second
-// full run left it. A check that cannot run is returned as err.
+// rerunAlone is the focused rerun of S701 and S746. output is the second full
+// run of the project command, which failed. It runs the failing tests alone
+// once, package by package, when cmd is a plain `go test`, every failure in
+// output is a plain test failure, the diff changed no go.mod, go.sum or
+// go.work, and the listing of each failing package (`go list -test -deps`)
+// names a directory of the worktree. Each run is written to log under the
+// aloneMarker heading. When a changed path lies in the directory of a failing
+// package or of a package it imports, each failing package then also runs whole
+// once, under the packageMarker heading (adj 785). green is true, with the tests
+// that passed alone, when every run passed; any other outcome leaves the round
+// as the second full run left it. A check that cannot run is returned as err.
 func (e *Engine) rerunAlone(ctx context.Context, rec runrec.Record, check CheckFunc, dir, where, cmd string, timeout time.Duration, output string, log *strings.Builder) (names []string, green bool, err error) {
 	pkgs, ok := failedTestsByPackage(output)
 	if !ok {
 		return nil, false, nil
 	}
 	focused := make([]string, len(pkgs))
+	whole := make([]string, len(pkgs))
 	for i, p := range pkgs {
 		if focused[i], ok = focusedCommand(cmd, p.Package, p.Tests); !ok {
+			return nil, false, nil
+		}
+		if whole[i], ok = packageCommand(cmd, p.Package); !ok {
 			return nil, false, nil
 		}
 	}
@@ -696,14 +702,20 @@ func (e *Engine) rerunAlone(ctx context.Context, rec runrec.Record, check CheckF
 	if real, err := filepath.EvalSymlinks(rec.Worktree); err == nil && real != rec.Worktree {
 		roots = append(roots, real)
 	}
+	reachedAny := false
 	for _, p := range pkgs {
 		res, err := check(ctx, dir, "go list -test -deps -f '{{.Dir}}' "+p.Package, timeout)
 		if err != nil {
 			return nil, false, err
 		}
-		if !res.OK || !packageUntouched(res.Output, roots, changed) {
+		if !res.OK {
 			return nil, false, nil
 		}
+		inside, reached := packageReach(res.Output, roots, changed)
+		if !inside {
+			return nil, false, nil
+		}
+		reachedAny = reachedAny || reached
 	}
 	for i, command := range focused {
 		if ctx.Err() != nil {
@@ -719,15 +731,34 @@ func (e *Engine) rerunAlone(ctx context.Context, rec runrec.Record, check CheckF
 		}
 		names = append(names, pkgs[i].Tests...)
 	}
+	if !reachedAny {
+		return names, true, nil
+	}
+	// S746 (adj 785): the diff reaches a failing package, so each failing
+	// package also runs whole, alone, once. The round is green only when both
+	// the tests alone and the packages alone passed.
+	for _, command := range whole {
+		if ctx.Err() != nil {
+			return nil, false, nil
+		}
+		res, err := check(ctx, dir, command, timeout)
+		if err != nil {
+			return nil, false, err
+		}
+		fmt.Fprintf(log, "\n$ %s%s\n%s%s\n", command, packageMarker, where, checkLogOutput(res.Output))
+		if !res.OK {
+			return nil, false, nil
+		}
+	}
 	return names, true, nil
 }
 
-// packageUntouched reads the output of `go list -deps -f '{{.Dir}}'`, one
-// directory a line, and reports whether none of the changed paths (relative to
-// a worktree root) lies in a directory under the worktree. A listing with no
-// directory under the worktree cannot be judged, so it is not untouched.
-func packageUntouched(listing string, roots, changed []string) bool {
-	inside := false
+// packageReach reads the output of `go list -deps -f '{{.Dir}}'`, one
+// directory a line. inside is true when the listing names at least one
+// directory under a worktree root; a listing with none cannot be judged. reached
+// is true when a changed path (relative to a worktree root) lies in a listed
+// directory under a root.
+func packageReach(listing string, roots, changed []string) (inside, reached bool) {
 	for _, dir := range strings.Split(listing, "\n") {
 		dir = strings.TrimSpace(dir)
 		if dir == "" {
@@ -741,12 +772,12 @@ func packageUntouched(listing string, roots, changed []string) bool {
 			inside = true
 			for _, p := range changed {
 				if abs := filepath.Join(root, p); strings.HasPrefix(abs, dir+string(filepath.Separator)) {
-					return false
+					reached = true
 				}
 			}
 		}
 	}
-	return inside
+	return inside, reached
 }
 
 // latestReport returns the newest report of a role, with its name.

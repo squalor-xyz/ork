@@ -672,6 +672,14 @@ output, one such section for each failing package. When a focused run fails, the
 section is there too, `flaky` stays false and `flaky_tests` is absent. The
 fix-round brief reads the second full run, not the focused sections.
 
+S746 (adj 785): when the diff changes a directory of a failing package or of a
+package it imports, the log holds one more section for each failing package after
+the focused ones: a line `$ go test ... -count=1 PKG (run alone, whole package:
+the diff reaches it)` and that run's output. A package run happens only when
+every focused run passed. When it fails, the section is there, `flaky` stays
+false and `flaky_tests` is absent. The fix-round brief does not read the package
+sections either.
+
 *Proposed (S655):* a red round check whose log hash equals the previous round's,
 with the tree changed, adds one more row for the same round, with log
 `checks-replay-ROUND.log`, from running the round check once more before the

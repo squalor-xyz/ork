@@ -211,6 +211,10 @@ const rerunMarker = " (run again once: the first run failed)"
 // "$ COMMAND (run alone: the test failed in both runs)".
 const aloneMarker = " (run alone: the test failed in both runs)"
 
+// packageMarker ends the heading line of the whole-package rerun in a check
+// log: "$ COMMAND (run alone, whole package: the diff reaches it)" (S746).
+const packageMarker = " (run alone, whole package: the diff reaches it)"
+
 // packageFailure is one package whose tests failed in a `go test` run: the
 // failing top-level tests, in output order.
 type packageFailure struct {
@@ -278,7 +282,7 @@ const shellWords = "\\\"'`$&|;<>(){}[]*?!~#%\n\r"
 // `go test` of flags that hold their value after `=` or have none, followed by
 // package patterns.
 func focusedCommand(cmd string, pkg string, tests []string) (string, bool) {
-	if len(tests) == 0 || !packageWord.MatchString(pkg) || strings.ContainsAny(cmd, shellWords) {
+	if len(tests) == 0 {
 		return "", false
 	}
 	for _, name := range tests {
@@ -286,35 +290,8 @@ func focusedCommand(cmd string, pkg string, tests []string) (string, bool) {
 			return "", false
 		}
 	}
-	words := strings.Fields(cmd)
-	if len(words) < 3 || words[0] != "go" || words[1] != "test" {
-		return "", false
-	}
-	keep := []string{"go", "test"}
-	pattern := false
-	for _, w := range words[2:] {
-		if !strings.HasPrefix(w, "-") {
-			// A word that is not a package pattern is the value of the flag
-			// before it, which this reader does not know.
-			if w != "." && w != "..." && !strings.Contains(w, "/") {
-				return "", false
-			}
-			pattern = true
-			continue
-		}
-		if pattern {
-			return "", false
-		}
-		name, _, _ := strings.Cut(strings.TrimLeft(w, "-"), "=")
-		switch strings.TrimPrefix(name, "test.") {
-		case "args":
-			return "", false
-		case "run", "count", "v":
-			continue
-		}
-		keep = append(keep, w)
-	}
-	if !pattern {
+	keep, ok := keptFlags(cmd, pkg)
+	if !ok {
 		return "", false
 	}
 	run := strings.Join(tests, "|")
@@ -323,6 +300,59 @@ func focusedCommand(cmd string, pkg string, tests []string) (string, bool) {
 	}
 	keep = append(keep, "-count=1", "-run", "'^"+run+"$'", pkg)
 	return strings.Join(keep, " "), true
+}
+
+// packageCommand is the `go test` command that runs one whole package once:
+// the flags of cmd, minus -run, -count and -v, then -count=1 PKG (S746). ok is
+// false in the cases focusedCommand refuses.
+func packageCommand(cmd, pkg string) (string, bool) {
+	keep, ok := keptFlags(cmd, pkg)
+	if !ok {
+		return "", false
+	}
+	return strings.Join(append(keep, "-count=1", pkg), " "), true
+}
+
+// keptFlags reads cmd as focusedCommand and packageCommand do: the words
+// "go test" and the flags of cmd except -run, -count and -v. ok is false when
+// pkg is not a plain word or cmd is not a plain `go test` of flags that hold
+// their value after `=` or have none, followed by package patterns.
+func keptFlags(cmd, pkg string) (keep []string, ok bool) {
+	if !packageWord.MatchString(pkg) || strings.ContainsAny(cmd, shellWords) {
+		return nil, false
+	}
+	words := strings.Fields(cmd)
+	if len(words) < 3 || words[0] != "go" || words[1] != "test" {
+		return nil, false
+	}
+	keep = []string{"go", "test"}
+	pattern := false
+	for _, w := range words[2:] {
+		if !strings.HasPrefix(w, "-") {
+			// A word that is not a package pattern is the value of the flag
+			// before it, which this reader does not know.
+			if w != "." && w != "..." && !strings.Contains(w, "/") {
+				return nil, false
+			}
+			pattern = true
+			continue
+		}
+		if pattern {
+			return nil, false
+		}
+		name, _, _ := strings.Cut(strings.TrimLeft(w, "-"), "=")
+		switch strings.TrimPrefix(name, "test.") {
+		case "args":
+			return nil, false
+		case "run", "count", "v":
+			continue
+		}
+		keep = append(keep, w)
+	}
+	if !pattern {
+		return nil, false
+	}
+	return keep, true
 }
 
 // checkLogOutput is one project run's output as the check log keeps it: the
@@ -361,10 +391,10 @@ func splitCheckRuns(log, cmd string) (first, second string, two bool) {
 	return first, second, true
 }
 
-// aloneHeadingAt is where the heading of the focused rerun starts in the
-// second run of a log, the blank line included: "$ COMMAND (run alone: ...)"
-// after a blank line. It is -1 when the log has none. A line that merely
-// mentions the marker is not a heading.
+// aloneHeadingAt is where the heading of the focused rerun, or of the package
+// rerun after it (S746), starts in the second run of a log, the blank line
+// included: "$ COMMAND (run alone: ...)" after a blank line. It is -1 when the
+// log has none. A line that merely mentions the marker is not a heading.
 func aloneHeadingAt(s string) int {
 	for from := 0; ; {
 		i := strings.Index(s[from:], "\n\n$ ")
@@ -376,7 +406,7 @@ func aloneHeadingAt(s string) int {
 		if nl := strings.IndexByte(line, '\n'); nl >= 0 {
 			line = line[:nl]
 		}
-		if strings.HasSuffix(line, aloneMarker) {
+		if strings.HasSuffix(line, aloneMarker) || strings.HasSuffix(line, packageMarker) {
 			return i
 		}
 		from = i + 1

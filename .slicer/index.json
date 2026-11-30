@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 777,
+  "next_id": 778,
   "preamble": "",
   "passes": [
     {
@@ -39800,7 +39800,7 @@
       "id": "S738",
       "title": "when a decided adj record is cited next to the word proposed in the diff, flag it before review",
       "short_title": "when a decided adj record is cited next to the word proposed in the diff, flag it before review",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -39831,6 +39831,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "e9e0afa9-2575-493e-8528-74ecc17c7dff",
+          "kind": "",
+          "text": "**2026-11-30** — Implementer, reviewer and gate briefs now carry an advisory `## Proposed text cites a decided record` section that lists each added branch line saying proposed while citing an adj record that adj reports decided; all nine new tests are red-then-green and the full suite, vet, gofmt, slicer check and adj lint pass.",
+          "created_at": "2026-11-30T16:26:16Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -39850,7 +39864,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -40155,7 +40169,7 @@
       "id": "S746",
       "title": "When a round check fails in a test the diff does not reach, rerun the failed test (and the package once) before it sends the failure to the implementer as a fix round",
       "short_title": "When a round check fails in a test the diff does not reach, rerun the failed test (and the package once) before it sends the failure to the implementer as a fix round",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -40200,6 +40214,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "a3da8abe-3a73-48ee-91d2-76da347c2a84",
+          "kind": "",
+          "text": "**2026-11-30** — When both runs of a go test check fail on tests in a package the diff changes or imports, ork now runs the tests alone, then each failing package alone once, and the round goes on flagged only when both pass (adj 785); verified by new engine tests, the full suite, vet, gofmt, slicer check.",
+          "created_at": "2026-11-30T16:26:17Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -40219,7 +40247,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -41260,7 +41288,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "51fcf9f2-20c0-4620-85e5-d24169ca9a31",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-30 root cause seen: slicer edit renders lazily, so the render of the last section edited stays stale until the next slicer write. ork tracking commit committed the JSON but not the re-render, leaving .slicer/render/slices/S753.md (and earlier S770.md) modified; four landings (S738, S746, S737, S745) paused 13-29 min. Fix candidates: ork tracking commit runs slicer render before staging, and the landing's dirty check runs slicer render and commits a render-only diff itself. Workaround in use: slicer render before every tracking commit.",
+          "created_at": "2026-11-30T17:01:15Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -41272,6 +41315,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-00fd7900",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S777",
+      "title": "Shorten the wait for a daemon rebuild, or let held roles run on while it builds",
+      "short_title": "Shorten the wait for a daemon rebuild, or let held roles run on while it builds",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ccb736cc",
         "pass": "v1.2",
         "group": "",
         "reason": "",
