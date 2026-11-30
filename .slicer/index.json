@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 782,
+  "next_id": 784,
   "preamble": "",
   "passes": [
     {
@@ -40552,10 +40552,25 @@
       "id": "S754",
       "title": "allow go -C WORKTREE run ./cmd/ork for a Check line the slice lists, or drop such lines from the reviewer Check list",
       "short_title": "allow go -C WORKTREE run ./cmd/ork for a Check line the slice lists, or drop such lines from the reviewer Check list",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a68505a8-ea8f-4e9e-9303-0c3ec987a286",
+          "kind": "",
+          "text": "**2026-11-30** — Implementer briefs mark a Check entry that only ork runs (such as go -C DIR run ./cmd/ork ai feedback) with \"Ork runs this line after the round; do not run it\", the reviewer brief tells the reviewer to leave the ork-run and orchestrator-run groups to ork's rows, no allowlist changed, the design paragraph and code comment now cite adj 790 as decided, and the full suite, vet, gofmt and slicer check pass.",
+          "created_at": "2026-11-30T22:11:31Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -40573,7 +40588,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -41062,10 +41077,39 @@
       "id": "S768",
       "title": "Add a CLI render fixture for ork stats --friction so the approval card shows the new report",
       "short_title": "Add a CLI render fixture for ork stats --friction so the approval card shows the new report",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "4d724995-5881-40fc-ae37-8aebea798b01",
+          "kind": "",
+          "text": "**2026-11-30** — Human checks at approval (S768):\n- later: Open .scratch/S768/stats-friction.txt in the worktree. The first step shows the headline and the three tables aligned, then drafts (file or drop) with a tool feedback: 1. ork | ... line and a key: line. The second step shows only no friction recorded.",
+          "created_at": "2026-11-30T22:12:14Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "919f821e-7500-4dba-8918-9bd91060fca4",
+          "kind": "",
+          "text": "**2026-11-30** — Added the stats-friction CLI render fixture (ork stats --friction report and empty report), its engine fixture-file row, UI brief and docs entries, and the changelog entry; the UI pass found no defects and tests, vet, gofmt and slicer check are green.",
+          "created_at": "2026-11-30T22:12:14Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -41083,7 +41127,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -41543,6 +41587,62 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-0e781802",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S782",
+      "title": "Name --textconv in ImplementerPreset's git grep residual-risk comment",
+      "short_title": "Name --textconv in ImplementerPreset's git grep residual-risk comment",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S779",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261130-220607-4ef061d3-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S783",
+      "title": "when a slice must confirm a binary's flags, put the binary's help text (for example git grep -h) in the brief, so the implementer and reviewer can confirm them",
+      "short_title": "when a slice must confirm a binary's flags, put the binary's help text (for example git grep -h) in the brief, so the implementer and reviewer can confirm them",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S779",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-2e2d1c48",
         "pass": "v1.2",
         "group": "",
         "reason": "",

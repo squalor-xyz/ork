@@ -492,3 +492,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S727 (run ork-20261130-075016-95be2d3a, 2026-11-30)
 
 - [ ] After the daemon is rebuilt, run ork stats ork --friction and look at the counts, minutes and drafts: the kinds you filed by hand on 2026-11-29 and 2026-11-30 should appear with their run ids, and a draft should read as a complete entry you could file or drop.
+
+## S768 (run ork-20261130-172411-26c9d8c9, 2026-11-30)
+
+- [ ] Open .scratch/S768/stats-friction.txt in the worktree. The first step shows the headline and the three tables aligned, then drafts (file or drop) with a tool feedback: 1. ork | ... line and a key: line. The second step shows only no friction recorded.
