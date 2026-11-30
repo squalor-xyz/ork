@@ -8720,3 +8720,5 @@
 {"when": "2026-11-30T13:46:45Z", "item": "S762", "action": "add", "from": "", "to": "open", "note": "add gofmt -l . to the ork round check so a formatting failure shows up before review"}
 {"when": "2026-11-30T13:46:45Z", "item": "S762", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T13:46:46Z", "item": "S762", "action": "note", "from": "", "to": "", "note": "possible duplicate of S759", "by": "Jon Robbins"}
+{"when": "2026-11-30T13:46:55Z", "item": "S763", "action": "add", "from": "", "to": "open", "note": "Tell the implementer which tests belong to a slice that has no failing test names for its recording sites"}
+{"when": "2026-11-30T13:46:55Z", "item": "S763", "action": "promote", "from": "", "to": "", "note": ""}
