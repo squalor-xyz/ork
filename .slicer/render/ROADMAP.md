@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-748 items · — 37 · done 525 · retired 186
+748 items · — 34 · done 525 · retired 189
 
 ## v1.3
 
@@ -470,8 +470,8 @@ v1.2
 | 413 | [S708](slices/S708.md) | Assert the unchanged first line, and no launcher line, in the out-vendor-only refusal |  | 1 |  | discovered from S683 | done |
 | 414 | [S709](slices/S709.md) | docs/design.md:2707-2709: describe the mixed out-vendor and missing-launcher refusal |  | 1 |  | discovered from S683 | done |
 | 415 | [S710](slices/S710.md) | let the landing test harness (`newLandEnv`) have a helper that puts the run at a rounds pause, since each rounds-pause test has to build the record by hand |  | - |  | done by S695 (pauseAtRounds helper exists); adj 762 under Jon's standing delegation · discovered from S695 | retired |
-| 416 | [S711](slices/S711.md) | Allow cp from the worktree into the role temp dir, as the brief's probe recipe says |  | - |  | discovered from S695 | — |
-| 417 | [S712](slices/S712.md) | allow cp from the worktree into the role temp dir so the brief's revert-probe recipe works |  | - |  | discovered from S700 | — |
+| 416 | [S711](slices/S711.md) | Allow cp from the worktree into the role temp dir, as the brief's probe recipe says |  | - |  | duplicate of S714; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67)) · discovered from S695 | retired |
+| 417 | [S712](slices/S712.md) | allow cp from the worktree into the role temp dir so the brief's revert-probe recipe works |  | - |  | duplicate of S714; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67)) · discovered from S700 | retired |
 | 418 | [S713](slices/S713.md) | Help does not say that `--merge-main` takes no TEXT at a rounds pause |  | 1 |  | discovered from S695 | — |
 | 419 | [S714](slices/S714.md) | allow cp from the worktree into the role temp dir, as the brief already says it may (S711/S712) |  | - |  | discovered from S697 | — |
 | 420 | [S715](slices/S715.md) | in Base overlays, mark a test that reads its own source with os.ReadFile as unaffected by overlays, instead of saying the package passes in full with the file reverted |  | - |  | discovered from S699 | — |
@@ -487,7 +487,7 @@ v1.2
 | 430 | S725 | adj: add an adj feedback command that takes the shared feedback entry | S | - |  | moved to adjudicate S57 (with Jon's permission, 2026-11-30) | retired |
 | 431 | S726 | Bring each tool's feedback log into ork's triage | M | - |  |  | — |
 | 432 | S727 | Record relay friction automatically and attach it as feedback evidence | M | - |  |  | — |
-| 433 | [S728](slices/S728.md) | allow cp from the worktree into the role temp dir so the revert-probe recipe in the brief works |  | - |  | discovered from S708 | — |
+| 433 | [S728](slices/S728.md) | allow cp from the worktree into the role temp dir so the revert-probe recipe in the brief works |  | - |  | duplicate of S714; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67)) · discovered from S708 | retired |
 | 434 | [S729](slices/S729.md) | ork spec draft --apply: write the drafted sections without a terminal | S | - |  |  | done |
 | 435 | [S730](slices/S730.md) | ork spec draft --answer: record an owner answer and fold it into the drafted sections | M | - |  |  | done |
 | 436 | [S731](slices/S731.md) | Let a run in its land step free its slot, or skip land checks that repeat green round checks | M | - |  |  | done |
