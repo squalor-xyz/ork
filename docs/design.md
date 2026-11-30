@@ -2389,6 +2389,20 @@ The reviewer is not told to run the suite.
     Each missing path appears once as a flagged finding for the reviewer.
     Failed reads add an incomplete-check notice. The check is advisory and
     never blocks the run;
+
+  - *Proposed* (S684, adj 777, `roles.worktree-adj-records`): in every role
+    round that has a worktree, a `## Cited decisions` section holds the adj
+    records the slice or the owner decisions cite. A role runs `adj` in its
+    worktree, whose own `decisions/` copy lacks a record decided on main after
+    the branch was cut, so ork reads the records for it. Ork scans the slice's
+    lead, boundary and section bodies and the run's owner decision text, whole
+    (not only the text after `->`), for records cited by number (`adj N` or
+    `decision N`) or by a key in brackets or backticks. It reads each record
+    once through the CLI in the project's main checkout, lists each record id
+    once in id order as `adj N (key KEY, STATUS): TITLE`, and adds the
+    decision and rationale of a decided record only. A failed read adds an
+    incomplete-check notice. The section is advisory and never blocks the run;
+
   - before the reviewer starts and before every gate round starts, a
     `## Base overlays` section when the branch
     diff against the base holds any changed file after skipping every path

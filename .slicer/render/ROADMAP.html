@@ -47,7 +47,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">768 items · — 44 · done 535 · retired 189</p>
+<p class="summary">768 items · — 43 · done 536 · retired 189</p>
 <h2>v1.3</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>1</td><td>S374</td><td>Grok cutover by 2026-12-09</td><td>S</td><td>1</td><td></td><td>Owner, 2026-11-16 (relay session 8d711f67, chat): &quot;my grok accounts will be cancelled effective December 9th. so let&#x27;s ensure we maximize that account use through then&quot;. Grok is first choice in ork&#x27;s matrix for reviewer (r22), gate (r23), architect (r31), orchestrator (r21) and spec check (r24), and in slicer&#x27;s matrix for reviewer (r15), gate (r16) and architect (r17) (`slicer relay-roles show`, 2026-11-16). S305 adds grok write rows. · discovered from S305</td><td class="status">—</td></tr>
@@ -441,7 +441,7 @@
 <tr class="done"><td>386</td><td>S681</td><td>Add CLI render fixtures for the `(no keys)` label and the `permissions.ROLE:` refusal.</td><td></td><td>1</td><td></td><td>discovered from S192</td><td class="status">done</td></tr>
 <tr class="done"><td>387</td><td>S682</td><td>in Base overlays, mark a new test that passes on base by design (a guard against over-skipping) so the reviewer does not have to work out why it stays green</td><td></td><td>-</td><td></td><td>discovered from S324</td><td class="status">done</td></tr>
 <tr class="done"><td>388</td><td>S683</td><td>Spec check: name missing launchers in the out-vendor refusal when both left rows out</td><td></td><td>1</td><td></td><td>discovered from S324</td><td class="status">done</td></tr>
-<tr class="open"><td>389</td><td>S684</td><td>adj: let a worktree role read records decided on main after the worktree branched</td><td></td><td>-</td><td></td><td>discovered from S252</td><td class="status">—</td></tr>
+<tr class="done"><td>389</td><td>S684</td><td>adj: let a worktree role read records decided on main after the worktree branched</td><td></td><td>-</td><td></td><td>discovered from S252</td><td class="status">done</td></tr>
 <tr class="done"><td>390</td><td>S685</td><td>add a TUI render fixture for an open run pane paused on a landing conflict, so pane-wrap changes reach the approval card</td><td></td><td>-</td><td></td><td>discovered from S252</td><td class="status">done</td></tr>
 <tr class="retired"><td>391</td><td>S686</td><td>add a TUI render fixture with a muted project that has no slicer, at a narrow size, so the cue is checked where the sidebar is tight</td><td></td><td>-</td><td></td><td>duplicate of S688; merged (Jon&#x27;s standing delegation of 2026-11-29 (session 8d711f67)) · discovered from S234</td><td class="status">retired</td></tr>
 <tr class="done"><td>392</td><td>S687</td><td>Note in Base overlays that a test which lists the package directory with os.ReadDir does not see an overlay file, so a probe must swap the parsed source instead</td><td></td><td>-</td><td></td><td>discovered from S515</td><td class="status">done</td></tr>

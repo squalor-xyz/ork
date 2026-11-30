@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -2625,6 +2626,15 @@ func TestOwnerDecisionKeyChecksReachBriefs(t *testing.T) {
 			}
 			for _, call := range h.fake.CallsTo("adj") {
 				if len(call.Args) > 0 && call.Args[0] == "contract" {
+					continue
+				}
+				// The cited decisions section reads adj 7, which the text cites (S684).
+				// It also checks the keys anywhere in the owner decision text; the
+				// annotation assertions above still hold the scoping (S684).
+				if len(call.Args) > 1 && call.Args[0] == "show" && call.Args[1] == "7" {
+					continue
+				}
+				if len(call.Args) > 1 && call.Args[0] == "check" && slices.Contains([]string{"brief.outside", "brief.reused", "brief.after"}, call.Args[1]) {
 					continue
 				}
 				if len(call.Args) < 2 || (call.Args[1] != "brief.missing" && call.Args[1] != "brief.target") {
