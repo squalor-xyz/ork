@@ -1006,8 +1006,8 @@ the needs list matches the count (`ui.status-list`, adj #125).
 open finding the count includes, one line each after the engine rows, as
 `  finding RUN N later: TITLE` followed by the line ``    file it: `ork file RUN N` ``
 (its own line, so a long run id does not wrap inside the command) or
-`  finding RUN N owner: TITLE (answer it in the TUI run pane)`, including the
-findings of a hidden (committed, not landed) run. The project line reads
+`  finding RUN N owner: TITLE` followed by the line
+``    answer it: `ork finding RUN N TEXT` ``, including the findings of a hidden (committed, not landed) run. The project line reads
 `NAME: needs you N, in progress M, active relays K`. A relay row starts with
 `relay`; an engine row starts with the `ork-` id that the owner commands take.
 A row says when its state began (`, waiting since HH:MM (AGE)` or
@@ -1510,7 +1510,9 @@ group and contribute one each to the counts only until their run is landed,
 dismissed or superseded. Those findings remain visible in an open run pane.
 Enter on a Ready-to-land row
 opens its run pane, where `f` works too. `ork file RUN N` files a later
-finding through the daemon. The filing confirmation says ork adds a Why section.
+finding through the daemon. `ork finding RUN N accept|TEXT` answers an owner
+finding as `o` does: `accept` records the recommended option and TEXT records a
+free-text answer (S733, adj 752). The filing confirmation says ork adds a Why section.
 A role's complete proposed importance, urgency and effort scores are applied
 after filing; absent scores leave it unscored.
 An owner finding marked a blocker pauses the slice as an ordinary structured

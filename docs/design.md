@@ -3664,7 +3664,10 @@ ork check RUN all later     mark every open human check later; no approval
                             (S316, proposed)
 ork fix RUN TEXT            send a fix note to a fix round
 ork answer RUN TEXT         answer an owner question
-ork file RUN N              file a later finding through the daemon
+ork file RUN N              file a later finding as a slice (run.file)
+ork finding RUN N (accept | TEXT)
+                            answer an owner finding; accept takes the
+                            recommended option (S733, adj 752)
 ork new P TITLE [FLAGS]     file a slice from a request or note
 ork dismiss RUN             clear a stopped run from Needs you
 ork retry RUN [TEXT]        retry a paused role or step; TEXT is a note for
@@ -4598,9 +4601,9 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   with a `wave` prints `    wave: ID` after the question lines and the `next:`
   line (S553, adj `ui.status-wave-line-order`). After the
   engine rows, `  finding RUN N later: TITLE` followed by ``    file it: `ork file
-  RUN N` `` on its own line, or one line `  finding RUN N owner: TITLE (answer it in
-  the TUI run pane)`, lists each open finding that `needs you` counts, in a
-  hidden run too. `--json` is
+  RUN N` `` on its own line, or `  finding RUN N owner: TITLE` followed by
+  ``    answer it: `ork finding RUN N TEXT` `` (S733), lists each open finding
+  that `needs you` counts, in a hidden run too. `--json` is
   the daemon's result and has none of these.
   With no projects, text `status` prints
   `no projects: run ork projects add PATH (or run ork to add one in the TUI)`

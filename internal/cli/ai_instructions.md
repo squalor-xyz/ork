@@ -33,7 +33,7 @@ RUN is the ork- id that starts a run's row in ork status. The run- id of a
 relay row is slicer's, and the commands refuse it. A wave id starts with wave-.
 
 - ork answer, ork retry, ork fix, ork approve, ork check, ork dismiss,
-  ork file, ork show take RUN.
+  ork file, ork finding, ork show take RUN.
 - ork stop and ork approve take RUN or a wave- id.
 - ork check RUN N marks human check N. ork file RUN N files finding N as a
   slice.
@@ -43,6 +43,9 @@ relay row is slicer's, and the commands refuse it. A wave id starts with wave-.
 
 - ork answer RUN TEXT: answer a run paused on a question. It returns once the
   run has resumed; --wait waits until the run rests again.
+- ork finding RUN N (accept | TEXT): answer owner finding N, which never pauses
+  the run. accept takes the finding's recommended option; TEXT is a free-text
+  answer. ork status names the command under each owner finding.
 - ork retry RUN [TEXT]: run the paused role or step again, with an optional
   note. It returns like answer. It also resumes a stopped run. A retry keeps the
   vendor row the role was on; ork retry RUN --restart-chain restarts the role's

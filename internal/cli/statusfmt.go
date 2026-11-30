@@ -90,16 +90,17 @@ func splitWait(wait string) (lines []string, next string) {
 
 // findingLines is the lines for the findings the needs-you count includes,
 // for every run of the project, hidden or not (adj 125, ui.status-list). An
-// owner finding is one line. A later finding is two: the finding, then its
-// file command on its own line, indented two more columns, so a long run id
-// never wraps inside the command. The caller indents every line by two.
+// owner finding and a later finding are two lines each: the finding, then its
+// command (ork finding for an owner finding, ork file for a later one) on its
+// own line, indented two more columns, so a long run id never wraps inside the
+// command. The caller indents every line by two.
 func findingLines(runs []source.EngineRun) []string {
 	var out []string
 	for _, r := range runs {
 		for _, f := range r.OpenFindings(runs...) {
 			head := fmt.Sprintf("finding %s %d %s: %s", r.ID, f.N, f.Kind, plainLine(f.Title))
 			if f.Kind == runrec.FindingOwner {
-				out = append(out, head+" (answer it in the TUI run pane)")
+				out = append(out, head, fmt.Sprintf("  answer it: `ork finding %s %d TEXT`", r.ID, f.N))
 				continue
 			}
 			out = append(out, head, fmt.Sprintf("  file it: `ork file %s %d`", r.ID, f.N))

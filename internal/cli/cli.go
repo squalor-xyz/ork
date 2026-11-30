@@ -136,6 +136,9 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
   ork note P ITEM [--] TEXT   add a slice note; quote TEXT; leading - is literal
                               TEXT - reads stdin; --json before P or after TEXT
   ork file RUN N              file a later finding as a slice
+  ork finding RUN N (accept | TEXT)
+                              answer an owner finding; accept takes the
+                              recommended option
   ork adj answer P ID (--option LABEL | --text TEXT)
                               show the question and confirm an adj answer
   ork adj ask P TITLE [--key K] [--context TEXT|-]
@@ -486,6 +489,8 @@ func (a *App) Run(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		return a.cardCommand(ctx, o, cmd, rest)
 	case "approve", "stop", "answer", "retry", "dismiss", "file":
 		return a.ownerCommand(ctx, o, cmd, rest)
+	case "finding":
+		return a.findingCommand(ctx, o, rest)
 	case "status":
 		return a.status(ctx, o, rest)
 	case "stats":
