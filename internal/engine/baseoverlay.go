@@ -64,7 +64,7 @@ const baseOverlayOlderBinaryNote = "Note: an ork binary older than this slice's 
 // role's process temp directory. Like the decision paths check, a failure
 // is advisory: the section says the check is incomplete and never pauses the
 // run. Other files get git show commands. It returns nil when no file changed.
-func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpDir string, change branchChangeResult) *BriefSection {
+func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpDir string, change branchChangeResult, checkBody string) *BriefSection {
 	const title = "Base overlays"
 	mergeBase, changed, err := change.MergeBase, change.Paths, change.Err
 	if err == nil && mergeBase == "" {
@@ -445,6 +445,11 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		body.WriteString("\nCheck incomplete: the packages that import the reverted files could not be listed, so only each file's own package is offered.\n")
 	}
 	if testOnly {
+		// A test-only change has no product change to revert, so the Check's own
+		// mutation is offered instead (S697, adj 743).
+		if deletions := checkLineDeletions(checkBody); len(deletions) > 0 {
+			body.WriteString("\n" + mutationIntro + "\n\n" + strings.Join(e.mutationEntries(ctx, rec, tmpDir, deletions), "\n") + "\n")
+		}
 		body.WriteString("\n" + baseOverlayTestOnlyNote + "\n")
 	}
 	if len(otherFiles) > 0 {

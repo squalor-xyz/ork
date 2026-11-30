@@ -671,7 +671,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		mergeBase, paths, err := e.branchChange(ctx, rec)
 		change := branchChangeResult{MergeBase: mergeBase, Paths: paths, Err: err}
 		in.Sections = append(in.Sections, e.decisionAdvisorySections(ctx, rec, sliceJSON, change, decisionChecker)...)
-		if section := e.baseOverlaySection(ctx, rec, tmpDir, change); section != nil {
+		if section := e.baseOverlaySection(ctx, rec, tmpDir, change, sliceChecklistSections(string(sliceJSON))["Check"]); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
 		if section := goModuleImportsSection(rec.Worktree); section != nil {
@@ -719,7 +719,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		mergeBase, paths, err := e.branchChange(ctx, rec)
 		change := branchChangeResult{MergeBase: mergeBase, Paths: paths, Err: err}
 		in.Sections = append(in.Sections, e.decisionAdvisorySections(ctx, rec, sliceJSON, change, decisionChecker)...)
-		if section := e.baseOverlaySection(ctx, rec, tmpDir, change); section != nil {
+		if section := e.baseOverlaySection(ctx, rec, tmpDir, change, sliceChecklistSections(string(sliceJSON))["Check"]); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
 		if section := e.staleDocsSection(ctx, rec, change); section != nil {

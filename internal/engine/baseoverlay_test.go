@@ -510,7 +510,7 @@ func TestBaseOverlayPassNoteNeedsAnExitZeroTestRun(t *testing.T) {
 				h.deps.GoBin = bin
 			}
 			e := &Engine{d: h.deps, proj: h.proj}
-			section := e.baseOverlaySection(ctx, runrec.Record{Worktree: h.W}, t.TempDir(), branchChangeResult{MergeBase: "base", Paths: []string{"internal/x/a.go"}})
+			section := e.baseOverlaySection(ctx, runrec.Record{Worktree: h.W}, t.TempDir(), branchChangeResult{MergeBase: "base", Paths: []string{"internal/x/a.go"}}, "")
 			entries := baseOverlayEntries(section.Body)
 			if len(entries) != 1 {
 				t.Fatalf("entries = %q", entries)
@@ -630,6 +630,40 @@ func TestBaseOverlayTestOnlyChangeSaysOverlayCannotIsolate(t *testing.T) {
 	}
 	if calls := h.fake.CallsTo("go"); len(calls) != 0 {
 		t.Errorf("unexpected Go calls: %v", calls)
+	}
+}
+
+func TestBaseOverlayTestOnlyOffersMutationOverlay(t *testing.T) {
+	h := mutationHarness(t, map[string]string{"internal/x/x.go": mutationSix}, 0, "internal/x/x_test.go")
+	tmp, body := mutationSection(t, h, "- Mutation check: with internal/x/x.go:3-4 deleted, go test fails", "internal/x/x_test.go")
+	overlay := filepath.Join(tmp, "overlay-mutation-1.json")
+	want := fmt.Sprintf("go -C %s test -overlay %s -count=1 ./internal/x", ShellWord(h.W), ShellWord(overlay))
+	lines := mutationLines(body)
+	if len(lines) != 1 || !strings.Contains(lines[0], "`internal/x/x.go:3-4`") || !strings.Contains(lines[0], "`"+want+"`") || !strings.Contains(lines[0], "first deleted line `func A() {}`") {
+		t.Fatalf("mutation lines = %q, want one with %q", lines, want)
+	}
+	copyPath := filepath.Join(tmp, "mutation", "1", "internal", "x", "x.go")
+	if got, wantReplace := baseOverlayReplace(t, overlay), map[string]string{filepath.Join(h.W, "internal", "x", "x.go"): copyPath}; !reflect.DeepEqual(got, wantReplace) {
+		t.Errorf("overlay Replace = %v, want %v", got, wantReplace)
+	}
+	if got, err := os.ReadFile(copyPath); err != nil || string(got) != "package x\n\nfunc C() {}\nfunc D() {}\n" {
+		t.Errorf("mutated copy = %q, %v; want lines 1, 2, 5 and 6 of the original", got, err)
+	}
+	if got, err := os.ReadFile(filepath.Join(h.W, "internal", "x", "x.go")); err != nil || string(got) != mutationSix {
+		t.Errorf("worktree file changed: %q, %v", got, err)
+	}
+	vets := baseOverlayVetCalls(h)
+	if len(vets) != 1 || !reflect.DeepEqual(vets[0].Args, []string{"-C", h.W, "vet", "-overlay", overlay, "./internal/x"}) {
+		t.Errorf("vet calls = %v, want one on the mutation overlay", vets)
+	}
+	if calls := baseOverlayReviewerCalls(h, "-C", h.W, "test"); len(calls) != 0 {
+		t.Errorf("ork ran go test: %v", calls)
+	}
+	if strings.Count(body, overlayTestOnlyWant) != 1 {
+		t.Errorf("test-only paragraph count != 1: %s", body)
+	}
+	if strings.Index(body, "- Mutation: ") > strings.Index(body, overlayTestOnlyWant) {
+		t.Errorf("mutation entry comes after the test-only paragraph: %s", body)
 	}
 }
 

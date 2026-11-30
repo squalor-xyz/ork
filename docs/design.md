@@ -2410,6 +2410,17 @@ The reviewer is not told to run the suite.
     because the tests are part of the change; read each file's base version
     with `git show` instead (S622, S623, adj 618). A diff with no Go file gets
     no such paragraph.
+
+    In the test-only case, when the slice's Check has an entry that says to
+    delete anchored lines of a non-test Go file (the word delete and
+    `PATH.go:N` or `PATH.go:N-M`), the section lists a `Mutation` entry for
+    each such range, with a ready `go test -overlay` command, before that
+    paragraph. ork writes the copy of the worktree file without those lines and
+    the overlay under the role's temp directory, and runs `go vet -overlay` on
+    it first. It does not run the tests. A range the file does not hold, an
+    unreadable file or a vet failure gives an entry with no command (S697,
+    adj 743).
+
     The section ends with a paragraph: the overlays cover non-test Go files
     only; other changed files are not overlaid. It adds that `git
     grep` is not on the read-only list. No `git grep` entry was added, because
