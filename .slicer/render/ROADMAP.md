@@ -517,7 +517,7 @@ v1.2
 | 460 | [S755](slices/S755.md) | in the gate prompt, say that a gate whose only test runs are base-overlay runs must use Tests: relied on ork round results and not a Tests line with failures |  | - |  | discovered from S691 | — |
 | 461 | [S756](slices/S756.md) | Make the typed answers in the `spec-draft` render visible |  | 1 |  | discovered from S743 | — |
 | 462 | [S757](slices/S757.md) | Before sending a fix round for a failing test, rerun that test and show whether it also failed on the previous round's identical output; a repeated byte-identical failure with unchanged code should not count as a new fix round |  | - |  | discovered from S741 | — |
-| 463 | S758 | Flaky TestParallelRoundsKeepSeparateActivity under load | S | - |  |  | — |
+| 463 | [S758](slices/S758.md) | Flaky TestParallelRoundsKeepSeparateActivity under load | S | - |  |  | — |
 
 ---
 
