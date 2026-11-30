@@ -488,11 +488,11 @@ v1.2
 | 431 | S726 | Bring each tool's feedback log into ork's triage | M | - |  |  | — |
 | 432 | S727 | Record relay friction automatically and attach it as feedback evidence | M | - |  |  | — |
 | 433 | [S728](slices/S728.md) | allow cp from the worktree into the role temp dir so the revert-probe recipe in the brief works |  | - |  | discovered from S708 | — |
-| 434 | S729 | ork spec draft --apply: write the drafted sections without a terminal | S | - |  |  | — |
+| 434 | [S729](slices/S729.md) | ork spec draft --apply: write the drafted sections without a terminal | S | - |  |  | — |
 | 435 | S730 | ork spec draft --answer: record an owner answer and fold it into the drafted sections | M | - |  |  | — |
 | 436 | S731 | Let a run in its land step free its slot, or skip land checks that repeat green round checks | M | - |  |  | — |
-| 437 | S732 | Merge repeated later findings within one run | S | - |  |  | — |
-| 438 | S733 | Answer an owner finding from the CLI | S | - |  |  | — |
+| 437 | [S732](slices/S732.md) | Merge repeated later findings within one run | S | - |  |  | — |
+| 438 | [S733](slices/S733.md) | Answer an owner finding from the CLI | S | - |  |  | — |
 | 439 | S734 | Retry a CLI call that gets EOF while the daemon restarts after a rebuild | S | - |  |  | — |
 
 ---

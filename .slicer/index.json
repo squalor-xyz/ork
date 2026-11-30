@@ -39021,7 +39021,7 @@
       "title": "ork spec draft --apply: write the drafted sections without a terminal",
       "short_title": "ork spec draft --apply: write the drafted sections without a terminal",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -39150,7 +39150,7 @@
       "title": "Merge repeated later findings within one run",
       "short_title": "Merge repeated later findings within one run",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -39193,7 +39193,7 @@
       "title": "Answer an owner finding from the CLI",
       "short_title": "Answer an owner finding from the CLI",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -39236,7 +39236,7 @@
       "title": "Retry a CLI call that gets EOF while the daemon restarts after a rebuild",
       "short_title": "Retry a CLI call that gets EOF while the daemon restarts after a rebuild",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
