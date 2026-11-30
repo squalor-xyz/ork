@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-728 items · — 36 · done 509 · retired 183
+728 items · — 34 · done 509 · retired 185
 
 ## v1.3
 
@@ -483,8 +483,8 @@ v1.2
 | 426 | S721 | Shorten the wait for a daemon rebuild after a landing | S | - |  |  | — |
 | 427 | S722 | One feedback entry format shared by ork, slicer and adj | M | - |  |  | — |
 | 428 | S723 | ork feedback: file owner and orchestrator feedback through the same pipeline as role tool feedback | S | - |  |  | — |
-| 429 | S724 | slicer: accept the shared feedback entry in slicer feedback and dedupe by its key | S | - |  |  | — |
-| 430 | S725 | adj: add an adj feedback command that takes the shared feedback entry | S | - |  |  | — |
+| 429 | S724 | slicer: accept the shared feedback entry in slicer feedback and dedupe by its key | S | - |  | moved to slicer s493 (with Jon's permission, 2026-11-30) | retired |
+| 430 | S725 | adj: add an adj feedback command that takes the shared feedback entry | S | - |  | moved to adjudicate S57 (with Jon's permission, 2026-11-30) | retired |
 | 431 | S726 | Bring each tool's feedback log into ork's triage | M | - |  |  | — |
 | 432 | S727 | Record relay friction automatically and attach it as feedback evidence | M | - |  |  | — |
 | 433 | [S728](slices/S728.md) | allow cp from the worktree into the role temp dir so the revert-probe recipe in the brief works |  | - |  | discovered from S708 | — |
