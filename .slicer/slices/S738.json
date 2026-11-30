@@ -1,0 +1,39 @@
+{
+  "id": "S738",
+  "title": "when a decided adj record is cited next to the word proposed in the diff, flag it before review",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (deterministic-check) on ork in ork run ork-20261130-045525-81041dc5, project ork, item S733:\n\nwhen a decided adj record is cited next to the word proposed in the diff, flag it before review\n\nEvidence: docs/dashboard.md:1515 says \"(*proposed*, S733, adj 752)\" while adj show 752 reports Status: decided"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
