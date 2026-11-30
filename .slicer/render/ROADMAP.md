@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-776 items · — 31 · done 543 · retired 202
+776 items · — 30 · done 544 · retired 202
 
 ## v1.3
 
@@ -505,7 +505,7 @@ v1.2
 | 448 | [S743](slices/S743.md) | add a CLI render fixture for ork spec draft (interactive and --apply) so the UI pass can render specdraft.go output instead of tracing it |  | - |  | discovered from S729 | done |
 | 449 | [S744](slices/S744.md) | before review, flag a diff line that marks a change proposed while citing an adj record that adj check reports decided |  | - |  | merged into S738 (2026-11-30, same problem) · discovered from S731 | retired |
 | 450 | [S745](slices/S745.md) | say in the Done-when list that a -run pattern joined with a pipe is denied, so the reviewer runs one test per command from the start |  | - |  | discovered from S730 | — |
-| 451 | [S746](slices/S746.md) | When a round check fails in a test the diff does not reach, rerun the failed test (and the package once) before it sends the failure to the implementer as a fix round |  | - |  | discovered from S721 | — |
+| 451 | [S746](slices/S746.md) | When a round check fails in a test the diff does not reach, rerun the failed test (and the package once) before it sends the failure to the implementer as a fix round |  | - |  | discovered from S721 | done |
 | 452 | [S747](slices/S747.md) | TestSubscriberGetsANoticeOnlyWhenAPartChanges still flakes after S698 and S705 | S | - |  |  | done |
 | 453 | [S748](slices/S748.md) | Rerun a failing check once before a fix round, and say in the brief whether the failure output is new or the earlier one resent |  | - |  | merged into S746 (2026-11-30, same problem) · discovered from S721 | retired |
 | 454 | [S749](slices/S749.md) | when no CLI fixture covers a changed output line, the brief should say so instead of listing unrelated fixtures for the changed file |  | - |  | merged into S737 (2026-11-30, same problem) · discovered from S742 | retired |

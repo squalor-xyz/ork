@@ -846,18 +846,27 @@ slice.
   fatal error, data race, build failure or setup failure. It reads the changed
   paths of the branch and runs `go list -test -deps -f '{{.Dir}}' PKG` for each
   failing package. If any changed path is a `go.mod`, `go.sum` or `go.work`, or
-  lies in a directory the listing names under the worktree (the package, a
-  package it imports, or a `testdata` folder under them), or the paths or the
-  listing cannot be read, no focused rerun happens and the round is red as before.
+  the paths cannot be read, or a listing cannot be read or names no directory
+  under the worktree, no focused rerun happens and the round is red as before.
   Otherwise each package's tests run alone with the command's flags minus `-run`,
-  `-count` and `-v`, then `-count=1 -run '^(A|B)$' PKG`. If all of them pass, the
-  project command counts as green and `checks[]` records `flaky` true and
-  `flaky_tests`, so `flaky` now means a later run passed, or all the failing tests
-  passed alone. If one fails alone, the round is red as before and the fix-round
-  brief reads the second full run, not the focused one. A timeout is not run
-  again, and a focused run that cannot run pauses like the first run. The
-  landing re-check follows the same rule: a pass alone lets the landing go on,
-  with its row in `checks[]` marked the same way.
+  `-count` and `-v`, then `-count=1 -run '^(A|B)$' PKG`.
+
+  *Decided (S746, adj 785):* the focused run happens when a changed path lies in
+  a directory the listing names under the worktree (the package, a package it
+  imports, or a `testdata` folder under them) too. Then, after every focused run
+  passed, each failing package runs alone once as a whole, with the command's
+  flags minus `-run`, `-count` and `-v`, then `-count=1 PKG`. If all of the runs
+  pass, the project command counts as green and `checks[]` records `flaky` true
+  and `flaky_tests`, so `flaky` now means a later run passed, or all the failing
+  tests passed alone (and, where the diff reaches the package, the package
+  passed alone). If one fails alone, or a reached package fails as a whole, the
+  round is red as before and the fix-round brief reads the second full run, not
+  the focused or package one. When no failing package is reached by the diff, no
+  package run happens. ork does not run the failing tests on main to compare
+  (adj 786). A timeout is not run again, and a focused or package run that
+  cannot run pauses like the first run. The landing re-check follows the same
+  rule: a pass alone lets the landing go on, with its row in `checks[]` marked
+  the same way.
 
   *Proposed (S655, adj 718):* a red round check whose whole log is byte-identical
   to the previous round's, with the worktree changed, is run once more

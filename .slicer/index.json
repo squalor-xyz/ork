@@ -40127,7 +40127,7 @@
       "id": "S746",
       "title": "When a round check fails in a test the diff does not reach, rerun the failed test (and the package once) before it sends the failure to the implementer as a fix round",
       "short_title": "When a round check fails in a test the diff does not reach, rerun the failed test (and the package once) before it sends the failure to the implementer as a fix round",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -40172,6 +40172,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "a3da8abe-3a73-48ee-91d2-76da347c2a84",
+          "kind": "",
+          "text": "**2026-11-30** — When both runs of a go test check fail on tests in a package the diff changes or imports, ork now runs the tests alone, then each failing package alone once, and the round goes on flagged only when both pass (adj 785); verified by new engine tests, the full suite, vet, gofmt, slicer check.",
+          "created_at": "2026-11-30T16:26:17Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -40191,7 +40205,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
