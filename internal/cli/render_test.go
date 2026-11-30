@@ -836,6 +836,32 @@ func TestRenderStatusQueuedHeldFixture(t *testing.T) {
 // The relay row of the engine fixture.
 func TestRenderStatusEngineFixture(t *testing.T) {
 	assertRenderLine(t, "status-engine", "  relay run-20261125-aa S261 active (5 steps, 1 running)")
+	// The next: command prints in backticks, like the other command hints (S689, adj 704).
+	assertRenderLine(t, "status-engine", "    next: `ork answer ork-20261125-120000-aa01 TEXT`")
+	// The two slot-wait rows are in the status-queued-held and status-release-target fixtures.
+	assertRenderLine(t, "status-queued-held", "    next: `ork retry ork-20261125-101500-5c1d`")
+	assertRenderLine(t, "status-release-target", "    next: `ork retry ork-20261125-100200-cc03`")
+	for _, name := range []string{"status-engine", "status-queued-held", "status-release-target"} {
+		for _, line := range strings.Split(renderViewText(t, name), "\n") {
+			if strings.HasPrefix(line, "    next: ork") {
+				t.Errorf("%s has a bare next: command: %q", name, line)
+			}
+		}
+	}
+}
+
+// ork show prints the next: command in backticks, in the summary and again
+// after the pending report (S689, adj 704). ork wait keeps its bare line.
+func TestRenderShowFixtureNextIsBackticked(t *testing.T) {
+	text := renderViewText(t, "show")
+	if n := strings.Count("\n"+text, "\nnext: `ork retry r1`\n"); n != 2 {
+		t.Errorf("show has %d lines next: `ork retry r1`, want 2:\n%s", n, text)
+	}
+	for _, line := range strings.Split(text, "\n") {
+		if strings.HasPrefix(line, "next: ork") {
+			t.Errorf("show has a bare next: command: %q", line)
+		}
+	}
 }
 
 // A held item with a real-length title, wrapped to its own line.

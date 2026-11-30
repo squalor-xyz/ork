@@ -779,6 +779,29 @@ slice.
   of the log (30 KB) as before. Output that is not Go test output shows only
   the end of the log, as before. The landing re-check follows the same rule.
 
+  *Proposed (S701):* when both full runs failed, ork may run the failing tests
+  alone once before it spends a fix round, because a test can fail the same way
+  in two full runs under load and pass on its own. It does so only for a plain
+  `go test` command (flags that carry their value after `=` or have none, then
+  package patterns, with no shell metacharacter), and only when the second run
+  shows nothing but plain test failures: every `--- FAIL:` line is followed by
+  the `FAIL<TAB>package` line of its package, and the output holds no panic,
+  fatal error, data race, build failure or setup failure. It reads the changed
+  paths of the branch and runs `go list -test -deps -f '{{.Dir}}' PKG` for each
+  failing package. If any changed path is a `go.mod`, `go.sum` or `go.work`, or
+  lies in a directory the listing names under the worktree (the package, a
+  package it imports, or a `testdata` folder under them), or the paths or the
+  listing cannot be read, no focused rerun happens and the round is red as before.
+  Otherwise each package's tests run alone with the command's flags minus `-run`,
+  `-count` and `-v`, then `-count=1 -run '^(A|B)$' PKG`. If all of them pass, the
+  project command counts as green and `checks[]` records `flaky` true and
+  `flaky_tests`, so `flaky` now means a later run passed, or all the failing tests
+  passed alone. If one fails alone, the round is red as before and the fix-round
+  brief reads the second full run, not the focused one. A timeout is not run
+  again, and a focused run that cannot run pauses like the first run. The
+  landing re-check follows the same rule: a pass alone lets the landing go on,
+  with its row in `checks[]` marked the same way.
+
   *Proposed (S655, adj 718):* a red round check whose whole log is byte-identical
   to the previous round's, with the worktree changed, is run once more
   (`checks-replay-<round>.log`, with the S239 rerun of a red run) before the next
@@ -1107,6 +1130,12 @@ slice.
   paths under it; `.slicer/` is exempt. An empty Files paths list or a failed
   read adds no section. The gate decides whether each file is needed; this
   warning alone does not fail the gate (`engine.files-scope`, adj 119).
+
+  *Proposed* (S696): a listed path whose content equals the same path at the
+  tip of the main checkout's branch is marked `(identical to BASE)`, with BASE
+  that branch's name. It stays listed, and an unreadable comparison leaves it
+  plain.
+
   *Proposed:* the check reads `git status`, so after the slice commit (a
   landing fix round, S119) it sees only that round's uncommitted edits
   (adj 438).
@@ -4101,7 +4130,8 @@ report name and, when it had denials, `denied N:` and the first three, the
 checks with their log names, the findings with their text and, for a paused
 run, `latest_report` (the pending role and round's newest report when it has
 one, else the last report of the run) under a `-- NAME --` rule, followed by
-the `next:` line again so a long report does not scroll the command away. With a NAME it
+the `next:` line again so a long report does not scroll the command away. The command
+prints in backticks, as ``next: `COMMAND` `` (adj 704, S689). With a NAME it
 prints that one report or check log, and an unknown name exits 1 with the
 names the run has. Both forms take `--json` (the `run.show` reply, or
 `{name,text}`). `ork status` is unchanged.
@@ -4481,7 +4511,8 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   reads `MM-DD HH:MM`; a zero time prints nothing. AGE is `45s`, `4m`, `2h10m`
   or `1d03h`. The wait prints its first line on the row, as `(wait: LINE)`, each
   later line on its own line with a six-space indent, and the `; next: ` suffix
-  the daemon adds as `    next: COMMAND`; terminal controls are removed. A run
+  the daemon adds with the command in backticks, as ``    next: `COMMAND` ``
+  (adj 704, S689); terminal controls are removed. A run
   with a `wave` prints `    wave: ID` after the question lines and the `next:`
   line (S553, adj `ui.status-wave-line-order`). After the
   engine rows, `  finding RUN N later: TITLE` followed by ``    file it: `ork file
