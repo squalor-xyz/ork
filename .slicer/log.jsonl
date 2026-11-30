@@ -8286,3 +8286,27 @@
 {"when": "2026-11-30T01:49:12Z", "item": "S702", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S702):", "by": "Jon Robbins"}
 {"when": "2026-11-30T01:49:12Z", "item": "S702", "action": "note", "from": "", "to": "", "note": "The reviewer's Base overlays section now opens with a slice-", "by": "Jon Robbins"}
 {"when": "2026-11-30T01:49:12Z", "item": "S702", "action": "status", "from": "started", "to": "done", "note": "The reviewer's Base overlays section now opens with a slice-change note (after the older-binary note when that applies) whenever the slice's changed paths include internal/engine/baseoverlay.go, independent of behind; other files and a changed baseoverlay_test.go alone get none; full suite, vet, gofmt, slicer check green.", "by": "Jon Robbins"}
+{"when": "2026-11-30T01:33:17Z", "item": "S710", "action": "add", "from": "", "to": "open", "note": "let the landing test harness (`newLandEnv`) have a helper that puts the run at a rounds pause, since each rounds-pause test has to build the record by hand"}
+{"when": "2026-11-30T01:33:18Z", "item": "S710", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T01:36:30Z", "item": "S696", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T01:36:30Z", "item": "S696", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-30T01:36:30Z", "item": "S696", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T01:36:30Z", "item": "S696", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-30T01:36:31Z", "item": "S696", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T01:36:31Z", "item": "S697", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T01:36:31Z", "item": "S697", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-30T01:36:31Z", "item": "S697", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T01:36:31Z", "item": "S697", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-30T01:36:32Z", "item": "S697", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T01:36:32Z", "item": "S699", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T01:36:32Z", "item": "S699", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-30T01:36:32Z", "item": "S699", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T01:36:32Z", "item": "S699", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-30T01:36:32Z", "item": "S699", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T01:36:33Z", "item": "S705", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T01:36:33Z", "item": "S705", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-30T01:36:33Z", "item": "S705", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T01:36:33Z", "item": "S705", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-30T01:36:33Z", "item": "S705", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T01:37:30Z", "item": "S711", "action": "add", "from": "", "to": "open", "note": "Allow cp from the worktree into the role temp dir, as the brief's probe recipe says"}
+{"when": "2026-11-30T01:37:31Z", "item": "S711", "action": "promote", "from": "", "to": "", "note": ""}
