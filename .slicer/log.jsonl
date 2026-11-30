@@ -8779,3 +8779,20 @@
 {"when": "2026-11-30T14:53:48Z", "item": "S761", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-11-30T15:04:31Z", "item": "S761", "action": "note", "from": "", "to": "", "note": "The go implementer preset and the built-in default allowlist", "by": "Jon Robbins"}
 {"when": "2026-11-30T15:04:31Z", "item": "S761", "action": "status", "from": "started", "to": "done", "note": "The go implementer preset and the built-in default allowlist now allow `go doc*` and `go -C * doc*` (pinned to the worktree at launch, so no go -C write form ending in doc matches); four tests, design.md and a changelog entry cover it, and the full suite is green.", "by": "Jon Robbins"}
+{"when": "2026-11-30T14:49:36Z", "item": "S762", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S759 (merged 2026-11-30 under Jon's standing delegation)"}
+{"when": "2026-11-30T14:49:37Z", "item": "S770", "action": "note", "from": "", "to": "", "note": "2026-11-30: merged S771 (resolve a relative -renders path in", "by": "Jon Robbins"}
+{"when": "2026-11-30T14:49:37Z", "item": "S771", "action": "retire", "from": "open", "to": "retired", "note": "merged into S770 (2026-11-30, same render-path stray-file problem)"}
+{"when": "2026-11-30T14:49:37Z", "item": "S770", "action": "note", "from": "", "to": "", "note": "2026-11-30: merged S772 (Make render Check lines write outsi", "by": "Jon Robbins"}
+{"when": "2026-11-30T14:49:38Z", "item": "S772", "action": "retire", "from": "open", "to": "retired", "note": "merged into S770 (2026-11-30, same render-path stray-file problem)"}
+{"when": "2026-11-30T14:52:19Z", "item": "config.check_command", "action": "config", "from": "", "to": "go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"", "note": ""}
+{"when": "2026-11-30T14:52:27Z", "item": "S759", "action": "note", "from": "", "to": "", "note": "2026-11-30: done by config, adj 782 (project.check-command-g", "by": "Jon Robbins"}
+{"when": "2026-11-30T14:52:27Z", "item": "S759", "action": "retire", "from": "open", "to": "retired", "note": "resolved by a config change (adj 782), no code slice needed"}
+{"when": "2026-11-30T14:52:33Z", "item": "S770", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T14:52:33Z", "item": "S770", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T14:52:33Z", "item": "S770", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-11-30T14:52:33Z", "item": "S770", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-11-30T14:52:34Z", "item": "S770", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T14:59:53Z", "item": "S773", "action": "add", "from": "", "to": "open", "note": "keep a flag table for gofmt (-w writes in place; -cpuprofile writes any path) so the Bash glob grant check can compare the residual-risk comment by itself"}
+{"when": "2026-11-30T14:59:53Z", "item": "S773", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T15:04:00Z", "item": "S774", "action": "add", "from": "", "to": "open", "note": "skip the UI pass or mark it informational when a slice's diff touches only *_test.go render helpers and docs and no view code"}
+{"when": "2026-11-30T15:04:01Z", "item": "S774", "action": "promote", "from": "", "to": "", "note": ""}

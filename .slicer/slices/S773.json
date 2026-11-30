@@ -1,0 +1,39 @@
+{
+  "id": "S773",
+  "title": "keep a flag table for gofmt (-w writes in place; -cpuprofile writes any path) so the Bash glob grant check can compare the residual-risk comment by itself",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261130-144923-65ecbb58, project ork, item S760:\n\nkeep a flag table for gofmt (-w writes in place; -cpuprofile writes any path) so the Bash glob grant check can compare the residual-risk comment by itself\n\nEvidence: the brief said \"no flag table for gofmt\", and I had to list the flags by hand with go doc cmd/gofmt"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
