@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-707 items · — 28 · done 496 · retired 183
+707 items · — 27 · done 497 · retired 183
 
 ## v1.3
 
@@ -451,7 +451,7 @@ v1.2
 | 394 | [S689](slices/S689.md) | Bare `next:` commands sit next to backticked hints in `ork status` and `ork show`. |  | 1 |  | discovered from S234 | — |
 | 395 | [S690](slices/S690.md) | Docs: the adj next step in design.md still shows bare commands |  | 1 |  | discovered from S234 | — |
 | 396 | [S691](slices/S691.md) | adj: flag a key-conflict at the point a record is decided, so it does not reach worktree lint runs as a deviation in every slice |  | - |  | discovered from S657 | — |
-| 397 | [S692](slices/S692.md) | tell the reviewer that a Grep over the whole worktree also searches .slicer/ and decisions/, and suggest a glob that leaves them out |  | - |  | discovered from S651 | — |
+| 397 | [S692](slices/S692.md) | tell the reviewer that a Grep over the whole worktree also searches .slicer/ and decisions/, and suggest a glob that leaves them out |  | - |  | discovered from S651 | done |
 | 398 | [S693](slices/S693.md) | Test that importers cut by the cap add no pointer or failing-importer sentence to the pass note |  | 1 |  | discovered from S659 | — |
 | 399 | [S694](slices/S694.md) | adj: make `adj decide` refuse a second decided record on a key, or have `adj lint` conflicts block at record time |  | - |  | duplicate of S691; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67)) · discovered from S651 | retired |
 | 400 | S695 | When an owner answer says main is fixed, merge main into the run's branch before re-running its checks | S | - |  |  | — |
