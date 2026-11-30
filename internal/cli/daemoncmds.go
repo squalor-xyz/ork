@@ -137,7 +137,7 @@ func (a *App) status(ctx context.Context, o *output, args []string) int {
 					fmt.Fprintf(o.stdout, "      %s\n", line)
 				}
 				if next != "" {
-					fmt.Fprintf(o.stdout, "    next: %s\n", next)
+					fmt.Fprintf(o.stdout, "    next: %s\n", hintCommand(next))
 				}
 				// The wave comes after the question, its options and the next:
 				// command, so they stay together (S553, ui.status-wave-line-order).

@@ -37214,10 +37214,39 @@
       "id": "S689",
       "title": "Bare `next:` commands sit next to backticked hints in `ork status` and `ork show`.",
       "short_title": "Bare `next:` commands sit next to backticked hints in `ork status` and `ork show`.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "8115ca08-e5da-42e5-8ae1-26f4d0415af6",
+          "kind": "",
+          "text": "**2026-11-30** — Human checks at approval (S689):\n- later: In the status-engine and show renders (go -C /home/jon/code/squalor-xyz/ork test ./internal/cli -run TestRenderCLIViews -renders RENDERS_DIR), every next: line shows its command in backticks, like the file it: hints on the same screen.",
+          "created_at": "2026-11-30T01:40:57Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "9b825ea9-f9b3-4c59-bf92-bea20a0771c5",
+          "kind": "",
+          "text": "**2026-11-30** — ork status and ork show print the next: command in backticks at all four sites (show.go x3, daemoncmds.go x1) through one hintCommand helper; ork wait, daemon text and JSON are unchanged; go test ./..., go vet, gofmt, slicer check are clean.",
+          "created_at": "2026-11-30T01:40:57Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -37235,7 +37264,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -37484,10 +37513,25 @@
       "id": "S696",
       "title": "when staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning",
       "short_title": "when staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "54857339-9733-4070-bc4a-7d52b5f908a1",
+          "kind": "",
+          "text": "**2026-11-30** — The gate brief's Out of scope files section now marks a listed file whose content equals the same path at the tip of the main checkout's branch with `(identical to BASE)`, keeps it listed, and leaves the line plain on any unreadable comparison; verified by three new tests, mutation checks, and the full suite.",
+          "created_at": "2026-11-30T02:01:26Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -37505,7 +37549,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
