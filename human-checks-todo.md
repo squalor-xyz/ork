@@ -455,3 +455,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S688 (run ork-20261130-003411-ec9c07e5, 2026-11-30)
 
 - [ ] Look at bell-muted-no-slicer-45x24 and bell-muted-no-slicer-42x24 from the render command. The muted no slicer and removed rows should still show their badge and the dim m before the rule, with the name cut short or gone, and no row should lose a letter of its badge at 45 columns.
+
+## S690 (run ork-20261130-003414-fb009562, 2026-11-30)
+
+- [ ] Read docs/design.md around lines 4248 and 4863. Both adj next steps should show run, then the backticked ork projects pin NAME --adj 1, then , or, then the backticked ork projects unpin NAME --adj, matching adjPinOrUnpin.
