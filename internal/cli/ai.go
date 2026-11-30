@@ -25,6 +25,14 @@ import (
 //go:embed ai_instructions.md
 var aiGuide string
 
+// aiFeedback is the shared tool feedback entry that ork ai feedback prints
+// (S722, *proposed*; adj 767, 768). It is the one definition for ork, slicer and
+// adj. TestAIFeedbackKeyRuleMatchesEngine and TestAIFeedbackLineMatchesRolePrompts
+// keep it to the key rule and the role prompts.
+//
+//go:embed ai_feedback.md
+var aiFeedback string
+
 // aiSkillFront is the YAML front matter of the skill, ahead of the guide.
 const aiSkillFront = "---\n" +
 	"name: ork\n" +
@@ -32,8 +40,8 @@ const aiSkillFront = "---\n" +
 	"answer run questions, and know which steps are the owner's alone.\n" +
 	"---\n\n"
 
-// aiUsage names the two subcommands in every usage error.
-const aiUsage = "usage: ork ai instructions | ork ai skill [--output PATH | --install] [--force]"
+// aiUsage names the three subcommands in every usage error.
+const aiUsage = "usage: ork ai instructions | ork ai feedback | ork ai skill [--output PATH | --install] [--force]"
 
 // aiSkillDirs are the folders, under the current directory, that --install
 // writes ork/SKILL.md into: Claude Code, Codex and Grok.
@@ -45,8 +53,9 @@ const codeFileExists = "file_exists"
 // aiSkill is the SKILL.md text: the front matter, then the guide.
 func aiSkill() string { return aiSkillFront + aiGuide }
 
-// ai is `ork ai instructions` and `ork ai skill [--output PATH | --install]
-// [--force]` (S233, *proposed*). Neither needs the daemon.
+// ai is `ork ai instructions`, `ork ai feedback` (S722, *proposed*) and `ork ai
+// skill [--output PATH | --install] [--force]` (S233, *proposed*). None needs
+// the daemon.
 func (a *App) ai(_ context.Context, o *output, args []string) int {
 	if len(args) == 0 || strings.HasPrefix(args[0], "-") {
 		return o.usage("ai needs a subcommand; %s", aiUsage)
@@ -64,6 +73,15 @@ func (a *App) ai(_ context.Context, o *output, args []string) int {
 			return o.usage("ai instructions takes no arguments, got %q; %s", pos[0], aiUsage)
 		}
 		return o.printText(aiGuide)
+	case "feedback":
+		pos, err := parse(flags, rest)
+		if err != nil {
+			return o.usage("ai feedback: %v", err)
+		}
+		if len(pos) > 0 {
+			return o.usage("ai feedback takes no arguments, got %q; %s", pos[0], aiUsage)
+		}
+		return o.printText(aiFeedback)
 	case "skill":
 		output := flags.String("output", "", "write the skill to this file")
 		install := flags.Bool("install", false, "write the skill under .claude, .agents and .grok")

@@ -70,7 +70,9 @@ ork (TUI)  ork status --json (CLI)
   a second time after the request was sent fails with `the daemon dropped the
   call again at SOCKET after it was sent a second time: ERROR`. When the time
   passes first the call fails with `the daemon did not answer at SOCKET within
-  TIME: ERROR`. Both name the socket and the last error. An error the daemon
+  TIME: ERROR`. Both name the socket and the last error. When the last error
+  is a refused or failed dial, the error text is cut to its cause (`connect:
+  connection refused`), so the socket is named once. An error the daemon
   sends is never retried, and a cancelled context ends the wait at once.
   A command that makes one request through `callRewriting` retries that
   request. A command that makes its own requests inside `withDaemon` retries
@@ -952,10 +954,13 @@ slice.
     `wait-lines` (several runs, one line each), `wait-stop` (the stage-end
     line, the timeout message and the nothing-active messages),
     `status-release-target` (`ork status` with runs that carry a release
-    target and planned wave, and one run that has none) and
+    target and planned wave, and one run that has none),
     `summary-release-target` (`ork status --summary` with `Next` rows that
-    carry a release target and wave, a target only, or neither) (adj 542,
-    adj 629). With no flag it writes nothing.
+    carry a release target and wave, a target only, or neither), `spec-draft`
+    (`ork spec draft` with a prompt for each section, with `--answer`
+    notices, and without a terminal) and `spec-draft-apply` (`ork spec draft
+    --apply`: applied, nothing to apply, a daemon refusal and the `--json`
+    usage error) (adj 542, adj 629; S743, adj 763). With no flag it writes nothing.
     Files contain the command output as printed; no width is imposed
     (adj 509). The commands write straight into `renders/`; ork's approval
     card lists every `.txt` file there. The UI brief and prompt tell the role
@@ -1788,6 +1793,13 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   and the next brief do not carry them, and nothing runs `slicer feedback` for
   them. A spec check has no run, so it keeps none (see **Spec check** below).
   The TUI does not show them; `ork show` does (see **In `ork show`** below).
+
+  *Proposed* (S722; adj 767 `feedback.entry-home`, adj 768
+  `feedback.entry-kinds`): `ork ai feedback` prints the one entry that ork,
+  slicer and adj share (fields, the three kinds, the key rule and this report
+  line), from text embedded in the binary and with no daemon. The other docs
+  and the other tools refer to that command and do not copy its text. The line
+  form above does not change.
 
   *Proposed* (S387, owner decisions of 2026-11-17: adj 410 `feedback.auto-file`,
   411 `feedback.safe-kinds`, 412 `feedback.target`, 413 `feedback.when`, 414
@@ -3246,7 +3258,10 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
 
   Under the same condition a reviewer may run `cp WORKTREE/PATH TMPDIR`, to
   copy a worktree file into its temp dir for a revert probe (S668, adj 726,
-  pinned glob `Bash(cp WORKTREE/* TMPDIR)`). The glob cannot refuse a `-t DIR`
+  pinned glob `Bash(cp WORKTREE/* TMPDIR)`). The brief names the exact
+  destination form (the temp dir path itself, no trailing slash, no
+  sub-directory, no file name) and allows several sources before it; the glob
+  admits several sources, as noted next (S714, adj 766). The glob cannot refuse a `-t DIR`
   flag, a second source or a `..` in the source; it also admits `-l` and `-s`
   after the first source, which put a hard or symbolic link to the worktree
   file under the temp dir. The code comment on `ReviewerTempCopies` names that

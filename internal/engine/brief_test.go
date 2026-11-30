@@ -803,6 +803,42 @@ func TestReviewerBriefSaysItMayCopyIntoItsTempDir(t *testing.T) {
 	}
 }
 
+// The brief names the exact destination form the grant admits (S714, adj 766):
+// the temp directory path itself, with several sources allowed before it.
+func TestReviewerBriefNamesTheExactCopyForm(t *testing.T) {
+	const formSentence = "The destination must be exactly the temp directory path printed under \"Your temp directory\", with no trailing slash, no sub-directory and no file name; more than one worktree file may come before it, for example `cp WORKTREE/PATH1 WORKTREE/PATH2 TMPDIR`."
+	for _, tc := range []struct {
+		name, vendor, role, tmp string
+		want                    bool
+	}{
+		{"cloud reviewer", "claude", RoleReviewer, "/state/t/r1/reviewer-1", true},
+		{"local reviewer", "claude-local", RoleReviewer, "/state/t/r1/reviewer-1", true},
+		{"reviewer without a process temp dir", "claude", RoleReviewer, "", false},
+		{"codex reviewer", "codex", RoleReviewer, "/state/t/r1/reviewer-1", false},
+		{"grok reviewer", "grok", RoleReviewer, "/state/t/r1/reviewer-1", false},
+		{"codex-local reviewer", "codex-local", RoleReviewer, "/state/t/r1/reviewer-1", false},
+		{"grok-local reviewer", "grok-local", RoleReviewer, "/state/t/r1/reviewer-1", false},
+		{"gate", "claude", RoleGate, "/state/t/r1/gate-1", false},
+		{"architect", "claude", RoleArchitect, "/state/t/r1/architect-1", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Vendor, in.Role, in.ReadOnly, in.TMPDir = tc.vendor, tc.role, true, tc.tmp
+			in.ProgressFile = "/state/runs/r1/tmp/progress-reviewer.md"
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Contains(got, formSentence) != tc.want {
+				t.Fatalf("copy form sentence present = %v, want %v", !tc.want, tc.want)
+			}
+			if tc.want && !strings.Contains(got, "with `cp WORKTREE/PATH TMPDIR`, then change the copy there") {
+				t.Fatal("the existing copy sentence is gone")
+			}
+		})
+	}
+}
+
 func TestLocalBriefHasTargetedReads(t *testing.T) {
 	for _, vendor := range []string{"claude-local", "codex-local", "grok-local", "claude", "codex", "grok"} {
 		for _, role := range []string{RoleImplementer, RoleReviewer, RoleGate, RoleArchitect, RoleSpecCheck, RoleUI} {
@@ -1895,8 +1931,8 @@ func TestUIPromptHasNoOverlayRecipe(t *testing.T) {
 }
 
 // The UI pass brief says that -renders alone writes five files and names the
-// -render-fixture flag with the seventeen fixtures it adds (S607, adj 542; S633,
-// adj 629; S673, adj 728).
+// -render-fixture flag with the nineteen fixtures it adds (S607, adj 542; S633,
+// adj 629; S673, adj 728; S743, adj 763).
 func TestUIPassBriefNamesRenderFixtures(t *testing.T) {
 	in := baseBrief()
 	in.RenderCLI, in.RenderTUI = true, true
@@ -1909,7 +1945,7 @@ func TestUIPassBriefNamesRenderFixtures(t *testing.T) {
 		"This writes status.txt, status-summary.txt, status-summary-long.txt, show.txt and help.txt into the renders directory",
 		"`-render-fixture NAME[,NAME...]`",
 		"writes only NAME.txt for each name",
-		"projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, status-release-target and summary-release-target",
+		"projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, status-release-target, summary-release-target, spec-draft and spec-draft-apply",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("UI brief lacks %q", want)

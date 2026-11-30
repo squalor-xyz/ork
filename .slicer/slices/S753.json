@@ -1,6 +1,6 @@
 {
-  "id": "S714",
-  "title": "allow cp from the worktree into the role temp dir, as the brief already says it may (S711/S712)",
+  "id": "S753",
+  "title": "Let the docs blank-line check skip pure insertions into a fenced command list",
   "lead": [],
   "depends_note": null,
   "findings_note": "",
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261130-013815-ae1fdf7c, project ork, item S697:\n\nallow cp from the worktree into the role temp dir, as the brief already says it may (S711/S712)\n\nEvidence: cp of mutationoverlay.go into the temp dir was denied, and I had to retype the 158-line file with Write to run the mutation probe"
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261130-064451-997155f8, project ork, item S722:\n\nLet the docs blank-line check skip pure insertions into a fenced command list\n\nEvidence: TestDocsInsertionsKeepParagraphsApart failed with \"docs/guide.md:1347-1347: inserted lines touch unchanged line 1346\" on one new line inside the `ork ai` command block"
     },
     {
       "heading": "Files",

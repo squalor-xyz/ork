@@ -444,6 +444,41 @@ func TestNoStartFunctionExitsOne(t *testing.T) {
 	}
 }
 
+func TestDaemonThatNeverAnswersNamesTheSocketOnce(t *testing.T) {
+	w := newWorld(t, stubSource{})
+	w.app.Start = func(context.Context) error { return nil } // starts nothing
+	w.app.StartWait = 100 * time.Millisecond
+	code, _, stderr := run(t, w.app, "status")
+	if code != 1 || !strings.Contains(stderr, "did not answer at "+w.paths.Socket+" within") {
+		t.Fatalf("exit %d: %q", code, stderr)
+	}
+	if n := strings.Count(stderr, w.paths.Socket); n != 1 {
+		t.Fatalf("socket named %d times, want once: %q", n, stderr)
+	}
+	if strings.Contains(stderr, "dial unix") {
+		t.Fatalf("stderr has the dial text: %q", stderr)
+	}
+	line := strings.TrimSpace(stderr)
+	if !strings.HasSuffix(line, "connect: no such file or directory") && !strings.HasSuffix(line, "connect: connection refused") {
+		t.Fatalf("stderr does not end with the cause: %q", stderr)
+	}
+}
+
+func TestNoStartFunctionNamesTheSocketOnce(t *testing.T) {
+	w := newWorld(t, stubSource{})
+	w.app.Start = nil
+	code, _, stderr := run(t, w.app, "status")
+	if code != 1 || !strings.Contains(stderr, "no daemon answers at "+w.paths.Socket) {
+		t.Fatalf("exit %d: %q", code, stderr)
+	}
+	if n := strings.Count(stderr, w.paths.Socket); n != 1 {
+		t.Fatalf("socket named %d times, want once: %q", n, stderr)
+	}
+	if strings.Contains(stderr, "dial unix") {
+		t.Fatalf("stderr has the dial text: %q", stderr)
+	}
+}
+
 // ---- status ----
 
 func TestStatusFromTheDaemonsSourceSnapshot(t *testing.T) {

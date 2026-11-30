@@ -51,10 +51,10 @@ relay row is slicer's, and the commands refuse it. A wave id starts with wave-.
   vendor row the role was on; ork retry RUN --restart-chain restarts the role's
   vendor chain at its first row, skipping a vendor still out. ork retry RUN
   --merge-main fast-forwards the run's branch to main first (a paused run with
-  no commit of its own) and keeps its uncommitted work. At a rounds pause the
-  checks then run before the next implementer round; at another pause the step
-  the pause names runs as usual. Git refusing the merge refuses the retry and
-  changes nothing.
+  no commit of its own) and keeps its uncommitted work. It takes no TEXT at a
+  rounds pause: the checks then run before the next implementer round, and the
+  note goes with a later retry. At another pause the step the pause names runs
+  as usual. Git refusing the merge refuses the retry and changes nothing.
 - ork fix RUN TEXT: send a fix note to a run at its approval card. It returns
   when the run rests again.
 - ork stop RUN: stop a run. ork dismiss RUN: clear a stopped run from Needs you.
@@ -77,6 +77,12 @@ green check lands by itself, unless the project turned auto-land off, so
 approve is rare. Ask the owner in an interactive question. Relay the owner
 pick from an interactive question only. Do not guess an answer or pipe stock
 answers.
+
+## Tool feedback
+
+One entry format is shared by ork, slicer and adj.
+
+- ork ai feedback: print it (fields, kinds, key rule, report line).
 
 ## Watch without polling
 
