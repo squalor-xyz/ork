@@ -1107,6 +1107,12 @@ slice.
   paths under it; `.slicer/` is exempt. An empty Files paths list or a failed
   read adds no section. The gate decides whether each file is needed; this
   warning alone does not fail the gate (`engine.files-scope`, adj 119).
+
+  *Proposed* (S696): a listed path whose content equals the same path at the
+  tip of the main checkout's branch is marked `(identical to BASE)`, with BASE
+  that branch's name. It stays listed, and an unreadable comparison leaves it
+  plain.
+
   *Proposed:* the check reads `git status`, so after the slice commit (a
   landing fix round, S119) it sees only that round's uncommitted edits
   (adj 438).
