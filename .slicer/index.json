@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 777,
+  "next_id": 778,
   "preamble": "",
   "passes": [
     {
@@ -41258,6 +41258,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-00fd7900",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S777",
+      "title": "Shorten the wait for a daemon rebuild, or let held roles run on while it builds",
+      "short_title": "Shorten the wait for a daemon rebuild, or let held roles run on while it builds",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ccb736cc",
         "pass": "v1.2",
         "group": "",
         "reason": "",
