@@ -5,6 +5,7 @@ package engine
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -1284,6 +1285,106 @@ func TestLandRedRecheckBriefHasTheFailureExcerpt(t *testing.T) {
 	}
 	if !strings.Contains(brief, "failed in both runs") || !strings.Contains(brief, "checks red after merging main") {
 		t.Errorf("brief:\n%.2000s", brief)
+	}
+}
+
+// S778: the Landing blocked brief of a red project check names the files the
+// slice changes and says what to do with a failure outside them.
+
+func TestLandBlockedBriefNamesTheFilesTheSliceChanges(t *testing.T) {
+	env := newLandEnv(t)
+	env.moveBase("base.txt", "from main\n")
+	red := "--- FAIL: TestFriction (0.01s)\n    friction_test.go:9: boom\n"
+	env.setCheckOutputs(CheckOutput{Output: red}, CheckOutput{Output: red}, CheckOutput{OK: true, Output: "ok\n"})
+	var brief string
+	env.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleImplementer && strings.Contains(req.Brief, "## Landing blocked") {
+			brief = req.Brief
+		}
+		return Result{}, nil
+	}
+	env.approve()
+	rec := requireState(t, env.e, runrec.StateAwaitingApproval)
+	b, err := os.ReadFile(filepath.Join(env.store.RunDir(rec.ID), "land-1.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, text := range map[string]string{"brief": brief, "land-1.md": string(b)} {
+		for _, want := range []string{
+			"The slice changes ",
+			" (git diff against the merge base): ",
+			"`feature.txt`",
+			"A failing test in a package none of these files reach, directly or by import, is outside the diff.",
+			"If such a test passes when you run it alone, change nothing for it and say in your report what you saw.",
+			"--- FAIL: TestFriction (0.01s)",
+			"friction_test.go:9: boom",
+		} {
+			if !strings.Contains(text, want) {
+				t.Errorf("%s lacks %q:\n%.2000s", name, want, text)
+			}
+		}
+	}
+	if !strings.Contains(brief, "failed in both runs") {
+		t.Errorf("the brief lost the failed-in-both-runs text:\n%.4000s", brief[strings.Index(brief, "## Landing blocked"):])
+	}
+	if note := strings.Index(brief, "The slice changes"); note < 0 || note > strings.Index(brief, "--- FAIL: TestFriction") {
+		t.Errorf("the files note does not come before the check output")
+	}
+}
+
+func TestLandBlockedSlicesChecksBriefHasNoFilesNote(t *testing.T) {
+	env := newLandEnv(t)
+	env.moveBase("base.txt", "from main\n")
+	writeFile(t, filepath.Join(env.fakes, "show.json"), `{"id":"S04","title":"Engine","status":"started","slice":{"id":"S04","title":"Engine","size":"M","sections":[`+
+		`{"heading":"Why","body":"Because."},{"heading":"Check","body":"- `+"`false`"+`"},`+
+		`{"heading":"Git","body":"One commit: \"`+gitTitle+`\"."}]}}`)
+	env.setCheckOutputs(CheckOutput{OK: true, Output: "ok\n"})
+	var brief string
+	env.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleImplementer && strings.Contains(req.Brief, "## Landing blocked") {
+			brief = req.Brief
+		}
+		return Result{}, nil
+	}
+	env.approve()
+	rec := env.e.Snapshot()
+	if !strings.Contains(brief, "slice checks red after merging main") {
+		t.Fatalf("state %q: no slice-checks landing brief:\n%.2000s", rec.State, brief)
+	}
+	for _, not := range []string{"The slice changes", "feature.txt", "outside the diff"} {
+		if strings.Contains(brief, not) {
+			t.Errorf("the slice-checks brief holds %q:\n%.2000s", not, brief)
+		}
+	}
+}
+
+func TestChangedFilesNote(t *testing.T) {
+	if got := changedFilesNote(nil); got != "" {
+		t.Errorf("no paths: %q, want an empty string", got)
+	}
+	three := changedFilesNote([]string{"a.go", "b/c.go", "d.md"})
+	for _, want := range []string{"The slice changes 3 files", "`a.go`, `b/c.go`, `d.md`"} {
+		if !strings.Contains(three, want) {
+			t.Errorf("3 paths lack %q: %s", want, three)
+		}
+	}
+	if strings.Contains(three, "and ") && strings.Contains(three, " more") {
+		t.Errorf("3 paths name a rest: %s", three)
+	}
+	var paths []string
+	for i := 1; i <= 35; i++ {
+		paths = append(paths, fmt.Sprintf("f%02d.go", i))
+	}
+	got := changedFilesNote(paths)
+	var named []string
+	for _, p := range paths[:30] {
+		named = append(named, "`"+p+"`")
+	}
+	if want := "The slice changes 35 files (git diff against the merge base): " + strings.Join(named, ", ") + ", and 5 more."; !strings.Contains(got, want) {
+		t.Errorf("35 paths: want %q in\n%s", want, got)
+	}
+	if strings.Contains(got, "f31.go") {
+		t.Errorf("35 paths name a 31st file: %s", got)
 	}
 }
 
