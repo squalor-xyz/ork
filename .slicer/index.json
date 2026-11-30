@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 713,
+  "next_id": 714,
   "preamble": "",
   "passes": [
     {
@@ -38142,6 +38142,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S713",
+      "title": "Help does not say that `--merge-main` takes no TEXT at a rounds pause",
+      "short_title": "Help does not say that `--merge-main` takes no TEXT at a rounds pause",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S695",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261130-005643-8d40d0dc-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
