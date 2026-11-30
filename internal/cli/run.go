@@ -5,6 +5,7 @@ package cli
 import (
 	"bufio"
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -69,13 +70,26 @@ func (a *App) callRewriting(ctx context.Context, o *output, prefix string, rewri
 		}
 		return finish()
 	}
-	return a.withDaemon(ctx, o, func(c *daemon.Client) int {
-		if err := c.Call(ctx, method, params, result); err != nil {
-			return fail(err)
-		}
-		return finish()
+	// A call that gets EOF is run again on the restarted daemon (S734,
+	// *proposed*). callErr is the error of the last call, so that an error of
+	// the connect or the build check is not printed with the call's prefix.
+	var callErr error
+	err := a.callDaemon(ctx, o, func(c *daemon.Client) error {
+		callErr = c.Call(ctx, method, params, result)
+		return callErr
 	})
+	var gone *unavailable
+	switch {
+	case err == nil:
+		return finish()
+	case errors.As(err, &gone):
+		return o.fail(ExitFailure, codeDaemon, err.Error())
+	case callErr != nil && errors.Is(err, callErr):
+		return fail(err)
+	}
+	return o.failErr(err)
 }
+
 func (a *App) runSlice(ctx context.Context, o *output, args []string) int {
 	fs := flag.NewFlagSet("run", flag.ContinueOnError)
 	yes := fs.Bool("yes", false, "confirm the plan")
