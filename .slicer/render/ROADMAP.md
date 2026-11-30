@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-778 items · — 29 · done 547 · retired 202
+778 items · — 28 · done 548 · retired 202
 
 ## v1.3
 
@@ -513,7 +513,7 @@ v1.2
 | 456 | [S751](slices/S751.md) | Let implementers run slicer changelog add with backticks in the text, or say how to quote it | S | - |  |  | done |
 | 457 | [S752](slices/S752.md) | When the brief lists CLI render fixtures, name the new fixtures of the slice under review so the UI role does not have to read the diff to pick them |  | - |  | merged into S737 (2026-11-30, same problem) · discovered from S743 | retired |
 | 458 | [S753](slices/S753.md) | Let the docs blank-line check skip pure insertions into a fenced command list |  | - |  | discovered from S722 | — |
-| 459 | [S754](slices/S754.md) | allow go -C WORKTREE run ./cmd/ork for a Check line the slice lists, or drop such lines from the reviewer Check list |  | - |  | discovered from S722 | — |
+| 459 | [S754](slices/S754.md) | allow go -C WORKTREE run ./cmd/ork for a Check line the slice lists, or drop such lines from the reviewer Check list |  | - |  | discovered from S722 | done |
 | 460 | [S755](slices/S755.md) | in the gate prompt, say that a gate whose only test runs are base-overlay runs must use Tests: relied on ork round results and not a Tests line with failures |  | - |  | merged into S740 (2026-11-30, same problem) · discovered from S691 | retired |
 | 461 | [S756](slices/S756.md) | Make the typed answers in the `spec-draft` render visible |  | 1 |  | discovered from S743 | done |
 | 462 | [S757](slices/S757.md) | Before sending a fix round for a failing test, rerun that test and show whether it also failed on the previous round's identical output; a repeated byte-identical failure with unchanged code should not count as a new fix round |  | - |  | merged into S746 (2026-11-30, same problem) · discovered from S741 | retired |

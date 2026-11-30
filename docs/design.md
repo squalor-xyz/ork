@@ -2273,6 +2273,19 @@ The brief and the gate and spec-draft prompts tell the roles to write one
 joins names (S571); the classifier text above describes what runs, not what
 ork writes.
 
+*Decided (S754, adj 790, `launch.check-line-go-run`, brief-marks):* no
+allowlist gains a `go run` entry. The implementer's Done-when marks a Check
+entry that only ork runs, such as `go -C DIR run ./cmd/ork ai feedback`, with
+"Ork runs this line after the round; do not run it". ork judges the entry after
+it replaces `DIR` by the worktree: the allowlist is set, the entry has a
+command, no command is implementer-runnable and every command is run by ork.
+Any other entry, such as a `go -C DIR test` line, an orchestrator-run line or a
+mixed entry, keeps "Run or report blocked". The reviewer brief tells the
+reviewer to run only the "Implementer-runnable Check commands" that its allowed
+forms permit and to leave "Check commands ork runs" and "Orchestrator-run
+Check commands" to ork's rows; a denial of such a line is not a finding. The
+gate prompt already says this.
+
 *Proposed (S718):* the spec-draft prompt also tells the role to write each
 **Check** entry in the shape the Check lint accepts: one plain-prose acceptance
 line, one runnable command in backticks per entry, worktree-relative paths and

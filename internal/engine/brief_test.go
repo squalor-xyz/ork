@@ -1478,6 +1478,93 @@ func TestImplementerBriefQuotesARunPatternWithAPipe(t *testing.T) {
 	}
 }
 
+// implementerBriefWithCheck builds the implementer brief for one Check body, with
+// the allowlist a real run uses (S754).
+func implementerBriefWithCheck(t *testing.T, body string) string {
+	t.Helper()
+	in := baseBrief()
+	in.Allow = PinGitC(DefaultImplementerAllowlist(""), in.Worktree)
+	raw, _ := json.Marshal(map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": body}}}})
+	in.SliceJSON = string(raw)
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return got
+}
+
+func TestImplementerBriefLabelsAnOrkRunCheckLineNotToRun(t *testing.T) {
+	const entry = "`go -C DIR run ./cmd/ork ai feedback` prints the text."
+	got := implementerBriefWithCheck(t, "- "+entry)
+	if want := "Ork runs this line after the round; do not run it: " + entry; !strings.Contains(got, want) {
+		t.Errorf("Done-when lacks %q", want)
+	}
+	if strings.Contains(got, "Run or report blocked: "+entry) {
+		t.Error("Done-when still tells the implementer to run an ork-run line")
+	}
+}
+
+func TestImplementerBriefStillRunsDIRCheckLines(t *testing.T) {
+	const entry = "`go -C DIR test -run TestX ./internal/cli` passes."
+	got := implementerBriefWithCheck(t, "- "+entry)
+	if want := "Run or report blocked: " + entry; !strings.Contains(got, want) {
+		t.Errorf("Done-when lacks %q", want)
+	}
+	if strings.Contains(got, "Ork runs this line after the round") {
+		t.Error("a focused test line was relabeled")
+	}
+}
+
+func TestImplementerBriefKeepsRunOrReportBlockedForOrchestratorLines(t *testing.T) {
+	const entry = "`go test ./... | tee out` passes."
+	got := implementerBriefWithCheck(t, "- "+entry)
+	if want := "Run or report blocked: " + entry; !strings.Contains(got, want) {
+		t.Errorf("Done-when lacks %q", want)
+	}
+	if strings.Contains(got, "Ork runs this line after the round") {
+		t.Error("an orchestrator-run line was labeled as run by ork")
+	}
+}
+
+func TestImplementerBriefKeepsRunOrReportBlockedForAMixedEntry(t *testing.T) {
+	const entry = "`go -C DIR run ./cmd/ork ai feedback` and `go -C DIR test ./internal/cli` pass."
+	got := implementerBriefWithCheck(t, "- "+entry)
+	if want := "Run or report blocked: " + entry; !strings.Contains(got, want) {
+		t.Errorf("Done-when lacks %q", want)
+	}
+	if strings.Contains(got, "Ork runs this line after the round") {
+		t.Error("a mixed entry was labeled as run by ork")
+	}
+}
+
+func TestReviewerBriefTellsItNotToRunOrkRunChecks(t *testing.T) {
+	const lead = "Run only the commands under \"Implementer-runnable Check commands\" that your allowed forms permit."
+	for _, vendor := range []string{"claude", "claude-local", "codex"} {
+		in := baseBrief()
+		in.Role = RoleReviewer
+		in.Vendor = vendor
+		got, err := BuildBrief(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, want := range []string{lead, "\"Check commands ork runs\" or \"Orchestrator-run Check commands\"", "name them from ork's rows", "A denial of such a line is not a finding."} {
+			if !strings.Contains(got, want) {
+				t.Errorf("%s reviewer brief lacks %q", vendor, want)
+			}
+		}
+	}
+	in := baseBrief()
+	in.Role = RoleGate
+	in.Vendor = "claude"
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(got, lead) {
+		t.Error("gate brief has the reviewer item")
+	}
+}
+
 func TestReviewerBriefListsCheckCommandsWithAQuotedRunPattern(t *testing.T) {
 	h := newHarness(t, func(o *harnessOpts) {
 		o.routesFor = func(p, w string) []clitest.Route {
@@ -2481,7 +2568,7 @@ func TestGrokWriteDoneWhenNamesTheDontAskLimits(t *testing.T) {
 
 func TestClaudeAndCodexReadOnlyDoneWhen(t *testing.T) {
 	wantByRole := map[string]string{
-		RoleReviewer:  "- [ ] You may only read the tree; no git or tracking writes. Give the whole report as your final message when the report path is read-only.\n- [ ] Each [fix] has file:line and a reproduction or a test; each [later] has proposed Importance, Urgency and Effort scores (1 to 3). Apply owner answers and keep findings within the slice.\n- [ ] A tracking step denied to the implementer is a Deviation for the orchestrator, never a [fix]: one untagged line under section (C), not a finding or a reason to start a fix round.\n- [ ] Complete sections (A)-(D), marking findings CONFIRMED or PLAUSIBLE; end with the exact unnumbered heading ## Owner needed and questions or none. In gate mode use the gate's first line and one evidence line per criterion; put denied tracking in a Deviation for the orchestrator evidence line.\n- [ ] Report blocked checks with the verbatim command and denial text, apart from test counts; never claim an unrun check passed.\n",
+		RoleReviewer:  "- [ ] You may only read the tree; no git or tracking writes. Give the whole report as your final message when the report path is read-only.\n- [ ] Each [fix] has file:line and a reproduction or a test; each [later] has proposed Importance, Urgency and Effort scores (1 to 3). Apply owner answers and keep findings within the slice.\n- [ ] A tracking step denied to the implementer is a Deviation for the orchestrator, never a [fix]: one untagged line under section (C), not a finding or a reason to start a fix round.\n- [ ] Run only the commands under \"Implementer-runnable Check commands\" that your allowed forms permit. Do not issue the commands under \"Check commands ork runs\" or \"Orchestrator-run Check commands\": name them from ork's rows. A denial of such a line is not a finding.\n- [ ] Complete sections (A)-(D), marking findings CONFIRMED or PLAUSIBLE; end with the exact unnumbered heading ## Owner needed and questions or none. In gate mode use the gate's first line and one evidence line per criterion; put denied tracking in a Deviation for the orchestrator evidence line.\n- [ ] Report blocked checks with the verbatim command and denial text, apart from test counts; never claim an unrun check passed.\n",
 		RoleGate:      "- [ ] You may only read the tree; no git or tracking writes. Give the whole report as your final message when the report path is read-only.\n- [ ] Each [fix] has file:line and a reproduction or a test; each [later] has proposed Importance, Urgency and Effort scores (1 to 3). Apply owner answers and keep findings within the slice.\n- [ ] Report first line exactly VERDICT: PASS or VERDICT: FAIL, with nothing else on that line; one evidence line per criterion. PASS requires resolved earlier blockers with proving tests, no [fix], no blocker owner finding, tests green, and docs match the code; otherwise FAIL.\n- [ ] For a tracking step denied to the implementer, add one Deviation for the orchestrator evidence line beside the criterion lines, never a [fix]; it is not a finding and starts no fix round.\n- [ ] Include the exact standalone line Tests: N passed, M failed with integer counts of tests actually run and nothing after the counts, or Tests: relied on ork round results when you ran no tests and relied on ork's round check; either Tests form may start with a list marker. End with the exact unnumbered heading ## Owner needed and questions or none.\n- [ ] Report blocked checks with the verbatim command and denial text, apart from test counts; never claim an unrun check passed.\n",
 		RoleArchitect: "- [ ] You may only read the tree; no git or tracking writes. Give the whole report as your final message when the report path is read-only.\n- [ ] Support placement, ownership, rollback, test-shape and direction findings with file:line and CONFIRMED or PLAUSIBLE; separate change-now from later. On second check, mark every earlier finding CONFIRMED-FIXED, PARTIAL or NOT-FIXED with evidence.\n- [ ] End the review with blockers or no blockers, then the exact unnumbered heading ## Owner needed with questions or none; in gate mode use its first line and evidence per criterion.\n- [ ] Name blocked checks and their verbatim command and denial text; do not claim unrun checks.\n",
 		RoleUI:        "- [ ] You may only read the tree; no git or tracking writes. Give the whole report as your final message when the report path is read-only.\n- [ ] Complete sections (A)-(D): findings name the view, size, visible defect, file:line, concrete edit and CONFIRMED or PLAUSIBLE. Produce the required renders or explain each blocked view; list the files produced.\n- [ ] End with the exact unnumbered heading ## Owner needed and questions or none; give no verdict. Each [later] has proposed Importance, Urgency and Effort scores (1 to 3).\n- [ ] Name checks or views you could not run or see, with the verbatim command and denial text when blocked.\n",
@@ -2508,7 +2595,7 @@ func TestClaudeAndCodexReadOnlyDoneWhen(t *testing.T) {
 			}
 			want := wantByRole[role]
 			if vendor == "claude" && role == RoleReviewer {
-				want = strings.Replace(want, "- [ ] Complete sections", "- [ ] Your permission allowlist comes from the ork build that started this run, so a permission this slice adds or changes is not in effect for you. If a command is denied, do not retry it another way: report the verbatim command and denial text as one untagged line under section (C) for the orchestrator to run; it is not a [fix] and does not start a fix round.\n- [ ] Complete sections", 1)
+				want = strings.Replace(want, "- [ ] Run only the commands", "- [ ] Your permission allowlist comes from the ork build that started this run, so a permission this slice adds or changes is not in effect for you. If a command is denied, do not retry it another way: report the verbatim command and denial text as one untagged line under section (C) for the orchestrator to run; it is not a [fix] and does not start a fix round.\n- [ ] Run only the commands", 1)
 			}
 			if role == RoleReviewer || role == RoleGate {
 				want = strings.Replace(want, "\n", "\n- [ ] Socket-bound tests may fail in sandbox; report them as sandbox-limited, not as findings. ork's round check is the evidence: its result and captured log, with the failing lines, are in the Ork round check result section; you need not run go test ./....\n", 1)
