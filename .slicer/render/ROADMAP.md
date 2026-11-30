@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-776 items · — 41 · done 542 · retired 193
+776 items · — 32 · done 542 · retired 202
 
 ## v1.3
 
@@ -495,28 +495,28 @@ v1.2
 | 438 | [S733](slices/S733.md) | Answer an owner finding from the CLI | S | - |  |  | done |
 | 439 | [S734](slices/S734.md) | Retry a CLI call that gets EOF while the daemon restarts after a rebuild | S | - |  |  | done |
 | 440 | [S735](slices/S735.md) | when a spec step says to mark a doc change proposed until an adj key is decided, and adj check says that key is already decided, flag the step before the run starts |  | - |  | discovered from S720 | — |
-| 441 | [S736](slices/S736.md) | adj: let a worktree read adj records decided on main after the branch was cut, so cited records can be checked |  | - |  | discovered from S729 | — |
+| 441 | [S736](slices/S736.md) | adj: let a worktree read adj records decided on main after the branch was cut, so cited records can be checked |  | - |  | duplicate of S684, which landed 2026-11-30 (adj 777) · discovered from S729 | retired |
 | 442 | [S737](slices/S737.md) | The brief maps changed files to CLI fixtures, but no fixture exercises the changed path (a daemon restart), so the renders cannot show the new lines; flag when the mapped fixtures do not cover the diff's new output strings |  | - |  | discovered from S734 | — |
 | 443 | [S738](slices/S738.md) | when a decided adj record is cited next to the word proposed in the diff, flag it before review |  | - |  | discovered from S733 | — |
-| 444 | [S739](slices/S739.md) | flag a doc line marked proposed that cites an adj record already decided |  | - |  | discovered from S733 | — |
+| 444 | [S739](slices/S739.md) | flag a doc line marked proposed that cites an adj record already decided |  | - |  | merged into S738 (2026-11-30, same problem) · discovered from S733 | retired |
 | 445 | [S740](slices/S740.md) | let the gate report a base-overlay-only run without a forced zero Tests line, or accept Intended red alone |  | - |  | discovered from S729 | — |
 | 446 | [S741](slices/S741.md) | Name the section on each `Problem:` line in `ork spec draft --apply` output |  | 1 |  | discovered from S729 | done |
 | 447 | [S742](slices/S742.md) | Shorten the give-up line when the last error already names the socket. |  | 1 |  | discovered from S734 | done |
 | 448 | [S743](slices/S743.md) | add a CLI render fixture for ork spec draft (interactive and --apply) so the UI pass can render specdraft.go output instead of tracing it |  | - |  | discovered from S729 | done |
-| 449 | [S744](slices/S744.md) | before review, flag a diff line that marks a change proposed while citing an adj record that adj check reports decided |  | - |  | discovered from S731 | — |
+| 449 | [S744](slices/S744.md) | before review, flag a diff line that marks a change proposed while citing an adj record that adj check reports decided |  | - |  | merged into S738 (2026-11-30, same problem) · discovered from S731 | retired |
 | 450 | [S745](slices/S745.md) | say in the Done-when list that a -run pattern joined with a pipe is denied, so the reviewer runs one test per command from the start |  | - |  | discovered from S730 | — |
 | 451 | [S746](slices/S746.md) | When a round check fails in a test the diff does not reach, rerun the failed test (and the package once) before it sends the failure to the implementer as a fix round |  | - |  | discovered from S721 | — |
 | 452 | [S747](slices/S747.md) | TestSubscriberGetsANoticeOnlyWhenAPartChanges still flakes after S698 and S705 | S | - |  |  | done |
-| 453 | [S748](slices/S748.md) | Rerun a failing check once before a fix round, and say in the brief whether the failure output is new or the earlier one resent |  | - |  | discovered from S721 | — |
-| 454 | [S749](slices/S749.md) | when no CLI fixture covers a changed output line, the brief should say so instead of listing unrelated fixtures for the changed file |  | - |  | discovered from S742 | — |
-| 455 | [S750](slices/S750.md) | When the check fails in a package the diff does not touch, show whether the same test passes on main so a flake is not sent back to the implementer as a fix round |  | - |  | discovered from S741 | — |
+| 453 | [S748](slices/S748.md) | Rerun a failing check once before a fix round, and say in the brief whether the failure output is new or the earlier one resent |  | - |  | merged into S746 (2026-11-30, same problem) · discovered from S721 | retired |
+| 454 | [S749](slices/S749.md) | when no CLI fixture covers a changed output line, the brief should say so instead of listing unrelated fixtures for the changed file |  | - |  | merged into S737 (2026-11-30, same problem) · discovered from S742 | retired |
+| 455 | [S750](slices/S750.md) | When the check fails in a package the diff does not touch, show whether the same test passes on main so a flake is not sent back to the implementer as a fix round |  | - |  | merged into S746 (2026-11-30, same problem) · discovered from S741 | retired |
 | 456 | [S751](slices/S751.md) | Let implementers run slicer changelog add with backticks in the text, or say how to quote it | S | - |  |  | done |
-| 457 | [S752](slices/S752.md) | When the brief lists CLI render fixtures, name the new fixtures of the slice under review so the UI role does not have to read the diff to pick them |  | - |  | discovered from S743 | — |
+| 457 | [S752](slices/S752.md) | When the brief lists CLI render fixtures, name the new fixtures of the slice under review so the UI role does not have to read the diff to pick them |  | - |  | merged into S737 (2026-11-30, same problem) · discovered from S743 | retired |
 | 458 | [S753](slices/S753.md) | Let the docs blank-line check skip pure insertions into a fenced command list |  | - |  | discovered from S722 | — |
 | 459 | [S754](slices/S754.md) | allow go -C WORKTREE run ./cmd/ork for a Check line the slice lists, or drop such lines from the reviewer Check list |  | - |  | discovered from S722 | — |
-| 460 | [S755](slices/S755.md) | in the gate prompt, say that a gate whose only test runs are base-overlay runs must use Tests: relied on ork round results and not a Tests line with failures |  | - |  | discovered from S691 | — |
+| 460 | [S755](slices/S755.md) | in the gate prompt, say that a gate whose only test runs are base-overlay runs must use Tests: relied on ork round results and not a Tests line with failures |  | - |  | merged into S740 (2026-11-30, same problem) · discovered from S691 | retired |
 | 461 | [S756](slices/S756.md) | Make the typed answers in the `spec-draft` render visible |  | 1 |  | discovered from S743 | done |
-| 462 | [S757](slices/S757.md) | Before sending a fix round for a failing test, rerun that test and show whether it also failed on the previous round's identical output; a repeated byte-identical failure with unchanged code should not count as a new fix round |  | - |  | discovered from S741 | — |
+| 462 | [S757](slices/S757.md) | Before sending a fix round for a failing test, rerun that test and show whether it also failed on the previous round's identical output; a repeated byte-identical failure with unchanged code should not count as a new fix round |  | - |  | merged into S746 (2026-11-30, same problem) · discovered from S741 | retired |
 | 463 | [S758](slices/S758.md) | Flaky TestParallelRoundsKeepSeparateActivity under load | S | - |  |  | done |
 | 464 | [S759](slices/S759.md) | include gofmt -l . in the ork round check so formatting failures surface before review |  | - |  | resolved by a config change (adj 782), no code slice needed · discovered from S751 | retired |
 | 465 | [S760](slices/S760.md) | allow gofmt -d on worktree files for read-only roles |  | - |  | discovered from S751 | — |
@@ -535,7 +535,7 @@ v1.2
 | 478 | [S773](slices/S773.md) | keep a flag table for gofmt (-w writes in place; -cpuprofile writes any path) so the Bash glob grant check can compare the residual-risk comment by itself |  | - |  | discovered from S760 | — |
 | 479 | [S774](slices/S774.md) | skip the UI pass or mark it informational when a slice's diff touches only *_test.go render helpers and docs and no view code |  | - |  | discovered from S770 | — |
 | 480 | [S775](slices/S775.md) | For a negative-only test, say in Base overlays that it passes on revert by design, so the reviewer does not read the pass as a gap |  | - |  | discovered from S726 | — |
-| 481 | S776 | Stop landings from waiting on uncommitted files in the main checkout; settle or commit them without the owner |  | - |  |  | — |
+| 481 | [S776](slices/S776.md) | Stop landings from waiting on uncommitted files in the main checkout; settle or commit them without the owner |  | - |  |  | — |
 
 ---
 
