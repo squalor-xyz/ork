@@ -152,6 +152,21 @@ func TestRetryFlagMergeMainSendsIt(t *testing.T) {
 	}
 }
 
+// adj 740 (retry.merge-main-checks-first): at a rounds pause the checks run
+// before the next implementer round, so --merge-main takes no TEXT there. The
+// help and the agent guide say so.
+func TestRetryHelpSaysMergeMainTakesNoTextAtARoundsPause(t *testing.T) {
+	const phrase = "takes no TEXT at a rounds pause"
+	var out, errs bytes.Buffer
+	(&App{}).Run(context.Background(), []string{"help"}, &out, &errs)
+	if help := strings.Join(strings.Fields(out.String()), " "); !strings.Contains(help, phrase) {
+		t.Errorf("help does not say %q:\n%s", phrase, &out)
+	}
+	if guide := strings.Join(strings.Fields(aiGuide), " "); !strings.Contains(guide, phrase) {
+		t.Errorf("agent guide does not say %q", phrase)
+	}
+}
+
 // ownerCalls runs the command against a fake daemon that answers every call
 // with a run in state implement, and returns the calls it saw as
 // "method params" and the CLI result.
