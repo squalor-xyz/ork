@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-783 items · — 27 · done 553 · retired 203
+783 items · — 26 · done 554 · retired 203
 
 ## v1.3
 
@@ -522,7 +522,7 @@ v1.2
 | 465 | [S760](slices/S760.md) | allow gofmt -d on worktree files for read-only roles |  | - |  | discovered from S751 | done |
 | 466 | [S761](slices/S761.md) | allow go -C WORKTREE doc for the implementer, as S527 did for reviewers | S | 1 |  |  | done |
 | 467 | [S762](slices/S762.md) | add gofmt -l . to the ork round check so a formatting failure shows up before review |  | - |  | duplicate of S759 (merged 2026-11-30 under Jon's standing delegation) · discovered from S751 | retired |
-| 468 | [S763](slices/S763.md) | Tell the implementer which tests belong to a slice that has no failing test names for its recording sites |  | - |  | discovered from S727 | — |
+| 468 | [S763](slices/S763.md) | Tell the implementer which tests belong to a slice that has no failing test names for its recording sites |  | - |  | discovered from S727 | done |
 | 469 | [S764](slices/S764.md) | Show each friction draft's adj state in `ork stats --friction`. |  | 2 |  | discovered from S727 | — |
 | 470 | [S765](slices/S765.md) | Show "possibly covered by done" items in the ork feedback output |  | 1 |  | discovered from S723 | — |
 | 471 | [S766](slices/S766.md) | Wording of entries filed from outside a run that assumes a role |  | 1 |  | discovered from S723 | — |
