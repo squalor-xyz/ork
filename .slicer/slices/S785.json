@@ -1,0 +1,39 @@
+{
+  "id": "S785",
+  "title": "Add a render fixture for the rebuild status line",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261130-222726-812a8acc for S777 (discovered from S777):\n\nAdd a render fixture for the rebuild status line\nThe approval card cannot show `rebuild pending: building` or `rebuild pending: waiting for N roles`, because neither render list has a fixture for them (see section A).\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
