@@ -1189,8 +1189,17 @@ func TestSubscriberGetsANoticeOnlyWhenAPartChanges(t *testing.T) {
 	e := newEnv(t)
 	twoProjects(t, e)
 	e.src.put("alpha", alphaItems)
-	e.start(t)
+	r := e.start(t)
 	e.dial(t).Snapshot(context.Background(), registry.Project{Name: "alpha"})
+	// Snapshot does not wait for the Head read that the cache starts with the
+	// others. The first Head read ends in checkMerged, which sends a Runs notice
+	// (landed.go, S747). Wait for that read before subscribing so the notice
+	// cannot reach the new subscriber.
+	p, err := r.d.registered("alpha")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.d.cache.Get(context.Background(), p, source.Head)
 
 	sub := e.dial(t)
 	if err := sub.Subscribe(context.Background(), []string{"alpha"}); err != nil {
@@ -1222,6 +1231,58 @@ func TestSubscriberGetsANoticeOnlyWhenAPartChanges(t *testing.T) {
 	case n := <-ch:
 		t.Fatalf("a notice for unchanged items: %+v", n)
 	case <-time.After(100 * time.Millisecond):
+	}
+}
+
+// headGate blocks a Head read until the gate is opened and passes every other
+// call to the stub.
+type headGate struct {
+	*stubSource
+	gate chan struct{}
+}
+
+func (g headGate) Fetch(ctx context.Context, p registry.Project, part source.Part) (any, error) {
+	if part == source.Head {
+		select {
+		case <-g.gate:
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+	}
+	return g.stubSource.Fetch(ctx, p, part)
+}
+
+func TestFirstHeadReadSendsOneRunsNoticeToALateSubscriber(t *testing.T) {
+	e := newEnv(t)
+	twoProjects(t, e)
+	e.src.put("alpha", alphaItems)
+	g := headGate{stubSource: e.src, gate: make(chan struct{})}
+	e.fetch = g
+	var once sync.Once
+	open := func() { once.Do(func() { close(g.gate) }) }
+	t.Cleanup(open)
+	e.start(t)
+	e.dial(t).Snapshot(context.Background(), registry.Project{Name: "alpha"})
+
+	sub := e.dial(t)
+	if err := sub.Subscribe(context.Background(), []string{"alpha"}); err != nil {
+		t.Fatal(err)
+	}
+	ch := notices(t, sub)
+	open() // the first Head read ends now, after the subscription
+	select {
+	case n := <-ch:
+		if n.Project != "alpha" || !reflect.DeepEqual(n.Parts, []string{"runs"}) {
+			t.Fatalf("notice: %+v, want alpha's runs", n)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("no notice from the first Head read")
+	}
+	settle()
+	select {
+	case n := <-ch:
+		t.Fatalf("a second notice: %+v", n)
+	default:
 	}
 }
 

@@ -1,0 +1,39 @@
+{
+  "id": "S752",
+  "title": "When the brief lists CLI render fixtures, name the new fixtures of the slice under review so the UI role does not have to read the diff to pick them",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261130-064046-87a352ea, project ork, item S743:\n\nWhen the brief lists CLI render fixtures, name the new fixtures of the slice under review so the UI role does not have to read the diff to pick them\n\nEvidence: The brief's CLI text renders section lists fixtures from the main-branch brief.go text, which does not include spec-draft or spec-draft-apply, the fixtures this slice adds."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
