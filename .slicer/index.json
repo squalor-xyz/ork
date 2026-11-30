@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 741,
+  "next_id": 743,
   "preamble": "",
   "passes": [
     {
@@ -39524,6 +39524,62 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S741",
+      "title": "Name the section on each `Problem:` line in `ork spec draft --apply` output",
+      "short_title": "Name the section on each `Problem:` line in `ork spec draft --apply` output",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S729",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261130-045521-97a8ca3d-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S742",
+      "title": "Shorten the give-up line when the last error already names the socket.",
+      "short_title": "Shorten the give-up line when the last error already names the socket.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S734",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261130-045526-7a9538cb-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
