@@ -36871,10 +36871,25 @@
       "id": "S682",
       "title": "in Base overlays, mark a new test that passes on base by design (a guard against over-skipping) so the reviewer does not have to work out why it stays green",
       "short_title": "in Base overlays, mark a new test that passes on base by design (a guard against over-skipping) so the reviewer does not have to work out why it stays green",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b48ed88d-3f7f-468c-b51c-d83861ff82f1",
+          "kind": "",
+          "text": "**2026-11-30** — Base overlays now mark a test whose doc comment carries `// ork:passes-on-base` with a guard note on its Test line and a one-sentence intro, read via go/parser, only for qualifying listed tests; full suite, vet, gofmt, slicer check green.",
+          "created_at": "2026-11-30T00:36:47Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -36892,7 +36907,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
