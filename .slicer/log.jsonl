@@ -8648,3 +8648,13 @@
 {"when": "2026-11-30T07:19:30Z", "item": "S754", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T07:19:34Z", "item": "S755", "action": "add", "from": "", "to": "open", "note": "in the gate prompt, say that a gate whose only test runs are base-overlay runs must use Tests: relied on ork round results and not a Tests line with failures"}
 {"when": "2026-11-30T07:19:34Z", "item": "S755", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T07:25:30Z", "item": "S756", "action": "add", "from": "", "to": "open", "note": "Make the typed answers in the `spec-draft` render visible"}
+{"when": "2026-11-30T07:25:30Z", "item": "S756", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T07:25:31Z", "item": "S756", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-30T07:25:39Z", "item": "S723", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T07:25:39Z", "item": "S727", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T07:25:39Z", "item": "S751", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T07:25:42Z", "item": "S757", "action": "add", "from": "", "to": "open", "note": "Before sending a fix round for a failing test, rerun that test and show whether it also failed on the previous round's identical output; a repeated byte-identical failure with unchanged code should not count as a new fix round"}
+{"when": "2026-11-30T07:25:42Z", "item": "S757", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T07:25:57Z", "item": "S758", "action": "add", "from": "", "to": "open", "note": "Flaky TestParallelRoundsKeepSeparateActivity under load"}
+{"when": "2026-11-30T07:25:57Z", "item": "S758", "action": "note", "from": "", "to": "", "note": "2026-11-30: S741's implementer reported TestParallelRoundsKe", "by": "Jon Robbins"}
