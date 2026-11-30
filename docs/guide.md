@@ -295,7 +295,8 @@ Three more fields take repeatable flags (*proposed*, S174):
 | `--vendor-env VENDOR:KEY=VALUE` | one environment variable for a vendor's processes; `--unset-vendor-env VENDOR:KEY` removes one |
 
 The presets include git ls-files, git mv, git rm (plain and `git -C` forms)
-and non-recursive rm (adj 478). Existing stored lists keep their patterns.
+and non-recursive rm (adj 478), and `git -C` grep, pinned to the worktree
+(S779, adj 793). Existing stored lists keep their patterns.
 Run `ork projects set NAME --preset go|python` again to replace the list
 with the current preset, or add an entry with
 `--allow implementer=PATTERN` (adj 190). The approval hook checks paths and

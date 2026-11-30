@@ -3506,7 +3506,11 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   entry is pinned to the worktree at launch like the other go -C entries). Both presets and the built-in default
   also include `Bash(git ls-files*)`, `Bash(git -C * ls-files*)`,
   `Bash(git mv*)`, `Bash(git -C * mv*)`, `Bash(git rm *)`,
-  `Bash(git -C * rm *)` and `Bash(rm *)` (adj 478).
+  `Bash(git -C * rm *)` and `Bash(rm *)` (adj 478). They also include
+  `Bash(git -C * grep*)` (S779, adj 793), which is pinned to the worktree at
+  launch like the other `git -C` entries. Its trailing `*` admits any flag
+  after `grep`, such as `-O` (runs a pager program), `--no-index` and `-f`;
+  that residual risk is accepted (adj 793).
   The registry stores and the settings views show the `git -C *` and `go -C *` entries as a
   template. At launch the implementer's and a part's entries take the run's
   worktree in place of the `*` (`Bash(git -C PATH status*)` and
@@ -5017,7 +5021,7 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   `--permission implementer=...` or with `--replace-allow --allow
   implementer=...` is a usage error. The text line counts the roles changed
   by `--preset` and names the preset applied
-  (`implementer:26 patterns (preset python)`). `--vendor-env VENDOR:KEY=VALUE` sets one key (the
+  (`implementer:27 patterns (preset python)`). `--vendor-env VENDOR:KEY=VALUE` sets one key (the
   first `:` ends the vendor and the first `=` ends the key) and
   `--unset-vendor-env VENDOR:KEY` removes one key, and the vendor once it is
   empty; an empty value (`VENDOR:KEY=`) is kept as an empty string. A role or a key changes alone, so a second command does not need the

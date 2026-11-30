@@ -41428,7 +41428,7 @@
       "id": "S779",
       "title": "allow git -C WORKTREE grep for the implementer",
       "short_title": "allow git -C WORKTREE grep for the implementer",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -41438,6 +41438,20 @@
           "text": "**2026-11-30** — 2026-11-30: S768's implementer (run ork-20261130-172411-26c9d8c9, round 1) exited error on a permission denial of `git -C .worktrees/S768 grep -n \"spec-draft-apply\" -- internal/engine/brief.go docs/guide.md docs/design.md`; the run stopped about 4h until retried (with the usage limit). Same shape as S761 (go doc). Proposed: add a pinned git -C WORKTREE grep entry to the implementer preset (read-only command). Filed under Jon's standing ask to file tool feedback.",
           "created_at": "2026-11-30T21:46:41Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "acac995a-34ce-498c-a1f2-47bb422a8d91",
+          "kind": "",
+          "text": "**2026-11-30** — The go and python implementer presets and the built-in default now include `Bash(git -C * grep*)`, pinned to the worktree at launch, so an implementer can run `git -C WORKTREE grep` while no git write ending in grep matches; go test ./..., go vet, gofmt, slicer check pass.",
+          "created_at": "2026-11-30T22:25:58Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -41464,7 +41478,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

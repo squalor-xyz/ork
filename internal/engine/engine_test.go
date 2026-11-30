@@ -1197,7 +1197,7 @@ func TestChecksWithoutACheckCommandRunOnlySlicerCheck(t *testing.T) {
 	if len(h.checks.calls) != 0 || len(h.calls("slicer", "check")) != 1 {
 		t.Fatalf("check calls %v, slicer check %v", h.checks.calls, h.calls("slicer", "check"))
 	}
-	if req := h.runner.requests()[0]; len(req.Allowlist) != 31 {
+	if req := h.runner.requests()[0]; len(req.Allowlist) != 32 {
 		t.Errorf("allowlist without a check command: %v", req.Allowlist)
 	}
 }
@@ -2216,7 +2216,7 @@ func TestFixBriefKeepsTheAssertionWhenTheOutputIsLong(t *testing.T) {
 	}
 	// S417 adds named-report guidance to the implementer prompt. S586 adds the
 	// worktree path to six git -C entries in the Allowed forms item.
-	if n := len(brief); n > 30000+8200+8000+1500+300 { // S751: single-quote sentence
+	if n := len(brief); n > 30000+8200+8000+1500+300+200 { // S751: single-quote sentence; S779: git -C grep entry
 		t.Errorf("the brief grew to %d bytes", n)
 	}
 }

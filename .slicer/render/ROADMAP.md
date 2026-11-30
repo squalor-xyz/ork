@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-781 items · — 29 · done 549 · retired 203
+781 items · — 28 · done 550 · retired 203
 
 ## v1.3
 
@@ -538,7 +538,7 @@ v1.2
 | 481 | [S776](slices/S776.md) | Stop landings from waiting on uncommitted files in the main checkout; settle or commit them without the owner |  | - |  |  | — |
 | 482 | [S777](slices/S777.md) | Shorten the wait for a daemon rebuild, or let held roles run on while it builds |  | - |  |  | — |
 | 483 | [S778](slices/S778.md) | when a landing check fails in a package the slice does not touch, say which files the slice touches, or retry that package once before blocking the landing |  | - |  | discovered from S737 | — |
-| 484 | [S779](slices/S779.md) | allow git -C WORKTREE grep for the implementer | S | 1 |  |  | — |
+| 484 | [S779](slices/S779.md) | allow git -C WORKTREE grep for the implementer | S | 1 |  |  | done |
 | 485 | [S780](slices/S780.md) | Classify role exits that end unclassified, so that each one retries or names its cause |  | - |  |  | — |
 | 486 | [S781](slices/S781.md) | when the advisory "Proposed text cites a decided record" check fires on added lines, show it to the implementer before handoff, not only to the reviewer |  | - |  | discovered from S754 | — |
 

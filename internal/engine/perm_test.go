@@ -215,6 +215,7 @@ func TestDefaultImplementerAllowlistIsExactlyTheDecidedOne(t *testing.T) {
 		"Bash(go doc*)", "Bash(go -C * doc*)", "Bash(gofmt *)",
 		"Bash(git -C * status*)", "Bash(git -C * diff*)", "Bash(git -C * log*)",
 		"Bash(git -C * ls-files*)", "Bash(git -C * mv*)", "Bash(git -C * rm *)",
+		"Bash(git -C * grep*)",
 		"Bash(adj check*)", "Bash(adj lint*)", "Bash(adj show*)", "Bash(adj inbox*)",
 		"Bash(ork show*)",
 		"Bash(go test ./...*)",
@@ -334,6 +335,7 @@ func TestImplementerPresetPython(t *testing.T) {
 		"Bash(git ls-files*)", "Bash(git mv*)", "Bash(git rm *)", "Bash(rm *)",
 		"Bash(git -C * status*)", "Bash(git -C * diff*)", "Bash(git -C * log*)",
 		"Bash(git -C * ls-files*)", "Bash(git -C * mv*)", "Bash(git -C * rm *)",
+		"Bash(git -C * grep*)",
 		"Bash(adj check*)", "Bash(adj lint*)", "Bash(adj show*)", "Bash(adj inbox*)",
 		"Bash(ork show*)",
 		"Bash(python3 -m unittest*)", "Bash(python3 -m unittest discover -s tests -t tests*)",
@@ -973,6 +975,71 @@ func TestRolePermissionPinsTheImplementersGoDocEntry(t *testing.T) {
 	for _, entry := range got.Allow {
 		if strings.HasPrefix(entry, "Bash(go -C ") && strings.Contains(entry, " doc*") {
 			t.Errorf("unpinned worktree kept %s", entry)
+		}
+	}
+}
+
+// S779 (adj 793, launch.implementer-git-grep): both presets allow the git -C
+// grep template and no plain git grep.
+func TestImplementerPresetsAllowGitGrep(t *testing.T) {
+	for _, name := range PresetNames() {
+		list, err := ImplementerPreset(name, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Contains(list, "Bash(git -C * grep*)") {
+			t.Errorf("%s preset missing Bash(git -C * grep*): %q", name, list)
+		}
+		if slices.Contains(list, "Bash(git grep*)") {
+			t.Errorf("%s preset holds a plain git grep entry", name)
+		}
+	}
+}
+
+func TestImplementerGitCGrepRefusesWritesEndingInGrep(t *testing.T) {
+	list, err := ImplementerPreset("go", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pinned := PinGitC(list, "/w")
+	for _, entry := range pinned {
+		if strings.HasPrefix(entry, "Bash(git -C *") {
+			t.Errorf("unpinned entry %s", entry)
+		}
+	}
+	allowed := "git -C /w grep -n spec-draft-apply -- internal/engine/brief.go docs/guide.md"
+	if len(matchingEntries(pinned, allowed)) == 0 {
+		t.Errorf("no entry matches %q", allowed)
+	}
+	for _, command := range append(gitWritesEndingIn("grep"), "git -C /other grep x", "git -C /w/sub grep x", "git grep x") {
+		if got := matchingEntries(pinned, command); len(got) != 0 {
+			t.Errorf("entries %q match %q", got, command)
+		}
+	}
+}
+
+func TestRolePermissionPinsTheImplementersGitGrepEntry(t *testing.T) {
+	e := &Engine{proj: registry.Project{CheckCommand: "go test ./..."}}
+	for _, role := range []string{RoleImplementer, RolePart} {
+		got, err := e.rolePermission(runrec.Record{Worktree: "/w"}, role)
+		if err != nil || got.ReadOnly {
+			t.Fatalf("%s: %+v, %v", role, got, err)
+		}
+		if !slices.Contains(got.Allow, "Bash(git -C /w grep*)") {
+			t.Errorf("%s: missing Bash(git -C /w grep*) in %q", role, got.Allow)
+		}
+		if slices.Contains(got.Allow, "Bash(git -C * grep*)") {
+			t.Errorf("%s: unpinned grep entry in %q", role, got.Allow)
+		}
+		// A worktree that cannot be pinned drops the entry (adj 580).
+		got, err = e.rolePermission(runrec.Record{Worktree: ""}, role)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, entry := range got.Allow {
+			if strings.Contains(entry, "git -C") && strings.Contains(entry, " grep*") {
+				t.Errorf("%s: unpinned worktree kept %s", role, entry)
+			}
 		}
 	}
 }

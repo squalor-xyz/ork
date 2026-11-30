@@ -3344,7 +3344,7 @@ func TestProjectsSetPresetFlag(t *testing.T) {
 	w := newWorld(t, stubSource{}, registry.Project{Name: "slicer", Path: "/p/slicer"})
 	const check = "python3 -m unittest discover -s tests -t tests"
 	code, stdout, stderr := run(t, w.app, "projects", "set", "slicer", "--check", check, "--preset", "python")
-	want := `updated slicer: check_command="` + check + `", permissions=implementer:26 patterns (preset python)` + "\n"
+	want := `updated slicer: check_command="` + check + `", permissions=implementer:27 patterns (preset python)` + "\n"
 	if code != 0 || stdout != want {
 		t.Fatalf("exit %d\nstdout: %q\nwant:   %q\nstderr: %q", code, stdout, want, stderr)
 	}

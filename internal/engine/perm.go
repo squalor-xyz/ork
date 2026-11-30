@@ -153,7 +153,15 @@ func PresetNames() []string { return []string{"go", "python"} }
 // command's entry when the project has a check command. The go preset is the
 // built-in default (launch.default-allowlist). The go preset includes go doc and
 // the go -C doc template, which rolePermission pins to the worktree (S761, adj
-// 634). Each call returns its own slice.
+// 634). Both presets include the git -C grep template, which rolePermission
+// pins to the worktree like the other git -C entries (S779, adj 793).
+//
+// The grep entry's trailing `*` admits any flag after `grep`. That residual
+// risk is accepted (adj 793, launch.implementer-git-grep): -O and
+// --open-files-in-pager run a pager program, --no-index searches paths outside
+// the worktree, and -f reads patterns from a file. Compare adj 457, which
+// dropped rg because rg --pre runs a program, and the gofmt -d note in
+// LocalReadOnlyAllowlist. Each call returns its own slice.
 func ImplementerPreset(name, checkCommand string) ([]string, error) {
 	head := []string{
 		"Read", "Grep", "Glob", "Edit", "Write",
@@ -163,6 +171,7 @@ func ImplementerPreset(name, checkCommand string) ([]string, error) {
 	tail := []string{
 		"Bash(git -C * status*)", "Bash(git -C * diff*)", "Bash(git -C * log*)",
 		"Bash(git -C * ls-files*)", "Bash(git -C * mv*)", "Bash(git -C * rm *)",
+		"Bash(git -C * grep*)",
 		"Bash(adj check*)", "Bash(adj lint*)", "Bash(adj show*)", "Bash(adj inbox*)",
 		"Bash(ork show*)",
 	}
