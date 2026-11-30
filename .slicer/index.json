@@ -38736,7 +38736,7 @@
       "id": "S719",
       "title": "Classify a role exit caused by a vendor usage limit as out of credits, not unclassified",
       "short_title": "Classify a role exit caused by a vendor usage limit as out of credits, not unclassified",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -38768,7 +38768,7 @@
         "key": "",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "merged into S780 (2026-11-30)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -41429,7 +41429,7 @@
       "title": "allow git -C WORKTREE grep for the implementer",
       "short_title": "allow git -C WORKTREE grep for the implementer",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -41474,7 +41474,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c9fff3aa-743b-4c77-a8f8-6bd66106a777",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-30: merged S719 (Classify a role exit caused by a vendor usage limit as out of credits, not unclassified) into this slice. Evidence: S697, S699, S705 (2026-11-30 morning) and S753, S754 (12:24 Eastern) all ended 'exited unclassified' at the Claude usage limit and sat stopped until retried (S753/S754 about 4h20m).",
+          "created_at": "2026-11-30T22:00:09Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",

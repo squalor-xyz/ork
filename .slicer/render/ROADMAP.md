@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-780 items · — 29 · done 549 · retired 202
+780 items · — 28 · done 549 · retired 203
 
 ## v1.3
 
@@ -478,7 +478,7 @@ v1.2
 | 421 | [S716](slices/S716.md) | Avoid recurring merge conflicts when parallel slices add fixtures or doc list entries to the same file | S | - |  |  | — |
 | 422 | [S717](slices/S717.md) | Before landing, commit or regenerate stray tracking render files on main instead of stopping the landing | S | - |  |  | done |
 | 423 | [S718](slices/S718.md) | Spec draft: write Check sections in the runnable shape the slice checks need | S | - |  |  | done |
-| 424 | [S719](slices/S719.md) | Classify a role exit caused by a vendor usage limit as out of credits, not unclassified | S | - |  |  | — |
+| 424 | [S719](slices/S719.md) | Classify a role exit caused by a vendor usage limit as out of credits, not unclassified | S | - |  | merged into S780 (2026-11-30) | retired |
 | 425 | [S720](slices/S720.md) | Spec draft: check a proposed Decision key with adj check, and propose a free key when it is taken | S | - |  |  | done |
 | 426 | [S721](slices/S721.md) | Shorten the wait for a daemon rebuild after a landing | S | - |  |  | done |
 | 427 | [S722](slices/S722.md) | One feedback entry format shared by ork, slicer and adj | M | - |  |  | done |
@@ -538,7 +538,7 @@ v1.2
 | 481 | [S776](slices/S776.md) | Stop landings from waiting on uncommitted files in the main checkout; settle or commit them without the owner |  | - |  |  | — |
 | 482 | [S777](slices/S777.md) | Shorten the wait for a daemon rebuild, or let held roles run on while it builds |  | - |  |  | — |
 | 483 | [S778](slices/S778.md) | when a landing check fails in a package the slice does not touch, say which files the slice touches, or retry that package once before blocking the landing |  | - |  | discovered from S737 | — |
-| 484 | S779 | allow git -C WORKTREE grep for the implementer | S | 1 |  |  | — |
+| 484 | [S779](slices/S779.md) | allow git -C WORKTREE grep for the implementer | S | 1 |  |  | — |
 | 485 | [S780](slices/S780.md) | Classify role exits that end unclassified, so that each one retries or names its cause |  | - |  |  | — |
 
 ---
