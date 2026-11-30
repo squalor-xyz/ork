@@ -1,0 +1,39 @@
+{
+  "id": "S737",
+  "title": "The brief maps changed files to CLI fixtures, but no fixture exercises the changed path (a daemon restart), so the renders cannot show the new lines; flag when the mapped fixtures do not cover the diff's new output strings",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (deterministic-check) on ork in ork run ork-20261130-045526-7a9538cb, project ork, item S734:\n\nThe brief maps changed files to CLI fixtures, but no fixture exercises the changed path (a daemon restart), so the renders cannot show the new lines; flag when the mapped fixtures do not cover the diff's new output strings\n\nEvidence: S734 adds `ork: waiting for the daemon to restart` and `did not answer at` (internal/cli/cli.go:600,604); none of help, projects-set-refusals, wait-stop, wave-start or wave-start-finding prints them."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

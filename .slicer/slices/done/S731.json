@@ -1,0 +1,39 @@
+{
+  "id": "S731",
+  "title": "Let a run in its land step free its slot, or skip land checks that repeat green round checks",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A run in its land step re-runs the project check command, `slicer check` and every Check row of the slice after merging main in (`internal/engine/land.go:323` and `:332`). It also waits in line behind other landings of the same project, one at a time (`internal/engine/landlock.go`). A run in this step is still a busy frontier run, so it keeps one of the global-cap slots (`frontierSlotsLocked`, `internal/daemon/runs.go:1990-2026`). On 2026-11-30 S697, S706 and S705 each spent about 7 to 12 minutes landing. S705 waited 21 minutes for a slot while three runs were landing (S731 note).\n\nLanding is already limited to one run per project at a time, and no role agent runs while it does. So the slot a landing run holds buys no cap protection and starves queued runs. This slice stops a run in its land step from counting against the frontier caps. The two proposed ways to do that are in `## Owner needed`; the spec below follows the recommended one."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/runs.go:263-294`\n- `internal/daemon/runs.go:1960-2052`\n- `internal/daemon/runs_test.go`\n- `docs/design.md:496-503`\n- `landed-changed/S731.md`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestLandingRunHoldsNoFrontierSlot: with global cap 2, two runs are busy and one of them has its record in state `land`. A third queued run starts at once, and `blockedByLocked` returns an empty string.\n- TestLandingRunDoesNotCountAgainstTheProjectCap: with project cap 1, a run in state `land` and a queued run of the same project. The queued run starts.\n- TestRunLeavingLandCountsAgainstTheCapAgain: a busy run whose record moves from state `land` to `implement` (a red re-check sends it to its one fix round) holds a slot again. A queued run then waits behind it until a slot frees. This pins the rule that only state `land` is exempt.\n- TestFinishingLandFreesAQueuedRun: when a run in state `land` ends its job, the queue starts the next queued run once, with no double start. The existing `launchRun` path calls `startQueuedLocked` at the end of every job. A run that enters state `land` while busy starts no queued run until some job ends or a cap is raised."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/daemon/runs.go`, change `frontierSlotsLocked`. Skip a busy run whose `rec.State == runrec.StateLand` before `add` is called, so it counts toward neither the global total nor the project total. Do not change the chain logic. A chain sliver in state `land` is not busy-counted either; a `chainHolds` chain keeps its one slot as now.\n2. Update the comment on `hasRoomLocked` and `frontierSlotsLocked`. Say that a busy run in state `land` holds no slot: landing is serialized per project by `Landings.Acquire`, and the run runs no role.\n3. Wake the queue when a run enters state `land`. A state change inside a running job does not call `startQueuedLocked` today, so a queued run would wait until some job ended. Look at how the engine reports state changes to the daemon (the `Update` observer near `internal/daemon/runs.go:268`, where a landing already triggers behind-main handling). Call `startQueuedLocked` there when the state becomes `land`.\n4. Leave `TestApproveStillBypassesTheCaps`, `recordBlockedByLocked` and local-pool accounting unchanged. A run that returns from `land` to a fix round is already running, so it is never queued. The global cap can be over by one for that moment.\n5. Write the tests listed under Failing tests in `internal/daemon/runs_test.go`, with the existing `waveRig` helpers. Put a run in state `land` by writing its record through the rig's store and holding the engine job open.\n6. In `docs/design.md` at lines 496-503, add one sentence after \"Only a busy frontier run holds a frontier slot\": a run in its land step holds none. Mark it *proposed* until an adj record decides it."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance (adj 760, land holds no slot): a run in its land step no longer holds a frontier slot. A queued run starts while another run of the same or another project is still landing, and a run that leaves the land step for a fix round takes a slot again.\n\n- `go -C DIR test -run TestLandingRunHoldsNoFrontierSlot ./internal/daemon`\n- `go -C DIR test -run TestLandingRunDoesNotCountAgainstTheProjectCap ./internal/daemon`\n- `go -C DIR test -run TestRunLeavingLandCountsAgainstTheCapAgain ./internal/daemon`\n- `go -C DIR test -run TestFinishingLandFreesAQueuedRun ./internal/daemon`\n- `go -C DIR test -run TestDefaultGlobalCapQueuesTheThirdRunUntilASlotFrees ./internal/daemon`\n- `go -C DIR test -run TestApproveStillBypassesTheCaps ./internal/daemon`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

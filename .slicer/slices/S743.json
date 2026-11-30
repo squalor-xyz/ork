@@ -1,0 +1,39 @@
+{
+  "id": "S743",
+  "title": "add a CLI render fixture for ork spec draft (interactive and --apply) so the UI pass can render specdraft.go output instead of tracing it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #763 was decided to file it:\n\nProposal: add a CLI render fixture for ork spec draft (interactive and --apply) so the UI pass can render specdraft.go output instead of tracing it\nRole: ui\nRun: ork-20261130-045521-97a8ca3d\nProject: ork\nItem: S729\nEvidence: brief says \"internal/cli/specdraft.go: none. No fixture prints this file's output\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

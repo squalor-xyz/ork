@@ -479,3 +479,8 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S707 (run ork-20261130-034541-4e2c1647, 2026-11-30)
 
 - [ ] Run go -C /home/jon/code/squalor-xyz/ork test ./internal/tui -run TestRenderTUIViews -v -render-fixture pane-landing-conflict -render-print and read the printed pane-landing-conflict-80x24 text. You should see +2 more; together on one line, not +2 at the end of a line and more; at the start of the next. All five file names should still be whole, and no line should be wider than 80 columns.
+
+## S733 (run ork-20261130-045525-81041dc5, 2026-11-30)
+
+- [ ] The owner runs ork status with an unanswered owner finding. They should see the finding line, then an indented answer it: ork finding RUN N TEXT  line with real ids, and no mention of the TUI run pane.
+- [ ] The owner runs ork finding RUN N accept on a finding with a recommended option. They should see the recorded answer message, and ork status should no longer list the finding.

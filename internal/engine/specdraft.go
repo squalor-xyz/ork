@@ -182,6 +182,7 @@ type SpecDraftConfig struct {
 	Item    string
 	Lineup  []runrec.LineupEntry // the spec check row, then its fallbacks
 	Dir     string               // holds the role's temp directory and its report; the caller owns it
+	Answers []FiledAnswer        // the owner's answers to the questions of an earlier draft (S730)
 }
 
 // SpecDraftResult is the draft: the sections the role proposed, the problems
@@ -247,6 +248,30 @@ func specDraftDenialNudge(denials []runrec.DeniedCommand, item string) string {
 		"Read what you still need, then give the whole report.\n\n")
 	b.WriteString(specDraftFormat(item))
 	return b.String()
+}
+
+// draftBriefSections is the draft's own part of the role's brief: the Spec
+// draft section and, after an owner's answers (S730, adj 759), an Owner answers
+// section that lists each one as "title -> Label: summary [KEY, adj N]." and
+// says the decisions are settled.
+func draftBriefSections(cfg SpecDraftConfig) []BriefSection {
+	sections := []BriefSection{{Title: "Spec draft", Body: "Draft the spec sections of " + cfg.Item + ". Report one `## Section NAME` block for each of " + strings.Join(DraftSections, ", ") + ", in this order. The slice may have no sections yet: draft them from its title. The project checkout is your working directory; you may not change it."}}
+	if len(cfg.Answers) == 0 {
+		return sections
+	}
+	var b strings.Builder
+	b.WriteString("The owner answered these questions of the earlier draft. The decisions are settled: write every section to follow them, do not ask them again, and list under Owner needed only the questions that are still open.\n")
+	for _, a := range cfg.Answers {
+		fmt.Fprintf(&b, "\n%s -> %s", a.Title, a.Answer)
+		switch {
+		case a.Key != "" && a.ID > 0:
+			fmt.Fprintf(&b, " [%s, adj %d]", a.Key, a.ID)
+		case a.Key != "":
+			fmt.Fprintf(&b, " [%s]", a.Key)
+		}
+		b.WriteString(".")
+	}
+	return append(sections, BriefSection{Title: "Owner answers", Body: b.String()})
 }
 
 // RunSpecDraft drafts the item's spec read-only. It runs the role once per
@@ -318,7 +343,7 @@ entries:
 			Allow: implementerPerm.Allow,
 			Role:  RoleSpecDraft, Vendor: entry.Vendor, ReadOnly: true, SliceID: cfg.Item, Worktree: root, TempDir: tempDir, ReportPath: reportPath,
 			SliceJSON: strings.TrimSpace(string(raw)), EnvLines: cfg.Project.EnvironmentLines,
-			Sections: []BriefSection{{Title: "Spec draft", Body: "Draft the spec sections of " + cfg.Item + ". Report one `## Section NAME` block for each of " + strings.Join(DraftSections, ", ") + ", in this order. The slice may have no sections yet: draft them from its title. The project checkout is your working directory; you may not change it."}},
+			Sections: draftBriefSections(cfg),
 		})
 		if err != nil {
 			return nil, err
