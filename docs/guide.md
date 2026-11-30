@@ -1440,7 +1440,9 @@ tracking path out. It refuses, committing nothing, when any other path is
 staged, when the main checkout is not on the base branch (`--base BRANCH`,
 default `main`), or when there is nothing to commit (code `nothing_to_commit`,
 exit 1). An unstaged edit to another file stays as it is. It prints
-`committed 3b1c2d4 Tracking edits on main: S9; adj 7 (3 files)`.
+`committed 3b1c2d4 Tracking edits on main: S9; adj 7 (3 files)`. It runs
+`slicer render` first, so the render it commits is current and none is left
+modified; a render error stops it with nothing committed.
 
 Every command takes `--json`. Exit codes: 0 ok, 1 failure, 2 usage
 (`internal/cli/cli.go:212`); `ork wait` also returns 3 question pending, 4

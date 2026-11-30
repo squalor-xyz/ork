@@ -628,7 +628,9 @@ slice.
     `config.json` and `relay-roles.json`, and the files in the adj store folder
     that `.adjudicate.json` names. It calls the same literal-path commit as the
     launch and landing commits (`commitLiteralPaths`), with a plain `git -C P`
-    runner because no run exists. The checkout must be on the base branch
+    runner because no run exists. It runs `slicer render` on the main checkout
+    first, so the render it commits is current (slicer renders lazily); a
+    render error stops it with nothing committed (S776). The checkout must be on the base branch
     (`--base`, default `main`). Any other staged path, or no tracking file to
     commit, refuses and commits nothing. `--leave PATH` keeps a tracking path
     out. The subject is `Tracking edits on BASE: S387-S389; adj 402-405,

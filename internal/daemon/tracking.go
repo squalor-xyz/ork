@@ -5,9 +5,11 @@ package daemon
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
+	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
 // defaultBaseBranch is the base branch of a tracking commit that names none
@@ -31,7 +33,14 @@ func (d *Daemon) trackingCommit(ctx context.Context, p TrackingCommitParams) (*T
 	if base == "" {
 		base = defaultBaseBranch
 	}
-	got, err := engine.CommitTrackingFiles(ctx, engine.PlainGit(d.runDeps(proj)), proj.Path, base, p.Leave)
+	// slicer edit renders lazily, so the render of the last section edited can
+	// be stale. Render first: the commit holds the current render and none is
+	// left modified in the main checkout (S776).
+	deps := d.runDeps(proj)
+	if err := deps.Slicer.Render(ctx, runrec.Writer{}, proj.Path); err != nil {
+		return nil, fmt.Errorf("slicer render: %w", err)
+	}
+	got, err := engine.CommitTrackingFiles(ctx, engine.PlainGit(deps), proj.Path, base, p.Leave)
 	if err != nil {
 		var refusal *engine.TrackingError
 		if errors.As(err, &refusal) {

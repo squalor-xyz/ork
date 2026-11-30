@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/ipc"
 )
 
@@ -38,6 +39,13 @@ func trackingWrite(t *testing.T, path, text string) {
 // slicer files and an adj store committed.
 func trackingDaemon(t *testing.T) (*Daemon, string) {
 	t.Helper()
+	return trackingDaemonWith(t)
+}
+
+// trackingDaemonWith is trackingDaemon with extra slicer routes. They go before
+// the success route of `slicer render`, so one of them can answer it first.
+func trackingDaemonWith(t *testing.T, routes ...clitest.Route) (*Daemon, string) {
+	t.Helper()
 	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(t.TempDir(), "gitconfig"))
 	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
 	for _, key := range []string{"GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"} {
@@ -46,7 +54,9 @@ func trackingDaemon(t *testing.T) (*Daemon, string) {
 	for _, key := range []string{"GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"} {
 		t.Setenv(key, "test@example.invalid")
 	}
-	d, _, p := runDaemon(t, nil)
+	root := t.TempDir()
+	renderRoute := clitest.Route{Tool: "slicer", Args: []string{"render", "--json", "--root", filepath.Join(root, "p")}, Stdout: `{}`}
+	d, _, p := runDaemonIn(t, root, nil, append(routes, renderRoute)...)
 	d.runs.deps.GitBin = "git"
 	trackingWrite(t, filepath.Join(p.Path, ".adjudicate.json"), "{\"store\":\"decisions\"}\n")
 	trackingWrite(t, filepath.Join(p.Path, ".slicer", "index.json"), "{}\n")
@@ -86,6 +96,40 @@ func TestTrackingCommitMethodCommitsOnTheBaseBranch(t *testing.T) {
 	}
 	if left := trackingGit(t, P, "ls-files", "--others", "--exclude-standard"); left != ".slicer/slices/S8.json" {
 		t.Errorf("untracked %q, want the left file", left)
+	}
+}
+
+func TestTrackingCommitMethodRendersBeforeCommitting(t *testing.T) {
+	d, P := trackingDaemon(t)
+	trackingWrite(t, filepath.Join(P, ".slicer", "slices", "S9.json"), "{}\n")
+	if _, err := trackingCall(d, `{"project":"p"}`); err != nil {
+		t.Fatal(err)
+	}
+	var renders [][]string
+	for _, c := range lastFake.CallsTo("slicer") {
+		if len(c.Args) > 0 && c.Args[0] == "render" {
+			renders = append(renders, c.Args)
+		}
+	}
+	want := []string{"render", "--json", "--root", P}
+	if len(renders) != 1 || strings.Join(renders[0], " ") != strings.Join(want, " ") {
+		t.Errorf("slicer render calls %v, want exactly one: %v", renders, want)
+	}
+}
+
+func TestTrackingCommitMethodRenderFailureCommitsNothing(t *testing.T) {
+	d, P := trackingDaemonWith(t, clitest.Route{Tool: "slicer", Args: []string{"render"}, Prefix: true, Stderr: "render broke", Exit: 1})
+	trackingWrite(t, filepath.Join(P, ".slicer", "slices", "S9.json"), "{}\n")
+	before := trackingGit(t, P, "rev-parse", "HEAD")
+	_, err := trackingCall(d, `{"project":"p"}`)
+	if err == nil || !strings.HasPrefix(err.Error(), "slicer render: ") {
+		t.Fatalf("error %v, want one that starts with %q", err, "slicer render: ")
+	}
+	if after := trackingGit(t, P, "rev-parse", "HEAD"); after != before {
+		t.Errorf("HEAD moved to %s", after)
+	}
+	if left := trackingGit(t, P, "ls-files", "--others", "--exclude-standard"); left != ".slicer/slices/S9.json" {
+		t.Errorf("untracked %q, want the dirty tracking file", left)
 	}
 }
 

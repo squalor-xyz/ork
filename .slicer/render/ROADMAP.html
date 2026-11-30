@@ -47,7 +47,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">781 items · — 29 · done 549 · retired 203</p>
+<p class="summary">781 items · — 28 · done 550 · retired 203</p>
 <h2>v1.3</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>1</td><td>S374</td><td>Grok cutover by 2026-12-09</td><td>S</td><td>1</td><td></td><td>Owner, 2026-11-16 (relay session 8d711f67, chat): &quot;my grok accounts will be cancelled effective December 9th. so let&#x27;s ensure we maximize that account use through then&quot;. Grok is first choice in ork&#x27;s matrix for reviewer (r22), gate (r23), architect (r31), orchestrator (r21) and spec check (r24), and in slicer&#x27;s matrix for reviewer (r15), gate (r16) and architect (r17) (`slicer relay-roles show`, 2026-11-16). S305 adds grok write rows. · discovered from S305</td><td class="status">—</td></tr>
@@ -533,7 +533,7 @@
 <tr class="open"><td>478</td><td>S773</td><td>keep a flag table for gofmt (-w writes in place; -cpuprofile writes any path) so the Bash glob grant check can compare the residual-risk comment by itself</td><td></td><td>-</td><td></td><td>discovered from S760</td><td class="status">—</td></tr>
 <tr class="open"><td>479</td><td>S774</td><td>skip the UI pass or mark it informational when a slice&#x27;s diff touches only *_test.go render helpers and docs and no view code</td><td></td><td>-</td><td></td><td>discovered from S770</td><td class="status">—</td></tr>
 <tr class="open"><td>480</td><td>S775</td><td>For a negative-only test, say in Base overlays that it passes on revert by design, so the reviewer does not read the pass as a gap</td><td></td><td>-</td><td></td><td>discovered from S726</td><td class="status">—</td></tr>
-<tr class="open"><td>481</td><td>S776</td><td>Stop landings from waiting on uncommitted files in the main checkout; settle or commit them without the owner</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="done"><td>481</td><td>S776</td><td>Stop landings from waiting on uncommitted files in the main checkout; settle or commit them without the owner</td><td></td><td>-</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>482</td><td>S777</td><td>Shorten the wait for a daemon rebuild, or let held roles run on while it builds</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>483</td><td>S778</td><td>when a landing check fails in a package the slice does not touch, say which files the slice touches, or retry that package once before blocking the landing</td><td></td><td>-</td><td></td><td>discovered from S737</td><td class="status">—</td></tr>
 <tr class="open"><td>484</td><td>S779</td><td>allow git -C WORKTREE grep for the implementer</td><td>S</td><td>1</td><td></td><td></td><td class="status">—</td></tr>
