@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/cli/render_test.go:582-592` (`TestRenderCLIViews`: create the directory before the write)\n- `internal/cli/render_test.go:697-760` (`TestRenderCLIViewsWritesFiles`: the new test goes beside it)\n- `internal/tui/render_views_test.go:184-210` (`TestRenderTUIViews`: create the directory before the first write)\n- `internal/tui/render_views_test.go:212-229` (`renderRun`: the new test needs a missing directory path)\n- `internal/tui/render_views_test.go:271-334` (`TestRenderTUIViewsWritesFiles`: the new test goes beside it)\n- `docs/guide.md:1074-1076` (the CLI text says \"existing directory\")\n- `docs/guide.md:1114-1132` (the TUI render paragraph)\n- `docs/design.md:933-955` (the TUI render paragraph)"
+      "body": "- `internal/cli/render_test.go:580-592` (`TestRenderCLIViews`: create the directory before the write)\n- `internal/cli/render_test.go:697-776` (`TestRenderCLIViewsWritesFiles`: the new test goes beside it)\n- `internal/tui/render_views_test.go:208-236` (`TestRenderTUIViews`: create the directory before the first write)\n- `internal/tui/render_views_test.go:238-255` (`renderRun`: the new tests need a missing directory path; a new helper `renderRunArgs` runs the binary with a separate working directory)\n- `internal/tui/render_views_test.go:297-360` (`TestRenderTUIViewsWritesFiles`: the new tests go beside it)\n- `docs/guide.md:1074-1076` (the CLI text says \"existing directory\")\n- `docs/guide.md:1114-1136` (the TUI render paragraph)\n- `docs/design.md:933-958` (the TUI render paragraph)"
     },
     {
       "heading": "Failing tests",

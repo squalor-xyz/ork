@@ -54,6 +54,12 @@ const baseOverlayTestOnlyNote = "Every changed Go file is a test file, so a base
 // an older one, so the list may offer commands that do not build.
 const baseOverlayOlderBinaryNote = "Note: an ork binary older than this slice's code made this list, so it may offer commands that do not build."
 
+// baseOverlaySliceChangeNote follows the older-binary note when the slice's own
+// changed paths include this file (S702, adj 741). The binary that runs the
+// round is built from main, so it lacks the slice's change here, whether or not
+// it is behind main, and lines the slice adds are not in the list.
+const baseOverlaySliceChangeNote = "Note: this slice changes `internal/engine/baseoverlay.go`, which builds this section, and the ork binary that ran this round predates that change. Lines the slice adds to this section, such as a new kind of line, are not in this list. Read the slice's diff of that file for them."
+
 // baseOverlaySection lists base reads for changed files and checks overlays for
 // non-test Go files (S554, S593, S596), offering test commands unless vet exits
 // non-zero. Per-file commands run tests with only that file reverted to the
@@ -73,6 +79,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 	if err != nil {
 		return &BriefSection{Title: title, Body: "Check incomplete: the branch diff against the base could not be read. Trace the base version of each changed file yourself with `git show` (`git -C " + ShellWord(rec.Worktree) + " show MERGEBASE:PATH`); this does not block the run."}
 	}
+	changesOverlayCode := slices.Contains(changed, "internal/engine/baseoverlay.go")
 	var goFiles, testFiles, otherFiles []string
 	hasGoTest := false
 	for _, p := range changed {
@@ -372,6 +379,9 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 	var body strings.Builder
 	if len(goFiles) > 0 && e.d.behind(ctx, e.proj) {
 		body.WriteString(baseOverlayOlderBinaryNote + "\n\n")
+	}
+	if changesOverlayCode {
+		body.WriteString(baseOverlaySliceChangeNote + "\n\n")
 	}
 	if commands > 0 {
 		guardIntro := ""

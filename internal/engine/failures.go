@@ -5,6 +5,7 @@ package engine
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"unicode/utf8"
 )
@@ -206,6 +207,124 @@ func cutLine(s string) string {
 // in a check log: "$ COMMAND (run again once: the first run failed)".
 const rerunMarker = " (run again once: the first run failed)"
 
+// aloneMarker ends the heading line of the focused rerun in a check log:
+// "$ COMMAND (run alone: the test failed in both runs)".
+const aloneMarker = " (run alone: the test failed in both runs)"
+
+// packageFailure is one package whose tests failed in a `go test` run: the
+// failing top-level tests, in output order.
+type packageFailure struct {
+	Package string
+	Tests   []string
+}
+
+var (
+	testNameWord = regexp.MustCompile(`^[A-Za-z0-9_]+$`)
+	packageWord  = regexp.MustCompile(`^[A-Za-z0-9._/@+-]+$`)
+)
+
+// failedTestsByPackage reads the output of `go test` for the failing top-level
+// tests of each package (S701). A `--- FAIL:` line belongs to the next
+// `FAIL<TAB>package` line, and a subtest counts as its top-level test, once.
+// ok is false when the failure is not only plain test failures: a panic, a
+// fatal error, a data race, a build or setup failure, a package that failed
+// with no failing test before it, a test name or package that is not a plain
+// word, or no failing package at all.
+func failedTestsByPackage(output string) (pkgs []packageFailure, ok bool) {
+	var pending []string
+	for _, line := range strings.Split(output, "\n") {
+		line = strings.TrimRight(line, "\r")
+		trimmed := strings.TrimSpace(line)
+		switch {
+		case strings.HasPrefix(line, "panic: "), strings.HasPrefix(line, "fatal error: "),
+			strings.HasPrefix(line, "WARNING: DATA RACE"),
+			strings.Contains(line, "[build failed]"), strings.Contains(line, "[setup failed]"):
+			return nil, false
+		case strings.HasPrefix(trimmed, "--- FAIL: "):
+			words := strings.Fields(strings.TrimPrefix(trimmed, "--- FAIL: "))
+			if len(words) == 0 {
+				return nil, false
+			}
+			name, _, _ := strings.Cut(words[0], "/")
+			if !testNameWord.MatchString(name) {
+				return nil, false
+			}
+			if !slices.Contains(pending, name) {
+				pending = append(pending, name)
+			}
+		case strings.HasPrefix(line, "FAIL\t"):
+			words := strings.Fields(line)
+			if len(words) < 2 || !packageWord.MatchString(words[1]) || len(pending) == 0 {
+				return nil, false
+			}
+			pkgs = append(pkgs, packageFailure{Package: words[1], Tests: pending})
+			pending = nil
+		}
+	}
+	if len(pending) > 0 || len(pkgs) == 0 {
+		return nil, false
+	}
+	return pkgs, true
+}
+
+// shellWords are the characters a check command may not hold for the focused
+// rerun: its words are read with strings.Fields, so anything the shell would
+// read differently makes the command not a plain `go test`.
+const shellWords = "\\\"'`$&|;<>(){}[]*?!~#%\n\r"
+
+// focusedCommand is the `go test` command that runs the failing tests of one
+// package alone: the flags of cmd, minus -run, -count and -v, then
+// -count=1 -run '^(A|B)$' PKG (S701). ok is false when cmd is not a plain
+// `go test` of flags that hold their value after `=` or have none, followed by
+// package patterns.
+func focusedCommand(cmd string, pkg string, tests []string) (string, bool) {
+	if len(tests) == 0 || !packageWord.MatchString(pkg) || strings.ContainsAny(cmd, shellWords) {
+		return "", false
+	}
+	for _, name := range tests {
+		if !testNameWord.MatchString(name) {
+			return "", false
+		}
+	}
+	words := strings.Fields(cmd)
+	if len(words) < 3 || words[0] != "go" || words[1] != "test" {
+		return "", false
+	}
+	keep := []string{"go", "test"}
+	pattern := false
+	for _, w := range words[2:] {
+		if !strings.HasPrefix(w, "-") {
+			// A word that is not a package pattern is the value of the flag
+			// before it, which this reader does not know.
+			if w != "." && w != "..." && !strings.Contains(w, "/") {
+				return "", false
+			}
+			pattern = true
+			continue
+		}
+		if pattern {
+			return "", false
+		}
+		name, _, _ := strings.Cut(strings.TrimLeft(w, "-"), "=")
+		switch strings.TrimPrefix(name, "test.") {
+		case "args":
+			return "", false
+		case "run", "count", "v":
+			continue
+		}
+		keep = append(keep, w)
+	}
+	if !pattern {
+		return "", false
+	}
+	run := strings.Join(tests, "|")
+	if len(tests) > 1 {
+		run = "(" + run + ")"
+	}
+	keep = append(keep, "-count=1", "-run", "'^"+run+"$'", pkg)
+	return strings.Join(keep, " "), true
+}
+
 // checkLogOutput is one project run's output as the check log keeps it: the
 // last 30000 bytes. The excerpt would not survive that cut when the failure
 // came early, so the failing tests of the cut part go ahead of the tail.
@@ -233,10 +352,35 @@ func splitCheckRuns(log, cmd string) (first, second string, two bool) {
 	}
 	first = log[:at]
 	second = log[at+len(heading):]
+	if i := aloneHeadingAt(second); i >= 0 {
+		second = second[:i]
+	}
 	if i := strings.Index(second, "\n$ slicer check --json\n"); i >= 0 {
 		second = second[:i]
 	}
 	return first, second, true
+}
+
+// aloneHeadingAt is where the heading of the focused rerun starts in the
+// second run of a log, the blank line included: "$ COMMAND (run alone: ...)"
+// after a blank line. It is -1 when the log has none. A line that merely
+// mentions the marker is not a heading.
+func aloneHeadingAt(s string) int {
+	for from := 0; ; {
+		i := strings.Index(s[from:], "\n\n$ ")
+		if i < 0 {
+			return -1
+		}
+		i += from
+		line := s[i+2:]
+		if nl := strings.IndexByte(line, '\n'); nl >= 0 {
+			line = line[:nl]
+		}
+		if strings.HasSuffix(line, aloneMarker) {
+			return i
+		}
+		from = i + 1
+	}
 }
 
 // checkFailureBody is what a fix-round brief shows of a red check log: the

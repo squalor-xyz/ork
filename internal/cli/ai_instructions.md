@@ -46,7 +46,12 @@ relay row is slicer's, and the commands refuse it. A wave id starts with wave-.
 - ork retry RUN [TEXT]: run the paused role or step again, with an optional
   note. It returns like answer. It also resumes a stopped run. A retry keeps the
   vendor row the role was on; ork retry RUN --restart-chain restarts the role's
-  vendor chain at its first row, skipping a vendor still out.
+  vendor chain at its first row, skipping a vendor still out. ork retry RUN
+  --merge-main fast-forwards the run's branch to main first (a paused run with
+  no commit of its own) and keeps its uncommitted work. At a rounds pause the
+  checks then run before the next implementer round; at another pause the step
+  the pause names runs as usual. Git refusing the merge refuses the retry and
+  changes nothing.
 - ork fix RUN TEXT: send a fix note to a run at its approval card. It returns
   when the run rests again.
 - ork stop RUN: stop a run. ork dismiss RUN: clear a stopped run from Needs you.

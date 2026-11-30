@@ -566,6 +566,7 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 	ok := true
 	failure := ""
 	attempts, flaky := 0, false
+	var flakyTests []string
 	var log strings.Builder
 	if cmd != "" {
 		// S293: the command runs in the project's own folder of the worktree.
@@ -595,6 +596,17 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 			attempts, flaky = 2, again.OK
 			fmt.Fprintf(&log, "\n$ %s%s\n%s%s\n", cmd, rerunMarker, where, checkLogOutput(again.Output))
 			res = again
+			// S701: tests that failed in both runs, in packages the diff does not
+			// touch, run once alone. A pass alone makes the command green.
+			if !again.OK && !again.TimedOut && ctx.Err() == nil {
+				names, green, err := e.rerunAlone(ctx, rec, check, dir, where, cmd, timeout, again.Output, &log)
+				if err != nil {
+					return pauseWith("check command: " + err.Error())
+				}
+				if green {
+					res.OK, flaky, flakyTests = true, true, names
+				}
+			}
 		}
 		ok = res.OK
 		if !res.OK {
@@ -640,9 +652,96 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 	}
 	err = e.run.Update(func(r *runrec.Record) {
 		r.Pending = nil
-		r.Checks = append(r.Checks, runrec.CheckRecord{Round: rec.Round, Command: command, OK: ok, Seconds: int(e.d.now().Sub(start).Seconds()), Log: logName, LogSHA256: fmt.Sprintf("%x", sha256.Sum256([]byte(log.String()))), Deferred: deferred, Attempts: attempts, Flaky: flaky})
+		r.Checks = append(r.Checks, runrec.CheckRecord{Round: rec.Round, Command: command, OK: ok, Seconds: int(e.d.now().Sub(start).Seconds()), Log: logName, LogSHA256: fmt.Sprintf("%x", sha256.Sum256([]byte(log.String()))), Deferred: deferred, Attempts: attempts, Flaky: flaky, FlakyTests: flakyTests})
 	})
 	return checkRun{ok: ok, attempts: attempts, log: logName, failure: failure}, false, err
+}
+
+// rerunAlone is the focused rerun of S701. output is the second full run of
+// the project command, which failed. It runs the failing tests alone once,
+// package by package, when cmd is a plain `go test`, every failure in output
+// is a plain test failure, the diff changed no go.mod, go.sum or go.work, and
+// no changed path lies in the directory of a failing package or of a package
+// it imports (`go list -test -deps`). Each run is written to log under the
+// aloneMarker heading. green is true, with the tests that passed alone, when
+// every focused run passed; any other outcome leaves the round as the second
+// full run left it. A check that cannot run is returned as err.
+func (e *Engine) rerunAlone(ctx context.Context, rec runrec.Record, check CheckFunc, dir, where, cmd string, timeout time.Duration, output string, log *strings.Builder) (names []string, green bool, err error) {
+	pkgs, ok := failedTestsByPackage(output)
+	if !ok {
+		return nil, false, nil
+	}
+	focused := make([]string, len(pkgs))
+	for i, p := range pkgs {
+		if focused[i], ok = focusedCommand(cmd, p.Package, p.Tests); !ok {
+			return nil, false, nil
+		}
+	}
+	changed, gitErr := e.branchPaths(ctx, rec)
+	if gitErr != nil {
+		return nil, false, nil
+	}
+	for _, p := range changed {
+		switch filepath.Base(p) {
+		case "go.mod", "go.sum", "go.work":
+			return nil, false, nil
+		}
+	}
+	roots := []string{rec.Worktree}
+	if real, err := filepath.EvalSymlinks(rec.Worktree); err == nil && real != rec.Worktree {
+		roots = append(roots, real)
+	}
+	for _, p := range pkgs {
+		res, err := check(ctx, dir, "go list -test -deps -f '{{.Dir}}' "+p.Package, timeout)
+		if err != nil {
+			return nil, false, err
+		}
+		if !res.OK || !packageUntouched(res.Output, roots, changed) {
+			return nil, false, nil
+		}
+	}
+	for i, command := range focused {
+		if ctx.Err() != nil {
+			return nil, false, nil
+		}
+		res, err := check(ctx, dir, command, timeout)
+		if err != nil {
+			return nil, false, err
+		}
+		fmt.Fprintf(log, "\n$ %s%s\n%s%s\n", command, aloneMarker, where, checkLogOutput(res.Output))
+		if !res.OK {
+			return nil, false, nil
+		}
+		names = append(names, pkgs[i].Tests...)
+	}
+	return names, true, nil
+}
+
+// packageUntouched reads the output of `go list -deps -f '{{.Dir}}'`, one
+// directory a line, and reports whether none of the changed paths (relative to
+// a worktree root) lies in a directory under the worktree. A listing with no
+// directory under the worktree cannot be judged, so it is not untouched.
+func packageUntouched(listing string, roots, changed []string) bool {
+	inside := false
+	for _, dir := range strings.Split(listing, "\n") {
+		dir = strings.TrimSpace(dir)
+		if dir == "" {
+			continue
+		}
+		dir = filepath.Clean(dir)
+		for _, root := range roots {
+			if dir != root && !strings.HasPrefix(dir, root+string(filepath.Separator)) {
+				continue
+			}
+			inside = true
+			for _, p := range changed {
+				if abs := filepath.Join(root, p); strings.HasPrefix(abs, dir+string(filepath.Separator)) {
+					return false
+				}
+			}
+		}
+	}
+	return inside
 }
 
 // latestReport returns the newest report of a role, with its name.

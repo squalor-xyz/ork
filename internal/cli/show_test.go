@@ -70,7 +70,7 @@ func TestShowPrintsTheSummaryAndThePendingReport(t *testing.T) {
 	for _, want := range []string{
 		"shape pause, reviewer round 3",
 		"  " + showLongReason, // the whole reason on its own line, no "; next:" glued on
-		"next: ork retry r1",
+		"next: `ork retry r1`",
 		"\n  implementer round 1 attempt 1  exit ok  report implementer-1.md\n    denied 5: Bash: a, Bash: b, Edit: c\n",
 		"reviewer round 3 attempt 3  exit ok  report reviewer-3-attempt-3.md",
 		"round 2  red  7s  go test ./...  log checks-2.log",
@@ -90,7 +90,7 @@ func TestShowPrintsTheSummaryAndThePendingReport(t *testing.T) {
 		t.Errorf("output has a status-style suffix or a fourth denial:\n%s", out)
 	}
 	// The next command comes again after the report, so a long report does not scroll it away.
-	if !strings.HasSuffix(out, "-- reviewer-3-attempt-3.md --\nPENDING REPORT BODY\nline two\nnext: ork retry r1\n") || strings.Count(out, "next: ork retry r1") != 2 {
+	if !strings.HasSuffix(out, "-- reviewer-3-attempt-3.md --\nPENDING REPORT BODY\nline two\nnext: `ork retry r1`\n") || strings.Count(out, "next: `ork retry r1`") != 2 {
 		t.Errorf("the next command does not follow the pending report:\n%s", out)
 	}
 	for _, line := range lines {
@@ -136,7 +136,7 @@ func TestShowNamesTheGrantsOnOneLine(t *testing.T) {
 func TestShowSaysWhenThePendingReportCannotBeRead(t *testing.T) {
 	log := showDouble(pausedShow(), nil)
 	code, out, _ := runCLI(&App{Call: log.call}, "show", "r1")
-	if code != ExitOK || !strings.Contains(out, "-- reviewer-3-attempt-3.md -- (cannot be read: no report reviewer-3-attempt-3.md for run r1)") || !strings.Contains(out, showLongReason) || !strings.HasSuffix(out, "cannot be read: no report reviewer-3-attempt-3.md for run r1)\nnext: ork retry r1\n") {
+	if code != ExitOK || !strings.Contains(out, "-- reviewer-3-attempt-3.md -- (cannot be read: no report reviewer-3-attempt-3.md for run r1)") || !strings.Contains(out, showLongReason) || !strings.HasSuffix(out, "cannot be read: no report reviewer-3-attempt-3.md for run r1)\nnext: `ork retry r1`\n") {
 		t.Fatalf("code %d:\n%s", code, out)
 	}
 }
@@ -248,7 +248,7 @@ func TestShowQuestionPausePrintsTheOptions(t *testing.T) {
 		"2. json: plain",
 		"Recommend: 2 - no dependency",
 		"decision key: storage.engine",
-		"next: ork answer r1 TEXT",
+		"next: `ork answer r1 TEXT`",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("output lacks %q:\n%s", want, out)
@@ -342,7 +342,7 @@ func TestShowOverTheDaemonSocket(t *testing.T) {
 		}
 	}
 	code, out, stderr := run(t, w.app, "show", "r1")
-	if code != 0 || !strings.Contains(out, showLongReason) || !strings.HasSuffix(out, "-- reviewer-1.md --\nTHE REFUSED REPORT\nnext: ork retry r1\n") || !strings.Contains(out, "log checks-1.log") {
+	if code != 0 || !strings.Contains(out, showLongReason) || !strings.HasSuffix(out, "-- reviewer-1.md --\nTHE REFUSED REPORT\nnext: `ork retry r1`\n") || !strings.Contains(out, "log checks-1.log") {
 		t.Fatalf("exit %d, stderr %q:\n%s", code, stderr, out)
 	}
 	if code, out, _ := run(t, w.app, "show", "r1", "checks-1.log"); code != 0 || out != "THE CHECK LOG\n" {
