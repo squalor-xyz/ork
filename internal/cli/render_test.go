@@ -91,6 +91,9 @@ func renderViews() []renderView {
 		{name: "spec-draft", text: renderSpecDraft},
 		{name: "spec-draft-apply", text: renderSpecDraftApply},
 		{name: "stats-friction", text: renderStatsFriction},
+		{name: "status-rebuild-building", text: func(t *testing.T) string {
+			return renderOK(t, renderStatusApp(t, renderStatusRebuildBuildingReply), "status")
+		}},
 	}
 }
 
@@ -570,6 +573,23 @@ const renderStatusReleaseTargetReply = `{"build_id":"dev","projects":[{"name":"o
 {"id":"ork-20261125-100100-bb02","item":"S521","state":"queued","wave":"wave-20261125-ab","release_target":"v1.1"},
 {"id":"ork-20261125-100200-cc03","item":"S522","state":"paused","wave":"wave-20261125-ab","wait_started_at":"2026-11-25T10:02:00Z","wait":"waiting for a free slot to resume; next: ork retry ork-20261125-100200-cc03"}]}]}`
 
+// renderStatusRebuildBuildingReply is a status whose daemon builds itself before
+// it holds role starts (S785).
+const renderStatusRebuildBuildingReply = `{"build_id":"dev","projects":[{"name":"ork","path":"/home/jon/code/squalor-xyz/ork",
+"rebuild":{"state":"building","message":"rebuild pending: building"}}]}`
+
+// The status-rebuild-building fixture (S785) prints the building line under the
+// project line, indented by two spaces, and not the drain line.
+func TestRenderStatusRebuildBuildingFixture(t *testing.T) {
+	text := renderViewText(t, "status-rebuild-building")
+	if !slices.Contains(strings.Split(text, "\n"), "  rebuild pending: building") {
+		t.Errorf("no indented building line:\n%s", text)
+	}
+	if strings.Contains(text, "waiting for") {
+		t.Errorf("the building fixture prints a drain line:\n%s", text)
+	}
+}
+
 // summaryRealFixture is summaryFixture with the ids, titles and paths of a
 // real project, so a width problem shows (adj 517).
 func summaryRealFixture() daemon.ProjectStatus {
@@ -741,7 +761,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every

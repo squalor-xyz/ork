@@ -41758,10 +41758,25 @@
       "id": "S785",
       "title": "Add a render fixture for the rebuild status line",
       "short_title": "Add a render fixture for the rebuild status line",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "26c8916c-28b4-436f-8778-5678f4edbbef",
+          "kind": "",
+          "text": "**2026-11-30** — Added the TUI render fixtures rebuild-building and rebuild-draining and the CLI render fixture status-rebuild-building for the daemon rebuild status line, with engine table, UI brief, docs and changelog entries; full suite, vet, gofmt, slicer check green.",
+          "created_at": "2026-11-30T23:47:08Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -41779,7 +41794,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     }
   ],

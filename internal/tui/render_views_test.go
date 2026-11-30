@@ -104,7 +104,24 @@ func renderViews() []renderView {
 			h.m.projects[1].snap.Unavailable = true
 			return h.m
 		}},
+		// S785: the status line while the daemon builds, and while it drains.
+		{name: "rebuild-building", general: false, build: func(t *testing.T) *Model {
+			return rebuildStatusModel(&source.Rebuild{State: "building", Message: "rebuild pending: building"})
+		}},
+		{name: "rebuild-draining", general: false, build: func(t *testing.T) *Model {
+			return rebuildStatusModel(&source.Rebuild{State: "draining", Waiting: 2, Held: 1, Message: "rebuild pending: waiting for 2 roles"})
+		}},
 	}
+}
+
+// rebuildStatusModel is the overview of a self-host project that is behind main
+// with roles running and the given daemon rebuild (S785).
+func rebuildStatusModel(rebuild *source.Rebuild) *Model {
+	m := goldenModel(plainTheme(), 80, 24)
+	m.projects[0].snap.SelfHost, m.projects[0].snap.BehindMain = true, true
+	m.projects[0].snap.RolesRunning = true
+	m.projects[0].snap.Rebuild = rebuild
+	return m
 }
 
 // landingConflictPaneModel is the pane-landing-conflict fixture (S685): an open
@@ -501,6 +518,41 @@ func TestRenderTUIViewsFitTheirSize(t *testing.T) {
 			}
 			if strings.ContainsAny(ascii, "│─") {
 				t.Errorf("%s-ascii has box-drawing runes:\n%s", name, ascii)
+			}
+		})
+	}
+}
+
+// The rebuild-building and rebuild-draining fixtures (S785) show the daemon's
+// rebuild notice in the status line: each render has one row with the message and
+// none with the behind notice, which the rebuild notice replaces.
+func TestRenderRebuildFixturesShowTheStatusLine(t *testing.T) {
+	for name, message := range map[string]string{
+		"rebuild-building": "rebuild pending: building",
+		"rebuild-draining": "rebuild pending: waiting for 2 roles",
+	} {
+		t.Run(name, func(t *testing.T) {
+			files := renderViewTexts(name, renderViewByName(t, name).build(t))
+			for _, key := range []string{name + "-80x24", name + "-120x40", name + "-ascii"} {
+				text, ok := files[key]
+				if !ok {
+					t.Fatalf("no %s render", key)
+				}
+				rows := 0
+				for _, row := range strings.Split(text, "\n") {
+					if strings.Contains(row, message) {
+						rows++
+					}
+					if strings.Contains(row, "behind main") {
+						t.Errorf("%s has a behind main row: %q", key, row)
+					}
+				}
+				if rows != 1 {
+					t.Errorf("%s has %d rows with %q, want 1:\n%s", key, rows, message, text)
+				}
+			}
+			if strings.ContainsAny(files[name+"-ascii"], "│─") {
+				t.Errorf("%s-ascii has box-drawing runes:\n%s", name, files[name+"-ascii"])
 			}
 		})
 	}

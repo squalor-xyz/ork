@@ -973,9 +973,10 @@ slice.
     echoed after each prompt, with `--answer` notices, and without a
     terminal), `spec-draft-apply` (`ork spec draft
     --apply`: applied, nothing to apply, a daemon refusal and the `--json`
-    usage error) and `stats-friction` (`ork stats --friction`: the report with
-    its per-day, per-run and drafts tables, and the empty report)
-    (adj 542, adj 629; S743, adj 763; S768, adj 781). A relative `-renders` path
+    usage error), `stats-friction` (`ork stats --friction`: the report with
+    its per-day, per-run and drafts tables, and the empty report) and
+    `status-rebuild-building` (S785, *proposed*; `ork status` while the daemon
+    builds) (adj 542, adj 629; S743, adj 763; S768, adj 781). A relative `-renders` path
     is resolved against the module root (the worktree), not the package
     directory, and an absolute path is used as given (S770).
     With no flag it writes nothing.
@@ -1074,7 +1075,10 @@ slice.
     `waves-spec-check` (S674, *proposed*; the Waves screen with three ticked
     items showing ready, no-spec and Check-finding notes) or
     `pane-landing-conflict` (S685, *proposed*; a run pane paused on a landing
-    conflict, with the wrapped reason) to render a non-default fixture. An unknown name fails with
+    conflict, with the wrapped reason) or
+    `rebuild-building` (S785, *proposed*; the status line with the build running) or
+    `rebuild-draining` (S785, *proposed*; the status line while the daemon drains)
+    to render a non-default fixture. An unknown name fails with
     `no render fixture` and the list. `-render-size WxH[,WxH...]` adds
     `NAME-WxH.txt` for each size beside the three. `-render-print` prints each
     file's text to stdout under a `## NAME-SIZE` header line, with or without
