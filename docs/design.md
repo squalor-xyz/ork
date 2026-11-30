@@ -955,7 +955,8 @@ slice.
     `no render fixture` and the list. `-render-size WxH[,WxH...]` adds
     `NAME-WxH.txt` for each size beside the three. `-render-print` prints each
     file's text to stdout under a `## NAME-SIZE` header line, with or without
-    `-renders`. No file is written without `-renders`.
+    `-renders`. No file is written without `-renders`. When the `-renders`
+    directory is missing, the test creates it, with its parents.
     The slice that changes a TUI view adds its fixture to
     `internal/tui/render_views_test.go`; a view with no fixture is reported, not
     rendered. `TestRenderTUIFixtureDocsListEveryFixture` checks that this

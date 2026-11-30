@@ -224,6 +224,9 @@ func TestRenderTUIViews(t *testing.T) {
 		files := renderViewTexts(view.name, view.build(t), sizes...)
 		for _, key := range renderFileNames(view.name, sizes) {
 			if *renders != "" {
+				if err := os.MkdirAll(*renders, 0o700); err != nil {
+					t.Fatal(err)
+				}
 				if err := os.WriteFile(filepath.Join(*renders, key+".txt"), []byte(files[key]), 0o600); err != nil {
 					t.Fatal(err)
 				}
@@ -356,6 +359,57 @@ func TestRenderTUIViewsWritesFiles(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// renderRunArgs runs this test binary on TestRenderTUIViews in the working
+// directory cwd, with the flags as given.
+func renderRunArgs(t *testing.T, cwd string, flags ...string) (string, error) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
+	defer cancel()
+	cmd := osexec.CommandContext(ctx, os.Args[0], append([]string{"-test.run=^TestRenderTUIViews$"}, flags...)...)
+	cmd.Dir = cwd
+	out, err := cmd.CombinedOutput()
+	return string(out), err
+}
+
+// A -renders path that does not exist is created, with its parents (S700, adj 742).
+func TestRenderTUIViewsCreatesRendersDir(t *testing.T) {
+	work := t.TempDir()
+	path := filepath.Join(work, "missing", "r")
+	out, err := renderRunArgs(t, work, "-renders", path, "-render-fixture", "overview")
+	if err != nil {
+		t.Fatalf("render command: %v\n%s", err, renderHead(out))
+	}
+	names := renderFiles(t, path)
+	want := renderFixtureFiles("overview")
+	if strings.Join(names, " ") != strings.Join(want, " ") {
+		t.Fatalf("render files %q, want %q", names, want)
+	}
+	for _, name := range names {
+		text, err := os.ReadFile(filepath.Join(path, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.TrimSpace(string(text)) == "" {
+			t.Errorf("%s is empty", name)
+		}
+	}
+}
+
+// -render-print without -renders prints and creates nothing (S700).
+func TestRenderTUIViewsPrintCreatesNoDir(t *testing.T) {
+	work := t.TempDir()
+	out, err := renderRunArgs(t, work, "-test.v", "-render-print", "-render-fixture", "overview")
+	if err != nil {
+		t.Fatalf("render command: %v\n%s", err, renderHead(out))
+	}
+	if !strings.Contains(out, "## overview-80x24") {
+		t.Errorf("no printed view:\n%s", renderHead(out))
+	}
+	if names := renderFiles(t, work); len(names) != 0 {
+		t.Fatalf("working directory holds %q, want it empty", names)
 	}
 }
 

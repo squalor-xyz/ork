@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-711 items · — 26 · done 502 · retired 183
+711 items · — 25 · done 503 · retired 183
 
 ## v1.3
 
@@ -459,7 +459,7 @@ v1.2
 | 402 | [S697](slices/S697.md) | When every changed Go file is a test file, suggest a ready mutation overlay for the product lines the slice's Check says to delete |  | - |  | discovered from S672 | — |
 | 403 | [S698](slices/S698.md) | Flaky TestSubscriberGetsANoticeOnlyWhenAPartChanges again after S544 | S | - |  |  | done |
 | 404 | [S699](slices/S699.md) | for a new Bash glob grant, have Base overlays or the brief list the binary's dangerous flags that the glob's `*` admits (for cp: -t, -l, -s, --target-directory) so the residual-risk check is mechanical |  | - |  | discovered from S668 | — |
-| 405 | [S700](slices/S700.md) | say in the brief that the -renders directory must already exist, or have the test create it |  | - |  | discovered from S673 | — |
+| 405 | [S700](slices/S700.md) | say in the brief that the -renders directory must already exist, or have the test create it |  | - |  | discovered from S673 | done |
 | 406 | [S701](slices/S701.md) | name a flaky test in the round check output so a slice round is not spent on it, or rerun a failed test once before failing the round |  | - |  | discovered from S673 | — |
 | 407 | [S702](slices/S702.md) | When the run's ork binary predates a Base overlays change in the slice, say so in the section, so the reviewer does not look for lines the slice adds |  | - |  | discovered from S675 | — |
 | 408 | [S703](slices/S703.md) | when a round check fails on a test the diff does not touch, rerun that test once and show both results before it spends a fix round |  | - |  | duplicate of S701; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67)) · discovered from S673 | retired |

@@ -1072,8 +1072,9 @@ renders directory in place of DIR:
     go test ./internal/cli -run TestRenderCLIViews -renders DIR
 
 It writes `status.txt`, `status-summary.txt`, `status-summary-long.txt`,
-`show.txt` and `help.txt` from the CLI test fixtures to that existing
-directory, without changing the tree. Add `-render-fixture NAME[,NAME...]` to
+`show.txt` and `help.txt` from the CLI test fixtures to that directory,
+without changing the tree. The test creates the directory, with its parents,
+when it is missing. Add `-render-fixture NAME[,NAME...]` to
 write only `NAME.txt` for each name. The names are the five above (without
 `.txt`) and `projects-set`, `projects-set-refusals`, `wave-start`,
 `status-queued-held`, `status-engine`, `summary-real`, `projects-setup`,
@@ -1131,7 +1132,8 @@ conflict, with the wrapped reason) are
 not defaults and are written only when named. Add `-render-size WxH[,WxH...]` to write one more `NAME-WxH.txt`
 for each size. Add `-render-print` (and `-v`, so go test shows it) to print each
 file's text to stdout under a `## NAME-SIZE` header, with or without
-`-renders`. No file is written without `-renders`. A slice that changes a TUI
+`-renders`. No file is written without `-renders`. When the `-renders`
+directory is missing, the test creates it, with its parents. A slice that changes a TUI
 view adds its fixture in `internal/tui/render_views_test.go`; a view with no
 fixture is reported, not rendered.
 

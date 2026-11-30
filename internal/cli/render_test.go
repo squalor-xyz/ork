@@ -585,6 +585,9 @@ func TestRenderCLIViews(t *testing.T) {
 	}
 	for _, name := range renderSelected(t, *renderFixture) {
 		text := renderViewText(t, name)
+		if err := os.MkdirAll(*renders, 0o700); err != nil {
+			t.Fatal(err)
+		}
 		if err := os.WriteFile(filepath.Join(*renders, name+".txt"), []byte(text), 0o600); err != nil {
 			t.Fatal(err)
 		}
@@ -772,6 +775,37 @@ func TestRenderCLIViewsWritesFiles(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// A -renders path that does not exist is created, with its parents (S700, adj 742).
+func TestRenderCLIViewsCreatesRendersDir(t *testing.T) {
+	work := t.TempDir()
+	path := filepath.Join(work, "missing", "r")
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestRenderCLIViews$", "-renders", path, "-render-fixture", "wave-start")
+	cmd.Dir = work
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("render command: %v\n%s", err, out)
+	}
+	entries, err := os.ReadDir(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, entry := range entries {
+		names = append(names, entry.Name())
+	}
+	if !reflect.DeepEqual(names, []string{"wave-start.txt"}) {
+		t.Fatalf("render files %q, want only wave-start.txt", names)
+	}
+	text, err := os.ReadFile(filepath.Join(path, "wave-start.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.TrimSpace(string(text)) == "" {
+		t.Error("wave-start.txt is empty")
 	}
 }
 
