@@ -8191,3 +8191,6 @@
 {"when": "2026-11-30T00:11:59Z", "item": "S705", "action": "add", "from": "", "to": "open", "note": "Cache Get: wait again if a newer read's notice started while it waited"}
 {"when": "2026-11-30T00:11:59Z", "item": "S705", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T00:12:00Z", "item": "S705", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-30T00:16:46Z", "item": "S706", "action": "add", "from": "", "to": "open", "note": "Join the fixture names in the CLI fixtures section with a bare comma so they can be pasted into -render-fixture"}
+{"when": "2026-11-30T00:16:46Z", "item": "S706", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T00:16:46Z", "item": "S706", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 706,
+  "next_id": 707,
   "preamble": "",
   "passes": [
     {
@@ -37634,6 +37634,34 @@
         "parent": "",
         "cites": [],
         "key": "ork-20261129-235128-01afe4f9-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S706",
+      "title": "Join the fixture names in the CLI fixtures section with a bare comma so they can be pasted into -render-fixture",
+      "short_title": "Join the fixture names in the CLI fixtures section with a bare comma so they can be pasted into -render-fixture",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S678",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261129-235131-a5ba7e41-later-1",
         "pass": "v1.2",
         "group": "",
         "reason": "",
