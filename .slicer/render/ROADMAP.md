@@ -454,7 +454,7 @@ v1.2
 | 397 | [S692](slices/S692.md) | tell the reviewer that a Grep over the whole worktree also searches .slicer/ and decisions/, and suggest a glob that leaves them out |  | - |  | discovered from S651 | — |
 | 398 | [S693](slices/S693.md) | Test that importers cut by the cap add no pointer or failing-importer sentence to the pass note |  | 1 |  | discovered from S659 | — |
 | 399 | [S694](slices/S694.md) | adj: make `adj decide` refuse a second decided record on a key, or have `adj lint` conflicts block at record time |  | - |  | duplicate of S691; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67)) · discovered from S651 | retired |
-| 400 | S695 | When an owner answer says main is fixed, merge main into the run's branch before re-running its checks | S | - |  |  | — |
+| 400 | [S695](slices/S695.md) | When an owner answer says main is fixed, merge main into the run's branch before re-running its checks | S | - |  |  | — |
 | 401 | [S696](slices/S696.md) | when staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning |  | - |  | discovered from S657 | — |
 | 402 | [S697](slices/S697.md) | When every changed Go file is a test file, suggest a ready mutation overlay for the product lines the slice's Check says to delete |  | - |  | discovered from S672 | — |
 | 403 | [S698](slices/S698.md) | Flaky TestSubscriberGetsANoticeOnlyWhenAPartChanges again after S544 | S | - |  |  | done |
