@@ -36799,10 +36799,39 @@
       "id": "S681",
       "title": "Add CLI render fixtures for the `(no keys)` label and the `permissions.ROLE:` refusal.",
       "short_title": "Add CLI render fixtures for the `(no keys)` label and the `permissions.ROLE:` refusal.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "87a1841a-467a-424c-ac93-ec2a8d61cf58",
+          "kind": "",
+          "text": "**2026-11-30** — Human checks at approval (S681):\n- later: Run go -C /home/jon/code/squalor-xyz/ork test -run TestRenderCLIViews ./internal/cli -renders DIR -render-fixture projects-set,projects-set-refusals for a scratch DIR. In projects-set.txt you should see $ ork projects set demo --unset-vendor-env 'codex:K' followed by updated demo: vendor_env=codex:(no keys). In projects-set-refusals.txt you should see $ ork projects set demo --allow 'bogus=Read' (exit 1) followed by ork: permissions.bogus: unknown role \"bogus\" (roles: architect, gate, implementer, reviewer, spec-check, spec-draft, ui).",
+          "created_at": "2026-11-30T00:11:41Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "1982dfed-a365-419c-acd3-f765d8625c7b",
+          "kind": "",
+          "text": "**2026-11-30** — Added the `projects-set` `--unset-vendor-env codex:K` step (prints `vendor_env=codex:(no keys)`) and the `projects-set-refusals` `--allow bogus=Read` step (prints `ork: permissions.bogus: unknown role ...` with the engine's role list), each with a named test; `go vet`, `gofmt`, `go test ./...`, `slicer check` pass.",
+          "created_at": "2026-11-30T00:11:41Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -36820,7 +36849,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

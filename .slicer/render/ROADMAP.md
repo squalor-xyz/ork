@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-704 items · — 31 · done 490 · retired 183
+704 items · — 30 · done 491 · retired 183
 
 ## v1.3
 
@@ -440,7 +440,7 @@ v1.2
 | 383 | [S678](slices/S678.md) | When a slice's Files list an internal/cli output path, have the brief name the CLI render fixtures that show the changed lines, or flag that none exist |  | - |  | discovered from S192 | — |
 | 384 | [S679](slices/S679.md) | Mask vendor_env in the `snapshot` wire result too |  | 1 |  | discovered from S192 | done |
 | 385 | [S680](slices/S680.md) | The read-only refusal still says "the registry gives it an allowlist" for an `--allow` call. |  | 1 |  | discovered from S192 | — |
-| 386 | [S681](slices/S681.md) | Add CLI render fixtures for the `(no keys)` label and the `permissions.ROLE:` refusal. |  | 1 |  | discovered from S192 | — |
+| 386 | [S681](slices/S681.md) | Add CLI render fixtures for the `(no keys)` label and the `permissions.ROLE:` refusal. |  | 1 |  | discovered from S192 | done |
 | 387 | [S682](slices/S682.md) | in Base overlays, mark a new test that passes on base by design (a guard against over-skipping) so the reviewer does not have to work out why it stays green |  | - |  | discovered from S324 | — |
 | 388 | [S683](slices/S683.md) | Spec check: name missing launchers in the out-vendor refusal when both left rows out |  | 1 |  | discovered from S324 | — |
 | 389 | [S684](slices/S684.md) | adj: let a worktree role read records decided on main after the worktree branched |  | - |  | discovered from S252 | — |
