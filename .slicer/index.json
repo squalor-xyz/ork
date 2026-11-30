@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 784,
+  "next_id": 786,
   "preamble": "",
   "passes": [
     {
@@ -41693,6 +41693,62 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S784",
+      "title": "Show why a landing is waiting while the daemon builds",
+      "short_title": "Show why a landing is waiting while the daemon builds",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S777",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261130-222726-812a8acc-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S785",
+      "title": "Add a render fixture for the rebuild status line",
+      "short_title": "Add a render fixture for the rebuild status line",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S777",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261130-222726-812a8acc-later-2",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
