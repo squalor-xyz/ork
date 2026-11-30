@@ -1319,7 +1319,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork approve RUN [--later-checks]
     ork approve WAVE-ID
     ork retry RUN [TEXT] [--wait] [--rounds N] [--accept-shape | --again]
-              [--allow PATTERN ...] [--restart-chain]
+              [--allow PATTERN ...] [--restart-chain] [--merge-main]
     ork stop RUN|WAVE
     ork dismiss RUN
     ork file RUN N

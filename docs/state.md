@@ -698,7 +698,8 @@ accepted gate round opens a new ledger gate step and closes it with the
 report's verdict. A waiting resume
 (`resume`) carries the same two flags as `accept_shape` and `again`, and
 `restart_chain` (omitted when false; S252, *proposed*; adj 706) for
-`ork retry RUN --restart-chain`. Older
+`ork retry RUN --restart-chain`, and `merge_main` (omitted when false; S695,
+*proposed*; adj 738) for `ork retry RUN --merge-main`. Older
 records without these fields load; an older ork rejects them (strict keys).
 The proposed optional `queued_questions[]` (S135) keeps sibling owner questions
 as pending objects while `pending` stays single. Answering the current question

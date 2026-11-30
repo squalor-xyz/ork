@@ -304,10 +304,13 @@ type ResumeRequest struct {
 	Allow []string `json:"allow,omitempty"`
 	// RestartChain is ork retry --restart-chain (adj 706): the retry restarts the
 	// role's vendor chain at its first row.
-	RestartChain bool      `json:"restart_chain,omitempty"`
-	Adj          bool      `json:"adj,omitempty"`
-	By           string    `json:"by,omitempty"`
-	At           time.Time `json:"at"`
+	RestartChain bool `json:"restart_chain,omitempty"`
+	// MergeMain is ork retry --merge-main (adj 738, retry.merge-main): the retry
+	// fast-forwards the run's branch to the base branch before the checks run.
+	MergeMain bool      `json:"merge_main,omitempty"`
+	Adj       bool      `json:"adj,omitempty"`
+	By        string    `json:"by,omitempty"`
+	At        time.Time `json:"at"`
 }
 
 // Feedback names the file that holds what the next implementer round must

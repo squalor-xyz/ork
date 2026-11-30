@@ -2916,6 +2916,30 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   run and a `rounds` pause already restart the chain, so the flag changes
   nothing there.
 
+  *Proposed (S695; adj 738 `retry.merge-main`, adj 739
+  `retry.merge-main-failure`, adj 740 `retry.merge-main-checks-first`):* `ork
+  retry RUN --merge-main` is for a check that is red for a reason main has
+  fixed. Before the commit step the branch holds no commit of its own and the
+  implementer's work is uncommitted in the worktree, so the engine runs `git
+  merge --ff-only BASE` there (BASE is the main checkout's branch). That moves
+  the branch to the base's tip and keeps the uncommitted work. It is allowed
+  only at a paused run that has no `commit`, waits for no question, is not at a
+  land pause and has no sibling question queued; a stopped run is resumed by a
+  plain `ork retry RUN`. At a `rounds` pause the run then re-enters the checks,
+  not an implementer round, and the stored findings are dropped (they are stale
+  after the merge): the entered round is the old round plus one and the
+  granted rounds follow it, as in the resume of a stopped run (S296). A note
+  is refused at a `rounds` pause, because no implementer round follows. At any
+  other pause kind the step the pause names runs as usual. A retry that waits
+  for a slot keeps the flag as `merge_main` in its stored `resume`, and the
+  merge happens when it starts. The merge is never forced: when the branch
+  already has BASE, has commits of its own, or an uncommitted file is also
+  changed on BASE, git refuses and so does ork, with git's one-line text, and
+  nothing changes (no merge commit, no abort, no stash). ork writes only the
+  worktree, so it takes no main lock. A plain retry writes no git. adj 178's
+  rule that S279's deferral of another item's `slicer check` problem writes no
+  git is not changed: this is a git write the owner asks for on one retry.
+
   Daemon runs copy the reviewer's lineup into the gate. An equal copy or an
   empty gate lineup follows the reviewer: with no gate records, it starts on
   the reviewer's current row. Existing gate records determine its own sticky
