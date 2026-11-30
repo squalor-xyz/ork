@@ -478,7 +478,11 @@ func doneWhen(in BriefInput) string {
 							add(entry + ": red before the code, green after; mutation-check every new assertion.")
 						}
 					} else if !strings.Contains(entry, "HUMAN CHECK") {
-						add("Run or report blocked: " + quoteRunPipeSpans(entry))
+						if onlyOrkRunsCheckEntry(entry, in) {
+							add("Ork runs this line after the round; do not run it: " + quoteRunPipeSpans(entry))
+						} else {
+							add("Run or report blocked: " + quoteRunPipeSpans(entry))
+						}
 					}
 				}
 				if heading == "Failing tests" && in.Vendor == "claude-local" && len(entries) > 0 {
@@ -506,6 +510,7 @@ func doneWhen(in BriefInput) string {
 				if in.Vendor == "claude" || in.Vendor == "claude-local" {
 					add("Your permission allowlist comes from the ork build that started this run, so a permission this slice adds or changes is not in effect for you. If a command is denied, do not retry it another way: report the verbatim command and denial text as one untagged line under section (C) for the orchestrator to run; it is not a [fix] and does not start a fix round.")
 				}
+				add("Run only the commands under \"Implementer-runnable Check commands\" that your allowed forms permit. Do not issue the commands under \"Check commands ork runs\" or \"Orchestrator-run Check commands\": name them from ork's rows. A denial of such a line is not a finding.")
 				add("Complete sections (A)-(D), marking findings CONFIRMED or PLAUSIBLE; end with the exact unnumbered heading ## Owner needed and questions or none. In gate mode use the gate's first line and one evidence line per criterion; put denied tracking in a Deviation for the orchestrator evidence line.")
 			} else {
 				add("Report first line exactly VERDICT: PASS or VERDICT: FAIL, with nothing else on that line; one evidence line per criterion. PASS requires resolved earlier blockers with proving tests, no [fix], no blocker owner finding, tests green, and docs match the code; otherwise FAIL.")
@@ -855,6 +860,27 @@ func checkCommandSections(in BriefInput) string {
 		}
 	}
 	return b.String()
+}
+
+// onlyOrkRunsCheckEntry reports whether a Check entry holds commands that only
+// ork runs (S754, adj 790): the implementer's allowlist is set, the
+// entry has at least one command, no command is implementer-runnable and every
+// command is run by ork. DIR is replaced by the worktree before the judgment.
+func onlyOrkRunsCheckEntry(entry string, in BriefInput) bool {
+	if len(in.Allow) == 0 {
+		return false
+	}
+	commands := checkBodyCommands("- " + entry)
+	if len(commands) == 0 {
+		return false
+	}
+	for _, command := range commands {
+		text := substituteWorktreeDir(command.command, in.Worktree)
+		if checkCommandRunnable(quoteRunPipe(text), in.Worktree, in.Allow) || !checkRunByOrk(text, in.Worktree) {
+			return false
+		}
+	}
+	return true
 }
 
 // quoteRunPipe wraps an unquoted -run pattern that holds | in single quotes, so

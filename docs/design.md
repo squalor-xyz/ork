@@ -1023,6 +1023,24 @@ slice.
     the pass still checks that a render shows the changed lines. The renders
     Done-when item stays and the reviewer's brief gets no such section.
 
+    The section also reads the worktree diff (*proposed*, S737, merging S749
+    and S752; adj 729): ork runs `git diff -U0` against the merge base for each
+    changed path and for `internal/cli/render_test.go`; for an untracked new
+    file it reads the file and counts every line as added. From the added lines
+    of a CLI source path that call a print or error function it takes up to six
+    literal output fragments (at least 8 bytes, split at format verbs and
+    newlines). A path that adds fragments, when the diff adds no fixture to
+    `renderViews` and does not change `render_test.go`, gets a `none` line that
+    quotes the fragments, says the diff adds no render fixture, and names the
+    fixtures the table maps to the file only as "mapped by file" and not known
+    to print them. When the diff adds fixtures to `renderViews`, the section
+    names them, says the table does not list them, and tells the pass to render
+    them with `-render-fixture`; the mapped lines stay as they were. The flag
+    is advisory and static: ork does not run the render test, "none" means no
+    fixture is known to print the strings, and the pass still renders the
+    fixtures and searches each text for each string. A diff that cannot be read
+    leaves the section as described above.
+
     The UI brief also tells the pass that a `go test -run` pattern holds no
     pipe, because a pipe makes a compound command that the permission check
     denies, and gives the one-test-per-command form (S565).
@@ -2274,6 +2292,19 @@ The brief and the gate and spec-draft prompts tell the roles to write one
 `go -C DIR test -run NAME PKG` command per test, never a `-run` pattern that
 joins names (S571); the classifier text above describes what runs, not what
 ork writes.
+
+*Decided (S754, adj 790, `launch.check-line-go-run`, brief-marks):* no
+allowlist gains a `go run` entry. The implementer's Done-when marks a Check
+entry that only ork runs, such as `go -C DIR run ./cmd/ork ai feedback`, with
+"Ork runs this line after the round; do not run it". ork judges the entry after
+it replaces `DIR` by the worktree: the allowlist is set, the entry has a
+command, no command is implementer-runnable and every command is run by ork.
+Any other entry, such as a `go -C DIR test` line, an orchestrator-run line or a
+mixed entry, keeps "Run or report blocked". The reviewer brief tells the
+reviewer to run only the "Implementer-runnable Check commands" that its allowed
+forms permit and to leave "Check commands ork runs" and "Orchestrator-run
+Check commands" to ork's rows; a denial of such a line is not a finding. The
+gate prompt already says this.
 
 *Proposed (S718):* the spec-draft prompt also tells the role to write each
 **Check** entry in the shape the Check lint accepts: one plain-prose acceptance

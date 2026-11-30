@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 779,
+  "next_id": 782,
   "preamble": "",
   "passes": [
     {
@@ -38736,7 +38736,7 @@
       "id": "S719",
       "title": "Classify a role exit caused by a vendor usage limit as out of credits, not unclassified",
       "short_title": "Classify a role exit caused by a vendor usage limit as out of credits, not unclassified",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -38768,7 +38768,7 @@
         "key": "",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "merged into S780 (2026-11-30)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -39729,7 +39729,7 @@
       "id": "S737",
       "title": "The brief maps changed files to CLI fixtures, but no fixture exercises the changed path (a daemon restart), so the renders cannot show the new lines; flag when the mapped fixtures do not cover the diff's new output strings",
       "short_title": "The brief maps changed files to CLI fixtures, but no fixture exercises the changed path (a daemon restart), so the renders cannot show the new lines; flag when the mapped fixtures do not cover the diff's new output strings",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -39760,6 +39760,34 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "2fbd0f42-672c-41ce-9e14-0c61996f776f",
+          "kind": "",
+          "text": "**2026-11-30** — The UI-pass brief now reads the slice diff for CLI fixtures: a changed internal/cli file that adds output strings no fixture is known to print gets a `none` line quoting the strings, and the fixtures the slice adds to render_test.go are named; an unreadable diff leaves the section as before.",
+          "created_at": "2026-11-30T16:24:15Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "5ef77501-b822-4d2b-ab97-4226c013007e",
+          "kind": "",
+          "text": "**2026-11-30** — The UI-pass brief reads the slice diff for CLI fixtures and flags a changed internal/cli file whose added output strings no fixture is known to print, and names the fixtures the slice adds; after merging main, `go test ./...`, `go vet ./...`, `gofmt -l .` and `slicer check` are all green.",
+          "created_at": "2026-11-30T17:24:34Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -39779,7 +39807,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -40481,10 +40509,25 @@
       "id": "S753",
       "title": "Let the docs blank-line check skip pure insertions into a fenced command list",
       "short_title": "Let the docs blank-line check skip pure insertions into a fenced command list",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "5be94f5c-4c76-4022-bc0b-38bac28d2246",
+          "kind": "",
+          "text": "**2026-11-30** — The docs blank-line check now treats two lines of the same indented or fenced code block as not touching, while prose-against-prose and prose-against-code insertions are still flagged; tests are red-then-green and mutation-checked, and the changelog entry landed-changed/S753.md is written.",
+          "created_at": "2026-11-30T21:55:38Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -40502,17 +40545,32 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S754",
       "title": "allow go -C WORKTREE run ./cmd/ork for a Check line the slice lists, or drop such lines from the reviewer Check list",
       "short_title": "allow go -C WORKTREE run ./cmd/ork for a Check line the slice lists, or drop such lines from the reviewer Check list",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a68505a8-ea8f-4e9e-9303-0c3ec987a286",
+          "kind": "",
+          "text": "**2026-11-30** — Implementer briefs mark a Check entry that only ork runs (such as go -C DIR run ./cmd/ork ai feedback) with \"Ork runs this line after the round; do not run it\", the reviewer brief tells the reviewer to leave the ork-run and orchestrator-run groups to ork's rows, no allowlist changed, the design paragraph and code comment now cite adj 790 as decided, and the full suite, vet, gofmt and slicer check pass.",
+          "created_at": "2026-11-30T22:11:31Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -40530,7 +40588,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -41401,6 +41459,120 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-4399b01c",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S779",
+      "title": "allow git -C WORKTREE grep for the implementer",
+      "short_title": "allow git -C WORKTREE grep for the implementer",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "56c7e572-9161-47e6-a594-9e9c13b5da5e",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-30: S768's implementer (run ork-20261130-172411-26c9d8c9, round 1) exited error on a permission denial of `git -C .worktrees/S768 grep -n \"spec-draft-apply\" -- internal/engine/brief.go docs/guide.md docs/design.md`; the run stopped about 4h until retried (with the usage limit). Same shape as S761 (go doc). Proposed: add a pinned git -C WORKTREE grep entry to the implementer preset (read-only command). Filed under Jon's standing ask to file tool feedback.",
+          "created_at": "2026-11-30T21:46:41Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S780",
+      "title": "Classify role exits that end unclassified, so that each one retries or names its cause",
+      "short_title": "Classify role exits that end unclassified, so that each one retries or names its cause",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "c9fff3aa-743b-4c77-a8f8-6bd66106a777",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-30: merged S719 (Classify a role exit caused by a vendor usage limit as out of credits, not unclassified) into this slice. Evidence: S697, S699, S705 (2026-11-30 morning) and S753, S754 (12:24 Eastern) all ended 'exited unclassified' at the Claude usage limit and sat stopped until retried (S753/S754 about 4h20m).",
+          "created_at": "2026-11-30T22:00:09Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-f8a21314",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S781",
+      "title": "when the advisory \"Proposed text cites a decided record\" check fires on added lines, show it to the implementer before handoff, not only to the reviewer",
+      "short_title": "when the advisory \"Proposed text cites a decided record\" check fires on added lines, show it to the implementer before handoff, not only to the reviewer",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S754",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-0e781802",
         "pass": "v1.2",
         "group": "",
         "reason": "",

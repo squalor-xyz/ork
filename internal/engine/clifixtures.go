@@ -3,8 +3,16 @@
 package engine
 
 import (
+	"context"
+	"path/filepath"
+	"regexp"
 	"slices"
+	"strconv"
 	"strings"
+	"unicode"
+
+	"github.com/squalor-xyz/ork/internal/clirun"
+	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
 // CLIFixtureSource is one CLI render fixture of TestRenderCLIViews and the
@@ -59,6 +67,136 @@ func CLIRenderFixtureFiles() []CLIFixtureSource {
 	return out
 }
 
+// cliRenderTestPath is the file whose renderViews hold the CLI fixtures.
+const cliRenderTestPath = "internal/cli/render_test.go"
+
+// cliChange is what the slice's diff adds to internal/cli (S737, *proposed*):
+// the output fragments added to each changed CLI source path, the fixture names
+// the slice adds to renderViews, and whether it changes render_test.go at all.
+// The zero value is a diff that could not be read.
+type cliChange struct {
+	Added             map[string][]string
+	NewFixtures       []string
+	RenderTestChanged bool
+}
+
+// maxAddedFragments caps the fragments kept per path.
+const maxAddedFragments = 6
+
+// minFragmentBytes is the shortest fragment kept: a shorter one is too common
+// to say whether a render shows it.
+const minFragmentBytes = 8
+
+// outputCallMarkers are the substrings that make an added line one that prints
+// or builds output.
+var outputCallMarkers = []string{"Fprint", "Print", "Errorf", "Sprintf", "errors.New", "WriteString"}
+
+var (
+	goStringLiteral = regexp.MustCompile("\"(?:[^\"\\\\]|\\\\.)*\"|`[^`]*`")
+	formatVerb      = regexp.MustCompile(`%[-+# 0-9.]*[a-zA-Z]`)
+	fixtureNameRow  = regexp.MustCompile(`^\+\s*\{name:\s*"([a-z0-9][a-z0-9-]*)"`)
+)
+
+// addedOutputFragments returns the verb-free text fragments of the string
+// literals on the added lines of a `git diff -U0` that call a print or error
+// function, in order, without duplicates (S737, *proposed*). It is static: it
+// says which text the diff adds, not whether the program prints it.
+func addedOutputFragments(diff string) []string {
+	var out []string
+	for _, line := range strings.Split(diff, "\n") {
+		if !strings.HasPrefix(line, "+") || strings.HasPrefix(line, "+++") {
+			continue
+		}
+		code := line[1:]
+		if strings.HasPrefix(strings.TrimSpace(code), "//") {
+			continue
+		}
+		if !slices.ContainsFunc(outputCallMarkers, func(m string) bool { return strings.Contains(code, m) }) {
+			continue
+		}
+		for _, lit := range goStringLiteral.FindAllString(code, -1) {
+			text, err := strconv.Unquote(lit)
+			if err != nil {
+				continue
+			}
+			for _, part := range formatVerb.Split(text, -1) {
+				for _, piece := range strings.Split(part, "\n") {
+					piece = strings.TrimSpace(piece)
+					if len(piece) < minFragmentBytes || !strings.ContainsFunc(piece, unicode.IsLetter) || slices.Contains(out, piece) {
+						continue
+					}
+					out = append(out, piece)
+					if len(out) == maxAddedFragments {
+						return out
+					}
+				}
+			}
+		}
+	}
+	return out
+}
+
+// addedFixtureNames returns the fixture names of the `{name: "NAME", ...}` rows
+// a diff of render_test.go adds, in order (S737, *proposed*).
+func addedFixtureNames(diff string) []string {
+	var names []string
+	for _, line := range strings.Split(diff, "\n") {
+		if m := fixtureNameRow.FindStringSubmatch(line); m != nil {
+			names = append(names, m[1])
+		}
+	}
+	return names
+}
+
+// allLinesAdded turns a file's text into diff text that adds every line, for a
+// new file the diff does not show.
+func allLinesAdded(text string) string {
+	lines := strings.Split(text, "\n")
+	for i, l := range lines {
+		lines[i] = "+" + l
+	}
+	return strings.Join(lines, "\n")
+}
+
+// cliChangeFor reads what the slice's diff adds to the changed CLI source paths
+// and to render_test.go (S737, *proposed*). A diff that cannot be read gives the
+// zero cliChange, and no pause: the section is then built as it was before S737.
+func (e *Engine) cliChangeFor(ctx context.Context, rec runrec.Record, cliPaths []string) cliChange {
+	mergeBase, changed, err := e.branchChange(ctx, rec)
+	if err != nil {
+		return cliChange{}
+	}
+	var change cliChange
+	for _, path := range cliPaths {
+		if !slices.Contains(changed, path) {
+			continue
+		}
+		diff, err := e.gitRead(ctx, rec.Worktree, "diff", "-U0", "--no-renames", "--no-relative", mergeBase, "--", path)
+		if err != nil {
+			continue
+		}
+		if strings.TrimSpace(diff) == "" {
+			// An untracked new file has no diff: every line of it is added.
+			b, err := clirun.ReadRegularFile(filepath.Join(rec.Worktree, filepath.FromSlash(path)))
+			if err != nil {
+				continue
+			}
+			diff = allLinesAdded(string(b))
+		}
+		if fragments := addedOutputFragments(diff); len(fragments) > 0 {
+			if change.Added == nil {
+				change.Added = map[string][]string{}
+			}
+			change.Added[path] = fragments
+		}
+	}
+	if diff, err := e.gitRead(ctx, rec.Worktree, "diff", "-U0", "--no-renames", "--no-relative", mergeBase, "--", cliRenderTestPath); err == nil {
+		change.NewFixtures = addedFixtureNames(diff)
+		change.RenderTestChanged = slices.Contains(changed, cliRenderTestPath)
+	}
+	return change
+}
+
 // cliFixturesFor returns the fixtures whose files include path, in the table's
 // order. A path no fixture lists gives none.
 func cliFixturesFor(path string) []string {
@@ -73,13 +211,35 @@ func cliFixturesFor(path string) []string {
 
 // cliFixturesSection is the UI round's section that names, for each changed
 // internal/cli source file, the render fixtures that print it, or says that
-// none does (S678, *proposed*; adj 714, adj 729).
-func cliFixturesSection(paths []string) BriefSection {
+// none does (S678; decided in adj 714 and adj 729, declared table). From the
+// diff (S737, *proposed*, merging S749 and S752) it names the fixtures the slice adds, which
+// the table cannot list, and flags a path that adds output strings when the
+// slice adds no fixture and leaves render_test.go as it is: no fixture is then
+// known to print them. The flag is advisory; the pass still renders and searches.
+func cliFixturesSection(paths []string, change cliChange) BriefSection {
 	var b strings.Builder
 	b.WriteString("The fixtures below print the output of each changed file; render them with `-render-fixture NAME[,NAME...]`, and check whether a render shows each changed output line.\n")
+	if len(change.NewFixtures) > 0 {
+		names := strings.Join(change.NewFixtures, ",")
+		b.WriteString("\nThe slice adds these render fixtures in `" + cliRenderTestPath + "`: " + names + ". ork's table does not list them: render them with `-render-fixture " + names + "`.\n")
+	}
+	flag := len(change.NewFixtures) == 0 && !change.RenderTestChanged
 	for _, path := range paths {
 		b.WriteString("\n- `" + path + "`: ")
-		if names := cliFixturesFor(path); len(names) > 0 {
+		names := cliFixturesFor(path)
+		if fragments := change.Added[path]; flag && len(fragments) > 0 {
+			quoted := make([]string, len(fragments))
+			for i, f := range fragments {
+				quoted[i] = strconv.Quote(f)
+			}
+			mapped := "Fixtures mapped by file in ork's table: none."
+			if len(names) > 0 {
+				mapped = "Fixtures mapped by file in ork's table: " + strings.Join(names, ",") + "; none is known to print them."
+			}
+			b.WriteString("none. The diff adds the output strings " + strings.Join(quoted, ", ") + ". It adds no render fixture and does not change `" + cliRenderTestPath + "`, so no fixture is known to print them. " + mapped + " The pass renders the mapped fixtures, searches each text for each string, and names every string no render shows in its report.")
+			continue
+		}
+		if len(names) > 0 {
 			b.WriteString(strings.Join(names, ","))
 			continue
 		}
