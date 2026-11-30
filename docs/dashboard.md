@@ -2800,8 +2800,9 @@ the TUI uses `behind main: ork daemon restart --rebuild`, then clips if that
 text still does not fit. The rebuild flag stays in the short form.
 
 *Proposed (S431; adj 464):* while the daemon of a project with
-`--auto-rebuild on` drains for its own rebuild, the status line shows
-`rebuild pending: waiting for N roles` (then `rebuild pending: building`) in
+`--auto-rebuild on` rebuilds itself, the status line shows
+`rebuild pending: building` (then, once the build has succeeded and role starts
+are held, `rebuild pending: waiting for N roles`; S777) in
 the warning style, first among the daemon notices. It shows while roles run,
 where the behind notice is silent, and it replaces the behind notice. After a
 failed build it shows `daemon not rebuilt: build failed (exit 1)` in the same

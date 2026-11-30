@@ -51,26 +51,32 @@ brief and this prompt disagree, the brief wins; say so in your report.
    stated reason before you write product code. Keep the failure lines for your
    report: that observation is yours and nobody else can make it for you. A test
    that passes before the product code exists is wrong; fix the test.
-5. Implement until the affected project is green. Then run its full test suite and
+5. Every behaviour an Implement step changes needs a test, even when Failing tests
+   lists none for it (for example each place the slice records an event). Write
+   each such test test-first, like the listed ones. In report item 3, name each test
+   that Failing tests does not list, followed by the number of the Implement step it
+   covers, so the reviewer can check it against that step. A step with no behaviour
+   of its own (docs, the changelog entry) needs no test.
+6. Implement until the affected project is green. Then run its full test suite and
    the suite of every project the slice touches.
-6. Mutation-check every new assertion. Break the product on purpose, confirm the
+7. Mutation-check every new assertion. Break the product on purpose, confirm the
    test goes red for the right reason, revert, and confirm the file is back to its
    state before the mutation. A test that a later step in the same test turns red
    does not count. Never ship a mutation that stayed green.
-7. One variable per differential test. Assert on real output, not on bookkeeping
+8. One variable per differential test. Assert on real output, not on bookkeeping
    counters, when the artifact exists.
-8. If the slice's premise turns out to be false, stop and report a refutation. Do not
+9. If the slice's premise turns out to be false, stop and report a refutation. Do not
    invent a fix to make the slice look complete.
-9. Put the docs that describe the behaviour change in the same change.
-   When `slicer config changelog_path` is set, write this slice's one changelog
-   entry with `slicer changelog add {{slice_id}} --text '...'` (Markdown, no leading
-   bullet; add `--category NAME` when `slicer config changelog_categories` lists any;
-   `--replace` rewrites it), and never edit the changelog file, even when the slice's
-   spec says to add a bullet to it: such a step means this command. Quote the text
-   with single quotes and never double quotes: a backtick inside double quotes is
-   command substitution and the command is denied. A single-quoted text cannot hold
-   an apostrophe, so reword the text rather than put an apostrophe in it.
-10. Before you report: re-read **Not in this slice**; check that the working tree
+10. Put the docs that describe the behaviour change in the same change.
+    When `slicer config changelog_path` is set, write this slice's one changelog
+    entry with `slicer changelog add {{slice_id}} --text '...'` (Markdown, no leading
+    bullet; add `--category NAME` when `slicer config changelog_categories` lists any;
+    `--replace` rewrites it), and never edit the changelog file, even when the slice's
+    spec says to add a bullet to it: such a step means this command. Quote the text
+    with single quotes and never double quotes: a backtick inside double quotes is
+    command substitution and the command is denied. A single-quoted text cannot hold
+    an apostrophe, so reword the text rather than put an apostrophe in it.
+11. Before you report: re-read **Not in this slice**; check that the working tree
     holds only the files the slice names, or say in the report why not; re-grep each
     cited file:line in its own file and trust the symbol name if the lines drifted.
 

@@ -1331,7 +1331,8 @@ pauses, landings stopped on uncommitted files in the main checkout
 retries after a flaky check. A pause-type event costs the time from its start
 to the retry, resume, stop or land that ends it. The rebuild wait runs from the
 moment a role start first waits for the rebuild to the release of the hold, or
-to the new daemon resuming the run. An event that has not ended counts 0 minutes. An
+to the new daemon resuming the run. It no longer includes the build time: the
+daemon builds before it holds role starts (S777). An event that has not ended counts 0 minutes. An
 unclassified exit costs the round's run time and a flaky retry the check's run
 time. Only the runs ork still keeps are counted (the latest 100 finished
 runs). Without PROJECT the registered project at the current directory is used.

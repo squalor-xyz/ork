@@ -2573,13 +2573,15 @@ The reviewer is not told to run the suite.
     are excluded. Unreadable or unparseable files silently add no lines. The
     section lists at most 20 per-test lines in total, then says how many were
     left out. A test that passes on the base by design (a guard against
-    over-skipping) marks itself with a `// ork:passes-on-base` line in its doc
-    comment (S682, adj 732). ork reads the marker with `go/parser` and
+    over-skipping, or a test that asserts that something does not happen)
+    marks itself with a `// ork:passes-on-base` line in its doc
+    comment (S682, adj 732; S775, adj 801). ork reads the marker with `go/parser` and
     `go/ast`, from the doc comment of a qualifying test function only; the
     marker on a helper, a method, a `Testlower` function, a detached comment or
     inside a function body counts for nothing. A marked test's `Test` line ends
-    with ". Passes on the base by design: it guards against over-skipping, so
-    green with the file reverted is expected." and the command is unchanged.
+    with ". Passes on the base by design: it guards against over-skipping or
+    asserts that something does not happen, so green with the file reverted is
+    expected." and the command is unchanged.
     When at least one such line is listed, the section intro adds one sentence
     saying that a `Test` line that ends with the guard note is meant to stay
     green with the file reverted; with no listed marked line the intro is
@@ -5460,21 +5462,27 @@ and refuses clearing the command under it. A started run does not read it.
   landing, so a later landing
   that changes code drains and the skipped files go into that rebuild. The
   daemon is still reported behind main.
-- **Drain.** The daemon holds every new role start: an engine run's role
-  (before it takes its vendor slot, and again after it) and each spec check
-  role. The hold only blocks a start; no drain code path cancels a role. A
-  running role, a check or a landing finishes. A held run reports the wait
-  `waiting for daemon rebuild`. Status, `ork status` and the TUI status line say
-  `rebuild pending: waiting for N roles` while roles run, then
-  `rebuild pending: building`. A queued run, a pause and an approval wait count
-  as nothing: none has a role. A run counts as held only when a start waits at
-  the hold and none of its roles or checks runs.
-- **Build.** When every run is held or at rest, the daemon builds through the
-  same code as `ork daemon restart --rebuild` (`daemon.RunBuild`: `sh -c`, in
-  the project directory, ten minute timeout, process-group cleanup), writing the
-  installed path the command writes. It then validates the executable as the
-  CLI restart does (`daemon.PrepareRestartExe`, moved from `cmd/ork/start.go`).
-  If runs started meanwhile, it waits for them too before it ends.
+- **Build (S777; adj 797 `selfhost.rebuild-hold-timing`, adj 798
+  `selfhost.rebuild-hold-after-build`).** The daemon builds first, while roles
+  run and role starts are free: through the same code as
+  `ork daemon restart --rebuild` (`daemon.RunBuild`: `sh -c`, in the project
+  directory, ten minute timeout, process-group cleanup), writing the installed
+  path the command writes. It then validates the executable as the CLI restart
+  does (`daemon.PrepareRestartExe`, moved from `cmd/ork/start.go`). The build
+  takes the project's landing slot (`Landings.Acquire`), so a landing in
+  progress finishes first and a landing that wants to start waits for the build
+  to end. Status says `rebuild pending: building` meanwhile. A failed build
+  sets no hold: no role start waited for it.
+- **Drain.** After a good build, the daemon holds every new role start: an
+  engine run's role (before it takes its vendor slot, and again after it) and
+  each spec check role. The hold only blocks a start; no drain code path
+  cancels a role. A running role, a check or a landing finishes. A held run
+  reports the wait `waiting for daemon rebuild`, which does not include the
+  build time. Status, `ork status` and the TUI status line say
+  `rebuild pending: waiting for N roles` while roles run. A queued run, a pause
+  and an approval wait count as nothing: none has a role. A run counts as held
+  only when a start waits at the hold and none of its roles or checks runs. A
+  role that started during the build is waited for too.
 - **Restart (adj 465).** The daemon closes admission under the manager lock and
   ends. Once `Run` has joined its runs, and before it releases the lock, it
   starts `ork daemon run` from the new executable, detached, in its own session

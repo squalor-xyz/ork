@@ -608,14 +608,15 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			// S511 adds the one-Question-block, one-Decision-key paragraph.
 			// S751 single-quotes the changelog text and says why.
 			// S769 adds the Timed event report paragraph.
+			// S763 adds the step that asks for a test per Implement step.
 			got = strings.Replace(got, "Role: implementer. Contract: relay v13\n", "Role: implementer. Contract: relay v12\n", 1)
-			want := "7f27fc3c4ad4f8e93de2a8257fcaf58e737dc2ca4bdf0de763145af16b38d050"
+			want := "813db56d1d9721097868f33c921d4497007ec5ec8cd518956a46f2a70f7e95f7"
 			switch vendor {
 			case "claude":
-				want = "e3736ee49f79f589fd521f800659bb44fd936ca0b4d19fbbdd9309ff251acf77"
+				want = "daa7bf6436b3eca38584cfa566526178ec89b1c756c2647ff7cc65adda24dd8c"
 			case "grok":
 				// S305: a grok implementer's checklist names dontAsk mode.
-				want = "8f5bb9d4a6281f7b35ed2f55c3508ea7cfa50f2ce879180f4c51ec07e91f83e4"
+				want = "f999cb518c3baf4f8198f4dd140081634dbc85e3d7de6706395e18cebf6d0871"
 			}
 			if fmt.Sprintf("%x", sha256.Sum256([]byte(got))) != want {
 				t.Fatalf("%s cloud brief changed %x", vendor, sha256.Sum256([]byte(got)))

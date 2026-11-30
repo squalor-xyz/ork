@@ -812,6 +812,35 @@ func TestImplementerPromptSpecEdits(t *testing.T) {
 	}
 }
 
+// S763 (adj 799): a behaviour an Implement step changes needs a test even when
+// Failing tests lists none for it. The role writes it test-first and names it in
+// report item 3 with the Implement step it covers; a step with no behaviour
+// needs none.
+func requirePromptTestsEveryImplementStep(t *testing.T, role string) {
+	t.Helper()
+	p := prompts(t)[role]
+	for _, want := range []string{
+		"Every behaviour an Implement step changes needs a test, even when Failing tests lists none for it",
+		"Write each such test test-first, like the listed ones.",
+		"In report item 3, name each test that Failing tests does not list, followed by the number of the Implement step it covers",
+		"A step with no behaviour of its own (docs, the changelog entry) needs no test.",
+	} {
+		t.Run(want, func(t *testing.T) {
+			if !has(p, want) {
+				t.Errorf("%s prompt lacks %q", role, want)
+			}
+		})
+	}
+}
+
+func TestImplementerPromptTestsEveryImplementStep(t *testing.T) {
+	requirePromptTestsEveryImplementStep(t, "implementer")
+}
+
+func TestLeadPromptTestsEveryImplementStep(t *testing.T) {
+	requirePromptTestsEveryImplementStep(t, "lead")
+}
+
 func TestImplementerPromptSaysEngineRunsChecks(t *testing.T) {
 	p := prompts(t)["implementer"]
 	owner, rest, _ := strings.Cut(p, "\n## Self-check\n")
