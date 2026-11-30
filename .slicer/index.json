@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 710,
+  "next_id": 713,
   "preamble": "",
   "passes": [
     {
@@ -37242,10 +37242,39 @@
       "id": "S690",
       "title": "Docs: the adj next step in design.md still shows bare commands",
       "short_title": "Docs: the adj next step in design.md still shows bare commands",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "03ea1ba9-a262-408d-a068-5f8ec2679f74",
+          "kind": "",
+          "text": "**2026-11-30** — Human checks at approval (S690):\n- later: Read docs/design.md around lines 4248 and 4863. Both adj next steps should show run, then the backticked ork projects pin NAME --adj 1, then , or, then the backticked ork projects unpin NAME --adj, matching adjPinOrUnpin.",
+          "created_at": "2026-11-30T01:27:13Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b55e803f-8223-44a3-9486-c3fdec051494",
+          "kind": "",
+          "text": "**2026-11-30** — docs/design.md now shows the adj next step (run, backticked pin command, `, or`, backticked unpin command) in both places, matching adjPinOrUnpin; docscheck, vet, gofmt, slicer check and the full suite pass.",
+          "created_at": "2026-11-30T01:27:13Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -37263,7 +37292,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -37927,6 +37956,105 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S710",
+      "title": "let the landing test harness (`newLandEnv`) have a helper that puts the run at a rounds pause, since each rounds-pause test has to build the record by hand",
+      "short_title": "let the landing test harness (`newLandEnv`) have a helper that puts the run at a rounds pause, since each rounds-pause test has to build the record by hand",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S695",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-5b4ce6e2",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S711",
+      "title": "Allow cp from the worktree into the role temp dir, as the brief's probe recipe says",
+      "short_title": "Allow cp from the worktree into the role temp dir, as the brief's probe recipe says",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S695",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-fc9c04da",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S712",
+      "title": "allow cp from the worktree into the role temp dir so the brief's revert-probe recipe works",
+      "short_title": "allow cp from the worktree into the role temp dir so the brief's revert-probe recipe works",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "94462205-860a-40e9-ab6a-d95bc915e989",
+          "kind": "",
+          "text": "**2026-11-30** — possible duplicate of S711",
+          "created_at": "2026-11-30T01:52:21Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S700",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-74ecfcce",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
