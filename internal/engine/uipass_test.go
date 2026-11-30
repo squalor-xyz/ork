@@ -652,16 +652,14 @@ func TestParallelRoundsKeepSeparateActivity(t *testing.T) {
 			req.OnLive(Live{Tokens: 3, Text: "reviewer"})
 			close(reviewerStarted)
 			<-uiStarted
-			for deadline := time.Now().Add(2 * time.Second); time.Now().Before(deadline); time.Sleep(time.Millisecond) {
-				rec := e.Snapshot()
-				ended := false
-				for _, r := range rec.Roles {
-					if r.Role == RoleUI && !r.Running() {
-						ended = true
-					}
-				}
-				if ended {
-					break
+			// Wait on the UI ring, not on Running(): runRound sets EndedAt
+			// (round.go) before endActivity(), so the record can show the
+			// role ended while its ring is still active (S758). The deadline
+			// only bounds a hang; the pass condition is the ring going inactive.
+			for deadline := time.Now().Add(30 * time.Second); e.Activity(now, RoleUI) != nil; time.Sleep(time.Millisecond) {
+				if time.Now().After(deadline) {
+					t.Errorf("UI ring still active")
+					return Result{}, nil
 				}
 			}
 			got := e.Activity(now)
