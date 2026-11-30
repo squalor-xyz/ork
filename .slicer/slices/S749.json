@@ -1,0 +1,39 @@
+{
+  "id": "S749",
+  "title": "when no CLI fixture covers a changed output line, the brief should say so instead of listing unrelated fixtures for the changed file",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #765 was decided to file it:\n\nProposal: when no CLI fixture covers a changed output line, the brief should say so instead of listing unrelated fixtures for the changed file\nRole: ui\nRun: ork-20261130-062413-193b0064\nProject: ork\nItem: S742\nEvidence: the brief listed help,projects-set-refusals,wait-stop for internal/cli/cli.go; none of the three renders contains the changed connect error text"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
