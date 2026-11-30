@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 775,
+  "next_id": 776,
   "preamble": "",
   "passes": [
     {
@@ -41015,6 +41015,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-0e7dc8dc",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S775",
+      "title": "For a negative-only test, say in Base overlays that it passes on revert by design, so the reviewer does not read the pass as a gap",
+      "short_title": "For a negative-only test, say in Base overlays that it passes on revert by design, so the reviewer does not read the pass as a gap",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S726",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ae9f3107",
         "pass": "v1.2",
         "group": "",
         "reason": "",

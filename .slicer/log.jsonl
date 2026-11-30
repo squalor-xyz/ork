@@ -8791,3 +8791,5 @@
 {"when": "2026-11-30T14:59:53Z", "item": "S773", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T15:04:00Z", "item": "S774", "action": "add", "from": "", "to": "open", "note": "skip the UI pass or mark it informational when a slice's diff touches only *_test.go render helpers and docs and no view code"}
 {"when": "2026-11-30T15:04:01Z", "item": "S774", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T15:09:21Z", "item": "S775", "action": "add", "from": "", "to": "open", "note": "For a negative-only test, say in Base overlays that it passes on revert by design, so the reviewer does not read the pass as a gap"}
+{"when": "2026-11-30T15:09:21Z", "item": "S775", "action": "promote", "from": "", "to": "", "note": ""}
