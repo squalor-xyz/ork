@@ -38738,7 +38738,7 @@
       "title": "One feedback entry format shared by ork, slicer and adj",
       "short_title": "One feedback entry format shared by ork, slicer and adj",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
