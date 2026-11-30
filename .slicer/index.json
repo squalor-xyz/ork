@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 746,
+  "next_id": 747,
   "preamble": "",
   "passes": [
     {
@@ -39658,6 +39658,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-3eb834a7",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S746",
+      "title": "When a round check fails in a test the diff does not reach, rerun the failed test (and the package once) before it sends the failure to the implementer as a fix round",
+      "short_title": "When a round check fails in a test the diff does not reach, rerun the failed test (and the package once) before it sends the failure to the implementer as a fix round",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S721",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-88452795",
         "pass": "v1.2",
         "group": "",
         "reason": "",

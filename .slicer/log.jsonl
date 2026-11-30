@@ -8540,3 +8540,5 @@
 {"when": "2026-11-30T05:51:48Z", "item": "S744", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T05:51:55Z", "item": "S745", "action": "add", "from": "", "to": "open", "note": "say in the Done-when list that a -run pattern joined with a pipe is denied, so the reviewer runs one test per command from the start"}
 {"when": "2026-11-30T05:51:55Z", "item": "S745", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T06:00:26Z", "item": "S746", "action": "add", "from": "", "to": "open", "note": "When a round check fails in a test the diff does not reach, rerun the failed test (and the package once) before it sends the failure to the implementer as a fix round"}
+{"when": "2026-11-30T06:00:27Z", "item": "S746", "action": "promote", "from": "", "to": "", "note": ""}
