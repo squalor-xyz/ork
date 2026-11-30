@@ -562,6 +562,153 @@ func TestLandOtherItemPauseNamesAtMostFiveFiles(t *testing.T) {
 	requireLandPause(t, env, "landing stopped: uncommitted changes in "+env.P+" to another item's tracking files: .slicer/render/slices/S1.md, .slicer/render/slices/S2.md, .slicer/render/slices/S3.md, .slicer/slices/S1.json, .slicer/slices/S2.json +2 more; commit them with ork tracking commit or discard them, then ork retry")
 }
 
+// otherItemPath is another item's render, which the slice also changes.
+const otherItemPath = ".slicer/render/slices/S9.md"
+
+// otherItemEnv sets up a run of S5 whose slice changes otherItemPath, while the
+// main checkout holds an uncommitted edit of the same file. It returns main's
+// tip.
+func otherItemEnv(t *testing.T) (*landEnv, string) {
+	t.Helper()
+	env := newLandEnv(t)
+	if err := env.run.Update(func(r *runrec.Record) { r.Item = "S5" }); err != nil {
+		t.Fatal(err)
+	}
+	tip := env.moveBase(otherItemPath, "base\n")
+	gitRun(t, env.W, "merge", "--ff-only", "main")
+	writeFile(t, filepath.Join(env.W, otherItemPath), "slice\n")
+	writeFile(t, filepath.Join(env.P, otherItemPath), "owner\n")
+	return env, tip
+}
+
+// wrapSleep records the landing's waits and runs fn, when set, at the start of
+// each one with its 1-based number. An error from fn ends the wait with it.
+func wrapSleep(env *landEnv, fn func(n int) error) *[]time.Duration {
+	delays := new([]time.Duration)
+	inner := env.e.d.Sleep
+	env.e.d.Sleep = func(ctx context.Context, d time.Duration) error {
+		*delays = append(*delays, d)
+		if fn != nil {
+			if err := fn(len(*delays)); err != nil {
+				return err
+			}
+		}
+		return inner(ctx, d)
+	}
+	return delays
+}
+
+func requireDelays(t *testing.T, got *[]time.Duration, n int) {
+	t.Helper()
+	if len(*got) != n {
+		t.Fatalf("%d waits %v, want %d", len(*got), *got, n)
+	}
+	for _, d := range *got {
+		if d != otherItemSettleDelay {
+			t.Errorf("wait %v, want %v", d, otherItemSettleDelay)
+		}
+	}
+}
+
+func TestLandSettlesWhenAnotherItemsTrackingFileGetsClean(t *testing.T) {
+	env, _ := otherItemEnv(t)
+	delays := wrapSleep(env, func(int) error {
+		gitRun(t, env.P, "checkout", "--", otherItemPath)
+		return nil
+	})
+	env.approve()
+	requireState(t, env.e, runrec.StateCommitted)
+	requireDelays(t, delays, 1)
+	if n := len(trackingCommits(t, env)); n != 0 {
+		t.Errorf("%d tracking commits, want none", n)
+	}
+}
+
+func TestLandPausesWhenAnotherItemsTrackingFilesStayDirty(t *testing.T) {
+	env, tip := otherItemEnv(t)
+	delays := wrapSleep(env, nil)
+	env.approve()
+	requireLandPause(t, env, "landing stopped: uncommitted changes in "+env.P+" to another item's tracking files: "+otherItemPath+"; commit them with ork tracking commit or discard them, then ork retry")
+	requireDelays(t, delays, otherItemSettleReads)
+	requireNothingLanded(t, env, tip)
+	if b, _ := os.ReadFile(filepath.Join(env.P, otherItemPath)); string(b) != "owner\n" {
+		t.Errorf("the other item's file changed: %q", b)
+	}
+	if n := len(trackingCommits(t, env)); n != 0 {
+		t.Errorf("%d tracking commits, want none", n)
+	}
+}
+
+func TestLandSettleWaitReleasesTheMainLock(t *testing.T) {
+	env, _ := otherItemEnv(t)
+	// The base moves after the worktree took it, so a merge-in and a re-check
+	// follow the settled check. Commit by name: moveBase would take the dirty
+	// file along.
+	writeFile(t, filepath.Join(env.P, "base.txt"), "base moved\n")
+	gitRun(t, env.P, "add", "base.txt")
+	gitRun(t, env.P, "commit", "-q", "-m", "base moves", "--", "base.txt")
+	try := func() error {
+		ctx, cancel := context.WithTimeout(context.Background(), 300*time.Millisecond)
+		defer cancel()
+		release, err := env.e.lockMain(ctx)
+		if err == nil {
+			release()
+		}
+		return err
+	}
+	var duringWait error
+	delays := wrapSleep(env, func(int) error {
+		duringWait = try()
+		gitRun(t, env.P, "checkout", "--", otherItemPath)
+		return nil
+	})
+	var duringRecheck error
+	env.beforeCheck = func() { duringRecheck = try() }
+	env.approve()
+	requireState(t, env.e, runrec.StateCommitted)
+	requireDelays(t, delays, 1)
+	if duringWait != nil {
+		t.Errorf("the main lock was held during the wait: %v", duringWait)
+	}
+	if len(env.seen) != 1 {
+		t.Fatalf("%d re-checks, want 1", len(env.seen))
+	}
+	if !errors.Is(duringRecheck, context.DeadlineExceeded) {
+		t.Errorf("the main lock was not held again after the wait: %v", duringRecheck)
+	}
+}
+
+func TestLandSettleWaitGivesUpOnCancel(t *testing.T) {
+	env, tip := otherItemEnv(t)
+	delays := wrapSleep(env, func(int) error { return context.Canceled })
+	err := env.e.Approve(context.Background())
+	if !errors.Is(err, context.Canceled) {
+		t.Errorf("Approve returned %v, want context.Canceled", err)
+	}
+	requireDelays(t, delays, 1)
+	if rec := env.e.Snapshot(); rec.State == runrec.StatePaused || rec.Pending != nil {
+		t.Errorf("the run paused: state %q, pending %+v", rec.State, rec.Pending)
+	}
+	requireNothingLanded(t, env, tip)
+	if n := len(trackingCommits(t, env)); n != 0 {
+		t.Errorf("%d tracking commits, want none", n)
+	}
+}
+
+func TestLandDoesNotSettleForNonTrackingFiles(t *testing.T) {
+	env := newLandEnv(t)
+	moved := env.moveBase("base.txt", "from main\n")
+	writeFile(t, filepath.Join(env.W, "shared.txt"), "slice\n")
+	writeFile(t, filepath.Join(env.P, "shared.txt"), "owner\n")
+	delays := wrapSleep(env, nil)
+	env.approve()
+	requireLandPause(t, env, dirtyStop(env.P, "shared.txt"))
+	requireNothingLanded(t, env, moved)
+	if len(*delays) != 0 {
+		t.Errorf("%d waits %v, want none", len(*delays), *delays)
+	}
+}
+
 func trackingCommits(t *testing.T, env *landEnv) []string {
 	t.Helper()
 	out := gitRun(t, env.P, "log", "--format=%H", "--grep=^"+trackingSubject+"$", "main")

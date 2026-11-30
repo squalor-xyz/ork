@@ -1214,7 +1214,14 @@ slice.
     (adj 483, `landing.tracking-commit-scope`, narrows adj 193). Its one-line
     reason names at most five such files, then `+N more`, and says to commit
     them with `ork tracking commit` or discard them, then `ork retry`.
-    The same rule applies to edits made during the re-check.
+    The same rule applies to edits made during the re-check. *Proposed
+    (S717, adj 746, adj 747):* before this pause the landing releases the
+    main lock `ork-main.lock`, waits 5 seconds and reads the main checkout
+    again, up to 3 times (each of the two checks has its own budget), and
+    pauses only if another item's files are still dirty. ork still commits
+    none of them (adj 483). The landing keeps its in-process slot during the
+    waits, so no other landing starts. A canceled wait ends the landing
+    without a pause. A dirty file that is not a tracking file pauses at once.
   - If every overlapping path is the item's own or a shared tracking file,
     ork commits them on the
     base branch as `Tracking edits on main before landing ID`, by name

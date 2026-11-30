@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/landdirty.go:266-317` (checkMain)\n- `internal/engine/land.go:35-116` (land: the two checkMain calls and the main lock)\n- `internal/engine/landdirty_test.go:502-563` (existing other-item pause tests; new settle tests go beside them)\n- `docs/design.md:1211-1217` (the other-item bullet of the S254 landing check)"
+      "body": "- `internal/engine/landdirty.go:266-340` (checkMain, checkMainState, sleep, the settle constants)\n- `internal/engine/land.go:35-135` (land: the check closure, the two call sites and the main lock)\n- `internal/engine/landdirty_test.go:502-563` (existing other-item pause tests)\n- `internal/engine/landdirty_test.go:566-710` (new settle tests and helpers)\n- `docs/design.md:1211-1225` (the other-item bullet of the S254 landing check)"
     },
     {
       "heading": "Failing tests",
