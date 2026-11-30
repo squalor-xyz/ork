@@ -47,7 +47,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">776 items · — 31 · done 543 · retired 202</p>
+<p class="summary">776 items · — 30 · done 544 · retired 202</p>
 <h2>v1.3</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>1</td><td>S374</td><td>Grok cutover by 2026-12-09</td><td>S</td><td>1</td><td></td><td>Owner, 2026-11-16 (relay session 8d711f67, chat): &quot;my grok accounts will be cancelled effective December 9th. so let&#x27;s ensure we maximize that account use through then&quot;. Grok is first choice in ork&#x27;s matrix for reviewer (r22), gate (r23), architect (r31), orchestrator (r21) and spec check (r24), and in slicer&#x27;s matrix for reviewer (r15), gate (r16) and architect (r17) (`slicer relay-roles show`, 2026-11-16). S305 adds grok write rows. · discovered from S305</td><td class="status">—</td></tr>
@@ -495,7 +495,7 @@
 <tr class="open"><td>440</td><td>S735</td><td>when a spec step says to mark a doc change proposed until an adj key is decided, and adj check says that key is already decided, flag the step before the run starts</td><td></td><td>-</td><td></td><td>discovered from S720</td><td class="status">—</td></tr>
 <tr class="retired"><td>441</td><td>S736</td><td>adj: let a worktree read adj records decided on main after the branch was cut, so cited records can be checked</td><td></td><td>-</td><td></td><td>duplicate of S684, which landed 2026-11-30 (adj 777) · discovered from S729</td><td class="status">retired</td></tr>
 <tr class="open"><td>442</td><td>S737</td><td>The brief maps changed files to CLI fixtures, but no fixture exercises the changed path (a daemon restart), so the renders cannot show the new lines; flag when the mapped fixtures do not cover the diff&#x27;s new output strings</td><td></td><td>-</td><td></td><td>discovered from S734</td><td class="status">—</td></tr>
-<tr class="open"><td>443</td><td>S738</td><td>when a decided adj record is cited next to the word proposed in the diff, flag it before review</td><td></td><td>-</td><td></td><td>discovered from S733</td><td class="status">—</td></tr>
+<tr class="done"><td>443</td><td>S738</td><td>when a decided adj record is cited next to the word proposed in the diff, flag it before review</td><td></td><td>-</td><td></td><td>discovered from S733</td><td class="status">done</td></tr>
 <tr class="retired"><td>444</td><td>S739</td><td>flag a doc line marked proposed that cites an adj record already decided</td><td></td><td>-</td><td></td><td>merged into S738 (2026-11-30, same problem) · discovered from S733</td><td class="status">retired</td></tr>
 <tr class="open"><td>445</td><td>S740</td><td>let the gate report a base-overlay-only run without a forced zero Tests line, or accept Intended red alone</td><td></td><td>-</td><td></td><td>discovered from S729</td><td class="status">—</td></tr>
 <tr class="done"><td>446</td><td>S741</td><td>Name the section on each `Problem:` line in `ork spec draft --apply` output</td><td></td><td>1</td><td></td><td>discovered from S729</td><td class="status">done</td></tr>

@@ -39786,7 +39786,7 @@
       "id": "S738",
       "title": "when a decided adj record is cited next to the word proposed in the diff, flag it before review",
       "short_title": "when a decided adj record is cited next to the word proposed in the diff, flag it before review",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -39817,6 +39817,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "e9e0afa9-2575-493e-8528-74ecc17c7dff",
+          "kind": "",
+          "text": "**2026-11-30** — Implementer, reviewer and gate briefs now carry an advisory `## Proposed text cites a decided record` section that lists each added branch line saying proposed while citing an adj record that adj reports decided; all nine new tests are red-then-green and the full suite, vet, gofmt, slicer check and adj lint pass.",
+          "created_at": "2026-11-30T16:26:16Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -39836,7 +39850,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

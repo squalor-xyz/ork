@@ -2706,6 +2706,23 @@ The reviewer is not told to run the suite.
     states in its report any hit it cannot fix (S651). A project without
     adj gives the implementer neither section, and the implementer round
     then makes no branch read for them;
+
+  - before the implementer, reviewer and gate start, a `## Proposed text
+    cites a decided record` section lists added lines that say the word
+    *Proposed* (S738). The same three roles get it as the two sections
+    above (adj 721). The lines come from the same source as
+    `## Decision keys not found`: the added diff lines plus the full lines
+    of untracked new files, with the same path skips. The line must say
+    `proposed` as a word outside any cited key (`reproposed` and a word
+    inside a key do not count) and cite a record. A citation is `adj N` or
+    `decision N`, read with `adj show`, or `adj KEY`, read with `adj check`.
+    Only a record that adj reports `decided` is listed; open and closed
+    records are not. Each record is read once per role round, and the
+    section shares the round's one branch read with the other branch
+    section. A failed read adds a `Check incomplete` notice. A project
+    without adj gives no section. The section is advisory and never blocks
+    or pauses the run; the architect gets none;
+
   - earlier reports, when the role is not resumed.
 
   A tracking step denied to the implementer is a Deviation for the orchestrator,

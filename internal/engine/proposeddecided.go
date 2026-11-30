@@ -1,0 +1,129 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package engine
+
+import (
+	"context"
+	"fmt"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/squalor-xyz/ork/internal/adjcli"
+)
+
+var proposedWord = regexp.MustCompile(`(?i)\bproposed\b`)
+
+// proposedCite is an added line that says proposed and cites adj records, by
+// id (adj N, decision N) or by key (adj KEY).
+type proposedCite struct {
+	path, text string
+	ids        []int
+	keys       []string
+}
+
+// withoutCitedKeys drops the key from each citation, so a word inside a key
+// (adj a.proposed-key) is not read as the word on the line.
+func withoutCitedKeys(text string) string {
+	var b strings.Builder
+	last := 0
+	for _, m := range decisionCitation.FindAllStringSubmatchIndex(text, -1) {
+		b.WriteString(text[last:m[2]])
+		last = m[3]
+	}
+	b.WriteString(text[last:])
+	return decisionPathKey.ReplaceAllString(b.String(), "")
+}
+
+// proposedCitedLines keeps the lines that say proposed and cite at least one
+// record id or key.
+func proposedCitedLines(lines []decisionLine) []proposedCite {
+	var out []proposedCite
+	for _, line := range lines {
+		if !proposedWord.MatchString(withoutCitedKeys(line.text)) {
+			continue
+		}
+		cite := proposedCite{path: line.path, text: line.text}
+		for _, m := range decisionNumber.FindAllStringSubmatch(line.text, -1) {
+			id, err := strconv.Atoi(m[1])
+			if err == nil && id > 0 && !slices.Contains(cite.ids, id) {
+				cite.ids = append(cite.ids, id)
+			}
+		}
+		for _, m := range decisionCitation.FindAllStringSubmatch(line.text, -1) {
+			cite.keys = append(cite.keys, m[1])
+		}
+		slices.Sort(cite.keys)
+		cite.keys = slices.Compact(cite.keys)
+		if len(cite.ids)+len(cite.keys) > 0 {
+			out = append(out, cite)
+		}
+	}
+	return out
+}
+
+// proposedDecidedSection flags added lines that say proposed while citing an
+// adj record that adj reports decided (S738). Unavailable evidence is advisory
+// and never pauses a run.
+func (e *Engine) proposedDecidedSection(ctx context.Context, lines []decisionLine, unavailable []string, check func(string) decisionKeyResult) *BriefSection {
+	if !e.proj.Adj {
+		return nil
+	}
+	const title = "Proposed text cites a decided record"
+	type shown struct {
+		record *adjcli.Record
+		err    error
+	}
+	shows := map[int]shown{}
+	failedKeys := map[string]bool{}
+	notices := slices.Clone(unavailable)
+	var hits []string
+	for _, cite := range proposedCitedLines(lines) {
+		type flagged struct {
+			id  int
+			key string
+		}
+		var found []flagged
+		for _, id := range cite.ids {
+			s, ok := shows[id]
+			if !ok {
+				s.record, s.err = e.d.Adj.Show(ctx, e.AdjRoot(), id)
+				shows[id] = s
+				if s.err != nil {
+					notices = append(notices, fmt.Sprintf("adj %d could not be read", id))
+				}
+			}
+			if s.err == nil && s.record != nil && s.record.Status == "decided" {
+				found = append(found, flagged{id, s.record.Key})
+			}
+		}
+		for _, key := range cite.keys {
+			r := check(key)
+			if r.err != nil {
+				if !failedKeys[key] {
+					failedKeys[key] = true
+					notices = append(notices, "adj check "+key+" could not be read")
+				}
+			} else if r.state == "decided" && r.record != nil {
+				found = append(found, flagged{r.record.ID, key})
+			}
+		}
+		seen := map[int]bool{}
+		for _, f := range found {
+			if seen[f.id] {
+				continue
+			}
+			seen[f.id] = true
+			label := fmt.Sprintf("adj %d", f.id)
+			if f.key != "" {
+				label += ", key " + f.key
+			}
+			hits = append(hits, fmt.Sprintf("- `%s`: %s (%s, decided)", cite.path, strings.TrimSpace(cite.text), label))
+		}
+	}
+	if len(hits) > 0 {
+		hits = append([]string{"These added lines say proposed but cite an adj record that adj reports decided. A decided record is no longer proposed; check whether each line should state the decision instead.\n"}, hits...)
+	}
+	return decisionKeysSection(title, hits, notices)
+}
