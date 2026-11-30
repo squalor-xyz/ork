@@ -1531,11 +1531,12 @@ func wrapText(s string, n int) []string {
 }
 
 // breakAt is the index of the space to break s at: the last single space that
-// leaves at most n columns before it, or -1 when there is none.
+// leaves at most n columns before it, or -1 when there is none. It skips the
+// space inside a "+N more" count (S707).
 func breakAt(s string, n int) int {
 	best := -1
 	for i := 1; i < len(s)-1; i++ {
-		if s[i] != ' ' || s[i-1] == ' ' {
+		if s[i] != ' ' || s[i-1] == ' ' || plusCountBreak(s, i) {
 			continue
 		}
 		if lipgloss.Width(s[:i]) > n {
@@ -1544,6 +1545,24 @@ func breakAt(s string, n int) int {
 		best = i
 	}
 	return best
+}
+
+// plusCountBreak reports whether the space at s[i] sits between a "+N" token
+// (a plus sign and one or more digits) and a word that starts with "more".
+func plusCountBreak(s string, i int) bool {
+	if !strings.HasPrefix(s[i+1:], "more") {
+		return false
+	}
+	tok := s[strings.LastIndexByte(s[:i], ' ')+1 : i]
+	if len(tok) < 2 || tok[0] != '+' {
+		return false
+	}
+	for _, c := range tok[1:] {
+		if c < '0' || c > '9' {
+			return false
+		}
+	}
+	return true
 }
 
 // splitAt cuts s after the longest prefix that is at most n columns wide.

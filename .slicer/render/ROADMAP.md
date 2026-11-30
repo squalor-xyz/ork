@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-715 items · — 24 · done 508 · retired 183
+715 items · — 23 · done 509 · retired 183
 
 ## v1.3
 
@@ -466,7 +466,7 @@ v1.2
 | 409 | [S704](slices/S704.md) | When the ork binary that ran the round predates the slice's Base overlays change, regenerate the section with the worktree build or name the missing lines |  | - |  | duplicate of S702; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67)) · discovered from S675 | retired |
 | 410 | [S705](slices/S705.md) | Cache Get: wait again if a newer read's notice started while it waited |  | 1 |  | discovered from S698 | — |
 | 411 | [S706](slices/S706.md) | Join the fixture names in the CLI fixtures section with a bare comma so they can be pasted into -render-fixture |  | 1 |  | discovered from S678 | — |
-| 412 | [S707](slices/S707.md) | Keep the `+N more` file count on one line when the pane wraps a landing-conflict reason |  | 1 |  | discovered from S685 | — |
+| 412 | [S707](slices/S707.md) | Keep the `+N more` file count on one line when the pane wraps a landing-conflict reason |  | 1 |  | discovered from S685 | done |
 | 413 | [S708](slices/S708.md) | Assert the unchanged first line, and no launcher line, in the out-vendor-only refusal |  | 1 |  | discovered from S683 | — |
 | 414 | [S709](slices/S709.md) | docs/design.md:2707-2709: describe the mixed out-vendor and missing-launcher refusal |  | 1 |  | discovered from S683 | — |
 | 415 | [S710](slices/S710.md) | let the landing test harness (`newLandEnv`) have a helper that puts the run at a rounds pause, since each rounds-pause test has to build the record by hand |  | - |  | discovered from S695 | — |
