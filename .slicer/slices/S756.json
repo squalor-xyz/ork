@@ -1,0 +1,39 @@
+{
+  "id": "S756",
+  "title": "Make the typed answers in the `spec-draft` render visible",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261130-064046-87a352ea for S743 (discovered from S743):\n\nMake the typed answers in the `spec-draft` render visible\n`spec-draft.txt:10`, `:29` and `:37` read `Apply Why? [y/N] Applied Why (uncommitted)` with no `y` or `n` shown. Only the test's doc comment explains this (`internal/cli/render_test.go:301-306`). Neither the render file nor the guide's `-render-fixture` entry says it, so an owner reading the approval card may think the command printed the result without waiting for an answer. PLAUSIBLE. A possible follow-up: echo the answers into the view, or add a line to the guide entry saying answers are not shown.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

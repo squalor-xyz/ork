@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 756,
+  "next_id": 757,
   "preamble": "",
   "passes": [
     {
@@ -40200,6 +40200,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S756",
+      "title": "Make the typed answers in the `spec-draft` render visible",
+      "short_title": "Make the typed answers in the `spec-draft` render visible",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S743",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261130-064046-87a352ea-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
