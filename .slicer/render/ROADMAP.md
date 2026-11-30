@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-772 items · — 44 · done 539 · retired 189
+772 items · — 41 · done 539 · retired 192
 
 ## v1.3
 
@@ -521,7 +521,7 @@ v1.2
 | 464 | [S759](slices/S759.md) | include gofmt -l . in the ork round check so formatting failures surface before review |  | - |  | discovered from S751 | — |
 | 465 | [S760](slices/S760.md) | allow gofmt -d on worktree files for read-only roles |  | - |  | discovered from S751 | — |
 | 466 | [S761](slices/S761.md) | allow go -C WORKTREE doc for the implementer, as S527 did for reviewers | S | 1 |  |  | — |
-| 467 | [S762](slices/S762.md) | add gofmt -l . to the ork round check so a formatting failure shows up before review |  | - |  | discovered from S751 | — |
+| 467 | [S762](slices/S762.md) | add gofmt -l . to the ork round check so a formatting failure shows up before review |  | - |  | duplicate of S759 (merged 2026-11-30 under Jon's standing delegation) · discovered from S751 | retired |
 | 468 | [S763](slices/S763.md) | Tell the implementer which tests belong to a slice that has no failing test names for its recording sites |  | - |  | discovered from S727 | — |
 | 469 | [S764](slices/S764.md) | Show each friction draft's adj state in `ork stats --friction`. |  | 2 |  | discovered from S727 | — |
 | 470 | [S765](slices/S765.md) | Show "possibly covered by done" items in the ork feedback output |  | 1 |  | discovered from S723 | — |
@@ -530,8 +530,8 @@ v1.2
 | 473 | [S768](slices/S768.md) | Add a CLI render fixture for ork stats --friction so the approval card shows the new report |  | - |  | discovered from S727 | — |
 | 474 | [S769](slices/S769.md) | When a slice records a timed event, list in the brief the function where each event opens and closes, so the reviewer can check them against the owner decision without tracing call chains |  | - |  | discovered from S727 | — |
 | 475 | [S770](slices/S770.md) | give Check lines with -renders an absolute path in the slice, or resolve the path against the worktree, so the run leaves no internal/cli/.scratch directory |  | - |  | discovered from S756 | — |
-| 476 | [S771](slices/S771.md) | resolve a relative -renders path in a Check line against the worktree root, or skip render output when scanning for out-of-scope files and adj keys |  | - |  | discovered from S756 | — |
-| 477 | [S772](slices/S772.md) | Make render Check lines write outside the package directory |  | 1 |  | discovered from S756 | — |
+| 476 | [S771](slices/S771.md) | resolve a relative -renders path in a Check line against the worktree root, or skip render output when scanning for out-of-scope files and adj keys |  | - |  | merged into S770 (2026-11-30, same render-path stray-file problem) · discovered from S756 | retired |
+| 477 | [S772](slices/S772.md) | Make render Check lines write outside the package directory |  | 1 |  | merged into S770 (2026-11-30, same render-path stray-file problem) · discovered from S756 | retired |
 
 ---
 
