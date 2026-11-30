@@ -1,0 +1,39 @@
+{
+  "id": "S708",
+  "title": "Assert the unchanged first line, and no launcher line, in the out-vendor-only refusal",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261130-003409-0360f931 for S683 (discovered from S683):\n\nAssert the unchanged first line, and no launcher line, in the out-vendor-only refusal\nThe slice's Failing tests section says `TestSpecCheckAllRowsOutRefuses` (`internal/daemon/speccheck_test.go:2025-2054`) covers \"with no missing launcher the message has no launcher line\". It does not: the test checks only the vendor sentences and that no role ran. If the code always used the new mixed-case first line (`speccheck.go:264`), no test would fail. I did not run this mutation as an overlay; I traced it by reading the test. The spec said to leave that test unchanged, so this is not a fix for this slice. PLAUSIBLE.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

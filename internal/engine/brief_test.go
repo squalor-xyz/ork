@@ -256,6 +256,34 @@ func TestReadOnlyBriefsNameTheGrepTool(t *testing.T) {
 	}
 }
 
+// S692: a Grep over the whole worktree also searches .slicer/ and decisions/.
+func TestReadOnlyBriefsNameTheGrepScope(t *testing.T) {
+	const grepTool = "Search file contents with the Grep tool. `git grep`, `rg` and `grep` are denied in the shell."
+	const want = "A Grep over the whole worktree also searches `.slicer/` and `decisions/`. Leave them out with the glob `!{.slicer,decisions}/**`, or give Grep a `path` inside the code you are searching."
+	for _, vendor := range []string{"claude", "claude-local", "codex", "grok"} {
+		wantCount := 0
+		if vendor == "claude" || vendor == "claude-local" {
+			wantCount = 1
+		}
+		for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleSpecCheck, RoleSpecDraft, RoleUI} {
+			t.Run(vendor+"/"+role, func(t *testing.T) {
+				in := baseBrief()
+				in.Role, in.Vendor, in.ReadOnly = role, vendor, true
+				got, err := BuildBrief(in)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if n := strings.Count(got, want); n != wantCount {
+					t.Errorf("brief has the Grep scope line %d times, want %d", n, wantCount)
+				}
+				if wantCount == 1 && !strings.Contains(got, "- [ ] "+grepTool+"\n- [ ] "+want+"\n") {
+					t.Error("the Grep scope item does not directly follow the Grep tool item")
+				}
+			})
+		}
+	}
+}
+
 func TestReadOnlyBriefsNameTheRunAnchorRule(t *testing.T) {
 	anchoredExample := regexp.MustCompile("`[^`\n]*-run[ \\t]+[^`\n]*\\$`")
 	for _, vendor := range []string{"claude", "claude-local", "codex", "grok"} {
@@ -2431,6 +2459,8 @@ func TestClaudeAndCodexReadOnlyDoneWhen(t *testing.T) {
 			if vendor == "claude" {
 				// S650: the Grep tool item follows the denied-forms item directly.
 				deniedForms += "- [ ] Search file contents with the Grep tool. `git grep`, `rg` and `grep` are denied in the shell.\n"
+				// S692: the Grep scope item follows the Grep tool item directly.
+				deniedForms += "- [ ] A Grep over the whole worktree also searches `.slicer/` and `decisions/`. Leave them out with the glob `!{.slicer,decisions}/**`, or give Grep a `path` inside the code you are searching.\n"
 			}
 			want = strings.Replace(want, "\n", "\n"+deniedForms, 1)
 			if got != want {

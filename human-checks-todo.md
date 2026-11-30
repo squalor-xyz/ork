@@ -447,3 +447,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S681 (run ork-20261129-235135-59d4f893, 2026-11-30)
 
 - [ ] Run go -C /home/jon/code/squalor-xyz/ork test -run TestRenderCLIViews ./internal/cli -renders DIR -render-fixture projects-set,projects-set-refusals for a scratch DIR. In projects-set.txt you should see $ ork projects set demo --unset-vendor-env 'codex:K' followed by updated demo: vendor_env=codex:(no keys). In projects-set-refusals.txt you should see $ ork projects set demo --allow 'bogus=Read' (exit 1) followed by ork: permissions.bogus: unknown role "bogus" (roles: architect, gate, implementer, reviewer, spec-check, spec-draft, ui).
+
+## S685 (run ork-20261130-000455-55751045, 2026-11-30)
+
+- [ ] Run go -C /home/jon/code/squalor-xyz/ork test ./internal/tui -run TestRenderTUIViews -v -render-fixture pane-landing-conflict -render-print and read the printed pane-landing-conflict-80x24 text. You should see the open run pane titled Run engine and the conflict reason wrapped inside the pane. All five file names should be whole on their lines, and the worktree path and git rm FILE should be there. The hint line should show t retry, and no line should be wider than 80 columns.
