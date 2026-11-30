@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 768,
+  "next_id": 769,
   "preamble": "",
   "passes": [
     {
@@ -40695,6 +40695,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S768",
+      "title": "Add a CLI render fixture for ork stats --friction so the approval card shows the new report",
+      "short_title": "Add a CLI render fixture for ork stats --friction so the approval card shows the new report",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S727",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-3233d75f",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
