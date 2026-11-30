@@ -8739,3 +8739,8 @@
 {"when": "2026-11-30T13:57:26Z", "item": "S767", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
 {"when": "2026-11-30T13:57:34Z", "item": "S768", "action": "add", "from": "", "to": "open", "note": "Add a CLI render fixture for ork stats --friction so the approval card shows the new report"}
 {"when": "2026-11-30T13:57:35Z", "item": "S768", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T14:08:14Z", "item": "S769", "action": "add", "from": "", "to": "open", "note": "When a slice records a timed event, list in the brief the function where each event opens and closes, so the reviewer can check them against the owner decision without tracing call chains"}
+{"when": "2026-11-30T14:08:15Z", "item": "S769", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T14:16:08Z", "item": "S761", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T14:16:21Z", "item": "S770", "action": "add", "from": "", "to": "open", "note": "give Check lines with -renders an absolute path in the slice, or resolve the path against the worktree, so the run leaves no internal/cli/.scratch directory"}
+{"when": "2026-11-30T14:16:21Z", "item": "S770", "action": "promote", "from": "", "to": "", "note": ""}
