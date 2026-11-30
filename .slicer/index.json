@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 778,
+  "next_id": 781,
   "preamble": "",
   "passes": [
     {
@@ -39729,7 +39729,7 @@
       "id": "S737",
       "title": "The brief maps changed files to CLI fixtures, but no fixture exercises the changed path (a daemon restart), so the renders cannot show the new lines; flag when the mapped fixtures do not cover the diff's new output strings",
       "short_title": "The brief maps changed files to CLI fixtures, but no fixture exercises the changed path (a daemon restart), so the renders cannot show the new lines; flag when the mapped fixtures do not cover the diff's new output strings",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -39760,6 +39760,34 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "2fbd0f42-672c-41ce-9e14-0c61996f776f",
+          "kind": "",
+          "text": "**2026-11-30** — The UI-pass brief now reads the slice diff for CLI fixtures: a changed internal/cli file that adds output strings no fixture is known to print gets a `none` line quoting the strings, and the fixtures the slice adds to render_test.go are named; an unreadable diff leaves the section as before.",
+          "created_at": "2026-11-30T16:24:15Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "5ef77501-b822-4d2b-ab97-4226c013007e",
+          "kind": "",
+          "text": "**2026-11-30** — The UI-pass brief reads the slice diff for CLI fixtures and flags a changed internal/cli file whose added output strings no fixture is known to print, and names the fixtures the slice adds; after merging main, `go test ./...`, `go vet ./...`, `gofmt -l .` and `slicer check` are all green.",
+          "created_at": "2026-11-30T17:24:34Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -39779,7 +39807,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -41359,6 +41387,105 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-ccb736cc",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S778",
+      "title": "when a landing check fails in a package the slice does not touch, say which files the slice touches, or retry that package once before blocking the landing",
+      "short_title": "when a landing check fails in a package the slice does not touch, say which files the slice touches, or retry that package once before blocking the landing",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S737",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-4399b01c",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S779",
+      "title": "allow git -C WORKTREE grep for the implementer",
+      "short_title": "allow git -C WORKTREE grep for the implementer",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "56c7e572-9161-47e6-a594-9e9c13b5da5e",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-30: S768's implementer (run ork-20261130-172411-26c9d8c9, round 1) exited error on a permission denial of `git -C .worktrees/S768 grep -n \"spec-draft-apply\" -- internal/engine/brief.go docs/guide.md docs/design.md`; the run stopped about 4h until retried (with the usage limit). Same shape as S761 (go doc). Proposed: add a pinned git -C WORKTREE grep entry to the implementer preset (read-only command). Filed under Jon's standing ask to file tool feedback.",
+          "created_at": "2026-11-30T21:46:41Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S780",
+      "title": "Classify role exits that end unclassified, so that each one retries or names its cause",
+      "short_title": "Classify role exits that end unclassified, so that each one retries or names its cause",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-f8a21314",
         "pass": "v1.2",
         "group": "",
         "reason": "",
