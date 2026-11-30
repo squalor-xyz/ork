@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 781,
+  "next_id": 782,
   "preamble": "",
   "passes": [
     {
@@ -41501,6 +41501,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-f8a21314",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S781",
+      "title": "when the advisory \"Proposed text cites a decided record\" check fires on added lines, show it to the implementer before handoff, not only to the reviewer",
+      "short_title": "when the advisory \"Proposed text cites a decided record\" check fires on added lines, show it to the implementer before handoff, not only to the reviewer",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S754",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-0e781802",
         "pass": "v1.2",
         "group": "",
         "reason": "",
