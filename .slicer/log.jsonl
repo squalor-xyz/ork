@@ -8258,3 +8258,9 @@
 {"when": "2026-11-30T00:54:48Z", "item": "S700", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-11-30T00:54:48Z", "item": "S700", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-11-30T00:54:48Z", "item": "S700", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-11-30T01:01:49Z", "item": "S708", "action": "add", "from": "", "to": "open", "note": "Assert the unchanged first line, and no launcher line, in the out-vendor-only refusal"}
+{"when": "2026-11-30T01:01:49Z", "item": "S708", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T01:01:49Z", "item": "S708", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-30T01:01:50Z", "item": "S709", "action": "add", "from": "", "to": "open", "note": "docs/design.md:2707-2709: describe the mixed out-vendor and missing-launcher refusal"}
+{"when": "2026-11-30T01:01:50Z", "item": "S709", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T01:01:50Z", "item": "S709", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
