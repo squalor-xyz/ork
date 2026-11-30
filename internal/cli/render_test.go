@@ -3,10 +3,13 @@
 package cli
 
 import (
+	"bufio"
+	"bytes"
 	"context"
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -97,6 +100,49 @@ type renderStep struct {
 	args []string
 }
 
+// echoReader feeds a step's typed answers one line per Read and writes each line
+// to out as it returns it, as a terminal echoes what the owner types (S756).
+// spec draft reads through a bufio.Reader that fills once per ReadString, so each
+// answer is echoed after its prompt and not all at once. At end of input it
+// returns io.EOF and writes nothing.
+type echoReader struct {
+	in  *bufio.Reader
+	out io.Writer
+}
+
+func newEchoReader(answers string) *echoReader {
+	return &echoReader{in: bufio.NewReader(strings.NewReader(answers))}
+}
+
+func (r *echoReader) Read(p []byte) (int, error) {
+	line, err := r.in.ReadString('\n')
+	if line == "" {
+		return 0, err
+	}
+	n := copy(p, line)
+	if n < len(line) {
+		// p is too small for the line: fail loudly instead of dropping bytes.
+		return n, fmt.Errorf("echoReader: buffer of %d bytes is smaller than the line", len(p))
+	}
+	if r.out != nil {
+		io.WriteString(r.out, line)
+	}
+	return n, nil
+}
+
+// renderRun is run (cli_test.go) for a render step: when the step's Input is an
+// echoReader, its echo goes to the step's stdout.
+func renderRun(a *App, args ...string) (code int, stdout, stderr string) {
+	var out, errb bytes.Buffer
+	if echo, ok := a.Input.(*echoReader); ok {
+		echo.out = &out
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	code = a.Run(ctx, args, &out, &errb)
+	return code, out.String(), errb.String()
+}
+
 // renderSteps runs each step and joins what they print, each under a "$ ork
 // ARGS" line that also names a non-zero exit. A step may exit non-zero: its
 // stderr is part of the view. stdout comes before stderr.
@@ -107,7 +153,7 @@ func renderSteps(t *testing.T, steps ...renderStep) string {
 		if i > 0 {
 			b.WriteString("\n")
 		}
-		code, out, errs := run(t, step.app, step.args...)
+		code, out, errs := renderRun(step.app, step.args...)
 		words := make([]string, len(step.args))
 		for j, arg := range step.args {
 			words[j] = engine.ShellWord(arg)
@@ -299,11 +345,12 @@ func renderProjectsSet(t *testing.T) string {
 }
 
 // renderSpecDraft is ork spec draft in its default mode (S743, adj 763): it
-// prints each section and asks y or n for each one it can apply. The harness does
-// not echo typed answers, so a prompt and its result print on one line; a real
-// terminal shows the owner's answer there. Three steps: the prompts (Why and
-// Check approved, Implement skipped), the --answer notices, and the refusal with
-// no terminal.
+// prints each section and asks y or n for each one it can apply. The harness
+// echoes each typed answer after its prompt (echoReader), as a terminal does, so
+// a prompt reads "Apply Why? [y/N] y" and its result is on the next line; the
+// command itself does not echo. Three steps: the prompts (Why and Check
+// approved, Implement skipped), the --answer notices, and the refusal with no
+// terminal.
 func renderSpecDraft(t *testing.T) string {
 	replies := func(draft string) map[string]string {
 		return map[string]string{
@@ -313,7 +360,7 @@ func renderSpecDraft(t *testing.T) string {
 	}
 	terminal := func(draft, answers string) *App {
 		app := fakeReplyApp(replies(draft), nil)
-		app.Input = strings.NewReader(answers)
+		app.Input = newEchoReader(answers)
 		app.Terminal = func() bool { return true }
 		return app
 	}
@@ -1006,8 +1053,8 @@ func requireRender(t *testing.T, label, text string, absent bool, parts ...strin
 }
 
 // The prompt mode of ork spec draft, the --answer notices and the no-terminal
-// refusal (S743, adj 763). It uses strings.Contains: the harness does not echo
-// typed answers, so a prompt and its result share one line.
+// refusal (S743, adj 763). It uses strings.Contains; the harness echoes each typed
+// answer after its prompt, and TestRenderSpecDraftFixtureEchoesAnswers checks it.
 func TestRenderSpecDraftFixture(t *testing.T) {
 	steps := renderStepTexts(t, "spec-draft", 3)
 	prompts, notices, refused := steps[0], steps[1], steps[2]
@@ -1046,6 +1093,39 @@ func TestRenderSpecDraftFixture(t *testing.T) {
 	}
 	requireRender(t, "no-terminal step", refused, false, "needs a terminal")
 	requireRender(t, "no-terminal step", refused, true, "== Why ==", "Applied")
+}
+
+// The harness echoes each typed answer after its prompt, as a terminal does
+// (S756): the answer shares the prompt's line and the result is on the next.
+func TestRenderSpecDraftFixtureEchoesAnswers(t *testing.T) {
+	steps := renderStepTexts(t, "spec-draft", 3)
+	prompts, notices, refused := steps[0], steps[1], steps[2]
+	lines := strings.Split(prompts, "\n")
+	lineAfter := func(line string) string {
+		for i, l := range lines {
+			if l == line {
+				if i+1 < len(lines) {
+					return lines[i+1]
+				}
+				return ""
+			}
+		}
+		t.Errorf("prompt step has no line %q:\n%s", line, prompts)
+		return ""
+	}
+	if got := lineAfter("Apply Why? [y/N] y"); got != "Applied Why (uncommitted)" {
+		t.Errorf("line after Apply Why? [y/N] y is %q, want Applied Why (uncommitted)", got)
+	}
+	if got := lineAfter("Apply Implement? [y/N] n"); got != "Skipped Implement" {
+		t.Errorf("line after Apply Implement? [y/N] n is %q, want Skipped Implement", got)
+	}
+	if got := lineAfter("Apply Check? [y/N] y"); !strings.HasPrefix(got, "Applied Check") {
+		t.Errorf("line after Apply Check? [y/N] y is %q, want Applied Check", got)
+	}
+	if !slices.Contains(strings.Split(notices, "\n"), "Apply Why? [y/N] n") {
+		t.Errorf("--answer step lacks the line Apply Why? [y/N] n:\n%s", notices)
+	}
+	requireRender(t, "no-terminal step", refused, true, "Apply")
 }
 
 // ork spec draft --apply: the sections applied, nothing to apply, a daemon

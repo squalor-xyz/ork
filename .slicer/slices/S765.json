@@ -1,0 +1,39 @@
+{
+  "id": "S765",
+  "title": "Show \"possibly covered by done\" items in the ork feedback output",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 3 of ork run ork-20261130-075017-5cc0cc98 for S723 (discovered from S723):\n\nShow \"possibly covered by done\" items in the ork feedback output\nToday `ork feedback` prints only the open near-duplicates (`internal/cli/feedback.go:60-62`). The near list holds only those (`internal/engine/toolfeedback.go:331`). A done item that may already cover the entry gets a slicer note (`internal/engine/toolfeedback.go:337`), but the terminal shows nothing about it, so the owner has to open the item to see it. PLAUSIBLE as a gap; the slice does not ask for it.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

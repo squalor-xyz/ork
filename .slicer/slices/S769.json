@@ -1,0 +1,39 @@
+{
+  "id": "S769",
+  "title": "When a slice records a timed event, list in the brief the function where each event opens and closes, so the reviewer can check them against the owner decision without tracing call chains",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261130-075016-95be2d3a, project ork, item S727:\n\nWhen a slice records a timed event, list in the brief the function where each event opens and closes, so the reviewer can check them against the owner decision without tracing call chains\n\nEvidence: S727 rebuild-wait opens in MarkRebuildResume, called only from exitForRebuild after the drain, while the owner decision says it starts when the hold starts"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

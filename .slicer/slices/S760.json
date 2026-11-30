@@ -1,0 +1,39 @@
+{
+  "id": "S760",
+  "title": "allow gofmt -d on worktree files for read-only roles",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer of run ork-20261130-075019-45466a2c (item S751) reported tool feedback: `gofmt -d` on `internal/engine/brief_test.go` in the worktree was denied as requiring approval. The fixed read-only allowlist in `LocalReadOnlyAllowlist` (`internal/engine/perm.go:42`) allows only `Bash(gofmt -l*)`. That list is shared by the local read-only roles and by cloud Claude (adj 489, adj 307), and `CloudUIAllowlist` extends it. A reviewer who sees that `gofmt -l` lists a file as unformatted cannot run `gofmt -d` to see what the diff is.\n\nThe fix adds `Bash(gofmt -d*)` to that one list, so every role that uses it gets it. The `-d` flag prints a diff and writes nothing. The existing `gofmt -l*` entry already admits a trailing `-w` through its `*`. The new entry admits no write option the list does not already admit, and the code comment records that residual risk. `gofmt -w` on its own stays denied."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/perm.go:42`\n- `internal/engine/perm_test.go:765`\n- `docs/design.md:3243`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestReadOnlyAllowlistIncludesGofmtDiff: `LocalReadOnlyAllowlist(\"/w\")` and `CloudUIAllowlist(\"/w\")` both contain `Bash(gofmt -d*)` and still contain `Bash(gofmt -l*)`. `matchingEntries` finds an entry for `gofmt -d /w/internal/engine/brief_test.go`, `gofmt -d .` and `gofmt -l .`.\n- TestReadOnlyAllowlistRefusesGofmtWrites: no entry in either list matches `gofmt -w /w/a.go`, `gofmt -s -w /w/a.go`, `gofmt -w -d /w/a.go` or `gofmt /w/a.go -w`. This pins that the grant is `-d` only and adds no write form that starts with another flag. The test does not claim that a trailing `-w` after `-d` is refused, because the glob admits it as it does after `-l`."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/engine/perm.go`, add `\"Bash(gofmt -d*)\"` after `\"Bash(gofmt -l*)\"` in `LocalReadOnlyAllowlist`. Both `CloudUIAllowlist` and the local runner (`internal/daemon/runner.go:42`) pick it up, and the Allowed forms item of the brief is built from the same list.\n2. In the `LocalReadOnlyAllowlist` doc comment, say that `gofmt -d` prints a diff, writes nothing, and comes from S760 tool feedback. State the residual risk: the trailing `*` of `gofmt -d*` and of `gofmt -l*` admits a later `-w`, which formats the file in place. The pattern cannot refuse it. The entry takes no `-C` pin, because gofmt has no `-C` flag.\n3. In `internal/engine/perm_test.go`, next to `TestReadOnlyAllowlistIncludesGoDoc`, add `TestReadOnlyAllowlistIncludesGofmtDiff` and `TestReadOnlyAllowlistRefusesGofmtWrites` as described under Failing tests. Use `matchingEntries` and loop over the `local` and `cloudui` lists as the neighbouring tests do.\n4. In `docs/design.md` (the Permissions item, line 3243), change \"and `gofmt -l`\" to name both `gofmt -l` and `gofmt -d`, cite S760, and say that `gofmt -w` stays denied."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a read-only role (reviewer, gate, architect, UI pass, spec check or spec draft) can run gofmt -d PATH on a worktree file without a permission prompt, and gofmt -w is still denied.\n\n- `go -C DIR test -run TestReadOnlyAllowlistIncludesGofmtDiff ./internal/engine`\n- `go -C DIR test -run TestReadOnlyAllowlistRefusesGofmtWrites ./internal/engine`\n- `go -C DIR test -run TestReadOnlyAllowlist ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
