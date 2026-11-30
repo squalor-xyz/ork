@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 778,
+  "next_id": 779,
   "preamble": "",
   "passes": [
     {
@@ -41344,6 +41344,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-ccb736cc",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S778",
+      "title": "when a landing check fails in a package the slice does not touch, say which files the slice touches, or retry that package once before blocking the landing",
+      "short_title": "when a landing check fails in a package the slice does not touch, say which files the slice touches, or retry that package once before blocking the landing",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S737",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-4399b01c",
         "pass": "v1.2",
         "group": "",
         "reason": "",
