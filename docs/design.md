@@ -962,7 +962,10 @@ slice.
     echoed after each prompt, with `--answer` notices, and without a
     terminal) and `spec-draft-apply` (`ork spec draft
     --apply`: applied, nothing to apply, a daemon refusal and the `--json`
-    usage error) (adj 542, adj 629; S743, adj 763). With no flag it writes nothing.
+    usage error) (adj 542, adj 629; S743, adj 763). A relative `-renders` path
+    is resolved against the module root (the worktree), not the package
+    directory, and an absolute path is used as given (S770).
+    With no flag it writes nothing.
     Files contain the command output as printed; no width is imposed
     (adj 509). The commands write straight into `renders/`; ork's approval
     card lists every `.txt` file there. The UI brief and prompt tell the role
@@ -1041,7 +1044,9 @@ slice.
     `NAME-WxH.txt` for each size beside the three. `-render-print` prints each
     file's text to stdout under a `## NAME-SIZE` header line, with or without
     `-renders`. No file is written without `-renders`. When the `-renders`
-    directory is missing, the test creates it, with its parents.
+    directory is missing, the test creates it, with its parents. A relative
+    `-renders` path is resolved against the module root (the worktree), not
+    the package directory, and an absolute path is used as given (S770).
     The slice that changes a TUI view adds its fixture to
     `internal/tui/render_views_test.go`; a view with no fixture is reported, not
     rendered. `TestRenderTUIFixtureDocsListEveryFixture` checks that this

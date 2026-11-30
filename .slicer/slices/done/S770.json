@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/cli/render_test.go:685-700`\n- `internal/tui/render_views_test.go:208-239`\n- `docs/guide.md:1078-1090`\n- `docs/guide.md:1148-1149`\n- `docs/design.md:941-942`\n- `docs/design.md:1043`"
+      "body": "- `internal/cli/render_test.go:685-725`\n- `internal/tui/render_views_test.go:208-262`\n- `docs/guide.md:1078-1094`\n- `docs/guide.md:1152-1155`\n- `docs/design.md:941-942`\n- `docs/design.md:966-968`\n- `docs/design.md:1046-1048`\n- `landed-changed/S770.md`"
     },
     {
       "heading": "Failing tests",

@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-772 items · — 40 · done 539 · retired 193
+772 items · — 39 · done 540 · retired 193
 
 ## v1.3
 
@@ -529,7 +529,7 @@ v1.2
 | 472 | [S767](slices/S767.md) | Name the filed item when a near-duplicate step fails after filing |  | 1 |  | discovered from S723 | — |
 | 473 | [S768](slices/S768.md) | Add a CLI render fixture for ork stats --friction so the approval card shows the new report |  | - |  | discovered from S727 | — |
 | 474 | [S769](slices/S769.md) | When a slice records a timed event, list in the brief the function where each event opens and closes, so the reviewer can check them against the owner decision without tracing call chains |  | - |  | discovered from S727 | — |
-| 475 | [S770](slices/S770.md) | give Check lines with -renders an absolute path in the slice, or resolve the path against the worktree, so the run leaves no internal/cli/.scratch directory |  | - |  | discovered from S756 | — |
+| 475 | [S770](slices/S770.md) | give Check lines with -renders an absolute path in the slice, or resolve the path against the worktree, so the run leaves no internal/cli/.scratch directory |  | - |  | discovered from S756 | done |
 | 476 | [S771](slices/S771.md) | resolve a relative -renders path in a Check line against the worktree root, or skip render output when scanning for out-of-scope files and adj keys |  | - |  | merged into S770 (2026-11-30, same render-path stray-file problem) · discovered from S756 | retired |
 | 477 | [S772](slices/S772.md) | Make render Check lines write outside the package directory |  | 1 |  | merged into S770 (2026-11-30, same render-path stray-file problem) · discovered from S756 | retired |
 
