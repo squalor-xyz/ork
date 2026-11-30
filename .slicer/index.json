@@ -39770,10 +39770,39 @@
       "id": "S743",
       "title": "add a CLI render fixture for ork spec draft (interactive and --apply) so the UI pass can render specdraft.go output instead of tracing it",
       "short_title": "add a CLI render fixture for ork spec draft (interactive and --apply) so the UI pass can render specdraft.go output instead of tracing it",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ca4815fd-a854-4c32-abd5-dbc30803cbe0",
+          "kind": "",
+          "text": "**2026-11-30** — Human checks at approval (S743):\n- later: Write the two views with the render command from docs/guide.md and -render-fixture spec-draft,spec-draft-apply. Open spec-draft.txt and spec-draft-apply.txt. Each step has a $ ork spec draft ... header. The refusal and usage steps show (exit 1) and (exit 2). You see the section text, the problem and owner-needed lines, and the N of M sections applied line.",
+          "created_at": "2026-11-30T07:21:35Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "723de903-1710-4c23-a7cc-cf9bbfe84285",
+          "kind": "",
+          "text": "**2026-11-30** — Added the `spec-draft` and `spec-draft-apply` CLI render fixtures (real `ork spec draft` printer, canned daemon replies), listed both for `internal/cli/specdraft.go` in the engine fixture table, the UI brief and both docs; full suite, vet, gofmt, slicer check and adj lint pass.",
+          "created_at": "2026-11-30T07:21:35Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -39791,7 +39820,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

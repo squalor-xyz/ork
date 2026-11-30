@@ -954,10 +954,13 @@ slice.
     `wait-lines` (several runs, one line each), `wait-stop` (the stage-end
     line, the timeout message and the nothing-active messages),
     `status-release-target` (`ork status` with runs that carry a release
-    target and planned wave, and one run that has none) and
+    target and planned wave, and one run that has none),
     `summary-release-target` (`ork status --summary` with `Next` rows that
-    carry a release target and wave, a target only, or neither) (adj 542,
-    adj 629). With no flag it writes nothing.
+    carry a release target and wave, a target only, or neither), `spec-draft`
+    (`ork spec draft` with a prompt for each section, with `--answer`
+    notices, and without a terminal) and `spec-draft-apply` (`ork spec draft
+    --apply`: applied, nothing to apply, a daemon refusal and the `--json`
+    usage error) (adj 542, adj 629; S743, adj 763). With no flag it writes nothing.
     Files contain the command output as printed; no width is imposed
     (adj 509). The commands write straight into `renders/`; ork's approval
     card lists every `.txt` file there. The UI brief and prompt tell the role

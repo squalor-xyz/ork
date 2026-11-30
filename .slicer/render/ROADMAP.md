@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-748 items · — 33 · done 526 · retired 189
+748 items · — 32 · done 527 · retired 189
 
 ## v1.3
 
@@ -502,7 +502,7 @@ v1.2
 | 445 | [S740](slices/S740.md) | let the gate report a base-overlay-only run without a forced zero Tests line, or accept Intended red alone |  | - |  | discovered from S729 | — |
 | 446 | [S741](slices/S741.md) | Name the section on each `Problem:` line in `ork spec draft --apply` output |  | 1 |  | discovered from S729 | — |
 | 447 | [S742](slices/S742.md) | Shorten the give-up line when the last error already names the socket. |  | 1 |  | discovered from S734 | done |
-| 448 | [S743](slices/S743.md) | add a CLI render fixture for ork spec draft (interactive and --apply) so the UI pass can render specdraft.go output instead of tracing it |  | - |  | discovered from S729 | — |
+| 448 | [S743](slices/S743.md) | add a CLI render fixture for ork spec draft (interactive and --apply) so the UI pass can render specdraft.go output instead of tracing it |  | - |  | discovered from S729 | done |
 | 449 | [S744](slices/S744.md) | before review, flag a diff line that marks a change proposed while citing an adj record that adj check reports decided |  | - |  | discovered from S731 | — |
 | 450 | [S745](slices/S745.md) | say in the Done-when list that a -run pattern joined with a pipe is denied, so the reviewer runs one test per command from the start |  | - |  | discovered from S730 | — |
 | 451 | [S746](slices/S746.md) | When a round check fails in a test the diff does not reach, rerun the failed test (and the package once) before it sends the failure to the implementer as a fix round |  | - |  | discovered from S721 | — |

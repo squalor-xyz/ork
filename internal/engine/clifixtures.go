@@ -44,6 +44,8 @@ var cliRenderFixtureFiles = []CLIFixtureSource{
 	{"wait-stop", []string{"internal/cli/wait.go", "internal/cli/cli.go"}},
 	{"status-release-target", []string{"internal/cli/daemoncmds.go", "internal/cli/statusfmt.go"}},
 	{"summary-release-target", []string{"internal/cli/status_summary.go", "internal/cli/prompt.go"}},
+	{"spec-draft", []string{"internal/cli/specdraft.go", "internal/cli/prompt.go", "internal/cli/show.go", "internal/cli/run.go", "internal/cli/cli.go"}},
+	{"spec-draft-apply", []string{"internal/cli/specdraft.go", "internal/cli/prompt.go", "internal/cli/show.go", "internal/cli/run.go", "internal/cli/cli.go"}},
 }
 
 // CLIRenderFixtureFiles returns a copy of the table, so a caller cannot change

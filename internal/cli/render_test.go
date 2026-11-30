@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -84,6 +85,8 @@ func renderViews() []renderView {
 		{name: "summary-release-target", text: func(t *testing.T) string {
 			return renderOK(t, summaryApp(t, daemon.ProjectStatus{Name: "ork", Path: "/home/jon/code/squalor-xyz/ork"}, `{"next":{"id":"S12","title":"Show the release target on the approval card","fields":{"release_target":"v1.2","wave":2}}}`, `[{"id":"S13","title":"Name the release target fixtures","fields":{"pass":"v1.1"}},{"id":"S14","title":"Plan the next wave"}]`), "status", "--summary")
 		}},
+		{name: "spec-draft", text: renderSpecDraft},
+		{name: "spec-draft-apply", text: renderSpecDraftApply},
 	}
 }
 
@@ -292,6 +295,61 @@ func renderProjectsSet(t *testing.T) string {
 		renderStep{reply(updated), []string{"projects", "set", "demo", "--push", "on", "--bell", "off", "--cap", "3", "--ui-doc", "docs/ui.md", "--ui-pass-skills", "frontend-design,ux-review", "--preset", "go", "--allow", "implementer=Bash(gofmt *)"}},
 		renderStep{reply(cleared), []string{"projects", "set", "demo", "--dry-run", "--ui-doc", "", "--ui-pass-skills", "", "--cap", "0"}},
 		renderStep{reply(cleared), []string{"projects", "set", "demo", "--unset-vendor-env", "codex:K"}},
+	)
+}
+
+// renderSpecDraft is ork spec draft in its default mode (S743, adj 763): it
+// prints each section and asks y or n for each one it can apply. The harness does
+// not echo typed answers, so a prompt and its result print on one line; a real
+// terminal shows the owner's answer there. Three steps: the prompts (Why and
+// Check approved, Implement skipped), the --answer notices, and the refusal with
+// no terminal.
+func renderSpecDraft(t *testing.T) string {
+	replies := func(draft string) map[string]string {
+		return map[string]string{
+			daemon.MethodSpecDraft:      draft,
+			daemon.MethodSpecDraftApply: `{"item":"S1","applied":["Why"]}`,
+		}
+	}
+	terminal := func(draft, answers string) *App {
+		app := fakeReplyApp(replies(draft), nil)
+		app.Input = strings.NewReader(answers)
+		app.Terminal = func() bool { return true }
+		return app
+	}
+	noTerminal := fakeReplyApp(replies(draftThreeSections), nil)
+	noTerminal.Input = strings.NewReader("")
+	noTerminal.Terminal = func() bool { return false }
+	return renderSteps(t,
+		renderStep{terminal(draftThreeSections, "y\nn\ny\n"), []string{"spec", "draft", "ork", "S1"}},
+		renderStep{terminal(draftAnsweredTwo, "n\n"), []string{"spec", "draft", "ork", "S1", "--answer", "cache.store=memory"}},
+		renderStep{noTerminal, []string{"spec", "draft", "ork", "S1"}},
+	)
+}
+
+// renderSpecDraftApply is ork spec draft --apply (S743, adj 763): the caller's
+// flag is the approval, so no step asks. Four steps: the sections applied, a
+// draft with nothing to apply, a daemon refusal and the --json usage error. The
+// nothing-to-apply step has no apply reply, so an apply call fails the step.
+func renderSpecDraftApply(t *testing.T) string {
+	noTerminal := func(replies map[string]string, errs map[string]error) *App {
+		app := fakeReplyApp(replies, errs)
+		app.Terminal = func() bool { return false }
+		return app
+	}
+	const nothingToApply = `{"item":"S1","sections":[
+{"name":"Files","current":"- a.go","text":"- b.go","problems":["b.go is not in the checkout"]},
+{"name":"Failing tests","unchanged":true,"current":"- TestA: a."}]}`
+	args := []string{"spec", "draft", "ork", "S1", "--apply"}
+	return renderSteps(t,
+		renderStep{noTerminal(map[string]string{
+			daemon.MethodSpecDraft:      draftThreeSections,
+			daemon.MethodSpecDraftApply: `{"item":"S1","applied":["Why","Implement","Check"]}`,
+		}, nil), args},
+		renderStep{noTerminal(map[string]string{daemon.MethodSpecDraft: nothingToApply}, nil), args},
+		renderStep{noTerminal(map[string]string{daemon.MethodSpecDraft: draftThreeSections},
+			map[string]error{daemon.MethodSpecDraftApply: &ipc.Error{Code: daemon.CodeRefused, Message: "spec changed since the draft"}}), args},
+		renderStep{noTerminal(map[string]string{daemon.MethodSpecDraft: draftThreeSections}, nil), append(slices.Clone(args), "--json")},
 	)
 }
 
@@ -596,7 +654,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "status-release-target", "summary-release-target"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every
@@ -920,6 +978,100 @@ func TestRenderSummaryReleaseTargetFixture(t *testing.T) {
 	assertRenderLine(t, "summary-release-target", "  S12 Show the release target on the approval card (v1.2, wave 2)")
 	assertRenderLine(t, "summary-release-target", "  S13 Name the release target fixtures (v1.1)")
 	assertRenderLine(t, "summary-release-target", "  S14 Plan the next wave")
+}
+
+// renderStepTexts splits a view into the text of each step, header included.
+func renderStepTexts(t *testing.T, fixture string, want int) []string {
+	t.Helper()
+	text := renderViewText(t, fixture)
+	steps := strings.Split("\n"+text, "\n$ ork ")[1:]
+	if len(steps) != want {
+		t.Fatalf("%s has %d steps, want %d:\n%s", fixture, len(steps), want, text)
+	}
+	return steps
+}
+
+// requireRender fails for each string the text lacks (or, with absent set, has).
+func requireRender(t *testing.T, label, text string, absent bool, parts ...string) {
+	t.Helper()
+	for _, part := range parts {
+		if strings.Contains(text, part) == absent {
+			if absent {
+				t.Errorf("%s has %q:\n%s", label, part, text)
+			} else {
+				t.Errorf("%s lacks %q:\n%s", label, part, text)
+			}
+		}
+	}
+}
+
+// The prompt mode of ork spec draft, the --answer notices and the no-terminal
+// refusal (S743, adj 763). It uses strings.Contains: the harness does not echo
+// typed answers, so a prompt and its result share one line.
+func TestRenderSpecDraftFixture(t *testing.T) {
+	steps := renderStepTexts(t, "spec-draft", 3)
+	prompts, notices, refused := steps[0], steps[1], steps[2]
+	for i, step := range steps {
+		if !strings.HasPrefix(step, "spec draft ork S1") {
+			t.Errorf("step %d has no $ ork spec draft ork S1 header: %q", i+1, step)
+		}
+	}
+	requireRender(t, "prompt step", prompts, false,
+		"Spec draft of S1 (nothing is written until you answer y):",
+		"== Why ==", "Current:", "New:", "Apply Why? [y/N]",
+		"Skipped Implement", "Applied Why (uncommitted)", "Applied Check (uncommitted)",
+		"Problem: b.go is not in the checkout", "Files has a problem and cannot be applied.",
+		"Owner needed:\n", "Which store?", "2 of 5 sections applied")
+	requireRender(t, "prompt step", prompts, true, "Applied Implement", "Apply Files?", "Apply Failing tests?", "(exit")
+	failing := strings.Index(prompts, "== Failing tests ==")
+	if failing < 0 || !strings.Contains(prompts[failing:], "unchanged") {
+		t.Errorf("prompt step lacks unchanged under == Failing tests ==:\n%s", prompts)
+	}
+	if owner, store := strings.Index(prompts, "Owner needed:"), strings.Index(prompts, "Which store?"); owner < 0 || store < owner {
+		t.Errorf("Which store? must follow Owner needed::\n%s", prompts)
+	}
+
+	why := strings.Index(notices, "== Why ==")
+	if why < 0 {
+		t.Fatalf("notice step has no Why section:\n%s", notices)
+	}
+	for _, notice := range []string{"filed in adj: cache.store (adj 42)", "already decided in adj: cli.flag (adj 77); not changed"} {
+		if at := strings.Index(notices, notice); at < 0 || at > why {
+			t.Errorf("notice %q must print before == Why == (at %d, Why at %d):\n%s", notice, at, why, notices)
+		}
+	}
+
+	if header, _, _ := strings.Cut(refused, "\n"); header != "spec draft ork S1 (exit 1)" {
+		t.Errorf("no-terminal step header %q, want it to end (exit 1)", header)
+	}
+	requireRender(t, "no-terminal step", refused, false, "needs a terminal")
+	requireRender(t, "no-terminal step", refused, true, "== Why ==", "Applied")
+}
+
+// ork spec draft --apply: the sections applied, nothing to apply, a daemon
+// refusal and the --json usage error (S743, adj 763).
+func TestRenderSpecDraftApplyFixture(t *testing.T) {
+	steps := renderStepTexts(t, "spec-draft-apply", 4)
+	applied, nothing, refused, usage := steps[0], steps[1], steps[2], steps[3]
+	requireRender(t, "applied step", applied, false,
+		"Spec draft of S1:", "Failing tests: unchanged",
+		"Problem: b.go is not in the checkout", "Files has a problem and cannot be applied.",
+		"Applied Why (uncommitted)", "Applied Implement (uncommitted)", "Applied Check (uncommitted)",
+		"3 of 5 sections applied", "Owner needed:")
+	requireRender(t, "nothing-to-apply step", nothing, false, "0 of 2 sections applied")
+	requireRender(t, "nothing-to-apply step", nothing, true, "Applied", "(exit")
+	if header, _, _ := strings.Cut(refused, "\n"); !strings.HasSuffix(header, "--apply (exit 1)") {
+		t.Errorf("refusal step header %q, want it to end (exit 1)", header)
+	}
+	requireRender(t, "refusal step", refused, false, "ork: spec changed since the draft")
+	requireRender(t, "refusal step", refused, true, "Applied")
+	if header, _, _ := strings.Cut(usage, "\n"); !strings.HasSuffix(header, "--apply --json (exit 2)") {
+		t.Errorf("usage step header %q, want it to end (exit 2)", header)
+	}
+	requireRender(t, "usage step", usage, false, "--apply cannot be used with --json")
+	for i, step := range steps {
+		requireRender(t, fmt.Sprintf("step %d", i+1), step, true, "Apply Why? [y/N]")
+	}
 }
 
 // The confirmation line of a projects setup step that ran.
