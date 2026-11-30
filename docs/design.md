@@ -1223,7 +1223,14 @@ slice.
     (adj 483, `landing.tracking-commit-scope`, narrows adj 193). Its one-line
     reason names at most five such files, then `+N more`, and says to commit
     them with `ork tracking commit` or discard them, then `ork retry`.
-    The same rule applies to edits made during the re-check.
+    The same rule applies to edits made during the re-check. *Proposed
+    (S717, adj 746, adj 747):* before this pause the landing releases the
+    main lock `ork-main.lock`, waits 5 seconds and reads the main checkout
+    again, up to 3 times (each of the two checks has its own budget), and
+    pauses only if another item's files are still dirty. ork still commits
+    none of them (adj 483). The landing keeps its in-process slot during the
+    waits, so no other landing starts. A canceled wait ends the landing
+    without a pause. A dirty file that is not a tracking file pauses at once.
   - If every overlapping path is the item's own or a shared tracking file,
     ork commits them on the
     base branch as `Tracking edits on main before landing ID`, by name
@@ -2773,7 +2780,14 @@ The reviewer is not told to run the suite.
   vendor out, as a role round does, and the check moves to the next row whose
   vendor is not out. When every row is on a vendor that is out, the check is
   refused with code `refused`; the message names each vendor, when its mark
-  ends and why, and says `ork vendor back VENDOR` ends it. With neither a setting nor a rule, or when
+  ends and why, and says `ork vendor back VENDOR` ends it. When some rows
+  were left out because their local launcher is not on PATH (S324,
+  `internal/daemon/speccheck.go:261-273`) and the rest because their vendor is
+  out, the refusal is the same, but its first line reads "every spec check row
+  is on a vendor that is out or has no launcher on PATH, so the check cannot
+  run:". After the vendor lines, the message adds one line for each missing
+  launcher, each named once. The last line is still `ork vendor back VENDOR`.
+  With neither a setting nor a rule, or when
   no listed row is among the reviewer rows with an adapter that slicer
   recommends, the check is refused with code `no_spec_check_row`. The message
   has one line each for the problem, `fix: ork projects set PROJECT

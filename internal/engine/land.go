@@ -52,7 +52,7 @@ func (e *Engine) land(ctx context.Context) error {
 		}
 		return pauseWith(oneLine("git rev-parse --git-common-dir: " + err.Error()))
 	}
-	defer releaseMain()
+	defer func() { releaseMain() }()
 	if B == "" || W == "" || strings.HasPrefix(B, "-") || strings.HasPrefix(W, "-") {
 		return pauseWith("the run has no usable branch and worktree to land")
 	}
@@ -64,6 +64,34 @@ func (e *Engine) land(ctx context.Context) error {
 	if base == B {
 		return pauseWith("the main checkout is on the slice branch " + B)
 	}
+	// check reads the main checkout (S254). When only another item's tracking
+	// files block the landing, it releases the main lock, waits and reads again,
+	// up to otherItemSettleReads times, so a file that was just committed or
+	// discarded no longer stops the landing (S717, adj 746, adj 747). It
+	// commits none of them (adj 483). The landing slot stays held; only the
+	// file lock is released. A context error from the wait is returned and does
+	// not pause.
+	check := func(commit bool) (committed bool, reason string, err error) {
+		for waits := 0; ; waits++ {
+			committed, reason, stray := e.checkMainState(ctx, P, base, B, rec.Item, commit)
+			if !stray || waits >= otherItemSettleReads {
+				return committed, reason, nil
+			}
+			releaseMain()
+			releaseMain = func() {}
+			if err := e.sleep(ctx, otherItemSettleDelay); err != nil {
+				return false, "", err
+			}
+			again, err := e.lockMain(ctx)
+			if err != nil {
+				if ctx.Err() != nil {
+					return false, "", ctx.Err()
+				}
+				return false, oneLine("git rev-parse --git-common-dir: " + err.Error()), nil
+			}
+			releaseMain = again
+		}
+	}
 	merged, err := e.isAncestor(ctx, P, B, base)
 	if err != nil {
 		return pauseWith("git merge-base: " + err.Error())
@@ -71,7 +99,9 @@ func (e *Engine) land(ctx context.Context) error {
 	if !merged {
 		// Before anything is merged or re-checked: a dirty main stops the
 		// landing in one line, or ork commits its tracking edits (S254).
-		if _, reason := e.checkMain(ctx, P, base, B, rec.Item, true); reason != "" {
+		if _, reason, err := check(true); err != nil {
+			return err
+		} else if reason != "" {
 			return pauseWith(reason)
 		}
 		// Before the fast-forward, commit a tracking edit made during the
@@ -87,7 +117,10 @@ func (e *Engine) land(ctx context.Context) error {
 				if !proceed {
 					return err
 				}
-				committed, reason := e.checkMain(ctx, P, base, B, rec.Item, first)
+				committed, reason, err := check(first)
+				if err != nil {
+					return err
+				}
 				if reason != "" {
 					return pauseWith(reason)
 				}
