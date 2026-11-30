@@ -1730,6 +1730,12 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   `CheckReport` reads it into `Report.IntendedRed`, adds nothing to the Tests
   counts so a PASS is not refused for it, and ignores the line in any other
   role's report (adj 658).
+
+  A gate whose only test runs are base-overlay runs reports
+  `Tests: relied on ork round results` and puts the overlay failures on
+  `Intended red: N failed`, never a zero-count Tests line; `CheckReport` is
+  unchanged (S740, S755; adj 658).
+
   A plain relay v13 implementer report also needs exactly one non-empty
   `Outcome:` line with the verified outcome. Split leads, sliver chains,
   lone slivers, v12 runs and finish reports keep their existing shape
@@ -2747,7 +2753,10 @@ The reviewer is not told to run the suite.
   base-overlay revert run that fails by design; it may also start with a list
   marker, `CheckReport` reads it into `Report.IntendedRed`, and it is never
   added to the Tests counts, so it does not stop a PASS. Any other role's
-  report ignores the line (adj 658).
+  report ignores the line (adj 658). A gate whose only test runs are
+  base-overlay runs reports `Tests: relied on ork round results` and puts the
+  overlay failures on `Intended red: N failed`; `CheckReport` is unchanged
+  (S740, S755; adj 658).
 - **Resume.** For fix rounds and the lite gate, ork resumes a session from the same
   vendor and model where the vendor supports it. Otherwise it starts fresh with the
   earlier reports in the brief (`role.resume`).

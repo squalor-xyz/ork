@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 777,
+  "next_id": 778,
   "preamble": "",
   "passes": [
     {
@@ -38566,7 +38566,7 @@
       "title": "Avoid recurring merge conflicts when parallel slices add fixtures or doc list entries to the same file",
       "short_title": "Avoid recurring merge conflicts when parallel slices add fixtures or doc list entries to the same file",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -39871,7 +39871,7 @@
       "id": "S740",
       "title": "let the gate report a base-overlay-only run without a forced zero Tests line, or accept Intended red alone",
       "short_title": "let the gate report a base-overlay-only run without a forced zero Tests line, or accept Intended red alone",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -39881,6 +39881,20 @@
           "text": "**2026-11-30** — 2026-11-30: merged S755 (in the gate prompt, say that a gate whose only test runs are base-overlay runs must use Tests: relied on ork round results and not a Tests line with failures) into this slice.",
           "created_at": "2026-11-30T15:49:22Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "efbc7f26-e974-44c4-beef-95a464a184be",
+          "kind": "",
+          "text": "**2026-11-30** — The gate prompt now tells a gate whose only test runs were base overlay runs to use `Tests: relied on ork round results` with the failures on `Intended red: N failed` and never a zero-count Tests line; design.md says the same in both report-shape passages, and CheckReport is unchanged.",
+          "created_at": "2026-11-30T16:20:58Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -39907,7 +39921,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -41258,6 +41272,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-00fd7900",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S777",
+      "title": "Shorten the wait for a daemon rebuild, or let held roles run on while it builds",
+      "short_title": "Shorten the wait for a daemon rebuild, or let held roles run on while it builds",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ccb736cc",
         "pass": "v1.2",
         "group": "",
         "reason": "",
