@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 763,
+  "next_id": 764,
   "preamble": "",
   "passes": [
     {
@@ -40535,6 +40535,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-e0a2ff60",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S763",
+      "title": "Tell the implementer which tests belong to a slice that has no failing test names for its recording sites",
+      "short_title": "Tell the implementer which tests belong to a slice that has no failing test names for its recording sites",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S727",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-def53bf5",
         "pass": "v1.2",
         "group": "",
         "reason": "",
