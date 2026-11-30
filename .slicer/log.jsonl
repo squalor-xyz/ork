@@ -8896,3 +8896,5 @@
 {"when": "2026-11-30T21:46:41Z", "item": "S779", "action": "add", "from": "", "to": "open", "note": "allow git -C WORKTREE grep for the implementer"}
 {"when": "2026-11-30T21:46:41Z", "item": "S779", "action": "note", "from": "", "to": "", "note": "2026-11-30: S768's implementer (run ork-20261130-172411-26c9", "by": "Jon Robbins"}
 {"when": "2026-11-30T21:46:41Z", "item": "S779", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-11-30T21:46:47Z", "item": "S780", "action": "add", "from": "", "to": "open", "note": "Classify role exits that end unclassified, so that each one retries or names its cause"}
+{"when": "2026-11-30T21:46:48Z", "item": "S780", "action": "promote", "from": "", "to": "", "note": ""}
