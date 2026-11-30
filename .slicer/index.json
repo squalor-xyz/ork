@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 741,
+  "next_id": 749,
   "preamble": "",
   "passes": [
     {
@@ -39076,7 +39076,7 @@
       "id": "S729",
       "title": "ork spec draft --apply: write the drafted sections without a terminal",
       "short_title": "ork spec draft --apply: write the drafted sections without a terminal",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -39093,6 +39093,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "718312e4-802c-4bb6-995d-b7d3115a0f34",
+          "kind": "",
+          "text": "**2026-11-30** — ork spec draft --apply writes every section that can be applied in one spec.draft-apply call with no terminal, prints problems, the owner question and N of M sections applied, exits 0, and is a usage error with --json; a refusal prints bare per adj 758; vet, gofmt, slicer check green.",
+          "created_at": "2026-11-30T05:19:18Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -39112,14 +39126,14 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S730",
       "title": "ork spec draft --answer: record an owner answer and fold it into the drafted sections",
       "short_title": "ork spec draft --answer: record an owner answer and fold it into the drafted sections",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -39136,6 +39150,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "7065cfd9-916b-405a-9f8f-2bee37997466",
+          "kind": "",
+          "text": "**2026-11-30** — `ork spec draft P ID --answer KEY=LABEL` files each picked answer in adj through the shared `FileSpecAnswers`, redrafts with an `Owner answers` section in the role's brief, and keeps the earlier draft when the redraft fails; all slice tests, mutation checks, `go test ./...`, `go vet ./...`, `gofmt -l .`, `slicer check` and `adj lint` pass.",
+          "created_at": "2026-11-30T05:57:08Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -39155,14 +39183,14 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S731",
       "title": "Let a run in its land step free its slot, or skip land checks that repeat green round checks",
       "short_title": "Let a run in its land step free its slot, or skip land checks that repeat green round checks",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -39179,6 +39207,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "ddf4379d-9f8a-4770-8440-84e24570dd50",
+          "kind": "",
+          "text": "**2026-11-30** — A busy run in state `land` no longer counts toward the global or project frontier cap, and a run entering `land` wakes the queue; a run that leaves `land` for a fix round counts again. The change is marked as decided by adj 760 (`land.slot-cap`). Verified by four new daemon tests, a clean full suite, vet, gofmt and slicer check.",
+          "created_at": "2026-11-30T05:59:21Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -39198,14 +39240,14 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S732",
       "title": "Merge repeated later findings within one run",
       "short_title": "Merge repeated later findings within one run",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -39222,6 +39264,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "24b227d4-9ce2-4291-8e57-fdd665dd63b6",
+          "kind": "",
+          "text": "**2026-11-30** — A later finding whose title is similar (word-set 0.5, adj 493) to an earlier later finding of the same run is merged into it, and the kept finding gains \"Also reported by the ROLE in round N.\"; go vet, go test ./..., gofmt, slicer check pass.",
+          "created_at": "2026-11-30T05:20:55Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -39241,14 +39297,14 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S733",
       "title": "Answer an owner finding from the CLI",
       "short_title": "Answer an owner finding from the CLI",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -39265,42 +39321,27 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
-        }
-      ],
-      "claim": null,
-      "fields": {
-        "size": "S",
-        "flags": [],
-        "trees": [],
-        "trees_literal": false,
-        "findings": "",
-        "discovered_from": "",
-        "parent": "",
-        "cites": [],
-        "key": "",
-        "pass": "v1.2",
-        "group": "",
-        "reason": "",
-        "importance": 2,
-        "urgency": 2,
-        "effort": null,
-        "attempts": 0
-      }
-    },
-    {
-      "id": "S734",
-      "title": "Retry a CLI call that gets EOF while the daemon restarts after a rebuild",
-      "short_title": "Retry a CLI call that gets EOF while the daemon restarts after a rebuild",
-      "status": "open",
-      "has_slice": true,
-      "depends_on": [],
-      "note_records": [
+        },
         {
-          "id": "8c4cbf71-2218-4cf2-8fe4-04d2d8b1ae64",
+          "id": "aede6a59-16fb-471e-af00-3b099e865fe4",
           "kind": "",
-          "text": "**2026-11-30** — On 2026-11-29 'ork tracking commit ork ...' printed 'ork: EOF' because the daemon was restarting after an auto-rebuild; a second call then hung past two minutes. ork run already retries on EOF. Proposed: every CLI call that talks to the daemon retries on EOF or a refused socket for a bounded time while a rebuild restart is in progress, and says it is waiting for the daemon. Filed 2026-11-30 under Jon's standing ask to keep filing tool feedback (\"Any new slices to file, improvements wise?\").",
-          "created_at": "2026-11-30T04:20:27Z",
-          "attempt": 0,
+          "text": "**2026-11-30** — Human checks at approval (S733):\n- later: The owner runs ork status with an unanswered owner finding. They should see the finding line, then an indented answer it: ork finding RUN N TEXT  line with real ids, and no mention of the TUI run pane.\n- later: The owner runs ork finding RUN N accept on a finding with a recommended option. They should see the recorded answer message, and ork status should no longer list the finding.",
+          "created_at": "2026-11-30T05:30:44Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "eac1b963-b3b3-4374-a66c-bd371ca2bb6c",
+          "kind": "",
+          "text": "**2026-11-30** — `ork finding RUN N (accept | TEXT)` answers an owner finding through `run.answer` (accept sends the recommended option as `Label: Summary`), `ork status` names the command on its own line under each owner finding, and the changelog entry is in `landed-changed/S733.md`; go test ./..., go vet and gofmt are clean.",
+          "created_at": "2026-11-30T05:30:44Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -39327,7 +39368,64 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
+      }
+    },
+    {
+      "id": "S734",
+      "title": "Retry a CLI call that gets EOF while the daemon restarts after a rebuild",
+      "short_title": "Retry a CLI call that gets EOF while the daemon restarts after a rebuild",
+      "status": "done",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "8c4cbf71-2218-4cf2-8fe4-04d2d8b1ae64",
+          "kind": "",
+          "text": "**2026-11-30** — On 2026-11-29 'ork tracking commit ork ...' printed 'ork: EOF' because the daemon was restarting after an auto-rebuild; a second call then hung past two minutes. ork run already retries on EOF. Proposed: every CLI call that talks to the daemon retries on EOF or a refused socket for a bounded time while a rebuild restart is in progress, and says it is waiting for the daemon. Filed 2026-11-30 under Jon's standing ask to keep filing tool feedback (\"Any new slices to file, improvements wise?\").",
+          "created_at": "2026-11-30T04:20:27Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "9793d444-8a7a-437c-b635-90347a95ea86",
+          "kind": "",
+          "text": "**2026-11-30** — A CLI call whose connection drops with EOF or a reset while the daemon restarts prints `ork: waiting for the daemon to restart` once and is sent again once (adj 753), polling the socket for up to the start wait; a second drop or the end of the wait fails naming the socket and the last error; daemon-sent errors are never retried and a cancelled context ends the wait at once (7 new tests, full suite green).",
+          "created_at": "2026-11-30T06:05:49Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 1
       }
     },
     {
@@ -39504,6 +39602,245 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-929bc18f",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S741",
+      "title": "Name the section on each `Problem:` line in `ork spec draft --apply` output",
+      "short_title": "Name the section on each `Problem:` line in `ork spec draft --apply` output",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S729",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261130-045521-97a8ca3d-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S742",
+      "title": "Shorten the give-up line when the last error already names the socket.",
+      "short_title": "Shorten the give-up line when the last error already names the socket.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S734",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261130-045526-7a9538cb-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S743",
+      "title": "add a CLI render fixture for ork spec draft (interactive and --apply) so the UI pass can render specdraft.go output instead of tracing it",
+      "short_title": "add a CLI render fixture for ork spec draft (interactive and --apply) so the UI pass can render specdraft.go output instead of tracing it",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S729",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ac5f3234",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S744",
+      "title": "before review, flag a diff line that marks a change proposed while citing an adj record that adj check reports decided",
+      "short_title": "before review, flag a diff line that marks a change proposed while citing an adj record that adj check reports decided",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S731",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-41718468",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S745",
+      "title": "say in the Done-when list that a -run pattern joined with a pipe is denied, so the reviewer runs one test per command from the start",
+      "short_title": "say in the Done-when list that a -run pattern joined with a pipe is denied, so the reviewer runs one test per command from the start",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S730",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-3eb834a7",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S746",
+      "title": "When a round check fails in a test the diff does not reach, rerun the failed test (and the package once) before it sends the failure to the implementer as a fix round",
+      "short_title": "When a round check fails in a test the diff does not reach, rerun the failed test (and the package once) before it sends the failure to the implementer as a fix round",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S721",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-88452795",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S747",
+      "title": "TestSubscriberGetsANoticeOnlyWhenAPartChanges still flakes after S698 and S705",
+      "short_title": "TestSubscriberGetsANoticeOnlyWhenAPartChanges still flakes after S698 and S705",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "93c00db2-3d68-4262-944b-68a47cc09838",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-30 01:00 EST: S721 round 2 slice check go test ./... failed daemon_test.go:1203 'a notice for a subscription with nothing changed: {Project:alpha Parts:[runs] Runs:[] ...}' after S698 (cache Get waits for the notice) and S705 (wait again for a newer read) landed. Third recurrence (S252, S673 before). The fix is in the cache ordering or the test still has a race; S701's alone-rerun did not apply (daemon build may predate it). Filed under Jon's standing ask to file tool feedback.",
+          "created_at": "2026-11-30T06:05:49Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S748",
+      "title": "Rerun a failing check once before a fix round, and say in the brief whether the failure output is new or the earlier one resent",
+      "short_title": "Rerun a failing check once before a fix round, and say in the brief whether the failure output is new or the earlier one resent",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S721",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-b86fac59",
         "pass": "v1.2",
         "group": "",
         "reason": "",

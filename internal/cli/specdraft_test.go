@@ -3,11 +3,13 @@
 package cli
 
 import (
+	"encoding/json"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/squalor-xyz/ork/internal/daemon"
+	"github.com/squalor-xyz/ork/internal/ipc"
 )
 
 // ork spec draft PROJECT ID (cli.spec-draft, adj 393; S179) drafts the item's
@@ -111,6 +113,82 @@ func TestSpecDraftCLIAppliesOnlyApprovedSections(t *testing.T) {
 	}
 }
 
+// S730 (adj 759, draft.answer-fold): --answer KEY=LABEL goes to spec.draft with
+// the owner's name; the new draft prints and asks as any other.
+
+const draftAnsweredTwo = `{"item":"S1","sections":[
+{"name":"Why","current":"The old why.","text":"The store is memory (adj 42).","command":"slicer edit S1 --section Why --text 'The store is memory (adj 42).' --render"},
+{"name":"Files","unchanged":true,"current":"- a.go"}],
+"notices":["filed in adj: cache.store (adj 42)","already decided in adj: cli.flag (adj 77); not changed"]}`
+
+func TestSpecDraftCLIAnswerSendsAnswersAndOwner(t *testing.T) {
+	t.Setenv("ADJ_DECIDED_BY", "Jon Test")
+	code, out, errs, log := draftCLI(t, draftAnsweredTwo, "y\n", true, "--answer", "cache.store=memory", "--answer", "#2=2")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+	want := []string{
+		`spec.draft {"project":"p","item":"S1","answers":["cache.store=memory","#2=2"],"by":"Jon Test"}`,
+		`spec.draft-apply {"project":"p","item":"S1","sections":["Why"]}`,
+	}
+	if strings.Join(log.calls, "\n") != strings.Join(want, "\n") {
+		t.Fatalf("calls:\n%s\nwant:\n%s", strings.Join(log.calls, "\n"), strings.Join(want, "\n"))
+	}
+	// The new draft is printed and asked about as any draft is.
+	for _, line := range []string{"The store is memory (adj 42).", "Apply Why? [y/N]", "Applied Why", "1 of 2 sections applied"} {
+		if !strings.Contains(out, line) {
+			t.Errorf("output lacks %q:\n%s", line, out)
+		}
+	}
+
+	// --json prints the new draft, notices included, and applies nothing.
+	code, out, _, log = draftCLI(t, draftAnsweredTwo, "y\n", true, "--json", "--answer", "cache.store=memory")
+	var got daemon.SpecDraftResult
+	mustJSON(t, out, &got)
+	if code != ExitOK || len(got.Sections) != 2 || len(got.Notices) != 2 || len(log.calls) != 1 || strings.Contains(out, "Apply ") {
+		t.Fatalf("--json: exit %d, %d sections, %d notices, calls %q:\n%s", code, len(got.Sections), len(got.Notices), log.calls, out)
+	}
+	if want := `spec.draft {"project":"p","item":"S1","answers":["cache.store=memory"],"by":"Jon Test"}`; log.calls[0] != want {
+		t.Errorf("call %q, want %q", log.calls[0], want)
+	}
+
+	// A draft with no answers sends neither answers nor owner.
+	_, _, _, log = draftCLI(t, draftAnsweredTwo, "n\n", true)
+	if want := `spec.draft {"project":"p","item":"S1"}`; len(log.calls) == 0 || log.calls[0] != want {
+		t.Errorf("calls %q, want %q first", log.calls, want)
+	}
+
+	// A value with no = is a usage error, and nothing is called.
+	for _, args := range [][]string{{"--answer", "cache.store"}, {"--answer", "cache.store=memory", "--answer", "#2"}} {
+		code, _, errs, log := draftCLI(t, draftAnsweredTwo, "", true, args...)
+		if code != ExitUsage || len(log.calls) != 0 || !strings.Contains(errs, "KEY=") {
+			t.Errorf("%v: exit %d, calls %q, stderr %q", args, code, log.calls, errs)
+		}
+	}
+}
+
+func TestSpecDraftCLIAnswerPrintsNotices(t *testing.T) {
+	code, out, errs, _ := draftCLI(t, draftAnsweredTwo, "n\n", true, "--answer", "cache.store=memory")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+	why := strings.Index(out, "== Why ==")
+	if why < 0 {
+		t.Fatalf("no Why section:\n%s", out)
+	}
+	for _, notice := range []string{"filed in adj: cache.store (adj 42)", "already decided in adj: cli.flag (adj 77); not changed"} {
+		at := strings.Index(out, notice)
+		if at < 0 || at > why {
+			t.Errorf("notice %q must print before the sections (at %d, Why at %d):\n%s", notice, at, why, out)
+		}
+	}
+	// A draft with no notices prints none.
+	_, out, _, _ = draftCLI(t, draftThreeSections, "n\nn\nn\n", true)
+	if strings.Contains(out, "filed in adj") {
+		t.Errorf("a notice with no answers:\n%s", out)
+	}
+}
+
 func TestSpecDraftCLIRefusesWithoutATerminal(t *testing.T) {
 	code, out, errs, log := draftCLI(t, draftThreeSections, "y\ny\ny\n", false)
 	if code == ExitOK {
@@ -129,6 +207,129 @@ func TestSpecDraftCLIRefusesWithoutATerminal(t *testing.T) {
 func TestSpecDraftCLIWithoutDaemon(t *testing.T) {
 	app := &App{Socket: filepath.Join(shortDir(t), "none.sock"), Terminal: func() bool { return true }, Input: strings.NewReader("y\n")}
 	code, out, errs := runCLI(app, "spec", "draft", "p", "S1")
+	if code != ExitFailure || !strings.Contains(errs, "No daemon connection; action unavailable") || out != "" {
+		t.Fatalf("exit %d\nstdout: %q\nstderr: %q", code, out, errs)
+	}
+}
+
+// applyCLI runs ork spec draft --apply with no terminal and no input. The apply
+// stub reports every section it was sent as applied, or replies with applyErr.
+func applyCLI(t *testing.T, draft string, applyErr error, args ...string) (int, string, string, *callLog) {
+	t.Helper()
+	log := &callLog{reply: func(method string, params any) (string, error) {
+		switch method {
+		case daemon.MethodSpecDraft:
+			return draft, nil
+		case daemon.MethodSpecDraftApply:
+			if applyErr != nil {
+				return "", applyErr
+			}
+			p, _ := params.(daemon.SpecDraftApplyParams)
+			b, _ := json.Marshal(daemon.SpecDraftApplyResult{Item: p.Item, Applied: p.Sections})
+			return string(b), nil
+		}
+		t.Errorf("unexpected call %s", method)
+		return `{}`, nil
+	}}
+	app := &App{Call: log.call, Terminal: func() bool { return false }}
+	code, out, errs := runCLI(app, append([]string{"spec", "draft", "p", "S1", "--apply"}, args...)...)
+	return code, out, errs, log
+}
+
+func TestSpecDraftCLIApplyWritesEverySectionInOneCall(t *testing.T) {
+	code, out, errs, log := applyCLI(t, draftThreeSections, nil)
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+	want := []string{
+		`spec.draft {"project":"p","item":"S1"}`,
+		`spec.draft-apply {"project":"p","item":"S1","sections":["Why","Implement","Check"]}`,
+	}
+	if strings.Join(log.calls, "\n") != strings.Join(want, "\n") {
+		t.Fatalf("calls:\n%s\nwant:\n%s", strings.Join(log.calls, "\n"), strings.Join(want, "\n"))
+	}
+	for _, line := range []string{"Applied Why (uncommitted)", "Applied Implement (uncommitted)", "Applied Check (uncommitted)", "3 of 5 sections applied", "Owner needed:", "Which store?"} {
+		if !strings.Contains(out, line) {
+			t.Errorf("output lacks %q:\n%s", line, out)
+		}
+	}
+	if strings.Contains(out, "Apply Why? [y/N]") {
+		t.Errorf("--apply must not ask:\n%s", out)
+	}
+}
+
+func TestSpecDraftCLIApplyPrintsProblemsAndSkipsThoseSections(t *testing.T) {
+	code, out, errs, log := applyCLI(t, draftThreeSections, nil)
+	if code != ExitOK {
+		t.Fatalf("a skipped problem section must still exit 0: exit %d: %s %s", code, out, errs)
+	}
+	for _, line := range []string{"Problem: b.go is not in the checkout", "Files has a problem and cannot be applied.", "Failing tests: unchanged"} {
+		if !strings.Contains(out, line) {
+			t.Errorf("output lacks %q:\n%s", line, out)
+		}
+	}
+	if len(log.calls) != 2 {
+		t.Fatalf("calls %q", log.calls)
+	}
+	apply := log.calls[1]
+	for _, bad := range []string{`"Files"`, `"Failing tests"`} {
+		if strings.Contains(apply, bad) {
+			t.Errorf("apply call names %s: %s", bad, apply)
+		}
+	}
+}
+
+func TestSpecDraftCLIApplyWithNothingToApplyMakesNoApplyCall(t *testing.T) {
+	draft := `{"item":"S1","sections":[
+{"name":"Files","current":"- a.go","text":"- b.go","problems":["b.go is not in the checkout"]},
+{"name":"Failing tests","unchanged":true,"current":"- TestA: a."}]}`
+	code, out, errs, log := applyCLI(t, draft, nil)
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+	if len(log.calls) != 1 || log.calls[0] != `spec.draft {"project":"p","item":"S1"}` {
+		t.Fatalf("calls %q", log.calls)
+	}
+	if !strings.Contains(out, "0 of 2 sections applied") {
+		t.Errorf("output lacks the count:\n%s", out)
+	}
+}
+
+func TestSpecDraftCLIApplyReportsDaemonRefusal(t *testing.T) {
+	refusal := &ipc.Error{Code: daemon.CodeRefused, Message: "spec changed since the draft"}
+	code, out, errs, _ := applyCLI(t, draftThreeSections, refusal)
+	if code == ExitOK {
+		t.Fatalf("a refusal must fail: %s %s", out, errs)
+	}
+	// failErrWith prints a refusal bare, without the call's prefix (prompt.go).
+	if !strings.Contains(errs, "spec changed since the draft") {
+		t.Errorf("stderr %q", errs)
+	}
+	if strings.Contains(out, "Applied") {
+		t.Errorf("a refused apply printed an Applied line:\n%s", out)
+	}
+
+	// Any other error keeps the call's prefix.
+	code, out, errs, _ = applyCLI(t, draftThreeSections, &ipc.Error{Code: daemon.CodeNotFound, Message: "no draft of S1"})
+	if code == ExitOK || !strings.HasPrefix(errs, "ork: spec draft failed: no draft of S1") || strings.Contains(out, "Applied") {
+		t.Errorf("exit %d\nstdout: %q\nstderr: %q", code, out, errs)
+	}
+}
+
+func TestSpecDraftCLIApplyRejectsJSON(t *testing.T) {
+	code, out, errs, log := applyCLI(t, draftThreeSections, nil, "--json")
+	if code != ExitUsage || len(log.calls) != 0 {
+		t.Fatalf("exit %d, calls %q, stdout %q, stderr %q", code, log.calls, out, errs)
+	}
+	// A usage error prints as JSON on stdout when --json is set.
+	if !strings.Contains(out+errs, "--apply cannot be used with --json") {
+		t.Errorf("the usage error must name the conflict: stdout %q, stderr %q", out, errs)
+	}
+}
+
+func TestSpecDraftCLIWithoutDaemonApply(t *testing.T) {
+	app := &App{Socket: filepath.Join(shortDir(t), "none.sock"), Terminal: func() bool { return false }}
+	code, out, errs := runCLI(app, "spec", "draft", "p", "S1", "--apply")
 	if code != ExitFailure || !strings.Contains(errs, "No daemon connection; action unavailable") || out != "" {
 		t.Fatalf("exit %d\nstdout: %q\nstderr: %q", code, out, errs)
 	}

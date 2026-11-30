@@ -1,0 +1,39 @@
+{
+  "id": "S742",
+  "title": "Shorten the give-up line when the last error already names the socket.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261130-045526-7a9538cb for S734. When a dial is refused, or the socket file is missing, the last error is Go's `dial unix SOCKET: connect: connection refused`. `connect` in `internal/cli/cli.go` wraps that error with `%w` after a message that already names the socket. The \"no start function\" line (`no daemon answers at %s and none can be started: %w`) and the give-up line (`the daemon did not answer at %s within %v of starting: %w`) therefore print the socket path twice. The give-up line then runs past 80 columns and the terminal wraps it.\n\n`internal/ipc/ipc.go:312-314` returns the `*net.OpError` from `DialContext` unchanged. `internal/daemon/client.go:29-31` passes it on.\n\nThis slice drops the repeated path. The dial error is cut to its cause (`connect: connection refused`) wherever `connect` wraps it, so the socket is named once. The wait-through-a-restart lines that wrap a dropped-connection error (EOF or a reset, which never names the socket) stay as they are. This is polish only."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/cli.go:525-557`\n- `internal/cli/cli_test.go:424-445`\n- `docs/design.md:72-74`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "Both go in `internal/cli/cli_test.go`, next to `TestDaemonThatNeverAnswersAfterStartExitsOne` and `TestNoStartFunctionExitsOne`, and use `newWorld`, `run` and `w.paths.Socket`.\n- TestDaemonThatNeverAnswersNamesTheSocketOnce: with `Start` set to a function that starts nothing and `StartWait` of 100ms, `status` exits 1. Stderr contains `did not answer at <socket> within`, names the socket exactly once (`strings.Count(stderr, w.paths.Socket) == 1`) and does not contain `dial unix`. It still ends with the cause, for example `connect: no such file or directory` or `connect: connection refused`. It fails today because the socket appears twice and `dial unix` is present.\n- TestNoStartFunctionNamesTheSocketOnce: with `Start` set to nil, `status` exits 1. Stderr contains `no daemon answers at <socket>`, names the socket exactly once and does not contain `dial unix`. It fails today for the same reason."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/cli/cli.go`, add a small helper next to `connect`, for example `dialCause(err error) error`. It uses `errors.As` to find a `*net.OpError` whose `Op` is `\"dial\"` and returns its `Err`, which is the `connect: ...` part. For any other error it returns err unchanged. Import `net` if it is not imported yet. Because the `Err` chain is kept, `errors.Is` still matches the underlying syscall error.\n2. In `connect`, wrap `dialCause(err)` instead of `err` in the two dial-error messages: `no daemon answers at %s and none can be started: %w` and `the daemon did not answer at %s within %v of starting: %w`. Keep the start-failure message (`start the daemon: %w`) and the `callDaemon` messages (`dropped the call again`, `did not answer ... within %v`) as they are. Those wrap a dropped-connection error, which does not name the socket.\n3. In `docs/design.md`, in the \"Waiting through a restart\" entry, add one sentence after \"Both name the socket and the last error\". It says that when the last error is a refused or failed dial, the error text is cut to its cause (`connect: connection refused`), so the socket is named once. Keep the *Proposed* mark on the wording.\n4. Add the two failing tests above and see them fail before step 2. Run `go test ./internal/cli` to confirm that `TestDaemonThatNeverAnswersAfterStartExitsOne`, `TestNoStartFunctionExitsOne` and `TestCallGivesUpAfterTheRetryBound` still pass.\n5. Write the changelog entry with `slicer changelog add S742 --text \"...\"` as AGENTS.md requires. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: when the daemon cannot be reached and cannot be started, the error line from ork status names the socket once and ends with the cause, for example connect: connection refused. It no longer contains dial unix.\n\n- `go -C DIR test -run TestDaemonThatNeverAnswersNamesTheSocketOnce ./internal/cli`\n- `go -C DIR test -run TestNoStartFunctionNamesTheSocketOnce ./internal/cli`\n- `go -C DIR test -run TestDaemonThatNeverAnswersAfterStartExitsOne ./internal/cli`\n- `go -C DIR test -run TestCallGivesUpAfterTheRetryBound ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -56,6 +56,26 @@ ork (TUI)  ork status --json (CLI)
   (decision 118). The owner runs the kill, then `ork daemon restart`.
   An unreadable or invalid
   pid file gives the pid file path instead of a pid. *Proposed:* the wording.
+
+- **Waiting through a restart (S734, *proposed*; adj 753-755).** A CLI call
+  whose connection ends with EOF or a reset before the daemon replies is a
+  daemon restarting, for example after its own auto-rebuild. The call prints
+  `ork: waiting for the daemon to restart` on stderr once and tries again
+  against the restarted daemon, polling for the same time that the command
+  waits for a started daemon (five seconds by default). A dial that is refused
+  goes through the existing start-and-wait of the connect step and prints no
+  waiting line; a refused dial after a dropped connection is part of the retry.
+  The request itself is sent again once (adj 753): the retry polls the socket
+  and the build check until the time passes, but a call whose connection ends
+  a second time after the request was sent fails with `the daemon dropped the
+  call again at SOCKET after it was sent a second time: ERROR`. When the time
+  passes first the call fails with `the daemon did not answer at SOCKET within
+  TIME: ERROR`. Both name the socket and the last error. An error the daemon
+  sends is never retried, and a cancelled context ends the wait at once.
+  A command that makes one request through `callRewriting` retries that
+  request. A command that makes its own requests inside `withDaemon` retries
+  only the connect and the build check. *Proposed:* the wording.
+
 - **Build identity** (`daemon.build-id`, adj #102). The executable reads
   `vcs.revision` and `vcs.modified` from `runtime/debug.ReadBuildInfo`.
   Without a revision it uses the build-time `version` variable. *Proposed:*
@@ -453,6 +473,27 @@ ork (TUI)  ork status --json (CLI)
    a section is unchanged, has a problem or is already applied). Drafts, spec
    checks and approvals run one at a time. The edit is left uncommitted. Slicer
    still owns the spec; ork only writes the sections the owner approved.
+
+   *Proposed (S730; `draft.answer-fold`, adj 759):* `spec.draft` also takes
+   `Answers`, each `KEY=value` for one question of the remembered draft's Owner
+   needed text (`#N` for the Nth question when it has no key; the value is an
+   option's number or label, or free text, resolved as a run's `--answer` is),
+   and `By`, the caller's `ADJ_DECIDED_BY`. With answers it refuses (`refused`,
+   before any adj call) when there is no remembered draft, or an answer has no
+   `=`, an empty or out-of-range value, an unknown key or a repeated key. It
+   files each picked option in adj as the spec check's answers are filed
+   (`adj check`, `adj ask`, `adj decide`; a key adj already holds as decided is
+   left unchanged; free text is not filed; none of it when the project has no
+   adj or `file_answers` is off), then runs the role again with an `Owner
+   answers` section in its brief. The section lists each question, the chosen
+   `Label: summary` and `[KEY, adj N]`, and says the decisions are settled, so
+   the new sections cite the record and name the option and leave no "see Owner
+   needed" text. The result carries the notices (`filed in adj: KEY (adj N)`).
+   The new draft replaces the old one and nothing is written to the spec until
+   the owner approves a section. If the role fails on the redraft, the earlier
+   draft and its questions stay in memory, and the same call can be repeated: a
+   key already filed is then reported as already decided.
+
 5. **Approve.** The owner approves the wave. This is checkpoint 1.
 6. **Run.** Items start as slots free up under the global cap (default 2, `engine.default-cap`, adj 172)
    and the per-project cap (`wave.limits`) for frontier-primary runs. The
@@ -494,7 +535,11 @@ ork (TUI)  ork status --json (CLI)
    before. ork does not read an adj answer for an order: the typed order and
    slicer's overlap decide (adj 139 `wave.start-input`).
    Only a busy frontier run holds a frontier slot, so it holds none while
-   paused and other frontier runs may start (adj 122). The owner's answer or
+   paused and other frontier runs may start (adj 122). A busy run in its land
+   step holds none either (S731; adj 760 `land.slot-cap`), because landing is
+   serialized per project and runs no role; a queued run starts at once when
+   a run enters that step, and a run that leaves it for a fix round takes a
+   slot again. The owner's answer or
    retry of a paused frontier run then needs a slot under the project cap and the global cap
    (S274, *proposed*; adj 177). With room it starts at once. With none, ork stores the request in
    the run's record (`resume`), replies at once that the resume waits for a
@@ -1078,7 +1123,11 @@ slice.
     open finding. These ledger calls are advisory: a failed ask, write or read
     leaves the finding as it was and the run goes on. None is made once the run
     has a commit.
-  - *later*: ork keeps it in `findings[]` as an offer. Nothing is filed until
+  - *later*: ork keeps it in `findings[]` as an offer. A later finding whose
+    title is similar to an earlier later finding in the same run (word-set
+    similarity 0.5, adj 493) is merged into it: ork keeps the first and adds
+    the line "Also reported by the ROLE in round N." to its text (*proposed*,
+    S732). Nothing is filed until
     the owner confirms in the pane (`run.file`). Then ork itself runs
     `slicer add TITLE --discovered-from ITEM --key RUN-later-N --render` in
     the project's main checkout, and `slicer promote ID --file later-N.md`
@@ -3664,7 +3713,10 @@ ork check RUN all later     mark every open human check later; no approval
                             (S316, proposed)
 ork fix RUN TEXT            send a fix note to a fix round
 ork answer RUN TEXT         answer an owner question
-ork file RUN N              file a later finding through the daemon
+ork file RUN N              file a later finding as a slice (run.file)
+ork finding RUN N (accept | TEXT)
+                            answer an owner finding; accept takes the
+                            recommended option (S733, adj 752)
 ork new P TITLE [FLAGS]     file a slice from a request or note
 ork dismiss RUN             clear a stopped run from Needs you
 ork retry RUN [TEXT]        retry a paused role or step; TEXT is a note for
@@ -4598,9 +4650,9 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   with a `wave` prints `    wave: ID` after the question lines and the `next:`
   line (S553, adj `ui.status-wave-line-order`). After the
   engine rows, `  finding RUN N later: TITLE` followed by ``    file it: `ork file
-  RUN N` `` on its own line, or one line `  finding RUN N owner: TITLE (answer it in
-  the TUI run pane)`, lists each open finding that `needs you` counts, in a
-  hidden run too. `--json` is
+  RUN N` `` on its own line, or `  finding RUN N owner: TITLE` followed by
+  ``    answer it: `ork finding RUN N TEXT` `` (S733), lists each open finding
+  that `needs you` counts, in a hidden run too. `--json` is
   the daemon's result and has none of these.
   With no projects, text `status` prints
   `no projects: run ork projects add PATH (or run ork to add one in the TUI)`

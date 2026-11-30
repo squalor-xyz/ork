@@ -33,9 +33,17 @@ const (
 )
 
 // SpecDraftParams names the project and the one item to draft.
+//
+// Answers (S730, adj 759, draft.answer-fold, *proposed*) are KEY=value strings,
+// each answering one open question of the item's remembered draft: the key is
+// the question's Decision key, or #N for the Nth question when it has none, and
+// the value is an option's number or label, or free text. By is the caller's
+// ADJ_DECIDED_BY, the owner filing the answers in adj.
 type SpecDraftParams struct {
-	Project string `json:"project"`
-	Item    string `json:"item"`
+	Project string   `json:"project"`
+	Item    string   `json:"item"`
+	Answers []string `json:"answers,omitempty"`
+	By      string   `json:"by,omitempty"`
 }
 
 // SpecDraftSectionView is one section of the draft as the owner sees it: the
@@ -52,11 +60,13 @@ type SpecDraftSectionView struct {
 }
 
 // SpecDraftResult is the draft of one item. OwnerNeeded is the text the role
-// wrote under Owner needed, empty for none.
+// wrote under Owner needed, empty for none. Notices say what went to adj, or
+// why not, when the call carried answers (S730).
 type SpecDraftResult struct {
 	Item        string                 `json:"item"`
 	Sections    []SpecDraftSectionView `json:"sections"`
 	OwnerNeeded string                 `json:"owner_needed,omitempty"`
+	Notices     []string               `json:"notices,omitempty"`
 }
 
 // SpecDraftApplyParams names the sections of the item's draft that the owner
@@ -103,10 +113,74 @@ func refused(format string, a ...any) error {
 	return &ipc.Error{Code: CodeRefused, Message: fmt.Sprintf(format, a...)}
 }
 
+// matchDraftAnswers pairs each KEY=value answer with an open question of the
+// draft's Owner needed text and resolves its value, as the run's --answer does
+// (a question with no key is #N, the Nth question). It returns the answered
+// questions in the draft's order with their answers, and refuses, before
+// anything is filed, a draft with no questions, an answer with no `=`, an empty
+// or out-of-range value, an unknown key and a repeated key.
+func matchDraftAnswers(item, ownerNeeded string, raw []string) ([]engine.SpecQuestion, []string, error) {
+	questions, err := engine.ParseOwnerQuestions(ownerNeeded)
+	if err != nil {
+		return nil, nil, refused("the draft of %s has no open questions to answer", item)
+	}
+	index := map[string]int{}
+	for i, q := range questions {
+		address := q.Key
+		if address == "" {
+			address = fmt.Sprintf("#%d", i+1)
+		}
+		if _, dup := index[address]; dup {
+			return nil, nil, refused("the draft of %s has two questions with the key %s", item, address)
+		}
+		index[address] = i
+	}
+	resolved := map[int]string{}
+	for _, a := range raw {
+		key, value, ok := strings.Cut(a, "=")
+		if !ok {
+			return nil, nil, refused("answer %q needs KEY=value", a)
+		}
+		i, ok := index[key]
+		if !ok {
+			return nil, nil, refused("no open question of %s matches %s", item, key)
+		}
+		if _, dup := resolved[i]; dup {
+			return nil, nil, refused("duplicate answer for %s", key)
+		}
+		text, err := engine.ResolveSpecAnswer(questions[i], value)
+		var outOfRange *engine.AnswerRangeError
+		switch {
+		case errors.Is(err, engine.ErrEmptyAnswer):
+			return nil, nil, refused("empty answer for %s", key)
+		case errors.As(err, &outOfRange):
+			return nil, nil, refused("answer for %s must be 1-%d or text", key, outOfRange.Max)
+		case err != nil:
+			return nil, nil, refused("answer for %s: %v", key, err)
+		}
+		resolved[i] = text
+	}
+	var asked []engine.SpecQuestion
+	var answers []string
+	for i, q := range questions {
+		if text, ok := resolved[i]; ok {
+			asked = append(asked, q)
+			answers = append(answers, text)
+		}
+	}
+	return asked, answers, nil
+}
+
 // specDraft runs one read-only pass of the spec-draft role over the item and
 // remembers the proposal. It writes nothing to the item. A draft that fails
 // leaves no proposal, and a new draft replaces an old one. Drafts, spec checks
 // and approvals run one at a time, so no edit lands under a running role.
+//
+// With Answers (S730, adj 759, draft.answer-fold, *proposed*) it first files
+// each answer to a question of the remembered draft in adj, and then drafts
+// again with the answers in the role's brief, so the new sections follow them.
+// A redraft that fails leaves the earlier draft in place, so the same call can
+// be repeated: a key already filed is then reported as already decided.
 func (d *Daemon) specDraft(ctx context.Context, p SpecDraftParams) (*SpecDraftResult, error) {
 	if p.Project == "" || p.Item == "" {
 		return nil, badParams(errors.New("spec draft needs a project and an item"))
@@ -119,8 +193,36 @@ func (d *Daemon) specDraft(ctx context.Context, p SpecDraftParams) (*SpecDraftRe
 	}
 	key := specKey(proj.Name, p.Item)
 	d.runs.mu.Lock()
+	earlier, hadEarlier := d.runs.drafts[key]
+	d.runs.mu.Unlock()
+	var asked []engine.SpecQuestion
+	var answered []string
+	if len(p.Answers) > 0 {
+		if !hadEarlier {
+			return nil, refused("%s has no spec draft to answer; draft it first", p.Item)
+		}
+		if asked, answered, err = matchDraftAnswers(p.Item, earlier.ownerNeeded, p.Answers); err != nil {
+			return nil, err
+		}
+	}
+	d.runs.mu.Lock()
 	delete(d.runs.drafts, key)
 	d.runs.mu.Unlock()
+	remembered := false
+	if len(p.Answers) > 0 {
+		// A failure after this point puts the earlier draft back.
+		defer func() {
+			if remembered {
+				return
+			}
+			d.runs.mu.Lock()
+			if d.runs.drafts == nil {
+				d.runs.drafts = map[string]specDraftEntry{}
+			}
+			d.runs.drafts[key] = earlier
+			d.runs.mu.Unlock()
+		}()
+	}
 	deps := d.runDeps(proj)
 	chain, err := d.specChain(ctx, deps, proj, p.Item)
 	if err != nil {
@@ -137,7 +239,26 @@ func (d *Daemon) specDraft(ctx context.Context, p SpecDraftParams) (*SpecDraftRe
 	if err != nil {
 		return nil, err
 	}
-	res, err := engine.RunSpecDraft(ctx, deps, engine.SpecDraftConfig{Project: proj, Item: p.Item, Lineup: chain, Dir: filepath.Join(d.specDir(proj.Name, p.Item), "draft")})
+	var filed []engine.FiledAnswer
+	var notices []string
+	if len(p.Answers) > 0 {
+		// The owner is the caller's ADJ_DECIDED_BY, else the registry's owner; the
+		// registry's file_answers turns filing off, as for a spec check's answers.
+		reg, err := d.loadRegistry()
+		if err != nil {
+			return nil, err
+		}
+		by := engine.ResolveOwner(p.By, reg.Owner)
+		filed, notices = engine.FileSpecAnswers(ctx, deps, engine.SpecAnswerConfig{Project: proj, Item: p.Item, Questions: asked, Answers: answered, Adj: proj.Adj && reg.FileAnswersOn(), By: by})
+		if !proj.Adj {
+			for _, q := range asked {
+				if q.Key != "" {
+					notices = append(notices, "no adj in this project; not filed in adj: "+q.Key)
+				}
+			}
+		}
+	}
+	res, err := engine.RunSpecDraft(ctx, deps, engine.SpecDraftConfig{Project: proj, Item: p.Item, Lineup: chain, Dir: filepath.Join(d.specDir(proj.Name, p.Item), "draft"), Answers: filed})
 	if errors.Is(err, engine.ErrNoSpec) {
 		return nil, refused("%s has no slice spec to draft into; run slicer promote %s first", p.Item, p.Item)
 	}
@@ -152,7 +273,7 @@ func (d *Daemon) specDraft(ctx context.Context, p SpecDraftParams) (*SpecDraftRe
 	for _, pr := range res.Problems {
 		problems[pr.Section] = append(problems[pr.Section], pr.Message)
 	}
-	out := &SpecDraftResult{Item: p.Item, OwnerNeeded: res.Draft.OwnerNeeded}
+	out := &SpecDraftResult{Item: p.Item, OwnerNeeded: res.Draft.OwnerNeeded, Notices: notices}
 	for _, s := range res.Draft.Sections {
 		v := SpecDraftSectionView{Name: s.Name, Current: current[strings.ToLower(s.Name)], Unchanged: s.Unchanged, Problems: problems[s.Name]}
 		if !s.Unchanged {
@@ -167,6 +288,7 @@ func (d *Daemon) specDraft(ctx context.Context, p SpecDraftParams) (*SpecDraftRe
 	}
 	d.runs.drafts[key] = specDraftEntry{fingerprint: res.Fingerprint, ownerNeeded: out.OwnerNeeded, sections: out.Sections, applied: map[string]bool{}}
 	d.runs.mu.Unlock()
+	remembered = true
 	return out, nil
 }
 

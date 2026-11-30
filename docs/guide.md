@@ -1333,7 +1333,9 @@ on a pipe or file line 1 is plain `ork VERSION`.
               [--allow PATTERN ...] [--restart-chain] [--merge-main]
     ork stop RUN|WAVE
     ork dismiss RUN
-    ork file RUN N
+    ork file RUN N               file a later finding as a slice
+    ork finding RUN N (accept | TEXT)
+                                 answer an owner finding
     ork tracking commit P [--base BRANCH] [--leave PATH]...
     ork vendor [list] | out NAME [--reason TEXT] [--until TIME] | back NAME
     ork roles print [ROLE]

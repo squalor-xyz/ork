@@ -1235,6 +1235,163 @@ func TestRecordSpecAnswersNeedsOneAnswerForEachQuestion(t *testing.T) {
 	}
 }
 
+// S730: the value rules of an answer are one function, shared by the run's
+// --answer and the spec draft's.
+func TestResolveSpecAnswer(t *testing.T) {
+	qs := answerConfig(answerHarness(t, 0), false, "").Questions
+	withOptions, plain := qs[0], SpecQuestion{Text: "Which?"}
+	for _, tc := range []struct{ value, want string }{
+		{"2", "memory: rebuilt at each start"},
+		{" 1 ", "file: one JSON file"},
+		{"memory", "memory: rebuilt at each start"},
+		{"FILE", "file: one JSON file"},
+		{"  Memory ", "memory: rebuilt at each start"},
+		{"keep it   in sqlite", "keep it in sqlite"},
+	} {
+		got, err := ResolveSpecAnswer(withOptions, tc.value)
+		if err != nil || got != tc.want {
+			t.Errorf("ResolveSpecAnswer(%q) = %q, %v; want %q", tc.value, got, err, tc.want)
+		}
+	}
+	for _, value := range []string{"0", "3", "-1", "99999999999999999999999999"} {
+		_, err := ResolveSpecAnswer(withOptions, value)
+		var rangeErr *AnswerRangeError
+		if !errors.As(err, &rangeErr) || rangeErr.Max != 2 || err.Error() != "answer must be 1-2 or text" {
+			t.Errorf("ResolveSpecAnswer(%q) error %v, want a range error for 1-2", value, err)
+		}
+	}
+	for _, q := range []SpecQuestion{withOptions, plain} {
+		for _, value := range []string{"", "  \n "} {
+			if _, err := ResolveSpecAnswer(q, value); !errors.Is(err, ErrEmptyAnswer) {
+				t.Errorf("ResolveSpecAnswer(%q) error %v, want ErrEmptyAnswer", value, err)
+			}
+		}
+	}
+	// A question with no options takes the text as it is, digits included.
+	for value, want := range map[string]string{" free   text ": "free text", "2": "2", "0": "0"} {
+		if got, err := ResolveSpecAnswer(plain, value); err != nil || got != want {
+			t.Errorf("ResolveSpecAnswer(plain, %q) = %q, %v; want %q", value, got, err, want)
+		}
+	}
+}
+
+// decidedAnswerHarness is answerHarness with adj already holding the key as
+// decided.
+func decidedAnswerHarness(t *testing.T) *harness {
+	t.Helper()
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routes = []clitest.Route{adjCheckRoute("cache.index-store", adjHolds("decided", 77, "cache.index-store"))}
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{
+				{Tool: "adj", Args: []string{"ask"}, Prefix: true, Stdout: "42\n"},
+				{Tool: "adj", Args: []string{"decide"}, Prefix: true, Stdout: "42\n"},
+			}
+		}
+	})
+	h.deps.Adj = adjcli.Client{Bin: h.fake.Bin("adj")}
+	return h
+}
+
+func adjVerbs(h *harness) []string {
+	var verbs []string
+	for _, c := range h.fake.CallsTo("adj") {
+		verbs = append(verbs, c.Args[0])
+	}
+	return verbs
+}
+
+func TestFileSpecAnswersFilesPickedOptions(t *testing.T) {
+	ctx := context.Background()
+	picked := FiledAnswer{Title: "Which store holds the index?", Key: "cache.index-store", Answer: "memory: rebuilt at each start"}
+	flag := FiledAnswer{Title: "What names the flag?", Answer: "--extra"}
+
+	h := answerHarness(t, 0)
+	filed, notices := FileSpecAnswers(ctx, h.deps, answerConfig(h, true, "jon"))
+	picked.ID = 42
+	if want := []FiledAnswer{picked, flag}; !reflect.DeepEqual(filed, want) {
+		t.Errorf("filed %+v, want %+v", filed, want)
+	}
+	if want := []string{"filed in adj: cache.index-store (adj 42)"}; !reflect.DeepEqual(notices, want) {
+		t.Errorf("notices %q, want %q", notices, want)
+	}
+	if want := []string{"check", "ask", "decide"}; !reflect.DeepEqual(adjVerbs(h), want) {
+		t.Errorf("adj calls %v, want %v", adjVerbs(h), want)
+	}
+	decide, ask := join(h.calls("adj", "decide")[0]), join(h.calls("adj", "ask")[0])
+	for _, want := range []string{"--text memory: rebuilt at each start", "--by jon", "--why Answered in ork on 2026-10-19: Which store holds the index? (S11)"} {
+		if !strings.Contains(decide, want) {
+			t.Errorf("decide lacks %q: %s", want, decide)
+		}
+	}
+	if !strings.Contains(ask, "--ref S11") || !strings.Contains(ask, "--key cache.index-store") || !strings.Contains(ask, "--by jon") {
+		t.Errorf("ask: %s", ask)
+	}
+	// It files and writes nothing to the spec.
+	if edits := h.calls("slicer", "edit"); len(edits) != 0 {
+		t.Errorf("slicer edits: %v", edits)
+	}
+
+	t.Run("decided key is not changed", func(t *testing.T) {
+		h := decidedAnswerHarness(t)
+		filed, notices := FileSpecAnswers(ctx, h.deps, answerConfig(h, true, "jon"))
+		picked.ID = 77
+		if want := []FiledAnswer{picked, flag}; !reflect.DeepEqual(filed, want) {
+			t.Errorf("filed %+v, want %+v", filed, want)
+		}
+		if want := []string{"already decided in adj: cache.index-store (adj 77); not changed"}; !reflect.DeepEqual(notices, want) {
+			t.Errorf("notices %q, want %q", notices, want)
+		}
+		if want := []string{"check"}; !reflect.DeepEqual(adjVerbs(h), want) {
+			t.Errorf("adj calls %v, want %v", adjVerbs(h), want)
+		}
+	})
+	t.Run("free text is not filed", func(t *testing.T) {
+		h := answerHarness(t, 0)
+		cfg := answerConfig(h, true, "jon")
+		cfg.Answers[0] = "keep it in a sqlite file"
+		filed, notices := FileSpecAnswers(ctx, h.deps, cfg)
+		if filed[0].ID != 0 || filed[0].Answer != "keep it in a sqlite file" || filed[0].Key != "cache.index-store" {
+			t.Errorf("filed %+v", filed[0])
+		}
+		if want := []string{"not filed in adj: cache.index-store (free text answer, not one of the options)"}; !reflect.DeepEqual(notices, want) {
+			t.Errorf("notices %q, want %q", notices, want)
+		}
+		if n := len(h.fake.CallsTo("adj")); n != 0 {
+			t.Errorf("%d adj calls for free text", n)
+		}
+	})
+	t.Run("no owner", func(t *testing.T) {
+		h := answerHarness(t, 0)
+		filed, notices := FileSpecAnswers(ctx, h.deps, answerConfig(h, true, " "))
+		if filed[0].ID != 0 || filed[0].Answer != "memory: rebuilt at each start" {
+			t.Errorf("filed %+v", filed[0])
+		}
+		if len(notices) != 1 || !strings.Contains(notices[0], "no owner set; run ork settings set --owner NAME (not filed in adj: cache.index-store)") {
+			t.Errorf("notices %q", notices)
+		}
+		if n := len(h.fake.CallsTo("adj")); n != 0 {
+			t.Errorf("%d adj calls with no owner", n)
+		}
+	})
+	t.Run("adj off", func(t *testing.T) {
+		h := answerHarness(t, 0)
+		filed, notices := FileSpecAnswers(ctx, h.deps, answerConfig(h, false, "jon"))
+		if len(filed) != 2 || filed[0].ID != 0 || len(notices) != 0 || len(h.fake.CallsTo("adj")) != 0 {
+			t.Errorf("filed %+v, notices %q, adj calls %v", filed, notices, h.fake.CallsTo("adj"))
+		}
+	})
+	t.Run("adj failure", func(t *testing.T) {
+		h := newHarness(t, func(o *harnessOpts) {
+			o.routes = []clitest.Route{{Tool: "adj", Args: []string{"check"}, Prefix: true, Stderr: "adj: store locked", Exit: 1}}
+		})
+		h.deps.Adj = adjcli.Client{Bin: h.fake.Bin("adj")}
+		filed, notices := FileSpecAnswers(ctx, h.deps, answerConfig(h, true, "jon"))
+		if filed[0].ID != 0 || len(notices) != 1 || !strings.Contains(notices[0], "not filed in adj: cache.index-store: ") || !strings.Contains(notices[0], "store locked") {
+			t.Errorf("filed %+v, notices %q", filed, notices)
+		}
+	})
+}
+
 // The owner's decisions reach every role of a run: the worktree's own copy of
 // the spec lacks the paragraph that the main checkout got (S116).
 func TestOwnerDecisionsReachEveryRoleBrief(t *testing.T) {

@@ -10,6 +10,7 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -115,7 +116,14 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               its new text, and ask y or n for each; a y
                               replaces that section with slicer edit, and
                               nothing is written before it; needs a terminal;
-                              --json prints the draft and applies nothing
+                              --apply writes every section that can be applied
+                              without a terminal or a question, prints the
+                              problems and the owner question, and exits 0;
+                              --json prints the draft and applies nothing;
+                              --answer KEY=LABEL (proposed, repeatable; #N=...
+                              for a question with no key) files the answer to
+                              a question of the last draft in adj and drafts
+                              again, so the sections cite it
   ork approve RUN [--later-checks]
                               finish and commit a passed slice; it stops on an
                               open human check, unless --later-checks marks
@@ -136,6 +144,9 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
   ork note P ITEM [--] TEXT   add a slice note; quote TEXT; leading - is literal
                               TEXT - reads stdin; --json before P or after TEXT
   ork file RUN N              file a later finding as a slice
+  ork finding RUN N (accept | TEXT)
+                              answer an owner finding; accept takes the
+                              recommended option
   ork adj answer P ID (--option LABEL | --text TEXT)
                               show the question and confirm an adj answer
   ork adj ask P TITLE [--key K] [--context TEXT|-]
@@ -486,6 +497,8 @@ func (a *App) Run(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		return a.cardCommand(ctx, o, cmd, rest)
 	case "approve", "stop", "answer", "retry", "dismiss", "file":
 		return a.ownerCommand(ctx, o, cmd, rest)
+	case "finding":
+		return a.findingCommand(ctx, o, rest)
 	case "status":
 		return a.status(ctx, o, rest)
 	case "stats":
@@ -552,15 +565,108 @@ func (a *App) Connect(ctx context.Context) (*daemon.Client, error) {
 	return a.connect(ctx)
 }
 
-// withDaemon connects and runs f. A connection failure is reported as such.
-func (a *App) withDaemon(ctx context.Context, o *output, f func(*daemon.Client) int) int {
+// unavailable is an error that the daemon could not be reached: connect failed,
+// or callDaemon gave up waiting for a restart. A command prints it as
+// daemon_unavailable, not as an error the daemon sent.
+type unavailable struct{ err error }
+
+func (e *unavailable) Error() string { return e.err.Error() }
+func (e *unavailable) Unwrap() error { return e.err }
+
+// retryWait is how long a call waits for a daemon that dropped it: StartWait,
+// the time connect waits for a started daemon (S734, *proposed*).
+func (a *App) retryWait() time.Duration {
+	if a.StartWait <= 0 {
+		return defaultStartWait
+	}
+	return a.StartWait
+}
+
+// dropped reports whether err is a connection that failed, as opposed to the
+// daemon answering with an error, and ctx is still running (S734, *proposed*).
+// A failed connect is not a dropped connection: connect has waited already.
+func (a *App) dropped(ctx context.Context, err error) bool {
+	var gone *unavailable
+	return ctx.Err() == nil && transport(err) && !errors.As(err, &gone)
+}
+
+// maxSends is how often callDaemon runs f: the call and one resend (adj 753,
+// cli.daemon-restart-retry).
+const maxSends = 2
+
+// callDaemon connects, checks the daemon's build and runs f on the connection.
+// A connection that drops (EOF, a reset) is a daemon that is restarting, for
+// example after its own rebuild: callDaemon says so once on stderr and runs
+// the attempt again for retryWait, every PollEvery. It polls the socket and
+// the build check as long as that takes, but runs f at most maxSends times: a
+// call that was dropped twice is not sent a third time. A dial that is refused
+// on the first try is not a drop: connect starts a daemon and waits for it. It returns
+// at once on success, on an error the daemon sent and when ctx ends. A connect
+// failure and the end of the wait are *unavailable (S734, *proposed*).
+func (a *App) callDaemon(ctx context.Context, o *output, f func(*daemon.Client) error) error {
+	poll := a.PollEvery
+	if poll <= 0 {
+		poll = defaultPollEvery
+	}
+	var deadline time.Time
+	sends := 0
+	send := func(c *daemon.Client) error {
+		sends++
+		return f(c)
+	}
+	for {
+		err := a.attempt(ctx, o, send)
+		if err == nil || !a.dropped(ctx, err) {
+			return err
+		}
+		if deadline.IsZero() {
+			fmt.Fprintln(o.stderr, "ork: waiting for the daemon to restart")
+			deadline = time.Now().Add(a.retryWait())
+		}
+		if sends >= maxSends {
+			// Adj 753: a call is sent again once. A second drop is the answer.
+			return &unavailable{fmt.Errorf("the daemon dropped the call again at %s after it was sent a second time: %w", a.Socket, err)}
+		}
+		if time.Now().After(deadline) {
+			return &unavailable{fmt.Errorf("the daemon did not answer at %s within %v: %w", a.Socket, a.retryWait(), err)}
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(poll):
+		}
+	}
+}
+
+// attempt is one connection of callDaemon, closed when it ends.
+func (a *App) attempt(ctx context.Context, o *output, f func(*daemon.Client) error) error {
 	c, err := a.connect(ctx)
 	if err != nil {
-		return o.fail(ExitFailure, codeDaemon, err.Error())
+		return &unavailable{err}
 	}
 	defer c.Close()
 	if _, err := a.CheckDaemonBuild(ctx, c, o.stderr); err != nil {
-		return o.failErr(err)
+		return err
 	}
 	return f(c)
+}
+
+// withDaemon connects and runs f, waiting through a daemon restart as
+// callDaemon does. A connection failure is reported as such. Only the connect
+// and the build check are retried: f reports its own errors, so a call in f
+// that gets EOF is not run again.
+func (a *App) withDaemon(ctx context.Context, o *output, f func(*daemon.Client) int) int {
+	code := ExitOK
+	err := a.callDaemon(ctx, o, func(c *daemon.Client) error {
+		code = f(c)
+		return nil
+	})
+	var gone *unavailable
+	switch {
+	case err == nil:
+		return code
+	case errors.As(err, &gone):
+		return o.fail(ExitFailure, codeDaemon, err.Error())
+	}
+	return o.failErr(err)
 }

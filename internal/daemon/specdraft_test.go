@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
@@ -269,5 +270,329 @@ func TestSpecDraftRoleIsReadOnly(t *testing.T) {
 	}
 	if edits := rig.edits(); len(edits) != 0 {
 		t.Fatalf("edits after a failed draft: %v", edits)
+	}
+}
+
+// S730 (adj 759, draft.answer-fold): spec.draft with Answers files each answer
+// in adj and drafts again with the answers in the role's brief.
+
+const (
+	answerKey    = "cache.index-store"
+	adjNoRecord  = `{"decided":[],"open":[],"closed":[]}`
+	adjDecided77 = `{"decided":[{"id":77,"key":"cache.index-store"}],"open":[],"closed":[]}`
+	adjDecided42 = `{"decided":[{"id":42,"key":"cache.index-store"}],"open":[],"closed":[]}`
+	askedOwner   = "Question: Which store holds the index?\nOptions:\n1. file: one JSON file\n2. memory: rebuilt at each start\n" +
+		"Recommend: 2 - nothing reads it across restarts\nDecision key: cache.index-store\n\n" +
+		"Question: What names the flag?\nOptions:\n1. short: -x\n2. long: --extra\nRecommend: 2 - flags are spelled out\n"
+)
+
+// askingReport is a draft whose text waits on the owner's answers.
+var askingReport = strings.Replace(strings.Replace(draftReportS1, "New why for S1.", "The store is set once the owner answers; see Owner needed.", 1),
+	"## Owner needed\nnone\n", "## Owner needed\n"+askedOwner, 1)
+
+// foldedReport is the redraft after the owner chose option memory.
+var foldedReport = strings.Replace(draftReportS1, "New why for S1.", "The index lives in memory (option memory, adj 42).", 1)
+
+// answerRig is a draft rig whose project uses adj and whose first draft asks
+// two questions, the first with the key cache.index-store. Each `adj check` of
+// that key answers the next of checks, and the last one for every call after.
+func answerRig(t *testing.T, checks ...string) *specRig {
+	t.Helper()
+	seq := make([]clitest.Reply, len(checks))
+	for i, c := range checks {
+		seq[i] = clitest.Reply{Stdout: c}
+	}
+	rig := draftRig(t,
+		clitest.Route{Tool: "adj", Args: []string{"contract", "--json"}, Prefix: true, Stdout: `{"contract":"adj-json v1","version":1,"pinned":null}`},
+		clitest.Route{Tool: "adj", Args: []string{"check", answerKey, "--json"}, Prefix: true, Seq: seq},
+		clitest.Route{Tool: "adj", Args: []string{"ask"}, Prefix: true, Stdout: "42\n"},
+		clitest.Route{Tool: "adj", Args: []string{"decide"}, Prefix: true, Stdout: "42\n"})
+	reg, err := registry.Load(rig.d.cfg.RegistryPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reg.Projects[0].Adj = true
+	if err := registry.Save(rig.d.cfg.RegistryPath, reg); err != nil {
+		t.Fatal(err)
+	}
+	rig.d.runs.deps.Adj = adjcli.Client{Bin: rig.fake.Bin("adj")}
+	rig.draft = askingReport
+	return rig
+}
+
+func (r *specRig) specDraftAnswer(by string, answers ...string) (*SpecDraftResult, error) {
+	raw, _ := json.Marshal(SpecDraftParams{Project: "p", Item: "S1", Answers: answers, By: by})
+	v, err := r.d.handle(context.Background(), MethodSpecDraft, json.RawMessage(raw))
+	if err != nil {
+		return nil, err
+	}
+	return v.(*SpecDraftResult), nil
+}
+
+// adjCalls lists each adj call the fake saw, as one line of arguments.
+func (r *specRig) adjCalls() []string {
+	var out []string
+	for _, c := range r.fake.CallsTo("adj") {
+		out = append(out, strings.Join(c.Args, " "))
+	}
+	return out
+}
+
+// adjWrites counts the calls that file something in adj.
+func (r *specRig) adjWrites() int {
+	n := 0
+	for _, c := range r.fake.CallsTo("adj") {
+		if c.Args[0] == "ask" || c.Args[0] == "decide" {
+			n++
+		}
+	}
+	return n
+}
+
+func TestSpecDraftAnswerFilesAdjAndDrafts(t *testing.T) {
+	rig := answerRig(t, adjNoRecord)
+	first, err := rig.specDraft(t, "S1")
+	if err != nil || !strings.Contains(first.OwnerNeeded, "Decision key: "+answerKey) {
+		t.Fatalf("the first draft: %+v, %v", first, err)
+	}
+	rig.draft = foldedReport
+	res, err := rig.specDraftAnswer("Jon Test", answerKey+"=Memory", "#2=2")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"filed in adj: " + answerKey + " (adj 42)"}; !reflect.DeepEqual(res.Notices, want) {
+		t.Errorf("notices %q, want %q", res.Notices, want)
+	}
+	if got := draftSection(res, "Why").Text; got != "The index lives in memory (option memory, adj 42)." {
+		t.Errorf("Why %q: the result is not the redraft", got)
+	}
+	if res.OwnerNeeded != "" {
+		t.Errorf("owner needed %q", res.OwnerNeeded)
+	}
+	// ask and decide name the owner who answered, and the label picked.
+	var asks, decides string
+	for _, c := range rig.adjCalls() {
+		switch {
+		case strings.HasPrefix(c, "ask "):
+			asks = c
+		case strings.HasPrefix(c, "decide "):
+			decides = c
+		}
+	}
+	if !strings.Contains(asks, "--key "+answerKey) || !strings.Contains(asks, "--by Jon Test") || !strings.Contains(asks, "--ref S1") {
+		t.Errorf("ask: %q", asks)
+	}
+	if !strings.Contains(decides, "--text memory: rebuilt at each start") || !strings.Contains(decides, "--by Jon Test") {
+		t.Errorf("decide: %q", decides)
+	}
+	// The role ran again, and its brief holds both answers.
+	if len(rig.drafts) != 2 {
+		t.Fatalf("%d draft rounds, want 2", len(rig.drafts))
+	}
+	brief := rig.drafts[1].Brief
+	for _, want := range []string{"\n## Owner answers\n", "Which store holds the index? -> memory: rebuilt at each start [" + answerKey + ", adj 42]", "What names the flag? -> long: --extra."} {
+		if !strings.Contains(brief, want) {
+			t.Errorf("redraft brief lacks %q", want)
+		}
+	}
+	if strings.Contains(rig.drafts[0].Brief, "\n## Owner answers\n") {
+		t.Error("the first draft's brief has an Owner answers section")
+	}
+	// Nothing was written to the spec, and the new draft is the one to approve.
+	if edits := rig.edits(); len(edits) != 0 {
+		t.Fatalf("answers made slicer edit calls: %v", edits)
+	}
+	if out, err := rig.specDraftApply("S1", "Why"); err != nil || !reflect.DeepEqual(out.Applied, []string{"Why"}) {
+		t.Fatalf("approval of the new draft: %+v, %v", out, err)
+	}
+	if edits := rig.edits(); len(edits) != 1 || !strings.Contains(strings.Join(edits[0], " "), "--text=The index lives in memory (option memory, adj 42).") {
+		t.Errorf("the approval did not apply the new text: %v", edits)
+	}
+}
+
+func TestSpecDraftAnswerRefusesWhatItCannotMatch(t *testing.T) {
+	rig := answerRig(t, adjNoRecord)
+	if _, err := rig.specDraft(t, "S1"); err != nil {
+		t.Fatal(err)
+	}
+	before := len(rig.adjCalls())
+	for name, answers := range map[string][]string{
+		"no equals sign":     {answerKey},
+		"empty value":        {answerKey + "="},
+		"blank value":        {answerKey + "=  \n"},
+		"unknown key":        {"cache.other=1"},
+		"a keyed #N":         {"#1=1"},
+		"no question at #3":  {"#3=1"},
+		"repeated key":       {answerKey + "=1", answerKey + "=2"},
+		"range":              {answerKey + "=3"},
+		"good then unknown":  {answerKey + "=1", "cache.other=1"},
+		"good then no equal": {answerKey + "=1", "#2"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, err := rig.specDraftAnswer("Jon Test", answers...)
+			if err == nil || ipc.ErrorOf(err).Code != CodeRefused {
+				t.Fatalf("answers %q: %v", answers, err)
+			}
+			if got := len(rig.adjCalls()); got != before {
+				t.Errorf("a refused answer made adj calls: %v", rig.adjCalls()[before:])
+			}
+			if len(rig.drafts) != 1 {
+				t.Errorf("a refused answer ran the role: %d rounds", len(rig.drafts))
+			}
+		})
+	}
+	// The refusals leave the first draft in place.
+	if _, err := rig.specDraftApply("S1", "Why"); err != nil {
+		t.Errorf("approval after refused answers: %v", err)
+	}
+
+	// With no earlier draft there is nothing to answer.
+	fresh := answerRig(t, adjNoRecord)
+	if _, err := fresh.specDraftAnswer("Jon Test", answerKey+"=1"); err == nil || ipc.ErrorOf(err).Code != CodeRefused || !strings.Contains(err.Error(), "has no spec draft to answer; draft it first") {
+		t.Errorf("answers with no draft: %v", err)
+	}
+	if len(fresh.adjCalls()) != 0 || len(fresh.drafts) != 0 {
+		t.Errorf("a refusal with no draft ran %v, %d rounds", fresh.adjCalls(), len(fresh.drafts))
+	}
+	// A draft with no questions cannot take an answer either.
+	none := answerRig(t, adjNoRecord)
+	none.draft = draftReportS1
+	if _, err := none.specDraft(t, "S1"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := none.specDraftAnswer("Jon Test", answerKey+"=1"); err == nil || ipc.ErrorOf(err).Code != CodeRefused || !strings.Contains(err.Error(), "has no open questions to answer") || none.adjWrites() != 0 {
+		t.Errorf("answers to a draft with no questions: %v", err)
+	}
+}
+
+func TestSpecDraftAnswerLeavesADecidedKey(t *testing.T) {
+	// The first call is the key check of the draft itself; the second is the answer's.
+	rig := answerRig(t, adjNoRecord, adjDecided77)
+	if _, err := rig.specDraft(t, "S1"); err != nil {
+		t.Fatal(err)
+	}
+	rig.draft = foldedReport
+	res, err := rig.specDraftAnswer("Jon Test", answerKey+"=1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"already decided in adj: " + answerKey + " (adj 77); not changed"}; !reflect.DeepEqual(res.Notices, want) {
+		t.Errorf("notices %q, want %q", res.Notices, want)
+	}
+	if n := rig.adjWrites(); n != 0 {
+		t.Errorf("%d adj writes for a decided key: %v", n, rig.adjCalls())
+	}
+	// The redraft still gets the answer, with the record that holds the key.
+	if len(rig.drafts) != 2 || !strings.Contains(rig.drafts[1].Brief, "Which store holds the index? -> file: one JSON file ["+answerKey+", adj 77]") {
+		t.Errorf("%d redraft rounds; the last brief lacks the answer with the record that holds the key", len(rig.drafts))
+	}
+}
+
+func TestSpecDraftAnswerKeepsTheEarlierDraftWhenRedraftFails(t *testing.T) {
+	// checks: the first draft's key check, the first answer, the repeated answer.
+	rig := answerRig(t, adjNoRecord, adjNoRecord, adjDecided42)
+	first, err := rig.specDraft(t, "S1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rig.draft = "this is not a draft report"
+	if _, err := rig.specDraftAnswer("Jon Test", answerKey+"=2"); err == nil {
+		t.Fatal("a malformed redraft did not fail")
+	}
+	if n := rig.adjWrites(); n != 2 {
+		t.Fatalf("%d adj writes after the failed redraft, want ask and decide: %v", n, rig.adjCalls())
+	}
+	// The earlier draft is still there, with its questions: it can be approved,
+	// and answered again.
+	if got := draftSection(first, "Why").Text; got == "" {
+		t.Fatalf("first draft: %+v", first)
+	}
+	rig.draft = foldedReport
+	res, err := rig.specDraftAnswer("Jon Test", answerKey+"=2")
+	if err != nil {
+		t.Fatalf("repeating the call: %v", err)
+	}
+	if want := []string{"already decided in adj: " + answerKey + " (adj 42); not changed"}; !reflect.DeepEqual(res.Notices, want) {
+		t.Errorf("notices %q, want %q", res.Notices, want)
+	}
+	if n := rig.adjWrites(); n != 2 {
+		t.Errorf("%d adj writes after the repeat, want no more: %v", n, rig.adjCalls())
+	}
+
+	// And an earlier draft that is kept can be approved after the failure.
+	other := answerRig(t, adjNoRecord, adjNoRecord)
+	if _, err := other.specDraft(t, "S1"); err != nil {
+		t.Fatal(err)
+	}
+	other.draft = "this is not a draft report"
+	if _, err := other.specDraftAnswer("Jon Test", answerKey+"=2"); err == nil {
+		t.Fatal("a malformed redraft did not fail")
+	}
+	if out, err := other.specDraftApply("S1", "Why"); err != nil || len(out.Applied) != 1 {
+		t.Fatalf("approval of the kept draft: %+v, %v", out, err)
+	}
+	if edits := other.edits(); len(edits) != 1 || !strings.Contains(strings.Join(edits[0], " "), "set once the owner answers") {
+		t.Errorf("the kept draft's text was not applied: %v", edits)
+	}
+}
+
+// The registry's file_answers setting turns filing off, as for a spec check's
+// answers; the redraft still gets the answer.
+func TestSpecDraftAnswerHonoursFileAnswersOff(t *testing.T) {
+	rig := answerRig(t, adjNoRecord)
+	reg, err := registry.Load(rig.d.cfg.RegistryPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	off := false
+	reg.FileAnswers = &off
+	if err := registry.Save(rig.d.cfg.RegistryPath, reg); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := rig.specDraft(t, "S1"); err != nil {
+		t.Fatal(err)
+	}
+	before := len(rig.adjCalls())
+	rig.draft = foldedReport
+	res, err := rig.specDraftAnswer("Jon Test", answerKey+"=2")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := len(rig.adjCalls()) - before; n != 0 {
+		t.Errorf("%d adj calls with file_answers off: %v", n, rig.adjCalls()[before:])
+	}
+	if len(res.Notices) != 0 || len(rig.drafts) != 2 || !strings.Contains(rig.drafts[1].Brief, "Which store holds the index? -> memory: rebuilt at each start ["+answerKey+"]") {
+		t.Errorf("notices %q, %d rounds", res.Notices, len(rig.drafts))
+	}
+}
+
+// A project without adj files nothing and says so; the redraft still gets the
+// answer.
+func TestSpecDraftAnswerWithoutAdjFilesNothing(t *testing.T) {
+	rig := answerRig(t, adjNoRecord)
+	reg, err := registry.Load(rig.d.cfg.RegistryPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reg.Projects[0].Adj = false
+	if err := registry.Save(rig.d.cfg.RegistryPath, reg); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := rig.specDraft(t, "S1"); err != nil {
+		t.Fatal(err)
+	}
+	rig.draft = foldedReport
+	res, err := rig.specDraftAnswer("Jon Test", answerKey+"=2")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := []string{"no adj in this project; not filed in adj: " + answerKey}; !reflect.DeepEqual(res.Notices, want) {
+		t.Errorf("notices %q, want %q", res.Notices, want)
+	}
+	if n := len(rig.adjCalls()); n != 0 {
+		t.Errorf("%d adj calls: %v", n, rig.adjCalls())
+	}
+	if len(rig.drafts) != 2 || !strings.Contains(rig.drafts[1].Brief, "Which store holds the index? -> memory: rebuilt at each start ["+answerKey+"]") {
+		t.Errorf("%d rounds; the redraft brief lacks the answer without a record", len(rig.drafts))
 	}
 }

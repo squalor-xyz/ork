@@ -54,10 +54,21 @@ func (a *App) terminal() bool {
 // current text and its new text. For each section it can apply it asks y or n,
 // and only a y calls spec.draft-apply, for that section alone (the same call
 // the TUI makes). It needs a terminal to ask on; with --json it prints the draft
-// and asks and applies nothing.
+// and asks and applies nothing. With --apply (S729) the caller's flag is the
+// approval: it needs no terminal and writes every section that can be applied
+// in one spec.draft-apply call (applyDraft).
 func (a *App) specDraft(ctx context.Context, o *output, args []string) int {
 	fs := flag.NewFlagSet("spec draft", flag.ContinueOnError)
 	fs.BoolVar(&o.json, "json", o.json, "print the draft as JSON; apply nothing")
+	apply := fs.Bool("apply", false, "apply every section that can be applied, without asking")
+	var answers []string
+	fs.Func("answer", "answer a question of the last draft: KEY=LABEL, KEY=N or KEY=text (#N for a question with no key); repeat for each question", func(s string) error {
+		if key, _, ok := strings.Cut(s, "="); !ok {
+			return fmt.Errorf("answer %s needs KEY=value", key)
+		}
+		answers = append(answers, s)
+		return nil
+	})
 	pos, err := parse(fs, args)
 	if err != nil {
 		return o.usage("spec draft: %v", err)
@@ -65,9 +76,12 @@ func (a *App) specDraft(ctx context.Context, o *output, args []string) int {
 	if len(pos) != 2 {
 		return o.usage("spec draft takes PROJECT ID")
 	}
+	if *apply && o.json {
+		return o.usage("spec draft: --apply cannot be used with --json")
+	}
 	project, item := pos[0], pos[1]
-	if !o.json && !a.terminal() {
-		return o.fail(ExitFailure, daemon.CodeRefused, "spec draft needs a terminal to approve each section; run it in one, or use --json to print the draft and apply nothing")
+	if !*apply && !o.json && !a.terminal() {
+		return o.fail(ExitFailure, daemon.CodeRefused, "spec draft needs a terminal to approve each section; run it in one, or use --apply to write every section that can be applied, or --json to print the draft and apply nothing")
 	}
 	if a.Call == nil {
 		c, err := a.connect(ctx)
@@ -76,12 +90,20 @@ func (a *App) specDraft(ctx context.Context, o *output, args []string) int {
 		}
 		c.Close()
 	}
+	params := daemon.SpecDraftParams{Project: project, Item: item}
+	if len(answers) > 0 {
+		// The owner files the answers in adj under their own name (S730).
+		params.Answers, params.By = answers, os.Getenv("ADJ_DECIDED_BY")
+	}
 	var draft daemon.SpecDraftResult
-	if code := a.callWith(ctx, o, "spec draft failed: ", daemon.MethodSpecDraft, daemon.SpecDraftParams{Project: project, Item: item}, &draft); code != ExitOK {
+	if code := a.callWith(ctx, o, "spec draft failed: ", daemon.MethodSpecDraft, params, &draft); code != ExitOK {
 		return code
 	}
 	if o.json {
 		return o.printJSON(draft)
+	}
+	if *apply {
+		return a.applyDraft(ctx, o, project, item, draft)
 	}
 	input := a.Input
 	if input == nil {
@@ -89,6 +111,9 @@ func (a *App) specDraft(ctx context.Context, o *output, args []string) int {
 	}
 	reader := bufio.NewReader(input)
 	w := o.stdout
+	for _, notice := range draft.Notices {
+		fmt.Fprintln(w, plainLine(notice))
+	}
 	fmt.Fprintf(w, "Spec draft of %s (nothing is written until you answer y):\n", plainLine(draft.Item))
 	applied := 0
 	for _, s := range draft.Sections {
@@ -124,6 +149,48 @@ func (a *App) specDraft(ctx context.Context, o *output, args []string) int {
 		}
 		applied++
 		fmt.Fprintf(w, "Applied %s (uncommitted)\n", plainLine(s.Name))
+	}
+	if text := strings.TrimSpace(draft.OwnerNeeded); text != "" {
+		fmt.Fprintf(w, "\nOwner needed:\n%s\n", indent(text, "  "))
+	}
+	fmt.Fprintf(w, "\n%d of %d sections applied\n", applied, len(draft.Sections))
+	return ExitOK
+}
+
+// applyDraft is ork spec draft --apply (S729, adj 756, adj 757). It prints each
+// unchanged section and each problem, makes one spec.draft-apply call naming
+// every section that has neither, and prints the owner's question and the
+// count. It makes no apply call when no section can be applied, because the
+// daemon refuses an empty list. It exits 0 when the apply call succeeds, even
+// when it skipped sections with a problem.
+func (a *App) applyDraft(ctx context.Context, o *output, project, item string, draft daemon.SpecDraftResult) int {
+	w := o.stdout
+	fmt.Fprintf(w, "Spec draft of %s:\n", plainLine(draft.Item))
+	var names []string
+	for _, s := range draft.Sections {
+		if s.Unchanged {
+			fmt.Fprintf(w, "%s: unchanged\n", plainLine(s.Name))
+			continue
+		}
+		for _, p := range s.Problems {
+			fmt.Fprintf(w, "Problem: %s\n", plainLine(p))
+		}
+		if len(s.Problems) > 0 {
+			fmt.Fprintf(w, "%s has a problem and cannot be applied.\n", plainLine(s.Name))
+			continue
+		}
+		names = append(names, s.Name)
+	}
+	applied := 0
+	if len(names) > 0 {
+		var out daemon.SpecDraftApplyResult
+		if code := a.callWith(ctx, o, "spec draft failed: ", daemon.MethodSpecDraftApply, daemon.SpecDraftApplyParams{Project: project, Item: item, Sections: names}, &out); code != ExitOK {
+			return code
+		}
+		for _, name := range out.Applied {
+			fmt.Fprintf(w, "Applied %s (uncommitted)\n", plainLine(name))
+		}
+		applied = len(out.Applied)
 	}
 	if text := strings.TrimSpace(draft.OwnerNeeded); text != "" {
 		fmt.Fprintf(w, "\nOwner needed:\n%s\n", indent(text, "  "))
