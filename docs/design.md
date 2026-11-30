@@ -3097,8 +3097,19 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   Under the same condition a reviewer may run `cp WORKTREE/PATH TMPDIR`, to
   copy a worktree file into its temp dir for a revert probe (S668, adj 726,
   pinned glob `Bash(cp WORKTREE/* TMPDIR)`). The glob cannot refuse a `-t DIR`
-  flag, a second source or a `..` in the source; the code comment on
-  `ReviewerTempCopies` names that residual risk.
+  flag, a second source or a `..` in the source; it also admits `-l` and `-s`
+  after the first source, which put a hard or symbolic link to the worktree
+  file under the temp dir. The code comment on `ReviewerTempCopies` names that
+  residual risk and every flag of the `cp` entry of `globFlagRisks`
+  (`internal/engine/globflags.go`: `-t`, `--target-directory`, `-l`, `--link`,
+  `-s`, `--symbolic-link`); a test fails when the table lists a flag the comment
+  does not name. When a branch adds a Bash glob grant (a `"Bash(BIN ...*`
+  literal) to a non-test Go file, the reviewer's brief (not the gate's) gets a
+  `## Bash glob grants` section that lists that binary's table flags with their
+  effects, or says there is no flag table and asks the reviewer to list the flags
+  the `*` admits. The reviewer checks that the grant's comment names each. The
+  section is advisory; a failed read gives a `Check incomplete` line and never
+  pauses the run (S699, adj 744).
 
   It allows no other edits, broad Bash or tracking-write commands. The cloud
   UI pass keeps its scoped render-directory write grant and Skill (adj 372).
