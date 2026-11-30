@@ -707,7 +707,8 @@ with its `ork-` id, the `RUN` that `ork approve`, `ork answer`, `ork retry` and
 the other commands take; a row that starts with `relay` is slicer's, and its
 `run-` id is not a `RUN` (a command given one says so). Each run row says when its
 state began, as `waiting since 00:55 (2h10m)` or `updated 02:41 (4m ago)`. A
-question with several lines prints one line per line, then `next: COMMAND`.
+question with several lines prints one line per line, then ``next: `COMMAND` ``
+(the command in backticks, like the `file it:` hint).
 Every open finding that `needs you` counts has a `finding RUN N ...` line.
 Add `--json` to any command for scripts (`internal/cli/cli.go:54`,
 `internal/cli/cli.go:212`).
@@ -1186,8 +1187,8 @@ id. For a single run use `a` or `ork approve RUN` as before.
 entries itself and pauses the run on any other file, with a one-line message
 that names the files and the worktree. Resolve them in the worktree (no need
 to `git add`; a file you resolve by deleting it needs `git rm FILE`), then run
-`ork retry RUN` (the message says "then retry"; `ork status` shows `next: ork
-retry RUN` once, and `t` in the TUI retries): ork stages the files, commits the
+`ork retry RUN` (the message says "then retry"; `ork status` shows ``next: `ork
+retry RUN` `` once, and `t` in the TUI retries): ork stages the files, commits the
 merge, renders, re-checks and lands. No role takes part. If the re-check is
 red, the slice gets one implementer fix round and comes back for a new
 approval; `ork status` then says the approval is a repeat. A second red

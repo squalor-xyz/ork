@@ -47,7 +47,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">709 items · — 27 · done 499 · retired 183</p>
+<p class="summary">709 items · — 26 · done 500 · retired 183</p>
 <h2>v1.3</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>1</td><td>S374</td><td>Grok cutover by 2026-12-09</td><td>S</td><td>1</td><td></td><td>Owner, 2026-11-16 (relay session 8d711f67, chat): &quot;my grok accounts will be cancelled effective December 9th. so let&#x27;s ensure we maximize that account use through then&quot;. Grok is first choice in ork&#x27;s matrix for reviewer (r22), gate (r23), architect (r31), orchestrator (r21) and spec check (r24), and in slicer&#x27;s matrix for reviewer (r15), gate (r16) and architect (r17) (`slicer relay-roles show`, 2026-11-16). S305 adds grok write rows. · discovered from S305</td><td class="status">—</td></tr>
@@ -446,7 +446,7 @@
 <tr class="retired"><td>391</td><td>S686</td><td>add a TUI render fixture with a muted project that has no slicer, at a narrow size, so the cue is checked where the sidebar is tight</td><td></td><td>-</td><td></td><td>duplicate of S688; merged (Jon&#x27;s standing delegation of 2026-11-29 (session 8d711f67)) · discovered from S234</td><td class="status">retired</td></tr>
 <tr class="open"><td>392</td><td>S687</td><td>Note in Base overlays that a test which lists the package directory with os.ReadDir does not see an overlay file, so a probe must swap the parsed source instead</td><td></td><td>-</td><td></td><td>discovered from S515</td><td class="status">—</td></tr>
 <tr class="open"><td>393</td><td>S688</td><td>The muted `m` is cut first on a &quot;no slicer&quot; or &quot;removed&quot; row in a terminal narrower than 48 columns. PLAUSIBLE: traced in code, not rendered, because no fixture has a muted project without slicer.</td><td></td><td>1</td><td></td><td>discovered from S234</td><td class="status">—</td></tr>
-<tr class="open"><td>394</td><td>S689</td><td>Bare `next:` commands sit next to backticked hints in `ork status` and `ork show`.</td><td></td><td>1</td><td></td><td>discovered from S234</td><td class="status">—</td></tr>
+<tr class="done"><td>394</td><td>S689</td><td>Bare `next:` commands sit next to backticked hints in `ork status` and `ork show`.</td><td></td><td>1</td><td></td><td>discovered from S234</td><td class="status">done</td></tr>
 <tr class="open"><td>395</td><td>S690</td><td>Docs: the adj next step in design.md still shows bare commands</td><td></td><td>1</td><td></td><td>discovered from S234</td><td class="status">—</td></tr>
 <tr class="open"><td>396</td><td>S691</td><td>adj: flag a key-conflict at the point a record is decided, so it does not reach worktree lint runs as a deviation in every slice</td><td></td><td>-</td><td></td><td>discovered from S657</td><td class="status">—</td></tr>
 <tr class="done"><td>397</td><td>S692</td><td>tell the reviewer that a Grep over the whole worktree also searches .slicer/ and decisions/, and suggest a glob that leaves them out</td><td></td><td>-</td><td></td><td>discovered from S651</td><td class="status">done</td></tr>
