@@ -769,6 +769,30 @@ func TestBaseOverlayNoIntroWhenNothingBuilds(t *testing.T) {
 	}
 }
 
+func TestBaseOverlayIntroSaysADirectoryListingTestDoesNotSeeAnOverlay(t *testing.T) {
+	h := overlayVetHarness(t, "internal/x/a.go\x00", false, clitest.Reply{})
+	_, body, entries := overlayVetResult(t, h)
+	if len(entries) != 1 || !strings.Contains(entries[0], "go -C") {
+		t.Fatalf("want one offered command: %q", entries)
+	}
+	for _, phrase := range []string{`os.ReadDir(".")`, "does not see", "swap the source"} {
+		if !strings.Contains(body, phrase) {
+			t.Errorf("intro lacks %q:\n%s", phrase, body)
+		}
+	}
+	if n := strings.Count(body, "os.ReadDir"); n != 1 {
+		t.Errorf("os.ReadDir appears %d times, want once (intro only):\n%s", n, body)
+	}
+}
+
+func TestBaseOverlayNoDirectoryListingNoteWhenNothingBuilds(t *testing.T) {
+	h := overlayVetHarness(t, "internal/x/a.go\x00internal/x/b.go\x00", false, clitest.Reply{Exit: 1, Stderr: "undefined helper"})
+	_, body, _ := overlayVetResult(t, h)
+	if strings.Contains(body, "os.ReadDir") {
+		t.Errorf("section with no command mentions os.ReadDir: %s", body)
+	}
+}
+
 func TestBaseOverlayBuildErrorIsOneShortLine(t *testing.T) {
 	var lines []string
 	var wantLines []string

@@ -192,9 +192,10 @@ const noRowProblem = "no Spec check row is set: spec_check_rows is empty and no 
 // left out, so the next listed row is the fallback. When no row is left, the
 // error has code no_spec_check_row. A row whose vendor is out is left out too
 // (S379, *proposed*); when that leaves no row, the error has code refused and
-// names the vendors and when each one ends. A local row whose launcher is not
-// on PATH is left out too (S324); when that leaves no row, the error names the
-// launchers.
+// names the vendors and when each one ends, and the launchers that are not on
+// PATH when rows were left out for that too. A local row whose launcher is not
+// on PATH is left out too (S324); when that leaves no row and no vendor is out,
+// the error names the launchers.
 func (d *Daemon) specChain(ctx context.Context, deps engine.Deps, proj registry.Project, item string) ([]runrec.LineupEntry, error) {
 	rules, err := deps.Slicer.RelayRules(ctx, proj.Path)
 	if err != nil {
@@ -258,10 +259,15 @@ func (d *Daemon) specChain(ctx context.Context, deps engine.Deps, proj registry.
 		}
 	}
 	if len(marked) == 0 && len(outVendors) > 0 {
-		lines := []string{"every spec check row is on a vendor that is out, so the check cannot run:"}
+		first := "every spec check row is on a vendor that is out, so the check cannot run:"
+		if len(missing) > 0 {
+			first = "every spec check row is on a vendor that is out or has no launcher on PATH, so the check cannot run:"
+		}
+		lines := []string{first}
 		for _, v := range outVendors {
 			lines = append(lines, v.SentenceAt(d.cfg.Clock.Now()))
 		}
+		lines = append(lines, missing...)
 		lines = append(lines, "end one with: ork vendor back VENDOR")
 		return nil, &ipc.Error{Code: CodeRefused, Message: strings.Join(lines, "\n")}
 	}

@@ -137,6 +137,11 @@ const deniedCommandForms = "Run one plain command per call: no pipes, && or ; ch
 // can run a program, so the shell forms stay denied and the Grep tool is the way.
 const grepToolLine = "Search file contents with the Grep tool. `git grep`, `rg` and `grep` are denied in the shell."
 
+// grepScopeLine tells a read-only Claude role that a Grep over the whole
+// worktree also searches the tracking and decision directories, and how to
+// leave them out (S692). Same vendors as grepToolLine.
+const grepScopeLine = "A Grep over the whole worktree also searches `.slicer/` and `decisions/`. Leave them out with the glob `!{.slicer,decisions}/**`, or give Grep a `path` inside the code you are searching."
+
 // BuildBrief returns the brief for a role: the role prompt with its
 // placeholders filled, then the slice, the tracking rule, the workspace
 // limit, the environment lines, the role's temp directory and report path,
@@ -405,6 +410,7 @@ func doneWhen(in BriefInput) string {
 		add(deniedCommandForms)
 		if in.Vendor == "claude" || in.Vendor == "claude-local" {
 			add(grepToolLine)
+			add(grepScopeLine)
 		}
 		if in.Role == RoleUI && in.Vendor == "claude" {
 			// S416: a cloud UI pass runs on an allowlist, not plan mode (adj 372),

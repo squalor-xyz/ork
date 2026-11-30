@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/baseoverlay.go:363`\n- `internal/engine/baseoverlay_test.go`\n- `docs/design.md:2282-2284`"
+      "body": "- `internal/engine/baseoverlay.go:363`\n- `internal/engine/baseoverlay_test.go`\n- `docs/design.md:2301-2303`"
     },
     {
       "heading": "Failing tests",

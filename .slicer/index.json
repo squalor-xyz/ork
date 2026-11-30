@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 708,
+  "next_id": 710,
   "preamble": "",
   "passes": [
     {
@@ -36944,10 +36944,25 @@
       "id": "S683",
       "title": "Spec check: name missing launchers in the out-vendor refusal when both left rows out",
       "short_title": "Spec check: name missing launchers in the out-vendor refusal when both left rows out",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "95c549d4-9eb6-44df-8ddd-953d7f20b8dc",
+          "kind": "",
+          "text": "**2026-11-30** — The spec check out-vendor refusal also names the local launchers missing from PATH (first line adjusted for the mixed case); the new test and the full suite pass.",
+          "created_at": "2026-11-30T01:00:36Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -36965,7 +36980,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -37085,10 +37100,25 @@
       "id": "S687",
       "title": "Note in Base overlays that a test which lists the package directory with os.ReadDir does not see an overlay file, so a probe must swap the parsed source instead",
       "short_title": "Note in Base overlays that a test which lists the package directory with os.ReadDir does not see an overlay file, so a probe must swap the parsed source instead",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a4248900-2e56-44e2-9222-34fa883ff2cf",
+          "kind": "",
+          "text": "**2026-11-30** — The Base overlays intro now tells the reviewer that a test listing the package directory with os.ReadDir does not see an overlay file and that a probe must swap the parsed source; sections with no command carry no such sentence.",
+          "created_at": "2026-11-30T00:47:40Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -37106,7 +37136,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -37283,10 +37313,25 @@
       "id": "S692",
       "title": "tell the reviewer that a Grep over the whole worktree also searches .slicer/ and decisions/, and suggest a glob that leaves them out",
       "short_title": "tell the reviewer that a Grep over the whole worktree also searches .slicer/ and decisions/, and suggest a glob that leaves them out",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "52b76712-3dea-43ad-8a81-1374ba53329a",
+          "kind": "",
+          "text": "**2026-11-30** — Read-only claude and claude-local briefs now carry one Done when item, directly after the Grep tool item, saying a whole-worktree Grep also searches .slicer/ and decisions/ and giving the glob !{.slicer,decisions}/**; codex and grok briefs do not; full suite, vet, gofmt, slicer check green.",
+          "created_at": "2026-11-30T00:59:44Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -37304,7 +37349,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -37806,6 +37851,62 @@
         "parent": "",
         "cites": [],
         "key": "ork-20261130-000455-55751045-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S708",
+      "title": "Assert the unchanged first line, and no launcher line, in the out-vendor-only refusal",
+      "short_title": "Assert the unchanged first line, and no launcher line, in the out-vendor-only refusal",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S683",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261130-003409-0360f931-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S709",
+      "title": "docs/design.md:2707-2709: describe the mixed out-vendor and missing-launcher refusal",
+      "short_title": "docs/design.md:2707-2709: describe the mixed out-vendor and missing-launcher refusal",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S683",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261130-003409-0360f931-later-2",
         "pass": "v1.2",
         "group": "",
         "reason": "",

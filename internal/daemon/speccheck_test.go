@@ -2053,6 +2053,51 @@ func TestSpecCheckAllRowsOutRefuses(t *testing.T) {
 	}
 }
 
+// When some rows are left out because their vendor is out and the rest because
+// their local launcher is not on PATH, the refusal names both, so `ork vendor
+// back` does not lead to a second refusal for a cause the first never named.
+func TestSpecCheckOutVendorRefusalNamesMissingLaunchers(t *testing.T) {
+	rig := localFirstSpecRig(t)
+	t.Setenv("PATH", t.TempDir())
+	now := time.Now()
+	claudeUntil := now.Add(48 * time.Hour)
+	if err := rig.d.runs.deps.Vendors.MarkOutOwnerUntil("claude", "marked out by the owner", now, claudeUntil); err != nil {
+		t.Fatal(err)
+	}
+	_, err := specChainOf(t, rig)
+	if err == nil {
+		t.Fatal("the spec check lineup was found with every row left out")
+	}
+	got := ipc.ErrorOf(err)
+	if got.Code != CodeRefused {
+		t.Fatalf("error %v, want code %s", err, CodeRefused)
+	}
+	for _, want := range []string{
+		"claude is out until " + vendorUntilText(now, claudeUntil),
+		"launcher claude-local is not on PATH",
+		"ork vendor back",
+	} {
+		if !strings.Contains(got.Message, want) {
+			t.Errorf("message lacks %q:\n%s", want, got.Message)
+		}
+	}
+	if n := strings.Count(got.Message, "claude-local"); n != 1 {
+		t.Errorf("claude-local is named %d times, want once:\n%s", n, got.Message)
+	}
+	if first, _, _ := strings.Cut(got.Message, "\n"); !strings.Contains(first, "out or has no launcher on PATH") {
+		t.Errorf("the first line does not name both causes: %q", first)
+	}
+	if !strings.HasSuffix(got.Message, "end one with: ork vendor back VENDOR") {
+		t.Errorf("the vendor back hint is not last:\n%s", got.Message)
+	}
+	if _, err := rig.d.handle(context.Background(), MethodSpecCheck, json.RawMessage(`{"project":"p","items":["S1"]}`)); ipc.ErrorOf(err).Code != CodeRefused {
+		t.Errorf("spec check error %v, want code %s", err, CodeRefused)
+	}
+	if n := len(rig.requests()); n != 0 {
+		t.Errorf("%d roles ran with every row left out", n)
+	}
+}
+
 func TestPlanKeepsEveryRuleNamedSpecCheckRowOutOfEveryChain(t *testing.T) {
 	plan := uiPlan(t,
 		[]string{matrixRow("r3", "sonnet", "high")},
