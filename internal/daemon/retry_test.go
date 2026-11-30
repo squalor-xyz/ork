@@ -17,6 +17,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
@@ -276,6 +277,80 @@ func TestRetryRestartChainWaitsForASlotAndKeepsTheFlag(t *testing.T) {
 			waitFor(t, "retry applied", func() bool { return w.record(t, "s1").Resume == nil })
 			if got := w.record(t, "s1"); got.ChainFrom != want {
 				t.Errorf("ChainFrom %d after the retry, want %d", got.ChainFrom, want)
+			}
+		})
+	}
+}
+
+// newMergeMainRig is newWaveRigRoutes for a test that names the project's
+// paths in its routes: the project is root/p.
+func newMergeMainRig(t *testing.T, root string, routes ...clitest.Route) *waveRig {
+	t.Helper()
+	rig := &waveRig{started: make(chan string, 32), free: make(chan struct{}, 32)}
+	d, store, p := runDaemonIn(t, root, func(ctx context.Context, r engine.Request) (engine.Result, error) {
+		rig.started <- filepath.Base(r.Worktree)
+		select {
+		case <-rig.free:
+			return engine.Result{Exit: engine.ExitAuth}, nil
+		case <-ctx.Done():
+			return engine.Result{}, ctx.Err()
+		}
+	}, routes...)
+	p.Cap = 1
+	if err := registry.Save(d.cfg.RegistryPath, &registry.File{Version: registry.Version, GlobalCap: 0, Projects: []registry.Project{p}}); err != nil {
+		t.Fatal(err)
+	}
+	rig.d, rig.store, rig.p, rig.fake = d, store, p, lastFake
+	return rig
+}
+
+// adj 738 (retry.merge-main): a retry with MergeMain that waits for a slot keeps
+// the flag in its resume request, and the flag reaches the engine's retry when
+// the slot frees: the engine fast-forwards the branch to main in the worktree
+// before the role runs. A plain retry writes no merge.
+func TestRetryMergeMainWaitsForASlotAndKeepsTheFlag(t *testing.T) {
+	for _, merge := range []bool{true, false} {
+		t.Run(fmt.Sprintf("merge=%t", merge), func(t *testing.T) {
+			root := t.TempDir()
+			W := filepath.Join(root, "p", ".worktrees", "S1")
+			w := newMergeMainRig(t, root,
+				clitest.Route{Tool: "git", Args: []string{"-C", W, "merge-base", "--is-ancestor", "main", "HEAD"}, Exit: 1})
+			w.mkPaused(t, "s1", "S1", errorPause(), nil)
+			if err := w.d.recoverRuns(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			w.start(t, "S2") // the paused run holds no slot, so S2 starts
+			w.expectStart(t, "S2")
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			reply, err := w.d.ownerRunReply(ctx, MethodRunRetry, RunAction{Run: "s1", MergeMain: merge, NoWait: true})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if reply.Resume == nil || reply.Resume.MergeMain != merge {
+				t.Fatalf("reply resume %+v, want merge_main %t", reply.Resume, merge)
+			}
+			if got := w.record(t, "s1"); got.Resume == nil || got.Resume.MergeMain != merge {
+				t.Fatalf("stored resume %+v, want merge_main %t", got.Resume, merge)
+			}
+			if b, _ := json.Marshal(reply.Resume); strings.Contains(string(b), "merge_main") != merge {
+				t.Errorf("resume JSON %s, merge_main present should be %t", b, merge)
+			}
+			merged := func() bool {
+				for _, c := range w.fake.CallsTo("git") {
+					if slices.Equal(c.Args, []string{"-C", W, "merge", "--ff-only", "main"}) {
+						return true
+					}
+				}
+				return false
+			}
+			if merged() {
+				t.Fatal("the branch was merged before the slot freed")
+			}
+			w.free <- struct{}{} // S2 ends
+			w.expectStart(t, "S1")
+			if merged() != merge {
+				t.Errorf("merge --ff-only main ran = %t, want %t; git calls %v", merged(), merge, w.fake.CallsTo("git"))
 			}
 		})
 	}

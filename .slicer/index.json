@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 713,
+  "next_id": 722,
   "preamble": "",
   "passes": [
     {
@@ -37214,10 +37214,39 @@
       "id": "S689",
       "title": "Bare `next:` commands sit next to backticked hints in `ork status` and `ork show`.",
       "short_title": "Bare `next:` commands sit next to backticked hints in `ork status` and `ork show`.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "8115ca08-e5da-42e5-8ae1-26f4d0415af6",
+          "kind": "",
+          "text": "**2026-11-30** — Human checks at approval (S689):\n- later: In the status-engine and show renders (go -C /home/jon/code/squalor-xyz/ork test ./internal/cli -run TestRenderCLIViews -renders RENDERS_DIR), every next: line shows its command in backticks, like the file it: hints on the same screen.",
+          "created_at": "2026-11-30T01:40:57Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "9b825ea9-f9b3-4c59-bf92-bea20a0771c5",
+          "kind": "",
+          "text": "**2026-11-30** — ork status and ork show print the next: command in backticks at all four sites (show.go x3, daemoncmds.go x1) through one hintCommand helper; ork wait, daemon text and JSON are unchanged; go test ./..., go vet, gofmt, slicer check are clean.",
+          "created_at": "2026-11-30T01:40:57Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -37235,7 +37264,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -37441,7 +37470,7 @@
       "id": "S695",
       "title": "When an owner answer says main is fixed, merge main into the run's branch before re-running its checks",
       "short_title": "When an owner answer says main is fixed, merge main into the run's branch before re-running its checks",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -37451,6 +37480,34 @@
           "text": "**2026-11-29** — 2026-11-29: a duplicate adj key on main (675/720) was fixed on main in 52316a17, but S252, S651, S657 and S659 kept failing adj lint in their round checks because their branches still had the old records; answering 'merge main' did not merge it, S252 spent five rounds, and the orchestrator had to copy the two record files into each worktree by hand (the merge aborted on uncommitted .slicer files). Proposed: when main has a fix for a red check that is not in the branch, ork merges main (or the changed tracking files) before the next round's checks. Filed under Jon's standing delegation of 2026-11-29.",
           "created_at": "2026-11-29T22:03:03Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "f7dfb39e-cd9b-4a6f-b810-11cf5593031b",
+          "kind": "",
+          "text": "**2026-11-30** — Human checks at approval (S695):\n- later: deferred to land: On a run paused at a rounds pause whose branch is behind main, run ork retry RUN --merge-main. git -C WORKTREE log --oneline -1 shows main's tip, git -C WORKTREE status still shows the implementer's uncommitted files, and ork status shows the run in checks or review, not a new implementer round.",
+          "created_at": "2026-11-30T03:35:56Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "dde59da7-1f7e-44ef-94af-142aa020430c",
+          "kind": "",
+          "text": "**2026-11-30** — `ork retry RUN --merge-main` fast-forwards a paused run's branch to main (git merge --ff-only in the worktree, uncommitted work kept), re-enters the checks before any role at a rounds pause (at another pause the step the pause names runs as usual), and refuses with git's text and no change when git, the run's state or the branch refuses; the listed tests are red-then-green and mutation-checked, and the full suite, go vet, gofmt and slicer check are clean.",
+          "created_at": "2026-11-30T03:35:57Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -37477,17 +37534,32 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S696",
       "title": "when staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning",
       "short_title": "when staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "54857339-9733-4070-bc4a-7d52b5f908a1",
+          "kind": "",
+          "text": "**2026-11-30** — The gate brief's Out of scope files section now marks a listed file whose content equals the same path at the tip of the main checkout's branch with `(identical to BASE)`, keeps it listed, and leaves the line plain on any unreadable comparison; verified by three new tests, mutation checks, and the full suite.",
+          "created_at": "2026-11-30T02:01:26Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -37505,7 +37577,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -37668,10 +37740,25 @@
       "id": "S700",
       "title": "say in the brief that the -renders directory must already exist, or have the test create it",
       "short_title": "say in the brief that the -renders directory must already exist, or have the test create it",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b1a09153-eeb8-4e59-a4fd-fbb40bf8911f",
+          "kind": "",
+          "text": "**2026-11-30** — The CLI and TUI render tests create a missing -renders directory with its parents (0o700); -render-print without -renders creates nothing; guide.md and design.md say so; the changelog entry landed-changed/S700.md is written; tests and slicer check are clean.",
+          "created_at": "2026-11-30T02:00:47Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -37689,14 +37776,14 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S701",
       "title": "name a flaky test in the round check output so a slice round is not spent on it, or rerun a failed test once before failing the round",
       "short_title": "name a flaky test in the round check output so a slice round is not spent on it, or rerun a failed test once before failing the round",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -37706,6 +37793,20 @@
           "text": "**2026-11-29** — Merged S703 into this slice (Jon's standing delegation of 2026-11-29 (session 8d711f67)). S703 asked: when a round check fails on a test the diff does not touch, rerun that test once and show both results before it spends a fix round",
           "created_at": "2026-11-29T23:59:27Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "f0bf90fd-e206-4252-9426-8ae4802d1a8b",
+          "kind": "",
+          "text": "**2026-11-30** — A `go test` project check that fails in both full runs on tests in packages the branch does not touch now runs those tests alone once; if they pass alone the round (or the landing re-check) goes on with `flaky` true and `flaky_tests` naming them, and any other case stays red as before.",
+          "created_at": "2026-11-30T01:51:30Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -37732,14 +37833,14 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S702",
       "title": "When the run's ork binary predates a Base overlays change in the slice, say so in the section, so the reviewer does not look for lines the slice adds",
       "short_title": "When the run's ork binary predates a Base overlays change in the slice, say so in the section, so the reviewer does not look for lines the slice adds",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -37749,6 +37850,34 @@
           "text": "**2026-11-29** — Merged S704 into this slice (Jon's standing delegation of 2026-11-29 (session 8d711f67)). S704 asked: When the ork binary that ran the round predates the slice's Base overlays change, regenerate the section with the worktree build or name the missing lines",
           "created_at": "2026-11-29T23:59:28Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "ea9184c7-d039-4fd2-98d4-6395a399d9d1",
+          "kind": "",
+          "text": "**2026-11-30** — Human checks at approval (S702):\n- later: In the next reviewer round on a slice that changes internal/engine/baseoverlay.go, open the reviewer's brief under the run's role files. The ## Base overlays section should open with the slice-change note, with or without the older-binary note above it.",
+          "created_at": "2026-11-30T01:49:12Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "6c09e355-1707-400f-8e78-b4daa3ae463a",
+          "kind": "",
+          "text": "**2026-11-30** — The reviewer's Base overlays section now opens with a slice-change note (after the older-binary note when that applies) whenever the slice's changed paths include internal/engine/baseoverlay.go, independent of behind; other files and a changed baseoverlay_test.go alone get none; full suite, vet, gofmt, slicer check green.",
+          "created_at": "2026-11-30T01:49:12Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -37775,7 +37904,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -38064,6 +38193,363 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-74ecfcce",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S713",
+      "title": "Help does not say that `--merge-main` takes no TEXT at a rounds pause",
+      "short_title": "Help does not say that `--merge-main` takes no TEXT at a rounds pause",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S695",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261130-005643-8d40d0dc-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S714",
+      "title": "allow cp from the worktree into the role temp dir, as the brief already says it may (S711/S712)",
+      "short_title": "allow cp from the worktree into the role temp dir, as the brief already says it may (S711/S712)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "80345911-57e9-4926-b016-9fb16acbdb65",
+          "kind": "",
+          "text": "**2026-11-30** — possible duplicate of S711",
+          "created_at": "2026-11-30T03:42:52Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S697",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-77a6829b",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S715",
+      "title": "in Base overlays, mark a test that reads its own source with os.ReadFile as unaffected by overlays, instead of saying the package passes in full with the file reverted",
+      "short_title": "in Base overlays, mark a test that reads its own source with os.ReadFile as unaffected by overlays, instead of saying the package passes in full with the file reverted",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S699",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-9aa35a45",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S716",
+      "title": "Avoid recurring merge conflicts when parallel slices add fixtures or doc list entries to the same file",
+      "short_title": "Avoid recurring merge conflicts when parallel slices add fixtures or doc list entries to the same file",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "cd1a1487-a5c4-498e-9ec8-d10a9bb1043e",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-29/30: merging main into a run stopped on conflicts about five times, each where two parallel slices appended to the same list or added a function at the same spot: internal/tui/render_views_test.go (S685 vs S676, S688 vs S685), docs/design.md and docs/guide.md fixture lists (S286, S234, S651 vs S657), internal/engine/baseoverlay.go intro string (S687 vs S682). Each needed a hand resolve, test and ork retry. Candidates: a keep-both resolver for append-only regions (fixture tables, fixture-name lists, adjacent new funcs) that ork tries before pausing; or plan-parallel / wave start treating such shared files as a conflict so the slices run in sequence. Filed 2026-11-30 at Jon's request (\"File them\") from the orchestrator's review of how ork ran this session.",
+          "created_at": "2026-11-30T03:53:19Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S717",
+      "title": "Before landing, commit or regenerate stray tracking render files on main instead of stopping the landing",
+      "short_title": "Before landing, commit or regenerate stray tracking render files on main instead of stopping the landing",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "62431b1a-0212-4f4e-a0e0-11ac08fc5eed",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-30: S689, S701, S702 and S700 each stopped with 'landing stopped: uncommitted changes ... to another item's tracking files: .slicer/render/slices/S705.md' and sat 26-42 minutes; ork wait did not wake on it. When the orchestrator ran ork tracking commit it reported 'no uncommitted tracking files' because the file had settled, and a plain ork retry then landed. Earlier the same day S234 and S679 stopped the same way. Proposed: when the only dirty files on main are render outputs of other items (or slicer index/log), ork re-renders or commits them itself (as ork tracking commit would) and continues the landing, or at least retries once after a short wait; and ork wait wakes on such a stop. Filed 2026-11-30 at Jon's request (\"File them\") from the orchestrator's review of how ork ran this session.",
+          "created_at": "2026-11-30T03:53:20Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S718",
+      "title": "Spec draft: write Check sections in the runnable shape the slice checks need",
+      "short_title": "Spec draft: write Check sections in the runnable shape the slice checks need",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "838496a8-d13c-40b2-8f43-f51dc3807468",
+          "kind": "",
+          "text": "**2026-11-30** — Every spec draft this session needed a normalizing pass on its Check section before it was usable: acceptance prose with backticked non-commands (flagged as 'first word is not a runnable command'), two commands joined on one line ('go vet ... exits 0 and gofmt ... prints nothing'), absolute paths (go -C /home/.../ork, --root /home/.../ork, gofmt -l /home/.../ork/internal) instead of worktree-relative ones, and missing go vet / gofmt -l . / slicer check / adj lint lines. The orchestrator ran .scratch/fixcheck.py and .scratch/normcheck.py on each draft. Proposed: the spec-draft role (or a deterministic post-pass in ork spec draft) emits acceptance criteria as plain prose, one backticked worktree-relative command per line, and the standard closing commands, so the draft passes the Check lint as written. Filed 2026-11-30 at Jon's request (\"File them\") from the orchestrator's review of how ork ran this session.",
+          "created_at": "2026-11-30T03:53:22Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S719",
+      "title": "Classify a role exit caused by a vendor usage limit as out of credits, not unclassified",
+      "short_title": "Classify a role exit caused by a vendor usage limit as out of credits, not unclassified",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "e0cef0d8-7503-47e3-a4db-5cc24e253726",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-30: when the Claude usage limit hit, S697 and S699 implementer round 1 and S705 reviewer round 1 ended 'exited unclassified' and the runs stopped (needing ork retry), while a later S697 attempt was classified out_of_credits. Existing detection reads 'You've hit your usage limit', 'out of credits' and HTTP 429; the message at limit time evidently did not match. Proposed: capture the raw output of such an exit from the run's role logs, add the pattern, and have an out-of-credits exit wait for the vendor to come back (or fall back) instead of stopping the run. Filed 2026-11-30 at Jon's request (\"File them\") from the orchestrator's review of how ork ran this session.",
+          "created_at": "2026-11-30T03:53:23Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S720",
+      "title": "Spec draft: check a proposed Decision key with adj check, and propose a free key when it is taken",
+      "short_title": "Spec draft: check a proposed Decision key with adj check, and propose a free key when it is taken",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "57818b43-8298-49b1-a0ef-8855f5c6b0d9",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-29/30: the S673 draft proposed 'Decision key: ui.render-fixture-select', already decided as adj 542 for a different question; the orchestrator's helper refused it and recorded under ui.release-target-fixtures. Earlier the orchestrator recorded adj 720 under brief.reviewer-allowlist-build, already held by adj 675, which broke adj lint on main and in four run branches (S252, S651, S657, S659). Proposed: before ork spec draft prints an owner question, it runs adj check on the key; when the key is decided or open for another question it says so and proposes a distinct key, and ork answer refuses to file a record on a key that is already decided. Filed 2026-11-30 under Jon's standing ask to keep filing tool feedback.",
+          "created_at": "2026-11-30T03:56:26Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S721",
+      "title": "Shorten the wait for a daemon rebuild after a landing",
+      "short_title": "Shorten the wait for a daemon rebuild after a landing",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "9c42bc1a-bdba-44f7-8eca-d4e8c2bd19fe",
+          "kind": "",
+          "text": "**2026-11-30** — 2026-11-29/30: after most landings, new or resuming roles showed 'waiting for daemon rebuild' for 5-10 minutes (S252, S234, S675, S689, S690, S695, S702, S685) while the daemon let 3-4 running roles end before rebuilding; slots sat idle. Candidates: rebuild in the background and swap at the next idle moment without holding new role starts when the landed change does not touch the daemon or engine packages; or start held roles on the old build when the landing changed only docs, tests or tracking files. Filed 2026-11-30 under Jon's standing ask to keep filing tool feedback.",
+          "created_at": "2026-11-30T03:56:27Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
         "pass": "v1.2",
         "group": "",
         "reason": "",

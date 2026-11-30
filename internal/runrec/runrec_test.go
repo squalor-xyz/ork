@@ -1253,6 +1253,29 @@ func TestCheckRecordAttemptsAndFlakyAreOmittedWhenAbsent(t *testing.T) {
 	}
 }
 
+// S701: flaky_tests is omitted when absent, so an older record and an older
+// reader are unaffected.
+func TestCheckRecordFlakyTestsAreOmittedWhenAbsent(t *testing.T) {
+	plain, err := json.Marshal(CheckRecord{Round: 1, Command: "go test", OK: true, Attempts: 2, Flaky: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(plain), "flaky_tests") {
+		t.Errorf("a record without tests: %s", plain)
+	}
+	named, err := json.Marshal(CheckRecord{Round: 1, Command: "go test", OK: true, Attempts: 2, Flaky: true, FlakyTests: []string{"TestSecond"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := `"flaky_tests":["TestSecond"]`; !strings.Contains(string(named), want) {
+		t.Errorf("a record with tests lacks %s: %s", want, named)
+	}
+	var back CheckRecord
+	if err := json.Unmarshal([]byte(`{"round":1,"command":"go test","ok":true,"attempts":2,"flaky":true}`), &back); err != nil || len(back.FlakyTests) != 0 {
+		t.Errorf("an older record: %+v, %v", back, err)
+	}
+}
+
 // An entry whose key the record already holds is skipped (S387, proposed; adj
 // 414 feedback.dedupe). A skipped entry does not count against the cap, the
 // entries added come back in order, and an entry without a key is never a

@@ -46,14 +46,14 @@ func (a *App) show(ctx context.Context, o *output, args []string) int {
 			var rep daemon.ReportReply
 			if err := call(daemon.MethodRunReport, daemon.RunAction{Run: run, Name: reply.LatestReport}, &rep); err != nil {
 				fmt.Fprintf(o.stdout, " (cannot be read: %s)\n", ipc.ErrorOf(err).Message)
-				fmt.Fprintf(o.stdout, "next: %s\n", reply.Next)
+				fmt.Fprintf(o.stdout, "next: %s\n", hintCommand(reply.Next))
 				return ExitOK
 			}
 			fmt.Fprintf(o.stdout, "\n%s\n", strings.TrimSuffix(rep.Text, "\n"))
 		}
 		if reply.State == runrec.StatePaused && reply.Next != "" {
 			// Again after the report, so a long report does not scroll the command away.
-			fmt.Fprintf(o.stdout, "next: %s\n", reply.Next)
+			fmt.Fprintf(o.stdout, "next: %s\n", hintCommand(reply.Next))
 		}
 		return ExitOK
 	})
@@ -116,6 +116,12 @@ func showNames(r daemon.ShowReply) []string {
 	return names
 }
 
+// hintCommand wraps a command hint in backticks, as every command hint that
+// internal/cli prints is (adj 704). The daemon's text stays bare.
+func hintCommand(cmd string) string {
+	return "`" + cmd + "`"
+}
+
 // indent puts two spaces (or lead) before each line of text, with terminal
 // controls taken out.
 func indent(text, lead string) string {
@@ -157,7 +163,7 @@ func writeShow(o *output, r daemon.ShowReply) {
 		fmt.Fprintf(w, "decision key: %s\n", runrec.PlainText(r.Pending.Key))
 	}
 	if r.Next != "" {
-		fmt.Fprintf(w, "next: %s\n", r.Next)
+		fmt.Fprintf(w, "next: %s\n", hintCommand(r.Next))
 	}
 	if len(r.Grants) > 0 {
 		// ork retry --allow patterns (S346, *proposed*), on one line.
