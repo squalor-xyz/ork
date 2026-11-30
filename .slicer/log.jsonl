@@ -8459,3 +8459,5 @@
 {"when": "2026-11-30T04:43:19Z", "item": "S732", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T04:43:20Z", "item": "S733", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T04:43:20Z", "item": "S734", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T04:47:22Z", "item": "S735", "action": "add", "from": "", "to": "open", "note": "when a spec step says to mark a doc change proposed until an adj key is decided, and adj check says that key is already decided, flag the step before the run starts"}
+{"when": "2026-11-30T04:47:22Z", "item": "S735", "action": "promote", "from": "", "to": "", "note": ""}
