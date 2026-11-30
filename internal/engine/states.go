@@ -790,9 +790,10 @@ func (e *Engine) review(ctx context.Context) error {
 				}
 			}
 			// The slice's own CLI source files name the fixtures that print their
-			// output, whether or not the diff could be read (S678, adj 729).
+			// output, whether or not the diff could be read (S678, adj 729). A diff
+			// that cannot be read leaves the zero cliChange (S737).
 			if cliRender, _ := renderTestsIn(rec.Worktree); cliRender && len(cliPaths) > 0 {
-				sections = append(sections, cliFixturesSection(cliPaths))
+				sections = append(sections, cliFixturesSection(cliPaths, e.cliChangeFor(ctx, rec, cliPaths)))
 			}
 			rounds = append(rounds, round{role: RoleUI, n: rec.Round, state: runrec.StateReview, task: rec.Item + " ui", sections: sections})
 		}
