@@ -494,7 +494,11 @@ ork (TUI)  ork status --json (CLI)
    before. ork does not read an adj answer for an order: the typed order and
    slicer's overlap decide (adj 139 `wave.start-input`).
    Only a busy frontier run holds a frontier slot, so it holds none while
-   paused and other frontier runs may start (adj 122). The owner's answer or
+   paused and other frontier runs may start (adj 122). A busy run in its land
+   step holds none either (S731; adj 760 `land.slot-cap`), because landing is
+   serialized per project and runs no role; a queued run starts at once when
+   a run enters that step, and a run that leaves it for a fix round takes a
+   slot again. The owner's answer or
    retry of a paused frontier run then needs a slot under the project cap and the global cap
    (S274, *proposed*; adj 177). With room it starts at once. With none, ork stores the request in
    the run's record (`resume`), replies at once that the resume waits for a
