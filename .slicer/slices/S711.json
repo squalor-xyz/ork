@@ -1,6 +1,6 @@
 {
-  "id": "S696",
-  "title": "when staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning",
+  "id": "S711",
+  "title": "Allow cp from the worktree into the role temp dir, as the brief's probe recipe says",
   "lead": [],
   "depends_note": null,
   "findings_note": "",
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261129-213619-0165c795, project ork, item S657:\n\nwhen staged decisions files match a main commit byte for byte, say so in Out of scope files instead of only warning\n\nEvidence: git diff --cached 52316a17 -- decisions is empty, but both files are still listed under Out of scope files"
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261130-005643-8d40d0dc, project ork, item S695:\n\nAllow cp from the worktree into the role temp dir, as the brief's probe recipe says\n\nEvidence: the brief says \"You may copy a file from the worktree into your temp directory with cp\", but the cp was denied with no approval surface"
     },
     {
       "heading": "Files",

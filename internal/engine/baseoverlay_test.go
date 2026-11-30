@@ -682,6 +682,58 @@ func TestBaseOverlayNotesOlderBinary(t *testing.T) {
 	}
 }
 
+const sliceChangeNote = "Note: this slice changes `internal/engine/baseoverlay.go`, which builds this section, and the ork binary that ran this round predates that change. Lines the slice adds to this section, such as a new kind of line, are not in this list. Read the slice's diff of that file for them."
+
+const overlayCodeChanged = "internal/engine/baseoverlay.go\x00internal/engine/baseoverlay_test.go\x00"
+
+func TestBaseOverlayNotesSliceChangedOverlayCode(t *testing.T) {
+	h := overlayVetHarness(t, overlayCodeChanged, false, clitest.Reply{})
+	req, body, entries := overlayVetResult(t, h)
+	if !strings.HasPrefix(body, sliceChangeNote+"\n\nEach command runs one package's tests") {
+		t.Errorf("body does not start with the slice-change note, a blank line and the intro: %q", body)
+	}
+	if strings.Count(body, "this slice changes `internal/engine/baseoverlay.go`") != 1 {
+		t.Errorf("want the note once: %q", body)
+	}
+	if want := "- `internal/engine/baseoverlay.go`: `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/engine") + "`"; len(entries) != 1 || entries[0] != want {
+		t.Errorf("entries = %q, want [%q]", entries, want)
+	}
+}
+
+func TestBaseOverlaySliceChangeNoteFollowsOlderBinaryNote(t *testing.T) {
+	h := overlayVetHarness(t, overlayCodeChanged, false, clitest.Reply{})
+	h.deps.Behind = behindFunc(true)
+	_, body, _ := overlayVetResult(t, h)
+	if !strings.HasPrefix(body, olderBinaryNote+"\n\n"+sliceChangeNote+"\n\nEach command runs one package's tests") {
+		t.Errorf("body does not start with both notes and the intro: %q", body)
+	}
+	if strings.Count(body, "older than this slice's code") != 1 || strings.Count(body, "this slice changes `internal/engine/baseoverlay.go`") != 1 {
+		t.Errorf("want each note once: %q", body)
+	}
+}
+
+// TestBaseOverlayNoSliceChangeNoteForOtherFiles guards against over-triggering
+// the slice-change note.
+// ork:passes-on-base
+func TestBaseOverlayNoSliceChangeNoteForOtherFiles(t *testing.T) {
+	for _, tc := range []struct{ name, changed string }{
+		{"other package file", "internal/x/a.go\x00"},
+		{"other engine file", "internal/engine/other.go\x00"},
+		{"test file with another file", "internal/engine/baseoverlay_test.go\x00internal/x/a.go\x00"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := overlayVetHarness(t, tc.changed, false, clitest.Reply{})
+			_, body, _ := overlayVetResult(t, h)
+			if strings.Contains(body, "this slice changes `internal/engine/baseoverlay.go`") {
+				t.Errorf("slice-change note present: %q", body)
+			}
+			if !strings.HasPrefix(body, "Each command runs one package's tests") {
+				t.Errorf("first line is not the intro: %q", body)
+			}
+		})
+	}
+}
+
 func TestBaseOverlayNoNoteWhenBinaryCurrent(t *testing.T) {
 	for _, tc := range []struct {
 		name   string

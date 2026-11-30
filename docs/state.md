@@ -642,6 +642,16 @@ longer than 30 KB keeps its last 30 KB, with the failing tests of the cut part
 ahead of them. A log of two runs can be longer than the 64 KiB that `ork show
 RUN NAME` prints, which then cuts it at a line end; read the file for the rest.
 
+*Proposed (S701):* `checks[].flaky_tests` names the tests that failed in both
+project runs and passed when run alone; it is omitted otherwise, and an older
+reader ignores it. `attempts` stays 2 and `flaky` is true then, so `flaky` means
+a later run passed or all the failing tests passed alone. The check log then
+holds a third section after the second run: a line `$ go test ... -count=1 -run
+'^(A|B)$' PKG (run alone: the test failed in both runs)` and the focused run's
+output, one such section for each failing package. When a focused run fails, the
+section is there too, `flaky` stays false and `flaky_tests` is absent. The
+fix-round brief reads the second full run, not the focused sections.
+
 *Proposed (S655):* a red round check whose log hash equals the previous round's,
 with the tree changed, adds one more row for the same round, with log
 `checks-replay-ROUND.log`, from running the round check once more before the

@@ -100,7 +100,7 @@ func TestRetryOfAStoppedRunSendsTheGrant(t *testing.T) {
 func TestShowNamesTheResumeOfAStoppedRun(t *testing.T) {
 	log := showDouble(daemon.ShowReply{ID: "r1", Item: "S9", State: "stopped", Reason: "stopped by the owner: fix the check", Next: "ork retry r1 --rounds N"}, nil)
 	code, out, errs := runCLI(&App{Call: log.call}, "show", "r1")
-	if code != ExitOK || errs != "" || !strings.Contains(out, "next: ork retry r1 --rounds N") {
+	if code != ExitOK || errs != "" || !strings.Contains(out, "next: `ork retry r1 --rounds N`") {
 		t.Fatalf("code %d, out %q, err %q", code, out, errs)
 	}
 }
