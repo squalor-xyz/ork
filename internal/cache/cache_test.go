@@ -354,6 +354,107 @@ func TestGetDuringAChangeNoticeWaitsForTheNotice(t *testing.T) {
 	}
 }
 
+// A Get that waited for a read's change notice waits again if a newer read's
+// notice started during the wait (S705). Read 2 is pending while read 1 runs, so
+// it starts when read 1 ends and finishes while read 1's notice is still being
+// sent. Both Gets must hold until notice 2 is out, or a client that subscribes
+// after the Get returns gets notice 2.
+func TestGetWaitsAgainWhenANewerReadsNoticeStartedDuringTheWait(t *testing.T) {
+	gate1, gate2 := make(chan struct{}), make(chan struct{})
+	release1, release2 := make(chan struct{}), make(chan struct{})
+	entered1, entered2 := make(chan struct{}), make(chan struct{})
+	var reads, notices atomic.Int32
+	var sent2 atomic.Bool
+	f := newFetcher()
+	f.setAnswer(func(p registry.Project, part source.Part) (any, error) {
+		if part != source.Items {
+			return defaultAnswer(p, part)
+		}
+		n := reads.Add(1)
+		switch n {
+		case 1:
+			<-gate1
+		case 2:
+			<-gate2
+		}
+		return []slicercli.Item{{ID: fmt.Sprintf("R%d", n)}}, nil
+	})
+	clock := &fakeClock{}
+	c := newCache(t, f, clock, func(_ string, part source.Part) {
+		if part != source.Items {
+			return
+		}
+		switch notices.Add(1) {
+		case 1:
+			close(entered1)
+			<-release1
+		case 2:
+			close(entered2)
+			<-release2
+			sent2.Store(true)
+		}
+	})
+	// lift closes a channel once; only the test goroutine and the cleanup call it.
+	lift := func(ch chan struct{}) {
+		select {
+		case <-ch:
+		default:
+			close(ch)
+		}
+	}
+	t.Cleanup(func() { // runs before the cache's own cleanup, so a failed test does not hang
+		for _, ch := range []chan struct{}{gate1, gate2, release1, release2} {
+			lift(ch)
+		}
+	})
+	await := func(what string, ch chan struct{}) {
+		t.Helper()
+		select {
+		case <-ch:
+		case <-time.After(5 * time.Second):
+			t.Fatalf("%s: not reached within 5s", what)
+		}
+	}
+	get := func() chan Value {
+		ch := make(chan Value, 1)
+		go func() { ch <- c.Get(context.Background(), alpha, source.Items) }()
+		return ch
+	}
+	g1 := get()
+	waitFor(t, "read 1 of items in the fetcher", func() bool { return f.count("alpha", source.Items) == 1 })
+	clock.Advance(SlowInterval) // read 1 is still running, so read 2 becomes pending
+	lift(gate1)
+	await("change notice 1 entered", entered1)
+	g2 := get() // finds read 1 finished, and waits for notice 1
+	settle()
+	lift(gate2)
+	await("change notice 2 entered", entered2)
+	lift(release1)
+	settle()
+	for name, ch := range map[string]chan Value{"first": g1, "second": g2} {
+		select {
+		case v := <-ch:
+			t.Fatalf("%s Get returned while notice 2 was still being sent: %+v", name, v)
+		default:
+		}
+	}
+	lift(release2)
+	for name, ch := range map[string]chan Value{"first": g1, "second": g2} {
+		select {
+		case v := <-ch:
+			items, _ := v.Value.([]slicercli.Item)
+			if v.Err != nil || len(items) != 1 || items[0].ID != "R2" {
+				t.Fatalf("%s Get after notice 2: %+v, want the second read's items", name, v)
+			}
+			if !sent2.Load() {
+				t.Fatalf("%s Get returned before notice 2 was sent", name)
+			}
+		case <-time.After(5 * time.Second):
+			t.Fatalf("%s Get did not return after notice 2 was released", name)
+		}
+	}
+}
+
 func TestNoMoreThanFourCallsRunAtOnce(t *testing.T) {
 	f := newFetcher()
 	gate := make(chan struct{})

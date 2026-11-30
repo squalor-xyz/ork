@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-712 items · — 27 · done 502 · retired 183
+712 items · — 26 · done 503 · retired 183
 
 ## v1.3
 
@@ -464,7 +464,7 @@ v1.2
 | 407 | [S702](slices/S702.md) | When the run's ork binary predates a Base overlays change in the slice, say so in the section, so the reviewer does not look for lines the slice adds |  | - |  | discovered from S675 | — |
 | 408 | [S703](slices/S703.md) | when a round check fails on a test the diff does not touch, rerun that test once and show both results before it spends a fix round |  | - |  | duplicate of S701; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67)) · discovered from S673 | retired |
 | 409 | [S704](slices/S704.md) | When the ork binary that ran the round predates the slice's Base overlays change, regenerate the section with the worktree build or name the missing lines |  | - |  | duplicate of S702; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67)) · discovered from S675 | retired |
-| 410 | [S705](slices/S705.md) | Cache Get: wait again if a newer read's notice started while it waited |  | 1 |  | discovered from S698 | — |
+| 410 | [S705](slices/S705.md) | Cache Get: wait again if a newer read's notice started while it waited |  | 1 |  | discovered from S698 | done |
 | 411 | [S706](slices/S706.md) | Join the fixture names in the CLI fixtures section with a bare comma so they can be pasted into -render-fixture |  | 1 |  | discovered from S678 | — |
 | 412 | [S707](slices/S707.md) | Keep the `+N more` file count on one line when the pane wraps a landing-conflict reason |  | 1 |  | discovered from S685 | — |
 | 413 | [S708](slices/S708.md) | Assert the unchanged first line, and no launcher line, in the out-vendor-only refusal |  | 1 |  | discovered from S683 | — |

@@ -528,7 +528,7 @@ func (c *Cache) finishRead(k key, f *flight, out readOut) {
 	// whose Get or Refresh has returned has already had it sent, and a
 	// subscription made after the call does not get it (S544). A Get that finds
 	// the read finished but its notice still being sent waits for the notice too
-	// (S698).
+	// (S698), and waits again if a newer read's notice has started by then (S705).
 	if notify {
 		c.onChange(k.project, k.part)
 		c.mu.Lock()
@@ -556,29 +556,17 @@ func (c *Cache) Get(ctx context.Context, p registry.Project, part source.Part) V
 		c.mu.Unlock()
 		return Value{}
 	}
+	k := key{p.Name, part}
 	if e.done {
-		n := e.noticing
-		if n == nil {
-			v := e.valueLocked()
-			c.mu.Unlock()
-			return v
-		}
-		// The read has finished but its change notice is still being sent: wait
+		// The read has finished but its change notice may still be being sent: wait
 		// for it, so a caller never sees the value before the notice is out (S698).
-		c.mu.Unlock()
-		select {
-		case <-n:
-		case <-ctx.Done():
-			return Value{Err: ctx.Err()}
+		if err := c.waitNoticeLocked(ctx, k, e); err != nil {
+			return Value{Err: err}
 		}
-		c.mu.Lock()
 		defer c.mu.Unlock()
-		if c.entries[key{p.Name, part}] != e {
-			return Value{Err: ErrForgotten}
-		}
 		return e.valueLocked()
 	}
-	f := c.startLocked(key{p.Name, part})
+	f := c.startLocked(k)
 	c.mu.Unlock()
 	if f == nil {
 		return Value{Err: ErrClosed}
@@ -588,12 +576,40 @@ func (c *Cache) Get(ctx context.Context, p registry.Project, part source.Part) V
 	case <-ctx.Done():
 		return Value{Err: ctx.Err()}
 	}
+	// A newer read may have finished and started its notice while this Get
+	// waited, so the first read's notice is not the last one to wait for (S705).
 	c.mu.Lock()
-	defer c.mu.Unlock()
-	if c.entries[key{p.Name, part}] != e {
-		return Value{Err: ErrForgotten} // the project was forgotten while this read ran
+	if err := c.waitNoticeLocked(ctx, k, e); err != nil {
+		return Value{Err: err}
 	}
+	defer c.mu.Unlock()
 	return e.valueLocked()
+}
+
+// waitNoticeLocked waits until e has no change notice being sent. It is called
+// with c.mu held. It returns nil with c.mu held, or an error with c.mu
+// released: ErrForgotten if the project was forgotten (the value is then the old
+// entry's), or ctx's error if ctx ends first. A newer read's notice may start
+// while an older one is awaited, so it reads e.noticing again after each wait
+// and waits again until none is being sent (S705).
+func (c *Cache) waitNoticeLocked(ctx context.Context, k key, e *entry) error {
+	for {
+		if c.entries[k] != e {
+			c.mu.Unlock()
+			return ErrForgotten
+		}
+		n := e.noticing
+		if n == nil {
+			return nil
+		}
+		c.mu.Unlock()
+		select {
+		case <-n:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+		c.mu.Lock()
+	}
 }
 
 // Refresh reads the given parts of p now, and returns once each has been read.
