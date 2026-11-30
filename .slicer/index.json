@@ -38566,7 +38566,7 @@
       "title": "Avoid recurring merge conflicts when parallel slices add fixtures or doc list entries to the same file",
       "short_title": "Avoid recurring merge conflicts when parallel slices add fixtures or doc list entries to the same file",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
