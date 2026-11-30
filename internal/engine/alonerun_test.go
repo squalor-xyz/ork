@@ -80,11 +80,152 @@ func TestTestsThatFailTwiceAndPassAloneDoNotSpendAFixRound(t *testing.T) {
 	}
 }
 
-func TestFailingTestInATouchedPackageStillSendsAFixRound(t *testing.T) {
+// packageCall is the whole-package run S746 adds after the focused runs.
+const packageCall = "go test -count=1 github.com/x/y/broken"
+
+func TestTouchedPackagePassesAloneAndAsAPackageSoTheRoundGoesOnFlagged(t *testing.T) {
 	for name, changed := range map[string]string{
-		"a file of the package":       "internal/broken/x.go",
-		"a file of an imported dir":   "internal/dep/x.go",
-		"testdata under the package":  "internal/broken/testdata/golden.txt",
+		"a file of the package":      "internal/broken/x.go",
+		"a file of an imported dir":  "internal/dep/x.go",
+		"testdata under the package": "internal/broken/testdata/golden.txt",
+	} {
+		t.Run(name, func(t *testing.T) {
+			h := aloneHarness(t, changed)
+			h.checks.outputs = []CheckOutput{
+				{Output: goFailOutput("TestSecond")}, {Output: goFailOutput("TestSecond")},
+				goListOutput(h, "internal/broken", "internal/dep"),
+				{OK: true, Output: "focused run ok\n"},
+				{OK: true, Output: "package run ok\n"},
+			}
+			rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+			if got, want := h.runner.roles(), []string{"implementer-1", "reviewer-1", "gate-1"}; !reflect.DeepEqual(got, want) {
+				t.Fatalf("role rounds %v, want %v", got, want)
+			}
+			if len(h.checks.calls) != 5 {
+				t.Fatalf("calls: %v", h.checks.calls)
+			}
+			project := h.W + "|go test ./..."
+			if c := h.checks.calls; c[0] != project || c[1] != project ||
+				!strings.HasPrefix(c[2], h.W+"|go list -test -deps ") || c[3] != h.W+"|"+aloneCommand || c[4] != h.W+"|"+packageCall {
+				t.Errorf("calls: %v", h.checks.calls)
+			}
+			if c := rec.Checks[0]; !c.OK || c.Attempts != 2 || !c.Flaky || !reflect.DeepEqual(c.FlakyTests, []string{"TestSecond"}) {
+				t.Errorf("checks[0]: %+v", c)
+			}
+			log := h.readReport(rec, "checks-1.log")
+			focused := "\n$ " + aloneCommand + aloneMarker + "\n"
+			whole := "\n$ " + packageCall + packageMarker + "\n"
+			fi, wi := strings.Index(log, focused), strings.Index(log, whole)
+			if fi < 0 || wi < 0 || wi < fi {
+				t.Fatalf("the log lacks the focused section and then the package section:\n%s", log)
+			}
+			if !strings.Contains(log[fi:wi], "focused run ok") || !strings.Contains(log[wi:], "package run ok") {
+				t.Errorf("a section lacks its output:\n%s", log)
+			}
+		})
+	}
+}
+
+func TestTouchedPackageThatFailsAsAPackageStaysRed(t *testing.T) {
+	h := aloneHarness(t, "internal/broken/x.go")
+	h.checks.outputs = []CheckOutput{
+		{Output: goFailOutput("TestSecond")}, {Output: goFailOutput("TestSecond")},
+		goListOutput(h, "internal/broken"),
+		{OK: true, Output: "focused run ok\n"},
+		{Output: "--- FAIL: TestOther (0.30s)\n    other_test.go:9: package run only\nFAIL\nFAIL\tgithub.com/x/y/broken\t0.4s\n"},
+		{OK: true, Output: "ok\n"},
+	}
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("role rounds %v, want %v", got, want)
+	}
+	if len(h.checks.calls) < 5 || h.checks.calls[4] != h.W+"|"+packageCall {
+		t.Errorf("calls: %v", h.checks.calls)
+	}
+	if c := rec.Checks[0]; c.OK || c.Attempts != 2 || c.Flaky || len(c.FlakyTests) != 0 {
+		t.Errorf("checks[0]: %+v", c)
+	}
+	log := h.readReport(rec, "checks-1.log")
+	if !strings.Contains(log, aloneMarker) || !strings.Contains(log, "focused run ok") ||
+		!strings.Contains(log, packageMarker) || !strings.Contains(log, "other_test.go:9: package run only") {
+		t.Errorf("the log lacks a focused or package section:\n%s", log)
+	}
+	brief := h.runner.requests()[1].Brief
+	if !strings.Contains(brief, "second_test.go:12: got 1, want 2") {
+		t.Errorf("the fix brief lacks the second full run:\n%s", brief)
+	}
+	// The end of the output is the tail of the whole log, as for the focused run;
+	// the excerpt is read from the second full run alone.
+	excerpt := brief[strings.Index(brief, "The failing tests and assertion lines"):strings.Index(brief, "The end of the output:")]
+	if strings.Contains(excerpt, "package run only") {
+		t.Errorf("the excerpt holds the package run:\n%s", excerpt)
+	}
+}
+
+func TestTouchedPackageWhoseTestFailsAloneRunsNoPackageRun(t *testing.T) {
+	h := aloneHarness(t, "internal/broken/x.go")
+	h.checks.outputs = []CheckOutput{
+		{Output: goFailOutput("TestSecond")}, {Output: goFailOutput("TestSecond")},
+		goListOutput(h, "internal/broken"),
+		{Output: "--- FAIL: TestSecond (0.30s)\n    second_test.go:9: fails alone too\nFAIL\nFAIL\tgithub.com/x/y/broken\t0.4s\n"},
+		{OK: true, Output: "ok\n"},
+	}
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("role rounds %v, want %v", got, want)
+	}
+	for _, call := range h.checks.calls {
+		if call == h.W+"|"+packageCall {
+			t.Errorf("a package run happened: %v", h.checks.calls)
+		}
+	}
+	if c := rec.Checks[0]; c.OK || c.Attempts != 2 || c.Flaky || len(c.FlakyTests) != 0 {
+		t.Errorf("checks[0]: %+v", c)
+	}
+	log := h.readReport(rec, "checks-1.log")
+	if at := strings.Index(log, aloneMarker); at < 0 || !strings.Contains(log[at:], "second_test.go:9: fails alone too") {
+		t.Errorf("the log lacks the focused output:\n%s", log)
+	}
+	if strings.Contains(log, packageMarker) {
+		t.Errorf("the log holds a package section:\n%s", log)
+	}
+}
+
+func TestOneTouchedPackageRunsEveryFailingPackageAlone(t *testing.T) {
+	two := "--- FAIL: TestSecond (0.01s)\n    second_test.go:12: got 1, want 2\nFAIL\tgithub.com/x/y/broken\t0.5s\n" +
+		"--- FAIL: TestThird (0.01s)\n    third_test.go:5: got 1, want 2\nFAIL\tgithub.com/x/y/other\t0.5s\n"
+	h := aloneHarness(t, "internal/broken/x.go")
+	h.checks.outputs = []CheckOutput{
+		{Output: two}, {Output: two},
+		goListOutput(h, "internal/broken"), goListOutput(h, "internal/other"),
+		{OK: true, Output: "ok broken alone\n"}, {OK: true, Output: "ok other alone\n"},
+		{OK: true, Output: "ok broken package\n"}, {OK: true, Output: "ok other package\n"},
+	}
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if got, want := h.runner.roles(), []string{"implementer-1", "reviewer-1", "gate-1"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("role rounds %v, want %v", got, want)
+	}
+	want := []string{
+		"go test -count=1 -run '^TestSecond$' github.com/x/y/broken",
+		"go test -count=1 -run '^TestThird$' github.com/x/y/other",
+		"go test -count=1 github.com/x/y/broken",
+		"go test -count=1 github.com/x/y/other",
+	}
+	if len(h.checks.calls) != 8 {
+		t.Fatalf("calls: %v", h.checks.calls)
+	}
+	for i, w := range want {
+		if got := h.checks.calls[4+i]; got != h.W+"|"+w {
+			t.Errorf("call %d = %q, want %q", 4+i, got, w)
+		}
+	}
+	if c := rec.Checks[0]; !c.OK || c.Attempts != 2 || !c.Flaky || !reflect.DeepEqual(c.FlakyTests, []string{"TestSecond", "TestThird"}) {
+		t.Errorf("checks[0]: %+v", c)
+	}
+}
+
+func TestAChangedModuleFileStillSendsAFixRound(t *testing.T) {
+	for name, changed := range map[string]string{
 		"the module file":             "go.mod",
 		"the module checksums":        "go.sum",
 		"the workspace file":          "go.work",

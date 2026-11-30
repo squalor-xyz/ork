@@ -182,17 +182,18 @@ func readDecisionKeyFile(path string) (string, error) {
 	return string(data), nil
 }
 
-func (e *Engine) unfoundDecisionKeysSection(ctx context.Context, rec runrec.Record, change branchChangeResult, check func(string) decisionKeyResult) *BriefSection {
-	if !e.proj.Adj {
-		return nil
-	}
-	const title = "Decision keys not found"
+// branchDecisionLines gathers the lines the branch-diff advisory sections scan:
+// the added diff lines, plus the full lines of changed paths that have no diff
+// header (untracked files). It also returns the unavailable notices. A failed
+// branch or diff read gives the single notice and no lines.
+func (e *Engine) branchDecisionLines(ctx context.Context, rec runrec.Record, change branchChangeResult) ([]decisionLine, []string) {
+	unreadable := []string{"the branch diff against the base could not be read"}
 	if change.Err != nil || change.MergeBase == "" {
-		return decisionKeysSection(title, nil, []string{"the branch diff against the base could not be read"})
+		return nil, unreadable
 	}
 	diff, err := e.gitRead(ctx, rec.Worktree, "diff", "--no-color", "--no-ext-diff", "--no-renames", "--unified=0", change.MergeBase)
 	if err != nil {
-		return decisionKeysSection(title, nil, []string{"the branch diff against the base could not be read"})
+		return nil, unreadable
 	}
 	lines, paths := decisionDiffLines(diff)
 	var unavailable []string
@@ -213,6 +214,14 @@ func (e *Engine) unfoundDecisionKeysSection(ctx context.Context, rec runrec.Reco
 			lines = append(lines, decisionLine{path, text})
 		}
 	}
+	return lines, unavailable
+}
+
+func (e *Engine) unfoundDecisionKeysSection(ctx context.Context, lines []decisionLine, unavailable []string, check func(string) decisionKeyResult) *BriefSection {
+	if !e.proj.Adj {
+		return nil
+	}
+	const title = "Decision keys not found"
 	cited := decisionCitationPaths(lines)
 	behind, behindKnown := false, false
 	var hits []string
@@ -240,14 +249,23 @@ func (e *Engine) unfoundDecisionKeysSection(ctx context.Context, rec runrec.Reco
 	return decisionKeysSection(title, hits, unavailable)
 }
 
-// decisionAdvisorySections returns the two advisory decision sections that the
+// decisionAdvisorySections returns the advisory decision sections that the
 // implementer, reviewer and gate briefs share (S651, adj 721). It adds no rule.
+// The two branch-diff sections share one branch read (S738).
 func (e *Engine) decisionAdvisorySections(ctx context.Context, rec runrec.Record, sliceJSON []byte, change branchChangeResult, check func(string) decisionKeyResult) []BriefSection {
+	var lines []decisionLine
+	var unavailable []string
+	if e.proj.Adj {
+		lines, unavailable = e.branchDecisionLines(ctx, rec, change)
+	}
 	var sections []BriefSection
-	if section := e.unfoundDecisionKeysSection(ctx, rec, change, check); section != nil {
+	if section := e.unfoundDecisionKeysSection(ctx, lines, unavailable, check); section != nil {
 		sections = append(sections, *section)
 	}
 	if section := e.specOpenKeysSection(ctx, sliceJSON, check); section != nil {
+		sections = append(sections, *section)
+	}
+	if section := e.proposedDecidedSection(ctx, lines, unavailable, check); section != nil {
 		sections = append(sections, *section)
 	}
 	return sections

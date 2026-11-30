@@ -599,12 +599,18 @@ The roles run in this order (`docs/design.md:391-631`):
    failing Go tests and their assertion lines. A timeout is not run again.
 
    *Proposed (S701):* when your check command is a plain `go test` and both
-   runs failed with plain test failures (no panic or build error) in packages
-   the branch does not change and whose imports it does not change, ork runs
+   runs failed with plain test failures (no panic or build error), ork runs
    those tests alone once. If they pass alone, the round goes on and `run.json`
    marks the check `flaky` and names the tests in `flaky_tests`; the check log
    shows the third run. If one fails alone, or the check is anything else, the
    round goes back as before.
+
+   S746: when the branch changes the failing package or a package it imports,
+   ork also runs each failing package as a whole, alone, once, after the tests
+   passed alone. The round goes on only when both pass, and the check log shows
+   the package run too. If the package fails, or the branch changes `go.mod`,
+   `go.sum` or `go.work`, the round goes back as before. ork does not run the
+   tests on main to compare.
 
    *Proposed (S655):* when a red check prints exactly the same log as the
    previous round's although the code changed, ork runs the check once more
