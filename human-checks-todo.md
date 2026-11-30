@@ -467,3 +467,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S702 (run ork-20261130-005646-f0093ece, 2026-11-30)
 
 - [ ] In the next reviewer round on a slice that changes internal/engine/baseoverlay.go, open the reviewer's brief under the run's role files. The ## Base overlays section should open with the slice-change note, with or without the older-binary note above it.
+
+## S695 (run ork-20261130-005643-8d40d0dc, 2026-11-30)
+
+- [ ] [AFTER LAND] On a run paused at a rounds pause whose branch is behind main, run ork retry RUN --merge-main. git -C WORKTREE log --oneline -1 shows main's tip, git -C WORKTREE status still shows the implementer's uncommitted files, and ork status shows the run in checks or review, not a new implementer round.
