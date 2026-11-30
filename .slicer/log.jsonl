@@ -8309,3 +8309,6 @@
 {"when": "2026-11-30T01:45:57Z", "item": "S696", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-11-30T02:01:26Z", "item": "S696", "action": "note", "from": "", "to": "", "note": "The gate brief's Out of scope files section now marks a list", "by": "Jon Robbins"}
 {"when": "2026-11-30T02:01:26Z", "item": "S696", "action": "status", "from": "started", "to": "done", "note": "The gate brief's Out of scope files section now marks a listed file whose content equals the same path at the tip of the main checkout's branch with `(identical to BASE)`, keeps it listed, and leaves the line plain on any unreadable comparison; verified by three new tests, mutation checks, and the full suite.", "by": "Jon Robbins"}
+{"when": "2026-11-30T01:52:20Z", "item": "S712", "action": "add", "from": "", "to": "open", "note": "allow cp from the worktree into the role temp dir so the brief's revert-probe recipe works"}
+{"when": "2026-11-30T01:52:20Z", "item": "S712", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T01:52:21Z", "item": "S712", "action": "note", "from": "", "to": "", "note": "possible duplicate of S711", "by": "Jon Robbins"}
