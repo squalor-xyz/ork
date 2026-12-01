@@ -34,7 +34,9 @@ type Permission struct {
 // pattern cannot refuse it. It also admits `-cpuprofile FILE`, which writes a
 // CPU profile to any path. The other gofmt flags (-e, -s, -l, -d, -r rule) only
 // change output unless -w is also given. The entry takes no -C pin, because
-// gofmt has no -C flag. `gofmt -w` on its own stays denied.
+// gofmt has no -C flag. `gofmt -w` on its own stays denied. The flags the `*`
+// admits that widen the grant are the gofmt entry of globFlagRisks in
+// globflags.go, and the reviewer brief lists them (S773, adj 744).
 func LocalReadOnlyAllowlist(worktree string) []string {
 	return PinGitC([]string{
 		"Read", "Grep", "Glob",

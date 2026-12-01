@@ -41333,10 +41333,25 @@
       "id": "S773",
       "title": "keep a flag table for gofmt (-w writes in place; -cpuprofile writes any path) so the Bash glob grant check can compare the residual-risk comment by itself",
       "short_title": "keep a flag table for gofmt (-w writes in place; -cpuprofile writes any path) so the Bash glob grant check can compare the residual-risk comment by itself",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "d7abf437-4dfc-40dd-b50e-f6c8a6a77560",
+          "kind": "",
+          "text": "**2026-12-01** — The gofmt entry of globFlagRisks lists -w, which formats the file in place, and -cpuprofile, which writes a CPU profile to any path. A new gofmt Bash glob grant lists both flags and both effects in the reviewer brief, and the LocalReadOnlyAllowlist comment names each flag and globFlagRisks.",
+          "created_at": "2026-12-01T01:07:35Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -41354,7 +41369,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

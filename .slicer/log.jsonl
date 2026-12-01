@@ -9046,3 +9046,6 @@
 {"when": "2026-12-01T00:33:17Z", "item": "S773", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-01T00:33:17Z", "item": "S773", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-01T00:33:17Z", "item": "S773", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T00:40:29Z", "item": "S773", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-01T01:07:35Z", "item": "S773", "action": "note", "from": "", "to": "", "note": "The gofmt entry of globFlagRisks lists -w, which formats the", "by": "Jon Robbins"}
+{"when": "2026-12-01T01:07:35Z", "item": "S773", "action": "status", "from": "started", "to": "done", "note": "The gofmt entry of globFlagRisks lists -w, which formats the file in place, and -cpuprofile, which writes a CPU profile to any path. A new gofmt Bash glob grant lists both flags and both effects in the reviewer brief, and the LocalReadOnlyAllowlist comment names each flag and globFlagRisks.", "by": "Jon Robbins"}

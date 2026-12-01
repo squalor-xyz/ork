@@ -34,6 +34,10 @@ var globFlagRisks = map[string][]globFlagRisk{
 		{Flags: []string{"-l", "--link"}, Effect: "hard-links instead of copying, so a later Edit or Write of the copy changes the worktree file"},
 		{Flags: []string{"-s", "--symbolic-link"}, Effect: "makes a symbolic link instead of a copy, so a later Edit or Write of the copy changes the worktree file"},
 	},
+	"gofmt": {
+		{Flags: []string{"-w"}, Effect: "formats the file in place"},
+		{Flags: []string{"-cpuprofile"}, Effect: "writes a CPU profile to any path"},
+	},
 }
 
 // globFlagsFor returns the dangerous flags of bin. A binary with no table entry

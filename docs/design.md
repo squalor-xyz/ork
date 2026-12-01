@@ -3392,7 +3392,10 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   `slicer relay-roles show` (adj 634), `adj show`, `adj check`, `adj lint` (adj 499), `go test`, `go vet`, `go doc` (also
   with `go -C`), `gofmt -l` and `gofmt -d` (S760: a diff, so a reviewer can
   see what `gofmt -l` lists; `gofmt -w` stays denied), with trailing argument
-  wildcards, including `adj lint --root DIR`. S358 adds an exact-file Edit/Write exception for
+  wildcards, including `adj lint --root DIR`. The trailing `*` of the `gofmt -l`
+  and `gofmt -d` entries admits a later `-w`, which formats the file in place,
+  and `-cpuprofile`, which writes a CPU profile to any path (S773).
+  S358 adds an exact-file Edit/Write exception for
   the local progress note described under Roles.
   adj 519 adds plain `slicer COMMAND --help` (the command must end in
   `--help`, so a quoted value cannot carry it), exactly `slicer ai relay` (no
@@ -3434,7 +3437,10 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   residual risk and every flag of the `cp` entry of `globFlagRisks`
   (`internal/engine/globflags.go`: `-t`, `--target-directory`, `-l`, `--link`,
   `-s`, `--symbolic-link`); a test fails when the table lists a flag the comment
-  does not name. When a branch adds a Bash glob grant (a `"Bash(BIN ...*`
+  does not name. The gofmt entry is `-w`, which formats the file in place, and
+  `-cpuprofile`, which writes a CPU profile to any path. The
+  `LocalReadOnlyAllowlist` comment names each, and a test fails when the entry
+  lists a flag the comment does not name (S773, adj 744). When a branch adds a Bash glob grant (a `"Bash(BIN ...*`
   literal) to a non-test Go file, the reviewer's brief (not the gate's) gets a
   `## Bash glob grants` section that lists that binary's table flags with their
   effects, or says there is no flag table and asks the reviewer to list the flags
