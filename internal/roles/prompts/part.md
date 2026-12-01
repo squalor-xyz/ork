@@ -41,7 +41,9 @@ the brief and this prompt disagree, the brief wins; say so in your report.
 
 1. Load, in this order: the project's `AGENTS.md`; the slice
    (`slicer show {{slice_id}}`), end to end, including **Not in this slice**; the
-   files your part lists; the rest of your brief.
+   files your part lists; the rest of your brief. The brief's Files resolution
+   names each path, its line count, and the symbol each cited range sits in.
+   Do not look those anchors up.
 2. Test-first. Write the tests your part lists, run only them, and watch each fail
    for the stated reason before you write product code. Keep the failure lines for
    your report. A test that passes before the product code exists is wrong; fix the

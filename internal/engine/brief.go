@@ -16,6 +16,7 @@ import (
 	"sync"
 	"unicode/utf8"
 
+	"github.com/squalor-xyz/ork/internal/codemap"
 	"github.com/squalor-xyz/ork/internal/roles"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
@@ -235,6 +236,18 @@ func BuildBrief(in BriefInput) (string, error) {
 	}
 	// Every role, local and cloud, gets the same helper section (S811, adj 817).
 	b.WriteString("## Helpers\n\nRun `ork api outline PATH` before reading a long file, and `ork api sym NAME` instead of searching for a definition. `ork api outline PATH --match TEXT` keeps the items whose name contains TEXT. Each command prints at most 150 lines.\n\n")
+	// The implementer, lead, part and finish briefs carry the resolved Files
+	// list (S804). A parse error still inserts the text. Other roles, including
+	// a carve brief, get no section. The command stays out of the Helpers paragraph.
+	if wantsFilesResolution(in) {
+		_, text, _ := codemap.ResolveFiles(in.Worktree, in.SliceID, filesBodyFromSlice(in.SliceJSON))
+		b.WriteString("## Files resolution\n\n")
+		b.WriteString(text)
+		if !strings.HasSuffix(text, "\n") {
+			b.WriteByte('\n')
+		}
+		b.WriteByte('\n')
+	}
 	if len(in.EnvLines) > 0 {
 		b.WriteString("## Environment\n\n")
 		for _, l := range in.EnvLines {
@@ -1512,6 +1525,35 @@ func checkCommandRunnable(command, worktree string, allow []string) bool {
 		}
 	}
 	return false
+}
+
+// wantsFilesResolution reports whether this brief carries the resolved Files
+// list: the implementer (cloud, local, lead or finish) and a part.
+func wantsFilesResolution(in BriefInput) bool {
+	if in.Carve {
+		return false
+	}
+	return in.Role == RoleImplementer || in.Role == RolePart
+}
+
+// filesBodyFromSlice reads the Files section the way sliceChecklistSections
+// does, matching the heading without regard to case.
+func filesBodyFromSlice(raw string) string {
+	var detail struct {
+		Slice struct {
+			Sections []struct{ Heading, Body string }
+		}
+	}
+	if json.Unmarshal([]byte(raw), &detail) != nil {
+		return ""
+	}
+	body := ""
+	for _, s := range detail.Slice.Sections {
+		if strings.EqualFold(s.Heading, "Files") {
+			body = s.Body
+		}
+	}
+	return body
 }
 
 func sliceChecklistSections(raw string) map[string]string {

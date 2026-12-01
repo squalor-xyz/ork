@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-830 items · — 51 · done 575 · retired 204
+830 items · — 50 · done 576 · retired 204
 
 ## v1.3
 
@@ -563,7 +563,7 @@ v1.2
 | 506 | [S801](slices/S801.md) | Allow the brief's go test -overlay -run commands in a Grok plan-mode review without an approval prompt |  | - |  | discovered from S735 | — |
 | 507 | [S802](slices/S802.md) | Session cost outside runs | S | 1 |  | Jon, 2026-12-01: skip measuring and do the optimizations directly; the usage-by-day script stays in .scratch | retired |
 | 508 | [S803](slices/S803.md) | Relay wake in one command | S | 2 |  | discovered from S802 | done |
-| 509 | [S804](slices/S804.md) | ork api files in the implementer brief | S | 2 |  | discovered from S802 | — |
+| 509 | [S804](slices/S804.md) | ork api files in the implementer brief | S | 2 |  | discovered from S802 | done |
 | 510 | [S805](slices/S805.md) | ork api spec in the spec draft brief | S | 2 |  | discovered from S802 | — |
 | 511 | [S806](slices/S806.md) | Stray-tracking stops after S717 | S | 1 |  | discovered from S802 | done |
 | 512 | [S807](slices/S807.md) | ork wait: owner pauses only | S | 1 |  | discovered from S802 | done |

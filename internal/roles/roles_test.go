@@ -1548,3 +1548,46 @@ func TestCheckContractLineRefusesV11(t *testing.T) {
 		t.Fatalf("v11: %d, %v", v, err)
 	}
 }
+
+func TestImplementerAndLeadReanchorFromTheBrief(t *testing.T) {
+	ps := prompts(t)
+	for _, name := range []string{"implementer", "lead"} {
+		p := ps[name]
+		for _, want := range []string{
+			"The brief's Files resolution lists each path, its line count, and the symbol each cited range sits in now",
+			"Use that section.",
+			"Do not look up those anchors.",
+			"set the anchor to the symbol's current range from the section",
+			"Apply the re-anchored Files and Failing tests",
+			"slicer edit",
+		} {
+			if !has(p, want) {
+				t.Errorf("%s lacks %q", name, want)
+			}
+		}
+		if strings.Contains(p, "Check each cited file:line in its own file") {
+			t.Errorf("%s still tells the role to check each cited file:line", name)
+		}
+		reanchor, testFirst := strings.Index(p, "Re-anchor"), strings.Index(p, "Test-first")
+		if reanchor < 0 || testFirst < 0 || reanchor >= testFirst {
+			t.Errorf("%s must say Re-anchor before Test-first", name)
+		}
+		for _, line := range strings.Split(p, "\n") {
+			if line == "## Files resolution" {
+				t.Errorf("%s contains a Files resolution heading", name)
+			}
+		}
+	}
+}
+
+func TestPartPromptUsesTheFilesResolution(t *testing.T) {
+	p := prompts(t)["part"]
+	for _, want := range []string{
+		"The brief's Files resolution names each path, its line count, and the symbol each cited range sits in.",
+		"Do not look those anchors up.",
+	} {
+		if !has(p, want) {
+			t.Errorf("part prompt lacks %q", want)
+		}
+	}
+}

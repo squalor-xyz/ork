@@ -3,6 +3,7 @@
 package codemap
 
 import (
+	"encoding/json"
 	"errors"
 	"go/parser"
 	"go/scanner"
@@ -395,4 +396,231 @@ func itoa(n int) string {
 		n /= 10
 	}
 	return string(d[i:])
+}
+
+// resolveGoSrc is the Go fixture the Files tests share: F's doc starts on
+// line 3 and the function ends on line 5; line 6 is between F and G.
+const resolveGoSrc = "package p\n" +
+	"\n" +
+	"// F is a function.\n" +
+	"func F() {\n" +
+	"}\n" +
+	"\n" +
+	"func G() {\n" +
+	"}\n"
+
+func resolveGoRoot(t *testing.T) string {
+	t.Helper()
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "p.go"), resolveGoSrc)
+	return root
+}
+
+func TestResolveFilesGoSymbol(t *testing.T) {
+	root := resolveGoRoot(t)
+	_, got, code := ResolveFiles(root, "S1", "- `p.go:4-5`\n")
+	const want = "S1\n" +
+		"p.go  8 lines\n" +
+		"  4-5  func  F  3-5\n"
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+}
+
+func TestResolveFilesNoSymbol(t *testing.T) {
+	root := resolveGoRoot(t)
+	_, got, code := ResolveFiles(root, "S1", "- `p.go:6`\n")
+	const want = "S1\n" +
+		"p.go  8 lines\n" +
+		"  6-6  no symbol\n"
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+}
+
+func TestResolveFilesNoAnchor(t *testing.T) {
+	root := resolveGoRoot(t)
+	_, got, code := ResolveFiles(root, "S1", "- `p.go`\n")
+	const want = "S1\n" +
+		"p.go  8 lines\n"
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+}
+
+func TestResolveFilesTightestHeading(t *testing.T) {
+	root := t.TempDir()
+	const src = "# Title\n" +
+		"\n" +
+		"## Section\n" +
+		"\n" +
+		"### Deep\n" +
+		"\n" +
+		"text\n" +
+		"\n" +
+		"## Next\n"
+	writeFile(t, filepath.Join(root, "doc.md"), src)
+	_, got, code := ResolveFiles(root, "S1", "- `doc.md:7`\n- `doc.md:3-7`\n")
+	const want = "S1\n" +
+		"doc.md  9 lines\n" +
+		"  7-7  h3  Deep  5-8\n" +
+		"  3-7  h2  Section  3-8\n"
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+}
+
+func TestResolveFilesNewMissingOutside(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "fresh.go"), "package p\n")
+	_, got, code := ResolveFiles(root, "S1", "- `fresh.go` (new)\n- `gone.go`\n- `../out.go`\n- `/etc/passwd`\n")
+	const want = "S1\n" +
+		"fresh.go  (new)\n" +
+		"gone.go  missing\n" +
+		"../out.go  outside the working directory\n" +
+		"/etc/passwd  outside the working directory\n"
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+}
+
+func TestResolveFilesNotGo(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "a.sh"), "echo\n")
+	_, got, code := ResolveFiles(root, "S1", "- `a.sh:1`\n")
+	const want = "S1\n" +
+		"a.sh  1 lines\n" +
+		"  1-1  not a Go or Markdown file\n"
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+}
+
+func TestResolveFilesBrokenGo(t *testing.T) {
+	root := t.TempDir()
+	const src = "package p\n" +
+		"\n" +
+		"func Ok() {}\n" +
+		"\n" +
+		"func Bad( {\n" +
+		"}\n"
+	path := filepath.Join(root, "bad.go")
+	writeFile(t, path, src)
+	fset := token.NewFileSet()
+	_, err := parser.ParseFile(fset, path, src, parser.ParseComments|parser.SkipObjectResolution)
+	var list scanner.ErrorList
+	if !errors.As(err, &list) || len(list) == 0 {
+		t.Fatalf("fixture did not fail to parse: %v", err)
+	}
+	_, got, code := ResolveFiles(root, "S1", "- `bad.go:3`\n")
+	if code != 1 {
+		t.Fatalf("code %d, want 1\n%s", code, got)
+	}
+	if !strings.Contains(got, "func  Ok") {
+		t.Fatalf("missing the declaration before the error:\n%s", got)
+	}
+	if !strings.Contains(got, list[0].Msg) {
+		t.Fatalf("text lacks parser error %q\n%s", list[0].Msg, got)
+	}
+	if strings.Contains(got, "func  Bad") {
+		t.Fatalf("included a declaration that starts at the error:\n%s", got)
+	}
+}
+
+func TestResolveFilesBounded(t *testing.T) {
+	root := t.TempDir()
+	var body strings.Builder
+	for i := 0; i < 200; i++ {
+		body.WriteString("- `m")
+		body.WriteString(itoa(i))
+		body.WriteString("`\n")
+	}
+	doc, got, code := ResolveFiles(root, "S1", body.String())
+	if code != 0 {
+		t.Fatalf("code %d\n%s", code, got)
+	}
+	lines := strings.Split(strings.TrimSuffix(got, "\n"), "\n")
+	if len(lines) != 150 {
+		t.Fatalf("got %d lines, want 150", len(lines))
+	}
+	if lines[0] != "S1" {
+		t.Fatalf("first line %q, want S1", lines[0])
+	}
+	if lines[1] != "m0  missing" {
+		t.Fatalf("line 2 %q, want the first path", lines[1])
+	}
+	const wantLast = "cut: 52 lines omitted"
+	if lines[len(lines)-1] != wantLast {
+		t.Fatalf("last line %q, want %q", lines[len(lines)-1], wantLast)
+	}
+	raw, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var parsed struct {
+		Cut   int `json:"cut"`
+		Files []struct {
+			Path    string `json:"path"`
+			Missing bool   `json:"missing"`
+		} `json:"files"`
+	}
+	if err := json.Unmarshal(raw, &parsed); err != nil {
+		t.Fatal(err)
+	}
+	if parsed.Cut != 52 || len(parsed.Files) != 148 {
+		t.Fatalf("cut %d, files %d", parsed.Cut, len(parsed.Files))
+	}
+	if parsed.Files[0].Path != "m0" || !parsed.Files[0].Missing {
+		t.Fatalf("first file %+v", parsed.Files[0])
+	}
+}
+
+func TestResolveFilesNoPaths(t *testing.T) {
+	root := t.TempDir()
+	for _, body := range []string{"", "no bullets here\n"} {
+		doc, got, code := ResolveFiles(root, "S1", body)
+		const want = "S1\nno paths\n"
+		if code != 0 || got != want {
+			t.Fatalf("body %q: code %d\n--- got\n%s\n--- want\n%s", body, code, got, want)
+		}
+		raw, err := json.Marshal(doc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var parsed struct {
+			ID    string `json:"id"`
+			Files []any  `json:"files"`
+			Cut   int    `json:"cut"`
+			Note  string `json:"note"`
+		}
+		if err := json.Unmarshal(raw, &parsed); err != nil {
+			t.Fatal(err)
+		}
+		if parsed.ID != "S1" || parsed.Note != "no paths" || parsed.Cut != 0 || len(parsed.Files) != 0 {
+			t.Fatalf("body %q: doc %s", body, raw)
+		}
+	}
+}
+
+func TestResolveFilesDirectory(t *testing.T) {
+	root := t.TempDir()
+	if err := os.Mkdir(filepath.Join(root, "sub"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	_, got, code := ResolveFiles(root, "S1", "- `sub`\n")
+	const want = "S1\nsub  not a file\n"
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+}
+
+func TestResolveFilesDotSlash(t *testing.T) {
+	root := resolveGoRoot(t)
+	_, got, code := ResolveFiles(root, "S1", "- `./p.go:4-5`\n")
+	const want = "S1\n" +
+		"p.go  8 lines\n" +
+		"  4-5  func  F  3-5\n"
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
 }

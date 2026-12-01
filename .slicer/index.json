@@ -42600,12 +42600,27 @@
       "id": "S804",
       "title": "Cut implementer round tokens: ork api files ID resolves the slice's Files anchors (each path, its line count, the symbol each cited range sits in now) and ork puts the result in the implementer, lead and part briefs, so the model's re-anchor step (internal/roles/prompts/implementer.md:44-45) needs no lookups; evidence: cloud implementer rounds hold 79.5% of 705M role tokens, 263 rounds at 2.13M (ork status --json, 2026-12-01)",
       "short_title": "ork api files in the implementer brief",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S811"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "abb226d2-94be-47ff-bf84-4aa96eb105f0",
+          "kind": "",
+          "text": "**2026-12-01** — ork api files resolves a slice's Files anchors into the implementer, lead, and part briefs, and the re-anchor step uses that section instead of looking the anchors up. The help line uses the imperative print.",
+          "created_at": "2026-12-01T12:52:20Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -42623,7 +42638,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

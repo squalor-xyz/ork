@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Package codemap is a *candidate* outline and symbol lookup for Go and
-// Markdown files (S811). It reads only regular files inside the root it is
-// given, and every text result is at most 150 lines.
+// Markdown files (S811), and it resolves a slice's Files anchors (S804).
+// It reads only regular files inside the root it is given, and every text
+// result is at most 150 lines.
 package codemap
 
 import (
@@ -14,7 +15,9 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 )
 
@@ -67,6 +70,275 @@ func OutlineValue(root, path, match string) (any, string, int) {
 		return nil, text, code
 	}
 	return doc, text, 0
+}
+
+// filesLine and lineAnchor are copies of filesLine in internal/engine/specdraft.go
+// and lineAnchor in internal/engine/states.go. A Files bullet is a list item
+// whose first backtick span is the path. A trailing :N or :N-M inside that
+// span is the cited range. The text after the span may hold a (new) mark.
+var (
+	filesLine  = regexp.MustCompile("^\\s*[-*+]\\s+`([^`]+)`(.*)$")
+	lineAnchor = regexp.MustCompile(`:\d+(-\d+)?$`)
+)
+
+// ResolveFiles resolves a slice Files body against root. The text is at most
+// 150 lines. The exit code is 1 when a Go file does not parse, and 0 for
+// missing, new and outside paths. The value is the same facts as JSON.
+func ResolveFiles(root, id, filesBody string) (any, string, int) {
+	groups := parseFileBullets(filesBody)
+	if len(groups) == 0 {
+		doc := filesDoc{ID: id, Files: []fileDoc{}, Note: "no paths"}
+		return doc, id + "\nno paths\n", 0
+	}
+	files := make([]fileDoc, 0, len(groups))
+	chunks := make([][]string, 0, len(groups))
+	code := 0
+	for _, g := range groups {
+		fd, lines, c := resolvePath(root, g)
+		if c != 0 {
+			code = 1
+		}
+		files = append(files, fd)
+		chunks = append(chunks, lines)
+	}
+	return capFiles(id, files, chunks, code)
+}
+
+type filesDoc struct {
+	ID    string    `json:"id"`
+	Files []fileDoc `json:"files"`
+	Cut   int       `json:"cut"`
+	Note  string    `json:"note,omitempty"`
+}
+
+type fileDoc struct {
+	Path    string      `json:"path"`
+	Lines   int         `json:"lines,omitempty"`
+	Missing bool        `json:"missing,omitempty"`
+	New     bool        `json:"new,omitempty"`
+	Outside bool        `json:"outside,omitempty"`
+	NotFile bool        `json:"not_file,omitempty"`
+	Error   string      `json:"error,omitempty"`
+	Anchors []anchorDoc `json:"anchors,omitempty"`
+}
+
+type anchorDoc struct {
+	Start       int    `json:"start"`
+	End         int    `json:"end"`
+	Kind        string `json:"kind,omitempty"`
+	Name        string `json:"name,omitempty"`
+	SymbolStart int    `json:"symbol_start,omitempty"`
+	SymbolEnd   int    `json:"symbol_end,omitempty"`
+	Note        string `json:"note,omitempty"`
+}
+
+type fileBullet struct {
+	path    string
+	isNew   bool
+	anchors [][2]int
+}
+
+func parseFileBullets(body string) []fileBullet {
+	var order []fileBullet
+	index := map[string]int{}
+	for _, line := range strings.Split(body, "\n") {
+		m := filesLine.FindStringSubmatch(line)
+		if m == nil {
+			continue
+		}
+		path, start, end, cited := splitAnchor(m[1])
+		isNew := strings.Contains(m[2], "(new)")
+		i, ok := index[path]
+		if !ok {
+			index[path] = len(order)
+			order = append(order, fileBullet{path: path})
+			i = len(order) - 1
+		}
+		if isNew {
+			order[i].isNew = true
+		}
+		if cited && !isNew {
+			order[i].anchors = append(order[i].anchors, [2]int{start, end})
+		}
+	}
+	return order
+}
+
+func splitAnchor(span string) (path string, start, end int, cited bool) {
+	path = span
+	if m := lineAnchor.FindString(span); m != "" {
+		cited = true
+		path = strings.TrimSuffix(span, m)
+		num := strings.TrimPrefix(m, ":")
+		if a, b, ok := strings.Cut(num, "-"); ok {
+			start, _ = strconv.Atoi(a)
+			end, _ = strconv.Atoi(b)
+		} else {
+			start, _ = strconv.Atoi(num)
+			end = start
+		}
+	}
+	path = strings.TrimPrefix(path, "./")
+	return path, start, end, cited
+}
+
+func pathOutside(path string) bool {
+	if filepath.IsAbs(path) {
+		return true
+	}
+	clean := filepath.Clean(path)
+	return clean == ".." || strings.HasPrefix(clean, ".."+string(filepath.Separator))
+}
+
+func resolvePath(root string, g fileBullet) (fileDoc, []string, int) {
+	if g.isNew {
+		return fileDoc{Path: g.path, New: true}, []string{g.path + "  (new)"}, 0
+	}
+	if pathOutside(g.path) {
+		return fileDoc{Path: g.path, Outside: true}, []string{g.path + "  outside the working directory"}, 0
+	}
+	abs, _, locCode, _ := locate(root, g.path)
+	if locCode == 2 {
+		return fileDoc{Path: g.path, Outside: true}, []string{g.path + "  outside the working directory"}, 0
+	}
+	if locCode != 0 {
+		return fileDoc{Path: g.path, Missing: true}, []string{g.path + "  missing"}, 0
+	}
+	info, err := os.Stat(abs)
+	if err != nil {
+		return fileDoc{Path: g.path, Missing: true}, []string{g.path + "  missing"}, 0
+	}
+	if !info.Mode().IsRegular() {
+		return fileDoc{Path: g.path, NotFile: true}, []string{g.path + "  not a file"}, 0
+	}
+	src, err := os.ReadFile(abs)
+	if err != nil {
+		msg := err.Error()
+		return fileDoc{Path: g.path, Error: msg}, []string{g.path + "  " + msg}, 1
+	}
+	n := lineCount(string(src))
+	fd := fileDoc{Path: g.path, Lines: n}
+	lines := []string{fmt.Sprintf("%s  %d lines", g.path, n)}
+	if ext(abs) != ".go" && ext(abs) != ".md" {
+		for _, a := range g.anchors {
+			lines = append(lines, fmt.Sprintf("  %d-%d  not a Go or Markdown file", a[0], a[1]))
+			fd.Anchors = append(fd.Anchors, anchorDoc{Start: a[0], End: a[1], Note: "not a Go or Markdown file"})
+		}
+		return fd, lines, 0
+	}
+	items, errText := itemsOf(abs, src)
+	for _, a := range g.anchors {
+		if it, ok := tightestItem(items, a[0], a[1]); ok {
+			lines = append(lines, fmt.Sprintf("  %d-%d  %s  %s  %d-%d", a[0], a[1], it.Kind, it.Name, it.Start, it.End))
+			fd.Anchors = append(fd.Anchors, anchorDoc{
+				Start: a[0], End: a[1], Kind: it.Kind, Name: it.Name,
+				SymbolStart: it.Start, SymbolEnd: it.End,
+			})
+			continue
+		}
+		lines = append(lines, fmt.Sprintf("  %d-%d  no symbol", a[0], a[1]))
+		fd.Anchors = append(fd.Anchors, anchorDoc{Start: a[0], End: a[1], Note: "no symbol"})
+	}
+	if errText == "" {
+		return fd, lines, 0
+	}
+	fd.Error = strings.TrimRight(errText, "\n")
+	lines = append(lines, fd.Error)
+	return fd, lines, 1
+}
+
+// tightestItem is the outline item that contains start-end with the smallest
+// span. The same span keeps the item that starts later.
+func tightestItem(items []item, start, end int) (item, bool) {
+	var best item
+	found := false
+	bestSpan := 0
+	for _, it := range items {
+		if it.Start > start || it.End < end {
+			continue
+		}
+		span := it.End - it.Start
+		if !found || span < bestSpan || (span == bestSpan && it.Start > best.Start) {
+			best = it
+			bestSpan = span
+			found = true
+		}
+	}
+	return best, found
+}
+
+func capFiles(id string, files []fileDoc, chunks [][]string, code int) (filesDoc, string, int) {
+	var body []string
+	var owners []int
+	for i, lines := range chunks {
+		for _, line := range lines {
+			body = append(body, line)
+			owners = append(owners, i)
+		}
+	}
+	shown := body
+	cut := 0
+	if len(body)+1 > maxLines {
+		keep := maxLines - 2
+		if keep < 0 {
+			keep = 0
+		}
+		if keep > len(body) {
+			keep = len(body)
+		}
+		cut = len(body) - keep
+		shown = body[:keep]
+		owners = owners[:keep]
+	}
+	kept := make([]fileDoc, 0)
+	for i := 0; i < len(shown); {
+		fi := owners[i]
+		n := 1
+		for i+n < len(shown) && owners[i+n] == fi {
+			n++
+		}
+		kept = append(kept, trimFile(files[fi], n))
+		i += n
+	}
+	if kept == nil {
+		kept = []fileDoc{}
+	}
+	var b strings.Builder
+	b.WriteString(id)
+	b.WriteByte('\n')
+	for _, line := range shown {
+		b.WriteString(line)
+		b.WriteByte('\n')
+	}
+	if cut > 0 {
+		fmt.Fprintf(&b, "cut: %d lines omitted\n", cut)
+	}
+	return filesDoc{ID: id, Files: kept, Cut: cut}, b.String(), code
+}
+
+func trimFile(fd fileDoc, shown int) fileDoc {
+	anchors := len(fd.Anchors)
+	total := 1 + anchors
+	if fd.Error != "" {
+		total++
+	}
+	if shown >= total {
+		return fd
+	}
+	keep := shown - 1
+	if keep < 0 {
+		keep = 0
+	}
+	if keep > anchors {
+		keep = anchors
+	}
+	if keep == 0 {
+		fd.Anchors = nil
+	} else {
+		fd.Anchors = fd.Anchors[:keep]
+	}
+	fd.Error = ""
+	return fd
 }
 
 // Sym returns where name is defined and an exit code. With no paths it walks

@@ -40,7 +40,9 @@ type Permission struct {
 //
 // `Bash(ork api *)` admits only `--json`, `--match`, `-h`, `--help` and the
 // positional arguments. None of those write a file, name a root or run a
-// program (S811, adj 816).
+// program (S811, adj 816). `files` runs one `slicer show ID --json --lean
+// --root` on the working directory and reads only regular files inside it.
+// It adds no flag and no allowlist entry (adj 816).
 func LocalReadOnlyAllowlist(worktree string) []string {
 	return PinGitC([]string{
 		"Read", "Grep", "Glob",
@@ -173,7 +175,9 @@ func PresetNames() []string { return []string{"go", "python"} }
 //
 // `Bash(ork api *)` admits only `--json`, `--match`, `-h`, `--help` and the
 // positional arguments. None of those write a file, name a root or run a
-// program (S811, adj 816). Each call returns its own slice.
+// program (S811, adj 816). `files` runs one `slicer show ID --json --lean
+// --root` on the working directory and reads only regular files inside it.
+// It adds no flag and no allowlist entry (adj 816). Each call returns its own slice.
 func ImplementerPreset(name, checkCommand string) ([]string, error) {
 	head := []string{
 		"Read", "Grep", "Glob", "Edit", "Write",

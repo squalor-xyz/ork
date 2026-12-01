@@ -1421,10 +1421,16 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork ai skill [--output PATH | --install] [--force]
     ork api outline PATH [--match TEXT] [--json]
     ork api sym NAME [PATH...] [--json]
+    ork api files ID [--json]
 
 *Proposed (S811):* `ork api outline` prints the outline of one Go or Markdown
 file, and `ork api sym` prints one definition or the places a name is defined.
 Each prints at most 150 lines. Neither needs the daemon.
+
+*Proposed (S804):* `ork api files ID` prints each path in the slice's Files
+section, its line count, and the symbol each cited range sits in now, with
+that symbol's current range. It prints at most 150 lines and needs no daemon.
+The implementer, lead and part briefs carry the same text.
 
 *Proposed (S233):* `ork ai instructions` prints a short guide for an agent that
 drives ork from the command line, and `ork ai skill` prints a `SKILL.md` built

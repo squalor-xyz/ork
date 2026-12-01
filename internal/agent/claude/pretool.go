@@ -380,6 +380,11 @@ func (p ApprovalPolicy) orkAPILog(command string) string {
 			return "sym " + pos[0]
 		}
 		return "sym " + pos[0] + " in " + p.showPath(pos[1])
+	case "files":
+		if len(pos) < 1 {
+			return ""
+		}
+		return "files " + pos[0]
 	default:
 		return ""
 	}

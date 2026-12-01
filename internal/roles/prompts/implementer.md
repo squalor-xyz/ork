@@ -41,8 +41,11 @@ brief and this prompt disagree, the brief wins; say so in your report.
 1. Load, in this order: the project's `AGENTS.md`; the one slice
    (`slicer show {{slice_id}}`), end to end, including **Not in this slice**; the
    files the slice names; the rest of your brief.
-2. Re-anchor the spec first. Check each cited file:line in its own file and use the
-   named symbol if the lines drifted. Apply the re-anchored Files and Failing tests
+2. Re-anchor from the brief. The brief's Files resolution lists each path, its line
+   count, and the symbol each cited range sits in now, with that symbol's current
+   range. Use that section. Do not look up those anchors. When the symbol in that
+   section is not the one the spec names, set the anchor to the symbol's current
+   range from the section. Apply the re-anchored Files and Failing tests
    to your own slice with `slicer edit {{slice_id}} --section NAME --text "Body"
    --render --strict`. List those changes under `Spec edits:` in report part 6.
 3. Start the slice with `slicer start {{slice_id}} --render --strict`, unless the

@@ -639,14 +639,15 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			// S769 adds the Timed event report paragraph.
 			// S763 adds the step that asks for a test per Implement step.
 			// S811 adds the Helpers section to every brief.
+			// S804 adds the Files resolution section and the re-anchor sentence.
 			got = strings.Replace(got, "Role: implementer. Contract: relay v13\n", "Role: implementer. Contract: relay v12\n", 1)
-			want := "170e187cd1d3114aee0388035421bc8d427947dc1b8a0fb800c3c4f819259550"
+			want := "2291f9697e0be6a9cd61a7ed07b37542fa6da17c5644f03b83929277f04023a8"
 			switch vendor {
 			case "claude":
-				want = "a83254bfc22dba25a51dfe426fa4cee36d5df39dcac8540f9964c94a7a76c4d5"
+				want = "19012c87176f5728b59e489c7f3096c496e2e3a09e471124a94958a830aea777"
 			case "grok":
 				// S305: a grok implementer's checklist names dontAsk mode.
-				want = "4f528c98926eeada8ca61fcb52f7568b593acaf2e1657252db2821ced3c763e5"
+				want = "2819bbccc99226a828f4d8e76bea872dd9b6b2cfea3342ad01f5a6e0a3cf5abe"
 			}
 			if fmt.Sprintf("%x", sha256.Sum256([]byte(got))) != want {
 				t.Fatalf("%s cloud brief changed %x", vendor, sha256.Sum256([]byte(got)))
@@ -3323,6 +3324,158 @@ func TestSpecCheckBriefNamesTheHelpers(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+const resolveGoFixture = "package p\n" +
+	"\n" +
+	"// F is a function.\n" +
+	"func F() {\n" +
+	"}\n" +
+	"\n" +
+	"func G() {\n" +
+	"}\n"
+
+func filesResolutionInput(t *testing.T) BriefInput {
+	t.Helper()
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "p.go"), []byte(resolveGoFixture), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := json.Marshal(map[string]any{
+		"id": "S1",
+		"slice": map[string]any{
+			"sections": []map[string]string{
+				{"heading": "Files", "body": "- `p.go:4-5`\n"},
+			},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	in := baseBrief()
+	in.SliceID = "S1"
+	in.Worktree = root
+	in.SliceJSON = string(raw)
+	return in
+}
+
+func TestFilesResolutionInWorkerBriefs(t *testing.T) {
+	const want = "S1\n" +
+		"p.go  8 lines\n" +
+		"  4-5  func  F  3-5\n"
+	cases := []struct {
+		name string
+		set  func(*BriefInput)
+	}{
+		{"cloud implementer", func(in *BriefInput) { in.Vendor = "claude" }},
+		{"lead", func(in *BriefInput) { in.Vendor = "claude"; in.Lead = true }},
+		{"part", func(in *BriefInput) { in.Role = RolePart; in.Vendor = "claude" }},
+		{"claude-local implementer", func(in *BriefInput) {
+			in.Vendor = "claude-local"
+			in.ProgressFile = "/state/runs/r1/tmp/progress-implementer.md"
+			in.Allow = []string{"Read", "Edit", "Write", "Bash(go test*)"}
+		}},
+		{"finish implementer", func(in *BriefInput) { in.Vendor = "claude"; in.Finish = true }},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			in := filesResolutionInput(t)
+			tc.set(&in)
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Count(got, "\n## Files resolution\n") != 1 {
+				t.Fatalf("## Files resolution count = %d", strings.Count(got, "\n## Files resolution\n"))
+			}
+			body, ok := section(got, "## Files resolution")
+			if !ok {
+				t.Fatal("no Files resolution section")
+			}
+			if strings.TrimSpace(body) != strings.TrimSpace(want) || !strings.Contains(body, "func  F") {
+				t.Fatalf("body\n%s\nwant\n%s", body, want)
+			}
+		})
+	}
+}
+
+func TestFilesResolutionAbsentFromOtherBriefs(t *testing.T) {
+	worker := filesResolutionInput(t)
+	worker.Vendor = "claude"
+	got, err := BuildBrief(worker)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := section(got, "## Files resolution"); !ok {
+		t.Fatal("implementer brief has no Files resolution section")
+	}
+	cases := []struct {
+		name  string
+		role  string
+		carve bool
+	}{
+		{"reviewer", RoleReviewer, false},
+		{"gate", RoleGate, false},
+		{"architect", RoleArchitect, false},
+		{"ui", RoleUI, false},
+		{"spec-check", RoleSpecCheck, false},
+		{"spec-draft", RoleSpecDraft, false},
+		{"carve", RoleSpecCheck, true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			in := filesResolutionInput(t)
+			in.Role = tc.role
+			in.Vendor = "claude"
+			in.ReadOnly = true
+			in.Carve = tc.carve
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, ok := section(got, "## Files resolution"); ok {
+				t.Fatal("Files resolution section is present")
+			}
+			if strings.Contains(got, "func  F") {
+				t.Fatal("brief contains the resolved symbol")
+			}
+		})
+	}
+}
+
+func TestFilesResolutionKeepsParseError(t *testing.T) {
+	root := t.TempDir()
+	const src = "package p\n\nfunc Ok() {}\n\nfunc Bad( {\n}\n"
+	if err := os.WriteFile(filepath.Join(root, "bad.go"), []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := json.Marshal(map[string]any{
+		"id": "S1",
+		"slice": map[string]any{
+			"sections": []map[string]string{
+				{"heading": "Files", "body": "- `bad.go:3`\n"},
+			},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	in := baseBrief()
+	in.SliceID = "S1"
+	in.Worktree = root
+	in.SliceJSON = string(raw)
+	in.Vendor = "claude"
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, ok := section(got, "## Files resolution")
+	if !ok {
+		t.Fatal("no Files resolution section")
+	}
+	if !strings.Contains(body, "func  Ok") || strings.Contains(body, "func  Bad") {
+		t.Fatalf("body\n%s", body)
 	}
 }
 

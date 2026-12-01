@@ -2945,6 +2945,12 @@ The reviewer is not told to run the suite.
   prints at most 150 lines. Every role brief names both commands. An allowed
   call is one read-log line, `outline PATH`, `sym NAME` or `sym NAME in PATH`.
 
+  *Proposed (S804):* `ork api files ID` resolves the slice's Files anchors
+  against the working directory: each path, its line count, and the symbol
+  each cited range sits in now. It prints at most 150 lines and needs no
+  daemon. The implementer, lead and part briefs carry a `## Files resolution`
+  section with the same text. An allowed call is one read-log line, `files ID`.
+
   *Proposed (S363):* the claude-local implementer gets a shorter Work variant
   of the shared role prompt. Its resolved tool rules come immediately after the
   role line. Before any reads, it writes the progress note with done, next and
