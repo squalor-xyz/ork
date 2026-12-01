@@ -9014,3 +9014,8 @@
 {"when": "2026-11-30T23:30:46Z", "item": "S787", "action": "add", "from": "", "to": "open", "note": "allow read-only `git -C WORKTREE grep -h` for reviewers when the slice is about git grep flags, or put the usage text in the brief"}
 {"when": "2026-11-30T23:30:46Z", "item": "S787", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T23:39:49Z", "item": "S716", "action": "note", "from": "", "to": "", "note": "2026-11-30 18:39 Eastern: S769 paused on conflicts in intern", "by": "Jon Robbins"}
+{"when": "2026-11-30T23:48:36Z", "item": "S784", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-30T23:57:13Z", "item": "S784", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T23:57:19Z", "item": "S784", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-01T00:21:51Z", "item": "S784", "action": "note", "from": "", "to": "", "note": "A landing that waits for the project's landing slot while th", "by": "Jon Robbins"}
+{"when": "2026-12-01T00:21:51Z", "item": "S784", "action": "status", "from": "started", "to": "done", "note": "A landing that waits for the project's landing slot while the daemon build holds it now shows `landing waits for daemon build` on line 2 of its Running row and as its pane reason; the text appears only while the build holds the slot and is gone when the build ends.", "by": "Jon Robbins"}

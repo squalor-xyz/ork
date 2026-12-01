@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-787 items · — 26 · done 558 · retired 203
+787 items · — 25 · done 559 · retired 203
 
 ## v1.3
 
@@ -543,7 +543,7 @@ v1.2
 | 486 | [S781](slices/S781.md) | when the advisory "Proposed text cites a decided record" check fires on added lines, show it to the implementer before handoff, not only to the reviewer |  | - |  | discovered from S754 | — |
 | 487 | [S782](slices/S782.md) | Name --textconv in ImplementerPreset's git grep residual-risk comment |  | 1 |  | discovered from S779 | — |
 | 488 | [S783](slices/S783.md) | when a slice must confirm a binary's flags, put the binary's help text (for example git grep -h) in the brief, so the implementer and reviewer can confirm them |  | - |  | discovered from S779 | — |
-| 489 | [S784](slices/S784.md) | Show why a landing is waiting while the daemon builds |  | 2 |  | discovered from S777 | — |
+| 489 | [S784](slices/S784.md) | Show why a landing is waiting while the daemon builds |  | 2 |  | discovered from S777 | done |
 | 490 | [S785](slices/S785.md) | Add a render fixture for the rebuild status line |  | 1 |  | discovered from S777 | — |
 | 491 | S786 | spec check: do not hold a Check line whose -renders path the render test creates | S | 1 |  |  | — |
 | 492 | [S787](slices/S787.md) | allow read-only `git -C WORKTREE grep -h` for reviewers when the slice is about git grep flags, or put the usage text in the brief |  | - |  | discovered from S782 | — |

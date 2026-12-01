@@ -1154,7 +1154,9 @@ and removed rows) and
 `waves-spec-check` (S674, *proposed*; the Waves screen with three ticked items
 showing ready, no-spec and Check-finding notes) and
 `pane-landing-conflict` (S685, *proposed*; a run pane paused on a landing
-conflict, with the wrapped reason) are
+conflict, with the wrapped reason) and
+`running-landing-wait` (S784, *proposed*; a Running landing row whose line 2
+says it waits for the daemon's build) are
 not defaults and are written only when named. Add `-render-size WxH[,WxH...]` to write one more `NAME-WxH.txt`
 for each size. Add `-render-print` (and `-v`, so go test shows it) to print each
 file's text to stdout under a `## NAME-SIZE` header, with or without

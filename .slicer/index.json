@@ -41759,10 +41759,25 @@
       "id": "S784",
       "title": "Show why a landing is waiting while the daemon builds",
       "short_title": "Show why a landing is waiting while the daemon builds",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ecda46c8-5c62-4660-ac2d-66b3abd96b31",
+          "kind": "",
+          "text": "**2026-12-01** — A landing that waits for the project's landing slot while the daemon build holds it now shows `landing waits for daemon build` on line 2 of its Running row and as its pane reason; the text appears only while the build holds the slot and is gone when the build ends.",
+          "created_at": "2026-12-01T00:21:51Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -41780,7 +41795,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

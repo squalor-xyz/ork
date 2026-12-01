@@ -1092,6 +1092,92 @@ func TestLandingsOfOneProjectGoOneAtATime(t *testing.T) {
 	}
 }
 
+// A landing that waits for the project's slot reports the wait while it waits
+// (S784); a landing that finds the slot free never does.
+func TestLandingWaitingForTheSlotIsReported(t *testing.T) {
+	one := newLandEnv(t)
+	one.moveBase("base.txt", "from main\n")
+	two := one.secondRun()
+
+	// The slot is free: the landing runs its re-check and reports no wait.
+	reported, checks := false, 0
+	one.beforeCheck = func() {
+		checks++
+		if one.e.WaitsForLanding() {
+			reported = true
+		}
+	}
+	one.approve()
+	requireState(t, one.e, runrec.StateCommitted)
+	if checks == 0 {
+		t.Fatal("the landing ran no re-check, so the free slot was not observed")
+	}
+	if reported || one.e.WaitsForLanding() {
+		t.Errorf("a landing that found the slot free reported a wait (during %v, after %v)", reported, one.e.WaitsForLanding())
+	}
+
+	// The slot is taken: the landing waits and reports it, still in state land.
+	holder, err := one.deps.Landings.Acquire(context.Background(), one.P)
+	if err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan error, 1)
+	go func() { done <- two.e.Approve(context.Background()) }()
+	deadline := time.Now().Add(30 * time.Second)
+	for !two.e.WaitsForLanding() {
+		if time.Now().After(deadline) {
+			t.Fatal("the landing never reported that it waits for the slot")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	if rec := two.e.Snapshot(); rec.State != runrec.StateLand || len(two.seen) != 0 {
+		t.Errorf("the waiting landing is %q with %d checks", rec.State, len(two.seen))
+	}
+	if one.e.WaitsForLanding() {
+		t.Error("the engine of the first landing reports the wait of the second")
+	}
+	holder()
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, two.e, runrec.StateCommitted)
+	if two.e.WaitsForLanding() {
+		t.Error("the landing still reports a wait after it landed")
+	}
+}
+
+// AcquireWait calls back once, only when the slot is busy, and says so (S784).
+func TestLandingsAcquireWaitCallsBackOnlyWhenBusy(t *testing.T) {
+	var l Landings
+	calls := 0
+	release, waited, err := l.AcquireWait(context.Background(), "p", func() { calls++ })
+	if err != nil || waited || calls != 0 {
+		t.Fatalf("a free slot: waited %v, %d calls, err %v", waited, calls, err)
+	}
+	type result struct {
+		waited bool
+		err    error
+	}
+	done := make(chan result, 1)
+	called := make(chan struct{})
+	go func() {
+		rel, waited, err := l.AcquireWait(context.Background(), "p", func() { calls++; close(called) })
+		if rel != nil {
+			rel()
+		}
+		done <- result{waited, err}
+	}()
+	select {
+	case <-called:
+	case <-time.After(30 * time.Second):
+		t.Fatal("a busy slot never called back")
+	}
+	release()
+	if r := <-done; !r.waited || r.err != nil || calls != 1 {
+		t.Fatalf("a busy slot: waited %v, %d calls, err %v", r.waited, calls, r.err)
+	}
+}
+
 // A landing leaves the time it landed in the run record, apart from the
 // outcome of its cleanup.
 func TestLandRecordsWhenTheRunLanded(t *testing.T) {
@@ -1154,6 +1240,9 @@ func TestLandingWaitingForTheLockGivesUpOnCancel(t *testing.T) {
 	}
 	if n := one.deps.Landings.waiters(one.P); n != 0 {
 		t.Errorf("%d landings still wait after the cancel", n)
+	}
+	if two.e.WaitsForLanding() {
+		t.Error("the cancelled landing still reports a wait (S784)")
 	}
 	if rec := two.e.Snapshot(); rec.State != runrec.StateLand || len(two.seen) != 0 {
 		t.Errorf("the cancelled landing is %q with %d checks", rec.State, len(two.seen))
