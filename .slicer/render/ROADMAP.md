@@ -474,7 +474,7 @@ v1.2
 | 417 | [S712](slices/S712.md) | allow cp from the worktree into the role temp dir so the brief's revert-probe recipe works |  | - |  | duplicate of S714; merged (Jon's standing delegation of 2026-11-29 (session 8d711f67)) · discovered from S700 | retired |
 | 418 | [S713](slices/S713.md) | Help does not say that `--merge-main` takes no TEXT at a rounds pause |  | 1 |  | discovered from S695 | done |
 | 419 | [S714](slices/S714.md) | allow cp from the worktree into the role temp dir, as the brief already says it may (S711/S712) |  | - |  | discovered from S697 | done |
-| 420 | [S715](slices/S715.md) | in Base overlays, mark a test that reads its own source with os.ReadFile as unaffected by overlays, instead of saying the package passes in full with the file reverted |  | - |  | discovered from S699 | — |
+| 420 | [S715](slices/S715.md) | in Base overlays, mark a test that reads its own source with os.ReadFile as unaffected by overlays, instead of saying the package passes in full with the file reverted | S | - |  | discovered from S699 | — |
 | 421 | [S716](slices/S716.md) | Avoid recurring merge conflicts when parallel slices add fixtures or doc list entries to the same file | S | - |  |  | — |
 | 422 | [S717](slices/S717.md) | Before landing, commit or regenerate stray tracking render files on main instead of stopping the landing | S | - |  |  | done |
 | 423 | [S718](slices/S718.md) | Spec draft: write Check sections in the runnable shape the slice checks need | S | - |  |  | done |
