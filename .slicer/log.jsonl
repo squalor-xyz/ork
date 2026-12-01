@@ -9331,3 +9331,12 @@
 {"when": "2026-12-01T13:00:01Z", "item": "S833", "action": "add", "from": "", "to": "open", "note": "Say in the Grok plan-mode review whether the brief's go test -overlay revert commands are allowed or denied, so the reviewer can run them or skip them on purpose."}
 {"when": "2026-12-01T13:00:02Z", "item": "S833", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-01T13:00:02Z", "item": "S833", "action": "note", "from": "", "to": "", "note": "possible duplicate of S824, S827", "by": "Jon Robbins"}
+{"when": "2026-12-01T13:17:38Z", "item": "S834", "action": "add", "from": "", "to": "open", "note": "ork api spec prints a dangling \"Not in this slice\" label after an empty Git heading for real slices"}
+{"when": "2026-12-01T13:17:38Z", "item": "S834", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T13:17:39Z", "item": "S834", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-01T13:17:39Z", "item": "S835", "action": "add", "from": "", "to": "open", "note": "Give ork api spec its own intro"}
+{"when": "2026-12-01T13:17:40Z", "item": "S835", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T13:17:40Z", "item": "S835", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-01T13:17:41Z", "item": "S836", "action": "add", "from": "", "to": "open", "note": "Skip empty section bodies in ork api spec text"}
+{"when": "2026-12-01T13:17:41Z", "item": "S836", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T13:17:41Z", "item": "S836", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}

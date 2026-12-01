@@ -1,0 +1,39 @@
+{
+  "id": "S835",
+  "title": "Give ork api spec its own intro",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the gate in round 1 of ork run ork-20261201-114126-f8f0c2c4 for S805 (discovered from S805):\n\nGive ork api spec its own intro\n`SpecText` prints the brief section, so the command says the section text is in the Slice JSON above and that the check is advisory (`internal/engine/citeddecisions.go:206-211`, `testdata/golden/cli-api-spec.txt:212` and `:218`). This slice requires that text.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
