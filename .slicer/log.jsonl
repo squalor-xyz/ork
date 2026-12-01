@@ -9053,3 +9053,5 @@
 {"when": "2026-12-01T00:33:17Z", "item": "S773", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-01T00:39:50Z", "item": "S786", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-01T00:40:20Z", "item": "S716", "action": "note", "from": "", "to": "", "note": "2026-12-01 00:21 UTC (19:21 Eastern 2026-11-30): S784 paused", "by": "Jon Robbins"}
+{"when": "2026-12-01T01:05:03Z", "item": "S793", "action": "add", "from": "", "to": "open", "note": "In a Grok plan-mode review, allow the Base overlays go test -overlay -run commands without an approval prompt so the reviewer can confirm a new test fails with the product file reverted."}
+{"when": "2026-12-01T01:05:03Z", "item": "S793", "action": "promote", "from": "", "to": "", "note": ""}

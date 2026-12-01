@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 793,
+  "next_id": 794,
   "preamble": "",
   "passes": [
     {
@@ -42101,6 +42101,34 @@
         "parent": "",
         "cites": [],
         "key": "ork-20261130-234519-5d259156-later-2",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S793",
+      "title": "In a Grok plan-mode review, allow the Base overlays go test -overlay -run commands without an approval prompt so the reviewer can confirm a new test fails with the product file reverted.",
+      "short_title": "In a Grok plan-mode review, allow the Base overlays go test -overlay -run commands without an approval prompt so the reviewer can confirm a new test fails with the product file reverted.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S786",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-bc21d7e6",
         "pass": "v1.2",
         "group": "",
         "reason": "",
