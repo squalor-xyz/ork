@@ -9284,3 +9284,8 @@
 {"when": "2026-12-01T10:00:06Z", "item": "S810", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-01T10:00:06Z", "item": "S810", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-01T10:07:11Z", "item": "S810", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-01T10:35:22Z", "item": "S826", "action": "add", "from": "", "to": "open", "note": "ork api sym should accept --root or the brief should say the flag is outline-only"}
+{"when": "2026-12-01T10:35:22Z", "item": "S826", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T10:37:22Z", "item": "S827", "action": "add", "from": "", "to": "open", "note": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so the revert check can run."}
+{"when": "2026-12-01T10:37:22Z", "item": "S827", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T10:37:22Z", "item": "S827", "action": "note", "from": "", "to": "", "note": "possible duplicate of S815, S817, S821, S824, S801", "by": "Jon Robbins"}
