@@ -170,7 +170,7 @@ func TestApprovalImplementerReadCapIsSmaller(t *testing.T) {
 		name, role, want, reason string
 		lines                    int
 	}{
-		{"implementer", "implementer", "deny", "this file has 151 lines; Grep for the symbol and Read 150 lines around it", 151},
+		{"implementer", "implementer", "deny", "this file has 151 lines; run ork api outline PATH for the line ranges, then Read at most 150 lines", 151},
 		{"reviewer", "reviewer", "allow", "role allowlist", 151},
 		{"reviewer over 500", "reviewer", "deny", "this file has 501 lines; Grep first, then Read with offset and limit (at most 500 lines)", 501},
 	} {

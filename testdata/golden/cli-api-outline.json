@@ -1,0 +1,19 @@
+{
+  "path": "sample.go",
+  "lines": 6,
+  "items": [
+    {
+      "kind": "type",
+      "name": "Widget",
+      "start": 3,
+      "end": 4
+    },
+    {
+      "kind": "method",
+      "name": "(*Widget) Draw",
+      "start": 6,
+      "end": 6
+    }
+  ],
+  "cut": 0
+}

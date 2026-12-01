@@ -9239,6 +9239,10 @@
 {"when": "2026-12-01T07:02:02Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-01T07:02:02Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-01T07:02:02Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T07:18:47Z", "item": "S811", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-01T07:39:41Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-01T08:23:33Z", "item": "S811", "action": "note", "from": "", "to": "", "note": "ork api usage errors name the problem, print the group usage", "by": "Jon Robbins"}
+{"when": "2026-12-01T08:23:34Z", "item": "S811", "action": "status", "from": "started", "to": "done", "note": "ork api usage errors name the problem, print the group usage after that line, and under --json print the same usage error object as every other command.", "by": "Jon Robbins"}
 {"when": "2026-12-01T07:07:21Z", "item": "S819", "action": "add", "from": "", "to": "open", "note": "when a spec check runs under plan mode, take the report as the final message and do not require a plan file"}
 {"when": "2026-12-01T07:07:22Z", "item": "S819", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-01T07:07:30Z", "item": "S820", "action": "add", "from": "", "to": "open", "note": "Drop the doubled `git push:` prefix on a push error."}
@@ -9265,3 +9269,5 @@
 {"when": "2026-12-01T08:29:22Z", "item": "S807", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-01T09:10:26Z", "item": "S807", "action": "note", "from": "", "to": "", "note": "ork wait --until paused no longer ends on a run whose resume", "by": "Jon Robbins"}
 {"when": "2026-12-01T09:10:26Z", "item": "S807", "action": "status", "from": "started", "to": "done", "note": "ork wait --until paused no longer ends on a run whose resume only waits for a slot (ResumeWaiting) or the daemon (engine.HoldReason, engine.LandBuildReason); one status call per read round sets both hints; the guide bullet no longer repeats itself.", "by": "Jon Robbins"}
+{"when": "2026-12-01T09:00:37Z", "item": "S825", "action": "add", "from": "", "to": "open", "note": "When the CLI render command names its own files, drop the brief's instruction to write VIEW-80x24.txt, or say which of the two rules applies"}
+{"when": "2026-12-01T09:00:37Z", "item": "S825", "action": "promote", "from": "", "to": "", "note": ""}

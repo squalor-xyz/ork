@@ -278,7 +278,7 @@ func TestLocalDispatcherUsesLaunchersAndRowFlags(t *testing.T) {
 
 // localReadOnlyTemplate is the read-only list with its git -C and go -C entries as a
 // template, `*` in place of the worktree (S586, adj 577).
-const localReadOnlyTemplate = "Read,Grep,Glob,Bash(slicer * --help),Bash(slicer ai relay),Bash(ls*),Bash(git ls-files*),Bash(git -C * ls-files*),Bash(git diff*),Bash(git log*),Bash(git status*),Bash(git show*),Bash(git -C * diff*),Bash(git -C * log*),Bash(git -C * status*),Bash(git -C * show*),Bash(git merge-base*),Bash(git -C * merge-base*),Bash(slicer show*),Bash(slicer goals*),Bash(slicer list*),Bash(slicer deps*),Bash(slicer find*),Bash(slicer check*),Bash(slicer relay-roles show*),Bash(adj show*),Bash(adj check*),Bash(adj lint*),Bash(go test*),Bash(go vet*),Bash(go -C * test*),Bash(go -C * vet*),Bash(go doc*),Bash(go -C * doc*),Bash(gofmt -l*),Bash(gofmt -d*)"
+const localReadOnlyTemplate = "Read,Grep,Glob,Bash(slicer * --help),Bash(slicer ai relay),Bash(ls*),Bash(git ls-files*),Bash(git -C * ls-files*),Bash(git diff*),Bash(git log*),Bash(git status*),Bash(git show*),Bash(git -C * diff*),Bash(git -C * log*),Bash(git -C * status*),Bash(git -C * show*),Bash(git merge-base*),Bash(git -C * merge-base*),Bash(slicer show*),Bash(slicer goals*),Bash(slicer list*),Bash(slicer deps*),Bash(slicer find*),Bash(slicer check*),Bash(slicer relay-roles show*),Bash(adj show*),Bash(adj check*),Bash(adj lint*),Bash(go test*),Bash(go vet*),Bash(go -C * test*),Bash(go -C * vet*),Bash(go doc*),Bash(go -C * doc*),Bash(gofmt -l*),Bash(gofmt -d*),Bash(ork api *)"
 
 // localReadOnlyToolsFor is the list a request with this worktree gets: each
 // git -C and go -C entry names the worktree. An empty worktree cannot be pinned,

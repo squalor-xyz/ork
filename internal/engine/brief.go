@@ -233,6 +233,8 @@ func BuildBrief(in BriefInput) (string, error) {
 			b.WriteString("## Local role\n\nRead files in targeted ranges (offset and limit), or grep first. Never read a whole file over about 500 lines. Keep reasoning brief.\n\n")
 		}
 	}
+	// Every role, local and cloud, gets the same helper section (S811, adj 817).
+	b.WriteString("## Helpers\n\nRun `ork api outline PATH` before reading a long file, and `ork api sym NAME` instead of searching for a definition. `ork api outline PATH --match TEXT` keeps the items whose name contains TEXT. Each command prints at most 150 lines.\n\n")
 	if len(in.EnvLines) > 0 {
 		b.WriteString("## Environment\n\n")
 		for _, l := range in.EnvLines {

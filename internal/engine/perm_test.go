@@ -218,6 +218,7 @@ func TestDefaultImplementerAllowlistIsExactlyTheDecidedOne(t *testing.T) {
 		"Bash(git -C * grep*)",
 		"Bash(adj check*)", "Bash(adj lint*)", "Bash(adj show*)", "Bash(adj inbox*)",
 		"Bash(ork show*)",
+		"Bash(ork api *)",
 		"Bash(go test ./...*)",
 	}
 	if got := DefaultImplementerAllowlist("go test ./..."); !reflect.DeepEqual(got, want) {
@@ -338,6 +339,7 @@ func TestImplementerPresetPython(t *testing.T) {
 		"Bash(git -C * grep*)",
 		"Bash(adj check*)", "Bash(adj lint*)", "Bash(adj show*)", "Bash(adj inbox*)",
 		"Bash(ork show*)",
+		"Bash(ork api *)",
 		"Bash(python3 -m unittest*)", "Bash(python3 -m unittest discover -s tests -t tests*)",
 	}
 	got, err := ImplementerPreset("python", check)
@@ -366,8 +368,15 @@ func TestImplementerPresetsAllowOrkShow(t *testing.T) {
 			if !slices.Contains(list, "Bash(ork show*)") {
 				t.Error("preset missing Bash(ork show*)")
 			}
+			if !slices.Contains(list, "Bash(ork api *)") {
+				t.Error("preset missing Bash(ork api *)")
+			}
+			show := slices.Index(list, "Bash(ork show*)")
+			if slices.Index(list, "Bash(ork api *)") != show+1 {
+				t.Errorf("Bash(ork api *) is not immediately after Bash(ork show*)")
+			}
 			for _, entry := range list {
-				if strings.HasPrefix(entry, "Bash(ork") && entry != "Bash(ork show*)" {
+				if strings.HasPrefix(entry, "Bash(ork") && entry != "Bash(ork show*)" && entry != "Bash(ork api *)" {
 					t.Errorf("unexpected ork permission: %s", entry)
 				}
 			}
@@ -449,6 +458,53 @@ func TestReadOnlyAllowlistRefusesGitWritesEndingInASubcommand(t *testing.T) {
 				})
 			}
 		}
+	}
+}
+
+func TestReadOnlyAllowlistIncludesOrkAPI(t *testing.T) {
+	if !slices.Contains(LocalReadOnlyAllowlist("/w"), "Bash(ork api *)") {
+		t.Fatal("LocalReadOnlyAllowlist lacks Bash(ork api *)")
+	}
+}
+
+func TestEveryRoleAllowlistHoldsOrkAPI(t *testing.T) {
+	for _, preset := range []string{"go", "python"} {
+		list, err := ImplementerPreset(preset, "")
+		if err != nil || !slices.Contains(list, "Bash(ork api *)") {
+			t.Fatalf("%s preset: %v, %v", preset, list, err)
+		}
+	}
+	if !slices.Contains(LocalReadOnlyAllowlist("/w"), "Bash(ork api *)") {
+		t.Fatal("LocalReadOnlyAllowlist lacks Bash(ork api *)")
+	}
+	if !slices.Contains(CloudUIAllowlist("/w"), "Bash(ork api *)") {
+		t.Fatal("CloudUIAllowlist lacks Bash(ork api *)")
+	}
+	for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleUI, RoleSpecCheck, RoleSpecDraft} {
+		got, err := ResolvePermission(registry.Project{}, role)
+		if err != nil || !got.ReadOnly || len(got.Allow) != 0 {
+			t.Fatalf("%s: %+v, %v", role, got, err)
+		}
+	}
+}
+
+func TestOrkAPIGrantMatchesNoOtherOrkCommand(t *testing.T) {
+	list, err := ImplementerPreset("go", "")
+	if err != nil || !slices.Contains(list, "Bash(ork api *)") {
+		t.Fatalf("preset lacks the grant: %v", err)
+	}
+	const entry = "Bash(ork api *)"
+	if !allowlistMatches(entry, "ork api outline a.go") {
+		t.Error("grant does not match ork api outline a.go")
+	}
+	if !allowlistMatches(entry, "ork api sym ReadLogEntry --json") {
+		t.Error("grant does not match ork api sym ReadLogEntry --json")
+	}
+	if allowlistMatches(entry, "ork approve X") {
+		t.Error("grant matches ork approve X")
+	}
+	if allowlistMatches(entry, "ork apix") {
+		t.Error("grant matches ork apix")
 	}
 }
 

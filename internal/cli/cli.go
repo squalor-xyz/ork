@@ -359,6 +359,13 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               .claude, .agents and .grok skills/ork/SKILL.md
                               under the current directory; a file with other
                               text is kept unless --force; needs no daemon
+  ork api outline PATH [--match TEXT] [--json]
+                              print a Go or Markdown outline; at most
+                              150 lines; needs no daemon
+  ork api sym NAME [PATH...] [--json]
+                              print one definition, or the places a name
+                              is defined; at most 150 lines; needs no
+                              daemon
 
 RUN is the ork- id that starts a run's row in ork status. The run- id of a
 relay row is slicer's, and the commands refuse it.
@@ -509,6 +516,8 @@ func (a *App) Run(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		return a.adj(ctx, o, rest)
 	case "ai":
 		return a.ai(ctx, o, rest)
+	case "api":
+		return a.api(ctx, o, rest)
 	case "tracking":
 		return a.tracking(ctx, o, rest)
 	case "new":

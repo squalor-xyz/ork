@@ -265,14 +265,14 @@ func (p ApprovalPolicy) readCap() int {
 
 func (p ApprovalPolicy) readLimitDenial() string {
 	if p.Role == "implementer" {
-		return fmt.Sprintf("Read limit must be 1 to %d; Grep for the symbol and Read %d lines around it", implementerReadCap, implementerReadCap)
+		return fmt.Sprintf("Read limit must be 1 to %d; run ork api outline PATH for the line ranges, then Read at most %d lines", implementerReadCap, implementerReadCap)
 	}
 	return fmt.Sprintf("Read limit must be 1 to %d; Grep first, then Read with offset and limit (at most %d lines)", readOnlyReadCap, readOnlyReadCap)
 }
 
 func (p ApprovalPolicy) unboundedReadDenial(n int) string {
 	if p.Role == "implementer" {
-		return fmt.Sprintf("this file has %d lines; Grep for the symbol and Read %d lines around it", n, implementerReadCap)
+		return fmt.Sprintf("this file has %d lines; run ork api outline PATH for the line ranges, then Read at most %d lines", n, implementerReadCap)
 	}
 	return fmt.Sprintf("this file has %d lines; Grep first, then Read with offset and limit (at most %d lines)", n, readOnlyReadCap)
 }
@@ -282,6 +282,15 @@ func (p ApprovalPolicy) unboundedReadDenial(n int) string {
 // Grep, with a path inside the worktree shown relative to it. A call of another
 // tool, or one whose input cannot be read, gives "". Call it for an allowed call.
 func (p ApprovalPolicy) ReadLogEntry(call ToolCall) string {
+	if call.ToolName == "Bash" {
+		var cmd struct {
+			Command string `json:"command"`
+		}
+		if json.Unmarshal(call.ToolInput, &cmd) != nil {
+			return ""
+		}
+		return p.orkAPILog(cmd.Command)
+	}
 	var in struct {
 		FilePath string `json:"file_path"`
 		Path     string `json:"path"`
@@ -334,6 +343,61 @@ func (p ApprovalPolicy) ReadLogEntry(call ToolCall) string {
 		return path
 	}
 	return fmt.Sprintf("%s:%d-%d", path, start, max(n, start))
+}
+
+// orkAPILog is the read-log line of an allowed `ork api` command (S811).
+// Flags are left out. A path inside the worktree is relative.
+func (p ApprovalPolicy) orkAPILog(command string) string {
+	fields := strings.Fields(command)
+	if len(fields) < 3 || fields[0] != "ork" || fields[1] != "api" {
+		return ""
+	}
+	var pos []string
+	for i := 3; i < len(fields); i++ {
+		arg := fields[i]
+		switch {
+		case arg == "--":
+			pos = append(pos, fields[i+1:]...)
+			i = len(fields)
+		case arg == "--match":
+			i++
+		case strings.HasPrefix(arg, "-"):
+		default:
+			pos = append(pos, arg)
+		}
+	}
+	switch fields[2] {
+	case "outline":
+		if len(pos) < 1 {
+			return ""
+		}
+		return "outline " + p.showPath(pos[0])
+	case "sym":
+		if len(pos) < 1 {
+			return ""
+		}
+		if len(pos) == 1 {
+			return "sym " + pos[0]
+		}
+		return "sym " + pos[0] + " in " + p.showPath(pos[1])
+	default:
+		return ""
+	}
+}
+
+// showPath prints a path inside the worktree relative to it.
+func (p ApprovalPolicy) showPath(path string) string {
+	if path == "" {
+		return "."
+	}
+	abs := path
+	if !filepath.IsAbs(abs) {
+		abs = filepath.Join(p.Worktree, abs)
+	}
+	if rel, err := filepath.Rel(p.Worktree, filepath.Clean(abs)); err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return rel
+	}
+	return filepath.Clean(abs)
 }
 
 // progressPath decodes the runner's exact, escaped Edit grant (also for Write).

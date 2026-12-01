@@ -1,0 +1,3 @@
+sample.go  6 lines
+3-4  type  Widget
+6-6  method  (*Widget) Draw
