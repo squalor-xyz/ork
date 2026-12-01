@@ -570,7 +570,7 @@ v1.2
 | 513 | S808 | Spec draft pipeline in ork | S | 2 |  | discovered from S802 | — |
 | 514 | S809 | File later findings by setting | S | 1 |  | discovered from S802 | — |
 | 515 | S810 | Cheaper gate row | S | - |  | discovered from S802 | — |
-| 516 | S811 | Local role helper commands | M | - |  |  | — |
+| 516 | [S811](slices/S811.md) | Local role helper commands | M | 2 |  |  | — |
 
 ---
 
