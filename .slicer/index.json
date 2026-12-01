@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 825,
+  "next_id": 826,
   "preamble": "",
   "passes": [
     {
@@ -43258,6 +43258,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-22ac1769",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S825",
+      "title": "When the CLI render command names its own files, drop the brief's instruction to write VIEW-80x24.txt, or say which of the two rules applies",
+      "short_title": "When the CLI render command names its own files, drop the brief's instruction to write VIEW-80x24.txt, or say which of the two rules applies",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S807",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-79209931",
         "pass": "v1.2",
         "group": "",
         "reason": "",
