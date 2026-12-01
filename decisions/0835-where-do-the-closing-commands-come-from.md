@@ -2,7 +2,7 @@
 {
   "id": 835,
   "title": "Where do the closing commands come from?",
-  "status": "decided",
+  "status": "superseded",
   "key": "draft.check-closing-commands",
   "asked_by": "Jon",
   "decided_by": "Jon Robbins",
@@ -30,6 +30,7 @@
   },
   "decision": "new-registry-field",
   "rationale": "Jon, session 8d711f67, 2026-12-01, AskUserQuestion 'Take recommendations (Recommended)' for S808's design questions; chose the recommendation.",
+  "superseded_by": 840,
   "refs": [
     "S808"
   ],
@@ -41,6 +42,11 @@
     {
       "date": "2026-12-01",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-01",
+      "event": "supersede",
+      "note": "by 840"
     }
   ]
 }
