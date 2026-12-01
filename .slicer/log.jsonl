@@ -9414,3 +9414,5 @@
 {"when": "2026-12-01T17:50:53Z", "item": "S847", "action": "add", "from": "", "to": "open", "note": "Separate the slices in `ork spec draft --apply --check` output, and add render fixtures for the multi-id, held and question views"}
 {"when": "2026-12-01T17:50:53Z", "item": "S847", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-01T17:50:54Z", "item": "S847", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-01T17:57:16Z", "item": "S813", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T17:57:16Z", "item": "S841", "action": "promote", "from": "", "to": "", "note": ""}

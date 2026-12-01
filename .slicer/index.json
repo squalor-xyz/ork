@@ -43037,7 +43037,7 @@
       "title": "ork api refs NAME: where a Go identifier is used, as path:line with the enclosing function, bounded to 150 lines; evidence: a usage search by git grep was denied in cloud run S192 before S779 (ork status --json denials); every role type",
       "short_title": "ork api refs",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S811"
       ],
@@ -43930,7 +43930,7 @@
       "title": "Cap thinking tokens for claude-local and end a round early when a restart shows an unchanged diff stat (local qwen made 0 edits in 6 attempts)",
       "short_title": "Cap thinking tokens for claude-local and end a round early when a restart shows an unchanged diff stat (local qwen made 0 edits in 6 attempts)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
