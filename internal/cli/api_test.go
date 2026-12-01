@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -613,5 +614,492 @@ func TestAPISpecNeedsNoDaemon(t *testing.T) {
 	code, stdout, stderr := run(t, app, "api", "spec", "S10")
 	if code != 0 || stderr != "" || !strings.Contains(stdout, "- adj 12 (key changelog.correct-entry, decided): Corrections edit the entry") {
 		t.Fatalf("exit %d stderr %q\n%s", code, stderr, stdout)
+	}
+}
+
+const apiChangedSample = "package sample\n" +
+	"\n" +
+	"func Keep() {}\n" +
+	"\n" +
+	"func Draw() {}\n" +
+	"\n" +
+	"func TestDraw(t *testing.T) {}\n"
+
+func apiGit(t *testing.T, dir string, args ...string) {
+	t.Helper()
+	cmd := exec.Command("git", append([]string{"-C", dir}, args...)...)
+	cmd.Env = append(os.Environ(),
+		"GIT_AUTHOR_NAME=Ork Test",
+		"GIT_AUTHOR_EMAIL=ork@example.com",
+		"GIT_COMMITTER_NAME=Ork Test",
+		"GIT_COMMITTER_EMAIL=ork@example.com",
+		"GIT_CONFIG_COUNT=1",
+		"GIT_CONFIG_KEY_0=commit.gpgsign",
+		"GIT_CONFIG_VALUE_0=false",
+	)
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("git -C %s %v: %v\n%s", dir, args, err, out)
+	}
+}
+
+func apiChangedApp(t *testing.T, dir string) *App {
+	t.Helper()
+	return &App{
+		Getwd: func() (string, error) { return dir, nil },
+		Call: func(_ context.Context, method string, _, _ any) error {
+			t.Fatalf("daemon Call %s", method)
+			return nil
+		},
+		Start: func(context.Context) error {
+			t.Fatal("daemon Start")
+			return nil
+		},
+	}
+}
+
+// apiChangedWorktree is a main checkout on branch main with one commit of
+// sample.go, and a linked worktree on branch feature at that commit.
+func apiChangedWorktree(t *testing.T) (app *App, wt string) {
+	t.Helper()
+	mainDir := t.TempDir()
+	apiGit(t, mainDir, "init", "-b", "main")
+	if err := os.WriteFile(filepath.Join(mainDir, "sample.go"), []byte(apiChangedSample), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	apiGit(t, mainDir, "add", "sample.go")
+	apiGit(t, mainDir, "commit", "-m", "sample")
+	wt = filepath.Join(t.TempDir(), "wt")
+	apiGit(t, mainDir, "worktree", "add", "-b", "feature", wt)
+	return apiChangedApp(t, wt), wt
+}
+
+func apiChangedMergeBase(t *testing.T, wt string) string {
+	t.Helper()
+	out, err := exec.Command("git", "-C", wt, "merge-base", "main", "HEAD").Output()
+	if err != nil {
+		t.Fatalf("merge-base: %v\n%s", err, out)
+	}
+	return strings.TrimSpace(string(out))
+}
+
+func TestAPIChangedOverlappingFuncs(t *testing.T) {
+	app, wt := apiChangedWorktree(t)
+	edited := "package sample\n" +
+		"\n" +
+		"func Keep() {}\n" +
+		"\n" +
+		"func Draw() { x := 1 }\n" +
+		"\n" +
+		"func TestDraw(t *testing.T) { _ = t }\n"
+	if err := os.WriteFile(filepath.Join(wt, "sample.go"), []byte(edited), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := run(t, app, "api", "changed")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	sha := apiChangedMergeBase(t, wt)
+	if !strings.HasPrefix(stdout, "base main\nmerge-base "+sha+"\n") {
+		t.Fatalf("stdout does not start with base main and the merge-base:\n%s", stdout)
+	}
+	if !strings.Contains(stdout, "5-5  func  Draw") || !strings.Contains(stdout, "7-7  func  TestDraw") {
+		t.Fatalf("stdout lacks the changed funcs:\n%s", stdout)
+	}
+	if strings.Contains(stdout, "Keep") {
+		t.Fatalf("stdout names Keep:\n%s", stdout)
+	}
+}
+
+func TestAPIChangedDeletedFunc(t *testing.T) {
+	app, wt := apiChangedWorktree(t)
+	// Drop only line 7. TestDraw contains the letters Draw, so the absent item is the Draw line.
+	body := "package sample\n" +
+		"\n" +
+		"func Keep() {}\n" +
+		"\n" +
+		"func Draw() {}\n" +
+		"\n"
+	if err := os.WriteFile(filepath.Join(wt, "sample.go"), []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := run(t, app, "api", "changed")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	if !strings.Contains(stdout, "7-7  func  TestDraw  deleted") {
+		t.Fatalf("stdout lacks the deleted func:\n%s", stdout)
+	}
+	for _, line := range strings.Split(stdout, "\n") {
+		if strings.Contains(line, "Keep") || strings.Contains(line, "  Draw") {
+			t.Fatalf("stdout names Draw or Keep: %q\n%s", line, stdout)
+		}
+	}
+}
+
+func TestAPIChangedInteriorLine(t *testing.T) {
+	mainDir := t.TempDir()
+	apiGit(t, mainDir, "init", "-b", "main")
+	base := "package sample\n" +
+		"\n" +
+		"func Keep() {}\n" +
+		"\n" +
+		"func Draw() {\n" +
+		"\tx := 1\n" +
+		"}\n" +
+		"\n" +
+		"func TestDraw(t *testing.T) {}\n"
+	if err := os.WriteFile(filepath.Join(mainDir, "sample.go"), []byte(base), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	apiGit(t, mainDir, "add", "sample.go")
+	apiGit(t, mainDir, "commit", "-m", "sample")
+	wt := filepath.Join(t.TempDir(), "wt")
+	apiGit(t, mainDir, "worktree", "add", "-b", "feature", wt)
+	edited := "package sample\n" +
+		"\n" +
+		"func Keep() {}\n" +
+		"\n" +
+		"func Draw() {\n" +
+		"}\n" +
+		"\n" +
+		"func TestDraw(t *testing.T) {}\n"
+	if err := os.WriteFile(filepath.Join(wt, "sample.go"), []byte(edited), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := run(t, apiChangedApp(t, wt), "api", "changed")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	if !strings.Contains(stdout, "5-6  func  Draw\n") {
+		t.Fatalf("stdout lacks the new Draw range:\n%s", stdout)
+	}
+	if strings.Contains(stdout, "deleted") {
+		t.Fatalf("stdout marks a survivor deleted:\n%s", stdout)
+	}
+	if strings.Contains(stdout, "Keep") || strings.Contains(stdout, "TestDraw") {
+		t.Fatalf("stdout names an unchanged func:\n%s", stdout)
+	}
+}
+
+func TestAPIChangedUntrackedFile(t *testing.T) {
+	app, wt := apiChangedWorktree(t)
+	body := "package extra\n" +
+		"\n" +
+		"func New() {}\n"
+	if err := os.WriteFile(filepath.Join(wt, "extra.go"), []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := run(t, app, "api", "changed")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	if !strings.Contains(stdout, "extra.go") || !strings.Contains(stdout, "3-3  func  New") {
+		t.Fatalf("stdout lacks extra.go or New:\n%s", stdout)
+	}
+}
+
+func TestAPIChangedNoChanges(t *testing.T) {
+	app, wt := apiChangedWorktree(t)
+	sha := apiChangedMergeBase(t, wt)
+	code, stdout, stderr := run(t, app, "api", "changed")
+	if stderr != "" {
+		t.Fatalf("stderr %q", stderr)
+	}
+	if code != 0 {
+		t.Fatalf("exit %d\n%s", code, stdout)
+	}
+	want := "base main\nmerge-base " + sha + "\nno changes\n"
+	if stdout != want {
+		t.Fatalf("stdout %q, want %q", stdout, want)
+	}
+}
+
+func TestAPIChangedDetachedMain(t *testing.T) {
+	app, wt := apiChangedWorktree(t)
+	mainDir := ""
+	out, err := exec.Command("git", "-C", wt, "rev-parse", "--git-common-dir").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	common := strings.TrimSpace(string(out))
+	if !filepath.IsAbs(common) {
+		common = filepath.Join(wt, common)
+	}
+	mainDir = filepath.Dir(common)
+	apiGit(t, mainDir, "checkout", "--detach")
+	edited := strings.Replace(apiChangedSample, "func Draw() {}", "func Draw() { x := 1 }", 1)
+	if err := os.WriteFile(filepath.Join(wt, "sample.go"), []byte(edited), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := run(t, app, "api", "changed")
+	if stderr != "" {
+		t.Fatalf("stderr %q", stderr)
+	}
+	if code != 1 {
+		t.Fatalf("exit %d\n%s", code, stdout)
+	}
+	if stdout != "the main checkout is not on a branch\n" {
+		t.Fatalf("stdout %q", stdout)
+	}
+}
+
+func TestAPIChangedUsageExtra(t *testing.T) {
+	app := apiFixture(t)
+	code, stdout, stderr := run(t, app, "api", "changed", "extra")
+	if code != ExitUsage {
+		t.Fatalf("exit %d, want 2", code)
+	}
+	if stdout != "" {
+		t.Fatalf("stdout %q", stdout)
+	}
+	if !strings.Contains(stderr, "ork: api changed takes no arguments") {
+		t.Fatalf("stderr %q", stderr)
+	}
+	if !strings.Contains(stderr, "ork api changed") {
+		t.Fatalf("stderr lacks the usage line\n%s", stderr)
+	}
+	for _, line := range strings.Split(usageText, "\n") {
+		if strings.HasPrefix(line, "  ork api changed ") {
+			if got := strings.Index(line, "prints"); got != 30 {
+				t.Fatalf("description starts at index %d, want 30: %q", got, line)
+			}
+		}
+	}
+	code, stdout, stderr = run(t, app, "api", "changed", "extra", "--json")
+	if code != ExitUsage {
+		t.Fatalf("json exit %d, want 2", code)
+	}
+	var e struct {
+		Error struct {
+			Code    string `json:"code"`
+			Message string `json:"message"`
+		} `json:"error"`
+	}
+	mustJSON(t, stdout, &e)
+	if e.Error.Code != codeUsage || e.Error.Message != "api changed takes no arguments" {
+		t.Fatalf("error %+v", e.Error)
+	}
+	if strings.Contains(stderr, "ork api outline") || strings.Contains(stdout, "ork api outline") {
+		t.Fatalf("--json printed the group usage\nstdout %s\nstderr %s", stdout, stderr)
+	}
+}
+
+func TestAPIChangedJSON(t *testing.T) {
+	app, wt := apiChangedWorktree(t)
+	edited := "package sample\n" +
+		"\n" +
+		"func Keep() {}\n" +
+		"\n" +
+		"func Draw() { x := 1 }\n" +
+		"\n" +
+		"func TestDraw(t *testing.T) { _ = t }\n"
+	if err := os.WriteFile(filepath.Join(wt, "sample.go"), []byte(edited), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := run(t, app, "api", "changed", "--json")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	var doc struct {
+		Base      string `json:"base"`
+		MergeBase string `json:"merge_base"`
+		Files     []struct {
+			Path  string `json:"path"`
+			Items []struct {
+				Kind    string `json:"kind"`
+				Name    string `json:"name"`
+				Start   int    `json:"start"`
+				End     int    `json:"end"`
+				Deleted bool   `json:"deleted"`
+			} `json:"items"`
+		} `json:"files"`
+		Cut int `json:"cut"`
+	}
+	mustJSON(t, stdout, &doc)
+	sha := apiChangedMergeBase(t, wt)
+	if doc.Base != "main" || doc.MergeBase != sha || doc.Cut != 0 {
+		t.Fatalf("doc base %q merge %q cut %d", doc.Base, doc.MergeBase, doc.Cut)
+	}
+	if len(doc.Files) != 1 || doc.Files[0].Path != "sample.go" {
+		t.Fatalf("files %+v", doc.Files)
+	}
+	items := doc.Files[0].Items
+	if len(items) != 2 {
+		t.Fatalf("items %+v", items)
+	}
+	if items[0].Kind != "func" || items[0].Name != "Draw" || items[0].Start != 5 || items[0].End != 5 || items[0].Deleted {
+		t.Fatalf("Draw %+v", items[0])
+	}
+	if items[1].Kind != "func" || items[1].Name != "TestDraw" || items[1].Start != 7 || items[1].End != 7 || items[1].Deleted {
+		t.Fatalf("TestDraw %+v", items[1])
+	}
+	if strings.Contains(stdout, "Keep") {
+		t.Fatalf("json names Keep:\n%s", stdout)
+	}
+}
+
+func TestAPIChangedLineCap(t *testing.T) {
+	app, wt := apiChangedWorktree(t)
+	var b strings.Builder
+	b.WriteString("package big\n")
+	for i := 0; i < 200; i++ {
+		fmt.Fprintf(&b, "func F%d() {}\n", i)
+	}
+	if err := os.WriteFile(filepath.Join(wt, "big.go"), []byte(b.String()), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := run(t, app, "api", "changed")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	lines := strings.Split(strings.TrimSuffix(stdout, "\n"), "\n")
+	if len(lines) != 150 {
+		t.Fatalf("got %d lines, want 150", len(lines))
+	}
+	var omitted int
+	if _, err := fmt.Sscanf(lines[149], "cut: %d lines omitted", &omitted); err != nil || omitted <= 0 {
+		t.Fatalf("last line %q", lines[149])
+	}
+	code, stdout, stderr = run(t, app, "api", "changed", "--json")
+	if code != 0 || stderr != "" {
+		t.Fatalf("json exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	var doc struct {
+		Cut   int `json:"cut"`
+		Files []struct {
+			Items []struct {
+				Name string `json:"name"`
+			} `json:"items"`
+		} `json:"files"`
+	}
+	mustJSON(t, stdout, &doc)
+	n := 0
+	for _, f := range doc.Files {
+		n += len(f.Items)
+	}
+	if doc.Cut != omitted {
+		t.Fatalf("json cut %d, text omitted %d", doc.Cut, omitted)
+	}
+	if n >= 200 {
+		t.Fatalf("json lists %d items", n)
+	}
+}
+
+func TestAPIChangedOutsideSymlink(t *testing.T) {
+	app, wt := apiChangedWorktree(t)
+	outside := filepath.Join(t.TempDir(), "outside.go")
+	if err := os.WriteFile(outside, []byte("package outside\n\nfunc Secret() {}\n// OUTSIDE-SECRET\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(outside, filepath.Join(wt, "leak.go")); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := run(t, app, "api", "changed")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	if !strings.Contains(stdout, "leak.go") || !strings.Contains(stdout, "outside the working directory") {
+		t.Fatalf("stdout lacks the outside path:\n%s", stdout)
+	}
+	if strings.Contains(stdout, "OUTSIDE-SECRET") {
+		t.Fatalf("stdout contains the outside file:\n%s", stdout)
+	}
+}
+
+func TestAPIChangedGitFailure(t *testing.T) {
+	dir := t.TempDir()
+	code, stdout, stderr := run(t, apiChangedApp(t, dir), "api", "changed")
+	if stderr != "" {
+		t.Fatalf("stderr %q", stderr)
+	}
+	if code != 1 {
+		t.Fatalf("exit %d\n%s", code, stdout)
+	}
+	if !strings.HasPrefix(stdout, "git worktree list: ") {
+		t.Fatalf("stdout %q", stdout)
+	}
+}
+
+func TestAPIChangedGitShowFailure(t *testing.T) {
+	app, wt := apiChangedWorktree(t)
+	if err := os.WriteFile(filepath.Join(wt, "sample.go"), []byte(apiChangedSample+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	script := filepath.Join(t.TempDir(), "git")
+	body := "#!/bin/sh\nif [ \"$1\" = show ]; then echo boom >&2; exit 1; fi\nexec git \"$@\"\n"
+	if err := os.WriteFile(script, []byte(body), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	app.Tools.Git = script
+	code, stdout, stderr := run(t, app, "api", "changed")
+	if stderr != "" {
+		t.Fatalf("stderr %q", stderr)
+	}
+	if code != 1 {
+		t.Fatalf("exit %d\n%s", code, stdout)
+	}
+	if !strings.HasPrefix(stdout, "git show: ") {
+		t.Fatalf("stdout %q", stdout)
+	}
+}
+
+func TestAPIChangedNonGoFile(t *testing.T) {
+	app, wt := apiChangedWorktree(t)
+	if err := os.WriteFile(filepath.Join(wt, "notes.txt"), []byte("NOT-GO-MARKER\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := run(t, app, "api", "changed")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	if !strings.Contains(stdout, "notes.txt") {
+		t.Fatalf("stdout lacks notes.txt:\n%s", stdout)
+	}
+	if strings.Contains(stdout, "NOT-GO-MARKER") {
+		t.Fatalf("stdout contains the file body:\n%s", stdout)
+	}
+}
+
+func TestAPIChangedNoOverlap(t *testing.T) {
+	app, wt := apiChangedWorktree(t)
+	edited := strings.Replace(apiChangedSample, "package sample\n", "package samplex\n", 1)
+	if err := os.WriteFile(filepath.Join(wt, "sample.go"), []byte(edited), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := run(t, app, "api", "changed")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	if !strings.Contains(stdout, "sample.go") {
+		t.Fatalf("stdout lacks sample.go:\n%s", stdout)
+	}
+	for _, name := range []string{"Keep", "Draw", "TestDraw"} {
+		if strings.Contains(stdout, name) {
+			t.Fatalf("stdout names %s:\n%s", name, stdout)
+		}
+	}
+}
+
+func TestAPIChangedParseError(t *testing.T) {
+	app, wt := apiChangedWorktree(t)
+	if err := os.WriteFile(filepath.Join(wt, "broken.go"), []byte("package bad\nfunc () {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(wt, "ok.go"), []byte("package ok\n\nfunc Ok() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := run(t, app, "api", "changed")
+	if stderr != "" {
+		t.Fatalf("stderr %q", stderr)
+	}
+	if code != 1 {
+		t.Fatalf("exit %d\n%s", code, stdout)
+	}
+	if !strings.Contains(stdout, "broken.go") || !strings.Contains(stdout, "ok.go") || !strings.Contains(stdout, "3-3  func  Ok") {
+		t.Fatalf("stdout lost a file or Ok:\n%s", stdout)
+	}
+	if !strings.Contains(stdout, "expected") {
+		t.Fatalf("stdout lacks the parse error:\n%s", stdout)
 	}
 }

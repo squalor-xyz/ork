@@ -2,11 +2,14 @@
 
 // Package codemap is a *candidate* outline and symbol lookup for Go and
 // Markdown files (S811), and it resolves a slice's Files anchors (S804).
+// Changed joins a branch diff with those outlines (S812, *proposed*).
 // It reads only regular files inside the root it is given, and every text
 // result is at most 150 lines.
 package codemap
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"go/ast"
 	"go/parser"
@@ -19,6 +22,9 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"time"
+
+	"github.com/squalor-xyz/ork/internal/clirun"
 )
 
 // maxLines is the fixed bound for every role (adj 815).
@@ -992,4 +998,409 @@ func splitLines(src string) []string {
 		return nil
 	}
 	return strings.Split(strings.TrimSuffix(src, "\n"), "\n")
+}
+
+// ChangedInput is one `ork api changed` join. Diff is a `git diff -U0` patch.
+// Untracked paths are repository paths from `git ls-files`, in that order.
+type ChangedInput struct {
+	Root      string
+	Git       string
+	Timeout   time.Duration
+	Base      string
+	MergeBase string
+	Diff      string
+	Untracked []string
+}
+
+type changedItemDoc struct {
+	Kind    string `json:"kind"`
+	Name    string `json:"name"`
+	Start   int    `json:"start"`
+	End     int    `json:"end"`
+	Deleted bool   `json:"deleted,omitempty"`
+}
+
+type changedFileDoc struct {
+	Path  string           `json:"path"`
+	Items []changedItemDoc `json:"items"`
+}
+
+type changedDoc struct {
+	Base      string           `json:"base"`
+	MergeBase string           `json:"merge_base"`
+	Files     []changedFileDoc `json:"files"`
+	Cut       int              `json:"cut"`
+	Note      string           `json:"note,omitempty"`
+}
+
+type patchFile struct {
+	path      string
+	oldNull   bool
+	newNull   bool
+	untracked bool
+	oldLines  map[int]struct{}
+	newLines  map[int]struct{}
+}
+
+type changedHit struct {
+	item    item
+	deleted bool
+}
+
+type changedBuilt struct {
+	path  string
+	items []changedHit
+	notes []string
+	bad   bool
+}
+
+type changedRow struct {
+	text string
+	file int
+	item int
+}
+
+var hunkHead = regexp.MustCompile(`^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@`)
+
+// Changed joins diff hunks with the outlines they overlap. The text is at most
+// 150 lines. The exit code is 1 when a Go file does not parse or git show
+// fails, and 0 for no changes, a cut and a path outside the working directory.
+func Changed(ctx context.Context, in ChangedInput) (any, string, int) {
+	files := parseDiff(in.Diff)
+	seen := map[string]bool{}
+	for _, f := range files {
+		seen[f.path] = true
+	}
+	for _, path := range in.Untracked {
+		if path == "" || seen[path] {
+			continue
+		}
+		files = append(files, patchFile{
+			path: path, oldNull: true, untracked: true,
+			oldLines: map[int]struct{}{}, newLines: map[int]struct{}{},
+		})
+	}
+	built := make([]changedBuilt, 0, len(files))
+	code := 0
+	for _, f := range files {
+		one, c, errText := buildChanged(ctx, in, f)
+		if errText != "" {
+			return nil, errText, 1
+		}
+		if c != 0 {
+			code = 1
+		}
+		built = append(built, one)
+	}
+	return renderChanged(in.Base, in.MergeBase, built, code)
+}
+
+func buildChanged(ctx context.Context, in ChangedInput, f patchFile) (changedBuilt, int, string) {
+	out := changedBuilt{path: f.path}
+	code := 0
+	var newOutline []item
+	if !f.newNull {
+		abs, _, locCode, msg := locate(in.Root, f.path)
+		switch locCode {
+		case 2:
+			out.notes = append(out.notes, strings.TrimRight(msg, "\n"))
+		case 0:
+			if ext(abs) == ".go" || ext(abs) == ".md" {
+				src, err := os.ReadFile(abs)
+				if err != nil {
+					out.notes = append(out.notes, err.Error())
+					code = 1
+					break
+				}
+				if f.untracked {
+					n := lineCount(string(src))
+					for i := 1; i <= n; i++ {
+						f.newLines[i] = struct{}{}
+					}
+				}
+				items, errText := itemsOf(abs, src)
+				newOutline = items
+				if errText != "" {
+					out.notes = append(out.notes, strings.TrimRight(errText, "\n"))
+					code = 1
+				}
+			}
+		default:
+			out.notes = append(out.notes, strings.TrimRight(msg, "\n"))
+			code = 1
+		}
+	}
+	// A pure deletion has a new-side count of 0, so the surviving item's range
+	// contains no new-side line. Keep that new item, without deleted, when the
+	// old outline still has the same kind and name on a changed line.
+	keep := map[string]bool{}
+	if !f.oldNull && (ext(f.path) == ".go" || ext(f.path) == ".md") {
+		src, missing, err := gitShow(ctx, in.Git, in.Root, in.Timeout, in.MergeBase, f.path)
+		if err != nil {
+			return changedBuilt{}, 1, "git show: " + err.Error() + "\n"
+		}
+		if !missing {
+			items, errText := itemsOf(f.path, src)
+			present := map[string]bool{}
+			for _, it := range newOutline {
+				present[it.Kind+"\n"+it.Name] = true
+			}
+			for _, hit := range hitsOf(items, f.oldLines, true) {
+				key := hit.item.Kind + "\n" + hit.item.Name
+				if present[key] {
+					keep[key] = true
+					continue
+				}
+				out.items = append(out.items, hit)
+			}
+			if errText != "" {
+				out.notes = append(out.notes, strings.TrimRight(errText, "\n"))
+				code = 1
+			}
+		}
+	}
+	var fresh []changedHit
+	for _, it := range newOutline {
+		key := it.Kind + "\n" + it.Name
+		if !overlaps(it, f.newLines) && !keep[key] {
+			continue
+		}
+		fresh = append(fresh, changedHit{item: it, deleted: false})
+	}
+	out.items = append(fresh, out.items...)
+	return out, code, ""
+}
+
+func hitsOf(items []item, lines map[int]struct{}, deleted bool) []changedHit {
+	var out []changedHit
+	for _, it := range items {
+		if !overlaps(it, lines) {
+			continue
+		}
+		out = append(out, changedHit{item: it, deleted: deleted})
+	}
+	return out
+}
+
+func overlaps(it item, lines map[int]struct{}) bool {
+	for n := it.Start; n <= it.End; n++ {
+		if _, ok := lines[n]; ok {
+			return true
+		}
+	}
+	return false
+}
+
+func gitShow(ctx context.Context, gitBin, root string, timeout time.Duration, rev, path string) ([]byte, bool, error) {
+	if gitBin == "" {
+		gitBin = "git"
+	}
+	res, err := clirun.Run(ctx, clirun.Call{
+		Bin: gitBin, Args: []string{"show", rev + ":" + path}, Dir: root, Timeout: timeout,
+	})
+	if err == nil {
+		return res.Stdout, false, nil
+	}
+	var exitErr *clirun.ExitError
+	if errors.As(err, &exitErr) && exitErr.Result.ExitCode == 128 {
+		return nil, true, nil
+	}
+	return nil, false, err
+}
+
+func renderChanged(base, merge string, files []changedBuilt, code int) (any, string, int) {
+	rows := []changedRow{{text: "base " + base, file: -1, item: -1}, {text: "merge-base " + merge, file: -1, item: -1}}
+	if len(files) == 0 {
+		rows = append(rows, changedRow{text: "no changes", file: -1, item: -1})
+	}
+	for i, f := range files {
+		rows = append(rows, changedRow{text: f.path, file: i, item: -1})
+		for j, hit := range f.items {
+			line := fmt.Sprintf("%d-%d  %s  %s", hit.item.Start, hit.item.End, hit.item.Kind, hit.item.Name)
+			if hit.deleted {
+				line += "  deleted"
+			}
+			rows = append(rows, changedRow{text: line, file: i, item: j})
+		}
+		for _, note := range f.notes {
+			if note == "" {
+				continue
+			}
+			rows = append(rows, changedRow{text: note, file: i, item: -1})
+		}
+	}
+	cut := 0
+	shown := rows
+	if len(rows) > maxLines {
+		cut = len(rows) - (maxLines - 1)
+		shown = append(append([]changedRow{}, rows[:maxLines-1]...), changedRow{text: fmt.Sprintf("cut: %d lines omitted", cut), file: -1, item: -1})
+	}
+	docs := make([]changedFileDoc, 0)
+	index := map[int]int{}
+	for _, row := range shown {
+		if row.file < 0 {
+			continue
+		}
+		n, ok := index[row.file]
+		if !ok {
+			n = len(docs)
+			index[row.file] = n
+			docs = append(docs, changedFileDoc{Path: files[row.file].path, Items: []changedItemDoc{}})
+		}
+		if row.item < 0 {
+			continue
+		}
+		hit := files[row.file].items[row.item]
+		docs[n].Items = append(docs[n].Items, changedItemDoc{
+			Kind: hit.item.Kind, Name: hit.item.Name, Start: hit.item.Start, End: hit.item.End, Deleted: hit.deleted,
+		})
+	}
+	if docs == nil {
+		docs = []changedFileDoc{}
+	}
+	doc := changedDoc{Base: base, MergeBase: merge, Files: docs, Cut: cut}
+	if len(files) == 0 {
+		doc.Note = "no changes"
+	}
+	var b strings.Builder
+	for _, row := range shown {
+		b.WriteString(row.text)
+		b.WriteByte('\n')
+	}
+	return doc, b.String(), code
+}
+
+func parseDiff(patch string) []patchFile {
+	var out []patchFile
+	var cur *patchFile
+	inHunk := false
+	for _, line := range strings.Split(patch, "\n") {
+		if rest, ok := strings.CutPrefix(line, "diff --git "); ok {
+			_, path, ok := headerPaths(rest)
+			if !ok {
+				path = ""
+			}
+			out = append(out, patchFile{path: path, oldLines: map[int]struct{}{}, newLines: map[int]struct{}{}})
+			cur = &out[len(out)-1]
+			inHunk = false
+			continue
+		}
+		if cur == nil {
+			continue
+		}
+		if !inHunk {
+			if ok, null := devNull(line, "--- "); ok {
+				cur.oldNull = null
+				continue
+			}
+			if ok, null := devNull(line, "+++ "); ok {
+				cur.newNull = null
+				continue
+			}
+		}
+		m := hunkHead.FindStringSubmatch(line)
+		if m == nil {
+			continue
+		}
+		inHunk = true
+		addSpan(cur.oldLines, m[1], m[2])
+		addSpan(cur.newLines, m[3], m[4])
+	}
+	return out
+}
+
+func headerPaths(rest string) (string, string, bool) {
+	a, rest, ok := oneGitPath(rest)
+	if !ok {
+		return "", "", false
+	}
+	b, _, ok := oneGitPath(strings.TrimLeft(rest, " "))
+	if !ok {
+		return a, a, true
+	}
+	return a, b, true
+}
+
+func oneGitPath(s string) (string, string, bool) {
+	if s == "" {
+		return "", "", false
+	}
+	if s[0] == '"' {
+		u, rest, ok := unquoteGitToken(s)
+		if !ok {
+			return "", "", false
+		}
+		return stripAB(u), rest, true
+	}
+	i := strings.IndexByte(s, ' ')
+	if i < 0 {
+		return stripAB(s), "", true
+	}
+	return stripAB(s[:i]), s[i:], true
+}
+
+func unquoteGitToken(s string) (string, string, bool) {
+	i := 1
+	for i < len(s) {
+		if s[i] == '\\' {
+			if i+1 >= len(s) {
+				return "", s, false
+			}
+			i += 2
+			continue
+		}
+		if s[i] == '"' {
+			u, err := strconv.Unquote(s[:i+1])
+			if err != nil {
+				return "", s, false
+			}
+			return u, s[i+1:], true
+		}
+		i++
+	}
+	return "", s, false
+}
+
+func stripAB(p string) string {
+	if rest, ok := strings.CutPrefix(p, "a/"); ok {
+		return rest
+	}
+	if rest, ok := strings.CutPrefix(p, "b/"); ok {
+		return rest
+	}
+	return p
+}
+
+func devNull(line, prefix string) (bool, bool) {
+	tok, ok := strings.CutPrefix(line, prefix)
+	if !ok {
+		return false, false
+	}
+	if i := strings.IndexByte(tok, '\t'); i >= 0 {
+		tok = tok[:i]
+	}
+	tok = strings.TrimSpace(tok)
+	if strings.HasPrefix(tok, `"`) {
+		if u, _, ok := unquoteGitToken(tok); ok {
+			tok = u
+		}
+	}
+	return true, tok == "/dev/null"
+}
+
+func addSpan(dst map[int]struct{}, start, count string) {
+	s, err := strconv.Atoi(start)
+	if err != nil {
+		return
+	}
+	n := 1
+	if count != "" {
+		n, err = strconv.Atoi(count)
+		if err != nil {
+			return
+		}
+	}
+	for i := 0; i < n; i++ {
+		dst[s+i] = struct{}{}
+	}
 }

@@ -1423,6 +1423,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork api sym NAME [PATH...] [--json]
     ork api files ID [--json]
     ork api spec ID [--json]
+    ork api changed [--json]
 
 *Proposed (S811):* `ork api outline` prints the outline of one Go or Markdown
 file, and `ork api sym` prints one definition or the places a name is defined.
@@ -1437,6 +1438,12 @@ The implementer, lead and part briefs carry the same text.
 the status of every adj key they cite. It has no 150-line cap and needs no
 daemon. The spec draft and spec check briefs carry those key lines and keep
 the Slice JSON.
+
+*Proposed (S812, adj 838, roles.changed-base):* `ork api changed` prints the
+branch's changed files and the functions and tests each diff hunk overlaps,
+by name and line range. It prints at most 150 lines and needs no daemon. The
+reviewer, gate and architect briefs name it. The base is the main checkout's
+branch.
 
 *Proposed (S233):* `ork ai instructions` prints a short guide for an agent that
 drives ork from the command line, and `ork ai skill` prints a `SKILL.md` built

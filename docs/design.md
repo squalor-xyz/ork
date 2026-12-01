@@ -2968,6 +2968,13 @@ The reviewer is not told to run the suite.
   and spec check briefs name the command and carry those key lines. Carve does
   not. An allowed call is one read-log line, `spec ID`.
 
+  *Proposed (S812, adj 838, roles.changed-base):* `ork api changed` is
+  read-only and does not dial the daemon. It prints the branch's changed files
+  and the changed functions and tests by name and line range, at most 150
+  lines. The base is the main checkout's branch, then the merge base with
+  HEAD. The reviewer, gate and architect prompts and briefs name it. The other
+  roles do not. An allowed call is one read-log line, `changed`.
+
   *Proposed (S363):* the claude-local implementer gets a shorter Work variant
   of the shared role prompt. Its resolved tool rules come immediately after the
   role line. Before any reads, it writes the progress note with done, next and

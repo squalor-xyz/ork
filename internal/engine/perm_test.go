@@ -508,6 +508,16 @@ func TestOrkAPIGrantMatchesNoOtherOrkCommand(t *testing.T) {
 	}
 }
 
+func TestAllowlistMatchesAPIChanged(t *testing.T) {
+	const entry = "Bash(ork api *)"
+	if !allowlistMatches(entry, "ork api changed") {
+		t.Fatal("grant does not match ork api changed")
+	}
+	if !allowlistMatches(entry, "ork api changed --json") {
+		t.Fatal("grant does not match ork api changed --json")
+	}
+}
+
 func TestReadOnlyAllowlistPinsGitCToTheWorktree(t *testing.T) {
 	lists := map[string][]string{"local": LocalReadOnlyAllowlist("/w"), "cloudui": CloudUIAllowlist("/w")}
 	for name, list := range lists {

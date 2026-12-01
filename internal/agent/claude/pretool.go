@@ -390,6 +390,11 @@ func (p ApprovalPolicy) orkAPILog(command string) string {
 			return ""
 		}
 		return "spec " + pos[0]
+	case "changed":
+		if len(pos) != 0 {
+			return ""
+		}
+		return "changed"
 	default:
 		return ""
 	}

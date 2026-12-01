@@ -374,6 +374,10 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               print that slice's sections and the
                               status of every adj key they cite; no
                               line cap; needs no daemon
+  ork api changed [--json]    prints the branch's changed files and
+                              the functions and tests each diff hunk
+                              overlaps, by name and line range, at
+                              most 150 lines, and needs no daemon
 
 RUN is the ork- id that starts a run's row in ork status. The run- id of a
 relay row is slicer's, and the commands refuse it.

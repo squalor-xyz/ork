@@ -632,6 +632,16 @@ func TestArgsLocalApproval(t *testing.T) {
 	}
 }
 
+func TestReadLogAPIChanged(t *testing.T) {
+	p := ApprovalPolicy{Worktree: t.TempDir()}
+	for _, command := range []string{"ork api changed", "ork api changed --json"} {
+		got := p.ReadLogEntry(ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":` + strconvQuote(command) + `}`)})
+		if got != "changed" {
+			t.Fatalf("%s log %q, want changed", command, got)
+		}
+	}
+}
+
 func TestOrkAPIFilesReadLog(t *testing.T) {
 	p := ApprovalPolicy{Worktree: t.TempDir()}
 	for _, command := range []string{"ork api files S804", "ork api files S804 --json"} {

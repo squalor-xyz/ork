@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-841 items · — 54 · done 578 · retired 209
+841 items · — 53 · done 579 · retired 209
 
 ## v1.3
 
@@ -571,7 +571,7 @@ v1.2
 | 514 | [S809](slices/S809.md) | File later findings by setting | S | 1 |  | discovered from S802 | — |
 | 515 | [S810](slices/S810.md) | Cheaper gate row | S | - |  | discovered from S802 | done |
 | 516 | [S811](slices/S811.md) | Role helper commands (ork api) | M | 2 |  | ork status --json 2026-12-01: cloud implementer rounds hold 79.5% of 705M role tokens; S715 local attempt: 5 denied Reads on files of 220-2641 lines; git grep for definitions denied in 11 cloud runs. Decided: adj 812-816. | done |
-| 517 | [S812](slices/S812.md) | ork api changed | S | 2 |  |  | — |
+| 517 | [S812](slices/S812.md) | ork api changed | S | 2 |  |  | done |
 | 518 | S813 | ork api refs | S | 2 |  |  | — |
 | 519 | [S814](slices/S814.md) | the brief's Failing tests text and the implementer's later Spec edits can differ; show the slice text as it is now after spec edits |  | - |  | discovered from S792 | — |
 | 520 | [S815](slices/S815.md) | Treat the brief's go test -overlay -run lines as verified foreground commands in a Grok plan-mode review so a revert check does not need an approval prompt. |  | - |  | discovered from S792 | — |

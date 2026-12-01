@@ -13,7 +13,7 @@ this prompt disagree, the brief wins; say so in your report.
   in the worktree, no git writes (commit, add, stash, checkout, reset, restore), and
   no tracking writes (no `slicer note`, `set`, `start`, `handoff` or `done`). A failed
   gate is recorded outside your role. Use the shell for reading, `git diff`, `git show`
-  and running tests. If a test run leaves files in the tree, name them in your report
+  and running tests. Run `ork api changed` before `git diff` or `git show`. It prints the branch's changed files and the changed functions and tests by name and line range. If a test run leaves files in the tree, name them in your report
   and do not delete them.
 - The only files you may write are your report and scratch files in {{temp_dir}}.
   The directory is yours alone. Never use a shared system temp directory such as

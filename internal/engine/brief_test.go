@@ -3509,6 +3509,60 @@ func TestSpecDraftAndSpecCheckBriefsNameTheSpecCommand(t *testing.T) {
 	}
 }
 
+func TestBriefChangedHelpersForReviewRoles(t *testing.T) {
+	for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect} {
+		in := baseBrief()
+		in.Role = role
+		in.ReadOnly = true
+		in.Vendor = "claude"
+		got, err := BuildBrief(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(got, "ork api changed") {
+			t.Fatalf("%s brief lacks ork api changed", role)
+		}
+		if !strings.Contains(got, "at most 150 lines and needs no daemon") {
+			t.Fatalf("%s brief lacks the changed helper bound", role)
+		}
+	}
+	for _, role := range []string{RoleImplementer, RoleUI, RoleSpecDraft, RoleSpecCheck} {
+		in := baseBrief()
+		in.Role = role
+		in.Vendor = "claude"
+		in.ReadOnly = role != RoleImplementer
+		got, err := BuildBrief(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(got, "ork api changed") {
+			t.Fatalf("%s brief names ork api changed", role)
+		}
+	}
+}
+
+func TestReviewerBriefNamesAPIChanged(t *testing.T) {
+	h := newHarness(t)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	var brief string
+	for _, req := range h.runner.requests() {
+		if req.Role == RoleReviewer {
+			brief = req.Brief
+		}
+	}
+	if brief == "" {
+		t.Fatal("the harness started no reviewer")
+	}
+	const want = "Run `ork api changed` before `git diff` or `git show`"
+	if !strings.Contains(brief, want) {
+		t.Fatalf("reviewer brief lacks %q", want)
+	}
+	const old = "Use `git status` and `git diff`"
+	if strings.Contains(brief, old) {
+		t.Fatalf("reviewer brief still says %q", old)
+	}
+}
+
 func TestGateBriefChecklistNamesTheRelianceLine(t *testing.T) {
 	in := baseBrief()
 	in.Role = RoleGate

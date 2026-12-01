@@ -1618,6 +1618,20 @@ func TestImplementerAndLeadReanchorFromTheBrief(t *testing.T) {
 	}
 }
 
+func TestPromptsNameAPIChanged(t *testing.T) {
+	got := prompts(t)
+	for _, name := range []string{"reviewer", "gate", "architect"} {
+		if !strings.Contains(got[name], "ork api changed") {
+			t.Fatalf("%s prompt lacks ork api changed", name)
+		}
+	}
+	for _, name := range []string{"implementer", "ui"} {
+		if strings.Contains(got[name], "ork api changed") {
+			t.Fatalf("%s prompt names ork api changed", name)
+		}
+	}
+}
+
 func TestPartPromptUsesTheFilesResolution(t *testing.T) {
 	p := prompts(t)["part"]
 	for _, want := range []string{
