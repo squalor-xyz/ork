@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 796,
+  "next_id": 797,
   "preamble": "",
   "passes": [
     {
@@ -42214,6 +42214,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-07ea9172",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S796",
+      "title": "treat adj check and slicer show as verified foreground commands in the Grok plan-mode spec-check fixture",
+      "short_title": "treat adj check and slicer show as verified foreground commands in the Grok plan-mode spec-check fixture",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S715",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-3f8c0d38",
         "pass": "v1.2",
         "group": "",
         "reason": "",
