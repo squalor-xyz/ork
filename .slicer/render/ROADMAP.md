@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-825 items · — 48 · done 573 · retired 204
+825 items · — 47 · done 574 · retired 204
 
 ## v1.3
 
@@ -565,7 +565,7 @@ v1.2
 | 508 | [S803](slices/S803.md) | Relay wake in one command | S | 2 |  | discovered from S802 | done |
 | 509 | S804 | ork api files in the implementer brief | S | 2 |  | discovered from S802 | — |
 | 510 | S805 | ork api spec in the spec draft brief | S | 2 |  | discovered from S802 | — |
-| 511 | [S806](slices/S806.md) | Stray-tracking stops after S717 | S | 1 |  | discovered from S802 | — |
+| 511 | [S806](slices/S806.md) | Stray-tracking stops after S717 | S | 1 |  | discovered from S802 | done |
 | 512 | [S807](slices/S807.md) | ork wait: owner pauses only | S | 1 |  | discovered from S802 | done |
 | 513 | [S808](slices/S808.md) | Spec draft pipeline in ork | S | 2 |  | discovered from S802 | — |
 | 514 | S809 | File later findings by setting | S | 1 |  | discovered from S802 | — |

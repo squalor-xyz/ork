@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/land.go:35-103`\n- `internal/engine/landdirty_test.go`\n- `docs/design.md:1337-1344`\n- `landed-changed/S806.md` (new)"
+      "body": "- `internal/engine/land.go:35-118`\n- `internal/engine/landdirty_test.go`\n- `docs/design.md:1337-1346`\n- `landed-changed/S806.md` (new)"
     },
     {
       "heading": "Failing tests",
