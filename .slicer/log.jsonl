@@ -9252,3 +9252,13 @@
 {"when": "2026-12-01T07:07:33Z", "item": "S822", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
 {"when": "2026-12-01T07:24:55Z", "item": "S808", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-01T07:24:55Z", "item": "S807", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T07:51:39Z", "item": "S823", "action": "add", "from": "", "to": "open", "note": "add a CLI render fixture for each new command group (here ork api outline and ork api sym) so the UI pass can render it"}
+{"when": "2026-12-01T07:51:40Z", "item": "S823", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T08:10:01Z", "item": "S824", "action": "add", "from": "", "to": "open", "note": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review"}
+{"when": "2026-12-01T08:10:02Z", "item": "S824", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T08:10:02Z", "item": "S824", "action": "note", "from": "", "to": "", "note": "possible duplicate of S815, S817, S821, S801", "by": "Jon Robbins"}
+{"when": "2026-12-01T08:19:39Z", "item": "S807", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-01T08:19:40Z", "item": "S807", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-01T08:19:40Z", "item": "S807", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-01T08:19:40Z", "item": "S807", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-01T08:19:40Z", "item": "S807", "action": "edit", "from": "", "to": "", "note": "Check"}

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 823,
+  "next_id": 825,
   "preamble": "",
   "passes": [
     {
@@ -43178,6 +43178,77 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S823",
+      "title": "add a CLI render fixture for each new command group (here ork api outline and ork api sym) so the UI pass can render it",
+      "short_title": "add a CLI render fixture for each new command group (here ork api outline and ork api sym) so the UI pass can render it",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S811",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-bb474067",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S824",
+      "title": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review",
+      "short_title": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "41877025-317d-4548-a361-0a96b856ccf6",
+          "kind": "",
+          "text": "**2026-12-01** — possible duplicate of S815, S817, S821, S801",
+          "created_at": "2026-12-01T08:10:02Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S811",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-22ac1769",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
