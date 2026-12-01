@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 812,
+  "next_id": 814,
   "preamble": "",
   "passes": [
     {
@@ -22613,7 +22613,7 @@
         "pass": "v1.2",
         "group": "",
         "reason": "",
-        "importance": 2,
+        "importance": 1,
         "urgency": 1,
         "effort": 2,
         "attempts": 0
@@ -42205,8 +42205,8 @@
         "pass": "v1.2",
         "group": "",
         "reason": "",
-        "importance": 2,
-        "urgency": 2,
+        "importance": 1,
+        "urgency": 1,
         "effort": null,
         "attempts": 0
       }
@@ -42234,7 +42234,7 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 2,
+        "urgency": 1,
         "effort": null,
         "attempts": 0
       }
@@ -42261,8 +42261,8 @@
         "pass": "v1.2",
         "group": "",
         "reason": "",
-        "importance": 2,
-        "urgency": 2,
+        "importance": 1,
+        "urgency": 1,
         "effort": null,
         "attempts": 0
       }
@@ -42289,8 +42289,8 @@
         "pass": "v1.2",
         "group": "",
         "reason": "",
-        "importance": 2,
-        "urgency": 2,
+        "importance": 1,
+        "urgency": 1,
         "effort": null,
         "attempts": 0
       }
@@ -42317,8 +42317,8 @@
         "pass": "v1.2",
         "group": "",
         "reason": "",
-        "importance": 2,
-        "urgency": 2,
+        "importance": 1,
+        "urgency": 1,
         "effort": null,
         "attempts": 0
       }
@@ -42361,7 +42361,7 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 2,
+        "urgency": 1,
         "effort": null,
         "attempts": 0
       }
@@ -42459,8 +42459,8 @@
         "pass": "v1.2",
         "group": "",
         "reason": "",
-        "importance": 2,
-        "urgency": 2,
+        "importance": 1,
+        "urgency": 1,
         "effort": null,
         "attempts": 0
       }
@@ -42469,7 +42469,7 @@
       "id": "S802",
       "title": "Measure relay cost end to end: Claude sessions outside run records (outer session, spec check, spec draft)",
       "short_title": "Session cost outside runs",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -42486,7 +42486,7 @@
         "key": "",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "Jon, 2026-12-01: skip measuring and do the optimizations directly; the usage-by-day script stays in .scratch",
         "importance": 3,
         "urgency": 2,
         "effort": 1,
@@ -42523,12 +42523,12 @@
     },
     {
       "id": "S804",
-      "title": "Cut implementer round tokens: take the largest driver from the S386 report and trim it; evidence: implementer rounds are 455.4M of 570.4M recorded role tokens (79.8%), median 0.90M, largest 21.2M, in 104 runs since 2026-11-25",
-      "short_title": "Implementer round tokens",
+      "title": "Cut implementer round tokens: ork api files ID resolves the slice's Files anchors (each path, its line count, the symbol each cited range sits in now) and ork puts the result in the implementer, lead and part briefs, so the model's re-anchor step (internal/roles/prompts/implementer.md:44-45) needs no lookups; evidence: cloud implementer rounds hold 79.5% of 705M role tokens, 263 rounds at 2.13M (ork status --json, 2026-12-01)",
+      "short_title": "ork api files in the implementer brief",
       "status": "open",
       "has_slice": false,
       "depends_on": [
-        "S386"
+        "S811"
       ],
       "note_records": [],
       "claim": null,
@@ -42553,12 +42553,12 @@
     },
     {
       "id": "S805",
-      "title": "Spec draft: cut the turns and context of one draft; evidence: 247 drafts, 3332 turns (13.5 per draft), 211.0M cache read at 63k per turn, 3140k output tokens, 2026-11-25 to 12-01",
-      "short_title": "Spec draft cost",
+      "title": "Spec draft: cut the turns and context of one draft: ork api spec ID prints the slice's sections with the status of every adj key they cite, and ork puts it in the spec draft and spec check briefs in place of the adj check and slicer show lookups (internal/roles/prompts/spec-draft.md:40-42, spec-check.md:39); evidence: 247 drafts, 3332 turns (13.5 per draft), 211.0M cache read at 63k per turn, 2026-11-25 to 12-01",
+      "short_title": "ork api spec in the spec draft brief",
       "status": "open",
       "has_slice": false,
       "depends_on": [
-        "S802"
+        "S811"
       ],
       "note_records": [],
       "claim": null,
@@ -42575,7 +42575,7 @@
         "pass": "v1.2",
         "group": "",
         "reason": "",
-        "importance": 2,
+        "importance": 3,
         "urgency": 2,
         "effort": 2,
         "attempts": 0
@@ -42659,7 +42659,7 @@
         "pass": "v1.2",
         "group": "",
         "reason": "",
-        "importance": 2,
+        "importance": 3,
         "urgency": 2,
         "effort": 2,
         "attempts": 0
@@ -42744,7 +42744,67 @@
         "group": "",
         "reason": "",
         "importance": 3,
-        "urgency": 2,
+        "urgency": 3,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S812",
+      "title": "ork api changed: the branch's changed files with the changed functions and tests by name and line range (outline joined with the diff hunks), for reviewer, gate and architect; evidence: their prompts send them to git diff and git show (internal/roles/prompts/reviewer.md:15), and reviewer plus gate hold 14.9% of role tokens (ork status --json, 2026-12-01)",
+      "short_title": "ork api changed",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [
+        "S811"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S813",
+      "title": "ork api refs NAME: where a Go identifier is used, as path:line with the enclosing function, bounded to 150 lines; evidence: a usage search by git grep was denied in cloud run S192 before S779 (ork status --json denials); every role type",
+      "short_title": "ork api refs",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [
+        "S811"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
         "effort": 2,
         "attempts": 0
       }

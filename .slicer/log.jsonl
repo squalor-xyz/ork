@@ -9165,3 +9165,30 @@
 {"when": "2026-12-01T04:33:24Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-01T04:33:25Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-01T04:33:25Z", "item": "S811", "action": "set", "from": "", "to": "", "note": "title Deterministic helper commands for local roles: find symbols, read bounded chunks, report files, built in ork code→Deterministic helper commands for local and cloud roles: ork api outline and ork api sym, built in ork code; short_title Local role helper commands→Role helper commands (ork api); findings -→ork status --json 2026-12-01: cloud implementer rounds hold 79.5% of 705M role tokens; S715 local attempt: 5 denied Reads on files of 220-2641 lines; git grep for definitions denied in 11 cloud runs. Decided: adj 812-816."}
+{"when": "2026-12-01T04:34:23Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-01T04:34:23Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T04:34:24Z", "item": "S812", "action": "add", "from": "", "to": "open", "note": "ork api changed: the branch's changed files with the changed functions and tests by name and line range (outline joined with the diff hunks), for reviewer, gate and architect; evidence: their prompts send them to git diff and git show (internal/roles/prompts/reviewer.md:15), and reviewer plus gate hold 14.9% of role tokens (ork status --json, 2026-12-01)"}
+{"when": "2026-12-01T04:34:24Z", "item": "S813", "action": "add", "from": "", "to": "open", "note": "ork api refs NAME: where a Go identifier is used, as path:line with the enclosing function, bounded to 150 lines; evidence: a usage search by git grep was denied in cloud run S192 before S779 (ork status --json denials); every role type"}
+{"when": "2026-12-01T04:34:32Z", "item": "S804", "action": "set", "from": "", "to": "", "note": "title Cut implementer round tokens: take the largest driver from the S386 report and trim it; evidence: implementer rounds are 455.4M of 570.4M recorded role tokens (79.8%), median 0.90M, largest 21.2M, in 104 runs since 2026-11-25→Cut implementer round tokens: ork api files ID resolves the slice's Files anchors (each path, its line count, the symbol each cited range sits in now) and ork puts the result in the implementer, lead and part briefs, so the model's re-anchor step (internal/roles/prompts/implementer.md:44-45) needs no lookups; evidence: cloud implementer rounds hold 79.5% of 705M role tokens, 263 rounds at 2.13M (ork status --json, 2026-12-01); short_title Implementer round tokens→ork api files in the implementer brief; depends_on S386→S811"}
+{"when": "2026-12-01T04:34:33Z", "item": "S805", "action": "set", "from": "", "to": "", "note": "title Spec draft: cut the turns and context of one draft; evidence: 247 drafts, 3332 turns (13.5 per draft), 211.0M cache read at 63k per turn, 3140k output tokens, 2026-11-25 to 12-01→Spec draft: cut the turns and context of one draft: ork api spec ID prints the slice's sections with the status of every adj key they cite, and ork puts it in the spec draft and spec check briefs in place of the adj check and slicer show lookups (internal/roles/prompts/spec-draft.md:40-42, spec-check.md:39); evidence: 247 drafts, 3332 turns (13.5 per draft), 211.0M cache read at 63k per turn, 2026-11-25 to 12-01; short_title Spec draft cost→ork api spec in the spec draft brief; depends_on S802→S811; importance 2→3"}
+{"when": "2026-12-01T04:34:33Z", "item": "S803", "action": "set", "from": "", "to": "", "note": "importance,urgency"}
+{"when": "2026-12-01T04:34:33Z", "item": "S811", "action": "set", "from": "", "to": "", "note": "urgency 2→3"}
+{"when": "2026-12-01T04:34:33Z", "item": "S808", "action": "set", "from": "", "to": "", "note": "importance 2→3"}
+{"when": "2026-12-01T04:34:33Z", "item": "S810", "action": "set", "from": "", "to": "", "note": "importance,urgency"}
+{"when": "2026-12-01T04:34:33Z", "item": "S807", "action": "set", "from": "", "to": "", "note": "importance,urgency"}
+{"when": "2026-12-01T04:34:33Z", "item": "S382", "action": "set", "from": "", "to": "", "note": "importance,urgency"}
+{"when": "2026-12-01T04:34:33Z", "item": "S806", "action": "set", "from": "", "to": "", "note": "importance,urgency"}
+{"when": "2026-12-01T04:34:34Z", "item": "S809", "action": "set", "from": "", "to": "", "note": "importance,urgency"}
+{"when": "2026-12-01T04:34:34Z", "item": "S812", "action": "set", "from": "", "to": "", "note": "importance,urgency"}
+{"when": "2026-12-01T04:34:34Z", "item": "S794", "action": "set", "from": "", "to": "", "note": "urgency 2→1"}
+{"when": "2026-12-01T04:34:34Z", "item": "S798", "action": "set", "from": "", "to": "", "note": "urgency 2→1"}
+{"when": "2026-12-01T04:34:34Z", "item": "S813", "action": "set", "from": "", "to": "", "note": "importance,urgency"}
+{"when": "2026-12-01T04:34:34Z", "item": "S793", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1"}
+{"when": "2026-12-01T04:34:34Z", "item": "S795", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1"}
+{"when": "2026-12-01T04:34:34Z", "item": "S796", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1"}
+{"when": "2026-12-01T04:34:34Z", "item": "S797", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1"}
+{"when": "2026-12-01T04:34:34Z", "item": "S801", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1"}
+{"when": "2026-12-01T04:34:34Z", "item": "S386", "action": "set", "from": "", "to": "", "note": "importance 2→1"}
+{"when": "2026-12-01T04:34:34Z", "item": "S802", "action": "retire", "from": "open", "to": "retired", "note": "Jon, 2026-12-01: skip measuring and do the optimizations directly; the usage-by-day script stays in .scratch"}
+{"when": "2026-12-01T04:34:40Z", "item": "S812", "action": "set", "from": "", "to": "", "note": "parent S811→-"}
+{"when": "2026-12-01T04:34:40Z", "item": "S813", "action": "set", "from": "", "to": "", "note": "parent S811→-"}
