@@ -1,0 +1,39 @@
+{
+  "id": "S822",
+  "title": "Separate the wake blocks from the wait block in `ork wait --wake` text.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261201-054207-47961df6 for S803 (discovered from S803):\n\nSeparate the wake blocks from the wait block in `ork wait --wake` text.\nrenders/wait-wake.txt lines 2-10 run `wake p ... r1 S1 implement`, `r1 paused`, `wake p ...` with no blank line between them, so the wait's own line is hard to find between the two ticks. The fixture also shows `r1 S1 implement` in the after tick right after `r1 paused`, because the fake's status is static. The card could make an owner think the status is stale.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

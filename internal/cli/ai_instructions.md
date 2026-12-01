@@ -92,6 +92,7 @@ One entry format is shared by ork, slicer and adj.
 - ork wait RUN --until awaiting-approval,paused,stopped,landed --timeout 30m
   blocks until the run changes and prints it. A pending question always ends
   the wait.
+- ork wait --project P --wake --until question,stopped,landed --timeout 1h prints a short status and, when the project settings say so, commits tracking files and pushes, before the wait and again after it.
 - Exit codes: 0 changed, 3 question pending, 4 nothing active, 5 timeout,
   6 a role round ended (only with --stage).
 - ork status shows each run's row with when its state began, as waiting

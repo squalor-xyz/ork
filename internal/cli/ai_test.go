@@ -258,6 +258,18 @@ var (
 	optionWord   = regexp.MustCompile(`--[a-z][a-z-]*`)
 )
 
+func TestAIGuideNamesTheWakeFlag(t *testing.T) {
+	n := 0
+	for _, line := range guideCommandLines() {
+		if strings.Contains(line, "ork wait") && strings.Contains(line, "--wake") {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Fatalf("the driving guide names %d ork wait commands that include --wake", n)
+	}
+}
+
 func TestAIGuideCommandsAreInUsage(t *testing.T) {
 	table := commandWords(t)
 	lines := guideCommandLines()

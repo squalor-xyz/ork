@@ -82,6 +82,7 @@ func renderViews() []renderView {
 		{name: "wait-block", text: renderWaitBlock},
 		{name: "wait-lines", text: renderWaitLines},
 		{name: "wait-stop", text: renderWaitStop},
+		{name: "wait-wake", text: renderWaitWake},
 		{name: "status-release-target", text: func(t *testing.T) string {
 			return renderOK(t, renderStatusApp(t, renderStatusReleaseTargetReply), "status")
 		}},
@@ -325,6 +326,23 @@ func renderWaitStop(t *testing.T) string {
 		renderStep{app: idleApp, args: []string{"wait"}},
 		renderStep{app: finalApp, args: []string{"wait", "r1", "r2", "--until", "awaiting-approval"}},
 	)
+}
+
+// renderWaitWake is one wake tick with both settings off and one run line
+// (S803, *proposed*).
+func renderWaitWake(t *testing.T) string {
+	f, app := newWaitFake(t, waitShow("paused"))
+	f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
+	return renderSteps(t, renderStep{app: app, args: []string{"wait", "--project", "p", "--wake", "--until", "paused"}})
+}
+
+func TestRenderWaitWakeShowsTheTick(t *testing.T) {
+	text := renderWaitWake(t)
+	for _, want := range []string{"wake p", "push: off", "tracking: off", "  r1 S1 implement"} {
+		if !strings.Contains(text, want) {
+			t.Errorf("wait-wake lacks %q:\n%s", want, text)
+		}
+	}
 }
 
 func renderProjectsSet(t *testing.T) string {
@@ -761,7 +779,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every

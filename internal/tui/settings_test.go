@@ -134,6 +134,23 @@ func TestSettingsPaneGroupsByOwner(t *testing.T) {
 	}
 }
 
+func TestSettingsPaneShowsWakeCommit(t *testing.T) {
+	h, _ := settingsHarness(t)
+	v := settingsAll(h)
+	push := strings.Index(v, "push")
+	wake := strings.Index(v, "wake_commit")
+	if push < 0 || wake < push {
+		t.Fatalf("wake_commit row is missing after push:\n%s", v)
+	}
+	line := v[wake:]
+	if i := strings.Index(line, "\n"); i >= 0 {
+		line = line[:i]
+	}
+	if !strings.Contains(line, "off") {
+		t.Fatalf("wake_commit row %q, want off", line)
+	}
+}
+
 func TestSettingsPaneShowsPartErrors(t *testing.T) {
 	h, l := settingsHarness(t)
 	h.m.Update(press("esc"))

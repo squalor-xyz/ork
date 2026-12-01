@@ -50,6 +50,7 @@ var cliRenderFixtureFiles = []CLIFixtureSource{
 	{"wait-block", []string{"internal/cli/wait.go"}},
 	{"wait-lines", []string{"internal/cli/wait.go"}},
 	{"wait-stop", []string{"internal/cli/wait.go", "internal/cli/cli.go"}},
+	{"wait-wake", []string{"internal/cli/wait.go"}},
 	{"status-release-target", []string{"internal/cli/daemoncmds.go", "internal/cli/statusfmt.go"}},
 	{"summary-release-target", []string{"internal/cli/status_summary.go", "internal/cli/prompt.go"}},
 	{"spec-draft", []string{"internal/cli/specdraft.go", "internal/cli/prompt.go", "internal/cli/show.go", "internal/cli/run.go", "internal/cli/cli.go"}},

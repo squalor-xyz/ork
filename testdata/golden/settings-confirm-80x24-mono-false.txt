@@ -6,6 +6,7 @@
                    │  path                 /projects/ork
                    │  adj                  off
                    │  push                 off
+                   │  wake_commit          off
                    │  bell                 on
                    │  auto_land            on
                    │  cap                  unset
@@ -14,8 +15,7 @@
                    │  build_command        unset
                    │  contract_probe       unset
                    │  no_verify_check      off
-                   │  check_minutes        unset
-                   │[90m  +31 more lines[m
+                   │[90m  +32 more lines[m
                    │  Run: adj init
                    │  [y/N] (Enter is No)
                    │  [90mEdit a field with: ork projects set NAME --FIELD VALUE[m

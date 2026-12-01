@@ -182,6 +182,35 @@ func TestPushIsOffByDefaultAndOnlyWrittenWhenOn(t *testing.T) {
 	}
 }
 
+func TestRegistryRoundTripsWakeCommit(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "projects.json")
+	if err := Save(path, &File{Version: Version, Projects: []Project{{Name: "a", Path: "/p/a", WakeCommit: true}, {Name: "b", Path: "/p/b"}}}); err != nil {
+		t.Fatal(err)
+	}
+	saved, _ := os.ReadFile(path)
+	if strings.Count(string(saved), `"wake_commit"`) != 1 || !strings.Contains(string(saved), `"wake_commit": true`) {
+		t.Fatalf("wake_commit written wrong:\n%s", saved)
+	}
+	back, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !back.Projects[0].WakeCommit || back.Projects[1].WakeCommit {
+		t.Fatalf("loaded wake_commit: %v %v", back.Projects[0].WakeCommit, back.Projects[1].WakeCommit)
+	}
+	if err := Save(path, &File{Version: Version, Projects: []Project{{Name: "a", Path: "/p/a"}}}); err != nil {
+		t.Fatal(err)
+	}
+	saved, _ = os.ReadFile(path)
+	if strings.Contains(string(saved), "wake_commit") {
+		t.Fatalf("saving false wrote wake_commit:\n%s", saved)
+	}
+	back, err = Load(path)
+	if err != nil || back.Projects[0].WakeCommit {
+		t.Fatalf("a file without the key loaded %v (%v)", back.Projects[0].WakeCommit, err)
+	}
+}
+
 // no_verify_check is written only for a project that has it on, and read back
 // (S295, *proposed*).
 func TestNoVerifyCheckIsOnlyWrittenWhenOn(t *testing.T) {

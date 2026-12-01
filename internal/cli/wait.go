@@ -11,11 +11,13 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
+	"github.com/squalor-xyz/ork/internal/source"
 )
 
 // RunEventStates is the state list that ork wait takes in --until, and that
@@ -40,6 +42,7 @@ func (a *App) wait(ctx context.Context, o *output, args []string) int {
 	timeout := fs.Duration("timeout", 0, "give up after this long; 0 waits for ever")
 	project := fs.String("project", "", "the project whose unfinished runs to follow when RUN is omitted")
 	stage := fs.Bool("stage", false, "also stop when a role round of a followed run ends")
+	wake := fs.Bool("wake", false, "print a short status and, when the project settings say so, commit tracking files and push, before the wait and again after")
 	fs.BoolVar(&o.json, "json", o.json, "print JSON")
 	pos, err := parse(fs, args)
 	if err != nil {
@@ -73,16 +76,56 @@ func (a *App) wait(ctx context.Context, o *output, args []string) int {
 		waitCtx, cancel = context.WithTimeout(ctx, *timeout)
 		defer cancel()
 	}
-	for {
-		code, retry := w.connection(waitCtx)
-		if !retry {
+	var before wakeTick
+	if *wake {
+		if code := a.prepareWake(ctx, o, w); code != ExitOK {
 			return code
 		}
+		var reported bool
+		var code int
+		before, code, reported = a.wakeTick(ctx, o, w.project, false)
+		if reported {
+			return code
+		}
+		if code != ExitOK {
+			return finishWake(o, before, wakeTick{}, nil, ExitFailure, false)
+		}
+		if !o.json {
+			writeWake(o, before)
+		}
+	}
+	if o.json && *wake {
+		o.holdJSON = true
+	}
+	var code int
+	for {
+		var retry bool
+		code, retry = w.connection(waitCtx)
+		if !retry {
+			break
+		}
 		if w.retried {
-			return o.fail(ExitFailure, codeDaemon, fmt.Sprintf("the daemon connection dropped again before a read: %v", w.dropped))
+			code = o.fail(ExitFailure, codeDaemon, fmt.Sprintf("the daemon connection dropped again before a read: %v", w.dropped))
+			break
 		}
 		w.retried = true
 	}
+	if !*wake {
+		return code
+	}
+	o.holdJSON = false
+	held := o.held
+	// The after tick never prints a call error on its own: the error stays on
+	// the tick, so one object (or the tick lines) still carries the wait.
+	after, _, _ := a.wakeTick(ctx, o, w.project, true)
+	if after.failed && code != ExitWaitQuestion {
+		code = ExitFailure
+	}
+	if o.json {
+		return finishWake(o, before, after, held, code, true)
+	}
+	writeWake(o, after)
+	return code
 }
 
 // parseUntil reads the --until list. Every error names the valid states.
@@ -586,4 +629,271 @@ func (w *waiter) block(r daemon.ShowReply, name string) {
 	if r.Next != "" {
 		fmt.Fprintf(o.stdout, "next: %s\n", r.Next)
 	}
+}
+
+// wakeTick is one project.wake plus the short status of that project.
+type wakeTick struct {
+	project        string
+	push, tracking daemon.WakeStep
+	runs           []wakeRun
+	findings       []wakeFinding
+	statusErr      string
+	wakeErr        string // project.wake itself failed (after tick only)
+	failed         bool
+}
+
+type wakeRun struct {
+	ID, Item, State, Wait, Key string
+}
+
+type wakeFinding struct {
+	Run, Kind, Title string
+	N                int
+}
+
+// prepareWake resolves the project for --wake and refuses a named run that is
+// not an engine run of that project, before any project.wake call.
+func (a *App) prepareWake(ctx context.Context, o *output, w *waiter) int {
+	if w.project == "" {
+		var listed daemon.ProjectsResult
+		if code := a.call(ctx, o, daemon.MethodProjectsList, nil, &listed); code != ExitOK {
+			return code
+		}
+		switch len(listed.Projects) {
+		case 0:
+			return o.usage("wait needs RUN: no project is registered")
+		case 1:
+			w.project = listed.Projects[0].Name
+		default:
+			names := make([]string, len(listed.Projects))
+			for i, p := range listed.Projects {
+				names[i] = p.Name
+			}
+			return o.usage("wait needs RUN or --project: %d projects are registered (%s)", len(listed.Projects), strings.Join(names, ", "))
+		}
+	}
+	if len(w.runs) == 0 {
+		return ExitOK
+	}
+	var res daemon.StatusResult
+	if code := a.call(ctx, o, daemon.MethodStatus, daemon.StatusParams{Project: w.project}, &res); code != ExitOK {
+		return code
+	}
+	known := map[string]bool{}
+	for _, p := range res.Projects {
+		if p.Name != w.project {
+			continue
+		}
+		for _, r := range p.EngineRuns {
+			known[r.ID] = true
+		}
+	}
+	for _, f := range w.runs {
+		if !known[f.id] {
+			return o.usage("wait: %s is not a run of %s", f.id, w.project)
+		}
+	}
+	return ExitOK
+}
+
+// wakeTick calls project.wake and then reads status. A method error is
+// reported on stderr (the third result is true), unless quiet is set: then it
+// stays on the tick as wakeErr and fails it, with no status read. A step error
+// or a status error fails the tick and leaves the message on it.
+func (a *App) wakeTick(ctx context.Context, o *output, project string, quiet bool) (wakeTick, int, bool) {
+	tick := wakeTick{project: project}
+	var result daemon.WakeResult
+	if quiet {
+		err := a.callDaemon(ctx, o, func(c *daemon.Client) error {
+			return c.Call(ctx, daemon.MethodProjectWake, daemon.WakeParams{Project: project}, &result)
+		})
+		if err != nil {
+			tick.wakeErr = ipc.ErrorOf(err).Message
+			tick.failed = true
+			return tick, ExitFailure, false
+		}
+	} else if code := a.call(ctx, o, daemon.MethodProjectWake, daemon.WakeParams{Project: project}, &result); code != ExitOK {
+		return tick, code, true
+	}
+	tick.push, tick.tracking = result.Push, result.Tracking
+	var status daemon.StatusResult
+	err := a.callDaemon(ctx, o, func(c *daemon.Client) error {
+		return c.Call(ctx, daemon.MethodStatus, daemon.StatusParams{Project: project}, &status)
+	})
+	if err != nil {
+		tick.statusErr = ipc.ErrorOf(err).Message
+		tick.failed = true
+		return tick, ExitFailure, false
+	}
+	var runs []daemon.EngineRun
+	for _, p := range status.Projects {
+		if p.Name == project {
+			runs = p.EngineRuns
+			break
+		}
+	}
+	for _, section := range []source.Section{source.SectionNeeds, source.SectionRunning} {
+		for _, r := range runs {
+			if runrec.IsFinal(r.State) || r.Section(runs) != section {
+				continue
+			}
+			row := wakeRun{ID: r.ID, Item: r.Item, State: r.State, Key: r.Key}
+			if lines, _ := splitWait(r.Wait); len(lines) > 0 {
+				row.Wait = lines[0]
+			}
+			tick.runs = append(tick.runs, row)
+		}
+	}
+	for _, r := range runs {
+		for _, f := range r.OpenFindings(runs...) {
+			tick.findings = append(tick.findings, wakeFinding{Run: r.ID, N: f.N, Kind: f.Kind, Title: plainLine(f.Title)})
+		}
+	}
+	if result.Push.State == "error" || result.Tracking.State == "error" {
+		tick.failed = true
+		return tick, ExitFailure, false
+	}
+	return tick, ExitOK, false
+}
+
+func pushText(s daemon.WakeStep) string {
+	switch s.State {
+	case "off":
+		return "push: off"
+	case "ok":
+		return "push: ok"
+	default:
+		return "push: " + plainLine(s.Error)
+	}
+}
+
+func trackingText(s daemon.WakeStep) string {
+	switch s.State {
+	case "off":
+		return "tracking: off"
+	case "nothing_to_commit":
+		return "tracking: nothing to commit"
+	case "committed":
+		return "tracking: " + s.Hash + " " + plainLine(s.Subject)
+	default:
+		return "tracking: " + plainLine(s.Error)
+	}
+}
+
+// fitEighty cuts a line longer than 80 bytes to at most 80 bytes ending in
+// "...". The cut never splits a multi-byte character.
+func fitEighty(line string) string {
+	if len(line) <= 80 {
+		return line
+	}
+	n := 77
+	for n > 0 && !utf8.RuneStart(line[n]) {
+		n--
+	}
+	return line[:n] + "..."
+}
+
+func wakeLines(t wakeTick) []string {
+	if t.wakeErr != "" {
+		return []string{fitEighty("wake " + t.project), fitEighty("error: " + plainLine(t.wakeErr))}
+	}
+	lines := []string{"wake " + t.project, pushText(t.push), trackingText(t.tracking)}
+	if t.statusErr != "" {
+		lines = append(lines, "status: "+plainLine(t.statusErr))
+	}
+	for _, r := range t.runs {
+		s := fmt.Sprintf("  %s %s %s", r.ID, r.Item, r.State)
+		if r.Key != "" {
+			s += " key: " + r.Key
+		}
+		if r.Wait != "" {
+			s += " (wait: " + r.Wait + ")"
+		}
+		lines = append(lines, s)
+	}
+	for _, f := range t.findings {
+		lines = append(lines, fmt.Sprintf("  finding %s %d %s: %s", f.Run, f.N, f.Kind, f.Title))
+	}
+	for i, line := range lines {
+		lines[i] = fitEighty(line)
+	}
+	return lines
+}
+
+func writeWake(o *output, t wakeTick) {
+	for _, line := range wakeLines(t) {
+		fmt.Fprintln(o.stdout, line)
+	}
+}
+
+func wakeErrText(t wakeTick) string {
+	if t.push.State == "error" && t.push.Error != "" {
+		return t.push.Error
+	}
+	if t.tracking.State == "error" && t.tracking.Error != "" {
+		return t.tracking.Error
+	}
+	return t.statusErr
+}
+
+func tickJSON(t wakeTick) map[string]any {
+	if t.wakeErr != "" {
+		return map[string]any{"error": t.wakeErr}
+	}
+	out := map[string]any{"push": t.push, "tracking": t.tracking}
+	if len(t.runs) > 0 {
+		rows := make([]map[string]any, len(t.runs))
+		for i, r := range t.runs {
+			row := map[string]any{"id": r.ID}
+			if r.Item != "" {
+				row["item"] = r.Item
+			}
+			if r.State != "" {
+				row["state"] = r.State
+			}
+			if r.Wait != "" {
+				row["wait"] = r.Wait
+			}
+			if r.Key != "" {
+				row["key"] = r.Key
+			}
+			rows[i] = row
+		}
+		out["runs"] = rows
+	}
+	if len(t.findings) > 0 {
+		rows := make([]map[string]any, len(t.findings))
+		for i, f := range t.findings {
+			row := map[string]any{"run": f.Run, "n": f.N}
+			if f.Kind != "" {
+				row["kind"] = f.Kind
+			}
+			if f.Title != "" {
+				row["title"] = f.Title
+			}
+			rows[i] = row
+		}
+		out["findings"] = rows
+	}
+	return out
+}
+
+// finishWake prints a failed before tick, or the one JSON value of a wake that
+// waited. waited is false when the before tick failed and the wait did not run.
+func finishWake(o *output, before, after wakeTick, result any, code int, waited bool) int {
+	if !o.json {
+		writeWake(o, before)
+		return code
+	}
+	body := map[string]any{"before": tickJSON(before)}
+	if waited {
+		body["after"] = tickJSON(after)
+		body["result"] = result
+	} else {
+		body["error"] = wakeErrText(before)
+	}
+	if rc := o.printJSON(body); rc != ExitOK {
+		return rc
+	}
+	return code
 }
