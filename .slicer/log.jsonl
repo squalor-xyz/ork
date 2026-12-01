@@ -9097,3 +9097,13 @@
 {"when": "2026-12-01T02:41:35Z", "item": "S735", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-01T02:41:36Z", "item": "S735", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-01T02:41:36Z", "item": "S735", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T02:51:51Z", "item": "S797", "action": "add", "from": "", "to": "open", "note": "when a spec-check brief and Grok plan mode disagree, state in the brief that the report is the final message and that plan mode must not require a plan file or exit_plan_mode"}
+{"when": "2026-12-01T02:51:51Z", "item": "S797", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T02:51:51Z", "item": "S798", "action": "add", "from": "", "to": "open", "note": "allow adj check and slicer show --json --lean in a spec-check without an approval prompt"}
+{"when": "2026-12-01T02:51:52Z", "item": "S798", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T02:51:52Z", "item": "S798", "action": "note", "from": "", "to": "", "note": "possible duplicate of S794", "by": "Jon Robbins"}
+{"when": "2026-12-01T03:00:41Z", "item": "S765", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-01T03:00:41Z", "item": "S765", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-01T03:00:41Z", "item": "S765", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-01T03:00:41Z", "item": "S765", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-01T03:00:42Z", "item": "S765", "action": "edit", "from": "", "to": "", "note": "Check"}
