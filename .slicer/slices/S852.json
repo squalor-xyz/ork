@@ -1,0 +1,39 @@
+{
+  "id": "S852",
+  "title": "when a slice adds an `ork api` subcommand, note in the brief that the running build lacks it, so a role does not try the new command and get an unknown-subcommand error",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261201-183238-cd7d406f, project ork, item S813:\n\nwhen a slice adds an `ork api` subcommand, note in the brief that the running build lacks it, so a role does not try the new command and get an unknown-subcommand error\n\nEvidence: the ui-1 report saw `ork api refs` exit 2 with unknown api subcommand \"refs\" from the installed binary"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

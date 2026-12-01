@@ -9432,3 +9432,11 @@
 {"when": "2026-12-01T18:40:58Z", "item": "S813", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-01T19:38:27Z", "item": "S813", "action": "note", "from": "", "to": "", "note": "ork api refs NAME prints each use of a Go identifier as path", "by": "Jon Robbins"}
 {"when": "2026-12-01T19:38:27Z", "item": "S813", "action": "status", "from": "started", "to": "done", "note": "ork api refs NAME prints each use of a Go identifier as path:line with the enclosing function, at most 150 lines, exits 1 when there is no use and exits 2 for a bad NAME or a path outside the working directory, every role brief names it, and an allowed call is logged as refs NAME.", "by": "Jon Robbins"}
+{"when": "2026-12-01T18:32:30Z", "item": "S849", "action": "add", "from": "", "to": "open", "note": "Do not list a Go method call as an adj key when a slice names it in backticks"}
+{"when": "2026-12-01T18:32:30Z", "item": "S849", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T18:46:06Z", "item": "S850", "action": "add", "from": "", "to": "open", "note": "allow the implementer a read-only form of the launcher help when a slice step names it, or put the help text in the brief"}
+{"when": "2026-12-01T18:46:06Z", "item": "S850", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T19:06:44Z", "item": "S851", "action": "add", "from": "", "to": "open", "note": "Allow a count-only reading of go test -json, because the suite log is too large to total by eye and the sandbox forbids pipes."}
+{"when": "2026-12-01T19:06:44Z", "item": "S851", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T19:14:10Z", "item": "S852", "action": "add", "from": "", "to": "open", "note": "when a slice adds an `ork api` subcommand, note in the brief that the running build lacks it, so a role does not try the new command and get an unknown-subcommand error"}
+{"when": "2026-12-01T19:14:10Z", "item": "S852", "action": "promote", "from": "", "to": "", "note": ""}
