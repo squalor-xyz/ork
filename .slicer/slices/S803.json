@@ -1,0 +1,39 @@
+{
+  "id": "S803",
+  "title": "One ork command for a relay wake (push, tracking commit, short status, wait), so the outer session needs no .scratch/wake.sh and tick.sh; evidence: outer session 1663 turns, 407.9M cache read at 245k per turn, 166 ork wait calls, 2026-11-25 to 12-01",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
