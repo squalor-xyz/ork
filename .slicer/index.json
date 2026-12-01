@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 794,
+  "next_id": 795,
   "preamble": "",
   "passes": [
     {
@@ -42158,6 +42158,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-bc21d7e6",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S794",
+      "title": "allow adj check and slicer show --json --lean in the spec-check sandbox without an approval prompt",
+      "short_title": "allow adj check and slicer show --json --lean in the spec-check sandbox without an approval prompt",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S791",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-64a3ad38",
         "pass": "v1.2",
         "group": "",
         "reason": "",
