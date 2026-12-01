@@ -2813,8 +2813,12 @@ lines under it. A run that waits at the hold shows the wait
 `waiting for daemon rebuild` on line 2 of its Running row, in place of its output
 tail, and as the reason in its pane. A landing run that waits for the daemon's
 build shows `landing waits for daemon build` the same way, on line 2 of its
-Running row in place of its output tail and as the pane reason (S784). The text
-shows only while the build holds the project's landing slot. The landed action line leaves out
+Running row in place of its output tail and as the pane reason (S784).
+`landing waits for daemon build` shows only while the build holds the
+project's landing slot. While either wait is showing, the row's heard cell
+is dim `heard Nm` with no `!` or `!!`, on the Overview and the Running
+entry, as a vendor-slot wait is (S169). The pane's last heard stays as it
+is (S791, *proposed*). The landed action line leaves out
 `ork daemon restart --rebuild` for a project with `--auto-rebuild on` (adj 469):
 the daemon restarts itself.
 

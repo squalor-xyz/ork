@@ -314,6 +314,10 @@ type liveRun struct {
 	// vendorWait is the vendor an engine run waits for a slot of (S169); its
 	// heard cell is dim and carries no cue.
 	vendorWait string
+	// quietWait is set when the run waits for the daemon build or the rebuild
+	// hold (S791). Those waits have not gone quiet, so the heard cell is dim
+	// and carries no cue, as a vendor wait is.
+	quietWait bool
 	// roles are the roles working now, for an open row (S333).
 	roles []roleFact
 	// tokens is an engine run's "tokens N" cell, "" when it reported none.
@@ -457,7 +461,7 @@ func (m *Model) rowsIn(active int) (needs, running []ovRow) {
 			// The engine's state tells a fix round from the finish step (S145).
 			steps = withEngineState(steps, r.State)
 			if !r.Unavailable {
-				row.live = &liveRun{item: r.Item, sliver: sliverLabel(r), ledger: ledger, steps: steps, activity: r.Activity, vendorWait: r.VendorWait, roles: engineRoleFacts(r)}
+				row.live = &liveRun{item: r.Item, sliver: sliverLabel(r), ledger: ledger, steps: steps, activity: r.Activity, vendorWait: r.VendorWait, quietWait: r.Wait == engine.HoldReason || r.Wait == engine.LandBuildReason, roles: engineRoleFacts(r)}
 				if r.UsageKnown || r.Tokens != 0 {
 					row.live.tokens = "tokens " + compactTokens(r.Tokens)
 				}
@@ -1036,10 +1040,10 @@ func (m *Model) engineRunRow(s source.Snapshot, r source.EngineRun, ledger slice
 		// cell and not in it: the heard column is as wide as its widest cell (S449).
 		rr.role = "resume queued"
 	}
-	if r.VendorWait != "" {
-		// The run has not gone quiet: it waits for a vendor slot. The heard cell
-		// is dim and carries no cue (S169). A ledger heartbeat during the wait is
-		// a later slice.
+	if r.VendorWait != "" || r.Wait == engine.HoldReason || r.Wait == engine.LandBuildReason {
+		// The run has not gone quiet: it waits for a vendor slot (S169), or for
+		// the daemon build or the rebuild hold (S791). The heard cell is dim and
+		// carries no cue. A ledger heartbeat during the wait is a later slice.
 		rr.heard = strings.TrimPrefix(strings.TrimPrefix(rr.heard, "!! "), "! ")
 		rr.heardStyle = m.cfg.Theme.Dim
 	}
@@ -2093,8 +2097,9 @@ func (m *Model) liveText(r ovRow) liveText {
 		t.role = runningRole(shown)
 	}
 	t.heard, t.heardStyle = m.heardCell(lv.ledger)
-	if lv.vendorWait != "" {
-		// The run has not gone quiet: it waits for a vendor slot (S169).
+	if lv.vendorWait != "" || lv.quietWait {
+		// The run has not gone quiet: it waits for a vendor slot (S169), or for
+		// the daemon build or the rebuild hold (S791).
 		t.heard = strings.TrimPrefix(strings.TrimPrefix(t.heard, "!! "), "! ")
 		t.heardStyle = m.cfg.Theme.Dim
 	}

@@ -144,3 +144,61 @@ func TestLandedRebuildNotice(t *testing.T) {
 		})
 	}
 }
+
+// S791: a run waiting for the daemon build or the rebuild hold has not gone
+// quiet. On the Overview its heard cell is dim heard Nm with no cue. A run
+// that is not waiting keeps the cue, and line 2 still names the wait.
+func TestHeardCellOfARebuildWaitIsDimWithNoCue(t *testing.T) {
+	for _, wait := range []struct{ reason, state string }{
+		{engine.HoldReason, "implement"},
+		{engine.LandBuildReason, "land"},
+	} {
+		for _, age := range []struct {
+			started    time.Time
+			heard, cue string
+		}{
+			{time.Date(2026, 10, 19, 16, 30, 0, 0, time.UTC), "heard 12m", "! heard 12m"},
+			{time.Date(2026, 10, 19, 16, 0, 0, 0, time.UTC), "heard 42m", "!! heard 42m"},
+		} {
+			t.Run(wait.state+"/"+age.heard, func(t *testing.T) {
+				theme := NewTheme(false)
+				m := goldenModel(theme, 100, 30)
+				s := m.projects[0].snap
+				s.EngineRuns = []source.EngineRun{
+					{ID: "waiting", Item: "S13", State: wait.state, Wait: wait.reason, CreatedAt: age.started},
+					{ID: "sibling", Item: "S14", State: wait.state, CreatedAt: age.started},
+				}
+				m.Update(snapshotMsg{name: s.Project.Name, snap: s})
+				lines := m.overview(120).body
+				waitLine, waitRaw, waitNext, sibLine := "", "", "", ""
+				for i, line := range lines {
+					plain := stripANSI(line)
+					if strings.Contains(plain, "S13") {
+						waitLine, waitRaw = plain, line
+						if i+1 < len(lines) {
+							waitNext = stripANSI(lines[i+1])
+						}
+					}
+					if strings.Contains(plain, "S14") {
+						sibLine = plain
+					}
+				}
+				if !strings.Contains(waitLine, age.heard) {
+					t.Fatalf("waiting run lacks %q:\n%s", age.heard, waitLine)
+				}
+				if strings.Contains(waitLine, "! heard") || strings.Contains(waitLine, "!! heard") {
+					t.Fatalf("waiting run still has a heard cue:\n%s", waitLine)
+				}
+				if !strings.Contains(waitRaw, theme.Dim.Render(age.heard)) {
+					t.Fatalf("the heard cell must be dim: %q", waitRaw)
+				}
+				if !strings.Contains(sibLine, age.cue) {
+					t.Fatalf("a run that is not waiting lacks %q:\n%s", age.cue, sibLine)
+				}
+				if !strings.Contains(waitNext, wait.reason) {
+					t.Fatalf("line 2 lacks %q:\n%s", wait.reason, waitNext)
+				}
+			})
+		}
+	}
+}

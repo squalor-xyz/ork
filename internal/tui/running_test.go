@@ -13,6 +13,7 @@ import (
 	"charm.land/lipgloss/v2"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
+	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 	"github.com/squalor-xyz/ork/internal/source"
@@ -2058,5 +2059,55 @@ func TestRunningEntryHeardCellOfAVendorWaitCarriesNoCue(t *testing.T) {
 		if !strings.Contains(raw, th.Dim.Render("heard 31m")) {
 			t.Errorf("the heard cell of a vendor wait is dim:\n%s", raw)
 		}
+	}
+}
+
+// A run waiting for the daemon build or the rebuild hold has not gone quiet:
+// on the Running entry its heard cell is dim and carries no cue, as a vendor
+// wait is (S791). A run that is not waiting keeps the cue.
+func TestRunningEntryHeardCellOfARebuildWaitCarriesNoCue(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		wait       string
+		state      string
+		age        time.Duration
+		heard, cue string
+	}{
+		{"hold-12m", engine.HoldReason, "implement", 12 * time.Minute, "heard 12m", "! heard 12m"},
+		{"hold-42m", engine.HoldReason, "implement", 42 * time.Minute, "heard 42m", "!! heard 42m"},
+		{"land-12m", engine.LandBuildReason, "land", 12 * time.Minute, "heard 12m", "! heard 12m"},
+		{"land-42m", engine.LandBuildReason, "land", 42 * time.Minute, "heard 42m", "!! heard 42m"},
+		{"quiet-12m", "", "implement", 12 * time.Minute, "heard 12m", "! heard 12m"},
+		{"quiet-42m", "", "implement", 42 * time.Minute, "heard 42m", "!! heard 42m"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := proj("ork", false)
+			h := newHarness(t, p)
+			h.m.cfg.Theme = NewTheme(false)
+			th := h.m.cfg.Theme
+			first := liveEngine("run-a", "S29", "implement", nil)
+			second := liveEngine("run-b", "S30", tc.state, nil, roleRun("implementer", tc.age, 0))
+			second.Wait, second.CreatedAt = tc.wait, t0.Add(-tc.age)
+			h.src.set(engineSnap(p, first, second))
+			h.start()
+			h.send(press("["))
+			row := mainRow(h.wide(), "ork", "S30")
+			raw := h.m.View().Content
+			if tc.wait == "" {
+				if !strings.Contains(row, tc.cue) {
+					t.Errorf("a run that is not waiting keeps its cue %q: %q", tc.cue, row)
+				}
+				return
+			}
+			if !strings.Contains(row, tc.heard) {
+				t.Errorf("row lacks %q: %q", tc.heard, row)
+			}
+			if strings.Contains(row, "!") {
+				t.Errorf("a rebuild wait has a heard cell without a cue: %q", row)
+			}
+			if !strings.Contains(raw, th.Dim.Render(tc.heard)) {
+				t.Errorf("the heard cell of a rebuild wait is dim:\n%s", raw)
+			}
+		})
 	}
 }

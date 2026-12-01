@@ -634,6 +634,39 @@ func TestRenderRunningLandingWaitFixtureShowsTheWait(t *testing.T) {
 	}
 }
 
+// The running-landing-wait fixture (S791) drops the stale heard cue on the
+// landing row. Line 2 still names the daemon-build wait.
+func TestRenderRunningLandingWaitFixtureDropsTheHeardCue(t *testing.T) {
+	const name = "running-landing-wait"
+	files := renderViewTexts(name, renderViewByName(t, name).build(t))
+	for _, key := range renderFileNames(name, nil) {
+		text, ok := files[key]
+		if !ok {
+			t.Fatalf("no %s render", key)
+		}
+		lines := strings.Split(text, "\n")
+		found := false
+		for i, line := range lines {
+			if !strings.Contains(line, "S13") {
+				continue
+			}
+			if !strings.Contains(line, "heard 12m") {
+				t.Errorf("%s: the S13 line lacks heard 12m: %q", key, line)
+			}
+			if strings.Contains(line, "!") {
+				t.Errorf("%s: the S13 line still has a heard cue: %q", key, line)
+			}
+			if i+1 >= len(lines) || !strings.Contains(lines[i+1], engine.LandBuildReason) {
+				t.Errorf("%s: the line after S13 lacks %q:\n%s", key, engine.LandBuildReason, text)
+			}
+			found = true
+		}
+		if !found {
+			t.Errorf("%s: no line contains S13:\n%s", key, text)
+		}
+	}
+}
+
 // S688: in a narrow sidebar a muted no-slicer row and a muted removed row keep
 // their badge (cut from the right only when it alone exceeds the row) and end
 // with the m cue before the rule.
