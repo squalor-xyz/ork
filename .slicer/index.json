@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 789,
+  "next_id": 790,
   "preamble": "",
   "passes": [
     {
@@ -41931,6 +41931,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-baadfbe1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S789",
+      "title": "Report a landing-check failure that does not reproduce as flaky, with the rerun count, instead of sending the same failure back as a fix round",
+      "short_title": "Report a landing-check failure that does not reproduce as flaky, with the rerun count, instead of sending the same failure back as a fix round",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S782",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-97cd6284",
         "pass": "v1.2",
         "group": "",
         "reason": "",
