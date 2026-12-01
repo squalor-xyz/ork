@@ -9432,3 +9432,7 @@
 {"when": "2026-12-01T18:32:30Z", "item": "S849", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-01T18:46:06Z", "item": "S850", "action": "add", "from": "", "to": "open", "note": "allow the implementer a read-only form of the launcher help when a slice step names it, or put the help text in the brief"}
 {"when": "2026-12-01T18:46:06Z", "item": "S850", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T19:06:44Z", "item": "S851", "action": "add", "from": "", "to": "open", "note": "Allow a count-only reading of go test -json, because the suite log is too large to total by eye and the sandbox forbids pipes."}
+{"when": "2026-12-01T19:06:44Z", "item": "S851", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T19:14:10Z", "item": "S852", "action": "add", "from": "", "to": "open", "note": "when a slice adds an `ork api` subcommand, note in the brief that the running build lacks it, so a role does not try the new command and get an unknown-subcommand error"}
+{"when": "2026-12-01T19:14:10Z", "item": "S852", "action": "promote", "from": "", "to": "", "note": ""}
