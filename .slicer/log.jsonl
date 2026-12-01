@@ -9355,3 +9355,9 @@
 {"when": "2026-12-01T13:37:26Z", "item": "S839", "action": "set", "from": "", "to": "", "note": "trees -→cli,daemon"}
 {"when": "2026-12-01T13:40:13Z", "item": "S840", "action": "add", "from": "", "to": "open", "note": "When an implement step must measure a cloud Claude first-turn token count, allow one read-only claude invocation from the checkout"}
 {"when": "2026-12-01T13:40:14Z", "item": "S840", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T13:42:59Z", "item": "S793", "action": "retire", "from": "open", "to": "retired", "note": "Grok ends 2026-12-09; Jon chose retire all, session 8d711f67, 2026-12-01"}
+{"when": "2026-12-01T13:42:59Z", "item": "S795", "action": "retire", "from": "open", "to": "retired", "note": "Grok ends 2026-12-09; Jon chose retire all, session 8d711f67, 2026-12-01"}
+{"when": "2026-12-01T13:42:59Z", "item": "S801", "action": "retire", "from": "open", "to": "retired", "note": "Grok ends 2026-12-09; Jon chose retire all, session 8d711f67, 2026-12-01"}
+{"when": "2026-12-01T13:43:00Z", "item": "S794", "action": "retire", "from": "open", "to": "retired", "note": "Grok ends 2026-12-09; Jon chose retire all, session 8d711f67, 2026-12-01"}
+{"when": "2026-12-01T13:43:00Z", "item": "S798", "action": "retire", "from": "open", "to": "retired", "note": "Grok ends 2026-12-09; Jon chose retire all, session 8d711f67, 2026-12-01"}
+{"when": "2026-12-01T13:43:04Z", "item": "S841", "action": "add", "from": "", "to": "open", "note": "Cap thinking tokens for claude-local and end a round early when a restart shows an unchanged diff stat (local qwen made 0 edits in 6 attempts)"}
