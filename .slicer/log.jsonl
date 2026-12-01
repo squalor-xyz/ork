@@ -9250,3 +9250,5 @@
 {"when": "2026-12-01T07:07:32Z", "item": "S822", "action": "add", "from": "", "to": "open", "note": "Separate the wake blocks from the wait block in `ork wait --wake` text."}
 {"when": "2026-12-01T07:07:32Z", "item": "S822", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-01T07:07:33Z", "item": "S822", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-01T07:24:55Z", "item": "S808", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T07:24:55Z", "item": "S807", "action": "promote", "from": "", "to": "", "note": ""}

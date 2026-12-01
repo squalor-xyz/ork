@@ -566,8 +566,8 @@ v1.2
 | 509 | S804 | ork api files in the implementer brief | S | 2 |  | discovered from S802 | — |
 | 510 | S805 | ork api spec in the spec draft brief | S | 2 |  | discovered from S802 | — |
 | 511 | S806 | Stray-tracking stops after S717 | S | 1 |  | discovered from S802 | — |
-| 512 | S807 | ork wait: owner pauses only | S | 1 |  | discovered from S802 | — |
-| 513 | S808 | Spec draft pipeline in ork | S | 2 |  | discovered from S802 | — |
+| 512 | [S807](slices/S807.md) | ork wait: owner pauses only | S | 1 |  | discovered from S802 | — |
+| 513 | [S808](slices/S808.md) | Spec draft pipeline in ork | S | 2 |  | discovered from S802 | — |
 | 514 | S809 | File later findings by setting | S | 1 |  | discovered from S802 | — |
 | 515 | S810 | Cheaper gate row | S | - |  | discovered from S802 | — |
 | 516 | [S811](slices/S811.md) | Role helper commands (ork api) | M | 2 |  | ork status --json 2026-12-01: cloud implementer rounds hold 79.5% of 705M role tokens; S715 local attempt: 5 denied Reads on files of 220-2641 lines; git grep for definitions denied in 11 cloud runs. Decided: adj 812-816. | — |
