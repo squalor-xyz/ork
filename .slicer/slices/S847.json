@@ -1,0 +1,39 @@
+{
+  "id": "S847",
+  "title": "Separate the slices in `ork spec draft --apply --check` output, and add render fixtures for the multi-id, held and question views",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261201-165040-41d2383d for S808 (discovered from S808):\n\nSeparate the slices in `ork spec draft --apply --check` output, and add render fixtures for the multi-id, held and question views\nWith several ids, each slice's block runs straight into the next `Spec draft of ID:` header, and the `ID QUESTION:` text is flush left with no blank line after it (`internal/cli/specdraft.go:240`, `:291-296`). The approval card renders only the one-id ready step (`internal/cli/render_test.go:423-427`), so the owner never sees the held or question output. Proposed: print a blank line after each slice's result or question block, indent the question text the way `--apply` does, and add `spec-draft-apply` fixture steps for two ids, a held finding and a held question.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

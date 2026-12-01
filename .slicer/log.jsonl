@@ -9408,3 +9408,6 @@
 {"when": "2026-12-01T16:50:29Z", "item": "S845", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-01T17:42:02Z", "item": "S846", "action": "add", "from": "", "to": "open", "note": "check that a new text normalizer reads entries the same way as the parser whose entries it claims to rewrite, by feeding both the same fixture bodies"}
 {"when": "2026-12-01T17:42:02Z", "item": "S846", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T17:50:53Z", "item": "S847", "action": "add", "from": "", "to": "open", "note": "Separate the slices in `ork spec draft --apply --check` output, and add render fixtures for the multi-id, held and question views"}
+{"when": "2026-12-01T17:50:53Z", "item": "S847", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T17:50:54Z", "item": "S847", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
