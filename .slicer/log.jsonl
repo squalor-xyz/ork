@@ -9159,3 +9159,9 @@
 {"when": "2026-12-01T04:27:24Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-01T04:27:24Z", "item": "S811", "action": "set", "from": "", "to": "", "note": "importance 2→3; effort -→2"}
 {"when": "2026-12-01T04:30:37Z", "item": "S780", "action": "note", "from": "", "to": "", "note": "ork run ork-20261201-025153-d3b61e5b (S715, claude-local:qwe", "by": "Jon Robbins"}
+{"when": "2026-12-01T04:33:24Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-01T04:33:24Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-01T04:33:24Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-01T04:33:24Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-01T04:33:25Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T04:33:25Z", "item": "S811", "action": "set", "from": "", "to": "", "note": "title Deterministic helper commands for local roles: find symbols, read bounded chunks, report files, built in ork code→Deterministic helper commands for local and cloud roles: ork api outline and ork api sym, built in ork code; short_title Local role helper commands→Role helper commands (ork api); findings -→ork status --json 2026-12-01: cloud implementer rounds hold 79.5% of 705M role tokens; S715 local attempt: 5 denied Reads on files of 220-2641 lines; git grep for definitions denied in 11 cloud runs. Decided: adj 812-816."}
