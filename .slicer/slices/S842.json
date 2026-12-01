@@ -1,0 +1,39 @@
+{
+  "id": "S842",
+  "title": "check that every usage entry in usageTemplate starts its description at the same column as its wrapped lines",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (deterministic-check) on ork in ork run ork-20261201-145515-2408f80a, project ork, item S812:\n\ncheck that every usage entry in usageTemplate starts its description at the same column as its wrapped lines\n\nEvidence: internal/cli/cli.go:377 starts its description at index 29 while cli.go:378-380 and all other entries use index 30, and no test caught it"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
