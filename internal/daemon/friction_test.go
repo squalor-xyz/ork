@@ -6,6 +6,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"os"
+	"path/filepath"
 	"reflect"
 	"slices"
 	"sort"
@@ -219,6 +221,74 @@ func TestFrictionDraftIsAskedWhenARunRecordsARepeat(t *testing.T) {
 	}
 	if !strings.Contains(strings.Join(asks[0].Args, "\x00"), "r-a, r-b") || !strings.HasPrefix(asks[0].Args[1], "Tool feedback (friction, ork): ") {
 		t.Errorf("ask %q", asks[0].Args)
+	}
+}
+
+// closeRuns joins a friction ask that is still calling adj. The ask writes
+// its failure to stderr, so a later test that reads stderr must not see it.
+func TestCloseRunsJoinsAFrictionAsk(t *testing.T) {
+	hold := t.TempDir()
+	release := filepath.Join(hold, "release")
+	t.Cleanup(func() {
+		os.WriteFile(release, []byte("x"), 0o644)
+	})
+	script := filepath.Join(t.TempDir(), "adj")
+	body := "#!/bin/sh\ntouch \"$ORK_FRICTION_HOLD/started\"\nwhile [ ! -f \"$ORK_FRICTION_HOLD/release\" ]; do\n\tsleep 0.05\ndone\nprintf '12\\n'\n"
+	if err := os.WriteFile(script, []byte(body), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("ORK_FRICTION_HOLD", hold)
+	d, store, p := runDaemon(t, nil)
+	p.Adj = true
+	if err := registry.Save(d.registryPath(), &registry.File{Version: registry.Version, Projects: []registry.Project{p}}); err != nil {
+		t.Fatal(err)
+	}
+	d.runs.deps.Adj = adjcli.Client{Bin: script}
+	var runs []*runrec.Run
+	for _, id := range []string{"r-a", "r-b"} {
+		r, err := store.Create(runrec.Record{ID: id, Project: p.Name, Item: "S1", State: runrec.StatePaused})
+		if err != nil {
+			t.Fatal(err)
+		}
+		runs = append(runs, r)
+	}
+	add := func(r *runrec.Run, when string) {
+		t.Helper()
+		if err := r.Update(func(rec *runrec.Record) {
+			rec.AddFriction(engine.FrictionMergeConflict, at(when), 60)
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	add(runs[0], "2026-11-30T01:00:00Z")
+	add(runs[1], "2026-11-30T02:00:00Z")
+	deadline := time.Now().Add(3 * time.Second)
+	for time.Now().Before(deadline) {
+		if _, err := os.Stat(filepath.Join(hold, "started")); err == nil {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if _, err := os.Stat(filepath.Join(hold, "started")); err != nil {
+		t.Fatal("friction ask did not start adj")
+	}
+	done := make(chan struct{})
+	go func() {
+		d.closeRuns()
+		close(done)
+	}()
+	select {
+	case <-done:
+		t.Fatal("closeRuns returned while the friction ask was still running")
+	case <-time.After(300 * time.Millisecond):
+	}
+	if err := os.WriteFile(release, []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-done:
+	case <-time.After(3 * time.Second):
+		t.Fatal("closeRuns did not return after the friction ask finished")
 	}
 }
 

@@ -9328,3 +9328,4 @@
 {"when": "2026-12-01T12:42:50Z", "item": "S831", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-01T12:46:36Z", "item": "S832", "action": "add", "from": "", "to": "open", "note": "add a CLI render fixture for ork api outline/sym/files output so the UI pass can render the api views"}
 {"when": "2026-12-01T12:46:36Z", "item": "S832", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T13:29:43Z", "item": "S804", "action": "note", "from": "", "to": "", "note": "ork api files resolves a slice's Files anchors into the impl", "by": "Jon Robbins"}

@@ -273,8 +273,19 @@ func (d *Daemon) initRunManager() {
 		}
 		// A friction event can make a kind repeat: ask its draft (S727). The ask
 		// calls adj, so it runs on its own goroutine, as the look below does.
+		// closeRuns joins it: the call must not still be running, or logging,
+		// after the daemon is gone.
 		if frictionChanged(before, after) {
-			go d.askFrictionDrafts(after.Project)
+			project := after.Project
+			d.runs.mu.Lock()
+			if !d.runs.closed {
+				d.runs.wg.Add(1)
+				go func() {
+					defer d.runs.wg.Done()
+					d.askFrictionDrafts(project)
+				}()
+			}
+			d.runs.mu.Unlock()
 		}
 		// A landing can leave the daemon behind main (S431, *proposed*; adj 464).
 		if before.LandedAt.IsZero() && !after.LandedAt.IsZero() {
