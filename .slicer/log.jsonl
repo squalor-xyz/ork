@@ -9271,3 +9271,5 @@
 {"when": "2026-12-01T09:10:26Z", "item": "S807", "action": "status", "from": "started", "to": "done", "note": "ork wait --until paused no longer ends on a run whose resume only waits for a slot (ResumeWaiting) or the daemon (engine.HoldReason, engine.LandBuildReason); one status call per read round sets both hints; the guide bullet no longer repeats itself.", "by": "Jon Robbins"}
 {"when": "2026-12-01T09:00:37Z", "item": "S825", "action": "add", "from": "", "to": "open", "note": "When the CLI render command names its own files, drop the brief's instruction to write VIEW-80x24.txt, or say which of the two rules applies"}
 {"when": "2026-12-01T09:00:37Z", "item": "S825", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T09:30:39Z", "item": "S810", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T09:30:39Z", "item": "S806", "action": "promote", "from": "", "to": "", "note": ""}
