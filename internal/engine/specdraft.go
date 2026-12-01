@@ -154,6 +154,196 @@ func CheckDraftFiles(root string, secs []SpecDraftSection) []SpecDraftProblem {
 	return out
 }
 
+// NormalizeDraftCheck rewrites a changed Check section. An unchanged one is
+// left as it is. On every entry checkBodyCommands would read, a backtick span
+// whose first word is not runnable loses its backticks and keeps its words.
+// Spans in an Acceptance criteria block, a [HUMAN CHECK] line or an
+// [AFTER LAND] line stay. The section is then the prose lines in the drafter's
+// order, a blank line, the command entries in that order, a blank line, then
+// the [HUMAN CHECK] and [AFTER LAND] lines. A blank line separates only
+// non-empty groups. A command entry whose backtick spans equal an earlier
+// command entry's is dropped. No command is added, and a command that is kept
+// is not rewritten. Changed Files replace the current slice's Files list.
+func NormalizeDraftCheck(root string, secs []SpecDraftSection, raw []byte) {
+	files := sliceChecklistSections(string(raw))["Files"]
+	for _, s := range secs {
+		if s.Name == "Files" && !s.Unchanged {
+			files = s.Text
+		}
+	}
+	paths := checkFilesPaths(files)
+	for i := range secs {
+		if secs[i].Name != "Check" || secs[i].Unchanged {
+			continue
+		}
+		secs[i].Text = normalizeCheckBody(secs[i].Text, root, paths)
+	}
+}
+
+// normalizeCheckBody regroups one changed Check body.
+func normalizeCheckBody(body, worktree string, paths map[string]bool) string {
+	lines := stripBulletlessBody(strings.Split(body, "\n"), worktree, paths)
+	var prose, commands, human []string
+	seen := map[string]bool{}
+	inAccept := false
+	for i := 0; i < len(lines); {
+		line := lines[i]
+		if strings.TrimSpace(line) == "" {
+			i++
+			continue
+		}
+		trimmed := strings.TrimSpace(line)
+		if trimmed == "Acceptance criteria:" {
+			inAccept = true
+			prose = append(prose, line)
+			i++
+			continue
+		}
+		if inAccept && trimmed == "Commands:" {
+			inAccept = false
+			prose = append(prose, line)
+			i++
+			continue
+		}
+		bullet := strings.HasPrefix(line, "- ")
+		var text string
+		if bullet {
+			text, i = joinCheckBullet(lines, i)
+		} else {
+			text = line
+			i++
+		}
+		written := text
+		if bullet {
+			written = "- " + text
+		}
+		if inAccept {
+			prose = append(prose, written)
+			continue
+		}
+		if strings.Contains(text, "HUMAN CHECK") || strings.Contains(text, "[AFTER LAND]") {
+			human = append(human, written)
+			continue
+		}
+		if !bullet {
+			prose = append(prose, written)
+			continue
+		}
+		stripped := stripUnrunnableSpans(text, worktree, paths)
+		if !strings.Contains(stripped, "`") {
+			prose = append(prose, "- "+stripped)
+			continue
+		}
+		key := strings.Join(closedBacktickSpans(stripped), "\n")
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		commands = append(commands, "- "+stripped)
+	}
+	var groups []string
+	if len(prose) > 0 {
+		groups = append(groups, strings.Join(prose, "\n"))
+	}
+	if len(commands) > 0 {
+		groups = append(groups, strings.Join(commands, "\n"))
+	}
+	if len(human) > 0 {
+		groups = append(groups, strings.Join(human, "\n"))
+	}
+	return strings.Join(groups, "\n\n")
+}
+
+// stripBulletlessBody strips the unrunnable spans of a body that has no "- "
+// bullet outside an Acceptance criteria block. checklistEntries reads such a
+// body as one entry, so the spans of its lines outside that block are read
+// together, and a span can cross a line break. A body with a [HUMAN CHECK] or
+// [AFTER LAND] line is one skipped entry and comes back unchanged. The lines
+// keep their order and count.
+func stripBulletlessBody(lines []string, worktree string, paths map[string]bool) []string {
+	var at []int
+	inAccept := false
+	for i, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		switch {
+		case trimmed == "Acceptance criteria:":
+			inAccept = true
+		case inAccept && trimmed == "Commands:":
+			inAccept = false
+		case inAccept:
+		case strings.HasPrefix(line, "- "), strings.Contains(line, "HUMAN CHECK"), strings.Contains(line, "[AFTER LAND]"):
+			return lines
+		default:
+			at = append(at, i)
+		}
+	}
+	if len(at) == 0 {
+		return lines
+	}
+	entry := make([]string, len(at))
+	for k, i := range at {
+		entry[k] = lines[i]
+	}
+	stripped := strings.Split(stripUnrunnableSpans(strings.Join(entry, "\n"), worktree, paths), "\n")
+	out := append([]string(nil), lines...)
+	for k, i := range at {
+		out[i] = stripped[k]
+	}
+	return out
+}
+
+// joinCheckBullet returns the bullet at lines[i] with indented continuation
+// lines joined by a space, and the index of the next line. Blank lines before
+// an indented line are skipped, as checklistEntries skips them.
+func joinCheckBullet(lines []string, i int) (string, int) {
+	entry := strings.TrimPrefix(lines[i], "- ")
+	i++
+	for {
+		j := i
+		for j < len(lines) && strings.TrimSpace(lines[j]) == "" {
+			j++
+		}
+		if j >= len(lines) || !(strings.HasPrefix(lines[j], " ") || strings.HasPrefix(lines[j], "\t")) {
+			return entry, i
+		}
+		entry += " " + strings.TrimSpace(lines[j])
+		i = j + 1
+	}
+}
+
+// stripUnrunnableSpans drops the backticks around a span whose first word
+// checkWordRunnable rejects, and leaves every other byte as written.
+func stripUnrunnableSpans(entry, worktree string, paths map[string]bool) string {
+	parts := strings.Split(entry, "`")
+	var b strings.Builder
+	for i, part := range parts {
+		closed := i%2 == 1 && i < len(parts)-1
+		command := strings.TrimSpace(part)
+		if !closed || command == "" || checkWordRunnable(leadingCommandWord(command), worktree, paths) {
+			if closed {
+				b.WriteByte('`')
+				b.WriteString(part)
+				b.WriteByte('`')
+			} else {
+				b.WriteString(part)
+			}
+			continue
+		}
+		b.WriteString(part)
+	}
+	return b.String()
+}
+
+// closedBacktickSpans returns the text of each closed backtick span, in order.
+func closedBacktickSpans(entry string) []string {
+	parts := strings.Split(entry, "`")
+	var spans []string
+	for i := 1; i < len(parts)-1; i += 2 {
+		spans = append(spans, parts[i])
+	}
+	return spans
+}
+
 // CheckDraftCheck reports non-command entries in a changed Check section.
 // Changed Files replace the current slice's exemptions, including new paths.
 func CheckDraftCheck(root string, secs []SpecDraftSection, raw []byte) []SpecDraftProblem {
@@ -451,6 +641,9 @@ entries:
 	// The saved report keeps the role's own text; only the text ork shows is
 	// checked against adj (S720, adj 748, adj 749).
 	draft.OwnerNeeded = checkDraftKeys(ctx, d, cfg.Project, draft.OwnerNeeded)
+	// Normalize before the Check problems, so the text the owner sees is the
+	// text CheckDraftCheck judges (adj 833, adj 841).
+	NormalizeDraftCheck(root, draft.Sections, raw)
 	problems := append(CheckDraftFiles(root, draft.Sections), CheckDraftCheck(root, draft.Sections, raw)...)
 	problems = append(problems, implementDraftProblems(ctx, d, cfg.Project, draft.Sections)...)
 	return &SpecDraftResult{Draft: draft, Problems: problems, Fingerprint: fp, Raw: raw}, nil

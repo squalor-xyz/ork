@@ -42819,10 +42819,25 @@
       "id": "S808",
       "title": "ork spec draft --apply: do in ork what .scratch/draft.sh, finish-spec.sh, apply-draft.sh, fixcheck.py and normcheck.py do by hand (normalize Check lines, one line per slice, then the spec check)",
       "short_title": "Spec draft pipeline in ork",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1d147094-402e-4eaf-91ec-a791697b992a",
+          "kind": "",
+          "text": "**2026-12-01** — ork spec draft --apply --check normalizes each drafted Check section the way the Check lint reads entries (including indented lines after a blank line and bullet-less bodies), applies the sections it can, runs spec.check per id and prints ID: ready or ID: held; a draft with an owner question is held and not written; plain --apply is unchanged; the new tests pass and each assertion was mutation-checked.",
+          "created_at": "2026-12-01T17:50:27Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -42840,7 +42855,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

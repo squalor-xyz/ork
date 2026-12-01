@@ -1078,53 +1078,16 @@ func missingPathArguments(command string, paths map[string]bool, worktree string
 // that path does not exist; an existing one must be on PATH or be an
 // executable regular file in the worktree.
 func checkCommandWarnings(entries []sliceCheckCommand, files, worktree string) []string {
-	paths := map[string]bool{}
-	for _, m := range backticked.FindAllStringSubmatch(files, -1) {
-		paths[filepath.Clean(strings.TrimPrefix(lineAnchor.ReplaceAllString(strings.TrimSpace(m[1]), ""), "./"))] = true
-	}
+	paths := checkFilesPaths(files)
 	var warnings []string
 	for _, entry := range entries {
 		for _, name := range secondCommands(entry.outside) {
 			warnings = append(warnings, fmt.Sprintf("Check entry %q: text outside the backticks names a second command %q; put each command in its own backticked entry", entry.command, name))
 		}
 		// Leading NAME=value words are environment, as plainCheckRow reads them.
-		word, end := scanWord(entry.command, 0)
-		for envAssignment.MatchString(word.text) && end < len(entry.command) {
-			start := end
-			for start < len(entry.command) && (entry.command[start] == ' ' || entry.command[start] == '\t') {
-				start++
-			}
-			next, nextEnd := scanWord(entry.command, start)
-			if nextEnd <= start {
-				break
-			}
-			word, end = next, nextEnd
-		}
-		if envAssignment.MatchString(word.text) {
-			warnings = append(warnings, fmt.Sprintf("Check entry %q: first word %q is not a runnable command", entry.command, word.text))
-			continue
-		}
-		runnable := paths[filepath.Clean(strings.TrimPrefix(word.text, "./"))] && filesPathNotYet(word.text, worktree)
-		if filepath.IsAbs(word.text) || !strings.ContainsRune(word.text, filepath.Separator) {
-			if _, err := exec.LookPath(word.text); err == nil {
-				runnable = true
-			}
-		}
-		// os/exec finds a bare name only on PATH, never in the worktree.
-		if filepath.IsAbs(word.text) || strings.ContainsRune(word.text, filepath.Separator) {
-			path := word.text
-			if !filepath.IsAbs(path) {
-				path = filepath.Join(worktree, path)
-			}
-			rel, err := filepath.Rel(worktree, path)
-			if err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-				if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() && info.Mode().Perm()&0o111 != 0 {
-					runnable = true
-				}
-			}
-		}
-		if !runnable {
-			warnings = append(warnings, fmt.Sprintf("Check entry %q: first word %q is not a runnable command", entry.command, word.text))
+		word := leadingCommandWord(entry.command)
+		if !checkWordRunnable(word, worktree, paths) {
+			warnings = append(warnings, fmt.Sprintf("Check entry %q: first word %q is not a runnable command", entry.command, word))
 			continue
 		}
 		for _, path := range missingPathArguments(entry.command, paths, worktree) {
@@ -1132,6 +1095,61 @@ func checkCommandWarnings(entries []sliceCheckCommand, files, worktree string) [
 		}
 	}
 	return warnings
+}
+
+// checkFilesPaths is the set of paths a Files section names, with a line
+// anchor and a leading ./ removed. Changed Files replace the current list
+// before this runs, as CheckDraftCheck already does.
+func checkFilesPaths(files string) map[string]bool {
+	paths := map[string]bool{}
+	for _, m := range backticked.FindAllStringSubmatch(files, -1) {
+		paths[filepath.Clean(strings.TrimPrefix(lineAnchor.ReplaceAllString(strings.TrimSpace(m[1]), ""), "./"))] = true
+	}
+	return paths
+}
+
+// leadingCommandWord is the first word of command after leading NAME=value
+// words, as checkCommandWarnings reads it.
+func leadingCommandWord(command string) string {
+	word, end := scanWord(command, 0)
+	for envAssignment.MatchString(word.text) && end < len(command) {
+		start := end
+		for start < len(command) && (command[start] == ' ' || command[start] == '\t') {
+			start++
+		}
+		next, nextEnd := scanWord(command, start)
+		if nextEnd <= start {
+			break
+		}
+		word, end = next, nextEnd
+	}
+	return word.text
+}
+
+// checkWordRunnable reports whether word is a command the Check lint would
+// run. A word is runnable when it is on PATH, or it is an executable regular
+// file inside the worktree, or it is a Files path that does not exist yet.
+func checkWordRunnable(word, worktree string, paths map[string]bool) bool {
+	runnable := paths[filepath.Clean(strings.TrimPrefix(word, "./"))] && filesPathNotYet(word, worktree)
+	if filepath.IsAbs(word) || !strings.ContainsRune(word, filepath.Separator) {
+		if _, err := exec.LookPath(word); err == nil {
+			runnable = true
+		}
+	}
+	// os/exec finds a bare name only on PATH, never in the worktree.
+	if filepath.IsAbs(word) || strings.ContainsRune(word, filepath.Separator) {
+		path := word
+		if !filepath.IsAbs(path) {
+			path = filepath.Join(worktree, path)
+		}
+		rel, err := filepath.Rel(worktree, path)
+		if err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+			if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() && info.Mode().Perm()&0o111 != 0 {
+				runnable = true
+			}
+		}
+	}
+	return runnable
 }
 
 // sliceCheckCommands shares the backtick splitter with the role briefs.

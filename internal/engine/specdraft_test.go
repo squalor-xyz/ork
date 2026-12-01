@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -334,35 +335,10 @@ func TestCheckDraftCheckFlagsASecondCommandOutsideTheBackticks(t *testing.T) {
 }
 
 func TestSpecDraftRefusesACheckEntryThatIsNotACommand(t *testing.T) {
-	for _, tc := range []struct {
-		name, check, files string
-		want               []SpecDraftProblem
-	}{
-		{"bad entries", "- `go test ./...`\n- `q quit`\n- `TestFoo`", "unchanged", []SpecDraftProblem{
-			{Section: "Check", Message: `Check entry "q quit": first word "q" is not a runnable command`},
-			{Section: "Check", Message: `Check entry "TestFoo": first word "TestFoo" is not a runnable command`},
-		}},
-		{"acceptance", "Acceptance criteria:\n- `q quit`\nCommands:\n- `go test ./...`", "unchanged", nil},
-		{"human", "- HUMAN CHECK: `q quit`", "unchanged", nil},
-		{"after land", "- [AFTER LAND] `q quit`", "unchanged", nil},
-		{"unchanged", "unchanged", "unchanged", nil},
-		{"draft Files", "- `scripts/new-check.sh --x`", "- `scripts/new-check.sh` (new)", nil},
-		{"current Files", "- `tools/current.sh`", "unchanged", nil},
-		{"replaced Files", "- `tools/current.sh`", "- `scripts/new-check.sh` (new)", []SpecDraftProblem{{Section: "Check", Message: `Check entry "tools/current.sh": first word "tools/current.sh" is not a runnable command`}}},
-	} {
+	for _, tc := range specDraftCheckCases() {
 		t.Run(tc.name, func(t *testing.T) {
-			raw := `{"id":"S10","slice":{"id":"S10","sections":[{"heading":"Files","body":"- ` + "`tools/current.sh`" + `"},{"heading":"Check","body":"- ` + "`q quit`" + `"}]}}`
-			h := specHarnessRoutes(t, []clitest.Route{{Tool: "slicer", Args: []string{"show", "S10"}, Prefix: true, Stdout: raw}}, nil, "", "", "")
-			report := strings.Replace(draftReport, "- `internal/a/a.go`", tc.files, 1)
-			report = strings.Replace(report, "## Section Check\nunchanged", "## Section Check\n"+tc.check, 1)
-			h.runner.script = func(Request, int) (Result, error) { return Result{Exit: ExitOK, Report: report}, nil }
-			got, err := RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{Project: h.proj, Item: "S10", Dir: t.TempDir(), Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}})
-			if err != nil {
-				t.Fatal(err)
-			}
-			if !reflect.DeepEqual(got.Problems, tc.want) {
-				t.Fatalf("problems %+v, want %+v", got.Problems, tc.want)
-			}
+			got, _, _ := runDraftCheckCase(t, tc)
+			assertDraftCheckCase(t, got, tc)
 		})
 	}
 }
@@ -852,4 +828,237 @@ func TestSpecDraftBriefOmitsCitedDecisionsWhenAdjIsOff(t *testing.T) {
 	if n := len(h.fake.CallsTo("adj")); n != 0 {
 		t.Fatalf("%d adj calls with adj off", n)
 	}
+}
+
+// specDraftCheckCase is one Check body RunSpecDraft normalizes before it
+// reports Check problems.
+type specDraftCheckCase struct {
+	name, check, files, wantText string
+	want                         []SpecDraftProblem
+}
+
+func specDraftCheckCases() []specDraftCheckCase {
+	return []specDraftCheckCase{
+		{"bad entries", "- `go test ./...`\n- `q quit`\n- `TestFoo`", "unchanged", "- q quit\n- TestFoo\n\n- `go test ./...`", nil},
+		{"acceptance", "Acceptance criteria:\n- `q quit`\nCommands:\n- `go test ./...`", "unchanged", "Acceptance criteria:\n- `q quit`\nCommands:\n\n- `go test ./...`", nil},
+		{"human", "- HUMAN CHECK: `q quit`", "unchanged", "- HUMAN CHECK: `q quit`", nil},
+		{"after land", "- [AFTER LAND] `q quit`", "unchanged", "- [AFTER LAND] `q quit`", nil},
+		{"unchanged", "unchanged", "unchanged", "", nil},
+		{"draft Files", "- `scripts/new-check.sh --x`", "- `scripts/new-check.sh` (new)", "- `scripts/new-check.sh --x`", nil},
+		{"current Files", "- `tools/current.sh`", "unchanged", "- `tools/current.sh`", nil},
+		{"replaced Files", "- `tools/current.sh`", "- `scripts/new-check.sh` (new)", "- tools/current.sh", nil},
+	}
+}
+
+func runDraftCheckCase(t *testing.T, tc specDraftCheckCase) (*SpecDraftResult, string, string) {
+	t.Helper()
+	raw := `{"id":"S10","slice":{"id":"S10","sections":[{"heading":"Files","body":"- ` + "`tools/current.sh`" + `"},{"heading":"Check","body":"- ` + "`q quit`" + `"}]}}`
+	h := specHarnessRoutes(t, []clitest.Route{{Tool: "slicer", Args: []string{"show", "S10"}, Prefix: true, Stdout: raw}}, nil, "", "", "")
+	report := strings.Replace(draftReport, "- `internal/a/a.go`", tc.files, 1)
+	report = strings.Replace(report, "## Section Check\nunchanged", "## Section Check\n"+tc.check, 1)
+	h.runner.script = func(Request, int) (Result, error) { return Result{Exit: ExitOK, Report: report}, nil }
+	dir := t.TempDir()
+	got, err := RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{Project: h.proj, Item: "S10", Dir: dir, Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return got, dir, report
+}
+
+func assertDraftCheckCase(t *testing.T, got *SpecDraftResult, tc specDraftCheckCase) {
+	t.Helper()
+	var check SpecDraftSection
+	for _, s := range got.Draft.Sections {
+		if s.Name == "Check" {
+			check = s
+		}
+	}
+	if tc.check == "unchanged" {
+		if !check.Unchanged || check.Text != "" {
+			t.Fatalf("Check %+v, want unchanged", check)
+		}
+	} else if check.Text != tc.wantText {
+		t.Fatalf("Check text %q, want %q", check.Text, tc.wantText)
+	}
+	if !reflect.DeepEqual(got.Problems, tc.want) {
+		t.Fatalf("problems %+v, want %+v", got.Problems, tc.want)
+	}
+}
+
+func TestNormalizeDraftCheckStripsUnrunnableSpans(t *testing.T) {
+	root := t.TempDir()
+	exe := filepath.Join(root, "bin", "run-check")
+	if err := os.MkdirAll(filepath.Dir(exe), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(exe, []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(exe, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	plain := filepath.Join(root, "scripts", "plain.sh")
+	if err := os.MkdirAll(filepath.Dir(plain), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(plain, []byte("x\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	goAbs, err := exec.LookPath("go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rawFiles := `{"slice":{"sections":[{"heading":"Files","body":"- ` + "`tools/current.sh`" + `"}]}}`
+	checkOf := func(check, files string) string {
+		t.Helper()
+		secs := []SpecDraftSection{{Name: "Check", Text: check}}
+		raw := rawFiles
+		if files == "unchanged" {
+			secs = []SpecDraftSection{{Name: "Files", Unchanged: true}, {Name: "Check", Text: check}}
+		} else if files != "" {
+			secs = []SpecDraftSection{{Name: "Files", Text: files}, {Name: "Check", Text: check}}
+		}
+		NormalizeDraftCheck(root, secs, []byte(raw))
+		return secs[len(secs)-1].Text
+	}
+	if got := checkOf("- `q quit`\n- `TestFoo`", ""); got != "- q quit\n- TestFoo" {
+		t.Fatalf("unrunnable spans %q", got)
+	}
+	if got := checkOf("- `gofmt -l .`", ""); got != "- `gofmt -l .`" {
+		t.Fatalf("PATH command %q", got)
+	}
+	if got := checkOf("- `bin/run-check --x`", ""); got != "- `bin/run-check --x`" {
+		t.Fatalf("worktree executable %q", got)
+	}
+	if got := checkOf("- `tools/current.sh`", "unchanged"); got != "- `tools/current.sh`" {
+		t.Fatalf("Files path that does not exist %q", got)
+	}
+	if got := checkOf("- `scripts/new-check.sh --x`", "- `scripts/new-check.sh` (new)"); got != "- `scripts/new-check.sh --x`" {
+		t.Fatalf("(new) Files path %q", got)
+	}
+	if got := checkOf("- `scripts/plain.sh`", "- `scripts/plain.sh`"); strings.Contains(got, "`") {
+		t.Fatalf("existing non-executable Files path stayed backticked: %q", got)
+	}
+	accept := checkOf("Acceptance criteria:\n- `q quit`\nCommands:\n- `go test ./...`", "")
+	if strings.Contains(accept, "- q quit") || !strings.Contains(accept, "- `q quit`") {
+		t.Fatalf("acceptance span %q", accept)
+	}
+	if got := checkOf("- HUMAN CHECK: `q quit`", ""); got != "- HUMAN CHECK: `q quit`" {
+		t.Fatalf("human span %q", got)
+	}
+	if got := checkOf("- [AFTER LAND] `TestFoo`", ""); got != "- [AFTER LAND] `TestFoo`" {
+		t.Fatalf("after land span %q", got)
+	}
+	abs := "- `" + goAbs + " version`"
+	if got := checkOf(abs, ""); got != abs {
+		t.Fatalf("absolute path %q, want %q", got, abs)
+	}
+	if got := checkOf("- `/no/such/ork-not-a-command arg`", ""); strings.Contains(got, "`") {
+		t.Fatalf("missing absolute path stayed backticked: %q", got)
+	}
+	// checklistEntries skips a blank line and still joins an indented line to
+	// the bullet above, so the continuation is read as part of that entry.
+	if got, want := checkOf("- see the notes\n- `go vet ./...`\n\n  `TestFoo` belongs to vet", ""),
+		"- see the notes\n\n- `go vet ./...` TestFoo belongs to vet"; got != want {
+		t.Fatalf("continuation after a blank line %q, want %q", got, want)
+	}
+	// A body with no bullet is one entry for checklistEntries, so its spans are
+	// read and stripped too.
+	if got, want := checkOf("Run `q quit` then `go test ./...`", ""), "Run q quit then `go test ./...`"; got != want {
+		t.Fatalf("body without bullets %q, want %q", got, want)
+	}
+	if got, want := checkOf("Acceptance criteria:\n- `q quit`", ""), "Acceptance criteria:\n- `q quit`"; got != want {
+		t.Fatalf("acceptance block alone %q, want %q", got, want)
+	}
+}
+
+func TestNormalizeDraftCheckOrdersProseCommandsThenHuman(t *testing.T) {
+	root := t.TempDir()
+	goAbs, err := exec.LookPath("go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := strings.Join([]string{
+		"See the notes.",
+		"Acceptance criteria:",
+		"- `q quit` is prose here",
+		"Commands:",
+		"- `go test ./...` exits 0",
+		"  and lists packages",
+		"- `q quit` stays words",
+		"- `TestFoo` names a test",
+		"- `go test ./...` duplicate",
+		"- `" + goAbs + " version`",
+		"- `go vet ./...`",
+		"- HUMAN CHECK: see `q quit`",
+		"- [AFTER LAND] `TestFoo` on main",
+		"- trailing note",
+	}, "\n")
+	want := strings.Join([]string{
+		"See the notes.",
+		"Acceptance criteria:",
+		"- `q quit` is prose here",
+		"Commands:",
+		"- q quit stays words",
+		"- TestFoo names a test",
+		"- trailing note",
+		"",
+		"- `go test ./...` exits 0 and lists packages",
+		"- `" + goAbs + " version`",
+		"- `go vet ./...`",
+		"",
+		"- HUMAN CHECK: see `q quit`",
+		"- [AFTER LAND] `TestFoo` on main",
+	}, "\n")
+	secs := []SpecDraftSection{{Name: "Why", Text: "- `q quit`"}, {Name: "Check", Text: body}}
+	NormalizeDraftCheck(root, secs, nil)
+	if secs[0].Text != "- `q quit`" {
+		t.Fatalf("Why was rewritten: %q", secs[0].Text)
+	}
+	if secs[1].Text != want {
+		t.Fatalf("Check\n%s\nwant\n%s", secs[1].Text, want)
+	}
+	for _, absent := range []string{"gofmt", "slicer check", "adj lint"} {
+		if strings.Contains(secs[1].Text, absent) {
+			t.Fatalf("added closer %q:\n%s", absent, secs[1].Text)
+		}
+	}
+	unchanged := "- `TestFoo`\n- `go test ./...`\n- [AFTER LAND] `q quit`"
+	left := []SpecDraftSection{{Name: "Check", Text: unchanged, Unchanged: true}}
+	NormalizeDraftCheck(root, left, nil)
+	if !left[0].Unchanged || left[0].Text != unchanged {
+		t.Fatalf("unchanged Check %+v", left[0])
+	}
+}
+
+func TestRunSpecDraftNormalizesCheckBeforeProblems(t *testing.T) {
+	for _, tc := range specDraftCheckCases() {
+		t.Run(tc.name, func(t *testing.T) {
+			got, dir, report := runDraftCheckCase(t, tc)
+			saved, err := os.ReadFile(filepath.Join(dir, "spec-draft.md"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if string(saved) != report {
+				t.Fatalf("saved report\n%s\nwant the role report\n%s", saved, report)
+			}
+			assertDraftCheckCase(t, got, tc)
+		})
+	}
+	t.Run("second command", func(t *testing.T) {
+		check := "- `go test ./...` exits 0, go vet ./... prints nothing"
+		tc := specDraftCheckCase{
+			name: "second command", check: check, files: "unchanged", wantText: check,
+			want: []SpecDraftProblem{{Section: "Check", Message: `Check entry "go test ./...": text outside the backticks names a second command "go vet"; put each command in its own backticked entry`}},
+		}
+		got, dir, report := runDraftCheckCase(t, tc)
+		saved, err := os.ReadFile(filepath.Join(dir, "spec-draft.md"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(saved) != report {
+			t.Fatalf("saved report\n%s\nwant the role report\n%s", saved, report)
+		}
+		assertDraftCheckCase(t, got, tc)
+	})
 }

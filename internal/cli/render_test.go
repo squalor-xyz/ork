@@ -397,9 +397,10 @@ func renderSpecDraft(t *testing.T) string {
 }
 
 // renderSpecDraftApply is ork spec draft --apply (S743, adj 763): the caller's
-// flag is the approval, so no step asks. Four steps: the sections applied, a
-// draft with nothing to apply, a daemon refusal and the --json usage error. The
-// nothing-to-apply step has no apply reply, so an apply call fails the step.
+// flag is the approval, so no step asks. Five steps: the sections applied, a
+// draft with nothing to apply, a daemon refusal, the --json usage error and
+// --apply --check (S808). The nothing-to-apply step has no apply reply, so an
+// apply call fails the step.
 func renderSpecDraftApply(t *testing.T) string {
 	noTerminal := func(replies map[string]string, errs map[string]error) *App {
 		app := fakeReplyApp(replies, errs)
@@ -419,6 +420,11 @@ func renderSpecDraftApply(t *testing.T) string {
 		renderStep{noTerminal(map[string]string{daemon.MethodSpecDraft: draftThreeSections},
 			map[string]error{daemon.MethodSpecDraftApply: &ipc.Error{Code: daemon.CodeRefused, Message: "spec changed since the draft"}}), args},
 		renderStep{noTerminal(map[string]string{daemon.MethodSpecDraft: draftThreeSections}, nil), append(slices.Clone(args), "--json")},
+		renderStep{noTerminal(map[string]string{
+			daemon.MethodSpecDraft:      strings.Replace(draftThreeSections, ",\n\"owner_needed\":\"Question: Which store?\"", "", 1),
+			daemon.MethodSpecDraftApply: `{"item":"S1","applied":["Why","Implement","Check"]}`,
+			daemon.MethodSpecCheck:      `{"items":[{"item":"S1","ready":true}]}`,
+		}, nil), []string{"spec", "draft", "ork", "S1", "--apply", "--check"}},
 	)
 }
 
@@ -1249,7 +1255,7 @@ func TestRenderSpecDraftFixtureEchoesAnswers(t *testing.T) {
 // ork spec draft --apply: the sections applied, nothing to apply, a daemon
 // refusal and the --json usage error (S743, adj 763).
 func TestRenderSpecDraftApplyFixture(t *testing.T) {
-	steps := renderStepTexts(t, "spec-draft-apply", 4)
+	steps := renderStepTexts(t, "spec-draft-apply", 5)
 	applied, nothing, refused, usage := steps[0], steps[1], steps[2], steps[3]
 	requireRender(t, "applied step", applied, false,
 		"Spec draft of S1:", "Failing tests: unchanged",
@@ -1267,6 +1273,14 @@ func TestRenderSpecDraftApplyFixture(t *testing.T) {
 		t.Errorf("usage step header %q, want it to end (exit 2)", header)
 	}
 	requireRender(t, "usage step", usage, false, "--apply cannot be used with --json")
+	checked := steps[4]
+	if header, _, _ := strings.Cut(checked, "\n"); header != "spec draft ork S1 --apply --check" {
+		t.Errorf("check step header %q", header)
+	}
+	requireRender(t, "check step", checked, false,
+		"Applied Why (uncommitted)", "Applied Implement (uncommitted)", "Applied Check (uncommitted)",
+		"3 of 5 sections applied", "S1: ready")
+	requireRender(t, "check step", checked, true, "Apply Why? [y/N]")
 	for i, step := range steps {
 		requireRender(t, fmt.Sprintf("step %d", i+1), step, true, "Apply Why? [y/N]")
 	}

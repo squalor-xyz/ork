@@ -120,6 +120,13 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               --apply writes every section that can be applied
                               without a terminal or a question, prints the
                               problems and the owner question, and exits 0;
+                              --apply --check takes one or more ids, drafts
+                              and applies each, runs the spec check and prints
+                              ID: ready or ID: held; a draft with an owner
+                              question prints ID QUESTION: and is not written;
+                              --check requires --apply; --json with --check
+                              is a usage error; --answer with two or more ids
+                              is a usage error;
                               --json prints the draft and applies nothing;
                               --answer KEY=LABEL (proposed, repeatable; #N=...
                               for a question with no key) files the answer to

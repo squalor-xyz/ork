@@ -399,3 +399,236 @@ func runWith(t *testing.T, args []string) (int, string, string, *callLog) {
 	code, out, errs := runCLI(app, args...)
 	return code, out, errs, log
 }
+
+// draftManyCLI runs ork spec draft with one reply per item. applyErr and
+// checkErr fail that item's call. A spec.check reply is the JSON for that item.
+func draftManyCLI(t *testing.T, drafts, checks map[string]string, applyErr, checkErr map[string]error, args ...string) (int, string, string, *callLog) {
+	t.Helper()
+	log := &callLog{reply: func(method string, params any) (string, error) {
+		switch method {
+		case daemon.MethodSpecDraft:
+			p := params.(daemon.SpecDraftParams)
+			body, ok := drafts[p.Item]
+			if !ok {
+				t.Errorf("no draft for %s", p.Item)
+				return `{}`, nil
+			}
+			return body, nil
+		case daemon.MethodSpecDraftApply:
+			if applyErr != nil {
+				p := params.(daemon.SpecDraftApplyParams)
+				if err := applyErr[p.Item]; err != nil {
+					return "", err
+				}
+			}
+			p := params.(daemon.SpecDraftApplyParams)
+			b, _ := json.Marshal(daemon.SpecDraftApplyResult{Item: p.Item, Applied: p.Sections})
+			return string(b), nil
+		case daemon.MethodSpecCheck:
+			p := params.(daemon.SpecCheckParams)
+			if len(p.Items) != 1 {
+				t.Errorf("spec.check items %v", p.Items)
+			}
+			if checkErr != nil {
+				if err := checkErr[p.Items[0]]; err != nil {
+					return "", err
+				}
+			}
+			body, ok := checks[p.Items[0]]
+			if !ok {
+				t.Errorf("no spec.check for %s", p.Items[0])
+				return `{}`, nil
+			}
+			return body, nil
+		}
+		t.Errorf("unexpected call %s", method)
+		return `{}`, nil
+	}}
+	app := &App{Call: log.call, Terminal: func() bool { return false }}
+	code, out, errs := runCLI(app, append([]string{"spec", "draft"}, args...)...)
+	return code, out, errs, log
+}
+
+func TestSpecDraftCLICheckRunsEachSlice(t *testing.T) {
+	draftS1 := strings.Replace(draftThreeSections, ",\n\"owner_needed\":\"Question: Which store?\"", "", 1)
+	const draftS2 = `{"item":"S2","sections":[
+{"name":"Why","current":"Old.","text":"New.","command":"slicer edit S2 --section Why --text 'New.' --render"}]}`
+	const checkS1 = `{"items":[{"item":"S1","ready":true,"notices":["filed in adj: cache.store (adj 42)"]}]}`
+	const checkS2 = `{"items":[{"item":"S2","ready":false,"findings":["the Check section names no command"]}]}`
+	code, out, errs, log := draftManyCLI(t,
+		map[string]string{"S1": draftS1, "S2": draftS2},
+		map[string]string{"S1": checkS1, "S2": checkS2},
+		nil, nil,
+		"p", "S1", "S2", "--apply", "--check")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+	want := []string{
+		`spec.draft {"project":"p","item":"S1"}`,
+		`spec.draft-apply {"project":"p","item":"S1","sections":["Why","Implement","Check"]}`,
+		`spec.check {"project":"p","items":["S1"]}`,
+		`spec.draft {"project":"p","item":"S2"}`,
+		`spec.draft-apply {"project":"p","item":"S2","sections":["Why"]}`,
+		`spec.check {"project":"p","items":["S2"]}`,
+	}
+	if strings.Join(log.calls, "\n") != strings.Join(want, "\n") {
+		t.Fatalf("calls:\n%s\nwant:\n%s", strings.Join(log.calls, "\n"), strings.Join(want, "\n"))
+	}
+	for _, line := range []string{
+		"Applied Why (uncommitted)", "Applied Implement (uncommitted)", "Applied Check (uncommitted)",
+		"3 of 5 sections applied", "Problem in Files: b.go is not in the checkout",
+		"filed in adj: cache.store (adj 42)", "S1: ready",
+		"Applied Why (uncommitted)", "1 of 1 sections applied",
+		"held: S2: the Check section names no command", "S2: held",
+	} {
+		if !strings.Contains(out, line) {
+			t.Errorf("output lacks %q:\n%s", line, out)
+		}
+	}
+	finding := strings.Index(out, "held: S2: the Check section names no command")
+	held := strings.Index(out, "S2: held")
+	ready := strings.Index(out, "S1: ready")
+	if finding < 0 || held < finding || ready < 0 || ready > finding {
+		t.Errorf("S1: ready, the finding and S2: held are out of order (ready %d, finding %d, held %d):\n%s", ready, finding, held, out)
+	}
+	if strings.Contains(out, "Apply ") || strings.Contains(out, "[y/N]") {
+		t.Errorf("the command asked:\n%s", out)
+	}
+
+	t.Run("waits", func(t *testing.T) {
+		code, out, errs, _ := draftManyCLI(t,
+			map[string]string{"S1": draftS1},
+			map[string]string{"S1": `{"items":[{"item":"S1","ready":false,"waits_on":[12,34]}]}`},
+			nil, nil, "p", "S1", "--apply", "--check")
+		if code != ExitOK || !strings.Contains(out, "held: S1 waits on adj 12, adj 34") || !strings.Contains(out, "S1: held") {
+			t.Fatalf("exit %d\n%s\n%s", code, out, errs)
+		}
+	})
+	t.Run("no spec", func(t *testing.T) {
+		code, out, errs, _ := draftManyCLI(t,
+			map[string]string{"S1": draftS1},
+			map[string]string{"S1": `{"items":[{"item":"S1","no_spec":true}]}`},
+			nil, nil, "p", "S1", "--apply", "--check")
+		if code != ExitOK || !strings.Contains(out, "S1: no slice spec; run `slicer promote S1`") || !strings.Contains(out, "S1: held") || strings.Contains(out, "S1: ready") {
+			t.Fatalf("exit %d\n%s\n%s", code, out, errs)
+		}
+	})
+	t.Run("carved", func(t *testing.T) {
+		code, out, errs, _ := draftManyCLI(t,
+			map[string]string{"S1": draftS1},
+			map[string]string{"S1": `{"items":[{"item":"S1","ready":true,"carved":["S1a","S1b"]}]}`},
+			nil, nil, "p", "S1", "--apply", "--check")
+		if code != ExitOK || !strings.Contains(out, "spec check: carved S1 into 2 slivers: S1a, S1b") || !strings.Contains(out, "S1: ready") {
+			t.Fatalf("exit %d\n%s\n%s", code, out, errs)
+		}
+	})
+	t.Run("question text", func(t *testing.T) {
+		code, out, errs, _ := draftManyCLI(t,
+			map[string]string{"S1": draftS1},
+			map[string]string{"S1": `{"items":[{"item":"S1","ready":false,"questions":[{"text":"Question: Which store?"}]}]}`},
+			nil, nil, "p", "S1", "--apply", "--check")
+		if code != ExitOK || code == ExitWaitQuestion || !strings.Contains(out, "Question: Which store?") || !strings.Contains(out, "S1: held") || strings.Contains(out, "[y/N]") {
+			t.Fatalf("exit %d\n%s\n%s", code, out, errs)
+		}
+	})
+	t.Run("check error stops", func(t *testing.T) {
+		code, out, errs, log := draftManyCLI(t,
+			map[string]string{"S1": draftS1, "S2": draftS2},
+			map[string]string{},
+			nil, map[string]error{"S1": &ipc.Error{Code: daemon.CodeNotFound, Message: "no spec check row"}},
+			"p", "S1", "S2", "--apply", "--check")
+		if code == ExitOK || !strings.HasPrefix(errs, "ork: spec draft failed: no spec check row") || strings.Contains(out, "S1: ready") {
+			t.Fatalf("exit %d\nstdout %q\nstderr %q", code, out, errs)
+		}
+		for _, call := range log.calls {
+			if strings.Contains(call, `"item":"S2"`) {
+				t.Errorf("a later id was drafted after the check error: %q", log.calls)
+			}
+		}
+	})
+	t.Run("apply error stops", func(t *testing.T) {
+		code, out, errs, log := draftManyCLI(t,
+			map[string]string{"S1": draftS1, "S2": draftS2},
+			map[string]string{"S1": checkS1, "S2": checkS2},
+			map[string]error{"S1": &ipc.Error{Code: daemon.CodeNotFound, Message: "no draft of S1"}},
+			nil, "p", "S1", "S2", "--apply", "--check")
+		if code == ExitOK || !strings.HasPrefix(errs, "ork: spec draft failed: no draft of S1") || strings.Contains(out, "Applied") || strings.Contains(out, "S1: ready") {
+			t.Fatalf("exit %d\nstdout %q\nstderr %q", code, out, errs)
+		}
+		for _, call := range log.calls {
+			if strings.Contains(call, "spec.check") || strings.Contains(call, `"item":"S2"`) {
+				t.Errorf("the command continued after the apply error: %q", log.calls)
+			}
+		}
+	})
+	t.Run("answer one id", func(t *testing.T) {
+		t.Setenv("ADJ_DECIDED_BY", "Jon Test")
+		code, _, errs, log := draftManyCLI(t,
+			map[string]string{"S1": draftS1},
+			map[string]string{"S1": checkS1},
+			nil, nil, "p", "S1", "--apply", "--check", "--answer", "cache.store=memory")
+		if code != ExitOK {
+			t.Fatalf("exit %d: %s", code, errs)
+		}
+		if len(log.calls) == 0 || log.calls[0] != `spec.draft {"project":"p","item":"S1","answers":["cache.store=memory"],"by":"Jon Test"}` {
+			t.Fatalf("calls %q", log.calls)
+		}
+	})
+}
+
+func TestSpecDraftCLICheckHoldsAnOpenQuestion(t *testing.T) {
+	const draftS2 = `{"item":"S2","sections":[
+{"name":"Why","current":"Old.","text":"New.","command":"slicer edit S2 --section Why --text 'New.' --render"}]}`
+	code, out, errs, log := draftManyCLI(t,
+		map[string]string{"S1": draftThreeSections, "S2": draftS2},
+		map[string]string{"S2": `{"items":[{"item":"S2","ready":true}]}`},
+		nil, nil, "p", "S1", "S2", "--apply", "--check")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+	if !strings.Contains(out, "S1 QUESTION:") || !strings.Contains(out, "Question: Which store?") {
+		t.Fatalf("output lacks the question:\n%s", out)
+	}
+	want := []string{
+		`spec.draft {"project":"p","item":"S1"}`,
+		`spec.draft {"project":"p","item":"S2"}`,
+		`spec.draft-apply {"project":"p","item":"S2","sections":["Why"]}`,
+		`spec.check {"project":"p","items":["S2"]}`,
+	}
+	if strings.Join(log.calls, "\n") != strings.Join(want, "\n") {
+		t.Fatalf("calls:\n%s\nwant:\n%s", strings.Join(log.calls, "\n"), strings.Join(want, "\n"))
+	}
+	if strings.Contains(out, "S2: ready") == false {
+		t.Errorf("the next id did not finish:\n%s", out)
+	}
+}
+
+func TestSpecDraftCLIApplyStaysOneSlice(t *testing.T) {
+	code, out, errs, log := applyCLI(t, draftThreeSections, nil)
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+	for _, call := range log.calls {
+		if strings.Contains(call, "spec.check") {
+			t.Errorf("--apply called spec.check: %q", log.calls)
+		}
+	}
+	if strings.Contains(out, "S1: ready") || strings.Contains(out, ": held") {
+		t.Errorf("--apply printed a result line:\n%s", out)
+	}
+	for _, tc := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{"p", "S1", "S2", "--apply"}, "spec draft takes PROJECT ID"},
+		{[]string{"p", "S1", "--check"}, "--check requires --apply"},
+		{[]string{"p", "S1", "--apply", "--check", "--json"}, "--check cannot be used with --json"},
+		{[]string{"p", "S1", "S2", "--answer", "cache.store=memory"}, "--answer takes one id"},
+		{[]string{"p", "S1", "S2", "--apply", "--check", "--answer", "cache.store=memory"}, "--answer takes one id"},
+	} {
+		code, out, errs, log := draftManyCLI(t, nil, nil, nil, nil, tc.args...)
+		if code != ExitUsage || len(log.calls) != 0 || !strings.Contains(out+errs, tc.want) {
+			t.Errorf("%v: exit %d, calls %q, stdout %q, stderr %q, want %q", tc.args, code, log.calls, out, errs, tc.want)
+		}
+	}
+}

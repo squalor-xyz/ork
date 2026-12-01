@@ -1127,7 +1127,8 @@ a target only, or neither), `spec-draft` (`ork spec draft` with a prompt for
 each section and the typed answers echoed after each prompt, with `--answer`
 notices, and without a terminal),
 `spec-draft-apply` (`ork spec draft --apply`: applied, nothing to apply, a
-daemon refusal and the `--json` usage error), `stats-friction`
+daemon refusal and the `--json` usage error; `ork spec draft --apply --check`:
+the applied lines and `S1: ready`), `stats-friction`
 (`ork stats --friction`: the report with its per-day, per-run and drafts
 tables, and the empty report) and `status-rebuild-building` (S785, *proposed*;
 `ork status` while the daemon builds) (adj 629; S743, adj 763; S768, adj 781). A view of several commands puts a `$ ork ARGS` line, with the

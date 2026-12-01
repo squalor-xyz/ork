@@ -2482,6 +2482,17 @@ approval; the default stays the question for each section (`cli.spec-draft`,
 adj 397). `--apply` with `--json` is a usage error. Without a daemon it prints
 `No daemon connection; action unavailable`.
 
+`--apply --check` (S808, adj 836, adj 837, adj 839) takes one or more ids.
+For each id it drafts, writes every section that can be applied, runs
+`spec.check` for that id and prints `ID: ready` or `ID: held` after that
+slice's lines. A finding is `held: ID: FINDING` before the held line. A draft
+whose Owner needed text is non-empty prints `ID QUESTION:` and that text, and
+is not written and not spec-checked; the command continues with the next id.
+It asks nothing. `--check` requires `--apply`. `--json` with `--check`, and
+`--answer` with two or more ids, are usage errors. `--apply` without
+`--check` still takes one id and does not spec-check. The edits stay
+uncommitted.
+
 *Proposed (S730; `draft.answer-fold`, adj 759):* when the draft asks owner
 questions, `ork spec draft PROJECT ID --answer KEY=LABEL` answers them. Repeat
 the flag for each question; the value is an option's number or label (any case)
