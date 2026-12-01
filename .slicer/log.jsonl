@@ -9032,3 +9032,7 @@
 {"when": "2026-12-01T00:06:21Z", "item": "S789", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-01T00:16:40Z", "item": "S790", "action": "add", "from": "", "to": "open", "note": "when the brief has no Timed events section, say whether the diff opens a friction event, so a reviewer need not decide if a memory-only wait counts as a timed event"}
 {"when": "2026-12-01T00:16:40Z", "item": "S790", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T00:20:33Z", "item": "S791", "action": "add", "from": "", "to": "open", "note": "Drop the stale heard cue while a run waits for the daemon build or the rebuild hold"}
+{"when": "2026-12-01T00:20:33Z", "item": "S791", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T00:20:34Z", "item": "S792", "action": "add", "from": "", "to": "open", "note": "Keep a daemon wait readable on line 2 when a long title shares that line at 80 columns"}
+{"when": "2026-12-01T00:20:34Z", "item": "S792", "action": "promote", "from": "", "to": "", "note": ""}
