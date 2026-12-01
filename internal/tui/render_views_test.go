@@ -84,6 +84,9 @@ func renderViews() []renderView {
 		// S784: a landing run that waits for the daemon's build shows the wait on
 		// line 2 of its Running row, in place of its tail.
 		{name: "running-landing-wait", general: false, build: landingWaitModel},
+		// S792: both daemon waits share line 2 with a long title on the golden
+		// Overview. Where the 12-column floor leaves the wait room, it stays whole.
+		{name: "running-daemon-wait", general: false, build: daemonWaitModel},
 		// S234 (adj 702): the sidebar row of a project with bell false ends with m.
 		{name: "bell-muted", general: false, build: func(t *testing.T) *Model {
 			off := false
@@ -150,6 +153,29 @@ func landingWaitModel(t *testing.T) *Model {
 		{ID: "landing", Item: "S13", State: "land", Wait: engine.LandBuildReason, Tail: "last tail line here", CreatedAt: time.Date(2026, 10, 19, 16, 30, 0, 0, time.UTC)},
 	}
 	m.Update(snapshotMsg{name: s.Project.Name, snap: s})
+	return m
+}
+
+// daemonWaitModel is the running-daemon-wait fixture (S792): the golden
+// overview with two engine runs whose short title is too long for line 1. One
+// waits for the daemon rebuild and one for the daemon's build. The cursor sits
+// on the second run so both waits are inside an 80x24 window.
+func daemonWaitModel(t *testing.T) *Model {
+	m := goldenModel(plainTheme(), 80, 24)
+	s := m.projects[0].snap
+	const long = "Make the very long slice title clip nicely"
+	hold := item("S791", long)
+	hold.ShortTitle = long
+	land := item("S792", long)
+	land.ShortTitle = long
+	s.Items.Value = append(s.Items.Value, hold, land)
+	s.EngineRuns = []source.EngineRun{
+		{ID: "held", Item: "S791", State: "implement", Wait: engine.HoldReason, Tail: "hold tail line here", CreatedAt: time.Date(2026, 10, 19, 16, 30, 0, 0, time.UTC)},
+		{ID: "landing", Item: "S792", State: "land", Wait: engine.LandBuildReason, Tail: "land tail line here", CreatedAt: time.Date(2026, 10, 19, 16, 30, 0, 0, time.UTC)},
+	}
+	m.Update(snapshotMsg{name: s.Project.Name, snap: s})
+	needs, _ := m.rows()
+	m.cursor = len(needs) + 1
 	return m
 }
 
@@ -630,6 +656,66 @@ func TestRenderRunningLandingWaitFixtureShowsTheWait(t *testing.T) {
 	for i, r := range files[name+"-ascii"] {
 		if r > 0x7e || (r < 0x20 && r != '\n') {
 			t.Fatalf("%s-ascii has a non-ASCII rune %U at byte %d", name, r, i)
+		}
+	}
+}
+
+// The running-daemon-wait fixture (S792) draws both waits on the golden Overview.
+// At 80 columns the 12-column floor still clips the wait (adj 804). At 100
+// columns the same overview has room, so the whole wait shows only once line 2
+// reserves the wait's own width. The ASCII render holds ASCII only.
+func TestRenderRunningDaemonWaitFixtureKeepsTheWait(t *testing.T) {
+	const name = "running-daemon-wait"
+	extra := []renderDims{{100, 24}}
+	files := renderViewTexts(name, renderViewByName(t, name).build(t), extra...)
+	for _, key := range renderFileNames(name, extra) {
+		text, ok := files[key]
+		if !ok {
+			t.Fatalf("no %s render", key)
+		}
+		lines := strings.Split(text, "\n")
+		floor := strings.HasSuffix(key, "-80x24") || strings.HasSuffix(key, "-ascii")
+		fits := strings.HasSuffix(key, "-100x24") || strings.HasSuffix(key, "-120x40")
+		for _, wait := range []struct{ item, reason, tail string }{
+			{"S791", engine.HoldReason, "hold tail line here"},
+			{"S792", engine.LandBuildReason, "land tail line here"},
+		} {
+			found := false
+			for i, line := range lines {
+				if !strings.Contains(line, wait.item) {
+					continue
+				}
+				if i+1 >= len(lines) {
+					t.Errorf("%s: %s has no line under it", key, wait.item)
+					found = true
+					break
+				}
+				under := lines[i+1]
+				if strings.Contains(under, wait.tail) {
+					t.Errorf("%s: the line under %s shows its tail: %q", key, wait.item, under)
+				}
+				if floor {
+					if !strings.Contains(under, "...") {
+						t.Errorf("%s: the line under %s does not cut the title: %q", key, wait.item, under)
+					}
+					if strings.Contains(under, wait.reason) {
+						t.Errorf("%s: the 12-column floor still clips %q: %q", key, wait.reason, under)
+					}
+				}
+				if fits && !strings.Contains(under, wait.reason) {
+					t.Errorf("%s: the line under %s lacks the whole wait %q: %q", key, wait.item, wait.reason, under)
+				}
+				found = true
+				break
+			}
+			if !found {
+				t.Errorf("%s: no line contains %s:\n%s", key, wait.item, text)
+			}
+		}
+	}
+	for i, r := range files[name+"-ascii"] {
+		if r > 0x7e && r != '\n' {
+			t.Fatalf("%s-ascii has a rune above 0x7e (%U) at byte %d", name, r, i)
 		}
 	}
 }

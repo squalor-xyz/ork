@@ -1185,7 +1185,9 @@ func (m *Model) runLine(r ovRow, room int) string {
 
 // Line 2 clipping (S150): when the title and the output do not fit side by
 // side, the title is cut to the room that leaves the output outputRoom columns,
-// and never under titleMin. A title that fits beside its output stays whole.
+// and never under titleMin. A daemon wait reserves its own width instead, and
+// the title still stays at least titleMin (*proposed*, S792). A title that fits
+// beside its output stays whole. Below that floor the output is what clips.
 const (
 	outputRoom = 20
 	lineGap    = "  "
@@ -1202,8 +1204,12 @@ func (m *Model) runSecondLine(r ovRow, title, output, hang string, w int, select
 	prefix := hang + indent
 	avail := max(w-lipgloss.Width(prefix), 1)
 	if title != "" && output != "" {
+		reserved := outputRoom
+		if output == engine.HoldReason || output == engine.LandBuildReason {
+			reserved = lipgloss.Width(output)
+		}
 		if lipgloss.Width(title)+len(lineGap)+lipgloss.Width(output) > avail {
-			if cut := max(avail-len(lineGap)-outputRoom, titleMin); lipgloss.Width(title) > cut {
+			if cut := max(avail-len(lineGap)-reserved, titleMin); lipgloss.Width(title) > cut {
 				title = clip(title, cut)
 			}
 		}

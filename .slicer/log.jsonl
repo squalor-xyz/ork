@@ -9097,3 +9097,9 @@
 {"when": "2026-12-01T02:41:35Z", "item": "S735", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-01T02:41:36Z", "item": "S735", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-01T02:41:36Z", "item": "S735", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T03:09:26Z", "item": "S792", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-01T04:41:37Z", "item": "S792", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-01T04:41:40Z", "item": "S792", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-01T04:41:43Z", "item": "S792", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T05:03:46Z", "item": "S792", "action": "note", "from": "", "to": "", "note": "S792 fix round 1 done: the S792 sentence in docs/dashboard.m", "by": "Jon Robbins"}
+{"when": "2026-12-01T05:03:46Z", "item": "S792", "action": "status", "from": "started", "to": "done", "note": "S792 fix round 1 done: the S792 sentence in docs/dashboard.md now sits in the same paragraph as the two daemon-wait sentences; no code changed and the tui, cli and docscheck suites plus slicer check are green.", "by": "Jon Robbins"}

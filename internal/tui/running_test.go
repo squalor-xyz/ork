@@ -1390,6 +1390,68 @@ func TestLongTitleOnLineTwoIsClippedToLeaveTheOutputRoom(t *testing.T) {
 	}
 }
 
+// A daemon wait on line 2 keeps its whole text when the line has room above the
+// 12-column floor. The title is what is cut. Any other output still keeps 20
+// columns (S792, adj 804).
+func TestDaemonWaitKeepsTheWholeTextBesideALongTitle(t *testing.T) {
+	long := "Make the very long slice title clip nicely"
+	const plainTail = "rechecking all four golden views carefully"
+	holdTail := "hold tail stays hidden from the row"
+	landTail := "land tail stays hidden from the row"
+	p := proj("ork", false)
+	h := newHarness(t, p)
+	items := []slicercli.Item{
+		{ID: "S79201", Title: long, ShortTitle: long},
+		{ID: "S79202", Title: long, ShortTitle: long},
+		{ID: "S79203", Title: long, ShortTitle: long},
+	}
+	created := t0.Add(-11 * time.Minute)
+	s := engineSnap(p,
+		source.EngineRun{ID: "hold", Item: "S79201", State: "implement", Wait: engine.HoldReason, Tail: holdTail, CreatedAt: created},
+		source.EngineRun{ID: "land", Item: "S79202", State: "land", Wait: engine.LandBuildReason, Tail: landTail, CreatedAt: created},
+		source.EngineRun{ID: "busy", Item: "S79203", State: "review", Tail: plainTail, CreatedAt: created},
+	)
+	s.Items.Value = items
+	h.src.set(s)
+	h.start()
+	body := h.body(80, 24)
+	plain := plainLines(body)
+	sel := bodyLine(t, plain, "S79201")
+	// The selected row's line 2 is padded to the pane: its width less the
+	// indent is the room line 2 has.
+	prefix := len(plain[sel+1]) - len(strings.TrimLeft(plain[sel+1], " "))
+	avail := lipgloss.Width(body[sel+1]) - prefix
+	for _, tc := range []struct {
+		id, output, tail string
+		reserved         int
+	}{
+		{"S79201", engine.HoldReason, holdTail, lipgloss.Width(engine.HoldReason)},
+		{"S79202", engine.LandBuildReason, landTail, lipgloss.Width(engine.LandBuildReason)},
+		{"S79203", plainTail, "", 20},
+	} {
+		i := bodyLine(t, plain, tc.id)
+		line2 := strings.TrimSpace(plain[i+1])
+		title, rest, ok := strings.Cut(line2, "...  ")
+		want := max(avail-2-tc.reserved, 12)
+		if !ok || lipgloss.Width(title+"...") != want || !strings.HasPrefix(long, title) {
+			t.Errorf("%s: the title must be cut to %d columns, then two spaces: %q", tc.id, want, line2)
+		}
+		rest = strings.TrimSpace(rest)
+		if tc.tail == "" {
+			if lipgloss.Width(rest) != 20 || !strings.HasPrefix(plainTail, strings.TrimSuffix(rest, "...")) {
+				t.Errorf("%s: the output must keep 20 columns: %q", tc.id, line2)
+			}
+			continue
+		}
+		if rest != tc.output {
+			t.Errorf("%s: line 2 must show the whole wait %q: %q", tc.id, tc.output, line2)
+		}
+		if strings.Contains(plain[i]+"\n"+plain[i+1], tc.tail) {
+			t.Errorf("%s: the waiting row shows its tail: %q", tc.id, plain[i+1])
+		}
+	}
+}
+
 // A title that fits beside its output is left whole, whatever its length; one
 // that does not is cut for a short output too, and never under 12 columns.
 func TestTitleIsWholeWhenItFitsBesideTheOutput(t *testing.T) {

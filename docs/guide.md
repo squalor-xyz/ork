@@ -1159,7 +1159,9 @@ conflict, with the wrapped reason) and
 `rebuild-building` (S785, *proposed*; the status line with the build running) and
 `rebuild-draining` (S785, *proposed*; the status line while the daemon drains) and
 `running-landing-wait` (S784, *proposed*; a Running landing row whose line 2
-says it waits for the daemon's build) are
+says it waits for the daemon's build) and
+`running-daemon-wait` (S792, *proposed*; two Running rows whose long titles
+share line 2 with a daemon wait) are
 not defaults and are written only when named. Add `-render-size WxH[,WxH...]` to write one more `NAME-WxH.txt`
 for each size. Add `-render-print` (and `-v`, so go test shows it) to print each
 file's text to stdout under a `## NAME-SIZE` header, with or without

@@ -698,7 +698,9 @@ the text column, falling back to a shorter indent when needed to fit.
    the output would not fit beside the whole title, or would get fewer than 20
    columns, the title is cut to the room that leaves the output 20 columns,
    and never under 12 columns (*proposed*, S150); a title that fits beside its
-   output stays whole. The selected run is drawn reversed
+   output stays whole. `waiting for daemon rebuild` and `landing waits for daemon build`
+   reserve their whole width, and the title is still never under 12 columns
+   (*proposed*, S792). Below that floor the wait is what clips. The selected run is drawn reversed
    on both lines (the second is not dimmed and not bold), which reads in
    monochrome too; a denial on the selected run keeps its warning colour as the
    reversed colour, black on amber in any terminal theme (`denied:` carries the
@@ -2813,7 +2815,8 @@ lines under it. A run that waits at the hold shows the wait
 `waiting for daemon rebuild` on line 2 of its Running row, in place of its output
 tail, and as the reason in its pane. A landing run that waits for the daemon's
 build shows `landing waits for daemon build` the same way, on line 2 of its
-Running row in place of its output tail and as the pane reason (S784).
+Running row in place of its output tail and as the pane reason (S784). A shared line 2 cuts the title first, down to 12 columns, so
+the wait stays whole when that leaves the wait room (*proposed*, S792).
 `landing waits for daemon build` shows only while the build holds the
 project's landing slot. While either wait is showing, the row's heard cell
 is dim `heard Nm` with no `!` or `!!`, on the Overview and the Running
