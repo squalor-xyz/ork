@@ -9107,3 +9107,8 @@
 {"when": "2026-12-01T03:00:41Z", "item": "S765", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-01T03:00:41Z", "item": "S765", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-01T03:00:42Z", "item": "S765", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T03:10:30Z", "item": "S799", "action": "add", "from": "", "to": "open", "note": "flag docs edits that put *emphasis* markers inside a fenced code block"}
+{"when": "2026-12-01T03:10:31Z", "item": "S799", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T03:15:28Z", "item": "S800", "action": "add", "from": "", "to": "open", "note": "Update the human check that still names the old `drafts (file or drop)` heading."}
+{"when": "2026-12-01T03:15:29Z", "item": "S800", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T03:15:29Z", "item": "S800", "action": "set", "from": "", "to": "", "note": "importance 2→1; effort -→1"}

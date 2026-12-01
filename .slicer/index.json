@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 799,
+  "next_id": 801,
   "preamble": "",
   "passes": [
     {
@@ -42334,6 +42334,62 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S799",
+      "title": "flag docs edits that put *emphasis* markers inside a fenced code block",
+      "short_title": "flag docs edits that put *emphasis* markers inside a fenced code block",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S764",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-a4e0d246",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S800",
+      "title": "Update the human check that still names the old `drafts (file or drop)` heading.",
+      "short_title": "Update the human check that still names the old `drafts (file or drop)` heading.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S764",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261201-024503-d9d72b74-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 2,
+        "effort": 1,
         "attempts": 0
       }
     }
