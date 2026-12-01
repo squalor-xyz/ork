@@ -1085,7 +1085,9 @@ slice.
     `rebuild-building` (S785, *proposed*; the status line with the build running) or
     `rebuild-draining` (S785, *proposed*; the status line while the daemon drains) or
     `running-landing-wait` (S784, *proposed*; a Running landing row whose line 2
-    says it waits for the daemon's build) to render a non-default fixture. An unknown name fails with
+    says it waits for the daemon's build) or
+    `running-daemon-wait` (S792, *proposed*; two Running rows whose long titles
+    share line 2 with a daemon wait) to render a non-default fixture. An unknown name fails with
     `no render fixture` and the list. `-render-size WxH[,WxH...]` adds
     `NAME-WxH.txt` for each size beside the three. `-render-print` prints each
     file's text to stdout under a `## NAME-SIZE` header line, with or without

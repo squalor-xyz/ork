@@ -9100,6 +9100,12 @@
 {"when": "2026-12-01T02:41:35Z", "item": "S735", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-01T02:41:36Z", "item": "S735", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-01T02:41:36Z", "item": "S735", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T03:09:26Z", "item": "S792", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-01T04:41:37Z", "item": "S792", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-01T04:41:40Z", "item": "S792", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-01T04:41:43Z", "item": "S792", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T05:03:46Z", "item": "S792", "action": "note", "from": "", "to": "", "note": "S792 fix round 1 done: the S792 sentence in docs/dashboard.m", "by": "Jon Robbins"}
+{"when": "2026-12-01T05:03:46Z", "item": "S792", "action": "status", "from": "started", "to": "done", "note": "S792 fix round 1 done: the S792 sentence in docs/dashboard.md now sits in the same paragraph as the two daemon-wait sentences; no code changed and the tui, cli and docscheck suites plus slicer check are green.", "by": "Jon Robbins"}
 {"when": "2026-12-01T02:52:50Z", "item": "S715", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-01T04:57:43Z", "item": "S715", "action": "note", "from": "", "to": "", "note": "Base overlays mark a test that reads the reverted file with ", "by": "Jon Robbins"}
 {"when": "2026-12-01T04:57:44Z", "item": "S715", "action": "status", "from": "started", "to": "done", "note": "Base overlays mark a test that reads the reverted file with os.ReadFile as unaffected by overlays and, when the package run exits zero, give the entry the disk-read sentence instead of the passes-in-full note and its importer sentences; verified by four new tests, mutation checks, and a green full suite.", "by": "Jon Robbins"}
@@ -9228,3 +9234,19 @@
 {"when": "2026-12-01T05:42:29Z", "item": "S803", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-01T07:21:30Z", "item": "S803", "action": "note", "from": "", "to": "", "note": "ork wait --wake keeps one object or the tick lines when the ", "by": "Jon Robbins"}
 {"when": "2026-12-01T07:21:31Z", "item": "S803", "action": "status", "from": "started", "to": "done", "note": "ork wait --wake keeps one object or the tick lines when the after project.wake call fails (exit 3 kept for a question, else 1), flattens multi-line errors to one line, cuts at 80 bytes on a character boundary, and a clean tree with both settings on still pushes; full suite, vet, gofmt, slicer check green.", "by": "Jon Robbins"}
+{"when": "2026-12-01T07:02:02Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-01T07:02:02Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-01T07:02:02Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-01T07:02:02Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-01T07:02:02Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T07:07:21Z", "item": "S819", "action": "add", "from": "", "to": "open", "note": "when a spec check runs under plan mode, take the report as the final message and do not require a plan file"}
+{"when": "2026-12-01T07:07:22Z", "item": "S819", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T07:07:30Z", "item": "S820", "action": "add", "from": "", "to": "open", "note": "Drop the doubled `git push:` prefix on a push error."}
+{"when": "2026-12-01T07:07:30Z", "item": "S820", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T07:07:31Z", "item": "S820", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-01T07:07:31Z", "item": "S821", "action": "add", "from": "", "to": "open", "note": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so a revert check does not need an approval prompt"}
+{"when": "2026-12-01T07:07:31Z", "item": "S821", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T07:07:32Z", "item": "S821", "action": "note", "from": "", "to": "", "note": "possible duplicate of S815, S817, S801", "by": "Jon Robbins"}
+{"when": "2026-12-01T07:07:32Z", "item": "S822", "action": "add", "from": "", "to": "open", "note": "Separate the wake blocks from the wait block in `ork wait --wake` text."}
+{"when": "2026-12-01T07:07:32Z", "item": "S822", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T07:07:33Z", "item": "S822", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}

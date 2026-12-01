@@ -1,0 +1,39 @@
+{
+  "id": "S820",
+  "title": "Drop the doubled `git push:` prefix on a push error.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261201-054207-47961df6 for S803 (discovered from S803):\n\nDrop the doubled `git push:` prefix on a push error.\nThe daemon prefix `git push: ` (`wake.go:64`) plus the `ExitError` call text, plus the CLI's `push: ` (`wait.go:755`), give `push: git push: git push: exit 128: ...`. That spends about 30 of the 80 columns before git's own message. The spec requires the message to start with `git push:`, so this needs a spec change, not a fix in this slice.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

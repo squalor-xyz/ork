@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 819,
+  "next_id": 823,
   "preamble": "",
   "passes": [
     {
@@ -42204,10 +42204,25 @@
       "id": "S792",
       "title": "Keep a daemon wait readable on line 2 when a long title shares that line at 80 columns",
       "short_title": "Keep a daemon wait readable on line 2 when a long title shares that line at 80 columns",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "2f7ad97b-4f0c-48e3-9fb3-582ef2478d98",
+          "kind": "",
+          "text": "**2026-12-01** — S792 fix round 1 done: the S792 sentence in docs/dashboard.md now sits in the same paragraph as the two daemon-wait sentences; no code changed and the tui, cli and docscheck suites plus slicer check are green.",
+          "created_at": "2026-12-01T05:03:46Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -42225,7 +42240,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -43036,6 +43051,133 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S819",
+      "title": "when a spec check runs under plan mode, take the report as the final message and do not require a plan file",
+      "short_title": "when a spec check runs under plan mode, take the report as the final message and do not require a plan file",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S811",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-6fc90482",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S820",
+      "title": "Drop the doubled `git push:` prefix on a push error.",
+      "short_title": "Drop the doubled `git push:` prefix on a push error.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S803",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261201-054207-47961df6-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S821",
+      "title": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so a revert check does not need an approval prompt",
+      "short_title": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so a revert check does not need an approval prompt",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "7c91c8af-8482-4f30-8301-e7e66275b6d4",
+          "kind": "",
+          "text": "**2026-12-01** — possible duplicate of S815, S817, S801",
+          "created_at": "2026-12-01T07:07:32Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S803",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-f11c2436",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S822",
+      "title": "Separate the wake blocks from the wait block in `ork wait --wake` text.",
+      "short_title": "Separate the wake blocks from the wait block in `ork wait --wake` text.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S803",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261201-054207-47961df6-later-2",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
