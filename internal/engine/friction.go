@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
@@ -86,6 +87,35 @@ type FrictionDraft struct {
 	Evidence string   `json:"evidence"`
 	Key      string   `json:"key"`
 	Runs     []string `json:"runs"`
+	State    string   `json:"state,omitempty"`
+	Where    string   `json:"where,omitempty"`
+}
+
+// FrictionDraftState is the word `ork stats --friction` prints for an adj
+// record (S764, *proposed*). A nil record has not been asked. A decided
+// record is `filed` or `dropped` for those labels, and `decided` for any
+// other label. Any other status is printed as adj wrote it.
+func FrictionDraftState(rec *adjcli.Record) string {
+	if rec == nil {
+		return "not asked"
+	}
+	switch rec.Status {
+	case "open":
+		return "open"
+	case "closed":
+		return "closed"
+	case "decided":
+		switch rec.Decision {
+		case "file":
+			return "filed"
+		case "drop":
+			return "dropped"
+		default:
+			return "decided"
+		}
+	default:
+		return rec.Status
+	}
 }
 
 // FrictionReport is the fold of a list of events.
@@ -123,6 +153,68 @@ func kindOrder(kind string) int {
 func frictionDay(t time.Time) string { return t.UTC().Format("2006-01-02") }
 
 func minutesOf(seconds int) float64 { return float64(seconds) / 60 }
+
+// AnnotateFrictionDrafts copies drafts and sets each one's adj state. It does
+// not ask or file (S764, *proposed*). project is the name the read asked for:
+// empty means there is no own project, and the target is the registered
+// project the draft's tool names. found is false when that name is not
+// registered. The target is otherwise the one AskFrictionDrafts uses.
+func AnnotateFrictionDrafts(ctx context.Context, d Deps, project string, own registry.Project, found bool, drafts []FrictionDraft) ([]FrictionDraft, error) {
+	out := append([]FrictionDraft(nil), drafts...)
+	if len(out) == 0 {
+		return out, nil
+	}
+	for i, dr := range out {
+		target, unresolved, ok := frictionDraftTarget(d, project, own, found, dr)
+		if !ok {
+			out[i].State = "not asked"
+			out[i].Where = unresolved
+			continue
+		}
+		if !target.Adj {
+			out[i].State = "not asked"
+			out[i].Where = target.Name + " does not use adj"
+			continue
+		}
+		ask := ToolFeedbackAskKey(dr.Key)
+		w := runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}
+		state, rec, err := d.Adj.CheckRecord(ctx, w, target.Path, ask)
+		if err != nil {
+			return nil, err
+		}
+		if state == "not found" {
+			rec = nil
+		}
+		out[i].State = FrictionDraftState(rec)
+		switch out[i].State {
+		case "open":
+			out[i].Where = fmt.Sprintf("Needs you in ork status, adj inbox --root %s, key %s", target.Path, ask)
+		case "not asked":
+			out[i].Where = fmt.Sprintf("the daemon asks this in %s's adj when a friction event next changes", target.Name)
+		}
+	}
+	return out, nil
+}
+
+// frictionDraftTarget is the project whose adj holds a draft's question.
+// ok is false when there is no project to read, and unresolved is the where
+// line for that draft.
+func frictionDraftTarget(d Deps, project string, own registry.Project, found bool, dr FrictionDraft) (registry.Project, string, bool) {
+	if project == "" {
+		slug := ToolFeedbackSlug(dr.Tool)
+		if d.Project != nil {
+			if p, ok := d.Project(slug); ok {
+				return p, "", true
+			}
+		}
+		return registry.Project{}, "no registered project named " + slug, false
+	}
+	if !found {
+		return registry.Project{}, "no registered project named " + project, false
+	}
+	f := ToolFeedback{Role: dr.Tool, Tool: dr.Tool, Kind: dr.Kind, Proposal: dr.Proposal, Evidence: dr.Evidence, Key: dr.Key}
+	return ToolFeedbackTarget(own, "", d.Project, f).Project, "", true
+}
 
 // AskFrictionDrafts asks each draft as a file-or-drop question in the adj of
 // its target project, as for a feature entry (S727; adj 773, adj 774). The

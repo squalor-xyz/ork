@@ -1,0 +1,39 @@
+{
+  "id": "S799",
+  "title": "flag docs edits that put *emphasis* markers inside a fenced code block",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (deterministic-check) on ork in ork run ork-20261201-024503-d9d72b74, project ork, item S764:\n\nflag docs edits that put *emphasis* markers inside a fenced code block\n\nEvidence: docs/design.md:3894 has `*Proposed (S764)*` inside the CLI usage fence, where the asterisks render literally"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
