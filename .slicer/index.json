@@ -42848,7 +42848,7 @@
       "title": "A project setting that files every later finding as a slice, as .scratch/tick.sh does by hand with ork file RUN N on each wake",
       "short_title": "File later findings by setting",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
@@ -42962,7 +42962,7 @@
       "title": "ork api changed: the branch's changed files with the changed functions and tests by name and line range (outline joined with the diff hunks), for reviewer, gate and architect; evidence: their prompts send them to git diff and git show (internal/roles/prompts/reviewer.md:15), and reviewer plus gate hold 14.9% of role tokens (ork status --json, 2026-12-01)",
       "short_title": "ork api changed",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S811"
       ],

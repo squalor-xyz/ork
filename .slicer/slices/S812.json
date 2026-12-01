@@ -1,0 +1,39 @@
+{
+  "id": "S812",
+  "title": "ork api changed: the branch's changed files with the changed functions and tests by name and line range (outline joined with the diff hunks), for reviewer, gate and architect; evidence: their prompts send them to git diff and git show (internal/roles/prompts/reviewer.md:15), and reviewer plus gate hold 14.9% of role tokens (ork status --json, 2026-12-01)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

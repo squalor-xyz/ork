@@ -9369,3 +9369,5 @@
 {"when": "2026-12-01T13:43:00Z", "item": "S794", "action": "retire", "from": "open", "to": "retired", "note": "Grok ends 2026-12-09; Jon chose retire all, session 8d711f67, 2026-12-01"}
 {"when": "2026-12-01T13:43:00Z", "item": "S798", "action": "retire", "from": "open", "to": "retired", "note": "Grok ends 2026-12-09; Jon chose retire all, session 8d711f67, 2026-12-01"}
 {"when": "2026-12-01T13:43:04Z", "item": "S841", "action": "add", "from": "", "to": "open", "note": "Cap thinking tokens for claude-local and end a round early when a restart shows an unchanged diff stat (local qwen made 0 edits in 6 attempts)"}
+{"when": "2026-12-01T14:00:34Z", "item": "S809", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T14:00:34Z", "item": "S812", "action": "promote", "from": "", "to": "", "note": ""}
