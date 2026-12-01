@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 810,
+  "next_id": 811,
   "preamble": "",
   "passes": [
     {
@@ -22610,7 +22610,7 @@
         "parent": "",
         "cites": [],
         "key": "wfr-stats-usage",
-        "pass": "v1.3",
+        "pass": "v1.2",
         "group": "",
         "reason": "",
         "importance": 2,
@@ -42678,6 +42678,34 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S810",
+      "title": "Run the review gate on a cheaper matrix row (adj 811)",
+      "short_title": "Cheaper gate row",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S802",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

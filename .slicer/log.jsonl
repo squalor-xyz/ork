@@ -9135,3 +9135,5 @@
 {"when": "2026-12-01T04:05:07Z", "item": "S807", "action": "add", "from": "", "to": "open", "note": "ork wait --until paused: do not end the wait on a run whose resume only waits for a slot or the daemon, so one wait covers every pause that needs the owner; evidence: S233, S251 and S261 sat paused about 4h on 2026-11-24/25"}
 {"when": "2026-12-01T04:05:07Z", "item": "S808", "action": "add", "from": "", "to": "open", "note": "ork spec draft --apply: do in ork what .scratch/draft.sh, finish-spec.sh, apply-draft.sh, fixcheck.py and normcheck.py do by hand (normalize Check lines, one line per slice, then the spec check)"}
 {"when": "2026-12-01T04:05:07Z", "item": "S809", "action": "add", "from": "", "to": "open", "note": "A project setting that files every later finding as a slice, as .scratch/tick.sh does by hand with ork file RUN N on each wake"}
+{"when": "2026-12-01T04:10:52Z", "item": "S386", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-01T04:11:00Z", "item": "S810", "action": "add", "from": "", "to": "open", "note": "Run the review gate on a cheaper matrix row (adj 811)"}
