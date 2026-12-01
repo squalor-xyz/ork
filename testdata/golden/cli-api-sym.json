@@ -1,0 +1,14 @@
+{
+  "path": "sample.go",
+  "kind": "method",
+  "name": "(*Widget) Draw",
+  "start": 6,
+  "end": 6,
+  "lines": [
+    {
+      "n": 6,
+      "text": "func (w *Widget) Draw() {}"
+    }
+  ],
+  "cut": 0
+}

@@ -1,0 +1,2 @@
+sample.go:6-6  method  (*Widget) Draw
+6	func (w *Widget) Draw() {}

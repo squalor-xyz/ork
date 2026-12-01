@@ -28,6 +28,7 @@ type globFlagRisk struct {
 // admits and that widen the grant (S699, adj 744, roles.glob-grant-flag-list).
 // The reviewer's brief lists the entry of each binary a branch grants with a
 // glob, and the comment on the grant must name every flag listed here.
+// ork has no widening flag, so it has no map entry.
 var globFlagRisks = map[string][]globFlagRisk{
 	"cp": {
 		{Flags: []string{"-t", "--target-directory"}, Effect: "copies into the named directory, so it writes outside the grant's destination"},

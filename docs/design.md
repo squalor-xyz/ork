@@ -2932,6 +2932,10 @@ The reviewer is not told to run the suite.
   record does not depend on the model. Cloud roles have no read log and their
   briefs and run directories do not change.
 
+  *Proposed (S811):* `ork api outline` and `ork api sym` are read-only. Each
+  prints at most 150 lines. Every role brief names both commands. An allowed
+  call is one read-log line, `outline PATH`, `sym NAME` or `sym NAME in PATH`.
+
   *Proposed (S363):* the claude-local implementer gets a shorter Work variant
   of the shared role prompt. Its resolved tool rules come immediately after the
   role line. Before any reads, it writes the progress note with done, next and
@@ -3517,9 +3521,11 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   read of a file with more than 500 lines is denied with its count and
   guidance to Grep first and Read a range. Bounded reads may start beyond
   line 500. *Proposed (S372, roles.local-read-cap):* the implementer's cap
-  is 150 lines. A larger limit, or an unbounded read of a longer file, is
-  denied with its count and guidance to Grep for the symbol and Read 150
-  lines around it. Bounded reads may start beyond line 150.
+  is 150 lines. *Proposed (S811):* a larger limit is denied with
+  `Read limit must be 1 to 150; run ork api outline PATH for the line ranges, then Read at most 150 lines`,
+  and an unbounded read of a longer file is denied with
+  `this file has N lines; run ork api outline PATH for the line ranges, then Read at most 150 lines`.
+  Bounded reads may start beyond line 150.
   A missing file passes the line-count check so Claude's Read can report
   its absence; path boundaries and the role allowlist still apply.
   An allowlisted call proceeds. Bash wildcards cannot introduce shell
@@ -5133,7 +5139,7 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   `--permission implementer=...` or with `--replace-allow --allow
   implementer=...` is a usage error. The text line counts the roles changed
   by `--preset` and names the preset applied
-  (`implementer:27 patterns (preset python)`). `--vendor-env VENDOR:KEY=VALUE` sets one key (the
+  (`implementer:28 patterns (preset python)`, S811). `--vendor-env VENDOR:KEY=VALUE` sets one key (the
   first `:` ends the vendor and the first `=` ends the key) and
   `--unset-vendor-env VENDOR:KEY` removes one key, and the vendor once it is
   empty; an empty value (`VENDOR:KEY=`) is kept as an empty string. A role or a key changes alone, so a second command does not need the

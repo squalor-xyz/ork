@@ -157,7 +157,7 @@ func TestEvaluateLocalReadCap(t *testing.T) {
 		return (ApprovalPolicy{Worktree: root, Role: role, Allowlist: []string{"Read"}}).Evaluate(ToolCall{ToolName: "Read", ToolInput: input})
 	}
 	implOver := eval("implementer", `,"limit":151`)
-	if implOver.Decision != "deny" || implOver.Reason != "Read limit must be 1 to 150; Grep for the symbol and Read 150 lines around it" {
+	if implOver.Decision != "deny" || implOver.Reason != "Read limit must be 1 to 150; run ork api outline PATH for the line ranges, then Read at most 150 lines" {
 		t.Fatalf("implementer over cap = %+v", implOver)
 	}
 	if got := eval("implementer", `,"limit":150`); got.Decision != "allow" {
@@ -188,7 +188,7 @@ func TestEvaluateUnlimitedReadOfABigFile(t *testing.T) {
 		return (ApprovalPolicy{Worktree: root, Role: role, Allowlist: []string{"Read"}}).Evaluate(ToolCall{ToolName: "Read", ToolInput: input})
 	}
 	over := eval("implementer", write("over.go", 151))
-	if over.Decision != "deny" || over.Reason != "this file has 151 lines; Grep for the symbol and Read 150 lines around it" {
+	if over.Decision != "deny" || over.Reason != "this file has 151 lines; run ork api outline PATH for the line ranges, then Read at most 150 lines" {
 		t.Fatalf("implementer unbounded = %+v", over)
 	}
 	if got := eval("implementer", write("at.go", 150)); got.Decision != "allow" {
@@ -200,6 +200,38 @@ func TestEvaluateUnlimitedReadOfABigFile(t *testing.T) {
 	ro := eval("reviewer", write("big.go", 501))
 	if ro.Decision != "deny" || ro.Reason != "this file has 501 lines; Grep first, then Read with offset and limit (at most 500 lines)" {
 		t.Fatalf("read-only unbounded = %+v", ro)
+	}
+}
+
+func TestEvaluateAllowsOrkAPIInTheWorktree(t *testing.T) {
+	root := t.TempDir()
+	p := ApprovalPolicy{Worktree: root, Allowlist: []string{"Bash(ork api *)"}}
+	eval := func(command string) Approval {
+		t.Helper()
+		return p.Evaluate(ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":` + strconvQuote(command) + `}`)})
+	}
+	inside := filepath.Join(root, "internal", "a.go")
+	for _, command := range []string{"ork api outline internal/a.go", "ork api outline " + inside} {
+		if got := eval(command); got != (Approval{"allow", "role allowlist"}) {
+			t.Fatalf("%s = %+v, want allow with role allowlist", command, got)
+		}
+	}
+	for _, command := range []string{"ork api outline /etc/passwd", "ork api outline ../x.go"} {
+		if got := eval(command); got.Decision == "allow" {
+			t.Fatalf("%s = %+v, want deny", command, got)
+		}
+	}
+	if got := eval("ork api outline a.go; rm x"); got.Decision == "allow" {
+		t.Fatalf("semicolon command = %+v, want not allowed", got)
+	}
+}
+
+func TestLocalSystemPromptNamesTheHelpers(t *testing.T) {
+	p := roles.LocalSystemPrompt()
+	for _, name := range []string{"ork api outline", "ork api sym"} {
+		if !strings.Contains(p, name) {
+			t.Fatalf("local system prompt lacks %q", name)
+		}
 	}
 }
 
@@ -237,6 +269,12 @@ func TestReadLogEntry(t *testing.T) {
 		{"grep pattern with a newline", "Grep", `{"pattern":"a\nb","path":"."}`, "a b in ."},
 		{"other tool", "Glob", `{"pattern":"*.go"}`, ""},
 		{"bad input", "Read", `{`, ""},
+		{"api outline", "Bash", `{"command":"ork api outline internal/a.go"}`, "outline internal/a.go"},
+		{"api outline absolute", "Bash", `{"command":` + strconvQuote("ork api outline "+filepath.Join(root, "internal", "a.go")) + `}`, "outline internal/a.go"},
+		{"api outline flags", "Bash", `{"command":"ork api outline internal/a.go --json --match Foo"}`, "outline internal/a.go"},
+		{"api sym", "Bash", `{"command":"ork api sym ReadLogEntry"}`, "sym ReadLogEntry"},
+		{"api sym path", "Bash", `{"command":"ork api sym ReadLogEntry internal/a.go"}`, "sym ReadLogEntry in internal/a.go"},
+		{"api sym absolute", "Bash", `{"command":` + strconvQuote("ork api sym ReadLogEntry "+filepath.Join(root, "a.go")) + `}`, "sym ReadLogEntry in a.go"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got := (ApprovalPolicy{Worktree: root}).ReadLogEntry(ToolCall{ToolName: tc.tool, ToolInput: json.RawMessage(tc.input)})

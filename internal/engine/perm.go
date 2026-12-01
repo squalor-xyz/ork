@@ -37,6 +37,10 @@ type Permission struct {
 // gofmt has no -C flag. `gofmt -w` on its own stays denied. The flags the `*`
 // admits that widen the grant are the gofmt entry of globFlagRisks in
 // globflags.go, and the reviewer brief lists them (S773, adj 744).
+//
+// `Bash(ork api *)` admits only `--json`, `--match`, `-h`, `--help` and the
+// positional arguments. None of those write a file, name a root or run a
+// program (S811, adj 816).
 func LocalReadOnlyAllowlist(worktree string) []string {
 	return PinGitC([]string{
 		"Read", "Grep", "Glob",
@@ -51,6 +55,7 @@ func LocalReadOnlyAllowlist(worktree string) []string {
 		"Bash(go test*)", "Bash(go vet*)", "Bash(go -C * test*)", "Bash(go -C * vet*)",
 		"Bash(go doc*)", "Bash(go -C * doc*)",
 		"Bash(gofmt -l*)", "Bash(gofmt -d*)",
+		"Bash(ork api *)",
 	}, worktree)
 }
 
@@ -164,7 +169,11 @@ func PresetNames() []string { return []string{"go", "python"} }
 // programs set in git config, --no-index searches paths outside the worktree,
 // and -f reads patterns from a file. Compare adj 457, which
 // dropped rg because rg --pre runs a program, and the gofmt -d note in
-// LocalReadOnlyAllowlist. Each call returns its own slice.
+// LocalReadOnlyAllowlist.
+//
+// `Bash(ork api *)` admits only `--json`, `--match`, `-h`, `--help` and the
+// positional arguments. None of those write a file, name a root or run a
+// program (S811, adj 816). Each call returns its own slice.
 func ImplementerPreset(name, checkCommand string) ([]string, error) {
 	head := []string{
 		"Read", "Grep", "Glob", "Edit", "Write",
@@ -177,6 +186,7 @@ func ImplementerPreset(name, checkCommand string) ([]string, error) {
 		"Bash(git -C * grep*)",
 		"Bash(adj check*)", "Bash(adj lint*)", "Bash(adj show*)", "Bash(adj inbox*)",
 		"Bash(ork show*)",
+		"Bash(ork api *)",
 	}
 	var list []string
 	switch name {

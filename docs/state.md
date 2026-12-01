@@ -951,7 +951,9 @@ The note stays in the run's state directory; ork creates no project
 
 *Proposed (S371):* the role's read log is `RUNDIR/tmp/readlog-ROLE-ROUND.txt`,
 outside the run record, mode 0600, one line per allowed Read (`path:start-end`)
-or Grep (`pattern in path`), appended in call order. A fresh session's brief
+or Grep (`pattern in path`), appended in call order. *Proposed (S811):* an
+allowed `ork api outline` is `outline PATH`, and an allowed `ork api sym` is
+`sym NAME` or `sym NAME in PATH`. A fresh session's brief
 holds it merged (a repeated line shows once, newest last, at most 80 lines)
 under `## Already read`. A new attempt of the round removes it. A cloud role
 has none.

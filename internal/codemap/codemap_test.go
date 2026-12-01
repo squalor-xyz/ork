@@ -1,0 +1,398 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package codemap
+
+import (
+	"errors"
+	"go/parser"
+	"go/scanner"
+	"go/token"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func writeFile(t *testing.T, path, body string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestOutlineGoFile(t *testing.T) {
+	root := t.TempDir()
+	const src = "package p\n" +
+		"\n" +
+		"const C = 1\n" +
+		"\n" +
+		"var V = 2\n" +
+		"\n" +
+		"// T is a thing.\n" +
+		"type T struct{}\n" +
+		"\n" +
+		"// M is a pointer method.\n" +
+		"func (t *T) M() {}\n" +
+		"\n" +
+		"// N is a value method.\n" +
+		"func (t T) N() {}\n" +
+		"\n" +
+		"// F is a function.\n" +
+		"func F() {}\n" +
+		"\n" +
+		"func TestF() {}\n"
+	writeFile(t, filepath.Join(root, "f.go"), src)
+	got, code := Outline(root, "f.go", "")
+	const want = "f.go  19 lines\n" +
+		"7-8  type  T\n" +
+		"10-11  method  (*T) M\n" +
+		"13-14  method  (T) N\n" +
+		"16-17  func  F\n" +
+		"19-19  func  TestF\n"
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+	if strings.Contains(got, "const") || strings.Contains(got, "var") {
+		t.Fatalf("constants or variables are present:\n%s", got)
+	}
+}
+
+func TestOutlineMarkdownFile(t *testing.T) {
+	root := t.TempDir()
+	const src = "# Title\n" +
+		"\n" +
+		"intro\n" +
+		"\n" +
+		"## Section\n" +
+		"\n" +
+		"body\n" +
+		"\n" +
+		"### Deep\n" +
+		"\n" +
+		"still\n" +
+		"\n" +
+		"## Next\n" +
+		"\n" +
+		"# Other\n" +
+		"\n" +
+		"```\n" +
+		"# not a heading\n" +
+		"```\n" +
+		"\n" +
+		"~~~~\n" +
+		"# also not\n" +
+		"~~~~\n" +
+		"\n" +
+		"#### After\n"
+	writeFile(t, filepath.Join(root, "doc.md"), src)
+	got, code := Outline(root, "doc.md", "")
+	const want = "doc.md  25 lines\n" +
+		"1-14  h1  Title\n" +
+		"5-12  h2  Section\n" +
+		"9-12  h3  Deep\n" +
+		"13-14  h2  Next\n" +
+		"15-25  h1  Other\n" +
+		"25-25  h4  After\n"
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+	if strings.Contains(got, "not a heading") || strings.Contains(got, "also not") {
+		t.Fatalf("a fenced # line was taken as a heading:\n%s", got)
+	}
+}
+
+func TestOutlineMatch(t *testing.T) {
+	root := t.TempDir()
+	const src = "package p\n" +
+		"\n" +
+		"func TestKeep() {}\n" +
+		"\n" +
+		"func testSkip() {}\n" +
+		"\n" +
+		"func MyTest() {}\n" +
+		"\n" +
+		"func Plain() {}\n"
+	writeFile(t, filepath.Join(root, "m.go"), src)
+	got, code := Outline(root, "m.go", "Test")
+	const want = "m.go  9 lines\n" +
+		"3-3  func  TestKeep\n" +
+		"7-7  func  MyTest\n"
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+}
+
+func TestOutlineIsBounded(t *testing.T) {
+	root := t.TempDir()
+	var b strings.Builder
+	b.WriteString("package p\n")
+	for i := 0; i < 400; i++ {
+		b.WriteString("func F")
+		b.WriteString(itoa(i))
+		b.WriteString("() {}\n")
+	}
+	src := b.String()
+	writeFile(t, filepath.Join(root, "many.go"), src)
+	got, code := Outline(root, "many.go", "")
+	if code != 0 {
+		t.Fatalf("code %d\n%s", code, got)
+	}
+	lines := strings.Split(strings.TrimSuffix(got, "\n"), "\n")
+	if len(lines) != 150 {
+		t.Fatalf("got %d lines, want 150\n%s", len(lines), got)
+	}
+	n := strings.Count(src, "\n")
+	wantFirst := "many.go  " + itoa(n) + " lines"
+	if lines[0] != wantFirst {
+		t.Fatalf("first line %q, want %q", lines[0], wantFirst)
+	}
+	const wantLast = "cut: 252 items omitted; narrow with --match TEXT"
+	if lines[len(lines)-1] != wantLast {
+		t.Fatalf("last line %q, want %q", lines[len(lines)-1], wantLast)
+	}
+}
+
+func TestOutlineBrokenGoFile(t *testing.T) {
+	root := t.TempDir()
+	const src = "package p\n" +
+		"\n" +
+		"func Ok() {}\n" +
+		"\n" +
+		"func Bad( {\n" +
+		"}\n"
+	path := filepath.Join(root, "bad.go")
+	writeFile(t, path, src)
+	fset := token.NewFileSet()
+	_, err := parser.ParseFile(fset, path, src, parser.ParseComments|parser.SkipObjectResolution)
+	var list scanner.ErrorList
+	if !errors.As(err, &list) || len(list) == 0 {
+		t.Fatalf("fixture did not fail to parse: %v", err)
+	}
+	got, code := Outline(root, "bad.go", "")
+	if code != 1 {
+		t.Fatalf("code %d, want 1\n%s", code, got)
+	}
+	lines := strings.Split(strings.TrimSuffix(got, "\n"), "\n")
+	if len(lines) == 0 || !strings.Contains(lines[len(lines)-1], list[0].Msg) {
+		t.Fatalf("last line %q lacks parser error %q\n%s", lines[len(lines)-1], list[0].Msg, got)
+	}
+	if !strings.Contains(got, "3-3  func  Ok") {
+		t.Fatalf("missing the declaration before the error:\n%s", got)
+	}
+	if strings.Contains(got, "func  Bad") {
+		t.Fatalf("included a declaration that starts at the error:\n%s", got)
+	}
+}
+
+func TestOutlineOtherFile(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "a.txt"), "hello\n")
+	got, code := Outline(root, "a.txt", "")
+	if code != 2 || got != "outline reads a .go or a .md file\n" {
+		t.Fatalf("code %d, text %q", code, got)
+	}
+}
+
+func TestSymOneDefinition(t *testing.T) {
+	root := t.TempDir()
+	const src = "package p\n" +
+		"\n" +
+		"// Only adds.\n" +
+		"func Only() int {\n" +
+		"\treturn 1\n" +
+		"}\n"
+	writeFile(t, filepath.Join(root, "one.go"), src)
+	got, code := Sym(root, "Only", nil)
+	want := "one.go:3-6  func  Only\n" +
+		"3\t// Only adds.\n" +
+		"4\tfunc Only() int {\n" +
+		"5\t\treturn 1\n" +
+		"6\t}\n"
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%q\n--- want\n%q", code, got, want)
+	}
+}
+
+func TestSymQualifiedMethod(t *testing.T) {
+	root := t.TempDir()
+	const src = "package p\n" +
+		"\n" +
+		"func (t *pkg.T) M() {}\n" +
+		"\n" +
+		"func (t T) M() {}\n" +
+		"\n" +
+		"func M() {}\n" +
+		"\n" +
+		"type M struct{}\n"
+	writeFile(t, filepath.Join(root, "q.go"), src)
+	one, code := Sym(root, "T.M", []string{"q.go"})
+	if code != 0 {
+		t.Fatalf("T.M code %d\n%s", code, one)
+	}
+	for _, want := range []string{"method  (*pkg.T) M", "method  (T) M"} {
+		if !strings.Contains(one, want) {
+			t.Fatalf("T.M lacks %q\n%s", want, one)
+		}
+	}
+	if strings.Contains(one, "func  M") || strings.Contains(one, "type  M") {
+		t.Fatalf("T.M matched a non-method:\n%s", one)
+	}
+	if _, code := Sym(root, "Other.M", []string{"q.go"}); code != 1 {
+		t.Fatalf("Other.M code %d, want 1", code)
+	}
+}
+
+func TestSymLongDefinitionIsCut(t *testing.T) {
+	root := t.TempDir()
+	var b strings.Builder
+	b.WriteString("package p\n")
+	b.WriteString("func Long() {\n")
+	for i := 0; i < 298; i++ {
+		b.WriteString("\t// x\n")
+	}
+	b.WriteString("}\n")
+	writeFile(t, filepath.Join(root, "long.go"), b.String())
+	got, code := Sym(root, "Long", nil)
+	if code != 0 {
+		t.Fatalf("code %d\n%s", code, got)
+	}
+	lines := strings.Split(strings.TrimSuffix(got, "\n"), "\n")
+	if len(lines) != 150 {
+		t.Fatalf("got %d lines, want 150", len(lines))
+	}
+	if lines[0] != "long.go:2-301  func  Long" {
+		t.Fatalf("header %q", lines[0])
+	}
+	if lines[1] != "2\tfunc Long() {" {
+		t.Fatalf("first body line %q", lines[1])
+	}
+	const wantLast = "rest: offset 150 limit 150"
+	if lines[len(lines)-1] != wantLast {
+		t.Fatalf("last line %q, want %q", lines[len(lines)-1], wantLast)
+	}
+}
+
+func TestSymSeveralDefinitions(t *testing.T) {
+	root := t.TempDir()
+	const src = "package p\n\nfunc Dup() {}\n"
+	writeFile(t, filepath.Join(root, "b.go"), src)
+	writeFile(t, filepath.Join(root, "a.go"), src)
+	got, code := Sym(root, "Dup", nil)
+	const want = "a.go:3-3  func  Dup\n" +
+		"b.go:3-3  func  Dup\n" +
+		"pass one path to print one declaration\n"
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+	if strings.Contains(got, "\t") || strings.Contains(got, "func Dup()") {
+		t.Fatalf("several definitions printed a body:\n%s", got)
+	}
+}
+
+func TestSymNotFound(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "f.go"), "package p\n\nfunc F() {}\n")
+	got, code := Sym(root, "Missing", nil)
+	if code != 1 || got != "no definition of Missing\n" {
+		t.Fatalf("code %d, text %q", code, got)
+	}
+}
+
+func TestSymSkipsDirs(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "keep.go"), "package p\n\nfunc Visible() {}\n")
+	skipped := []struct{ dir, name string }{
+		{".git", "InGit"},
+		{".worktrees", "InWorktrees"},
+		{".scratch", "InScratch"},
+		{"vendor", "InVendor"},
+		{"testdata", "InTestdata"},
+	}
+	for _, s := range skipped {
+		body := "package p\n\nfunc " + s.name + "() {}\n"
+		writeFile(t, filepath.Join(root, s.dir, "f.go"), body)
+	}
+	writeFile(t, filepath.Join(root, "sub", "testdata", "f.go"), "package p\n\nfunc Nested() {}\n")
+	for _, s := range skipped {
+		got, code := Sym(root, s.name, nil)
+		if code != 1 || strings.Contains(got, s.name+"()") || strings.Contains(got, "func  "+s.name) {
+			t.Fatalf("walk found %s in %s: code %d\n%s", s.name, s.dir, code, got)
+		}
+		got, code = Sym(root, s.name, []string{s.dir})
+		if code != 0 || !strings.Contains(got, s.dir+"/") || !strings.Contains(got, "func  "+s.name) {
+			t.Fatalf("path %s did not find %s: code %d\n%s", s.dir, s.name, code, got)
+		}
+	}
+	if _, code := Sym(root, "Nested", nil); code != 1 {
+		t.Fatalf("walk searched a nested testdata, code %d", code)
+	}
+	if got, code := Sym(root, "Visible", nil); code != 0 || !strings.Contains(got, "func  Visible") {
+		t.Fatalf("visible: code %d\n%s", code, got)
+	}
+}
+
+func TestPathOutsideRootRefused(t *testing.T) {
+	parent := t.TempDir()
+	root := filepath.Join(parent, "root")
+	if err := os.Mkdir(root, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	const secret = "SECRET_OUTSIDE_BYTES"
+	outside := filepath.Join(parent, "x.go")
+	writeFile(t, outside, "package p\n\nfunc "+secret+"() {}\n")
+	if err := os.Symlink(outside, filepath.Join(root, "link.go")); err != nil {
+		t.Fatal(err)
+	}
+	checks := []string{"../x.go", outside, "link.go"}
+	for _, path := range checks {
+		for _, call := range []struct {
+			name string
+			run  func() (string, int)
+		}{
+			{"outline", func() (string, int) { return Outline(root, path, "") }},
+			{"sym", func() (string, int) { return Sym(root, secret, []string{path}) }},
+		} {
+			got, code := call.run()
+			if code != 2 || got != path+" is outside the working directory\n" {
+				t.Fatalf("%s %s: code %d, text %q", call.name, path, code, got)
+			}
+			if strings.Contains(got, secret) {
+				t.Fatalf("%s %s printed the outside file", call.name, path)
+			}
+		}
+	}
+}
+
+func TestOutputIsDeterministic(t *testing.T) {
+	root := t.TempDir()
+	const src = "package p\n\nfunc Dup() {}\n"
+	writeFile(t, filepath.Join(root, "z.go"), src)
+	writeFile(t, filepath.Join(root, "a.go"), src)
+	first, code := Sym(root, "Dup", nil)
+	second, code2 := Sym(root, "Dup", nil)
+	if code != 0 || code2 != 0 || first != second {
+		t.Fatalf("codes %d %d\n--- first\n%s\n--- second\n%s", code, code2, first, second)
+	}
+	a := strings.Index(first, "a.go:")
+	z := strings.Index(first, "z.go:")
+	if a < 0 || z < 0 || a > z {
+		t.Fatalf("paths are not sorted:\n%s", first)
+	}
+}
+
+func itoa(n int) string {
+	if n == 0 {
+		return "0"
+	}
+	var d [16]byte
+	i := len(d)
+	for n > 0 {
+		i--
+		d[i] = byte('0' + n%10)
+		n /= 10
+	}
+	return string(d[i:])
+}

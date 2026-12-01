@@ -1406,6 +1406,12 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork ai instructions          print the guide for an agent that drives ork
     ork ai feedback              print the shared tool feedback entry
     ork ai skill [--output PATH | --install] [--force]
+    ork api outline PATH [--match TEXT] [--json]
+    ork api sym NAME [PATH...] [--json]
+
+*Proposed (S811):* `ork api outline` prints the outline of one Go or Markdown
+file, and `ork api sym` prints one definition or the places a name is defined.
+Each prints at most 150 lines. Neither needs the daemon.
 
 *Proposed (S233):* `ork ai instructions` prints a short guide for an agent that
 drives ork from the command line, and `ork ai skill` prints a `SKILL.md` built
