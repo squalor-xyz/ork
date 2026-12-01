@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 811,
+  "next_id": 812,
   "preamble": "",
   "passes": [
     {
@@ -42695,6 +42695,34 @@
         "trees_literal": false,
         "findings": "",
         "discovered_from": "S802",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S811",
+      "title": "Deterministic helper commands for local roles: find symbols, read bounded chunks, report files, built in ork code",
+      "short_title": "Local role helper commands",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
         "parent": "",
         "cites": [],
         "key": "",

@@ -9150,3 +9150,4 @@
 {"when": "2026-12-01T04:16:59Z", "item": "S807", "action": "set", "from": "", "to": "", "note": "parent S802→-; discovered_from -→S802"}
 {"when": "2026-12-01T04:16:59Z", "item": "S808", "action": "set", "from": "", "to": "", "note": "parent S802→-; discovered_from -→S802"}
 {"when": "2026-12-01T04:16:59Z", "item": "S809", "action": "set", "from": "", "to": "", "note": "parent S802→-; discovered_from -→S802"}
+{"when": "2026-12-01T04:23:43Z", "item": "S811", "action": "add", "from": "", "to": "open", "note": "Deterministic helper commands for local roles: find symbols, read bounded chunks, report files, built in ork code"}
