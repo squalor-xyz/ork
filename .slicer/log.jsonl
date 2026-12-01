@@ -9351,3 +9351,17 @@
 {"when": "2026-12-01T13:53:24Z", "item": "S382", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S382):", "by": "Jon Robbins"}
 {"when": "2026-12-01T13:53:24Z", "item": "S382", "action": "note", "from": "", "to": "", "note": "Cloud Claude roles pass --disallowedTools (six tools, five f", "by": "Jon Robbins"}
 {"when": "2026-12-01T13:53:24Z", "item": "S382", "action": "status", "from": "started", "to": "done", "note": "Cloud Claude roles pass --disallowedTools (six tools, five for a UI pass) and --disable-slash-commands except on a UI pass, the Bash cap stays on claude-local, and the cloudDisabledTools comment cites decided adj 408 without *proposed*.", "by": "Jon Robbins"}
+{"when": "2026-12-01T13:24:36Z", "item": "S838", "action": "add", "from": "", "to": "open", "note": "Do not treat a calendar year inside a date as an adj record id"}
+{"when": "2026-12-01T13:24:36Z", "item": "S838", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T13:31:30Z", "item": "S839", "action": "add", "from": "", "to": "open", "note": "ork stats report: write the relay progress data file (slices done, release progress, runs and fix rounds, by-model effectiveness) and render a local HTML page from it"}
+{"when": "2026-12-01T13:31:33Z", "item": "S839", "action": "set", "from": "", "to": "", "note": "importance 2→3; effort -→3"}
+{"when": "2026-12-01T13:37:22Z", "item": "S839", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T13:37:26Z", "item": "S839", "action": "set", "from": "", "to": "", "note": "trees -→cli,daemon"}
+{"when": "2026-12-01T13:40:13Z", "item": "S840", "action": "add", "from": "", "to": "open", "note": "When an implement step must measure a cloud Claude first-turn token count, allow one read-only claude invocation from the checkout"}
+{"when": "2026-12-01T13:40:14Z", "item": "S840", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T13:42:59Z", "item": "S793", "action": "retire", "from": "open", "to": "retired", "note": "Grok ends 2026-12-09; Jon chose retire all, session 8d711f67, 2026-12-01"}
+{"when": "2026-12-01T13:42:59Z", "item": "S795", "action": "retire", "from": "open", "to": "retired", "note": "Grok ends 2026-12-09; Jon chose retire all, session 8d711f67, 2026-12-01"}
+{"when": "2026-12-01T13:42:59Z", "item": "S801", "action": "retire", "from": "open", "to": "retired", "note": "Grok ends 2026-12-09; Jon chose retire all, session 8d711f67, 2026-12-01"}
+{"when": "2026-12-01T13:43:00Z", "item": "S794", "action": "retire", "from": "open", "to": "retired", "note": "Grok ends 2026-12-09; Jon chose retire all, session 8d711f67, 2026-12-01"}
+{"when": "2026-12-01T13:43:00Z", "item": "S798", "action": "retire", "from": "open", "to": "retired", "note": "Grok ends 2026-12-09; Jon chose retire all, session 8d711f67, 2026-12-01"}
+{"when": "2026-12-01T13:43:04Z", "item": "S841", "action": "add", "from": "", "to": "open", "note": "Cap thinking tokens for claude-local and end a round early when a restart shows an unchanged diff stat (local qwen made 0 edits in 6 attempts)"}
