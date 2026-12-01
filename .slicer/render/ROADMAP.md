@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-800 items · — 31 · done 566 · retired 203
+800 items · — 30 · done 567 · retired 203
 
 ## v1.3
 
@@ -524,7 +524,7 @@ v1.2
 | 467 | [S762](slices/S762.md) | add gofmt -l . to the ork round check so a formatting failure shows up before review |  | - |  | duplicate of S759 (merged 2026-11-30 under Jon's standing delegation) · discovered from S751 | retired |
 | 468 | [S763](slices/S763.md) | Tell the implementer which tests belong to a slice that has no failing test names for its recording sites |  | - |  | discovered from S727 | done |
 | 469 | [S764](slices/S764.md) | Show each friction draft's adj state in `ork stats --friction`. |  | 2 |  | discovered from S727 | done |
-| 470 | [S765](slices/S765.md) | Show "possibly covered by done" items in the ork feedback output |  | 1 |  | discovered from S723 | — |
+| 470 | [S765](slices/S765.md) | Show "possibly covered by done" items in the ork feedback output |  | 1 |  | discovered from S723 | done |
 | 471 | [S766](slices/S766.md) | Wording of entries filed from outside a run that assumes a role |  | 1 |  | discovered from S723 | — |
 | 472 | [S767](slices/S767.md) | Name the filed item when a near-duplicate step fails after filing |  | 1 |  | discovered from S723 | — |
 | 473 | [S768](slices/S768.md) | Add a CLI render fixture for ork stats --friction so the approval card shows the new report |  | - |  | discovered from S727 | done |
