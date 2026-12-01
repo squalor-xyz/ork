@@ -292,6 +292,28 @@ func TestCheckDraftCheckFlagsAMissingPathArgument(t *testing.T) {
 	}
 }
 
+func TestCheckDraftCheckAllowsAMissingRendersPath(t *testing.T) {
+	tree := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(tree, "internal", "tui"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	command := "go -C DIR test -run TestRenderTUIViews ./internal/tui -renders DIR/.scratch/renders -render-fixture running-landing-wait"
+	t.Run("tui", func(t *testing.T) {
+		sections := []SpecDraftSection{{Name: "Check", Text: "- `" + command + "`"}}
+		if got := CheckDraftCheck(tree, sections, nil); len(got) != 0 {
+			t.Fatalf("problems %+v, want none", got)
+		}
+	})
+	t.Run("render-fixture", func(t *testing.T) {
+		fixture := "go test -run TestRenderTUIViews ./internal/tui -render-fixture ./scratch/out"
+		sections := []SpecDraftSection{{Name: "Check", Text: "- `" + fixture + "`"}}
+		want := []SpecDraftProblem{{Section: "Check", Message: `Check entry "` + fixture + `": path argument "./scratch/out" does not exist in the worktree`}}
+		if got := CheckDraftCheck(tree, sections, nil); !reflect.DeepEqual(got, want) {
+			t.Fatalf("problems %+v, want %+v", got, want)
+		}
+	})
+}
+
 func TestCheckDraftCheckFlagsASecondCommandOutsideTheBackticks(t *testing.T) {
 	tree := t.TempDir()
 	sections := []SpecDraftSection{{Name: "Check", Text: "- `go test ./...` exits 0, go vet ./... prints nothing"}}

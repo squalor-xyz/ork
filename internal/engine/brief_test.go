@@ -63,6 +63,35 @@ func TestSliceCheckCommandWarningsFlagsAMissingPathArgument(t *testing.T) {
 	requirePathWarnings(t, pathArgumentWarnings(t, tree, "", commands...), commands[:2], []string{"./roles", "internal/missing"})
 }
 
+func TestSliceCheckCommandWarningsAllowsAMissingRendersPath(t *testing.T) {
+	tree := t.TempDir()
+	for _, path := range []string{"internal/tui", "internal/cli"} {
+		if err := os.MkdirAll(filepath.Join(tree, path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tui := "go -C DIR test -run TestRenderTUIViews ./internal/tui -renders DIR/.scratch/renders -render-fixture running-landing-wait"
+	cli := "go test -run TestRenderCLIViews ./internal/cli -renders .scratch/renders"
+	t.Run("tui", func(t *testing.T) {
+		if got := pathArgumentWarnings(t, tree, "", tui); len(got) != 0 {
+			t.Fatalf("warnings %q, want none", got)
+		}
+	})
+	t.Run("cli", func(t *testing.T) {
+		if got := pathArgumentWarnings(t, tree, "", cli); len(got) != 0 {
+			t.Fatalf("warnings %q, want none", got)
+		}
+	})
+	t.Run("later missing path", func(t *testing.T) {
+		withMissing := tui + " ./internal/missing"
+		requirePathWarnings(t, pathArgumentWarnings(t, tree, "", withMissing), []string{withMissing}, []string{"./internal/missing"})
+	})
+	t.Run("render-fixture", func(t *testing.T) {
+		fixture := "go test -run TestRenderTUIViews ./internal/tui -render-fixture ./scratch/out"
+		requirePathWarnings(t, pathArgumentWarnings(t, tree, "", fixture), []string{fixture}, []string{"./scratch/out"})
+	})
+}
+
 func TestSliceCheckCommandWarningsSkipsWordsThatAreNotPaths(t *testing.T) {
 	for _, command := range []string{
 		"go test -run TestX ./...", "gofmt -l .", "curl https://example.com/a/b",

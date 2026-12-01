@@ -4422,6 +4422,37 @@ func TestRunStartRefusesAMissingCheckPathArgument(t *testing.T) {
 	}
 }
 
+func TestRunStartAllowsAMissingRendersPath(t *testing.T) {
+	rig := newSpecRig(t, rulesJSON("A reviewer never wrote code.", u11))
+	proj, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(proj.Path, "internal", "tui"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	command := "go -C DIR test -run TestRenderTUIViews ./internal/tui -renders DIR/.scratch/renders -render-fixture running-landing-wait"
+	raw := `{"id":"S1","slice":{"id":"S1","sections":[{"heading":"Check","body":"- ` + "`" + command + "`" + `"}]}}`
+	if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), []byte(raw), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Run("warnings", func(t *testing.T) {
+		plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
+		if len(plan.Warnings) != 0 {
+			t.Fatalf("warnings %q, want none", plan.Warnings)
+		}
+	})
+	t.Run("start", func(t *testing.T) {
+		var rec runrec.Record
+		if err := json.Unmarshal(request(t, rig.d, MethodRunStart, `{"project":"p","item":"S1"}`), &rec); err != nil || rec.ID == "" {
+			t.Fatalf("start: %+v %v", rec, err)
+		}
+	})
+}
+
 func TestRunStartRefusesANonCommandCheckEntry(t *testing.T) {
 	rig := newSpecRig(t, rulesJSON("A reviewer never wrote code.", u11))
 	proj, err := rig.d.registered("p")

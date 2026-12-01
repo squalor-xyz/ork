@@ -461,6 +461,27 @@ func TestSpecCheckReportsNotReadyForAMissingCheckPathArgument(t *testing.T) {
 	}
 }
 
+func TestSpecCheckAllowsAMissingRendersPath(t *testing.T) {
+	rig := newSpecRig(t, rulesJSON("A reviewer never wrote code.", u11))
+	rig.readyReport = true
+	proj, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(proj.Path, "internal", "tui"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	command := "go -C DIR test -run TestRenderTUIViews ./internal/tui -renders DIR/.scratch/renders -render-fixture running-landing-wait"
+	raw := `{"id":"S1","slice":{"id":"S1","sections":[{"heading":"Check","body":"- ` + "`" + command + "`" + `"}]}}`
+	if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), []byte(raw), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	held := rig.item(rig.check(t, "S1"), "S1")
+	if !held.Ready || strings.Contains(strings.Join(held.Findings, "\n"), "DIR/.scratch/renders") {
+		t.Fatalf("item %+v, want Ready with no renders-path finding", held)
+	}
+}
+
 func TestSpecCheckReportsNotReadyForANonCommandCheckEntry(t *testing.T) {
 	rig := newSpecRig(t, rulesJSON("A reviewer never wrote code.", u11))
 	rig.readyReport = true

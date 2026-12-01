@@ -1027,6 +1027,9 @@ func missingPathArguments(command string, paths map[string]bool, worktree string
 			case "-run", "-bench", "-skip":
 				i++ // The next word is a test pattern, not a path.
 				continue
+			case "-renders":
+				i++ // The next word is the directory the render tests create.
+				continue
 			}
 			if !isPathArgument(w) || seen[w.text] || !filesPathNotYet(w.text, worktree) {
 				continue

@@ -41874,7 +41874,7 @@
       "id": "S786",
       "title": "spec check: do not hold a Check line whose -renders path the render test creates",
       "short_title": "spec check: do not hold a Check line whose -renders path the render test creates",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -41884,6 +41884,20 @@
           "text": "**2026-11-30** — 2026-11-30: the spec check held S784 on its Check line go -C DIR test -run TestRenderTUIViews ./internal/tui -renders DIR/.scratch/renders -render-fixture running-landing-wait, saying the path argument DIR/.scratch/renders does not exist in the worktree. The render test creates that directory (adj 644, and S770/adj 783 resolve a relative -renders against the module root), so the path cannot exist before the run. I dropped the line to start the slice. Proposed: exempt a -renders value (and -render-* flags) from the path-exists check. Filed under Jon's standing ask to file tool feedback.",
           "created_at": "2026-11-30T23:28:27Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "3a76542d-160d-4374-a36c-6007220507fc",
+          "kind": "",
+          "text": "**2026-12-01** — missingPathArguments skips the word after -renders, so a Check line with a not-yet-created -renders directory no longer holds the spec check, blocks a draft, or refuses run start; -render-fixture words and every other missing relative path still warn.",
+          "created_at": "2026-12-01T01:09:28Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -41910,7 +41924,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

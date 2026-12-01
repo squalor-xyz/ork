@@ -4267,6 +4267,11 @@ listed in Files. A missing directory containing a Files path is exempt too
 absolute paths, paths outside the worktree, values after `-run`, `-bench`
 and `-skip`, `rev:path` words, and import paths whose first element contains
 a dot (except `.` and `..`) are excluded (adj 614).
+
+The word after `-renders` is not checked for existence, because
+`TestRenderCLIViews` and `TestRenderTUIViews` create that directory, including
+a relative value resolved against the module root (S786, adj 742, adj 783).
+
 A backticked Check entry whose text outside the backticks has a clause-leading
 `go`, `gofmt`, `git`, `slicer`, `adj` or `ork` followed by an argument also
 warns, naming that command, once for each such command. A clause starts after
