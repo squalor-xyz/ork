@@ -345,7 +345,7 @@ func (p ApprovalPolicy) ReadLogEntry(call ToolCall) string {
 	return fmt.Sprintf("%s:%d-%d", path, start, max(n, start))
 }
 
-// orkAPILog is the read-log line of an allowed `ork api` command (S811).
+// orkAPILog is the read-log line of an allowed `ork api` command (S811, S813).
 // Flags are left out. A path inside the worktree is relative.
 func (p ApprovalPolicy) orkAPILog(command string) string {
 	fields := strings.Fields(command)
@@ -380,6 +380,14 @@ func (p ApprovalPolicy) orkAPILog(command string) string {
 			return "sym " + pos[0]
 		}
 		return "sym " + pos[0] + " in " + p.showPath(pos[1])
+	case "refs":
+		if len(pos) < 1 {
+			return ""
+		}
+		if len(pos) == 1 {
+			return "refs " + pos[0]
+		}
+		return "refs " + pos[0] + " in " + p.showPath(pos[1])
 	case "files":
 		if len(pos) < 1 {
 			return ""

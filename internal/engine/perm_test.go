@@ -508,6 +508,23 @@ func TestOrkAPIGrantMatchesNoOtherOrkCommand(t *testing.T) {
 	}
 }
 
+func TestAllowlistMatchesAPIRefs(t *testing.T) {
+	const entry = "Bash(ork api *)"
+	if !allowlistMatches(entry, "ork api refs Foo") {
+		t.Fatal("grant does not match ork api refs Foo")
+	}
+	if !allowlistMatches(entry, "ork api refs Foo --json") {
+		t.Fatal("grant does not match ork api refs Foo --json")
+	}
+	list, err := ImplementerPreset("go", "")
+	if err != nil || !slices.Contains(list, entry) {
+		t.Fatalf("implementer preset lacks %s: %v", entry, err)
+	}
+	if !slices.Contains(LocalReadOnlyAllowlist("/w"), entry) {
+		t.Fatal("local read-only list lacks Bash(ork api *)")
+	}
+}
+
 func TestAllowlistMatchesAPIChanged(t *testing.T) {
 	const entry = "Bash(ork api *)"
 	if !allowlistMatches(entry, "ork api changed") {

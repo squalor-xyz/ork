@@ -86,6 +86,78 @@ func TestAPISymText(t *testing.T) {
 	golden(t, "cli-api-sym.txt", stdout)
 }
 
+func TestAPIRefsTextAndJSON(t *testing.T) {
+	app := apiFixture(t)
+	dir, err := app.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	const use = "package sample\n" +
+		"\n" +
+		"func Use() {\n" +
+		"\tDraw()\n" +
+		"}\n"
+	if err := os.WriteFile(filepath.Join(dir, "use.go"), []byte(use), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := run(t, app, "api", "refs", "Draw")
+	const want = "use.go:4  Use\n"
+	if code != 0 || stderr != "" || stdout != want {
+		t.Fatalf("exit %d, stderr %q\n--- got\n%s\n--- want\n%s", code, stderr, stdout, want)
+	}
+	code, stdout, stderr = run(t, app, "api", "refs", "Draw", "--json")
+	if code != 0 || stderr != "" {
+		t.Fatalf("json exit %d, stderr %q", code, stderr)
+	}
+	var doc struct {
+		Name  string `json:"name"`
+		Items []struct {
+			Path string `json:"path"`
+			Line int    `json:"line"`
+			In   string `json:"in"`
+		} `json:"items"`
+		Cut int `json:"cut"`
+	}
+	mustJSON(t, stdout, &doc)
+	if doc.Name != "Draw" || doc.Cut != 0 || len(doc.Items) != 1 {
+		t.Fatalf("doc %+v", doc)
+	}
+	if doc.Items[0].Path != "use.go" || doc.Items[0].Line != 4 || doc.Items[0].In != "Use" {
+		t.Fatalf("item %+v", doc.Items[0])
+	}
+}
+
+func TestAPIRefsUsage(t *testing.T) {
+	app := apiFixture(t)
+	code, stdout, stderr := run(t, app, "api", "refs")
+	if code != ExitUsage {
+		t.Fatalf("exit %d, want 2", code)
+	}
+	if stdout != "" || !strings.Contains(stderr, "ork: api refs needs a NAME") {
+		t.Fatalf("stdout %q stderr %q", stdout, stderr)
+	}
+	if !strings.Contains(stderr, "ork api refs") {
+		t.Fatalf("group usage lacks ork api refs\n%s", stderr)
+	}
+	code, stdout, stderr = run(t, app, "api", "refs", "--json")
+	if code != ExitUsage {
+		t.Fatalf("json exit %d, want 2", code)
+	}
+	var e struct {
+		Error struct {
+			Code    string `json:"code"`
+			Message string `json:"message"`
+		} `json:"error"`
+	}
+	mustJSON(t, stdout, &e)
+	if e.Error.Code != codeUsage || e.Error.Message != "api refs needs a NAME" {
+		t.Fatalf("error %+v", e.Error)
+	}
+	if strings.Contains(stdout, "ork api refs") || strings.Contains(stderr, "ork api refs") {
+		t.Fatalf("--json printed the group usage\nstdout %s\nstderr %s", stdout, stderr)
+	}
+}
+
 func TestAPISymJSON(t *testing.T) {
 	code, stdout, stderr := run(t, apiFixture(t), "api", "sym", "Draw", "--json")
 	if code != 0 || stderr != "" {

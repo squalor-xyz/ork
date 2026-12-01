@@ -18,17 +18,18 @@ import (
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
-// api is `ork api outline`, `ork api sym` (S811), `ork api spec` (S805,
-// adj 822), `ork api files` (S804, *proposed*) and `ork api changed` (S812,
-// *proposed*). All five are read-only and none dials the daemon. Outline, sym,
-// files and changed print at most 150 lines. Spec prints the whole slice.
+// api is `ork api outline`, `ork api sym` (S811), `ork api refs` (S813,
+// *proposed*), `ork api spec` (S805, adj 822), `ork api files` (S804,
+// *proposed*) and `ork api changed` (S812, *proposed*). All six are read-only
+// and none dials the daemon. Outline, sym, refs, files and changed print at
+// most 150 lines. Spec prints the whole slice.
 func (a *App) api(ctx context.Context, o *output, args []string) int {
 	if len(args) == 0 || strings.HasPrefix(args[0], "-") {
 		return apiUsage(o, "api needs a subcommand")
 	}
 	sub, rest := args[0], args[1:]
 	switch sub {
-	case "outline", "sym", "spec", "files", "changed":
+	case "outline", "sym", "refs", "spec", "files", "changed":
 	default:
 		return apiUsage(o, fmt.Sprintf("unknown api subcommand %q", sub))
 	}
@@ -47,6 +48,9 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	}
 	if sub == "sym" && len(pos) < 1 {
 		return apiUsage(o, "api sym needs a NAME")
+	}
+	if sub == "refs" && len(pos) < 1 {
+		return apiUsage(o, "api refs needs a NAME")
 	}
 	if sub == "files" && len(pos) != 1 {
 		if len(pos) == 0 {
@@ -78,6 +82,8 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 		doc, text, code = codemap.OutlineValue(root, pos[0], match)
 	case "sym":
 		doc, text, code = codemap.SymValue(root, pos[0], pos[1:])
+	case "refs":
+		doc, text, code = codemap.RefsValue(root, pos[0], pos[1:])
 	default:
 		raw, err := (slicercli.Client{Bin: a.Tools.Slicer}).ShowRaw(ctx, root, pos[0])
 		if err != nil {

@@ -3,6 +3,7 @@
 // Package codemap is a *candidate* outline and symbol lookup for Go and
 // Markdown files (S811), and it resolves a slice's Files anchors (S804).
 // Changed joins a branch diff with those outlines (S812, *proposed*).
+// Refs lists where a Go identifier is used (S813, *proposed*).
 // It reads only regular files inside the root it is given, and every text
 // result is at most 150 lines.
 package codemap
@@ -354,6 +355,144 @@ func trimFile(fd fileDoc, shown int) fileDoc {
 func Sym(root, name string, paths []string) (string, int) {
 	_, text, code := SymValue(root, name, paths)
 	return text, code
+}
+
+// Refs returns where name is used and an exit code. With no paths it walks
+// root, skipping the same directories as Sym. paths, when set, are the only
+// files or directories read. A use is an identifier token named name, except
+// the declared name of a top-level function, method or type.
+func Refs(root, name string, paths []string) (string, int) {
+	_, text, code := RefsValue(root, name, paths)
+	return text, code
+}
+
+// RefsValue is Refs plus the value ork api encodes as JSON. The value is nil
+// when the exit code is not 0.
+func RefsValue(root, name string, paths []string) (any, string, int) {
+	if !token.IsIdentifier(name) {
+		return nil, "refs takes one Go identifier NAME\n", 2
+	}
+	files, code, msg := goFiles(root, paths)
+	if code != 0 {
+		return nil, msg, code
+	}
+	var uses []refUse
+	for _, f := range files {
+		src, err := os.ReadFile(f.abs)
+		if err != nil {
+			return nil, err.Error() + "\n", 1
+		}
+		uses = append(uses, refsInFile(f, src, name)...)
+	}
+	text, doc, code := renderRefs(name, uses)
+	if code != 0 {
+		return nil, text, code
+	}
+	return doc, text, 0
+}
+
+type refUse struct {
+	path string
+	line int
+	in   string
+}
+
+type refsDoc struct {
+	Name  string   `json:"name"`
+	Items []refDoc `json:"items"`
+	Cut   int      `json:"cut"`
+}
+
+type refDoc struct {
+	Path string `json:"path"`
+	Line int    `json:"line"`
+	In   string `json:"in"`
+}
+
+func refsInFile(f goFile, src []byte, name string) []refUse {
+	fset := token.NewFileSet()
+	file, _ := parser.ParseFile(fset, f.abs, src, parser.SkipObjectResolution)
+	if file == nil {
+		return nil
+	}
+	skip := map[token.Pos]struct{}{}
+	for _, decl := range file.Decls {
+		switch d := decl.(type) {
+		case *ast.FuncDecl:
+			if d.Name != nil {
+				skip[d.Name.Pos()] = struct{}{}
+			}
+		case *ast.GenDecl:
+			if d.Tok != token.TYPE {
+				continue
+			}
+			for _, spec := range d.Specs {
+				ts, ok := spec.(*ast.TypeSpec)
+				if !ok || ts.Name == nil {
+					continue
+				}
+				skip[ts.Name.Pos()] = struct{}{}
+			}
+		}
+	}
+	items, _ := goDecls(f.abs, src)
+	var uses []refUse
+	ast.Inspect(file, func(n ast.Node) bool {
+		id, ok := n.(*ast.Ident)
+		if !ok || id.Name != name {
+			return true
+		}
+		if _, found := skip[id.Pos()]; found {
+			return true
+		}
+		line := lineAt(fset, id.Pos())
+		label := "-"
+		if it, ok := tightestItem(items, line, line); ok {
+			label = it.Name
+		}
+		uses = append(uses, refUse{path: f.rel, line: line, in: label})
+		return true
+	})
+	return uses
+}
+
+func renderRefs(name string, uses []refUse) (string, refsDoc, int) {
+	if len(uses) == 0 {
+		return "no use of " + name + "\n", refsDoc{}, 1
+	}
+	sort.Slice(uses, func(i, j int) bool {
+		if uses[i].path != uses[j].path {
+			return uses[i].path < uses[j].path
+		}
+		return uses[i].line < uses[j].line
+	})
+	kept := uses[:0]
+	for _, u := range uses {
+		if n := len(kept); n > 0 {
+			prev := kept[n-1]
+			if prev.path == u.path && prev.line == u.line && prev.in == u.in {
+				continue
+			}
+		}
+		kept = append(kept, u)
+	}
+	uses = kept
+	shown := uses
+	cut := 0
+	if len(uses) > maxLines {
+		shown = uses[:maxLines-1]
+		cut = len(uses) - len(shown)
+	}
+	var b strings.Builder
+	docs := make([]refDoc, 0, len(shown))
+	for _, u := range shown {
+		fmt.Fprintf(&b, "%s:%d  %s\n", u.path, u.line, u.in)
+		docs = append(docs, refDoc{Path: u.path, Line: u.line, In: u.in})
+	}
+	if cut > 0 {
+		fmt.Fprintf(&b, "cut: %d more uses omitted; narrow with PATH\n", cut)
+	}
+	return b.String(), refsDoc{Name: name, Items: docs, Cut: cut}, 0
 }
 
 // SymValue is Sym plus the value ork api encodes as JSON. The value is nil

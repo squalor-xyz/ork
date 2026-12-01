@@ -640,14 +640,15 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			// S763 adds the step that asks for a test per Implement step.
 			// S811 adds the Helpers section to every brief.
 			// S804 adds the Files resolution section and the re-anchor sentence.
+			// S813 adds the refs sentence to that Helpers section.
 			got = strings.Replace(got, "Role: implementer. Contract: relay v13\n", "Role: implementer. Contract: relay v12\n", 1)
-			want := "2291f9697e0be6a9cd61a7ed07b37542fa6da17c5644f03b83929277f04023a8"
+			want := "a6015362ea627fd712318a20cc914258150a5075e4a8f30ade900d1aa677476e"
 			switch vendor {
 			case "claude":
-				want = "19012c87176f5728b59e489c7f3096c496e2e3a09e471124a94958a830aea777"
+				want = "20f02f10c58a477c76222d542526847cf3eee226668d5558e86fc0beb6c85e41"
 			case "grok":
 				// S305: a grok implementer's checklist names dontAsk mode.
-				want = "2819bbccc99226a828f4d8e76bea872dd9b6b2cfea3342ad01f5a6e0a3cf5abe"
+				want = "9d9edc675d0f6ad90c8477e05f9d973d2d783b48efd8ccb8cd6c759497a2b492"
 			}
 			if fmt.Sprintf("%x", sha256.Sum256([]byte(got))) != want {
 				t.Fatalf("%s cloud brief changed %x", vendor, sha256.Sum256([]byte(got)))
@@ -3256,6 +3257,51 @@ func TestReviewerDoneWhenOldAllowlistNoteIsReviewerOnly(t *testing.T) {
 			in.Vendor = tc.vendor
 			if strings.Contains(checklist(t, in), "Your permission allowlist comes from") {
 				t.Error("old-allowlist item present outside a Claude reviewer brief")
+			}
+		})
+	}
+}
+
+func TestBriefNamesAPIRefsForEveryRole(t *testing.T) {
+	const phrase = "ork api refs NAME"
+	for _, tc := range []struct {
+		name, role, vendor    string
+		lead, readOnly, carve bool
+	}{
+		{"implementer", RoleImplementer, "claude", false, false, false},
+		{"lead", RoleImplementer, "claude", true, false, false},
+		{"part", RolePart, "claude", false, false, false},
+		{"reviewer", RoleReviewer, "claude", false, true, false},
+		{"gate", RoleGate, "claude", false, true, false},
+		{"architect", RoleArchitect, "claude", false, true, false},
+		{"ui", RoleUI, "claude", false, true, false},
+		{"spec draft", RoleSpecDraft, "claude", false, true, false},
+		{"spec check", RoleSpecCheck, "claude", false, true, false},
+		{"carve", RoleSpecCheck, "claude", false, true, true},
+		{"claude-local implementer", RoleImplementer, "claude-local", false, false, false},
+		{"claude-local lead", RoleImplementer, "claude-local", true, false, false},
+		{"claude-local part", RolePart, "claude-local", false, false, false},
+		{"claude-local reviewer", RoleReviewer, "claude-local", false, true, false},
+		{"claude-local gate", RoleGate, "claude-local", false, true, false},
+		{"claude-local architect", RoleArchitect, "claude-local", false, true, false},
+		{"claude-local ui", RoleUI, "claude-local", false, true, false},
+		{"claude-local spec draft", RoleSpecDraft, "claude-local", false, true, false},
+		{"claude-local spec check", RoleSpecCheck, "claude-local", false, true, false},
+		{"claude-local carve", RoleSpecCheck, "claude-local", false, true, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.Vendor, in.Lead, in.ReadOnly, in.Carve = tc.role, tc.vendor, tc.lead, tc.readOnly, tc.carve
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Count(got, "\n## Helpers\n") != 1 {
+				t.Fatalf("## Helpers count = %d", strings.Count(got, "\n## Helpers\n"))
+			}
+			body, ok := section(got, "## Helpers")
+			if !ok || !strings.Contains(body, phrase) {
+				t.Fatalf("helpers section lacks %q\n%s", phrase, body)
 			}
 		})
 	}

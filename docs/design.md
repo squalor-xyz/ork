@@ -2980,6 +2980,11 @@ The reviewer is not told to run the suite.
   HEAD. The reviewer, gate and architect prompts and briefs name it. The other
   roles do not. An allowed call is one read-log line, `changed`.
 
+  *Proposed (S813):* `ork api refs NAME` is read-only and does not dial the
+  daemon. It prints each use of a Go identifier as path:line with the
+  enclosing function, at most 150 lines. Every role brief names it. An allowed
+  call is one read-log line, `refs NAME` or `refs NAME in PATH`.
+
   *Proposed (S363):* the claude-local implementer gets a shorter Work variant
   of the shared role prompt. Its resolved tool rules come immediately after the
   role line. Before any reads, it writes the progress note with done, next and
