@@ -9203,3 +9203,6 @@
 {"when": "2026-12-01T04:55:09Z", "item": "S803", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-01T04:56:12Z", "item": "S814", "action": "add", "from": "", "to": "open", "note": "the brief's Failing tests text and the implementer's later Spec edits can differ; show the slice text as it is now after spec edits"}
 {"when": "2026-12-01T04:56:12Z", "item": "S814", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T04:59:48Z", "item": "S815", "action": "add", "from": "", "to": "open", "note": "Treat the brief's go test -overlay -run lines as verified foreground commands in a Grok plan-mode review so a revert check does not need an approval prompt."}
+{"when": "2026-12-01T04:59:48Z", "item": "S815", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T04:59:49Z", "item": "S815", "action": "note", "from": "", "to": "", "note": "possible duplicate of S801", "by": "Jon Robbins"}
