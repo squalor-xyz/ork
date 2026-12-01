@@ -59,12 +59,15 @@ func frictionApp(t *testing.T, res daemon.FrictionResult, got *daemon.FrictionPa
 }
 
 func frictionFixture() daemon.FrictionResult {
-	return frictionResult("p", "",
+	res := frictionResult("p", "",
 		frictionEvent(engine.FrictionMergeConflict, "r1", "S1", "2026-11-29T10:00:00Z", 600),
 		frictionEvent(engine.FrictionMergeConflict, "r2", "S2", "2026-11-29T11:00:00Z", 300),
 		frictionEvent(engine.FrictionFlakyRetry, "r2", "S2", "2026-11-30T09:00:00Z", 30),
 		frictionEvent(engine.FrictionRebuildWait, "r3", "S3", "2026-11-30T10:00:00Z", 0),
 	)
+	res.Drafts[0].State = "open"
+	res.Drafts[0].Where = "Needs you in ork status, adj inbox --root /projects/stats, key " + engine.ToolFeedbackAskKey(res.Drafts[0].Key)
+	return res
 }
 
 func TestStatsFrictionPrintsCountsMinutesAndDrafts(t *testing.T) {
@@ -95,9 +98,11 @@ func TestStatsFrictionPrintsCountsMinutesAndDrafts(t *testing.T) {
 		"r2   S2    flaky-retry          1      0.5\n" +
 		"r3   S3    rebuild-wait         1      0.0\n" +
 		"\n" +
-		"drafts (file or drop)\n" +
+		"drafts\n" +
 		"tool feedback: 1. ork | tool: ork | kind: friction | proposal: " + d.Proposal + " | evidence: " + d.Evidence + "\n" +
-		"key: " + d.Key + "\n"
+		"key: " + d.Key + "\n" +
+		"state: open\n" +
+		"where: " + d.Where + "\n"
 	if code != 0 || out != want || stderr != "" {
 		t.Fatalf("exit %d stderr %q\nstdout:\n%s\nwant:\n%s", code, stderr, out, want)
 	}
@@ -106,6 +111,30 @@ func TestStatsFrictionPrintsCountsMinutesAndDrafts(t *testing.T) {
 	}
 	if !strings.Contains(out, "r1, r2") {
 		t.Errorf("the draft does not name its run ids: %s", out)
+	}
+	if strings.Contains(out, "drafts (file or drop)") {
+		t.Errorf("the old draft heading is still there:\n%s", out)
+	}
+}
+
+func TestStatsFrictionPrintsAFiledDraftWithoutAWhereLine(t *testing.T) {
+	res := frictionFixture()
+	res.Drafts[0].State = "filed"
+	res.Drafts[0].Where = ""
+	var got daemon.FrictionParams
+	app := frictionApp(t, res, &got)
+	code, out, stderr := run(t, app, "stats", "p", "--friction")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d stderr %q\n%s", code, stderr, out)
+	}
+	if !strings.Contains(out, "\ndrafts\n") || strings.Contains(out, "drafts (file or drop)") {
+		t.Errorf("heading:\n%s", out)
+	}
+	if !strings.Contains(out, "state: filed\n") {
+		t.Errorf("state line missing:\n%s", out)
+	}
+	if strings.Contains(out, "where:") {
+		t.Errorf("a filed draft printed a where line:\n%s", out)
 	}
 }
 
@@ -139,6 +168,9 @@ func TestStatsFrictionJSON(t *testing.T) {
 	}
 	if len(back.Totals) != 3 || back.Totals[0].Minutes != 15 || len(back.Days) != 3 || len(back.Runs) != 4 || len(back.Drafts) != 1 || len(back.Drafts[0].Runs) != 2 || back.Drafts[0].Key == "" || len(back.Events) != 4 {
 		t.Errorf("the numbers the text shows are not all in the JSON: %s", out)
+	}
+	if back.Drafts[0].State != res.Drafts[0].State || back.Drafts[0].Where != res.Drafts[0].Where {
+		t.Errorf("draft state %q where %q, want %q %q", back.Drafts[0].State, back.Drafts[0].Where, res.Drafts[0].State, res.Drafts[0].Where)
 	}
 	if strings.Contains(out, "relay runs") {
 		t.Errorf("slicer's statistics came with it: %s", out)

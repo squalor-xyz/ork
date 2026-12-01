@@ -3890,7 +3890,8 @@ ork stats [PROJECT] [--since DATE] [--friction] [--json]
                             slicer's relay-run statistics (S123, proposed);
                             --friction: ork's own count and cost of relay
                             friction from the run records, and drafts of
-                            shared feedback entries (S727, proposed)
+                            shared feedback entries with each draft's adj
+                            state (S764, proposed; S727, proposed)
 ork wave suggest P          slicer's suggested waves, in order, with reasons
 ork wave start P ITEM...    check the specs, then launch (asks unless --yes)
 ork wave define --project P NAME ITEM... [--replace]

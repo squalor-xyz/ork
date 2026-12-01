@@ -41008,10 +41008,25 @@
       "id": "S764",
       "title": "Show each friction draft's adj state in `ork stats --friction`.",
       "short_title": "Show each friction draft's adj state in `ork stats --friction`.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1df6fa39-ce3c-4e72-a00d-cfe676509e22",
+          "kind": "",
+          "text": "**2026-12-01** — `ork stats --friction` prints each repeated-friction draft as open, filed, dropped, closed, decided or not asked, and an open or not-asked draft names where it is answered.",
+          "created_at": "2026-12-01T03:28:16Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -41029,7 +41044,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
