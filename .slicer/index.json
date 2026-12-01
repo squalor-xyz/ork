@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 819,
+  "next_id": 820,
   "preamble": "",
   "passes": [
     {
@@ -43030,6 +43030,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-cb16fe44",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S819",
+      "title": "when a spec check runs under plan mode, take the report as the final message and do not require a plan file",
+      "short_title": "when a spec check runs under plan mode, take the report as the final message and do not require a plan file",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S811",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-6fc90482",
         "pass": "v1.2",
         "group": "",
         "reason": "",
