@@ -9416,3 +9416,8 @@
 {"when": "2026-12-01T17:50:54Z", "item": "S847", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
 {"when": "2026-12-01T17:57:16Z", "item": "S813", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-01T17:57:16Z", "item": "S841", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T18:11:25Z", "item": "S813", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-01T18:11:25Z", "item": "S813", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-01T18:11:26Z", "item": "S813", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-01T18:11:26Z", "item": "S813", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-01T18:11:26Z", "item": "S813", "action": "edit", "from": "", "to": "", "note": "Check"}
