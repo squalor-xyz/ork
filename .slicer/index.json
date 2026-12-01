@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 846,
+  "next_id": 847,
   "preamble": "",
   "passes": [
     {
@@ -44071,6 +44071,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-9a39394b",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S846",
+      "title": "check that a new text normalizer reads entries the same way as the parser whose entries it claims to rewrite, by feeding both the same fixture bodies",
+      "short_title": "check that a new text normalizer reads entries the same way as the parser whose entries it claims to rewrite, by feeding both the same fixture bodies",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S808",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-b516b834",
         "pass": "v1.2",
         "group": "",
         "reason": "",
