@@ -127,6 +127,7 @@ type rebuildState struct {
 	mu        sync.Mutex
 	active    string // the path of the project that drains, "" when none
 	state     string
+	slot      string                      // the path of the project whose landing slot the build holds now, "" when none (S784)
 	successor func(context.Context) error // starts the rebuilt daemon once this one has exited
 	stop      context.CancelFunc          // ends Run
 	failures  map[string]rebuildFailure   // by project path
@@ -499,8 +500,16 @@ func (d *Daemon) drain(ctx context.Context, p registry.Project, head string) {
 		d.rebuildEnd(p)
 		return
 	}
+	// The wait text of a landing that waits for the slot shows only from here:
+	// before it, the build itself waits for a landing in progress (S784).
+	d.rebuildSetSlot(p.Path)
+	d.changed(p.Name, source.Runs)
 	start, ok := func() (func(context.Context) error, bool) {
-		defer release()
+		defer func() {
+			d.rebuildSetSlot("")
+			release()
+			d.changed(p.Name, source.Runs)
+		}()
 		if berr := build(ctx, p); berr != nil {
 			d.rebuildFail(p, head, "build failed ("+berr.Reason+")", berr.Lines)
 			return nil, false
@@ -558,6 +567,22 @@ func (d *Daemon) rebuildSetState(state string) {
 	d.rebuild.mu.Lock()
 	d.rebuild.state = state
 	d.rebuild.mu.Unlock()
+}
+
+// rebuildSetSlot records the project whose landing slot the build holds, or ""
+// when it holds none (S784).
+func (d *Daemon) rebuildSetSlot(path string) {
+	d.rebuild.mu.Lock()
+	d.rebuild.slot = path
+	d.rebuild.mu.Unlock()
+}
+
+// rebuildHoldsSlot reports that the build holds the landing slot of the project
+// at path now (S784). It takes only the leaf rebuild lock.
+func (d *Daemon) rebuildHoldsSlot(path string) bool {
+	d.rebuild.mu.Lock()
+	defer d.rebuild.mu.Unlock()
+	return path != "" && d.rebuild.slot == path
 }
 
 // rebuildEnd ends a drain that the daemon's own stop interrupted.

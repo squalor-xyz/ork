@@ -35,7 +35,11 @@ import (
 func (e *Engine) land(ctx context.Context) error {
 	// One landing per project at a time: the next waits, then reads the base
 	// branch the first one moved.
-	release, err := e.d.landings().Acquire(ctx, e.proj.Path)
+	// A wait is memory-only and counted only while it lasts (S784).
+	release, waited, err := e.d.landings().AcquireWait(ctx, e.proj.Path, func() { e.landWait.add(1) })
+	if waited {
+		e.landWait.add(-1)
+	}
 	if err != nil {
 		return err
 	}

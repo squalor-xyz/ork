@@ -1077,8 +1077,9 @@ slice.
     `pane-landing-conflict` (S685, *proposed*; a run pane paused on a landing
     conflict, with the wrapped reason) or
     `rebuild-building` (S785, *proposed*; the status line with the build running) or
-    `rebuild-draining` (S785, *proposed*; the status line while the daemon drains)
-    to render a non-default fixture. An unknown name fails with
+    `rebuild-draining` (S785, *proposed*; the status line while the daemon drains) or
+    `running-landing-wait` (S784, *proposed*; a Running landing row whose line 2
+    says it waits for the daemon's build) to render a non-default fixture. An unknown name fails with
     `no render fixture` and the list. `-render-size WxH[,WxH...]` adds
     `NAME-WxH.txt` for each size beside the three. `-render-print` prints each
     file's text to stdout under a `## NAME-SIZE` header line, with or without
@@ -5483,7 +5484,13 @@ and refuses clearing the command under it. A started run does not read it.
   takes the project's landing slot (`Landings.Acquire`), so a landing in
   progress finishes first and a landing that wants to start waits for the build
   to end. Status says `rebuild pending: building` meanwhile. A failed build
-  sets no hold: no role start waited for it.
+  sets no hold: no role start waited for it. A landing that waits for the slot
+  reports the memory-only wait `landing waits for daemon build` (S784;
+  `engine.LandBuildReason`, in `EngineRun.Wait`, no run-record or wire field).
+  The text shows once the build holds the slot: the status state `building` also
+  shows while the build waits for a landing in progress, and a landing that waits
+  behind that landing shows no wait text. The hold wait has priority when both
+  apply.
 - **Drain.** After a good build, the daemon holds every new role start: an
   engine run's role (before it takes its vendor slot, and again after it) and
   each spec check role. The hold only blocks a start; no drain code path

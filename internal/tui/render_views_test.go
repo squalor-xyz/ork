@@ -18,6 +18,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
+	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/source"
 )
 
@@ -80,6 +81,9 @@ func renderViews() []renderView {
 			return paneLastCheckModel(t, "go vet ./... && go test -race ./... && go build ./... && gofmt -l .")
 		}},
 		{name: "pane-landing-conflict", general: false, build: landingConflictPaneModel},
+		// S784: a landing run that waits for the daemon's build shows the wait on
+		// line 2 of its Running row, in place of its tail.
+		{name: "running-landing-wait", general: false, build: landingWaitModel},
 		// S234 (adj 702): the sidebar row of a project with bell false ends with m.
 		{name: "bell-muted", general: false, build: func(t *testing.T) *Model {
 			off := false
@@ -132,6 +136,21 @@ func landingConflictPaneModel(t *testing.T) *Model {
 	reason, _, _ := landingConflictReason()
 	setPaneWait(h, reason)
 	return h.m
+}
+
+// landingWaitModel is the running-landing-wait fixture (S784): the golden
+// overview with a run in state land that waits for the daemon's build. Its item
+// has no title in the golden snapshot, so line 2 holds the wait text alone and
+// the 80x24 view shows it whole; a run with a long title shares line 2 with it
+// at that width, and the output clips (the layout rule of S145).
+func landingWaitModel(t *testing.T) *Model {
+	m := goldenModel(plainTheme(), 80, 24)
+	s := m.projects[0].snap
+	s.EngineRuns = []source.EngineRun{
+		{ID: "landing", Item: "S13", State: "land", Wait: engine.LandBuildReason, Tail: "last tail line here", CreatedAt: time.Date(2026, 10, 19, 16, 30, 0, 0, time.UTC)},
+	}
+	m.Update(snapshotMsg{name: s.Project.Name, snap: s})
+	return m
 }
 
 // paneLastCheckModel is the run pane of liveDetailEngine with a red last check
@@ -580,6 +599,38 @@ func TestRenderWavesSpecCheckFixtureShowsSpecResults(t *testing.T) {
 	}
 	if strings.Contains(text, "\x1b") {
 		t.Errorf("render contains an ESC byte:\n%q", text)
+	}
+}
+
+// The running-landing-wait fixture (S784) shows the wait text on line 2 of the
+// landing run's row, under the row and not in place of it, at every size; the
+// ASCII render holds ASCII only.
+func TestRenderRunningLandingWaitFixtureShowsTheWait(t *testing.T) {
+	const name = "running-landing-wait"
+	files := renderViewTexts(name, renderViewByName(t, name).build(t))
+	for _, key := range renderFileNames(name, nil) {
+		text, ok := files[key]
+		if !ok {
+			t.Fatalf("no %s render", key)
+		}
+		lines := strings.Split(text, "\n")
+		found := false
+		for i, line := range lines {
+			if strings.Contains(line, "S13") && strings.Contains(line, "land") {
+				found = i+1 < len(lines) && strings.Contains(lines[i+1], engine.LandBuildReason)
+			}
+		}
+		if !found {
+			t.Errorf("%s: line 2 of the landing row is not %q:\n%s", key, engine.LandBuildReason, text)
+		}
+		if strings.Contains(text, "last tail line here") {
+			t.Errorf("%s shows the tail in place of the wait:\n%s", key, text)
+		}
+	}
+	for i, r := range files[name+"-ascii"] {
+		if r > 0x7e || (r < 0x20 && r != '\n') {
+			t.Fatalf("%s-ascii has a non-ASCII rune %U at byte %d", name, r, i)
+		}
 	}
 }
 
