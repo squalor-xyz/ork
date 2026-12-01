@@ -29,8 +29,8 @@ once:
   commits the slice branch once the owner approves the result.
 
 ork replaces the outer Claude session's manual relay work and the agents
-repo's scripted orchestrator (N6, `orchestrate.sh`, `relay-call.sh`)
-(`boundary.agents-scripts`). It does not replace slicer or adjudicate. It
+repo's scripted orchestrator (N6, `orchestrate.sh`, `relay-call.sh`; deleted
+there on 2026-11-30) (`boundary.agents-scripts`). It does not replace slicer or adjudicate. It
 reads and writes them only through their CLIs.
 
 ## Motivation
@@ -41,16 +41,16 @@ reads and writes them only through their CLIs.
 - **The outer session runs the relay by hand and pays for it in context.**
   One session ran 10h46m at about 256k context and cost $83.98; a model
   cannot compact itself
-  (`agents/multi-agent-workflows/info/2026-10-15-nested-relay.md:24-33`).
+  (`agents@d7f869f:multi-agent-workflows/info/2026-10-15-nested-relay.md:24-33`).
 - **Agent-to-agent hand-offs are unreliable.** Hand-backs get misrouted or
   are not delivered, and keepalives are left running
-  (`agents/multi-agent-workflows/playbooks/slice-relay.md:113-145`). A
+  (`agents@d7f869f:multi-agent-workflows/playbooks/slice-relay.md:113-145`). A
   program that starts each role as a process and reads its report file has
   none of these failure modes.
 - **The relay's rules are copied and drift.** The agents-repo orchestrator
   role was a full v4 copy of the contract until slicer s373.
 - **Vendor fallback never worked.** The bash layer cannot classify a rate
-  limit (`agents/multi-agent-workflows/README.md:127-130`).
+  limit (`agents@d7f869f:multi-agent-workflows/README.md:127-130`).
 
 ## Users
 
@@ -118,7 +118,8 @@ The role matrix editor (S173) and spec drafting (S179) stay later.
 - The role matrix editor (S173) and spec drafting (S179).
 - Decision editing beyond asking and answering adj records.
 - Batched landing and changelog conflict resolution.
-- agentbox sandboxing.
+- Sandboxed agent runs (`launch.sandbox`). The agents repo's agentbox was
+  deleted on 2026-11-30, so this would be new work.
 - A web front end.
 
 ## Goals
@@ -162,7 +163,7 @@ The role matrix editor (S173) and spec drafting (S179) stay later.
 |---|---|
 | Three vendors and automatic fallback in v1 widen the surface a lot | A vendor capability spike first (design.md, Vendors); fallback on a rate-limited or error exit; auth, denials and unclassified exits stop for the owner (`vendor.fallback-trigger-v2`, decision 156; `vendor.ratelimit-detection`) |
 | ork's Go engine and slicer's prose contract drift | Accept only listed contract versions and refuse others; slicer item for machine-readable contract parts (`boundary.contract`) |
-| Embedded role prompts drift from the agents repo's copies | ork is canonical; the agents repo generates from `ork roles print` (`roles.prompts`) |
+| Embedded role prompts drift from copies elsewhere | ork is canonical and no other repo keeps copies; the agents repo deleted its role files on 2026-11-30 (`roles.prompts`) |
 | Host-run agents with scoped permissions can still do damage | Per-role allowlists, read-only fingerprint, worktree per slice, commit only on slice branches, owner checkpoints |
 | Split and slivers add parallelism inside a slice | Build them after single-implementer slices pass end to end (design.md, Build order) |
 | The daemon adds IPC and lifecycle work | Unix socket with JSON, started on demand, run records make every restart recoverable |

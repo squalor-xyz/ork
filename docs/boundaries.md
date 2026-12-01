@@ -20,13 +20,13 @@ defined in [glossary.md](glossary.md).
 | Goals, non-goals, catalog | slicer | `slicer goals`, `slicer catalog` |
 | Owner decisions | adjudicate | `adj` |
 | Global agent guidance | agents repo | `agents/GLOBAL_AGENTS.md` |
-| Unattended sandbox (agentbox) | agents repo | `agents/containers/` (not used by ork v1, `launch.sandbox`) |
+| Unattended sandbox | none: the agents repo deleted agentbox on 2026-11-30; ork v1 runs agents on the host (`launch.sandbox`) | |
 | Dashboard across projects | ork | [dashboard.md](dashboard.md) |
 | Registry, run records, fixtures, UI preferences | ork | [state.md](state.md) |
 | Relay state machine: Setup, Order, checks, rounds, gate, commit | ork | [design.md](design.md) (`launch.mode`) |
-| Vendor launch, fallback, read-only fingerprint | ork, replacing `relay-call.sh` and `orchestrate.sh` | [design.md](design.md) (`boundary.agents-scripts`) |
-| Role prompts | ork, canonical; the agents repo generates from `ork roles print` | [design.md](design.md) (`roles.prompts`) |
-| Claude Code specifics for interactive relays | agents repo, until it retires interactive relays | `agents/multi-agent-workflows/playbooks/slice-relay.md` |
+| Vendor launch, fallback, read-only fingerprint | ork, replacing the agents repo's `relay-call.sh` and `orchestrate.sh` (deleted there on 2026-11-30) | [design.md](design.md) (`boundary.agents-scripts`) |
+| Role prompts | ork, canonical. No other repo keeps role files: the agents repo deleted its generated `relay-*` agents on 2026-11-30 | [design.md](design.md) (`roles.prompts`) |
+| Interactive relays (an outer session that spawns the roles) | slicer: each role runs as a native subagent or a headless session with the contract's brief, and a spawned orchestrator is a general-purpose agent briefed with `slicer ai relay-orchestrator`, never an installed agent type | `slicer ai relay` Setup (`role_models`, `orchestrator`) |
 
 ## The contract
 

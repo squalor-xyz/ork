@@ -748,8 +748,7 @@ question. Answer, approve, fix and retry record `--phase start` to continue.
   seeded from slicer's v11 contract, with anything else written fresh
   (`roles.prompt-seed`). They carry no Claude Code-only mechanics (Agent
   tool, SendMessage, nesting), because roles here never spawn agents.
-  `ork roles print [ROLE]` prints them so the agents repo can generate its
-  own role files.
+  `ork roles print [ROLE]` prints them.
 - **Brief.** It contains:
   - the role prompt;
   - the slice from `slicer show ID --json --lean`;

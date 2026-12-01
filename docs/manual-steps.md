@@ -12,9 +12,10 @@ failures at the end no longer apply to ork runs, because no role spawns or
 hands back to an agent. Paths are in the sibling repos under
 `squalor-xyz/`.
 
-Short sources used in the tables:
-- `playbook`: `agents/multi-agent-workflows/playbooks/slice-relay.md`
-- `trial`: `agents/multi-agent-workflows/info/2026-10-15-nested-relay.md`
+Short sources used in the tables (deleted from the agents repo on 2026-11-30;
+read them with `git -C ../agents show d7f869f:PATH`):
+- `playbook`: `multi-agent-workflows/playbooks/slice-relay.md`
+- `trial`: `multi-agent-workflows/info/2026-10-15-nested-relay.md`
 
 ## Already handled by slicer
 
@@ -55,7 +56,7 @@ the remaining spec sections stays manual (S179).
 | Check each run report: the first line, and a last line of `nothing left running: yes` | `slicer ai relay` Order | Parse and validate the report shape |
 | File each report's later notes on the affected items | `slicer ai relay`; playbook Lessons | File them through `slicer note` after owner review |
 | Forward a role report that reached the outer session to its orchestrator | playbook, Claude Code specifics | Route reports by the `.relay/<id>/<role>-report.md` file |
-| Save mailbox stats before removing a worktree; the mailbox goes with it (the ledger moved to the git common dir in slicer s298) | `agents/multi-agent-workflows/README.md:114`; trial | Run `relay-stats.sh` before cleanup |
+| Save mailbox stats before removing a worktree; the mailbox goes with it (the ledger moved to the git common dir in slicer s298) | `agents@d7f869f:multi-agent-workflows/README.md:114`; trial | Keep the stats before cleanup (`relay-stats.sh`, which did this, was deleted with the agents repo's relay scripts) |
 | Land passed branches one at a time, which is the bottleneck | playbook Lessons | Batch the merges, then run one suite on main |
 | Turn on pushing after a landing for the ork project (S119): run `ork projects set ork --push on` (S161; it is refused while the project has unfinished runs). It is off by default. Reopen the dashboard, then the approval card says it pushes ("Approve lands and pushes it, then removes its worktree and branch.") | adj 162 (`landing.in-ork`), owner decision 2026-10-26 | `ork projects set NAME --push on` (S161) |
 | Change the global run cap or the daemon idle time: edit `global_cap` or `daemon_idle_minutes` in `projects.json` | `docs/state.md` (projects.json) | *Proposed (S174):* `ork settings set --global-cap N --daemon-idle-minutes N` (`ork settings show` prints both, stored and effective) |

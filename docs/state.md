@@ -157,7 +157,7 @@ Notes on the fields:
   --json` does, so it includes the values.
 - `vendor_env` is shown as an example. The DataBall entry reflects the
   agents repo's note that Codex needs network access for `dotnet test`
-  (`agents/setup/lib/workflow-vendor.sh`).
+  (`agents@d7f869f:setup/lib/workflow-vendor.sh`).
 
 ## run.json
 

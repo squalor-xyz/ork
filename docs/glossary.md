@@ -12,8 +12,7 @@ the text (relay v11), since the line numbers move. ork accepts v10 and v11.
 
 **Relay (slice relay).** One slice taken from spec to a gated diff by an
 orchestrator and its roles, under an outer session the owner attends. Owner:
-slicer, `slicer ai relay`. Vendor and harness specifics are in
-`agents/multi-agent-workflows/playbooks/slice-relay.md`.
+slicer, `slicer ai relay`.
 
 **Outer session.** The session the owner talks to. Runs Setup, owns the relay
 run, spawns one orchestrator per slice, reads only its run report, files later
@@ -76,28 +75,28 @@ Owner: slicer.
 rows. Accepting it does not by itself authorize paid sessions, commits or
 landing. Owner: slicer.
 
-**Vendor.** An agent CLI: `claude`, `codex` or `grok`. Owner: agents repo,
-`agents/setup/lib/workflow-vendor.sh`.
+**Vendor.** An agent CLI: `claude`, `codex` or `grok`. ork launches them
+(`boundary.agents-scripts`).
 
-**Vendor chain.** The fallback order of vendor, model and effort per role. One
-line per entry in `agents/multi-agent-workflows/relay.conf`; line order is the
-fallback order. Owner: agents repo. A slicer project's role matrix takes
-precedence.
+**Vendor chain.** The fallback order of vendor, model and effort per role,
+from a slicer project's role matrix (`slicer relay-roles`). Owner: slicer.
+The agents repo's `relay.conf`, which once set it, was deleted on 2026-11-30.
 
 **Native subagent.** A role run on the orchestrator's own harness. Owner:
 slicer, `ai.py` Setup.
 
 **Headless session.** A role run on another harness, in the slice worktree,
-with the same brief. In the agents repo it is launched by `relay-call.sh`.
-Owner: slicer (definition), agents repo (launcher).
+with the same brief. Owner: slicer (definition), ork (launcher).
 
-**Mailbox.** The `.relay/` directory in a slice worktree where `relay-call.sh`
-writes numbered briefs, outputs and `.meta` files. Excluded from git through
-`info/exclude`. Owner: agents repo.
+**Mailbox.** The `.relay/` directory in a slice worktree where the agents
+repo's `relay-call.sh` wrote numbered briefs, outputs and `.meta` files.
+Excluded from git through `info/exclude`. Retired with that script on
+2026-11-30; older relays may have left one.
 
-**Read-only fingerprint.** `relay-call.sh` hashes the tree before and after a
-read-only role. If the tree changed, it prepends `VERDICT: FAIL` and exits 3.
-Owner: agents repo.
+**Read-only fingerprint.** A hash of the tree before and after a read-only
+role. If the tree changed, the role fails. Owner: ork
+(`role.readonly-fingerprint`), which reimplemented it from the agents repo's
+retired `relay-call.sh`.
 
 ## Briefs and reports
 
