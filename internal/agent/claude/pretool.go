@@ -385,6 +385,11 @@ func (p ApprovalPolicy) orkAPILog(command string) string {
 			return ""
 		}
 		return "files " + pos[0]
+	case "spec":
+		if len(pos) < 1 {
+			return ""
+		}
+		return "spec " + pos[0]
 	default:
 		return ""
 	}

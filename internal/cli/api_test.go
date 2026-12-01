@@ -5,6 +5,7 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -136,6 +137,8 @@ func TestAPIUsage(t *testing.T) {
 		args []string
 		msg  string
 	}{
+		{[]string{"api", "spec"}, "api spec takes one ID"},
+		{[]string{"api", "spec", "S10", "S11"}, "api spec takes one ID"},
 		{[]string{"api"}, "api needs a subcommand"},
 		{[]string{"api", "nosuch"}, `unknown api subcommand "nosuch"`},
 		{[]string{"api", "outline"}, "api outline takes one PATH"},
@@ -150,7 +153,7 @@ func TestAPIUsage(t *testing.T) {
 		if stdout != "" || !strings.Contains(stderr, "ork: "+tc.msg) {
 			t.Fatalf("%v stdout %q stderr %q, want ork: %s", tc.args, stdout, stderr, tc.msg)
 		}
-		if !strings.Contains(stderr, "ork api outline") || !strings.Contains(stderr, "ork api sym") {
+		if !strings.Contains(stderr, "ork api outline") || !strings.Contains(stderr, "ork api sym") || !strings.Contains(stderr, "ork api spec") {
 			t.Fatalf("%v did not print the group usage\n%s", tc.args, stderr)
 		}
 
@@ -338,5 +341,277 @@ func TestAPIFilesBrokenExit(t *testing.T) {
 	code, stdout, stderr = run(t, app, "api", "files", "S1", "--json")
 	if code != 1 || stderr != "" || strings.HasPrefix(strings.TrimSpace(stdout), "{") || !strings.Contains(stdout, "func  Ok") {
 		t.Fatalf("--json exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+}
+
+const (
+	apiShow12  = `{"id":12,"title":"Corrections edit the entry","status":"decided","key":"changelog.correct-entry","decision":"Edit the entry in place","rationale":"One file per slice"}`
+	apiCheck12 = `{"decided":[{"id":12,"key":"changelog.correct-entry","title":"Corrections edit the entry","status":"decided","decision":"Edit the entry in place","rationale":"One file per slice"}]}`
+	apiShow7   = `{"id":7,"title":"Open record","status":"open","decision":"LEAK-DECISION","rationale":"LEAK-RATIONALE"}`
+)
+
+// apiSpecRaw is one slice whose Why is 200 lines. The lead cites adj 7, the
+// boundary cites a key adj does not hold, and the Why cites one record twice.
+func apiSpecRaw(t *testing.T) string {
+	t.Helper()
+	lines := []string{"See `changelog.correct-entry` and adj 12, then again `changelog.correct-entry` and adj 12."}
+	for i := 2; i <= 200; i++ {
+		lines = append(lines, fmt.Sprintf("why line %d", i))
+	}
+	doc := map[string]any{
+		"id": "S10", "title": "Spec view", "has_slice": true,
+		"slice": map[string]any{
+			"id": "S10", "title": "Spec view",
+			"lead":     []string{"Lead cites adj 7."},
+			"boundary": "Boundary cites `storage.missing-key`.",
+			"sections": []map[string]string{
+				{"heading": "Why", "body": strings.Join(lines, "\n")},
+				{"heading": "Files", "body": "The files live here."},
+			},
+		},
+	}
+	b, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+func apiSpecRoutes(root string) []clitest.Route {
+	return []clitest.Route{
+		{Tool: "adj", Args: []string{"show", "7", "--json", "--root", root}, Stdout: apiShow7},
+		{Tool: "adj", Args: []string{"show", "12", "--json", "--root", root}, Stdout: apiShow12},
+		{Tool: "adj", Args: []string{"check", "changelog.correct-entry", "--json", "--root", root}, Stdout: apiCheck12},
+		{Tool: "adj", Args: []string{"check", "storage.missing-key", "--json", "--root", root}, Stdout: `{"decided":[],"open":[],"closed":[]}`},
+	}
+}
+
+func TestAPISpecPrintsSectionsAndKeyLines(t *testing.T) {
+	root := t.TempDir()
+	raw := apiSpecRaw(t)
+	routes := append([]clitest.Route{{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", root}, Stdout: raw}}, apiSpecRoutes(root)...)
+	fake := clitest.Install(t, routes...)
+	app := &App{
+		Getwd: func() (string, error) { return root, nil },
+		Tools: Tools{Slicer: fake.Bin("slicer"), Adj: fake.Bin("adj")},
+		Call: func(_ context.Context, method string, _, _ any) error {
+			t.Fatalf("daemon Call %s", method)
+			return nil
+		},
+		Start: func(context.Context) error {
+			t.Fatal("daemon Start")
+			return nil
+		},
+	}
+	code, stdout, stderr := run(t, app, "api", "spec", "S10")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q", code, stderr)
+	}
+	if strings.Count(stdout, "\n") <= 150 {
+		t.Fatalf("output has %d lines, want more than 150", strings.Count(stdout, "\n"))
+	}
+	if !strings.Contains(stdout, "why line 200") {
+		t.Fatal("the 200-line Why body was not printed whole")
+	}
+	for _, heading := range []string{"## Why\n\nSee `changelog.correct-entry`", "## Files\n\nThe files live here."} {
+		if !strings.Contains(stdout, heading) {
+			t.Fatalf("output lacks %q\n%s", heading, stdout)
+		}
+	}
+	if !strings.Contains(stdout, "\nBoundary cites `storage.missing-key`.\n") {
+		t.Fatal("boundary is not its own paragraph")
+	}
+	line := "- adj 12 (key changelog.correct-entry, decided): Corrections edit the entry"
+	if strings.Count(stdout, line) != 1 {
+		t.Fatalf("merged record line count %d\n%s", strings.Count(stdout, line), stdout)
+	}
+	openLine := "- adj 7 (open): Open record"
+	if strings.Count(stdout, openLine) != 1 || strings.Index(stdout, openLine) > strings.Index(stdout, line) {
+		t.Fatalf("records are not one line each in id order\n%s", stdout)
+	}
+	missing := "- storage.missing-key: not found"
+	if strings.Count(stdout, missing) != 1 || strings.Index(stdout, missing) < strings.Index(stdout, line) {
+		t.Fatalf("missing key line\n%s", stdout)
+	}
+	for _, leak := range []string{"Decision:", "Rationale:", "Edit the entry in place", "One file per slice", "LEAK-DECISION", "LEAK-RATIONALE"} {
+		if strings.Contains(stdout, leak) {
+			t.Fatalf("output holds %q\n%s", leak, stdout)
+		}
+	}
+	if len(fake.CallsTo("slicer")) != 1 {
+		t.Fatalf("slicer calls %v", fake.CallsTo("slicer"))
+	}
+	for _, tool := range []string{"show", "check"} {
+		n := 0
+		for _, c := range fake.CallsTo("adj") {
+			if len(c.Args) > 0 && c.Args[0] == tool {
+				n++
+			}
+		}
+		if tool == "show" && n != 2 || tool == "check" && n != 2 {
+			t.Fatalf("adj %s calls %d, want 2: %v", tool, n, fake.CallsTo("adj"))
+		}
+	}
+	golden(t, "cli-api-spec.txt", stdout)
+}
+
+func TestAPISpecJSONOmitsDecisionText(t *testing.T) {
+	root := t.TempDir()
+	raw := apiSpecRaw(t)
+	routes := append([]clitest.Route{{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", root}, Stdout: raw}}, apiSpecRoutes(root)...)
+	fake := clitest.Install(t, routes...)
+	app := &App{
+		Getwd: func() (string, error) { return root, nil },
+		Tools: Tools{Slicer: fake.Bin("slicer"), Adj: fake.Bin("adj")},
+		Call: func(_ context.Context, method string, _, _ any) error {
+			t.Fatalf("daemon Call %s", method)
+			return nil
+		},
+	}
+	code, stdout, stderr := run(t, app, "api", "spec", "S10", "--json")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	var doc struct {
+		ID       string `json:"id"`
+		Title    string `json:"title"`
+		Boundary string `json:"boundary"`
+		Sections []struct {
+			Heading string `json:"heading"`
+			Body    string `json:"body"`
+		} `json:"sections"`
+		Keys []struct {
+			ID     int    `json:"id"`
+			Key    string `json:"key"`
+			Status string `json:"status"`
+			Title  string `json:"title"`
+		} `json:"keys"`
+		Missing    []string `json:"missing"`
+		Unreadable []string `json:"unreadable"`
+	}
+	mustJSON(t, stdout, &doc)
+	if doc.ID != "S10" || doc.Title != "Spec view" || doc.Boundary != "Boundary cites `storage.missing-key`." || len(doc.Sections) != 2 {
+		t.Fatalf("doc id %s title %s boundary %q sections %d", doc.ID, doc.Title, doc.Boundary, len(doc.Sections))
+	}
+	if doc.Sections[0].Heading != "Why" || !strings.Contains(doc.Sections[0].Body, "why line 200") || doc.Sections[1].Heading != "Files" {
+		t.Fatalf("sections %+v", doc.Sections)
+	}
+	if len(doc.Keys) != 2 || doc.Keys[0].ID != 7 || doc.Keys[0].Key != "" || doc.Keys[0].Status != "open" || doc.Keys[0].Title != "Open record" {
+		t.Fatalf("keys %+v", doc.Keys)
+	}
+	if doc.Keys[1].ID != 12 || doc.Keys[1].Key != "changelog.correct-entry" || doc.Keys[1].Status != "decided" || doc.Keys[1].Title != "Corrections edit the entry" {
+		t.Fatalf("merged key %+v", doc.Keys[1])
+	}
+	if len(doc.Missing) != 1 || doc.Missing[0] != "storage.missing-key" {
+		t.Fatalf("missing %+v", doc.Missing)
+	}
+	if doc.Unreadable != nil || strings.Contains(stdout, `"unreadable"`) {
+		t.Fatalf("empty unreadable list was not omitted:\n%s", stdout)
+	}
+	for _, leak := range []string{`"decision"`, `"rationale"`, "Edit the entry in place", "One file per slice", "LEAK-DECISION", "LEAK-RATIONALE"} {
+		if strings.Contains(stdout, leak) {
+			t.Fatalf("JSON holds %q\n%s", leak, stdout)
+		}
+	}
+	golden(t, "cli-api-spec.json", stdout)
+}
+
+func TestAPISpecKeepsSectionsWhenAKeyCannotBeRead(t *testing.T) {
+	root := t.TempDir()
+	doc := map[string]any{
+		"id": "S10", "title": "Spec view",
+		"slice": map[string]any{
+			"id": "S10", "title": "Spec view", "boundary": "Stay inside.",
+			"sections": []map[string]string{{"heading": "Why", "body": "See `storage.broken-key`."}},
+		},
+	}
+	raw, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fake := clitest.Install(t,
+		clitest.Route{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", root}, Stdout: string(raw)},
+		clitest.Route{Tool: "adj", Args: []string{"check", "storage.broken-key", "--json", "--root", root}, Exit: 1, Stderr: "adj: down"},
+	)
+	app := &App{
+		Getwd: func() (string, error) { return root, nil },
+		Tools: Tools{Slicer: fake.Bin("slicer"), Adj: fake.Bin("adj")},
+		Call: func(_ context.Context, method string, _, _ any) error {
+			t.Fatalf("daemon Call %s", method)
+			return nil
+		},
+	}
+	code, stdout, stderr := run(t, app, "api", "spec", "S10")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q", code, stderr)
+	}
+	if !strings.Contains(stdout, "## Why\n\nSee `storage.broken-key`.") || !strings.Contains(stdout, "Check incomplete: adj key storage.broken-key could not be read.") {
+		t.Fatalf("output:\n%s", stdout)
+	}
+}
+
+func TestAPISpecFailsWhenTheSliceCannotBeRead(t *testing.T) {
+	root := t.TempDir()
+	show := []string{"show", "S10", "--json", "--lean", "--root", root}
+	for _, tc := range []struct {
+		name  string
+		route clitest.Route
+	}{
+		{"show fails", clitest.Route{Tool: "slicer", Args: show, Exit: 1, Stderr: "no such item"}},
+		{"invalid json", clitest.Route{Tool: "slicer", Args: show, Stdout: "not-json"}},
+		{"no slice", clitest.Route{Tool: "slicer", Args: show, Stdout: `{"id":"S10","title":"Bare"}`}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			fake := clitest.Install(t, tc.route)
+			app := &App{
+				Getwd: func() (string, error) { return root, nil },
+				Tools: Tools{Slicer: fake.Bin("slicer"), Adj: fake.Bin("adj")},
+				Call: func(_ context.Context, method string, _, _ any) error {
+					t.Fatalf("daemon Call %s", method)
+					return nil
+				},
+			}
+			code, stdout, stderr := run(t, app, "api", "spec", "S10")
+			if code != ExitFailure || stdout != "" || !strings.HasPrefix(stderr, "ork:") {
+				t.Fatalf("exit %d stdout %q stderr %q", code, stdout, stderr)
+			}
+			code, stdout, stderr = run(t, app, "api", "spec", "S10", "--json")
+			if code != ExitFailure || stderr != "" {
+				t.Fatalf("json exit %d stderr %q stdout %s", code, stderr, stdout)
+			}
+			var e struct {
+				Error struct {
+					Code    string `json:"code"`
+					Message string `json:"message"`
+				} `json:"error"`
+			}
+			mustJSON(t, stdout, &e)
+			if e.Error.Code == "" || e.Error.Message == "" {
+				t.Fatalf("error object %+v", e.Error)
+			}
+		})
+	}
+}
+
+func TestAPISpecNeedsNoDaemon(t *testing.T) {
+	root := t.TempDir()
+	raw := apiSpecRaw(t)
+	routes := append([]clitest.Route{{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", root}, Stdout: raw}}, apiSpecRoutes(root)...)
+	fake := clitest.Install(t, routes...)
+	app := &App{
+		Getwd: func() (string, error) { return root, nil },
+		Tools: Tools{Slicer: fake.Bin("slicer"), Adj: fake.Bin("adj")},
+		Call: func(_ context.Context, method string, _, _ any) error {
+			t.Fatalf("daemon Call %s", method)
+			return nil
+		},
+		Start: func(context.Context) error {
+			t.Fatal("daemon Start")
+			return nil
+		},
+	}
+	code, stdout, stderr := run(t, app, "api", "spec", "S10")
+	if code != 0 || stderr != "" || !strings.Contains(stdout, "- adj 12 (key changelog.correct-entry, decided): Corrections edit the entry") {
+		t.Fatalf("exit %d stderr %q\n%s", code, stderr, stdout)
 	}
 }

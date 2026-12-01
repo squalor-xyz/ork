@@ -18,6 +18,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
@@ -427,10 +428,23 @@ entries:
 		if noteBody.Len() > 0 {
 			sections = append(sections, BriefSection{Title: "Notes recorded after the spec", Body: noteBody.String()})
 		}
+		sliceJSON := "[" + strings.Join(raws, ",") + "]"
+		if cfg.Project.Adj {
+			w := runrec.Writer{Now: d.Now, Sleep: d.Sleep, Backoff: d.Backoff}
+			check := func(key string) (string, *adjcli.Record, error) {
+				return d.Adj.CheckRecord(ctx, w, root, key)
+			}
+			show := func(id int) (*adjcli.Record, error) {
+				return d.Adj.Show(ctx, root, id)
+			}
+			if s := SpecCitedDecisions([]byte(sliceJSON), check, show); s != nil {
+				sections = append(sections, *s)
+			}
+		}
 		brief, err := BuildBrief(BriefInput{
 			Allow: implementerPerm.Allow,
 			Role:  RoleSpecCheck, Vendor: entry.Vendor, ReadOnly: true, SliceID: strings.Join(cfg.Items, ", "), Worktree: root, TempDir: tempDir, ReportPath: reportPath,
-			SliceJSON: "[" + strings.Join(raws, ",") + "]", EnvLines: cfg.Project.EnvironmentLines,
+			SliceJSON: sliceJSON, EnvLines: cfg.Project.EnvironmentLines,
 			Sections: sections,
 		})
 		if err != nil {

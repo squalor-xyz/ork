@@ -9,21 +9,25 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/codemap"
+	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
+	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
-// api is `ork api outline`, `ork api sym` and `ork api files` (S811 and S804,
-// *proposed*). Each is read-only, prints at most 150 lines, and none dials
-// the daemon.
+// api is `ork api outline`, `ork api sym` (S811), `ork api spec` (S805,
+// adj 822) and `ork api files` (S804, *proposed*). All four are read-only and
+// none dials the daemon. Outline, sym and files print at most 150 lines. Spec
+// prints the whole slice.
 func (a *App) api(ctx context.Context, o *output, args []string) int {
 	if len(args) == 0 || strings.HasPrefix(args[0], "-") {
 		return apiUsage(o, "api needs a subcommand")
 	}
 	sub, rest := args[0], args[1:]
 	switch sub {
-	case "outline", "sym", "files":
+	case "outline", "sym", "spec", "files":
 	default:
 		return apiUsage(o, fmt.Sprintf("unknown api subcommand %q", sub))
 	}
@@ -49,9 +53,15 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 		}
 		return apiUsage(o, "api files takes one ID")
 	}
+	if sub == "spec" && len(pos) != 1 {
+		return apiUsage(o, "api spec takes one ID")
+	}
 	root, err := a.getwd()
 	if err != nil {
 		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
+	}
+	if sub == "spec" {
+		return a.apiSpec(ctx, o, root, pos[0])
 	}
 	var doc any
 	var text string
@@ -97,6 +107,34 @@ func filesBody(raw []byte) string {
 		}
 	}
 	return body
+}
+
+// apiSpec is `ork api spec ID`. It reads the slice and the status of every
+// adj key it cites, and it does not dial the daemon (S805, adj 822).
+func (a *App) apiSpec(ctx context.Context, o *output, root, id string) int {
+	raw, err := (slicercli.Client{Bin: a.Tools.Slicer}).ShowRaw(ctx, root, id)
+	if err != nil {
+		return o.failErr(err)
+	}
+	check := func(key string) (string, *adjcli.Record, error) {
+		return (adjcli.Client{Bin: a.Tools.Adj}).CheckRecord(ctx, runrec.Writer{}, root, key)
+	}
+	show := func(n int) (*adjcli.Record, error) {
+		return (adjcli.Client{Bin: a.Tools.Adj}).Show(ctx, root, n)
+	}
+	if o.json {
+		view, err := engine.SpecViewOf(raw, check, show)
+		if err != nil {
+			return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
+		}
+		return o.printJSON(view)
+	}
+	text, err := engine.SpecText(raw, check, show)
+	if err != nil {
+		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
+	}
+	fmt.Fprint(o.stdout, text)
+	return ExitOK
 }
 
 // apiUsage reports an argument error. With --json it is the same error object

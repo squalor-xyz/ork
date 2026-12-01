@@ -1,0 +1,39 @@
+{
+  "id": "S834",
+  "title": "ork api spec prints a dangling \"Not in this slice\" label after an empty Git heading for real slices",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261201-114126-f8f0c2c4 for S805 (discovered from S805):\n\nork api spec prints a dangling \"Not in this slice\" label after an empty Git heading for real slices\nThe golden fixture uses a boundary that is a full sentence (`cli-api-spec.txt:208`). Real slicer data looks different: `slicer show S811 --json --lean` gives `\"boundary\":\"**Not in this slice:**\"`, which is only the label, and the last section is `Git` with no body. From `citeddecisions.go:184-196`, a real slice's text would therefore end with `## Git`, two blank lines, then `**Not in this slice:**` with nothing under it. This is PLAUSIBLE: I traced the code and did not run it, because the installed binary lacks the command. Suggested change: skip sections whose body is empty, and print the boundary only when it holds more than the label, or add a fixture shaped like real slicer output.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

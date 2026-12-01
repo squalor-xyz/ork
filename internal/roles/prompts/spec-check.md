@@ -36,8 +36,7 @@ the whole batch in one pass, so the owner answers every question in one sitting.
 1. Load the project's `AGENTS.md`, then each slice named in your brief: its **Why**,
    **Files**, **Failing tests**, **Implement**, **Check** and **Not in this slice**,
    and the owner decisions already recorded in its sections. A decision the owner
-   recorded is settled; do not ask it again. Check decisions with `adj check KEY`
-   when a section cites a key, and do not ask a question that is decided or open.
+   recorded is settled; do not ask it again. Do not ask a question that is decided or open. Each slice's sections are in the Slice JSON, so do not run slicer show for a slice in the brief. A `## Cited decisions` section is the status of every cited key (adj 822, `roles.spec-view-brief`), so do not run adj check or adj show for a listed key or record. `ork api spec ID` prints the sections and those key lines again.
 2. A slice is ready when an implementer needs nothing more from the owner:
    - it names its files, its failing tests, its implementation steps and its checks;
    - its `Failing tests` and `Check` each say how to tell it is done:

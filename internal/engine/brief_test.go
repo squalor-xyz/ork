@@ -3479,6 +3479,36 @@ func TestFilesResolutionKeepsParseError(t *testing.T) {
 	}
 }
 
+func TestSpecDraftAndSpecCheckBriefsNameTheSpecCommand(t *testing.T) {
+	for _, tc := range []struct {
+		name, role  string
+		carve, want bool
+	}{
+		{"spec draft", RoleSpecDraft, false, true},
+		{"spec check", RoleSpecCheck, false, true},
+		{"implementer", RoleImplementer, false, false},
+		{"carve", RoleSpecCheck, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.Vendor, in.ReadOnly, in.Carve = tc.role, "claude", tc.role != RoleImplementer, tc.carve
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			has := strings.Contains(got, "ork api spec ID")
+			if has != tc.want {
+				t.Fatalf("ork api spec ID present = %v, want %v", has, tc.want)
+			}
+			for _, sentence := range []string{"no 150-line cap", "does not need the daemon"} {
+				if strings.Contains(got, sentence) != tc.want {
+					t.Fatalf("%q present = %v, want %v", sentence, !tc.want, tc.want)
+				}
+			}
+		})
+	}
+}
+
 func TestGateBriefChecklistNamesTheRelianceLine(t *testing.T) {
 	in := baseBrief()
 	in.Role = RoleGate
