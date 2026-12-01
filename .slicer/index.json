@@ -41846,7 +41846,7 @@
       "title": "spec check: do not hold a Check line whose -renders path the render test creates",
       "short_title": "spec check: do not hold a Check line whose -renders path the render test creates",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
