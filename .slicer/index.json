@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 828,
+  "next_id": 829,
   "preamble": "",
   "passes": [
     {
@@ -43387,6 +43387,49 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-0a6568d3",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S828",
+      "title": "In a Grok plan-mode review, allow the brief's slicer relay-roles recommend and go test -overlay -run lines as foreground commands so the reviewer can confirm matrix row order and a revert.",
+      "short_title": "In a Grok plan-mode review, allow the brief's slicer relay-roles recommend and go test -overlay -run lines as foreground commands so the reviewer can confirm matrix row order and a revert.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "aae20cef-8539-47b0-ad62-1f1c143e706a",
+          "kind": "",
+          "text": "**2026-12-01** — possible duplicate of S827",
+          "created_at": "2026-12-01T10:46:29Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S810",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-bb80d853",
         "pass": "v1.2",
         "group": "",
         "reason": "",
