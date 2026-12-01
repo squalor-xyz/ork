@@ -1,0 +1,39 @@
+{
+  "id": "S832",
+  "title": "add a CLI render fixture for ork api outline/sym/files output so the UI pass can render the api views",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #823 was decided to file it:\n\nProposal: add a CLI render fixture for ork api outline/sym/files output so the UI pass can render the api views\nRole: ui\nRun: ork-20261201-112506-d64d71c6\nProject: ork\nItem: S804\nEvidence: brief says \"internal/cli/api.go: none. No fixture prints this file's output\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
