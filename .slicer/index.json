@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 837,
+  "next_id": 838,
   "preamble": "",
   "passes": [
     {
@@ -43705,6 +43705,34 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S837",
+      "title": "add a CLI render fixture for ork api spec so the UI pass can render the new view instead of reading only the golden",
+      "short_title": "add a CLI render fixture for ork api spec so the UI pass can render the new view instead of reading only the golden",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S805",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-1769f652",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

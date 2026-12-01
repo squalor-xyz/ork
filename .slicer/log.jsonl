@@ -9340,3 +9340,5 @@
 {"when": "2026-12-01T13:17:41Z", "item": "S836", "action": "add", "from": "", "to": "open", "note": "Skip empty section bodies in ork api spec text"}
 {"when": "2026-12-01T13:17:41Z", "item": "S836", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-01T13:17:41Z", "item": "S836", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-01T13:17:47Z", "item": "S837", "action": "add", "from": "", "to": "open", "note": "add a CLI render fixture for ork api spec so the UI pass can render the new view instead of reading only the golden"}
+{"when": "2026-12-01T13:17:47Z", "item": "S837", "action": "promote", "from": "", "to": "", "note": ""}
