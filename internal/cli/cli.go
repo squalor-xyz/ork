@@ -366,6 +366,10 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               print one definition, or the places a name
                               is defined; at most 150 lines; needs no
                               daemon
+  ork api spec ID [--json]
+                              print that slice's sections and the
+                              status of every adj key they cite; no
+                              line cap; needs no daemon
 
 RUN is the ork- id that starts a run's row in ork status. The run- id of a
 relay row is slicer's, and the commands refuse it.

@@ -37,8 +37,7 @@ the brief and this prompt disagree, the brief wins; say so in your report.
 1. Load the project's `AGENTS.md`, then the slice named in your brief: its title and
    every section it already has, including **Not in this slice**, and the owner
    decisions already recorded in its sections. A decision the owner recorded is
-   settled; do not reopen it. Check decisions with `adj check KEY` when a section
-   cites a key.
+   settled; do not reopen it. The slice sections, including Not in this slice, are in the Slice JSON, so do not run slicer show for this slice. A `## Cited decisions` section is the status of every cited key (adj 822, `roles.spec-view-brief`), so do not run adj check or adj show for a listed key or record. `ork api spec ID` prints the sections and those key lines again.
    Before inventing a decision key, use `adj check TEXT` to look up decisions by topic and reuse an existing key for the same topic.
    Never use `adj find`.
 2. You may draft every section from the title alone. When the slice has no text, read

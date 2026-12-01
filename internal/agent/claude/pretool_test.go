@@ -275,6 +275,8 @@ func TestReadLogEntry(t *testing.T) {
 		{"api sym", "Bash", `{"command":"ork api sym ReadLogEntry"}`, "sym ReadLogEntry"},
 		{"api sym path", "Bash", `{"command":"ork api sym ReadLogEntry internal/a.go"}`, "sym ReadLogEntry in internal/a.go"},
 		{"api sym absolute", "Bash", `{"command":` + strconvQuote("ork api sym ReadLogEntry "+filepath.Join(root, "a.go")) + `}`, "sym ReadLogEntry in a.go"},
+		{"api spec", "Bash", `{"command":"ork api spec S10"}`, "spec S10"},
+		{"api spec json", "Bash", `{"command":"ork api spec S10 --json"}`, "spec S10"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got := (ApprovalPolicy{Worktree: root}).ReadLogEntry(ToolCall{ToolName: tc.tool, ToolInput: json.RawMessage(tc.input)})

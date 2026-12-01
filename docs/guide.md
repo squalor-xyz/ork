@@ -1421,10 +1421,16 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork ai skill [--output PATH | --install] [--force]
     ork api outline PATH [--match TEXT] [--json]
     ork api sym NAME [PATH...] [--json]
+    ork api spec ID [--json]
 
 *Proposed (S811):* `ork api outline` prints the outline of one Go or Markdown
 file, and `ork api sym` prints one definition or the places a name is defined.
 Each prints at most 150 lines. Neither needs the daemon.
+
+*Proposed (S805, adj 822):* `ork api spec ID` prints that slice's sections and
+the status of every adj key they cite. It has no 150-line cap and needs no
+daemon. The spec draft and spec check briefs carry those key lines and keep
+the Slice JSON.
 
 *Proposed (S233):* `ork ai instructions` prints a short guide for an agent that
 drives ork from the command line, and `ork ai skill` prints a `SKILL.md` built

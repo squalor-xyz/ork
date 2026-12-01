@@ -234,7 +234,12 @@ func BuildBrief(in BriefInput) (string, error) {
 		}
 	}
 	// Every role, local and cloud, gets the same helper section (S811, adj 817).
-	b.WriteString("## Helpers\n\nRun `ork api outline PATH` before reading a long file, and `ork api sym NAME` instead of searching for a definition. `ork api outline PATH --match TEXT` keeps the items whose name contains TEXT. Each command prints at most 150 lines.\n\n")
+	// Spec draft and spec check also name ork api spec (S805, adj 822). Carve does not.
+	helpers := "Run `ork api outline PATH` before reading a long file, and `ork api sym NAME` instead of searching for a definition. `ork api outline PATH --match TEXT` keeps the items whose name contains TEXT. Each command prints at most 150 lines."
+	if in.Role == RoleSpecDraft || (in.Role == RoleSpecCheck && !in.Carve) {
+		helpers += " Run `ork api spec ID` to print that slice's sections and the status of every adj key they cite again. Unlike outline and sym, it has no 150-line cap, and it does not need the daemon."
+	}
+	b.WriteString("## Helpers\n\n" + helpers + "\n\n")
 	if len(in.EnvLines) > 0 {
 		b.WriteString("## Environment\n\n")
 		for _, l := range in.EnvLines {

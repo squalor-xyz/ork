@@ -42630,12 +42630,27 @@
       "id": "S805",
       "title": "Spec draft: cut the turns and context of one draft: ork api spec ID prints the slice's sections with the status of every adj key they cite, and ork puts it in the spec draft and spec check briefs in place of the adj check and slicer show lookups (internal/roles/prompts/spec-draft.md:40-42, spec-check.md:39); evidence: 247 drafts, 3332 turns (13.5 per draft), 211.0M cache read at 63k per turn, 2026-11-25 to 12-01",
       "short_title": "ork api spec in the spec draft brief",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S811"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c7859e14-befc-4be8-93a8-a863579649bc",
+          "kind": "",
+          "text": "**2026-12-01** — ork api spec ID prints a slice's sections and the status of every cited adj key with no daemon, the spec draft and spec check briefs carry a Cited decisions section of those key lines and keep the Slice JSON, and every listed test is green; one unrelated test (TestFixBriefKeepsTheAssertionWhenTheOutputIsLong) fails on 137 bytes over its size cap with or without this slice.",
+          "created_at": "2026-12-01T13:13:58Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -42653,7 +42668,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

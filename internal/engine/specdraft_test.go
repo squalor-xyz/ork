@@ -4,6 +4,7 @@ package engine
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -14,6 +15,7 @@ import (
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clitest"
+	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
@@ -728,4 +730,126 @@ func TestSpecDraftRefusesAnImplementStepThatKeepsADecidedKeyProposed(t *testing.
 			t.Fatalf("problems %+v, want none", got)
 		}
 	})
+}
+
+func citedSliceJSON(t *testing.T, id, boundary, why string) string {
+	t.Helper()
+	b, err := json.Marshal(map[string]any{
+		"id": id, "title": "T" + id, "status": "ready",
+		"slice": map[string]any{
+			"id": id, "title": "T" + id, "boundary": boundary,
+			"sections": []map[string]string{{"heading": "Why", "body": why}},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+func specDraftBriefHarness(t *testing.T, raw string, adj bool, adjRoutes func(string) []clitest.Route) *harness {
+	t.Helper()
+	h := newHarness(t, func(o *harnessOpts) {
+		o.project = func(p *registry.Project) { p.Adj = adj }
+		o.routesFor = func(P, W string) []clitest.Route {
+			out := []clitest.Route{
+				{Tool: "git", Args: []string{"-C", P, "rev-parse", "HEAD"}, Stdout: "abc\n"},
+				{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}},
+				{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", P}, Stdout: raw},
+				{Tool: "git", Args: []string{"-C", P, "status", "--porcelain"}, Prefix: true},
+			}
+			if adjRoutes != nil {
+				out = append(out, adjRoutes(P)...)
+			}
+			return out
+		}
+	})
+	h.deps.Adj = adjcli.Client{Bin: h.fake.Bin("adj")}
+	h.runner.script = func(Request, int) (Result, error) {
+		return Result{Exit: ExitOK, Session: "sess", Report: draftReport}, nil
+	}
+	return h
+}
+
+func runSpecDraftBrief(t *testing.T, h *harness) string {
+	t.Helper()
+	if _, err := RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{
+		Project: h.proj, Item: "S10", Dir: t.TempDir(),
+		Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	reqs := h.runner.requests()
+	if len(reqs) != 1 || reqs[0].Role != RoleSpecDraft {
+		t.Fatalf("requests %+v", reqs)
+	}
+	return reqs[0].Brief
+}
+
+func TestSpecDraftBriefCarriesCitedKeyLines(t *testing.T) {
+	const why = "See `changelog.correct-entry` and adj 12, then again `changelog.correct-entry` and adj 12. Missing `storage.missing-key`. Unreadable `storage.unreadable-key`."
+	raw := citedSliceJSON(t, "S10", "Stay inside.", why)
+	h := specDraftBriefHarness(t, raw, true, func(P string) []clitest.Route {
+		return []clitest.Route{
+			{Tool: "adj", Args: []string{"show", "12", "--json", "--root", P}, Stdout: citedShow12},
+			{Tool: "adj", Args: []string{"check", "changelog.correct-entry", "--json", "--root", P}, Stdout: citedCheck},
+			{Tool: "adj", Args: []string{"check", "storage.missing-key", "--json", "--root", P}, Stdout: `{"decided":[],"open":[],"closed":[]}`},
+			{Tool: "adj", Args: []string{"check", "storage.unreadable-key", "--json", "--root", P}, Exit: 1, Stderr: "adj: down"},
+		}
+	})
+	brief := runSpecDraftBrief(t, h)
+	if !strings.Contains(brief, why) || !strings.Contains(brief, "```json\n{") {
+		t.Fatal("brief dropped the Slice JSON")
+	}
+	if strings.Count(brief, "\n## Cited decisions\n") != 1 {
+		t.Fatalf("Cited decisions sections: %d", strings.Count(brief, "\n## Cited decisions\n"))
+	}
+	line := "- adj 12 (key changelog.correct-entry, decided): Corrections edit the entry"
+	if strings.Count(brief, line) != 1 {
+		t.Fatalf("merged record line count %d", strings.Count(brief, line))
+	}
+	if strings.Count(brief, "- storage.missing-key: not found") != 1 {
+		t.Fatal("missing key line absent")
+	}
+	if !strings.Contains(brief, "Check incomplete: adj key storage.unreadable-key could not be read.") {
+		t.Fatal("unreadable key notice absent")
+	}
+	if !strings.Contains(brief, "this slice cites") {
+		t.Fatal("intro does not name this slice")
+	}
+	for _, leak := range []string{"Decision:", "Rationale:", "Edit the entry in place", "One file per slice"} {
+		if strings.Contains(brief, leak) {
+			t.Fatalf("brief holds %q", leak)
+		}
+	}
+}
+
+func TestSpecDraftBriefOmitsCitedDecisionsWithoutACitation(t *testing.T) {
+	raw := citedSliceJSON(t, "S10", "Stay inside.", "The slice explains itself.")
+	h := specDraftBriefHarness(t, raw, true, nil)
+	brief := runSpecDraftBrief(t, h)
+	if strings.Contains(brief, "\n## Cited decisions\n") {
+		t.Fatalf("brief has a cited decisions section:\n%s", brief)
+	}
+	if n := len(h.fake.CallsTo("adj")); n != 0 {
+		t.Fatalf("%d adj calls", n)
+	}
+}
+
+func TestSpecDraftBriefOmitsCitedDecisionsWhenAdjIsOff(t *testing.T) {
+	const why = "See `changelog.correct-entry` and adj 12."
+	raw := citedSliceJSON(t, "S10", "Stay inside.", why)
+	h := specDraftBriefHarness(t, raw, false, func(P string) []clitest.Route {
+		return []clitest.Route{
+			{Tool: "adj", Args: []string{"show", "12", "--json", "--root", P}, Stdout: citedShow12},
+			{Tool: "adj", Args: []string{"check", "changelog.correct-entry", "--json", "--root", P}, Stdout: citedCheck},
+		}
+	})
+	brief := runSpecDraftBrief(t, h)
+	if strings.Contains(brief, "\n## Cited decisions\n") {
+		t.Fatalf("brief has a cited decisions section with adj off:\n%s", brief)
+	}
+	if n := len(h.fake.CallsTo("adj")); n != 0 {
+		t.Fatalf("%d adj calls with adj off", n)
+	}
 }

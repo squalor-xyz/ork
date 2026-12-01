@@ -1542,6 +1542,44 @@ func TestReviewerPromptTimedEvents(t *testing.T) {
 	}
 }
 
+func TestSpecDraftPromptUsesCitedDecisions(t *testing.T) {
+	p := prompts(t)["spec-draft"]
+	for _, want := range []string{
+		"The slice sections, including Not in this slice, are in the Slice JSON",
+		"do not run slicer show for this slice",
+		"`## Cited decisions`",
+		"`ork api spec ID`",
+		"Before inventing a decision key, use `adj check TEXT` to look up decisions by topic and reuse an existing key for the same topic.",
+		"Never use `adj find`.",
+	} {
+		if !has(p, want) {
+			t.Errorf("spec-draft does not say %q", want)
+		}
+	}
+	if strings.Contains(p, "Check decisions with `adj check KEY`") {
+		t.Error("spec-draft still says to check a cited key with adj check")
+	}
+}
+
+func TestSpecCheckPromptUsesCitedDecisions(t *testing.T) {
+	p := prompts(t)["spec-check"]
+	for _, want := range []string{
+		"Each slice's sections are in the Slice JSON",
+		"do not run slicer show for a slice in the brief",
+		"`## Cited decisions`",
+		"`ork api spec ID`",
+		"Before inventing a decision key, use `adj check TEXT` to look up decisions by topic and reuse an existing key for the same topic.",
+		"Never use `adj find`.",
+	} {
+		if !has(p, want) {
+			t.Errorf("spec-check does not say %q", want)
+		}
+	}
+	if strings.Contains(p, "Check decisions with `adj check KEY`") {
+		t.Error("spec-check still says to check a cited key with adj check")
+	}
+}
+
 func TestCheckContractLineRefusesV11(t *testing.T) {
 	v, err := CheckContractLine("Contract: relay v11")
 	if v != 11 || err == nil || !strings.Contains(err.Error(), "v12 or v13") {

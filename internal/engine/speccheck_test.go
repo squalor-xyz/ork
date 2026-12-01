@@ -1893,3 +1893,57 @@ func TestSpecCheckRecordsTheRefusedRoundAsAFailedStep(t *testing.T) {
 		})
 	}
 }
+
+func TestSpecCheckBriefCarriesCitedKeyLines(t *testing.T) {
+	const why10 = "Both slices cite `changelog.correct-entry` and adj 12."
+	const why11 = "Again adj 12, and only here `storage.only-second`."
+	s10 := citedSliceJSON(t, "S10", "Stay inside.", why10)
+	s11 := citedSliceJSON(t, "S11", "Stay inside.", why11)
+	h := newHarness(t, func(o *harnessOpts) {
+		o.project = func(p *registry.Project) { p.Adj = true }
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{
+				{Tool: "git", Args: []string{"-C", P, "rev-parse", "HEAD"}, Stdout: "abc\n"},
+				{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}},
+				{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", P}, Stdout: s10},
+				{Tool: "slicer", Args: []string{"show", "S11", "--json", "--lean", "--root", P}, Stdout: s11},
+				{Tool: "git", Args: []string{"-C", P, "status", "--porcelain"}, Prefix: true},
+				{Tool: "adj", Args: []string{"show", "12", "--json", "--root", P}, Stdout: citedShow12},
+				{Tool: "adj", Args: []string{"check", "changelog.correct-entry", "--json", "--root", P}, Stdout: citedCheck},
+				{Tool: "adj", Args: []string{"check", "storage.only-second", "--json", "--root", P}, Stdout: `{"decided":[{"id":20,"key":"storage.only-second","title":"Second slice key","status":"decided","decision":"LEAK-DECISION","rationale":"LEAK-RATIONALE"}]}`},
+			}
+		}
+	})
+	h.deps.Adj = adjcli.Client{Bin: h.fake.Bin("adj")}
+	h.runner.script = func(Request, int) (Result, error) {
+		return Result{Exit: ExitOK, Session: "sess", Report: specReport}, nil
+	}
+	if _, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t)); err != nil {
+		t.Fatal(err)
+	}
+	reqs := h.runner.requests()
+	if len(reqs) != 1 {
+		t.Fatalf("requests %d", len(reqs))
+	}
+	brief := reqs[0].Brief
+	if !strings.Contains(brief, "```json\n[") || !strings.Contains(brief, why10) || !strings.Contains(brief, why11) {
+		t.Fatal("brief dropped the Slice JSON array")
+	}
+	if strings.Count(brief, "\n## Cited decisions\n") != 1 {
+		t.Fatalf("Cited decisions sections: %d", strings.Count(brief, "\n## Cited decisions\n"))
+	}
+	if strings.Count(brief, "- adj 12 (key changelog.correct-entry, decided): Corrections edit the entry") != 1 {
+		t.Fatal("shared record is not one line")
+	}
+	if strings.Count(brief, "- adj 20 (key storage.only-second, decided): Second slice key") != 1 {
+		t.Fatal("second slice key is not one line")
+	}
+	if !strings.Contains(brief, "these slices cite") {
+		t.Fatal("intro does not name these slices")
+	}
+	for _, leak := range []string{"LEAK-DECISION", "LEAK-RATIONALE", "Decision:", "Rationale:"} {
+		if strings.Contains(brief, leak) {
+			t.Fatalf("brief holds %q", leak)
+		}
+	}
+}

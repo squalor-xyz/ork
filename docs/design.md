@@ -471,7 +471,14 @@ ork (TUI)  ork status --json (CLI)
    role's own text. ork
    checks that every path a proposed Files section names is in the checkout
    (`(new)` marks a file the slice creates) and attaches each failure to the
-   section as a problem. The daemon method `spec.draft` returns, for each
+   section as a problem.
+   *Proposed (S805, adj 822, `roles.spec-view-brief`):* the spec draft brief
+   keeps the Slice JSON and adds a `## Cited decisions` section with the status
+   of every adj key the slice cites, without the decision or the rationale.
+   `ork api spec ID` prints the sections and those key lines again, with no
+   line cap and no daemon. The role does not run slicer show for the slice in
+   the brief, or adj check or adj show for a listed key or record.
+   The daemon method `spec.draft` returns, for each
    section, the current text, the proposal and the command an approval runs, and
    remembers the proposal in memory with the fingerprint of the spec it was made
    against. It writes nothing. `spec.draft-apply` names the sections the owner
@@ -2508,7 +2515,12 @@ The reviewer is not told to run the suite.
     once through the CLI in the project's main checkout, lists each record id
     once in id order as `adj N (key KEY, STATUS): TITLE`, and adds the
     decision and rationale of a decided record only. A failed read adds an
-    incomplete-check notice. The section is advisory and never blocks the run;
+    incomplete-check notice. The section is advisory and never blocks the run.
+    *Proposed (S805, adj 822, `roles.spec-view-brief`):* the spec draft and
+    spec check briefs use a separate `## Cited decisions` section that lists
+    only the status line of each cited key. That section does not include the
+    decision or the rationale. The worktree section above still includes both
+    for a decided record. Carve does not get the new section.
 
   - before the reviewer starts and before every gate round starts, a
     `## Base overlays` section when the branch
@@ -2944,6 +2956,12 @@ The reviewer is not told to run the suite.
   *Proposed (S811):* `ork api outline` and `ork api sym` are read-only. Each
   prints at most 150 lines. Every role brief names both commands. An allowed
   call is one read-log line, `outline PATH`, `sym NAME` or `sym NAME in PATH`.
+
+  *Proposed (S805, adj 822, `roles.spec-view-brief`):* `ork api spec ID` is
+  read-only and does not dial the daemon. It prints one slice's sections and
+  the status of every adj key they cite, with no 150-line cap. The spec draft
+  and spec check briefs name the command and carry those key lines. Carve does
+  not. An allowed call is one read-log line, `spec ID`.
 
   *Proposed (S363):* the claude-local implementer gets a shorter Work variant
   of the shared role prompt. Its resolved tool rules come immediately after the

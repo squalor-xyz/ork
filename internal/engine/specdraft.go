@@ -339,11 +339,24 @@ entries:
 		if err := os.Remove(reportPath); err != nil && !errors.Is(err, os.ErrNotExist) {
 			return nil, fmt.Errorf("old report: %w", err)
 		}
+		sections := draftBriefSections(cfg)
+		if cfg.Project.Adj {
+			w := runrec.Writer{Now: d.Now, Sleep: d.Sleep, Backoff: d.Backoff}
+			check := func(key string) (string, *adjcli.Record, error) {
+				return d.Adj.CheckRecord(ctx, w, root, key)
+			}
+			show := func(id int) (*adjcli.Record, error) {
+				return d.Adj.Show(ctx, root, id)
+			}
+			if s := SpecCitedDecisions(raw, check, show); s != nil {
+				sections = append(sections, *s)
+			}
+		}
 		brief, err := BuildBrief(BriefInput{
 			Allow: implementerPerm.Allow,
 			Role:  RoleSpecDraft, Vendor: entry.Vendor, ReadOnly: true, SliceID: cfg.Item, Worktree: root, TempDir: tempDir, ReportPath: reportPath,
 			SliceJSON: strings.TrimSpace(string(raw)), EnvLines: cfg.Project.EnvironmentLines,
-			Sections: draftBriefSections(cfg),
+			Sections: sections,
 		})
 		if err != nil {
 			return nil, err
