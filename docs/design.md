@@ -2819,7 +2819,9 @@ The reviewer is not told to run the suite.
     the two sections.
     This section is advisory and never blocks or pauses the run; the
     architect gets none. The implementer cannot edit the spec, so it
-    states in its report any hit it cannot fix (S651). A project without
+    states in its report any hit it cannot fix (S651). An Implement step
+    with this proposed-until wording is a pre-start hold (S735), and this
+    advisory section is unchanged. A project without
     adj gives the implementer neither section, and the implementer round
     then makes no branch read for them;
 
@@ -3919,7 +3921,8 @@ ork stats [PROJECT] [--since DATE] [--friction] [--json]
                             slicer's relay-run statistics (S123, proposed);
                             --friction: ork's own count and cost of relay
                             friction from the run records, and drafts of
-                            shared feedback entries (S727, proposed)
+                            shared feedback entries with each draft's adj
+                            state (S764, proposed; S727, proposed)
 ork wave suggest P          slicer's suggested waves, in order, with reasons
 ork wave start P ITEM...    check the specs, then launch (asks unless --yes)
 ork wave define --project P NAME ITEM... [--replace]
@@ -4324,6 +4327,18 @@ keeps that item out of the confirmed start set. A changed Check section in a spe
 per entry and cannot be applied. Its exemptions use the draft's changed
 Files section, or the current slice's Files when unchanged. Answer text and
 Owner decisions paragraphs are outside this check.
+
+*Proposed (S735):* an Implement step that says to keep a change proposed until
+an adj key is decided is a deterministic finding when the project uses adj and
+adj check reports that key decided. The spec check reports it with Ready false,
+no questions and no role, and recomputes it every check. The plan lists it as a
+warning. `run.start` and the affected `wave.start` member refuse before a role
+starts, naming the item and the step and telling the owner to edit the
+Implement step and start again. A changed Implement section in a spec draft
+gets the same text as a problem and cannot be applied. A project without adj,
+and a key that is open, closed, not found, or whose adj check cannot be read,
+does not flag the step.
+
 A start on a project with no check command is refused (adj 191,
 `launch.no-check-command`, *proposed*): `run.start` carries `allow_no_check`
 (`ork run P ID --allow-no-check`; `ork wave start` sets it on every item), and

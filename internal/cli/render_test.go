@@ -1263,9 +1263,10 @@ func TestRenderStatsFrictionFixture(t *testing.T) {
 		t.Errorf("report step header %q, want stats p --friction", header)
 	}
 	requireRender(t, "report step", report, false,
-		"friction: 4 events in 3 runs, 15.5 minutes", "per day", "per run", "drafts (file or drop)",
+		"friction: 4 events in 3 runs, 15.5 minutes", "per day", "per run", "drafts",
+		"state: open", "where: Needs you in ork status",
 		"key: ", "tool feedback: 1. ork | tool: ork | kind: friction")
-	requireRender(t, "report step", report, true, "(exit", "no friction recorded")
+	requireRender(t, "report step", report, true, "(exit", "no friction recorded", "drafts (file or drop)")
 	if header, _, _ := strings.Cut(empty, "\n"); header != "stats p --friction" {
 		t.Errorf("empty step header %q, want stats p --friction", header)
 	}

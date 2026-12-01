@@ -439,7 +439,31 @@ entries:
 	// checked against adj (S720, adj 748, adj 749).
 	draft.OwnerNeeded = checkDraftKeys(ctx, d, cfg.Project, draft.OwnerNeeded)
 	problems := append(CheckDraftFiles(root, draft.Sections), CheckDraftCheck(root, draft.Sections, raw)...)
+	problems = append(problems, implementDraftProblems(ctx, d, cfg.Project, draft.Sections)...)
 	return &SpecDraftResult{Draft: draft, Problems: problems, Fingerprint: fp, Raw: raw}, nil
+}
+
+// implementDraftProblems flags a changed Implement section that says to keep a
+// change proposed until an adj key that adj already reports decided (S735).
+// An unchanged Implement section is the slice's own text and is not checked.
+// A project without adj, and an adj check that cannot be read, add nothing.
+func implementDraftProblems(ctx context.Context, d Deps, project registry.Project, secs []SpecDraftSection) []SpecDraftProblem {
+	if !project.Adj {
+		return nil
+	}
+	w := runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}
+	var out []SpecDraftProblem
+	for _, s := range secs {
+		if s.Name != "Implement" || s.Unchanged {
+			continue
+		}
+		for _, finding := range ProposedUntilDecidedFindings(s.Text, func(key string) (string, int, error) {
+			return d.Adj.Check(ctx, w, project.Path, key)
+		}) {
+			out = append(out, SpecDraftProblem{Section: "Implement", Message: finding})
+		}
+	}
+	return out
 }
 
 // lastDraftKeyTry is the highest suffix checkDraftKeys tries for a free key.

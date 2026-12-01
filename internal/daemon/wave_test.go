@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
@@ -488,6 +489,37 @@ func TestWaveStartRefusesAMemberWithANonCommandCheckEntry(t *testing.T) {
 	}
 	if it := out.Items[1]; it.Error != nil || it.Run == nil || it.Run.Item != "S2" {
 		t.Fatalf("good member: %+v", it)
+	}
+	if runs, err := w.store.List(); err != nil || len(runs) != 1 || runs[0].Snapshot().Item != "S2" {
+		t.Errorf("stored runs: %+v %v", runs, err)
+	}
+}
+
+func TestWaveStartRefusesAMemberThatKeepsADecidedKeyProposed(t *testing.T) {
+	const key = "draft.taken-key"
+	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
+	raw, err := json.Marshal(map[string]any{"id": "S1", "slice": map[string]any{"id": "S1", "sections": []map[string]string{{"heading": "Implement", "body": line}}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := newWaveRigRoutes(t, 4, 0,
+		clitest.Route{Tool: "slicer", Args: []string{"show", "S1"}, Prefix: true, Stdout: string(raw)},
+		clitest.Route{Tool: "adj", Args: []string{"contract", "--json"}, Prefix: true, Stdout: `{"contract":"adj-json v1","version":1,"pinned":null}`},
+		clitest.Route{Tool: "adj", Args: []string{"check", key, "--json"}, Prefix: true, Stdout: fmt.Sprintf(`{"decided":[{"id":748,"key":%q}],"open":[],"closed":[]}`, key)})
+	editProject(t, w.d, func(p *registry.Project) { p.Adj = true })
+	w.d.runs.deps.Adj = adjcli.Client{Bin: w.fake.Bin("adj")}
+	var out WaveResult
+	if err := json.Unmarshal(request(t, w.d, MethodWaveStart, `{"items":[{"project":"p","item":"S1"},{"project":"p","item":"S2"}]}`), &out); err != nil {
+		t.Fatal(err)
+	}
+	if len(out.Items) != 2 {
+		t.Fatalf("items %+v", out.Items)
+	}
+	if it := out.Items[0]; it.Error == nil || it.Error.Code != CodeRefused || !strings.Contains(it.Error.Message, key) || !strings.Contains(it.Error.Message, "748") || !strings.Contains(it.Error.Message, "edit the Implement step") || it.Run != nil {
+		t.Errorf("held member: %+v", it)
+	}
+	if it := out.Items[1]; it.Error != nil || it.Run == nil || it.Run.Item != "S2" {
+		t.Fatalf("other member: %+v", it)
 	}
 	if runs, err := w.store.List(); err != nil || len(runs) != 1 || runs[0].Snapshot().Item != "S2" {
 		t.Errorf("stored runs: %+v %v", runs, err)

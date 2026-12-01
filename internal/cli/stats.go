@@ -156,10 +156,14 @@ func printFriction(o *output, res daemon.FrictionResult) {
 	if len(res.Drafts) == 0 {
 		return
 	}
-	fmt.Fprintln(o.stdout, "\ndrafts (file or drop)")
+	fmt.Fprintln(o.stdout, "\ndrafts")
 	for i, d := range res.Drafts {
 		fmt.Fprintf(o.stdout, "tool feedback: %d. ork | tool: %s | kind: %s | proposal: %s | evidence: %s\n", i+1, d.Tool, d.Kind, d.Proposal, d.Evidence)
 		fmt.Fprintf(o.stdout, "key: %s\n", d.Key)
+		fmt.Fprintf(o.stdout, "state: %s\n", d.State)
+		if d.Where != "" {
+			fmt.Fprintf(o.stdout, "where: %s\n", d.Where)
+		}
 	}
 }
 

@@ -4547,6 +4547,104 @@ func TestRunStartRefusesACheckEntryThatNamesASecondCommand(t *testing.T) {
 	}
 }
 
+func TestRunStartRefusesAnImplementStepThatKeepsADecidedKeyProposed(t *testing.T) {
+	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
+	want := "Implement step says to mark a change proposed until draft.taken-key is decided, but adj check reports it decided (adj 748): " + line
+	rig := proposedUntilRig(t, true)
+	proj, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(proj.Path, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	writeImplementSlice(t, rig, "S1", line, "")
+	plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
+	if !reflect.DeepEqual(plan.Warnings, []string{want}) {
+		t.Fatalf("warnings %q, want %q", plan.Warnings, []string{want})
+	}
+	_, err = rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
+	re := ipc.ErrorOf(err)
+	if err == nil || re.Code != CodeRefused {
+		t.Fatalf("start: %v", err)
+	}
+	for _, text := range []string{"S1", "draft.taken-key", "748", "edit the Implement step", "start again"} {
+		if !strings.Contains(re.Message, text) {
+			t.Errorf("refusal %q lacks %q", re.Message, text)
+		}
+	}
+	if runs, err := rig.store.List(); err != nil || len(runs) != 0 {
+		t.Fatalf("refusal created runs: %+v %v", runs, err)
+	}
+	writeImplementSlice(t, rig, "S2", "", "- `q quit`")
+	_, err = rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S2"}`))
+	re = ipc.ErrorOf(err)
+	if err == nil || re.Code != CodeRefused || !strings.Contains(re.Message, "edit the Check section") || strings.Contains(re.Message, "edit the Implement step") {
+		t.Fatalf("check-only refusal: %v", err)
+	}
+	writeImplementSlice(t, rig, "S1", "1. Do the work.", "")
+	var rec runrec.Record
+	if err := json.Unmarshal(request(t, rig.d, MethodRunStart, `{"project":"p","item":"S1"}`), &rec); err != nil || rec.ID == "" {
+		t.Fatalf("rewritten step start: %+v %v", rec, err)
+	}
+}
+
+func TestRunStartRefusesWhenCheckAndProposedFindingsAreBothPresent(t *testing.T) {
+	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
+	rig := proposedUntilRig(t, true)
+	proj, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(proj.Path, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	writeImplementSlice(t, rig, "S1", line, "- `q quit`")
+	_, err = rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
+	re := ipc.ErrorOf(err)
+	checkSentence := `S1: Check entry "q quit": first word "q" is not a runnable command; edit the Check section, then start again`
+	proposedSentence := "S1: Implement step says to mark a change proposed until draft.taken-key is decided, but adj check reports it decided (adj 748): " + line + "; edit the Implement step, then start again"
+	if err == nil || re.Code != CodeRefused || re.Message != checkSentence+" "+proposedSentence {
+		t.Fatalf("refusal %q", re.Message)
+	}
+	if runs, err := rig.store.List(); err != nil || len(runs) != 0 {
+		t.Fatalf("refusal created runs: %+v %v", runs, err)
+	}
+}
+
+func TestRunStartSkipsProposedUntilWhenTheProjectHasNoAdj(t *testing.T) {
+	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
+	rig := proposedUntilRig(t, false)
+	proj, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(proj.Path, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	writeImplementSlice(t, rig, "S1", line, "")
+	plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
+	if len(plan.Warnings) != 0 {
+		t.Fatalf("warnings %q, want none", plan.Warnings)
+	}
+	var rec runrec.Record
+	if err := json.Unmarshal(request(t, rig.d, MethodRunStart, `{"project":"p","item":"S1"}`), &rec); err != nil || rec.ID == "" {
+		t.Fatalf("start: %+v %v", rec, err)
+	}
+	if n := len(rig.fake.CallsTo("adj")); n != 0 {
+		t.Fatalf("%d adj calls with adj off", n)
+	}
+}
+
 func TestRunPlanCarriesSetupWarnings(t *testing.T) {
 	d, _, p := runDaemon(t, nil)
 	if err := os.MkdirAll(p.Path, 0o755); err != nil {
