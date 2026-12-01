@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 845,
+  "next_id": 846,
   "preamble": "",
   "passes": [
     {
@@ -44028,6 +44028,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-f962e55b",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S845",
+      "title": "Do not list daemon method names or the draft report filename as adj keys in Cited decisions",
+      "short_title": "Do not list daemon method names or the draft report filename as adj keys in Cited decisions",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S808",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-9a39394b",
         "pass": "v1.2",
         "group": "",
         "reason": "",
