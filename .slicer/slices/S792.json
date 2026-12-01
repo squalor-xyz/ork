@@ -1,0 +1,39 @@
+{
+  "id": "S792",
+  "title": "Keep a daemon wait readable on line 2 when a long title shares that line at 80 columns",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261130-234519-5d259156 for S784 (discovered from S784):\n\nKeep a daemon wait readable on line 2 when a long title shares that line at 80 columns\n- With titles moved below, `title + output` shares line 2 (`overview.go:740-744`). The wait text then clips, for example to `landing waits f...`.\n- The same happens to `waiting for daemon rebuild`. The wait is the reason the run is quiet, so it is the part to keep.\n- Note text: \"In runSecondLine, when the line-2 output is a daemon wait (HoldReason or LandBuildReason), cut the title before the wait text.\"\n- Importance: 1\n- Urgency: 1\n- Effort: 2"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

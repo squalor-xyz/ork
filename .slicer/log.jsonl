@@ -8980,6 +8980,10 @@
 {"when": "2026-11-30T22:59:31Z", "item": "S785", "action": "add", "from": "", "to": "open", "note": "Add a render fixture for the rebuild status line"}
 {"when": "2026-11-30T22:59:32Z", "item": "S785", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T22:59:32Z", "item": "S785", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-11-30T23:08:38Z", "item": "S769", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-30T23:10:36Z", "item": "S769", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-11-30T23:30:46Z", "item": "S769", "action": "note", "from": "", "to": "", "note": "The reviewer brief gets a Timed events section built from th", "by": "Jon Robbins"}
+{"when": "2026-11-30T23:30:47Z", "item": "S769", "action": "status", "from": "started", "to": "done", "note": "The reviewer brief gets a Timed events section built from the implementer's Timed event lines (function where each event opens and closes, listed unparsed lines, advisory), with matching implementer and reviewer prompt text, design.md bullet and changelog entry.", "by": "Jon Robbins"}
 {"when": "2026-11-30T23:11:26Z", "item": "S775", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-11-30T23:11:26Z", "item": "S775", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-11-30T23:11:26Z", "item": "S775", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
@@ -8990,6 +8994,9 @@
 {"when": "2026-11-30T23:11:27Z", "item": "S782", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-11-30T23:11:28Z", "item": "S782", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-11-30T23:11:28Z", "item": "S782", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T23:22:44Z", "item": "S782", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-30T23:35:19Z", "item": "S782", "action": "note", "from": "", "to": "", "note": "The git grep residual-risk note in internal/engine/perm.go a", "by": "Jon Robbins"}
+{"when": "2026-11-30T23:35:19Z", "item": "S782", "action": "status", "from": "started", "to": "done", "note": "The git grep residual-risk note in internal/engine/perm.go and docs/design.md now names --textconv (runs the textconv programs set in git config) beside -O, --no-index and -f; no allowlist entry or behaviour changed, go test/vet/gofmt/slicer check pass.", "by": "Jon Robbins"}
 {"when": "2026-11-30T23:12:05Z", "item": "S775", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-11-30T23:30:16Z", "item": "S775", "action": "note", "from": "", "to": "", "note": "The guard note on a marked `Test` line in Base overlays now ", "by": "Jon Robbins"}
 {"when": "2026-11-30T23:30:16Z", "item": "S775", "action": "status", "from": "started", "to": "done", "note": "The guard note on a marked `Test` line in Base overlays now ends \"it guards against over-skipping or asserts that something does not happen, so green with the file reverted is expected.\"; design.md and the changelog entry match, and the full suite, vet, gofmt and slicer check pass.", "by": "Jon Robbins"}
@@ -9008,6 +9015,9 @@
 {"when": "2026-11-30T23:27:32Z", "item": "S784", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-11-30T23:27:32Z", "item": "S784", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-11-30T23:27:32Z", "item": "S784", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-11-30T23:27:39Z", "item": "S785", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-11-30T23:47:08Z", "item": "S785", "action": "note", "from": "", "to": "", "note": "Added the TUI render fixtures rebuild-building and rebuild-d", "by": "Jon Robbins"}
+{"when": "2026-11-30T23:47:09Z", "item": "S785", "action": "status", "from": "started", "to": "done", "note": "Added the TUI render fixtures rebuild-building and rebuild-draining and the CLI render fixture status-rebuild-building for the daemon rebuild status line, with engine table, UI brief, docs and changelog entries; full suite, vet, gofmt, slicer check green.", "by": "Jon Robbins"}
 {"when": "2026-11-30T23:28:27Z", "item": "S786", "action": "add", "from": "", "to": "open", "note": "spec check: do not hold a Check line whose -renders path the render test creates"}
 {"when": "2026-11-30T23:28:27Z", "item": "S786", "action": "note", "from": "", "to": "", "note": "2026-11-30: the spec check held S784 on its Check line go -C", "by": "Jon Robbins"}
 {"when": "2026-11-30T23:28:27Z", "item": "S786", "action": "set", "from": "", "to": "", "note": "effort -→1"}
@@ -9019,3 +9029,15 @@
 {"when": "2026-11-30T23:57:19Z", "item": "S784", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-01T00:21:51Z", "item": "S784", "action": "note", "from": "", "to": "", "note": "A landing that waits for the project's landing slot while th", "by": "Jon Robbins"}
 {"when": "2026-12-01T00:21:51Z", "item": "S784", "action": "status", "from": "started", "to": "done", "note": "A landing that waits for the project's landing slot while the daemon build holds it now shows `landing waits for daemon build` on line 2 of its Running row and as its pane reason; the text appears only while the build holds the slot and is gone when the build ends.", "by": "Jon Robbins"}
+{"when": "2026-12-01T00:13:23Z", "item": "S782", "action": "note", "from": "", "to": "", "note": "The git grep residual-risk note names --textconv in internal", "by": "Jon Robbins"}
+{"when": "2026-11-30T23:49:54Z", "item": "S788", "action": "add", "from": "", "to": "open", "note": "When a landing check fails in a package the slice does not touch, tell the implementer to rerun the failing test before editing, or retry the check once automatically"}
+{"when": "2026-11-30T23:49:54Z", "item": "S788", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-11-30T23:56:38Z", "item": "S786", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T00:06:21Z", "item": "S789", "action": "add", "from": "", "to": "open", "note": "Report a landing-check failure that does not reproduce as flaky, with the rerun count, instead of sending the same failure back as a fix round"}
+{"when": "2026-12-01T00:06:21Z", "item": "S789", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T00:16:40Z", "item": "S790", "action": "add", "from": "", "to": "open", "note": "when the brief has no Timed events section, say whether the diff opens a friction event, so a reviewer need not decide if a memory-only wait counts as a timed event"}
+{"when": "2026-12-01T00:16:40Z", "item": "S790", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T00:20:33Z", "item": "S791", "action": "add", "from": "", "to": "open", "note": "Drop the stale heard cue while a run waits for the daemon build or the rebuild hold"}
+{"when": "2026-12-01T00:20:33Z", "item": "S791", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T00:20:34Z", "item": "S792", "action": "add", "from": "", "to": "open", "note": "Keep a daemon wait readable on line 2 when a long title shares that line at 80 columns"}
+{"when": "2026-12-01T00:20:34Z", "item": "S792", "action": "promote", "from": "", "to": "", "note": ""}

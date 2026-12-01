@@ -1111,9 +1111,10 @@ a target only, or neither), `spec-draft` (`ork spec draft` with a prompt for
 each section and the typed answers echoed after each prompt, with `--answer`
 notices, and without a terminal),
 `spec-draft-apply` (`ork spec draft --apply`: applied, nothing to apply, a
-daemon refusal and the `--json` usage error) and `stats-friction`
+daemon refusal and the `--json` usage error), `stats-friction`
 (`ork stats --friction`: the report with its per-day, per-run and drafts
-tables, and the empty report) (adj 629; S743, adj 763; S768, adj 781). A view of several commands puts a `$ ork ARGS` line, with the
+tables, and the empty report) and `status-rebuild-building` (S785, *proposed*;
+`ork status` while the daemon builds) (adj 629; S743, adj 763; S768, adj 781). A view of several commands puts a `$ ork ARGS` line, with the
 arguments quoted for a shell, above each command's output. The files contain
 plain text as printed, without imposing a terminal width. Without `-renders`
 the render test writes nothing. The command writes straight into `renders/`;
@@ -1155,6 +1156,8 @@ and removed rows) and
 showing ready, no-spec and Check-finding notes) and
 `pane-landing-conflict` (S685, *proposed*; a run pane paused on a landing
 conflict, with the wrapped reason) and
+`rebuild-building` (S785, *proposed*; the status line with the build running) and
+`rebuild-draining` (S785, *proposed*; the status line while the daemon drains) and
 `running-landing-wait` (S784, *proposed*; a Running landing row whose line 2
 says it waits for the daemon's build) are
 not defaults and are written only when named. Add `-render-size WxH[,WxH...]` to write one more `NAME-WxH.txt`

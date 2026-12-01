@@ -1,0 +1,39 @@
+{
+  "id": "S790",
+  "title": "when the brief has no Timed events section, say whether the diff opens a friction event, so a reviewer need not decide if a memory-only wait counts as a timed event",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261130-234519-5d259156, project ork, item S784:\n\nwhen the brief has no Timed events section, say whether the diff opens a friction event, so a reviewer need not decide if a memory-only wait counts as a timed event\n\nEvidence: S784 adds the memory-only landWait counter and no OpenFriction call; prompt step 3 asks for a [fix] when a wait is recorded without the section."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

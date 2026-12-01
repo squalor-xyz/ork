@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 788,
+  "next_id": 793,
   "preamble": "",
   "passes": [
     {
@@ -41163,10 +41163,25 @@
       "id": "S769",
       "title": "When a slice records a timed event, list in the brief the function where each event opens and closes, so the reviewer can check them against the owner decision without tracing call chains",
       "short_title": "When a slice records a timed event, list in the brief the function where each event opens and closes, so the reviewer can check them against the owner decision without tracing call chains",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1c8677d7-170d-4ad2-bf95-e31f9aabdc6b",
+          "kind": "",
+          "text": "**2026-11-30** — The reviewer brief gets a Timed events section built from the implementer's Timed event lines (function where each event opens and closes, listed unparsed lines, advisory), with matching implementer and reviewer prompt text, design.md bullet and changelog entry.",
+          "created_at": "2026-11-30T23:30:46Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -41184,7 +41199,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -41703,10 +41718,39 @@
       "id": "S782",
       "title": "Name --textconv in ImplementerPreset's git grep residual-risk comment",
       "short_title": "Name --textconv in ImplementerPreset's git grep residual-risk comment",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "d12ee053-0df5-4c3c-8db7-a793f4a16dfa",
+          "kind": "",
+          "text": "**2026-11-30** — The git grep residual-risk note in internal/engine/perm.go and docs/design.md now names --textconv (runs the textconv programs set in git config) beside -O, --no-index and -f; no allowlist entry or behaviour changed, go test/vet/gofmt/slicer check pass.",
+          "created_at": "2026-11-30T23:35:19Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "4d631898-fda3-4a2f-8acb-99feaefae9dd",
+          "kind": "",
+          "text": "**2026-12-01** — The git grep residual-risk note names --textconv in internal/engine/perm.go and docs/design.md; the flaky daemon test TestFrictionDraftIsAskedWhenARunRecordsARepeat is fixed in its assertion (race in the test, not the product), and go test/vet/gofmt pass.",
+          "created_at": "2026-12-01T00:13:23Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -41724,7 +41768,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -41802,10 +41846,25 @@
       "id": "S785",
       "title": "Add a render fixture for the rebuild status line",
       "short_title": "Add a render fixture for the rebuild status line",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "26c8916c-28b4-436f-8778-5678f4edbbef",
+          "kind": "",
+          "text": "**2026-11-30** — Added the TUI render fixtures rebuild-building and rebuild-draining and the CLI render fixture status-rebuild-building for the daemon rebuild status line, with engine table, UI brief, docs and changelog entries; full suite, vet, gofmt, slicer check green.",
+          "created_at": "2026-11-30T23:47:08Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -41823,7 +41882,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -41831,7 +41890,7 @@
       "title": "spec check: do not hold a Check line whose -renders path the render test creates",
       "short_title": "spec check: do not hold a Check line whose -renders path the render test creates",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -41888,6 +41947,146 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-49e641d9",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S788",
+      "title": "When a landing check fails in a package the slice does not touch, tell the implementer to rerun the failing test before editing, or retry the check once automatically",
+      "short_title": "When a landing check fails in a package the slice does not touch, tell the implementer to rerun the failing test before editing, or retry the check once automatically",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S782",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-baadfbe1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S789",
+      "title": "Report a landing-check failure that does not reproduce as flaky, with the rerun count, instead of sending the same failure back as a fix round",
+      "short_title": "Report a landing-check failure that does not reproduce as flaky, with the rerun count, instead of sending the same failure back as a fix round",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S782",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-97cd6284",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S790",
+      "title": "when the brief has no Timed events section, say whether the diff opens a friction event, so a reviewer need not decide if a memory-only wait counts as a timed event",
+      "short_title": "when the brief has no Timed events section, say whether the diff opens a friction event, so a reviewer need not decide if a memory-only wait counts as a timed event",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S784",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-b3dbbf65",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S791",
+      "title": "Drop the stale heard cue while a run waits for the daemon build or the rebuild hold",
+      "short_title": "Drop the stale heard cue while a run waits for the daemon build or the rebuild hold",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S784",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261130-234519-5d259156-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S792",
+      "title": "Keep a daemon wait readable on line 2 when a long title shares that line at 80 columns",
+      "short_title": "Keep a daemon wait readable on line 2 when a long title shares that line at 80 columns",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S784",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261130-234519-5d259156-later-2",
         "pass": "v1.2",
         "group": "",
         "reason": "",
