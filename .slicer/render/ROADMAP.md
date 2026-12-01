@@ -42,7 +42,7 @@
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-798 items · — 30 · done 565 · retired 203
+798 items · — 29 · done 566 · retired 203
 
 ## v1.3
 
@@ -494,7 +494,7 @@ v1.2
 | 437 | [S732](slices/S732.md) | Merge repeated later findings within one run | S | - |  |  | done |
 | 438 | [S733](slices/S733.md) | Answer an owner finding from the CLI | S | - |  |  | done |
 | 439 | [S734](slices/S734.md) | Retry a CLI call that gets EOF while the daemon restarts after a rebuild | S | - |  |  | done |
-| 440 | [S735](slices/S735.md) | when a spec step says to mark a doc change proposed until an adj key is decided, and adj check says that key is already decided, flag the step before the run starts |  | - |  | discovered from S720 | — |
+| 440 | [S735](slices/S735.md) | when a spec step says to mark a doc change proposed until an adj key is decided, and adj check says that key is already decided, flag the step before the run starts |  | - |  | discovered from S720 | done |
 | 441 | [S736](slices/S736.md) | adj: let a worktree read adj records decided on main after the branch was cut, so cited records can be checked |  | - |  | duplicate of S684, which landed 2026-11-30 (adj 777) · discovered from S729 | retired |
 | 442 | [S737](slices/S737.md) | The brief maps changed files to CLI fixtures, but no fixture exercises the changed path (a daemon restart), so the renders cannot show the new lines; flag when the mapped fixtures do not cover the diff's new output strings |  | - |  | discovered from S734 | done |
 | 443 | [S738](slices/S738.md) | when a decided adj record is cited next to the word proposed in the diff, flag it before review |  | - |  | discovered from S733 | done |
