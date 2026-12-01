@@ -9236,3 +9236,14 @@
 {"when": "2026-12-01T07:02:02Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-01T07:02:02Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-01T07:02:02Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T07:07:21Z", "item": "S819", "action": "add", "from": "", "to": "open", "note": "when a spec check runs under plan mode, take the report as the final message and do not require a plan file"}
+{"when": "2026-12-01T07:07:22Z", "item": "S819", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T07:07:30Z", "item": "S820", "action": "add", "from": "", "to": "open", "note": "Drop the doubled `git push:` prefix on a push error."}
+{"when": "2026-12-01T07:07:30Z", "item": "S820", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T07:07:31Z", "item": "S820", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-01T07:07:31Z", "item": "S821", "action": "add", "from": "", "to": "open", "note": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so a revert check does not need an approval prompt"}
+{"when": "2026-12-01T07:07:31Z", "item": "S821", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T07:07:32Z", "item": "S821", "action": "note", "from": "", "to": "", "note": "possible duplicate of S815, S817, S801", "by": "Jon Robbins"}
+{"when": "2026-12-01T07:07:32Z", "item": "S822", "action": "add", "from": "", "to": "open", "note": "Separate the wake blocks from the wait block in `ork wait --wake` text."}
+{"when": "2026-12-01T07:07:32Z", "item": "S822", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T07:07:33Z", "item": "S822", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
