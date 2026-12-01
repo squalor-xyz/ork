@@ -42498,7 +42498,7 @@
       "title": "One ork command for a relay wake (push, tracking commit, short status, wait), so the outer session needs no .scratch/wake.sh and tick.sh; evidence: outer session 1663 turns, 407.9M cache read at 245k per turn, 166 ork wait calls, 2026-11-25 to 12-01",
       "short_title": "Relay wake in one command",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,

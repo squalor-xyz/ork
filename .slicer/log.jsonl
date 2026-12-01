@@ -9192,3 +9192,4 @@
 {"when": "2026-12-01T04:34:34Z", "item": "S802", "action": "retire", "from": "open", "to": "retired", "note": "Jon, 2026-12-01: skip measuring and do the optimizations directly; the usage-by-day script stays in .scratch"}
 {"when": "2026-12-01T04:34:40Z", "item": "S812", "action": "set", "from": "", "to": "", "note": "parent S811→-"}
 {"when": "2026-12-01T04:34:40Z", "item": "S813", "action": "set", "from": "", "to": "", "note": "parent S811→-"}
+{"when": "2026-12-01T04:35:12Z", "item": "S803", "action": "promote", "from": "", "to": "", "note": ""}

@@ -562,7 +562,7 @@ v1.2
 | 505 | [S800](slices/S800.md) | Update the human check that still names the old `drafts (file or drop)` heading. |  | 1 |  | discovered from S764 | — |
 | 506 | [S801](slices/S801.md) | Allow the brief's go test -overlay -run commands in a Grok plan-mode review without an approval prompt |  | - |  | discovered from S735 | — |
 | 507 | [S802](slices/S802.md) | Session cost outside runs | S | 1 |  | Jon, 2026-12-01: skip measuring and do the optimizations directly; the usage-by-day script stays in .scratch | retired |
-| 508 | S803 | Relay wake in one command | S | 2 |  | discovered from S802 | — |
+| 508 | [S803](slices/S803.md) | Relay wake in one command | S | 2 |  | discovered from S802 | — |
 | 509 | S804 | ork api files in the implementer brief | S | 2 |  | discovered from S802 | — |
 | 510 | S805 | ork api spec in the spec draft brief | S | 2 |  | discovered from S802 | — |
 | 511 | S806 | Stray-tracking stops after S717 | S | 1 |  | discovered from S802 | — |
