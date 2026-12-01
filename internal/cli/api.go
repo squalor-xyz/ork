@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
+	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/codemap"
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
@@ -18,16 +19,16 @@ import (
 )
 
 // api is `ork api outline`, `ork api sym` (S811), `ork api spec` (S805,
-// adj 822) and `ork api files` (S804, *proposed*). All four are read-only and
-// none dials the daemon. Outline, sym and files print at most 150 lines. Spec
-// prints the whole slice.
+// adj 822), `ork api files` (S804, *proposed*) and `ork api changed` (S812,
+// *proposed*). All five are read-only and none dials the daemon. Outline, sym,
+// files and changed print at most 150 lines. Spec prints the whole slice.
 func (a *App) api(ctx context.Context, o *output, args []string) int {
 	if len(args) == 0 || strings.HasPrefix(args[0], "-") {
 		return apiUsage(o, "api needs a subcommand")
 	}
 	sub, rest := args[0], args[1:]
 	switch sub {
-	case "outline", "sym", "spec", "files":
+	case "outline", "sym", "spec", "files", "changed":
 	default:
 		return apiUsage(o, fmt.Sprintf("unknown api subcommand %q", sub))
 	}
@@ -56,12 +57,18 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	if sub == "spec" && len(pos) != 1 {
 		return apiUsage(o, "api spec takes one ID")
 	}
+	if sub == "changed" && len(pos) != 0 {
+		return apiUsage(o, "api changed takes no arguments")
+	}
 	root, err := a.getwd()
 	if err != nil {
 		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
 	}
 	if sub == "spec" {
 		return a.apiSpec(ctx, o, root, pos[0])
+	}
+	if sub == "changed" {
+		return a.apiChanged(ctx, o, root)
 	}
 	var doc any
 	var text string
@@ -135,6 +142,89 @@ func (a *App) apiSpec(ctx context.Context, o *output, root, id string) int {
 	}
 	fmt.Fprint(o.stdout, text)
 	return ExitOK
+}
+
+// apiChanged is `ork api changed`. It reads the working tree with git and does
+// not dial the daemon (S812, adj 838, *proposed*).
+func (a *App) apiChanged(ctx context.Context, o *output, root string) int {
+	git := a.Tools.Git
+	if git == "" {
+		git = "git"
+	}
+	run := func(label string, args ...string) (string, int) {
+		res, err := clirun.Run(ctx, clirun.Call{Bin: git, Args: args, Dir: root, Timeout: versionTimeout})
+		if err != nil {
+			fmt.Fprintf(o.stdout, "git %s: %s\n", label, err)
+			return "", ExitFailure
+		}
+		return string(res.Stdout), ExitOK
+	}
+	wt, code := run("worktree list", "worktree", "list", "--porcelain")
+	if code != ExitOK {
+		return ExitFailure
+	}
+	base, ok := mainCheckoutBranch(wt)
+	if !ok {
+		fmt.Fprint(o.stdout, "the main checkout is not on a branch\n")
+		return ExitFailure
+	}
+	mb, code := run("merge-base", "merge-base", base, "HEAD")
+	if code != ExitOK {
+		return ExitFailure
+	}
+	sha := strings.TrimSpace(mb)
+	diff, code := run("diff", "diff", "-U0", "--no-renames", "--no-relative", sha)
+	if code != ExitOK {
+		return ExitFailure
+	}
+	ls, code := run("ls-files", "ls-files", "--others", "--exclude-standard", "-z", "--full-name")
+	if code != ExitOK {
+		return ExitFailure
+	}
+	doc, text, code := codemap.Changed(ctx, codemap.ChangedInput{
+		Root: root, Git: git, Timeout: versionTimeout,
+		Base: base, MergeBase: sha, Diff: diff, Untracked: splitNUL(ls),
+	})
+	if o.json && code == ExitOK {
+		return o.printJSON(doc)
+	}
+	fmt.Fprint(o.stdout, text)
+	return code
+}
+
+// mainCheckoutBranch is the branch of the first `git worktree list --porcelain`
+// record, which is the main checkout. detached, and any record with no
+// refs/heads line, is not a branch.
+func mainCheckoutBranch(porcelain string) (string, bool) {
+	rec := porcelain
+	if i := strings.Index(porcelain, "\n\n"); i >= 0 {
+		rec = porcelain[:i]
+	}
+	for _, line := range strings.Split(rec, "\n") {
+		rest, ok := strings.CutPrefix(line, "branch ")
+		if !ok {
+			continue
+		}
+		name, ok := strings.CutPrefix(rest, "refs/heads/")
+		if !ok || name == "" {
+			return "", false
+		}
+		return name, true
+	}
+	return "", false
+}
+
+func splitNUL(s string) []string {
+	if s == "" {
+		return nil
+	}
+	var out []string
+	for _, p := range strings.Split(s, "\x00") {
+		if p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 // apiUsage reports an argument error. With --json it is the same error object

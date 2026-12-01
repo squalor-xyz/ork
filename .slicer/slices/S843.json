@@ -1,0 +1,39 @@
+{
+  "id": "S843",
+  "title": "give the settings pane a TUI render fixture so a slice that adds a settings row can render it without copying the goldens by hand",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261201-145517-667aba7a, project ork, item S809:\n\ngive the settings pane a TUI render fixture so a slice that adds a settings row can render it without copying the goldens by hand\n\nEvidence: internal/tui/render_views_test.go:50-118 has no settings fixture; S809 changes the settings pane and its 12 goldens"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 842,
+  "next_id": 845,
   "preamble": "",
   "passes": [
     {
@@ -42976,12 +42976,27 @@
       "id": "S812",
       "title": "ork api changed: the branch's changed files with the changed functions and tests by name and line range (outline joined with the diff hunks), for reviewer, gate and architect; evidence: their prompts send them to git diff and git show (internal/roles/prompts/reviewer.md:15), and reviewer plus gate hold 14.9% of role tokens (ork status --json, 2026-12-01)",
       "short_title": "ork api changed",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S811"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "6ff4e529-bb7e-4d3b-8274-4856d866f0c3",
+          "kind": "",
+          "text": "**2026-12-01** — An interior line deletion keeps the function at its new range without deleted, a removed one-line function stays deleted, and the ork api changed help description starts at the same column as the other commands.",
+          "created_at": "2026-12-01T16:17:56Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -42999,7 +43014,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -43914,6 +43929,105 @@
         "parent": "",
         "cites": [],
         "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S842",
+      "title": "check that every usage entry in usageTemplate starts its description at the same column as its wrapped lines",
+      "short_title": "check that every usage entry in usageTemplate starts its description at the same column as its wrapped lines",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S812",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-dba75b3c",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S843",
+      "title": "give the settings pane a TUI render fixture so a slice that adds a settings row can render it without copying the goldens by hand",
+      "short_title": "give the settings pane a TUI render fixture so a slice that adds a settings row can render it without copying the goldens by hand",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S809",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-5abd0558",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S844",
+      "title": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so a revert check can run",
+      "short_title": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so a revert check can run",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "bfe0b4ba-9436-461a-b745-1fe2374429a3",
+          "kind": "",
+          "text": "**2026-12-01** — possible duplicate of S815, S817, S821, S824, S827, S828, S833",
+          "created_at": "2026-12-01T15:52:29Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S809",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-f962e55b",
         "pass": "v1.2",
         "group": "",
         "reason": "",

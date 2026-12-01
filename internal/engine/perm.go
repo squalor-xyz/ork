@@ -42,7 +42,9 @@ type Permission struct {
 // positional arguments. None of those write a file, name a root or run a
 // program (S811, adj 816). `files` runs one `slicer show ID --json --lean
 // --root` on the working directory and reads only regular files inside it.
-// It adds no flag and no allowlist entry (adj 816).
+// It adds no flag and no allowlist entry (adj 816). `changed` runs read-only
+// git in the working directory (worktree list, merge-base, diff, ls-files and
+// show), adds no flag, and leaves the allowlist entry as it is (adj 838).
 func LocalReadOnlyAllowlist(worktree string) []string {
 	return PinGitC([]string{
 		"Read", "Grep", "Glob",
@@ -177,7 +179,10 @@ func PresetNames() []string { return []string{"go", "python"} }
 // positional arguments. None of those write a file, name a root or run a
 // program (S811, adj 816). `files` runs one `slicer show ID --json --lean
 // --root` on the working directory and reads only regular files inside it.
-// It adds no flag and no allowlist entry (adj 816). Each call returns its own slice.
+// It adds no flag and no allowlist entry (adj 816). `changed` runs read-only
+// git in the working directory (worktree list, merge-base, diff, ls-files and
+// show), adds no flag, and leaves the allowlist entry as it is (adj 838).
+// Each call returns its own slice.
 func ImplementerPreset(name, checkCommand string) ([]string, error) {
 	head := []string{
 		"Read", "Grep", "Glob", "Edit", "Write",

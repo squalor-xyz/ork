@@ -968,7 +968,9 @@ or Grep (`pattern in path`), appended in call order. *Proposed (S811):* an
 allowed `ork api outline` is `outline PATH`, and an allowed `ork api sym` is
 `sym NAME` or `sym NAME in PATH`. *Proposed (S804):* an allowed `ork api files`
 is `files ID`. *Proposed (S805, adj 822):* an allowed
-`ork api spec` read-log line is `spec ID`. A fresh session's brief
+`ork api spec` read-log line is `spec ID`. *Proposed (S812, adj 838,
+roles.changed-base):* an allowed `ork api changed` read-log line is
+`changed`. A fresh session's brief
 holds it merged (a repeated line shows once, newest last, at most 80 lines)
 under `## Already read`. A new attempt of the round removes it. A cloud role
 has none.

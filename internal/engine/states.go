@@ -796,7 +796,7 @@ func (e *Engine) review(ctx context.Context) error {
 	pend := e.takePending()
 	rec := e.run.Snapshot()
 	rounds := []round{{role: RoleReviewer, n: rec.Round, state: runrec.StateReview, task: rec.Item + " reviewer",
-		sections: []BriefSection{{Title: "Review", Body: "Review the slice's diff in the worktree. Use `git status` and `git diff`; you may not change the tree. The implementer's report is under Earlier reports."}}}}
+		sections: []BriefSection{{Title: "Review", Body: "Review the slice's diff in the worktree. Run `ork api changed` before `git diff` or `git show`. It prints the branch's changed files and the changed functions and tests by name and line range. You may not change the tree. The implementer's report is under Earlier reports."}}}}
 	if section := deferredSection(rec.Checks, false); section != nil {
 		rounds[0].sections = append(rounds[0].sections, *section)
 	}

@@ -240,6 +240,9 @@ func BuildBrief(in BriefInput) (string, error) {
 	if in.Role == RoleSpecDraft || (in.Role == RoleSpecCheck && !in.Carve) {
 		helpers += " Run `ork api spec ID` to print that slice's sections and the status of every adj key they cite again. Unlike outline and sym, it has no 150-line cap, and it does not need the daemon."
 	}
+	if in.Role == RoleReviewer || in.Role == RoleGate || in.Role == RoleArchitect {
+		helpers += " Run `ork api changed` before `git diff` or `git show`. It prints the branch's changed files and the changed functions and tests by name and line range. It prints at most 150 lines and needs no daemon."
+	}
 	b.WriteString("## Helpers\n\n" + helpers + "\n\n")
 	// The implementer, lead, part and finish briefs carry the resolved Files
 	// list (S804). A parse error still inserts the text. Other roles, including
