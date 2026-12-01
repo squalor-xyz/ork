@@ -36,14 +36,17 @@ func (e *Engine) land(ctx context.Context) error {
 	// One landing per project at a time: the next waits, then reads the base
 	// branch the first one moved.
 	// A wait is memory-only and counted only while it lasts (S784).
-	release, waited, err := e.d.landings().AcquireWait(ctx, e.proj.Path, func() { e.landWait.add(1) })
+	// releaseSlot is what the defer calls, so a settle wait can drop the slot
+	// and a later acquire can put the new release in its place (S806).
+	onLandWait := func() { e.landWait.add(1) }
+	releaseSlot, waited, err := e.d.landings().AcquireWait(ctx, e.proj.Path, onLandWait)
 	if waited {
 		e.landWait.add(-1)
 	}
 	if err != nil {
 		return err
 	}
-	defer release()
+	defer func() { releaseSlot() }()
 	rec := e.run.Snapshot()
 	P, W, B := e.proj.Path, rec.Worktree, rec.Branch
 	pauseWith := func(reason string) error {
@@ -75,12 +78,13 @@ func (e *Engine) land(ctx context.Context) error {
 		return pauseWith("the main checkout is on the slice branch " + B)
 	}
 	// check reads the main checkout (S254). When only another item's tracking
-	// files block the landing, it releases the main lock, waits and reads again,
-	// up to otherItemSettleReads times, so a file that was just committed or
-	// discarded no longer stops the landing (S717, adj 746, adj 747). It
-	// commits none of them (adj 483). The landing slot stays held; only the
-	// file lock is released. A context error from the wait is returned and does
-	// not pause.
+	// files block the landing, it releases the main lock and the landing slot,
+	// waits and reads again, up to otherItemSettleReads times, so a file that
+	// was just committed or discarded no longer stops the landing (S717, adj
+	// 746, adj 747; S806). It commits none of them (adj 483). After the wait
+	// it takes the slot back, then the file lock, before it reads again. A
+	// context error from the wait or the re-acquire is returned and does not
+	// pause.
 	check := func(commit bool) (committed bool, reason string, err error) {
 		for waits := 0; ; waits++ {
 			committed, reason, stray := e.checkMainState(ctx, P, base, B, rec.Item, commit)
@@ -89,9 +93,19 @@ func (e *Engine) land(ctx context.Context) error {
 			}
 			releaseMain()
 			releaseMain = func() {}
+			releaseSlot()
+			releaseSlot = func() {}
 			if err := e.sleep(ctx, otherItemSettleDelay); err != nil {
 				return false, "", err
 			}
+			againSlot, waited, err := e.d.landings().AcquireWait(ctx, e.proj.Path, onLandWait)
+			if waited {
+				e.landWait.add(-1)
+			}
+			if err != nil {
+				return false, "", err
+			}
+			releaseSlot = againSlot
 			again, err := e.lockMain(ctx)
 			if err != nil {
 				if ctx.Err() != nil {

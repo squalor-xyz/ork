@@ -9278,6 +9278,10 @@
 {"when": "2026-12-01T09:44:38Z", "item": "S806", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-01T09:44:38Z", "item": "S806", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-01T09:44:38Z", "item": "S806", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T10:02:52Z", "item": "S806", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-01T10:16:58Z", "item": "S806", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-01T10:45:05Z", "item": "S806", "action": "note", "from": "", "to": "", "note": "A landing that waits on another item's uncommitted tracking ", "by": "Jon Robbins"}
+{"when": "2026-12-01T10:45:05Z", "item": "S806", "action": "status", "from": "started", "to": "done", "note": "A landing that waits on another item's uncommitted tracking file releases the project landing slot for that wait, takes the slot back before the next read, reaches committed with no tracking commit when the file is clean, and still pauses after three waits when the file stays dirty.", "by": "Jon Robbins"}
 {"when": "2026-12-01T10:00:05Z", "item": "S810", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-01T10:00:05Z", "item": "S810", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-01T10:00:06Z", "item": "S810", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
@@ -9290,3 +9294,20 @@
 {"when": "2026-12-01T10:48:21Z", "item": "S810", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-01T11:00:32Z", "item": "S810", "action": "note", "from": "", "to": "", "note": "The ork run paragraph in docs/design.md now states the gate ", "by": "Jon Robbins"}
 {"when": "2026-12-01T11:00:33Z", "item": "S810", "action": "status", "from": "started", "to": "done", "note": "The ork run paragraph in docs/design.md now states the gate chain is the matrix Gate rows that have an adapter, the reviewer chain when no Gate row has an adapter, and the reviewer chain when the launch overrides the reviewer.", "by": "Jon Robbins"}
+{"when": "2026-12-01T10:07:11Z", "item": "S810", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-01T10:35:22Z", "item": "S826", "action": "add", "from": "", "to": "open", "note": "ork api sym should accept --root or the brief should say the flag is outline-only"}
+{"when": "2026-12-01T10:35:22Z", "item": "S826", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T10:37:22Z", "item": "S827", "action": "add", "from": "", "to": "open", "note": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so the revert check can run."}
+{"when": "2026-12-01T10:37:22Z", "item": "S827", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T10:37:22Z", "item": "S827", "action": "note", "from": "", "to": "", "note": "possible duplicate of S815, S817, S821, S824, S801", "by": "Jon Robbins"}
+{"when": "2026-12-01T10:46:28Z", "item": "S828", "action": "add", "from": "", "to": "open", "note": "In a Grok plan-mode review, allow the brief's slicer relay-roles recommend and go test -overlay -run lines as foreground commands so the reviewer can confirm matrix row order and a revert."}
+{"when": "2026-12-01T10:46:29Z", "item": "S828", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T10:46:29Z", "item": "S828", "action": "note", "from": "", "to": "", "note": "possible duplicate of S827", "by": "Jon Robbins"}
+{"when": "2026-12-01T10:51:44Z", "item": "S829", "action": "add", "from": "", "to": "open", "note": "Reword the lineup editor's `Run only; gate follows reviewer.` line now that an unedited plan runs the matrix Gate chain"}
+{"when": "2026-12-01T10:51:44Z", "item": "S829", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T10:51:45Z", "item": "S829", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-01T10:51:45Z", "item": "S830", "action": "add", "from": "", "to": "open", "note": "Update how-it-works.md and state.md, which still say the gate uses the reviewer's lineup"}
+{"when": "2026-12-01T10:51:46Z", "item": "S830", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T10:51:46Z", "item": "S830", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-01T10:51:54Z", "item": "S805", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T10:51:54Z", "item": "S804", "action": "promote", "from": "", "to": "", "note": ""}

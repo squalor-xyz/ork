@@ -1,0 +1,39 @@
+{
+  "id": "S805",
+  "title": "Spec draft: cut the turns and context of one draft: ork api spec ID prints the slice's sections with the status of every adj key they cite, and ork puts it in the spec draft and spec check briefs in place of the adj check and slicer show lookups (internal/roles/prompts/spec-draft.md:40-42, spec-check.md:39); evidence: 247 drafts, 3332 turns (13.5 per draft), 211.0M cache read at 63k per turn, 2026-11-25 to 12-01",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

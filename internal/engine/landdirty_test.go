@@ -678,6 +678,148 @@ func TestLandSettleWaitReleasesTheMainLock(t *testing.T) {
 	}
 }
 
+func TestLandSettleWaitReleasesTheLandingSlot(t *testing.T) {
+	env, _ := otherItemEnv(t)
+	try := func() error {
+		ctx, cancel := context.WithTimeout(context.Background(), 300*time.Millisecond)
+		defer cancel()
+		release, err := env.deps.Landings.Acquire(ctx, env.P)
+		if err == nil {
+			release()
+		}
+		return err
+	}
+	var duringWait error
+	delays := wrapSleep(env, func(int) error {
+		duringWait = try()
+		gitRun(t, env.P, "checkout", "--", otherItemPath)
+		return nil
+	})
+	env.approve()
+	requireState(t, env.e, runrec.StateCommitted)
+	requireDelays(t, delays, 1)
+	if duringWait != nil {
+		t.Errorf("the landing slot was held during the wait: %v", duringWait)
+	}
+	if subjects := gitRun(t, env.P, "log", "--format=%s", "main"); strings.Contains(subjects, "Tracking edits on main before landing") {
+		t.Errorf("tracking commit present: %q", subjects)
+	}
+}
+
+// The landing gives the slot up for the settle wait, then waits to take it
+// back. While that second wait is blocked it counts the wait, and once it
+// holds the slot the count is gone (S806).
+func TestLandSettleReacquireReportsTheWait(t *testing.T) {
+	env, _ := otherItemEnv(t)
+	hold, cancelHold := context.WithTimeout(context.Background(), 300*time.Millisecond)
+	defer cancelHold()
+	var slotRelease func()
+	took := make(chan struct{})
+	delays := wrapSleep(env, func(int) error {
+		var err error
+		slotRelease, err = env.deps.Landings.Acquire(hold, env.P)
+		if err != nil {
+			return err
+		}
+		close(took)
+		return nil
+	})
+	errc := make(chan error, 1)
+	go func() { errc <- env.e.Approve(context.Background()) }()
+	select {
+	case <-took:
+	case err := <-errc:
+		t.Fatalf("landing ended before the slot was free: %v", err)
+	case <-time.After(5 * time.Second):
+		t.Fatal("the landing never released the slot during the wait")
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for !env.e.WaitsForLanding() {
+		if time.Now().After(deadline) {
+			t.Fatal("the landing did not report the wait for the slot")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	gitRun(t, env.P, "checkout", "--", otherItemPath)
+	slotRelease()
+	select {
+	case err := <-errc:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(30 * time.Second):
+		t.Fatal("the landing did not finish")
+	}
+	requireState(t, env.e, runrec.StateCommitted)
+	requireDelays(t, delays, 1)
+	if env.e.WaitsForLanding() {
+		t.Error("the landing still reports a slot wait after it holds the slot")
+	}
+}
+
+// A canceled re-acquire returns the context error and does not pause, and the
+// wait count is cleared on that path too (S806).
+func TestLandSettleReacquireCancelReturnsWithoutPause(t *testing.T) {
+	env, tip := otherItemEnv(t)
+	hold, cancelHold := context.WithTimeout(context.Background(), 300*time.Millisecond)
+	defer cancelHold()
+	var slotRelease func()
+	took := make(chan struct{})
+	delays := wrapSleep(env, func(int) error {
+		var err error
+		slotRelease, err = env.deps.Landings.Acquire(hold, env.P)
+		if err != nil {
+			return err
+		}
+		close(took)
+		return nil
+	})
+	defer func() {
+		if slotRelease != nil {
+			slotRelease()
+		}
+	}()
+	landCtx, cancelLand := context.WithCancel(context.Background())
+	defer cancelLand()
+	errc := make(chan error, 1)
+	go func() { errc <- env.e.Approve(landCtx) }()
+	select {
+	case <-took:
+	case err := <-errc:
+		t.Fatalf("landing ended before the slot was free: %v", err)
+	case <-time.After(5 * time.Second):
+		t.Fatal("the landing never released the slot during the wait")
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for !env.e.WaitsForLanding() {
+		if time.Now().After(deadline) {
+			t.Fatal("the landing did not report the wait for the slot")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	cancelLand()
+	var err error
+	select {
+	case err = <-errc:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the landing did not return after cancel")
+	}
+	if !errors.Is(err, context.Canceled) {
+		t.Errorf("Approve returned %v, want context.Canceled", err)
+	}
+	if rec := env.e.Snapshot(); rec.State == runrec.StatePaused || rec.Pending != nil {
+		t.Errorf("the run paused: state %q, pending %+v", rec.State, rec.Pending)
+	}
+	if env.e.WaitsForLanding() {
+		t.Error("the landing still reports a slot wait after the canceled re-acquire")
+	}
+	requireDelays(t, delays, 1)
+	requireNothingLanded(t, env, tip)
+	if subjects := gitRun(t, env.P, "log", "--format=%s", "main"); strings.Contains(subjects, "Tracking edits on main before landing") {
+		t.Errorf("tracking commit present: %q", subjects)
+	}
+}
+
 func TestLandSettleWaitGivesUpOnCancel(t *testing.T) {
 	env, tip := otherItemEnv(t)
 	delays := wrapSleep(env, func(int) error { return context.Canceled })

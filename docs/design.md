@@ -1339,8 +1339,10 @@ slice.
     main lock `ork-main.lock`, waits 5 seconds and reads the main checkout
     again, up to 3 times (each of the two checks has its own budget), and
     pauses only if another item's files are still dirty. ork still commits
-    none of them (adj 483). The landing keeps its in-process slot during the
-    waits, so no other landing starts. A canceled wait ends the landing
+    none of them (adj 483). *Proposed (S806):* for those waits it releases
+    its in-process slot as well as `ork-main.lock`, so the other item's
+    landing can commit its own tracking files, and this landing takes the
+    slot back before it reads again. A canceled wait ends the landing
     without a pause. A dirty file that is not a tracking file pauses at once.
   - If every overlapping path is the item's own or a shared tracking file,
     ork commits them on the

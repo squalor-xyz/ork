@@ -1,0 +1,39 @@
+{
+  "id": "S804",
+  "title": "Cut implementer round tokens: ork api files ID resolves the slice's Files anchors (each path, its line count, the symbol each cited range sits in now) and ork puts the result in the implementer, lead and part briefs, so the model's re-anchor step (internal/roles/prompts/implementer.md:44-45) needs no lookups; evidence: cloud implementer rounds hold 79.5% of 705M role tokens, 263 rounds at 2.13M (ork status --json, 2026-12-01)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

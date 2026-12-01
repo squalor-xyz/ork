@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 826,
+  "next_id": 831,
   "preamble": "",
   "passes": [
     {
@@ -42601,7 +42601,7 @@
       "title": "Cut implementer round tokens: ork api files ID resolves the slice's Files anchors (each path, its line count, the symbol each cited range sits in now) and ork puts the result in the implementer, lead and part briefs, so the model's re-anchor step (internal/roles/prompts/implementer.md:44-45) needs no lookups; evidence: cloud implementer rounds hold 79.5% of 705M role tokens, 263 rounds at 2.13M (ork status --json, 2026-12-01)",
       "short_title": "ork api files in the implementer brief",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S811"
       ],
@@ -42631,7 +42631,7 @@
       "title": "Spec draft: cut the turns and context of one draft: ork api spec ID prints the slice's sections with the status of every adj key they cite, and ork puts it in the spec draft and spec check briefs in place of the adj check and slicer show lookups (internal/roles/prompts/spec-draft.md:40-42, spec-check.md:39); evidence: 247 drafts, 3332 turns (13.5 per draft), 211.0M cache read at 63k per turn, 2026-11-25 to 12-01",
       "short_title": "ork api spec in the spec draft brief",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S811"
       ],
@@ -42660,10 +42660,25 @@
       "id": "S806",
       "title": "Stray-tracking landing stops after S717: find the case it misses; evidence: 6 events, 163.6 minutes on 2026-11-30 in runs started 14:28 to 16:30 UTC, after S717 landed (ork stats --friction)",
       "short_title": "Stray-tracking stops after S717",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1c84189a-db72-452b-8ed6-d37ce7105a88",
+          "kind": "",
+          "text": "**2026-12-01** — A landing that waits on another item's uncommitted tracking file releases the project landing slot for that wait, takes the slot back before the next read, reaches committed with no tracking commit when the file is clean, and still pauses after three waits when the file stays dirty.",
+          "created_at": "2026-12-01T10:45:05Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -42681,7 +42696,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -43322,6 +43337,176 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S826",
+      "title": "ork api sym should accept --root or the brief should say the flag is outline-only",
+      "short_title": "ork api sym should accept --root or the brief should say the flag is outline-only",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S810",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-45f51780",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S827",
+      "title": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so the revert check can run.",
+      "short_title": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so the revert check can run.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "5e682beb-7777-421d-bedd-621962544b05",
+          "kind": "",
+          "text": "**2026-12-01** — possible duplicate of S815, S817, S821, S824, S801",
+          "created_at": "2026-12-01T10:37:22Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S806",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-0a6568d3",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S828",
+      "title": "In a Grok plan-mode review, allow the brief's slicer relay-roles recommend and go test -overlay -run lines as foreground commands so the reviewer can confirm matrix row order and a revert.",
+      "short_title": "In a Grok plan-mode review, allow the brief's slicer relay-roles recommend and go test -overlay -run lines as foreground commands so the reviewer can confirm matrix row order and a revert.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "aae20cef-8539-47b0-ad62-1f1c143e706a",
+          "kind": "",
+          "text": "**2026-12-01** — possible duplicate of S827",
+          "created_at": "2026-12-01T10:46:29Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S810",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-bb80d853",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S829",
+      "title": "Reword the lineup editor's `Run only; gate follows reviewer.` line now that an unedited plan runs the matrix Gate chain",
+      "short_title": "Reword the lineup editor's `Run only; gate follows reviewer.` line now that an unedited plan runs the matrix Gate chain",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S810",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261201-100712-a4a0da9f-later-1",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S830",
+      "title": "Update how-it-works.md and state.md, which still say the gate uses the reviewer's lineup",
+      "short_title": "Update how-it-works.md and state.md, which still say the gate uses the reviewer's lineup",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S810",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261201-100712-a4a0da9f-later-2",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
         "attempts": 0
       }
     }

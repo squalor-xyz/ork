@@ -1,0 +1,39 @@
+{
+  "id": "S829",
+  "title": "Reword the lineup editor's `Run only; gate follows reviewer.` line now that an unedited plan runs the matrix Gate chain",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261201-100712-a4a0da9f for S810 (discovered from S810):\n\nReword the lineup editor's `Run only; gate follows reviewer.` line now that an unedited plan runs the matrix Gate chain\nThe line is at `internal/tui/lineup.go:297` and in the doc sample at `docs/dashboard.md:1979`. After this slice the gate follows the reviewer only when the reviewer is overridden or no Gate row has an adapter (`docs/dashboard.md:1937`). The owner reads the editor line as \"the gate always runs the reviewer's rows,\" which an unedited plan no longer does. The slice's Implement step 8 keeps the line on purpose, so this is not a fix here.\nPossible text: `Run only; a reviewer edit also sets the gate.`, or similar.\n`docs/how-it-works.md` also still says the gate uses the reviewer's lineup (the implementer's report says so; I did not open the file). A follow-up slice could cover both.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

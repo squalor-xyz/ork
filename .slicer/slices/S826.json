@@ -1,0 +1,39 @@
+{
+  "id": "S826",
+  "title": "ork api sym should accept --root or the brief should say the flag is outline-only",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261201-100712-a4a0da9f, project ork, item S810:\n\nork api sym should accept --root or the brief should say the flag is outline-only\n\nEvidence: ork api sym NAME --root failed with flag not defined; ork api sym NAME and ork api outline PATH --match work"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
