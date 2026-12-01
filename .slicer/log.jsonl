@@ -9079,3 +9079,10 @@
 {"when": "2026-12-01T02:02:56Z", "item": "S764", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-01T02:02:56Z", "item": "S764", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-01T02:02:56Z", "item": "S764", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T02:05:58Z", "item": "S795", "action": "add", "from": "", "to": "open", "note": "Let a plan-mode reviewer run the brief's go test -overlay -run lines without an approval prompt"}
+{"when": "2026-12-01T02:05:59Z", "item": "S795", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T02:14:17Z", "item": "S715", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-01T02:14:18Z", "item": "S715", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-01T02:14:18Z", "item": "S715", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-01T02:14:18Z", "item": "S715", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-01T02:14:18Z", "item": "S715", "action": "edit", "from": "", "to": "", "note": "Check"}

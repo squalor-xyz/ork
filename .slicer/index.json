@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 795,
+  "next_id": 796,
   "preamble": "",
   "passes": [
     {
@@ -42186,6 +42186,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-64a3ad38",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S795",
+      "title": "Let a plan-mode reviewer run the brief's go test -overlay -run lines without an approval prompt",
+      "short_title": "Let a plan-mode reviewer run the brief's go test -overlay -run lines without an approval prompt",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S791",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-07ea9172",
         "pass": "v1.2",
         "group": "",
         "reason": "",
