@@ -42727,7 +42727,7 @@
       "title": "Deterministic helper commands for local roles: find symbols, read bounded chunks, report files, built in ork code",
       "short_title": "Local role helper commands",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
@@ -42744,9 +42744,9 @@
         "pass": "v1.2",
         "group": "",
         "reason": "",
-        "importance": 2,
+        "importance": 3,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     }
