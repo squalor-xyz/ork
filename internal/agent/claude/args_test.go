@@ -63,6 +63,7 @@ func TestArgsCloudWriteRoleUsesApprovalHook(t *testing.T) {
 func TestCloudClaudeReadOnlyRunsOnTheAllowlist(t *testing.T) {
 	got, err := (Spec{Bin: "claude", Prompt: "review", ReadOnly: true, Allowlist: []string{"Read", "Bash(go test*)"}}).Args()
 	want := []string{"-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
+		"--disallowedTools", "WebFetch,WebSearch,Task,Agent,NotebookEdit,Skill", "--disable-slash-commands",
 		"--allowedTools", "Read,Bash(go test*)", "--permission-prompts", "none", "review"}
 	if err != nil || !reflect.DeepEqual(got, want) {
 		t.Fatalf("cloud read-only argv = %q, err = %v; want %q", got, err, want)
@@ -87,7 +88,8 @@ func TestArgsLocalReadOnlyUsesAllowlist(t *testing.T) {
 				want = append(want, "--system-prompt-file", localSystemPath, "--tools", "Read,Grep,Glob,Bash", "--disable-slash-commands", "--allowedTools", "Read,Grep,Glob", "--permission-prompts", "none")
 				want = append(want, "--permission-mode", "manual", "--settings", HookSettings(""))
 			} else {
-				want = append(want, "--allowedTools", "Read,Grep,Glob", "--permission-prompts", "none")
+				want = append(want, "--disallowedTools", "WebFetch,WebSearch,Task,Agent,NotebookEdit,Skill", "--disable-slash-commands",
+					"--allowedTools", "Read,Grep,Glob", "--permission-prompts", "none")
 			}
 			want = append(want, "review")
 			if !reflect.DeepEqual(got, want) {
@@ -198,7 +200,8 @@ func TestUIPassMayWriteOnlyItsTempDir(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := append(slices.Clone(base), "--add-dir", "/run/tmp/ui-1",
+	want := append(slices.Clone(base), "--disallowedTools", "WebFetch,WebSearch,Task,Agent,NotebookEdit",
+		"--add-dir", "/run/tmp/ui-1",
 		"--allowedTools", "Read,Bash(go test*),Edit(//run/tmp/ui-1/**),Write(//run/tmp/ui-1/**)",
 		"--permission-prompts", "none", "ui")
 	if !reflect.DeepEqual(ui, want) {
@@ -208,7 +211,8 @@ func TestUIPassMayWriteOnlyItsTempDir(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want = append(slices.Clone(base), "--allowedTools", "Read,Bash(go test*)", "--permission-prompts", "none", "review")
+	want = append(slices.Clone(base), "--disallowedTools", "WebFetch,WebSearch,Task,Agent,NotebookEdit,Skill", "--disable-slash-commands",
+		"--allowedTools", "Read,Bash(go test*)", "--permission-prompts", "none", "review")
 	if !reflect.DeepEqual(reviewer, want) {
 		t.Fatalf("reviewer argv: got %q; want %q", reviewer, want)
 	}
@@ -253,7 +257,8 @@ func TestReviewerMayWriteOnlyItsTMPDir(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := append(slices.Clone(base), "--add-dir", tmp, "--allowedTools", "Read,Bash(go test*),"+rules, "--permission-prompts", "none", "review")
+	want := append(slices.Clone(base), "--disallowedTools", "WebFetch,WebSearch,Task,Agent,NotebookEdit,Skill", "--disable-slash-commands",
+		"--add-dir", tmp, "--allowedTools", "Read,Bash(go test*),"+rules, "--permission-prompts", "none", "review")
 	if !reflect.DeepEqual(cloud, want) {
 		t.Fatalf("cloud reviewer argv: got %q; want %q", cloud, want)
 	}
@@ -285,16 +290,109 @@ func TestReviewerTMPDirGrantNeedsAnAbsoluteCleanPath(t *testing.T) {
 	}
 }
 
-func TestArgsCloudRoleUnchanged(t *testing.T) {
-	for _, keep := range []bool{false, true} {
-		got, err := (Spec{Bin: "claude", Prompt: "implement", KeepSkills: keep, SystemPromptFile: localSystemPath, Allowlist: []string{"Read", "Edit"}}).Args()
-		if err != nil {
-			t.Fatal(err)
-		}
-		want := []string{"-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
-			"--allowedTools", "Read,Edit", "--permission-prompts", "none", "implement"}
-		if !reflect.DeepEqual(got, want) {
-			t.Fatalf("cloud argv (KeepSkills %v): got %q; want %q", keep, got, want)
-		}
+// A cloud write role drops the unused built-in tools and the slash commands
+// (S382, adj 408). It does not get the claude-local --tools list or system
+// prompt, even when SystemPromptFile is set.
+func TestArgsCloudRoleTurnsOffUnusedTools(t *testing.T) {
+	got, err := (Spec{Bin: "claude", Prompt: "implement", KeepSkills: false, SystemPromptFile: localSystemPath, Allowlist: []string{"Read", "Edit"}}).Args()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
+		"--disallowedTools", "WebFetch,WebSearch,Task,Agent,NotebookEdit,Skill", "--disable-slash-commands",
+		"--allowedTools", "Read,Edit", "--permission-prompts", "none", "implement"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("cloud write argv: got %q; want %q", got, want)
+	}
+	if slices.Contains(got, "--tools") || slices.Contains(got, "--system-prompt-file") {
+		t.Fatalf("cloud write argv took a local-only flag: %q", got)
+	}
+
+	got, err = (Spec{Bin: "claude", Prompt: "implement", Allowlist: []string{"Read", "Bash(rm *)"}}).Args()
+	if err != nil {
+		t.Fatal(err)
+	}
+	const rm = "Bash(rm -*r*),Bash(rm -*R*),Bash(rm * -*r*),Bash(rm * -*R*),Bash(rm --recursive*),Bash(rm * --recursive*)"
+	want = []string{"-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
+		"--disallowedTools", "WebFetch,WebSearch,Task,Agent,NotebookEdit,Skill," + rm, "--disable-slash-commands",
+		"--allowedTools", "Read,Bash(rm *)", "--permission-prompts", "none", "implement"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("cloud write argv with rm: got %q; want %q", got, want)
+	}
+	if n := strings.Count(strings.Join(got, "\n"), "--disallowedTools"); n != 1 {
+		t.Fatalf("cloud write argv has %d --disallowedTools flags: %q", n, got)
+	}
+}
+
+// A cloud reviewer or gate gets the same denied tools. Its argv stays the
+// allowlist and --permission-prompts none, with no permission mode and no hook.
+func TestArgsCloudReadOnlyRoleTurnsOffUnusedTools(t *testing.T) {
+	got, err := (Spec{Bin: "claude", Prompt: "review", ReadOnly: true, Allowlist: []string{"Read", "Bash(go test*)"}}).Args()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
+		"--disallowedTools", "WebFetch,WebSearch,Task,Agent,NotebookEdit,Skill", "--disable-slash-commands",
+		"--allowedTools", "Read,Bash(go test*)", "--permission-prompts", "none", "review"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("cloud read-only argv: got %q; want %q", got, want)
+	}
+	if slices.Contains(got, "--permission-mode") || slices.Contains(got, "--settings") {
+		t.Fatalf("cloud read-only argv gained a mode or a hook: %q", got)
+	}
+}
+
+// A cloud UI pass keeps Skill and the slash commands, and still writes only
+// its temp directory.
+func TestArgsCloudUIPassKeepsSkill(t *testing.T) {
+	got, err := (Spec{Bin: "claude", Prompt: "ui", ReadOnly: true, KeepSkills: true, WriteDir: "/run/tmp/ui-1", Allowlist: []string{"Read", "Bash(go test*)"}}).Args()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
+		"--disallowedTools", "WebFetch,WebSearch,Task,Agent,NotebookEdit",
+		"--add-dir", "/run/tmp/ui-1",
+		"--allowedTools", "Read,Bash(go test*),Edit(//run/tmp/ui-1/**),Write(//run/tmp/ui-1/**)",
+		"--permission-prompts", "none", "ui"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("cloud UI pass argv: got %q; want %q", got, want)
+	}
+	if slices.Contains(strings.Split(got[slices.Index(got, "--disallowedTools")+1], ","), "Skill") {
+		t.Fatalf("cloud UI pass denied Skill: %q", got)
+	}
+	if slices.Contains(got, "--disable-slash-commands") {
+		t.Fatalf("cloud UI pass disabled slash commands: %q", got)
+	}
+}
+
+// --disallowedTools takes a list of values, so a flag must follow it. The
+// prompt must not.
+func TestArgsCloudToolListComesBeforeAllowlist(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		spec Spec
+		next string
+	}{
+		{"write", Spec{Bin: "claude", Prompt: "implement", Allowlist: []string{"Read", "Edit"}}, "--disable-slash-commands"},
+		{"ui", Spec{Bin: "claude", Prompt: "render the views", ReadOnly: true, KeepSkills: true, WriteDir: "/run/tmp/ui-1", Allowlist: []string{"Read"}}, "--add-dir"},
+		{"rm", Spec{Bin: "claude", Prompt: "implement", Allowlist: []string{"Bash(rm *)"}}, "--disable-slash-commands"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := tc.spec.Args()
+			if err != nil {
+				t.Fatal(err)
+			}
+			i := slices.Index(got, "--disallowedTools")
+			if i < 0 || i+2 >= len(got) {
+				t.Fatalf("--disallowedTools is not followed by a flag: %q", got)
+			}
+			if got[i+1] == tc.spec.Prompt || got[i+2] == tc.spec.Prompt || got[i+2] != tc.next {
+				t.Fatalf("after --disallowedTools, got %q then %q; want the tool list then %s in %q", got[i+1], got[i+2], tc.next, got)
+			}
+			allow := slices.Index(got, "--allowedTools")
+			if allow < 0 || allow < i {
+				t.Fatalf("--allowedTools does not follow --disallowedTools: %q", got)
+			}
+		})
 	}
 }

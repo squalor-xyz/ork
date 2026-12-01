@@ -308,7 +308,9 @@ func TestReadOnlyRoleOnCloudClaudeGetsTheReadOnlyList(t *testing.T) {
 					t.Errorf("read-only spec: allowlist %q, WriteDir %q; want %q and no write directory", s.Allowlist, s.WriteDir, want)
 				}
 				args, err := s.Args()
-				expected := []string{"-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages", "--allowedTools", want, "--permission-prompts", "none", "brief"}
+				expected := []string{"-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
+					"--disallowedTools", "WebFetch,WebSearch,Task,Agent,NotebookEdit,Skill", "--disable-slash-commands",
+					"--allowedTools", want, "--permission-prompts", "none", "brief"}
 				if err != nil || !reflect.DeepEqual(args, expected) {
 					t.Errorf("read-only argv %q, err %v; want %q", args, err, expected)
 				}
@@ -352,7 +354,8 @@ func TestClaudeRunnerPinsReadOnlyGitCToTheWorktree(t *testing.T) {
 func TestUIPassStillGetsItsWriteRule(t *testing.T) {
 	r := claudeRunner{round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
 		args, err := s.Args()
-		want := []string{"-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages", "--add-dir", "/run/tmp/ui",
+		want := []string{"-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
+			"--disallowedTools", "WebFetch,WebSearch,Task,Agent,NotebookEdit", "--add-dir", "/run/tmp/ui",
 			"--allowedTools", localReadOnlyToolsFor("/work/tree") + ",Skill,Edit(//run/tmp/ui/**),Write(//run/tmp/ui/**)", "--permission-prompts", "none", "brief"}
 		if err != nil || !reflect.DeepEqual(args, want) {
 			t.Errorf("UI argv %q, err %v; want %q", args, err, want)
@@ -1013,11 +1016,14 @@ func TestClaudeReadOnlyRoleArguments(t *testing.T) {
 					} else if role == engine.RoleUI {
 						// A cloud UI pass has no plan mode: a read-only allowlist plus
 						// a write rule for its temp dir, and no other call (S369).
-						want = append(want, "--add-dir", temp,
+						// It keeps Skill and the slash commands (S382, adj 408).
+						want = append(want, "--disallowedTools", "WebFetch,WebSearch,Task,Agent,NotebookEdit",
+							"--add-dir", temp,
 							"--allowedTools", localReadOnlyTools+",Skill,Edit(/"+temp+"/**),Write(/"+temp+"/**)",
 							"--permission-prompts", "none")
 					} else {
-						want = append(want, "--allowedTools", localReadOnlyTools, "--permission-prompts", "none")
+						want = append(want, "--disallowedTools", "WebFetch,WebSearch,Task,Agent,NotebookEdit,Skill", "--disable-slash-commands",
+							"--allowedTools", localReadOnlyTools, "--permission-prompts", "none")
 					}
 					want = append(want, "review")
 					if !reflect.DeepEqual(got, want) {
@@ -1553,6 +1559,23 @@ func TestClaudeLocalEnvCapsBashOutput(t *testing.T) {
 				t.Fatal(err)
 			}
 		})
+	}
+}
+
+// S382 (adj 408): a cloud Claude role does not gain a Bash output cap when
+// the base environment has none. The cap stays on claude-local.
+func TestClaudeCloudEnvHasNoBashCap(t *testing.T) {
+	base := []string{"KEY=value"}
+	temp := t.TempDir()
+	got := claudeEnv(base, temp, "claude")
+	want := []string{"KEY=value", "TMPDIR=" + temp}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("cloud env %v; want %v", got, want)
+	}
+	for _, entry := range got {
+		if strings.HasPrefix(entry, "BASH_MAX_OUTPUT_LENGTH=") {
+			t.Fatalf("cloud env added %s", entry)
+		}
 	}
 }
 

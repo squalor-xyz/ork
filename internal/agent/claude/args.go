@@ -27,6 +27,17 @@ func (s Spec) localTools() []string {
 	return tools
 }
 
+// cloudDisabledTools are the built-in tools a cloud Claude role is not sent
+// (S382, adj 408). A UI pass keeps Skill, so its design skills
+// still load. The names are the ones S360 recorded from the stream init event.
+func (s Spec) cloudDisabledTools() []string {
+	tools := []string{"WebFetch", "WebSearch", "Task", "Agent", "NotebookEdit"}
+	if !s.KeepSkills {
+		tools = append(tools, "Skill")
+	}
+	return tools
+}
+
 // patternEscape makes a path literal in a rule pattern (gitignore syntax).
 var patternEscape = strings.NewReplacer(`\`, `\\`, "*", `\*`, "?", `\?`, "[", `\[`, "]", `\]`, "!", `\!`)
 
@@ -52,6 +63,7 @@ func EditRules(dir string) []string {
 //	-p [--resume SESSION] --output-format stream-json --verbose
 //	   --include-partial-messages [--model M] [--effort E]
 //	   [--system-prompt-file F --tools a,b [--disable-slash-commands]]   (claude-local only)
+//	   [--disallowedTools a,b [--disable-slash-commands]]                (cloud Claude)
 //	   (--allowedTools a,b --permission-prompts none |
 //	    --add-dir DIR --allowedTools a,b,Edit(//DIR/**),Write(//DIR/**) --permission-prompts none)
 //	   [--permission-mode manual --settings JSON]          (claude-local only)
@@ -63,6 +75,11 @@ func EditRules(dir string) []string {
 // its TMPDIR (S510).
 // claude-local uses manual mode and ork's PreToolUse hook
 // with a read-only allowlist for read-only roles (adj 307, 328-331).
+// A cloud Claude role gets --disallowedTools (WebFetch, WebSearch, Task,
+// Agent, NotebookEdit, and Skill unless KeepSkills) and, unless KeepSkills,
+// --disable-slash-commands (S382, adj 408). KeepSkills keeps the Skill tool
+// and the slash commands on every Claude role. Both list flags come before
+// --allowedTools, because each takes a variadic value list.
 // `--include-partial-messages` gives the
 // text deltas for the output tail. `--effort <level>` is listed by
 // `claude --help` ("Effort level
@@ -111,6 +128,23 @@ func (s Spec) Args() ([]string, error) {
 			}
 			args = append(args, "--add-dir", s.AddDir)
 		}
+	} else {
+		// Cloud Claude (S382, adj 408). The flag sits here, before --add-dir
+		// and --allowedTools, so a flag always follows the tool list. When
+		// the allowlist holds Bash(rm *), the rm deny patterns share that
+		// one --disallowedTools value.
+		denied := s.cloudDisabledTools()
+		if slices.Contains(s.Allowlist, "Bash(rm *)") {
+			denied = append(denied,
+				"Bash(rm -*r*)", "Bash(rm -*R*)",
+				"Bash(rm * -*r*)", "Bash(rm * -*R*)",
+				"Bash(rm --recursive*)", "Bash(rm * --recursive*)",
+			)
+		}
+		args = append(args, "--disallowedTools", strings.Join(denied, ","))
+		if !s.KeepSkills {
+			args = append(args, "--disable-slash-commands")
+		}
 	}
 	// A cloud UI pass (WriteDir) also gets its process TMPDIR. A claude-local UI
 	// pass does not: its approval hook holds only the write directory's rules
@@ -158,17 +192,6 @@ func (s Spec) Args() ([]string, error) {
 		}
 	}
 	args = append(args, "--allowedTools", strings.Join(allow, ","), "--permission-prompts", "none")
-	if s.Bin != "claude-local" && slices.Contains(allow, "Bash(rm *)") {
-		// Deny rules supplement the plain rm grant and the approval hook
-		// below (owner: launch.rm-guard-scope, launch.cloud-remove-paths).
-		// These patterns are conservative; the CLI behavior remains
-		// unprobed.
-		args = append(args, "--disallowedTools", strings.Join([]string{
-			"Bash(rm -*r*)", "Bash(rm -*R*)",
-			"Bash(rm * -*r*)", "Bash(rm * -*R*)",
-			"Bash(rm --recursive*)", "Bash(rm * --recursive*)",
-		}, ","))
-	}
 	if s.Bin == "claude-local" {
 		args = append(args, "--permission-mode", "manual", "--settings", HookSettings(s.HookCommand))
 	} else if !s.ReadOnly && s.HookCommand != "" {
