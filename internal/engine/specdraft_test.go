@@ -660,3 +660,72 @@ func TestSpecDraftIgnoresNoneAndMarkedKeyLines(t *testing.T) {
 		})
 	}
 }
+
+func implementDraftReport(implement string) string {
+	report := strings.Replace(draftReport, "- `internal/a/a.go`", "unchanged", 1)
+	return strings.Replace(report, "1. Do it.\n\n### Detail\nA level-three heading stays inside the section.", implement, 1)
+}
+
+func runImplementDraft(t *testing.T, h *harness, implement string) []SpecDraftProblem {
+	t.Helper()
+	h.runner.script = func(Request, int) (Result, error) {
+		return Result{Exit: ExitOK, Report: implementDraftReport(implement)}, nil
+	}
+	got, err := RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{Project: h.proj, Item: "S10", Dir: t.TempDir(), Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return got.Problems
+}
+
+func TestSpecDraftRefusesAnImplementStepThatKeepsADecidedKeyProposed(t *testing.T) {
+	const key = "draft.taken-key"
+	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
+	want := []SpecDraftProblem{{Section: "Implement", Message: "Implement step says to mark a change proposed until draft.taken-key is decided, but adj check reports it decided (adj 748): " + line}}
+	decided := adjCheckRoute(key, adjHolds("decided", 748, key))
+	t.Run("decided", func(t *testing.T) {
+		h := keyDraftHarness(t, true, decided)
+		if got := runImplementDraft(t, h, line); !reflect.DeepEqual(got, want) {
+			t.Fatalf("problems %+v, want %+v", got, want)
+		}
+	})
+	t.Run("unchanged", func(t *testing.T) {
+		h := keyDraftHarness(t, true, decided)
+		if got := runImplementDraft(t, h, "unchanged"); len(got) != 0 {
+			t.Fatalf("unchanged Implement: %+v", got)
+		}
+		secs := []SpecDraftSection{{Name: "Implement", Unchanged: true, Text: line}, {Name: "Check", Text: line}}
+		if got := implementDraftProblems(context.Background(), h.deps, h.proj, secs); len(got) != 0 {
+			t.Fatalf("unchanged Implement text and a Check section: %+v", got)
+		}
+	})
+	t.Run("no adj", func(t *testing.T) {
+		h := keyDraftHarness(t, false, decided)
+		if got := runImplementDraft(t, h, line); len(got) != 0 {
+			t.Fatalf("problems %+v, want none", got)
+		}
+		if n := len(h.fake.CallsTo("adj")); n != 0 {
+			t.Fatalf("%d adj calls with adj off", n)
+		}
+	})
+	for _, state := range []string{"open", "closed"} {
+		t.Run(state, func(t *testing.T) {
+			h := keyDraftHarness(t, true, adjCheckRoute(key, adjHolds(state, 12, key)))
+			if got := runImplementDraft(t, h, line); len(got) != 0 {
+				t.Fatalf("problems %+v, want none", got)
+			}
+		})
+	}
+	t.Run("not found", func(t *testing.T) {
+		h := keyDraftHarness(t, true, adjCheckRoute(key, adjNoRecord))
+		if got := runImplementDraft(t, h, line); len(got) != 0 {
+			t.Fatalf("problems %+v, want none", got)
+		}
+	})
+	t.Run("error", func(t *testing.T) {
+		h := keyDraftHarness(t, true, clitest.Route{Tool: "adj", Args: []string{"check"}, Prefix: true, Stderr: "adj: store locked", Exit: 1})
+		if got := runImplementDraft(t, h, line); len(got) != 0 {
+			t.Fatalf("problems %+v, want none", got)
+		}
+	})
+}

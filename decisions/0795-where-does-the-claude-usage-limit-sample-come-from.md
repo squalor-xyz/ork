@@ -2,10 +2,13 @@
 {
   "id": 795,
   "title": "Where does the Claude usage-limit sample come from?",
-  "status": "open",
+  "status": "decided",
   "key": "vendor.claude-usage-limit",
   "asked_by": "Jon",
+  "decided_by": "Jon Robbins",
+  "recorded_by": "Claude",
   "created": "2026-11-30",
+  "decided_at": "2026-11-30",
   "context": "S780: S753/S754 usage-limit exits on 2026-11-30 ended unclassified. Decision 77 wants a real sample the owner marks; ork saved a Claude candidate of that round under ~/.local/state/ork/fixtures/, which agents may not read. Left open for Jon.",
   "options": [
     {
@@ -25,6 +28,8 @@
     "label": "promote-candidate",
     "reasoning": "Decision 77 asks for a real owner-marked sample; the draft has not seen the exact sentence and does not guess one."
   },
+  "decision": "promote-candidate",
+  "rationale": "Jon answered an interactive question, session 8d711f67, 2026-12-01: chose 'promote-candidate (Recommended)'.",
   "refs": [
     "S780"
   ],
@@ -32,6 +37,10 @@
     {
       "date": "2026-11-30",
       "event": "ask"
+    },
+    {
+      "date": "2026-11-30",
+      "event": "decide"
     }
   ]
 }

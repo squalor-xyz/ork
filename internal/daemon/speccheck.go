@@ -341,8 +341,14 @@ func (d *Daemon) specCheck(ctx context.Context, p SpecCheckParams) (*SpecCheckRe
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", item, err)
 		}
-		if warnings := engine.SliceCheckCommandWarnings(string(raw), proj.Path); len(warnings) > 0 {
-			findings[item] = warnings
+		// Check-entry warnings, then an Implement step that keeps a decided key
+		// proposed (S735). Both are recomputed on every check and are not a
+		// role result. A project without adj skips the Implement scan.
+		var found []string
+		found = append(found, engine.SliceCheckCommandWarnings(string(raw), proj.Path)...)
+		found = append(found, d.proposedFindingsFor(ctx, proj, string(raw))...)
+		if len(found) > 0 {
+			findings[item] = found
 			continue
 		}
 		if err := d.loadSpecAnswers(proj.Name, item, fp); err != nil {

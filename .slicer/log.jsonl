@@ -9100,6 +9100,9 @@
 {"when": "2026-12-01T02:41:35Z", "item": "S735", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-01T02:41:36Z", "item": "S735", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-01T02:41:36Z", "item": "S735", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T02:52:50Z", "item": "S715", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-01T04:57:43Z", "item": "S715", "action": "note", "from": "", "to": "", "note": "Base overlays mark a test that reads the reverted file with ", "by": "Jon Robbins"}
+{"when": "2026-12-01T04:57:44Z", "item": "S715", "action": "status", "from": "started", "to": "done", "note": "Base overlays mark a test that reads the reverted file with os.ReadFile as unaffected by overlays and, when the package run exits zero, give the entry the disk-read sentence instead of the passes-in-full note and its importer sentences; verified by four new tests, mutation checks, and a green full suite.", "by": "Jon Robbins"}
 {"when": "2026-12-01T02:51:51Z", "item": "S797", "action": "add", "from": "", "to": "open", "note": "when a spec-check brief and Grok plan mode disagree, state in the brief that the report is the final message and that plan mode must not require a plan file or exit_plan_mode"}
 {"when": "2026-12-01T02:51:51Z", "item": "S797", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-01T02:51:51Z", "item": "S798", "action": "add", "from": "", "to": "open", "note": "allow adj check and slicer show --json --lean in a spec-check without an approval prompt"}
@@ -9110,6 +9113,9 @@
 {"when": "2026-12-01T03:00:41Z", "item": "S765", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-01T03:00:41Z", "item": "S765", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-01T03:00:42Z", "item": "S765", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T03:10:25Z", "item": "S735", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-01T04:24:13Z", "item": "S735", "action": "note", "from": "", "to": "", "note": "An Implement step that says to keep a change proposed until ", "by": "Jon Robbins"}
+{"when": "2026-12-01T04:24:13Z", "item": "S735", "action": "status", "from": "started", "to": "done", "note": "An Implement step that says to keep a change proposed until an adj key is decided is now flagged before the run starts when adj check reports that key decided; the spec check holds it, the plan warns, run.start and the wave.start member refuse, and a changed Implement draft section gets a problem. All checks pass.", "by": "Jon Robbins"}
 {"when": "2026-12-01T03:10:30Z", "item": "S799", "action": "add", "from": "", "to": "open", "note": "flag docs edits that put *emphasis* markers inside a fenced code block"}
 {"when": "2026-12-01T03:10:31Z", "item": "S799", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-01T03:15:28Z", "item": "S800", "action": "add", "from": "", "to": "open", "note": "Update the human check that still names the old `drafts (file or drop)` heading."}
@@ -9118,3 +9124,99 @@
 {"when": "2026-12-01T04:27:21Z", "item": "S765", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-01T05:13:17Z", "item": "S765", "action": "note", "from": "", "to": "", "note": "ork feedback now prints `possibly covered by done ID, ID` af", "by": "Jon Robbins"}
 {"when": "2026-12-01T05:13:18Z", "item": "S765", "action": "status", "from": "started", "to": "done", "note": "ork feedback now prints `possibly covered by done ID, ID` after the filed and possible-duplicate lines when a new entry matches done slices, via a new `Covered` list on the engine and `feedback.file` results (kept out of `near` and the run record); tests, vet, gofmt, slicer check pass.", "by": "Jon Robbins"}
+{"when": "2026-12-01T03:40:22Z", "item": "S801", "action": "add", "from": "", "to": "open", "note": "Allow the brief's go test -overlay -run commands in a Grok plan-mode review without an approval prompt"}
+{"when": "2026-12-01T03:40:22Z", "item": "S801", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T03:40:22Z", "item": "S801", "action": "note", "from": "", "to": "", "note": "possible duplicate of S793, S795", "by": "Jon Robbins"}
+{"when": "2026-12-01T04:00:21Z", "item": "S802", "action": "add", "from": "", "to": "open", "note": "Cut the outer relay session's context and usage: measure it per session, then trim the wake routine"}
+{"when": "2026-12-01T04:04:36Z", "item": "S802", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T04:04:36Z", "item": "S802", "action": "set", "from": "", "to": "", "note": "title Cut the outer relay session's context and usage: measure it per session, then trim the wake routine→Measure relay cost end to end: Claude sessions outside run records (outer session, spec check, spec draft); short_title Outer relay session efficiency→Session cost outside runs"}
+{"when": "2026-12-01T04:04:36Z", "item": "S802", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-01T04:04:36Z", "item": "S802", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-01T04:04:37Z", "item": "S802", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-01T04:04:37Z", "item": "S802", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-01T04:04:37Z", "item": "S802", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T04:05:05Z", "item": "S802", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T04:05:05Z", "item": "S802", "action": "set", "from": "", "to": "", "note": "importance 2→3; effort -→1; flags -→needs-owner"}
+{"when": "2026-12-01T04:05:06Z", "item": "S803", "action": "add", "from": "", "to": "open", "note": "One ork command for a relay wake (push, tracking commit, short status, wait), so the outer session needs no .scratch/wake.sh and tick.sh; evidence: outer session 1663 turns, 407.9M cache read at 245k per turn, 166 ork wait calls, 2026-11-25 to 12-01"}
+{"when": "2026-12-01T04:05:06Z", "item": "S804", "action": "add", "from": "", "to": "open", "note": "Cut implementer round tokens: take the largest driver from the S386 report and trim it; evidence: implementer rounds are 455.4M of 570.4M recorded role tokens (79.8%), median 0.90M, largest 21.2M, in 104 runs since 2026-11-25"}
+{"when": "2026-12-01T04:05:06Z", "item": "S805", "action": "add", "from": "", "to": "open", "note": "Spec draft: cut the turns and context of one draft; evidence: 247 drafts, 3332 turns (13.5 per draft), 211.0M cache read at 63k per turn, 3140k output tokens, 2026-11-25 to 12-01"}
+{"when": "2026-12-01T04:05:06Z", "item": "S806", "action": "add", "from": "", "to": "open", "note": "Stray-tracking landing stops after S717: find the case it misses; evidence: 6 events, 163.6 minutes on 2026-11-30 in runs started 14:28 to 16:30 UTC, after S717 landed (ork stats --friction)"}
+{"when": "2026-12-01T04:05:07Z", "item": "S807", "action": "add", "from": "", "to": "open", "note": "ork wait --until paused: do not end the wait on a run whose resume only waits for a slot or the daemon, so one wait covers every pause that needs the owner; evidence: S233, S251 and S261 sat paused about 4h on 2026-11-24/25"}
+{"when": "2026-12-01T04:05:07Z", "item": "S808", "action": "add", "from": "", "to": "open", "note": "ork spec draft --apply: do in ork what .scratch/draft.sh, finish-spec.sh, apply-draft.sh, fixcheck.py and normcheck.py do by hand (normalize Check lines, one line per slice, then the spec check)"}
+{"when": "2026-12-01T04:05:07Z", "item": "S809", "action": "add", "from": "", "to": "open", "note": "A project setting that files every later finding as a slice, as .scratch/tick.sh does by hand with ork file RUN N on each wake"}
+{"when": "2026-12-01T04:10:52Z", "item": "S386", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-01T04:11:00Z", "item": "S810", "action": "add", "from": "", "to": "open", "note": "Run the review gate on a cheaper matrix row (adj 811)"}
+{"when": "2026-12-01T04:16:54Z", "item": "S802", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-01T04:16:54Z", "item": "S802", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-01T04:16:54Z", "item": "S802", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-01T04:16:54Z", "item": "S802", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T04:16:55Z", "item": "S802", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-01T04:16:55Z", "item": "S802", "action": "set", "from": "", "to": "", "note": "flags needs-owner→-"}
+{"when": "2026-12-01T04:16:59Z", "item": "S803", "action": "set", "from": "", "to": "", "note": "parent S802→-; discovered_from -→S802"}
+{"when": "2026-12-01T04:16:59Z", "item": "S804", "action": "set", "from": "", "to": "", "note": "parent S802→-; discovered_from -→S802"}
+{"when": "2026-12-01T04:16:59Z", "item": "S805", "action": "set", "from": "", "to": "", "note": "parent S802→-; discovered_from -→S802"}
+{"when": "2026-12-01T04:16:59Z", "item": "S806", "action": "set", "from": "", "to": "", "note": "parent S802→-; discovered_from -→S802"}
+{"when": "2026-12-01T04:16:59Z", "item": "S807", "action": "set", "from": "", "to": "", "note": "parent S802→-; discovered_from -→S802"}
+{"when": "2026-12-01T04:16:59Z", "item": "S808", "action": "set", "from": "", "to": "", "note": "parent S802→-; discovered_from -→S802"}
+{"when": "2026-12-01T04:16:59Z", "item": "S809", "action": "set", "from": "", "to": "", "note": "parent S802→-; discovered_from -→S802"}
+{"when": "2026-12-01T04:23:43Z", "item": "S811", "action": "add", "from": "", "to": "open", "note": "Deterministic helper commands for local roles: find symbols, read bounded chunks, report files, built in ork code"}
+{"when": "2026-12-01T04:27:22Z", "item": "S811", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T04:27:23Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-01T04:27:23Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-01T04:27:23Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-01T04:27:23Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-01T04:27:24Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T04:27:24Z", "item": "S811", "action": "set", "from": "", "to": "", "note": "importance 2→3; effort -→2"}
+{"when": "2026-12-01T04:30:37Z", "item": "S780", "action": "note", "from": "", "to": "", "note": "ork run ork-20261201-025153-d3b61e5b (S715, claude-local:qwe", "by": "Jon Robbins"}
+{"when": "2026-12-01T04:33:24Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-01T04:33:24Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-01T04:33:24Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-01T04:33:24Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-01T04:33:25Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T04:33:25Z", "item": "S811", "action": "set", "from": "", "to": "", "note": "title Deterministic helper commands for local roles: find symbols, read bounded chunks, report files, built in ork code→Deterministic helper commands for local and cloud roles: ork api outline and ork api sym, built in ork code; short_title Local role helper commands→Role helper commands (ork api); findings -→ork status --json 2026-12-01: cloud implementer rounds hold 79.5% of 705M role tokens; S715 local attempt: 5 denied Reads on files of 220-2641 lines; git grep for definitions denied in 11 cloud runs. Decided: adj 812-816."}
+{"when": "2026-12-01T04:34:23Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-01T04:34:23Z", "item": "S811", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T04:34:24Z", "item": "S812", "action": "add", "from": "", "to": "open", "note": "ork api changed: the branch's changed files with the changed functions and tests by name and line range (outline joined with the diff hunks), for reviewer, gate and architect; evidence: their prompts send them to git diff and git show (internal/roles/prompts/reviewer.md:15), and reviewer plus gate hold 14.9% of role tokens (ork status --json, 2026-12-01)"}
+{"when": "2026-12-01T04:34:24Z", "item": "S813", "action": "add", "from": "", "to": "open", "note": "ork api refs NAME: where a Go identifier is used, as path:line with the enclosing function, bounded to 150 lines; evidence: a usage search by git grep was denied in cloud run S192 before S779 (ork status --json denials); every role type"}
+{"when": "2026-12-01T04:34:32Z", "item": "S804", "action": "set", "from": "", "to": "", "note": "title Cut implementer round tokens: take the largest driver from the S386 report and trim it; evidence: implementer rounds are 455.4M of 570.4M recorded role tokens (79.8%), median 0.90M, largest 21.2M, in 104 runs since 2026-11-25→Cut implementer round tokens: ork api files ID resolves the slice's Files anchors (each path, its line count, the symbol each cited range sits in now) and ork puts the result in the implementer, lead and part briefs, so the model's re-anchor step (internal/roles/prompts/implementer.md:44-45) needs no lookups; evidence: cloud implementer rounds hold 79.5% of 705M role tokens, 263 rounds at 2.13M (ork status --json, 2026-12-01); short_title Implementer round tokens→ork api files in the implementer brief; depends_on S386→S811"}
+{"when": "2026-12-01T04:34:33Z", "item": "S805", "action": "set", "from": "", "to": "", "note": "title Spec draft: cut the turns and context of one draft; evidence: 247 drafts, 3332 turns (13.5 per draft), 211.0M cache read at 63k per turn, 3140k output tokens, 2026-11-25 to 12-01→Spec draft: cut the turns and context of one draft: ork api spec ID prints the slice's sections with the status of every adj key they cite, and ork puts it in the spec draft and spec check briefs in place of the adj check and slicer show lookups (internal/roles/prompts/spec-draft.md:40-42, spec-check.md:39); evidence: 247 drafts, 3332 turns (13.5 per draft), 211.0M cache read at 63k per turn, 2026-11-25 to 12-01; short_title Spec draft cost→ork api spec in the spec draft brief; depends_on S802→S811; importance 2→3"}
+{"when": "2026-12-01T04:34:33Z", "item": "S803", "action": "set", "from": "", "to": "", "note": "importance,urgency"}
+{"when": "2026-12-01T04:34:33Z", "item": "S811", "action": "set", "from": "", "to": "", "note": "urgency 2→3"}
+{"when": "2026-12-01T04:34:33Z", "item": "S808", "action": "set", "from": "", "to": "", "note": "importance 2→3"}
+{"when": "2026-12-01T04:34:33Z", "item": "S810", "action": "set", "from": "", "to": "", "note": "importance,urgency"}
+{"when": "2026-12-01T04:34:33Z", "item": "S807", "action": "set", "from": "", "to": "", "note": "importance,urgency"}
+{"when": "2026-12-01T04:34:33Z", "item": "S382", "action": "set", "from": "", "to": "", "note": "importance,urgency"}
+{"when": "2026-12-01T04:34:33Z", "item": "S806", "action": "set", "from": "", "to": "", "note": "importance,urgency"}
+{"when": "2026-12-01T04:34:34Z", "item": "S809", "action": "set", "from": "", "to": "", "note": "importance,urgency"}
+{"when": "2026-12-01T04:34:34Z", "item": "S812", "action": "set", "from": "", "to": "", "note": "importance,urgency"}
+{"when": "2026-12-01T04:34:34Z", "item": "S794", "action": "set", "from": "", "to": "", "note": "urgency 2→1"}
+{"when": "2026-12-01T04:34:34Z", "item": "S798", "action": "set", "from": "", "to": "", "note": "urgency 2→1"}
+{"when": "2026-12-01T04:34:34Z", "item": "S813", "action": "set", "from": "", "to": "", "note": "importance,urgency"}
+{"when": "2026-12-01T04:34:34Z", "item": "S793", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1"}
+{"when": "2026-12-01T04:34:34Z", "item": "S795", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1"}
+{"when": "2026-12-01T04:34:34Z", "item": "S796", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1"}
+{"when": "2026-12-01T04:34:34Z", "item": "S797", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1"}
+{"when": "2026-12-01T04:34:34Z", "item": "S801", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1"}
+{"when": "2026-12-01T04:34:34Z", "item": "S386", "action": "set", "from": "", "to": "", "note": "importance 2→1"}
+{"when": "2026-12-01T04:34:34Z", "item": "S802", "action": "retire", "from": "open", "to": "retired", "note": "Jon, 2026-12-01: skip measuring and do the optimizations directly; the usage-by-day script stays in .scratch"}
+{"when": "2026-12-01T04:34:40Z", "item": "S812", "action": "set", "from": "", "to": "", "note": "parent S811→-"}
+{"when": "2026-12-01T04:34:40Z", "item": "S813", "action": "set", "from": "", "to": "", "note": "parent S811→-"}
+{"when": "2026-12-01T04:35:12Z", "item": "S803", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T04:55:08Z", "item": "S803", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-01T04:55:08Z", "item": "S803", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-01T04:55:08Z", "item": "S803", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-01T04:55:08Z", "item": "S803", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-01T04:55:09Z", "item": "S803", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T04:56:12Z", "item": "S814", "action": "add", "from": "", "to": "open", "note": "the brief's Failing tests text and the implementer's later Spec edits can differ; show the slice text as it is now after spec edits"}
+{"when": "2026-12-01T04:56:12Z", "item": "S814", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T04:59:48Z", "item": "S815", "action": "add", "from": "", "to": "open", "note": "Treat the brief's go test -overlay -run lines as verified foreground commands in a Grok plan-mode review so a revert check does not need an approval prompt."}
+{"when": "2026-12-01T04:59:48Z", "item": "S815", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T04:59:49Z", "item": "S815", "action": "note", "from": "", "to": "", "note": "possible duplicate of S801", "by": "Jon Robbins"}
+{"when": "2026-12-01T05:05:28Z", "item": "S816", "action": "add", "from": "", "to": "open", "note": "Add a CLI render fixture for `ork feedback` text output"}
+{"when": "2026-12-01T05:05:29Z", "item": "S816", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T05:05:29Z", "item": "S816", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-01T05:07:59Z", "item": "S817", "action": "add", "from": "", "to": "open", "note": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so a revert check does not need an approval prompt that drops the report."}
+{"when": "2026-12-01T05:07:59Z", "item": "S817", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T05:08:00Z", "item": "S817", "action": "note", "from": "", "to": "", "note": "possible duplicate of S815, S801", "by": "Jon Robbins"}
+{"when": "2026-12-01T05:09:06Z", "item": "S818", "action": "add", "from": "", "to": "open", "note": "Map internal/cli/feedback.go to a feedback render fixture so the card can show feedback output lines"}
+{"when": "2026-12-01T05:09:07Z", "item": "S818", "action": "promote", "from": "", "to": "", "note": ""}

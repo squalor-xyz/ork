@@ -2411,3 +2411,241 @@ func TestBaseOverlayVetSampleIsOneSafeLine(t *testing.T) {
 	_, body, _ := overlayVetResult(t, h)
 	requireOverlaySample(t, body, "error/'"+strings.Repeat("界", 193))
 }
+
+// The os.ReadFile marks of S715: a test that reads the reverted file from disk
+// is unaffected by an overlay, which replaces a file for the compiler only.
+const (
+	overlayDiskReadLineNote  = "Unaffected by overlays: it reads this file from disk with os.ReadFile, so the overlay does not change what it sees."
+	overlayDiskReadEntryNote = "A test reads this file from disk with os.ReadFile and is unaffected by the overlay, so this entry does not say the package passes in full."
+	overlayDiskReadIntro     = "When a test reads the reverted file from disk with `os.ReadFile`, it is unaffected by the overlay, and the entry does not say the package passes in full."
+	overlayDiskReadAnchor    = "A test this slice added for that file should fail with the file reverted. "
+)
+
+// overlayDiskReadHarness keeps the changed test sources on disk and routes go
+// list (no importers), go vet and go test in call order. A product file the
+// base lacks is internal/x/a.go when newProduct is set.
+func overlayDiskReadHarness(t *testing.T, files map[string]string, changed string, newProduct bool, listed string, vets, tests []clitest.Reply) *harness {
+	t.Helper()
+	if listed == "" {
+		listed = importerJSON("internal/x", "")
+	}
+	return ucsReviewerHarness(t, files, changed, func(W string) []clitest.Route {
+		routes := []clitest.Route{
+			{Tool: "go", Args: []string{"-C", W, "list", "-e", "-json", "./..."}, Stdout: listed},
+			{Tool: "go", Args: []string{"-C", W, "vet"}, Prefix: true, Seq: vets},
+			{Tool: "go", Args: []string{"-C", W, "test"}, Prefix: true, Seq: tests},
+		}
+		for _, p := range strings.Split(strings.TrimSuffix(changed, "\x00"), "\x00") {
+			if newProduct && p == "internal/x/a.go" {
+				routes = append(routes, baseOverlayNotInBase(W, p))
+			} else {
+				routes = append(routes, baseOverlayShow(W, p, "package x\n"))
+			}
+		}
+		return routes
+	})
+}
+
+const overlayDiskReadChanged = "internal/x/a.go\x00internal/x/a_test.go\x00"
+
+func overlayDiskReadHead(h *harness, req Request, file string, n int) string {
+	return "- `" + file + "`: `" + baseOverlayCommand(h.W, req.TMPDir, n, "internal/x") + "`"
+}
+
+func TestBaseOverlayMarksATestThatReadsItsSourceWithOsReadFile(t *testing.T) {
+	t.Run("marked", func(t *testing.T) {
+		source := "package x\n" +
+			"func TestReadsA(t *T) { _, _ = os.ReadFile(\"a.go\") }\n" +
+			"func TestReadsDotA(t *T) { _, _ = os.ReadFile(\"./a.go\") }\n" +
+			"func TestReadsRaw(t *T) { _, _ = os.ReadFile(`a.go`) }\n" +
+			"func TestNested(t *T) {\n\tt.Run(\"s\", func(t *T) {\n\t\t_, _ = os.ReadFile(\"a.go\")\n\t})\n}\n" +
+			"func TestPlain(t *T) {}\n"
+		h := overlayDiskReadHarness(t, map[string]string{"internal/x/a_test.go": source}, overlayDiskReadChanged, false, "", []clitest.Reply{{}}, []clitest.Reply{{}})
+		req, body, entries := overlayVetResult(t, h)
+		wantLines := []string{
+			wantOverlayTestLine(h, req, "TestReadsA", 1) + ". " + overlayDiskReadLineNote,
+			wantOverlayTestLine(h, req, "TestReadsDotA", 1) + ". " + overlayDiskReadLineNote,
+			wantOverlayTestLine(h, req, "TestReadsRaw", 1) + ". " + overlayDiskReadLineNote,
+			wantOverlayTestLine(h, req, "TestNested", 1) + ". " + overlayDiskReadLineNote,
+			wantOverlayTestLine(h, req, "TestPlain", 1),
+		}
+		if got := overlayTestLines(body); !reflect.DeepEqual(got, wantLines) {
+			t.Errorf("test lines = %q, want %q", got, wantLines)
+		}
+		if want := []string{overlayDiskReadHead(h, req, "internal/x/a.go", 1) + ". " + overlayDiskReadEntryNote}; !reflect.DeepEqual(entries, want) {
+			t.Errorf("entries = %q, want %q", entries, want)
+		}
+		if strings.Contains(body, overlayPassWant) {
+			t.Errorf("the body says the package passes in full: %s", body)
+		}
+		if !strings.Contains(body, overlayDiskReadAnchor+overlayDiskReadIntro+" An entry marked") {
+			t.Errorf("the intro lacks the disk-read sentence: %s", body)
+		}
+		if calls := baseOverlayReviewerCalls(h, "-C", h.W, "test"); len(calls) != 1 {
+			t.Errorf("go test calls = %v, want one", calls)
+		}
+	})
+	for _, tc := range []struct{ name, body, changed string }{
+		{"another file", "_, _ = os.ReadFile(\"b.go\")", overlayDiskReadChanged},
+		{"a path with a directory", "_, _ = os.ReadFile(\"x/a.go\")", overlayDiskReadChanged},
+		{"through a helper", "readSource()", overlayDiskReadChanged},
+		{"a non-literal", "name := \"a.go\"\n\t_, _ = os.ReadFile(name)", overlayDiskReadChanged},
+		{"a concatenation", "_, _ = os.ReadFile(\"a\" + \".go\")", overlayDiskReadChanged},
+		{"two arguments", "_, _ = os.ReadFile(\"a.go\", 1)", overlayDiskReadChanged},
+		{"another package", "_, _ = ioutil.ReadFile(\"a.go\")", overlayDiskReadChanged},
+		{"another os function", "_, _ = os.ReadDir(\"a.go\")", overlayDiskReadChanged},
+		{"a method", "_, _ = r.ReadFile(\"a.go\")", overlayDiskReadChanged},
+		{"a comment", "// os.ReadFile(\"a.go\")\n\t/* os.ReadFile(\"a.go\") */", overlayDiskReadChanged},
+	} {
+		t.Run("unmarked: "+tc.name, func(t *testing.T) {
+			source := "package x\nfunc TestReads(t *T) {\n\t" + tc.body + "\n}\nfunc readSource() { _, _ = os.ReadFile(\"a.go\") }\n"
+			h := overlayDiskReadHarness(t, map[string]string{"internal/x/a_test.go": source}, tc.changed, false, "", []clitest.Reply{{}}, []clitest.Reply{{}})
+			req, body, entries := overlayVetResult(t, h)
+			if got, want := overlayTestLines(body), []string{wantOverlayTestLine(h, req, "TestReads", 1)}; !reflect.DeepEqual(got, want) {
+				t.Errorf("test lines = %q, want %q", got, want)
+			}
+			if want := []string{overlayDiskReadHead(h, req, "internal/x/a.go", 1) + ". " + overlayPassWant}; !reflect.DeepEqual(entries, want) {
+				t.Errorf("entries = %q, want %q", entries, want)
+			}
+			if strings.Contains(body, overlayDiskReadEntryNote) || strings.Contains(body, overlayDiskReadIntro) {
+				t.Errorf("an unmarked test added a disk-read sentence: %s", body)
+			}
+		})
+	}
+	t.Run("a test function without a body", func(t *testing.T) {
+		source := "package x\nfunc TestNoBody(t *T)\nfunc TestReadsA(t *T) { _, _ = os.ReadFile(\"a.go\") }\n"
+		h := overlayDiskReadHarness(t, map[string]string{"internal/x/a_test.go": source}, overlayDiskReadChanged, false, "", []clitest.Reply{{}}, []clitest.Reply{{}})
+		req, body, _ := overlayVetResult(t, h)
+		wantLines := []string{wantOverlayTestLine(h, req, "TestNoBody", 1), wantOverlayTestLine(h, req, "TestReadsA", 1) + ". " + overlayDiskReadLineNote}
+		if got := overlayTestLines(body); !reflect.DeepEqual(got, wantLines) {
+			t.Errorf("test lines = %q, want %q", got, wantLines)
+		}
+	})
+	t.Run("a test file of another directory", func(t *testing.T) {
+		files := map[string]string{"internal/y/b_test.go": "package y\nfunc TestElsewhere(t *T) { _, _ = os.ReadFile(\"a.go\") }\n"}
+		h := overlayDiskReadHarness(t, files, "internal/x/a.go\x00internal/y/b_test.go\x00", false, "", []clitest.Reply{{}}, []clitest.Reply{{}})
+		req, body, entries := overlayVetResult(t, h)
+		if want := []string{overlayDiskReadHead(h, req, "internal/x/a.go", 1) + ". " + overlayPassWant}; !reflect.DeepEqual(entries, want) {
+			t.Errorf("entries = %q, want %q", entries, want)
+		}
+		if strings.Contains(body, overlayDiskReadEntryNote) || strings.Contains(body, overlayDiskReadIntro) || len(overlayTestLines(body)) != 0 {
+			t.Errorf("a test file of another directory counted: %s", body)
+		}
+	})
+	t.Run("go test exits non-zero", func(t *testing.T) {
+		source := "package x\nfunc TestReadsA(t *T) { _, _ = os.ReadFile(\"a.go\") }\nfunc TestPlain(t *T) {}\n"
+		h := overlayDiskReadHarness(t, map[string]string{"internal/x/a_test.go": source}, overlayDiskReadChanged, false, "", []clitest.Reply{{}}, []clitest.Reply{{Exit: 1}})
+		req, body, entries := overlayVetResult(t, h)
+		wantLines := []string{wantOverlayTestLine(h, req, "TestReadsA", 1) + ". " + overlayDiskReadLineNote, wantOverlayTestLine(h, req, "TestPlain", 1)}
+		if got := overlayTestLines(body); !reflect.DeepEqual(got, wantLines) {
+			t.Errorf("test lines = %q, want %q", got, wantLines)
+		}
+		if want := []string{overlayDiskReadHead(h, req, "internal/x/a.go", 1)}; !reflect.DeepEqual(entries, want) {
+			t.Errorf("entries = %q, want %q", entries, want)
+		}
+		if strings.Contains(body, overlayPassWant) || strings.Contains(body, overlayDiskReadEntryNote) {
+			t.Errorf("a failed run added a sentence about passing: %s", body)
+		}
+	})
+	t.Run("the reverted file is new", func(t *testing.T) {
+		source := "package x\nfunc TestReadsA(t *T) { _, _ = os.ReadFile(\"a.go\") }\n"
+		h := overlayDiskReadHarness(t, map[string]string{"internal/x/a_test.go": source}, overlayDiskReadChanged, true, "", []clitest.Reply{{}}, []clitest.Reply{{}})
+		req, body, entries := overlayVetResult(t, h)
+		want := "- `internal/x/a.go` (new in this slice; the overlay hides it): `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`. " + overlayDiskReadEntryNote
+		if !reflect.DeepEqual(entries, []string{want}) {
+			t.Errorf("entries = %q, want %q", entries, want)
+		}
+		if got, wantLine := overlayTestLines(body), []string{wantOverlayTestLine(h, req, "TestReadsA", 1) + ". " + overlayDiskReadLineNote}; !reflect.DeepEqual(got, wantLine) {
+			t.Errorf("test lines = %q, want %q", got, wantLine)
+		}
+	})
+}
+
+func TestBaseOverlayDiskReadNoteComesBeforeTheGuardNote(t *testing.T) {
+	source := "package x\n" + overlayGuardMarker + "func TestGuardRead(t *T) { _, _ = os.ReadFile(\"a.go\") }\n" + overlayGuardMarker + "func TestGuardOnly(t *T) {}\n"
+	h := overlayDiskReadHarness(t, map[string]string{"internal/x/a_test.go": source}, overlayDiskReadChanged, false, "", []clitest.Reply{{}}, []clitest.Reply{{}})
+	req, body, _ := overlayVetResult(t, h)
+	want := []string{
+		wantOverlayTestLine(h, req, "TestGuardRead", 1) + ". " + overlayDiskReadLineNote + " " + overlayGuardNote,
+		wantOverlayTestLine(h, req, "TestGuardOnly", 1) + ". " + overlayGuardNote,
+	}
+	if got := overlayTestLines(body); !reflect.DeepEqual(got, want) {
+		t.Errorf("test lines = %q, want %q", got, want)
+	}
+	if !strings.Contains(body, overlayDiskReadAnchor+overlayGuardIntro+" "+overlayDiskReadIntro+" An entry marked") {
+		t.Errorf("the intro does not hold the guard sentence then the disk-read sentence: %s", body)
+	}
+}
+
+func TestBaseOverlayDiskReadIsPerFile(t *testing.T) {
+	source := "package x\nfunc TestReadsA(t *T) { _, _ = os.ReadFile(\"a.go\") }\n"
+	changed := "internal/x/a.go\x00internal/x/a_test.go\x00internal/x/b.go\x00"
+	h := overlayDiskReadHarness(t, map[string]string{"internal/x/a_test.go": source}, changed, false, "", []clitest.Reply{{}}, []clitest.Reply{{}})
+	req, body, entries := overlayVetResult(t, h)
+	wantEntries := []string{
+		overlayDiskReadHead(h, req, "internal/x/a.go", 1) + ". " + overlayDiskReadEntryNote,
+		overlayDiskReadHead(h, req, "internal/x/b.go", 2) + ". " + overlayPassWant,
+	}
+	if !reflect.DeepEqual(entries, wantEntries) {
+		t.Errorf("entries = %q, want %q", entries, wantEntries)
+	}
+	wantLines := []string{
+		wantOverlayTestLine(h, req, "TestReadsA", 1) + ". " + overlayDiskReadLineNote,
+		wantOverlayTestLine(h, req, "TestReadsA", 2),
+	}
+	if got := overlayTestLines(body); !reflect.DeepEqual(got, wantLines) {
+		t.Errorf("test lines = %q, want %q", got, wantLines)
+	}
+	if calls := baseOverlayReviewerCalls(h, "-C", h.W, "test"); len(calls) != 2 {
+		t.Errorf("go test calls = %v, want two", calls)
+	}
+}
+
+func TestBaseOverlayDiskReadPastTheCapDropsThePassNote(t *testing.T) {
+	source := "package x\n"
+	for i := range 20 {
+		source += fmt.Sprintf("func Test%02d(t *T) {}\n", i)
+	}
+	source += "func Test20(t *T) { _, _ = os.ReadFile(\"a.go\") }\n"
+	h := overlayDiskReadHarness(t, map[string]string{"internal/x/a_test.go": source}, overlayDiskReadChanged, false, "", []clitest.Reply{{}}, []clitest.Reply{{}})
+	req, body, entries := overlayVetResult(t, h)
+	var wantLines []string
+	for i := range 20 {
+		wantLines = append(wantLines, wantOverlayTestLine(h, req, fmt.Sprintf("Test%02d", i), 1))
+	}
+	if got := overlayTestLines(body); !reflect.DeepEqual(got, wantLines) {
+		t.Errorf("test lines = %q, want %q", got, wantLines)
+	}
+	if strings.Contains(body, overlayDiskReadLineNote) || strings.Contains(body, "Test20") {
+		t.Errorf("a test left out by the cap is listed or marked: %s", body)
+	}
+	if want := []string{overlayDiskReadHead(h, req, "internal/x/a.go", 1) + ". " + overlayDiskReadEntryNote}; !reflect.DeepEqual(entries, want) {
+		t.Errorf("entries = %q, want %q", entries, want)
+	}
+	if !strings.Contains(body, "1 more test lines were left out (ork lists at most 20).") {
+		t.Errorf("missing the left-out count: %s", body)
+	}
+	if !strings.Contains(body, overlayDiskReadAnchor+overlayDiskReadIntro+" An entry marked") {
+		t.Errorf("the intro lacks the disk-read sentence: %s", body)
+	}
+}
+
+func TestBaseOverlayDiskReadOmitsImporterPassSentences(t *testing.T) {
+	source := "package x\nfunc TestReadsA(t *T) { _, _ = os.ReadFile(\"a.go\") }\n"
+	listed := importerJSON("internal/x", "") + importerJSON("internal/cli", "Imports", "m/internal/x") + importerJSON("internal/tui", "Imports", "m/internal/x")
+	vets := []clitest.Reply{{}, {Exit: 1, Stderr: "undefined helper"}, {}}
+	h := overlayDiskReadHarness(t, map[string]string{"internal/x/a_test.go": source}, overlayDiskReadChanged, false, listed, vets, []clitest.Reply{{}})
+	req, body, entries := overlayVetResult(t, h)
+	if want := []string{overlayDiskReadHead(h, req, "internal/x/a.go", 1) + ". " + overlayDiskReadEntryNote}; !reflect.DeepEqual(entries, want) {
+		t.Errorf("entries = %q, want %q", entries, want)
+	}
+	for _, text := range []string{overlayPassWant, overlayPointerWant, "does not build with this file reverted"} {
+		if strings.Contains(body, text) {
+			t.Errorf("the body holds %q: %s", text, body)
+		}
+	}
+	wantImporters := []string{"- Importer `./internal/cli` of `internal/x/a.go`: does not build: undefined helper.", importerLine(h.W, req.TMPDir, "internal/x/a.go", 1, "internal/tui")}
+	if got := importerLines(body); !reflect.DeepEqual(got, wantImporters) {
+		t.Errorf("importer lines = %q, want %q", got, wantImporters)
+	}
+}

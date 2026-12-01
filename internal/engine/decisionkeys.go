@@ -141,6 +141,75 @@ func specOpenLines(text string) []string {
 	return slices.Compact(keys)
 }
 
+var (
+	untilWord   = regexp.MustCompile(`(?i)\buntil\b`)
+	decidedWord = regexp.MustCompile(`(?i)\b(?:decided|decision)\b`)
+)
+
+// proposedUntilLine is one Implement line that says to keep a change proposed
+// until an adj key is decided. Keys are the line's bracketed or backticked
+// keys, sorted and unique (S735, review.spec-open-key).
+type proposedUntilLine struct {
+	text string
+	keys []string
+}
+
+// proposedUntilDecidedLines scans one Implement section body. A line matches
+// when proposed, until, and decided or decision are words outside any cited
+// key, and the original line cites a bracketed or backticked key.
+func proposedUntilDecidedLines(body string) []proposedUntilLine {
+	var out []proposedUntilLine
+	for _, line := range strings.Split(body, "\n") {
+		stripped := withoutCitedKeys(line)
+		if !proposedWord.MatchString(stripped) || !untilWord.MatchString(stripped) || !decidedWord.MatchString(stripped) {
+			continue
+		}
+		var keys []string
+		for _, m := range decisionPathKey.FindAllStringSubmatch(line, -1) {
+			keys = append(keys, m[1])
+		}
+		if len(keys) == 0 {
+			continue
+		}
+		slices.Sort(keys)
+		out = append(out, proposedUntilLine{text: strings.TrimSpace(line), keys: slices.Compact(keys)})
+	}
+	return out
+}
+
+// ImplementBody is the Implement section of a slicer show document.
+func ImplementBody(raw string) string {
+	return sliceChecklistSections(raw)["Implement"]
+}
+
+// ProposedUntilDecidedFindings reports each Implement line that says to keep a
+// change proposed until an adj key is decided, when check reports that key
+// decided with a record id. Open, closed, not found, a decided result with no
+// id, and an error add nothing. Each distinct key is checked once (S735).
+func ProposedUntilDecidedFindings(body string, check func(string) (string, int, error)) []string {
+	type answer struct {
+		state string
+		id    int
+		err   error
+	}
+	seen := map[string]answer{}
+	var out []string
+	for _, line := range proposedUntilDecidedLines(body) {
+		for _, key := range line.keys {
+			res, ok := seen[key]
+			if !ok {
+				res.state, res.id, res.err = check(key)
+				seen[key] = res
+			}
+			if res.err != nil || res.state != "decided" || res.id <= 0 {
+				continue
+			}
+			out = append(out, fmt.Sprintf("Implement step says to mark a change proposed until %s is decided, but adj check reports it decided (adj %d): %s", key, res.id, line.text))
+		}
+	}
+	return out
+}
+
 func decisionKeysSection(title string, hits, unavailable []string) *BriefSection {
 	if len(hits) == 0 && len(unavailable) == 0 {
 		return nil

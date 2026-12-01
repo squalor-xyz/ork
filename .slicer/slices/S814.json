@@ -1,0 +1,39 @@
+{
+  "id": "S814",
+  "title": "the brief's Failing tests text and the implementer's later Spec edits can differ; show the slice text as it is now after spec edits",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261201-030042-09f208fc, project ork, item S792:\n\nthe brief's Failing tests text and the implementer's later Spec edits can differ; show the slice text as it is now after spec edits\n\nEvidence: Failing tests in the brief says 80x24 shows whole waits is not required, yet the first implementer round refuted the earlier text; I had to reconcile them from the attempt-4 report"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

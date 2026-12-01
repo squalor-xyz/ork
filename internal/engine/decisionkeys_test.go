@@ -4,6 +4,7 @@ package engine
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"reflect"
 	"strings"
@@ -78,6 +79,99 @@ func TestSpecOpenLines(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestProposedUntilDecidedLines(t *testing.T) {
+	example := "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
+	two := "Keep proposed until [b.second-key] and (`a.first-key`) are decided, also [b.second-key]"
+	second := "Keep proposed until (`z.only-key`) is decided"
+	bracket := "Keep this proposed until [draft.taken-key] is decided"
+	for _, tc := range []struct {
+		name, body string
+		texts      []string
+		keys       [][]string
+	}{
+		{"asterisks and decision", example, []string{example}, [][]string{{"draft.taken-key"}}},
+		{"decided and brackets", bracket, []string{bracket}, [][]string{{"draft.taken-key"}}},
+		{"two keys sorted unique", two, []string{two}, [][]string{{"a.first-key", "b.second-key"}}},
+		{"proposed only inside a key", "Keep this until the decision (`draft.proposed-key`)", nil, nil},
+		{"reproposed", "reproposed until (`draft.taken-key`) is decided", nil, nil},
+		{"until on the next line", "Mark both *proposed* the decision (`draft.taken-key`)\nuntil the record exists", nil, nil},
+		{"no decided word", "Mark both *proposed* until adj records it (`draft.taken-key`)", nil, nil},
+		{"no until word", "Mark both *proposed* once the decision exists (`draft.taken-key`)", nil, nil},
+		{"decided only inside a key", "Mark both *proposed* until adj records it (`draft.decided-key`)", nil, nil},
+		{"no key", "Mark both *proposed* until the decision", nil, nil},
+		{"bare key", "Mark both *proposed* until adj draft.taken-key is decided", nil, nil},
+		{"only the matching line", "Leave this line alone.\n" + second, []string{second}, [][]string{{"z.only-key"}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := proposedUntilDecidedLines(tc.body)
+			if len(got) != len(tc.keys) {
+				t.Fatalf("lines = %+v, want %d", got, len(tc.keys))
+			}
+			for i := range got {
+				if got[i].text != tc.texts[i] || !reflect.DeepEqual(got[i].keys, tc.keys[i]) {
+					t.Fatalf("line %d = %+v, want text %q keys %v", i, got[i], tc.texts[i], tc.keys[i])
+				}
+			}
+		})
+	}
+}
+
+func TestProposedUntilDecidedFindings(t *testing.T) {
+	line := "  Mark both *proposed* until adj records the decision (`draft.taken-key`)  "
+	trimmed := strings.TrimSpace(line)
+	want := "Implement step says to mark a change proposed until draft.taken-key is decided, but adj check reports it decided (adj 748): " + trimmed
+	t.Run("decided", func(t *testing.T) {
+		got := ProposedUntilDecidedFindings(line, func(string) (string, int, error) {
+			return "decided", 748, nil
+		})
+		if !reflect.DeepEqual(got, []string{want}) {
+			t.Fatalf("findings = %q, want %q", got, []string{want})
+		}
+	})
+	for _, tc := range []struct {
+		name, state string
+		id          int
+		err         error
+	}{
+		{"open", "open", 12, nil},
+		{"closed", "closed", 12, nil},
+		{"not found", "not found", 9, nil},
+		{"decided without id", "decided", 0, nil},
+		{"error", "decided", 748, errors.New("locked")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := ProposedUntilDecidedFindings(line, func(string) (string, int, error) {
+				return tc.state, tc.id, tc.err
+			})
+			if len(got) != 0 {
+				t.Fatalf("findings = %q, want none", got)
+			}
+		})
+	}
+	t.Run("each key once", func(t *testing.T) {
+		first := "Keep proposed until (`draft.taken-key`) is decided"
+		second := "Also proposed until (`draft.taken-key`) and (`other.open-key`) are decided"
+		var calls []string
+		got := ProposedUntilDecidedFindings(first+"\n"+second, func(key string) (string, int, error) {
+			calls = append(calls, key)
+			if key == "other.open-key" {
+				return "open", 3, nil
+			}
+			return "decided", 748, nil
+		})
+		if wantCalls := []string{"draft.taken-key", "other.open-key"}; !reflect.DeepEqual(calls, wantCalls) {
+			t.Fatalf("checks = %v, want %v", calls, wantCalls)
+		}
+		wantFindings := []string{
+			"Implement step says to mark a change proposed until draft.taken-key is decided, but adj check reports it decided (adj 748): " + first,
+			"Implement step says to mark a change proposed until draft.taken-key is decided, but adj check reports it decided (adj 748): " + second,
+		}
+		if !reflect.DeepEqual(got, wantFindings) {
+			t.Fatalf("findings = %#v, want %#v", got, wantFindings)
+		}
+	})
 }
 
 func decisionKeysHarness(t *testing.T, diff, spec, paths, failure string, adj bool, files map[string]string) *harness {
