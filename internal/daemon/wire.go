@@ -600,8 +600,9 @@ type FeedbackFileParams struct {
 
 // FeedbackFileResult says where the entry went: its filing key, the project it
 // was filed or asked in, the item filed (or the item the key already named,
-// Existing), the adj record asked for a feature entry, and the open items that
-// look like it. Proposed wire fields (S723).
+// Existing), the adj record asked for a feature entry, the open items that
+// look like it, and the done items with a similar title (Covered). Proposed
+// wire fields (S723; Covered is S765, *proposed*).
 type FeedbackFileResult struct {
 	Key      string   `json:"key"`
 	Project  string   `json:"project"`
@@ -609,6 +610,7 @@ type FeedbackFileResult struct {
 	Existing bool     `json:"existing,omitempty"`
 	Asked    int      `json:"asked,omitempty"`
 	Near     []string `json:"near,omitempty"`
+	Covered  []string `json:"covered,omitempty"` // done items with a similar title (S765, *proposed*)
 }
 
 // AdjAnswerParams records the answer explicitly confirmed by the owner.

@@ -11,12 +11,15 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
+	"github.com/squalor-xyz/ork/internal/runrec"
+	"github.com/squalor-xyz/ork/internal/slicercli"
 	"github.com/squalor-xyz/ork/internal/source"
 )
 
@@ -310,6 +313,38 @@ func TestFeedbackFileNotesPossibleDuplicates(t *testing.T) {
 	}
 	if !reflect.DeepEqual(res.Near, []string{"S41"}) || res.Filed != "S190" || res.Existing {
 		t.Errorf("result %+v, want near [S41]", *res)
+	}
+	if !reflect.DeepEqual(res.Covered, []string{"S12"}) {
+		t.Errorf("covered %v, want [S12] in list order", res.Covered)
+	}
+}
+
+// S765 (*proposed*), implement step 1: Covered is the done-title list even when
+// the slicer note that names those ids fails. Near stays the open ids (none here).
+func TestFileToolFeedbackCoveredWhenDoneNoteFails(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "target")
+	title := "Show the run id"
+	list := `[{"id":"S190","title":"` + title + `","status":"open"},{"id":"S12","title":"` + title + `","status":"done"},{"id":"S13","title":"` + title + `","status":"done"}]`
+	fake := clitest.Install(t,
+		clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stdout: `{"id":"S190","existing":false,"has_slice":false}`},
+		clitest.Route{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stdout: `{"id":"S190"}`},
+		clitest.Route{Tool: "slicer", Args: []string{"list"}, Prefix: true, Stdout: list},
+		clitest.Route{Tool: "slicer", Args: []string{"note"}, Prefix: true, Stdout: `{}`, Exit: 3},
+	)
+	got := engine.FileToolFeedback(context.Background(), engine.Deps{Slicer: slicercli.Client{Bin: fake.Bin("slicer")}}, runrec.Writer{Backoff: []time.Duration{}}, t.TempDir(), registry.Project{Name: "p", Path: root}, "", engine.ToolFeedbackSource{}, []runrec.ToolFeedback{{
+		Role: "owner", Tool: "p", Kind: "friction", Proposal: title, Evidence: "e",
+	}})
+	if len(got) != 1 {
+		t.Fatalf("results %d", len(got))
+	}
+	if got[0].Err == nil {
+		t.Fatal("done note succeeded, want a failure")
+	}
+	if !reflect.DeepEqual(got[0].Covered, []string{"S12", "S13"}) {
+		t.Errorf("covered %v, want [S12 S13] in list order", got[0].Covered)
+	}
+	if len(got[0].Near) != 0 {
+		t.Errorf("near %v, want none: done ids stay out of near", got[0].Near)
 	}
 }
 

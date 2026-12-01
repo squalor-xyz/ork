@@ -1447,6 +1447,8 @@ item it came up on and `--run RUN` names an ork run in the filed text. It
 prints `filed ID in PROJECT`, or `asked adj #N in PROJECT` for a `feature`
 entry; a key that is already filed prints `ID in PROJECT is already filed`.
 
+*Proposed (S765):* a similar done item also prints `possibly covered by done ID, ID`.
+
 *Proposed (S405; adj 462 for the ranges):* `ork tracking commit P` commits the tracking files that
 filing slices, spec answers and owner decisions leave uncommitted on the base
 branch, in one commit, in place of `git add .slicer decisions` by hand. It takes

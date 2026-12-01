@@ -111,13 +111,15 @@ func ValidateToolFeedback(f ToolFeedback) error {
 // ToolFeedbackResult is what filing one entry came to: its key, the filed
 // item's id (empty when nothing was filed), whether the key already named it
 // (S723, *proposed*), the adj record id of the question asked about it (0 when
-// none was) and the failure, if any.
+// none was), the open items with a similar title, the done items with a
+// similar title (S765, *proposed*) and the failure, if any.
 type ToolFeedbackResult struct {
 	Key      string
 	Filed    string
 	Existing bool
 	Asked    int
 	Near     []string
+	Covered  []string // done items with a similar title (S765, *proposed*)
 	Err      error
 }
 
@@ -445,8 +447,11 @@ func FileToolFeedback(ctx context.Context, d Deps, w runrec.Writer, dir string, 
 					out[i].Err = fmt.Errorf("near duplicates: slicer note in %s: %w", t.Project.Name, err)
 				}
 			}
-			if done := NearDoneTitles(t.Title, added.ID, items, nearDuplicateMin); len(done) > 0 {
-				if err := d.Slicer.Note(ctx, w, t.Project.Path, added.ID, "possibly covered by done "+strings.Join(done, ", ")); err != nil && out[i].Err == nil {
+			// Covered is the same list the done note names, including when that
+			// note fails. It is not copied onto the run record (adj 647).
+			out[i].Covered = NearDoneTitles(t.Title, added.ID, items, nearDuplicateMin)
+			if len(out[i].Covered) > 0 {
+				if err := d.Slicer.Note(ctx, w, t.Project.Path, added.ID, "possibly covered by done "+strings.Join(out[i].Covered, ", ")); err != nil && out[i].Err == nil {
 					out[i].Err = fmt.Errorf("near duplicates: slicer note in %s: %w", t.Project.Name, err)
 				}
 			}

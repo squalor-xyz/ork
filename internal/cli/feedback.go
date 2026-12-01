@@ -60,5 +60,8 @@ func (a *App) feedbackCommand(ctx context.Context, o *output, args []string) int
 	if len(out.Near) > 0 {
 		fmt.Fprintf(o.stdout, "possible duplicate of %s\n", strings.Join(out.Near, ", "))
 	}
+	if len(out.Covered) > 0 {
+		fmt.Fprintf(o.stdout, "possibly covered by done %s\n", strings.Join(out.Covered, ", "))
+	}
 	return ExitOK
 }

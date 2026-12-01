@@ -9127,6 +9127,9 @@
 {"when": "2026-12-01T03:15:28Z", "item": "S800", "action": "add", "from": "", "to": "open", "note": "Update the human check that still names the old `drafts (file or drop)` heading."}
 {"when": "2026-12-01T03:15:29Z", "item": "S800", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-01T03:15:29Z", "item": "S800", "action": "set", "from": "", "to": "", "note": "importance 2→1; effort -→1"}
+{"when": "2026-12-01T04:27:21Z", "item": "S765", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-01T05:13:17Z", "item": "S765", "action": "note", "from": "", "to": "", "note": "ork feedback now prints `possibly covered by done ID, ID` af", "by": "Jon Robbins"}
+{"when": "2026-12-01T05:13:18Z", "item": "S765", "action": "status", "from": "started", "to": "done", "note": "ork feedback now prints `possibly covered by done ID, ID` after the filed and possible-duplicate lines when a new entry matches done slices, via a new `Covered` list on the engine and `feedback.file` results (kept out of `near` and the run record); tests, vet, gofmt, slicer check pass.", "by": "Jon Robbins"}
 {"when": "2026-12-01T03:40:22Z", "item": "S801", "action": "add", "from": "", "to": "open", "note": "Allow the brief's go test -overlay -run commands in a Grok plan-mode review without an approval prompt"}
 {"when": "2026-12-01T03:40:22Z", "item": "S801", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-01T03:40:22Z", "item": "S801", "action": "note", "from": "", "to": "", "note": "possible duplicate of S793, S795", "by": "Jon Robbins"}
@@ -9221,3 +9224,10 @@
 {"when": "2026-12-01T05:07:59Z", "item": "S817", "action": "add", "from": "", "to": "open", "note": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so a revert check does not need an approval prompt that drops the report."}
 {"when": "2026-12-01T05:07:59Z", "item": "S817", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-01T05:08:00Z", "item": "S817", "action": "note", "from": "", "to": "", "note": "possible duplicate of S815, S801", "by": "Jon Robbins"}
+{"when": "2026-12-01T05:09:06Z", "item": "S818", "action": "add", "from": "", "to": "open", "note": "Map internal/cli/feedback.go to a feedback render fixture so the card can show feedback output lines"}
+{"when": "2026-12-01T05:09:07Z", "item": "S818", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T05:32:57Z", "item": "S803", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-01T05:32:57Z", "item": "S803", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-01T05:32:57Z", "item": "S803", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-01T05:32:57Z", "item": "S803", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-01T05:32:57Z", "item": "S803", "action": "edit", "from": "", "to": "", "note": "Check"}

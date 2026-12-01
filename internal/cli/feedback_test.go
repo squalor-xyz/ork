@@ -63,6 +63,65 @@ func TestFeedbackCommandFilesAndPrintsTheItem(t *testing.T) {
 	}
 }
 
+// S765 (*proposed*): a newly filed entry prints done-title matches after the
+// filed line and after any possible-duplicate line. --json carries them as covered.
+func TestFeedbackCommandPrintsCoveredByDone(t *testing.T) {
+	for _, tc := range []struct {
+		name, result, want string
+		json               bool
+	}{
+		{
+			name:   "near and covered",
+			result: `{"key":"k","project":"slicer","filed":"S190","near":["S41"],"covered":["S12","S13"]}`,
+			want:   "filed S190 in slicer\npossible duplicate of S41\npossibly covered by done S12, S13\n",
+		},
+		{
+			name:   "covered only",
+			result: `{"key":"k","project":"slicer","filed":"S190","covered":["S12"]}`,
+			want:   "filed S190 in slicer\npossibly covered by done S12\n",
+		},
+		{
+			name:   "json",
+			result: `{"key":"k","project":"slicer","filed":"S190","covered":["S12"]}`,
+			json:   true,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			a := App{Call: func(_ context.Context, method string, _ any, result any) error {
+				if method != "feedback.file" {
+					t.Fatalf("method %s", method)
+				}
+				return json.Unmarshal([]byte(tc.result), result)
+			}}
+			args := []string{"feedback", "P", "--tool", "slicer", "--kind", "friction", "--proposal", "Print the id", "--evidence", "e", "--by", "Jon"}
+			if tc.json {
+				args = append(args, "--json")
+			}
+			var out, errout bytes.Buffer
+			if code := a.Run(context.Background(), args, &out, &errout); code != 0 {
+				t.Fatalf("code=%d err=%s", code, &errout)
+			}
+			if tc.json {
+				var p map[string]any
+				if err := json.Unmarshal(out.Bytes(), &p); err != nil {
+					t.Fatal(err)
+				}
+				got, _ := p["covered"].([]any)
+				if len(got) != 1 || got[0] != "S12" {
+					t.Fatalf("json covered %#v, want [S12]: %s", p["covered"], &out)
+				}
+				return
+			}
+			if tc.name == "covered only" && strings.Contains(out.String(), "possible duplicate") {
+				t.Fatalf("output %q has a possible-duplicate line", out.String())
+			}
+			if out.String() != tc.want {
+				t.Fatalf("output %q, want %q", out.String(), tc.want)
+			}
+		})
+	}
+}
+
 func TestFeedbackCommandOmitsItemAndRunWhenUnset(t *testing.T) {
 	a := App{Call: func(_ context.Context, _ string, params, result any) error {
 		raw, _ := json.Marshal(params)

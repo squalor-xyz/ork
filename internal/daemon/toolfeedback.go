@@ -102,7 +102,7 @@ func (d *Daemon) feedbackFile(ctx context.Context, p FeedbackFileParams) (*Feedb
 	target := engine.ToolFeedbackTarget(proj, p.Item, d.toolProject, f).Project
 	// The write is done; the refresh is only freshness.
 	_ = d.cache.Refresh(ctx, target, source.Items, source.Deps)
-	return &FeedbackFileResult{Key: res.Key, Project: target.Name, Filed: res.Filed, Existing: res.Existing, Asked: res.Asked, Near: res.Near}, nil
+	return &FeedbackFileResult{Key: res.Key, Project: target.Name, Filed: res.Filed, Existing: res.Existing, Asked: res.Asked, Near: res.Near, Covered: res.Covered}, nil
 }
 
 func (d *Daemon) fileToolFeedbackRecord(ctx context.Context, p registry.Project, rec adjcli.Record) error {
