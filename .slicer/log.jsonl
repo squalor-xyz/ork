@@ -9115,3 +9115,23 @@
 {"when": "2026-12-01T03:15:28Z", "item": "S800", "action": "add", "from": "", "to": "open", "note": "Update the human check that still names the old `drafts (file or drop)` heading."}
 {"when": "2026-12-01T03:15:29Z", "item": "S800", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-01T03:15:29Z", "item": "S800", "action": "set", "from": "", "to": "", "note": "importance 2→1; effort -→1"}
+{"when": "2026-12-01T03:40:22Z", "item": "S801", "action": "add", "from": "", "to": "open", "note": "Allow the brief's go test -overlay -run commands in a Grok plan-mode review without an approval prompt"}
+{"when": "2026-12-01T03:40:22Z", "item": "S801", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T03:40:22Z", "item": "S801", "action": "note", "from": "", "to": "", "note": "possible duplicate of S793, S795", "by": "Jon Robbins"}
+{"when": "2026-12-01T04:00:21Z", "item": "S802", "action": "add", "from": "", "to": "open", "note": "Cut the outer relay session's context and usage: measure it per session, then trim the wake routine"}
+{"when": "2026-12-01T04:04:36Z", "item": "S802", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T04:04:36Z", "item": "S802", "action": "set", "from": "", "to": "", "note": "title Cut the outer relay session's context and usage: measure it per session, then trim the wake routine→Measure relay cost end to end: Claude sessions outside run records (outer session, spec check, spec draft); short_title Outer relay session efficiency→Session cost outside runs"}
+{"when": "2026-12-01T04:04:36Z", "item": "S802", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-01T04:04:36Z", "item": "S802", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-01T04:04:37Z", "item": "S802", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-01T04:04:37Z", "item": "S802", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-01T04:04:37Z", "item": "S802", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T04:05:05Z", "item": "S802", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T04:05:05Z", "item": "S802", "action": "set", "from": "", "to": "", "note": "importance 2→3; effort -→1; flags -→needs-owner"}
+{"when": "2026-12-01T04:05:06Z", "item": "S803", "action": "add", "from": "", "to": "open", "note": "One ork command for a relay wake (push, tracking commit, short status, wait), so the outer session needs no .scratch/wake.sh and tick.sh; evidence: outer session 1663 turns, 407.9M cache read at 245k per turn, 166 ork wait calls, 2026-11-25 to 12-01"}
+{"when": "2026-12-01T04:05:06Z", "item": "S804", "action": "add", "from": "", "to": "open", "note": "Cut implementer round tokens: take the largest driver from the S386 report and trim it; evidence: implementer rounds are 455.4M of 570.4M recorded role tokens (79.8%), median 0.90M, largest 21.2M, in 104 runs since 2026-11-25"}
+{"when": "2026-12-01T04:05:06Z", "item": "S805", "action": "add", "from": "", "to": "open", "note": "Spec draft: cut the turns and context of one draft; evidence: 247 drafts, 3332 turns (13.5 per draft), 211.0M cache read at 63k per turn, 3140k output tokens, 2026-11-25 to 12-01"}
+{"when": "2026-12-01T04:05:06Z", "item": "S806", "action": "add", "from": "", "to": "open", "note": "Stray-tracking landing stops after S717: find the case it misses; evidence: 6 events, 163.6 minutes on 2026-11-30 in runs started 14:28 to 16:30 UTC, after S717 landed (ork stats --friction)"}
+{"when": "2026-12-01T04:05:07Z", "item": "S807", "action": "add", "from": "", "to": "open", "note": "ork wait --until paused: do not end the wait on a run whose resume only waits for a slot or the daemon, so one wait covers every pause that needs the owner; evidence: S233, S251 and S261 sat paused about 4h on 2026-11-24/25"}
+{"when": "2026-12-01T04:05:07Z", "item": "S808", "action": "add", "from": "", "to": "open", "note": "ork spec draft --apply: do in ork what .scratch/draft.sh, finish-spec.sh, apply-draft.sh, fixcheck.py and normcheck.py do by hand (normalize Check lines, one line per slice, then the spec check)"}
+{"when": "2026-12-01T04:05:07Z", "item": "S809", "action": "add", "from": "", "to": "open", "note": "A project setting that files every later finding as a slice, as .scratch/tick.sh does by hand with ork file RUN N on each wake"}
