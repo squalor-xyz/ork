@@ -38537,10 +38537,25 @@
       "id": "S715",
       "title": "in Base overlays, mark a test that reads its own source with os.ReadFile as unaffected by overlays, instead of saying the package passes in full with the file reverted",
       "short_title": "in Base overlays, mark a test that reads its own source with os.ReadFile as unaffected by overlays, instead of saying the package passes in full with the file reverted",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "cbd01be7-a0e3-4707-bae9-0c11f24222e7",
+          "kind": "",
+          "text": "**2026-12-01** — Base overlays mark a test that reads the reverted file with os.ReadFile as unaffected by overlays and, when the package run exits zero, give the entry the disk-read sentence instead of the passes-in-full note and its importer sentences; verified by four new tests, mutation checks, and a green full suite.",
+          "created_at": "2026-12-01T04:57:43Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -38558,7 +38573,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -9097,3 +9097,6 @@
 {"when": "2026-12-01T02:41:35Z", "item": "S735", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-01T02:41:36Z", "item": "S735", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-01T02:41:36Z", "item": "S735", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T02:52:50Z", "item": "S715", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-01T04:57:43Z", "item": "S715", "action": "note", "from": "", "to": "", "note": "Base overlays mark a test that reads the reverted file with ", "by": "Jon Robbins"}
+{"when": "2026-12-01T04:57:44Z", "item": "S715", "action": "status", "from": "started", "to": "done", "note": "Base overlays mark a test that reads the reverted file with os.ReadFile as unaffected by overlays and, when the package run exits zero, give the entry the disk-read sentence instead of the passes-in-full note and its importer sentences; verified by four new tests, mutation checks, and a green full suite.", "by": "Jon Robbins"}

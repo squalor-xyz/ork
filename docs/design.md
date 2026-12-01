@@ -2561,7 +2561,13 @@ The reviewer is not told to run the suite.
     this file reverted, so code or a test there uses it." when a listed
     importer of that file failed vet (several packages are joined by ", ").
     Importers left out by the cap are not named, and an entry with no listed
-    importer, or with the importer list failed, keeps the scoped note only. A non-zero exit, timeout or failure
+    importer, or with the importer list failed, keeps the scoped note only.
+    When a test reads the reverted file from disk with `os.ReadFile` (S715,
+    adj 618), an exit-zero run adds instead "A test reads this file from disk
+    with os.ReadFile and is unaffected by the overlay, so this entry does not
+    say the package passes in full.", and neither the passes-in-full note nor
+    the importer pointer nor the importer-does-not-build sentence; the importer
+    lines themselves stay. The package run still happens once. A non-zero exit, timeout or failure
     to start leaves the entry plain. Every emitted overlay test command and
     every automatic single-file test run carries `-count=1`, including combined
     overlays and importer commands, so test results are never served from the
@@ -2592,7 +2598,30 @@ The reviewer is not told to run the suite.
     green with the file reverted; with no listed marked line the intro is
     unchanged. A marked test in a reverted test file, or left out by the cap,
     is not listed and adds neither note nor sentence. ork does not run the
-    marked test. Each built entry also gets indented `Helper` lines after its
+    marked test.
+    A test that reads the reverted file from disk is unaffected by an overlay,
+    which replaces a file for the compiler only (S715). ork finds it with
+    `go/ast` on a qualifying test function's body only, without typechecking:
+    a call of the selector `os.ReadFile` with one argument that is a string
+    literal, where `path.Clean` of the slash form of the unquoted text equals
+    the base name of the reverted file (`a.go` and `./a.go` match `a.go`; `b.go`,
+    `x/a.go`, a non-literal and a concatenation do not). A call nested in a
+    function literal in the body, such as a `t.Run` closure, counts; a call in a
+    helper, a method or another function, or inside a comment, does not. ork
+    scans every qualifying test of each changed test file in the product
+    file's directory that this overlay does not revert, including tests the
+    20-line cap leaves out, and not unchanged test files, reverted test files or
+    another directory. Such a test's `Test` line ends with ". Unaffected by
+    overlays: it reads this file from disk with os.ReadFile, so the overlay does
+    not change what it sees." before the guard note when it also has one (the
+    guard note then follows after a space, not a second period). The mark does not
+    depend on the run: it stays when `go test` exits non-zero or the entry's
+    tests do not run. When any built entry has such a test, the intro adds, next
+    to the guard sentence, "When a test reads the reverted file from disk with
+    `os.ReadFile`, it is unaffected by the overlay, and the entry does not say
+    the package passes in full." The detection is per file: the sentence and the
+    mark apply to the entry of the file the test reads, and another file's
+    entry keeps the passes-in-full note. Each built entry also gets indented `Helper` lines after its
     test lines for the helper functions the slice added to those same changed
     test files (S675, adj 727: per entry). A helper is a top-level function
     that is not a method and that go test does not run: it excludes TestMain,
