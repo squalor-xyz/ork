@@ -1,0 +1,39 @@
+{
+  "id": "S838",
+  "title": "Do not treat a calendar year inside a date as an adj record id",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S382, project ork, item S382:\n\nDo not treat a calendar year inside a date as an adj record id\n\nEvidence: The brief says adj 2026 could not be read. The slice cites dates 2026-11-12 and 2026-11-17 and adj 408, and docs/design.md says owner decisions 2026-11-12. No adj record 2026 is cited."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
