@@ -3108,6 +3108,10 @@ func (d *Daemon) engineRunsRead(project string) ([]EngineRun, error) {
 		// A run whose next role start waits for the daemon's rebuild says so (S431).
 		if m := d.runs.runs[rec.ID]; m != nil && m.engine != nil && m.engine.WaitsForHold() && d.runs.deps.Hold.Held() {
 			wait = engine.HoldReason
+		} else if m := d.runs.runs[rec.ID]; m != nil && m.engine != nil && m.engine.WaitsForLanding() && d.rebuildHoldsSlot(m.engine.ProjectPath()) {
+			// A landing that waits for the slot while the build holds it says so;
+			// one that waits behind another landing says nothing (S784).
+			wait = engine.LandBuildReason
 		}
 		unavailable := false
 		if m := d.runs.runs[rec.ID]; m != nil {

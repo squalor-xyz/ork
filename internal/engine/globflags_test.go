@@ -50,6 +50,25 @@ func TestGlobFlagRisksListCpFlags(t *testing.T) {
 	}
 }
 
+func TestGlobFlagRisksListGofmtFlags(t *testing.T) {
+	risks := globFlagsFor("gofmt")
+	if len(risks) != 2 {
+		t.Fatalf("globFlagsFor(\"gofmt\") = %d risks, want 2 in order: %+v", len(risks), risks)
+	}
+	if !reflect.DeepEqual(risks[0].Flags, []string{"-w"}) {
+		t.Errorf("first flag list = %q, want exactly [-w]", risks[0].Flags)
+	}
+	if risks[0].Effect != "formats the file in place" {
+		t.Errorf("first effect = %q, want %q", risks[0].Effect, "formats the file in place")
+	}
+	if !reflect.DeepEqual(risks[1].Flags, []string{"-cpuprofile"}) {
+		t.Errorf("second flag list = %q, want exactly [-cpuprofile]", risks[1].Flags)
+	}
+	if risks[1].Effect != "writes a CPU profile to any path" {
+		t.Errorf("second effect = %q, want %q", risks[1].Effect, "writes a CPU profile to any path")
+	}
+}
+
 func TestGlobGrantLiterals(t *testing.T) {
 	for _, tc := range []struct {
 		name string
@@ -249,6 +268,29 @@ func TestGlobGrantSectionListsNewGrant(t *testing.T) {
 			t.Errorf("section does not report the incomplete check (found %v):\n%s", found, body)
 		}
 	})
+}
+
+func TestGlobGrantSectionListsGofmtFlags(t *testing.T) {
+	changed := globGrantPath + "\x00"
+	notInBase := func(W string) clitest.Route { return baseOverlayNotInBase(W, globGrantPath) }
+	src := "package x\n\nvar g = \"Bash(gofmt -d*)\"\n"
+	h := globGrantHarness(t, map[string]string{globGrantPath: src}, changed, notInBase)
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if rec.Pending != nil {
+		t.Errorf("the run paused: %+v", rec.Pending)
+	}
+	body, found := globGrantBody(baseOverlayReviewer(t, h).Brief)
+	if !found {
+		t.Fatalf("reviewer brief lacks the Bash glob grants section")
+	}
+	for _, want := range []string{"`-w`", "`-cpuprofile`", "formats the file in place", "writes a CPU profile to any path"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("section lacks %q:\n%s", want, body)
+		}
+	}
+	if strings.Contains(body, "no flag table for gofmt") {
+		t.Errorf("section contains %q:\n%s", "no flag table for gofmt", body)
+	}
 }
 
 func TestGlobGrantSectionReviewerOnly(t *testing.T) {

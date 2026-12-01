@@ -1059,6 +1059,10 @@ func (m *Model) engineRunRow(s source.Snapshot, r source.EngineRun, ledger slice
 		// The next role start waits while the daemon drains for its own rebuild
 		// (S431, *proposed*; adj 464): line 2 says why the run is quiet.
 		rr.second = r.Wait
+	case r.Wait == engine.LandBuildReason:
+		// The landing waits for the project's slot while the daemon's build holds
+		// it (S784): line 2 says why the run is quiet.
+		rr.second = r.Wait
 	case r.State == "queued" && plannedFirst(r.Lineup) != "":
 		// Nothing has started: line 2 says what will run first (S267).
 		rr.second = "plan: " + plannedFirst(r.Lineup)
@@ -1653,7 +1657,7 @@ func shellQuote(s string) string { return "'" + strings.ReplaceAll(s, "'", `'"'"
 // project help always applies. Wait text that only says the state again
 // ("awaiting approval  owner approval") is left out (S154).
 func showsWait(r source.EngineRun) bool {
-	if r.Unavailable || r.Wait == engine.HoldReason {
+	if r.Unavailable || r.Wait == engine.HoldReason || r.Wait == engine.LandBuildReason {
 		return true
 	}
 	return (r.State == "paused" || r.State == "stopped" || r.State == "awaiting-approval") && !restatesState(r)

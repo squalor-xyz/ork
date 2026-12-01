@@ -70,6 +70,31 @@ func TestHeldRunShowsTheRebuildWait(t *testing.T) {
 	}
 }
 
+// S784: a landing that waits for the project's slot while the daemon's build
+// holds it says so on line 2 of its Running row, instead of its output tail, and
+// in its pane. A landing with no wait keeps its tail.
+func TestLandingRunShowsTheBuildWait(t *testing.T) {
+	m := goldenModel(plainTheme(), 100, 30)
+	s := m.projects[0].snap
+	s.EngineRuns = []source.EngineRun{
+		{ID: "landing", Item: "S12", State: "land", Wait: engine.LandBuildReason, Tail: "last tail line here", CreatedAt: time.Date(2026, 10, 19, 16, 30, 0, 0, time.UTC)},
+		{ID: "busy", Item: "S13", State: "land", Tail: "other tail line", CreatedAt: time.Date(2026, 10, 19, 16, 30, 0, 0, time.UTC)},
+	}
+	m.Update(snapshotMsg{name: s.Project.Name, snap: s})
+	body := stripANSI(strings.Join(m.overview(120).body, "\n"))
+	if !strings.Contains(body, engine.LandBuildReason) || strings.Contains(body, "last tail line here") || !strings.Contains(body, "other tail line") {
+		t.Fatalf("Running rows:\n%s", body)
+	}
+	m.pane = &runPane{run: "landing", project: s.Project.Name}
+	if _, reason, ok := m.paneRow(); !ok || reason != engine.LandBuildReason {
+		t.Fatalf("pane reason = %q (found %v), want %q", reason, ok, engine.LandBuildReason)
+	}
+	m.pane = &runPane{run: "busy", project: s.Project.Name}
+	if _, reason, ok := m.paneRow(); !ok || reason != "" {
+		t.Fatalf("pane reason of a landing with no wait = %q (found %v)", reason, ok)
+	}
+}
+
 func TestLandedRebuildNotice(t *testing.T) {
 	for _, tc := range []struct {
 		name                string

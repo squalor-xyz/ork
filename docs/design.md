@@ -1077,8 +1077,9 @@ slice.
     `pane-landing-conflict` (S685, *proposed*; a run pane paused on a landing
     conflict, with the wrapped reason) or
     `rebuild-building` (S785, *proposed*; the status line with the build running) or
-    `rebuild-draining` (S785, *proposed*; the status line while the daemon drains)
-    to render a non-default fixture. An unknown name fails with
+    `rebuild-draining` (S785, *proposed*; the status line while the daemon drains) or
+    `running-landing-wait` (S784, *proposed*; a Running landing row whose line 2
+    says it waits for the daemon's build) to render a non-default fixture. An unknown name fails with
     `no render fixture` and the list. `-render-size WxH[,WxH...]` adds
     `NAME-WxH.txt` for each size beside the three. `-render-print` prints each
     file's text to stdout under a `## NAME-SIZE` header line, with or without
@@ -3392,7 +3393,10 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   `slicer relay-roles show` (adj 634), `adj show`, `adj check`, `adj lint` (adj 499), `go test`, `go vet`, `go doc` (also
   with `go -C`), `gofmt -l` and `gofmt -d` (S760: a diff, so a reviewer can
   see what `gofmt -l` lists; `gofmt -w` stays denied), with trailing argument
-  wildcards, including `adj lint --root DIR`. S358 adds an exact-file Edit/Write exception for
+  wildcards, including `adj lint --root DIR`. The trailing `*` of the `gofmt -l`
+  and `gofmt -d` entries admits a later `-w`, which formats the file in place,
+  and `-cpuprofile`, which writes a CPU profile to any path (S773).
+  S358 adds an exact-file Edit/Write exception for
   the local progress note described under Roles.
   adj 519 adds plain `slicer COMMAND --help` (the command must end in
   `--help`, so a quoted value cannot carry it), exactly `slicer ai relay` (no
@@ -3434,7 +3438,10 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   residual risk and every flag of the `cp` entry of `globFlagRisks`
   (`internal/engine/globflags.go`: `-t`, `--target-directory`, `-l`, `--link`,
   `-s`, `--symbolic-link`); a test fails when the table lists a flag the comment
-  does not name. When a branch adds a Bash glob grant (a `"Bash(BIN ...*`
+  does not name. The gofmt entry is `-w`, which formats the file in place, and
+  `-cpuprofile`, which writes a CPU profile to any path. The
+  `LocalReadOnlyAllowlist` comment names each, and a test fails when the entry
+  lists a flag the comment does not name (S773, adj 744). When a branch adds a Bash glob grant (a `"Bash(BIN ...*`
   literal) to a non-test Go file, the reviewer's brief (not the gate's) gets a
   `## Bash glob grants` section that lists that binary's table flags with their
   effects, or says there is no flag table and asks the reviewer to list the flags
@@ -5482,7 +5489,13 @@ and refuses clearing the command under it. A started run does not read it.
   takes the project's landing slot (`Landings.Acquire`), so a landing in
   progress finishes first and a landing that wants to start waits for the build
   to end. Status says `rebuild pending: building` meanwhile. A failed build
-  sets no hold: no role start waited for it.
+  sets no hold: no role start waited for it. A landing that waits for the slot
+  reports the memory-only wait `landing waits for daemon build` (S784;
+  `engine.LandBuildReason`, in `EngineRun.Wait`, no run-record or wire field).
+  The text shows once the build holds the slot: the status state `building` also
+  shows while the build waits for a landing in progress, and a landing that waits
+  behind that landing shows no wait text. The hold wait has priority when both
+  apply.
 - **Drain.** After a good build, the daemon holds every new role start: an
   engine run's role (before it takes its vendor slot, and again after it) and
   each spec check role. The hold only blocks a start; no drain code path

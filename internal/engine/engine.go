@@ -175,6 +175,7 @@ type Engine struct {
 	checkVerified  bool        // setup verified the check command of this engine, so implement need not (S295; guarded by mu)
 	vendorWait     vendorWaits // the vendors whose slot a round waits for (S169); own lock, because Run holds mu
 	holdWait       holdWaiting // the role starts that wait for the rebuild hold (S431); own lock, because Run holds mu
+	landWait       holdWaiting // the landings that wait for the project's slot (S784); own lock, because Run holds mu
 	work           workings    // the roles and checks that run now (S235); own lock, because Run holds mu
 	localMu        sync.Mutex  // protects the lifetime reservation, independently of e.mu
 	localRelease   func()

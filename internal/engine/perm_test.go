@@ -729,6 +729,39 @@ func TestReviewerTempCopiesCommentNamesEveryAdmittedFlag(t *testing.T) {
 	}
 }
 
+// The trailing * of gofmt -l* and gofmt -d* admits every flag gofmt takes.
+// The comment on LocalReadOnlyAllowlist must name each one the table in
+// globflags.go lists for gofmt, and must name that table, so a flag added to
+// the table fails here until the comment names it (S773, adj 744).
+func TestLocalReadOnlyAllowlistCommentNamesEveryGofmtFlag(t *testing.T) {
+	src, err := os.ReadFile("perm.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := string(src)
+	at := strings.Index(text, "func LocalReadOnlyAllowlist(")
+	if at < 0 {
+		t.Fatal("perm.go has no LocalReadOnlyAllowlist")
+	}
+	doc := text[:at]
+	doc = doc[strings.LastIndex(doc, "\n\n")+2:]
+	risks := globFlagsFor("gofmt")
+	if len(risks) == 0 {
+		t.Fatal("the gofmt table is empty, so the comment check proves nothing")
+	}
+	for _, risk := range risks {
+		for _, flag := range risk.Flags {
+			// A flag is a whole word: `-w` must not match inside a longer flag.
+			if !regexp.MustCompile(`(^|[^A-Za-z0-9-])` + regexp.QuoteMeta(flag) + `($|[^A-Za-z0-9-])`).MatchString(doc) {
+				t.Errorf("the LocalReadOnlyAllowlist comment does not name the gofmt flag %q:\n%s", flag, doc)
+			}
+		}
+	}
+	if !strings.Contains(doc, "globFlagRisks") {
+		t.Errorf("the LocalReadOnlyAllowlist comment does not name globFlagRisks:\n%s", doc)
+	}
+}
+
 func TestReviewerTempCopiesNeedSafeDirs(t *testing.T) {
 	bads := []string{"", "t", "rel/t", "/t/../u", "/a b", "/a*b", "/a,b", "/a'b", `/a"b`, "/a(b", "/a)b"}
 	for _, bad := range bads {

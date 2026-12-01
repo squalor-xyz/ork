@@ -15,6 +15,12 @@ import (
 // the hold after the build, so the wait does not cover the build (S777; adj 797).
 const HoldReason = "waiting for daemon rebuild"
 
+// LandBuildReason is the wait text of a landing that waits for the project's
+// landing slot while the daemon's build holds it (S784; S777). The daemon sets
+// it only once the build holds the slot; a landing that waits behind another
+// landing shows none.
+const LandBuildReason = "landing waits for daemon build"
+
 // Hold stops new role starts while it is set (S431, *proposed*; adj 464,
 // selfhost.auto-rebuild). One value is shared by every engine and spec check
 // of a daemon, like Vendors. A role that already runs is never touched: the
@@ -167,6 +173,17 @@ func (e *Engine) HeldForRebuild() bool {
 	e.holdWait.mu.Unlock()
 	return waiting && len(e.Working()) == 0
 }
+
+// WaitsForLanding reports that a landing of this run waits for the project's
+// landing slot (S784). The wait is memory only.
+func (e *Engine) WaitsForLanding() bool {
+	e.landWait.mu.Lock()
+	defer e.landWait.mu.Unlock()
+	return e.landWait.n > 0
+}
+
+// ProjectPath is the project path that keys this run's landing slot (S784).
+func (e *Engine) ProjectPath() string { return e.proj.Path }
 
 // WaitsForHold reports that a role start of this run waits for the hold.
 func (e *Engine) WaitsForHold() bool {

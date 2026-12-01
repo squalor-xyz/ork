@@ -483,6 +483,18 @@ func rebuildDaemonIn(t *testing.T, root string, autoRebuild bool, runner roundRu
 // engine, as a recovered run is. run.retry then starts its implementer.
 func pausedRun(t *testing.T, d *Daemon, store *runrec.Store, p registry.Project, id string) {
 	t.Helper()
+	pausedRunIn(t, d, store, p, id, runrec.StateImplement)
+}
+
+// pausedLandRun is pausedRun for a run whose pause is in the landing: run.retry
+// starts its landing, which first waits for the project's landing slot (S784).
+func pausedLandRun(t *testing.T, d *Daemon, store *runrec.Store, p registry.Project, id string) {
+	t.Helper()
+	pausedRunIn(t, d, store, p, id, runrec.StateLand)
+}
+
+func pausedRunIn(t *testing.T, d *Daemon, store *runrec.Store, p registry.Project, id, state string) {
+	t.Helper()
 	lineup := map[string][]runrec.LineupEntry{}
 	for _, role := range []string{engine.RoleImplementer, engine.RoleReviewer, engine.RoleGate} {
 		lineup[role] = []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet"}}
@@ -490,7 +502,7 @@ func pausedRun(t *testing.T, d *Daemon, store *runrec.Store, p registry.Project,
 	r, err := store.Create(runrec.Record{
 		ID: id, Project: p.Name, Item: "S1", Worktree: filepath.Join(p.Path, ".worktrees", "S1"),
 		State: runrec.StatePaused, Round: 1, Lineup: lineup,
-		Pending: &runrec.Pending{Kind: runrec.PendingError, State: runrec.StateImplement, Role: engine.RoleImplementer, Round: 1, Reason: "bad report"},
+		Pending: &runrec.Pending{Kind: runrec.PendingError, State: state, Role: engine.RoleImplementer, Round: 1, Reason: "bad report"},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -843,6 +855,70 @@ func TestAutoRebuildBlocksALandingDuringTheBuild(t *testing.T) {
 	case <-time.After(5 * time.Second):
 		t.Fatal("the landing did not start after the build")
 	}
+}
+
+// A landing that waits for the slot while the build holds it says so, and the
+// text goes when the build ends (S784).
+func TestAutoRebuildLandingShowsItWaitsForTheBuild(t *testing.T) {
+	d, store, p, fake := rebuildDaemon(t, true, nil)
+	captureExit(d)
+	pausedLandRun(t, d, store, p, "r1")
+	fake.blockBuild(t)
+	d.checkRebuild()
+	fake.waitBuilding(t)
+	if got := engineRunWait(d, "r1"); got == engine.LandBuildReason {
+		t.Fatalf("r1 waits with %q before it lands", got)
+	}
+	request(t, d, "run.retry", `{"run":"r1","no_wait":true}`)
+	waitFor(t, "r1's landing waits for the build", func() bool { return engineRunWait(d, "r1") == engine.LandBuildReason })
+	if !d.rebuildHoldsSlot(p.Path) {
+		t.Error("the build holds the slot, but rebuildHoldsSlot says it does not")
+	}
+	fake.releaseBuild()
+	waitFor(t, "the wait ends with the build", func() bool { return engineRunWait(d, "r1") != engine.LandBuildReason })
+	waitFor(t, "the build gives up the slot", func() bool { return !d.rebuildHoldsSlot(p.Path) })
+}
+
+// The status state building also shows while the build waits for a landing in
+// progress. A landing that waits behind that one shows no build wait: the build
+// does not hold the slot yet (S784).
+func TestAutoRebuildLandingBehindALandingShowsNoBuildWait(t *testing.T) {
+	d, store, p, fake := rebuildDaemon(t, true, nil)
+	captureExit(d)
+	pausedLandRun(t, d, store, p, "r1")
+	holder, err := d.runs.deps.Landings.Acquire(context.Background(), p.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	released := false
+	t.Cleanup(func() {
+		if !released {
+			holder()
+		}
+	})
+	fake.blockBuild(t)
+	d.checkRebuild()
+	waitFor(t, "status shows the rebuild", func() bool { return rebuildOf(t, d) != nil })
+	// The build queued for the slot first; the landing queues behind it.
+	time.Sleep(50 * time.Millisecond)
+	request(t, d, "run.retry", `{"run":"r1","no_wait":true}`)
+	waitFor(t, "r1's landing waits for the slot", func() bool {
+		d.runs.mu.Lock()
+		defer d.runs.mu.Unlock()
+		return d.runs.runs["r1"].engine.WaitsForLanding()
+	})
+	time.Sleep(50 * time.Millisecond)
+	if got := engineRunWait(d, "r1"); got == engine.LandBuildReason {
+		t.Fatalf("r1 waits with %q while a landing holds the slot and the build has not started", got)
+	}
+	// The landing in progress ends: the build takes the slot, and only now does the
+	// waiting landing say it waits for the build.
+	holder()
+	released = true
+	fake.waitBuilding(t)
+	waitFor(t, "r1's landing waits for the build", func() bool { return engineRunWait(d, "r1") == engine.LandBuildReason })
+	fake.releaseBuild()
+	waitFor(t, "the wait ends with the build", func() bool { return engineRunWait(d, "r1") != engine.LandBuildReason })
 }
 
 // landingDiffRoute answers `git diff --name-only -z <running build> <main>` in
