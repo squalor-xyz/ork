@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 818,
+  "next_id": 819,
   "preamble": "",
   "passes": [
     {
@@ -42972,6 +42972,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-7e9c622b",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S818",
+      "title": "Map internal/cli/feedback.go to a feedback render fixture so the card can show feedback output lines",
+      "short_title": "Map internal/cli/feedback.go to a feedback render fixture so the card can show feedback output lines",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S765",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-cb16fe44",
         "pass": "v1.2",
         "group": "",
         "reason": "",
