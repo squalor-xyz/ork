@@ -14,30 +14,59 @@ import (
 	"sync/atomic"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
+	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/source"
 )
+
+// waitStatusRun is one engine run a wake tick's status lists.
+type waitStatusRun struct {
+	ID, Item, State, Wait, Key string
+	Dismissed                  bool
+	Findings                   []source.EngineFinding
+}
+
+// waitWakeStep is one step of a project.wake reply from the fake.
+type waitWakeStep struct {
+	State   string `json:"state"`
+	Hash    string `json:"hash,omitempty"`
+	Subject string `json:"subject,omitempty"`
+	Files   int    `json:"files,omitempty"`
+	Error   string `json:"error,omitempty"`
+}
+
+// waitWakeResult is a project.wake reply from the fake.
+type waitWakeResult struct {
+	Push     waitWakeStep `json:"push"`
+	Tracking waitWakeStep `json:"tracking"`
+}
 
 // waitFake is a daemon double on a real socket. It answers run.show from a
 // list of replies (the last one repeats), and can send a snapshot.changed
 // notice before each reply, as the daemon does when something changed.
 type waitFake struct {
-	t        *testing.T
-	notify   bool                          // send a notice before each run.show reply
-	notFound bool                          // run.show says the run is unknown
-	projects []string                      // registered project names; default one, "p"
-	runs     map[string][]string           // per project: "ID:state" engine runs that status lists
-	slotWait map[string]bool               // run ids whose resume waits for a slot
-	afterRun func(n int)                   // after the n-th run.show reply was written (one-based)
-	perRun   map[string][]daemon.ShowReply // when set, run.show answers from the list of the run it names
+	t         *testing.T
+	notify    bool                          // send a notice before each run.show reply
+	notFound  bool                          // run.show says the run is unknown
+	projects  []string                      // registered project names; default one, "p"
+	runs      map[string][]string           // per project: "ID:state" engine runs that status lists
+	detail    map[string][]waitStatusRun    // when set, status lists these runs instead of runs
+	statusErr string                        // status returns this message and no runs
+	wakes     []waitWakeResult              // project.wake replies; the last one repeats
+	wakeFail  int                           // when set, project.wake call number wakeFail and later ones return a daemon error
+	slotWait  map[string]bool               // run ids whose resume waits for a slot
+	afterRun  func(n int)                   // after the n-th run.show reply was written (one-based)
+	perRun    map[string][]daemon.ShowReply // when set, run.show answers from the list of the run it names
 
 	mu        sync.Mutex
 	shows     []daemon.ShowReply
 	showCalls int
 	runCalls  map[string]int // run.show reads per run
+	methods   []string       // every method the fake was called with, in order
 	conn      *ipc.Conn      // the subscribed connection, to send a notice on
 	connects  atomic.Int32
 	subscribe []string // the focus of each subscribe call, joined
@@ -56,8 +85,55 @@ func (f *waitFake) calls() int {
 	return f.showCalls
 }
 
+// wakeCalls is how many times project.wake was called.
+func (f *waitFake) wakeCalls() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	n := 0
+	for _, m := range f.methods {
+		if m == "project.wake" {
+			n++
+		}
+	}
+	return n
+}
+
+// sawGit reports whether any method the fake saw was a git method.
+func (f *waitFake) sawGit() bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, m := range f.methods {
+		if strings.Contains(m, "git") {
+			return true
+		}
+	}
+	return false
+}
+
 func (f *waitFake) handle(ctx context.Context, method string, raw json.RawMessage) (any, error) {
+	f.mu.Lock()
+	f.methods = append(f.methods, method)
+	f.mu.Unlock()
 	switch method {
+	case "project.wake":
+		f.mu.Lock()
+		n := 0
+		for _, m := range f.methods {
+			if m == "project.wake" {
+				n++
+			}
+		}
+		wakes := f.wakes
+		fail := f.wakeFail
+		f.mu.Unlock()
+		if fail > 0 && n >= fail {
+			return nil, &ipc.Error{Code: "wake_failed", Message: "project p is gone"}
+		}
+		if len(wakes) == 0 {
+			off := waitWakeStep{State: "off"}
+			return waitWakeResult{Push: off, Tracking: off}, nil
+		}
+		return wakes[min(n-1, len(wakes)-1)], nil
 	case daemon.MethodDaemonInfo:
 		return daemon.DaemonInfoResult{BuildID: "current"}, nil
 	case daemon.MethodProjectsList:
@@ -81,6 +157,9 @@ func (f *waitFake) handle(ctx context.Context, method string, raw json.RawMessag
 	case daemon.MethodStatus:
 		f.mu.Lock()
 		defer f.mu.Unlock()
+		if f.statusErr != "" {
+			return nil, &ipc.Error{Code: "status_failed", Message: f.statusErr}
+		}
 		var p daemon.StatusParams
 		json.Unmarshal(raw, &p)
 		var out daemon.StatusResult
@@ -93,13 +172,23 @@ func (f *waitFake) handle(ctx context.Context, method string, raw json.RawMessag
 		}
 		for _, name := range names {
 			ps := daemon.ProjectStatus{Name: name}
-			for _, r := range f.runs[name] {
-				id, state, _ := strings.Cut(r, ":")
-				run := source.EngineRun{ID: id, State: state, ResumeWaiting: f.slotWait[id]}
-				if run.ResumeWaiting {
-					run.State, run.Pending = "paused", "question"
+			if f.detail != nil {
+				for _, r := range f.detail[name] {
+					run := source.EngineRun{ID: r.ID, Item: r.Item, State: r.State, Wait: r.Wait, Key: r.Key, Dismissed: r.Dismissed, Findings: r.Findings, ResumeWaiting: f.slotWait[r.ID]}
+					if run.ResumeWaiting {
+						run.State, run.Pending = "paused", "question"
+					}
+					ps.EngineRuns = append(ps.EngineRuns, run)
 				}
-				ps.EngineRuns = append(ps.EngineRuns, run)
+			} else {
+				for _, r := range f.runs[name] {
+					id, state, _ := strings.Cut(r, ":")
+					run := source.EngineRun{ID: id, State: state, ResumeWaiting: f.slotWait[id]}
+					if run.ResumeWaiting {
+						run.State, run.Pending = "paused", "question"
+					}
+					ps.EngineRuns = append(ps.EngineRuns, run)
+				}
 			}
 			for id, waiting := range f.slotWait {
 				if waiting && !slices.ContainsFunc(ps.EngineRuns, func(r source.EngineRun) bool { return r.ID == id }) {
@@ -964,5 +1053,483 @@ func TestExitCodesAreDistinct(t *testing.T) {
 		if name != "changed" && (code == ExitOK || code == ExitFailure || code == ExitUsage) {
 			t.Errorf("%s exits %d, which another result already uses", name, code)
 		}
+	}
+}
+
+func wakeOff() waitWakeResult {
+	off := waitWakeStep{State: "off"}
+	return waitWakeResult{Push: off, Tracking: off}
+}
+
+func TestWaitWakePrintsTheTickBeforeAndAfterTheWait(t *testing.T) {
+	f, app := newWaitFake(t, waitShow("paused"))
+	f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
+	code, out, errs := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
+	tick := "wake p\npush: off\ntracking: off\n  r1 S1 implement\n"
+	want := tick + "r1 paused\n" + tick
+	if code != 0 || out != want || errs != "" {
+		t.Fatalf("code %d, stdout %q, stderr %q", code, out, errs)
+	}
+	if n := f.wakeCalls(); n != 2 {
+		t.Fatalf("project.wake called %d times, want 2", n)
+	}
+	if f.sawGit() {
+		t.Fatal("a git method ran")
+	}
+}
+
+// Covers Implement step 6, first sentence: without --wake, ork wait does not
+// call project.wake and prints no tick.
+func TestWaitWithoutWakeDoesNotCallProjectWake(t *testing.T) {
+	f, app := newWaitFake(t, waitShow("paused"))
+	f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
+	code, out, errs := runWait(t, app, "r1", "--project", "p", "--until", "paused")
+	if code != 0 || errs != "" || out != "r1 paused\n" {
+		t.Fatalf("code %d, stdout %q, stderr %q", code, out, errs)
+	}
+	if n := f.wakeCalls(); n != 0 {
+		t.Fatalf("project.wake called %d times", n)
+	}
+}
+
+func TestWaitWakeUsesTheOnlyRegisteredProject(t *testing.T) {
+	f, app := newWaitFake(t, waitShow("paused"))
+	f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
+	code, out, errs := runWait(t, app, "--wake", "--until", "paused")
+	if code != 0 || errs != "" || !strings.Contains(out, "wake p\n") {
+		t.Fatalf("code %d, stdout %q, stderr %q", code, out, errs)
+	}
+	if n := f.wakeCalls(); n != 2 {
+		t.Fatalf("project.wake called %d times, want 2", n)
+	}
+}
+
+func TestWaitWakeNeedsAProjectWhenSeveralAreRegistered(t *testing.T) {
+	f, app := newWaitFake(t, waitShow("paused"))
+	f.projects = []string{"p", "q"}
+	code, out, errs := runWait(t, app, "r1", "--wake")
+	if code != 2 || out != "" || !strings.Contains(errs, "wait needs RUN or --project: 2 projects are registered (p, q)") {
+		t.Fatalf("code %d, stdout %q, stderr %q", code, out, errs)
+	}
+	if n := f.wakeCalls(); n != 0 {
+		t.Fatalf("project.wake called %d times", n)
+	}
+}
+
+func TestWaitWakeSkipsTheWaitWhenTheFirstTickFails(t *testing.T) {
+	f, app := newWaitFake(t, waitShow("paused"))
+	f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
+	f.wakes = []waitWakeResult{{
+		Push:     waitWakeStep{State: "error", Error: "git push: no remote"},
+		Tracking: waitWakeStep{State: "off"},
+	}}
+	code, out, _ := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
+	if code != 1 || !strings.Contains(out, "push: git push: no remote") {
+		t.Fatalf("code %d, stdout %q", code, out)
+	}
+	if n := f.calls(); n != 0 {
+		t.Fatalf("run.show was called %d times", n)
+	}
+}
+
+func TestWaitWakeKeepsAQuestionWhenTheSecondTickFails(t *testing.T) {
+	show := runQuestion("r1", "S1", "area.topic")
+	show.Pending.Ask = &runrec.OwnerQuestion{Title: "Which library should the cache use?"}
+	f, app := newWaitFake(t, show)
+	f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "paused"}}}
+	f.wakes = []waitWakeResult{
+		wakeOff(),
+		{Push: waitWakeStep{State: "off"}, Tracking: waitWakeStep{State: "error", Error: "the main checkout is on dev, not the base branch main"}},
+	}
+	code, out, errs := runWait(t, app, "r1", "--project", "p", "--wake")
+	if code != 3 || errs != "" {
+		t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+	}
+	for _, want := range []string{"Which library should the cache use?", "tracking: the main checkout is on dev, not the base branch main"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("stdout lacks %q:\n%s", want, out)
+		}
+	}
+}
+
+func TestWaitWakeJSONWrapsTheWaitResult(t *testing.T) {
+	f, app := newWaitFake(t, waitShow("paused"))
+	f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
+	code, out, errs := runWait(t, app, "--json", "--project", "p", "--wake", "--until", "paused")
+	if code != 0 || errs != "" {
+		t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+	}
+	dec := json.NewDecoder(strings.NewReader(out))
+	var got struct {
+		Before struct {
+			Push struct {
+				State string `json:"state"`
+			} `json:"push"`
+			Runs []struct {
+				ID string `json:"id"`
+			} `json:"runs"`
+		} `json:"before"`
+		After struct {
+			Push struct {
+				State string `json:"state"`
+			} `json:"push"`
+		} `json:"after"`
+		Result struct {
+			State string `json:"state"`
+		} `json:"result"`
+	}
+	if err := dec.Decode(&got); err != nil {
+		t.Fatalf("stdout is not JSON: %v\n%s", err, out)
+	}
+	if dec.More() {
+		t.Fatalf("stdout holds more than one JSON value:\n%s", out)
+	}
+	if got.Before.Push.State != "off" || got.After.Push.State != "off" || got.Result.State != "paused" {
+		t.Fatalf("decoded %+v", got)
+	}
+	found := false
+	for _, r := range got.Before.Runs {
+		if r.ID == "r1" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("before.runs lacks r1: %+v", got.Before.Runs)
+	}
+
+	t.Run("without --wake", func(t *testing.T) {
+		_, app := newWaitFake(t, waitShow("paused"))
+		code, out, errs := runWait(t, app, "r1", "--json", "--until", "paused")
+		if code != 0 || errs != "" {
+			t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+		}
+		dec := json.NewDecoder(strings.NewReader(out))
+		var got map[string]any
+		if err := dec.Decode(&got); err != nil {
+			t.Fatalf("stdout is not JSON: %v\n%s", err, out)
+		}
+		if dec.More() {
+			t.Fatalf("stdout holds more than one JSON value:\n%s", out)
+		}
+		if got["state"] != "paused" || got["item"] != "S9" || got["before"] != nil {
+			t.Fatalf("fields %v", got)
+		}
+	})
+}
+
+func TestWaitWakeLinesFitEightyColumns(t *testing.T) {
+	f, app := newWaitFake(t, waitShow("paused"))
+	f.detail = map[string][]waitStatusRun{"p": {{
+		ID: "r1", Item: "S1", State: "implement", Wait: strings.Repeat("w", 70),
+		Findings: []source.EngineFinding{{N: 1, Kind: runrec.FindingLater, Title: strings.Repeat("t", 70)}},
+	}}}
+	code, out, errs := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
+	if code != 0 || errs != "" {
+		t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+	}
+	if strings.Contains(out, "file it:") {
+		t.Fatalf("the finding command line was printed:\n%s", out)
+	}
+	runCut, findingCut := false, false
+	for _, line := range strings.Split(strings.TrimSuffix(out, "\n"), "\n") {
+		if len(line) > 80 {
+			t.Errorf("line of %d bytes: %q", len(line), line)
+		}
+		if strings.HasPrefix(line, "  r1 ") && strings.HasSuffix(line, "...") {
+			runCut = true
+		}
+		if strings.HasPrefix(line, "  finding ") && strings.HasSuffix(line, "...") {
+			findingCut = true
+		}
+	}
+	if !runCut || !findingCut {
+		t.Fatalf("run cut %v, finding cut %v\n%s", runCut, findingCut, out)
+	}
+}
+
+// Covers Implement step 6, the text of each step state.
+func TestWaitWakeTextForEachStepState(t *testing.T) {
+	f, app := newWaitFake(t, waitShow("paused"))
+	f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
+	f.wakes = []waitWakeResult{
+		{Push: waitWakeStep{State: "ok"}, Tracking: waitWakeStep{State: "committed", Hash: "abc1234", Subject: "Tracking edits on main: S1", Files: 2}},
+		{Push: waitWakeStep{State: "off"}, Tracking: waitWakeStep{State: "nothing_to_commit"}},
+	}
+	code, out, errs := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
+	want := "wake p\npush: ok\ntracking: abc1234 Tracking edits on main: S1\n  r1 S1 implement\nr1 paused\n" +
+		"wake p\npush: off\ntracking: nothing to commit\n  r1 S1 implement\n"
+	if code != 0 || errs != "" || out != want {
+		t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+	}
+}
+
+// Covers Implement step 6, the runs and findings of a --json tick.
+func TestWaitWakeJSONCarriesRunsAndFindings(t *testing.T) {
+	f, app := newWaitFake(t, waitShow("paused"))
+	f.detail = map[string][]waitStatusRun{"p": {{
+		ID: "r1", Item: "S1", State: "paused", Key: "area.topic", Wait: "first line\nsecond line",
+		Findings: []source.EngineFinding{{N: 4, Kind: runrec.FindingLater, Title: "File this later"}},
+	}}}
+	code, out, errs := runWait(t, app, "--json", "--project", "p", "--wake", "--until", "paused")
+	if code != 0 || errs != "" {
+		t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+	}
+	var got struct {
+		Before struct {
+			Runs []map[string]any `json:"runs"`
+			Find []map[string]any `json:"findings"`
+		} `json:"before"`
+	}
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatalf("stdout is not JSON: %v\n%s", err, out)
+	}
+	if len(got.Before.Runs) != 1 || got.Before.Runs[0]["id"] != "r1" || got.Before.Runs[0]["item"] != "S1" || got.Before.Runs[0]["state"] != "paused" || got.Before.Runs[0]["key"] != "area.topic" || got.Before.Runs[0]["wait"] != "first line" {
+		t.Fatalf("runs %v", got.Before.Runs)
+	}
+	if len(got.Before.Find) != 1 || got.Before.Find[0]["run"] != "r1" || got.Before.Find[0]["n"] != float64(4) || got.Before.Find[0]["kind"] != runrec.FindingLater || got.Before.Find[0]["title"] != "File this later" {
+		t.Fatalf("findings %v", got.Before.Find)
+	}
+}
+
+func TestWaitWakeRejectsARunOfAnotherProject(t *testing.T) {
+	f, app := newWaitFake(t, waitShow("paused"))
+	f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
+	code, out, errs := runWait(t, app, "r9", "--project", "p", "--wake")
+	if code != 2 || out != "" || !strings.Contains(errs, "wait: r9 is not a run of p") {
+		t.Fatalf("code %d, stdout %q, stderr %q", code, out, errs)
+	}
+	if n := f.wakeCalls(); n != 0 {
+		t.Fatalf("project.wake called %d times", n)
+	}
+}
+
+func TestWaitWakePrintsStatusOnAFailedTick(t *testing.T) {
+	f, app := newWaitFake(t, waitShow("paused"))
+	f.statusErr = "status broke"
+	code, out, errs := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
+	if code != 1 || errs != "" || !strings.Contains(out, "status: status broke") {
+		t.Fatalf("code %d, stdout %q, stderr %q", code, out, errs)
+	}
+	if n := f.calls(); n != 0 {
+		t.Fatalf("run.show was called %d times", n)
+	}
+}
+
+func TestWaitWakeAfterTickFailureBecomesOne(t *testing.T) {
+	f, app := newWaitFake(t, waitShow("paused"))
+	f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
+	f.wakes = []waitWakeResult{
+		wakeOff(),
+		{Push: waitWakeStep{State: "off"}, Tracking: waitWakeStep{State: "error", Error: "the main checkout is on dev, not the base branch main"}},
+	}
+	code, out, errs := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
+	if code != 1 || errs != "" || !strings.Contains(out, "r1 paused\n") || !strings.Contains(out, "tracking: the main checkout is on dev, not the base branch main") {
+		t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+	}
+}
+
+func TestWaitWakeJSONBeforeFailureOmitsTheWait(t *testing.T) {
+	f, app := newWaitFake(t, waitShow("paused"))
+	f.wakes = []waitWakeResult{{
+		Push:     waitWakeStep{State: "error", Error: "git push: no remote"},
+		Tracking: waitWakeStep{State: "off"},
+	}}
+	code, out, errs := runWait(t, app, "--json", "--project", "p", "--wake", "--until", "paused")
+	if code != 1 || errs != "" {
+		t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+	}
+	dec := json.NewDecoder(strings.NewReader(out))
+	var got map[string]any
+	if err := dec.Decode(&got); err != nil {
+		t.Fatalf("stdout is not JSON: %v\n%s", err, out)
+	}
+	if dec.More() {
+		t.Fatalf("stdout holds more than one JSON value:\n%s", out)
+	}
+	if got["before"] == nil || got["error"] != "git push: no remote" || got["result"] != nil || got["after"] != nil {
+		t.Fatalf("fields %v", got)
+	}
+}
+
+func TestWaitWakeJSONAfterFailureKeepsTheResult(t *testing.T) {
+	show := runQuestion("r1", "S1", "area.topic")
+	show.Pending.Ask = &runrec.OwnerQuestion{Title: "Which library should the cache use?"}
+	f, app := newWaitFake(t, show)
+	f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "paused"}}}
+	f.wakes = []waitWakeResult{
+		wakeOff(),
+		{Push: waitWakeStep{State: "off"}, Tracking: waitWakeStep{State: "error", Error: "the main checkout is on dev, not the base branch main"}},
+	}
+	code, out, errs := runWait(t, app, "r1", "--json", "--project", "p", "--wake")
+	if code != 3 || errs != "" {
+		t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+	}
+	dec := json.NewDecoder(strings.NewReader(out))
+	var got map[string]any
+	if err := dec.Decode(&got); err != nil {
+		t.Fatalf("stdout is not JSON: %v\n%s", err, out)
+	}
+	if dec.More() {
+		t.Fatalf("stdout holds more than one JSON value:\n%s", out)
+	}
+	if got["before"] == nil || got["after"] == nil || got["result"] == nil {
+		t.Fatalf("fields %v", got)
+	}
+}
+
+// Covers Implement step 6, the after-tick rule: a project.wake call that fails
+// after the wait keeps the wait's question code and otherwise exits 1, and the
+// error stays on the tick (stdout), not on stderr.
+func TestWaitWakeAfterWakeCallFailureKeepsTheWaitCode(t *testing.T) {
+	t.Run("paused becomes 1", func(t *testing.T) {
+		f, app := newWaitFake(t, waitShow("paused"))
+		f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
+		f.wakeFail = 2
+		code, out, errs := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
+		want := "wake p\npush: off\ntracking: off\n  r1 S1 implement\nr1 paused\nwake p\nerror: project p is gone\n"
+		if code != 1 || errs != "" || out != want {
+			t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+		}
+	})
+	t.Run("question stays 3", func(t *testing.T) {
+		show := runQuestion("r1", "S1", "area.topic")
+		show.Pending.Ask = &runrec.OwnerQuestion{Title: "Which library should the cache use?"}
+		f, app := newWaitFake(t, show)
+		f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "paused"}}}
+		f.wakeFail = 2
+		code, out, errs := runWait(t, app, "r1", "--project", "p", "--wake")
+		if code != 3 || errs != "" || !strings.Contains(out, "Which library should the cache use?") || !strings.HasSuffix(out, "wake p\nerror: project p is gone\n") {
+			t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+		}
+	})
+	t.Run("json prints one object", func(t *testing.T) {
+		f, app := newWaitFake(t, waitShow("paused"))
+		f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
+		f.wakeFail = 2
+		code, out, errs := runWait(t, app, "--json", "--project", "p", "--wake", "--until", "paused")
+		if code != 1 || errs != "" {
+			t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+		}
+		dec := json.NewDecoder(strings.NewReader(out))
+		var got struct {
+			Before map[string]any `json:"before"`
+			After  struct {
+				Error string `json:"error"`
+			} `json:"after"`
+			Result struct {
+				State string `json:"state"`
+			} `json:"result"`
+		}
+		if err := dec.Decode(&got); err != nil {
+			t.Fatalf("stdout is not JSON: %v\n%s", err, out)
+		}
+		if dec.More() {
+			t.Fatalf("stdout holds more than one JSON value:\n%s", out)
+		}
+		if got.Before == nil || got.After.Error != "project p is gone" || got.Result.State != "paused" {
+			t.Fatalf("decoded %+v\n%s", got, out)
+		}
+	})
+}
+
+// Covers Implement step 6, text of a tick: an error that runs over several
+// lines (git prints a hint after a failed push) is one line of at most 80 bytes.
+func TestWaitWakeErrorsPrintOnOneLine(t *testing.T) {
+	multi := "exit 128: fatal: No configured push destination.\nhint: " + strings.Repeat("h", 75) + "\nhint: second"
+	check := func(t *testing.T, out string, wantLines int) {
+		t.Helper()
+		lines := strings.Split(strings.TrimSuffix(out, "\n"), "\n")
+		if len(lines) != wantLines {
+			t.Errorf("%d lines, want %d:\n%s", len(lines), wantLines, out)
+		}
+		for _, line := range lines {
+			if len(line) > 80 {
+				t.Errorf("line of %d bytes: %q", len(line), line)
+			}
+			if strings.HasPrefix(line, "hint:") || strings.HasPrefix(line, "second") {
+				t.Errorf("error text spilled onto its own line: %q", line)
+			}
+		}
+	}
+	t.Run("push and tracking", func(t *testing.T) {
+		f, app := newWaitFake(t, waitShow("paused"))
+		f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
+		f.wakes = []waitWakeResult{{
+			Push:     waitWakeStep{State: "error", Error: "git push: " + multi},
+			Tracking: waitWakeStep{State: "error", Error: "slicer render: first\nsecond line"},
+		}}
+		code, out, _ := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
+		if code != 1 || !strings.Contains(out, "tracking: slicer render: first second line\n") {
+			t.Fatalf("code %d, stdout %q", code, out)
+		}
+		check(t, out, 4)
+	})
+	t.Run("status", func(t *testing.T) {
+		f, app := newWaitFake(t, waitShow("paused"))
+		f.statusErr = "status broke\n" + strings.Repeat("s", 90)
+		code, out, _ := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
+		if code != 1 || !strings.Contains(out, "status: status broke s") {
+			t.Fatalf("code %d, stdout %q", code, out)
+		}
+		check(t, out, 4)
+	})
+}
+
+// Covers Implement step 6, the 80-byte cut: it never splits a multi-byte
+// character, and the line stays at most 80 bytes.
+func TestWaitWakeCutKeepsMultiByteCharactersWhole(t *testing.T) {
+	// "  finding r1 1 later: " is 22 bytes; the dash starts at byte 76, so a cut
+	// at byte 77 would keep only its first byte.
+	title := strings.Repeat("a", 54) + "\u2014" + strings.Repeat("b", 20)
+	f, app := newWaitFake(t, waitShow("paused"))
+	f.detail = map[string][]waitStatusRun{"p": {{
+		ID: "r1", Item: "S1", State: "implement",
+		Findings: []source.EngineFinding{{N: 1, Kind: runrec.FindingLater, Title: title}},
+	}}}
+	code, out, errs := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
+	if code != 0 || errs != "" {
+		t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+	}
+	cut := false
+	for _, line := range strings.Split(strings.TrimSuffix(out, "\n"), "\n") {
+		if !utf8.ValidString(line) {
+			t.Errorf("line is not valid UTF-8: %q", line)
+		}
+		if len(line) > 80 {
+			t.Errorf("line of %d bytes: %q", len(line), line)
+		}
+		if strings.HasPrefix(line, "  finding ") && strings.HasSuffix(line, "...") {
+			cut = true
+		}
+	}
+	if !cut {
+		t.Fatalf("the finding line was not cut:\n%s", out)
+	}
+}
+
+func TestWaitWakeOrdersNeedsBeforeRunning(t *testing.T) {
+	f, app := newWaitFake(t, waitShow("paused"))
+	f.detail = map[string][]waitStatusRun{"p": {
+		{ID: "run", Item: "S2", State: "implement"},
+		{ID: "need", Item: "S1", State: "paused", Key: "area.topic", Wait: "first line of the wait\nsecond line"},
+		{ID: "done", Item: "S3", State: "committed"},
+		{ID: "hide", Item: "S4", State: "paused", Dismissed: true},
+		{ID: "need", Item: "S1", State: "paused", Findings: []source.EngineFinding{{N: 2, Kind: runrec.FindingLater, Title: "File this later"}}},
+	}}
+	code, out, errs := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
+	if code != 0 || errs != "" {
+		t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+	}
+	need := "  need S1 paused key: area.topic (wait: first line of the wait)\n"
+	running := "  run S2 implement\n"
+	finding := "  finding need 2 later: File this later\n"
+	if !strings.Contains(out, need) || !strings.Contains(out, running) || !strings.Contains(out, finding) {
+		t.Fatalf("stdout %q", out)
+	}
+	if strings.Contains(out, "done") || strings.Contains(out, "hide") || strings.Contains(out, "file it:") || strings.Contains(out, "second line") {
+		t.Fatalf("stdout printed a skipped line:\n%s", out)
+	}
+	if strings.Index(out, need) > strings.Index(out, running) {
+		t.Fatalf("running came before needs:\n%s", out)
 	}
 }

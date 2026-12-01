@@ -98,6 +98,12 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 			return nil, err
 		}
 		return d.trackingCommit(ctx, p)
+	case MethodProjectWake:
+		var p WakeParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.projectWake(ctx, p)
 	case MethodWaveStart:
 		var p WaveStartParams
 		if err := decode(params, &p); err != nil {
@@ -868,6 +874,9 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 	proj.EnvironmentLines, proj.Permissions, proj.VendorEnv = withExtras.EnvironmentLines, withExtras.Permissions, withExtras.VendorEnv
 	if p.Push != nil {
 		proj.Push = *p.Push
+	}
+	if p.WakeCommit != nil {
+		proj.WakeCommit = *p.WakeCommit
 	}
 	if p.Bell != nil {
 		bell := *p.Bell

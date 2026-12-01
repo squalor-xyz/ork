@@ -240,7 +240,8 @@ The registry holds optional per-project settings. Change them with
 | `--cap N` | how many runs of this project may be busy at once (unset means no project cap) |
 | `--budget-minutes N` | run-time budget per slice |
 | `--budget-tokens N` | token budget per slice |
-| `--push on\|off` | push the base branch after landing; off by default |
+| `--push on\|off` | push the base branch after landing; off by default. This is the existing landing switch (adj 162, `landing.in-ork`) |
+| `--wake-commit on\|off` | commit tracking files on a relay wake (`ork wait --wake`); off by default (adj 806). A started run does not read it, so it may change while runs are unfinished |
 | `--auto-land on\|off` | ork approves and lands a run whose gate passes with no open owner finding and a green check, with no `ork approve`; on when unset, `off` is the opt-out (*proposed*, S331, adj 281). Refused while runs are unfinished: a started run reads it at its gate |
 | `--bell on\|off` | the terminal bell for the project's runs and counts; on when unset (*proposed*, S224). Allowed while runs are unfinished; the TUI reads it at start, so restart ork to apply it |
 | `--notify CMD` | *Proposed (S311):* run this executable when a run needs the owner or lands; `--notify ''` clears it. The whole value is one executable name or path, including spaces, with no arguments or implicit shell (adj 358). Allowed while runs are unfinished (adj 279). `ork projects list` and `ork doctor` display it; doctor warns if it cannot resolve to an executable |
@@ -752,9 +753,17 @@ parts the summary does not read do not prevent it from printing.
 
 ### Wait for a change
 
-*Proposed (S257, S403):* `ork wait [RUN...] [--until STATE,...] [--timeout D]
-[--project P] [--stage]` blocks until a run changes, so a script or an agent
-does not poll `ork status`. With one RUN it prints `RUN STATE` (for a pause
+*Proposed (S257, S403, S803):* `ork wait [RUN...] [--until STATE,...] [--timeout D]
+[--project P] [--stage] [--wake]` blocks until a run changes, so a script or an agent
+does not poll `ork status`. `--wake` prints a short status of one project and, when
+the project settings say so, commits its tracking files (`wake_commit`, off by
+default, adj 806) and pushes the main checkout (`push`, the existing landing
+switch, adj 162, `landing.in-ork`), before the wait and again after it. Without
+`--wake`, `ork wait` stays a read. The question exit code stays 3, also when the
+after tick fails; a failed `project.wake` call on that tick prints as an `error:`
+line under `wake P`, and any other wait code becomes 1. The outer
+session uses `ork wait --project P --wake --until question,stopped,landed --timeout 1h`.
+With one RUN it prints `RUN STATE` (for a pause
 also the pause kind, the question title and decision key of a question, and
 `next:`), exits, and the exit code says why:
 
@@ -1103,7 +1112,7 @@ write only `NAME.txt` for each name. The names are the five above (without
 item on a Check finding and starts the other), `wait-block` (`ork wait` on one run: the text
 block of a question pause with its decision key, a shape pause with none, and the slot-wait
 run that stops on a new question), `wait-lines` (several runs, one line each), `wait-stop`
-(the stage-end line, the timeout message and the nothing-active messages),
+(the stage-end line, the timeout message and the nothing-active messages), `wait-wake` (one tick with both settings off and one run line),
 `status-release-target` (`ork status` with runs that carry a release target and
 planned wave, and one run that has none), `summary-release-target`
 (`ork status --summary` with `Next` rows that carry a release target and wave,
@@ -1368,7 +1377,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork --version
     ork status [--project P] [--summary]
     ork show RUN [NAME]
-    ork wait [RUN...] [--until STATE,...] [--timeout D] [--project P] [--stage]
+    ork wait [RUN...] [--until STATE,...] [--timeout D] [--project P] [--stage] [--wake]
     ork projects list | add [PATH] [--name N] | rm NAME | set NAME [flags]
     ork projects show NAME
     ork projects pin NAME [--relay N] [--adj M] | unpin NAME [--adj]

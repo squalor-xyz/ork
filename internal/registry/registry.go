@@ -275,6 +275,9 @@ type Project struct {
 	// Push says ork pushes the base branch after it lands a slice (S119,
 	// *proposed*; adj 162). Off by default; the owner turns it on per project.
 	Push bool `json:"push,omitempty"`
+	// WakeCommit says a relay wake commits tracking files (S803; adj 806,
+	// decided). Off by default, the same as push. Absent means off.
+	WakeCommit bool `json:"wake_commit,omitempty"`
 	// UIDoc is the path, relative to the project, of the project's UI design
 	// doc (S136, *proposed*). The UI pass's brief names it. Empty means the
 	// brief tells the pass to find the project's own UI docs.

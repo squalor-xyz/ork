@@ -42542,10 +42542,25 @@
       "id": "S803",
       "title": "One ork command for a relay wake (push, tracking commit, short status, wait), so the outer session needs no .scratch/wake.sh and tick.sh; evidence: outer session 1663 turns, 407.9M cache read at 245k per turn, 166 ork wait calls, 2026-11-25 to 12-01",
       "short_title": "Relay wake in one command",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "89380f29-a2e9-4977-86f2-7e208fb4952e",
+          "kind": "",
+          "text": "**2026-12-01** — ork wait --wake keeps one object or the tick lines when the after project.wake call fails (exit 3 kept for a question, else 1), flattens multi-line errors to one line, cuts at 80 bytes on a character boundary, and a clean tree with both settings on still pushes; full suite, vet, gofmt, slicer check green.",
+          "created_at": "2026-12-01T07:21:30Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -42563,7 +42578,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

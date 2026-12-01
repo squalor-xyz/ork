@@ -499,7 +499,7 @@ func (m *Model) settingsLines(r *daemon.ProjectsShowResult, w int) (out, heads [
 	p := r.Project
 	rows := [][2]string{
 		{"name", settingsUnset(p.Name)}, {"path", settingsUnset(p.Path)}, {"adj", settingsOnOff(p.Adj)}, {"push", settingsOnOff(p.Push)},
-		{"bell", settingsOnOff(p.BellOn())}, {"auto_land", settingsOnOff(p.AutoLandOn())}, {"cap", settingsNumber(p.Cap)},
+		{"wake_commit", settingsOnOff(p.WakeCommit)}, {"bell", settingsOnOff(p.BellOn())}, {"auto_land", settingsOnOff(p.AutoLandOn())}, {"cap", settingsNumber(p.Cap)},
 		{"check_command", settingsUnset(p.CheckCommand)}, {"round_check_command", settingsUnset(p.RoundCheckCommand)},
 		{"build_command", settingsUnset(p.BuildCommand)}, {"contract_probe", settingsUnset(p.ContractProbe)}, {"no_verify_check", settingsOnOff(p.NoVerifyCheck)},
 		{"check_minutes", settingsNumber(p.CheckMinutes)}, {"budget_minutes", settingsNumber(p.Budgets.Minutes)},

@@ -9225,3 +9225,6 @@
 {"when": "2026-12-01T05:32:57Z", "item": "S803", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-01T05:32:57Z", "item": "S803", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-01T05:32:57Z", "item": "S803", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T05:42:29Z", "item": "S803", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-01T07:21:30Z", "item": "S803", "action": "note", "from": "", "to": "", "note": "ork wait --wake keeps one object or the tick lines when the ", "by": "Jon Robbins"}
+{"when": "2026-12-01T07:21:31Z", "item": "S803", "action": "status", "from": "started", "to": "done", "note": "ork wait --wake keeps one object or the tick lines when the after project.wake call fails (exit 3 kept for a question, else 1), flattens multi-line errors to one line, cuts at 80 bytes on a character boundary, and a clean tree with both settings on still pushes; full suite, vet, gofmt, slicer check green.", "by": "Jon Robbins"}

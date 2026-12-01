@@ -2346,6 +2346,100 @@ func TestUsageTextNamesProjectsSetBell(t *testing.T) {
 	}
 }
 
+func storedWakeCommit(t *testing.T, path, name string) (value bool, present bool) {
+	t.Helper()
+	saved, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var file struct {
+		Projects []map[string]any `json:"projects"`
+	}
+	if err := json.Unmarshal(saved, &file); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range file.Projects {
+		if p["name"] != name {
+			continue
+		}
+		v, ok := p["wake_commit"]
+		on, _ := v.(bool)
+		return on, ok
+	}
+	t.Fatalf("project %s is not in the registry", name)
+	return false, false
+}
+
+func TestProjectsSetStoresWakeCommit(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p/p"})
+	code, stdout, stderr := run(t, w.app, "projects", "set", "p", "--wake-commit", "on")
+	if code != 0 || stdout != "updated p: wake_commit=on\n" || stderr != "" {
+		t.Fatalf("on: exit %d stdout %q stderr %q", code, stdout, stderr)
+	}
+	if on, present := storedWakeCommit(t, w.regPath, "p"); !present || !on {
+		t.Fatalf("wake_commit stored present=%v on=%v", present, on)
+	}
+	code, stdout, stderr = run(t, w.app, "projects", "set", "p", "--wake-commit", "off")
+	if code != 0 || stdout != "updated p: wake_commit=off\n" || stderr != "" {
+		t.Fatalf("off: exit %d stdout %q stderr %q", code, stdout, stderr)
+	}
+	if _, present := storedWakeCommit(t, w.regPath, "p"); present {
+		t.Fatal("wake_commit off was written")
+	}
+	code, _, stderr = run(t, usageOnlyApp(t), "projects", "set", "p", "--wake-commit", "maybe")
+	if code != 2 || !strings.Contains(stderr, "--wake-commit takes on or off") {
+		t.Fatalf("maybe: exit %d stderr %q", code, stderr)
+	}
+	code, _, stderr = run(t, usageOnlyApp(t), "projects", "set", "p")
+	if code != 2 || !strings.Contains(stderr, "--wake-commit") {
+		t.Fatalf("the field flag list lacks --wake-commit: exit %d: %q", code, stderr)
+	}
+}
+
+func TestProjectsSetWakeCommitDuringUnfinishedRuns(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep"})
+	if code, _, stderr := run(t, w.app, "projects", "list"); code != 0 {
+		t.Fatalf("start daemon: exit %d: %s", code, stderr)
+	}
+	store := &runrec.Store{Dir: filepath.Join(w.paths.Dir, "runs")}
+	if _, err := store.Create(runrec.Record{ID: "busy-run", Project: "keep", State: runrec.StatePaused}); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := run(t, w.app, "projects", "set", "keep", "--wake-commit", "on")
+	if code != 0 || stdout != "updated keep: wake_commit=on\n" || stderr != "" {
+		t.Fatalf("exit %d stdout %q stderr %q", code, stdout, stderr)
+	}
+	if on, present := storedWakeCommit(t, w.regPath, "keep"); !present || !on {
+		t.Fatalf("wake_commit stored present=%v on=%v", present, on)
+	}
+}
+
+func TestProjectsShowPrintsWakeCommit(t *testing.T) {
+	code, stdout, stderr := run(t, showApp(t, showFixture, nil), "projects", "show", "ork")
+	if code != ExitOK || stderr != "" {
+		t.Fatalf("exit %d, stderr %q", code, stderr)
+	}
+	block := showBlock(t, stdout, "ork (projects.json)")
+	at := slices.Index(block, "push on")
+	if at < 0 || at+1 >= len(block) || block[at+1] != "wake_commit off" {
+		t.Fatalf("want wake_commit off immediately after push on, got %q", block)
+	}
+}
+
+func TestUsageNamesWake(t *testing.T) {
+	if !strings.Contains(usageText, "[--wake]") || !strings.Contains(usageText, "[--wake-commit on|off]") {
+		t.Fatalf("usage lacks the wake flags:\n%s", usageText)
+	}
+	if !strings.Contains(strings.Join(strings.Fields(usageText), " "), "commits tracking files and pushes") {
+		t.Fatalf("the wait description does not name the wake:\n%s", usageText)
+	}
+	for _, line := range strings.Split(usageText, "\n") {
+		if len(line) > 80 {
+			t.Errorf("usage line of %d columns: %q", len(line), line)
+		}
+	}
+}
+
 func TestUsageTextNamesProjectsSetDryRun(t *testing.T) {
 	if !strings.Contains(usageText, "[--dry-run]") {
 		t.Errorf("usage lacks [--dry-run]:\n%s", usageText)

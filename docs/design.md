@@ -238,6 +238,11 @@ ork (TUI)  ork status --json (CLI)
   any other field alone sends none. `runs` is optional and an older client
   ignores it. `ork wait` reads again at once on a notice that names a run it
   follows, or that names no run, and not on a notice that names only other runs.
+
+  `ork wait --wake` prints a short status of one project and, when the project
+  settings say so, commits tracking files and pushes, before the wait and again
+  after it.
+
 - **Restart.** On start, the daemon reconciles every non-final run record
   against live process groups and the slicer ledger. A role whose process is
   gone and that left no report is marked `lost`, and its slice waits for the
@@ -964,7 +969,8 @@ slice.
     the text block of a question pause with its decision key, a shape pause
     with none, and the slot-wait run that stops on a new question),
     `wait-lines` (several runs, one line each), `wait-stop` (the stage-end
-    line, the timeout message and the nothing-active messages),
+    line, the timeout message and the nothing-active messages), `wait-wake`
+    (one tick with both settings off and one run line),
     `status-release-target` (`ork status` with runs that carry a release
     target and planned wave, and one run that has none),
     `summary-release-target` (`ork status --summary` with `Next` rows that
@@ -5016,7 +5022,7 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   runs through the tool call and registry save, refusing unfinished runs
   with `project_busy`. Slicer steps defer refusals to slicer. Successful
   tool writes refresh the cache; a refresh failure does not undo the write.
-- `projects set NAME [--push on|off] [--bell on|off] [--auto-land on|off] [--ui-doc PATH]
+- `projects set NAME [--push on|off] [--wake-commit on|off] [--bell on|off] [--auto-land on|off] [--ui-doc PATH]
   [--ui-pass-skills A,B] [--spec-check-rows rNN,rNN] [--ui-pass-rows rNN,rNN]
   [--worktree-pattern P]
   [--branch-pattern P] [--check CMD] [--contract-probe CMD] [--round-check CMD] [--no-verify] [--check-minutes N] [--cap N]

@@ -221,7 +221,8 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               blocked and next for one project
   ork show RUN [NAME]         print why a run is paused, its reports, checks
                               and findings; NAME prints one report or log
-  ork wait [RUN...] [--until STATE,...] [--timeout D] [--project P] [--stage]
+  ork wait [RUN...] [--until STATE,...] [--timeout D] [--project P]
+                              [--stage] [--wake]
                               block until a run changes state and print it;
                               with --until, until it enters one of question,
                               awaiting-approval, paused, stopped, landed; a
@@ -230,8 +231,12 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               run that is done; without RUN, follows every
                               unfinished run of P (or of the only registered
                               project); --stage also ends the wait when a role
-                              round ends; exit 0 changed, 3 question pending,
-                              4 nothing active, 5 timeout, 6 stage end only
+                              round ends; --wake prints the short status and,
+                              when the project settings say so, commits
+                              tracking files and pushes, before the wait and
+                              again after it; exit 0 changed, 3 question
+                              pending, 4 nothing active, 5 timeout, 6 stage
+                              end only
   ork projects list           list the registered projects
   ork projects show NAME      print every setting of a project, one block per
                               owner: ork's registry entry and global settings,
@@ -255,8 +260,8 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               clear both pins, or only the adj pin with
                               --adj; a project with adj off clears slicer
   ork projects set NAME [--push on|off] [--ui-doc PATH] [--ui-pass-skills A,B]
-                              [--bell on|off] [--auto-land on|off]
-                              [--notify CMD]
+                              [--wake-commit on|off] [--bell on|off]
+                              [--auto-land on|off] [--notify CMD]
                               [--spec-check-rows rNN,rNN]
                               [--ui-pass-rows rNN,rNN]
                               [--worktree-pattern P] [--branch-pattern P]
@@ -406,10 +411,17 @@ func Run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 type output struct {
 	stdout, stderr io.Writer
 	json           bool
+	holdJSON       bool // --json --wake keeps the wait's object for one later value
+	held           any
 }
 
-// printJSON writes v as indented JSON and returns the exit code.
+// printJSON writes v as indented JSON and returns the exit code. While
+// holdJSON is set it keeps v and writes nothing.
 func (o *output) printJSON(v any) int {
+	if o.holdJSON {
+		o.held = v
+		return ExitOK
+	}
 	b, err := json.MarshalIndent(v, "", "  ")
 	if err != nil {
 		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
