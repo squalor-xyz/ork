@@ -9302,3 +9302,5 @@
 {"when": "2026-12-01T10:51:45Z", "item": "S830", "action": "add", "from": "", "to": "open", "note": "Update how-it-works.md and state.md, which still say the gate uses the reviewer's lineup"}
 {"when": "2026-12-01T10:51:46Z", "item": "S830", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-01T10:51:46Z", "item": "S830", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-01T10:51:54Z", "item": "S805", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T10:51:54Z", "item": "S804", "action": "promote", "from": "", "to": "", "note": ""}

@@ -42601,7 +42601,7 @@
       "title": "Cut implementer round tokens: ork api files ID resolves the slice's Files anchors (each path, its line count, the symbol each cited range sits in now) and ork puts the result in the implementer, lead and part briefs, so the model's re-anchor step (internal/roles/prompts/implementer.md:44-45) needs no lookups; evidence: cloud implementer rounds hold 79.5% of 705M role tokens, 263 rounds at 2.13M (ork status --json, 2026-12-01)",
       "short_title": "ork api files in the implementer brief",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S811"
       ],
@@ -42631,7 +42631,7 @@
       "title": "Spec draft: cut the turns and context of one draft: ork api spec ID prints the slice's sections with the status of every adj key they cite, and ork puts it in the spec draft and spec check briefs in place of the adj check and slicer show lookups (internal/roles/prompts/spec-draft.md:40-42, spec-check.md:39); evidence: 247 drafts, 3332 turns (13.5 per draft), 211.0M cache read at 63k per turn, 2026-11-25 to 12-01",
       "short_title": "ork api spec in the spec draft brief",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S811"
       ],
