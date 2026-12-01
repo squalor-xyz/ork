@@ -9349,3 +9349,7 @@
 {"when": "2026-12-01T13:21:23Z", "item": "S382", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-01T13:24:36Z", "item": "S838", "action": "add", "from": "", "to": "open", "note": "Do not treat a calendar year inside a date as an adj record id"}
 {"when": "2026-12-01T13:24:36Z", "item": "S838", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T13:31:30Z", "item": "S839", "action": "add", "from": "", "to": "open", "note": "ork stats report: write the relay progress data file (slices done, release progress, runs and fix rounds, by-model effectiveness) and render a local HTML page from it"}
+{"when": "2026-12-01T13:31:33Z", "item": "S839", "action": "set", "from": "", "to": "", "note": "importance 2→3; effort -→3"}
+{"when": "2026-12-01T13:37:22Z", "item": "S839", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T13:37:26Z", "item": "S839", "action": "set", "from": "", "to": "", "note": "trees -→cli,daemon"}

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 839,
+  "next_id": 840,
   "preamble": "",
   "passes": [
     {
@@ -43761,6 +43761,36 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S839",
+      "title": "ork stats report: write the relay progress data file (slices done, release progress, runs and fix rounds, by-model effectiveness) and render a local HTML page from it",
+      "short_title": "ork stats report: write the relay progress data file (slices done, release progress, runs and fix rounds, by-model effectiveness) and render a local HTML page from it",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "cli,daemon"
+        ],
+        "trees_literal": false,
+        "findings": "Jon 2026-12-01: the dashboard artifact is built by .scratch/relay-snapshot.py and a hand-kept page. Built in ork, the same data file and an HTML page would exist locally and feed the artifact. Slicer has relay stats already (S123); check it before specifying. Decide: file shape, ork stats vs ork dashboard command, page theme, daemon serving vs static file.",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": 3,
         "attempts": 0
       }
     }
