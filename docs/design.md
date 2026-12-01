@@ -973,9 +973,10 @@ slice.
     echoed after each prompt, with `--answer` notices, and without a
     terminal), `spec-draft-apply` (`ork spec draft
     --apply`: applied, nothing to apply, a daemon refusal and the `--json`
-    usage error) and `stats-friction` (`ork stats --friction`: the report with
-    its per-day, per-run and drafts tables, and the empty report)
-    (adj 542, adj 629; S743, adj 763; S768, adj 781). A relative `-renders` path
+    usage error), `stats-friction` (`ork stats --friction`: the report with
+    its per-day, per-run and drafts tables, and the empty report) and
+    `status-rebuild-building` (S785, *proposed*; `ork status` while the daemon
+    builds) (adj 542, adj 629; S743, adj 763; S768, adj 781). A relative `-renders` path
     is resolved against the module root (the worktree), not the package
     directory, and an absolute path is used as given (S770).
     With no flag it writes nothing.
@@ -1074,7 +1075,10 @@ slice.
     `waves-spec-check` (S674, *proposed*; the Waves screen with three ticked
     items showing ready, no-spec and Check-finding notes) or
     `pane-landing-conflict` (S685, *proposed*; a run pane paused on a landing
-    conflict, with the wrapped reason) to render a non-default fixture. An unknown name fails with
+    conflict, with the wrapped reason) or
+    `rebuild-building` (S785, *proposed*; the status line with the build running) or
+    `rebuild-draining` (S785, *proposed*; the status line while the daemon drains)
+    to render a non-default fixture. An unknown name fails with
     `no render fixture` and the list. `-render-size WxH[,WxH...]` adds
     `NAME-WxH.txt` for each size beside the three. `-render-print` prints each
     file's text to stdout under a `## NAME-SIZE` header line, with or without
@@ -2733,6 +2737,25 @@ The reviewer is not told to run the suite.
     blocks or pauses the run. The reviewer and the gate get it and the
     architect gets none. The reviewer round shares its branch read with its
     other sections; the gate round makes its own;
+
+  - before the reviewer starts, a `## Timed events` section built from the
+    `Timed event:` lines of the newest implementer report (S769, adj 800,
+    `roles.reviewer-timed-events`). The implementer writes one line for each
+    timed event the slice records (a span that opens and closes, such as a
+    wait, hold or timeout): `Timed event: NAME | opens: FUNCTION PATH:LINE |
+    closes: FUNCTION PATH:LINE`, anywhere in the report, after an optional
+    list marker, with no `|` inside a value. FUNCTION is the function whose
+    body starts or stops the event. The section says ork did not check the
+    lines, tells the reviewer to read each named function and check that the
+    event opens and closes where the Owner decisions or the slice text say
+    (a mismatch is a `[fix]`), and lists `NAME: opens in WHERE; closes in
+    WHERE` for each line in report order. A `Timed event:` line that does not
+    match the shape is listed as written under a note that ork could not
+    parse it. A report with no `Timed event:` line gives no section. The
+    section is advisory and never blocks or pauses the run. The gate and the
+    architect get none; the reviewer prompt tells the reviewer that a diff
+    which records a timed event with no section is a `[fix]`;
+
   - before the implementer, reviewer and gate start, a `## Decision keys not found`
     section lists keys cited as owner decisions in added branch lines when
     `adj check` reports `not found` (S537, `review.decision-key-citation`).
