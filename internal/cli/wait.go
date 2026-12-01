@@ -14,6 +14,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/squalor-xyz/ork/internal/daemon"
+	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
@@ -174,6 +175,7 @@ type followed struct {
 	verdict     verdict           // why the wait stops on it, once it does
 	stageReason string            // "ROLE round N ended EXIT" for a stage end
 	slotWait    bool              // the status call says the run waits for a slot (adj 613)
+	daemonWait  bool              // the status call says the run waits for the daemon (adj 807)
 }
 
 // verdict is what a read says of a followed run.
@@ -280,6 +282,11 @@ func (w *waiter) connection(ctx context.Context) (code int, retry bool) {
 	defer tick.Stop()
 	for {
 		verdicts := make([]verdict, len(w.runs))
+		// One status call per round sets the slot and daemon hints before any
+		// read is judged (adj 613, adj 807). A failure drops the connection.
+		if err := w.readWaitHints(ctx, c); err != nil {
+			return drop(err)
+		}
 		for i, f := range w.runs {
 			if f.gone {
 				continue
@@ -297,13 +304,6 @@ func (w *waiter) connection(ctx context.Context) (code int, retry bool) {
 				return drop(err)
 			}
 			w.retried = false // a read worked on this connection
-			f.slotWait = false
-			if questionPending(reply) {
-				f.slotWait, err = w.slotWaiting(ctx, c, f.id)
-				if err != nil {
-					return drop(err)
-				}
-			}
 			verdicts[i] = w.judge(f, reply)
 		}
 		if code, done := w.finish(verdicts); done {
@@ -375,27 +375,49 @@ func (w *waiter) resolve(ctx context.Context, c *daemon.Client, projects []regis
 	return open, 0, false
 }
 
-// slotWaiting reads the status hint for a run whose question may be answered.
-func (w *waiter) slotWaiting(ctx context.Context, c *daemon.Client, id string) (bool, error) {
+// readWaitHints reads status once and sets each followed run's slot and daemon
+// hints. slotWait is ResumeWaiting (adj 613). daemonWait is a wait for the
+// daemon rebuild or for the landing build (adj 807). A run that status does
+// not list has neither hint. run.show gains no field.
+func (w *waiter) readWaitHints(ctx context.Context, c *daemon.Client) error {
 	var res daemon.StatusResult
 	if err := c.Call(ctx, daemon.MethodStatus, daemon.StatusParams{Project: w.project}, &res); err != nil {
-		return false, err
+		return err
 	}
+	byID := make(map[string]source.EngineRun, len(w.runs))
 	for _, p := range res.Projects {
 		for _, r := range p.EngineRuns {
-			if r.ID == id && r.ResumeWaiting {
-				return true, nil
-			}
+			byID[r.ID] = r
 		}
 	}
-	return false, nil
+	for _, f := range w.runs {
+		if f.gone {
+			continue
+		}
+		r := byID[f.id]
+		f.slotWait = r.ResumeWaiting
+		f.daemonWait = r.Wait == engine.HoldReason || r.Wait == engine.LandBuildReason
+	}
+	return nil
 }
 
-// judge says what a read of a followed run means for the wait. A pending
-// question ends it unless status says the run only waits for a slot. Then the
-// --until list; with no list, a change of state from the first read. With
-// --stage, a role round that ended since the last read. A final run that
-// matched none of those has nothing more to do.
+// waitInProgress reports a run that matches no wait state (adj 613, adj 807).
+// A slot wait counts only while the show is paused. A daemon wait counts while
+// the show is not final and not awaiting approval.
+func waitInProgress(f *followed, r daemon.ShowReply) bool {
+	if f.slotWait && r.State == runrec.StatePaused {
+		return true
+	}
+	return f.daemonWait && !runrec.IsFinal(r.State) && r.State != runrec.StateAwaitingApproval
+}
+
+// judge says what a read of a followed run means for the wait. It keeps the
+// base state, the last show and the ended-role count. A run that is in
+// progress does not produce a question verdict or a changed verdict, so it
+// matches no wait state. Then a pending question. Then the --until list; with
+// no list, a change of state from the first read. With --stage, a role round
+// that ended since the last read. A final run that matched none of those has
+// nothing more to do.
 func (w *waiter) judge(f *followed, r daemon.ShowReply) verdict {
 	name := waitName(r)
 	first := !f.hasBase
@@ -406,14 +428,13 @@ func (w *waiter) judge(f *followed, r daemon.ShowReply) verdict {
 	ended, latest := endedRounds(r)
 	grew := ended > f.ended
 	f.ended = ended
+	pending := waitInProgress(f, r)
 	switch {
-	case f.slotWait && questionPending(r):
-		return verdictNone
-	case questionPending(r):
+	case questionPending(r) && !pending:
 		return verdictQuestion
-	case len(w.until) > 0 && slices.Contains(w.until, name):
+	case !pending && len(w.until) > 0 && slices.Contains(w.until, name):
 		return verdictChanged
-	case len(w.until) == 0 && !first && name != f.base:
+	case !pending && len(w.until) == 0 && !first && name != f.base:
 		return verdictChanged
 	case w.stage && !first && grew:
 		f.stageReason = latest

@@ -788,8 +788,12 @@ When one read has several results, 3 wins over 0, and 0 over 6.
   does not say whether a ledger run ended with outcome fail, so `--until
   failed` is an unknown state (S311 can add it later).
 - A pending question ends the wait with code 3, whatever `--until` says,
-  except when you have answered it and the run only waits for a slot under
-  the global cap. That run counts as in progress and matches no wait state.
+  except when the run only waits for a slot under the global cap, or only
+  waits for the daemon (`Wait` is `waiting for daemon rebuild` or `landing
+  waits for daemon build`). That run counts as in progress and matches no
+  wait state, so one wait stays open until a pause that needs the owner.
+  `paused` has the same exception. A pause that needs the owner still matches
+  `paused`.
 - A run that is final (`committed`, `stopped`) and matches nothing ends the
   wait with code 4 and a one-line message.
 - Name several runs (`ork wait r1 r2 r3`) to follow them together. Each read

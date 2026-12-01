@@ -17,6 +17,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/squalor-xyz/ork/internal/daemon"
+	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
@@ -706,6 +707,13 @@ func runQuestion(id, item, key string) daemon.ShowReply {
 	return r
 }
 
+func runErrorPause(id, item string) daemon.ShowReply {
+	r := runShow(id, item, "paused")
+	r.Next = "ork retry " + id
+	r.Pending = &daemon.ShowPending{Kind: runrec.PendingError, State: "review", Role: "reviewer", Round: 1}
+	return r
+}
+
 func TestWaitSeveralRunsPrintsEachChangedRun(t *testing.T) {
 	_, app := multiFake(t, map[string][]daemon.ShowReply{
 		"r1": {runShow("r1", "S1", "implement"), runLanded("r1", "S1")},
@@ -794,6 +802,189 @@ func TestWaitSlotWaitingJudgment(t *testing.T) {
 			t.Fatalf("new question: verdict %d, want question", got)
 		}
 	})
+}
+
+func TestWaitResumeWaitingPauseIsNotUntilPaused(t *testing.T) {
+	run := func(t *testing.T) (*waitFake, int, string, string) {
+		t.Helper()
+		f, app := multiFake(t, map[string][]daemon.ShowReply{
+			"r1": {runErrorPause("r1", "S1"), runLanded("r1", "S1")},
+		})
+		f.slotWait = map[string]bool{"r1": true}
+		// landed is listed so the later show can end the wait. The error pause must not.
+		code, out, errs := runWait(t, app, "r1", "--until", "paused,landed")
+		return f, code, out, errs
+	}
+	t.Run("output", func(t *testing.T) {
+		_, code, out, errs := run(t)
+		if code != ExitOK || out != "r1 landed\n" || errs != "" {
+			t.Fatalf("code %d, stdout %q, stderr %q", code, out, errs)
+		}
+	})
+	t.Run("reads", func(t *testing.T) {
+		f, _, _, _ := run(t)
+		if n := f.readsOf("r1"); n < 2 {
+			t.Fatalf("run.show was read %d times, want at least 2", n)
+		}
+	})
+}
+
+func TestWaitDaemonWaitIsNotUntilPaused(t *testing.T) {
+	for _, reason := range []string{engine.HoldReason, engine.LandBuildReason} {
+		t.Run(reason, func(t *testing.T) {
+			run := func(t *testing.T) (*waitFake, int, string, string) {
+				t.Helper()
+				f, app := multiFake(t, map[string][]daemon.ShowReply{
+					"r1": {runErrorPause("r1", "S1"), runLanded("r1", "S1")},
+				})
+				f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Wait: reason}}}
+				code, out, errs := runWait(t, app, "r1", "--until", "paused,landed")
+				return f, code, out, errs
+			}
+			t.Run("output", func(t *testing.T) {
+				_, code, out, errs := run(t)
+				if code != ExitOK || out != "r1 landed\n" || errs != "" {
+					t.Fatalf("code %d, stdout %q, stderr %q", code, out, errs)
+				}
+			})
+			t.Run("reads", func(t *testing.T) {
+				f, _, _, _ := run(t)
+				if n := f.readsOf("r1"); n < 2 {
+					t.Fatalf("run.show was read %d times, want at least 2", n)
+				}
+			})
+		})
+	}
+}
+
+// Covers Implement step 2: a Wait text other than the two daemon reasons still matches paused.
+func TestWaitOtherWaitTextStillMatchesPaused(t *testing.T) {
+	f, app := multiFake(t, map[string][]daemon.ShowReply{
+		"r1": {runErrorPause("r1", "S1")},
+	})
+	f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Wait: "waiting for a vendor"}}}
+	code, out, errs := runWait(t, app, "r1", "--until", "paused")
+	want := "r1 paused\nerror pause, reviewer round 1\nnext: ork retry r1\n"
+	if code != ExitOK || out != want || errs != "" {
+		t.Fatalf("code %d, stdout %q, stderr %q", code, out, errs)
+	}
+}
+
+func TestWaitUntilPausedPrintsOnlyTheOwnerPause(t *testing.T) {
+	f, app := multiFake(t, map[string][]daemon.ShowReply{
+		"r1": {runErrorPause("r1", "S1")},
+		"r2": {runErrorPause("r2", "S2")},
+	})
+	f.slotWait = map[string]bool{"r1": true}
+	code, out, errs := runWait(t, app, "r1", "r2", "--until", "paused")
+	want := "r2 S2 paused next: ork retry r2\n"
+	if code != ExitOK || out != want || errs != "" {
+		t.Fatalf("code %d, stdout %q, stderr %q", code, out, errs)
+	}
+}
+
+func TestWaitInProgressPauseJudgment(t *testing.T) {
+	errPause := runErrorPause("r1", "S1")
+	t.Run("slot wait", func(t *testing.T) {
+		w := &waiter{until: []string{"paused"}}
+		f := &followed{id: "r1", slotWait: true}
+		if got := w.judge(f, errPause); got != verdictNone {
+			t.Fatalf("verdict %d, want none", got)
+		}
+	})
+	t.Run("daemon wait", func(t *testing.T) {
+		w := &waiter{until: []string{"paused"}}
+		f := &followed{id: "r1", daemonWait: true}
+		if got := w.judge(f, errPause); got != verdictNone {
+			t.Fatalf("verdict %d, want none", got)
+		}
+	})
+	t.Run("daemon state change", func(t *testing.T) {
+		w := &waiter{}
+		f := &followed{id: "r1", daemonWait: true}
+		if got := w.judge(f, runShow("r1", "S1", "implement")); got != verdictNone {
+			t.Fatalf("first verdict %d, want none", got)
+		}
+		if got := w.judge(f, runShow("r1", "S1", "land")); got != verdictNone {
+			t.Fatalf("land verdict %d, want none", got)
+		}
+	})
+	t.Run("state change without hint", func(t *testing.T) {
+		w := &waiter{}
+		f := &followed{id: "r1"}
+		if got := w.judge(f, runShow("r1", "S1", "implement")); got != verdictNone {
+			t.Fatalf("first verdict %d, want none", got)
+		}
+		if got := w.judge(f, runShow("r1", "S1", "land")); got != verdictChanged {
+			t.Fatalf("land verdict %d, want changed", got)
+		}
+	})
+	t.Run("owner pause", func(t *testing.T) {
+		w := &waiter{until: []string{"paused"}}
+		f := &followed{id: "r1"}
+		if got := w.judge(f, errPause); got != verdictChanged {
+			t.Fatalf("verdict %d, want changed", got)
+		}
+	})
+	t.Run("daemon stage", func(t *testing.T) {
+		w := &waiter{stage: true}
+		f := &followed{id: "r1", daemonWait: true}
+		if got := w.judge(f, stageReply(false, "")); got != verdictNone {
+			t.Fatalf("open round verdict %d, want none", got)
+		}
+		ended := stageReply(true, "clean")
+		ended.State = "land"
+		if got := w.judge(f, ended); got != verdictStage {
+			t.Fatalf("ended round verdict %d, want stage", got)
+		}
+	})
+	t.Run("landed with hint", func(t *testing.T) {
+		w := &waiter{until: []string{"landed"}}
+		f := &followed{id: "r1", daemonWait: true}
+		if got := w.judge(f, runLanded("r1", "S1")); got != verdictChanged {
+			t.Fatalf("verdict %d, want changed", got)
+		}
+	})
+	// Covers Implement step 3: a question during a daemon wait is not a stop.
+	t.Run("daemon question", func(t *testing.T) {
+		w := &waiter{until: []string{"paused"}}
+		f := &followed{id: "r1", daemonWait: true}
+		if got := w.judge(f, runQuestion("r1", "S1", "area.topic")); got != verdictNone {
+			t.Fatalf("verdict %d, want none", got)
+		}
+	})
+	// Covers Implement step 3: awaiting-approval stays a stop during a daemon wait.
+	t.Run("awaiting approval", func(t *testing.T) {
+		w := &waiter{until: []string{"awaiting-approval"}}
+		f := &followed{id: "r1", daemonWait: true}
+		if got := w.judge(f, runApproval("r1", "S1")); got != verdictChanged {
+			t.Fatalf("verdict %d, want changed", got)
+		}
+	})
+	// Covers Implement step 3: a final show is unchanged while a daemon hint is set.
+	t.Run("final show", func(t *testing.T) {
+		w := &waiter{until: []string{"paused"}}
+		f := &followed{id: "r1", daemonWait: true}
+		if got := w.judge(f, runShow("r1", "S1", "stopped")); got != verdictFinal {
+			t.Fatalf("verdict %d, want final", got)
+		}
+		// A final show named in --until still matches while the hint is set.
+		w = &waiter{until: []string{"stopped"}}
+		f = &followed{id: "r1", daemonWait: true}
+		if got := w.judge(f, runShow("r1", "S1", "stopped")); got != verdictChanged {
+			t.Fatalf("stopped in --until: verdict %d, want changed", got)
+		}
+	})
+}
+
+// Covers Implement step 2: one status call per round, and a failed call drops the read.
+func TestWaitStatusFailureDropsTheRead(t *testing.T) {
+	f, app := newWaitFake(t, waitShow("awaiting-approval"))
+	f.statusErr = "status broke"
+	code, out, errs := runWait(t, app, "r1", "--until", "awaiting-approval")
+	if code != ExitFailure || out != "" || errs != "ork: status broke\n" {
+		t.Fatalf("code %d, stdout %q, stderr %q", code, out, errs)
+	}
 }
 
 func TestWaitSeveralRunsQuestionWins(t *testing.T) {

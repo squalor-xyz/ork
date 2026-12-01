@@ -42688,10 +42688,25 @@
       "id": "S807",
       "title": "ork wait --until paused: do not end the wait on a run whose resume only waits for a slot or the daemon, so one wait covers every pause that needs the owner; evidence: S233, S251 and S261 sat paused about 4h on 2026-11-24/25",
       "short_title": "ork wait: owner pauses only",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "3984c0fd-683a-49e9-b346-45886afbfd63",
+          "kind": "",
+          "text": "**2026-12-01** — ork wait --until paused no longer ends on a run whose resume only waits for a slot (ResumeWaiting) or the daemon (engine.HoldReason, engine.LandBuildReason); one status call per read round sets both hints; the guide bullet no longer repeats itself.",
+          "created_at": "2026-12-01T09:10:26Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -42709,7 +42724,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
