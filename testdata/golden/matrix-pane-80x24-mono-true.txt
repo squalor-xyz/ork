@@ -6,7 +6,7 @@
                    │  - r3 implementer: [2mused as claude[m
                    │  - r21 implementer: [1mskipped: no adapter for Acme Agent[m
                    │  - r14 reviewer: [2mUI pass row, used as claude[m
-                   │  - r6 gate: [2mnot used: the gate runs the reviewer's lineup[m
+                   │  - r6 gate: [2mused as claude[m
                    │  - r10 orchestrator: [2mnot run by ork[m
                    │  
                    │  [1m# Relay roles[m

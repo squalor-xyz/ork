@@ -1934,7 +1934,7 @@ The Roadmap launch confirmation uses the same editor with `e` (S166).
 The editor starts from that item's plan: implementer, reviewer and architect
 (and, for a split plan, the part chain after them; the implementer row is
 then the lead's), then budget minutes and tokens. The architect shows `off` when absent.
-The gate follows the reviewer and has no field.
+The editor has no gate field. A reviewer override replaces the gate chain, and an unedited plan keeps the matrix Gate chain.
 When the plan has a `ui` entry (the matrix's UI pass rows, in `ui_pass_rows`
 order or rule order), a line below the architect lists its chain for
 information: the UI pass runs beside the reviewer
@@ -2253,7 +2253,8 @@ adj 155), `UI pass row, ...` and `Spec check row, ...` for the reviewer
 rows that a rule names (u10, u11, u12) or that the project's
 `spec_check_rows` or `ui_pass_rows` lists (S258, S344),
 `skipped: no adapter for AGENT`,
-`not used: the gate runs the reviewer's lineup` for a Gate row, `not run by
+`used as claude`, `used as codex` or `used as grok` for a Gate row, or
+`skipped: no adapter for AGENT` when that row's agent has none, `not run by
 ork` for an Orchestrator row (ork is the orchestrator), and `not used: ork has
 no role ROLE` for any other role in the matrix. `j`/`k`, `pgup`/`pgdown`,
 `g`/`G` (`home`/`end`) and `ctrl+d`/`ctrl+u` scroll the pane, `esc` closes it,

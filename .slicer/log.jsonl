@@ -9283,3 +9283,10 @@
 {"when": "2026-12-01T10:00:06Z", "item": "S810", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-01T10:00:06Z", "item": "S810", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-01T10:00:06Z", "item": "S810", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-01T10:11:10Z", "item": "S810", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-01T10:18:44Z", "item": "relay-roles.r38", "action": "relay-roles", "from": "", "to": "gate", "note": "add"}
+{"when": "2026-12-01T10:18:50Z", "item": "relay-roles.r38", "action": "relay-roles", "from": "32", "to": "22", "note": "move"}
+{"when": "2026-12-01T10:20:19Z", "item": "S810", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-01T10:48:21Z", "item": "S810", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-01T11:00:32Z", "item": "S810", "action": "note", "from": "", "to": "", "note": "The ork run paragraph in docs/design.md now states the gate ", "by": "Jon Robbins"}
+{"when": "2026-12-01T11:00:33Z", "item": "S810", "action": "status", "from": "started", "to": "done", "note": "The ork run paragraph in docs/design.md now states the gate chain is the matrix Gate rows that have an adapter, the reviewer chain when no Gate row has an adapter, and the reviewer chain when the launch overrides the reviewer.", "by": "Jon Robbins"}

@@ -2920,7 +2920,7 @@ var showFixture = daemon.ProjectsShowResult{
 		Matrix: &daemon.ShowMatrix{
 			Rows: []daemon.MatrixRow{
 				{ID: "r9", Role: "implementer", Agent: "Codex", Vendor: "OpenAI", Model: "gpt-6.1-sol", Reasoning: "medium", Use: "used as codex"},
-				{ID: "r6", Role: "gate", Agent: "Claude Code", Use: "not used: the gate runs the reviewer's lineup"},
+				{ID: "r6", Role: "gate", Agent: "Claude Code", Use: "used as claude"},
 			},
 			Rules:    []slicercli.Rule{{ID: "u1", Text: "A reviewer never wrote code."}},
 			Revision: "rev-1",
@@ -3017,7 +3017,7 @@ func TestProjectsShowTextHasOneBlockPerOwner(t *testing.T) {
 	}
 	for _, want := range []string{
 		"r9 implementer Codex gpt-6.1-sol medium  used as codex",
-		"r6 gate Claude Code  not used: the gate runs the reviewer's lineup",
+		"r6 gate Claude Code  used as claude",
 	} {
 		if !slices.Contains(lines, want) {
 			t.Errorf("no matrix line %q in:\n%s", want, stdout)

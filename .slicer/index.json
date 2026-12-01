@@ -42787,10 +42787,25 @@
       "id": "S810",
       "title": "Run the review gate on a cheaper matrix row (adj 811)",
       "short_title": "Cheaper gate row",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "7f464afc-97e8-4682-965a-d65caf3fe03c",
+          "kind": "",
+          "text": "**2026-12-01** — The ork run paragraph in docs/design.md now states the gate chain is the matrix Gate rows that have an adapter, the reviewer chain when no Gate row has an adapter, and the reviewer chain when the launch overrides the reviewer.",
+          "created_at": "2026-12-01T11:00:32Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -42808,7 +42823,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

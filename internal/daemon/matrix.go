@@ -249,18 +249,17 @@ func quoteWord(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }
 
-// matrixUse is what ork does with a row. The gate follows the reviewer's
-// lineup (S83), ork is the orchestrator, and a row maps to an engine adapter
-// by its agent (adj 155). The UI pass row and the Spec check row are
+// matrixUse is what ork does with a row. ork is the orchestrator, and a row
+// maps to an engine adapter by its agent (adj 155). A Gate row uses the same
+// adapter words as the implementer, the reviewer and the architect (adj 811).
+// The UI pass row and the Spec check row are
 // reviewer rows named by project settings or rules; they use the same adapters. A grok row of
 // the implementer is used as grok: it runs a write role (S305, adj 373).
 func matrixUse(row slicercli.Row, uiRows, specRows []string) string {
 	switch row.Role {
-	case engine.RoleGate:
-		return "not used: the gate runs the reviewer's lineup"
 	case "orchestrator":
 		return "not run by ork"
-	case engine.RoleImplementer, engine.RoleReviewer, engine.RoleArchitect:
+	case engine.RoleImplementer, engine.RoleReviewer, engine.RoleArchitect, engine.RoleGate:
 	default:
 		return "not used: ork has no role " + row.Role
 	}

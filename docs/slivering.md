@@ -139,8 +139,9 @@ engine. The points that matter here:
   and Grok and for `claude-local`, `codex-local` and `grok-local`
   (`internal/daemon/runs.go:572`, S301). r33 (Agent `claude-local`) is skipped
   only when no `claude-local` executable is on PATH.
-- The gate runs the reviewer's chain (`runs.go:495`); the matrix gate rows
-  (r23, r6, r18, r20) are not used by ork.
+- The gate runs the matrix Gate rows that have an adapter, in recommend
+  order (`internal/daemon/runs.go:719-762`). It uses the reviewer's chain
+  when no Gate row has an adapter, and when the launch overrides the reviewer.
 - For S306 (effort 1, S) the implementer chain is r9 sol medium, then r26
   terra high, then r3 sonnet high (`slicer relay-roles recommend S306
   --well-specified yes --split no`). The chain is ordered by preference, not

@@ -363,8 +363,8 @@ puts slicer's text first): `used as claude`, `used as codex` or `used as grok`
 adapter for AGENT`, `UI pass row` for every reviewer row that a rule or the
 project's `ui_pass_rows` names and `Spec check row` for every row that a rule
 or the project's `spec_check_rows`
-names, `not used: the gate runs the reviewer's lineup` for Gate rows
-(ork's gate follows the reviewer), `not run by ork` for the Orchestrator
+names, `used as claude`, `used as codex` or `used as grok` for a Gate row,
+or `skipped: no adapter for AGENT` when that row's agent has none, `not run by ork` for the Orchestrator
 row (ork is the orchestrator), and `not used: ork has no role ROLE` for any other
 role. The view is read-only. Change the matrix with
 slicer:

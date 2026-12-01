@@ -27,6 +27,7 @@
 | r23 | Gate | every slice | Grok | xAI | grok-*@latest | medium | Grok gate, first choice (owner 2026-11-03); Claude opus (r6) is the fallback. cross-vendor gate is allowed by review.cross-vendor (#25). Model 'latest' = the grok CLI default. Grok runs in plan mode, which can run read-only shell commands (probe 13, 2026-11-03). |
 | r18 | Gate | effort 3 | Claude Code | Claude | opus | high | gate at high for a effort 3 slice (owner 2026-10-29) |
 | r20 | Gate | size L | Claude Code | Claude | opus | high | gate at high for a size L slice (owner 2026-10-29) |
+| r38 | Gate | every slice | Claude Code | Claude | opus | low | - |
 | r6 | Gate | every slice | Claude Code | Claude | opus | medium | - |
 | r31 | Architect | size L | Grok | xAI | grok-*@latest | high | Grok architect, size L (owner 2026-11-03): first choice, Claude opus (r7) is the fallback; model 'latest' = the grok CLI default; grok runs read-only in plan mode, which can run read-only shell commands (probe 13, 2026-11-03) |
 | r7 | Architect | size L | Claude Code | Claude | opus | high | - |

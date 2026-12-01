@@ -19,7 +19,7 @@ var matrixResult = daemon.RolesMatrixResult{
 	Markdown: "# Relay roles\n\n| ID | Role |\n| r1 | Implementer |\n",
 	Rows: []daemon.MatrixRow{
 		{ID: "r1", Role: "implementer", Agent: "Claude Code", Use: "used as claude"},
-		{ID: "r6", Role: "gate", Agent: "Claude Code", Use: "not used: the gate runs the reviewer's lineup"},
+		{ID: "r6", Role: "gate", Agent: "Claude Code", Use: "used as claude"},
 	},
 	Rules: []slicercli.Rule{{ID: "u1", Text: "A reviewer never wrote code."}},
 }
@@ -58,7 +58,7 @@ func TestRolesMatrixCommandPrintsSlicersTextThenTheOrkSection(t *testing.T) {
 	if !strings.HasPrefix(stdout, matrixResult.Markdown+"\n## ork\n") {
 		t.Fatalf("slicer's text is not first, as slicer prints it:\n%s", stdout)
 	}
-	want := "- r1 implementer: used as claude\n- r6 gate: not used: the gate runs the reviewer's lineup\n"
+	want := "- r1 implementer: used as claude\n- r6 gate: used as claude\n"
 	if !strings.HasSuffix(stdout, "\n## ork\n"+want) {
 		t.Fatalf("the ork section does not end the output:\n%s", stdout)
 	}

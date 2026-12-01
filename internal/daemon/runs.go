@@ -717,10 +717,9 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 		plan.Note += "slicer relay-roles show failed; planning without UI or spec-check rules: " + rulesErr.Error()
 	}
 	for _, role := range []string{engine.RoleImplementer, engine.RoleReviewer, engine.RoleGate, engine.RoleArchitect} {
+		// The gate uses its own matrix rows. UI and spec-check skips stay on the
+		// reviewer scan, so a cloned reviewer chain does not gain those rows.
 		sourceRole := role
-		if role == engine.RoleGate {
-			sourceRole = engine.RoleReviewer
-		}
 		recommended := false
 		// An error from the permission waits for the check below.
 		perm, permErr := engine.ResolvePermission(proj, role)
@@ -754,6 +753,12 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 					chains[role] = appendChain(chains[role], chainEntry{entry, isLocalRow(row)})
 				}
 			}
+		}
+		// No gate role, or no gate row with an adapter: the gate runs the
+		// reviewer's chain, local mark included (adj 820). A missing launcher
+		// is not this case; the filter below drops it from the chosen chain.
+		if role == engine.RoleGate && len(chains[role]) == 0 {
+			chains[role] = slices.Clone(chains[engine.RoleReviewer])
 		}
 		if role == engine.RoleArchitect && !recommended {
 			continue
@@ -852,11 +857,17 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 			}
 		}
 		// An override replaces the role's chain, and with it every local mark.
+		// A reviewer override replaces the gate chain too, including when the
+		// matrix gate chain was non-empty (adj 820). An implementer or
+		// architect override leaves the gate chain as the matrix built it.
 		replaced := make([]chainEntry, len(entries))
 		for i, entry := range entries {
 			replaced[i] = chainEntry{LineupEntry: entry}
 		}
 		chains[role] = replaced
+		if role == engine.RoleReviewer {
+			chains[engine.RoleGate] = slices.Clone(replaced)
+		}
 		if role == engine.RoleArchitect {
 			perm, err := engine.ResolvePermission(proj, role)
 			if err != nil {
@@ -885,18 +896,15 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 	// Models are resolved last, after the overrides replaced their roles' rows
 	// and the missing launchers dropped theirs, so a family that cannot be
 	// resolved in a row the owner overrides does not refuse the plan. The gate
-	// is the reviewer's chain, copied below.
+	// is resolved on its own chain: the matrix Gate rows, the reviewer's chain
+	// when none of those have an adapter, or the reviewer override.
 	for _, role := range slices.Sorted(maps.Keys(chains)) {
-		if role == engine.RoleGate {
-			continue
-		}
 		resolved, err := d.resolveEntries(ctx, chains[role])
 		if err != nil {
 			return nil, fmt.Errorf("lineup for %s: %w", role, err)
 		}
 		plan.Lineup[role] = resolved
 	}
-	plan.Lineup[engine.RoleGate] = append([]runrec.LineupEntry(nil), plan.Lineup[engine.RoleReviewer]...)
 	if note := d.vendorNote(plan.Lineup); note != "" {
 		if plan.Note != "" {
 			plan.Note += "; "

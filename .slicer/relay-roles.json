@@ -402,6 +402,24 @@
       "note": "gate at high for a size L slice (owner 2026-10-29)"
     },
     {
+      "id": "r38",
+      "role": "gate",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": null,
+        "sliver": null
+      },
+      "agent": "Claude Code",
+      "vendor": "Claude",
+      "model": "opus",
+      "reasoning": "low",
+      "note": ""
+    },
+    {
       "id": "r6",
       "role": "gate",
       "when": {
@@ -634,6 +652,6 @@
       "text": "Local spec check row (r35) and Local UI pass row (r36) are S304 trial rows (adj 296, 341, 342). They never enter reviewer or gate chains. Only project spec_check_rows and ui_pass_rows select them; normal runs keep the cloud rows."
     }
   ],
-  "next_row": 38,
+  "next_row": 39,
   "next_rule": 13
 }

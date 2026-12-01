@@ -321,6 +321,23 @@ func matrixRoute(stdout string) clitest.Route {
 	return clitest.Route{Tool: "slicer", Args: []string{"relay-roles", "show", "--json", "--root", waveRoot}, Stdout: stdout}
 }
 
+func TestMatrixUseLabelsAGateRow(t *testing.T) {
+	if got := matrixUse(slicercli.Row{Role: engine.RoleGate, Agent: "Claude Code"}, nil, nil); got != "used as claude" {
+		t.Fatalf("claude gate: %q, want %q", got, "used as claude")
+	}
+	if got := matrixUse(slicercli.Row{Role: engine.RoleGate, Agent: "Acme Agent"}, nil, nil); got != "skipped: no adapter for Acme Agent" {
+		t.Fatalf("acme gate: %q, want %q", got, "skipped: no adapter for Acme Agent")
+	}
+}
+
+func TestMatrixUseNamesAMissingGateLauncher(t *testing.T) {
+	t.Setenv("PATH", t.TempDir())
+	got := matrixUse(slicercli.Row{Role: engine.RoleGate, Agent: "claude-local"}, nil, nil)
+	if got != "skipped: launcher claude-local is not on PATH" {
+		t.Fatalf("got %q, want the missing launcher reason", got)
+	}
+}
+
 func TestRolesMatrixMarksEachRow(t *testing.T) {
 	d := readDaemon(t, matrixRoute(matrixShow(t)))
 	var got RolesMatrixResult
@@ -339,7 +356,7 @@ func TestRolesMatrixMarksEachRow(t *testing.T) {
 		shownRow("r5", "reviewer", "Claude Code", "used as claude"),
 		shownRow("r14", "reviewer", "Claude Code", "UI pass row, used as claude"),
 		shownRow("r16", "reviewer", "codex", "Spec check row, used as codex"),
-		shownRow("r6", "gate", "Claude Code", "not used: the gate runs the reviewer's lineup"),
+		shownRow("r6", "gate", "Claude Code", "used as claude"),
 		shownRow("r7", "architect", "Codex", "used as codex"),
 		shownRow("r10", "orchestrator", "Claude Code", "not run by ork"),
 	}
@@ -477,7 +494,7 @@ func TestFormatMatrixPrintsSlicersTextThenTheOrkSection(t *testing.T) {
 		Markdown: "# Relay roles\n\nrow text\n",
 		Rows: []MatrixRow{
 			{ID: "r1", Role: "implementer", Agent: "Claude Code", Use: "used as claude"},
-			{ID: "r6", Role: "gate", Agent: "Claude Code", Use: "not used: the gate runs the reviewer's lineup"},
+			{ID: "r6", Role: "gate", Agent: "Claude Code", Use: "used as claude"},
 		},
 	})
 	want := []string{
@@ -487,7 +504,7 @@ func TestFormatMatrixPrintsSlicersTextThenTheOrkSection(t *testing.T) {
 		"",
 		"## ork",
 		"- r1 implementer: used as claude",
-		"- r6 gate: not used: the gate runs the reviewer's lineup",
+		"- r6 gate: used as claude",
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("lines\n got %q\nwant %q", got, want)

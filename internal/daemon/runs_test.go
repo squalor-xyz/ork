@@ -766,8 +766,10 @@ func TestLocalMarkStaysWithItsRow(t *testing.T) {
 	d, _, _ := runDaemon(t, nil, rolesRoute(roles))
 	useModelLists(d, map[string][]string{"codex": codexModelNames})
 	_, err := d.handle(context.Background(), MethodRunPlan, json.RawMessage(`{"project":"p","item":"S1"}`))
-	if err == nil || !strings.Contains(err.Error(), "lineup for reviewer") || !strings.Contains(err.Error(), "local models are pinned") {
-		t.Fatalf("the Local reviewer row must be refused, and only it: %v", err)
+	// The gate has no row of its own, so it clones the Local reviewer chain and
+	// is resolved first. The cloud implementer row is not the refusal.
+	if err == nil || !strings.Contains(err.Error(), "lineup for gate") || !strings.Contains(err.Error(), "local models are pinned") || strings.Contains(err.Error(), "implementer") {
+		t.Fatalf("the Local reviewer row must be refused on the gate clone, and only it: %v", err)
 	}
 	// An override replaces the Local role, so its mark goes too, and the cloud
 	// implementer row and the override resolve as any cloud entry does.
@@ -1013,6 +1015,121 @@ func TestRunPlanGateFollowsReviewerOverride(t *testing.T) {
 		if !reflect.DeepEqual(plan.Lineup[role], want) {
 			t.Errorf("%s: got %+v, want %+v", role, plan.Lineup[role], want)
 		}
+	}
+}
+
+// gateMatrixRecommend is a recommend whose reviewer is Claude Code opus
+// medium, then Codex gpt high. gateRow is the gate primary JSON object and
+// gateAlt its alternative, or "" when the gate has no alternative.
+func gateMatrixRecommend(gateRow, gateAlt string) string {
+	alt := ""
+	if gateAlt != "" {
+		alt = `,"alternatives":[` + gateAlt + `]`
+	}
+	return `{"roles":[{"role":"implementer","row":{"agent":"Claude Code","model":"sonnet","reasoning":"high"}},{"role":"reviewer","row":{"agent":"Claude Code","model":"opus","reasoning":"medium"},"alternatives":[{"agent":"Codex","model":"gpt","reasoning":"high"}]},{"role":"gate","row":` + gateRow + alt + `}]}`
+}
+
+const (
+	claudeOpusLowJSON    = `{"agent":"Claude Code","model":"opus","reasoning":"low"}`
+	claudeOpusMediumJSON = `{"agent":"Claude Code","model":"opus","reasoning":"medium"}`
+)
+
+func TestRunPlanUsesTheGateRows(t *testing.T) {
+	d, _, _ := runDaemon(t, nil, rolesRoute(gateMatrixRecommend(claudeOpusLowJSON, claudeOpusMediumJSON)))
+	plan := launchPlan(t, d, `{"project":"p","item":"S1"}`)
+	wantReviewer := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "medium"}, {Vendor: "codex", Model: "gpt", Effort: "high"}}
+	wantGate := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "low"}, {Vendor: "claude", Model: "opus", Effort: "medium"}}
+	if !reflect.DeepEqual(plan.Lineup[engine.RoleReviewer], wantReviewer) {
+		t.Fatalf("reviewer %+v, want %+v", plan.Lineup[engine.RoleReviewer], wantReviewer)
+	}
+	if !reflect.DeepEqual(plan.Lineup[engine.RoleGate], wantGate) {
+		t.Fatalf("gate %+v, want %+v", plan.Lineup[engine.RoleGate], wantGate)
+	}
+	if !plan.Permissions[engine.RoleGate].ReadOnly {
+		t.Fatalf("gate permission %+v, want read-only", plan.Permissions[engine.RoleGate])
+	}
+}
+
+func TestRunPlanGateFallsBackWithoutAGateAdapter(t *testing.T) {
+	d, _, _ := runDaemon(t, nil, rolesRoute(gateMatrixRecommend(`{"agent":"Acme Agent","model":"tiny","reasoning":"low"}`, "")))
+	plan := launchPlan(t, d, `{"project":"p","item":"S1"}`)
+	if !reflect.DeepEqual(plan.Lineup[engine.RoleGate], plan.Lineup[engine.RoleReviewer]) {
+		t.Fatalf("gate %+v, want the reviewer lineup %+v", plan.Lineup[engine.RoleGate], plan.Lineup[engine.RoleReviewer])
+	}
+	wantReviewer := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "medium"}, {Vendor: "codex", Model: "gpt", Effort: "high"}}
+	if !reflect.DeepEqual(plan.Lineup[engine.RoleReviewer], wantReviewer) {
+		t.Fatalf("reviewer %+v, want %+v", plan.Lineup[engine.RoleReviewer], wantReviewer)
+	}
+	if !plan.Permissions[engine.RoleGate].ReadOnly {
+		t.Fatalf("gate permission %+v, want read-only", plan.Permissions[engine.RoleGate])
+	}
+}
+
+func TestRunPlanReviewerOverrideReplacesTheGateRows(t *testing.T) {
+	d, _, _ := runDaemon(t, nil, rolesRoute(gateMatrixRecommend(claudeOpusLowJSON, claudeOpusMediumJSON)))
+	plan := launchPlan(t, d, `{"project":"p","item":"S1","lineup":{"reviewer":[{"vendor":"claude","model":"custom-review","effort":"high"}]}}`)
+	want := []runrec.LineupEntry{{Vendor: "claude", Model: "custom-review", Effort: "high"}}
+	for _, role := range []string{engine.RoleReviewer, engine.RoleGate} {
+		if !reflect.DeepEqual(plan.Lineup[role], want) {
+			t.Errorf("%s: got %+v, want %+v", role, plan.Lineup[role], want)
+		}
+	}
+}
+
+func TestRunPlanImplementerOverrideLeavesTheGateChain(t *testing.T) {
+	d, _, _ := runDaemon(t, nil, rolesRoute(gateMatrixRecommend(claudeOpusLowJSON, claudeOpusMediumJSON)))
+	plan := launchPlan(t, d, `{"project":"p","item":"S1","lineup":{"implementer":[{"vendor":"claude","model":"custom-impl","effort":"high"}]}}`)
+	if got := plan.Lineup[engine.RoleImplementer]; len(got) != 1 || got[0].Model != "custom-impl" {
+		t.Fatalf("implementer %+v", got)
+	}
+	wantGate := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "low"}, {Vendor: "claude", Model: "opus", Effort: "medium"}}
+	if !reflect.DeepEqual(plan.Lineup[engine.RoleGate], wantGate) {
+		t.Fatalf("gate %+v, want %+v", plan.Lineup[engine.RoleGate], wantGate)
+	}
+	wantReviewer := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "medium"}, {Vendor: "codex", Model: "gpt", Effort: "high"}}
+	if !reflect.DeepEqual(plan.Lineup[engine.RoleReviewer], wantReviewer) {
+		t.Fatalf("reviewer %+v, want %+v", plan.Lineup[engine.RoleReviewer], wantReviewer)
+	}
+}
+
+func TestRunPlanArchitectOverrideLeavesTheGateChain(t *testing.T) {
+	roles := `{"roles":[{"role":"implementer","row":{"agent":"Claude Code","model":"sonnet","reasoning":"high"}},{"role":"reviewer","row":{"agent":"Claude Code","model":"opus","reasoning":"medium"},"alternatives":[{"agent":"Codex","model":"gpt","reasoning":"high"}]},{"role":"gate","row":` + claudeOpusLowJSON + `,"alternatives":[` + claudeOpusMediumJSON + `]},{"role":"architect","row":{"agent":"Codex","model":"sol","reasoning":"high"}}]}`
+	d, _, _ := runDaemon(t, nil, rolesRoute(roles))
+	plan := launchPlan(t, d, `{"project":"p","item":"S1","lineup":{"architect":[{"vendor":"claude","model":"custom-arch","effort":"low"}]}}`)
+	if got := plan.Lineup[engine.RoleArchitect]; len(got) != 1 || got[0].Model != "custom-arch" || got[0].Effort != "low" {
+		t.Fatalf("architect %+v", got)
+	}
+	wantGate := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "low"}, {Vendor: "claude", Model: "opus", Effort: "medium"}}
+	if !reflect.DeepEqual(plan.Lineup[engine.RoleGate], wantGate) {
+		t.Fatalf("gate %+v, want %+v", plan.Lineup[engine.RoleGate], wantGate)
+	}
+}
+
+func TestRunPlanDropsAMissingGateLauncher(t *testing.T) {
+	roles := `{"roles":[{"role":"implementer","row":{"agent":"Claude Code","model":"sonnet","reasoning":"high"}},{"role":"reviewer","row":{"agent":"Claude Code","model":"opus","reasoning":"medium"}},{"role":"gate","row":{"agent":"claude-local","model":"qwen3.8-27b","reasoning":"low"},"alternatives":[{"agent":"Claude Code","model":"opus","reasoning":"medium"}]}]}`
+	d, _, _ := runDaemon(t, nil, rolesRoute(roles))
+	t.Setenv("PATH", t.TempDir())
+	plan := launchPlan(t, d, `{"project":"p","item":"S1"}`)
+	wantGate := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "medium"}}
+	if !reflect.DeepEqual(plan.Lineup[engine.RoleGate], wantGate) {
+		t.Fatalf("gate %+v, want %+v", plan.Lineup[engine.RoleGate], wantGate)
+	}
+	if !strings.Contains(plan.Note, "skipped: launcher claude-local is not on PATH") {
+		t.Fatalf("note %q, want the missing launcher reason", plan.Note)
+	}
+	wantReviewer := []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "medium"}}
+	if !reflect.DeepEqual(plan.Lineup[engine.RoleReviewer], wantReviewer) {
+		t.Fatalf("reviewer %+v, want %+v", plan.Lineup[engine.RoleReviewer], wantReviewer)
+	}
+}
+
+func TestRunPlanGateFallbackKeepsTheLocalMark(t *testing.T) {
+	roles := `{"roles":[{"role":"implementer","row":` + latestRow("Claude Code", "Anthropic", "sonnet", "high") + `},{"role":"reviewer","row":` + latestRow("Codex", "Local", "gpt-*-sol@latest", "high") + `},{"role":"gate","row":{"agent":"Acme Agent","model":"tiny","reasoning":"low"}}]}`
+	d, _, _ := runDaemon(t, nil, rolesRoute(roles))
+	useModelLists(d, map[string][]string{"codex": codexModelNames})
+	_, err := d.handle(context.Background(), MethodRunPlan, json.RawMessage(`{"project":"p","item":"S1"}`))
+	if err == nil || !strings.Contains(err.Error(), "lineup for gate") || !strings.Contains(err.Error(), "local models are pinned") {
+		t.Fatalf("fallback must keep the local mark and refuse the gate: %v", err)
 	}
 }
 

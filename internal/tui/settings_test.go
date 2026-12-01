@@ -531,7 +531,7 @@ func TestSettingsPaneEndsFlushAtEveryHeight(t *testing.T) {
 func TestSettingsPaneAlignsRelayRoleRows(t *testing.T) {
 	h := settingsFullMatrix(t, "")
 	// Each row by its id and the start of its use text, which a narrow pane clips.
-	rows := [][2]string{{"r9", "used as codex"}, {"r3", "used as claude"}, {"r21", "skipped:"}, {"r14", "UI pass row"}, {"r6", "not used:"}, {"r10", "not run by"}}
+	rows := [][2]string{{"r9", "used as codex"}, {"r3", "used as claude"}, {"r21", "skipped:"}, {"r14", "UI pass row"}, {"r6", "used as claude"}, {"r10", "not run by"}}
 	for _, width := range []int{160, 100} {
 		h.m.Update(tea.WindowSizeMsg{Width: width, Height: 100})
 		lines := strings.Split(plainView(h.m), "\n")
