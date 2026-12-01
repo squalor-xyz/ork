@@ -9026,3 +9026,5 @@
 {"when": "2026-11-30T23:56:38Z", "item": "S786", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-01T00:06:21Z", "item": "S789", "action": "add", "from": "", "to": "open", "note": "Report a landing-check failure that does not reproduce as flaky, with the rerun count, instead of sending the same failure back as a fix round"}
 {"when": "2026-12-01T00:06:21Z", "item": "S789", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T00:16:40Z", "item": "S790", "action": "add", "from": "", "to": "open", "note": "when the brief has no Timed events section, say whether the diff opens a friction event, so a reviewer need not decide if a memory-only wait counts as a timed event"}
+{"when": "2026-12-01T00:16:40Z", "item": "S790", "action": "promote", "from": "", "to": "", "note": ""}

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 790,
+  "next_id": 791,
   "preamble": "",
   "passes": [
     {
@@ -41959,6 +41959,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-97cd6284",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S790",
+      "title": "when the brief has no Timed events section, say whether the diff opens a friction event, so a reviewer need not decide if a memory-only wait counts as a timed event",
+      "short_title": "when the brief has no Timed events section, say whether the diff opens a friction event, so a reviewer need not decide if a memory-only wait counts as a timed event",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S784",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-b3dbbf65",
         "pass": "v1.2",
         "group": "",
         "reason": "",
