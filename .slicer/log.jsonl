@@ -9289,3 +9289,6 @@
 {"when": "2026-12-01T10:37:22Z", "item": "S827", "action": "add", "from": "", "to": "open", "note": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so the revert check can run."}
 {"when": "2026-12-01T10:37:22Z", "item": "S827", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-01T10:37:22Z", "item": "S827", "action": "note", "from": "", "to": "", "note": "possible duplicate of S815, S817, S821, S824, S801", "by": "Jon Robbins"}
+{"when": "2026-12-01T10:46:28Z", "item": "S828", "action": "add", "from": "", "to": "open", "note": "In a Grok plan-mode review, allow the brief's slicer relay-roles recommend and go test -overlay -run lines as foreground commands so the reviewer can confirm matrix row order and a revert."}
+{"when": "2026-12-01T10:46:29Z", "item": "S828", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T10:46:29Z", "item": "S828", "action": "note", "from": "", "to": "", "note": "possible duplicate of S827", "by": "Jon Robbins"}
