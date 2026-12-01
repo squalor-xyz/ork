@@ -110,6 +110,7 @@ type RunAction struct {
 // RunPlan is checkpoint 1 (run.launch-wire).
 type RunPlan struct {
 	checkFindings     []string                        // private admission gate; Warnings keeps the public plan unchanged
+	proposedFindings  []string                        // Implement steps that keep a decided key proposed (S735); private, same gate
 	StopAfter         string                          `json:"stop_after,omitempty"`
 	project           registry.Project                // registry settings are private to the daemon
 	effective         registry.Project                // project with the check command the run uses (S246); the engine gets this one
@@ -381,6 +382,18 @@ func (d *Daemon) toolProject(slug string) (registry.Project, bool) {
 		}
 	}
 	return registry.Project{}, false
+}
+
+// proposedFindingsFor reports Implement steps that say to keep a change
+// proposed until a key adj already reports decided (S735). A project without
+// adj skips the scan.
+func (d *Daemon) proposedFindingsFor(ctx context.Context, proj registry.Project, raw string) []string {
+	if !proj.Adj {
+		return nil
+	}
+	return engine.ProposedUntilDecidedFindings(engine.ImplementBody(raw), func(key string) (string, int, error) {
+		return d.runs.deps.Adj.Check(ctx, runrec.Writer{}, proj.Path, key)
+	})
 }
 
 func (d *Daemon) runDeps(p registry.Project) engine.Deps {
@@ -964,7 +977,9 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 			checkDir = proj.Path
 		}
 		plan.checkFindings = engine.SliceCheckCommandWarnings(string(raw), checkDir)
+		plan.proposedFindings = d.proposedFindingsFor(ctx, proj, string(raw))
 		plan.Warnings = append(plan.Warnings, plan.checkFindings...)
+		plan.Warnings = append(plan.Warnings, plan.proposedFindings...)
 	}
 	return plan, nil
 }
@@ -1149,8 +1164,15 @@ func (d *Daemon) startRunReply(ctx context.Context, p RunParams) (RunReply, erro
 	if !p.AllowNoCheck && plan.effective.CheckCommand == "" {
 		return RunReply{}, noCheckRefusal(plan.project.Name)
 	}
-	if len(plan.checkFindings) > 0 {
-		return RunReply{}, &ipc.Error{Code: CodeRefused, Message: fmt.Sprintf("%s: %s; edit the Check section, then start again", p.Item, strings.Join(plan.checkFindings, "; "))}
+	if len(plan.checkFindings) > 0 || len(plan.proposedFindings) > 0 {
+		var sentences []string
+		if len(plan.checkFindings) > 0 {
+			sentences = append(sentences, fmt.Sprintf("%s: %s; edit the Check section, then start again", p.Item, strings.Join(plan.checkFindings, "; ")))
+		}
+		if len(plan.proposedFindings) > 0 {
+			sentences = append(sentences, fmt.Sprintf("%s: %s; edit the Implement step, then start again", p.Item, strings.Join(plan.proposedFindings, "; ")))
+		}
+		return RunReply{}, &ipc.Error{Code: CodeRefused, Message: strings.Join(sentences, " ")}
 	}
 	if err := d.restoreRunSpecAnswers(ctx, plan.project, p.Item); err != nil {
 		return RunReply{}, err

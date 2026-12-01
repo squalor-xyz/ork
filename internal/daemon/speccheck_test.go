@@ -566,6 +566,111 @@ func TestSpecCheckHoldsACheckEntryThatNamesASecondCommand(t *testing.T) {
 	}
 }
 
+func writeImplementSlice(t *testing.T, rig *specRig, id, implement, check string) {
+	t.Helper()
+	var sections []map[string]string
+	if implement != "" {
+		sections = append(sections, map[string]string{"heading": "Implement", "body": implement})
+	}
+	if check != "" {
+		sections = append(sections, map[string]string{"heading": "Check", "body": check})
+	}
+	raw, err := json.Marshal(map[string]any{"id": id, "slice": map[string]any{"id": id, "sections": sections}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(rig.root, id+".json"), raw, 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func proposedUntilRig(t *testing.T, adj bool) *specRig {
+	t.Helper()
+	const key = "draft.taken-key"
+	rig := newSpecRig(t, rulesJSON("A reviewer never wrote code.", u11),
+		clitest.Route{Tool: "adj", Args: []string{"contract", "--json"}, Prefix: true, Stdout: `{"contract":"adj-json v1","version":1,"pinned":null}`},
+		clitest.Route{Tool: "adj", Args: []string{"check", key, "--json"}, Prefix: true, Stdout: fmt.Sprintf(`{"decided":[{"id":748,"key":%q}],"open":[],"closed":[]}`, key)})
+	if adj {
+		editProject(t, rig.d, func(p *registry.Project) { p.Adj = true })
+	}
+	rig.d.runs.deps.Adj = adjcli.Client{Bin: rig.fake.Bin("adj")}
+	rig.readyReport = true
+	return rig
+}
+
+func TestSpecCheckHoldsAnImplementStepThatKeepsADecidedKeyProposed(t *testing.T) {
+	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
+	rig := proposedUntilRig(t, true)
+	writeImplementSlice(t, rig, "S1", line, "")
+	res := rig.check(t, "S1", "S2")
+	held := rig.item(res, "S1")
+	want := "Implement step says to mark a change proposed until draft.taken-key is decided, but adj check reports it decided (adj 748): " + line
+	if held.Ready || len(held.Findings) != 1 || held.Findings[0] != want || len(held.Questions) != 0 {
+		t.Fatalf("held item: %+v", held)
+	}
+	if !rig.item(res, "S2").Ready {
+		t.Fatalf("other item: %+v", res)
+	}
+	for _, req := range rig.requests() {
+		for _, item := range req.SpecItems {
+			if item == "S1" {
+				t.Fatal("spec-check role ran for the held item")
+			}
+		}
+	}
+	if _, ok := rig.d.runs.specs[specKey("p", "S1")]; ok {
+		t.Fatal("finding stored as a role result")
+	}
+	writeImplementSlice(t, rig, "S1", "1. Do the work.", "")
+	before := len(rig.requests())
+	res = rig.check(t, "S1")
+	if !rig.item(res, "S1").Ready || len(rig.item(res, "S1").Findings) != 0 {
+		t.Fatalf("rewritten item: %+v", res)
+	}
+	saw := false
+	for _, req := range rig.requests()[before:] {
+		for _, item := range req.SpecItems {
+			if item == "S1" {
+				saw = true
+			}
+		}
+	}
+	if !saw {
+		t.Fatal("spec-check role did not run after the step was rewritten")
+	}
+}
+
+func TestSpecCheckAppendsAProposedFindingAfterCheckWarnings(t *testing.T) {
+	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
+	rig := proposedUntilRig(t, true)
+	writeImplementSlice(t, rig, "S1", line, "- `q quit`")
+	held := rig.item(rig.check(t, "S1"), "S1")
+	wantCheck := `Check entry "q quit": first word "q" is not a runnable command`
+	wantProposed := "Implement step says to mark a change proposed until draft.taken-key is decided, but adj check reports it decided (adj 748): " + line
+	if held.Ready || len(held.Questions) != 0 || !reflect.DeepEqual(held.Findings, []string{wantCheck, wantProposed}) {
+		t.Fatalf("findings %+v, ready %t", held.Findings, held.Ready)
+	}
+	if len(rig.requests()) != 0 {
+		t.Fatal("spec-check role ran")
+	}
+}
+
+func TestSpecCheckSkipsProposedUntilWhenTheProjectHasNoAdj(t *testing.T) {
+	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
+	rig := proposedUntilRig(t, false)
+	writeImplementSlice(t, rig, "S1", line, "")
+	held := rig.item(rig.check(t, "S1"), "S1")
+	if !held.Ready || len(held.Findings) != 0 {
+		t.Fatalf("item %+v, want Ready with no finding", held)
+	}
+	if len(rig.requests()) != 1 {
+		t.Fatalf("%d spec-check rounds, want 1", len(rig.requests()))
+	}
+	if n := len(rig.fake.CallsTo("adj")); n != 0 {
+		t.Fatalf("%d adj calls with adj off", n)
+	}
+}
+
 func TestSpecCheckRunsTheSpecCheckRowReadOnly(t *testing.T) {
 	rig := newSpecRig(t, rulesJSON("A reviewer never wrote code.", u11))
 	res := rig.check(t, "S1", "S2")

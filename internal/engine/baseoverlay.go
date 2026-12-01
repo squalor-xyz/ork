@@ -16,6 +16,7 @@ import (
 	"path"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 	"unicode"
@@ -48,6 +49,16 @@ const baseOverlayGuardIntro = "A `Test` line that ends with the guard note is me
 // importer whose vet failed.
 const baseOverlayImporterPointer = "A test in a package that imports this one may still cover it: see the importer lines below."
 const baseOverlayImporterFailFormat = "%s does not build with this file reverted, so code or a test there uses it."
+
+// The os.ReadFile sentences of S715: an overlay replaces a file for the compiler
+// only, so a test that reads the reverted file with os.ReadFile still sees the
+// worktree file. The Test line gets baseOverlayDiskReadLineNote, the entry gets
+// baseOverlayDiskReadEntryNote in place of the pass note and its importer
+// sentences, and the intro adds baseOverlayDiskReadIntro (adj 618 keeps the run).
+const baseOverlayDiskReadLineNote = "Unaffected by overlays: it reads this file from disk with os.ReadFile, so the overlay does not change what it sees."
+const baseOverlayDiskReadEntryNote = "A test reads this file from disk with os.ReadFile and is unaffected by the overlay, so this entry does not say the package passes in full."
+const baseOverlayDiskReadIntro = "When a test reads the reverted file from disk with `os.ReadFile`, it is unaffected by the overlay, and the entry does not say the package passes in full."
+
 const baseOverlayTestOnlyNote = "Every changed Go file is a test file, so a base overlay cannot isolate the product change: the tests are part of the change. Read each file's base version with `git show` instead."
 
 // baseOverlayOlderBinaryNote opens the section when the running ork binary is
@@ -188,7 +199,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 	type builtOverlay struct {
 		file, overlay, head, tail string
 		index                     int
-		passed                    bool
+		passed, diskRead          bool
 	}
 	var built []builtOverlay
 	for _, p := range goFiles {
@@ -266,18 +277,28 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 			passed = e.overlayPackagePasses(ctx, rec, overlayFile, packageArg(p))
 		}
 		var entry string
+		diskRead := false
 		for _, f := range testFiles {
 			if path.Dir(f) != path.Dir(p) || slices.Contains(revertedTests, f) {
 				continue
 			}
-			for _, test := range testNames(rec.Worktree, f) {
+			for _, test := range testNames(rec.Worktree, f, path.Base(p)) {
+				// A test the cap leaves out still decides the entry's sentence.
+				diskRead = diskRead || test.readsFile
 				if testLines >= baseOverlayLimit {
 					testLeftOut++
 					continue
 				}
 				entry += fmt.Sprintf("\n  - Test `%s`: `go -C %s test -overlay %s -count=1 -run %s %s`", test.name, ShellWord(rec.Worktree), ShellWord(overlayFile), ShellWord(perTestRunPattern(test.name)), ShellWord(packageArg(p)))
+				// Both notes end in a period, so the guard note follows the disk-read
+				// note after a space.
+				guardSep := ". "
+				if test.readsFile {
+					entry += ". " + baseOverlayDiskReadLineNote
+					guardSep = " "
+				}
 				if test.guard {
-					entry += ". " + baseOverlayGuardNote
+					entry += guardSep + baseOverlayGuardNote
 					guardListed = true
 				}
 				testLines++
@@ -304,7 +325,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 				entry += fmt.Sprintf("\n  - Product file only, with this slice's tests kept (a test that needs a new symbol fails to build, which shows it is red): `go -C %s test -overlay %s -count=1 %s`", ShellWord(rec.Worktree), ShellWord(productOverlay), ShellWord(packageArg(p)))
 			}
 		}
-		built = append(built, builtOverlay{file: p, overlay: overlayFile, head: head, tail: entry, index: len(entries), passed: passed})
+		built = append(built, builtOverlay{file: p, overlay: overlayFile, head: head, tail: entry, index: len(entries), passed: passed, diskRead: diskRead})
 		entries = append(entries, head+entry)
 		commands++
 	}
@@ -343,12 +364,15 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		if !entry.passed {
 			continue
 		}
-		note := ". " + baseOverlayPassNote
-		if listedImporters[entry.file] > 0 {
-			note += " " + baseOverlayImporterPointer
-		}
-		if failed := failedImporters[entry.file]; len(failed) > 0 {
-			note += " " + fmt.Sprintf(baseOverlayImporterFailFormat, strings.Join(failed, ", "))
+		note := ". " + baseOverlayDiskReadEntryNote
+		if !entry.diskRead {
+			note = ". " + baseOverlayPassNote
+			if listedImporters[entry.file] > 0 {
+				note += " " + baseOverlayImporterPointer
+			}
+			if failed := failedImporters[entry.file]; len(failed) > 0 {
+				note += " " + fmt.Sprintf(baseOverlayImporterFailFormat, strings.Join(failed, ", "))
+			}
 		}
 		entries[entry.index] = entry.head + note + entry.tail
 	}
@@ -388,6 +412,12 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		guardIntro := ""
 		if guardListed {
 			guardIntro = baseOverlayGuardIntro + " "
+		}
+		for _, entry := range built {
+			if entry.diskRead {
+				guardIntro += baseOverlayDiskReadIntro + " "
+				break
+			}
 		}
 		body.WriteString("Each command runs one package's tests with that file reverted to the base version (the merge base with the main checkout's branch). ork wrote the base copies and the overlay files under your temp directory. A test this slice added for that file should fail with the file reverted. " + guardIntro + "An entry marked \"(with ... reverted too)\" reverts more than one file: the listed file and each file named after \"with\", all together in one overlay. To run one test, add `-run NAME` before the package in a command. Run one test per command and never join test names in one `-run` pattern: a pipe makes the command compound and it is denied as multiple operations. A command changes nothing in the tree. A Helper line names a function this slice added to a changed test file of the package (name, path:line, signature); a probe test in the same package may call it. A test that lists the package directory itself, for example with `os.ReadDir(\".\")`, reads the real disk, not the overlay, so it does not see a file an overlay adds or reverts: a probe for such a test must swap the source the test parses, in memory, instead of overlaying a file.\n\n")
 	}
@@ -479,8 +509,41 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 // overlayTest is a test function of a changed test file; guard is true when its
 // doc comment carries baseOverlayGuardMarker (S682).
 type overlayTest struct {
-	name  string
-	guard bool
+	name      string
+	guard     bool
+	readsFile bool
+}
+
+// readsFileWithOsReadFile reports whether a test function's body, including its
+// function literals, calls os.ReadFile on a string literal naming base (S715).
+// It does not typecheck: the call is the selector os.ReadFile with one
+// argument. A call in a helper, a method or another function is not in body.
+func readsFileWithOsReadFile(body *ast.BlockStmt, base string) bool {
+	if body == nil {
+		return false
+	}
+	found := false
+	ast.Inspect(body, func(n ast.Node) bool {
+		call, ok := n.(*ast.CallExpr)
+		if !ok || found || len(call.Args) != 1 {
+			return !found
+		}
+		sel, ok := call.Fun.(*ast.SelectorExpr)
+		if !ok || sel.Sel.Name != "ReadFile" {
+			return true
+		}
+		if x, ok := sel.X.(*ast.Ident); !ok || x.Name != "os" {
+			return true
+		}
+		lit, ok := call.Args[0].(*ast.BasicLit)
+		if !ok || lit.Kind != token.STRING {
+			return true
+		}
+		name, err := strconv.Unquote(lit.Value)
+		found = err == nil && path.Clean(filepath.ToSlash(name)) == base
+		return !found
+	})
+	return found
 }
 
 // guardMarked reports whether a doc comment holds the marker as a `//` line.
@@ -496,8 +559,10 @@ func guardMarked(doc *ast.CommentGroup) bool {
 	return false
 }
 
-// testNames reads only source declarations; unreadable or invalid files are advisory.
-func testNames(worktree, file string) []overlayTest {
+// testNames reads only source declarations; unreadable or invalid files are
+// advisory. base is the base name of the reverted file, which a test may read
+// from disk (S715).
+func testNames(worktree, file, base string) []overlayTest {
 	if !filepath.IsLocal(file) {
 		return nil
 	}
@@ -521,7 +586,7 @@ func testNames(worktree, file string) []overlayTest {
 		}
 		r, _ := utf8.DecodeRuneInString(strings.TrimPrefix(name, "Test"))
 		if !unicode.IsLower(r) {
-			names = append(names, overlayTest{name: name, guard: guardMarked(fn.Doc)})
+			names = append(names, overlayTest{name: name, guard: guardMarked(fn.Doc), readsFile: readsFileWithOsReadFile(fn.Body, base)})
 		}
 	}
 	return names

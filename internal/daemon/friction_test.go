@@ -120,9 +120,24 @@ func TestFrictionReportReadsRunRecords(t *testing.T) {
 	if len(all.Events) != 5 {
 		t.Errorf("no project gave %d events, want all 5", len(all.Events))
 	}
+	if len(all.Drafts) != 1 || all.Drafts[0].State != "not asked" || all.Drafts[0].Where != "no registered project named ork" {
+		t.Errorf("a read that names no project: %+v", all.Drafts)
+	}
 	empty, raw := frictionRead(t, d, `{"project":"nobody"}`)
 	if len(empty.Events) != 0 || !strings.Contains(raw, `"events":[]`) {
 		t.Errorf("an unknown project gave %s", raw)
+	}
+	create("r-ghost-a", "S9", "ghost", runrec.FrictionEvent{Kind: engine.FrictionMergeConflict, At: at("2026-11-30T13:00:00Z"), Seconds: 60})
+	create("r-ghost-b", "S9", "ghost", runrec.FrictionEvent{Kind: engine.FrictionMergeConflict, At: at("2026-11-30T14:00:00Z"), Seconds: 60})
+	ghost, _ := frictionRead(t, d, `{"project":"ghost"}`)
+	if len(ghost.Drafts) != 1 || ghost.Drafts[0].State != "not asked" || ghost.Drafts[0].Where != "no registered project named ghost" {
+		t.Errorf("an unregistered project: %+v", ghost.Drafts)
+	}
+	if got.Drafts[0].State != "not asked" || got.Drafts[0].Where != "p does not use adj" {
+		t.Errorf("draft state %q where %q, want not asked and p does not use adj", got.Drafts[0].State, got.Drafts[0].Where)
+	}
+	if n := len(lastFake.CallsTo("adj")); n != 0 {
+		t.Errorf("%d adj calls, want none", n)
 	}
 }
 
@@ -204,6 +219,86 @@ func TestFrictionDraftIsAskedWhenARunRecordsARepeat(t *testing.T) {
 	}
 	if !strings.Contains(strings.Join(asks[0].Args, "\x00"), "r-a, r-b") || !strings.HasPrefix(asks[0].Args[1], "Tool feedback (friction, ork): ") {
 		t.Errorf("ask %q", asks[0].Args)
+	}
+}
+
+// Two merge conflicts on one UTC date, in a project that uses adj, come back
+// as one open draft. The read checks that ask key and does not ask.
+func TestFrictionReportShowsAnOpenDraftFromAdj(t *testing.T) {
+	ask := engine.ToolFeedbackAskKey(engine.ToolFeedbackKey("ork", "friction", engine.FrictionProposal(engine.FrictionMergeConflict)))
+	d, store, p := runDaemon(t, nil,
+		clitest.Route{Tool: "adj", Args: []string{"check"}, Prefix: true, Stdout: fmt.Sprintf(`{"open":[{"id":3,"key":%q,"status":"open"}]}`, ask)},
+		clitest.Route{Tool: "adj", Args: []string{"ask"}, Prefix: true, Stdout: "12\n"},
+	)
+	p.Adj = true
+	if err := registry.Save(d.registryPath(), &registry.File{Version: registry.Version, Projects: []registry.Project{p}}); err != nil {
+		t.Fatal(err)
+	}
+	d.runs.deps.Adj = adjcli.Client{Bin: lastFake.Bin("adj")}
+	before, _ := frictionRead(t, d, fmt.Sprintf(`{"project":%q}`, p.Name))
+	if len(before.Drafts) != 0 || len(lastFake.CallsTo("adj")) != 0 {
+		t.Fatalf("no events: drafts %+v, adj calls %d", before.Drafts, len(lastFake.CallsTo("adj")))
+	}
+	for i, id := range []string{"r-a", "r-b"} {
+		if _, err := store.Create(runrec.Record{
+			ID: id, Project: p.Name, Item: "S1", State: runrec.StateCommitted,
+			Friction: []runrec.FrictionEvent{{Kind: engine.FrictionMergeConflict, At: at(fmt.Sprintf("2026-11-30T0%d:00:00Z", i+1)), Seconds: 60}},
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, _ := frictionRead(t, d, fmt.Sprintf(`{"project":%q}`, p.Name))
+	want := fmt.Sprintf("Needs you in ork status, adj inbox --root %s, key %s", p.Path, ask)
+	if len(got.Drafts) != 1 || got.Drafts[0].State != "open" || got.Drafts[0].Where != want {
+		t.Fatalf("draft %+v, want open where %q", got.Drafts, want)
+	}
+	var checks, asks int
+	for _, c := range lastFake.CallsTo("adj") {
+		switch c.Args[0] {
+		case "check":
+			checks++
+			if c.Args[1] != ask || !slices.Contains(c.Args, p.Path) {
+				t.Errorf("adj check %q, want key %s at %s", c.Args, ask, p.Path)
+			}
+		case "ask":
+			asks++
+		}
+	}
+	if checks != 1 || asks != 0 {
+		t.Errorf("adj check %d ask %d, want one check and no ask", checks, asks)
+	}
+}
+
+// A check that fails is the read's error, and the draft ask prints it and
+// asks nothing.
+func TestFrictionReportReturnsTheAdjCheckError(t *testing.T) {
+	d, store, p := runDaemon(t, nil,
+		clitest.Route{Tool: "adj", Args: []string{"check"}, Prefix: true, Exit: 2, Stderr: "adj broke"},
+		clitest.Route{Tool: "adj", Args: []string{"ask"}, Prefix: true, Stdout: "12\n"},
+	)
+	p.Adj = true
+	if err := registry.Save(d.registryPath(), &registry.File{Version: registry.Version, Projects: []registry.Project{p}}); err != nil {
+		t.Fatal(err)
+	}
+	d.runs.deps.Adj = adjcli.Client{Bin: lastFake.Bin("adj")}
+	for _, id := range []string{"r-a", "r-b"} {
+		if _, err := store.Create(runrec.Record{
+			ID: id, Project: p.Name, Item: "S1", State: runrec.StateCommitted,
+			Friction: []runrec.FrictionEvent{{Kind: engine.FrictionMergeConflict, At: at("2026-11-30T01:00:00Z"), Seconds: 60}},
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	_, err := d.handle(context.Background(), MethodStatsFriction, json.RawMessage(fmt.Sprintf(`{"project":%q}`, p.Name)))
+	if err == nil || !strings.Contains(err.Error(), "adj broke") {
+		t.Fatalf("error %v, want the adj check error", err)
+	}
+	stderr := captureRunErrors(t, func() { d.askFrictionDrafts(p.Name) })
+	if !strings.Contains(stderr, "friction drafts: ") || !strings.Contains(stderr, "adj broke") {
+		t.Errorf("stderr %q, want friction drafts and the check error", stderr)
+	}
+	if n := len(adjAsks()); n != 0 {
+		t.Errorf("%d adj ask calls, want none", n)
 	}
 }
 

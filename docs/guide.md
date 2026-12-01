@@ -1354,6 +1354,13 @@ the run ids as evidence, the key from the proposal). The daemon also asks each
 draft as a file-or-drop question in the adj of the `ork` project, once per key;
 `file` files a slice, `drop` ends it. Plain `ork stats` does not change.
 
+*Proposed (S764):* The draft heading is `drafts`. Each draft prints `state`
+as `open`, `filed`, `dropped`, `closed`, `decided` or `not asked`. An open
+draft prints the Needs you where line (`Needs you in ork status, adj inbox
+--root` for that project, plus the ask key). A not-asked draft prints where
+the daemon will ask it, or that the project does not use adj. `--json`
+includes `state` and `where` on each draft.
+
 ### Command list
 
 *Proposed (S103):* `ork --version` prints the mark only on a terminal;

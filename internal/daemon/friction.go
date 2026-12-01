@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/engine"
+	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
@@ -30,8 +31,14 @@ func frictionChanged(before, after runrec.Record) bool {
 func (d *Daemon) askFrictionDrafts(project string) {
 	d.frictionAsk.Lock()
 	defer d.frictionAsk.Unlock()
-	res, err := d.statsFriction(FrictionParams{Project: project})
-	if err != nil || len(res.Drafts) == 0 {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+	defer cancel()
+	res, err := d.statsFriction(ctx, FrictionParams{Project: project})
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "friction drafts: %v\n", err)
+		return
+	}
+	if len(res.Drafts) == 0 {
 		return
 	}
 	f, err := d.loadRegistry()
@@ -42,8 +49,6 @@ func (d *Daemon) askFrictionDrafts(project string) {
 		if p.Name != project {
 			continue
 		}
-		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
-		defer cancel()
 		for _, r := range engine.AskFrictionDrafts(ctx, d.runDeps(p), p, res.Drafts) {
 			// A key adj already holds, or a target without adj, is not an error
 			// to report: the draft has been dealt with or has nowhere to go.
@@ -59,8 +64,10 @@ func (d *Daemon) askFrictionDrafts(project string) {
 // (S727, *proposed*; adj 772), oldest first, and folds them with the engine's
 // functions. ork keeps only the latest finished runs (state.runs-retention), so
 // the read covers the runs still on disk. No record or report text is read into
-// the reply.
-func (d *Daemon) statsFriction(p FrictionParams) (FrictionResult, error) {
+// the reply. When the fold has drafts, each draft's adj state is read in the
+// project the read names (S764, *proposed*). A read with no drafts does not
+// call adj.
+func (d *Daemon) statsFriction(ctx context.Context, p FrictionParams) (FrictionResult, error) {
 	var since time.Time
 	if p.Since != "" {
 		t, err := time.Parse("2006-01-02", p.Since)
@@ -87,5 +94,36 @@ func (d *Daemon) statsFriction(p FrictionParams) (FrictionResult, error) {
 		}
 	}
 	sort.SliceStable(events, func(i, j int) bool { return events[i].At.Before(events[j].At) })
-	return FrictionResult{Project: p.Project, Since: p.Since, Events: events, FrictionReport: engine.FoldFriction(events)}, nil
+	report := engine.FoldFriction(events)
+	res := FrictionResult{Project: p.Project, Since: p.Since, Events: events, FrictionReport: report}
+	if len(report.Drafts) == 0 {
+		return res, nil
+	}
+	var own registry.Project
+	found := false
+	deps := d.runs.deps
+	if p.Project != "" {
+		f, err := d.loadRegistry()
+		if err != nil {
+			return FrictionResult{}, err
+		}
+		for _, proj := range f.Projects {
+			if proj.Name == p.Project {
+				own = proj
+				found = true
+				break
+			}
+		}
+		if found {
+			deps = d.runDeps(own)
+		}
+	} else if deps.Project == nil {
+		deps.Project = d.toolProject
+	}
+	drafts, err := engine.AnnotateFrictionDrafts(ctx, deps, p.Project, own, found, report.Drafts)
+	if err != nil {
+		return FrictionResult{}, err
+	}
+	res.Drafts = drafts
+	return res, nil
 }

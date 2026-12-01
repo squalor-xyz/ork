@@ -4,6 +4,7 @@ package engine
 
 import (
 	"context"
+	"fmt"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -139,6 +140,231 @@ func TestAskFrictionDraftsDoesNotAskAKeyAdjHolds(t *testing.T) {
 	if n := len(h.calls("adj", "ask")); n != 0 || res[0].Asked != 0 || res[0].Err == nil || !strings.Contains(res[0].Err.Error(), "#9") {
 		t.Errorf("%d adj ask calls, result %+v: a dropped key must not be asked again", n, res)
 	}
+}
+
+func TestFrictionDraftStateMapsTheAdjRecord(t *testing.T) {
+	cases := []struct {
+		name string
+		rec  *adjcli.Record
+		want string
+	}{
+		{name: "nil", want: "not asked"},
+		{name: "open", rec: &adjcli.Record{Status: "open"}, want: "open"},
+		{name: "file", rec: &adjcli.Record{Status: "decided", Decision: "file"}, want: "filed"},
+		{name: "drop", rec: &adjcli.Record{Status: "decided", Decision: "drop"}, want: "dropped"},
+		{name: "other decision", rec: &adjcli.Record{Status: "decided", Decision: "later"}, want: "decided"},
+		{name: "closed", rec: &adjcli.Record{Status: "closed"}, want: "closed"},
+		{name: "other status", rec: &adjcli.Record{Status: "parked"}, want: "parked"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			if got := FrictionDraftState(c.rec); got != c.want {
+				t.Errorf("FrictionDraftState(%+v) = %q, want %q", c.rec, got, c.want)
+			}
+		})
+	}
+}
+
+// adjRecordJSON is one adj check reply whose single record has this key.
+func adjRecordJSON(group, key, status, decision string) string {
+	rec := fmt.Sprintf(`{"id":4,"key":%q,"status":%q`, key, status)
+	if decision != "" {
+		rec += fmt.Sprintf(`,"decision":%q`, decision)
+	}
+	return fmt.Sprintf("{%q:[%s]}", group, rec+"}")
+}
+
+// frictionAnnotateHarness is frictionAskHarness with the adj check route the
+// caller builds, so a test can sequence one reply per draft.
+func frictionAnnotateHarness(t *testing.T, adj bool, check clitest.Route) *harness {
+	t.Helper()
+	check.Tool = "adj"
+	if len(check.Args) == 0 {
+		check.Args = []string{"check"}
+		check.Prefix = true
+	}
+	h := newHarness(t, func(o *harnessOpts) {
+		o.project = func(p *registry.Project) { p.Name, p.Adj = "ork", adj }
+		o.routes = append(o.routes,
+			clitest.Route{Tool: "adj", Args: []string{"contract", "--json"}, Prefix: true, Stdout: `{"contract":"adj-json v1","version":1,"pinned":null}`},
+			check,
+			clitest.Route{Tool: "adj", Args: []string{"ask"}, Prefix: true, Stdout: "12\n"},
+		)
+	})
+	h.deps.Adj = adjcli.Client{Bin: h.fake.Bin("adj")}
+	return h
+}
+
+func keyedDrafts(n int) []FrictionDraft {
+	base := repeatedMergeConflicts().Drafts[0]
+	out := make([]FrictionDraft, n)
+	for i := range out {
+		out[i] = base
+		out[i].Key = fmt.Sprintf("%s-%d", base.Key, i)
+	}
+	return out
+}
+
+func TestAnnotateFrictionDraftsReadsTheAskKey(t *testing.T) {
+	t.Run("each record", func(t *testing.T) {
+		drafts := keyedDrafts(6)
+		asks := make([]string, len(drafts))
+		replies := make([]clitest.Reply, len(drafts))
+		for i := range drafts {
+			asks[i] = ToolFeedbackAskKey(drafts[i].Key)
+		}
+		replies[0] = clitest.Reply{Stdout: adjRecordJSON("open", asks[0], "open", "")}
+		replies[1] = clitest.Reply{Stdout: adjRecordJSON("decided", asks[1], "decided", "file")}
+		replies[2] = clitest.Reply{Stdout: adjRecordJSON("decided", asks[2], "decided", "drop")}
+		replies[3] = clitest.Reply{Stdout: adjRecordJSON("closed", asks[3], "closed", "")}
+		replies[4] = clitest.Reply{Stdout: `{}`}
+		replies[5] = clitest.Reply{Stdout: adjRecordJSON("decided", asks[5], "decided", "later")}
+		h := frictionAnnotateHarness(t, true, clitest.Route{Seq: replies})
+		in := append([]FrictionDraft(nil), drafts...)
+		out, err := AnnotateFrictionDrafts(context.Background(), h.deps, h.proj.Name, h.proj, true, drafts)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(drafts, in) {
+			t.Fatalf("input drafts changed: %+v", drafts)
+		}
+		wantWhere := []string{
+			fmt.Sprintf("Needs you in ork status, adj inbox --root %s, key %s", h.proj.Path, asks[0]),
+			"", "", "",
+			fmt.Sprintf("the daemon asks this in %s's adj when a friction event next changes", h.proj.Name),
+			"",
+		}
+		wantState := []string{"open", "filed", "dropped", "closed", "not asked", "decided"}
+		if len(out) != len(drafts) {
+			t.Fatalf("drafts %d, want %d", len(out), len(drafts))
+		}
+		for i := range out {
+			if out[i].State != wantState[i] || out[i].Where != wantWhere[i] || out[i].Key != drafts[i].Key {
+				t.Errorf("draft %d state %q where %q key %q, want state %q where %q", i, out[i].State, out[i].Where, out[i].Key, wantState[i], wantWhere[i])
+			}
+		}
+		checks := h.calls("adj", "check")
+		if len(checks) != len(drafts) || len(h.calls("adj", "ask")) != 0 {
+			t.Fatalf("adj check %d ask %d, want one check per draft and no ask", len(checks), len(h.calls("adj", "ask")))
+		}
+		for i, c := range checks {
+			if c[1] != asks[i] || !slicesHas(c, h.proj.Path) {
+				t.Errorf("check %d %q, want key %s at %s", i, c, asks[i], h.proj.Path)
+			}
+		}
+	})
+	t.Run("tool project", func(t *testing.T) {
+		drafts := keyedDrafts(1)
+		ask := ToolFeedbackAskKey(drafts[0].Key)
+		drafts[0].Tool = "slicer"
+		h := frictionAnnotateHarness(t, true, clitest.Route{Stdout: adjRecordJSON("open", ask, "open", "")})
+		other := registry.Project{Name: "slicer", Path: filepath.Join(h.P, "slicer"), Adj: true}
+		h.deps.Project = registeredProjects(h.proj, other)
+		out, err := AnnotateFrictionDrafts(context.Background(), h.deps, h.proj.Name, h.proj, true, drafts)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := fmt.Sprintf("Needs you in ork status, adj inbox --root %s, key %s", other.Path, ask)
+		if len(out) != 1 || out[0].State != "open" || out[0].Where != want {
+			t.Fatalf("draft %+v, want open where %q", out, want)
+		}
+		checks := h.calls("adj", "check")
+		if len(checks) != 1 || checks[0][1] != ask || !slicesHas(checks[0], other.Path) || len(h.calls("adj", "ask")) != 0 {
+			t.Fatalf("check %q ask %d, want key %s at %s and no ask", checks, len(h.calls("adj", "ask")), ask, other.Path)
+		}
+	})
+	t.Run("adj off", func(t *testing.T) {
+		drafts := keyedDrafts(1)
+		h := frictionAnnotateHarness(t, false, clitest.Route{Stdout: `{}`})
+		out, err := AnnotateFrictionDrafts(context.Background(), h.deps, h.proj.Name, h.proj, true, drafts)
+		if err != nil || len(out) != 1 || out[0].State != "not asked" || out[0].Where != "ork does not use adj" {
+			t.Fatalf("err %v draft %+v", err, out)
+		}
+		if n := len(h.calls("adj")); n != 0 {
+			t.Fatalf("adj calls %d, want none", n)
+		}
+	})
+	t.Run("no project and tool is not registered", func(t *testing.T) {
+		drafts := keyedDrafts(1)
+		drafts[0].Tool = "Ork"
+		h := frictionAnnotateHarness(t, true, clitest.Route{Stdout: `{}`})
+		h.deps.Project = nil
+		out, err := AnnotateFrictionDrafts(context.Background(), h.deps, "", registry.Project{}, false, drafts)
+		if err != nil || len(out) != 1 || out[0].State != "not asked" || out[0].Where != "no registered project named ork" {
+			t.Fatalf("err %v draft %+v", err, out)
+		}
+		if n := len(h.calls("adj")); n != 0 {
+			t.Fatalf("adj calls %d, want none", n)
+		}
+	})
+	t.Run("no project uses the registered tool", func(t *testing.T) {
+		drafts := keyedDrafts(1)
+		ask := ToolFeedbackAskKey(drafts[0].Key)
+		h := frictionAnnotateHarness(t, true, clitest.Route{Stdout: adjRecordJSON("open", ask, "open", "")})
+		tool := registry.Project{Name: "ork", Path: filepath.Join(h.P, "named-ork"), Adj: true}
+		h.deps.Project = registeredProjects(tool)
+		out, err := AnnotateFrictionDrafts(context.Background(), h.deps, "", registry.Project{}, false, drafts)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := fmt.Sprintf("Needs you in ork status, adj inbox --root %s, key %s", tool.Path, ask)
+		if len(out) != 1 || out[0].State != "open" || out[0].Where != want {
+			t.Fatalf("draft %+v, want %q", out, want)
+		}
+		checks := h.calls("adj", "check")
+		if len(checks) != 1 || !slicesHas(checks[0], tool.Path) || len(h.calls("adj", "ask")) != 0 {
+			t.Fatalf("check %q ask %d", checks, len(h.calls("adj", "ask")))
+		}
+	})
+	t.Run("project is not registered", func(t *testing.T) {
+		drafts := keyedDrafts(1)
+		h := frictionAnnotateHarness(t, true, clitest.Route{Stdout: `{}`})
+		h.deps.Project = func(string) (registry.Project, bool) {
+			t.Errorf("lookup")
+			return registry.Project{}, false
+		}
+		out, err := AnnotateFrictionDrafts(context.Background(), h.deps, "missing", registry.Project{}, false, drafts)
+		if err != nil || len(out) != 1 || out[0].State != "not asked" || out[0].Where != "no registered project named missing" {
+			t.Fatalf("err %v draft %+v", err, out)
+		}
+		if n := len(h.calls("adj")); n != 0 {
+			t.Fatalf("adj calls %d, want none", n)
+		}
+	})
+	t.Run("check fails", func(t *testing.T) {
+		drafts := keyedDrafts(2)
+		h := frictionAnnotateHarness(t, true, clitest.Route{Seq: []clitest.Reply{{Exit: 2, Stderr: "adj broke"}, {Stdout: `{}`}}})
+		out, err := AnnotateFrictionDrafts(context.Background(), h.deps, h.proj.Name, h.proj, true, drafts)
+		if err == nil || !strings.Contains(err.Error(), "adj broke") || out != nil {
+			t.Fatalf("err %v out %+v, want the check error and no drafts", err, out)
+		}
+		if len(h.calls("adj", "check")) != 1 || len(h.calls("adj", "ask")) != 0 {
+			t.Fatalf("check %d ask %d, want the first check only", len(h.calls("adj", "check")), len(h.calls("adj", "ask")))
+		}
+	})
+	t.Run("no drafts", func(t *testing.T) {
+		h := frictionAnnotateHarness(t, true, clitest.Route{Stdout: `{}`})
+		h.deps.Project = func(string) (registry.Project, bool) {
+			t.Errorf("lookup")
+			return registry.Project{}, false
+		}
+		out, err := AnnotateFrictionDrafts(context.Background(), h.deps, h.proj.Name, h.proj, true, nil)
+		if err != nil || len(out) != 0 {
+			t.Fatalf("err %v out %+v", err, out)
+		}
+		if n := len(h.calls("adj")); n != 0 {
+			t.Fatalf("adj calls %d, want none", n)
+		}
+	})
+}
+
+func slicesHas(args []string, want string) bool {
+	for _, a := range args {
+		if a == want {
+			return true
+		}
+	}
+	return false
 }
 
 // The rebuild wait starts when a role start first waits at the hold, not when
