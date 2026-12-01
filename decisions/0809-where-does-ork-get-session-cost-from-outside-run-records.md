@@ -30,6 +30,9 @@
   },
   "decision": "3",
   "rationale": "Jon answered in an interactive question, session 8d711f67, 2026-12-01 (Eastern evening): chose 'Stay outside ork'.",
+  "supersedes": [
+    805
+  ],
   "refs": [
     "S802"
   ],
@@ -41,6 +44,11 @@
     {
       "date": "2026-11-30",
       "event": "decide"
+    },
+    {
+      "date": "2026-11-30",
+      "event": "supersede",
+      "note": "supersedes 805"
     }
   ]
 }

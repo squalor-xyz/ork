@@ -2,7 +2,7 @@
 {
   "id": 805,
   "title": "How does ork report session cost outside run records?",
-  "status": "decided",
+  "status": "superseded",
   "key": "stats.sessions-command",
   "asked_by": "Jon",
   "decided_by": "Jon Robbins",
@@ -30,6 +30,7 @@
   },
   "decision": "1",
   "rationale": "Taken under Jon's standing delegation of 2026-11-29 (session 8d711f67): \"just go with your best suggestions ... Don't prompt me except for anything major\"; chose the recommendation.",
+  "superseded_by": 809,
   "refs": [
     "S802"
   ],
@@ -41,6 +42,11 @@
     {
       "date": "2026-11-30",
       "event": "decide"
+    },
+    {
+      "date": "2026-11-30",
+      "event": "supersede",
+      "note": "by 809"
     }
   ]
 }

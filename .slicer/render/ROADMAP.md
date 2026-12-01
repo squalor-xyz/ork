@@ -561,14 +561,14 @@ v1.2
 | 504 | [S799](slices/S799.md) | flag docs edits that put *emphasis* markers inside a fenced code block |  | - |  | discovered from S764 | — |
 | 505 | [S800](slices/S800.md) | Update the human check that still names the old `drafts (file or drop)` heading. |  | 1 |  | discovered from S764 | — |
 | 506 | [S801](slices/S801.md) | Allow the brief's go test -overlay -run commands in a Grok plan-mode review without an approval prompt |  | - |  | discovered from S735 | — |
-| 507 | [S802](slices/S802.md) | Session cost outside runs | S `[needs-owner]` | 1 |  |  | — |
-| 508 | S803 | Relay wake in one command | S | 2 |  | sliver of S802 | — |
-| 509 | S804 | Implementer round tokens | S | 2 |  | sliver of S802 | — |
-| 510 | S805 | Spec draft cost | S | 2 |  | sliver of S802 | — |
-| 511 | S806 | Stray-tracking stops after S717 | S | 1 |  | sliver of S802 | — |
-| 512 | S807 | ork wait: owner pauses only | S | 1 |  | sliver of S802 | — |
-| 513 | S808 | Spec draft pipeline in ork | S | 2 |  | sliver of S802 | — |
-| 514 | S809 | File later findings by setting | S | 1 |  | sliver of S802 | — |
+| 507 | [S802](slices/S802.md) | Session cost outside runs | S | 1 |  |  | — |
+| 508 | S803 | Relay wake in one command | S | 2 |  | discovered from S802 | — |
+| 509 | S804 | Implementer round tokens | S | 2 |  | discovered from S802 | — |
+| 510 | S805 | Spec draft cost | S | 2 |  | discovered from S802 | — |
+| 511 | S806 | Stray-tracking stops after S717 | S | 1 |  | discovered from S802 | — |
+| 512 | S807 | ork wait: owner pauses only | S | 1 |  | discovered from S802 | — |
+| 513 | S808 | Spec draft pipeline in ork | S | 2 |  | discovered from S802 | — |
+| 514 | S809 | File later findings by setting | S | 1 |  | discovered from S802 | — |
 | 515 | S810 | Cheaper gate row | S | - |  | discovered from S802 | — |
 
 ---
