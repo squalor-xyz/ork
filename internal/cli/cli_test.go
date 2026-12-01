@@ -2426,8 +2426,88 @@ func TestProjectsShowPrintsWakeCommit(t *testing.T) {
 	}
 }
 
+func storedFileLater(t *testing.T, path, name string) (value bool, present bool) {
+	t.Helper()
+	saved, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var file struct {
+		Projects []map[string]any `json:"projects"`
+	}
+	if err := json.Unmarshal(saved, &file); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range file.Projects {
+		if p["name"] != name {
+			continue
+		}
+		v, ok := p["file_later"]
+		on, _ := v.(bool)
+		return on, ok
+	}
+	t.Fatalf("project %s is not in the registry", name)
+	return false, false
+}
+
+func TestProjectsSetStoresFileLater(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p/p"})
+	code, stdout, stderr := run(t, w.app, "projects", "set", "p", "--file-later", "on")
+	if code != 0 || stdout != "updated p: file_later=on\n" || stderr != "" {
+		t.Fatalf("on: exit %d stdout %q stderr %q", code, stdout, stderr)
+	}
+	if on, present := storedFileLater(t, w.regPath, "p"); !present || !on {
+		t.Fatalf("file_later stored present=%v on=%v", present, on)
+	}
+	code, stdout, stderr = run(t, w.app, "projects", "set", "p", "--file-later", "off")
+	if code != 0 || stdout != "updated p: file_later=off\n" || stderr != "" {
+		t.Fatalf("off: exit %d stdout %q stderr %q", code, stdout, stderr)
+	}
+	if _, present := storedFileLater(t, w.regPath, "p"); present {
+		t.Fatal("file_later off was written")
+	}
+	code, _, stderr = run(t, usageOnlyApp(t), "projects", "set", "p", "--file-later", "maybe")
+	if code != 2 || !strings.Contains(stderr, "--file-later takes on or off") {
+		t.Fatalf("maybe: exit %d stderr %q", code, stderr)
+	}
+	code, _, stderr = run(t, usageOnlyApp(t), "projects", "set", "p")
+	if code != 2 || !strings.Contains(stderr, "--file-later") {
+		t.Fatalf("the field flag list lacks --file-later: exit %d: %q", code, stderr)
+	}
+}
+
+func TestProjectsSetFileLaterDuringUnfinishedRuns(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep"})
+	if code, _, stderr := run(t, w.app, "projects", "list"); code != 0 {
+		t.Fatalf("start daemon: exit %d: %s", code, stderr)
+	}
+	store := &runrec.Store{Dir: filepath.Join(w.paths.Dir, "runs")}
+	if _, err := store.Create(runrec.Record{ID: "busy-run", Project: "keep", State: runrec.StatePaused}); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := run(t, w.app, "projects", "set", "keep", "--file-later", "on")
+	if code != 0 || stdout != "updated keep: file_later=on\n" || stderr != "" {
+		t.Fatalf("exit %d stdout %q stderr %q", code, stdout, stderr)
+	}
+	if on, present := storedFileLater(t, w.regPath, "keep"); !present || !on {
+		t.Fatalf("file_later stored present=%v on=%v", present, on)
+	}
+}
+
+func TestProjectsShowPrintsFileLater(t *testing.T) {
+	code, stdout, stderr := run(t, showApp(t, showFixture, nil), "projects", "show", "ork")
+	if code != ExitOK || stderr != "" {
+		t.Fatalf("exit %d, stderr %q", code, stderr)
+	}
+	block := showBlock(t, stdout, "ork (projects.json)")
+	at := slices.Index(block, "wake_commit off")
+	if at < 0 || at+1 >= len(block) || block[at+1] != "file_later off" {
+		t.Fatalf("want file_later off immediately after wake_commit off, got %q", block)
+	}
+}
+
 func TestUsageNamesWake(t *testing.T) {
-	if !strings.Contains(usageText, "[--wake]") || !strings.Contains(usageText, "[--wake-commit on|off]") {
+	if !strings.Contains(usageText, "[--wake]") || !strings.Contains(usageText, "[--wake-commit on|off]") || !strings.Contains(usageText, "[--file-later on|off]") {
 		t.Fatalf("usage lacks the wake flags:\n%s", usageText)
 	}
 	if !strings.Contains(strings.Join(strings.Fields(usageText), " "), "commits tracking files and pushes") {

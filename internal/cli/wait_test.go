@@ -33,17 +33,19 @@ type waitStatusRun struct {
 
 // waitWakeStep is one step of a project.wake reply from the fake.
 type waitWakeStep struct {
-	State   string `json:"state"`
-	Hash    string `json:"hash,omitempty"`
-	Subject string `json:"subject,omitempty"`
-	Files   int    `json:"files,omitempty"`
-	Error   string `json:"error,omitempty"`
+	State   string   `json:"state"`
+	Hash    string   `json:"hash,omitempty"`
+	Subject string   `json:"subject,omitempty"`
+	Files   int      `json:"files,omitempty"`
+	Error   string   `json:"error,omitempty"`
+	IDs     []string `json:"ids,omitempty"`
 }
 
 // waitWakeResult is a project.wake reply from the fake.
 type waitWakeResult struct {
 	Push     waitWakeStep `json:"push"`
 	Tracking waitWakeStep `json:"tracking"`
+	File     waitWakeStep `json:"file"`
 }
 
 // waitFake is a daemon double on a real socket. It answers run.show from a
@@ -1256,7 +1258,7 @@ func TestWaitWakePrintsTheTickBeforeAndAfterTheWait(t *testing.T) {
 	f, app := newWaitFake(t, waitShow("paused"))
 	f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
 	code, out, errs := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
-	tick := "wake p\npush: off\ntracking: off\n  r1 S1 implement\n"
+	tick := "wake p\npush: off\ntracking: off\nfile: off\n  r1 S1 implement\n"
 	want := tick + "r1 paused\n" + tick
 	if code != 0 || out != want || errs != "" {
 		t.Fatalf("code %d, stdout %q, stderr %q", code, out, errs)
@@ -1447,8 +1449,8 @@ func TestWaitWakeTextForEachStepState(t *testing.T) {
 		{Push: waitWakeStep{State: "off"}, Tracking: waitWakeStep{State: "nothing_to_commit"}},
 	}
 	code, out, errs := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
-	want := "wake p\npush: ok\ntracking: abc1234 Tracking edits on main: S1\n  r1 S1 implement\nr1 paused\n" +
-		"wake p\npush: off\ntracking: nothing to commit\n  r1 S1 implement\n"
+	want := "wake p\npush: ok\ntracking: abc1234 Tracking edits on main: S1\nfile: off\n  r1 S1 implement\nr1 paused\n" +
+		"wake p\npush: off\ntracking: nothing to commit\nfile: off\n  r1 S1 implement\n"
 	if code != 0 || errs != "" || out != want {
 		t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
 	}
@@ -1577,7 +1579,7 @@ func TestWaitWakeAfterWakeCallFailureKeepsTheWaitCode(t *testing.T) {
 		f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
 		f.wakeFail = 2
 		code, out, errs := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
-		want := "wake p\npush: off\ntracking: off\n  r1 S1 implement\nr1 paused\nwake p\nerror: project p is gone\n"
+		want := "wake p\npush: off\ntracking: off\nfile: off\n  r1 S1 implement\nr1 paused\nwake p\nerror: project p is gone\n"
 		if code != 1 || errs != "" || out != want {
 			t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
 		}
@@ -1589,7 +1591,7 @@ func TestWaitWakeAfterWakeCallFailureKeepsTheWaitCode(t *testing.T) {
 		f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "paused"}}}
 		f.wakeFail = 2
 		code, out, errs := runWait(t, app, "r1", "--project", "p", "--wake")
-		if code != 3 || errs != "" || !strings.Contains(out, "Which library should the cache use?") || !strings.HasSuffix(out, "wake p\nerror: project p is gone\n") {
+		if code != 3 || errs != "" || !strings.Contains(out, "Which library should the cache use?") || !strings.Contains(out, "tracking: off\nfile: off\n") || !strings.HasSuffix(out, "wake p\nerror: project p is gone\n") {
 			t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
 		}
 	})
@@ -1619,6 +1621,86 @@ func TestWaitWakeAfterWakeCallFailureKeepsTheWaitCode(t *testing.T) {
 		}
 		if got.Before == nil || got.After.Error != "project p is gone" || got.Result.State != "paused" {
 			t.Fatalf("decoded %+v\n%s", got, out)
+		}
+	})
+}
+
+func TestWaitWakePrintsTheFileStep(t *testing.T) {
+	off := waitWakeStep{State: "off"}
+	t.Run("nothing to file", func(t *testing.T) {
+		f, app := newWaitFake(t, waitShow("paused"))
+		f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
+		f.wakes = []waitWakeResult{{Push: off, Tracking: off, File: waitWakeStep{State: "nothing_to_file"}}}
+		code, out, errs := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
+		if code != 0 || errs != "" || !strings.Contains(out, "tracking: off\nfile: nothing to file\n  r1 S1 implement\n") {
+			t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+		}
+	})
+	t.Run("filed", func(t *testing.T) {
+		f, app := newWaitFake(t, waitShow("paused"))
+		f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
+		f.wakes = []waitWakeResult{{Push: off, Tracking: off, File: waitWakeStep{State: "filed", IDs: []string{"S810", "S811"}}}}
+		code, out, errs := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
+		if code != 0 || errs != "" || !strings.Contains(out, "file: S810, S811\n") {
+			t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+		}
+	})
+	t.Run("error fails the before tick", func(t *testing.T) {
+		f, app := newWaitFake(t, waitShow("paused"))
+		f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
+		f.wakes = []waitWakeResult{{Push: off, Tracking: off, File: waitWakeStep{State: "error", Error: "run r1 finding 1: slicer add: add broke"}}}
+		code, out, errs := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
+		if code != 1 || errs != "" || !strings.Contains(out, "file: run r1 finding 1: slicer add: add broke\n") || strings.Contains(out, "r1 paused\n") {
+			t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+		}
+	})
+	t.Run("json", func(t *testing.T) {
+		f, app := newWaitFake(t, waitShow("paused"))
+		f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
+		f.wakes = []waitWakeResult{{
+			Push:     off,
+			Tracking: waitWakeStep{State: "error", Error: "tracking broke"},
+			File:     waitWakeStep{State: "error", Error: "file broke", IDs: []string{"S810"}},
+		}}
+		code, out, errs := runWait(t, app, "--json", "--project", "p", "--wake", "--until", "paused")
+		if code != 1 || errs != "" {
+			t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+		}
+		var got struct {
+			Before struct {
+				File struct {
+					State string   `json:"state"`
+					IDs   []string `json:"ids"`
+					Error string   `json:"error"`
+				} `json:"file"`
+			} `json:"before"`
+			Error string `json:"error"`
+		}
+		if err := json.Unmarshal([]byte(out), &got); err != nil {
+			t.Fatalf("stdout is not JSON: %v\n%s", err, out)
+		}
+		if got.Before.File.State != "error" || got.Before.File.Error != "file broke" || strings.Join(got.Before.File.IDs, ",") != "S810" || got.Error != "file broke" {
+			t.Fatalf("decoded %+v\n%s", got, out)
+		}
+	})
+	t.Run("long line", func(t *testing.T) {
+		f, app := newWaitFake(t, waitShow("paused"))
+		f.wakes = []waitWakeResult{{Push: off, Tracking: off, File: waitWakeStep{State: "error", Error: strings.Repeat("x", 90)}}}
+		code, out, errs := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
+		if code != 1 || errs != "" {
+			t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+		}
+		cut := false
+		for _, line := range strings.Split(strings.TrimSuffix(out, "\n"), "\n") {
+			if len(line) > 80 {
+				t.Errorf("line of %d bytes: %q", len(line), line)
+			}
+			if strings.HasPrefix(line, "file:") && strings.HasSuffix(line, "...") {
+				cut = true
+			}
+		}
+		if !cut {
+			t.Fatalf("the file line was not cut:\n%s", out)
 		}
 	})
 }
@@ -1653,16 +1735,19 @@ func TestWaitWakeErrorsPrintOnOneLine(t *testing.T) {
 		if code != 1 || !strings.Contains(out, "tracking: slicer render: first second line\n") {
 			t.Fatalf("code %d, stdout %q", code, out)
 		}
-		check(t, out, 4)
+		if !strings.Contains(out, "tracking: slicer render: first second line\nfile: off\n") {
+			t.Fatalf("file line is not after tracking:\n%s", out)
+		}
+		check(t, out, 5)
 	})
 	t.Run("status", func(t *testing.T) {
 		f, app := newWaitFake(t, waitShow("paused"))
 		f.statusErr = "status broke\n" + strings.Repeat("s", 90)
 		code, out, _ := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
-		if code != 1 || !strings.Contains(out, "status: status broke s") {
+		if code != 1 || !strings.Contains(out, "status: status broke s") || !strings.Contains(out, "tracking: off\nfile: off\n") {
 			t.Fatalf("code %d, stdout %q", code, out)
 		}
-		check(t, out, 4)
+		check(t, out, 5)
 	})
 }
 

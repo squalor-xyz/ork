@@ -2640,6 +2640,13 @@ func TestSetsNothingCountsWakeCommit(t *testing.T) {
 	}
 }
 
+func TestSetsNothingCountsFileLater(t *testing.T) {
+	v := false
+	if (SetProjectParams{Name: "p", FileLater: &v}).SetsNothing() {
+		t.Fatal("file_later alone sets nothing")
+	}
+}
+
 func TestProjectsSetUIPassSkills(t *testing.T) {
 	d, _, _ := runDaemon(t, nil)
 	for _, raw := range []string{`{"name":"p","ui_pass_skills":["tui-design","frontend-design"]}`, `{"name":"p","ui_pass_skills":[]}`} {

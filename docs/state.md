@@ -223,6 +223,13 @@ Notes on the fields:
   same as `push`. A started run does not read it. An older ork refuses the
   key because `Load` uses strict keys.
 
+- `file_later` (S809, adj 808, decided) says `ork wait --wake` files every
+  open later finding as a slice, through `run.file`, before the wait and
+  again after it. Absent means off, the same as `push` and `wake_commit`.
+  A started run does not read it, so it may change while runs are unfinished.
+  With it off, the owner files them with `ork file RUN N` or the run pane.
+  An older ork refuses the key because `Load` uses strict keys.
+
 - `auto_land` (*proposed*, S331; owner decision 2026-11-11, adj 281) says ork
   approves a run whose gate passes with no open owner finding and a green
   check, and lands it with no `ork approve` call. Absent means on, for every
@@ -297,7 +304,7 @@ Notes on the fields:
   each value, refuses while the project has unfinished runs, and saves under
   its registry lock. *Proposed* (S265, owner answers 2026-11-03 and 2026-11-07):
   while runs are unfinished the daemon allows a call that sets only `cap`, `bell`,
-  `budgets.minutes`, `budgets.tokens`, `worktree_pattern`, `branch_pattern` and `build_command`,
+  `budgets.minutes`, `budgets.tokens`, `worktree_pattern`, `branch_pattern`, `build_command`, `wake_commit` and `file_later`,
   fields that no started run reads (the cap is read at each admission, the
   budgets are copied into the run record at start, and the patterns are used
   only when a run is planned). S224 adds `bell` to that list: the TUI reads it

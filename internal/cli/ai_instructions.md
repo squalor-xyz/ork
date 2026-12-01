@@ -36,7 +36,8 @@ relay row is slicer's, and the commands refuse it. A wave id starts with wave-.
   ork file, ork finding, ork show take RUN.
 - ork stop and ork approve take RUN or a wave- id.
 - ork check RUN N marks human check N. ork file RUN N files finding N as a
-  slice.
+  slice. When file_later is on, ork wait --wake files every open later
+  finding the same way.
 - ork wait takes RUN, several RUN, or none (every unfinished run of P).
 
 ## Steer

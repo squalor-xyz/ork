@@ -233,8 +233,9 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               project); --stage also ends the wait when a role
                               round ends; --wake prints the short status and,
                               when the project settings say so, commits
-                              tracking files and pushes, before the wait and
-                              again after it; exit 0 changed, 3 question
+                              tracking files and pushes, and files open later
+                              findings when file_later is on, before the wait
+                              and again after it; exit 0 changed, 3 question
                               pending, 4 nothing active, 5 timeout, 6 stage
                               end only
   ork projects list           list the registered projects
@@ -260,7 +261,8 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               clear both pins, or only the adj pin with
                               --adj; a project with adj off clears slicer
   ork projects set NAME [--push on|off] [--ui-doc PATH] [--ui-pass-skills A,B]
-                              [--wake-commit on|off] [--bell on|off]
+                              [--file-later on|off] [--wake-commit on|off]
+                              [--bell on|off]
                               [--auto-land on|off] [--notify CMD]
                               [--spec-check-rows rNN,rNN]
                               [--ui-pass-rows rNN,rNN]
@@ -309,9 +311,10 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               and restarts itself; a failed build keeps the old
                               daemon;
                               while runs are unfinished only --cap, --bell,
-                              --notify, the budgets and the worktree and branch
-                              patterns may change; --dry-run runs every check
-                              and shows the change without saving
+                              --notify, --file-later, the budgets and the
+                              worktree and branch patterns may change;
+                              --dry-run runs every check and shows the change
+                              without saving
   ork settings show           show global_cap and daemon_idle_minutes, stored
                               and effective
   ork settings set [--global-cap N] [--daemon-idle-minutes N]

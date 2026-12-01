@@ -211,6 +211,35 @@ func TestRegistryRoundTripsWakeCommit(t *testing.T) {
 	}
 }
 
+func TestRegistryRoundTripsFileLater(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "projects.json")
+	if err := Save(path, &File{Version: Version, Projects: []Project{{Name: "a", Path: "/p/a", FileLater: true}, {Name: "b", Path: "/p/b"}}}); err != nil {
+		t.Fatal(err)
+	}
+	saved, _ := os.ReadFile(path)
+	if strings.Count(string(saved), `"file_later"`) != 1 || !strings.Contains(string(saved), `"file_later": true`) {
+		t.Fatalf("file_later written wrong:\n%s", saved)
+	}
+	back, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !back.Projects[0].FileLater || back.Projects[1].FileLater {
+		t.Fatalf("loaded file_later: %v %v", back.Projects[0].FileLater, back.Projects[1].FileLater)
+	}
+	if err := Save(path, &File{Version: Version, Projects: []Project{{Name: "a", Path: "/p/a"}}}); err != nil {
+		t.Fatal(err)
+	}
+	saved, _ = os.ReadFile(path)
+	if strings.Contains(string(saved), "file_later") {
+		t.Fatalf("saving false wrote file_later:\n%s", saved)
+	}
+	back, err = Load(path)
+	if err != nil || back.Projects[0].FileLater {
+		t.Fatalf("a file without the key loaded %v (%v)", back.Projects[0].FileLater, err)
+	}
+}
+
 // no_verify_check is written only for a project that has it on, and read back
 // (S295, *proposed*).
 func TestNoVerifyCheckIsOnlyWrittenWhenOn(t *testing.T) {

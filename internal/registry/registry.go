@@ -278,6 +278,10 @@ type Project struct {
 	// WakeCommit says a relay wake commits tracking files (S803; adj 806,
 	// decided). Off by default, the same as push. Absent means off.
 	WakeCommit bool `json:"wake_commit,omitempty"`
+	// FileLater says a relay wake files every open later finding (S809; adj
+	// 808, decided). Off by default, the same as push and wake_commit. Absent
+	// means off. A started run does not read it.
+	FileLater bool `json:"file_later,omitempty"`
 	// UIDoc is the path, relative to the project, of the project's UI design
 	// doc (S136, *proposed*). The UI pass's brief names it. Empty means the
 	// brief tells the pass to find the project's own UI docs.

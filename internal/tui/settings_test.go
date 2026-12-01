@@ -151,6 +151,28 @@ func TestSettingsPaneShowsWakeCommit(t *testing.T) {
 	}
 }
 
+func TestSettingsPaneShowsFileLater(t *testing.T) {
+	h, _ := settingsHarness(t)
+	v := settingsAll(h)
+	wake := strings.Index(v, "wake_commit")
+	file := strings.Index(v, "file_later")
+	if wake < 0 || file < wake {
+		t.Fatalf("file_later row is missing after wake_commit:\n%s", v)
+	}
+	line := v[file:]
+	if i := strings.Index(line, "\n"); i >= 0 {
+		line = line[:i]
+	}
+	if !strings.Contains(line, "off") {
+		t.Fatalf("file_later row %q, want off", line)
+	}
+	rest := v[wake:]
+	nl := strings.Index(rest, "\n")
+	if nl < 0 || !strings.Contains(rest[nl+1:], "file_later") || strings.Index(rest[nl+1:], "file_later") > strings.Index(rest[nl+1:], "\n") {
+		t.Fatalf("file_later is not the row after wake_commit:\n%s", v)
+	}
+}
+
 func TestSettingsPaneShowsPartErrors(t *testing.T) {
 	h, l := settingsHarness(t)
 	h.m.Update(press("esc"))
@@ -595,7 +617,26 @@ func TestSettingsPaneGoldens(t *testing.T) {
 					case "confirm-":
 						settingsChoose(t, h)
 					}
-					checkGolden(t, name, h.m.View().Content)
+					view := h.m.View().Content
+					if shape != "end-" {
+						wake := strings.Index(view, "wake_commit")
+						if wake < 0 {
+							t.Fatalf("registry head has no wake_commit:\n%s", view)
+						}
+						rest := view[wake:]
+						nl := strings.Index(rest, "\n")
+						next := rest
+						if nl >= 0 {
+							next = rest[nl+1:]
+							if end := strings.Index(next, "\n"); end >= 0 {
+								next = next[:end]
+							}
+						}
+						if !strings.Contains(next, "file_later") || !strings.Contains(next, "off") {
+							t.Fatalf("file_later off is not the line after wake_commit: %q", next)
+						}
+					}
+					checkGolden(t, name, view)
 				})
 			}
 		}

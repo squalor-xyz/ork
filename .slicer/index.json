@@ -42847,10 +42847,25 @@
       "id": "S809",
       "title": "A project setting that files every later finding as a slice, as .scratch/tick.sh does by hand with ork file RUN N on each wake",
       "short_title": "File later findings by setting",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "81abbee0-6264-41ec-8c89-a75f1c41c27d",
+          "kind": "",
+          "text": "**2026-12-01** — with file_later on, ork wait --wake files every open later finding through run.file and reports an error if the run-store listing fails, still filing the runs that were read; one finding failure does not stop the rest, the tracking commit, or the push. The wake files, then commits tracking files, then pushes.",
+          "created_at": "2026-12-01T16:27:36Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -42868,7 +42883,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

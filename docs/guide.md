@@ -241,7 +241,8 @@ The registry holds optional per-project settings. Change them with
 | `--budget-minutes N` | run-time budget per slice |
 | `--budget-tokens N` | token budget per slice |
 | `--push on\|off` | push the base branch after landing; off by default. This is the existing landing switch (adj 162, `landing.in-ork`) |
-| `--wake-commit on\|off` | commit tracking files on a relay wake (`ork wait --wake`); off by default (adj 806). A started run does not read it, so it may change while runs are unfinished |
+| `--wake-commit on\|off` | commit tracking files on a relay wake (`ork wait --wake`); off by default (S803, adj 806). A started run does not read it, so it may change while runs are unfinished |
+| `--file-later on\|off` | file every open later finding as a slice on a relay wake (`ork wait --wake`), through `run.file`; off by default (S809, adj 808, decided). A started run does not read it, so it may change while runs are unfinished. With it off, the owner files them with `ork file RUN N` or the run pane |
 | `--auto-land on\|off` | ork approves and lands a run whose gate passes with no open owner finding and a green check, with no `ork approve`; on when unset, `off` is the opt-out (*proposed*, S331, adj 281). Refused while runs are unfinished: a started run reads it at its gate |
 | `--bell on\|off` | the terminal bell for the project's runs and counts; on when unset (*proposed*, S224). Allowed while runs are unfinished; the TUI reads it at start, so restart ork to apply it |
 | `--notify CMD` | *Proposed (S311):* run this executable when a run needs the owner or lands; `--notify ''` clears it. The whole value is one executable name or path, including spaces, with no arguments or implicit shell (adj 358). Allowed while runs are unfinished (adj 279). `ork projects list` and `ork doctor` display it; doctor warns if it cannot resolve to an executable |
@@ -753,12 +754,14 @@ parts the summary does not read do not prevent it from printing.
 
 ### Wait for a change
 
-*Proposed (S257, S403, S803):* `ork wait [RUN...] [--until STATE,...] [--timeout D]
+*Proposed (S257, S403, S803, S809):* `ork wait [RUN...] [--until STATE,...] [--timeout D]
 [--project P] [--stage] [--wake]` blocks until a run changes, so a script or an agent
 does not poll `ork status`. `--wake` prints a short status of one project and, when
-the project settings say so, commits its tracking files (`wake_commit`, off by
-default, adj 806) and pushes the main checkout (`push`, the existing landing
-switch, adj 162, `landing.in-ork`), before the wait and again after it. Without
+the project settings say so, files every open later finding as a slice (`file_later`,
+off by default, S809, adj 808, decided), then commits its tracking files
+(`wake_commit`, off by default, adj 806), then pushes the main checkout (`push`,
+the existing landing switch, adj 162, `landing.in-ork`), before the wait and again
+after it. Without
 `--wake`, `ork wait` stays a read. The question exit code stays 3, also when the
 after tick fails; a failed `project.wake` call on that tick prints as an `error:`
 line under `wake P`, and any other wait code becomes 1. The outer

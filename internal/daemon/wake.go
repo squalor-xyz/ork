@@ -12,12 +12,16 @@ import (
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
+	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
-// projectWake commits tracking files when wake_commit is on and pushes the
-// main checkout when push is on (S803; adj 806, decided). A registered
-// project always returns both steps. The method does not take specMu:
+// projectWake files open later findings when file_later is on, commits
+// tracking files when wake_commit is on, and pushes the main checkout when
+// push is on (S803; adj 806, decided; S809; adj 808, decided). A registered
+// project always returns all three steps. The method does not take specMu:
 // trackingCommit takes it for the commit and releases it before the push.
+// Filing takes each run's lock inside fileFinding, after engineRunsRead has
+// released the run-manager lock.
 func (d *Daemon) projectWake(ctx context.Context, p WakeParams) (*WakeResult, error) {
 	if p.Project == "" {
 		return nil, badParams(errors.New("project.wake needs a project"))
@@ -26,12 +30,15 @@ func (d *Daemon) projectWake(ctx context.Context, p WakeParams) (*WakeResult, er
 	if err != nil {
 		return nil, err
 	}
-	res := &WakeResult{Push: WakeStep{State: "off"}, Tracking: WakeStep{State: "off"}}
-	if !proj.Push && !proj.WakeCommit {
+	res := &WakeResult{Push: WakeStep{State: "off"}, Tracking: WakeStep{State: "off"}, File: WakeStep{State: "off"}}
+	if !proj.Push && !proj.WakeCommit && !proj.FileLater {
 		return res, nil
 	}
 	msg, bad := wakeBranch(ctx, d.runDeps(proj), proj)
 	if bad {
+		if proj.FileLater {
+			res.File = WakeStep{State: "error", Error: msg}
+		}
 		if proj.WakeCommit {
 			res.Tracking = WakeStep{State: "error", Error: msg}
 		}
@@ -39,6 +46,9 @@ func (d *Daemon) projectWake(ctx context.Context, p WakeParams) (*WakeResult, er
 			res.Push = WakeStep{State: "error", Error: msg}
 		}
 		return res, nil
+	}
+	if proj.FileLater {
+		res.File = d.wakeFileLater(ctx, proj)
 	}
 	if proj.WakeCommit {
 		got, err := d.trackingCommit(ctx, TrackingCommitParams{Project: p.Project})
@@ -66,6 +76,53 @@ func (d *Daemon) projectWake(ctx context.Context, p WakeParams) (*WakeResult, er
 	}
 	res.Push.State = "ok"
 	return res, nil
+}
+
+// wakeFileLater files every open later finding through fileFinding. One
+// failure does not stop the rest. A run-store listing error is kept: the
+// runs that were read are still filed, and the step is an error that names
+// the listing failure with any per-finding failures. The run-manager lock is
+// not held here: engineRunsRead releases it, and fileFinding takes the
+// per-run lock first.
+func (d *Daemon) wakeFileLater(ctx context.Context, proj registry.Project) WakeStep {
+	runs, listErr := d.engineRunsRead(proj.Name)
+	type pair struct {
+		run string
+		n   int
+	}
+	var todo []pair
+	for _, r := range runs {
+		for _, f := range r.OpenFindings(runs...) {
+			if f.Kind == runrec.FindingLater && f.Filed == "" {
+				todo = append(todo, pair{r.ID, f.N})
+			}
+		}
+	}
+	var ids, errs []string
+	for _, item := range todo {
+		reply, err := d.fileFinding(ctx, RunAction{Run: item.run, Finding: item.n})
+		if err != nil {
+			errs = append(errs, fmt.Sprintf("run %s finding %d: %s", item.run, item.n, err.Error()))
+			continue
+		}
+		const mark = "filed as "
+		at := strings.Index(reply.Message, mark)
+		if at < 0 {
+			errs = append(errs, fmt.Sprintf("run %s finding %d: %s", item.run, item.n, reply.Message))
+			continue
+		}
+		ids = append(ids, reply.Message[at+len(mark):])
+	}
+	if listErr != nil {
+		errs = append(errs, listErr.Error())
+	}
+	if len(errs) > 0 {
+		return WakeStep{State: "error", IDs: ids, Error: strings.Join(errs, "; ")}
+	}
+	if len(ids) == 0 {
+		return WakeStep{State: "nothing_to_file"}
+	}
+	return WakeStep{State: "filed", IDs: ids}
 }
 
 // wakeBranch reads the checkout the way CommitTrackingFiles does and compares

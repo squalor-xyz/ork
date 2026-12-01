@@ -9,9 +9,11 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/ipc"
+	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
 func wakeCall(d *Daemon, raw string) (map[string]any, error) {
@@ -214,6 +216,9 @@ func TestProjectWakeRefusesACheckoutOffMain(t *testing.T) {
 			t.Fatalf("%s %v", name, step)
 		}
 	}
+	if wakeStep(t, out, "file")["state"] != "off" {
+		t.Fatalf("file %v, want off when file_later is off", wakeStep(t, out, "file"))
+	}
 	if after := trackingGit(t, P, "rev-parse", "HEAD"); after != before {
 		t.Fatalf("HEAD moved to %s", after)
 	}
@@ -276,5 +281,334 @@ func TestProjectWakeRefusesADetachedCheckout(t *testing.T) {
 	}
 	if afterRenders != renders {
 		t.Fatalf("slicer render calls %d, was %d", afterRenders, renders)
+	}
+}
+
+func wakeLaterFinding(title string) runrec.Finding {
+	return runrec.Finding{Kind: runrec.FindingLater, Role: "reviewer", Round: 1, Title: title, Text: title}
+}
+
+func wakePutRun(t *testing.T, d *Daemon, rec runrec.Record, at time.Time) {
+	t.Helper()
+	r, err := d.runs.deps.Store.Create(rec)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := r.Update(func(got *runrec.Record) {
+		got.CreatedAt = at
+		if !rec.LandedAt.IsZero() {
+			got.LandedAt = rec.LandedAt
+		}
+		if !rec.DismissedAt.IsZero() {
+			got.DismissedAt = rec.DismissedAt
+		}
+	}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func wakeFiled(t *testing.T, d *Daemon, id string) []string {
+	t.Helper()
+	r, err := d.runs.deps.Store.Open(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, f := range r.Snapshot().Findings {
+		got = append(got, f.Filed)
+	}
+	return got
+}
+
+func wakeSlicerVerbs(verbs ...string) []string {
+	want := map[string]bool{}
+	for _, v := range verbs {
+		want[v] = true
+	}
+	var got []string
+	for _, c := range lastFake.CallsTo("slicer") {
+		if len(c.Args) > 0 && (len(want) == 0 || want[c.Args[0]]) {
+			got = append(got, c.Args[0])
+		}
+	}
+	return got
+}
+
+func wakeIDs(step map[string]any) []string {
+	raw, _ := step["ids"].([]any)
+	var ids []string
+	for _, id := range raw {
+		s, _ := id.(string)
+		ids = append(ids, s)
+	}
+	return ids
+}
+
+func TestProjectWakeFileLaterOffDoesNotFile(t *testing.T) {
+	d, _ := trackingDaemon(t)
+	wakePutRun(t, d, runrec.Record{ID: "r-off", Project: "p", Item: "S1", State: runrec.StateCommitted, Findings: []runrec.Finding{wakeLaterFinding("Leave it")}}, time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC))
+	logPath := filepath.Join(t.TempDir(), "git.log")
+	script := filepath.Join(t.TempDir(), "git")
+	if err := os.WriteFile(script, []byte("#!/bin/sh\necho \"$@\" >> '"+logPath+"'\nexit 1\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	setGitBin(d, script)
+	before := len(wakeSlicerVerbs("add"))
+	out, err := wakeCall(d, `{"project":"p"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := wakeStep(t, out, "file")
+	if file["state"] != "off" || file["ids"] != nil || file["error"] != nil {
+		t.Fatalf("file %v", file)
+	}
+	if wakeStep(t, out, "push")["state"] != "off" || wakeStep(t, out, "tracking")["state"] != "off" {
+		t.Fatalf("result %v", out)
+	}
+	if got := wakeFiled(t, d, "r-off"); len(got) != 1 || got[0] != "" {
+		t.Fatalf("filed %q", got)
+	}
+	if verbs := wakeSlicerVerbs("add"); len(verbs) != before {
+		t.Fatalf("slicer add calls %v", verbs)
+	}
+	logged, readErr := os.ReadFile(logPath)
+	if readErr == nil && len(logged) != 0 {
+		t.Fatalf("git ran: %s", logged)
+	}
+}
+
+func TestProjectWakeFilesEachOpenLaterFinding(t *testing.T) {
+	d, _ := trackingDaemonWith(t,
+		clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Seq: []clitest.Reply{
+			{Stdout: `{"id":"S901","existing":false}`},
+			{Stdout: `{"id":"S902","existing":false}`},
+			{Stdout: `{"id":"S903","existing":false}`},
+			{Stdout: `{"id":"S904","existing":false}`},
+		}},
+		clitest.Route{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stdout: `{}`},
+	)
+	wakeSettings(t, d, `{"name":"p","file_later":true}`)
+	at := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	landedAt := at.Add(time.Hour)
+	wakePutRun(t, d, runrec.Record{ID: "r-open", Project: "p", Item: "S1", State: runrec.StateCommitted, Findings: []runrec.Finding{
+		wakeLaterFinding("Alpha"),
+		{Kind: runrec.FindingOwner, Title: "Ask the owner", Text: "Ask the owner"},
+		{Kind: runrec.FindingLater, Title: "Already", Text: "Already", Filed: "SOLD"},
+		wakeLaterFinding("Beta"),
+	}}, at)
+	wakePutRun(t, d, runrec.Record{ID: "r-landed", Project: "p", Item: "S2", State: runrec.StateStopped, LandedAt: landedAt, Findings: []runrec.Finding{wakeLaterFinding("Landed work")}}, at.Add(time.Second))
+	wakePutRun(t, d, runrec.Record{ID: "r-dismissed", Project: "p", Item: "S3", State: runrec.StateCommitted, DismissedAt: landedAt, Findings: []runrec.Finding{wakeLaterFinding("Dismissed work")}}, at.Add(2*time.Second))
+	wakePutRun(t, d, runrec.Record{ID: "r-old", Project: "p", Item: "S4", State: runrec.StateStopped, Findings: []runrec.Finding{wakeLaterFinding("Old work")}}, at.Add(3*time.Second))
+	wakePutRun(t, d, runrec.Record{ID: "r-new", Project: "p", Item: "S4", State: runrec.StateCommitted, Findings: []runrec.Finding{wakeLaterFinding("Gamma")}}, at.Add(4*time.Second))
+	wakePutRun(t, d, runrec.Record{ID: "r-stop", Project: "p", Item: "S5", State: runrec.StateStopped, Findings: []runrec.Finding{wakeLaterFinding("Delta")}}, at.Add(5*time.Second))
+	out, err := wakeCall(d, `{"project":"p"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := wakeStep(t, out, "file")
+	if file["state"] != "filed" || strings.Join(wakeIDs(file), ",") != "S901,S902,S903,S904" {
+		t.Fatalf("file %v", file)
+	}
+	if wakeStep(t, out, "push")["state"] != "off" || wakeStep(t, out, "tracking")["state"] != "off" {
+		t.Fatalf("result %v", out)
+	}
+	var titles []string
+	for _, c := range lastFake.CallsTo("slicer") {
+		if len(c.Args) > 0 && c.Args[0] == "add" {
+			titles = append(titles, c.Args[1])
+		}
+	}
+	if strings.Join(titles, ",") != "Alpha,Beta,Gamma,Delta" {
+		t.Fatalf("slicer add titles %q", titles)
+	}
+	if got := wakeFiled(t, d, "r-open"); strings.Join(got, ",") != "S901,,SOLD,S902" {
+		t.Fatalf("r-open filed %q", got)
+	}
+	if got := wakeFiled(t, d, "r-landed"); strings.Join(got, ",") != "" {
+		t.Fatalf("landed filed %q", got)
+	}
+	if got := wakeFiled(t, d, "r-dismissed"); strings.Join(got, ",") != "" {
+		t.Fatalf("dismissed filed %q", got)
+	}
+	if got := wakeFiled(t, d, "r-old"); strings.Join(got, ",") != "" {
+		t.Fatalf("superseded filed %q", got)
+	}
+	if got := wakeFiled(t, d, "r-new"); strings.Join(got, ",") != "S903" {
+		t.Fatalf("newer run filed %q", got)
+	}
+	if got := wakeFiled(t, d, "r-stop"); strings.Join(got, ",") != "S904" {
+		t.Fatalf("stopped run filed %q", got)
+	}
+}
+
+func TestProjectWakeFileLaterWithNothingOpen(t *testing.T) {
+	d, _ := trackingDaemon(t)
+	wakeSettings(t, d, `{"name":"p","file_later":true}`)
+	at := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	wakePutRun(t, d, runrec.Record{ID: "r-none", Project: "p", Item: "S1", State: runrec.StateCommitted, Findings: []runrec.Finding{
+		{Kind: runrec.FindingOwner, Title: "Ask the owner", Text: "Ask the owner"},
+		{Kind: runrec.FindingLater, Title: "Already", Text: "Already", Filed: "SOLD"},
+	}}, at)
+	before := len(wakeSlicerVerbs("add"))
+	out, err := wakeCall(d, `{"project":"p"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := wakeStep(t, out, "file")
+	if file["state"] != "nothing_to_file" || file["ids"] != nil {
+		t.Fatalf("file %v", file)
+	}
+	if verbs := wakeSlicerVerbs("add"); len(verbs) != before {
+		t.Fatalf("slicer add calls %v", verbs)
+	}
+	if got := wakeFiled(t, d, "r-none"); strings.Join(got, ",") != ",SOLD" {
+		t.Fatalf("filed %q", got)
+	}
+}
+
+func TestProjectWakeFileLaterKeepsGoingAfterOneFailure(t *testing.T) {
+	d, P := trackingDaemonWith(t,
+		clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Seq: []clitest.Reply{
+			{Exit: 1, Stderr: "add broke"},
+			{Stdout: `{"id":"S910","existing":false}`},
+		}},
+		clitest.Route{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stdout: `{}`},
+	)
+	wakeSettings(t, d, `{"name":"p","file_later":true,"wake_commit":true,"push":true}`)
+	bare := filepath.Join(t.TempDir(), "origin.git")
+	if err := os.MkdirAll(bare, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	trackingGit(t, bare, "init", "-q", "--bare", "-b", "main")
+	trackingGit(t, P, "remote", "add", "origin", bare)
+	trackingGit(t, P, "push", "-u", "origin", "HEAD")
+	wakePutRun(t, d, runrec.Record{ID: "r1", Project: "p", Item: "S1", State: runrec.StateCommitted, Findings: []runrec.Finding{
+		wakeLaterFinding("First"),
+		wakeLaterFinding("Second"),
+	}}, time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC))
+	trackingWrite(t, filepath.Join(P, ".slicer", "slices", "S1.json"), "{}\n")
+	out, err := wakeCall(d, `{"project":"p"}`)
+	if err != nil {
+		t.Fatalf("error %v, want a result", err)
+	}
+	file := wakeStep(t, out, "file")
+	msg, _ := file["error"].(string)
+	if file["state"] != "error" || strings.Join(wakeIDs(file), ",") != "S910" || !strings.Contains(msg, "run r1 finding 1: ") || !strings.Contains(msg, "add broke") {
+		t.Fatalf("file %v", file)
+	}
+	if wakeStep(t, out, "tracking")["state"] != "committed" || wakeStep(t, out, "push")["state"] != "ok" {
+		t.Fatalf("result %v", out)
+	}
+	if got := wakeFiled(t, d, "r1"); strings.Join(got, ",") != ",S910" {
+		t.Fatalf("filed %q", got)
+	}
+	if trackingGit(t, bare, "rev-parse", "main") != trackingGit(t, P, "rev-parse", "HEAD") {
+		t.Fatal("the bare repository main does not equal the project's HEAD")
+	}
+}
+
+func TestProjectWakeFileLaterJoinsFailures(t *testing.T) {
+	d, _ := trackingDaemonWith(t,
+		clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stderr: "add broke", Exit: 1},
+	)
+	wakeSettings(t, d, `{"name":"p","file_later":true}`)
+	wakePutRun(t, d, runrec.Record{ID: "r1", Project: "p", Item: "S1", State: runrec.StateCommitted, Findings: []runrec.Finding{
+		wakeLaterFinding("First"),
+		wakeLaterFinding("Second"),
+	}}, time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC))
+	out, err := wakeCall(d, `{"project":"p"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := wakeStep(t, out, "file")
+	msg, _ := file["error"].(string)
+	if file["state"] != "error" || file["ids"] != nil || !strings.Contains(msg, "run r1 finding 1: ") || !strings.Contains(msg, "; run r1 finding 2: ") || !strings.Contains(msg, "add broke") {
+		t.Fatalf("file %v", file)
+	}
+	if wakeStep(t, out, "tracking")["state"] != "off" || wakeStep(t, out, "push")["state"] != "off" {
+		t.Fatalf("result %v", out)
+	}
+	if got := wakeFiled(t, d, "r1"); strings.Join(got, ",") != "," {
+		t.Fatalf("filed %q", got)
+	}
+}
+
+func TestProjectWakeFileLaterRefusesACheckoutOffTheBaseBranch(t *testing.T) {
+	d, P := trackingDaemon(t)
+	wakeSettings(t, d, `{"name":"p","file_later":true}`)
+	wakePutRun(t, d, runrec.Record{ID: "r-off", Project: "p", Item: "S1", State: runrec.StateCommitted, Findings: []runrec.Finding{wakeLaterFinding("Leave it")}}, time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC))
+	trackingGit(t, P, "checkout", "-q", "-b", "dev")
+	before := len(wakeSlicerVerbs("add"))
+	out, err := wakeCall(d, `{"project":"p"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := wakeStep(t, out, "file")
+	msg, _ := file["error"].(string)
+	if file["state"] != "error" || !strings.Contains(msg, "not the base branch main") {
+		t.Fatalf("file %v", file)
+	}
+	if wakeStep(t, out, "push")["state"] != "off" || wakeStep(t, out, "tracking")["state"] != "off" {
+		t.Fatalf("result %v", out)
+	}
+	if verbs := wakeSlicerVerbs("add"); len(verbs) != before {
+		t.Fatalf("slicer add calls %v", verbs)
+	}
+	if got := wakeFiled(t, d, "r-off"); strings.Join(got, ",") != "" {
+		t.Fatalf("filed %q", got)
+	}
+}
+
+func TestProjectWakeFilesBeforeTheTrackingCommit(t *testing.T) {
+	d, P := trackingDaemonWith(t,
+		clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stdout: `{"id":"S920","existing":false}`},
+		clitest.Route{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stdout: `{}`},
+	)
+	wakeSettings(t, d, `{"name":"p","file_later":true,"wake_commit":true}`)
+	wakePutRun(t, d, runrec.Record{ID: "r1", Project: "p", Item: "S1", State: runrec.StateCommitted, Findings: []runrec.Finding{wakeLaterFinding("Alpha")}}, time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC))
+	trackingWrite(t, filepath.Join(P, ".slicer", "slices", "S1.json"), "{}\n")
+	out, err := wakeCall(d, `{"project":"p"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if wakeStep(t, out, "tracking")["state"] != "committed" || strings.Join(wakeIDs(wakeStep(t, out, "file")), ",") != "S920" {
+		t.Fatalf("result %v", out)
+	}
+	if verbs := strings.Join(wakeSlicerVerbs("add", "promote", "render"), ","); verbs != "add,promote,render" {
+		t.Fatalf("slicer calls %s", verbs)
+	}
+	if got := wakeFiled(t, d, "r1"); strings.Join(got, ",") != "S920" {
+		t.Fatalf("filed %q", got)
+	}
+}
+
+func TestProjectWakeFileLaterKeepsTheListingError(t *testing.T) {
+	d, _ := trackingDaemonWith(t,
+		clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stdout: `{"id":"S930","existing":false}`},
+		clitest.Route{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Stdout: `{}`},
+	)
+	wakeSettings(t, d, `{"name":"p","file_later":true}`)
+	at := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	wakePutRun(t, d, runrec.Record{ID: "r-ok", Project: "p", Item: "S1", State: runrec.StateCommitted, Findings: []runrec.Finding{wakeLaterFinding("Alpha")}}, at)
+	wakePutRun(t, d, runrec.Record{ID: "r-bad", Project: "p", Item: "S2", State: runrec.StateCommitted, Findings: []runrec.Finding{wakeLaterFinding("Hidden")}}, at.Add(time.Second))
+	path := filepath.Join(d.runs.deps.Store.RunDir("r-bad"), "run.json")
+	if err := os.WriteFile(path, []byte("{"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, listErr := d.runs.deps.Store.List()
+	if listErr == nil {
+		t.Fatal("the broken run record listed without an error")
+	}
+	out, err := wakeCall(d, `{"project":"p"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := wakeStep(t, out, "file")
+	msg, _ := file["error"].(string)
+	if file["state"] != "error" || strings.Join(wakeIDs(file), ",") != "S930" || !strings.Contains(msg, listErr.Error()) {
+		t.Fatalf("file %v", file)
+	}
+	if got := wakeFiled(t, d, "r-ok"); strings.Join(got, ",") != "S930" {
+		t.Fatalf("filed %q", got)
 	}
 }

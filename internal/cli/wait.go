@@ -654,13 +654,13 @@ func (w *waiter) block(r daemon.ShowReply, name string) {
 
 // wakeTick is one project.wake plus the short status of that project.
 type wakeTick struct {
-	project        string
-	push, tracking daemon.WakeStep
-	runs           []wakeRun
-	findings       []wakeFinding
-	statusErr      string
-	wakeErr        string // project.wake itself failed (after tick only)
-	failed         bool
+	project              string
+	push, tracking, file daemon.WakeStep
+	runs                 []wakeRun
+	findings             []wakeFinding
+	statusErr            string
+	wakeErr              string // project.wake itself failed (after tick only)
+	failed               bool
 }
 
 type wakeRun struct {
@@ -736,7 +736,7 @@ func (a *App) wakeTick(ctx context.Context, o *output, project string, quiet boo
 	} else if code := a.call(ctx, o, daemon.MethodProjectWake, daemon.WakeParams{Project: project}, &result); code != ExitOK {
 		return tick, code, true
 	}
-	tick.push, tick.tracking = result.Push, result.Tracking
+	tick.push, tick.tracking, tick.file = result.Push, result.Tracking, result.File
 	var status daemon.StatusResult
 	err := a.callDaemon(ctx, o, func(c *daemon.Client) error {
 		return c.Call(ctx, daemon.MethodStatus, daemon.StatusParams{Project: project}, &status)
@@ -770,7 +770,7 @@ func (a *App) wakeTick(ctx context.Context, o *output, project string, quiet boo
 			tick.findings = append(tick.findings, wakeFinding{Run: r.ID, N: f.N, Kind: f.Kind, Title: plainLine(f.Title)})
 		}
 	}
-	if result.Push.State == "error" || result.Tracking.State == "error" {
+	if result.Push.State == "error" || result.Tracking.State == "error" || result.File.State == "error" {
 		tick.failed = true
 		return tick, ExitFailure, false
 	}
@@ -785,6 +785,19 @@ func pushText(s daemon.WakeStep) string {
 		return "push: ok"
 	default:
 		return "push: " + plainLine(s.Error)
+	}
+}
+
+func fileText(s daemon.WakeStep) string {
+	switch s.State {
+	case "", "off":
+		return "file: off"
+	case "nothing_to_file":
+		return "file: nothing to file"
+	case "filed":
+		return "file: " + strings.Join(s.IDs, ", ")
+	default:
+		return "file: " + plainLine(s.Error)
 	}
 }
 
@@ -818,7 +831,7 @@ func wakeLines(t wakeTick) []string {
 	if t.wakeErr != "" {
 		return []string{fitEighty("wake " + t.project), fitEighty("error: " + plainLine(t.wakeErr))}
 	}
-	lines := []string{"wake " + t.project, pushText(t.push), trackingText(t.tracking)}
+	lines := []string{"wake " + t.project, pushText(t.push), trackingText(t.tracking), fileText(t.file)}
 	if t.statusErr != "" {
 		lines = append(lines, "status: "+plainLine(t.statusErr))
 	}
@@ -848,11 +861,14 @@ func writeWake(o *output, t wakeTick) {
 }
 
 func wakeErrText(t wakeTick) string {
-	if t.push.State == "error" && t.push.Error != "" {
-		return t.push.Error
+	if t.file.State == "error" && t.file.Error != "" {
+		return t.file.Error
 	}
 	if t.tracking.State == "error" && t.tracking.Error != "" {
 		return t.tracking.Error
+	}
+	if t.push.State == "error" && t.push.Error != "" {
+		return t.push.Error
 	}
 	return t.statusErr
 }
@@ -861,7 +877,7 @@ func tickJSON(t wakeTick) map[string]any {
 	if t.wakeErr != "" {
 		return map[string]any{"error": t.wakeErr}
 	}
-	out := map[string]any{"push": t.push, "tracking": t.tracking}
+	out := map[string]any{"push": t.push, "tracking": t.tracking, "file": t.file}
 	if len(t.runs) > 0 {
 		rows := make([]map[string]any, len(t.runs))
 		for i, r := range t.runs {

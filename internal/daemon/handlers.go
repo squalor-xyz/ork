@@ -878,6 +878,9 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 	if p.WakeCommit != nil {
 		proj.WakeCommit = *p.WakeCommit
 	}
+	if p.FileLater != nil {
+		proj.FileLater = *p.FileLater
+	}
 	if p.Bell != nil {
 		bell := *p.Bell
 		proj.Bell = &bell

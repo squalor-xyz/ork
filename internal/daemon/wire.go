@@ -360,6 +360,7 @@ type SetProjectParams struct {
 	Name              string                          `json:"name"`
 	Push              *bool                           `json:"push,omitempty"`
 	WakeCommit        *bool                           `json:"wake_commit,omitempty"`    // S803; adj 806 (decided): true or false; a started run does not read it
+	FileLater         *bool                           `json:"file_later,omitempty"`     // S809; adj 808 (decided): true or false; a started run does not read it, and a relay wake does
 	Bell              *bool                           `json:"bell,omitempty"`           // S224, *proposed*: true or false; a started run does not read it
 	NotifyCommand     *string                         `json:"notify_command,omitempty"` // S311, proposed; empty clears it
 	AutoLand          *bool                           `json:"auto_land,omitempty"`      // S331, *proposed*; adj 281: false opts the project out of automatic landing; a started run reads it at its gate
@@ -398,18 +399,19 @@ type SetProjectResult struct {
 // SetsNothing reports whether the call sets no field. The struct holds maps,
 // so it cannot be compared with ==. The daemon and the command line both use it.
 func (p SetProjectParams) SetsNothing() bool {
-	return p.Push == nil && p.WakeCommit == nil && p.Bell == nil && p.NotifyCommand == nil && p.AutoLand == nil && p.UIDoc == nil && p.UIPassSkills == nil && p.SpecCheckRows == nil && p.UIPassRows == nil && p.WorktreePattern == nil && p.BranchPattern == nil &&
+	return p.Push == nil && p.WakeCommit == nil && p.FileLater == nil && p.Bell == nil && p.NotifyCommand == nil && p.AutoLand == nil && p.UIDoc == nil && p.UIPassSkills == nil && p.SpecCheckRows == nil && p.UIPassRows == nil && p.WorktreePattern == nil && p.BranchPattern == nil &&
 		p.CheckCommand == nil && p.ContractProbe == nil && p.BuildCommand == nil && p.AutoRebuild == nil && p.RoundCheckCommand == nil && p.CheckMinutes == nil && p.Cap == nil && p.BudgetMinutes == nil &&
 		p.BudgetTokens == nil && p.EnvironmentLines == nil && len(p.Permissions) == 0 && p.Preset == nil && len(p.AllowAdd) == 0 && len(p.VendorEnv) == 0
 }
 
 // fieldsReadByARun names, as command line flags, the fields p sets that a
 // started run reads, in the order of the struct (S265, *proposed*). The cap,
-// the budgets, the worktree and branch patterns, the bell and wake_commit are
-// not among them: the cap is read at each admission, the budgets are copied
-// into the run record at start, the patterns are used only when a run is
-// planned, the TUI reads the bell at its start (S224, owner 2026-11-11), and
-// wake_commit is read only by a relay wake (S803; adj 806, decided).
+// the budgets, the worktree and branch patterns, the bell, wake_commit and
+// file_later are not among them: the cap is read at each admission, the
+// budgets are copied into the run record at start, the patterns are used only
+// when a run is planned, the TUI reads the bell at its start (S224, owner
+// 2026-11-11), and wake_commit and file_later are read only by a relay wake
+// (S803; adj 806, decided; S809; adj 808, decided).
 // Auto-land is among them: a started run reads it at its gate (S331, *proposed*).
 func (p SetProjectParams) fieldsReadByARun() []string {
 	var names []string
@@ -676,21 +678,24 @@ type WakeParams struct {
 }
 
 // WakeStep is one step of a wake. State is off, ok, nothing_to_commit,
-// committed or error. Empty fields are omitted. Files is present only for
-// committed.
+// committed, nothing_to_file, filed or error. Empty fields are omitted. Files
+// is present only for committed. IDs is present only for a file step that
+// filed at least one slice.
 type WakeStep struct {
-	State   string `json:"state"`
-	Hash    string `json:"hash,omitempty"`
-	Subject string `json:"subject,omitempty"`
-	Files   int    `json:"files,omitempty"`
-	Error   string `json:"error,omitempty"`
+	State   string   `json:"state"`
+	Hash    string   `json:"hash,omitempty"`
+	Subject string   `json:"subject,omitempty"`
+	Files   int      `json:"files,omitempty"`
+	IDs     []string `json:"ids,omitempty"`
+	Error   string   `json:"error,omitempty"`
 }
 
-// WakeResult is both steps of a wake. A registered project always returns one,
-// including when a step fails.
+// WakeResult is the push, tracking and file steps of a wake. A registered
+// project always returns all three, including when a step fails.
 type WakeResult struct {
 	Push     WakeStep `json:"push"`
 	Tracking WakeStep `json:"tracking"`
+	File     WakeStep `json:"file"`
 }
 
 // RelayAnswerParams is an explicitly confirmed external ledger answer. Proposed.

@@ -7,6 +7,7 @@
                    │  adj                  off
                    │  push                 off
                    │  wake_commit          off
+                   │  file_later           off
                    │  bell                 on
                    │  auto_land            on
                    │  cap                  unset
@@ -16,8 +17,7 @@
                    │  contract_probe       unset
                    │  no_verify_check      off
                    │  check_minutes        unset
-                   │  budget_minutes       unset
-                   │[2m  +30 more lines[m
+                   │[2m  +31 more lines[m
                    │  [2mEdit a field with: ork projects set NAME --FIELD VALUE[m
                    │[2m────────────────────────────────────────────────────────────[m
                    │ i [2msetup[m; m [2mmatrix[m; pgup/pgdown [2mpage[m; j/k [2mline[m; esc [2mclose[m

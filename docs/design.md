@@ -240,7 +240,8 @@ ork (TUI)  ork status --json (CLI)
   follows, or that names no run, and not on a notice that names only other runs.
 
   `ork wait --wake` prints a short status of one project and, when the project
-  settings say so, commits tracking files and pushes, before the wait and again
+  settings say so, files every open later finding (`file_later`, S809, adj 808,
+  decided), then commits tracking files, then pushes, before the wait and again
   after it.
 
 - **Restart.** On start, the daemon reconciles every non-final run record
@@ -1195,7 +1196,10 @@ slice.
     similarity 0.5, adj 493) is merged into it: ork keeps the first and adds
     the line "Also reported by the ROLE in round N." to its text (*proposed*,
     S732). Nothing is filed until
-    the owner confirms in the pane (`run.file`). Then ork itself runs
+    the owner confirms in the pane (`run.file`), or, when `file_later` is on
+    (S809, adj 808, decided), a wake files every open later finding through
+    `run.file`. With the setting off, the owner files them with `ork file RUN N`
+    or the run pane. Then ork itself runs
     `slicer add TITLE --discovered-from ITEM --key RUN-later-N --render` in
     the project's main checkout, and `slicer promote ID --file later-N.md`
     with a Why section made from the finding, both as `writes[]` entries. The
@@ -5069,7 +5073,7 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   runs through the tool call and registry save, refusing unfinished runs
   with `project_busy`. Slicer steps defer refusals to slicer. Successful
   tool writes refresh the cache; a refresh failure does not undo the write.
-- `projects set NAME [--push on|off] [--wake-commit on|off] [--bell on|off] [--auto-land on|off] [--ui-doc PATH]
+- `projects set NAME [--push on|off] [--wake-commit on|off] [--file-later on|off] [--bell on|off] [--auto-land on|off] [--ui-doc PATH]
   [--ui-pass-skills A,B] [--spec-check-rows rNN,rNN] [--ui-pass-rows rNN,rNN]
   [--worktree-pattern P]
   [--branch-pattern P] [--check CMD] [--contract-probe CMD] [--round-check CMD] [--no-verify] [--check-minutes N] [--cap N]
@@ -5216,9 +5220,9 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   the project, an invalid `ui_pass_skills` name, an invalid `spec_check_rows` id, a pattern without `{id}` or
   `{id_lower}`, a negative number) or
   `project_busy` (while runs are unfinished, only for a call that sets a field
-  other than `--cap`, `--bell`, the budgets and the worktree and branch
+  other than `--cap`, `--bell`, `--file-later`, `--wake-commit`, the budgets and the worktree and branch
   patterns, S265 and S224 *proposed*; owner decision 2026-11-11: a started run
-  does not read `bell`; the message names the refused flags), and then changes
+  does not read `bell`; S809, adj 808: a started run does not read `file_later`; the message names the refused flags), and then changes
   nothing. `--dry-run` (S248, *proposed*) takes no value: every check a real
   call runs, including the busy check, still runs, and the call returns the
   project as it would be saved, without saving it; it still needs at least one
