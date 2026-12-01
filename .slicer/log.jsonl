@@ -9209,3 +9209,9 @@
 {"when": "2026-12-01T04:59:48Z", "item": "S815", "action": "add", "from": "", "to": "open", "note": "Treat the brief's go test -overlay -run lines as verified foreground commands in a Grok plan-mode review so a revert check does not need an approval prompt."}
 {"when": "2026-12-01T04:59:48Z", "item": "S815", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-01T04:59:49Z", "item": "S815", "action": "note", "from": "", "to": "", "note": "possible duplicate of S801", "by": "Jon Robbins"}
+{"when": "2026-12-01T05:05:28Z", "item": "S816", "action": "add", "from": "", "to": "open", "note": "Add a CLI render fixture for `ork feedback` text output"}
+{"when": "2026-12-01T05:05:29Z", "item": "S816", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T05:05:29Z", "item": "S816", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-01T05:07:59Z", "item": "S817", "action": "add", "from": "", "to": "open", "note": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so a revert check does not need an approval prompt that drops the report."}
+{"when": "2026-12-01T05:07:59Z", "item": "S817", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T05:08:00Z", "item": "S817", "action": "note", "from": "", "to": "", "note": "possible duplicate of S815, S801", "by": "Jon Robbins"}
