@@ -9017,3 +9017,4 @@
 {"when": "2026-11-30T23:30:46Z", "item": "S787", "action": "add", "from": "", "to": "open", "note": "allow read-only `git -C WORKTREE grep -h` for reviewers when the slice is about git grep flags, or put the usage text in the brief"}
 {"when": "2026-11-30T23:30:46Z", "item": "S787", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-11-30T23:39:49Z", "item": "S716", "action": "note", "from": "", "to": "", "note": "2026-11-30 18:39 Eastern: S769 paused on conflicts in intern", "by": "Jon Robbins"}
+{"when": "2026-12-01T00:13:23Z", "item": "S782", "action": "note", "from": "", "to": "", "note": "The git grep residual-risk note names --textconv in internal", "by": "Jon Robbins"}
