@@ -186,7 +186,7 @@ type Spec struct {
 	// everything under it, on cloud Claude and on claude-local. Unset, a
 	// read-only role gets no write rule for TMPDir.
 	WriteTMP   bool
-	KeepSkills bool // claude-local: keep the Skill tool and slash commands (a UI pass loads skills)
+	KeepSkills bool // keep the Skill tool and slash commands on every Claude role (a UI pass loads skills)
 	// SystemPromptFile is the absolute path of the system prompt that replaces
 	// Claude Code's default one (claude-local only; S364, *proposed*).
 	SystemPromptFile string

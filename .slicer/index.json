@@ -22364,12 +22364,41 @@
       "id": "S382",
       "title": "Cloud Claude roles: a smaller fixed context",
       "short_title": "Smaller fixed context for cloud Claude roles",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S409"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a68929f0-c27a-4457-8ae8-c63449d5c3e2",
+          "kind": "",
+          "text": "**2026-12-01** — Human checks at approval (S382):\n- later: Open the slice notes with slicer show S382. They should hold five first-turn input token counts: before the change, after it, and with the user instruction file, the project instruction file and MCP servers off one at a time.\n- later: Run one size S slice with a Claude implementer and a UI pass. The implementer should finish without asking for a turned-off tool, and the UI pass report should name the design skills it loaded.",
+          "created_at": "2026-12-01T13:53:24Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "923d4264-b1ca-4064-b38b-7cb9cb547f23",
+          "kind": "",
+          "text": "**2026-12-01** — Cloud Claude roles pass --disallowedTools (six tools, five for a UI pass) and --disable-slash-commands except on a UI pass, the Bash cap stays on claude-local, and the cloudDisabledTools comment cites decided adj 408 without *proposed*.",
+          "created_at": "2026-12-01T13:53:24Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -22389,7 +22418,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

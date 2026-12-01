@@ -107,6 +107,7 @@ func TestArgsWriteRole(t *testing.T) {
 	want := []string{
 		"-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
 		"--model", "sonnet", "--effort", "high",
+		"--disallowedTools", "WebFetch,WebSearch,Task,Agent,NotebookEdit,Skill", "--disable-slash-commands",
 		"--allowedTools", "Read,Edit,Bash(slicer *)", "--permission-prompts", "none",
 		"do the slice",
 	}
@@ -124,6 +125,7 @@ func TestArgsReadOnlyRole(t *testing.T) {
 	want := []string{
 		"-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
 		"--model", "opus", "--effort", "medium",
+		"--disallowedTools", "WebFetch,WebSearch,Task,Agent,NotebookEdit,Skill", "--disable-slash-commands",
 		"--allowedTools", "Read", "--permission-prompts", "none",
 		"review",
 	}

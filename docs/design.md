@@ -3741,18 +3741,25 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   stream-json --verbose --include-partial-messages [--model M] [--effort E]`
   (M is the lineup entry's `model`, the alias itself for `opus@latest`;
   S244, *proposed*),
-  then, for claude-local only (S360, S364, *proposed*; owner decisions
+  then, for claude-local (S360, S364, *proposed*; owner decisions
   2026-11-12 and 2026-11-15, adj 351 and 352), `--system-prompt-file F
   --tools Read,Grep,Glob,Edit,Write,Bash --disable-slash-commands`, which
   leaves the role less fixed context to prefill each turn (`claude --help`
-  lists the flags). `F` is ork's own short system prompt
+  lists the flags). A cloud Claude role (S382, adj 408,
+  `roles.cloud-fixed-context`) gets `--disallowedTools` for WebFetch,
+  WebSearch, Task, Agent, NotebookEdit and Skill, plus
+  `--disable-slash-commands`. A UI pass keeps Skill and the slash commands,
+  so the list is five tools and the slash-command switch is omitted.
+  `F` is ork's own short system prompt
   (`internal/roles/prompts/local-system.md`, under 2,000 characters, embedded
   in the binary), which replaces Claude Code's default one; the daemon
   writes it to `local-system.md` in the role's temp directory before each
   round, and the role prompt and brief stay the user message. `--bare` is not
   used: it skips hooks, and the approval point is a hook. `--tools` limits
-  the built-in tools the model is sent, so S360's `--disallowedTools` list is
-  not passed any more. A read-only role gets the same set without Edit and
+  the built-in tools the model is sent, so on claude-local S360's
+  `--disallowedTools` list is not passed any more. A cloud role has no
+  `--tools` flag and passes the list instead (S382, adj 408). A read-only
+  role on claude-local gets that `--tools` set without Edit and
   Write, unless it holds the progress-note grant (an Edit rule the hook
   applies to Edit and Write), which needs both. A UI pass keeps `Skill` in
   its tool set and the slash commands, since its brief names skills to load.
@@ -3767,8 +3774,10 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   and a cloud model (the cap is client-side): unset, an 18.9 KB output
   reached the model whole; with `BASH_MAX_OUTPUT_LENGTH=2000` the same
   output became a "persisted-output" notice (the full output saved to a
-  file) plus a ~2.2 KB preview. The owner chose 10000 for local roles. Cloud
-  roles get neither change.
+  file) plus a ~2.2 KB preview. The owner chose 10000 for local roles.
+  A cloud Claude role gets `--disallowedTools` (six tools, five for a UI pass) and
+  `--disable-slash-commands` (omitted for a UI pass), and no Bash cap
+  (S382, adj 408, `roles.cloud-fixed-context`).
   Then `--allowedTools a,b --permission-prompts none` for a write role or a
   read-only Claude role (using its fixed read-only list). A local role
   also gets `--permission-mode manual --settings JSON`, containing the ork
