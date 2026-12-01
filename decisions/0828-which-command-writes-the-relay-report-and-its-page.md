@@ -2,13 +2,16 @@
 {
   "id": 828,
   "title": "Which command writes the relay report and its page?",
-  "status": "open",
+  "status": "decided",
   "key": "stats.report-command",
   "tags": [
     "stats"
   ],
   "asked_by": "Claude",
+  "decided_by": "Jon Robbins",
+  "recorded_by": "Claude",
   "created": "2026-12-01",
+  "decided_at": "2026-12-01",
   "context": "S839 spec, 2026-12-01. ork stats shows slicer's relay stats (adj 313) and has --friction (S727).",
   "options": [
     {
@@ -28,6 +31,8 @@
     "label": "stats-flag",
     "reasoning": "Follows adj 313 and the --friction flag; no new top-level command."
   },
+  "decision": "stats-flag",
+  "rationale": "Jon, session 8d711f67, 2026-12-01, AskUserQuestion 'Accept all (Recommended)' for adj 825-832; chose the recommendation.",
   "refs": [
     "S839"
   ],
@@ -35,6 +40,10 @@
     {
       "date": "2026-12-01",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-01",
+      "event": "decide"
     }
   ]
 }

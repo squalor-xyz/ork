@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 840,
+  "next_id": 841,
   "preamble": "",
   "passes": [
     {
@@ -43791,6 +43791,34 @@
         "importance": 3,
         "urgency": 2,
         "effort": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S840",
+      "title": "When an implement step must measure a cloud Claude first-turn token count, allow one read-only claude invocation from the checkout",
+      "short_title": "When an implement step must measure a cloud Claude first-turn token count, allow one read-only claude invocation from the checkout",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S382",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-e2a9cf11",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

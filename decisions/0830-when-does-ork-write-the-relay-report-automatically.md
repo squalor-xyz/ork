@@ -2,13 +2,16 @@
 {
   "id": 830,
   "title": "When does ork write the relay report automatically?",
-  "status": "open",
+  "status": "decided",
   "key": "stats.report-trigger",
   "tags": [
     "stats"
   ],
   "asked_by": "Claude",
+  "decided_by": "Jon Robbins",
+  "recorded_by": "Claude",
   "created": "2026-12-01",
+  "decided_at": "2026-12-01",
   "context": "S839 spec, 2026-12-01. Jon: ork writes the progress data file automatically. The daemon sees every run state change in Store.OnChange (internal/daemon/runs.go:269).",
   "options": [
     {
@@ -28,6 +31,8 @@
     "label": "on-run-end",
     "reasoning": "Numbers change only when a run ends; no polling cost."
   },
+  "decision": "on-run-end",
+  "rationale": "Jon, session 8d711f67, 2026-12-01, AskUserQuestion 'Accept all (Recommended)' for adj 825-832; chose the recommendation.",
   "refs": [
     "S839"
   ],
@@ -35,6 +40,10 @@
     {
       "date": "2026-12-01",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-01",
+      "event": "decide"
     }
   ]
 }
