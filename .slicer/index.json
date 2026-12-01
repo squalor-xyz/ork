@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 850,
+  "next_id": 851,
   "preamble": "",
   "passes": [
     {
@@ -44183,6 +44183,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-80eb0875",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S850",
+      "title": "allow the implementer a read-only form of the launcher help when a slice step names it, or put the help text in the brief",
+      "short_title": "allow the implementer a read-only form of the launcher help when a slice step names it, or put the help text in the brief",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S841",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-7775cdfd",
         "pass": "v1.2",
         "group": "",
         "reason": "",
