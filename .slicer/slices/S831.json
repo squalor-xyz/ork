@@ -1,0 +1,39 @@
+{
+  "id": "S831",
+  "title": "Raise or recompute the cap in TestFixBriefKeepsTheAssertionWhenTheOutputIsLong, or make it measure the growth over a baseline instead of a sum of slice allowances",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261201-114126-f8f0c2c4, project ork, item S805:\n\nRaise or recompute the cap in TestFixBriefKeepsTheAssertionWhenTheOutputIsLong, or make it measure the growth over a baseline instead of a sum of slice allowances\n\nEvidence: The test fails at 49337 bytes against a 49200 cap on this branch, and still fails with the S805 Helpers change disabled."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -9324,3 +9324,10 @@
 {"when": "2026-12-01T11:41:49Z", "item": "S805", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-01T13:13:58Z", "item": "S805", "action": "note", "from": "", "to": "", "note": "ork api spec ID prints a slice's sections and the status of ", "by": "Jon Robbins"}
 {"when": "2026-12-01T13:13:58Z", "item": "S805", "action": "status", "from": "started", "to": "done", "note": "ork api spec ID prints a slice's sections and the status of every cited adj key with no daemon, the spec draft and spec check briefs carry a Cited decisions section of those key lines and keep the Slice JSON, and every listed test is green; one unrelated test (TestFixBriefKeepsTheAssertionWhenTheOutputIsLong) fails on 137 bytes over its size cap with or without this slice.", "by": "Jon Robbins"}
+{"when": "2026-12-01T12:42:49Z", "item": "S831", "action": "add", "from": "", "to": "open", "note": "Raise or recompute the cap in TestFixBriefKeepsTheAssertionWhenTheOutputIsLong, or make it measure the growth over a baseline instead of a sum of slice allowances"}
+{"when": "2026-12-01T12:42:50Z", "item": "S831", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T12:46:36Z", "item": "S832", "action": "add", "from": "", "to": "open", "note": "add a CLI render fixture for ork api outline/sym/files output so the UI pass can render the api views"}
+{"when": "2026-12-01T12:46:36Z", "item": "S832", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T13:00:01Z", "item": "S833", "action": "add", "from": "", "to": "open", "note": "Say in the Grok plan-mode review whether the brief's go test -overlay revert commands are allowed or denied, so the reviewer can run them or skip them on purpose."}
+{"when": "2026-12-01T13:00:02Z", "item": "S833", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T13:00:02Z", "item": "S833", "action": "note", "from": "", "to": "", "note": "possible duplicate of S824, S827", "by": "Jon Robbins"}
