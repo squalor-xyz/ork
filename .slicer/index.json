@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 814,
+  "next_id": 815,
   "preamble": "",
   "passes": [
     {
@@ -42821,6 +42821,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S814",
+      "title": "the brief's Failing tests text and the implementer's later Spec edits can differ; show the slice text as it is now after spec edits",
+      "short_title": "the brief's Failing tests text and the implementer's later Spec edits can differ; show the slice text as it is now after spec edits",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S792",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-78c5fefa",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
