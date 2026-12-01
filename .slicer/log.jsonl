@@ -9325,3 +9325,6 @@
 {"when": "2026-12-01T12:42:50Z", "item": "S831", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-01T12:46:36Z", "item": "S832", "action": "add", "from": "", "to": "open", "note": "add a CLI render fixture for ork api outline/sym/files output so the UI pass can render the api views"}
 {"when": "2026-12-01T12:46:36Z", "item": "S832", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T13:00:01Z", "item": "S833", "action": "add", "from": "", "to": "open", "note": "Say in the Grok plan-mode review whether the brief's go test -overlay revert commands are allowed or denied, so the reviewer can run them or skip them on purpose."}
+{"when": "2026-12-01T13:00:02Z", "item": "S833", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-01T13:00:02Z", "item": "S833", "action": "note", "from": "", "to": "", "note": "possible duplicate of S824, S827", "by": "Jon Robbins"}
