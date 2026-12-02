@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 878,
+  "next_id": 879,
   "preamble": "",
   "passes": [
     {
@@ -45611,6 +45611,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-1e9ce682",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S878",
+      "title": "Do not list a cited token as an adj key when it is a filename or a Go field. A dotted key or an adj id is enough.",
+      "short_title": "Do not list a cited token as an adj key when it is a filename or a Go field. A dotted key or an adj id is enough.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S814",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-099a221a",
         "pass": "v1.2",
         "group": "",
         "reason": "",
