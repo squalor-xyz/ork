@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: the human-checks-todo.md file no longer names the old heading \"drafts (file or drop)\"; the S768 check describes the \"drafts\" heading followed by the tool feedback, key, state and where lines that \"ork stats --friction\" prints.\n\n- `rg -n \"file or drop\" human-checks-todo.md` prints nothing\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
+      "body": "- Acceptance: the human-checks-todo.md file no longer names the old heading \"drafts (file or drop)\"; the S768 check describes the \"drafts\" heading followed by the tool feedback, key, state and where lines that \"ork stats --friction\" prints.\n\n- `rg -n \"drafts \\(file or drop\\)\" human-checks-todo.md` prints nothing\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
     },
     {
       "heading": "Git",

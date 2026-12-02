@@ -1,0 +1,39 @@
+{
+  "id": "S868",
+  "title": "tell the gate where to report a mutation probe that failed by design and was not a base overlay",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261202-144217-69331163, project ork, item S831:\n\ntell the gate where to report a mutation probe that failed by design and was not a base overlay\n\nEvidence: the attempt-2 report was refused with \"PASS reports failed tests\" because the intended-red probe was counted on the Tests line"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
