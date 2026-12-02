@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: one table test feeds `normalizeCheckBody` and `checklistEntries` the same six fixture bodies and requires the same command entries in the same order; it goes red when the normalizer ends a bullet at a blank line; any mismatch it found is fixed in the normalizer, not the parser.\n\n- `go -C DIR test -run TestNormalizeCheckBodyReadsEntriesLikeChecklistEntries ./internal/engine`\n- `go -C DIR test -run TestNormalizeDraftCheck ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
+      "body": "\n- Acceptance: one table test feeds the normalizer (normalizeCheckBody) and the parser (checklistEntries) the same six fixture bodies and requires the same command entries in the same order; it goes red when the normalizer ends a bullet at a blank line; any mismatch it found is fixed in the normalizer, not the parser.\n\n- `go -C DIR test -run TestNormalizeCheckBodyReadsEntriesLikeChecklistEntries ./internal/engine`\n- `go -C DIR test -run TestNormalizeDraftCheck ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
     },
     {
       "heading": "Git",
