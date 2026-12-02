@@ -19,6 +19,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
@@ -95,6 +96,7 @@ func renderViews() []renderView {
 		{name: "status-rebuild-building", text: func(t *testing.T) string {
 			return renderOK(t, renderStatusApp(t, renderStatusRebuildBuildingReply), "status")
 		}},
+		{name: "api", text: renderAPI},
 	}
 }
 
@@ -444,6 +446,55 @@ func renderStatsFriction(t *testing.T) string {
 	return renderSteps(t, renderStep{report, args}, renderStep{empty, args})
 }
 
+// renderAPI is ork api outline, sym, files and spec (S832; adj 823, adj 824) on
+// one temp directory that holds apiSample. The spec slice is shaped like real
+// slicer output, with a label-only boundary and an empty Git section (S834).
+func renderAPI(t *testing.T) string {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "sample.go"), []byte(apiSample), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	spec, err := json.Marshal(map[string]any{
+		"id": "S10", "title": "Spec view", "has_slice": true,
+		"slice": map[string]any{
+			"id": "S10", "title": "Spec view",
+			"boundary": "**Not in this slice:**",
+			"sections": []map[string]string{
+				{"heading": "Why", "body": "Keep the cache in memory (`changelog.correct-entry`, adj 12)."},
+				{"heading": "Files", "body": "- `sample.go:6`"},
+				{"heading": "Git", "body": ""},
+			},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	fake := clitest.Install(t,
+		filesShowRoute(dir, "S1", "Files", "- `sample.go:6`\n"),
+		clitest.Route{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", dir}, Stdout: string(spec)},
+		clitest.Route{Tool: "adj", Args: []string{"show", "12", "--json", "--root", dir}, Stdout: apiShow12},
+		clitest.Route{Tool: "adj", Args: []string{"check", "changelog.correct-entry", "--json", "--root", dir}, Stdout: apiCheck12},
+	)
+	app := &App{
+		Getwd: func() (string, error) { return dir, nil },
+		Tools: Tools{Slicer: fake.Bin("slicer"), Adj: fake.Bin("adj")},
+		Call: func(_ context.Context, method string, _, _ any) error {
+			t.Fatalf("daemon Call %s", method)
+			return nil
+		},
+		Start: func(context.Context) error {
+			t.Fatal("daemon Start")
+			return nil
+		},
+	}
+	return renderSteps(t,
+		renderStep{app, []string{"api", "outline", "sample.go"}},
+		renderStep{app, []string{"api", "sym", "Draw"}},
+		renderStep{app, []string{"api", "files", "S1"}},
+		renderStep{app, []string{"api", "spec", "S10"}},
+	)
+}
+
 // renderProjectsSetRefusals shows the texts a projects set refusal and a run
 // error print on stderr: the command's own usage errors, the daemon's refusals,
 // the role refusal that starts with its permissions key, and the no-check
@@ -790,7 +841,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every
@@ -1311,6 +1362,35 @@ func TestRenderStatsFrictionFixture(t *testing.T) {
 		t.Errorf("empty step prints %q, want exactly no friction recorded", body)
 	}
 	requireRender(t, "empty step", empty, true, "per day", "(exit")
+}
+
+// ork api outline, sym, files and spec on one sample file and slice (S832; adj
+// 823, adj 824). The first three print their goldens; spec prints the S834 text
+// of a real-shaped slice.
+func TestRenderAPIFixture(t *testing.T) {
+	steps := renderStepTexts(t, "api", 4)
+	headers := []string{"api outline sample.go", "api sym Draw", "api files S1", "api spec S10"}
+	bodies := make([]string, len(steps))
+	for i, step := range steps {
+		header, body, _ := strings.Cut(step, "\n")
+		if header != headers[i] {
+			t.Errorf("step %d header %q, want %q", i+1, header, headers[i])
+		}
+		bodies[i] = body
+	}
+	for i, name := range []string{"cli-api-outline.txt", "cli-api-sym.txt", "cli-api-files.txt"} {
+		want, err := os.ReadFile(filepath.Join("..", "..", "testdata", "golden", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if bodies[i] != string(want) {
+			t.Errorf("step %d prints\n%s\nwant %s:\n%s", i+1, bodies[i], name, want)
+		}
+	}
+	requireRender(t, "spec step", bodies[3], false,
+		"## Why", "## Files", "## Cited decisions",
+		"- adj 12 (key changelog.correct-entry, decided): Corrections edit the entry")
+	requireRender(t, "spec step", bodies[3], true, "## Git", "Not in this slice")
 }
 
 // The confirmation line of a projects setup step that ran.

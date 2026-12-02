@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-883 items · — 42 · done 606 · retired 235
+883 items · — 41 · done 607 · retired 235
 
 ## v1.3
 
@@ -599,7 +599,7 @@ v1.2
 | 538 | [S829](slices/S829.md) | Reword the lineup editor's `Run only; gate follows reviewer.` line now that an unedited plan runs the matrix Gate chain | S | 1 |  | discovered from S810 | done |
 | 539 | [S830](slices/S830.md) | Update how-it-works.md and state.md, which still say the gate uses the reviewer's lineup | S | 1 |  | discovered from S810 | done |
 | 540 | [S831](slices/S831.md) | Raise or recompute the cap in TestFixBriefKeepsTheAssertionWhenTheOutputIsLong, or make it measure the growth over a baseline instead of a sum of slice allowances | S | 1 |  | discovered from S805 | done |
-| 541 | [S832](slices/S832.md) | add a CLI render fixture for ork api outline/sym/files output so the UI pass can render the api views | S | 1 |  | discovered from S804 | — |
+| 541 | [S832](slices/S832.md) | add a CLI render fixture for ork api outline/sym/files output so the UI pass can render the api views | S | 1 |  | discovered from S804 | done |
 | 542 | [S833](slices/S833.md) | Say in the Grok plan-mode review whether the brief's go test -overlay revert commands are allowed or denied, so the reviewer can run them or skip them on purpose. | S | 1 |  | Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02. · discovered from S805 | retired |
 | 543 | [S834](slices/S834.md) | ork api spec prints a dangling "Not in this slice" label after an empty Git heading for real slices | S | 1 |  | discovered from S805 | done |
 | 544 | [S835](slices/S835.md) | Give ork api spec its own intro | S | 1 |  | discovered from S805 | — |
