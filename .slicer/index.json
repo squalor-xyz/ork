@@ -43670,7 +43670,7 @@
       "id": "S828",
       "title": "In a Grok plan-mode review, allow the brief's slicer relay-roles recommend and go test -overlay -run lines as foreground commands so the reviewer can confirm matrix row order and a revert.",
       "short_title": "In a Grok plan-mode review, allow the brief's slicer relay-roles recommend and go test -overlay -run lines as foreground commands so the reviewer can confirm matrix row order and a revert.",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -43730,7 +43730,7 @@
         "key": "tool-feedback-ork-bb80d853",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "adj 856: retire (cloud Grok ends 2026-12-09; adj 486 refused plan-mode allow rules)",
         "importance": 1,
         "urgency": 1,
         "effort": 1,
