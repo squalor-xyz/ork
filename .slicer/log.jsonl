@@ -10039,3 +10039,9 @@
 {"when": "2026-12-02T22:14:45Z", "item": "S847", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S847):", "by": "Jon Robbins"}
 {"when": "2026-12-02T22:14:46Z", "item": "S847", "action": "note", "from": "", "to": "", "note": "ork spec draft --apply --check now puts one blank line betwe", "by": "Jon Robbins"}
 {"when": "2026-12-02T22:14:46Z", "item": "S847", "action": "status", "from": "started", "to": "done", "note": "ork spec draft --apply --check now puts one blank line between each id's block and indents a question two spaces under ID QUESTION: (adj 866); one-id output is unchanged; the spec-draft-apply render fixture gains a held step and a question step (seven steps).", "by": "Jon Robbins"}
+{"when": "2026-12-02T22:02:08Z", "item": "S884", "action": "add", "from": "", "to": "open", "note": "give roles a way to count a full go test run before ork api tests ships in the installed build, for example a note in the brief when the slice adds the counting helper itself"}
+{"when": "2026-12-02T22:02:08Z", "item": "S884", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T22:04:39Z", "item": "S885", "action": "add", "from": "", "to": "open", "note": "give the brief's Files resolution the current range of the cited symbol even when the spec's range no longer starts inside it (it said no symbol for ranges that had drifted by 4-54 lines)"}
+{"when": "2026-12-02T22:04:39Z", "item": "S885", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T22:11:13Z", "item": "S886", "action": "add", "from": "", "to": "open", "note": "in base overlays, print only the first lines of each failing test's output, since a usage-dump failure repeats the full api usage per subtest"}
+{"when": "2026-12-02T22:11:14Z", "item": "S886", "action": "promote", "from": "", "to": "", "note": ""}
