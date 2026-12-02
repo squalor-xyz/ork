@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: an entry filed with `ork feedback --by NAME` reads `NAME filed this with ork feedback` in its slice Why, its adj question says `Filed by: NAME` and `Filed with ork feedback by NAME`, a slice filed on that question's file decision says the same, and every role's entry in a run keeps today's wording.\n\n- `go -C DIR test -run TestToolFeedbackWhyFiledByAPerson ./internal/engine`\n- `go -C DIR test -run TestToolFeedbackAskSpecFiledByAPerson ./internal/engine`\n- `go -C DIR test -run TestDecidedToolFeedbackWhyNamesItsSource ./internal/...`\n- `go -C DIR test -run TestFeedbackFileFilesFrictionInTheOwnProject ./internal/daemon`\n- `go -C DIR test -run TestToolFeedbackSourceWithoutARunOrSpecCheckNamesNoRun ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
+      "body": "- Acceptance: an entry filed with ork feedback --by NAME reads NAME filed this with ork feedback in its slice Why, its adj question says Filed by: NAME and Filed with ork feedback by NAME, a slice filed on that question's file decision says the same, and every role's entry in a run keeps today's wording.\n\n- `go -C DIR test -run TestToolFeedbackWhyFiledByAPerson ./internal/engine`\n- `go -C DIR test -run TestToolFeedbackAskSpecFiledByAPerson ./internal/engine`\n- `go -C DIR test -run TestDecidedToolFeedbackWhyNamesItsSource ./internal/...`\n- `go -C DIR test -run TestFeedbackFileFilesFrictionInTheOwnProject ./internal/daemon`\n- `go -C DIR test -run TestToolFeedbackSourceWithoutARunOrSpecCheckNamesNoRun ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
     },
     {
       "heading": "Git",
