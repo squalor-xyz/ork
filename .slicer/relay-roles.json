@@ -566,8 +566,8 @@
       "agent": "claude-local",
       "vendor": "Local",
       "model": "qwen3.8-27b",
-      "reasoning": "medium",
-      "note": "Fallback only, after cloud rows; explicit local use until S304 measures role suitability (owner 2026-11-09)."
+      "reasoning": "low",
+      "note": "Fallback only, after cloud rows; explicit local use until S304 measures role suitability (owner 2026-11-09). low reasoning bounds thinking (adj 854)"
     },
     {
       "id": "r35",

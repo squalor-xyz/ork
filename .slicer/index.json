@@ -44396,7 +44396,7 @@
       "id": "S855",
       "title": "Cap thinking tokens for claude-local (follow-up to S841): claude-local --help documents no thinking-token variable (only --effort and --autocompact, adj 845), so find a supported way to bound thinking, such as --effort, and set it for local implementer runs",
       "short_title": "Cap thinking tokens for claude-local (follow-up to S841): claude-local --help documents no thinking-token variable (only --effort and --autocompact, adj 845), so find a supported way to bound thinking, such as --effort, and set it for local implementer runs",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -44427,6 +44427,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "166b9804-426e-46ab-b22c-228e6d36db82",
+          "kind": "",
+          "text": "**2026-12-02** — r33 (claude-local implementer) reasoning is low; pin tests pass for --effort from the row; docs/design.md bounds thinking by that effort with no thinking-token cap; the citation check is green after the agents path line range sits outside the backtick span.",
+          "created_at": "2026-12-02T13:04:44Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -44448,7 +44462,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

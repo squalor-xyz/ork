@@ -3237,7 +3237,7 @@ needs a documented signal or a real sample (`vendor.ratelimit-detection`,
 The `claude -p --output-format json`, `codex exec --json` and
 `grok --output-format json -p` invocations, and the read-only flags
 (`--permission-mode plan`, `codex -s read-only`), come from
-`agents@d7f869f:setup/lib/workflow-vendor.sh:22-41`.
+`agents@d7f869f:setup/lib/workflow-vendor.sh`, lines 22-41.
 
 The S01 spike measured these cells on 2026-10-18 with real headless runs in a
 throwaway repo. Each cell cites a fixture under `testdata/vendors/<vendor>/`
@@ -3810,6 +3810,16 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   A cloud Claude role gets `--disallowedTools` (six tools, five for a UI pass) and
   `--disable-slash-commands` (omitted for a UI pass), and no Bash cap
   (S382, adj 408, `roles.cloud-fixed-context`).
+
+  *Proposed (S855):* `claude-local --help` documents no thinking-token
+  variable, only `--effort` and `--autocompact` (adj 845), so ork sets no
+  thinking-token cap. Thinking for a claude-local implementer is bounded by
+  the matrix row's reasoning, which ork passes as `--effort`. The owner
+  lowers it with `slicer relay-roles set` (adj 854,
+  `roles.local-thinking-cap-effort`). ork has no effort constant of its own
+  for claude-local. Whether `--effort low` shortens thinking on the local
+  model is *unverified*.
+
   Then `--allowedTools a,b --permission-prompts none` for a write role or a
   read-only Claude role (using its fixed read-only list). A local role
   also gets `--permission-mode manual --settings JSON`, containing the ork
