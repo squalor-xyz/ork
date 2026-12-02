@@ -1623,6 +1623,44 @@ func TestUIPassBriefNamesCLIFixturesBesideTheIdenticalSizesSection(t *testing.T)
 	}
 }
 
+func TestIdenticalSizesSectionKeepsRenderCommandNames(t *testing.T) {
+	h := noRendersHarness(t, "- `internal/cli/status_summary.go`", "internal/cli/status_summary.go")
+	base := h.runner.script
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleImplementer {
+			dir := filepath.Join(h.W, "internal", "cli")
+			if err := os.MkdirAll(dir, 0755); err != nil {
+				return Result{}, err
+			}
+			if err := os.WriteFile(filepath.Join(dir, "render_test.go"), []byte("func TestRenderCLIViews("), 0644); err != nil {
+				return Result{}, err
+			}
+		}
+		if base != nil {
+			return base(req, n)
+		}
+		return Result{}, nil
+	}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	ui, _ := cliFixtureBriefs(t, h)
+	_, section, found := strings.Cut(ui, "\n## Renders are identical at every size\n")
+	if !found {
+		t.Fatal("UI brief lacks identical-sizes section")
+	}
+	section, _, _ = strings.Cut(section, "\n## ")
+	for _, want := range []string{
+		"The CLI render command writes one `NAME.txt` per fixture; keep those names and write no size variants of them.",
+		"Write `VIEW-80x24.txt` only for a changed view that no fixture prints, and no `VIEW-120x40.txt` or `VIEW-ascii.txt`.",
+	} {
+		if !strings.Contains(section, want) {
+			t.Errorf("identical-sizes section lacks %q", want)
+		}
+	}
+	if strings.Contains(section, "Write one file per view, `VIEW-80x24.txt`") {
+		t.Error("identical-sizes section keeps unconditional per-view naming")
+	}
+}
+
 func TestUIPassBriefCarriesRegistrySkillsForItsVendor(t *testing.T) {
 	for _, vendor := range []string{"claude", "codex"} {
 		t.Run(vendor, func(t *testing.T) {
