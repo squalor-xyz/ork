@@ -2375,8 +2375,7 @@ The reviewer is not told to run the suite.
   seeded from slicer's v11 contract and now written against v13, with anything
   else written fresh (`roles.prompt-seed`). They carry no Claude Code-only mechanics (Agent
   tool, SendMessage, nesting), because roles here never spawn agents.
-  `ork roles print [ROLE]` prints them so the agents repo can generate its
-  own role files.
+  `ork roles print [ROLE]` prints them.
 - **Brief.** It contains:
   - the role prompt;
   - the slice from `slicer show ID --json --lean`;
@@ -3238,7 +3237,7 @@ needs a documented signal or a real sample (`vendor.ratelimit-detection`,
 The `claude -p --output-format json`, `codex exec --json` and
 `grok --output-format json -p` invocations, and the read-only flags
 (`--permission-mode plan`, `codex -s read-only`), come from
-`agents/setup/lib/workflow-vendor.sh:22-41`.
+`agents@d7f869f:setup/lib/workflow-vendor.sh:22-41`.
 
 The S01 spike measured these cells on 2026-10-18 with real headless runs in a
 throwaway repo. Each cell cites a fixture under `testdata/vendors/<vendor>/`

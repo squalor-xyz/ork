@@ -365,7 +365,7 @@ Notes on the fields:
   keeps the real values, and a run reads them from it.
 - `vendor_env` is shown as an example. The DataBall entry reflects the
   agents repo's note that Codex needs network access for `dotnet test`
-  (`agents/setup/lib/workflow-vendor.sh`).
+  (`agents@d7f869f:setup/lib/workflow-vendor.sh`).
 
 ## waves.json
 
