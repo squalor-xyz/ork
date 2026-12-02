@@ -9683,3 +9683,21 @@
 {"when": "2026-12-02T13:00:07Z", "item": "S767", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-02T13:00:07Z", "item": "S767", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-02T13:00:07Z", "item": "S767", "action": "set", "from": "", "to": "", "note": "effort,importance,size,urgency"}
+{"when": "2026-12-02T13:00:26Z", "item": "S838", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T13:00:26Z", "item": "S838", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:00:27Z", "item": "S838", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:00:27Z", "item": "S838", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:00:27Z", "item": "S838", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:00:28Z", "item": "S838", "action": "set", "from": "", "to": "", "note": "effort 1→2"}
+{"when": "2026-12-02T13:00:39Z", "item": "S788", "action": "retire", "from": "open", "to": "retired", "note": "Covered by landed work: runChecks reruns a red project check once (S239), then runs the tests that failed twice alone and counts a pass alone green with checks[].flaky, flaky_tests and attempts on the record (S701, S746; adj 735 green-flagged, adj 785), on the landing re-check too (internal/engine/land.go:347, states.go:589-610); a red landing re-check's fix brief names the changed files and says to rerun an outside test alone before editing (S778, land.go:377-406). The S782 race itself was fixed in S782. Folded S789 is covered the same way. Retired while speccing the v1.2 queue, 2026-12-02."}
+{"when": "2026-12-02T13:00:46Z", "item": "S843", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:00:46Z", "item": "S843", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:00:46Z", "item": "S843", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:00:47Z", "item": "S843", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:00:47Z", "item": "S843", "action": "set", "from": "", "to": "", "note": "effort,importance,size,urgency"}
+{"when": "2026-12-02T13:00:55Z", "item": "S797", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T13:00:55Z", "item": "S797", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:00:56Z", "item": "S797", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:00:56Z", "item": "S797", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:00:56Z", "item": "S797", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:00:57Z", "item": "S797", "action": "set", "from": "", "to": "", "note": "urgency 1→3"}

@@ -42151,7 +42151,7 @@
       "id": "S788",
       "title": "When a landing check fails in a package the slice does not touch, tell the implementer to rerun the failing test before editing, or retry the check once automatically",
       "short_title": "When a landing check fails in a package the slice does not touch, tell the implementer to rerun the failing test before editing, or retry the check once automatically",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -42183,7 +42183,7 @@
         "key": "tool-feedback-ork-baadfbe1",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "Covered by landed work: runChecks reruns a red project check once (S239), then runs the tests that failed twice alone and counts a pass alone green with checks[].flaky, flaky_tests and attempts on the record (S701, S746; adj 735 green-flagged, adj 785), on the landing re-check too (internal/engine/land.go:347, states.go:589-610); a red landing re-check's fix brief names the changed files and says to rerun an outside test alone before editing (S778, land.go:377-406). The S782 race itself was fixed in S782. Folded S789 is covered the same way. Retired while speccing the v1.2 queue, 2026-12-02.",
         "importance": 2,
         "urgency": 2,
         "effort": 2,
@@ -42482,7 +42482,7 @@
         "group": "",
         "reason": "",
         "importance": 1,
-        "urgency": 1,
+        "urgency": 3,
         "effort": 1,
         "attempts": 0
       }
@@ -44026,7 +44026,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": 1,
+        "effort": 2,
         "attempts": 0
       }
     },
