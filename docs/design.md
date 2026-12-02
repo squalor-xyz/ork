@@ -2978,6 +2978,9 @@ The reviewer is not told to run the suite.
   prints at most 150 lines. Every role brief names both commands. An allowed
   call is one read-log line, `outline PATH`, `sym NAME` or `sym NAME in PATH`.
 
+  S826 (adj 862): the Helpers paragraph says the api commands read the current
+  directory and take no `--root`, and that `--match` is for outline only.
+
   *Proposed (S804):* `ork api files ID` resolves the slice's Files anchors
   against the working directory: each path, its line count, and the symbol
   each cited range sits in now. It prints at most 150 lines and needs no

@@ -43717,10 +43717,25 @@
       "id": "S826",
       "title": "ork api sym should accept --root or the brief should say the flag is outline-only",
       "short_title": "ork api sym should accept --root or the brief should say the flag is outline-only",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "688c0e29-0dd7-4abd-aeca-3a8a715397d3",
+          "kind": "",
+          "text": "**2026-12-02** — Every role receives the required Helpers sentence; focused tests and the full engine suite pass, and no API flag was added.",
+          "created_at": "2026-12-02T18:37:28Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -43738,7 +43753,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

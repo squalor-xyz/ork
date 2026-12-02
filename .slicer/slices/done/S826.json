@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/brief.go:237-246`\n- `internal/engine/brief_test.go:623-660`\n- `internal/engine/brief_test.go:3310-3346`\n- `docs/design.md:2970-2972`\n- `landed-changed/S826.md` (new)"
+      "body": "- `internal/engine/brief.go:146-368` (BuildBrief)\n- `internal/engine/brief_test.go:623-660`\n- `internal/engine/brief_test.go:3310-3346`\n- `docs/design.md:2230-3228` (Roles)\n- `landed-changed/S826.md` (new)"
     },
     {
       "heading": "Failing tests",
