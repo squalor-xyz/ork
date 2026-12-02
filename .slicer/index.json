@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 877,
+  "next_id": 879,
   "preamble": "",
   "passes": [
     {
@@ -42043,7 +42043,7 @@
       "id": "S783",
       "title": "when a slice must confirm a binary's flags, put the binary's help text (for example git grep -h) in the brief, so the implementer and reviewer can confirm them",
       "short_title": "when a slice must confirm a binary's flags, put the binary's help text (for example git grep -h) in the brief, so the implementer and reviewer can confirm them",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -42053,6 +42053,34 @@
           "text": "**2026-12-02** — 2026-12-02: S787 retired as covered (reviewer could not run git grep -h; this slice puts that help in the brief).",
           "created_at": "2026-12-02T12:57:08Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "7084e1df-1182-4f72-9fb9-6ea242356be3",
+          "kind": "",
+          "text": "**2026-12-02** — Human checks at approval (S783):\n- later: On the next implementer or reviewer round whose branch adds a Bash glob grant for a command with no flag table, open that role's brief under the run's role files. The Bash glob grants section shows a Help from line naming the command and the command's short help under it, and the run did not pause for that section. The gate brief has no Bash glob grants section.",
+          "created_at": "2026-12-02T19:31:38Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "310ab85e-794a-430e-b62b-9fbf962720e7",
+          "kind": "",
+          "text": "**2026-12-02** — S783 now points its Files entry at the Bash glob grants paragraph in docs/design.md:3551-3569.",
+          "created_at": "2026-12-02T19:31:38Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -42079,7 +42107,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -43620,10 +43648,39 @@
       "id": "S822",
       "title": "Separate the wake blocks from the wait block in `ork wait --wake` text.",
       "short_title": "Separate the wake blocks from the wait block in `ork wait --wake` text.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "9923131c-e69f-4cdf-ba99-6248ddd92520",
+          "kind": "",
+          "text": "**2026-12-02** — Human checks at approval (S822):\n- later: Open .scratch/S822/wait-wake.txt in the worktree. A blank line sits after the first tick and before the second, and the second tick lists r1 S1 paused.",
+          "created_at": "2026-12-02T19:01:12Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "ef67fe70-99b3-47cb-a86c-66b0fa8f5d1f",
+          "kind": "",
+          "text": "**2026-12-02** — Rechecked S822 against the supplied UI report, which requests no fixes; implementation remains unchanged, static checks pass, and socket-based verification remains sandbox-limited.",
+          "created_at": "2026-12-02T19:01:13Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -43641,7 +43698,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -43747,10 +43804,25 @@
       "id": "S826",
       "title": "ork api sym should accept --root or the brief should say the flag is outline-only",
       "short_title": "ork api sym should accept --root or the brief should say the flag is outline-only",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "688c0e29-0dd7-4abd-aeca-3a8a715397d3",
+          "kind": "",
+          "text": "**2026-12-02** — Every role receives the required Helpers sentence; focused tests and the full engine suite pass, and no API flag was added.",
+          "created_at": "2026-12-02T18:37:28Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -43768,7 +43840,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -45583,6 +45655,62 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-46fb01e3",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S877",
+      "title": "flag a Files line anchor in a slice whose cited range does not overlap the diff hunks for that file",
+      "short_title": "flag a Files line anchor in a slice whose cited range does not overlap the diff hunks for that file",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S783",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-1e9ce682",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S878",
+      "title": "Do not list a cited token as an adj key when it is a filename or a Go field. A dotted key or an adj id is enough.",
+      "short_title": "Do not list a cited token as an adj key when it is a filename or a Go field. A dotted key or an adj id is enough.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S814",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-099a221a",
         "pass": "v1.2",
         "group": "",
         "reason": "",

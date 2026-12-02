@@ -1047,18 +1047,16 @@ func TestAProblemWithNoItemOrAStaleRenderStaysRed(t *testing.T) {
 			if rec.Checks[0].OK || len(rec.Checks[0].Deferred) != 0 {
 				t.Errorf("checks[0]: %+v", rec.Checks[0])
 			}
-			// The reviewer round shares one base read between its Base overlays
-			// section (S554) and its Untested call sites section (S564); the
-			// gate round makes one for its Stale doc references section (S569).
+			// Implementer, reviewer and gate rounds each share one branch read.
 			// The report's own deferral reads nothing.
 			rounds := 0
 			for _, req := range h.runner.requests() {
-				if req.Role == RoleReviewer || req.Role == RoleGate {
+				if req.Role == RoleImplementer || req.Role == RoleReviewer || req.Role == RoleGate {
 					rounds++
 				}
 			}
 			if reads := h.calls("git", "-C", h.P, "symbolic-ref"); len(reads) != rounds {
-				t.Errorf("git is read only when the report could defer or a reviewer or gate starts: %d reads for %d reviewer and gate rounds, want one each: %v", len(reads), rounds, reads)
+				t.Errorf("git is read once per implementer, reviewer or gate round: %d reads for %d rounds, want one each: %v", len(reads), rounds, reads)
 			}
 		})
 	}
