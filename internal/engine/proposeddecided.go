@@ -45,8 +45,8 @@ func proposedCitedLines(lines []decisionLine) []proposedCite {
 			continue
 		}
 		cite := proposedCite{path: line.path, text: line.text}
-		for _, m := range decisionNumber.FindAllStringSubmatch(line.text, -1) {
-			id, err := strconv.Atoi(m[1])
+		for _, num := range decisionIDs(line.text) {
+			id, err := strconv.Atoi(num)
 			if err == nil && id > 0 && !slices.Contains(cite.ids, id) {
 				cite.ids = append(cite.ids, id)
 			}

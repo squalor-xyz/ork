@@ -59,15 +59,15 @@ func (e *Engine) decisionPathsSection(ctx context.Context, rec runrec.Record, ra
 		}
 		if e.proj.Adj {
 			seen := map[int]bool{}
-			for _, match := range decisionNumber.FindAllStringSubmatch(citationText.String(), -1) {
-				id, _ := strconv.Atoi(match[1])
+			for _, num := range decisionIDs(citationText.String()) {
+				id, _ := strconv.Atoi(num)
 				if id <= 0 || seen[id] {
 					continue
 				}
 				seen[id] = true
 				r, err := e.d.Adj.Show(ctx, e.AdjRoot(), id)
 				if err != nil {
-					unavailable = append(unavailable, "adj "+match[1]+" could not be read")
+					unavailable = append(unavailable, "adj "+num+" could not be read")
 				} else if r.Status == "decided" {
 					texts = append(texts, r.Decision, r.Rationale)
 				}
@@ -75,7 +75,7 @@ func (e *Engine) decisionPathsSection(ctx context.Context, rec runrec.Record, ra
 			seenKeys := map[string]bool{}
 			for _, match := range decisionPathKey.FindAllStringSubmatch(citationText.String(), -1) {
 				key := match[1]
-				if seenKeys[key] {
+				if seenKeys[key] || !adjKeyCandidate(key) {
 					continue
 				}
 				seenKeys[key] = true

@@ -318,6 +318,30 @@ func TestCitedDecisionsBriefNoAdj(t *testing.T) {
 	}
 }
 
+func TestCitedDecisionsBriefSkipsDatesAndCodeNames(t *testing.T) {
+	h, _ := citedHarness(t, "decision 2026-11-17 and adj 12; call `e.stop` in `a.go`.", true, citedRoutes)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, body := range citedBodies(t, h, RoleImplementer)[RoleImplementer] {
+		if !strings.Contains(body, "- adj 12 ") {
+			t.Errorf("implementer brief lacks adj 12:\n%s", body)
+		}
+		if strings.Contains(body, "could not be read") {
+			t.Errorf("implementer brief has an unreadable line:\n%s", body)
+		}
+	}
+	for _, args := range citedAdjReads(h) {
+		if len(args) < 2 {
+			continue
+		}
+		switch {
+		case args[0] == "show" && args[1] == "2026":
+			t.Errorf("adj read a date as a record: %v", args)
+		case args[0] == "check" && (args[1] == "e.stop" || args[1] == "a.go"):
+			t.Errorf("adj checked a code name as a key: %v", args)
+		}
+	}
+}
+
 func TestCitedDecisionsBriefNoCitations(t *testing.T) {
 	h, _ := citedHarness(t, "Because.", true, citedRoutes)
 	requireState(t, h.start(), runrec.StateAwaitingApproval)

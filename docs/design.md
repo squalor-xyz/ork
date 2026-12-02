@@ -2541,6 +2541,13 @@ The reviewer is not told to run the suite.
     decision or the rationale. The worktree section above still includes both
     for a decided record. Carve does not get the new section.
 
+    (S838, adj 861, `spec.cited-key-shape`): a number after `adj` or
+    `decision` that is followed by a hyphen and a digit is a date, not a
+    record; a dotted name whose first part is one letter or whose last part is
+    a file extension (go, md, txt, sh, py, html, yml, yaml, toml, mod, sum,
+    jsonl) is not a key; a daemon wire method name that adj does not find is
+    not listed as not found.
+
     (S850, adj 871, `spec.vendor-command-step`): the spec check and spec
     draft briefs list each Implement line that names a backticked vendor CLI
     command under `## Vendor CLI steps`; the role marks the slice not ready
