@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: tests cover the three untested pipeline branches of `runSliceChecks`: the shared deadline passing between stages and a stage timing out each record a red row with a timeout in its log and run no later stage, and a later stage that cannot start pauses the run with a `slice checks: ` error; each test goes red when its branch is removed; slice-check behavior is otherwise unchanged.\n\n- `go -C DIR test -run TestSliceChecksPipelineDeadlinePassesBetweenStages ./internal/engine`\n- `go -C DIR test -run TestSliceChecksPipelineStageTimesOut ./internal/engine`\n- `go -C DIR test -run TestSliceChecksPipelineLaterStageCannotStartPauses ./internal/engine`\n- `go -C DIR test -run TestSliceChecks ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
+      "body": "\n- Acceptance: tests cover the three untested pipeline branches of runSliceChecks: the shared deadline passing between stages and a stage timing out each record a red row with a timeout in its log and run no later stage, and a later stage that cannot start pauses the run with a slice checks:  error; each test goes red when its branch is removed; slice-check behavior is otherwise unchanged.\n\n- `go -C DIR test -run TestSliceChecksPipelineDeadlinePassesBetweenStages ./internal/engine`\n- `go -C DIR test -run TestSliceChecksPipelineStageTimesOut ./internal/engine`\n- `go -C DIR test -run TestSliceChecksPipelineLaterStageCannotStartPauses ./internal/engine`\n- `go -C DIR test -run TestSliceChecks ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
     },
     {
       "heading": "Git",

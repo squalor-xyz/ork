@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 870,
+  "next_id": 872,
   "preamble": "",
   "passes": [
     {
@@ -42653,10 +42653,25 @@
       "id": "S800",
       "title": "Update the human check that still names the old `drafts (file or drop)` heading.",
       "short_title": "Update the human check that still names the old `drafts (file or drop)` heading.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "3fcadb0f-bdb1-4e2f-91cf-6e2c68747f9b",
+          "kind": "",
+          "text": "**2026-12-02** — Updated the unchecked S768 human check to describe the drafts heading, tool feedback, key, state and conditional where lines, and added the requested changelog entry.",
+          "created_at": "2026-12-02T16:07:47Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -42674,7 +42689,7 @@
         "importance": 1,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -45283,6 +45298,62 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-68690872",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S870",
+      "title": "Do not list Go file names or field selectors from a spec as cited adj keys.",
+      "short_title": "Do not list Go file names or field selectors from a spec as cited adj keys.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S693",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-15224bbc",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S871",
+      "title": "do not treat a dotted filename in a spec as an adj key",
+      "short_title": "do not treat a dotted filename in a spec as an adj key",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S669",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-8955d7ad",
         "pass": "v1.2",
         "group": "",
         "reason": "",

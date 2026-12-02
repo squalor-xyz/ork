@@ -9892,6 +9892,9 @@
 {"when": "2026-12-02T15:17:17Z", "item": "S846", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-02T15:17:27Z", "item": "S846", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-02T15:17:34Z", "item": "S846", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T15:52:26Z", "item": "S800", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-02T16:07:47Z", "item": "S800", "action": "note", "from": "", "to": "", "note": "Updated the unchecked S768 human check to describe the draft", "by": "Jon Robbins"}
+{"when": "2026-12-02T16:07:47Z", "item": "S800", "action": "status", "from": "started", "to": "done", "note": "Updated the unchecked S768 human check to describe the drafts heading, tool feedback, key, state and conditional where lines, and added the requested changelog entry.", "by": "Jon Robbins"}
 {"when": "2026-12-02T15:38:21Z", "item": "S799", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-02T15:43:15Z", "item": "S799", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-02T15:43:15Z", "item": "S799", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
@@ -9909,3 +9912,9 @@
 {"when": "2026-12-02T16:12:53Z", "item": "S846", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-02T16:34:48Z", "item": "S846", "action": "note", "from": "", "to": "", "note": "Added six parser-versus-normalizer fixtures that pass on cur", "by": "Jon Robbins"}
 {"when": "2026-12-02T16:34:48Z", "item": "S846", "action": "status", "from": "started", "to": "done", "note": "Added six parser-versus-normalizer fixtures that pass on current code and detect reverted mutations, including both blank-line regressions.", "by": "Jon Robbins"}
+{"when": "2026-12-02T16:15:32Z", "item": "S669", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T16:15:33Z", "item": "S693", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T16:18:17Z", "item": "S870", "action": "add", "from": "", "to": "open", "note": "Do not list Go file names or field selectors from a spec as cited adj keys."}
+{"when": "2026-12-02T16:18:18Z", "item": "S870", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T16:21:51Z", "item": "S871", "action": "add", "from": "", "to": "open", "note": "do not treat a dotted filename in a spec as an adj key"}
+{"when": "2026-12-02T16:21:52Z", "item": "S871", "action": "promote", "from": "", "to": "", "note": ""}

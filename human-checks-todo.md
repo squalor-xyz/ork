@@ -495,7 +495,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 
 ## S768 (run ork-20261130-172411-26c9d8c9, 2026-11-30)
 
-- [ ] Open .scratch/S768/stats-friction.txt in the worktree. The first step shows the headline and the three tables aligned, then drafts (file or drop) with a tool feedback: 1. ork | ... line and a key: line. The second step shows only no friction recorded.
+- [ ] Open .scratch/S768/stats-friction.txt in the worktree. The first step shows the headline and the three tables aligned, then a drafts heading with a tool feedback: 1. ork | ... line, a key: line, a state: line and, when the draft has a place, a where: line. The second step shows only no friction recorded.
 
 ## S382 (run ork-20261201-132449-acee467b, 2026-12-01)
 
