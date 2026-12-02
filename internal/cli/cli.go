@@ -396,6 +396,11 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               the functions and tests each diff hunk
                               overlaps, by name and line range, at
                               most 150 lines, and needs no daemon
+  ork api tests [-run RE] [-count N] [PKG...] [--json]
+                              run go test -json and print the Tests:
+                              N passed, M failed line, the skipped
+                              count and the failed names; at most
+                              150 lines; needs no daemon
 
 RUN is the ork- id that starts a run's row in ork status. The run- id of a
 relay row is slicer's, and the commands refuse it.
@@ -403,10 +408,11 @@ Every command takes --json. Exit codes: 0 ok, 1 failure, 2 usage; ork wait
 also returns 3, 4, 5 and 6 (see above).
 `
 
-// Tools names the CLIs that doctor checks, and the git that it reads a
-// checkout with. An empty field means the tool's own name, found on PATH.
+// Tools names the CLIs that doctor checks, the git that it reads a checkout
+// with, and the go that `ork api tests` runs (S851). An empty field means the
+// tool's own name, found on PATH.
 type Tools struct {
-	Slicer, Adj, Git, Claude, Codex, Grok string
+	Slicer, Adj, Git, Claude, Codex, Grok, Go string
 }
 
 // App is the command line with its dependencies.

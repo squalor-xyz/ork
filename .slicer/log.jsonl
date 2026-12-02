@@ -10028,3 +10028,9 @@
 {"when": "2026-12-02T21:28:41Z", "item": "S832", "action": "status", "from": "started", "to": "done", "note": "A new api CLI render fixture runs ork api outline, sym, files and spec on one sample file and slice. The outline, sym and files steps match their goldens, and the spec step shows the S834 text: no empty Git heading and no dangling Not in this slice label. The engine table maps internal/cli/api.go to api, and the UI brief, guide and design doc name the fixture.", "by": "Jon Robbins"}
 {"when": "2026-12-02T21:35:29Z", "item": "S843", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-02T21:35:29Z", "item": "S851", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T21:50:06Z", "item": "S851", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-02T21:50:46Z", "item": "S851", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T21:53:34Z", "item": "S851", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T21:59:03Z", "item": "S851", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T22:22:37Z", "item": "S851", "action": "note", "from": "", "to": "", "note": "New ork api tests runs go test -json in the current director", "by": "Jon Robbins"}
+{"when": "2026-12-02T22:22:38Z", "item": "S851", "action": "status", "from": "started", "to": "done", "note": "New ork api tests runs go test -json in the current directory and prints Tests: N passed, M failed for top-level tests, the skipped count and the failed tests and packages, at most 150 lines, exiting 1 when go test fails; its usage entry now says skipped count, not skipped names; the implementer, lead, part and gate briefs name it, and the read log records it.", "by": "Jon Robbins"}

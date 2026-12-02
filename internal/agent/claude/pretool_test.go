@@ -226,6 +226,21 @@ func TestEvaluateAllowsOrkAPIInTheWorktree(t *testing.T) {
 	}
 }
 
+func TestOrkAPILogTests(t *testing.T) {
+	p := ApprovalPolicy{Worktree: t.TempDir()}
+	for command, want := range map[string]string{
+		"ork api tests -run TestX ./internal/a":         "tests ./internal/a",
+		"ork api tests":                                 "tests",
+		"ork api tests --json":                          "tests",
+		"ork api tests -count 1 ./internal/a ./cmd/ork": "tests ./internal/a ./cmd/ork",
+	} {
+		got := p.ReadLogEntry(ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":` + strconvQuote(command) + `}`)})
+		if got != want {
+			t.Errorf("%s log %q, want %q", command, got, want)
+		}
+	}
+}
+
 func TestLocalSystemPromptNamesTheHelpers(t *testing.T) {
 	p := roles.LocalSystemPrompt()
 	for _, name := range []string{"ork api outline", "ork api sym"} {

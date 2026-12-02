@@ -3049,6 +3049,23 @@ The reviewer is not told to run the suite.
   enclosing function, at most 150 lines. Every role brief names it. An allowed
   call is one read-log line, `refs NAME` or `refs NAME in PATH`.
 
+  *Proposed (S851):* adj 867 (`roles.test-count-helper`, decided) chose
+  `ork api tests [-run RE] [-count N] [PKG...]`. It runs
+  `go test -json`, then `-run RE` and `-count N` when given, then the packages
+  or `./...`, in the current directory, with a 30-minute timeout. It does not
+  dial the daemon. It does not print go test's output. It prints
+  `Tests: N passed, M failed`, then `Skipped: N` when any test was skipped,
+  one `Failed: PACKAGE TEST` line per failed test, and one
+  `Package failed: PACKAGE` line per package that failed with no failed test,
+  at most 150 lines (adj 815). It counts top-level tests only; a subtest is
+  not counted. `--json` prints the same counts and names. It exits 1 when
+  go test does, and when go test cannot start. It is the one `ork api`
+  subcommand that runs a command; the others are read-only.
+  `Bash(ork api *)` already allows it, so it needs no new permission. The
+  implementer, lead, part and gate briefs name it. The reviewer, architect,
+  UI, spec draft and spec check briefs do not. An allowed call is one
+  read-log line, `tests` or `tests PKG...`.
+
   *Proposed (S363):* the claude-local implementer gets a shorter Work variant
   of the shared role prompt. Its resolved tool rules come immediately after the
   role line. Before any reads, it writes the progress note with done, next and

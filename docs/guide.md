@@ -1465,6 +1465,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork api files ID [--json]
     ork api spec ID [--json]
     ork api changed [--json]
+    ork api tests [-run RE] [-count N] [PKG...] [--json]
 
 *Proposed (S811):* `ork api outline` prints the outline of one Go or Markdown
 file, and `ork api sym` prints one definition or the places a name is defined.
@@ -1490,6 +1491,14 @@ branch's changed files and the functions and tests each diff hunk overlaps,
 by name and line range. It prints at most 150 lines and needs no daemon. The
 reviewer, gate and architect briefs name it. The base is the main checkout's
 branch.
+
+*Proposed (S851):* `ork api tests [PKG...]` runs `go test -json` in the
+current directory (adj 867, decided) and prints `Tests: N passed, M failed`
+for the top-level tests, then the skipped count and the failed tests and
+packages by name, at most 150 lines. It exits 1 when go test fails. `-run RE`
+and `-count N` pass through to go test; with no PKG it tests `./...`. It needs
+no daemon. Unlike the other `ork api` commands it runs a command. The
+implementer, lead, part and gate briefs name it.
 
 *Proposed (S233):* `ork ai instructions` prints a short guide for an agent that
 drives ork from the command line, and `ork ai skill` prints a `SKILL.md` built

@@ -44894,10 +44894,25 @@
       "id": "S851",
       "title": "Allow a count-only reading of go test -json, because the suite log is too large to total by eye and the sandbox forbids pipes.",
       "short_title": "Allow a count-only reading of go test -json, because the suite log is too large to total by eye and the sandbox forbids pipes.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ecd1ef68-9ca3-4c1e-ad81-966a766ec991",
+          "kind": "",
+          "text": "**2026-12-02** — New ork api tests runs go test -json in the current directory and prints Tests: N passed, M failed for top-level tests, the skipped count and the failed tests and packages, at most 150 lines, exiting 1 when go test fails; its usage entry now says skipped count, not skipped names; the implementer, lead, part and gate briefs name it, and the read log records it.",
+          "created_at": "2026-12-02T22:22:37Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -44915,7 +44930,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

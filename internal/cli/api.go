@@ -5,6 +5,7 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"slices"
@@ -22,13 +23,15 @@ import (
 // apiSubcommands lists the subcommands `ork api` accepts. ork's reviewer and UI
 // briefs read this variable from the branch and its base to spot a new
 // subcommand, which the installed ork lacks until the slice lands (S852).
-var apiSubcommands = []string{"outline", "sym", "refs", "spec", "files", "changed"}
+var apiSubcommands = []string{"outline", "sym", "refs", "spec", "files", "changed", "tests"}
 
 // api is `ork api outline`, `ork api sym` (S811), `ork api refs` (S813,
 // *proposed*), `ork api spec` (S805, adj 822), `ork api files` (S804,
-// *proposed*) and `ork api changed` (S812, *proposed*). All six are read-only
-// and none dials the daemon. Outline, sym, refs, files and changed print at
-// most 150 lines. Spec prints the whole slice.
+// *proposed*), `ork api changed` (S812, *proposed*) and `ork api tests` (S851,
+// adj 867). None dials the daemon. All but tests are read-only; tests runs
+// `go test` and is the one subcommand that is not read-only. Outline, sym,
+// refs, files, changed and tests print at most 150 lines. Spec prints the
+// whole slice.
 func (a *App) api(ctx context.Context, o *output, args []string) int {
 	if len(args) == 0 || strings.HasPrefix(args[0], "-") {
 		return apiUsage(o, "api needs a subcommand")
@@ -39,12 +42,20 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	}
 	flags := flag.NewFlagSet("api "+sub, flag.ContinueOnError)
 	flags.BoolVar(&o.json, "json", o.json, "print JSON")
-	var match string
+	var match, testRun string
+	var testCount int
 	if sub == "outline" {
 		flags.StringVar(&match, "match", "", "keep items whose name contains TEXT")
 	}
+	if sub == "tests" {
+		flags.StringVar(&testRun, "run", "", "run only the tests that match RE")
+		flags.IntVar(&testCount, "count", 0, "run each test N times; 0 leaves -count out")
+	}
 	pos, err := parse(flags, rest)
 	if err != nil {
+		if sub == "tests" && !errors.Is(err, flag.ErrHelp) {
+			return apiUsage(o, "api tests: "+err.Error())
+		}
 		return o.usage("api "+sub+": %v", err)
 	}
 	if sub == "outline" && len(pos) != 1 {
@@ -77,6 +88,9 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	}
 	if sub == "changed" {
 		return a.apiChanged(ctx, o, root)
+	}
+	if sub == "tests" {
+		return a.apiTests(ctx, o, root, testRun, testCount, pos)
 	}
 	var doc any
 	var text string

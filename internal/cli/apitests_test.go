@@ -1,0 +1,245 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package cli
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+)
+
+// testJSONStream is a go test -json stream of two packages. TestB/sub is a
+// subtest, so it is not counted, and the line that is not JSON is ignored.
+const testJSONStream = `{"Action":"start","Package":"pkg1"}
+{"Action":"run","Package":"pkg1","Test":"TestA"}
+{"Action":"output","Package":"pkg1","Test":"TestA","Output":"=== RUN   TestA\n"}
+{"Action":"pass","Package":"pkg1","Test":"TestA","Elapsed":0}
+{"Action":"run","Package":"pkg1","Test":"TestB"}
+{"Action":"run","Package":"pkg1","Test":"TestB/sub"}
+{"Action":"fail","Package":"pkg1","Test":"TestB/sub","Elapsed":0}
+{"Action":"fail","Package":"pkg1","Test":"TestB","Elapsed":0}
+{"Action":"skip","Package":"pkg1","Test":"TestC","Elapsed":0}
+not json {"Action":"pass","Package":"pkg1","Test":"TestZ"}
+{"Action":"pass","Package":"pkg1","Test":"TestQ"
+{"Action":"fail","Package":"pkg1","Elapsed":0.1}
+{"Action":"run","Package":"pkg2","Test":"TestD"}
+{"Action":"pass","Package":"pkg2","Test":"TestD","Elapsed":0}
+{"Action":"pass","Package":"pkg2","Elapsed":0.1}
+`
+
+func TestCountTestEvents(t *testing.T) {
+	got := countTestEvents(strings.NewReader(testJSONStream))
+	want := testCounts{Passed: 2, Failed: 1, Skipped: 1, FailedTests: []failedTest{{Package: "pkg1", Test: "TestB"}}}
+	if got.Passed != want.Passed || got.Failed != want.Failed || got.Skipped != want.Skipped {
+		t.Fatalf("counts = %d passed, %d failed, %d skipped; want 2, 1, 1", got.Passed, got.Failed, got.Skipped)
+	}
+	if !reflect.DeepEqual(got.FailedTests, want.FailedTests) {
+		t.Fatalf("failed tests = %#v, want %#v", got.FailedTests, want.FailedTests)
+	}
+	if len(got.FailedPackages) != 0 {
+		t.Fatalf("failed packages = %#v, want none", got.FailedPackages)
+	}
+
+	t.Run("package fail with no failed test", func(t *testing.T) {
+		stream := testJSONStream + `{"Action":"start","Package":"pkg3"}
+{"Action":"output","Package":"pkg3","Output":"panic: boom\n"}
+{"Action":"fail","Package":"pkg3","Elapsed":0.1}
+{"Action":"fail","Package":"pkg4","Elapsed":0.1}
+`
+		got := countTestEvents(strings.NewReader(stream))
+		if !reflect.DeepEqual(got.FailedPackages, []string{"pkg3", "pkg4"}) {
+			t.Fatalf("failed packages = %#v, want [pkg3 pkg4]", got.FailedPackages)
+		}
+		if got.Failed != 1 || len(got.FailedTests) != 1 {
+			t.Fatalf("a package fail counted as a test: %+v", got)
+		}
+	})
+
+	t.Run("long output line", func(t *testing.T) {
+		out, _ := json.Marshal(strings.Repeat("x", 1<<20))
+		stream := `{"Action":"output","Package":"pkg1","Test":"TestA","Output":` + string(out) + `}
+{"Action":"pass","Package":"pkg1","Test":"TestA","Elapsed":0}
+`
+		if got := countTestEvents(strings.NewReader(stream)); got.Passed != 1 {
+			t.Fatalf("passed = %d after a 1 MiB output line, want 1", got.Passed)
+		}
+	})
+}
+
+func TestAPITestsText(t *testing.T) {
+	c := testCounts{Passed: 2, Failed: 1, Skipped: 1, FailedTests: []failedTest{{Package: "pkg1", Test: "TestB"}}, FailedPackages: []string{"pkg2"}}
+	want := "Tests: 2 passed, 1 failed\n" +
+		"Skipped: 1\n" +
+		"Failed: pkg1 TestB\n" +
+		"Package failed: pkg2 (no test failed; run go test on it for the output)\n"
+	if got := apiTestsText(c); got != want {
+		t.Fatalf("text =\n%s\nwant\n%s", got, want)
+	}
+
+	t.Run("no skipped line when none skipped", func(t *testing.T) {
+		got := apiTestsText(testCounts{Passed: 3})
+		if got != "Tests: 3 passed, 0 failed\n" {
+			t.Fatalf("text = %q", got)
+		}
+	})
+
+	t.Run("cut at 150 lines", func(t *testing.T) {
+		var c testCounts
+		for i := range 200 {
+			c.FailedTests = append(c.FailedTests, failedTest{Package: "pkg", Test: fmt.Sprintf("Test%03d", i)})
+		}
+		c.Failed = len(c.FailedTests)
+		got := apiTestsText(c)
+		lines := strings.Split(strings.TrimSuffix(got, "\n"), "\n")
+		if len(lines) != 150 {
+			t.Fatalf("text has %d lines, want 150", len(lines))
+		}
+		if lines[0] != "Tests: 0 passed, 200 failed" {
+			t.Fatalf("first line = %q", lines[0])
+		}
+		if lines[148] != "Failed: pkg Test147" {
+			t.Fatalf("line 149 = %q, want the 148th failed test", lines[148])
+		}
+		if lines[149] != "Output cut after 150 lines." {
+			t.Fatalf("last line = %q", lines[149])
+		}
+	})
+}
+
+// fakeGo writes a go script that logs its directory and arguments, prints
+// stdout and exits with exit. It returns the script and the log path.
+func fakeGo(t *testing.T, stdout string, exit int) (bin, log string) {
+	t.Helper()
+	dir := t.TempDir()
+	out := filepath.Join(dir, "stdout")
+	if err := os.WriteFile(out, []byte(stdout), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	log = filepath.Join(dir, "calls")
+	bin = filepath.Join(dir, "go")
+	script := fmt.Sprintf("#!/bin/sh\npwd -P > '%s'\nfor a in \"$@\"; do printf '%%s\\n' \"$a\" >> '%s'; done\ncat '%s'\nexit %d\n", log, log, out, exit)
+	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return bin, log
+}
+
+// fakeGoCall is the directory and arguments the fake go was run with.
+func fakeGoCall(t *testing.T, log string) (dir string, args []string) {
+	t.Helper()
+	data, err := os.ReadFile(log)
+	if err != nil {
+		t.Fatalf("the fake go did not run: %v", err)
+	}
+	lines := strings.Split(strings.TrimSuffix(string(data), "\n"), "\n")
+	return lines[0], lines[1:]
+}
+
+func TestAPITestsRunsGoTestJSON(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		args     []string
+		exit     int
+		wantArgs []string
+	}{
+		{"run and package, go test fails", []string{"-run", "TestX", "./internal/a"}, 1, []string{"test", "-json", "-run", "TestX", "./internal/a"}},
+		{"run and package, go test passes", []string{"-run", "TestX", "./internal/a"}, 0, []string{"test", "-json", "-run", "TestX", "./internal/a"}},
+		{"no package", nil, 0, []string{"test", "-json", "./..."}},
+		{"count", []string{"-count", "1", "./internal/a", "./internal/b"}, 0, []string{"test", "-json", "-count", "1", "./internal/a", "./internal/b"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			app := apiFixture(t)
+			dir, err := app.Getwd()
+			if err != nil {
+				t.Fatal(err)
+			}
+			bin, log := fakeGo(t, testJSONStream, tc.exit)
+			app.Tools.Go = bin
+			code, stdout, stderr := run(t, app, append([]string{"api", "tests"}, tc.args...)...)
+			if code != tc.exit {
+				t.Fatalf("exit %d, want %d; stdout %q stderr %q", code, tc.exit, stdout, stderr)
+			}
+			gotDir, gotArgs := fakeGoCall(t, log)
+			wantDir, err := filepath.EvalSymlinks(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if gotDir != wantDir {
+				t.Fatalf("go ran in %q, want %q", gotDir, wantDir)
+			}
+			if !reflect.DeepEqual(gotArgs, tc.wantArgs) {
+				t.Fatalf("go args = %q, want %q", gotArgs, tc.wantArgs)
+			}
+			if first, _, _ := strings.Cut(stdout, "\n"); first != "Tests: 2 passed, 1 failed" {
+				t.Fatalf("stdout =\n%s", stdout)
+			}
+		})
+	}
+
+	t.Run("json", func(t *testing.T) {
+		app := apiFixture(t)
+		bin, _ := fakeGo(t, testJSONStream, 1)
+		app.Tools.Go = bin
+		code, stdout, stderr := run(t, app, "api", "tests", "--json")
+		if code != ExitFailure {
+			t.Fatalf("exit %d, stderr %q", code, stderr)
+		}
+		var raw map[string]json.RawMessage
+		mustJSON(t, stdout, &raw)
+		want := map[string]string{
+			"passed":          `2`,
+			"failed":          `1`,
+			"skipped":         `1`,
+			"failed_tests":    `[{"package":"pkg1","test":"TestB"}]`,
+			"failed_packages": `[]`,
+		}
+		if len(raw) != len(want) {
+			t.Fatalf("keys = %v, want %v", raw, want)
+		}
+		for k, v := range want {
+			var compact bytes.Buffer
+			if err := json.Compact(&compact, raw[k]); err != nil {
+				t.Fatalf("%s: %v", k, err)
+			}
+			if compact.String() != v {
+				t.Fatalf("%s = %s, want %s", k, compact.String(), v)
+			}
+		}
+	})
+}
+
+func TestAPITestsUsage(t *testing.T) {
+	code, stdout, stderr := run(t, apiFixture(t), "api", "tests", "--bogus")
+	if code != ExitUsage {
+		t.Fatalf("exit %d, stdout %q stderr %q", code, stdout, stderr)
+	}
+	if !strings.Contains(stderr, "flag provided but not defined: -bogus") {
+		t.Fatalf("stderr lacks the flag error:\n%s", stderr)
+	}
+	if !strings.Contains(stderr, "  ork api tests [-run RE] [-count N] [PKG...] [--json]") {
+		t.Fatalf("stderr lacks the api usage:\n%s", stderr)
+	}
+	// The entry describes what apiTestsText prints: a skipped count, not names.
+	words := strings.Join(strings.Fields(stderr), " ")
+	const desc = "ork api tests [-run RE] [-count N] [PKG...] [--json] run go test -json and print the Tests: N passed, M failed line, the skipped count and the failed names; at most 150 lines; needs no daemon"
+	if !strings.Contains(words, desc) {
+		t.Fatalf("usage entry does not say %q:\n%s", desc, stderr)
+	}
+
+	t.Run("missing go", func(t *testing.T) {
+		app := apiFixture(t)
+		app.Tools.Go = filepath.Join(t.TempDir(), "nosuch-go")
+		code, stdout, stderr := run(t, app, "api", "tests")
+		if code != ExitFailure {
+			t.Fatalf("exit %d, stdout %q stderr %q", code, stdout, stderr)
+		}
+		if !strings.HasPrefix(stdout, "go test: ") {
+			t.Fatalf("stdout = %q, want a line that starts go test:", stdout)
+		}
+	})
+}
