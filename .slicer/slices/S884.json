@@ -1,0 +1,39 @@
+{
+  "id": "S884",
+  "title": "give roles a way to count a full go test run before ork api tests ships in the installed build, for example a note in the brief when the slice adds the counting helper itself",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261202-214957-37a1e8b8, project ork, item S851:\n\ngive roles a way to count a full go test run before ork api tests ships in the installed build, for example a note in the brief when the slice adds the counting helper itself\n\nEvidence: ork api tests ./internal/cli printed ork: unknown api subcommand \"tests\"; counting needed a temporary test file"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
