@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: `TestFixBriefKeepsTheAssertionWhenTheOutputIsLong` no longer has a summed per-slice byte cap; it compares the long-output brief with a short-output baseline, passes on main today, and goes red when the fix brief pastes the whole check log instead of its 30000-byte tail.\n\n- `go -C DIR test -run TestFixBriefKeepsTheAssertionWhenTheOutputIsLong ./internal/engine`\n- `go -C DIR test -run TestFixBrief ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+      "body": "- Acceptance: the fix-brief long-output test (TestFixBriefKeepsTheAssertionWhenTheOutputIsLong) no longer has a summed per-slice byte cap; it compares the long-output brief with a short-output baseline, passes on main today, and goes red when the fix brief pastes the whole check log instead of its 30000-byte tail.\n\n- `go -C DIR test -run TestFixBriefKeepsTheAssertionWhenTheOutputIsLong ./internal/engine`\n- `go -C DIR test -run TestFixBrief ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
