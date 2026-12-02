@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 875,
+  "next_id": 876,
   "preamble": "",
   "passes": [
     {
@@ -45497,6 +45497,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-fab50b97",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S875",
+      "title": "do not list a cited file path under Cited decisions as an adj key with status not found",
+      "short_title": "do not list a cited file path under Cited decisions as an adj key with status not found",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S783",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ed00e108",
         "pass": "v1.2",
         "group": "",
         "reason": "",
