@@ -2,10 +2,13 @@
 {
   "id": 853,
   "title": "How should ork avoid merge conflicts when parallel slices append to the same file?",
-  "status": "open",
+  "status": "decided",
   "key": "land.keep-both-insertions",
   "asked_by": "Jon",
+  "decided_by": "Jon",
+  "recorded_by": "claude",
   "created": "2026-12-01",
+  "decided_at": "2026-12-02",
   "context": "S716 spec draft, 2026-12-01.",
   "options": [
     {
@@ -25,6 +28,8 @@
     "label": "insert-only-resolver",
     "reasoning": "it fixes all the logged cases that are pure appends (about ten), by rule and not by path, with no slicer change and no wait between slices. The Why, Files, Failing tests, Implement and Check above are drafted for this option."
   },
+  "decision": "insert-only-resolver",
+  "rationale": "Owner chose 'Insert-only resolver (Recommended)' in an interactive question, relay session 2026-12-02.",
   "refs": [
     "S716"
   ],
@@ -32,6 +37,10 @@
     {
       "date": "2026-12-01",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-02",
+      "event": "decide"
     }
   ]
 }

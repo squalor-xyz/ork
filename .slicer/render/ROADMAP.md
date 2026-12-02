@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-865 items · — 48 · done 583 · retired 234
+865 items · — 47 · done 583 · retired 235
 
 ## v1.3
 
@@ -595,7 +595,7 @@ v1.2
 | 534 | [S825](slices/S825.md) | When the CLI render command names its own files, drop the brief's instruction to write VIEW-80x24.txt, or say which of the two rules applies | S | 1 |  | discovered from S807 | — |
 | 535 | [S826](slices/S826.md) | ork api sym should accept --root or the brief should say the flag is outline-only | S | 1 |  | discovered from S810 | — |
 | 536 | [S827](slices/S827.md) | Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so the revert check can run. | S | 1 |  | Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02. · discovered from S806 | retired |
-| 537 | [S828](slices/S828.md) | In a Grok plan-mode review, allow the brief's slicer relay-roles recommend and go test -overlay -run lines as foreground commands so the reviewer can confirm matrix row order and a revert. | S | 1 |  | discovered from S810 | — |
+| 537 | [S828](slices/S828.md) | In a Grok plan-mode review, allow the brief's slicer relay-roles recommend and go test -overlay -run lines as foreground commands so the reviewer can confirm matrix row order and a revert. | S | 1 |  | adj 856: retire (cloud Grok ends 2026-12-09; adj 486 refused plan-mode allow rules) · discovered from S810 | retired |
 | 538 | [S829](slices/S829.md) | Reword the lineup editor's `Run only; gate follows reviewer.` line now that an unedited plan runs the matrix Gate chain | S | 1 |  | discovered from S810 | — |
 | 539 | [S830](slices/S830.md) | Update how-it-works.md and state.md, which still say the gate uses the reviewer's lineup | S | 1 |  | discovered from S810 | — |
 | 540 | [S831](slices/S831.md) | Raise or recompute the cap in TestFixBriefKeepsTheAssertionWhenTheOutputIsLong, or make it measure the growth over a baseline instead of a sum of slice allowances | S | 1 |  | discovered from S805 | — |
