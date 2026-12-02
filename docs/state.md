@@ -439,10 +439,11 @@ A vendor-written role report keeps the vendor's mode; ork writes its own
 fallback report at 0600 (S75, owner decision 2026-10-23).
 `lineup` and `budgets` are the launch values echoed by the plan
 (`run.launch-wire`). The lineup includes any full role chains supplied at
-launch (`lineup.launch-edit`); the gate uses the reviewer's chain. Budgets
-merge each nonzero launch field over the registry default. These values
-apply to this run only and do not change the matrix or registry
-(`lineup.override-scope`).
+launch (`lineup.launch-edit`); the gate uses the matrix Gate rows, or
+the reviewer's chain when no Gate row has an adapter or the launch
+overrides the reviewer. Budgets merge each nonzero launch field over the
+registry default. These values apply to this run only and do not change
+the matrix or registry (`lineup.override-scope`).
 
 A lineup entry is `{vendor, model, effort, requested?}`. *Proposed (S244):*
 when the matrix row (or a launch override) named a family as `FAMILY@latest`,

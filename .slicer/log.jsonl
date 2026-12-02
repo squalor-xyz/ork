@@ -9864,3 +9864,6 @@
 {"when": "2026-12-02T13:11:07Z", "item": "S828", "action": "retire", "from": "retired", "to": "retired", "note": "adj 856: retire (cloud Grok ends 2026-12-09; adj 486 refused plan-mode allow rules)"}
 {"when": "2026-12-02T13:23:59Z", "item": "S855", "action": "note", "from": "", "to": "", "note": "Landing slicer check passes after retired S828 moved into th", "by": "Jon Robbins"}
 {"when": "2026-12-02T13:31:38Z", "item": "S830", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:42:22Z", "item": "S830", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-02T14:45:02Z", "item": "S830", "action": "note", "from": "", "to": "", "note": "docs/how-it-works.md and docs/state.md state the S810 gate c", "by": "Jon Robbins"}
+{"when": "2026-12-02T14:45:02Z", "item": "S830", "action": "status", "from": "started", "to": "done", "note": "docs/how-it-works.md and docs/state.md state the S810 gate chain rule (matrix Gate rows; the reviewer's lineup or chain only when no Gate row has an adapter or the launch overrides the reviewer), and the how-it-works.md citation now points at docs/design.md:3343-3345.", "by": "Jon Robbins"}

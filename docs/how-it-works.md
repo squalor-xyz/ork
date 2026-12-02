@@ -71,7 +71,9 @@ The reviewer did not write the code (`docs/design.md:848-849`). On a slice
 whose files touch the UI, a UI pass runs beside the reviewer, not instead
 of it (`docs/design.md:304-311`). When the lineup has an architect, that
 round runs after review and before the gate (`docs/design.md:300-303`).
-The gate uses the reviewer's lineup. A gate override at launch is refused
+The gate runs the matrix Gate rows. It runs the reviewer's lineup only when
+no Gate row has an adapter or when the launch overrides the reviewer
+(`docs/design.md:3343-3345`). A gate override at launch is refused
 (`docs/design.md:189-190`).
 
 A passed gate waits for you. After you approve, ork finishes, commits and
@@ -95,7 +97,7 @@ slice and can change that one run (`docs/design.md:174-183`,
 |---|---|---|
 | Draft | Implementer | Writes the slice in the worktree. A split may use a lead and parts. |
 | Check | ork | Runs the project checks and `slicer check` before anyone reviews the diff. |
-| Judge | Reviewer, then gate | Reads the diff. The reviewer reports findings. The gate says pass or fail, on the reviewer's lineup. |
+| Judge | Reviewer, then gate | Reads the diff. The reviewer reports findings. The gate says pass or fail, on the matrix Gate rows (the reviewer's lineup when none has an adapter or the reviewer is overridden). |
 | Judge | Architect | Reads the slice when the lineup has an architect entry. ork does not decide that from the size label alone (`docs/design.md:300-303`). |
 | Judge | UI pass | Reads the screen on a slice that touches the UI, beside the reviewer. |
 | Read and ask | Spec check | Reads the specs of the ticked slices before the wave starts, so you can answer in one sitting. |
