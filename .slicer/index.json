@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 873,
+  "next_id": 874,
   "preamble": "",
   "passes": [
     {
@@ -45426,6 +45426,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-6cbd3635",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S873",
+      "title": "give the implementer a test-count helper (for example ork api testcount) so the Tests line needs no -json dump of 10MB",
+      "short_title": "give the implementer a test-count helper (for example ork api testcount) so the Tests line needs no -json dump of 10MB",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S797",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-1b0961bd",
         "pass": "v1.2",
         "group": "",
         "reason": "",
