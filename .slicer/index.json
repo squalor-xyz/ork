@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 855,
+  "next_id": 858,
   "preamble": "",
   "passes": [
     {
@@ -36408,7 +36408,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -38672,7 +38672,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -41814,7 +41814,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -41842,7 +41842,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -41927,7 +41927,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -42098,7 +42098,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -42126,7 +42126,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -42154,7 +42154,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -42182,7 +42182,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -42380,7 +42380,7 @@
         "reason": "",
         "importance": 1,
         "urgency": 1,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -42408,7 +42408,7 @@
         "reason": "",
         "importance": 1,
         "urgency": 1,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -42479,7 +42479,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -43101,7 +43101,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -43109,7 +43109,7 @@
       "id": "S815",
       "title": "Treat the brief's go test -overlay -run lines as verified foreground commands in a Grok plan-mode review so a revert check does not need an approval prompt.",
       "short_title": "Treat the brief's go test -overlay -run lines as verified foreground commands in a Grok plan-mode review so a revert check does not need an approval prompt.",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -43141,10 +43141,10 @@
         "key": "tool-feedback-ork-0e12e2b0",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
-        "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "reason": "Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02.",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -43180,7 +43180,7 @@
       "id": "S817",
       "title": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so a revert check does not need an approval prompt that drops the report.",
       "short_title": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so a revert check does not need an approval prompt that drops the report.",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -43212,10 +43212,10 @@
         "key": "tool-feedback-ork-7e9c622b",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
-        "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "reason": "Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02.",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -43243,7 +43243,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -43251,7 +43251,7 @@
       "id": "S819",
       "title": "when a spec check runs under plan mode, take the report as the final message and do not require a plan file",
       "short_title": "when a spec check runs under plan mode, take the report as the final message and do not require a plan file",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -43268,10 +43268,10 @@
         "key": "tool-feedback-ork-6fc90482",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
-        "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "reason": "Duplicate of S797 (plan-mode report is the final message, no plan file). Merged on Jon's request 2026-12-02.",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -43307,7 +43307,7 @@
       "id": "S821",
       "title": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so a revert check does not need an approval prompt",
       "short_title": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so a revert check does not need an approval prompt",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -43339,10 +43339,10 @@
         "key": "tool-feedback-ork-f11c2436",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
-        "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "reason": "Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02.",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -43378,7 +43378,7 @@
       "id": "S823",
       "title": "add a CLI render fixture for each new command group (here ork api outline and ork api sym) so the UI pass can render it",
       "short_title": "add a CLI render fixture for each new command group (here ork api outline and ork api sym) so the UI pass can render it",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -43395,10 +43395,10 @@
         "key": "tool-feedback-ork-bb474067",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate: covered by S832 (CLI render fixture for ork api outline/sym/files output). Merged on Jon's request 2026-12-02.",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -43406,7 +43406,7 @@
       "id": "S824",
       "title": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review",
       "short_title": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -43438,10 +43438,10 @@
         "key": "tool-feedback-ork-22ac1769",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
-        "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "reason": "Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02.",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -43469,7 +43469,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -43497,7 +43497,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -43505,7 +43505,7 @@
       "id": "S827",
       "title": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so the revert check can run.",
       "short_title": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so the revert check can run.",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -43537,10 +43537,10 @@
         "key": "tool-feedback-ork-0a6568d3",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
-        "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "reason": "Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02.",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -43581,9 +43581,9 @@
         "pass": "v1.2",
         "group": "",
         "reason": "",
-        "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -43667,7 +43667,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -43695,7 +43695,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -43703,7 +43703,7 @@
       "id": "S833",
       "title": "Say in the Grok plan-mode review whether the brief's go test -overlay revert commands are allowed or denied, so the reviewer can run them or skip them on purpose.",
       "short_title": "Say in the Grok plan-mode review whether the brief's go test -overlay revert commands are allowed or denied, so the reviewer can run them or skip them on purpose.",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -43735,10 +43735,10 @@
         "key": "tool-feedback-ork-6c8e7f2d",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
-        "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "reason": "Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02.",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -43850,7 +43850,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -43878,7 +43878,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -43936,7 +43936,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -44007,7 +44007,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -44035,7 +44035,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -44043,7 +44043,7 @@
       "id": "S844",
       "title": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so a revert check can run",
       "short_title": "Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so a revert check can run",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -44075,10 +44075,10 @@
         "key": "tool-feedback-ork-f962e55b",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
-        "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "reason": "Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02.",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -44106,7 +44106,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -44134,7 +44134,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -44190,7 +44190,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -44218,7 +44218,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -44226,7 +44226,7 @@
       "id": "S853",
       "title": "Cap thinking tokens for claude-local at 8192 once the launcher documents a way to set it (adj 843; S841 found none in claude-local --help)",
       "short_title": "Cap thinking tokens for claude-local at 8192 once the launcher documents a way to set it (adj 843; S841 found none in claude-local --help)",
-      "status": "open",
+      "status": "retired",
       "has_slice": false,
       "depends_on": [],
       "note_records": [],
@@ -44243,7 +44243,7 @@
         "key": "",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate of S855 (thinking cap follow-up to S841); S855 states the finding in adj 845's terms. Merged on Jon's request 2026-12-02.",
         "importance": 2,
         "urgency": 2,
         "effort": 1,
@@ -44274,7 +44274,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -44302,7 +44302,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -44330,7 +44330,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -44358,7 +44358,91 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S855",
+      "title": "Cap thinking tokens for claude-local (follow-up to S841): claude-local --help documents no thinking-token variable (only --effort and --autocompact, adj 845), so find a supported way to bound thinking, such as --effort, and set it for local implementer runs",
+      "short_title": "Cap thinking tokens for claude-local (follow-up to S841): claude-local --help documents no thinking-token variable (only --effort and --autocompact, adj 845), so find a supported way to bound thinking, such as --effort, and set it for local implementer runs",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S841",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S856",
+      "title": "Add a CLI render fixture for the ork api subcommands' text output so the UI pass can show refs and sym lines on the card (adj 844, evidence: S813 brief says no fixture prints internal/cli/api.go output)",
+      "short_title": "Add a CLI render fixture for the ork api subcommands' text output so the UI pass can show refs and sym lines on the card (adj 844, evidence: S813 brief says no fixture prints internal/cli/api.go output)",
+      "status": "retired",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S813",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "Duplicate: covered by S832 (CLI render fixture for ork api outline/sym/files output). Merged on Jon's request 2026-12-02.",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S857",
+      "title": "add a CLI render fixture for the ork api subcommands' text output so the UI pass can show refs and sym lines on the card",
+      "short_title": "add a CLI render fixture for the ork api subcommands' text output so the UI pass can show refs and sym lines on the card",
+      "status": "retired",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S813",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-052528b8",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "Duplicate: covered by S832 (CLI render fixture for ork api outline/sym/files output). Merged on Jon's request 2026-12-02.",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
         "attempts": 0
       }
     }

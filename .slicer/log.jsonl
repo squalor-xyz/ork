@@ -9452,3 +9452,63 @@
 {"when": "2026-12-01T19:14:10Z", "item": "S852", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-02T01:52:51Z", "item": "S854", "action": "add", "from": "", "to": "open", "note": "name base-overlay failure output by its first lines only, since a revert of a restart loop prints a huge Restarts slice"}
 {"when": "2026-12-02T01:52:51Z", "item": "S854", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T02:03:48Z", "item": "S855", "action": "add", "from": "", "to": "open", "note": "Cap thinking tokens for claude-local (follow-up to S841): claude-local --help documents no thinking-token variable (only --effort and --autocompact, adj 845), so find a supported way to bound thinking, such as --effort, and set it for local implementer runs"}
+{"when": "2026-12-02T02:03:48Z", "item": "S856", "action": "add", "from": "", "to": "open", "note": "Add a CLI render fixture for the ork api subcommands' text output so the UI pass can show refs and sym lines on the card (adj 844, evidence: S813 brief says no fixture prints internal/cli/api.go output)"}
+{"when": "2026-12-02T02:08:30Z", "item": "S857", "action": "add", "from": "", "to": "open", "note": "add a CLI render fixture for the ork api subcommands' text output so the UI pass can show refs and sym lines on the card"}
+{"when": "2026-12-02T02:08:30Z", "item": "S857", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T02:33:18Z", "item": "S670", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2026-12-02T02:33:18Z", "item": "S716", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2026-12-02T02:33:18Z", "item": "S780", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2026-12-02T02:33:18Z", "item": "S781", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2026-12-02T02:33:18Z", "item": "S788", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2026-12-02T02:33:18Z", "item": "S789", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2026-12-02T02:33:18Z", "item": "S814", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2026-12-02T02:33:18Z", "item": "S846", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2026-12-02T02:33:18Z", "item": "S855", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2026-12-02T02:33:18Z", "item": "S783", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S787", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S790", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S799", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S818", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S823", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S825", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S826", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S831", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S832", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S837", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S838", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S840", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S842", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S843", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S845", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S848", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S849", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S850", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S851", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S852", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S854", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S856", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S857", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S815", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S817", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S819", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S821", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S824", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S827", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S828", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S833", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S796", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:18Z", "item": "S797", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-02T02:33:21Z", "item": "S844", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-02T02:42:11Z", "item": "S853", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S855 (thinking cap follow-up to S841); S855 states the finding in adj 845's terms. Merged on Jon's request 2026-12-02."}
+{"when": "2026-12-02T02:42:11Z", "item": "S823", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate: covered by S832 (CLI render fixture for ork api outline/sym/files output). Merged on Jon's request 2026-12-02."}
+{"when": "2026-12-02T02:42:11Z", "item": "S856", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate: covered by S832 (CLI render fixture for ork api outline/sym/files output). Merged on Jon's request 2026-12-02."}
+{"when": "2026-12-02T02:42:11Z", "item": "S857", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate: covered by S832 (CLI render fixture for ork api outline/sym/files output). Merged on Jon's request 2026-12-02."}
+{"when": "2026-12-02T02:42:11Z", "item": "S815", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02."}
+{"when": "2026-12-02T02:42:12Z", "item": "S817", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02."}
+{"when": "2026-12-02T02:42:12Z", "item": "S821", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02."}
+{"when": "2026-12-02T02:42:12Z", "item": "S824", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02."}
+{"when": "2026-12-02T02:42:12Z", "item": "S827", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02."}
+{"when": "2026-12-02T02:42:12Z", "item": "S833", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02."}
+{"when": "2026-12-02T02:42:13Z", "item": "S844", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02."}
+{"when": "2026-12-02T02:42:13Z", "item": "S819", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S797 (plan-mode report is the final message, no plan file). Merged on Jon's request 2026-12-02."}
