@@ -2565,8 +2565,39 @@ func TestGrokReadOnlyDoneWhenNamesTheFormsThatRun(t *testing.T) {
 			if !strings.Contains(got, "Use one command per call. Do not use &&, ;, a pipe, echo, a redirect or python3 -c.") {
 				t.Error("Grok lacks the single-command restrictions")
 			}
+			if !strings.Contains(got, "- [ ] "+grokPlanModeContractLine+"\n") {
+				t.Errorf("Grok lacks the plan mode contract line:\n%s", got)
+			}
 			if strings.Contains(got, "Bash(") || strings.Contains(got, "Allowed forms") {
 				t.Errorf("Grok got Allow entries: %s", got)
+			}
+		})
+	}
+}
+
+// S797: Grok plan mode asks for a plan file and exit_plan_mode; only a
+// read-only role on Grok is told the brief, not plan mode, is the contract.
+const grokPlanModeContractLine = "Grok plan mode: this brief is the report contract. Do not write plan.md or any plan file and do not call exit_plan_mode; the report is your final message."
+
+func TestGrokPlanModeContractLineOnlyForReadOnlyGrok(t *testing.T) {
+	for _, tc := range []struct {
+		name, role, vendor string
+		readOnly, want     bool
+	}{
+		{"grok implementer", RoleImplementer, "grok", false, false},
+		{"claude reviewer", RoleReviewer, "claude", true, false},
+		{"codex spec check", RoleSpecCheck, "codex", true, false},
+		{"grok-local reviewer", RoleReviewer, "grok-local", true, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.Vendor, in.ReadOnly = tc.role, tc.vendor, tc.readOnly
+			if tc.role == RoleImplementer {
+				in.Allow = DefaultImplementerAllowlist("go test ./...")
+			}
+			got := checklist(t, in)
+			if has := strings.Contains(got, grokPlanModeContractLine); has != tc.want {
+				t.Errorf("plan mode contract line present = %v, want %v:\n%s", has, tc.want, got)
 			}
 		})
 	}

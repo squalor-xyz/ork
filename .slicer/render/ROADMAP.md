@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-872 items · — 42 · done 595 · retired 235
+872 items · — 41 · done 596 · retired 235
 
 ## v1.3
 
@@ -564,7 +564,7 @@ v1.2
 | 503 | [S794](slices/S794.md) | allow adj check and slicer show --json --lean in the spec-check sandbox without an approval prompt |  | - |  | Grok ends 2026-12-09; Jon chose retire all, session 8d711f67, 2026-12-01 · discovered from S791 | retired |
 | 504 | [S795](slices/S795.md) | Let a plan-mode reviewer run the brief's go test -overlay -run lines without an approval prompt |  | - |  | Grok ends 2026-12-09; Jon chose retire all, session 8d711f67, 2026-12-01 · discovered from S791 | retired |
 | 505 | [S796](slices/S796.md) | treat adj check and slicer show as verified foreground commands in the Grok plan-mode spec-check fixture | S | 1 |  | Duplicate: folded into S828 (Grok plan-mode read-only roles and the brief's foreground commands). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29). · discovered from S715 | retired |
-| 506 | [S797](slices/S797.md) | when a spec-check brief and Grok plan mode disagree, state in the brief that the report is the final message and that plan mode must not require a plan file or exit_plan_mode | S | 1 |  | discovered from S715 | — |
+| 506 | [S797](slices/S797.md) | when a spec-check brief and Grok plan mode disagree, state in the brief that the report is the final message and that plan mode must not require a plan file or exit_plan_mode | S | 1 |  | discovered from S715 | done |
 | 507 | [S798](slices/S798.md) | allow adj check and slicer show --json --lean in a spec-check without an approval prompt |  | - |  | Grok ends 2026-12-09; Jon chose retire all, session 8d711f67, 2026-12-01 · discovered from S715 | retired |
 | 508 | [S799](slices/S799.md) | flag docs edits that put *emphasis* markers inside a fenced code block | S | 1 |  | discovered from S764 | done |
 | 509 | [S800](slices/S800.md) | Update the human check that still names the old `drafts (file or drop)` heading. | S | 1 |  | discovered from S764 | done |

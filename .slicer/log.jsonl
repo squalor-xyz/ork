@@ -9931,3 +9931,6 @@
 {"when": "2026-12-02T16:55:32Z", "item": "S820", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-02T16:55:32Z", "item": "S822", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-02T16:55:32Z", "item": "S826", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T16:57:51Z", "item": "S797", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-02T17:14:19Z", "item": "S797", "action": "note", "from": "", "to": "", "note": "Every read-only role brief on grok or grok-local now carries", "by": "Jon Robbins"}
+{"when": "2026-12-02T17:14:19Z", "item": "S797", "action": "status", "from": "started", "to": "done", "note": "Every read-only role brief on grok or grok-local now carries the Done when line \"Grok plan mode: this brief is the report contract. Do not write plan.md or any plan file and do not call exit_plan_mode; the report is your final message.\"; grok write roles, claude and codex do not get it. Two tests cover this, and each was mutation-checked.", "by": "Jon Robbins"}

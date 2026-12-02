@@ -446,6 +446,7 @@ func doneWhen(in BriefInput) string {
 		}
 		if isGrok {
 			add("Grok plan mode: the fixtures show git status --short, git diff -- PATH and git diff --check -- PATH running, plus the built-in file tools read_file, grep and list_dir. rg, slicer and test commands remain unverified.")
+			add("Grok plan mode: this brief is the report contract. Do not write plan.md or any plan file and do not call exit_plan_mode; the report is your final message.")
 			add("Use one command per call. Do not use &&, ;, a pipe, echo, a redirect or python3 -c.")
 			add("A command that needs approval ends the run and loses the report unless a finished report was already produced. Do not issue one. Give the complete report as your final message.")
 		}
