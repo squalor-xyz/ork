@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "\n- Acceptance: a test fails when any usageTemplate entry starts its description, or a wrapped description line, anywhere other than column 30; it passes on the current text, and the help output does not change.\n\n- `go -C DIR test -run TestUsageColumnProblemsFindsAMisalignedEntry ./internal/cli`\n- `go -C DIR test -run TestUsageDescriptionsStartAtColumn30 ./internal/cli`\n- `go -C DIR test -run TestEveryCommandPrintsItsOwnHelp ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`\n- UI pass (AGENTS.md, rule u10): test-only change in `internal/cli`; the help text does not change, so the `help` render is expected to be identical."
+      "body": "\n- Acceptance: a test fails when any usageTemplate entry starts its description, or a wrapped description line, anywhere other than column 30; it passes on the current text, and the help output does not change.\n\n- `go -C DIR test -run TestUsageColumnProblemsFindsAMisalignedEntry ./internal/cli`\n- `go -C DIR test -run TestUsageDescriptionsStartAtColumn30 ./internal/cli`\n- `go -C DIR test -run TestEveryCommandPrintsItsOwnHelp ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`\n- UI pass (AGENTS.md, rule u10): test-only change in internal/cli; the help text does not change, so the help render is expected to be identical."
     },
     {
       "heading": "Git",
