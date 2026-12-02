@@ -9582,3 +9582,36 @@
 {"when": "2026-12-02T03:00:57Z", "item": "S859", "action": "add", "from": "", "to": "open", "note": "ork serves the relay report page live: the daemon serves the S839 report page and data on a localhost port and pushes updates when a run changes, so the dashboard needs no refresh"}
 {"when": "2026-12-02T03:01:00Z", "item": "S839", "action": "set", "from": "", "to": "", "note": "urgency 2→3"}
 {"when": "2026-12-02T03:01:00Z", "item": "S859", "action": "set", "from": "", "to": "", "note": "findings -→Jon 2026-12-01: 'maybe serve an html page with live updates'. S839 writes a static page (adj 829 static-file, Jon accepted the recommendation); this slice adds the daemon-http option adj 829 listed, as a follow-up. Design calls for the spec: localhost port and bind address, push method (SSE or polling), whether it reuses S839's data file, no auth on loopback, no new dependency (net/http is stdlib), daemon-down behaviour. Also add running-now rows (active runs, needs-you, vendors out) that S839 leaves out. Check slicer does not already provide it. Needs a new adj record before specifying."}
+{"when": "2026-12-02T03:29:19Z", "item": "S859", "action": "note", "from": "", "to": "", "note": "Opus review 2026-12-01 (adj 849, medium confidence): PROJECT", "by": "Jon Robbins"}
+{"when": "2026-12-02T03:31:58Z", "item": "S859", "action": "set", "from": "", "to": "", "note": "pass_key v1.2→v1.3"}
+{"when": "2026-12-02T03:33:03Z", "item": "S839", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T03:33:03Z", "item": "S839", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T03:33:09Z", "item": "S839", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T03:33:09Z", "item": "S839", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T03:33:14Z", "item": "S859", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-01: moved to v1.3. S839's static page now refres", "by": "Jon Robbins"}
+{"when": "2026-12-02T03:37:22Z", "item": "S780", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T03:37:22Z", "item": "S780", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T03:37:23Z", "item": "S780", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T03:37:23Z", "item": "S780", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T03:37:23Z", "item": "S780", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T03:37:23Z", "item": "S834", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T03:37:23Z", "item": "S834", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T03:37:23Z", "item": "S834", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T03:37:24Z", "item": "S834", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T03:37:24Z", "item": "S834", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T03:37:24Z", "item": "S783", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T03:37:24Z", "item": "S783", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T03:37:24Z", "item": "S783", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T03:37:24Z", "item": "S783", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T03:37:25Z", "item": "S783", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T03:37:25Z", "item": "S790", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T03:37:25Z", "item": "S790", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T03:37:25Z", "item": "S790", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T03:37:25Z", "item": "S790", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T03:37:25Z", "item": "S790", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T03:37:26Z", "item": "S799", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T03:37:26Z", "item": "S799", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T03:37:26Z", "item": "S799", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T03:37:26Z", "item": "S799", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T03:37:26Z", "item": "S799", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T03:37:32Z", "item": "S834", "action": "edit", "from": "", "to": "", "note": "Files"}

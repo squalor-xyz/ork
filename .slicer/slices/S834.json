@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/citeddecisions.go:176-204` (`SpecText`)\n- `internal/cli/api_test.go:462-529` (the existing `TestAPISpecPrintsSectionsAndKeyLines`; the new tests sit beside it)\n- `docs/guide.md:1446-1449` (the S805 paragraph on `ork api spec`)\n- `docs/design.md:2980-2984` (the S805 paragraph on `ork api spec`)\n- `landed-changed/S834.md` (new, written only by `slicer changelog add`)"
+      "body": "- `internal/engine/citeddecisions.go:176-204` (`SpecText`)\n- `internal/cli/api_test.go:462-529` (the existing `TestAPISpecPrintsSectionsAndKeyLines`; the new tests sit beside it)\n- `docs/guide.md:1446-1449` (the S805 paragraph on `ork api spec`)\n- `docs/design.md:2980-2984` (the S805 paragraph on `ork api spec`)\n- `landed-changed/S834.md` (new)"
     },
     {
       "heading": "Failing tests",

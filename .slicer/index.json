@@ -44520,7 +44520,36 @@
       "depends_on": [
         "S839"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "d12b56f2-feeb-43f0-9b9f-f8c9f2e4ddf3",
+          "kind": "",
+          "text": "**2026-12-02** — Opus review 2026-12-01 (adj 849, medium confidence): PROJECT.md:130 lists 'A web front end' under After v1, so S859's v1.2 target needs Jon's scope call first. A TCP listener is a security regression versus the 0600 unix socket (needs 127.0.0.1 bind, Host check, URL token). The daemon idle-exits with no socket client (docs/design.md:27-31), so a browser tab needs a rule. Options besides a daemon listener: a foreground 'ork stats --serve' that subscribes to the daemon socket, or a meta-refresh on S839's static page (the daemon already rewrites it on run end). Suggest splitting running-now rows into their own slice. Questions to ask Jon: in scope for v1.2 or after v1; may the daemon open a TCP listener.",
+          "created_at": "2026-12-02T03:29:19Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "6824a73c-6586-4841-9bb0-7d48bc27cc23",
+          "kind": "",
+          "text": "**2026-12-02** — Jon 2026-12-01: moved to v1.3. S839's static page now refreshes itself every 30 s (meta refresh), so a live server is an upgrade, not a need. adj 849 decided none for now; reopen with a new ask (scope, TCP listener, token) before specifying this slice.",
+          "created_at": "2026-12-02T03:33:14Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -44534,7 +44563,7 @@
         "parent": "",
         "cites": [],
         "key": "",
-        "pass": "v1.2",
+        "pass": "v1.3",
         "group": "",
         "reason": "",
         "importance": 3,
