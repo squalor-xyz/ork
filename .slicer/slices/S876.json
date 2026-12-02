@@ -1,0 +1,39 @@
+{
+  "id": "S876",
+  "title": "When the implementer's sandbox blocks unix sockets, say so in the brief or retry the render in a role whose sandbox allows them, so socket-dependent red/green evidence is not left blocked",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261202-173531-6f24b4e6, project ork, item S822:\n\nWhen the implementer's sandbox blocks unix sockets, say so in the brief or retry the render in a role whose sandbox allows them, so socket-dependent red/green evidence is not left blocked\n\nEvidence: implementer-1 reported setsockopt: operation not permitted for every wake test and the render, but in the UI pass the same tests and the wait-wake render ran green."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

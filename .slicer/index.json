@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 875,
+  "next_id": 879,
   "preamble": "",
   "passes": [
     {
@@ -43519,10 +43519,25 @@
       "id": "S820",
       "title": "Drop the doubled `git push:` prefix on a push error.",
       "short_title": "Drop the doubled `git push:` prefix on a push error.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "693cac93-7c55-4286-a3c1-9c2ae746bc8b",
+          "kind": "",
+          "text": "**2026-12-02** — S820 removes git call text from daemon push errors and the repeated CLI prefix; focused daemon and CLI formatting checks pass, while socket-based verification is sandbox-limited.",
+          "created_at": "2026-12-02T18:07:42Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -43540,7 +43555,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -43746,10 +43761,25 @@
       "id": "S826",
       "title": "ork api sym should accept --root or the brief should say the flag is outline-only",
       "short_title": "ork api sym should accept --root or the brief should say the flag is outline-only",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "688c0e29-0dd7-4abd-aeca-3a8a715397d3",
+          "kind": "",
+          "text": "**2026-12-02** — Every role receives the required Helpers sentence; focused tests and the full engine suite pass, and no API flag was added.",
+          "created_at": "2026-12-02T18:37:28Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -43767,7 +43797,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -44363,10 +44393,25 @@
       "id": "S842",
       "title": "check that every usage entry in usageTemplate starts its description at the same column as its wrapped lines",
       "short_title": "check that every usage entry in usageTemplate starts its description at the same column as its wrapped lines",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "7aa9c590-aa0c-4ba0-b18a-cdd1033177f8",
+          "kind": "",
+          "text": "**2026-12-02** — Added checks enforcing column 30 for usage descriptions and wrapped lines without changing help output.",
+          "created_at": "2026-12-02T17:53:29Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -44384,7 +44429,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -45511,6 +45556,118 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-fab50b97",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S875",
+      "title": "do not list a cited file path under Cited decisions as an adj key with status not found",
+      "short_title": "do not list a cited file path under Cited decisions as an adj key with status not found",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S783",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ed00e108",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S876",
+      "title": "When the implementer's sandbox blocks unix sockets, say so in the brief or retry the render in a role whose sandbox allows them, so socket-dependent red/green evidence is not left blocked",
+      "short_title": "When the implementer's sandbox blocks unix sockets, say so in the brief or retry the render in a role whose sandbox allows them, so socket-dependent red/green evidence is not left blocked",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S822",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-46fb01e3",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S877",
+      "title": "flag a Files line anchor in a slice whose cited range does not overlap the diff hunks for that file",
+      "short_title": "flag a Files line anchor in a slice whose cited range does not overlap the diff hunks for that file",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S783",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-1e9ce682",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S878",
+      "title": "Do not list a cited token as an adj key when it is a filename or a Go field. A dotted key or an adj id is enough.",
+      "short_title": "Do not list a cited token as an adj key when it is a filename or a Go field. A dotted key or an adj id is enough.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S814",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-099a221a",
         "pass": "v1.2",
         "group": "",
         "reason": "",

@@ -641,14 +641,15 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			// S811 adds the Helpers section to every brief.
 			// S804 adds the Files resolution section and the re-anchor sentence.
 			// S813 adds the refs sentence to that Helpers section.
+			// S826 adds the no --root sentence to the Helpers section.
 			got = strings.Replace(got, "Role: implementer. Contract: relay v13\n", "Role: implementer. Contract: relay v12\n", 1)
-			want := "a6015362ea627fd712318a20cc914258150a5075e4a8f30ade900d1aa677476e"
+			want := "c01289f02840accc8e2fc0980270918361538903a49e50fa3c1e22de193df0ea"
 			switch vendor {
 			case "claude":
-				want = "20f02f10c58a477c76222d542526847cf3eee226668d5558e86fc0beb6c85e41"
+				want = "60763f459f2f053ea5ddcb8e86976a2ba88ca2a27f87a78ce811dcd1239088de"
 			case "grok":
 				// S305: a grok implementer's checklist names dontAsk mode.
-				want = "9d9edc675d0f6ad90c8477e05f9d973d2d783b48efd8ccb8cd6c759497a2b492"
+				want = "5c956e542cb9a1cfd702381ff8185359fec63134d1ed4be62eef78f780f95260"
 			}
 			if fmt.Sprintf("%x", sha256.Sum256([]byte(got))) != want {
 				t.Fatalf("%s cloud brief changed %x", vendor, sha256.Sum256([]byte(got)))
@@ -3332,6 +3333,38 @@ func TestBriefNamesAPIRefsForEveryRole(t *testing.T) {
 			}
 			body, ok := section(got, "## Helpers")
 			if !ok || !strings.Contains(body, phrase) {
+				t.Fatalf("helpers section lacks %q\n%s", phrase, body)
+			}
+		})
+	}
+}
+
+func TestBriefHelpersSayNoRoot(t *testing.T) {
+	const phrase = "The ork api commands read the current directory, which is the worktree, and take no --root flag; --match works with outline only."
+	for _, tc := range []struct {
+		name, role, vendor string
+		lead, readOnly     bool
+	}{
+		{"cloud implementer", RoleImplementer, "claude", false, false},
+		{"lead", RoleImplementer, "claude", true, false},
+		{"part", RolePart, "claude", false, false},
+		{"reviewer", RoleReviewer, "claude", false, true},
+		{"gate", RoleGate, "claude", false, true},
+		{"architect", RoleArchitect, "claude", false, true},
+		{"ui", RoleUI, "claude", false, true},
+		{"claude-local implementer", RoleImplementer, "claude-local", false, false},
+		{"spec draft", RoleSpecDraft, "claude", false, true},
+		{"spec check", RoleSpecCheck, "claude", false, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.Vendor, in.Lead, in.ReadOnly = tc.role, tc.vendor, tc.lead, tc.readOnly
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body, _ := section(got, "## Helpers")
+			if !strings.Contains(body, phrase) {
 				t.Fatalf("helpers section lacks %q\n%s", phrase, body)
 			}
 		})

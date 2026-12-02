@@ -1322,11 +1322,62 @@ func TestWaitWakeSkipsTheWaitWhenTheFirstTickFails(t *testing.T) {
 		Tracking: waitWakeStep{State: "off"},
 	}}
 	code, out, _ := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
-	if code != 1 || out != "wake p\npush: git push: no remote\ntracking: off\nfile: off\n  r1 S1 implement\n" {
+	if code != 1 || out != "wake p\npush: no remote\ntracking: off\nfile: off\n  r1 S1 implement\n" {
 		t.Fatalf("code %d, stdout %q", code, out)
 	}
 	if n := f.calls(); n != 0 {
 		t.Fatalf("run.show was called %d times", n)
+	}
+}
+
+// Covers S820 Implement step 3 without requiring a socket.
+func TestPushTextDropsTheRepeatedPrefix(t *testing.T) {
+	for _, tc := range []struct{ message, want string }{
+		{"git push: exit 128: fatal: no remote", "push: exit 128: fatal: no remote"},
+		{"no remote", "push: no remote"},
+	} {
+		if got := pushText(daemon.WakeStep{State: "error", Error: tc.message}); got != tc.want {
+			t.Errorf("pushText(%q) = %q, want %q", tc.message, got, tc.want)
+		}
+	}
+}
+
+func TestWaitWakePushErrorDropsTheRepeatedPrefix(t *testing.T) {
+	for _, tc := range []struct {
+		name, message, want string
+		json                bool
+	}{
+		{name: "prefixed", message: "git push: exit 128: fatal: no remote", want: "push: exit 128: fatal: no remote"},
+		{name: "unprefixed", message: "no remote", want: "push: no remote"},
+		{name: "json", message: "git push: exit 128: fatal: no remote", want: "git push: exit 128: fatal: no remote", json: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f, app := newWaitFake(t, waitShow("paused"))
+			f.wakes = []waitWakeResult{{Push: waitWakeStep{State: "error", Error: tc.message}, Tracking: waitWakeStep{State: "off"}}}
+			args := []string{"--project", "p", "--wake", "--until", "paused"}
+			if tc.json {
+				args = append(args, "--json")
+			}
+			code, out, errs := runWait(t, app, args...)
+			if code != 1 || errs != "" {
+				t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+			}
+			if tc.json {
+				var got struct {
+					Before struct {
+						Push waitWakeStep `json:"push"`
+					} `json:"before"`
+				}
+				if err := json.Unmarshal([]byte(out), &got); err != nil {
+					t.Fatal(err)
+				}
+				if got.Before.Push.Error != tc.want {
+					t.Errorf("JSON push error %q, want %q", got.Before.Push.Error, tc.want)
+				}
+			} else if !slices.Contains(strings.Split(out, "\n"), tc.want) {
+				t.Errorf("stdout lacks line %q: %q", tc.want, out)
+			}
+		})
 	}
 }
 
