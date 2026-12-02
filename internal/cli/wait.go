@@ -784,7 +784,7 @@ func pushText(s daemon.WakeStep) string {
 	case "ok":
 		return "push: ok"
 	default:
-		return "push: " + plainLine(s.Error)
+		return "push: " + plainLine(strings.TrimPrefix(s.Error, "git push: "))
 	}
 }
 

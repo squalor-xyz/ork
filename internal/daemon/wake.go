@@ -71,11 +71,24 @@ func (d *Daemon) projectWake(ctx context.Context, p WakeParams) (*WakeResult, er
 		return res, nil
 	}
 	if _, err := engine.PlainGit(d.runDeps(proj))(ctx, proj.Path, "push"); err != nil {
-		res.Push = WakeStep{State: "error", Error: "git push: " + err.Error()}
+		res.Push = WakeStep{State: "error", Error: pushErrorText(err)}
 		return res, nil
 	}
 	res.Push.State = "ok"
 	return res, nil
+}
+
+// pushErrorText keeps the exit status and stderr without the git call or paths.
+func pushErrorText(err error) string {
+	var exitErr *clirun.ExitError
+	if errors.As(err, &exitErr) {
+		text := fmt.Sprintf("git push: exit %d", exitErr.Result.ExitCode)
+		if stderr := strings.TrimSpace(string(exitErr.Result.Stderr)); stderr != "" {
+			text += ": " + stderr
+		}
+		return text
+	}
+	return "git push: " + err.Error()
 }
 
 // wakeFileLater files every open later finding through fileFinding. One
