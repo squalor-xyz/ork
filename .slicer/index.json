@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 869,
+  "next_id": 870,
   "preamble": "",
   "passes": [
     {
@@ -45225,6 +45225,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-c1d88f98",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S869",
+      "title": "When every changed Go file is a test file, say in Base overlays which focused tests the mutation table claims, so a reviewer can rerun one quickly",
+      "short_title": "When every changed Go file is a test file, say in Base overlays which focused tests the mutation table claims, so a reviewer can rerun one quickly",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S799",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-68690872",
         "pass": "v1.2",
         "group": "",
         "reason": "",
