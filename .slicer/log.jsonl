@@ -10023,3 +10023,5 @@
 {"when": "2026-12-02T21:28:40Z", "item": "S832", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S832):", "by": "Jon Robbins"}
 {"when": "2026-12-02T21:28:41Z", "item": "S832", "action": "note", "from": "", "to": "", "note": "A new api CLI render fixture runs ork api outline, sym, file", "by": "Jon Robbins"}
 {"when": "2026-12-02T21:28:41Z", "item": "S832", "action": "status", "from": "started", "to": "done", "note": "A new api CLI render fixture runs ork api outline, sym, files and spec on one sample file and slice. The outline, sym and files steps match their goldens, and the spec step shows the S834 text: no empty Git heading and no dangling Not in this slice label. The engine table maps internal/cli/api.go to api, and the UI brief, guide and design doc name the fixture.", "by": "Jon Robbins"}
+{"when": "2026-12-02T21:35:29Z", "item": "S843", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T21:35:29Z", "item": "S851", "action": "edit", "from": "", "to": "", "note": "Check"}
