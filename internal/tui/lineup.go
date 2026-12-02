@@ -294,7 +294,7 @@ func (m *Model) editorBody(e *lineupEditor, title string, width int) overviewVie
 		}
 	}
 	out.body = append(out.body, th.Heading.Render("Edit lineup: "+e.item+"  "+title))
-	add("Run only; gate follows reviewer.")
+	add("Run only; a reviewer edit also sets the gate.")
 	for i, role := range e.roles {
 		entry := runrec.LineupEntry{}
 		if len(e.chains[i]) > 0 {

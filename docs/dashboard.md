@@ -1976,7 +1976,7 @@ the matrix is unchanged (`ui.lineup-editor`, `lineup.override-scope`).
 
 ```
 Edit lineup: A  Alpha
-  Run only; gate follows reviewer.
+  Run only; a reviewer edit also sets the gate.
   > implementer: claude sonnet high (no alternatives)
     reviewer: claude opus medium
     architect: off

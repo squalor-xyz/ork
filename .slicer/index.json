@@ -43961,10 +43961,25 @@
       "id": "S829",
       "title": "Reword the lineup editor's `Run only; gate follows reviewer.` line now that an unedited plan runs the matrix Gate chain",
       "short_title": "Reword the lineup editor's `Run only; gate follows reviewer.` line now that an unedited plan runs the matrix Gate chain",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "695e8487-c130-4cdf-9181-5a6acfb17302",
+          "kind": "",
+          "text": "**2026-12-02** — The editor, ten goldens and dashboard sample use the decided reviewer-edit wording; the documented lineup-editor fixture renders it correctly, and focused tests and mutation checks pass.",
+          "created_at": "2026-12-02T20:33:00Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -43982,7 +43997,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

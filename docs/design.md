@@ -1098,7 +1098,9 @@ slice.
     `running-landing-wait` (S784, *proposed*; a Running landing row whose line 2
     says it waits for the daemon's build) or
     `running-daemon-wait` (S792, *proposed*; two Running rows whose long titles
-    share line 2 with a daemon wait) to render a non-default fixture. An unknown name fails with
+    share line 2 with a daemon wait) or
+    `lineup-editor` (S829, *proposed*; the Waves lineup editor with its run-only line)
+    to render a non-default fixture. An unknown name fails with
     `no render fixture` and the list. `-render-size WxH[,WxH...]` adds
     `NAME-WxH.txt` for each size beside the three. `-render-print` prints each
     file's text to stdout under a `## NAME-SIZE` header line, with or without
