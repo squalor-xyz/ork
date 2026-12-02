@@ -9959,3 +9959,5 @@
 {"when": "2026-12-02T18:00:40Z", "item": "S875", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-02T18:15:33Z", "item": "S876", "action": "add", "from": "", "to": "open", "note": "When the implementer's sandbox blocks unix sockets, say so in the brief or retry the render in a role whose sandbox allows them, so socket-dependent red/green evidence is not left blocked"}
 {"when": "2026-12-02T18:15:33Z", "item": "S876", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T18:52:15Z", "item": "S877", "action": "add", "from": "", "to": "open", "note": "flag a Files line anchor in a slice whose cited range does not overlap the diff hunks for that file"}
+{"when": "2026-12-02T18:52:15Z", "item": "S877", "action": "promote", "from": "", "to": "", "note": ""}

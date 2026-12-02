@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 877,
+  "next_id": 878,
   "preamble": "",
   "passes": [
     {
@@ -45583,6 +45583,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-46fb01e3",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S877",
+      "title": "flag a Files line anchor in a slice whose cited range does not overlap the diff hunks for that file",
+      "short_title": "flag a Files line anchor in a slice whose cited range does not overlap the diff hunks for that file",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S783",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-1e9ce682",
         "pass": "v1.2",
         "group": "",
         "reason": "",
