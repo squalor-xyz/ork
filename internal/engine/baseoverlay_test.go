@@ -622,6 +622,42 @@ func TestBaseOverlayPassNoteHasNoImporterSentenceWithoutImporters(t *testing.T) 
 	}
 }
 
+func TestBaseOverlayPassNoteIgnoresImportersCutByTheCap(t *testing.T) {
+	listed := importerJSON("internal/x", "") + importerJSON("internal/y", "")
+	for i := 20; i >= 1; i-- {
+		listed += importerJSON(fmt.Sprintf("internal/c%02d", i), "Imports", "m/internal/x")
+	}
+	for i := 2; i >= 1; i-- {
+		listed += importerJSON(fmt.Sprintf("internal/d%02d", i), "Imports", "m/internal/y")
+	}
+	vets := make([]clitest.Reply, 22) // Two files, then the 20 listed importers.
+	vets = append(vets, clitest.Reply{Exit: 1, Stderr: "undefined helper"}, clitest.Reply{Exit: 1, Stderr: "undefined helper"})
+	h := overlayImporterPassHarness(t, "internal/y/b.go\x00internal/x/a.go\x00", listed, 0, vets, []clitest.Reply{{}, {}})
+	req, body, entries := overlayVetResult(t, h)
+	want := []string{
+		"- `internal/x/a.go`: `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`. " + overlayPassWant + " " + overlayPointerWant,
+		"- `internal/y/b.go`: `" + baseOverlayCommand(h.W, req.TMPDir, 2, "internal/y") + "`. " + overlayPassWant,
+	}
+	if !reflect.DeepEqual(entries, want) {
+		t.Errorf("entries = %q, want %q", entries, want)
+	}
+	var wantImporters []string
+	for i := 1; i <= 20; i++ {
+		wantImporters = append(wantImporters, importerLine(h.W, req.TMPDir, "internal/x/a.go", 1, fmt.Sprintf("internal/c%02d", i)))
+	}
+	if got := importerLines(body); !reflect.DeepEqual(got, wantImporters) {
+		t.Errorf("importer lines = %q, want %q", got, wantImporters)
+	}
+	if !strings.Contains(body, "2 more importer lines were left out (ork lists at most 20).") {
+		t.Errorf("missing capped importer count: %s", body)
+	}
+	for _, pkg := range []string{"./internal/d01", "./internal/d02"} {
+		if calls := h.calls("go", "-C", h.W, "vet", "-overlay", filepath.Join(req.TMPDir, "overlay-2.json"), pkg); len(calls) != 0 {
+			t.Errorf("capped importer %s vet calls = %v", pkg, calls)
+		}
+	}
+}
+
 func TestBaseOverlayTestOnlyChangeSaysOverlayCannotIsolate(t *testing.T) {
 	h := overlayPassHarness(t, "internal/x/x_test.go\x00README.md\x00", false, clitest.Reply{})
 	_, body, _ := overlayVetResult(t, h)
