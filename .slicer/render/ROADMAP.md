@@ -437,7 +437,7 @@ v1.2
 | 376 | [S667](slices/S667.md) | UI pass: give every vendor's UI role write access to the renders directory, so S660's render commands work for codex, grok and claude-local | S | - |  |  | done |
 | 377 | [S668](slices/S668.md) | allow cp from the worktree into the reviewer temp dir so a reviewer can overlay a product file for a revert probe |  | - |  | discovered from S489 | done |
 | 378 | [S669](slices/S669.md) | Cover pipeline timeouts and a later stage that cannot start in `runSliceChecks` | S | 1 |  | discovered from S524 | — |
-| 379 | [S670](slices/S670.md) | UI pass for codex: probe a read-only worktree with the renders directory as the one writable root, then grant it | S | 2 |  |  | — |
+| 379 | [S670](slices/S670.md) | UI pass for codex: probe a read-only worktree with the renders directory as the one writable root, then grant it | S `[needs-owner]` | 2 |  |  | — |
 | 380 | [S671](slices/S671.md) | Allow the implementer sandbox to run the vendor CLI when the slice's step is a probe of that CLI, or have the spec check flag a probe step the role cannot run. |  | - |  | Folded into S670 (its implementer gets codex command forms for the probe); Jon chose 'Board lines; fold S671 into S670', session 8d711f67, 2026-11-29. · discovered from S667 | retired |
 | 381 | [S672](slices/S672.md) | for claude-local runs, check that every Edit or Write rule in the --allowedTools argv also appears in the approval hook allowlist |  | - |  | discovered from S667 | done |
 | 382 | [S673](slices/S673.md) | Add CLI render fixtures whose items carry a release target and planned wave. |  | - |  | discovered from S286 | done |
