@@ -752,6 +752,11 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		// branch was cut (S684, adj 777).
 		in.Sections = append(in.Sections, *section)
 	}
+	if r.role == RoleReviewer || r.role == RoleGate || r.role == RoleArchitect || r.role == RoleUI {
+		if section := e.specEditsBriefSection(ctx, rec, sliceJSON); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
+	}
 	if rec.Decisions != "" {
 		// The worktree's spec lacks the owner's spec check answers (S116).
 		first := []BriefSection{{Title: "Owner decisions", Body: e.ownerDecisionBody(ctx, rec.Decisions)}}
