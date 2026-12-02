@@ -9951,3 +9951,5 @@
 {"when": "2026-12-02T17:53:30Z", "item": "S842", "action": "status", "from": "started", "to": "done", "note": "Added checks enforcing column 30 for usage descriptions and wrapped lines without changing help output.", "by": "Jon Robbins"}
 {"when": "2026-12-02T18:00:40Z", "item": "S875", "action": "add", "from": "", "to": "open", "note": "do not list a cited file path under Cited decisions as an adj key with status not found"}
 {"when": "2026-12-02T18:00:40Z", "item": "S875", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T18:15:33Z", "item": "S876", "action": "add", "from": "", "to": "open", "note": "When the implementer's sandbox blocks unix sockets, say so in the brief or retry the render in a role whose sandbox allows them, so socket-dependent red/green evidence is not left blocked"}
+{"when": "2026-12-02T18:15:33Z", "item": "S876", "action": "promote", "from": "", "to": "", "note": ""}
