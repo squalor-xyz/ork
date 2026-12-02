@@ -9512,3 +9512,63 @@
 {"when": "2026-12-02T02:42:12Z", "item": "S833", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02."}
 {"when": "2026-12-02T02:42:13Z", "item": "S844", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02."}
 {"when": "2026-12-02T02:42:13Z", "item": "S819", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S797 (plan-mode report is the final message, no plan file). Merged on Jon's request 2026-12-02."}
+{"when": "2026-12-02T02:45:24Z", "item": "S781", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S783", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S787", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S788", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S789", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S790", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S799", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S814", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S818", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S823", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S825", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S826", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S830", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S831", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S832", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S837", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S838", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S840", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S842", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S843", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S845", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S846", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S848", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S849", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S850", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S851", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S852", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S854", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S857", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S829", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S834", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S835", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S836", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S847", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S800", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S669", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S693", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S766", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S767", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S796", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S797", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S815", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S816", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S817", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S819", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S820", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S821", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S822", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S824", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S827", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S828", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S833", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S844", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-02T02:45:24Z", "item": "S780", "action": "set", "from": "", "to": "", "note": "size -→M"}
+{"when": "2026-12-02T02:46:12Z", "item": "S858", "action": "add", "from": "", "to": "open", "note": "ork stats: implementer scorecard and 0-100 composite per attempt, per model and per slice size, from recorded data only: landed, first pass, fix rounds, fix findings, landing fixes, error or lost exits, shape retries, minutes, cost (adj 846, 847; no reviewer verdicts, adj 826)"}
+{"when": "2026-12-02T02:46:17Z", "item": "S855", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T02:47:28Z", "item": "C19", "action": "catalog", "from": "", "to": "Make local model runs reliable and smooth, first as implementer, then trialled in other roles", "note": "add"}
+{"when": "2026-12-02T02:47:31Z", "item": "S855", "action": "cite", "from": "", "to": "C19", "note": ""}
+{"when": "2026-12-02T02:47:31Z", "item": "S858", "action": "cite", "from": "", "to": "C19", "note": ""}
+{"when": "2026-12-02T02:47:31Z", "item": "S303", "action": "cite", "from": "", "to": "C19", "note": ""}
