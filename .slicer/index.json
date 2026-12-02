@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 871,
+  "next_id": 872,
   "preamble": "",
   "passes": [
     {
@@ -45311,6 +45311,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-15224bbc",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S871",
+      "title": "do not treat a dotted filename in a spec as an adj key",
+      "short_title": "do not treat a dotted filename in a spec as an adj key",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S669",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-8955d7ad",
         "pass": "v1.2",
         "group": "",
         "reason": "",
