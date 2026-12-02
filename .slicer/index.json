@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 879,
+  "next_id": 880,
   "preamble": "",
   "passes": [
     {
@@ -45711,6 +45711,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-099a221a",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S879",
+      "title": "exec-command: Preserve complete structured test output as an artifact and expose exact counts without console truncation",
+      "short_title": "exec-command: Preserve complete structured test output as an artifact and expose exact counts without console truncation",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S814",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-exec-command-40a0a65e",
         "pass": "v1.2",
         "group": "",
         "reason": "",
