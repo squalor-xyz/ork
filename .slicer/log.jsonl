@@ -9626,3 +9626,8 @@
 {"when": "2026-12-02T12:27:56Z", "item": "S862", "action": "add", "from": "", "to": "open", "note": "Trial the local models in grok-local and codex-local as implementer and compare them with claude-local on the implementer scorecard"}
 {"when": "2026-12-02T12:27:56Z", "item": "S862", "action": "set", "from": "", "to": "", "note": "findings -→Jon 2026-12-01: maybe try the local models in the other harnesses (grok build, openai codex); grok-local is not affected by the 2026-12-09 cloud-grok end. claude-local is 0 clean exits in 7 as implementer (goal C19, adj 848). ork design already names codex-local and grok-local vendors (docs/design.md:345, 708). Ask Jon before running any local trial outside the implementer row (memory local-implementer-trial). Spec must say how the trial is scored (S858)."}
 {"when": "2026-12-02T12:27:57Z", "item": "S862", "action": "cite", "from": "", "to": "C19", "note": ""}
+{"when": "2026-12-02T12:29:21Z", "item": "S855", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T12:29:22Z", "item": "S855", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T12:29:22Z", "item": "S855", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T12:29:22Z", "item": "S855", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T12:29:22Z", "item": "S855", "action": "edit", "from": "", "to": "", "note": "Check"}
