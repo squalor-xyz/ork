@@ -43590,10 +43590,39 @@
       "id": "S822",
       "title": "Separate the wake blocks from the wait block in `ork wait --wake` text.",
       "short_title": "Separate the wake blocks from the wait block in `ork wait --wake` text.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "9923131c-e69f-4cdf-ba99-6248ddd92520",
+          "kind": "",
+          "text": "**2026-12-02** — Human checks at approval (S822):\n- later: Open .scratch/S822/wait-wake.txt in the worktree. A blank line sits after the first tick and before the second, and the second tick lists r1 S1 paused.",
+          "created_at": "2026-12-02T19:01:12Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "ef67fe70-99b3-47cb-a86c-66b0fa8f5d1f",
+          "kind": "",
+          "text": "**2026-12-02** — Rechecked S822 against the supplied UI report, which requests no fixes; implementation remains unchanged, static checks pass, and socket-based verification remains sandbox-limited.",
+          "created_at": "2026-12-02T19:01:13Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -43611,7 +43640,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
