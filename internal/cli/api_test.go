@@ -528,6 +528,193 @@ func TestAPISpecPrintsSectionsAndKeyLines(t *testing.T) {
 	golden(t, "cli-api-spec.txt", stdout)
 }
 
+// apiSpecRealSliceRaw is one slice shaped like `slicer show S811 --json --lean`:
+// Why and Files have bodies, Git has an empty body, and the boundary is the
+// caller's text.
+func apiSpecRealSliceRaw(t *testing.T, boundary string) string {
+	t.Helper()
+	doc := map[string]any{
+		"id": "S10", "title": "Spec view", "has_slice": true,
+		"slice": map[string]any{
+			"id": "S10", "title": "Spec view",
+			"boundary": boundary,
+			"sections": []map[string]string{
+				{"heading": "Why", "body": "why body stays."},
+				{"heading": "Files", "body": "files body stays."},
+				{"heading": "Git", "body": ""},
+			},
+		},
+	}
+	b, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+// apiSpecRealSliceApp runs `ork api spec S10` through the same fake slicer and
+// adj routes as TestAPISpecKeepsSectionsWhenAKeyCannotBeRead. The slice cites
+// no adj key.
+func apiSpecRealSliceApp(t *testing.T, raw string) *App {
+	t.Helper()
+	root := t.TempDir()
+	fake := clitest.Install(t,
+		clitest.Route{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", root}, Stdout: raw},
+		clitest.Route{Tool: "adj", Args: []string{"check", "storage.broken-key", "--json", "--root", root}, Exit: 1, Stderr: "adj: down"},
+	)
+	return &App{
+		Getwd: func() (string, error) { return root, nil },
+		Tools: Tools{Slicer: fake.Bin("slicer"), Adj: fake.Bin("adj")},
+		Call: func(_ context.Context, method string, _, _ any) error {
+			t.Fatalf("daemon Call %s", method)
+			return nil
+		},
+	}
+}
+
+func TestAPISpecSkipsEmptySections(t *testing.T) {
+	app := apiSpecRealSliceApp(t, apiSpecRealSliceRaw(t, "**Not in this slice:**"))
+	code, stdout, stderr := run(t, app, "api", "spec", "S10")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q", code, stderr)
+	}
+	if strings.Contains(stdout, "## Git") {
+		t.Fatalf("empty Git section was printed\n%s", stdout)
+	}
+	why := "## Why\n\nwhy body stays."
+	files := "## Files\n\nfiles body stays."
+	if !strings.Contains(stdout, why) || !strings.Contains(stdout, files) {
+		t.Fatalf("printed sections\n%s", stdout)
+	}
+	if !strings.Contains(stdout, why+"\n\n"+files) {
+		t.Fatalf("sections are not separated by exactly one blank line\n%s", stdout)
+	}
+	if strings.Contains(stdout, "\n\n\n") {
+		t.Fatalf("output has a run of two blank lines\n%q", stdout)
+	}
+}
+
+func TestAPISpecOmitsLabelOnlyBoundary(t *testing.T) {
+	app := apiSpecRealSliceApp(t, apiSpecRealSliceRaw(t, "**Not in this slice:**"))
+	code, stdout, stderr := run(t, app, "api", "spec", "S10")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q", code, stderr)
+	}
+	if strings.Contains(stdout, "Not in this slice") {
+		t.Fatalf("output holds the label-only boundary\n%s", stdout)
+	}
+	want := "## Why\n\nwhy body stays.\n\n## Files\n\nfiles body stays.\n"
+	if stdout != want {
+		t.Fatalf("output does not end after the last printed section\n got %q\nwant %q", stdout, want)
+	}
+}
+
+func TestAPISpecKeepsBoundaryWithText(t *testing.T) {
+	app := apiSpecRealSliceApp(t, apiSpecRealSliceRaw(t, "**Not in this slice:** no daemon work."))
+	code, stdout, stderr := run(t, app, "api", "spec", "S10")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q", code, stderr)
+	}
+	want := "## Why\n\nwhy body stays.\n\n## Files\n\nfiles body stays.\n\n**Not in this slice:** no daemon work.\n"
+	if stdout != want {
+		t.Fatalf("boundary is not its own paragraph\n got %q\nwant %q", stdout, want)
+	}
+}
+
+func TestAPISpecJSONKeepsEmptySectionAndBoundary(t *testing.T) {
+	app := apiSpecRealSliceApp(t, apiSpecRealSliceRaw(t, "**Not in this slice:**"))
+	code, stdout, stderr := run(t, app, "api", "spec", "S10", "--json")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	var doc struct {
+		Boundary string `json:"boundary"`
+		Sections []struct {
+			Heading string `json:"heading"`
+			Body    string `json:"body"`
+		} `json:"sections"`
+	}
+	mustJSON(t, stdout, &doc)
+	if doc.Boundary != "**Not in this slice:**" {
+		t.Fatalf("boundary %q", doc.Boundary)
+	}
+	gitBody, found := "", false
+	for _, sec := range doc.Sections {
+		if sec.Heading == "Git" {
+			gitBody, found = sec.Body, true
+		}
+	}
+	if !found || gitBody != "" {
+		t.Fatalf("Git section found %v body %q in %+v", found, gitBody, doc.Sections)
+	}
+}
+
+func TestAPISpecSeparatorIgnoresALeadingEmptySection(t *testing.T) {
+	doc := map[string]any{
+		"id": "S10", "title": "Spec view", "has_slice": true,
+		"slice": map[string]any{
+			"id": "S10", "title": "Spec view",
+			"boundary": "**Not in this slice:**",
+			"sections": []map[string]string{
+				{"heading": "Check", "body": ""},
+				{"heading": "Why", "body": "why body stays."},
+				{"heading": "Files", "body": "files body stays."},
+			},
+		},
+	}
+	raw, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	app := apiSpecRealSliceApp(t, string(raw))
+	code, stdout, stderr := run(t, app, "api", "spec", "S10")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q", code, stderr)
+	}
+	want := "## Why\n\nwhy body stays.\n\n## Files\n\nfiles body stays.\n"
+	if stdout != want {
+		t.Fatalf("skipped section counted in the separator\n got %q\nwant %q", stdout, want)
+	}
+}
+
+func TestAPISpecSkipsWhitespaceOnlySection(t *testing.T) {
+	doc := map[string]any{
+		"id": "S10", "title": "Spec view", "has_slice": true,
+		"slice": map[string]any{
+			"id": "S10", "title": "Spec view",
+			"boundary": "**Not in this slice:**",
+			"sections": []map[string]string{
+				{"heading": "Why", "body": "why body stays."},
+				{"heading": "Files", "body": "files body stays."},
+				{"heading": "Git", "body": " \t"},
+			},
+		},
+	}
+	raw, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	app := apiSpecRealSliceApp(t, string(raw))
+	code, stdout, stderr := run(t, app, "api", "spec", "S10")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q", code, stderr)
+	}
+	if strings.Contains(stdout, "## Git") {
+		t.Fatalf("whitespace-only Git section was printed\n%s", stdout)
+	}
+}
+
+func TestAPISpecOmitsPaddedLabelOnlyBoundary(t *testing.T) {
+	app := apiSpecRealSliceApp(t, apiSpecRealSliceRaw(t, "  **Not in this slice:**  "))
+	code, stdout, stderr := run(t, app, "api", "spec", "S10")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q", code, stderr)
+	}
+	if strings.Contains(stdout, "Not in this slice") {
+		t.Fatalf("output holds the padded label-only boundary\n%s", stdout)
+	}
+}
+
 func TestAPISpecJSONOmitsDecisionText(t *testing.T) {
 	root := t.TempDir()
 	raw := apiSpecRaw(t)

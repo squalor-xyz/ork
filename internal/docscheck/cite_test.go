@@ -35,6 +35,7 @@ func TestCitationParserHandlesRangesAndSuffixes(t *testing.T) {
 		{"multilineSpan", "Use `ork daemon\nrestart` (`a.go:5`).", []citation{{"a.go", []lineRange{{5, 5}}}}},
 		{"fencedBlock", "```text\n`ignored.go:1`\n```\n`a.go:5`", []citation{{"a.go", []lineRange{{5, 5}}}}},
 		{"paragraphs", "Unmatched ` in prose.\n\nSee `a.go:5`.", []citation{{"a.go", []lineRange{{5, 5}}}}},
+		{"pinnedSibling", "`agents@d7f869f:setup/lib/workflow-vendor.sh:22-41`", []citation{{"agents/setup/lib/workflow-vendor.sh", []lineRange{{22, 41}}}}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			if got := parseCitations(tt.text); !reflect.DeepEqual(got, tt.want) {
@@ -112,12 +113,17 @@ var fencedBlock = regexp.MustCompile("(?ms)^```[^\n]*\n.*?^```[ \t]*(?:\n|$)")
 var backtickSpan = regexp.MustCompile("`([^`]+)`")
 var citationPattern = regexp.MustCompile(`([A-Za-z0-9_./-]+\.(?:go|md|json|sh|yml|txt)):([0-9]+(?:-[0-9]+)?(?:,[0-9]+(?:-[0-9]+)?)*)`)
 
+// A pin such as agents@d7f869f:setup/lib/file.sh:22 names a sibling repo.
+// The path pattern would otherwise start at setup/ and look inside ork.
+var pinnedSibling = regexp.MustCompile(`(slicer|adjudicate|agents)@[0-9a-fA-F]+:`)
+
 func parseCitations(text string) []citation {
 	var cites []citation
 	text = fencedBlock.ReplaceAllString(text, "")
 	for _, paragraph := range strings.Split(text, "\n\n") {
 		for _, span := range backtickSpan.FindAllStringSubmatch(paragraph, -1) {
-			for _, match := range citationPattern.FindAllStringSubmatch(span[1], -1) {
+			spanText := pinnedSibling.ReplaceAllString(span[1], "${1}/")
+			for _, match := range citationPattern.FindAllStringSubmatch(spanText, -1) {
 				cite := citation{path: match[1]}
 				for _, part := range strings.Split(match[2], ",") {
 					ends := strings.SplitN(part, "-", 2)

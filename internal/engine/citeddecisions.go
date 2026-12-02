@@ -173,25 +173,29 @@ func SpecViewOf(raw []byte, check func(string) (string, *adjcli.Record, error), 
 	}, nil
 }
 
-// SpecText prints one slice's sections, a non-empty boundary, and the cited-key
-// lines. There is no line cap.
+// SpecText prints one slice's sections, a boundary that holds more than its
+// label, and the cited-key lines. It skips a section with an empty body and a
+// boundary that holds only the label. There is no line cap.
 func SpecText(raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error)) (string, error) {
 	detail, err := specOne(raw)
 	if err != nil {
 		return "", err
 	}
 	var b strings.Builder
-	for i, sec := range detail.Slice.Sections {
-		if i > 0 {
+	for _, sec := range detail.Slice.Sections {
+		if strings.TrimSpace(sec.Body) == "" {
+			continue
+		}
+		if b.Len() > 0 {
 			b.WriteByte('\n')
 		}
 		fmt.Fprintf(&b, "## %s\n\n%s\n", sec.Heading, strings.TrimSpace(sec.Body))
 	}
-	if boundary := strings.TrimSpace(detail.Slice.Boundary); boundary != "" {
+	if specBoundaryText(detail.Slice.Boundary) != "" {
 		if b.Len() > 0 {
 			b.WriteByte('\n')
 		}
-		b.WriteString(boundary)
+		b.WriteString(strings.TrimSpace(detail.Slice.Boundary))
 		b.WriteByte('\n')
 	}
 	if sec := SpecCitedDecisions(raw, check, show); sec != nil {
@@ -201,6 +205,15 @@ func SpecText(raw []byte, check func(string) (string, *adjcli.Record, error), sh
 		fmt.Fprintf(&b, "## %s\n\n%s\n", sec.Title, strings.TrimSpace(sec.Body))
 	}
 	return b.String(), nil
+}
+
+// specBoundaryText returns boundary with a leading "**Not in this slice:**"
+// label removed. It trims space, removes that label, and trims again. A
+// boundary with no label is returned unchanged apart from the trim.
+func specBoundaryText(boundary string) string {
+	text := strings.TrimSpace(boundary)
+	text = strings.TrimPrefix(text, "**Not in this slice:**")
+	return strings.TrimSpace(text)
 }
 
 func specCiteIntro(plural bool) string {

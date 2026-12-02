@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-861 items · — 57 · done 583 · retired 221
+861 items · — 56 · done 584 · retired 221
 
 ## v1.3
 
@@ -600,7 +600,7 @@ v1.2
 | 539 | [S831](slices/S831.md) | Raise or recompute the cap in TestFixBriefKeepsTheAssertionWhenTheOutputIsLong, or make it measure the growth over a baseline instead of a sum of slice allowances | S | 1 |  | discovered from S805 | — |
 | 540 | [S832](slices/S832.md) | add a CLI render fixture for ork api outline/sym/files output so the UI pass can render the api views | S | 1 |  | discovered from S804 | — |
 | 541 | [S833](slices/S833.md) | Say in the Grok plan-mode review whether the brief's go test -overlay revert commands are allowed or denied, so the reviewer can run them or skip them on purpose. | S | 1 |  | Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02. · discovered from S805 | retired |
-| 542 | [S834](slices/S834.md) | ork api spec prints a dangling "Not in this slice" label after an empty Git heading for real slices | S | 1 |  | discovered from S805 | — |
+| 542 | [S834](slices/S834.md) | ork api spec prints a dangling "Not in this slice" label after an empty Git heading for real slices | S | 1 |  | discovered from S805 | done |
 | 543 | [S835](slices/S835.md) | Give ork api spec its own intro | S | 1 |  | discovered from S805 | — |
 | 544 | [S836](slices/S836.md) | Skip empty section bodies in ork api spec text | S | 1 |  | discovered from S805 | — |
 | 545 | [S837](slices/S837.md) | add a CLI render fixture for ork api spec so the UI pass can render the new view instead of reading only the golden | S | 1 |  | discovered from S805 | — |

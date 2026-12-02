@@ -2981,7 +2981,9 @@ The reviewer is not told to run the suite.
   read-only and does not dial the daemon. It prints one slice's sections and
   the status of every adj key they cite, with no 150-line cap. The spec draft
   and spec check briefs name the command and carry those key lines. Carve does
-  not. An allowed call is one read-log line, `spec ID`.
+  not. An allowed call is one read-log line, `spec ID`. *Proposed (S834):* the
+  text view leaves out a section with no body and a boundary that holds only
+  the label, and `--json` keeps both.
 
   *Proposed (S812, adj 838, roles.changed-base):* `ork api changed` is
   read-only and does not dial the daemon. It prints the branch's changed files
