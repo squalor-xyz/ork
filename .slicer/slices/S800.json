@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `human-checks-todo.md:498`\n- `landed-changed/S800.md` (new)"
     },
     {
       "heading": "Failing tests",
@@ -24,11 +24,11 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. In `human-checks-todo.md:498` (the S768 check), replace `then drafts (file or drop) with a tool feedback: 1. ork | ... line and a key: line.` with `then a drafts heading with a tool feedback: 1. ork | ... line, a key: line, a state: line and, when the draft has a place, a where: line.` Keep the rest of the line, the checkbox and the S768 heading as they are. This matches what `statsFriction` prints today (`internal/cli/stats.go:159-166`) and what TestStatsFrictionText expects (`internal/cli/stats_test.go:101-105`).\n2. Search the file for any other `drafts (file or drop)` text with `rg -n \"file or drop\" human-checks-todo.md`; the only hit should be gone. Do not change any other check, and do not tick any box.\n3. Add the changelog entry with `slicer changelog add S800 --text 'The S768 human check names the stats friction drafts heading and its state and where lines as ork prints them.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: `human-checks-todo.md` no longer names a `drafts (file or drop)` heading; the S768 check describes the `drafts` heading followed by the tool feedback, key, state and where lines that `ork stats --friction` prints.\n\n- `rg -n \"file or drop\" human-checks-todo.md` prints nothing\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
     },
     {
       "heading": "Git",
