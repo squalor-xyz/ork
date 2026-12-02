@@ -509,3 +509,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S783 (run ork-20261202-180041-b661b44e, 2026-12-02)
 
 - [ ] On the next implementer or reviewer round whose branch adds a Bash glob grant for a command with no flag table, open that role's brief under the run's role files. The Bash glob grants section shows a Help from line naming the command and the command's short help under it, and the run did not pause for that section. The gate brief has no Bash glob grants section.
+
+## S832 (run ork-20261202-205637-a1cc56f2, 2026-12-02)
+
+- [ ] Open .scratch/S832/api.txt in the worktree. It has four $ ork api ... steps; the outline, sym and files views match their goldens, and the spec view ends with the Cited decisions lines.
