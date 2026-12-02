@@ -42328,10 +42328,25 @@
       "id": "S790",
       "title": "when the brief has no Timed events section, say whether the diff opens a friction event, so a reviewer need not decide if a memory-only wait counts as a timed event",
       "short_title": "when the brief has no Timed events section, say whether the diff opens a friction event, so a reviewer need not decide if a memory-only wait counts as a timed event",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "aa4a0f39-5814-45fc-8948-1be8a3961ab4",
+          "kind": "",
+          "text": "**2026-12-02** — Reviewer briefs without reported timed events now state whether the diff opens friction or the check is incomplete; reviewers use that result without classifying memory-only waits.",
+          "created_at": "2026-12-02T19:31:39Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -42349,7 +42364,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

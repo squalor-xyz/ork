@@ -1533,12 +1533,19 @@ func TestReviewerPromptTimedEvents(t *testing.T) {
 		"When the brief has a `## Timed events` section, read the function named for each opens and closes",
 		"check that the event opens and closes in that function where the owner decisions or the slice text say",
 		"A mismatch is a `[fix]` in section (A).",
-		"When the diff records a timed event",
-		"the brief has no `## Timed events` section, say so as a `[fix]`",
+		"When the brief has no `## Timed events` section, read its `## Friction event` section.",
+		"That section says whether the diff opens a friction event.",
+		"If it says the diff opens one, the missing Timed events section is a `[fix]` in section (A).",
+		"If it says the diff opens none, a memory-only wait is not that `[fix]`.",
+		"If it says the check is incomplete, do not file that `[fix]`.",
+		"Do not decide yourself whether a memory-only wait counts as a timed event.",
 	} {
 		if !has(section, want) {
 			t.Errorf("reviewer Review section lacks %q", want)
 		}
+	}
+	if has(section, "When the diff records a timed event") {
+		t.Error("reviewer Review section retains the old timed-event classification rule")
 	}
 }
 

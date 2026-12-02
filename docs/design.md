@@ -2814,10 +2814,23 @@ The reviewer is not told to run the suite.
     (a mismatch is a `[fix]`), and lists `NAME: opens in WHERE; closes in
     WHERE` for each line in report order. A `Timed event:` line that does not
     match the shape is listed as written under a note that ork could not
-    parse it. A report with no `Timed event:` line gives no section. The
-    section is advisory and never blocks or pauses the run. The gate and the
-    architect get none; the reviewer prompt tells the reviewer that a diff
-    which records a timed event with no section is a `[fix]`;
+    parse it. A report with no `Timed event:` line still gives no Timed events
+    section. The reviewer then gets `## Friction event`, which says
+    `The diff opens a friction event.` or `The diff opens no friction event.`
+    The scan checks added lines kept by `decisionDiffLines` for the literal
+    `OpenFriction(` text, outside test files, `.slicer/`, `decisions/` and
+    `landed-changed/`. A comment containing that text matches; a call split
+    across lines does not. The explanation is `An added line outside a test
+    file calls OpenFriction. A memory-only wait does not. ork did not check
+    further. This note is advisory and never blocks the run.` Any unavailable
+    read instead gives `Check incomplete: the branch diff against the base
+    could not be read.` and `Whether the diff opens a friction event is not
+    known. This note is advisory and never blocks the run.` The reviewer
+    prompt uses this result: an opening makes the missing Timed events section
+    a `[fix]`; no opening leaves a memory-only wait outside that finding; an
+    incomplete check does not yield that finding. The reviewer does not decide
+    whether a memory-only wait is a timed event. Both sections are advisory
+    and never block or pause the run. The gate and the architect get neither;
 
   - before the implementer, reviewer and gate start, a `## Decision keys not found`
     section lists keys cited as owner decisions in added branch lines when
