@@ -9715,3 +9715,106 @@
 {"when": "2026-12-02T13:01:08Z", "item": "S843", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-02T13:01:08Z", "item": "S843", "action": "set", "from": "", "to": "", "note": "depends_on -→S829"}
 {"when": "2026-12-02T13:01:08Z", "item": "S843", "action": "note", "from": "", "to": "", "note": "2026-12-02: depends on S829 because both append a fixture to", "by": "Jon Robbins"}
+{"when": "2026-12-02T13:01:18Z", "item": "S829", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:01:19Z", "item": "S843", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:01:46Z", "item": "S816", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T13:01:46Z", "item": "S816", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:01:46Z", "item": "S816", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:01:46Z", "item": "S816", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:01:46Z", "item": "S816", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:01:55Z", "item": "S816", "action": "set", "from": "", "to": "", "note": "effort,importance,size,urgency"}
+{"when": "2026-12-02T13:01:57Z", "item": "S781", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T13:01:57Z", "item": "S781", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:01:58Z", "item": "S781", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:01:58Z", "item": "S781", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:01:58Z", "item": "S781", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:01:59Z", "item": "S781", "action": "set", "from": "", "to": "", "note": "effort 2→1"}
+{"when": "2026-12-02T13:02:25Z", "item": "S832", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T13:02:26Z", "item": "S832", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:02:26Z", "item": "S832", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:02:26Z", "item": "S832", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:02:26Z", "item": "S832", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:02:27Z", "item": "S832", "action": "set", "from": "", "to": "", "note": "depends_on -→S834; importance 2→1; urgency 2→1"}
+{"when": "2026-12-02T13:02:28Z", "item": "S851", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T13:02:28Z", "item": "S851", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:02:29Z", "item": "S851", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:02:29Z", "item": "S851", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:02:29Z", "item": "S851", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:02:29Z", "item": "S851", "action": "set", "from": "", "to": "", "note": "size S→M; urgency 2→1; effort 1→2"}
+{"when": "2026-12-02T13:02:37Z", "item": "S669", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:02:38Z", "item": "S669", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:02:38Z", "item": "S669", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:02:38Z", "item": "S669", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:02:38Z", "item": "S669", "action": "set", "from": "", "to": "", "note": "effort,importance,size,urgency"}
+{"when": "2026-12-02T13:02:47Z", "item": "S669", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:02:47Z", "item": "S669", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:02:57Z", "item": "S814", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T13:02:57Z", "item": "S814", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:02:57Z", "item": "S814", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:02:57Z", "item": "S814", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:02:58Z", "item": "S814", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:02:58Z", "item": "S814", "action": "set", "from": "", "to": "", "note": "effort,importance,size,urgency"}
+{"when": "2026-12-02T13:03:08Z", "item": "S835", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T13:03:09Z", "item": "S835", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:03:09Z", "item": "S835", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:03:09Z", "item": "S835", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:03:09Z", "item": "S835", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:03:10Z", "item": "S835", "action": "set", "from": "", "to": "", "note": "depends_on -→S834; importance 2→1"}
+{"when": "2026-12-02T13:03:10Z", "item": "S814", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:03:14Z", "item": "S835", "action": "set", "from": "", "to": "", "note": "importance 1→2"}
+{"when": "2026-12-02T13:03:14Z", "item": "S832", "action": "set", "from": "", "to": "", "note": "importance 1→2; urgency 1→2"}
+{"when": "2026-12-02T13:03:19Z", "item": "S693", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:03:19Z", "item": "S693", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:03:19Z", "item": "S693", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:03:19Z", "item": "S693", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:03:20Z", "item": "S693", "action": "set", "from": "", "to": "", "note": "effort,importance,size,urgency"}
+{"when": "2026-12-02T13:03:36Z", "item": "S847", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T13:03:36Z", "item": "S847", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:03:36Z", "item": "S847", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:03:36Z", "item": "S847", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:03:36Z", "item": "S847", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:03:37Z", "item": "S847", "action": "set", "from": "", "to": "", "note": "effort,importance,size,urgency"}
+{"when": "2026-12-02T13:03:59Z", "item": "S852", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T13:03:59Z", "item": "S852", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:03:59Z", "item": "S852", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:04:00Z", "item": "S852", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:04:00Z", "item": "S852", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:04:00Z", "item": "S852", "action": "set", "from": "", "to": "", "note": "effort 1→2"}
+{"when": "2026-12-02T13:04:00Z", "item": "S831", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:04:01Z", "item": "S831", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:04:01Z", "item": "S831", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:04:01Z", "item": "S831", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:04:01Z", "item": "S831", "action": "set", "from": "", "to": "", "note": "effort,importance,size,urgency"}
+{"when": "2026-12-02T13:04:05Z", "item": "S820", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T13:04:05Z", "item": "S820", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:04:05Z", "item": "S820", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:04:05Z", "item": "S820", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:04:05Z", "item": "S820", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:04:06Z", "item": "S820", "action": "set", "from": "", "to": "", "note": "effort,importance,size,urgency"}
+{"when": "2026-12-02T13:04:08Z", "item": "S670", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T13:04:08Z", "item": "S670", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:04:09Z", "item": "S670", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:04:09Z", "item": "S670", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:04:09Z", "item": "S670", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:04:09Z", "item": "S670", "action": "set", "from": "", "to": "", "note": "urgency 2→1; flags -→needs-owner"}
+{"when": "2026-12-02T13:04:09Z", "item": "S670", "action": "note", "from": "", "to": "", "note": "2026-12-02: held (needs-owner) until the orchestrator runs p", "by": "Jon Robbins"}
+{"when": "2026-12-02T13:04:10Z", "item": "S852", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:04:10Z", "item": "S852", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:04:18Z", "item": "S780", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:04:18Z", "item": "S780", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-02T13:04:18Z", "item": "S780", "action": "note", "from": "", "to": "", "note": "2026-12-02: held (needs-owner): adj 795 (promote-candidate) ", "by": "Jon Robbins"}
+{"when": "2026-12-02T13:04:28Z", "item": "S864", "action": "add", "from": "", "to": "open", "note": "Keep a failed role attempt's log and name the cause of an exit error, so a retried attempt does not hide attempt 1"}
+{"when": "2026-12-02T13:04:28Z", "item": "S864", "action": "note", "from": "", "to": "", "note": "Split from S780's 2026-12-01 evidence note: ork run ork-2026", "by": "Jon Robbins"}
+{"when": "2026-12-02T13:04:35Z", "item": "S822", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T13:04:35Z", "item": "S822", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:04:35Z", "item": "S822", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:04:35Z", "item": "S822", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:04:36Z", "item": "S822", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:04:36Z", "item": "S822", "action": "set", "from": "", "to": "", "note": "effort,importance,size,urgency"}
+{"when": "2026-12-02T13:04:43Z", "item": "S846", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:04:43Z", "item": "S846", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:04:43Z", "item": "S846", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:04:44Z", "item": "S846", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:04:44Z", "item": "S846", "action": "set", "from": "", "to": "", "note": "effort 2→1"}
+{"when": "2026-12-02T13:04:47Z", "item": "S825", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T13:04:47Z", "item": "S825", "action": "edit", "from": "", "to": "", "note": "Files"}

@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/specdraft_test.go:975`\n- `internal/engine/specdraft.go:183-312`\n- `internal/engine/brief.go:1600-1621` (read only; the reference parser)\n- `landed-changed/S846.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestNormalizeCheckBodyReadsEntriesLikeChecklistEntries`: table-driven over the fixture bodies below, each holding only `go test` and `go vet` commands (runnable in tests, since `go` is on PATH). For each body, the entries of `checklistEntries(body)` that contain a backtick equal, in the same order, the entries of `checklistEntries(normalizeCheckBody(body, t.TempDir(), nil))` that contain a backtick. Fixtures, one subtest each:\n  - `blank-then-indented`: `- `go test ./a` runs`, a blank line, `  and lists packages` (the S808 case: the continuation after a blank line stays with its bullet).\n  - `tab-continuation`: `- `go test ./a``, then a line starting with a tab and `` `go vet ./a` too ``.\n  - `prose-ends-entry`: `- `go test ./a``, then the unindented line `Then read the log.`, then `- `go vet ./b``.\n  - `two-blank-lines`: `- `go test ./a``, two blank lines, `    -run TestX` (four spaces).\n  - `bulletless`: the body `Run `go test ./a` and `go vet ./a`.` with no bullet (one entry in both readings).\n  - `acceptance-block`: `Acceptance criteria:`, `- the views match`, `Commands:`, `- `go test ./a``, `  `go vet ./a``."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "`normalizeCheckBody` (`internal/engine/specdraft.go:184`, S808) rewrites a drafted Check body, and the brief and the slice-check runner read Check entries with `checklistEntries` (`internal/engine/brief.go:1603`). In the S808 review the normalizer ended a bullet at a blank line while the parser skipped blank lines; only a hand-written probe found it. `joinCheckBullet` (`specdraft.go:298-312`) now skips blank lines too. This slice adds the deterministic guard: both readers get the same fixture bodies, and the entries with commands must match. The parser is the reference.\n\n1. Add `TestNormalizeCheckBodyReadsEntriesLikeChecklistEntries` to `internal/engine/specdraft_test.go` after `TestNormalizeDraftCheckOrdersProseCommandsThenHuman`, as Failing tests describes. Add a small test helper `commandEntries(entries []string) []string` that keeps the entries containing a backtick. On a mismatch, print both lists and the normalized body.\n2. Run it. Every subtest is expected to pass on current code. If one fails, change `joinCheckBullet` or `normalizeCheckBody` in `internal/engine/specdraft.go` (never `checklistEntries`) until the normalized body's command entries equal the parser's, and keep `TestNormalizeDraftCheckOrdersProseCommandsThenHuman` and `TestNormalizeDraftCheckStripsUnrunnableSpans` green. Name the fixture and the change in the handoff.\n3. Mutation check, reverted after: in `joinCheckBullet`, stop at the first blank line (return when `strings.TrimSpace(lines[i]) == \"\"`) and confirm the `blank-then-indented` and `two-blank-lines` subtests go red. Report it in the handoff.\n4. Above `normalizeCheckBody`, add one comment line: `TestNormalizeCheckBodyReadsEntriesLikeChecklistEntries keeps its entry reading equal to checklistEntries (S846).`\n5. Add the changelog entry with `slicer changelog add S846 --text 'A test feeds the spec draft Check normalizer and the Check entry parser the same bodies and fails when they read a command entry differently.'`"
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: one table test feeds `normalizeCheckBody` and `checklistEntries` the same six fixture bodies and requires the same command entries in the same order; it goes red when the normalizer ends a bullet at a blank line; any mismatch it found is fixed in the normalizer, not the parser.\n\n- `go -C DIR test -run TestNormalizeCheckBodyReadsEntriesLikeChecklistEntries ./internal/engine`\n- `go -C DIR test -run TestNormalizeDraftCheck ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
     },
     {
       "heading": "Git",

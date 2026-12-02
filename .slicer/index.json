@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 864,
+  "next_id": 865,
   "preamble": "",
   "passes": [
     {
@@ -36420,12 +36420,28 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "920260ca-c478-4496-bf9d-6a6d9643a73b",
+          "kind": "",
+          "text": "**2026-12-02** — 2026-12-02: held (needs-owner) until the orchestrator runs probe 13 from its shell (Implement step 0; adj 851) and commits testdata/vendors/codex/13-ui-renders-root.*. Pass: empty .worktree-status, a refused fresh-inside.txt write event, go -C test exit 0. Then slicer decide S670 clears the hold. S671's spec-check half goes to S850.",
+          "created_at": "2026-12-02T13:04:09Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
         "size": "S",
-        "flags": [],
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -36437,7 +36453,7 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 2,
+        "urgency": 1,
         "effort": 2,
         "attempts": 0
       }
@@ -41840,12 +41856,28 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "0b709e60-59d9-4808-8f75-177e175bf75f",
+          "kind": "",
+          "text": "**2026-12-02** — 2026-12-02: held (needs-owner): adj 795 (promote-candidate) needs Jon to promote the redacted Claude usage-limit candidate from ~/.local/state/ork/fixtures/ into testdata/vendors/claude/07-usage-limit.{stdout,stderr,exit,cmd} (adj 78) before start; the files are not in the repo yet. Then slicer decide S780 clears the hold.",
+          "created_at": "2026-12-02T13:04:18Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
         "size": "M",
-        "flags": [],
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -41886,7 +41918,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": 2,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -43809,7 +43841,9 @@
       "short_title": "add a CLI render fixture for ork api outline/sym/files output so the UI pass can render the api views",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
+      "depends_on": [
+        "S834"
+      ],
       "note_records": [
         {
           "id": "1d34d1a4-0f69-4fe9-9796-df4301b60fa7",
@@ -43923,7 +43957,9 @@
       "short_title": "Give ork api spec its own intro",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
+      "depends_on": [
+        "S834"
+      ],
       "note_records": [],
       "claim": null,
       "fields": {
@@ -44313,7 +44349,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": 2,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -44482,7 +44518,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "S",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -44495,8 +44531,8 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 2,
-        "effort": 1,
+        "urgency": 1,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -44524,7 +44560,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": 1,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -44936,6 +44972,49 @@
         "reason": "",
         "importance": 3,
         "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S864",
+      "title": "Keep a failed role attempt's log and name the cause of an exit error, so a retried attempt does not hide attempt 1",
+      "short_title": "Keep a failed role attempt's log and name the cause of an exit error, so a retried attempt does not hide attempt 1",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "056a19d5-9ac1-4c7e-9fd5-3f0e6321bd92",
+          "kind": "",
+          "text": "**2026-12-02** — Split from S780's 2026-12-01 evidence note: ork run ork-20261201-025153-d3b61e5b (S715, claude-local:qwen3.8-27b) implementer round 1 attempt 1 shows 'exit error' in ork show with no cause, no report and no log (only implementer-1-attempt-2.md is listed); attempt 1 ran about 90 min and 4.78M tokens with 5 denied Reads over the 150-line cap. Needs a spec.",
+          "created_at": "2026-12-02T13:04:28Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S780",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
         "effort": 2,
         "attempts": 0
       }
