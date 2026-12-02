@@ -44371,7 +44371,36 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "42db39fd-4e1b-4057-b1a6-6f8e17c5c188",
+          "kind": "",
+          "text": "**2026-12-02** — Idea (Jon, 2026-12-01): trial the local models in the other harnesses (grok build, openai codex) as well as claude-local, since claude-local is 0 clean exits in 7 as implementer (goal C19). ork design already names codex-local and grok-local vendors (docs/design.md:345, 708). Grok ends 2026-12-09, so a grok-local trial has a short window. Compare on the implementer scorecard (S858).",
+          "created_at": "2026-12-02T02:56:53Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "0425874b-b998-4692-9b53-c653c2e5b072",
+          "kind": "",
+          "text": "**2026-12-02** — Correction (Jon, 2026-12-01): grok-local is not affected by the 2026-12-09 end; only his grok subscription (cloud grok) runs out. A grok-local trial has no deadline.",
+          "created_at": "2026-12-02T02:57:44Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
