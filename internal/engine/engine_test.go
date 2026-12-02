@@ -2203,21 +2203,31 @@ func TestCheckThatStaysRedSendsOneFixRoundWithTheFailures(t *testing.T) {
 	}
 }
 
-func TestFixBriefKeepsTheAssertionWhenTheOutputIsLong(t *testing.T) {
+func fixBriefFor(t *testing.T, output string) string {
+	t.Helper()
 	h := newHarness(t)
-	long := "--- FAIL: TestEarly (0.01s)\n    early_test.go:7: got 1, want 2\n" + filler(60000)
-	h.checks.outputs = []CheckOutput{{Output: long}, {Output: long}, {OK: true, Output: "ok\n"}}
+	h.checks.outputs = []CheckOutput{{Output: output}, {Output: output}, {OK: true, Output: "ok\n"}}
 	requireState(t, h.start(), runrec.StateAwaitingApproval)
-	brief := h.runner.requests()[1].Brief
+	return h.runner.requests()[1].Brief
+}
+
+func TestFixBriefKeepsTheAssertionWhenTheOutputIsLong(t *testing.T) {
+	early := "--- FAIL: TestEarly (0.01s)\n    early_test.go:7: got 1, want 2\n"
+	baseline := fixBriefFor(t, early)
+	long := fixBriefFor(t, early+filler(60000))
 	for _, want := range []string{"--- FAIL: TestEarly (0.01s)", "early_test.go:7: got 1, want 2"} {
-		if !strings.Contains(brief, want) {
-			t.Errorf("the brief lost %q:\n%.1500s", want, brief)
+		if !strings.Contains(long, want) {
+			t.Errorf("the brief lost %q:\n%.1500s", want, long)
 		}
 	}
-	// S417 adds named-report guidance to the implementer prompt. S586 adds the
-	// worktree path to six git -C entries in the Allowed forms item.
-	if n := len(brief); n > 30000+8200+8000+1500+300+200+500+500 { // S751: single-quote sentence; S779: git -C grep entry; S763: unlisted-test step; S769: timed event paragraph
-		t.Errorf("the brief grew to %d bytes", n)
+	// S831 bounds check output growth, so brief text added by other slices does not count.
+	growth := len(long) - len(baseline)
+	limit := 30000 + 2*excerptLimit + 1000
+	if growth > limit {
+		t.Errorf("the brief grew by %d bytes over the baseline, want at most %d", growth, limit)
+	}
+	if growth <= 20000 {
+		t.Errorf("the brief grew by only %d bytes; the output tail is missing", growth)
 	}
 }
 
