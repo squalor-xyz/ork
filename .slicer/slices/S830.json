@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: `docs/how-it-works.md` and `docs/state.md` state the S810 gate chain rule (matrix Gate rows; the reviewer's lineup only when no Gate row has an adapter or the launch overrides the reviewer), and no sentence in either file says the gate always uses the reviewer's lineup.\n\n- `rg -n \"reviewer's (lineup|chain)\" docs/how-it-works.md docs/state.md` shows only the exception clauses\n- `go test ./internal/docscheck ./internal/runrec ./internal/registry`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
+      "body": "- Acceptance: how-it-works.md and state.md (under docs/) state the S810 gate chain rule (matrix Gate rows; the reviewer's lineup only when no Gate row has an adapter or the launch overrides the reviewer), and no sentence in either file says the gate always uses the reviewer's lineup.\n\n- `rg -n \"reviewer's (lineup|chain)\" docs/how-it-works.md docs/state.md` shows only the exception clauses\n- `go test ./internal/docscheck ./internal/runrec ./internal/registry`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
     },
     {
       "heading": "Git",
