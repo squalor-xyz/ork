@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 867,
+  "next_id": 868,
   "preamble": "",
   "passes": [
     {
@@ -45109,6 +45109,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-71eb3233",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S867",
+      "title": "check that a line-anchored citation in a spec's Implement text points at the sentence it quotes, so a stale range is caught before the implementer copies it",
+      "short_title": "check that a line-anchored citation in a spec's Implement text points at the sentence it quotes, so a stale range is caught before the implementer copies it",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S830",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-365eab75",
         "pass": "v1.2",
         "group": "",
         "reason": "",
