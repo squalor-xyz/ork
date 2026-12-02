@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-886 items · — 39 · done 612 · retired 235
+886 items · — 38 · done 613 · retired 235
 
 ## v1.3
 
@@ -621,7 +621,7 @@ v1.2
 | 560 | [S850](slices/S850.md) | allow the implementer a read-only form of the launcher help when a slice step names it, or put the help text in the brief | S | 2 |  | discovered from S841 | done |
 | 561 | [S851](slices/S851.md) | Allow a count-only reading of go test -json, because the suite log is too large to total by eye and the sandbox forbids pipes. | M | 2 |  | discovered from S813 | done |
 | 562 | [S852](slices/S852.md) | when a slice adds an `ork api` subcommand, note in the brief that the running build lacks it, so a role does not try the new command and get an unknown-subcommand error | S | 2 |  | discovered from S813 | done |
-| 563 | [S854](slices/S854.md) | name base-overlay failure output by its first lines only, since a revert of a restart loop prints a huge Restarts slice | S | 1 |  | discovered from S841 | — |
+| 563 | [S854](slices/S854.md) | name base-overlay failure output by its first lines only, since a revert of a restart loop prints a huge Restarts slice | S | 1 |  | discovered from S841 | done |
 | 564 | [S855](slices/S855.md) | Cap thinking tokens for claude-local (follow-up to S841): claude-local --help documents no thinking-token variable (only --effort and --autocompact, adj 845), so find a supported way to bound thinking, such as --effort, and set it for local implementer runs | S | 2 |  | discovered from S841 | done |
 | 565 | S856 | Add a CLI render fixture for the ork api subcommands' text output so the UI pass can show refs and sym lines on the card (adj 844, evidence: S813 brief says no fixture prints internal/cli/api.go output) | S | 1 |  | Duplicate: covered by S832 (CLI render fixture for ork api outline/sym/files output). Merged on Jon's request 2026-12-02. · discovered from S813 | retired |
 | 566 | [S857](slices/S857.md) | add a CLI render fixture for the ork api subcommands' text output so the UI pass can show refs and sym lines on the card | S | 1 |  | Duplicate: covered by S832 (CLI render fixture for ork api outline/sym/files output). Merged on Jon's request 2026-12-02. · discovered from S813 | retired |

@@ -784,6 +784,20 @@ func TestBaseOverlaySliceChangeNoteFollowsOlderBinaryNote(t *testing.T) {
 	}
 }
 
+// TestBaseOverlayIntroNamesAFailureByItsFirstLines checks the intro tells the
+// reviewer a failed overlay run is named by its first lines (S854).
+func TestBaseOverlayIntroNamesAFailureByItsFirstLines(t *testing.T) {
+	h := overlayVetHarness(t, "internal/x/a.go\x00", false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	if !strings.HasPrefix(body, "Each command runs one package's tests") {
+		t.Errorf("first line is not the intro: %q", body)
+	}
+	const note = "A failed run is named by its first lines: the --- FAIL: line with the test name and the file:line of the first message. Output cut off after them still shows the run is red; do not run it again to see the rest."
+	if strings.Count(body, note) != 1 {
+		t.Errorf("want the first-lines sentence once: %q", body)
+	}
+}
+
 // TestBaseOverlayNoSliceChangeNoteForOtherFiles guards against over-triggering
 // the slice-change note.
 // ork:passes-on-base
