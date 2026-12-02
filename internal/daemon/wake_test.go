@@ -5,12 +5,15 @@ package daemon
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/runrec"
@@ -190,6 +193,50 @@ func TestProjectWakePushFailureIsAResult(t *testing.T) {
 	msg, _ := push["error"].(string)
 	if push["state"] != "error" || !strings.HasPrefix(msg, "git push:") || wakeStep(t, out, "tracking")["state"] != "off" {
 		t.Fatalf("result %v", out)
+	}
+}
+
+func TestPushErrorText(t *testing.T) {
+	exit := &clirun.ExitError{Result: clirun.Result{ExitCode: 128, Stderr: []byte("fatal: no remote\n")}}
+	for _, tc := range []struct {
+		name string
+		err  error
+		want string
+	}{
+		{"stderr", exit, "git push: exit 128: fatal: no remote"},
+		{"empty stderr", &clirun.ExitError{Result: clirun.Result{ExitCode: 128}}, "git push: exit 128"},
+		{"plain", errors.New("boom"), "git push: boom"},
+		{"wrapped", fmt.Errorf("wrapper: %w", exit), "git push: exit 128: fatal: no remote"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := pushErrorText(tc.err); got != tc.want {
+				t.Errorf("pushErrorText = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestProjectWakePushErrorHasNoCallText(t *testing.T) {
+	d, project := trackingDaemon(t)
+	wakeSettings(t, d, `{"name":"p","push":true}`)
+	out, err := wakeCall(d, `{"project":"p"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	push := wakeStep(t, out, "push")
+	msg, _ := push["error"].(string)
+	if !strings.HasPrefix(msg, "git push: exit ") {
+		t.Errorf("push error has no short exit prefix: %q", msg)
+	}
+	if strings.Contains(msg, " -C ") {
+		t.Errorf("push error contains call arguments: %q", msg)
+	}
+	if strings.Contains(msg, project) {
+		t.Errorf("push error contains project path: %q", msg)
+	}
+	parts := strings.SplitN(msg, ": ", 3)
+	if len(parts) != 3 || strings.TrimSpace(parts[2]) == "" {
+		t.Errorf("push error lacks git stderr: %q", msg)
 	}
 }
 
