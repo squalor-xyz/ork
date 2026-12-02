@@ -1370,6 +1370,14 @@ func (e *Engine) productContent(ctx context.Context, worktree string) (string, e
 	return fmt.Sprintf("%x", h.Sum(nil)), nil
 }
 
+// sliceCheckMinute is the minute of CheckMinutes for slice checks, and
+// sliceCheckNow is the clock of a pipeline's shared deadline. Tests shorten
+// the minute and move the clock (S669).
+var (
+	sliceCheckMinute = time.Minute
+	sliceCheckNow    = time.Now
+)
+
 // runSliceChecks executes plain commands and read-only pipelines outside role sandboxes.
 // Each row has its own deadline and log. Landing always forces a fresh run.
 func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, prefix string, force bool) (checkRun, bool, error) {
@@ -1436,7 +1444,7 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 		return checkRun{}, false, err
 	}
 	defer e.beginWork(prefix, nil)()
-	timeout := time.Duration(e.proj.CheckMinutes) * time.Minute
+	timeout := time.Duration(e.proj.CheckMinutes) * sliceCheckMinute
 	if timeout <= 0 {
 		timeout = 10 * time.Minute
 	}
@@ -1457,10 +1465,10 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 			var runErr error
 			var stderr []byte
 			var stdin []byte
-			deadline := time.Now().Add(timeout)
+			deadline := sliceCheckNow().Add(timeout)
 			stages := append([][]string{row.argv}, row.pipe...)
 			for _, argv := range stages {
-				left := time.Until(deadline)
+				left := deadline.Sub(sliceCheckNow())
 				if left <= 0 {
 					runErr = &clirun.TimeoutError{Call: clirun.Call{Timeout: timeout}, Result: res}
 					break

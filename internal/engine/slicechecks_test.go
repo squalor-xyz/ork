@@ -826,6 +826,104 @@ func TestSliceChecksPipelineStageErrorOutputFailsAnEmptyCheck(t *testing.T) {
 	}
 }
 
+// pipelineEngine builds the harness pipelineCheck uses, without running the
+// check, so a test can see a pause (S669).
+func pipelineEngine(t *testing.T, first, last string) (*Engine, string) {
+	t.Helper()
+	h := sliceChecksHarness(t, "- `ls docs | rg zed`")
+	writeCheckTool(t, h.W, "ls", first)
+	writeCheckTool(t, h.W, "rg", last)
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return e, h.W
+}
+
+// pipelineTimedOut checks the one red row a timed-out pipeline records and
+// that its later stage never ran (S669).
+func pipelineTimedOut(t *testing.T, e *Engine, trace, want string) {
+	t.Helper()
+	rows := sliceCheckRows(e)
+	if len(rows) != 1 {
+		t.Fatalf("pipeline rows = %+v, want one", rows)
+	}
+	row := rows[0]
+	if row.OK || row.Exit != -1 || row.NotRun != "" {
+		t.Errorf("pipeline row = %+v, want red, exit -1 and no NotRun", row)
+	}
+	b, err := os.ReadFile(filepath.Join(e.run.Dir(), row.Log))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(b), "timed out after") || !strings.Contains(string(b), want) {
+		t.Errorf("pipeline log = %q, want a timeout and %q", b, want)
+	}
+	if _, err := os.Stat(trace); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("later stage ran: trace stat err = %v", err)
+	}
+}
+
+func TestSliceChecksPipelineDeadlinePassesBetweenStages(t *testing.T) {
+	// The clock reads base when the deadline is set and when the first stage
+	// starts, then 11 minutes later, past the 10 minute shared timeout.
+	base := time.Date(2026, 12, 2, 12, 0, 0, 0, time.UTC)
+	calls := 0
+	saved := sliceCheckNow
+	sliceCheckNow = func() time.Time {
+		calls++
+		if calls <= 2 {
+			return base
+		}
+		return base.Add(11 * time.Minute)
+	}
+	t.Cleanup(func() { sliceCheckNow = saved })
+	trace := filepath.Join(t.TempDir(), "trace")
+	e, _ := pipelineEngine(t, "printf 'zed.txt\\n'", "echo ran >> '"+trace+"'")
+	if _, paused, err := e.runSliceChecks(context.Background(), e.Snapshot(), runrec.StateGate, "slice-checks", false); err != nil || paused {
+		t.Fatalf("pipeline paused=%v err=%v", paused, err)
+	}
+	// zed.txt in the log shows the first stage ran before time ran out.
+	pipelineTimedOut(t, e, trace, "zed.txt")
+}
+
+func TestSliceChecksPipelineStageTimesOut(t *testing.T) {
+	saved := sliceCheckMinute
+	sliceCheckMinute = 100 * time.Millisecond
+	t.Cleanup(func() { sliceCheckMinute = saved })
+	trace := filepath.Join(t.TempDir(), "trace")
+	e, _ := pipelineEngine(t, "sleep 5", "echo ran >> '"+trace+"'")
+	start := time.Now()
+	if _, paused, err := e.runSliceChecks(context.Background(), e.Snapshot(), runrec.StateGate, "slice-checks", false); err != nil || paused {
+		t.Fatalf("pipeline paused=%v err=%v", paused, err)
+	}
+	if took := time.Since(start); took >= 4*time.Second {
+		t.Errorf("pipeline took %v, want the 1s shared timeout to stop it", took)
+	}
+	pipelineTimedOut(t, e, trace, "ls docs: timed out after")
+}
+
+func TestSliceChecksPipelineLaterStageCannotStartPauses(t *testing.T) {
+	e, w := pipelineEngine(t, "printf 'zed.txt\\n'", "exit 0")
+	// The tool is found first on PATH but cannot be executed.
+	rg := filepath.Join(w, "rg")
+	writeFile(t, rg, "#!/no/such/interpreter\n")
+	if err := os.Chmod(rg, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	_, paused, err := e.runSliceChecks(context.Background(), e.Snapshot(), runrec.StateGate, "slice-checks", false)
+	if err != nil || !paused {
+		t.Fatalf("pipeline paused=%v err=%v, want a pause", paused, err)
+	}
+	p := e.Snapshot().Pending
+	if p == nil || p.Kind != runrec.PendingError || p.State != runrec.StateGate || !strings.HasPrefix(p.Reason, "slice checks: ") {
+		t.Errorf("pending = %+v, want a gate error starting with slice checks: ", p)
+	}
+	if rows := sliceCheckRows(e); len(rows) != 0 {
+		t.Errorf("slice rows = %+v, want none", rows)
+	}
+}
+
 func TestSliceChecksRecordUnsupportedPipelines(t *testing.T) {
 	commands := []string{"go test ./pkg | rg x", "ls . | cat", "ls . | rg --pre ./x y", "ls /outside | rg x", "A=1 ls . | rg x"}
 	var body string
