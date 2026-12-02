@@ -45195,7 +45195,7 @@
       "title": "ork stats: implementer scorecard and 0-100 composite per attempt, per model and per slice size, from recorded data only: landed, first pass, fix rounds, fix findings, landing fixes, error or lost exits, shape retries, minutes, cost (adj 846, 847; no reviewer verdicts, adj 826)",
       "short_title": "ork stats: implementer scorecard and 0-100 composite per attempt, per model and per slice size, from recorded data only: landed, first pass, fix rounds, fix findings, landing fixes, error or lost exits, shape retries, minutes, cost (adj 846, 847; no reviewer verdicts, adj 826)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S386"
       ],
@@ -45213,12 +45213,28 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "e847b3e4-40fb-4c60-9680-9b291f4e00e4",
+          "kind": "",
+          "text": "**2026-12-02** — 2026-12-02: specced (spec-ahead, adj 857 batch review); held needs-owner on adj 879 (stats.implementer-score-normalisation): how each measure maps to 0..1. The spec uses the recommended draft-rules; if adj 879 decides otherwise, edit the Why definitions and the worked scores before running.",
+          "created_at": "2026-12-02T22:41:21Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
-        "size": "S",
-        "flags": [],
+        "size": "M",
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -45239,10 +45255,10 @@
     },
     {
       "id": "S859",
-      "title": "ork serves the relay report page live: the daemon serves the S839 report page and data on a localhost port and pushes updates when a run changes, so the dashboard needs no refresh",
+      "title": "ork stats --serve: serve the S839 relay report page live on 127.0.0.1 with a URL token and Host check, reloading when a run changes (adj 859; the daemon opens no TCP port)",
       "short_title": "Live relay report page",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S839"
       ],
@@ -45288,12 +45304,28 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "acfd0c48-a3d0-43cf-9780-2372b7a387d1",
+          "kind": "",
+          "text": "**2026-12-02** — 2026-12-02: retitled to the adj 859 foreground-serve design and specced (adj 857 batch review); held needs-owner on adj 880 (stats.report-live-push), adj 881 (stats.report-live-port) and adj 882 (stats.report-live-rows). The spec uses each recommendation as a candidate. Also waits on S839 (open).",
+          "created_at": "2026-12-02T22:41:21Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
         "size": "M",
-        "flags": [],
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [
           "daemon,cli"
         ],
@@ -45306,9 +45338,9 @@
         "pass": "v1.3",
         "group": "",
         "reason": "",
-        "importance": 3,
-        "urgency": 2,
-        "effort": 3,
+        "importance": 2,
+        "urgency": 1,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -45464,7 +45496,7 @@
       "title": "Keep a failed role attempt's log and name the cause of an exit error, so a retried attempt does not hide attempt 1",
       "short_title": "Keep a failed role attempt's log and name the cause of an exit error, so a retried attempt does not hide attempt 1",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -45496,8 +45528,8 @@
         "pass": "v1.2",
         "group": "",
         "reason": "",
-        "importance": 1,
-        "urgency": 1,
+        "importance": 2,
+        "urgency": 2,
         "effort": 2,
         "attempts": 0
       }
@@ -45509,11 +45541,28 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ce5e3542-e904-4f95-b78b-60bc6aefc52f",
+          "kind": "",
+          "text": "**2026-12-02** — 2026-12-02: not specced; adj 878 (brief.base-red-tests) asks how ork learns that the base already fails a test (rerun on the merge base, a landing record, or diff-only). ork runs no checks on the base today.",
+          "created_at": "2026-12-02T22:41:21Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
-        "flags": [],
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -45534,10 +45583,25 @@
       "id": "S866",
       "title": "make TestFixBriefKeepsTheAssertionWhenTheOutputIsLong environment-stable, e.g. budget the size on the path-normalized brief or compute the budget from the harness path lengths, since a long TMPDIR adds about 1KB of embedded paths",
       "short_title": "make TestFixBriefKeepsTheAssertionWhenTheOutputIsLong environment-stable, e.g. budget the size on the path-normalized brief or compute the budget from the harness path lengths, since a long TMPDIR adds about 1KB of embedded paths",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "08c1bf78-4671-4b09-b433-773844ced302",
+          "kind": "",
+          "text": "**2026-12-02** — 2026-12-02: likely already fixed by S831 (landed 2026-12-02 14:59 UTC, d779bd2a), which made the test measure growth over a same-harness baseline instead of a fixed 49200-byte budget; S830's run (13:36 UTC) predates it. Verified: go test -run TestFixBriefKeepsTheAssertionWhenTheOutputIsLong passes with a 140-char TMPDIR. Recommend closing as done by S831; not specced.",
+          "created_at": "2026-12-02T22:41:22Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -45551,7 +45615,7 @@
         "key": "tool-feedback-ork-71eb3233",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "Covered by S831 (landed 2026-12-02): the cap test now measures growth over a baseline and passes with a long TMPDIR.",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -45568,7 +45632,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -45582,7 +45646,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
