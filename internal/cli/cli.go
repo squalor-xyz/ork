@@ -211,14 +211,18 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               row a plain retry is refused: --accept-shape
                               keeps owner findings that have no options,
                               --again runs the role once more
-  ork stats [PROJECT] [--since DATE] [--friction]
+  ork stats [PROJECT] [--since DATE] [--friction] [--usage]
                               show slicer's relay-run statistics; all-time
                               by default, current directory without PROJECT;
                               --friction shows ork's own count and cost of
                               merge-conflict pauses, stray-tracking landing
                               stops, unclassified exits, rebuild waits and
                               flaky retries, and drafts a feedback entry for
-                              a kind that repeats (proposed)
+                              a kind that repeats (proposed); --usage shows
+                              steps, tokens, cost and role time per role,
+                              vendor and model, non-ok exits, rounds per run,
+                              fix rounds that followed no fix finding, and
+                              finding kinds per role (proposed)
   ork status [--project P] [--summary]
                               projects, needs-you counts, runs in progress
                               and active relays; a run row starts with its

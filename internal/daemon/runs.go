@@ -3542,3 +3542,236 @@ func (d *Daemon) endLedger(ctx context.Context, p RunAction) (LedgerEndReply, er
 	}
 	return LedgerEndReply{Run: p.Run}, nil
 }
+
+// usageRoleOrder is the role order `ork stats --usage` prints. Any other role
+// follows, in name order.
+var usageRoleOrder = []string{"implementer", "reviewer", "gate", "architect", "orchestrator", "ui", "ui-pass"}
+
+func usageRoleRank(role string) int {
+	if i := slices.Index(usageRoleOrder, role); i >= 0 {
+		return i
+	}
+	return len(usageRoleOrder)
+}
+
+func usageSeconds(role runrec.RoleRecord) int {
+	if role.StartedAt.IsZero() || role.EndedAt.IsZero() || role.EndedAt.Before(role.StartedAt) {
+		return 0
+	}
+	return int(role.EndedAt.Sub(role.StartedAt).Seconds())
+}
+
+func usageReviewRole(role string) bool {
+	switch role {
+	case engine.RoleReviewer, engine.RoleArchitect, engine.RoleUI, "ui-pass":
+		return true
+	default:
+		return false
+	}
+}
+
+// countUsageFindings counts fix, owner and later findings in one role report.
+// Implementer and orchestrator reports are not finding reports. A stored
+// Record.Findings entry is not counted here: the report is the source.
+// Use accepted-report rules, including the owner's --accept-shape choice.
+func countUsageFindings(role, report string) (fix, owner, later int) {
+	if strings.TrimSpace(report) == "" {
+		return 0, 0, 0
+	}
+	switch {
+	case role == engine.RoleGate:
+		t, err := engine.TriageGateAccepted(report)
+		if err != nil || t == nil {
+			return 0, 0, 0
+		}
+		return t.FixCount, len(t.Owner), len(t.Later)
+	case usageReviewRole(role):
+		t, err := engine.TriageAccepted(report)
+		if err != nil || t == nil {
+			return 0, 0, 0
+		}
+		return t.FixCount, len(t.Owner), len(t.Later)
+	default:
+		return 0, 0, 0
+	}
+}
+
+func usageEmptyFix(rec runrec.Record) bool {
+	if rec.Round < 2 {
+		return false
+	}
+	for _, role := range rec.Roles {
+		if role.Round != 1 {
+			continue
+		}
+		fix, _, _ := countUsageFindings(role.Role, role.Report)
+		if fix > 0 {
+			return false
+		}
+	}
+	return true
+}
+
+type usageKey struct{ role, vendor, model string }
+
+type usageAcc struct {
+	steps, tokens, seconds int
+	cost                   float64
+	known                  bool
+}
+
+type exitKey struct{ role, vendor, class string }
+
+type findingAcc struct{ fix, owner, later int }
+
+func usageCostValue(known bool, cost float64) *float64 {
+	if !known {
+		return nil
+	}
+	v := cost
+	return &v
+}
+
+// statsUsage folds the project's stored run records into usage totals (S386,
+// *proposed*). ork keeps only the latest finished runs, so the read covers the
+// runs still on disk. Tokens and cost are each round's own, not the vendor
+// session total. The reply carries no report or record text.
+func (d *Daemon) statsUsage(p UsageParams) (UsageResult, error) {
+	var since time.Time
+	if p.Since != "" {
+		t, err := time.Parse("2006-01-02", p.Since)
+		if err != nil {
+			return UsageResult{}, badParams(fmt.Errorf("since %q is not a YYYY-MM-DD date", p.Since))
+		}
+		since = t
+	}
+	stored, err := d.runs.deps.Store.List()
+	if err != nil {
+		return UsageResult{}, err
+	}
+	rows := map[usageKey]*usageAcc{}
+	exits := map[exitKey]int{}
+	rounds := map[int]int{}
+	findings := map[string]*findingAcc{}
+	var runCount, empty int
+	for _, r := range stored {
+		rec := r.Snapshot()
+		if p.Project != "" && rec.Project != p.Project {
+			continue
+		}
+		if !since.IsZero() && rec.CreatedAt.Before(since) {
+			continue
+		}
+		runCount++
+		rounds[rec.Round]++
+		if usageEmptyFix(rec) {
+			empty++
+		}
+		for _, role := range rec.Roles {
+			key := usageKey{role.Role, role.Vendor, role.Model}
+			acc := rows[key]
+			if acc == nil {
+				acc = &usageAcc{}
+				rows[key] = acc
+			}
+			acc.steps++
+			acc.tokens += role.Tokens
+			acc.seconds += usageSeconds(role)
+			if role.CostUSD != 0 || role.SessionCostUSD != 0 {
+				acc.known = true
+				acc.cost += role.CostUSD
+			}
+			if role.Exit != "" && role.Exit != string(engine.ExitOK) {
+				exits[exitKey{role.Role, role.Vendor, role.Exit}]++
+			}
+			fix, owner, later := countUsageFindings(role.Role, role.Report)
+			if fix+owner+later == 0 {
+				continue
+			}
+			f := findings[role.Role]
+			if f == nil {
+				f = &findingAcc{}
+				findings[role.Role] = f
+			}
+			f.fix += fix
+			f.owner += owner
+			f.later += later
+		}
+	}
+	res := UsageResult{
+		Project:        p.Project,
+		Since:          p.Since,
+		Runs:           runCount,
+		Rows:           make([]UsageRow, 0, len(rows)),
+		Exits:          make([]UsageExit, 0, len(exits)),
+		Rounds:         make([]UsageRounds, 0, len(rounds)),
+		EmptyFixRounds: empty,
+		Findings:       make([]UsageFinding, 0, len(findings)),
+	}
+	rowKeys := make([]usageKey, 0, len(rows))
+	for key := range rows {
+		rowKeys = append(rowKeys, key)
+	}
+	slices.SortFunc(rowKeys, func(a, b usageKey) int {
+		if c := usageRoleRank(a.role) - usageRoleRank(b.role); c != 0 {
+			return c
+		}
+		if a.role != b.role {
+			return strings.Compare(a.role, b.role)
+		}
+		if a.vendor != b.vendor {
+			return strings.Compare(a.vendor, b.vendor)
+		}
+		return strings.Compare(a.model, b.model)
+	})
+	for _, key := range rowKeys {
+		acc := rows[key]
+		res.Rows = append(res.Rows, UsageRow{
+			Role: key.role, Vendor: key.vendor, Model: key.model,
+			Steps: acc.steps, Tokens: acc.tokens, Seconds: acc.seconds,
+			CostUSD: usageCostValue(acc.known, acc.cost),
+		})
+	}
+	exitKeys := make([]exitKey, 0, len(exits))
+	for key := range exits {
+		exitKeys = append(exitKeys, key)
+	}
+	slices.SortFunc(exitKeys, func(a, b exitKey) int {
+		if c := usageRoleRank(a.role) - usageRoleRank(b.role); c != 0 {
+			return c
+		}
+		if a.role != b.role {
+			return strings.Compare(a.role, b.role)
+		}
+		if a.vendor != b.vendor {
+			return strings.Compare(a.vendor, b.vendor)
+		}
+		return strings.Compare(a.class, b.class)
+	})
+	for _, key := range exitKeys {
+		res.Exits = append(res.Exits, UsageExit{Role: key.role, Vendor: key.vendor, Class: key.class, Count: exits[key]})
+	}
+	roundKeys := make([]int, 0, len(rounds))
+	for n := range rounds {
+		roundKeys = append(roundKeys, n)
+	}
+	slices.Sort(roundKeys)
+	for _, n := range roundKeys {
+		res.Rounds = append(res.Rounds, UsageRounds{Rounds: n, Runs: rounds[n]})
+	}
+	findKeys := make([]string, 0, len(findings))
+	for role := range findings {
+		findKeys = append(findKeys, role)
+	}
+	slices.SortFunc(findKeys, func(a, b string) int {
+		if c := usageRoleRank(a) - usageRoleRank(b); c != 0 {
+			return c
+		}
+		return strings.Compare(a, b)
+	})
+	for _, role := range findKeys {
+		f := findings[role]
+		res.Findings = append(res.Findings, UsageFinding{Role: role, Fix: f.fix, Owner: f.owner, Later: f.later})
+	}
+	return res, nil
+}

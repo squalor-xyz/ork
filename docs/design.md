@@ -3237,7 +3237,7 @@ needs a documented signal or a real sample (`vendor.ratelimit-detection`,
 The `claude -p --output-format json`, `codex exec --json` and
 `grok --output-format json -p` invocations, and the read-only flags
 (`--permission-mode plan`, `codex -s read-only`), come from
-`agents@d7f869f:setup/lib/workflow-vendor.sh:22-41`.
+`agents/setup/lib/workflow-vendor.sh:22-41` at commit `d7f869f`.
 
 The S01 spike measured these cells on 2026-10-18 with real headless runs in a
 throwaway repo. Each cell cites a fixture under `testdata/vendors/<vendor>/`
@@ -3995,12 +3995,17 @@ ork status [--project P] [--summary]
                             (S240, proposed: each run row starts with the
                             RUN id and shows when its state began);
                             --summary shows one project
-ork stats [PROJECT] [--since DATE] [--friction] [--json]
+ork stats [PROJECT] [--since DATE] [--friction] [--usage] [--json]
                             slicer's relay-run statistics (S123, proposed);
                             --friction: ork's own count and cost of relay
                             friction from the run records, and drafts of
                             shared feedback entries with each draft's adj
-                            state (S764, proposed; S727, proposed)
+                            state (S764, proposed; S727, proposed);
+                            --usage: steps, tokens, cost and role time per
+                            role, vendor and model, non-ok exits, rounds per
+                            run, fix rounds that followed no fix finding, and
+                            finding kinds, from the run records (S386,
+                            proposed)
 ork wave suggest P          slicer's suggested waves, in order, with reasons
 ork wave start P ITEM...    check the specs, then launch (asks unless --yes)
 ork wave define --project P NAME ITEM... [--replace]
@@ -4061,6 +4066,27 @@ ork projects add|list|rm|set|setup|pin|unpin
 ork doctor [--upgrade]      check versions, CLIs, logins, contract, ork path,
                             projects; print upgrade commands (S178)
 ```
+
+*Proposed* (S386): `ork stats --usage` asks the daemon for one fold of the
+project's run records (`stats.usage`). The fold sums each role round's own
+tokens, cost and run time by role, vendor and model. A round whose record has
+no cost and no session cost total is a vendor that reported none, and the text
+shows `-`. Session totals are not added. The fold also counts non-ok exit
+classes, the round count of each run, runs that reached round 2 with no fix
+finding in a round-1 reviewer, architect, UI pass or gate report, and fix,
+owner and later findings parsed with the engine's accepted-report rules,
+including reports kept with `--accept-shape`. The reply carries no
+report text. Finding tags are counted in the triaged fix text, so tags
+quoted inside owner or later findings do not count as fixes. Only text
+columns are clipped to fit 80 columns; numeric counts are preserved. Clipped
+cells start with `~` and retain their suffix to distinguish related model
+names; JSON carries the full names.
+Under `stats.untagged-fixes` (adj 855), each untagged list item or paragraph
+kept by review triage counts separately alongside tagged fixes. Triage
+computes `FixCount` before combining segments into fix text, preserving the
+original paragraph boundaries. Gate fix counts use tagged findings.
+Slicer's relay-run statistics are unchanged, and `ork stats`
+without `--usage` still prints only those.
 
 S03 ships `status`, `projects`, `roles print` and `doctor`
 (`cli.s03-commands`) in `internal/cli`; the binary wires them in S13

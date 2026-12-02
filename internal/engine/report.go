@@ -541,6 +541,11 @@ func Findings(text string) (string, error) {
 // error, with every other problem of the report.
 func Triage(text string) (*Triaged, error) { return triage(text, false) }
 
+// TriageAccepted reads a stored reviewer or UI report using the engine's
+// accepted-report rules. Owner findings with malformed options are kept as
+// plain findings, including reports accepted with --accept-shape (S298).
+func TriageAccepted(text string) (*Triaged, error) { return triage(text, true) }
+
 // triage is Triage; lenient keeps an owner finding whose options are not right
 // as a plain finding (S298, *proposed*).
 func triage(text string, lenient bool) (*Triaged, error) {
@@ -569,6 +574,11 @@ func triage(text string, lenient bool) (*Triaged, error) {
 				problems = append(problems, fmt.Sprintf(`section (%s) is blank; the prompt asks for "nothing" in an empty section`, letter))
 			case content != "":
 				found = append(found, fmt.Sprintf("(%s)%s\n%s", letter, s.remainder, strings.TrimSpace(strings.Join(s.body, "\n"))))
+				body := s.body
+				if strings.TrimSpace(strings.Join(body, "\n")) == "" {
+					body = []string{content}
+				}
+				t.FixCount += countUntaggedFixes(body)
 			}
 			continue
 		}
@@ -581,9 +591,11 @@ func triage(text string, lenient bool) (*Triaged, error) {
 			case "":
 				if letter != "C" && !nothing && text != "" && !saysNothing(text) {
 					keep = append(keep, text)
+					t.FixCount += countUntaggedFixes(g.lines)
 				}
 			case KindFix:
 				keep = append(keep, text)
+				t.FixCount++
 			default:
 				f, perr := g.finding(lenient)
 				if perr != "" {
@@ -613,6 +625,10 @@ func triage(text string, lenient bool) (*Triaged, error) {
 // fix round after a FAIL reads only what must change. A report without tags
 // comes back unchanged. The Owner needed section is not scanned.
 func TriageGate(text string) (*Triaged, error) { return triageGate(text, false) }
+
+// TriageGateAccepted reads a stored gate report using the same lenient owner
+// finding rules as an accepted gate round (S298, --accept-shape).
+func TriageGateAccepted(text string) (*Triaged, error) { return triageGate(text, true) }
 
 // triageGate is TriageGate; lenient is as for triage.
 func triageGate(text string, lenient bool) (*Triaged, error) {
@@ -649,6 +665,9 @@ func triageGate(text string, lenient bool) (*Triaged, error) {
 		case "", KindFix:
 			kept = append(kept, g.lines...)
 			t.Tagged = t.Tagged || g.kind != ""
+			if g.kind == KindFix {
+				t.FixCount++
+			}
 		default:
 			t.Tagged = true
 			f, perr := g.finding(lenient)

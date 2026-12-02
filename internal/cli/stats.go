@@ -21,12 +21,16 @@ func (a *App) stats(ctx context.Context, o *output, args []string) int {
 	fs.BoolVar(&o.json, "json", o.json, "print JSON")
 	since := fs.String("since", "", "pass the date through to slicer")
 	friction := fs.Bool("friction", false, "show ork's relay friction instead of slicer's statistics")
+	usage := fs.Bool("usage", false, "show tokens, cost, exits and findings from run records")
 	pos, err := parse(fs, args)
 	if err != nil {
 		return o.usage("stats: %v", err)
 	}
 	if len(pos) > 1 {
 		return o.usage("stats takes at most one PROJECT, got %d arguments", len(pos))
+	}
+	if *friction && *usage {
+		return o.usage("stats: --usage and --friction are separate reads")
 	}
 	var root string
 	var project registry.Project
@@ -48,6 +52,9 @@ func (a *App) stats(ctx context.Context, o *output, args []string) int {
 	}
 	if *friction {
 		return a.statsFriction(ctx, o, project, root, *since)
+	}
+	if *usage {
+		return a.statsUsage(ctx, o, project, root, *since)
 	}
 	stats, err := (slicercli.Client{Bin: a.Tools.Slicer}).RelayStats(ctx, root, *since)
 	if err != nil {
@@ -93,6 +100,147 @@ func (a *App) statsFriction(ctx context.Context, o *output, project registry.Pro
 	}
 	printFriction(o, res)
 	return ExitOK
+}
+
+// statsUsage is `ork stats --usage` (S386, *proposed*). The daemon folds the
+// project's run records. This prints that fold and nothing of slicer's
+// statistics. The project is the named one, else the registered project at
+// the current directory.
+func (a *App) statsUsage(ctx context.Context, o *output, project registry.Project, root, since string) int {
+	if project.Name == "" {
+		path, err := registry.DefaultPath()
+		if err != nil {
+			return o.fail(ExitFailure, "registry", err.Error())
+		}
+		file, err := registry.Load(path)
+		if err != nil {
+			return o.fail(ExitFailure, "registry", err.Error())
+		}
+		for _, p := range file.Projects {
+			if p.Path == root {
+				project = p
+				break
+			}
+		}
+		if project.Name == "" {
+			return o.fail(ExitFailure, daemon.CodeNotFound, fmt.Sprintf("no registered project at %s; name one: ork stats PROJECT --usage", root))
+		}
+	}
+	var res daemon.UsageResult
+	if code := a.call(ctx, o, daemon.MethodStatsUsage, daemon.UsageParams{Project: project.Name, Since: since}, &res); code != ExitOK {
+		return code
+	}
+	if o.json {
+		return o.printJSON(res)
+	}
+	printUsage(o, res)
+	return ExitOK
+}
+
+func usageCostText(v *float64) string {
+	if v == nil {
+		return "-"
+	}
+	return fmt.Sprintf("$%.2f", *v)
+}
+
+// fitUsage clips long text columns to fit 80 columns, marking omitted prefixes
+// with ~ and keeping suffixes that distinguish related model names.
+func fitUsage(rows [][]string, shrink ...int) [][]string {
+	out := make([][]string, len(rows))
+	for i, row := range rows {
+		out[i] = append([]string(nil), row...)
+	}
+	for _, col := range shrink {
+		for usageLineWidth(out) > 80 && usageColWidth(out, col) > 1 {
+			limit := usageColWidth(out, col) - 1
+			for i := range out {
+				if len(out[i][col]) > limit {
+					out[i][col] = "~" + out[i][col][len(out[i][col])-limit+1:]
+				}
+			}
+		}
+	}
+	return out
+}
+
+func usageColWidth(rows [][]string, col int) int {
+	n := 0
+	for _, row := range rows {
+		if col < len(row) {
+			n = max(n, len(row[col]))
+		}
+	}
+	return n
+}
+
+func usageLineWidth(rows [][]string) int {
+	if len(rows) == 0 {
+		return 0
+	}
+	widths := make([]int, len(rows[0]))
+	for _, row := range rows {
+		for i, col := range row {
+			if i < len(widths) {
+				widths[i] = max(widths[i], len(col))
+			}
+		}
+	}
+	n := 0
+	for i, w := range widths {
+		if i > 0 {
+			n += 2
+		}
+		n += w
+	}
+	return n
+}
+
+func printUsage(o *output, res daemon.UsageResult) {
+	if res.Runs == 0 {
+		fmt.Fprintln(o.stdout, "no usage recorded")
+		return
+	}
+	fmt.Fprintf(o.stdout, "usage: %d %s\n", res.Runs, plural(res.Runs, "run"))
+	if len(res.Rows) > 0 {
+		rows := [][]string{{"role", "vendor", "model", "steps", "tokens", "cost", "time"}}
+		for _, r := range res.Rows {
+			sec := r.Seconds
+			rows = append(rows, []string{r.Role, r.Vendor, r.Model, fmt.Sprint(r.Steps), fmt.Sprint(r.Tokens), usageCostText(r.CostUSD), statsSeconds(&sec)})
+		}
+		frictionTable(o, fitUsage(rows, 2, 1, 0), 3, 4, 5, 6)
+	}
+	fmt.Fprintln(o.stdout)
+	if len(res.Exits) == 0 {
+		fmt.Fprintln(o.stdout, "exits: none")
+	} else {
+		fmt.Fprintln(o.stdout, "exits")
+		rows := [][]string{{"role", "vendor", "class", "count"}}
+		for _, e := range res.Exits {
+			rows = append(rows, []string{e.Role, e.Vendor, e.Class, fmt.Sprint(e.Count)})
+		}
+		frictionTable(o, fitUsage(rows, 2, 1, 0), 3)
+	}
+	fmt.Fprintln(o.stdout)
+	fmt.Fprintln(o.stdout, "rounds per run")
+	rows := [][]string{{"rounds", "runs"}}
+	for _, r := range res.Rounds {
+		rows = append(rows, []string{fmt.Sprint(r.Rounds), fmt.Sprint(r.Runs)})
+	}
+	frictionTable(o, rows, 0, 1)
+	fmt.Fprintln(o.stdout)
+	fmt.Fprintf(o.stdout, "fix rounds with no fix finding: %d\n", res.EmptyFixRounds)
+	fmt.Fprintln(o.stdout)
+	if len(res.Findings) == 0 {
+		fmt.Fprintln(o.stdout, "findings: none")
+		return
+	}
+	fmt.Fprintln(o.stdout, "findings")
+	rows = [][]string{{"role", "fix", "owner", "later"}}
+	for _, f := range res.Findings {
+		rows = append(rows, []string{f.Role, fmt.Sprint(f.Fix), fmt.Sprint(f.Owner), fmt.Sprint(f.Later)})
+	}
+	frictionTable(o, fitUsage(rows, 0), 1, 2, 3)
 }
 
 // frictionTable prints rows (the first is the header) with the columns in

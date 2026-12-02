@@ -1378,6 +1378,35 @@ draft prints the Needs you where line (`Needs you in ork status, adj inbox
 the daemon will ask it, or that the project does not use adj. `--json`
 includes `state` and `where` on each draft.
 
+*Proposed (S386):* `ork stats [PROJECT] [--since DATE] [--usage] [--json]`
+prints, instead of slicer's statistics, totals from the run records ork still
+keeps. Per role, vendor and model it shows steps, tokens, cost and role time.
+A cost the vendor did not report is `-`. A reported cost, including a step
+whose own cost is zero, is dollars and cents. Then it shows non-ok exits per
+role, vendor and exit class; how many runs had each round count; how many
+runs reached round 2 with no fix finding in a round-1 reviewer, architect, UI
+pass or gate report; and fix, owner and later findings per role. Tokens and
+cost are each step's own, not the vendor session total. `--since` takes a
+`YYYY-MM-DD` date and leaves runs created before that UTC day out. Each line
+fits 80 columns. `--json` carries every number the text shows and no report
+text. Plain `ork stats` does not change. `--usage` and `--friction` are
+separate reads.
+
+Only text columns are shortened to fit; numeric counts stay intact. Shortened
+cells start with `~` and keep the end of the name to distinguish related
+models. `--json` carries the full names. Finding counts use the engine's
+accepted-report triage rules, including reports kept with `--accept-shape`
+and bold finding tags.
+A tag quoted inside an owner finding does not count as a fix. Records with
+zero own cost and zero session cost cannot distinguish a reported zero
+from an unreported cost; these show `-`.
+
+Per `stats.untagged-fixes` (adj 855), each untagged list item or paragraph
+kept by review triage counts separately alongside tagged fixes. Wrapped
+lines and indented paragraph evidence stay with their list item. Counting
+uses the original paragraph boundaries before triage combines the fix text.
+Gate fix counts use tagged findings.
+
 ### Command list
 
 *Proposed (S103):* `ork --version` prints the mark only on a terminal;
@@ -1386,6 +1415,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork                          open the TUI
     ork --version
     ork status [--project P] [--summary]
+    ork stats [PROJECT] [--since DATE] [--usage | --friction] [--json]
     ork show RUN [NAME]
     ork wait [RUN...] [--until STATE,...] [--timeout D] [--project P] [--stage] [--wake]
     ork projects list | add [PATH] [--name N] | rm NAME | set NAME [flags]

@@ -5,6 +5,7 @@ package cli
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"reflect"
 	"strings"
@@ -348,4 +349,340 @@ func TestStatsEmptyLedgerText(t *testing.T) {
 	if code != 0 || !strings.Contains(out, "wall time: median -, longest -") || !strings.Contains(out, "owner wait: 0 runs with a recorded wait, 0s in all, median -, longest -") {
 		t.Fatalf("exit %d: %q %q", code, out, stderr)
 	}
+}
+
+func usd(v float64) *float64 { return &v }
+
+func usageApp(t *testing.T, res daemon.UsageResult, got *daemon.UsageParams) *App {
+	t.Helper()
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	path, err := registry.DefaultPath()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Save(path, &registry.File{Version: registry.Version, Projects: []registry.Project{{Name: "p", Path: "/projects/stats"}}}); err != nil {
+		t.Fatal(err)
+	}
+	return &App{
+		Getwd: func() (string, error) { return "/projects/stats", nil },
+		Call: func(_ context.Context, method string, params, result any) error {
+			if method != daemon.MethodStatsUsage {
+				t.Fatalf("method %s", method)
+			}
+			*got = params.(daemon.UsageParams)
+			b, _ := json.Marshal(res)
+			return json.Unmarshal(b, result)
+		},
+	}
+}
+
+func usageWidths(rows [][]string) []int {
+	widths := make([]int, len(rows[0]))
+	for _, row := range rows {
+		for i, col := range row {
+			widths[i] = max(widths[i], len(col))
+		}
+	}
+	return widths
+}
+
+func usageAligned(rows [][]string, right ...int) string {
+	widths := usageWidths(rows)
+	var b strings.Builder
+	for _, row := range rows {
+		for i, col := range row {
+			if i > 0 {
+				b.WriteString("  ")
+			}
+			if slicesContains(right, i) {
+				fmt.Fprintf(&b, "%*s", widths[i], col)
+			} else if i < len(row)-1 {
+				fmt.Fprintf(&b, "%-*s", widths[i], col)
+			} else {
+				b.WriteString(col)
+			}
+		}
+		b.WriteByte('\n')
+	}
+	return b.String()
+}
+
+func slicesContains(xs []int, v int) bool {
+	for _, x := range xs {
+		if x == v {
+			return true
+		}
+	}
+	return false
+}
+
+func assertUsageWidth(t *testing.T, out string) {
+	t.Helper()
+	for _, line := range strings.Split(strings.TrimSuffix(out, "\n"), "\n") {
+		if len(line) > 80 {
+			t.Errorf("line longer than 80 columns (%d): %q", len(line), line)
+		}
+	}
+}
+
+func TestStatsUsagePerRoleAndModel(t *testing.T) {
+	res := daemon.UsageResult{
+		Project: "p", Runs: 3,
+		Rows: []daemon.UsageRow{
+			{Role: "implementer", Vendor: "claude", Model: "sonnet", Steps: 2, Tokens: 150, CostUSD: usd(1.25), Seconds: 90},
+			{Role: "implementer", Vendor: "grok", Model: "grok-2", Steps: 1, Tokens: 10, CostUSD: usd(2), Seconds: 10},
+			{Role: "reviewer", Vendor: "claude", Model: "sonnet", Steps: 1, Tokens: 40, CostUSD: usd(0.5), Seconds: 120},
+			{Role: "reviewer", Vendor: "codex", Model: "gpt-5", Steps: 1, Tokens: 80, Seconds: 90},
+		},
+		Exits: []daemon.UsageExit{}, Rounds: []daemon.UsageRounds{{Rounds: 1, Runs: 3}}, Findings: []daemon.UsageFinding{},
+	}
+	var got daemon.UsageParams
+	app := usageApp(t, res, &got)
+	code, out, stderr := run(t, app, "stats", "p", "--usage")
+	table := usageAligned([][]string{
+		{"role", "vendor", "model", "steps", "tokens", "cost", "time"},
+		{"implementer", "claude", "sonnet", "2", "150", "$1.25", "1m30s"},
+		{"implementer", "grok", "grok-2", "1", "10", "$2.00", "10s"},
+		{"reviewer", "claude", "sonnet", "1", "40", "$0.50", "2m00s"},
+		{"reviewer", "codex", "gpt-5", "1", "80", "-", "1m30s"},
+	}, 3, 4, 5, 6)
+	rounds := usageAligned([][]string{{"rounds", "runs"}, {"1", "3"}}, 0, 1)
+	want := "usage: 3 runs\n" + table + "\nexits: none\n\nrounds per run\n" + rounds + "\nfix rounds with no fix finding: 0\n\nfindings: none\n"
+	if code != 0 || stderr != "" || out != want || got.Project != "p" || got.Since != "" {
+		t.Fatalf("exit %d stderr %q params %+v\nstdout:\n%s\nwant:\n%s", code, stderr, got, out, want)
+	}
+	assertUsageWidth(t, out)
+
+	long := res
+	long.Rows = append(append([]daemon.UsageRow{}, res.Rows...), daemon.UsageRow{
+		Role: "implementer", Vendor: "claude", Model: strings.Repeat("m", 100), Steps: 1, Tokens: 7, CostUSD: usd(3), Seconds: 4,
+	})
+	app = usageApp(t, long, &got)
+	code, out, stderr = run(t, app, "stats", "--usage")
+	if code != 0 || stderr != "" || got.Project != "p" {
+		t.Fatalf("long model: exit %d %s params %+v", code, stderr, got)
+	}
+	assertUsageWidth(t, out)
+	if strings.Contains(out, strings.Repeat("m", 100)) || !strings.Contains(out, "$3.00") || !strings.Contains(out, "7") {
+		t.Fatalf("clipped row lost its numbers or kept the whole model:\n%s", out)
+	}
+
+	t.Run("shared_prefix", func(t *testing.T) {
+		models := []string{"qwen3-coder-30b-a3b-instruct-q4_k_m-128k", "qwen3-coder-30b-a3b-instruct-q8_0-128k"}
+		res := daemon.UsageResult{Runs: 1, Rows: []daemon.UsageRow{
+			{Role: "implementer", Vendor: "claude-local", Model: models[0], Steps: 17, Tokens: 111, CostUSD: usd(1.23), Seconds: 65},
+			{Role: "implementer", Vendor: "claude-local", Model: models[1], Steps: 23, Tokens: 222, CostUSD: usd(4.56), Seconds: 130},
+		}}
+		var params daemon.UsageParams
+		app := usageApp(t, res, &params)
+		code, out, stderr := run(t, app, "stats", "p", "--usage")
+		if code != ExitOK || stderr != "" {
+			t.Fatalf("exit %d stderr %q", code, stderr)
+		}
+		var rows [][]string
+		for _, line := range strings.Split(out, "\n") {
+			fields := strings.Fields(line)
+			if len(fields) == 7 && fields[0] == "implementer" && fields[1] == "claude-local" {
+				rows = append(rows, fields)
+			}
+		}
+		if len(rows) != 2 {
+			t.Fatalf("model rows %+v\n%s", rows, out)
+		}
+		for i, suffix := range []string{"q4_k_m-128k", "q8_0-128k"} {
+			if !strings.HasPrefix(rows[i][2], "~") {
+				t.Errorf("row %d shortened model has no marker: %q", i, rows[i][2])
+			}
+			if !strings.HasSuffix(rows[i][2], suffix) {
+				t.Errorf("row %d model lost distinguishing suffix: %q", i, rows[i][2])
+			}
+		}
+		for i, want := range []string{"17 111 $1.23 1m05s", "23 222 $4.56 2m10s"} {
+			if strings.Join(rows[i][3:], " ") != want {
+				t.Errorf("row %d numeric values %v, want %s", i, rows[i][3:], want)
+			}
+		}
+		assertUsageWidth(t, out)
+		code, out, stderr = run(t, app, "stats", "p", "--usage", "--json")
+		if code != ExitOK || stderr != "" {
+			t.Fatalf("JSON exit %d stderr %q", code, stderr)
+		}
+		var back daemon.UsageResult
+		mustJSON(t, out, &back)
+		if len(back.Rows) != 2 {
+			t.Fatalf("JSON model rows %+v", back.Rows)
+		}
+		for i, model := range models {
+			if back.Rows[i].Model != model {
+				t.Errorf("JSON model %d %q, want full name %q", i, back.Rows[i].Model, model)
+			}
+		}
+	})
+}
+
+func TestStatsUsageCountsExits(t *testing.T) {
+	res := daemon.UsageResult{
+		Project: "p", Runs: 2,
+		Rows:     []daemon.UsageRow{{Role: "implementer", Vendor: "codex", Model: "gpt-5", Steps: 2, Tokens: 2, Seconds: 2}},
+		Exits:    []daemon.UsageExit{{Role: "implementer", Vendor: "codex", Class: "out_of_credits", Count: 2}, {Role: "reviewer", Vendor: "claude", Class: "error", Count: 1}, {Role: "reviewer", Vendor: "claude", Class: "unclassified", Count: 1}},
+		Rounds:   []daemon.UsageRounds{{Rounds: 1, Runs: 2}},
+		Findings: []daemon.UsageFinding{},
+	}
+	var got daemon.UsageParams
+	code, out, stderr := run(t, usageApp(t, res, &got), "stats", "p", "--usage")
+	exits := usageAligned([][]string{
+		{"role", "vendor", "class", "count"},
+		{"implementer", "codex", "out_of_credits", "2"},
+		{"reviewer", "claude", "error", "1"},
+		{"reviewer", "claude", "unclassified", "1"},
+	}, 3)
+	if code != 0 || stderr != "" || !strings.Contains(out, "\nexits\n"+exits+"\nrounds per run\n") {
+		t.Fatalf("exit %d stderr %q\n%s", code, stderr, out)
+	}
+	assertUsageWidth(t, out)
+}
+
+func TestStatsUsageCountsEmptyFixRounds(t *testing.T) {
+	res := daemon.UsageResult{
+		Project: "p", Runs: 5, EmptyFixRounds: 1,
+		Rows:     []daemon.UsageRow{},
+		Exits:    []daemon.UsageExit{},
+		Rounds:   []daemon.UsageRounds{{Rounds: 1, Runs: 1}, {Rounds: 2, Runs: 4}},
+		Findings: []daemon.UsageFinding{},
+	}
+	var got daemon.UsageParams
+	code, out, stderr := run(t, usageApp(t, res, &got), "stats", "p", "--usage")
+	if code != 0 || stderr != "" || !strings.Contains(out, "fix rounds with no fix finding: 1\n") || strings.Contains(out, "fix rounds with no fix finding: 0") || strings.Contains(out, "fix rounds with no fix finding: 4") {
+		t.Fatalf("exit %d stderr %q\n%s", code, stderr, out)
+	}
+	assertUsageWidth(t, out)
+}
+
+func TestStatsUsageCountsFindingKinds(t *testing.T) {
+	res := daemon.UsageResult{
+		Project: "p", Runs: 1,
+		Rows:   []daemon.UsageRow{},
+		Exits:  []daemon.UsageExit{},
+		Rounds: []daemon.UsageRounds{{Rounds: 1, Runs: 1}},
+		Findings: []daemon.UsageFinding{
+			{Role: "reviewer", Fix: 2, Owner: 1, Later: 2},
+			{Role: "gate", Fix: 1, Owner: 0, Later: 1},
+			{Role: "ui", Fix: 0, Owner: 1, Later: 0},
+		},
+	}
+	var got daemon.UsageParams
+	code, out, stderr := run(t, usageApp(t, res, &got), "stats", "p", "--usage")
+	findings := usageAligned([][]string{
+		{"role", "fix", "owner", "later"},
+		{"reviewer", "2", "1", "2"},
+		{"gate", "1", "0", "1"},
+		{"ui", "0", "1", "0"},
+	}, 1, 2, 3)
+	if code != 0 || stderr != "" || !strings.HasSuffix(out, "\nfindings\n"+findings) {
+		t.Fatalf("exit %d stderr %q\n%s\nwant findings:\n%s", code, stderr, out, findings)
+	}
+	assertUsageWidth(t, out)
+}
+
+func TestStatsUsageJSON(t *testing.T) {
+	res := daemon.UsageResult{
+		Project: "p", Runs: 3, EmptyFixRounds: 1,
+		Rows: []daemon.UsageRow{
+			{Role: "implementer", Vendor: "claude", Model: "sonnet", Steps: 2, Tokens: 150, CostUSD: usd(1.25), Seconds: 90},
+			{Role: "reviewer", Vendor: "codex", Model: "gpt-5", Steps: 1, Tokens: 80, Seconds: 90},
+		},
+		Exits:    []daemon.UsageExit{{Role: "implementer", Vendor: "codex", Class: "out_of_credits", Count: 2}},
+		Rounds:   []daemon.UsageRounds{{Rounds: 1, Runs: 2}, {Rounds: 2, Runs: 1}},
+		Findings: []daemon.UsageFinding{{Role: "reviewer", Fix: 2, Owner: 1, Later: 0}},
+	}
+	var got daemon.UsageParams
+	code, out, stderr := run(t, usageApp(t, res, &got), "stats", "p", "--usage", "--json")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d %s", code, stderr)
+	}
+	var back daemon.UsageResult
+	mustJSON(t, out, &back)
+	if !reflect.DeepEqual(back, res) {
+		t.Fatalf("json %s\nwant %+v", out, res)
+	}
+	if strings.Contains(out, "relay runs") || strings.Contains(out, "per_run") || !strings.Contains(out, `"cost_usd": null`) || !strings.Contains(out, "1.25") || !strings.Contains(out, `"seconds": 90`) || !strings.Contains(out, `"empty_fix_rounds": 1`) {
+		t.Fatalf("json missed a number the text shows: %s", out)
+	}
+}
+
+func TestStatsUsageSince(t *testing.T) {
+	res := daemon.UsageResult{
+		Project: "p", Since: "2026-11-15", Runs: 1,
+		Rows:     []daemon.UsageRow{{Role: "implementer", Vendor: "claude", Model: "sonnet", Steps: 1, Tokens: 222, CostUSD: usd(2), Seconds: 60}},
+		Exits:    []daemon.UsageExit{},
+		Rounds:   []daemon.UsageRounds{{Rounds: 1, Runs: 1}},
+		Findings: []daemon.UsageFinding{},
+	}
+	var got daemon.UsageParams
+	code, out, stderr := run(t, usageApp(t, res, &got), "stats", "--since", "2026-11-15", "p", "--usage")
+	if code != 0 || stderr != "" || got.Since != "2026-11-15" || got.Project != "p" {
+		t.Fatalf("exit %d %s params %+v", code, stderr, got)
+	}
+	if !strings.Contains(out, "222") || strings.Contains(out, "111") || !strings.Contains(out, "usage: 1 run\n") {
+		t.Fatalf("output %s", out)
+	}
+	assertUsageWidth(t, out)
+}
+
+func TestStatsUsageUnknownCostIsADash(t *testing.T) {
+	res := daemon.UsageResult{
+		Project: "p", Runs: 1,
+		Rows: []daemon.UsageRow{
+			{Role: "implementer", Vendor: "codex", Model: "gpt-5", Steps: 1, Tokens: 10, Seconds: 60},
+			{Role: "implementer", Vendor: "claude", Model: "sonnet", Steps: 1, Tokens: 10, CostUSD: usd(0), Seconds: 60},
+		},
+		Exits: []daemon.UsageExit{}, Rounds: []daemon.UsageRounds{{Rounds: 1, Runs: 1}}, Findings: []daemon.UsageFinding{},
+	}
+	var got daemon.UsageParams
+	code, out, stderr := run(t, usageApp(t, res, &got), "stats", "p", "--usage")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d %s\n%s", code, stderr, out)
+	}
+	var codex, claude string
+	for _, line := range strings.Split(out, "\n") {
+		if strings.Contains(line, "codex") {
+			codex = line
+		}
+		if strings.Contains(line, "claude") && strings.Contains(line, "sonnet") {
+			claude = line
+		}
+	}
+	codexFields, claudeFields := strings.Fields(codex), strings.Fields(claude)
+	if len(codexFields) != 7 || codexFields[5] != "-" || len(claudeFields) != 7 || claudeFields[5] != "$0.00" {
+		t.Fatalf("codex %q claude %q\n%s", codex, claude, out)
+	}
+	assertUsageWidth(t, out)
+}
+
+func TestStatsUsageRejectsFrictionTogether(t *testing.T) {
+	code, out, stderr := run(t, &App{}, "stats", "--usage", "--friction")
+	if code != 2 || !strings.Contains(stderr, "separate reads") || out != "" {
+		t.Fatalf("exit %d %q %q", code, out, stderr)
+	}
+}
+
+func TestStatsUsageHelpNamesTheFlag(t *testing.T) {
+	for _, args := range [][]string{{"stats", "--help"}, {"help", "stats"}} {
+		code, out, stderr := run(t, &App{}, args...)
+		if code != 0 || !strings.Contains(out, "[--usage]") || !strings.Contains(out, "fix rounds that followed no fix finding") || stderr != "" {
+			t.Fatalf("%v: exit %d %q %q", args, code, out, stderr)
+		}
+	}
+}
+
+func TestStatsUsageLongFindingRoleKeepsCounts(t *testing.T) {
+	res := daemon.UsageResult{Runs: 1, Findings: []daemon.UsageFinding{{Role: strings.Repeat("r", 100), Fix: 123, Owner: 456, Later: 789}}}
+	var got daemon.UsageParams
+	code, out, stderr := run(t, usageApp(t, res, &got), "stats", "p", "--usage")
+	lines := strings.Split(strings.TrimSpace(out), "\n")
+	fields := strings.Fields(lines[len(lines)-1])
+	if code != 0 || stderr != "" || len(fields) != 4 || strings.Join(fields[1:], " ") != "123 456 789" {
+		t.Fatalf("finding counts clipped: exit %d stderr %q\n%s", code, stderr, out)
+	}
+	assertUsageWidth(t, out)
 }

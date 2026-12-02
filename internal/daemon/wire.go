@@ -56,6 +56,7 @@ const (
 	MethodVendorsList    = "vendors.list"    // proposed (S169); no params, result VendorsResult
 	MethodVendorsSet     = "vendors.set"     // proposed (S169); params SetVendorParams, result VendorsResult
 	MethodStatsFriction  = "stats.friction"  // proposed (S727); params FrictionParams, result FrictionResult
+	MethodStatsUsage     = "stats.usage"     // proposed (S386); params UsageParams, result UsageResult
 	MethodSubscribe      = "subscribe"       // params SubscribeParams, no result
 	MethodRefresh        = "refresh"         // params RefreshParams, no result
 )
@@ -107,6 +108,62 @@ type FrictionResult struct {
 	Since   string                 `json:"since,omitempty"`
 	Events  []engine.FrictionEvent `json:"events"`
 	engine.FrictionReport
+}
+
+// UsageParams selects the runs of a usage read (S386, *proposed*). An empty
+// Project means every project's runs. Since is a YYYY-MM-DD date: runs created
+// before 00:00 UTC of it are left out.
+type UsageParams struct {
+	Project string `json:"project,omitempty"`
+	Since   string `json:"since,omitempty"`
+}
+
+// UsageResult is what `ork stats --usage --json` prints (S386, *proposed*).
+// It holds totals only. A nil cost is a vendor that reported none. No report
+// or record text is included.
+type UsageResult struct {
+	Project        string         `json:"project"`
+	Since          string         `json:"since,omitempty"`
+	Runs           int            `json:"runs"`
+	Rows           []UsageRow     `json:"rows"`
+	Exits          []UsageExit    `json:"exits"`
+	Rounds         []UsageRounds  `json:"rounds"`
+	EmptyFixRounds int            `json:"empty_fix_rounds"`
+	Findings       []UsageFinding `json:"findings"`
+}
+
+// UsageRow is one role, vendor and model: the steps, their own tokens and
+// cost, and the role time in seconds.
+type UsageRow struct {
+	Role    string   `json:"role"`
+	Vendor  string   `json:"vendor"`
+	Model   string   `json:"model"`
+	Steps   int      `json:"steps"`
+	Tokens  int      `json:"tokens"`
+	CostUSD *float64 `json:"cost_usd"`
+	Seconds int      `json:"seconds"`
+}
+
+// UsageExit is non-ok exits of one role, vendor and exit class.
+type UsageExit struct {
+	Role   string `json:"role"`
+	Vendor string `json:"vendor"`
+	Class  string `json:"class"`
+	Count  int    `json:"count"`
+}
+
+// UsageRounds is how many runs recorded this round count.
+type UsageRounds struct {
+	Rounds int `json:"rounds"`
+	Runs   int `json:"runs"`
+}
+
+// UsageFinding is fix, owner and later findings parsed from one role's reports.
+type UsageFinding struct {
+	Role  string `json:"role"`
+	Fix   int    `json:"fix"`
+	Owner int    `json:"owner"`
+	Later int    `json:"later"`
 }
 
 // StatusParams selects the projects of a status call. An empty Project means

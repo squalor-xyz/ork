@@ -326,6 +326,12 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 			return nil, err
 		}
 		return d.statsFriction(ctx, p)
+	case MethodStatsUsage:
+		var p UsageParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.statsUsage(p)
 	case MethodVendorsList:
 		return d.listVendors()
 	case MethodVendorsSet:
