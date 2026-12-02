@@ -9864,3 +9864,6 @@
 {"when": "2026-12-02T13:11:07Z", "item": "S828", "action": "retire", "from": "retired", "to": "retired", "note": "adj 856: retire (cloud Grok ends 2026-12-09; adj 486 refused plan-mode allow rules)"}
 {"when": "2026-12-02T13:23:59Z", "item": "S855", "action": "note", "from": "", "to": "", "note": "Landing slicer check passes after retired S828 moved into th", "by": "Jon Robbins"}
 {"when": "2026-12-02T13:31:38Z", "item": "S830", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T14:35:19Z", "item": "S866", "action": "add", "from": "", "to": "open", "note": "make TestFixBriefKeepsTheAssertionWhenTheOutputIsLong environment-stable, e.g. budget the size on the path-normalized brief or compute the budget from the harness path lengths, since a long TMPDIR adds about 1KB of embedded paths"}
+{"when": "2026-12-02T14:35:19Z", "item": "S866", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T14:37:17Z", "item": "S800", "action": "edit", "from": "", "to": "", "note": "Check"}
