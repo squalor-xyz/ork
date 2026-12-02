@@ -9625,6 +9625,12 @@
 {"when": "2026-12-02T12:24:55Z", "item": "S834", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-02T13:12:27Z", "item": "S834", "action": "note", "from": "", "to": "", "note": "`ork api spec` text skips a section whose body is empty or o", "by": "Jon Robbins"}
 {"when": "2026-12-02T13:12:27Z", "item": "S834", "action": "status", "from": "started", "to": "done", "note": "`ork api spec` text skips a section whose body is empty or only space and omits a boundary that is only the `**Not in this slice:**` label; a boundary with text after that label still prints, and `--json` still returns the empty section and the label.", "by": "Jon Robbins"}
+{"when": "2026-12-02T12:34:08Z", "item": "S303", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T12:34:11Z", "item": "S303", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T12:34:13Z", "item": "S303", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T12:34:19Z", "item": "S303", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-02T13:01:10Z", "item": "S303", "action": "note", "from": "", "to": "", "note": "The docscheck citation guard reads a pinned sibling cite `re", "by": "Jon Robbins"}
+{"when": "2026-12-02T13:01:10Z", "item": "S303", "action": "status", "from": "started", "to": "done", "note": "The docscheck citation guard reads a pinned sibling cite `repo@rev:path:lines` as the sibling path `repo/path`, so a missing agents checkout is skipped and the full suite passes. S303 adds no server-down sample and no classifier rule.", "by": "Jon Robbins"}
 {"when": "2026-12-02T12:27:46Z", "item": "S303", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-02T12:27:56Z", "item": "S862", "action": "add", "from": "", "to": "open", "note": "Trial the local models in grok-local and codex-local as implementer and compare them with claude-local on the implementer scorecard"}
 {"when": "2026-12-02T12:27:56Z", "item": "S862", "action": "set", "from": "", "to": "", "note": "findings -→Jon 2026-12-01: maybe try the local models in the other harnesses (grok build, openai codex); grok-local is not affected by the 2026-12-09 cloud-grok end. claude-local is 0 clean exits in 7 as implementer (goal C19, adj 848). ork design already names codex-local and grok-local vendors (docs/design.md:345, 708). Ask Jon before running any local trial outside the implementer row (memory local-implementer-trial). Spec must say how the trial is scored (S858)."}
@@ -9634,6 +9640,10 @@
 {"when": "2026-12-02T12:29:22Z", "item": "S855", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-02T12:29:22Z", "item": "S855", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-02T12:29:22Z", "item": "S855", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T12:33:41Z", "item": "S855", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-02T12:36:02Z", "item": "relay-roles.r33", "action": "relay-roles", "from": "", "to": "reasoning,note", "note": "set"}
+{"when": "2026-12-02T13:04:44Z", "item": "S855", "action": "note", "from": "", "to": "", "note": "r33 (claude-local implementer) reasoning is low; pin tests p", "by": "Jon Robbins"}
+{"when": "2026-12-02T13:04:44Z", "item": "S855", "action": "status", "from": "started", "to": "done", "note": "r33 (claude-local implementer) reasoning is low; pin tests pass for --effort from the row; docs/design.md bounds thinking by that effort with no thinking-token cap; the citation check is green after the agents path line range sits outside the backtick span.", "by": "Jon Robbins"}
 {"when": "2026-12-02T12:40:45Z", "item": "relay-roles.r37", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
 {"when": "2026-12-02T12:40:45Z", "item": "relay-roles.r9", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
 {"when": "2026-12-02T12:57:05Z", "item": "S818", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate: covered by S816 (CLI render fixture for ork feedback output, mapped to internal/cli/feedback.go). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29)."}
@@ -9851,3 +9861,5 @@
 {"when": "2026-12-02T13:06:55Z", "item": "S850", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-02T13:08:08Z", "item": "S828", "action": "retire", "from": "open", "to": "retired", "note": "adj 856: retire (cloud Grok ends 2026-12-09; adj 486 refused plan-mode allow rules)"}
 {"when": "2026-12-02T13:14:57Z", "item": "S828", "action": "retire", "from": "retired", "to": "retired", "note": "adj 856: retire (cloud Grok ends 2026-12-09; adj 486 refused plan-mode allow rules)"}
+{"when": "2026-12-02T13:11:07Z", "item": "S828", "action": "retire", "from": "retired", "to": "retired", "note": "adj 856: retire (cloud Grok ends 2026-12-09; adj 486 refused plan-mode allow rules)"}
+{"when": "2026-12-02T13:23:59Z", "item": "S855", "action": "note", "from": "", "to": "", "note": "Landing slicer check passes after retired S828 moved into th", "by": "Jon Robbins"}

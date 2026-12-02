@@ -1120,6 +1120,26 @@ func TestClaudeRunnerForwardsRequestAndResult(t *testing.T) {
 		t.Fatalf("PGID %d", started)
 	}
 }
+
+func TestClaudeRunnerForwardsEffortForClaudeLocal(t *testing.T) {
+	r := claudeRunner{round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
+		if s.Bin != "claude-local" {
+			t.Fatalf("bin %q", s.Bin)
+		}
+		if s.Model != "qwen3.8-27b" {
+			t.Fatalf("model %q", s.Model)
+		}
+		if s.Effort != "low" {
+			t.Fatalf("effort %q", s.Effort)
+		}
+		return claude.Round{Class: claude.ClassOK}, nil
+	}}
+	_, err := r.Run(context.Background(), engine.Request{Vendor: "claude-local", Role: engine.RoleImplementer, Model: "qwen3.8-27b", Effort: "low"})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestClaudeRunnerRecordsTheCommandOfEachDenial(t *testing.T) {
 	r := claudeRunner{round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
 		return claude.Round{Class: claude.ClassDenied, Denials: []claude.Denial{

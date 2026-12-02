@@ -111,21 +111,23 @@ func TestGuideAndDesignCitationsResolve(t *testing.T) {
 
 var fencedBlock = regexp.MustCompile("(?ms)^```[^\n]*\n.*?^```[ \t]*(?:\n|$)")
 var backtickSpan = regexp.MustCompile("`([^`]+)`")
-var citationPattern = regexp.MustCompile(`([A-Za-z0-9_./-]+\.(?:go|md|json|sh|yml|txt)):([0-9]+(?:-[0-9]+)?(?:,[0-9]+(?:-[0-9]+)?)*)`)
 
-// A pin such as agents@d7f869f:setup/lib/file.sh:22 names a sibling repo.
-// The path pattern would otherwise start at setup/ and look inside ork.
-var pinnedSibling = regexp.MustCompile(`(slicer|adjudicate|agents)@[0-9a-fA-F]+:`)
+// A sibling pin `repo@rev:path:lines` is the sibling path `repo/path`.
+// The rev is not checked out; a missing sibling checkout is skipped.
+var citationPattern = regexp.MustCompile(`(?:(slicer|adjudicate|agents)@[0-9a-fA-F]+:)?([A-Za-z0-9_./-]+\.(?:go|md|json|sh|yml|txt)):([0-9]+(?:-[0-9]+)?(?:,[0-9]+(?:-[0-9]+)?)*)`)
 
 func parseCitations(text string) []citation {
 	var cites []citation
 	text = fencedBlock.ReplaceAllString(text, "")
 	for _, paragraph := range strings.Split(text, "\n\n") {
 		for _, span := range backtickSpan.FindAllStringSubmatch(paragraph, -1) {
-			spanText := pinnedSibling.ReplaceAllString(span[1], "${1}/")
-			for _, match := range citationPattern.FindAllStringSubmatch(spanText, -1) {
-				cite := citation{path: match[1]}
-				for _, part := range strings.Split(match[2], ",") {
+			for _, match := range citationPattern.FindAllStringSubmatch(span[1], -1) {
+				path := match[2]
+				if match[1] != "" {
+					path = match[1] + "/" + path
+				}
+				cite := citation{path: path}
+				for _, part := range strings.Split(match[3], ",") {
 					ends := strings.SplitN(part, "-", 2)
 					first, err := strconv.Atoi(ends[0])
 					if err != nil {
