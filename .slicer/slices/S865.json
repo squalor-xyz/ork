@@ -1,0 +1,39 @@
+{
+  "id": "S865",
+  "title": "when the base already fails a test the slice later fixes, say so in the brief so reviewers need not trace history to judge an out-of-Files change",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261202-122416-5d5967f3, project ork, item S834:\n\nwhen the base already fails a test the slice later fixes, say so in the brief so reviewers need not trace history to judge an out-of-Files change\n\nEvidence: TestGuideAndDesignCitationsResolve failed on main since merge 414b60f5; S834 implementer-2 fixed it in internal/docscheck/cite_test.go, which is not in the slice Files list"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
