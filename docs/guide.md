@@ -1476,7 +1476,8 @@ The implementer, lead and part briefs carry the same text.
 *Proposed (S805, adj 822):* `ork api spec ID` prints that slice's sections and
 the status of every adj key they cite. It has no 150-line cap and needs no
 daemon. The spec draft and spec check briefs carry those key lines and keep
-the Slice JSON.
+the Slice JSON. *Proposed (S834):* the text view leaves out a section with no
+body and a boundary that holds only the label, and `--json` keeps both.
 
 *Proposed (S812, adj 838, roles.changed-base):* `ork api changed` prints the
 branch's changed files and the functions and tests each diff hunk overlaps,

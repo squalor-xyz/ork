@@ -2981,7 +2981,9 @@ The reviewer is not told to run the suite.
   read-only and does not dial the daemon. It prints one slice's sections and
   the status of every adj key they cite, with no 150-line cap. The spec draft
   and spec check briefs name the command and carry those key lines. Carve does
-  not. An allowed call is one read-log line, `spec ID`.
+  not. An allowed call is one read-log line, `spec ID`. *Proposed (S834):* the
+  text view leaves out a section with no body and a boundary that holds only
+  the label, and `--json` keeps both.
 
   *Proposed (S812, adj 838, roles.changed-base):* `ork api changed` is
   read-only and does not dial the daemon. It prints the branch's changed files
@@ -3237,7 +3239,7 @@ needs a documented signal or a real sample (`vendor.ratelimit-detection`,
 The `claude -p --output-format json`, `codex exec --json` and
 `grok --output-format json -p` invocations, and the read-only flags
 (`--permission-mode plan`, `codex -s read-only`), come from
-`agents/setup/lib/workflow-vendor.sh:22-41` at commit `d7f869f`.
+`agents@d7f869f:setup/lib/workflow-vendor.sh`, lines 22-41.
 
 The S01 spike measured these cells on 2026-10-18 with real headless runs in a
 throwaway repo. Each cell cites a fixture under `testdata/vendors/<vendor>/`
@@ -3810,6 +3812,16 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   A cloud Claude role gets `--disallowedTools` (six tools, five for a UI pass) and
   `--disable-slash-commands` (omitted for a UI pass), and no Bash cap
   (S382, adj 408, `roles.cloud-fixed-context`).
+
+  *Proposed (S855):* `claude-local --help` documents no thinking-token
+  variable, only `--effort` and `--autocompact` (adj 845), so ork sets no
+  thinking-token cap. Thinking for a claude-local implementer is bounded by
+  the matrix row's reasoning, which ork passes as `--effort`. The owner
+  lowers it with `slicer relay-roles set` (adj 854,
+  `roles.local-thinking-cap-effort`). ork has no effort constant of its own
+  for claude-local. Whether `--effort low` shortens thinking on the local
+  model is *unverified*.
+
   Then `--allowedTools a,b --permission-prompts none` for a write role or a
   read-only Claude role (using its fixed read-only list). A local role
   also gets `--permission-mode manual --settings JSON`, containing the ork

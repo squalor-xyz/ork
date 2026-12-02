@@ -12,10 +12,9 @@
 | r4 | Implementer | split part | Claude Code | Claude | haiku | xhigh | per part of a split slice |
 | r29 | Implementer | split part | Codex | OpenAI | gpt-6.1-terra | medium | terra medium per part of a split slice (owner 2026-11-03) |
 | r30 | Implementer | split part | Codex | OpenAI | gpt-6.1-terra | high | terra high per part of a split slice (owner 2026-11-03) |
-| r37 | Implementer | whole slice, not a sliver | Grok | xAI | grok-*@latest | medium | Grok implementer, first choice until the grok accounts end on 2026-12-09 (owner 2026-11-16, relay session 8d711f67, adj 373 and 379); codex then claude sonnet fall back. Removed by S374 before 2026-12-09. Model 'latest' = the grok CLI default. |
 | r15 | Implementer | whole slice, not a sliver, size L | Codex | OpenAI | gpt-6.1-sol | high | owner lineup 2026-10-23: Codex implementer at high on a size L slice |
 | r12 | Implementer | whole slice, effort 3 | Codex | OpenAI | gpt-6.1-sol | high | effort 3 slice: Codex at high (owner 2026-10-29) |
-| r9 | Implementer | whole slice | Codex | OpenAI | gpt-6.1-sol | medium | default implementer for a whole slice (owner lineup 2026-10-23: medium); Codex sandbox cannot bind Unix sockets, so rerun socket-test packages outside it |
+| r9 | Implementer | whole slice | Codex | OpenAI | gpt-6.1-sol | medium | default implementer for a whole slice (owner lineup 2026-10-23: medium); Grok is not an implementer (owner 2026-12-02: most expensive; reviewer, gate and architect only); Codex sandbox cannot bind Unix sockets, so rerun socket-test packages outside it |
 | r32 | Implementer | whole slice, effort 2, size M | Codex | OpenAI | gpt-6.1-terra | xhigh | terra xhigh, whole slice of size M at effort 2 (owner 2026-11-03), ahead of terra high; Claude sonnet high is the fallback |
 | r26 | Implementer | whole slice, effort 1 or 2, size S or M | Codex | OpenAI | gpt-6.1-terra | high | terra high, whole slice of size S or M at effort 1 or 2 (owner 2026-11-03): Sonnet-class Codex model, after sol; larger or effort 3 slices go from sol to Claude sonnet high |
 | r3 | Implementer | whole slice | Claude Code | Claude | sonnet | high | Claude stand-in for a whole slice at sonnet high: used when Codex is out of credits or the owner picks Claude (owner 2026-10-29) |
@@ -35,7 +34,7 @@
 | r16 | Reviewer | every slice | Claude Code | Claude | sonnet | high | Spec check row (sonnet high, owner 2026-10-29) |
 | r21 | Orchestrator | every slice | Grok | xAI | grok-*@latest | medium | Grok orchestrator alternative (owner 2026-11-02). Model 'latest' = do not pin a version: use the grok CLI default (grok-4.7 on 2026-11-02); owner 2026-11-02: default to the latest unless asked. ork cannot run Grok until S72 lands, so it is used by hand until then |
 | r24 | Reviewer | every slice | Grok | xAI | grok-*@latest | medium | Spec check row on Grok (owner 2026-11-02): one read-only pass over every ticked slice before a wave (rule u11); an alternative to r16 |
-| r33 | Implementer | well specified, size S | claude-local | Local | qwen3.8-27b | medium | Fallback only, after cloud rows; explicit local use until S304 measures role suitability (owner 2026-11-09). |
+| r33 | Implementer | well specified, size S | claude-local | Local | qwen3.8-27b | low | Fallback only, after cloud rows; explicit local use until S304 measures role suitability (owner 2026-11-09). low reasoning bounds thinking (adj 854) |
 | r35 | Reviewer | every slice | claude-local | Local | qwen3.8-27b | medium | Spec check row, local; S304 trial only (adj 296) |
 | r36 | Reviewer | every slice | claude-local | Local | qwen3.8-27b | medium | UI pass row, local; S304 trial only (adj 296) |
 

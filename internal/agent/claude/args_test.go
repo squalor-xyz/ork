@@ -114,6 +114,29 @@ func TestArgsLocalWriteRoleUsesOwnPromptAndSixTools(t *testing.T) {
 	}
 }
 
+// A claude-local implementer receives the matrix row's reasoning as --effort
+// (S855, adj 854). An empty effort adds no flag.
+func TestArgsLocalImplementerPassesTheRowEffort(t *testing.T) {
+	got, err := (Spec{Bin: "claude-local", Model: "qwen3.8-27b", Effort: "low", Prompt: "implement", SystemPromptFile: localSystemPath, Allowlist: []string{"Read", "Edit"}}).Args()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
+		"--model", "qwen3.8-27b", "--effort", "low",
+		"--system-prompt-file", localSystemPath, "--tools", "Read,Grep,Glob,Edit,Write,Bash", "--disable-slash-commands",
+		"--allowedTools", "Read,Edit", "--permission-prompts", "none", "--permission-mode", "manual", "--settings", HookSettings(""), "implement"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("local implementer argv: got %q; want %q", got, want)
+	}
+	empty, err := (Spec{Bin: "claude-local", Model: "qwen3.8-27b", Prompt: "implement", SystemPromptFile: localSystemPath, Allowlist: []string{"Read", "Edit"}}).Args()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if slices.Contains(empty, "--effort") {
+		t.Fatalf("empty effort argv has --effort: %q", empty)
+	}
+}
+
 // A read-only role loses Edit and Write unless it holds the progress-note
 // grant (AddDir), which is an Edit rule the hook applies to Edit and Write.
 func TestArgsLocalReadOnlyToolsKeepEditWriteOnlyForProgressNote(t *testing.T) {
