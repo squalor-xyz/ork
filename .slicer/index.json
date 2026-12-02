@@ -42595,10 +42595,25 @@
       "id": "S799",
       "title": "flag docs edits that put *emphasis* markers inside a fenced code block",
       "short_title": "flag docs edits that put *emphasis* markers inside a fenced code block",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "2f27f813-327a-447b-91c3-d1764d5d8d24",
+          "kind": "",
+          "text": "**2026-12-02** — Changed Markdown lines under docs now reject emphasis markers inside fenced code blocks with file and line diagnostics, while allowing prose, indented code, globs and unchanged lines.",
+          "created_at": "2026-12-02T15:55:41Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -42616,7 +42631,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
