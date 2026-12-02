@@ -1022,8 +1022,11 @@ slice.
     adj 643). The UI pass still runs. When the diff changes only `internal/cli`
     output and docs, with at least one non-test CLI path, the brief adds
     "Renders are identical at every size": the 80x24, 120x40 and ascii
-    renders are identical, so the role writes one `VIEW-80x24.txt` per view
-    and says in its report that the sizes are identical. The renders
+    renders are identical, so the role keeps the `NAME.txt` files the CLI
+    render command writes and writes one `VIEW-80x24.txt` only for a changed
+    view no fixture prints, or, with no CLI render command, one
+    `VIEW-80x24.txt` per view (*proposed*, S825). The role says in its report
+    that the sizes are identical. The renders
     Done-when item stays. The reviewer's brief gets none of these sections.
     A diff that cannot be read adds none, does not pause the review, and
     any other diff leaves the brief as it is.
@@ -1098,7 +1101,9 @@ slice.
     `running-landing-wait` (S784, *proposed*; a Running landing row whose line 2
     says it waits for the daemon's build) or
     `running-daemon-wait` (S792, *proposed*; two Running rows whose long titles
-    share line 2 with a daemon wait) to render a non-default fixture. An unknown name fails with
+    share line 2 with a daemon wait) or
+    `lineup-editor` (S829, *proposed*; the Waves lineup editor with its run-only line)
+    to render a non-default fixture. An unknown name fails with
     `no render fixture` and the list. `-render-size WxH[,WxH...]` adds
     `NAME-WxH.txt` for each size beside the three. `-render-print` prints each
     file's text to stdout under a `## NAME-SIZE` header line, with or without

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 880,
+  "next_id": 883,
   "preamble": "",
   "passes": [
     {
@@ -43791,10 +43791,25 @@
       "id": "S825",
       "title": "When the CLI render command names its own files, drop the brief's instruction to write VIEW-80x24.txt, or say which of the two rules applies",
       "short_title": "When the CLI render command names its own files, drop the brief's instruction to write VIEW-80x24.txt, or say which of the two rules applies",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ee15b5f3-9a7d-4532-8d00-df3cdc8f1070",
+          "kind": "",
+          "text": "**2026-12-02** — CLI-only UI briefs preserve NAME.txt fixture filenames when TestRenderCLIViews exists, reserve VIEW-80x24.txt for uncovered views, and retain the prior instructions without that render test.",
+          "created_at": "2026-12-02T20:29:09Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -43812,7 +43827,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -43976,10 +43991,25 @@
       "id": "S829",
       "title": "Reword the lineup editor's `Run only; gate follows reviewer.` line now that an unedited plan runs the matrix Gate chain",
       "short_title": "Reword the lineup editor's `Run only; gate follows reviewer.` line now that an unedited plan runs the matrix Gate chain",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "695e8487-c130-4cdf-9181-5a6acfb17302",
+          "kind": "",
+          "text": "**2026-12-02** — The editor, ten goldens and dashboard sample use the decided reviewer-edit wording; the documented lineup-editor fixture renders it correctly, and focused tests and mutation checks pass.",
+          "created_at": "2026-12-02T20:33:00Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -43997,7 +44027,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -45768,6 +45798,90 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-exec-command-40a0a65e",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S880",
+      "title": "give implementers an allowed way to get the pass and fail counts of go test ./... (for example go test -json summarised by an ork api command)",
+      "short_title": "give implementers an allowed way to get the pass and fail counts of go test ./... (for example go test -json summarised by an ork api command)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S838",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-49fbb406",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S881",
+      "title": "flag a spec Implement step that asks for a *Proposed* marker while citing a record the brief lists as decided",
+      "short_title": "flag a spec Implement step that asks for a *Proposed* marker while citing a record the brief lists as decided",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S838",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-670cfc8d",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S882",
+      "title": "build the brief's Decision changelog paths and Cited decisions sections with the slice's own decisionIDs filter once S838 lands, so a date stops showing up as an unreadable record",
+      "short_title": "build the brief's Decision changelog paths and Cited decisions sections with the slice's own decisionIDs filter once S838 lands, so a date stops showing up as an unreadable record",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S838",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-bd2be2e0",
         "pass": "v1.2",
         "group": "",
         "reason": "",

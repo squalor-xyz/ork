@@ -182,10 +182,21 @@ func TestLineupEditorChangesOneRole(t *testing.T) {
 	}
 }
 
+func TestLineupEditorSaysAReviewerEditSetsTheGate(t *testing.T) {
+	h, _ := lineupHarness(t)
+	view := h.view()
+	if !strings.Contains(view, "Run only; a reviewer edit also sets the gate.") {
+		t.Errorf("missing reviewer edit line:\n%s", view)
+	}
+	if strings.Contains(view, "gate follows") {
+		t.Errorf("obsolete gate rule line:\n%s", view)
+	}
+}
+
 func TestLineupEditorHasNoGateField(t *testing.T) {
 	h, _ := lineupHarness(t)
 	if strings.Contains(h.view(), "gate:") {
-		t.Fatal("gate must follow reviewer, without its own field")
+		t.Fatal("the editor has no gate field; a reviewer edit also sets the gate")
 	}
 }
 

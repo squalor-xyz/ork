@@ -118,6 +118,8 @@ func renderViews() []renderView {
 		{name: "rebuild-draining", general: false, build: func(t *testing.T) *Model {
 			return rebuildStatusModel(&source.Rebuild{State: "draining", Waiting: 2, Held: 1, Message: "rebuild pending: waiting for 2 roles"})
 		}},
+		// S829: the lineup editor and its run-only line.
+		{name: "lineup-editor", general: false, build: func(t *testing.T) *Model { h, _ := lineupHarness(t); return h.m }},
 	}
 }
 
@@ -288,6 +290,18 @@ func rendersDir() (string, error) {
 			return *renders, nil
 		}
 		dir = parent
+	}
+}
+
+func TestRenderLineupEditorFixture(t *testing.T) {
+	view := renderViewByName(t, "lineup-editor")
+	files := renderViewTexts(view.name, view.build(t))
+	for _, name := range renderFixtureFiles("lineup-editor") {
+		t.Run(name, func(t *testing.T) {
+			if !strings.Contains(files[strings.TrimSuffix(name, ".txt")], "Run only; a reviewer edit also sets the gate.") {
+				t.Errorf("%s lacks reviewer edit line", name)
+			}
+		})
 	}
 }
 
