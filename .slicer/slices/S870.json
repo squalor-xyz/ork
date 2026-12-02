@@ -1,0 +1,39 @@
+{
+  "id": "S870",
+  "title": "Do not list Go file names or field selectors from a spec as cited adj keys.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S693, project ork, item S693:\n\nDo not list Go file names or field selectors from a spec as cited adj keys.\n\nEvidence: S693 Cited decisions listed a.go, b.go, and entry.file, each not found. Those are the fixture files and the built entry field in the spec, not adj keys."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

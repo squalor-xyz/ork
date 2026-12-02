@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 870,
+  "next_id": 871,
   "preamble": "",
   "passes": [
     {
@@ -45283,6 +45283,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-68690872",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S870",
+      "title": "Do not list Go file names or field selectors from a spec as cited adj keys.",
+      "short_title": "Do not list Go file names or field selectors from a spec as cited adj keys.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S693",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-15224bbc",
         "pass": "v1.2",
         "group": "",
         "reason": "",
