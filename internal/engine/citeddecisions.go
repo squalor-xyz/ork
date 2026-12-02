@@ -15,12 +15,14 @@ import (
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
+const proposedReminderLine = "When you write text that cites a record listed here as decided, do not mark it proposed; it is decided."
+
 // citedDecisionsSection puts the adj records that the slice or the owner
 // decisions cite into the brief (S684, adj 777). A role runs adj in its
 // worktree, whose own decisions copy lacks a record decided on main after the
 // branch was cut. ork reads the records in the project's main checkout instead.
 // Unavailable evidence is advisory and never pauses a run.
-func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, decisions string, check func(string) decisionKeyResult) *BriefSection {
+func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, decisions string, check func(string) decisionKeyResult, remindProposed bool) *BriefSection {
 	if !e.proj.Adj {
 		return nil
 	}
@@ -98,6 +100,14 @@ func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, de
 			hit += "\n  Decision: " + indentContinuation(en.decision) + "\n  Rationale: " + indentContinuation(en.rationale)
 		}
 		hits = append(hits, hit)
+	}
+	if remindProposed {
+		for _, en := range entries {
+			if en.status == "decided" {
+				hits = append(hits, proposedReminderLine)
+				break
+			}
+		}
 	}
 	return decisionKeysSection("Cited decisions", hits, unavailable)
 }
