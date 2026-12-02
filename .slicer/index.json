@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 853,
+  "next_id": 855,
   "preamble": "",
   "passes": [
     {
@@ -43944,10 +43944,25 @@
       "id": "S841",
       "title": "Cap thinking tokens for claude-local and end a round early when a restart shows an unchanged diff stat (local qwen made 0 edits in 6 attempts)",
       "short_title": "Cap thinking tokens for claude-local and end a round early when a restart shows an unchanged diff stat (local qwen made 0 edits in 6 attempts)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "7266cbae-28be-4501-9f08-5f80804a554a",
+          "kind": "",
+          "text": "**2026-12-02** — S841 lands the engine half only: a claude-local implementer round ends with `diff stat unchanged` when a restart shows the stat the session started with; the thinking-token cap is dropped per the owner (adj 845) and moved to follow-up S853.",
+          "created_at": "2026-12-02T01:59:32Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -43965,7 +43980,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -44208,6 +44223,34 @@
       }
     },
     {
+      "id": "S853",
+      "title": "Cap thinking tokens for claude-local at 8192 once the launcher documents a way to set it (adj 843; S841 found none in claude-local --help)",
+      "short_title": "Cap thinking tokens for claude-local at 8192 once the launcher documents a way to set it (adj 843; S841 found none in claude-local --help)",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S841",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
       "id": "S850",
       "title": "allow the implementer a read-only form of the launcher help when a slice step names it, or put the help text in the brief",
       "short_title": "allow the implementer a read-only form of the launcher help when a slice step names it, or put the help text in the brief",
@@ -44282,6 +44325,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-b061465f",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S854",
+      "title": "name base-overlay failure output by its first lines only, since a revert of a restart loop prints a huge Restarts slice",
+      "short_title": "name base-overlay failure output by its first lines only, since a revert of a restart loop prints a huge Restarts slice",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S841",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ee1447f3",
         "pass": "v1.2",
         "group": "",
         "reason": "",

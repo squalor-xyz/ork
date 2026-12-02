@@ -1,0 +1,39 @@
+{
+  "id": "S854",
+  "title": "name base-overlay failure output by its first lines only, since a revert of a restart loop prints a huge Restarts slice",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261201-183240-de16f352, project ork, item S841:\n\nname base-overlay failure output by its first lines only, since a revert of a restart loop prints a huge Restarts slice\n\nEvidence: the overlay run of TestUnchangedDiffStatFallsBackToTheNextRow printed about 20k characters of Restarts entries before the output was cut off"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

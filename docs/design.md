@@ -2917,6 +2917,17 @@ The reviewer is not told to run the suite.
   The same role row, vendor slot, ledger step, heartbeat and 90-minute runtime
   watchdog span every session. Tokens and costs accumulate across sessions.
   Each restart adds an `{at, tokens}` entry to the role's `restarts` list.
+
+  *Proposed (S841):* a claude-local implementer (parts and fix rounds
+  included) keeps the stdout of `git diff --stat HEAD` read before each
+  session starts. When a session ends at the threshold and the same command
+  prints the identical text, the session made no tracked edit: ork starts no
+  fresh session, records no restart, and ends the round on the error path with
+  the error text `diff stat unchanged`. A later lineup row runs when that path
+  already falls back; otherwise the run stops with a reason that contains the
+  text. A differing stat keeps the restart and becomes the next session's
+  baseline. Any other role keeps its fresh session whatever its stat.
+
   Cloud roles keep their existing behavior. Other local adapters do not yet
   expose the per-message context signal used by this Claude-specific change.
 
