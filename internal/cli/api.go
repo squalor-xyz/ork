@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
@@ -18,6 +19,11 @@ import (
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
+// apiSubcommands lists the subcommands `ork api` accepts. ork's reviewer and UI
+// briefs read this variable from the branch and its base to spot a new
+// subcommand, which the installed ork lacks until the slice lands (S852).
+var apiSubcommands = []string{"outline", "sym", "refs", "spec", "files", "changed"}
+
 // api is `ork api outline`, `ork api sym` (S811), `ork api refs` (S813,
 // *proposed*), `ork api spec` (S805, adj 822), `ork api files` (S804,
 // *proposed*) and `ork api changed` (S812, *proposed*). All six are read-only
@@ -28,9 +34,7 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 		return apiUsage(o, "api needs a subcommand")
 	}
 	sub, rest := args[0], args[1:]
-	switch sub {
-	case "outline", "sym", "refs", "spec", "files", "changed":
-	default:
+	if !slices.Contains(apiSubcommands, sub) {
 		return apiUsage(o, fmt.Sprintf("unknown api subcommand %q", sub))
 	}
 	flags := flag.NewFlagSet("api "+sub, flag.ContinueOnError)

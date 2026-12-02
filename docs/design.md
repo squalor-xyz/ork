@@ -3615,6 +3615,16 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   incomplete` line. The section uses the branch diff at the start of the
   round, so a grant first added in that round appears in a later round.
 
+  *Proposed* (S852): when the branch adds a name to `apiSubcommands` in
+  `internal/cli/api.go`, the reviewer and UI briefs get a
+  `## New ork api subcommands` section that names each new `ork api NAME`.
+  The `ork` on PATH was built from main before the branch, so it answers
+  `unknown api subcommand` for them; the role does not run them and judges
+  them from their code and tests. ork compares the variable in the worktree
+  file and in the merge base by parsing the Go source. The section is
+  advisory and never pauses the run; a failed read, or a base with no
+  `apiSubcommands` variable, omits it.
+
   It allows no other edits, broad Bash or tracking-write commands. The cloud
   UI pass keeps its scoped render-directory write grant and Skill (adj 372).
   Local Claude roles use manual permission mode (adj 328-331). ork installs
