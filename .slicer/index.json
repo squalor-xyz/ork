@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 862,
+  "next_id": 864,
   "preamble": "",
   "passes": [
     {
@@ -41954,7 +41954,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "989f765a-fe5e-4f0f-9caf-06f63ad7d727",
+          "kind": "",
+          "text": "**2026-12-02** — 2026-12-02: S787 retired as covered (reviewer could not run git grep -h; this slice puts that help in the brief).",
+          "created_at": "2026-12-02T12:57:08Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -42122,7 +42137,7 @@
       "id": "S787",
       "title": "allow read-only `git -C WORKTREE grep -h` for reviewers when the slice is about git grep flags, or put the usage text in the brief",
       "short_title": "allow read-only `git -C WORKTREE grep -h` for reviewers when the slice is about git grep flags, or put the usage text in the brief",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -42139,7 +42154,7 @@
         "key": "tool-feedback-ork-49e641d9",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate: covered by S783 (a new glob grant puts the command's short help, such as git grep -h, in the implementer and reviewer briefs). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29).",
         "importance": 2,
         "urgency": 2,
         "effort": 1,
@@ -42150,10 +42165,25 @@
       "id": "S788",
       "title": "When a landing check fails in a package the slice does not touch, tell the implementer to rerun the failing test before editing, or retry the check once automatically",
       "short_title": "When a landing check fails in a package the slice does not touch, tell the implementer to rerun the failing test before editing, or retry the check once automatically",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "8bc9d86a-bf37-4a16-a43a-1b29e82ac5f7",
+          "kind": "",
+          "text": "**2026-12-02** — 2026-12-02: S789 folded in (report a non-reproducing landing-check failure as flaky with the rerun count).",
+          "created_at": "2026-12-02T12:57:08Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -42167,7 +42197,7 @@
         "key": "tool-feedback-ork-baadfbe1",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "Covered by landed work: runChecks reruns a red project check once (S239), then runs the tests that failed twice alone and counts a pass alone green with checks[].flaky, flaky_tests and attempts on the record (S701, S746; adj 735 green-flagged, adj 785), on the landing re-check too (internal/engine/land.go:347, states.go:589-610); a red landing re-check's fix brief names the changed files and says to rerun an outside test alone before editing (S778, land.go:377-406). The S782 race itself was fixed in S782. Folded S789 is covered the same way. Retired while speccing the v1.2 queue, 2026-12-02.",
         "importance": 2,
         "urgency": 2,
         "effort": 2,
@@ -42178,7 +42208,7 @@
       "id": "S789",
       "title": "Report a landing-check failure that does not reproduce as flaky, with the rerun count, instead of sending the same failure back as a fix round",
       "short_title": "Report a landing-check failure that does not reproduce as flaky, with the rerun count, instead of sending the same failure back as a fix round",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -42195,7 +42225,7 @@
         "key": "tool-feedback-ork-97cd6284",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate: folded into S788 (rerun a red landing check's failing tests and report a non-reproducing failure as flaky with the rerun count). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29).",
         "importance": 2,
         "urgency": 2,
         "effort": 2,
@@ -42404,7 +42434,7 @@
       "id": "S796",
       "title": "treat adj check and slicer show as verified foreground commands in the Grok plan-mode spec-check fixture",
       "short_title": "treat adj check and slicer show as verified foreground commands in the Grok plan-mode spec-check fixture",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -42421,7 +42451,7 @@
         "key": "tool-feedback-ork-3f8c0d38",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate: folded into S828 (Grok plan-mode read-only roles and the brief's foreground commands). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29).",
         "importance": 1,
         "urgency": 1,
         "effort": 1,
@@ -42435,7 +42465,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "234df9a6-d959-4777-a8aa-99fa1d61e1d2",
+          "kind": "",
+          "text": "**2026-12-02** — 2026-12-02: S860 and S861 retired as duplicates of this slice.",
+          "created_at": "2026-12-02T12:57:08Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -42451,7 +42496,7 @@
         "group": "",
         "reason": "",
         "importance": 1,
-        "urgency": 1,
+        "urgency": 3,
         "effort": 1,
         "attempts": 0
       }
@@ -43199,7 +43244,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b3995cfa-61b5-4a9f-bfe3-265cb6c61104",
+          "kind": "",
+          "text": "**2026-12-02** — 2026-12-02: S818 retired into this slice (map internal/cli/feedback.go to the feedback fixture).",
+          "created_at": "2026-12-02T12:57:07Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -43267,7 +43327,7 @@
       "id": "S818",
       "title": "Map internal/cli/feedback.go to a feedback render fixture so the card can show feedback output lines",
       "short_title": "Map internal/cli/feedback.go to a feedback render fixture so the card can show feedback output lines",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -43284,7 +43344,7 @@
         "key": "tool-feedback-ork-cb16fe44",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate: covered by S816 (CLI render fixture for ork feedback output, mapped to internal/cli/feedback.go). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29).",
         "importance": 2,
         "urgency": 2,
         "effort": 1,
@@ -43609,6 +43669,34 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "603ccae3-2078-4bf6-bb82-5edd97a40805",
+          "kind": "",
+          "text": "**2026-12-02** — 2026-12-02: S796 folded in (spec check: adj check and slicer show as foreground commands under Grok plan mode).",
+          "created_at": "2026-12-02T12:57:08Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "0f81ef21-798f-4279-bbd0-bfb9eb131f3c",
+          "kind": "",
+          "text": "**2026-12-02** — 2026-12-02: not specced; adj 856 (vendors.grok-plan-mode-foreground) asks Jon whether to retire it (recommended: Grok ends 2026-12-09, adj 486 said no allow rules for read-only Grok roles in plan mode).",
+          "created_at": "2026-12-02T12:58:32Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -43722,7 +43810,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1d34d1a4-0f69-4fe9-9796-df4301b60fa7",
+          "kind": "",
+          "text": "**2026-12-02** — 2026-12-02: S837 folded in (a CLI render fixture for ork api spec too).",
+          "created_at": "2026-12-02T12:57:07Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -43846,7 +43949,7 @@
       "id": "S836",
       "title": "Skip empty section bodies in ork api spec text",
       "short_title": "Skip empty section bodies in ork api spec text",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -43863,7 +43966,7 @@
         "key": "ork-20261201-114126-f8f0c2c4-later-4",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate: covered by S834 (SpecText skips empty section bodies and a label-only boundary). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29).",
         "importance": 2,
         "urgency": 1,
         "effort": 1,
@@ -43874,7 +43977,7 @@
       "id": "S837",
       "title": "add a CLI render fixture for ork api spec so the UI pass can render the new view instead of reading only the golden",
       "short_title": "add a CLI render fixture for ork api spec so the UI pass can render the new view instead of reading only the golden",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -43891,7 +43994,7 @@
         "key": "tool-feedback-ork-1769f652",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate: folded into S832 (CLI render fixtures for ork api outline, sym, files and spec). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29).",
         "importance": 2,
         "urgency": 2,
         "effort": 1,
@@ -43905,7 +44008,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a0a25a16-e396-4b80-bfc7-789373bfeda9",
+          "kind": "",
+          "text": "**2026-12-02** — 2026-12-02: S845, S848 and S849 folded in: daemon method names and report filenames (S808), .go fixture names (S813), Go method calls like e.stop (S841) are not adj keys either.",
+          "created_at": "2026-12-02T12:57:08Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -43922,7 +44040,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": 1,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -43960,7 +44078,7 @@
       "id": "S840",
       "title": "When an implement step must measure a cloud Claude first-turn token count, allow one read-only claude invocation from the checkout",
       "short_title": "When an implement step must measure a cloud Claude first-turn token count, allow one read-only claude invocation from the checkout",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -43977,7 +44095,7 @@
         "key": "tool-feedback-ork-e2a9cf11",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate: folded into S850 (a spec step that needs a vendor CLI command the implementer cannot run). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29).",
         "importance": 2,
         "urgency": 2,
         "effort": 1,
@@ -44061,8 +44179,25 @@
       "short_title": "give the settings pane a TUI render fixture so a slice that adds a settings row can render it without copying the goldens by hand",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
-      "note_records": [],
+      "depends_on": [
+        "S829"
+      ],
+      "note_records": [
+        {
+          "id": "884902b9-cbc4-4636-9d02-d87413693a8c",
+          "kind": "",
+          "text": "**2026-12-02** — 2026-12-02: depends on S829 because both append a fixture to the same lists in render_views_test.go, docs/guide.md and docs/design.md (the S716 conflict class).",
+          "created_at": "2026-12-02T13:01:08Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -44130,7 +44265,7 @@
       "id": "S845",
       "title": "Do not list daemon method names or the draft report filename as adj keys in Cited decisions",
       "short_title": "Do not list daemon method names or the draft report filename as adj keys in Cited decisions",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -44147,7 +44282,7 @@
         "key": "tool-feedback-ork-9a39394b",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate: folded into S838 (Cited decisions keys: drop dates, method names, Go calls, file names). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29).",
         "importance": 2,
         "urgency": 2,
         "effort": 1,
@@ -44214,7 +44349,7 @@
       "id": "S848",
       "title": "Do not list a .go fixture name from a spec as a cited adj key.",
       "short_title": "Do not list a .go fixture name from a spec as a cited adj key.",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -44231,7 +44366,7 @@
         "key": "tool-feedback-ork-1cf70fb3",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate: folded into S838 (Cited decisions keys: drop dates, method names, Go calls, file names). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29).",
         "importance": 2,
         "urgency": 2,
         "effort": 1,
@@ -44242,7 +44377,7 @@
       "id": "S849",
       "title": "Do not list a Go method call as an adj key when a slice names it in backticks",
       "short_title": "Do not list a Go method call as an adj key when a slice names it in backticks",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -44259,7 +44394,7 @@
         "key": "tool-feedback-ork-80eb0875",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate: folded into S838 (Cited decisions keys: drop dates, method names, Go calls, file names). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29).",
         "importance": 2,
         "urgency": 2,
         "effort": 1,
@@ -44301,7 +44436,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "720526d8-2c99-4b22-a458-ef53dae03f07",
+          "kind": "",
+          "text": "**2026-12-02** — 2026-12-02: S840 folded in (S382 step 7 needed paid claude runs to measure first-turn tokens; the implementer allowlist has no claude command).",
+          "created_at": "2026-12-02T12:57:08Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -44530,7 +44680,22 @@
       "depends_on": [
         "S386"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "fcfb821d-3e31-4981-9f71-5f57b2d19ade",
+          "kind": "",
+          "text": "**2026-12-02** — 2026-12-02: not specced; adj 858 (stats.implementer-score-weights) asks Jon for the composite weights.",
+          "created_at": "2026-12-02T12:58:33Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -44590,6 +44755,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "d7c017b6-6231-4815-8543-61c5b160891c",
+          "kind": "",
+          "text": "**2026-12-02** — 2026-12-02: not specced; adj 859 (stats.report-live-scope) is the new ask adj 849 called for (scope, listener, token).",
+          "created_at": "2026-12-02T12:58:33Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -44618,7 +44797,7 @@
       "id": "S860",
       "title": "when a spec check runs under Grok plan mode, treat the brief as the report contract so the check does not stop to write plan.md",
       "short_title": "when a spec check runs under Grok plan mode, treat the brief as the report contract so the check does not stop to write plan.md",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -44635,7 +44814,7 @@
         "key": "tool-feedback-ork-e6ac6c29",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate of S797 (Grok plan mode: the report is the final message, no plan file). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29).",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -44646,7 +44825,7 @@
       "id": "S861",
       "title": "When Grok plan mode and this brief disagree, keep the spec-check report as the final message and do not require plan.md",
       "short_title": "When Grok plan mode and this brief disagree, keep the spec-check report as the final message and do not require plan.md",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -44678,10 +44857,86 @@
         "key": "tool-feedback-ork-37d23224",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate of S797 (Grok plan mode: the report is the final message, no plan file). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29).",
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S862",
+      "title": "Trial the local models in grok-local and codex-local as implementer and compare them with claude-local on the implementer scorecard",
+      "short_title": "Local models in other harnesses",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [
+        "S855",
+        "S858"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "Jon 2026-12-01: maybe try the local models in the other harnesses (grok build, openai codex); grok-local is not affected by the 2026-12-09 cloud-grok end. claude-local is 0 clean exits in 7 as implementer (goal C19, adj 848). ork design already names codex-local and grok-local vendors (docs/design.md:345, 708). Ask Jon before running any local trial outside the implementer row (memory local-implementer-trial). Spec must say how the trial is scored (S858).",
+        "discovered_from": "S855",
+        "parent": "",
+        "cites": [
+          "C19"
+        ],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S863",
+      "title": "Wave spec-ahead: keep a buffer of ready slices by drafting specs at low priority",
+      "short_title": "Wave spec-ahead buffer",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "a0be5ac8-f679-4c3c-9787-197de415bcea",
+          "kind": "",
+          "text": "**2026-12-02** — Owner 2026-12-02: 'maybe we should set it up so that every wave we launch a subagent to review the queue and do the above for at least the next n slices ... so the work gets spread out a bit more' and 'yes, go ahead with both'. Proposal: `ork wave ... --spec-ahead N` (or a project setting) keeps at least N slices ready (default 2x the global cap). When the ready count drops below N, ork runs its spec-draft role on the next unspecced slices by priority, at lower priority than spec checks, so a draft never delays a wave's read-only spec check (seen 2026-12-01: spec checks queued behind a 10-slice draft batch). Drafts set size/effort/importance/urgency and must be detailed enough for a lower-tier implementer. Interim: the outer session does this by hand with an opus/medium subagent (buffer 8, batches of 5). Open: owner approval of drafted sections under scope.spec-drafting (adj 391), see the adj ask filed with this slice.",
+          "created_at": "2026-12-02T12:57:19Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": 2,
         "attempts": 0
       }
     }

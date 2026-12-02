@@ -9628,3 +9628,90 @@
 {"when": "2026-12-02T12:34:19Z", "item": "S303", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-02T13:01:10Z", "item": "S303", "action": "note", "from": "", "to": "", "note": "The docscheck citation guard reads a pinned sibling cite `re", "by": "Jon Robbins"}
 {"when": "2026-12-02T13:01:10Z", "item": "S303", "action": "status", "from": "started", "to": "done", "note": "The docscheck citation guard reads a pinned sibling cite `repo@rev:path:lines` as the sibling path `repo/path`, so a missing agents checkout is skipped and the full suite passes. S303 adds no server-down sample and no classifier rule.", "by": "Jon Robbins"}
+{"when": "2026-12-02T12:27:46Z", "item": "S303", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T12:27:56Z", "item": "S862", "action": "add", "from": "", "to": "open", "note": "Trial the local models in grok-local and codex-local as implementer and compare them with claude-local on the implementer scorecard"}
+{"when": "2026-12-02T12:27:56Z", "item": "S862", "action": "set", "from": "", "to": "", "note": "findings -→Jon 2026-12-01: maybe try the local models in the other harnesses (grok build, openai codex); grok-local is not affected by the 2026-12-09 cloud-grok end. claude-local is 0 clean exits in 7 as implementer (goal C19, adj 848). ork design already names codex-local and grok-local vendors (docs/design.md:345, 708). Ask Jon before running any local trial outside the implementer row (memory local-implementer-trial). Spec must say how the trial is scored (S858)."}
+{"when": "2026-12-02T12:27:57Z", "item": "S862", "action": "cite", "from": "", "to": "C19", "note": ""}
+{"when": "2026-12-02T12:29:21Z", "item": "S855", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T12:29:22Z", "item": "S855", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T12:29:22Z", "item": "S855", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T12:29:22Z", "item": "S855", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T12:29:22Z", "item": "S855", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T12:40:45Z", "item": "relay-roles.r37", "action": "relay-roles", "from": "", "to": "implementer", "note": "remove"}
+{"when": "2026-12-02T12:40:45Z", "item": "relay-roles.r9", "action": "relay-roles", "from": "", "to": "note", "note": "set"}
+{"when": "2026-12-02T12:57:05Z", "item": "S818", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate: covered by S816 (CLI render fixture for ork feedback output, mapped to internal/cli/feedback.go). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29)."}
+{"when": "2026-12-02T12:57:05Z", "item": "S837", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate: folded into S832 (CLI render fixtures for ork api outline, sym, files and spec). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29)."}
+{"when": "2026-12-02T12:57:05Z", "item": "S787", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate: covered by S783 (a new glob grant puts the command's short help, such as git grep -h, in the implementer and reviewer briefs). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29)."}
+{"when": "2026-12-02T12:57:05Z", "item": "S845", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate: folded into S838 (Cited decisions keys: drop dates, method names, Go calls, file names). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29)."}
+{"when": "2026-12-02T12:57:06Z", "item": "S848", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate: folded into S838 (Cited decisions keys: drop dates, method names, Go calls, file names). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29)."}
+{"when": "2026-12-02T12:57:06Z", "item": "S849", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate: folded into S838 (Cited decisions keys: drop dates, method names, Go calls, file names). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29)."}
+{"when": "2026-12-02T12:57:06Z", "item": "S789", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate: folded into S788 (rerun a red landing check's failing tests and report a non-reproducing failure as flaky with the rerun count). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29)."}
+{"when": "2026-12-02T12:57:06Z", "item": "S836", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate: covered by S834 (SpecText skips empty section bodies and a label-only boundary). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29)."}
+{"when": "2026-12-02T12:57:06Z", "item": "S860", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S797 (Grok plan mode: the report is the final message, no plan file). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29)."}
+{"when": "2026-12-02T12:57:07Z", "item": "S861", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S797 (Grok plan mode: the report is the final message, no plan file). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29)."}
+{"when": "2026-12-02T12:57:07Z", "item": "S796", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate: folded into S828 (Grok plan-mode read-only roles and the brief's foreground commands). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29)."}
+{"when": "2026-12-02T12:57:07Z", "item": "S840", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate: folded into S850 (a spec step that needs a vendor CLI command the implementer cannot run). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29)."}
+{"when": "2026-12-02T12:57:07Z", "item": "S816", "action": "note", "from": "", "to": "", "note": "2026-12-02: S818 retired into this slice (map internal/cli/f", "by": "Jon Robbins"}
+{"when": "2026-12-02T12:57:07Z", "item": "S832", "action": "note", "from": "", "to": "", "note": "2026-12-02: S837 folded in (a CLI render fixture for ork api", "by": "Jon Robbins"}
+{"when": "2026-12-02T12:57:08Z", "item": "S783", "action": "note", "from": "", "to": "", "note": "2026-12-02: S787 retired as covered (reviewer could not run ", "by": "Jon Robbins"}
+{"when": "2026-12-02T12:57:08Z", "item": "S838", "action": "note", "from": "", "to": "", "note": "2026-12-02: S845, S848 and S849 folded in: daemon method nam", "by": "Jon Robbins"}
+{"when": "2026-12-02T12:57:08Z", "item": "S788", "action": "note", "from": "", "to": "", "note": "2026-12-02: S789 folded in (report a non-reproducing landing", "by": "Jon Robbins"}
+{"when": "2026-12-02T12:57:08Z", "item": "S797", "action": "note", "from": "", "to": "", "note": "2026-12-02: S860 and S861 retired as duplicates of this slic", "by": "Jon Robbins"}
+{"when": "2026-12-02T12:57:08Z", "item": "S828", "action": "note", "from": "", "to": "", "note": "2026-12-02: S796 folded in (spec check: adj check and slicer", "by": "Jon Robbins"}
+{"when": "2026-12-02T12:57:09Z", "item": "S850", "action": "note", "from": "", "to": "", "note": "2026-12-02: S840 folded in (S382 step 7 needed paid claude r", "by": "Jon Robbins"}
+{"when": "2026-12-02T12:57:19Z", "item": "S863", "action": "add", "from": "", "to": "open", "note": "Wave spec-ahead: keep a buffer of ready slices by drafting specs at low priority"}
+{"when": "2026-12-02T12:57:19Z", "item": "S863", "action": "note", "from": "", "to": "", "note": "Owner 2026-12-02: 'maybe we should set it up so that every w", "by": "Jon Robbins"}
+{"when": "2026-12-02T12:58:32Z", "item": "S828", "action": "note", "from": "", "to": "", "note": "2026-12-02: not specced; adj 856 (vendors.grok-plan-mode-for", "by": "Jon Robbins"}
+{"when": "2026-12-02T12:58:33Z", "item": "S858", "action": "note", "from": "", "to": "", "note": "2026-12-02: not specced; adj 858 (stats.implementer-score-we", "by": "Jon Robbins"}
+{"when": "2026-12-02T12:58:33Z", "item": "S859", "action": "note", "from": "", "to": "", "note": "2026-12-02: not specced; adj 859 (stats.report-live-scope) i", "by": "Jon Robbins"}
+{"when": "2026-12-02T12:59:28Z", "item": "S766", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T12:59:28Z", "item": "S766", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T12:59:28Z", "item": "S766", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T12:59:28Z", "item": "S766", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T12:59:28Z", "item": "S766", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T12:59:29Z", "item": "S800", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T12:59:29Z", "item": "S766", "action": "set", "from": "", "to": "", "note": "effort,importance,size,urgency"}
+{"when": "2026-12-02T12:59:29Z", "item": "S800", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T12:59:29Z", "item": "S800", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T12:59:29Z", "item": "S830", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T12:59:29Z", "item": "S830", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T12:59:30Z", "item": "S830", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T12:59:30Z", "item": "S800", "action": "set", "from": "", "to": "", "note": "effort,importance,size,urgency"}
+{"when": "2026-12-02T12:59:30Z", "item": "S830", "action": "set", "from": "", "to": "", "note": "effort,importance,size,urgency"}
+{"when": "2026-12-02T13:00:01Z", "item": "S829", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:00:01Z", "item": "S829", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:00:01Z", "item": "S829", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:00:01Z", "item": "S829", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:00:01Z", "item": "S829", "action": "set", "from": "", "to": "", "note": "effort,importance,size,urgency"}
+{"when": "2026-12-02T13:00:06Z", "item": "S767", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T13:00:07Z", "item": "S767", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:00:07Z", "item": "S767", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:00:07Z", "item": "S767", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:00:07Z", "item": "S767", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:00:07Z", "item": "S767", "action": "set", "from": "", "to": "", "note": "effort,importance,size,urgency"}
+{"when": "2026-12-02T13:00:26Z", "item": "S838", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T13:00:26Z", "item": "S838", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:00:27Z", "item": "S838", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:00:27Z", "item": "S838", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:00:27Z", "item": "S838", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:00:28Z", "item": "S838", "action": "set", "from": "", "to": "", "note": "effort 1→2"}
+{"when": "2026-12-02T13:00:39Z", "item": "S788", "action": "retire", "from": "open", "to": "retired", "note": "Covered by landed work: runChecks reruns a red project check once (S239), then runs the tests that failed twice alone and counts a pass alone green with checks[].flaky, flaky_tests and attempts on the record (S701, S746; adj 735 green-flagged, adj 785), on the landing re-check too (internal/engine/land.go:347, states.go:589-610); a red landing re-check's fix brief names the changed files and says to rerun an outside test alone before editing (S778, land.go:377-406). The S782 race itself was fixed in S782. Folded S789 is covered the same way. Retired while speccing the v1.2 queue, 2026-12-02."}
+{"when": "2026-12-02T13:00:46Z", "item": "S843", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:00:46Z", "item": "S843", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:00:46Z", "item": "S843", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:00:47Z", "item": "S843", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:00:47Z", "item": "S843", "action": "set", "from": "", "to": "", "note": "effort,importance,size,urgency"}
+{"when": "2026-12-02T13:00:55Z", "item": "S797", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T13:00:55Z", "item": "S797", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:00:56Z", "item": "S797", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:00:56Z", "item": "S797", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:00:56Z", "item": "S797", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:00:57Z", "item": "S797", "action": "set", "from": "", "to": "", "note": "urgency 1→3"}
+{"when": "2026-12-02T13:01:07Z", "item": "S829", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:01:07Z", "item": "S829", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:01:07Z", "item": "S843", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:01:07Z", "item": "S843", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:01:08Z", "item": "S829", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:01:08Z", "item": "S843", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:01:08Z", "item": "S843", "action": "set", "from": "", "to": "", "note": "depends_on -→S829"}
+{"when": "2026-12-02T13:01:08Z", "item": "S843", "action": "note", "from": "", "to": "", "note": "2026-12-02: depends on S829 because both append a fixture to", "by": "Jon Robbins"}
