@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 862,
+  "next_id": 863,
   "preamble": "",
   "passes": [
     {
@@ -44668,6 +44668,39 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S862",
+      "title": "Trial the local models in grok-local and codex-local as implementer and compare them with claude-local on the implementer scorecard",
+      "short_title": "Local models in other harnesses",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [
+        "S855",
+        "S858"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "Jon 2026-12-01: maybe try the local models in the other harnesses (grok build, openai codex); grok-local is not affected by the 2026-12-09 cloud-grok end. claude-local is 0 clean exits in 7 as implementer (goal C19, adj 848). ork design already names codex-local and grok-local vendors (docs/design.md:345, 708). Ask Jon before running any local trial outside the implementer row (memory local-implementer-trial). Spec must say how the trial is scored (S858).",
+        "discovered_from": "S855",
+        "parent": "",
+        "cites": [
+          "C19"
+        ],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": 2,
         "attempts": 0
       }
     }
