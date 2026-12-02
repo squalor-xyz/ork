@@ -9982,3 +9982,5 @@
 {"when": "2026-12-02T18:58:57Z", "item": "S878", "action": "add", "from": "", "to": "open", "note": "Do not list a cited token as an adj key when it is a filename or a Go field. A dotted key or an adj id is enough."}
 {"when": "2026-12-02T18:58:58Z", "item": "S878", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-02T19:35:27Z", "item": "S825", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T19:55:22Z", "item": "S829", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T19:55:22Z", "item": "S838", "action": "edit", "from": "", "to": "", "note": "Check"}
