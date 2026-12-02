@@ -548,7 +548,7 @@ v1.2
 | 487 | [S778](slices/S778.md) | when a landing check fails in a package the slice does not touch, say which files the slice touches, or retry that package once before blocking the landing |  | - |  | discovered from S737 | done |
 | 488 | [S779](slices/S779.md) | allow git -C WORKTREE grep for the implementer | S | 1 |  |  | done |
 | 489 | [S780](slices/S780.md) | Classify role exits that end unclassified, so that each one retries or names its cause | M | 2 |  |  | — |
-| 490 | [S781](slices/S781.md) | when the advisory "Proposed text cites a decided record" check fires on added lines, show it to the implementer before handoff, not only to the reviewer | S | 2 |  | discovered from S754 | — |
+| 490 | [S781](slices/S781.md) | when the advisory "Proposed text cites a decided record" check fires on added lines, show it to the implementer before handoff, not only to the reviewer | S | 1 |  | discovered from S754 | — |
 | 491 | [S782](slices/S782.md) | Name --textconv in ImplementerPreset's git grep residual-risk comment |  | 1 |  | discovered from S779 | done |
 | 492 | [S783](slices/S783.md) | when a slice must confirm a binary's flags, put the binary's help text (for example git grep -h) in the brief, so the implementer and reviewer can confirm them | S | 1 |  | discovered from S779 | — |
 | 493 | [S784](slices/S784.md) | Show why a landing is waiting while the daemon builds |  | 2 |  | discovered from S777 | done |
@@ -619,7 +619,7 @@ v1.2
 | 558 | [S849](slices/S849.md) | Do not list a Go method call as an adj key when a slice names it in backticks | S | 1 |  | Duplicate: folded into S838 (Cited decisions keys: drop dates, method names, Go calls, file names). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29). · discovered from S841 | retired |
 | 559 | S853 | Cap thinking tokens for claude-local at 8192 once the launcher documents a way to set it (adj 843; S841 found none in claude-local --help) | S | 1 |  | Duplicate of S855 (thinking cap follow-up to S841); S855 states the finding in adj 845's terms. Merged on Jon's request 2026-12-02. · discovered from S841 | retired |
 | 560 | [S850](slices/S850.md) | allow the implementer a read-only form of the launcher help when a slice step names it, or put the help text in the brief | S | 1 |  | discovered from S841 | — |
-| 561 | [S851](slices/S851.md) | Allow a count-only reading of go test -json, because the suite log is too large to total by eye and the sandbox forbids pipes. | S | 1 |  | discovered from S813 | — |
+| 561 | [S851](slices/S851.md) | Allow a count-only reading of go test -json, because the suite log is too large to total by eye and the sandbox forbids pipes. | M | 2 |  | discovered from S813 | — |
 | 562 | [S852](slices/S852.md) | when a slice adds an `ork api` subcommand, note in the brief that the running build lacks it, so a role does not try the new command and get an unknown-subcommand error | S | 1 |  | discovered from S813 | — |
 | 563 | [S854](slices/S854.md) | name base-overlay failure output by its first lines only, since a revert of a restart loop prints a huge Restarts slice | S | 1 |  | discovered from S841 | — |
 | 564 | [S855](slices/S855.md) | Cap thinking tokens for claude-local (follow-up to S841): claude-local --help documents no thinking-token variable (only --effort and --autocompact, adj 845), so find a supported way to bound thinking, such as --effort, and set it for local implementer runs | S | 2 |  | discovered from S841 | — |

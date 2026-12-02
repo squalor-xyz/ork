@@ -41872,7 +41872,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": 2,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -43795,7 +43795,9 @@
       "short_title": "add a CLI render fixture for ork api outline/sym/files output so the UI pass can render the api views",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
+      "depends_on": [
+        "S834"
+      ],
       "note_records": [
         {
           "id": "1d34d1a4-0f69-4fe9-9796-df4301b60fa7",
@@ -43826,8 +43828,8 @@
         "pass": "v1.2",
         "group": "",
         "reason": "",
-        "importance": 2,
-        "urgency": 2,
+        "importance": 1,
+        "urgency": 1,
         "effort": 1,
         "attempts": 0
       }
@@ -44468,7 +44470,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "S",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -44481,8 +44483,8 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 2,
-        "effort": 1,
+        "urgency": 1,
+        "effort": 2,
         "attempts": 0
       }
     },
