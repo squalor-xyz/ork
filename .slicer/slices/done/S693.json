@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/baseoverlay_test.go:543-620`\n- `internal/engine/baseoverlay.go:332-376` (read only; no product change expected)\n- `landed-changed/S693.md` (new)"
+      "body": "- `internal/engine/baseoverlay_test.go:543-620`\n- `internal/engine/baseoverlay.go:75-507` (`(*Engine).baseOverlaySection`, read only; no product change expected)\n- `landed-changed/S693.md` (new)"
     },
     {
       "heading": "Failing tests",
