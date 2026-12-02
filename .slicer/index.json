@@ -45051,10 +45051,25 @@
       "id": "S854",
       "title": "name base-overlay failure output by its first lines only, since a revert of a restart loop prints a huge Restarts slice",
       "short_title": "name base-overlay failure output by its first lines only, since a revert of a restart loop prints a huge Restarts slice",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "db582dd1-1617-4a5a-b9ca-31e16a08c907",
+          "kind": "",
+          "text": "**2026-12-02** — The Base overlays intro now tells the reviewer that a failed overlay run is named by its --- FAIL: line and first message line, so cut-off output still counts as red; commands and run behaviour are unchanged.",
+          "created_at": "2026-12-02T23:25:11Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -45072,7 +45087,7 @@
         "importance": 1,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
