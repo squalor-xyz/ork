@@ -9922,3 +9922,5 @@
 {"when": "2026-12-02T16:18:18Z", "item": "S870", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-02T16:21:51Z", "item": "S871", "action": "add", "from": "", "to": "open", "note": "do not treat a dotted filename in a spec as an adj key"}
 {"when": "2026-12-02T16:21:52Z", "item": "S871", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T16:47:19Z", "item": "S872", "action": "add", "from": "", "to": "open", "note": "allow ork api changed in the plan-mode read-only fixture list, since the brief requires it before git diff"}
+{"when": "2026-12-02T16:47:19Z", "item": "S872", "action": "promote", "from": "", "to": "", "note": ""}

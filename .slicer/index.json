@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 872,
+  "next_id": 873,
   "preamble": "",
   "passes": [
     {
@@ -45369,6 +45369,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-8955d7ad",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S872",
+      "title": "allow ork api changed in the plan-mode read-only fixture list, since the brief requires it before git diff",
+      "short_title": "allow ork api changed in the plan-mode read-only fixture list, since the brief requires it before git diff",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S669",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-6cbd3635",
         "pass": "v1.2",
         "group": "",
         "reason": "",
