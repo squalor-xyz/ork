@@ -44765,7 +44765,7 @@
       "id": "S850",
       "title": "allow the implementer a read-only form of the launcher help when a slice step names it, or put the help text in the brief",
       "short_title": "allow the implementer a read-only form of the launcher help when a slice step names it, or put the help text in the brief",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -44775,6 +44775,20 @@
           "text": "**2026-12-02** — 2026-12-02: S840 folded in (S382 step 7 needed paid claude runs to measure first-turn tokens; the implementer allowlist has no claude command).",
           "created_at": "2026-12-02T12:57:08Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "ee4ba4be-c1f8-437b-887c-fe0d0d6ef187",
+          "kind": "",
+          "text": "**2026-12-02** — Spec check and spec draft briefs now carry a `## Vendor CLI steps` section listing each Implement line that names a backticked vendor CLI command (claude, claude-local, codex, codex-local, grok, grok-local), with the adj 851/871 advice; slices without such a line and the carve brief get no section; the implementer allowlist is unchanged.",
+          "created_at": "2026-12-02T20:54:07Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -44801,7 +44815,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

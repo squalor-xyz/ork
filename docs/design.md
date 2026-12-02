@@ -2534,6 +2534,12 @@ The reviewer is not told to run the suite.
     decision or the rationale. The worktree section above still includes both
     for a decided record. Carve does not get the new section.
 
+    (S850, adj 871, `spec.vendor-command-step`): the spec check and spec
+    draft briefs list each Implement line that names a backticked vendor CLI
+    command under `## Vendor CLI steps`; the role marks the slice not ready
+    when a step must run one, and the orchestrator runs it outside the role
+    and saves the output (adj 851). The implementer allowlist is unchanged.
+
   - (S814, adj 869, `brief.spec-edits-section`): reviewer, gate, architect
     and UI briefs get a `## Spec edited on this branch` section naming each
     slice section (and Lead or Boundary) whose text in the worktree differs
