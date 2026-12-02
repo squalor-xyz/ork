@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 883,
+  "next_id": 884,
   "preamble": "",
   "passes": [
     {
@@ -45868,6 +45868,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-bd2be2e0",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S883",
+      "title": "leave backticked file names and fixture test data such as sample.go, api.txt and api_test.go out of the Cited decisions key lookup in the spec-check brief",
+      "short_title": "leave backticked file names and fixture test data such as sample.go, api.txt and api_test.go out of the Cited decisions key lookup in the spec-check brief",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S832",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-9bbc26e6",
         "pass": "v1.2",
         "group": "",
         "reason": "",

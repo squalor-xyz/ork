@@ -10010,3 +10010,5 @@
 {"when": "2026-12-02T20:52:37Z", "item": "S882", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-02T20:55:28Z", "item": "S832", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-02T20:55:28Z", "item": "S852", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T20:56:35Z", "item": "S883", "action": "add", "from": "", "to": "open", "note": "leave backticked file names and fixture test data such as sample.go, api.txt and api_test.go out of the Cited decisions key lookup in the spec-check brief"}
+{"when": "2026-12-02T20:56:36Z", "item": "S883", "action": "promote", "from": "", "to": "", "note": ""}
