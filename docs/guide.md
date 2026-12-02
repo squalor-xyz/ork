@@ -1131,7 +1131,8 @@ each section and the typed answers echoed after each prompt, with `--answer`
 notices, and without a terminal),
 `spec-draft-apply` (`ork spec draft --apply`: applied, nothing to apply, a
 daemon refusal and the `--json` usage error; `ork spec draft --apply --check`:
-the applied lines and `S1: ready`), `stats-friction`
+the applied lines and `S1: ready`, two slices with one held, and a question;
+S847), `stats-friction`
 (`ork stats --friction`: the report with its per-day, per-run and drafts
 tables, and the empty report), `status-rebuild-building` (S785, *proposed*;
 `ork status` while the daemon builds) and `api` (`ork api outline`, `sym`,
@@ -1184,7 +1185,9 @@ conflict, with the wrapped reason) and
 says it waits for the daemon's build) and
 `running-daemon-wait` (S792, *proposed*; two Running rows whose long titles
 share line 2 with a daemon wait) and
-`lineup-editor` (S829, *proposed*; the Waves lineup editor with its run-only line) are
+`lineup-editor` (S829, *proposed*; the Waves lineup editor with its run-only line) and
+`settings` (S843, *proposed*; the project settings pane at its top) and
+`settings-end` (S843, *proposed*; the same pane after G, at its end) are
 not defaults and are written only when named. Add `-render-size WxH[,WxH...]` to write one more `NAME-WxH.txt`
 for each size. Add `-render-print` (and `-v`, so go test shows it) to print each
 file's text to stdout under a `## NAME-SIZE` header, with or without

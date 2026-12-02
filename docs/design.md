@@ -990,7 +990,8 @@ slice.
     terminal), `spec-draft-apply` (`ork spec draft
     --apply`: applied, nothing to apply, a daemon refusal and the `--json`
     usage error; `ork spec draft --apply --check`: the applied lines and
-    `S1: ready`), `stats-friction` (`ork stats --friction`: the report with
+    `S1: ready`, two slices with one held, and a question; S847),
+    `stats-friction` (`ork stats --friction`: the report with
     its per-day, per-run and drafts tables, and the empty report),
     `status-rebuild-building` (S785, *proposed*; `ork status` while the daemon
     builds) and `api` (`ork api outline`, `sym`, `files` and `spec` on one
@@ -1104,7 +1105,9 @@ slice.
     says it waits for the daemon's build) or
     `running-daemon-wait` (S792, *proposed*; two Running rows whose long titles
     share line 2 with a daemon wait) or
-    `lineup-editor` (S829, *proposed*; the Waves lineup editor with its run-only line)
+    `lineup-editor` (S829, *proposed*; the Waves lineup editor with its run-only line) or
+    `settings` (S843, *proposed*; the project settings pane at its top) or
+    `settings-end` (S843, *proposed*; the same pane after G, at its end)
     to render a non-default fixture. An unknown name fails with
     `no render fixture` and the list. `-render-size WxH[,WxH...]` adds
     `NAME-WxH.txt` for each size beside the three. `-render-print` prints each

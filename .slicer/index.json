@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 884,
+  "next_id": 887,
   "preamble": "",
   "passes": [
     {
@@ -44566,7 +44566,7 @@
       "id": "S843",
       "title": "give the settings pane a TUI render fixture so a slice that adds a settings row can render it without copying the goldens by hand",
       "short_title": "give the settings pane a TUI render fixture so a slice that adds a settings row can render it without copying the goldens by hand",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S829"
@@ -44578,6 +44578,20 @@
           "text": "**2026-12-02** — 2026-12-02: depends on S829 because both append a fixture to the same lists in render_views_test.go, docs/guide.md and docs/design.md (the S716 conflict class).",
           "created_at": "2026-12-02T13:01:08Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "34f30f58-41e7-4cd4-9c4c-fa654e8ec14f",
+          "kind": "",
+          "text": "**2026-12-02** — TUI render fixtures settings and settings-end, built from the settingsHarness the goldens use, render the project settings pane at its top (registry head with wake_commit) and at its end after G (adj block and the Edit a field hint); both docs lists name them and TestSettingsRenderFixtures covers them.",
+          "created_at": "2026-12-02T21:51:23Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -44604,7 +44618,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -44725,10 +44739,39 @@
       "id": "S847",
       "title": "Separate the slices in `ork spec draft --apply --check` output, and add render fixtures for the multi-id, held and question views",
       "short_title": "Separate the slices in `ork spec draft --apply --check` output, and add render fixtures for the multi-id, held and question views",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a985c1d6-1b21-4c74-b6f9-7b6f7871f453",
+          "kind": "",
+          "text": "**2026-12-02** — Human checks at approval (S847):\n- later: Open .scratch/S847/spec-draft-apply.txt in the worktree. Steps 6 and 7 show the two slices as separate blocks, with the question indented under S1 QUESTION:.",
+          "created_at": "2026-12-02T22:14:45Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "ff854916-cec8-4868-90db-295ba852f6f9",
+          "kind": "",
+          "text": "**2026-12-02** — ork spec draft --apply --check now puts one blank line between each id's block and indents a question two spaces under ID QUESTION: (adj 866); one-id output is unchanged; the spec-draft-apply render fixture gains a held step and a question step (seven steps).",
+          "created_at": "2026-12-02T22:14:46Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -44746,7 +44789,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -45982,6 +46025,90 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-9bbc26e6",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S884",
+      "title": "give roles a way to count a full go test run before ork api tests ships in the installed build, for example a note in the brief when the slice adds the counting helper itself",
+      "short_title": "give roles a way to count a full go test run before ork api tests ships in the installed build, for example a note in the brief when the slice adds the counting helper itself",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S851",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-423e8d24",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S885",
+      "title": "give the brief's Files resolution the current range of the cited symbol even when the spec's range no longer starts inside it (it said no symbol for ranges that had drifted by 4-54 lines)",
+      "short_title": "give the brief's Files resolution the current range of the cited symbol even when the spec's range no longer starts inside it (it said no symbol for ranges that had drifted by 4-54 lines)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S847",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-d88863c2",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S886",
+      "title": "in base overlays, print only the first lines of each failing test's output, since a usage-dump failure repeats the full api usage per subtest",
+      "short_title": "in base overlays, print only the first lines of each failing test's output, since a usage-dump failure repeats the full api usage per subtest",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S851",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ab6fa352",
         "pass": "v1.2",
         "group": "",
         "reason": "",

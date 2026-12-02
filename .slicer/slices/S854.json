@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: the reviewer's Base overlays intro says a failed overlay run is judged by its `--- FAIL:` line and first message line and need not be rerun to see cut-off output; the commands and the run are unchanged.\n\n- `go -C DIR test -run TestBaseOverlayIntroNamesAFailureByItsFirstLines ./internal/engine`\n- `go -C DIR test -run TestBaseOverlayNoSliceChangeNoteForOtherFiles ./internal/engine`\n- `go -C DIR test -run TestBaseOverlayNoNoteWhenBinaryCurrent ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
+      "body": "- Acceptance: the reviewer's Base overlays intro says a failed overlay run is judged by its --- FAIL: line and first message line and need not be rerun to see cut-off output; the commands and the run are unchanged.\n\n- `go -C DIR test -run TestBaseOverlayIntroNamesAFailureByItsFirstLines ./internal/engine`\n- `go -C DIR test -run TestBaseOverlayNoSliceChangeNoteForOtherFiles ./internal/engine`\n- `go -C DIR test -run TestBaseOverlayNoNoteWhenBinaryCurrent ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
     },
     {
       "heading": "Git",

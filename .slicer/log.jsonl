@@ -10034,3 +10034,21 @@
 {"when": "2026-12-02T21:59:03Z", "item": "S851", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-02T22:22:37Z", "item": "S851", "action": "note", "from": "", "to": "", "note": "New ork api tests runs go test -json in the current director", "by": "Jon Robbins"}
 {"when": "2026-12-02T22:22:38Z", "item": "S851", "action": "status", "from": "started", "to": "done", "note": "New ork api tests runs go test -json in the current directory and prints Tests: N passed, M failed for top-level tests, the skipped count and the failed tests and packages, at most 150 lines, exiting 1 when go test fails; its usage entry now says skipped count, not skipped names; the implementer, lead, part and gate briefs name it, and the read log records it.", "by": "Jon Robbins"}
+{"when": "2026-12-02T21:38:33Z", "item": "S843", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-02T21:43:42Z", "item": "S843", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T21:51:23Z", "item": "S843", "action": "note", "from": "", "to": "", "note": "TUI render fixtures settings and settings-end, built from th", "by": "Jon Robbins"}
+{"when": "2026-12-02T21:51:23Z", "item": "S843", "action": "status", "from": "started", "to": "done", "note": "TUI render fixtures settings and settings-end, built from the settingsHarness the goldens use, render the project settings pane at its top (registry head with wake_commit) and at its end after G (adj block and the Edit a field hint); both docs lists name them and TestSettingsRenderFixtures covers them.", "by": "Jon Robbins"}
+{"when": "2026-12-02T21:55:27Z", "item": "S847", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T21:55:28Z", "item": "S835", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T21:57:48Z", "item": "S847", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-02T21:58:05Z", "item": "S847", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T22:14:45Z", "item": "S847", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S847):", "by": "Jon Robbins"}
+{"when": "2026-12-02T22:14:46Z", "item": "S847", "action": "note", "from": "", "to": "", "note": "ork spec draft --apply --check now puts one blank line betwe", "by": "Jon Robbins"}
+{"when": "2026-12-02T22:14:46Z", "item": "S847", "action": "status", "from": "started", "to": "done", "note": "ork spec draft --apply --check now puts one blank line between each id's block and indents a question two spaces under ID QUESTION: (adj 866); one-id output is unchanged; the spec-draft-apply render fixture gains a held step and a question step (seven steps).", "by": "Jon Robbins"}
+{"when": "2026-12-02T22:02:08Z", "item": "S884", "action": "add", "from": "", "to": "open", "note": "give roles a way to count a full go test run before ork api tests ships in the installed build, for example a note in the brief when the slice adds the counting helper itself"}
+{"when": "2026-12-02T22:02:08Z", "item": "S884", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T22:04:39Z", "item": "S885", "action": "add", "from": "", "to": "open", "note": "give the brief's Files resolution the current range of the cited symbol even when the spec's range no longer starts inside it (it said no symbol for ranges that had drifted by 4-54 lines)"}
+{"when": "2026-12-02T22:04:39Z", "item": "S885", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T22:11:13Z", "item": "S886", "action": "add", "from": "", "to": "open", "note": "in base overlays, print only the first lines of each failing test's output, since a usage-dump failure repeats the full api usage per subtest"}
+{"when": "2026-12-02T22:11:14Z", "item": "S886", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T22:15:20Z", "item": "S854", "action": "edit", "from": "", "to": "", "note": "Check"}
