@@ -3554,7 +3554,19 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   effects, or says there is no flag table and asks the reviewer to list the flags
   the `*` admits. The reviewer checks that the grant's comment names each. The
   section is advisory; a failed read gives a `Check incomplete` line and never
-  pauses the run (S699, adj 744).
+  pauses the run (S699, adj 744). *Proposed* (S783): both the implementer and
+  reviewer briefs get this section; the architect, gate and part briefs do
+  not. A new grant with no flag table includes the command's short help.
+  `globHelpArgs` takes the first `Bash(...)` span, splits on fields, drops
+  option tokens and tokens starting with `*`, and keeps only the prefix
+  before the first `*` of other tokens. It rejects an empty command or any
+  kept word containing a slash or backslash, then appends `-h`. Thus a
+  `Bash(git -C * grep*)` grant reads `git grep -h`. Help is capped at 150
+  lines, with a truncation notice after that bound. A failed help read names
+  the command and leaves the run unpaused. A failed branch read omits the
+  section from the implementer brief; the reviewer keeps the `Check
+  incomplete` line. The section uses the branch diff at the start of the
+  round, so a grant first added in that round appears in a later round.
 
   It allows no other edits, broad Bash or tracking-write commands. The cloud
   UI pass keeps its scoped render-directory write grant and Skill (adj 372).

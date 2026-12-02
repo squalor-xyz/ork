@@ -42043,7 +42043,7 @@
       "id": "S783",
       "title": "when a slice must confirm a binary's flags, put the binary's help text (for example git grep -h) in the brief, so the implementer and reviewer can confirm them",
       "short_title": "when a slice must confirm a binary's flags, put the binary's help text (for example git grep -h) in the brief, so the implementer and reviewer can confirm them",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -42053,6 +42053,34 @@
           "text": "**2026-12-02** — 2026-12-02: S787 retired as covered (reviewer could not run git grep -h; this slice puts that help in the brief).",
           "created_at": "2026-12-02T12:57:08Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "7084e1df-1182-4f72-9fb9-6ea242356be3",
+          "kind": "",
+          "text": "**2026-12-02** — Human checks at approval (S783):\n- later: On the next implementer or reviewer round whose branch adds a Bash glob grant for a command with no flag table, open that role's brief under the run's role files. The Bash glob grants section shows a Help from line naming the command and the command's short help under it, and the run did not pause for that section. The gate brief has no Bash glob grants section.",
+          "created_at": "2026-12-02T19:31:38Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "310ab85e-794a-430e-b62b-9fbf962720e7",
+          "kind": "",
+          "text": "**2026-12-02** — S783 now points its Files entry at the Bash glob grants paragraph in docs/design.md:3551-3569.",
+          "created_at": "2026-12-02T19:31:38Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -42079,7 +42107,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

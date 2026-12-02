@@ -8,12 +8,16 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
+	"time"
+	"unicode"
 
+	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
@@ -39,6 +43,74 @@ var globFlagRisks = map[string][]globFlagRisk{
 		{Flags: []string{"-w"}, Effect: "formats the file in place"},
 		{Flags: []string{"-cpuprofile"}, Effect: "writes a CPU profile to any path"},
 	},
+}
+
+// globHelpArgs derives a short-help command from the first Bash(...) span.
+func globHelpArgs(text string) []string {
+	_, inside, ok := strings.Cut(text, "Bash(")
+	if !ok {
+		return nil
+	}
+	inside, _, ok = strings.Cut(inside, ")")
+	if !ok {
+		return nil
+	}
+	var args []string
+	for _, word := range strings.Fields(inside) {
+		if strings.HasPrefix(word, "-") {
+			continue
+		}
+		word, _, _ = strings.Cut(word, "*")
+		if word == "" {
+			continue
+		}
+		if strings.ContainsAny(word, `/\`) {
+			return nil
+		}
+		args = append(args, word)
+	}
+	if len(args) == 0 {
+		return nil
+	}
+	return append(args, "-h")
+}
+
+func trimHelpText(text string) string {
+	text = strings.TrimRightFunc(text, unicode.IsSpace)
+	lines := strings.Split(text, "\n")
+	if len(lines) > 150 {
+		return strings.Join(lines[:150], "\n") + "\nHelp text cut after 150 lines."
+	}
+	return text
+}
+
+func (e *Engine) globHelpText(ctx context.Context, args []string) string {
+	missing := "Help from `" + strings.Join(args, " ") + "` could not be read."
+	bin := args[0]
+	if bin == "git" {
+		bin = e.d.gitBin()
+	} else if _, err := exec.LookPath(bin); err != nil {
+		return missing
+	}
+	env := os.Environ()
+	env = append(env, "GIT_PAGER=cat", "PAGER=cat")
+	res, err := clirun.Run(ctx, clirun.Call{Bin: bin, Args: args[1:], Env: env, Timeout: 30 * time.Second})
+	var exit *clirun.ExitError
+	if ctx.Err() != nil || (err != nil && !errors.As(err, &exit)) {
+		return missing
+	}
+	text := string(res.Stdout)
+	if len(res.Stderr) > 0 {
+		if text != "" {
+			text += "\n"
+		}
+		text += string(res.Stderr)
+	}
+	text = trimHelpText(text)
+	if text == "" {
+		return missing
+	}
+	return text
 }
 
 // globFlagsFor returns the dangerous flags of bin. A binary with no table entry
@@ -97,7 +169,7 @@ func globGrantTexts(src string) map[string]globLiteral {
 	return out
 }
 
-// bashGlobGrantsSection lists, for the reviewer, the dangerous flags of each
+// bashGlobGrantsSection lists, for the implementer and reviewer, the dangerous flags of each
 // binary that this branch grants with a new Bash glob in a non-test Go file, so
 // that the check of the grant's residual-risk comment goes by a fixed list and
 // not by recall (S699, adj 744). Like the other branch checks it is advisory: a
@@ -109,7 +181,8 @@ func (e *Engine) bashGlobGrantsSection(ctx context.Context, rec runrec.Record, c
 	if change.Err != nil || change.MergeBase == "" {
 		return &BriefSection{Title: title, Body: "Check incomplete: the branch diff against the base could not be read. " + byHand}
 	}
-	grants := map[string][]string{} // binary -> files that add a glob grant
+	grants := map[string][]string{}   // binary -> files that add a glob grant
+	literals := map[string][]string{} // binary -> new grant literals
 	var unread []string
 	for _, p := range change.Paths {
 		if !strings.HasSuffix(p, ".go") || strings.HasSuffix(p, "_test.go") {
@@ -142,8 +215,11 @@ func (e *Engine) bashGlobGrantsSection(ctx context.Context, rec runrec.Record, c
 		}
 		before := globGrantTexts(base)
 		for text, lit := range have {
-			if _, old := before[text]; !old && !slices.Contains(grants[lit.Bin], p) {
-				grants[lit.Bin] = append(grants[lit.Bin], p)
+			if _, old := before[text]; !old {
+				literals[lit.Bin] = append(literals[lit.Bin], text)
+				if !slices.Contains(grants[lit.Bin], p) {
+					grants[lit.Bin] = append(grants[lit.Bin], p)
+				}
 			}
 		}
 	}
@@ -164,6 +240,24 @@ func (e *Engine) bashGlobGrantsSection(ctx context.Context, rec runrec.Record, c
 			risks := globFlagsFor(bin)
 			if len(risks) == 0 {
 				fmt.Fprintf(&body, " no flag table for %s. List the flags its `*` admits and check that the residual-risk comment names each.\n", bin)
+				commands := map[string][]string{}
+				for _, literal := range literals[bin] {
+					if args := globHelpArgs(literal); args != nil {
+						commands[strings.Join(args, " ")] = args
+					}
+				}
+				names := make([]string, 0, len(commands))
+				for name := range commands {
+					names = append(names, name)
+				}
+				slices.Sort(names)
+				for _, name := range names {
+					help := e.globHelpText(ctx, commands[name])
+					fmt.Fprintf(&body, "  Help from `%s`:\n", name)
+					for _, line := range strings.Split(help, "\n") {
+						fmt.Fprintf(&body, "    %s\n", line)
+					}
+				}
 				continue
 			}
 			body.WriteString(" flags the `*` admits:\n")

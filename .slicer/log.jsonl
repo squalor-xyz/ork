@@ -9944,3 +9944,10 @@
 {"when": "2026-12-02T17:35:43Z", "item": "S842", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-02T17:53:29Z", "item": "S842", "action": "note", "from": "", "to": "", "note": "Added checks enforcing column 30 for usage descriptions and ", "by": "Jon Robbins"}
 {"when": "2026-12-02T17:53:30Z", "item": "S842", "action": "status", "from": "started", "to": "done", "note": "Added checks enforcing column 30 for usage descriptions and wrapped lines without changing help output.", "by": "Jon Robbins"}
+{"when": "2026-12-02T18:27:18Z", "item": "S783", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-02T18:27:18Z", "item": "S783", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T18:35:54Z", "item": "S783", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T19:15:21Z", "item": "S783", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T19:31:38Z", "item": "S783", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S783):", "by": "Jon Robbins"}
+{"when": "2026-12-02T19:31:38Z", "item": "S783", "action": "note", "from": "", "to": "", "note": "S783 now points its Files entry at the Bash glob grants para", "by": "Jon Robbins"}
+{"when": "2026-12-02T19:31:38Z", "item": "S783", "action": "status", "from": "started", "to": "done", "note": "S783 now points its Files entry at the Bash glob grants paragraph in docs/design.md:3551-3569.", "by": "Jon Robbins"}
