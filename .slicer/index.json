@@ -43828,8 +43828,8 @@
         "pass": "v1.2",
         "group": "",
         "reason": "",
-        "importance": 1,
-        "urgency": 1,
+        "importance": 2,
+        "urgency": 2,
         "effort": 1,
         "attempts": 0
       }
@@ -43911,7 +43911,9 @@
       "short_title": "Give ork api spec its own intro",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
+      "depends_on": [
+        "S834"
+      ],
       "note_records": [],
       "claim": null,
       "fields": {
