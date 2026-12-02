@@ -9620,3 +9620,5 @@
 {"when": "2026-12-02T04:05:24Z", "item": "S861", "action": "add", "from": "", "to": "open", "note": "When Grok plan mode and this brief disagree, keep the spec-check report as the final message and do not require plan.md"}
 {"when": "2026-12-02T04:05:24Z", "item": "S861", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-02T04:05:25Z", "item": "S861", "action": "note", "from": "", "to": "", "note": "possible duplicate of S797", "by": "Jon Robbins"}
+{"when": "2026-12-02T12:18:45Z", "item": "S670", "action": "note", "from": "", "to": "", "note": "Opus review 2026-12-02: adj 851 = probe outside the implemen", "by": "Jon Robbins"}
+{"when": "2026-12-02T12:18:45Z", "item": "S716", "action": "note", "from": "", "to": "", "note": "Opus review 2026-12-02 on adj 853: recommends an insert-only", "by": "Jon Robbins"}

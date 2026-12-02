@@ -36392,6 +36392,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "f13a3f68-6724-4482-9aef-67f9bbc4cb22",
+          "kind": "",
+          "text": "**2026-12-02** — Opus review 2026-12-02: adj 851 = probe outside the implementer; adj 852 = renders directory as -C, so brief.go:273-282 must use go -C WORKTREE (add to Files with a brief test); probe 13 must show the go test run succeeding, not only the writes. Open for Jon: does S671's 'spec check flags an unrunnable probe step' get dropped or filed as its own slice?",
+          "created_at": "2026-12-02T12:18:45Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -38648,6 +38662,20 @@
           "kind": "",
           "text": "**2026-12-01** — 2026-12-01 00:21 UTC (19:21 Eastern 2026-11-30): S784 paused 18 min on conflicts in docs/design.md and docs/guide.md fixture lists against S785; resolved by keeping both entries.",
           "created_at": "2026-12-01T00:40:20Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "ade15bca-5e95-46f5-a39b-639335cefbb3",
+          "kind": "",
+          "text": "**2026-12-02** — Opus review 2026-12-02 on adj 853: recommends an insert-only resolver (keep both insertions) with the resolver's action named in the run record and landing message, not silent. It auto-resolves product-file conflicts before the owner approves, which bends PROJECT.md:156; Jon must confirm before this is specced. slicer has no product-file merge driver (../slicer/docs/commands.md:1125-1135).",
+          "created_at": "2026-12-02T12:18:45Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
