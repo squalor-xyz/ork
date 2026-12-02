@@ -9810,3 +9810,5 @@
 {"when": "2026-12-02T13:04:43Z", "item": "S846", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-02T13:04:44Z", "item": "S846", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-02T13:04:44Z", "item": "S846", "action": "set", "from": "", "to": "", "note": "effort 2→1"}
+{"when": "2026-12-02T13:04:47Z", "item": "S825", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T13:04:47Z", "item": "S825", "action": "edit", "from": "", "to": "", "note": "Files"}
