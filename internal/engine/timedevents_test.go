@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
@@ -80,9 +81,15 @@ func timedReport(lines ...string) string {
 
 // timedEventsHarness runs a reviewer round after an implementer that wrote
 // report.
-func timedEventsHarness(t *testing.T, report string) *harness {
+func timedEventsHarness(t *testing.T, report string, diffRoutes ...clitest.Route) *harness {
 	t.Helper()
-	h := ucsReviewerHarness(t, ucsReviewerFiles, "internal/x/x.go\x00internal/x/x_test.go\x00", ucsXRoutes)
+	h := ucsReviewerHarness(t, ucsReviewerFiles, "internal/x/x.go\x00internal/x/x_test.go\x00", func(W string) []clitest.Route {
+		for i := range diffRoutes {
+			diffRoutes[i].Tool = "git"
+			diffRoutes[i].Args = []string{"-C", W, "diff", "--no-color", "--no-ext-diff", "--no-renames", "--unified=0", "base"}
+		}
+		return append(diffRoutes, ucsXRoutes(W)...)
+	})
 	h.runner.script = func(req Request, _ int) (Result, error) {
 		if req.Role == RoleImplementer && !strings.Contains(req.Brief, "## Finish step") {
 			r := defaultResult(req)
@@ -160,5 +167,109 @@ func TestTimedEventsSectionOnlyUnparsedLines(t *testing.T) {
 	body, found := timedEventsBody(baseOverlayReviewer(t, h).Brief)
 	if !found || !strings.Contains(body, bad) {
 		t.Errorf("a report whose only Timed event line is malformed gave found=%v body:\n%s", found, body)
+	}
+}
+
+const frictionExplanation = "An added line outside a test file calls OpenFriction. A memory-only wait does not. ork did not check further. This note is advisory and never blocks the run."
+
+func TestDiffOpensFriction(t *testing.T) {
+	for _, tc := range []struct {
+		name, path, line string
+		want             bool
+	}{
+		{"open", "internal/engine/hold.go", "r.OpenFriction(FrictionRebuildWait, e.d.now())", true},
+		{"memory-only", "internal/engine/hold.go", "e.landWait.add(1)", false},
+		{"test-file", "internal/engine/hold_test.go", "r.OpenFriction(FrictionRebuildWait, e.d.now())", false},
+		{"add", "internal/engine/hold.go", "r.AddFriction(FrictionRebuildWait, e.d.now())", false},
+		{"pause", "internal/engine/hold.go", "r.pauseFriction(FrictionRebuildWait, e.d.now())", false},
+		{"comment", "internal/engine/hold.go", "// OpenFriction(", true},
+		{"split-call", "internal/engine/hold.go", "r.OpenFriction\n+ (FrictionRebuildWait, e.d.now())", false},
+		{"removed", "internal/engine/hold.go", "r.OpenFriction(FrictionRebuildWait, e.d.now())", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			prefix := "+"
+			if tc.name == "removed" {
+				prefix = "-"
+			}
+			lines, _ := decisionDiffLines(decisionDiff(tc.path, prefix+tc.line+"\n"))
+			if got := diffOpensFriction(lines); got != tc.want {
+				t.Errorf("diffOpensFriction = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+func frictionEventBody(brief string) (string, bool) {
+	_, body, found := strings.Cut(brief, "## Friction event\n\n")
+	body, _, _ = strings.Cut(body, "\n## ")
+	return strings.TrimSpace(body), found
+}
+
+func TestReviewerBriefSaysDiffOpensNoFriction(t *testing.T) {
+	h := timedEventsHarness(t, timedReport(), clitest.Route{
+		Stdout: decisionDiff("internal/engine/hold.go", "+e.landWait.add(1)\n"),
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	body, found := frictionEventBody(baseOverlayReviewer(t, h).Brief)
+	if !found || body != "The diff opens no friction event.\n\n"+frictionExplanation {
+		t.Errorf("no-friction brief: found=%v body=%q", found, body)
+	}
+	if _, found := timedEventsBody(baseOverlayReviewer(t, h).Brief); found {
+		t.Error("report without timed events gave a Timed events section")
+	}
+	gateSeen := false
+	for _, req := range h.runner.requests() {
+		if req.Role == RoleGate {
+			gateSeen = true
+		}
+		if req.Role != RoleReviewer {
+			if _, found := frictionEventBody(req.Brief); found {
+				t.Errorf("%s brief has a Friction event section", req.Role)
+			}
+		}
+	}
+	if !gateSeen {
+		t.Fatal("no gate ran, so its brief was not checked")
+	}
+}
+
+func TestReviewerBriefSaysDiffOpensFriction(t *testing.T) {
+	h := timedEventsHarness(t, timedReport(), clitest.Route{
+		Stdout: decisionDiff("internal/engine/hold.go", "+r.OpenFriction(FrictionRebuildWait, e.d.now())\n"),
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	body, found := frictionEventBody(baseOverlayReviewer(t, h).Brief)
+	if !found || body != "The diff opens a friction event.\n\n"+frictionExplanation {
+		t.Errorf("friction-opening brief: found=%v body=%q", found, body)
+	}
+	if _, found := timedEventsBody(baseOverlayReviewer(t, h).Brief); found {
+		t.Error("report without timed events gave a Timed events section")
+	}
+}
+
+func TestReviewerBriefOmitsFrictionEventWhenTimedEventsPresent(t *testing.T) {
+	// Only the report changes: the same diff opens friction in both rounds.
+	for _, report := range []string{timedReport(), timedReport(timedRebuild)} {
+		h := timedEventsHarness(t, report, clitest.Route{
+			Stdout: decisionDiff("internal/engine/hold.go", "+r.OpenFriction(FrictionRebuildWait, e.d.now())\n"),
+		})
+		requireState(t, h.start(), runrec.StateAwaitingApproval)
+		brief := baseOverlayReviewer(t, h).Brief
+		_, timed := timedEventsBody(brief)
+		_, friction := frictionEventBody(brief)
+		wantTimed := strings.Contains(report, timedRebuild)
+		if timed != wantTimed || friction == wantTimed {
+			t.Errorf("report has timed line=%v: Timed events=%v Friction event=%v", wantTimed, timed, friction)
+		}
+	}
+}
+
+func TestReviewerBriefFrictionEventIncomplete(t *testing.T) {
+	h := timedEventsHarness(t, timedReport(), clitest.Route{Exit: 1, Stderr: "diff unavailable"})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	body, found := frictionEventBody(baseOverlayReviewer(t, h).Brief)
+	want := "Check incomplete: the branch diff against the base could not be read.\n\nWhether the diff opens a friction event is not known. This note is advisory and never blocks the run."
+	if !found || body != want {
+		t.Errorf("incomplete friction check: found=%v body=%q", found, body)
 	}
 }

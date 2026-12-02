@@ -93,6 +93,7 @@ func (a *App) wait(ctx context.Context, o *output, args []string) int {
 		}
 		if !o.json {
 			writeWake(o, before)
+			fmt.Fprintln(o.stdout)
 		}
 	}
 	if o.json && *wake {
@@ -125,6 +126,7 @@ func (a *App) wait(ctx context.Context, o *output, args []string) int {
 	if o.json {
 		return finishWake(o, before, after, held, code, true)
 	}
+	fmt.Fprintln(o.stdout)
 	writeWake(o, after)
 	return code
 }

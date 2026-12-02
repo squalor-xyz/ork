@@ -3,6 +3,7 @@
 package engine
 
 import (
+	"context"
 	"regexp"
 	"strings"
 
@@ -37,6 +38,38 @@ func parseTimedEvents(report string) (events []timedEvent, unparsed []string) {
 		}
 	}
 	return events, unparsed
+}
+
+// diffOpensFriction checks the added lines kept by decisionDiffLines.
+// This literal scan includes comments and does not join split calls.
+func diffOpensFriction(lines []decisionLine) bool {
+	for _, line := range lines {
+		if strings.Contains(line.text, "OpenFriction(") {
+			return true
+		}
+	}
+	return false
+}
+
+// frictionEventSection supplies an advisory fallback when the implementer
+// reported no timed events. An unavailable read leaves the result unknown.
+func (e *Engine) frictionEventSection(ctx context.Context, rec runrec.Record, change branchChangeResult) *BriefSection {
+	lines, unavailable := e.branchDecisionLines(ctx, rec, change)
+	if len(unavailable) > 0 {
+		return &BriefSection{
+			Title: "Friction event",
+			Body: "Check incomplete: the branch diff against the base could not be read.\n\n" +
+				"Whether the diff opens a friction event is not known. This note is advisory and never blocks the run.",
+		}
+	}
+	body := "The diff opens no friction event."
+	if diffOpensFriction(lines) {
+		body = "The diff opens a friction event."
+	}
+	return &BriefSection{
+		Title: "Friction event",
+		Body:  body + "\n\nAn added line outside a test file calls OpenFriction. A memory-only wait does not. ork did not check further. This note is advisory and never blocks the run.",
+	}
 }
 
 func parseTimedEventFields(rest string) (timedEvent, bool) {

@@ -1,0 +1,39 @@
+{
+  "id": "S879",
+  "title": "exec-command: Preserve complete structured test output as an artifact and expose exact counts without console truncation",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (deterministic-check) on exec_command in ork run ork-20261202-185859-f3635f92, project ork, item S814:\n\nPreserve complete structured test output as an artifact and expose exact counts without console truncation\n\nEvidence: Truncated go test JSON required a second full run through a temporary Go capture helper."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

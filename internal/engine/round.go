@@ -657,12 +657,19 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		in.RenderCLI, in.RenderTUI = renderTestsIn(rec.Worktree)
 	}
 	decisionChecker := e.decisionKeyChecker(ctx)
-	if r.role == RoleImplementer && e.proj.Adj {
+	if r.role == RoleImplementer {
 		// Information only: the implementer sees the spec and diff checks
 		// before the review (S651, adj 721).
 		mergeBase, paths, err := e.branchChange(ctx, rec)
 		change := branchChangeResult{MergeBase: mergeBase, Paths: paths, Err: err}
-		in.Sections = append(in.Sections, e.decisionAdvisorySections(ctx, rec, sliceJSON, change, decisionChecker)...)
+		if e.proj.Adj {
+			in.Sections = append(in.Sections, e.decisionAdvisorySections(ctx, rec, sliceJSON, change, decisionChecker)...)
+		}
+		if err == nil {
+			if section := e.bashGlobGrantsSection(ctx, rec, change); section != nil {
+				in.Sections = append(in.Sections, *section)
+			}
+		}
 	}
 	if r.role == RoleReviewer {
 		if section := e.decisionPathsSection(ctx, rec, sliceJSON); section != nil {
@@ -679,6 +686,8 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		}
 		if section := e.timedEventsSection(rec); section != nil {
 			in.Sections = append(in.Sections, *section)
+		} else {
+			in.Sections = append(in.Sections, *e.frictionEventSection(ctx, rec, change))
 		}
 		if section := e.untestedCallSitesSection(ctx, rec, change); section != nil {
 			in.Sections = append(in.Sections, *section)

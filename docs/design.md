@@ -242,7 +242,8 @@ ork (TUI)  ork status --json (CLI)
   `ork wait --wake` prints a short status of one project and, when the project
   settings say so, files every open later finding (`file_later`, S809, adj 808,
   decided), then commits tracking files, then pushes, before the wait and again
-  after it.
+  after it. A blank line separates each tick from the wait's own lines in text
+  output (S822, adj 865).
 
 - **Restart.** On start, the daemon reconciles every non-final run record
   against live process groups and the slicer ledger. A role whose process is
@@ -978,7 +979,8 @@ slice.
     with none, and the slot-wait run that stops on a new question),
     `wait-lines` (several runs, one line each), `wait-stop` (the stage-end
     line, the timeout message and the nothing-active messages), `wait-wake`
-    (one tick with both settings off and one run line),
+    (one tick with both settings off and one run line, the wait's line, and a second
+    tick where the run is paused),
     `status-release-target` (`ork status` with runs that carry a release
     target and planned wave, and one run that has none),
     `summary-release-target` (`ork status --summary` with `Next` rows that
@@ -2821,10 +2823,23 @@ The reviewer is not told to run the suite.
     (a mismatch is a `[fix]`), and lists `NAME: opens in WHERE; closes in
     WHERE` for each line in report order. A `Timed event:` line that does not
     match the shape is listed as written under a note that ork could not
-    parse it. A report with no `Timed event:` line gives no section. The
-    section is advisory and never blocks or pauses the run. The gate and the
-    architect get none; the reviewer prompt tells the reviewer that a diff
-    which records a timed event with no section is a `[fix]`;
+    parse it. A report with no `Timed event:` line still gives no Timed events
+    section. The reviewer then gets `## Friction event`, which says
+    `The diff opens a friction event.` or `The diff opens no friction event.`
+    The scan checks added lines kept by `decisionDiffLines` for the literal
+    `OpenFriction(` text, outside test files, `.slicer/`, `decisions/` and
+    `landed-changed/`. A comment containing that text matches; a call split
+    across lines does not. The explanation is `An added line outside a test
+    file calls OpenFriction. A memory-only wait does not. ork did not check
+    further. This note is advisory and never blocks the run.` Any unavailable
+    read instead gives `Check incomplete: the branch diff against the base
+    could not be read.` and `Whether the diff opens a friction event is not
+    known. This note is advisory and never blocks the run.` The reviewer
+    prompt uses this result: an opening makes the missing Timed events section
+    a `[fix]`; no opening leaves a memory-only wait outside that finding; an
+    incomplete check does not yield that finding. The reviewer does not decide
+    whether a memory-only wait is a timed event. Both sections are advisory
+    and never block or pause the run. The gate and the architect get neither;
 
   - before the implementer, reviewer and gate start, a `## Decision keys not found`
     section lists keys cited as owner decisions in added branch lines when
@@ -3564,7 +3579,19 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   effects, or says there is no flag table and asks the reviewer to list the flags
   the `*` admits. The reviewer checks that the grant's comment names each. The
   section is advisory; a failed read gives a `Check incomplete` line and never
-  pauses the run (S699, adj 744).
+  pauses the run (S699, adj 744). *Proposed* (S783): both the implementer and
+  reviewer briefs get this section; the architect, gate and part briefs do
+  not. A new grant with no flag table includes the command's short help.
+  `globHelpArgs` takes the first `Bash(...)` span, splits on fields, drops
+  option tokens and tokens starting with `*`, and keeps only the prefix
+  before the first `*` of other tokens. It rejects an empty command or any
+  kept word containing a slash or backslash, then appends `-h`. Thus a
+  `Bash(git -C * grep*)` grant reads `git grep -h`. Help is capped at 150
+  lines, with a truncation notice after that bound. A failed help read names
+  the command and leaves the run unpaused. A failed branch read omits the
+  section from the implementer brief; the reviewer keeps the `Check
+  incomplete` line. The section uses the branch diff at the start of the
+  round, so a grant first added in that round appears in a later round.
 
   It allows no other edits, broad Bash or tracking-write commands. The cloud
   UI pass keeps its scoped render-directory write grant and Skill (adj 372).

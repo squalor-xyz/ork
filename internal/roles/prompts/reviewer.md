@@ -45,9 +45,12 @@ the brief and this prompt disagree, the brief wins; say so in your report.
 3. When the brief has a `## Timed events` section, read the function named for each
    opens and closes, and check that the event opens and closes in that function
    where the owner decisions or the slice text say. A mismatch is a `[fix]` in
-   section (A). When the diff records a timed event (a span that opens and closes,
-   such as a wait, hold or timeout) and the brief has no `## Timed events` section,
-   say so as a `[fix]` in section (A).
+   section (A). When the brief has no `## Timed events` section, read its
+   `## Friction event` section. That section says whether the diff opens a friction
+   event. If it says the diff opens one, the missing Timed events section is a
+   `[fix]` in section (A). If it says the diff opens none, a memory-only wait is
+   not that `[fix]`. If it says the check is incomplete, do not file that `[fix]`.
+   Do not decide yourself whether a memory-only wait counts as a timed event.
 4. Cite `file:line` for every claim. Mark each finding CONFIRMED (you traced it or
    ran something) or PLAUSIBLE. Do not report a check you did not run. Do not
    suggest extra scope.
