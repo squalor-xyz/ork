@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-868 items · — 44 · done 589 · retired 235
+868 items · — 43 · done 590 · retired 235
 
 ## v1.3
 
@@ -548,7 +548,7 @@ v1.2
 | 487 | [S778](slices/S778.md) | when a landing check fails in a package the slice does not touch, say which files the slice touches, or retry that package once before blocking the landing |  | - |  | discovered from S737 | done |
 | 488 | [S779](slices/S779.md) | allow git -C WORKTREE grep for the implementer | S | 1 |  |  | done |
 | 489 | [S780](slices/S780.md) | Classify role exits that end unclassified, so that each one retries or names its cause | M `[needs-owner]` | 2 |  |  | — |
-| 490 | [S781](slices/S781.md) | when the advisory "Proposed text cites a decided record" check fires on added lines, show it to the implementer before handoff, not only to the reviewer | S | 1 |  | discovered from S754 | — |
+| 490 | [S781](slices/S781.md) | when the advisory "Proposed text cites a decided record" check fires on added lines, show it to the implementer before handoff, not only to the reviewer | S | 1 |  | discovered from S754 | done |
 | 491 | [S782](slices/S782.md) | Name --textconv in ImplementerPreset's git grep residual-risk comment |  | 1 |  | discovered from S779 | done |
 | 492 | [S783](slices/S783.md) | when a slice must confirm a binary's flags, put the binary's help text (for example git grep -h) in the brief, so the implementer and reviewer can confirm them | S | 1 |  | discovered from S779 | — |
 | 493 | [S784](slices/S784.md) | Show why a landing is waiting while the daemon builds |  | 2 |  | discovered from S777 | done |

@@ -2519,6 +2519,13 @@ The reviewer is not told to run the suite.
     once in id order as `adj N (key KEY, STATUS): TITLE`, and adds the
     decision and rationale of a decided record only. A failed read adds an
     incomplete-check notice. The section is advisory and never blocks the run.
+
+    (S781, adj 868, `review.proposed-decided-implementer`): in an implementer
+    or part brief whose section lists a decided record, the section ends with
+    one line telling the role not to mark text citing a listed decided record
+    as proposed, before any incomplete-check notices and the advisory line.
+    The reviewer's `Proposed text cites a decided record` check is unchanged.
+
     *Proposed (S805, adj 822, `roles.spec-view-brief`):* the spec draft and
     spec check briefs use a separate `## Cited decisions` section that lists
     only the status line of each cited key. That section does not include the

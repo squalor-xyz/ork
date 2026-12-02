@@ -16,11 +16,11 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/citeddecisions.go:18-103`\n- `internal/engine/round.go:750-754`\n- `internal/engine/citeddecisions_test.go:81-276`\n- `docs/design.md:2510-2526`\n- `landed-changed/S781.md` (new)"
+      "body": "- `internal/engine/citeddecisions.go:18-103` (`(*Engine) citedDecisionsSection`)\n- `internal/engine/round.go:486-1174` (`(*Engine) runRound`; call at 750-754)\n- `internal/engine/citeddecisions_test.go:81-276`\n- `docs/design.md:2230-3221` (Roles; Cited decisions paragraph at 2510-2526)\n- `landed-changed/S781.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestCitedDecisionsImplementerGetsProposedReminder`: with `citedHarness` (Why cites adj 12, `citedRoutes`, adj on), the implementer brief's Cited decisions body ends with the line `When you write text that cites a record listed here as decided, do not mark it proposed; it is decided.` followed by the advisory line, and the reviewer and gate bodies do not contain `do not mark it proposed`.\n- `TestCitedDecisionsNoReminderWithoutADecidedRecord`: when the only cited record is open (the fake `adj show 12` returns status `open`), the implementer body has no `do not mark it proposed` line.\n- `TestCitedDecisionsBriefDedupes` (existing, line 136, calls `e.citedDecisionsSection` directly): updated to the new signature with `remindProposed` false; its assertions are unchanged."
+      "body": "- `TestCitedDecisionsImplementerGetsProposedReminder`: with `citedHarness` (Why cites adj 12, `citedRoutes`, adj on), the implementer body ends with the specified reminder followed by the advisory line; reviewer and gate bodies omit the reminder.\n- `TestCitedDecisionsNoReminderWithoutADecidedRecord`: compare otherwise identical decided and open adj 12 fixtures; only the decided implementer body contains the reminder. The decided positive control makes this test fail before implementation.\n- `TestCitedDecisionsBriefDedupes` (`internal/engine/citeddecisions_test.go:136-170`): pass `false` to the new signature; existing assertions unchanged."
     },
     {
       "heading": "Implement",

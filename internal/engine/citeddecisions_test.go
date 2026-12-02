@@ -78,6 +78,69 @@ func citedAdjReads(h *harness) [][]string {
 	return out
 }
 
+func TestCitedDecisionsImplementerGetsProposedReminder(t *testing.T) {
+	h, _ := citedHarness(t, "Because (adj 12).", true, citedRoutes)
+	h.cfg.Lineup[RoleArchitect] = []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "high"}}
+	h.runner.script = func(req Request, _ int) (Result, error) {
+		if req.Role == RoleArchitect {
+			return Result{Exit: ExitOK, Report: architectReport}, nil
+		}
+		return Result{}, nil
+	}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for role, bodies := range citedBodies(t, h, RoleImplementer, RoleReviewer, RoleGate, RoleArchitect) {
+		for _, body := range bodies {
+			if role == RoleImplementer {
+				want := "When you write text that cites a record listed here as decided, do not mark it proposed; it is decided.\n\nThis check is advisory and does not block the run."
+				if !strings.HasSuffix(strings.TrimSpace(body), want) {
+					t.Errorf("%s section lacks reminder followed by advisory:\n%s", role, body)
+				}
+			} else if strings.Contains(body, "do not mark it proposed") {
+				t.Errorf("%s section has implementer reminder:\n%s", role, body)
+			}
+		}
+	}
+}
+
+func TestCitedDecisionsNoReminderWithoutADecidedRecord(t *testing.T) {
+	for _, status := range []string{"decided", "open"} {
+		t.Run(status, func(t *testing.T) {
+			h, _ := citedHarness(t, "Because (adj 12).", true, func(P string) []clitest.Route {
+				routes := citedRoutes(P)
+				// Keep all other fields identical; an open record has no decision.
+				routes[0].Stdout = strings.Replace(citedShow12, `"status":"decided"`, `"status":"`+status+`"`, 1)
+				routes[0].Stdout = strings.Replace(routes[0].Stdout, `,"decision":"Edit the entry in place"`, "", 1)
+				return routes
+			})
+			requireState(t, h.start(), runrec.StateAwaitingApproval)
+			for _, body := range citedBodies(t, h, RoleImplementer)[RoleImplementer] {
+				if got, want := strings.Contains(body, "do not mark it proposed"), status == "decided"; got != want {
+					t.Errorf("%s record reminder = %v, want %v:\n%s", status, got, want, body)
+				}
+			}
+		})
+	}
+}
+
+func TestCitedDecisionsPartGetsProposedReminder(t *testing.T) {
+	h, _ := splitHarness(t, "M", []string{partOne}, func(o *harnessOpts) {
+		o.project = func(p *registry.Project) { p.Adj = true }
+		splitSlice("M")(o)
+		o.routes[0].Stdout = strings.Replace(o.routes[0].Stdout, "Because.", "Because (adj 12).", 1)
+		o.routes = append(o.routes,
+			clitest.Route{Tool: "adj", Args: []string{"contract"}, Prefix: true, Stdout: `{"contract":"adj-json v1","version":1}`},
+			clitest.Route{Tool: "adj", Args: []string{"show", "12"}, Prefix: true, Stdout: citedShow12})
+	})
+	h.deps.Adj = adjcli.Client{Bin: h.fake.Bin("adj")}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, body := range citedBodies(t, h, RolePart)[RolePart] {
+		want := "When you write text that cites a record listed here as decided, do not mark it proposed; it is decided.\n\nThis check is advisory and does not block the run."
+		if !strings.HasSuffix(strings.TrimSpace(body), want) {
+			t.Errorf("part section lacks reminder followed by advisory:\n%s", body)
+		}
+	}
+}
+
 func TestCitedDecisionsBriefNumber(t *testing.T) {
 	h, _ := citedHarness(t, "Because (adj 12).", true, citedRoutes)
 	requireState(t, h.start(), runrec.StateAwaitingApproval)
@@ -153,7 +216,7 @@ func TestCitedDecisionsBriefDedupes(t *testing.T) {
 	shows := func() int { return len(h.calls("adj", "show", "12")) }
 	checks := func() int { return len(h.calls("adj", "check", "changelog.correct-entry")) }
 	showsBefore, checksBefore := shows(), checks()
-	section := e.citedDecisionsSection(ctx, []byte(raw), h.cfg.Decisions, e.decisionKeyChecker(ctx))
+	section := e.citedDecisionsSection(ctx, []byte(raw), h.cfg.Decisions, e.decisionKeyChecker(ctx), false)
 	if section == nil {
 		t.Fatal("no section")
 	}
