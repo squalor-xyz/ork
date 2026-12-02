@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: a test proves that importers left out by the 20-line cap add no importer pointer and no failing-importer sentence to a passing entry's note and are never vetted, and it goes red under both mutations in Implement step 2; no product code changes.\n\n- `go -C DIR test -run TestBaseOverlayPassNoteIgnoresImportersCutByTheCap ./internal/engine`\n- `go -C DIR test -run 'TestBaseOverlayPassNote|TestBaseOverlayImporter' ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
+      "body": "\n- Acceptance: a test proves that importers left out by the 20-line cap add no importer pointer and no failing-importer sentence to a passing entry's note and are never vetted, and it goes red under both mutations in Implement step 2; no product code changes.\n\n- `go -C DIR test -run TestBaseOverlayPassNoteIgnoresImportersCutByTheCap ./internal/engine`\n- `go -C DIR test -run 'TestBaseOverlayPassNote|TestBaseOverlayImporter' ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
     },
     {
       "heading": "Git",
