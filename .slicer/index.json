@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 860,
+  "next_id": 861,
   "preamble": "",
   "passes": [
     {
@@ -44569,6 +44569,34 @@
         "importance": 3,
         "urgency": 2,
         "effort": 3,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S860",
+      "title": "when a spec check runs under Grok plan mode, treat the brief as the report contract so the check does not stop to write plan.md",
+      "short_title": "when a spec check runs under Grok plan mode, treat the brief as the report contract so the check does not stop to write plan.md",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S386",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-e6ac6c29",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
