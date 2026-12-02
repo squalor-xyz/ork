@@ -44189,8 +44189,8 @@
         "pass": "v1.2",
         "group": "",
         "reason": "",
-        "importance": 2,
-        "urgency": 2,
+        "importance": 1,
+        "urgency": 1,
         "effort": 1,
         "attempts": 0
       }
