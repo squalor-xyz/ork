@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: a slice whose Implement names a backticked vendor CLI command (claude, claude-local, codex, codex-local, grok, grok-local) gets a `## Vendor CLI steps` section in its spec check and spec draft briefs, listing those lines and telling the role to mark the slice not ready when a step must run one; other slices and the carve brief get no section; the implementer allowlist is unchanged.\n\n- `go -C DIR test -run TestVendorCommandLines ./internal/engine`\n- `go -C DIR test -run TestVendorStepsSectionText ./internal/engine`\n- `go -C DIR test -run TestSpecCheckBriefListsVendorCLISteps ./internal/engine`\n- `go -C DIR test -run TestSpecDraftBriefListsVendorCLISteps ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+      "body": "- Acceptance: a slice whose Implement names a backticked vendor CLI command (claude, claude-local, codex, codex-local, grok, grok-local) gets a ## Vendor CLI steps section in its spec check and spec draft briefs, listing those lines and telling the role to mark the slice not ready when a step must run one; other slices and the carve brief get no section; the implementer allowlist is unchanged.\n\n- `go -C DIR test -run TestVendorCommandLines ./internal/engine`\n- `go -C DIR test -run TestVendorStepsSectionText ./internal/engine`\n- `go -C DIR test -run TestSpecCheckBriefListsVendorCLISteps ./internal/engine`\n- `go -C DIR test -run TestSpecDraftBriefListsVendorCLISteps ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
