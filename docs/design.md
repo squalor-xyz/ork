@@ -1022,8 +1022,11 @@ slice.
     adj 643). The UI pass still runs. When the diff changes only `internal/cli`
     output and docs, with at least one non-test CLI path, the brief adds
     "Renders are identical at every size": the 80x24, 120x40 and ascii
-    renders are identical, so the role writes one `VIEW-80x24.txt` per view
-    and says in its report that the sizes are identical. The renders
+    renders are identical, so the role keeps the `NAME.txt` files the CLI
+    render command writes and writes one `VIEW-80x24.txt` only for a changed
+    view no fixture prints, or, with no CLI render command, one
+    `VIEW-80x24.txt` per view (*proposed*, S825). The role says in its report
+    that the sizes are identical. The renders
     Done-when item stays. The reviewer's brief gets none of these sections.
     A diff that cannot be read adds none, does not pause the review, and
     any other diff leaves the brief as it is.
@@ -2535,6 +2538,13 @@ The reviewer is not told to run the suite.
     only the status line of each cited key. That section does not include the
     decision or the rationale. The worktree section above still includes both
     for a decided record. Carve does not get the new section.
+
+  - (S814, adj 869, `brief.spec-edits-section`): reviewer, gate, architect
+    and UI briefs get a `## Spec edited on this branch` section naming each
+    slice section (and Lead or Boundary) whose text in the worktree differs
+    from `slicer show` in the main checkout. The section says that the Slice
+    JSON is the current text and an earlier report may describe the old text.
+    A failed read omits the section and never pauses the run.
 
   - before the reviewer starts and before every gate round starts, a
     `## Base overlays` section when the branch
