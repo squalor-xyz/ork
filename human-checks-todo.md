@@ -513,3 +513,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S832 (run ork-20261202-205637-a1cc56f2, 2026-12-02)
 
 - [ ] Open .scratch/S832/api.txt in the worktree. It has four $ ork api ... steps; the outline, sym and files views match their goldens, and the spec view ends with the Cited decisions lines.
+
+## S847 (run ork-20261202-215745-433fbd19, 2026-12-02)
+
+- [ ] Open .scratch/S847/spec-draft-apply.txt in the worktree. Steps 6 and 7 show the two slices as separate blocks, with the question indented under S1 QUESTION:.
