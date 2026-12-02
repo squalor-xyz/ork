@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 876,
+  "next_id": 877,
   "preamble": "",
   "passes": [
     {
@@ -45540,6 +45540,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-ed00e108",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S876",
+      "title": "When the implementer's sandbox blocks unix sockets, say so in the brief or retry the render in a role whose sandbox allows them, so socket-dependent red/green evidence is not left blocked",
+      "short_title": "When the implementer's sandbox blocks unix sockets, say so in the brief or retry the render in a role whose sandbox allows them, so socket-dependent red/green evidence is not left blocked",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S822",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-46fb01e3",
         "pass": "v1.2",
         "group": "",
         "reason": "",
