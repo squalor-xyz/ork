@@ -1,0 +1,39 @@
+{
+  "id": "S850",
+  "title": "allow the implementer a read-only form of the launcher help when a slice step names it, or put the help text in the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261201-183240-de16f352, project ork, item S841:\n\nallow the implementer a read-only form of the launcher help when a slice step names it, or put the help text in the brief\n\nEvidence: S841 step 1 requires `claude-local --help`; the command was denied for lack of an approval surface and the slice stops if no name is found."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

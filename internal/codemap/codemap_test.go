@@ -624,3 +624,239 @@ func TestResolveFilesDotSlash(t *testing.T) {
 		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
 	}
 }
+
+func TestRefsListsUsesWithEnclosingFunction(t *testing.T) {
+	root := t.TempDir()
+	const src = "package p\n" +
+		"\n" +
+		"type Widget struct{}\n" +
+		"\n" +
+		"func (w *Widget) Draw() {}\n" +
+		"\n" +
+		"func Use() {\n" +
+		"\tvar w Widget\n" +
+		"\tw.Draw()\n" +
+		"}\n"
+	writeFile(t, filepath.Join(root, "a.go"), src)
+	got, code := Refs(root, "Draw", nil)
+	const wantDraw = "a.go:9  Use\n"
+	if code != 0 || got != wantDraw {
+		t.Fatalf("Draw: code %d\n--- got\n%s\n--- want\n%s", code, got, wantDraw)
+	}
+	if strings.Contains(got, "a.go:5") {
+		t.Fatalf("Draw listed the declaration:\n%s", got)
+	}
+	got, code = Refs(root, "Widget", nil)
+	const wantWidget = "a.go:5  (*Widget) Draw\n" +
+		"a.go:8  Use\n"
+	if code != 0 || got != wantWidget {
+		t.Fatalf("Widget: code %d\n--- got\n%s\n--- want\n%s", code, got, wantWidget)
+	}
+	if strings.Contains(got, "a.go:3") {
+		t.Fatalf("Widget listed the type declaration:\n%s", got)
+	}
+}
+
+func TestRefsOutsideAnyFunction(t *testing.T) {
+	root := t.TempDir()
+	const src = "package p\n" +
+		"\n" +
+		"var x Widget\n" +
+		"\n" +
+		"type Box struct {\n" +
+		"\tF Widget\n" +
+		"}\n"
+	writeFile(t, filepath.Join(root, "a.go"), src)
+	got, code := Refs(root, "Widget", nil)
+	const want = "a.go:3  -\n" +
+		"a.go:6  Box\n"
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+}
+
+func TestRefsCollapsesSameLine(t *testing.T) {
+	root := t.TempDir()
+	const src = "package p\n" +
+		"\n" +
+		"func Use() { Draw(Draw()) }\n"
+	writeFile(t, filepath.Join(root, "a.go"), src)
+	got, code := Refs(root, "Draw", nil)
+	const want = "a.go:3  Use\n"
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+	lines := strings.Split(strings.TrimSuffix(got, "\n"), "\n")
+	if len(lines) != 1 {
+		t.Fatalf("got %d lines, want 1:\n%s", len(lines), got)
+	}
+}
+
+func TestRefsNotFound(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "a.go"), "package p\n\nfunc Use() { Draw() }\n")
+	got, code := Refs(root, "Missing", nil)
+	if code != 1 || got != "no use of Missing\n" {
+		t.Fatalf("code %d, text %q", code, got)
+	}
+}
+
+func TestRefsRejectsNonIdentifier(t *testing.T) {
+	root := t.TempDir()
+	const secret = "SECRET_FILE_BYTES"
+	writeFile(t, filepath.Join(root, "a.go"), "package p\n\nfunc Use() { "+secret+"() }\n")
+	for _, name := range []string{"T.Draw", "a b", ""} {
+		got, code := Refs(root, name, nil)
+		if code != 2 || got != "refs takes one Go identifier NAME\n" {
+			t.Fatalf("name %q: code %d, text %q", name, code, got)
+		}
+		if strings.Contains(got, secret) {
+			t.Fatalf("name %q printed file text", name)
+		}
+	}
+}
+
+func TestRefsIsBounded(t *testing.T) {
+	root := t.TempDir()
+	var b strings.Builder
+	b.WriteString("package p\n")
+	for i := 0; i < 200; i++ {
+		b.WriteString("func F")
+		b.WriteString(itoa(i))
+		b.WriteString("() { Draw() }\n")
+	}
+	writeFile(t, filepath.Join(root, "a.go"), b.String())
+	got, code := Refs(root, "Draw", nil)
+	if code != 0 {
+		t.Fatalf("code %d\n%s", code, got)
+	}
+	lines := strings.Split(strings.TrimSuffix(got, "\n"), "\n")
+	if len(lines) != 150 {
+		t.Fatalf("got %d lines, want 150", len(lines))
+	}
+	const wantLast = "cut: 51 more uses omitted; narrow with PATH"
+	if lines[len(lines)-1] != wantLast {
+		t.Fatalf("last line %q, want %q", lines[len(lines)-1], wantLast)
+	}
+	doc, text, vcode := RefsValue(root, "Draw", nil)
+	if vcode != 0 || text != got {
+		t.Fatalf("value code %d\n%s", vcode, text)
+	}
+	value, ok := doc.(refsDoc)
+	if !ok {
+		t.Fatalf("doc type %T", doc)
+	}
+	if value.Cut != 51 || len(value.Items) != 149 || value.Name != "Draw" {
+		t.Fatalf("cut %d items %d name %q", value.Cut, len(value.Items), value.Name)
+	}
+}
+
+func TestRefsSkipsDirsAndOutsideRoot(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "keep.go"), "package p\n\nfunc Use() { Visible() }\n")
+	skipped := []struct{ dir, name string }{
+		{".git", "InGit"},
+		{".worktrees", "InWorktrees"},
+		{".scratch", "InScratch"},
+		{"vendor", "InVendor"},
+		{"testdata", "InTestdata"},
+	}
+	for _, s := range skipped {
+		body := "package p\n\nfunc Use() { " + s.name + "() }\n"
+		writeFile(t, filepath.Join(root, s.dir, "f.go"), body)
+	}
+	writeFile(t, filepath.Join(root, "sub", "testdata", "f.go"), "package p\n\nfunc Use() { Nested() }\n")
+	for _, s := range skipped {
+		got, code := Refs(root, s.name, nil)
+		if code != 1 || got != "no use of "+s.name+"\n" {
+			t.Fatalf("walk found %s in %s: code %d\n%s", s.name, s.dir, code, got)
+		}
+		got, code = Refs(root, s.name, []string{s.dir})
+		if code != 0 || !strings.Contains(got, s.dir+"/") || !strings.Contains(got, "Use") {
+			t.Fatalf("path %s did not find %s: code %d\n%s", s.dir, s.name, code, got)
+		}
+	}
+	if got, code := Refs(root, "Nested", nil); code != 1 || got != "no use of Nested\n" {
+		t.Fatalf("walk searched a nested testdata, code %d\n%s", code, got)
+	}
+	if got, code := Refs(root, "Visible", nil); code != 0 || !strings.Contains(got, "Use") {
+		t.Fatalf("visible: code %d\n%s", code, got)
+	}
+
+	parent := t.TempDir()
+	inner := filepath.Join(parent, "root")
+	if err := os.Mkdir(inner, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	const secret = "SECRET_OUTSIDE_BYTES"
+	outside := filepath.Join(parent, "x.go")
+	writeFile(t, outside, "package p\n\nfunc Use() { "+secret+"() }\n")
+	if err := os.Symlink(outside, filepath.Join(inner, "link.go")); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"../x.go", outside, "link.go"} {
+		got, code := Refs(inner, secret, []string{path})
+		if code != 2 || got != path+" is outside the working directory\n" {
+			t.Fatalf("%s: code %d, text %q", path, code, got)
+		}
+		if strings.Contains(got, secret) {
+			t.Fatalf("%s printed the outside file", path)
+		}
+	}
+}
+
+func TestRefsIsDeterministic(t *testing.T) {
+	root := t.TempDir()
+	const src = "package p\n\nfunc Use() { Draw() }\n"
+	writeFile(t, filepath.Join(root, "z.go"), src)
+	writeFile(t, filepath.Join(root, "a.go"), src)
+	first, code := Refs(root, "Draw", nil)
+	second, code2 := Refs(root, "Draw", nil)
+	if code != 0 || code2 != 0 || first != second {
+		t.Fatalf("codes %d %d\n--- first\n%s\n--- second\n%s", code, code2, first, second)
+	}
+	const want = "a.go:3  Use\n" +
+		"z.go:3  Use\n"
+	if first != want {
+		t.Fatalf("not sorted by path then line:\n--- got\n%s\n--- want\n%s", first, want)
+	}
+}
+
+func TestRefsMatchesLocalAndField(t *testing.T) {
+	root := t.TempDir()
+	const src = "package p\n" +
+		"\n" +
+		"type Box struct {\n" +
+		"\tDraw int\n" +
+		"}\n" +
+		"\n" +
+		"func Use() {\n" +
+		"\tDraw := 1\n" +
+		"\t_ = Draw\n" +
+		"}\n"
+	writeFile(t, filepath.Join(root, "a.go"), src)
+	got, code := Refs(root, "Draw", nil)
+	const want = "a.go:4  Box\n" +
+		"a.go:8  Use\n" +
+		"a.go:9  Use\n"
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+}
+
+func TestRefsReadsPartialAST(t *testing.T) {
+	root := t.TempDir()
+	const src = "package p\n" +
+		"\n" +
+		"func Use() { Draw() }\n" +
+		"\n" +
+		"func Bad( {\n" +
+		"\tDraw()\n" +
+		"}\n"
+	writeFile(t, filepath.Join(root, "a.go"), src)
+	got, code := Refs(root, "Draw", nil)
+	const want = "a.go:3  Use\n"
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+}

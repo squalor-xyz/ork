@@ -376,6 +376,10 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               print one definition, or the places a name
                               is defined; at most 150 lines; needs no
                               daemon
+  ork api refs NAME [PATH...] [--json]
+                              print each use of a Go identifier as
+                              path:line with the enclosing function,
+                              at most 150 lines; needs no daemon
   ork api files ID [--json]
                               print each Files path, its line count,
                               and the symbol each cited range sits in;

@@ -1,0 +1,39 @@
+{
+  "id": "S851",
+  "title": "Allow a count-only reading of go test -json, because the suite log is too large to total by eye and the sandbox forbids pipes.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261201-183238-cd7d406f, project ork, item S813:\n\nAllow a count-only reading of go test -json, because the suite log is too large to total by eye and the sandbox forbids pipes.\n\nEvidence: go test -count=1 -json ./... wrote about 10 MB and exited 0; the Tests line was totaled from letter-bucket searches of top-level pass events."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

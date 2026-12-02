@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/codemap/codemap.go`\n- `internal/codemap/codemap_test.go`\n- `internal/cli/api.go`\n- `internal/cli/api_test.go`\n- `internal/cli/cli.go:372-390`\n- `internal/agent/claude/pretool.go:348-401`\n- `internal/agent/claude/pretool_test.go:252-288`\n- `internal/engine/brief.go:237-246`\n- `internal/engine/brief_test.go`\n- `internal/engine/perm_test.go:511-519`\n- `docs/design.md:2960-2981`\n- `docs/guide.md:1426-1450`\n- `docs/state.md:965-976`"
+      "body": "- `internal/codemap/codemap.go`\n- `internal/codemap/codemap_test.go`\n- `internal/cli/api.go`\n- `internal/cli/api_test.go`\n- `internal/cli/cli.go:372-390`\n- `internal/agent/claude/pretool.go:348-401`\n- `internal/agent/claude/pretool_test.go:251-288`\n- `internal/engine/brief.go:237-246`\n- `internal/engine/brief_test.go`\n- `internal/engine/perm_test.go:511-519`\n- `docs/design.md:2960-2981`\n- `docs/guide.md:1426-1450`\n- `docs/state.md:965-976`"
     },
     {
       "heading": "Failing tests",
