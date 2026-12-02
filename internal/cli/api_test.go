@@ -1362,3 +1362,22 @@ func TestAPIChangedParseError(t *testing.T) {
 		t.Fatalf("stdout lacks the parse error:\n%s", stdout)
 	}
 }
+
+// TestAPISubcommandsVarMatchesDispatch keeps apiSubcommands, which ork's briefs
+// read to spot a new subcommand (S852), the list the dispatch accepts.
+func TestAPISubcommandsVarMatchesDispatch(t *testing.T) {
+	if len(apiSubcommands) == 0 {
+		t.Fatal("apiSubcommands is empty")
+	}
+	app := apiFixture(t)
+	for _, name := range apiSubcommands {
+		_, stdout, stderr := run(t, app, "api", name, "--help")
+		if strings.Contains(stdout+stderr, "unknown api subcommand") {
+			t.Errorf("ork api %s --help: the dispatch rejects a listed name\nstdout %s\nstderr %s", name, stdout, stderr)
+		}
+	}
+	code, _, stderr := run(t, app, "api", "nosuch")
+	if code != ExitUsage || !strings.Contains(stderr, `unknown api subcommand "nosuch"`) {
+		t.Errorf("ork api nosuch: exit %d, stderr %q", code, stderr)
+	}
+}
