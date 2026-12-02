@@ -416,6 +416,8 @@ const uiNoRendersCLITitle = "No renders expected for CLI tests and docs"
 // files and docs that matches neither shape above (S774).
 const uiNoRendersTestsTitle = "No renders expected for tests and docs"
 const uiIdenticalRendersTitle = "Renders are identical at every size"
+const uiIdenticalRendersBody = "The diff changes only CLI output, which does not depend on terminal width, so the 80x24, 120x40 and ascii renders of a view are identical.\n\nWrite one file per view, `VIEW-80x24.txt`, and no `VIEW-120x40.txt` or `VIEW-ascii.txt`.\n\nSay in your report that the sizes are identical."
+const uiIdenticalRendersCLIBody = "The diff changes only CLI output, which does not depend on terminal width, so the 80x24, 120x40 and ascii renders of a view are identical.\n\nThe CLI render command writes one `NAME.txt` per fixture; keep those names and write no size variants of them. Write `VIEW-80x24.txt` only for a changed view that no fixture prints, and no `VIEW-120x40.txt` or `VIEW-ascii.txt`.\n\nSay in your report that the sizes are identical."
 
 // uiCLIFixturesTitle titles the UI round's section that names the CLI render
 // fixtures that print a changed internal/cli file (S678).

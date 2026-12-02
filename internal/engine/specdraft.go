@@ -531,6 +531,9 @@ entries:
 			return nil, fmt.Errorf("old report: %w", err)
 		}
 		sections := draftBriefSections(cfg)
+		if s := vendorStepsSection(map[string][]string{cfg.Item: vendorCommandLines(ImplementBody(string(raw)))}); s != nil {
+			sections = append(sections, *s)
+		}
 		if cfg.Project.Adj {
 			w := runrec.Writer{Now: d.Now, Sleep: d.Sleep, Backoff: d.Backoff}
 			check := func(key string) (string, *adjcli.Record, error) {

@@ -1,0 +1,39 @@
+{
+  "id": "S883",
+  "title": "leave backticked file names and fixture test data such as sample.go, api.txt and api_test.go out of the Cited decisions key lookup in the spec-check brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S832, project ork, item S832:\n\nleave backticked file names and fixture test data such as sample.go, api.txt and api_test.go out of the Cited decisions key lookup in the spec-check brief\n\nEvidence: the S832 brief lists \"api.txt: not found\", \"sample.go: not found\", \"api_test.go: not found\", and lists adj 12 as launch.vendor although the spec uses adj 12 only as fake test data"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -808,6 +808,7 @@ func (e *Engine) review(ctx context.Context) error {
 		}
 		if ui {
 			sections := []BriefSection{{Title: "UI pass", Body: "The slice touches the UI. Check the screens the diff adds or changes, beside the reviewer, who checks the rest of the diff (adj 165). Use `git status` and `git diff`; you may not change the tree. The implementer's report is under Earlier reports."}}
+			cliRender, _ := renderTestsIn(rec.Worktree)
 			// A diff that cannot be read adds no section and does not pause: the
 			// round is built as it was before S584.
 			if paths, err := e.branchPaths(ctx, rec); err == nil {
@@ -819,13 +820,17 @@ func (e *Engine) review(ctx context.Context) error {
 				case onlyTestAndDocFiles(paths):
 					sections = append(sections, BriefSection{Title: uiNoRendersTestsTitle, Body: "The diff changes only `_test.go` files under `internal/cli` and `internal/tui` and docs, so no view or golden file changed.\n\nNo renders are expected: write no files in the renders directory.\n\nSay so in your report, naming the changed files, and write \"nothing\" for each empty section."})
 				case cliOutputOnly(paths):
-					sections = append(sections, BriefSection{Title: uiIdenticalRendersTitle, Body: "The diff changes only CLI output, which does not depend on terminal width, so the 80x24, 120x40 and ascii renders of a view are identical.\n\nWrite one file per view, `VIEW-80x24.txt`, and no `VIEW-120x40.txt` or `VIEW-ascii.txt`.\n\nSay in your report that the sizes are identical."})
+					body := uiIdenticalRendersBody
+					if cliRender {
+						body = uiIdenticalRendersCLIBody
+					}
+					sections = append(sections, BriefSection{Title: uiIdenticalRendersTitle, Body: body})
 				}
 			}
 			// The slice's own CLI source files name the fixtures that print their
 			// output, whether or not the diff could be read (S678, adj 729). A diff
 			// that cannot be read leaves the zero cliChange (S737).
-			if cliRender, _ := renderTestsIn(rec.Worktree); cliRender && len(cliPaths) > 0 {
+			if cliRender && len(cliPaths) > 0 {
 				sections = append(sections, cliFixturesSection(cliPaths, e.cliChangeFor(ctx, rec, cliPaths)))
 			}
 			rounds = append(rounds, round{role: RoleUI, n: rec.Round, state: runrec.StateReview, task: rec.Item + " ui", sections: sections})

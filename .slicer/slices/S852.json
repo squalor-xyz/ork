@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: a branch that adds a name to `apiSubcommands` in `internal/cli/api.go` gives the reviewer and UI briefs a section naming `ork api NAME` and saying the installed ork lacks it; no section otherwise; `ork api` behaves as before; the run never pauses for it.\n\n- `go -C DIR test -run TestAPISubcommandsIn ./internal/engine`\n- `go -C DIR test -run TestAPISubcommandsVarMatchesDispatch ./internal/cli`\n- `go -C DIR test -run TestNewAPISubcommandSection ./internal/engine`\n- `go -C DIR test -run TestAPI ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
+      "body": "- Acceptance: a branch that adds a name to apiSubcommands in internal/cli/api.go gives the reviewer and UI briefs a section naming ork api NAME and saying the installed ork lacks it; no section otherwise; ork api behaves as before; the run never pauses for it.\n\n- `go -C DIR test -run TestAPISubcommandsIn ./internal/engine`\n- `go -C DIR test -run TestAPISubcommandsVarMatchesDispatch ./internal/cli`\n- `go -C DIR test -run TestNewAPISubcommandSection ./internal/engine`\n- `go -C DIR test -run TestAPI ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
     },
     {
       "heading": "Git",

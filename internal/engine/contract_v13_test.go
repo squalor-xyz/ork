@@ -202,7 +202,7 @@ func TestFinishRetryKeepsOneNote(t *testing.T) {
 	probe := newHarness(t, v13)
 	outcomeRunner(probe, "Verified engine behavior.")
 	probe.start()
-	shows := len(probe.calls("slicer", "show"))
+	shows := len(probe.calls("slicer", "show", item, "--json", "--lean", "--root", probe.W))
 
 	seq := []clitest.Reply{}
 	for range shows + 1 { // the reads before the first attempt, and the first attempt's own
@@ -251,7 +251,7 @@ func landedRetry(t *testing.T, mode, status string, checkOK bool) (*harness, *En
 	probe := newHarness(t, v13, modeRoute)
 	outcomeRunner(probe, "Verified engine behavior.")
 	probe.start()
-	shows := len(probe.calls("slicer", "show"))
+	shows := len(probe.calls("slicer", "show", item, "--json", "--lean", "--root", probe.W))
 	checks := len(probe.calls("slicer", "check"))
 
 	var showSeq, checkSeq []clitest.Reply
