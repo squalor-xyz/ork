@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 865,
+  "next_id": 866,
   "preamble": "",
   "passes": [
     {
@@ -44490,7 +44490,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": 1,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -45002,6 +45002,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S865",
+      "title": "when the base already fails a test the slice later fixes, say so in the brief so reviewers need not trace history to judge an out-of-Files change",
+      "short_title": "when the base already fails a test the slice later fixes, say so in the brief so reviewers need not trace history to judge an out-of-Files change",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S834",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-20b803a9",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
