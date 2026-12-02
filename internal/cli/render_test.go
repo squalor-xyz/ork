@@ -404,10 +404,11 @@ func renderSpecDraft(t *testing.T) string {
 }
 
 // renderSpecDraftApply is ork spec draft --apply (S743, adj 763): the caller's
-// flag is the approval, so no step asks. Five steps: the sections applied, a
-// draft with nothing to apply, a daemon refusal, the --json usage error and
-// --apply --check (S808). The nothing-to-apply step has no apply reply, so an
-// apply call fails the step.
+// flag is the approval, so no step asks. Seven steps: the sections applied, a
+// draft with nothing to apply, a daemon refusal, the --json usage error,
+// --apply --check (S808), and --apply --check for two ids, first with S2 held
+// on a finding, then with a question on S1 (S847). The nothing-to-apply step
+// has no apply reply, so an apply call fails the step.
 func renderSpecDraftApply(t *testing.T) string {
 	noTerminal := func(replies map[string]string, errs map[string]error) *App {
 		app := fakeReplyApp(replies, errs)
@@ -418,6 +419,18 @@ func renderSpecDraftApply(t *testing.T) string {
 {"name":"Files","current":"- a.go","text":"- b.go","problems":["b.go is not in the checkout"]},
 {"name":"Failing tests","unchanged":true,"current":"- TestA: a."}]}`
 	args := []string{"spec", "draft", "ork", "S1", "--apply"}
+	const whyS2 = `{"item":"S2","sections":[
+{"name":"Why","current":"Old.","text":"New.","command":"slicer edit S2 --section Why --text 'New.' --render"}]}`
+	twoIDs := []string{"spec", "draft", "ork", "S1", "S2", "--apply", "--check"}
+	heldApp, _ := draftManyApp(t,
+		map[string]string{"S1": strings.Replace(draftThreeSections, ",\n\"owner_needed\":\"Question: Which store?\"", "", 1), "S2": whyS2},
+		map[string]string{
+			"S1": `{"items":[{"item":"S1","ready":true}]}`,
+			"S2": `{"items":[{"item":"S2","ready":false,"findings":["the Check section names no command"]}]}`,
+		}, nil, nil)
+	questionApp, _ := draftManyApp(t,
+		map[string]string{"S1": draftThreeSections, "S2": whyS2},
+		map[string]string{"S2": `{"items":[{"item":"S2","ready":true}]}`}, nil, nil)
 	return renderSteps(t,
 		renderStep{noTerminal(map[string]string{
 			daemon.MethodSpecDraft:      draftThreeSections,
@@ -432,6 +445,8 @@ func renderSpecDraftApply(t *testing.T) string {
 			daemon.MethodSpecDraftApply: `{"item":"S1","applied":["Why","Implement","Check"]}`,
 			daemon.MethodSpecCheck:      `{"items":[{"item":"S1","ready":true}]}`,
 		}, nil), []string{"spec", "draft", "ork", "S1", "--apply", "--check"}},
+		renderStep{heldApp, twoIDs},
+		renderStep{questionApp, twoIDs},
 	)
 }
 
@@ -1309,9 +1324,10 @@ func TestRenderSpecDraftFixtureEchoesAnswers(t *testing.T) {
 }
 
 // ork spec draft --apply: the sections applied, nothing to apply, a daemon
-// refusal and the --json usage error (S743, adj 763).
+// refusal and the --json usage error (S743, adj 763), then --apply --check for
+// one id (S808), two ids with one held and two ids with a question (S847).
 func TestRenderSpecDraftApplyFixture(t *testing.T) {
-	steps := renderStepTexts(t, "spec-draft-apply", 5)
+	steps := renderStepTexts(t, "spec-draft-apply", 7)
 	applied, nothing, refused, usage := steps[0], steps[1], steps[2], steps[3]
 	requireRender(t, "applied step", applied, false,
 		"Spec draft of S1:", "Failing tests: unchanged",
@@ -1337,6 +1353,17 @@ func TestRenderSpecDraftApplyFixture(t *testing.T) {
 		"Applied Why (uncommitted)", "Applied Implement (uncommitted)", "Applied Check (uncommitted)",
 		"3 of 5 sections applied", "S1: ready")
 	requireRender(t, "check step", checked, true, "Apply Why? [y/N]")
+	held, question := steps[5], steps[6]
+	for label, step := range map[string]string{"held step": held, "question step": question} {
+		if header, _, _ := strings.Cut(step, "\n"); header != "spec draft ork S1 S2 --apply --check" {
+			t.Errorf("%s header %q", label, header)
+		}
+	}
+	requireRender(t, "held step", held, false,
+		"S1: ready", "held: S2: the Check section names no command", "S2: held",
+		"S1: ready\n\nSpec draft of S2:")
+	requireRender(t, "question step", question, false,
+		"S1 QUESTION:\n  Question: Which store?\n\nSpec draft of S2:", "S2: ready")
 	for i, step := range steps {
 		requireRender(t, fmt.Sprintf("step %d", i+1), step, true, "Apply Why? [y/N]")
 	}

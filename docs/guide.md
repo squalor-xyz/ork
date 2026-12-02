@@ -1131,7 +1131,8 @@ each section and the typed answers echoed after each prompt, with `--answer`
 notices, and without a terminal),
 `spec-draft-apply` (`ork spec draft --apply`: applied, nothing to apply, a
 daemon refusal and the `--json` usage error; `ork spec draft --apply --check`:
-the applied lines and `S1: ready`), `stats-friction`
+the applied lines and `S1: ready`, two slices with one held, and a question;
+S847), `stats-friction`
 (`ork stats --friction`: the report with its per-day, per-run and drafts
 tables, and the empty report), `status-rebuild-building` (S785, *proposed*;
 `ork status` while the daemon builds) and `api` (`ork api outline`, `sym`,

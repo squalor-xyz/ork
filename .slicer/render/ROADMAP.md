@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-883 items · — 38 · done 610 · retired 235
+883 items · — 37 · done 611 · retired 235
 
 ## v1.3
 
@@ -614,7 +614,7 @@ v1.2
 | 553 | [S844](slices/S844.md) | Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so a revert check can run | S | 1 |  | Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02. · discovered from S809 | retired |
 | 554 | [S845](slices/S845.md) | Do not list daemon method names or the draft report filename as adj keys in Cited decisions | S | 1 |  | Duplicate: folded into S838 (Cited decisions keys: drop dates, method names, Go calls, file names). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29). · discovered from S808 | retired |
 | 555 | [S846](slices/S846.md) | check that a new text normalizer reads entries the same way as the parser whose entries it claims to rewrite, by feeding both the same fixture bodies | S | 1 |  | discovered from S808 | done |
-| 556 | [S847](slices/S847.md) | Separate the slices in `ork spec draft --apply --check` output, and add render fixtures for the multi-id, held and question views | S | 1 |  | discovered from S808 | — |
+| 556 | [S847](slices/S847.md) | Separate the slices in `ork spec draft --apply --check` output, and add render fixtures for the multi-id, held and question views | S | 1 |  | discovered from S808 | done |
 | 557 | [S848](slices/S848.md) | Do not list a .go fixture name from a spec as a cited adj key. | S | 1 |  | Duplicate: folded into S838 (Cited decisions keys: drop dates, method names, Go calls, file names). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29). · discovered from S813 | retired |
 | 558 | [S849](slices/S849.md) | Do not list a Go method call as an adj key when a slice names it in backticks | S | 1 |  | Duplicate: folded into S838 (Cited decisions keys: drop dates, method names, Go calls, file names). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29). · discovered from S841 | retired |
 | 559 | S853 | Cap thinking tokens for claude-local at 8192 once the launcher documents a way to set it (adj 843; S841 found none in claude-local --help) | S | 1 |  | Duplicate of S855 (thinking cap follow-up to S841); S855 states the finding in adj 845's terms. Merged on Jon's request 2026-12-02. · discovered from S841 | retired |

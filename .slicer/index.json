@@ -44739,10 +44739,39 @@
       "id": "S847",
       "title": "Separate the slices in `ork spec draft --apply --check` output, and add render fixtures for the multi-id, held and question views",
       "short_title": "Separate the slices in `ork spec draft --apply --check` output, and add render fixtures for the multi-id, held and question views",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a985c1d6-1b21-4c74-b6f9-7b6f7871f453",
+          "kind": "",
+          "text": "**2026-12-02** — Human checks at approval (S847):\n- later: Open .scratch/S847/spec-draft-apply.txt in the worktree. Steps 6 and 7 show the two slices as separate blocks, with the question indented under S1 QUESTION:.",
+          "created_at": "2026-12-02T22:14:45Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "ff854916-cec8-4868-90db-295ba852f6f9",
+          "kind": "",
+          "text": "**2026-12-02** — ork spec draft --apply --check now puts one blank line between each id's block and indents a question two spaces under ID QUESTION: (adj 866); one-id output is unchanged; the spec-draft-apply render fixture gains a held step and a question step (seven steps).",
+          "created_at": "2026-12-02T22:14:46Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -44760,7 +44789,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
