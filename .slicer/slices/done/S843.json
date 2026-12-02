@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/tui/render_views_test.go:47-118`\n- `internal/tui/settings_test.go:57-72`\n- `docs/guide.md:1180-1181`\n- `docs/design.md:1098-1099`\n- `landed-changed/S843.md` (new)"
+      "body": "- `internal/tui/render_views_test.go:47-127`\n- `internal/tui/settings_test.go:57-72`\n- `docs/guide.md:1168-1190`\n- `docs/design.md:1084-1110`\n- `landed-changed/S843.md` (new)"
     },
     {
       "heading": "Failing tests",

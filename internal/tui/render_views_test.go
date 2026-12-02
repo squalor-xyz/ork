@@ -120,6 +120,9 @@ func renderViews() []renderView {
 		}},
 		// S829: the lineup editor and its run-only line.
 		{name: "lineup-editor", general: false, build: func(t *testing.T) *Model { h, _ := lineupHarness(t); return h.m }},
+		// S843: the settings pane, at its top and at its end (G), from the settingsHarness the goldens use.
+		{name: "settings", general: false, build: func(t *testing.T) *Model { h, _ := settingsHarness(t); return h.m }},
+		{name: "settings-end", general: false, build: func(t *testing.T) *Model { h, _ := settingsHarness(t); h.m.Update(press("G")); return h.m }},
 	}
 }
 
@@ -303,6 +306,45 @@ func TestRenderLineupEditorFixture(t *testing.T) {
 			}
 		})
 	}
+}
+
+// TestSettingsRenderFixtures checks the two settings pane fixtures (S843): the
+// top shows the registry head, and the end shows the adj block and the hint.
+func TestSettingsRenderFixtures(t *testing.T) {
+	top := renderViewByName(t, "settings")
+	end := renderViewByName(t, "settings-end")
+	if top.general || end.general {
+		t.Fatalf("settings fixtures are general: settings %t, settings-end %t", top.general, end.general)
+	}
+	topText := renderViewTexts(top.name, top.build(t))["settings-80x24"]
+	for _, want := range []string{"Project settings: ork", "wake_commit"} {
+		if !strings.Contains(topText, want) {
+			t.Errorf("settings-80x24 lacks %q:\n%s", want, topText)
+		}
+	}
+	endTexts := renderViewTexts(end.name, end.build(t))
+	for _, key := range []string{"settings-end-80x24", "settings-end-120x40"} {
+		text := endTexts[key]
+		for _, want := range []string{"Project settings: ork", "Edit a field with: ork projects set NAME --FIELD VALUE"} {
+			if !strings.Contains(text, want) {
+				t.Errorf("%s lacks %q:\n%s", key, want, text)
+			}
+		}
+		if !hasPaneHeading(text, "adj") {
+			t.Errorf("%s lacks the adj heading line:\n%s", key, text)
+		}
+	}
+}
+
+// hasPaneHeading reports whether a line of the view holds only heading to the
+// right of the sidebar border.
+func hasPaneHeading(view, heading string) bool {
+	for _, line := range strings.Split(view, "\n") {
+		if _, body, ok := strings.Cut(line, "│"); ok && strings.TrimSpace(body) == heading {
+			return true
+		}
+	}
+	return false
 }
 
 // TestRenderTUIViews renders the TUI fixtures. With no flag it does no work and

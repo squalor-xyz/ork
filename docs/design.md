@@ -1104,7 +1104,9 @@ slice.
     says it waits for the daemon's build) or
     `running-daemon-wait` (S792, *proposed*; two Running rows whose long titles
     share line 2 with a daemon wait) or
-    `lineup-editor` (S829, *proposed*; the Waves lineup editor with its run-only line)
+    `lineup-editor` (S829, *proposed*; the Waves lineup editor with its run-only line) or
+    `settings` (S843, *proposed*; the project settings pane at its top) or
+    `settings-end` (S843, *proposed*; the same pane after G, at its end)
     to render a non-default fixture. An unknown name fails with
     `no render fixture` and the list. `-render-size WxH[,WxH...]` adds
     `NAME-WxH.txt` for each size beside the three. `-render-print` prints each

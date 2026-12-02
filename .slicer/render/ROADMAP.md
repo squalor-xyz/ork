@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-883 items · — 40 · done 608 · retired 235
+883 items · — 39 · done 609 · retired 235
 
 ## v1.3
 
@@ -610,7 +610,7 @@ v1.2
 | 549 | [S840](slices/S840.md) | When an implement step must measure a cloud Claude first-turn token count, allow one read-only claude invocation from the checkout | S | 1 |  | Duplicate: folded into S850 (a spec step that needs a vendor CLI command the implementer cannot run). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29). · discovered from S382 | retired |
 | 550 | [S841](slices/S841.md) | Cap thinking tokens for claude-local and end a round early when a restart shows an unchanged diff stat (local qwen made 0 edits in 6 attempts) | S | - |  |  | done |
 | 551 | [S842](slices/S842.md) | check that every usage entry in usageTemplate starts its description at the same column as its wrapped lines | S | 1 |  | discovered from S812 | done |
-| 552 | [S843](slices/S843.md) | give the settings pane a TUI render fixture so a slice that adds a settings row can render it without copying the goldens by hand | S | 1 |  | discovered from S809 | — |
+| 552 | [S843](slices/S843.md) | give the settings pane a TUI render fixture so a slice that adds a settings row can render it without copying the goldens by hand | S | 1 |  | discovered from S809 | done |
 | 553 | [S844](slices/S844.md) | Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so a revert check can run | S | 1 |  | Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02. · discovered from S809 | retired |
 | 554 | [S845](slices/S845.md) | Do not list daemon method names or the draft report filename as adj keys in Cited decisions | S | 1 |  | Duplicate: folded into S838 (Cited decisions keys: drop dates, method names, Go calls, file names). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29). · discovered from S808 | retired |
 | 555 | [S846](slices/S846.md) | check that a new text normalizer reads entries the same way as the parser whose entries it claims to rewrite, by feeding both the same fixture bodies | S | 1 |  | discovered from S808 | done |
