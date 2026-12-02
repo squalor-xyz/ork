@@ -1,0 +1,39 @@
+{
+  "id": "S881",
+  "title": "flag a spec Implement step that asks for a *Proposed* marker while citing a record the brief lists as decided",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261202-200436-cdcdea26, project ork, item S838:\n\nflag a spec Implement step that asks for a *Proposed* marker while citing a record the brief lists as decided\n\nEvidence: S838 step 5 asks for *Proposed (S838, adj 861 ...)* while the brief lists adj 861 as decided with the do-not-mark-proposed reminder"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
