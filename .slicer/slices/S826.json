@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: every role brief's Helpers section says the ork api commands read the current directory and take no --root flag, and that --match is for outline only; `ork api` gains no flag.\n\n- `go -C DIR test -run TestBriefHelpersSayNoRoot ./internal/engine`\n- `go -C DIR test -run TestCloudImplementerByteBaseline ./internal/engine`\n- `go -C DIR test -run TestBriefNamesTheHelpersForEveryRole ./internal/engine`\n- `go -C DIR test -run TestSpecCheckBriefNamesTheHelpers ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+      "body": "\n- Acceptance: every role brief's Helpers section says the ork api commands read the current directory and take no --root flag, and that --match is for outline only; ork api gains no flag.\n\n- `go -C DIR test -run TestBriefHelpersSayNoRoot ./internal/engine`\n- `go -C DIR test -run TestCloudImplementerByteBaseline ./internal/engine`\n- `go -C DIR test -run TestBriefNamesTheHelpersForEveryRole ./internal/engine`\n- `go -C DIR test -run TestSpecCheckBriefNamesTheHelpers ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
