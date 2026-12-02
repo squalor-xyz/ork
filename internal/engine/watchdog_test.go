@@ -33,7 +33,7 @@ const (
 
 func TestFreshSessionsShareTheNinetyMinuteWatchdog(t *testing.T) {
 	clock := newVendorClock()
-	h := newHarness(t, withDiff)
+	h := newHarness(t, withChangedFirstStat, withDiff)
 	h.deps.Now = clock.Now
 	h.deps.HungAfter = 4 * time.Millisecond
 	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}

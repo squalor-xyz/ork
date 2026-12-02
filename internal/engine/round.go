@@ -855,7 +855,18 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	var spentCost float64
 	var denials []runrec.DeniedCommand
 	var approvalDenials int
-	for {
+	// S841, *proposed*: a claude-local implementer keeps the diff stat
+	// from the start of each session. A restart that shows the same stat means
+	// the session made no tracked edit, so no fresh session starts.
+	trackStat := r.role == RoleImplementer && entry.Vendor == "claude-local"
+	var statBaseline string
+	var startErr error
+	if trackStat {
+		if statBaseline, startErr = e.gitRead(runCtx, rec.Worktree, "diff", "--stat", "HEAD"); startErr != nil {
+			runErr = fmt.Errorf("restart git diff: %w", startErr)
+		}
+	}
+	for startErr == nil {
 		sessionCtx, endSession := context.WithCancel(runCtx)
 		var contextTokens atomic.Int64
 		res, runErr = e.d.Runner.Run(sessionCtx, Request{
@@ -889,6 +900,13 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		if err != nil {
 			runErr = fmt.Errorf("restart git diff: %w", err)
 			break
+		}
+		if trackStat {
+			if stat == statBaseline {
+				runErr = errors.New("diff stat unchanged")
+				break
+			}
+			statBaseline = stat
 		}
 		progress, err := ReadReport(filepath.Dir(progressFile), filepath.Base(progressFile))
 		savedProgress := err == nil && strings.TrimSpace(progress) != ""

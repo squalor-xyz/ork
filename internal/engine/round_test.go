@@ -15,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
@@ -111,7 +112,7 @@ func TestApprovalDenialTimeoutFallback(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			clock := newVendorClock()
-			h := newHarness(t, withDiff)
+			h := newHarness(t, withChangedFirstStat, withDiff)
 			h.deps.Now = clock.Now
 			h.deps.HungAfter = 4 * time.Millisecond
 			h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}, {Vendor: "claude", Model: "sonnet"}}
@@ -154,6 +155,140 @@ func TestApprovalDenialTimeoutFallback(t *testing.T) {
 	}
 }
 
+// changedStat is the first answer of withChangedFirstStat (S841).
+const changedStat = " internal/engine/round.go | 3 +++\n 1 file changed, 3 insertions(+)\n"
+
+// withChangedFirstStat answers the first `git diff --stat HEAD` with changedStat
+// and every later one with stat, so a claude-local implementer's start-of-session
+// stat differs from the one read at its restart (S841). Pass it before withDiff.
+func withChangedFirstStat(o *harnessOpts) {
+	prev := o.routesFor
+	o.routesFor = func(P, W string) []clitest.Route {
+		var routes []clitest.Route
+		if prev != nil {
+			routes = prev(P, W)
+		}
+		return append(routes, clitest.Route{Tool: "git", Args: []string{"-C", W, "diff", "--stat", "HEAD"}, Seq: []clitest.Reply{{Stdout: changedStat}, {Stdout: stat}}})
+	}
+}
+
+// crossesTheLimit is a session that passes the fresh-session limit and then
+// waits for its context to end, as a local role does when ork cancels it.
+func crossesTheLimit(ctx context.Context, req Request) (Result, error) {
+	req.OnContext(localFreshLimit() + 1)
+	select {
+	case <-ctx.Done():
+		return Result{}, ctx.Err()
+	case <-time.After(time.Second):
+		return Result{Exit: ExitError, Reason: "threshold did not cancel"}, nil
+	}
+}
+
+// S841: an implementer session that passes the limit with the stat it started
+// with made no tracked edit, so it gets no fresh session.
+func TestUnchangedDiffStatEndsTheImplementerRound(t *testing.T) {
+	h := newHarness(t, withDiff)
+	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
+	hr := &hangRunner{silent: onlyRole(RoleImplementer), script: crossesTheLimit}
+	h.deps.Runner = hr
+	rec := h.start().Snapshot()
+	if rec.State != runrec.StateStopped || !strings.Contains(rec.Reason, "diff stat unchanged") {
+		t.Fatalf("state %q reason %q, want stopped with diff stat unchanged", rec.State, rec.Reason)
+	}
+	if len(rec.Roles) != 1 || rec.Roles[0].Exit != "error" || len(rec.Roles[0].Restarts) != 0 {
+		t.Fatalf("roles = %+v, want one error role without restarts", rec.Roles)
+	}
+	if n := len(hr.requests()); n != 1 {
+		t.Fatalf("%d sessions started, want 1", n)
+	}
+}
+
+// S841: a restart that follows a changed stat is kept; the next session that
+// passes the limit with the stat it started with ends the round.
+func TestLaterUnchangedDiffStatEndsTheImplementerRound(t *testing.T) {
+	h := newHarness(t, withChangedFirstStat, withDiff)
+	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
+	hr := &hangRunner{silent: onlyRole(RoleImplementer), script: crossesTheLimit}
+	h.deps.Runner = hr
+	rec := h.start().Snapshot()
+	if rec.State != runrec.StateStopped || !strings.Contains(rec.Reason, "diff stat unchanged") {
+		t.Fatalf("state %q reason %q, want stopped with diff stat unchanged", rec.State, rec.Reason)
+	}
+	if len(rec.Roles) != 1 || rec.Roles[0].Exit != "error" || len(rec.Roles[0].Restarts) != 1 {
+		t.Fatalf("roles = %+v, want one error role with one restart", rec.Roles)
+	}
+	if n := len(hr.requests()); n != 2 {
+		t.Fatalf("%d sessions started, want 2", n)
+	}
+}
+
+// S841: the unchanged-stat round ends on the error path, so a later row runs.
+func TestUnchangedDiffStatFallsBackToTheNextRow(t *testing.T) {
+	h := newHarness(t, withDiff)
+	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}, {Vendor: "claude", Model: "sonnet"}}
+	hr := &hangRunner{silent: func(req Request) bool { return req.Vendor == "claude-local" }, script: crossesTheLimit}
+	h.deps.Runner = hr
+	rec := h.start().Snapshot()
+	if rec.State == runrec.StateStopped {
+		t.Fatalf("run stopped: %s", rec.Reason)
+	}
+	if len(rec.Roles) < 2 || rec.Roles[0].Exit != "error" || len(rec.Roles[0].Restarts) != 0 || rec.Roles[1].Vendor != "claude" {
+		t.Fatalf("roles = %+v, want a restartless claude-local error then a claude row", rec.Roles)
+	}
+}
+
+// S841 step 3: a failed start-of-session stat read ends the round before any
+// session starts, with the restart git diff wrap.
+func TestUnreadableStartStatDoesNotStartTheImplementer(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{{Tool: "git", Args: []string{"-C", W, "diff", "--stat", "HEAD"}, Exit: 1}}
+		}
+	})
+	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
+	hr := &hangRunner{silent: onlyRole(RoleImplementer), script: crossesTheLimit}
+	h.deps.Runner = hr
+	rec := h.start().Snapshot()
+	if rec.State != runrec.StateStopped || !strings.Contains(rec.Reason, "restart git diff") {
+		t.Fatalf("state %q reason %q, want stopped with restart git diff", rec.State, rec.Reason)
+	}
+	if n := len(hr.requests()); n != 0 {
+		t.Fatalf("%d sessions started, want 0", n)
+	}
+}
+
+// S841: only the implementer ends on an unchanged stat; a reviewer still gets
+// its fresh session and the restart is recorded.
+func TestFreshLocalReviewerRestartsOnUnchangedDiffStat(t *testing.T) {
+	h := newHarness(t, withDiff)
+	h.cfg.Lineup[RoleReviewer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
+	n := 0
+	hr := &hangRunner{silent: onlyRole(RoleReviewer)}
+	hr.script = func(ctx context.Context, req Request) (Result, error) {
+		n++
+		if n == 1 {
+			return crossesTheLimit(ctx, req)
+		}
+		return defaultResult(req), nil
+	}
+	h.deps.Runner = hr
+	rec := h.start().Snapshot()
+	var restarts, sessions int
+	for _, role := range rec.Roles {
+		if role.Role == RoleReviewer {
+			restarts += len(role.Restarts)
+		}
+	}
+	for _, req := range hr.requests() {
+		if req.Role == RoleReviewer {
+			sessions++
+		}
+	}
+	if restarts != 1 || sessions != 2 {
+		t.Fatalf("reviewer restarts=%d sessions=%d, want 1 and 2 (state %q reason %q)", restarts, sessions, rec.State, rec.Reason)
+	}
+}
+
 // freshSessionRound uses the real round state machine and a cancelling runner.
 // Its first request resumes an older session, so forgetting to clear Resume
 // cannot accidentally pass the fresh-session assertion.
@@ -166,7 +301,7 @@ func freshSessionRound(t *testing.T, vendor string, tokens int, stale ...bool) (
 // point does while a role works.
 func freshSessionRoundWith(t *testing.T, vendor string, tokens int, onFirst func(Request), stale ...bool) (*Engine, *harness, []Request, outcome) {
 	t.Helper()
-	h := newHarness(t, withDiff)
+	h := newHarness(t, withChangedFirstStat, withDiff)
 	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: vendor, Model: "local", Effort: "medium"}}
 	at := time.Date(2026, 11, 13, 0, 0, 0, 0, time.UTC)
 	h.deps.Now = func() time.Time { return at }
