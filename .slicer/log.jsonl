@@ -9735,3 +9735,10 @@
 {"when": "2026-12-02T13:02:29Z", "item": "S851", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-02T13:02:29Z", "item": "S851", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-02T13:02:29Z", "item": "S851", "action": "set", "from": "", "to": "", "note": "size S→M; urgency 2→1; effort 1→2"}
+{"when": "2026-12-02T13:02:37Z", "item": "S669", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:02:38Z", "item": "S669", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T13:02:38Z", "item": "S669", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T13:02:38Z", "item": "S669", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T13:02:38Z", "item": "S669", "action": "set", "from": "", "to": "", "note": "effort,importance,size,urgency"}
+{"when": "2026-12-02T13:02:47Z", "item": "S669", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T13:02:47Z", "item": "S669", "action": "edit", "from": "", "to": "", "note": "Implement"}
