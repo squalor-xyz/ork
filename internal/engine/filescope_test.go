@@ -4,6 +4,7 @@ package engine
 
 import (
 	"encoding/json"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -48,28 +49,60 @@ func TestFilesScopeReadsOnlyChangedPaths(t *testing.T) {
 	}
 }
 
-func filesScopeHarness(t *testing.T, paths []string, status string, failure string) *harness {
+// S398 (S50 item 1): -z output is unquoted, and a worktree-column rename keeps both paths.
+func TestFilesScopeReadsQuotedAndWorktreeRenamedPaths(t *testing.T) {
+	out := " M a\"b.go\x00 R new.go\x00old.go\x00"
+	want := []string{"a\"b.go", "new.go", "old.go"}
+	if got := parsePorcelainZ(out); !reflect.DeepEqual(got, want) {
+		t.Fatalf("paths %q, want %q", got, want)
+	}
+}
+
+func TestScopeWarningsSiblingDirectoryIsOutside(t *testing.T) {
+	got := ScopeWarnings([]string{"internal/engine2/x.go", "internal/engine/x.go"}, []string{"internal/engine"})
+	if want := []string{"internal/engine2/x.go"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("warnings %v, want %v", got, want)
+	}
+}
+
+// config, when given, is what `slicer config --json` prints in the worktree.
+func filesScopeHarness(t *testing.T, paths []string, status string, failure string, config ...string) *harness {
+	t.Helper()
+	return filesScopeHarnessWith(t, paths, status, failure, nil, config...)
+}
+
+// filesScopeHarnessWith is filesScopeHarness with extra routes, answered after the scope routes.
+// extra is a func because the routes name the project and worktree paths.
+func filesScopeHarnessWith(t *testing.T, paths []string, status string, failure string, extra func(P, W string) []clitest.Route, config ...string) *harness {
 	t.Helper()
 	rawPaths, _ := json.Marshal(paths)
 	raw := strings.TrimSuffix(sliceJSON(), "}") + ",\"paths\":" + string(rawPaths) + "}"
 	return newHarness(t, func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route {
 			show := clitest.Route{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W}, Stdout: raw}
-			// Implementer and reviewer read the spec first; the next read is the
+			// Implementer, reviewer and slice checks read the spec first; the next read is the
 			// advisory scope check. The gate's own spec read must still succeed.
 			if failure == "show" || failure == "decode" {
 				bad := clitest.Reply{Exit: 1, Stderr: "show unavailable"}
 				if failure == "decode" {
 					bad = clitest.Reply{Stdout: "{"}
 				}
-				show.Seq = []clitest.Reply{{Stdout: raw}, {Stdout: raw}, bad, {Stdout: raw}}
+				show.Seq = []clitest.Reply{{Stdout: raw}, {Stdout: raw}, {Stdout: raw}, bad, {Stdout: raw}}
 			}
 			git := clitest.Route{Tool: "git", Args: []string{"-C", W, "status", "--porcelain=v1", "-z", "--untracked-files=all"}, Stdout: status}
 			if failure == "git" {
 				git.Exit = 1
 				git.Stderr = "status unavailable"
 			}
-			return []clitest.Route{show, git}
+			routes := []clitest.Route{show, git}
+			if extra != nil {
+				routes = append(routes, extra(P, W)...)
+			}
+			for _, c := range config {
+				routes = append(routes, existingWorktreeRoutes(P, W)...)
+				routes = append(routes, clitest.Route{Tool: "slicer", Args: []string{"config", "--json", "--root", W}, Stdout: c})
+			}
+			return routes
 		}
 	})
 }
@@ -101,6 +134,23 @@ func TestGateBriefListsTheOutOfScopeFiles(t *testing.T) {
 	}
 	if strings.Contains(body, "internal/engine/check.go") || strings.Contains(body, ".slicer/index.json") {
 		t.Fatal("scope section names covered or tracking files")
+	}
+}
+
+// S332: the item's own changelog entry is part of the slice, whatever the Files list says.
+func TestGateBriefDoesNotFlagTheItemsChangelogEntry(t *testing.T) {
+	h := filesScopeHarness(t, []string{"internal/engine"}, " M internal/engine/check.go\x00?? landed-changed/S04.md\x00?? landed-changed/S05.md\x00", "", entryFolderOn)
+	writeFile(t, filepath.Join(h.W, "landed-changed", "S04.md"), "entry text\n")
+	brief, _ := scopeGateBrief(t, h)
+	_, body, ok := strings.Cut(brief, "## Out of scope files\n\n")
+	if !ok {
+		t.Fatal("no Out of scope files section")
+	}
+	if !strings.Contains(body, "landed-changed/S05.md") {
+		t.Errorf("scope section lacks the other item's entry: %s", body)
+	}
+	if strings.Contains(body, "landed-changed/S04.md") {
+		t.Errorf("scope section flags the item's own entry: %s", body)
 	}
 }
 
@@ -141,5 +191,125 @@ func TestFilesScopeNeverStopsOrPausesARun(t *testing.T) {
 				t.Fatal("failed read adds scope section")
 			}
 		})
+	}
+}
+
+// baseReads routes the S696 comparison for one path: the blob id at the tip of
+// main (rev, exiting revExit) and the worktree file's blob id (hash, exiting hashExit).
+func baseReads(W, path, rev string, revExit int, hash string, hashExit int) []clitest.Route {
+	return []clitest.Route{
+		{Tool: "git", Args: []string{"-C", W, "rev-parse", "--verify", "-q", "main:" + path}, Stdout: rev + "\n", Exit: revExit},
+		{Tool: "git", Args: []string{"-C", W, "hash-object", "--", path}, Stdout: hash + "\n", Exit: hashExit},
+	}
+}
+
+// scopeBody returns the text under "## Out of scope files" in the gate brief.
+func scopeBody(t *testing.T, brief string) string {
+	t.Helper()
+	_, body, ok := strings.Cut(brief, "## Out of scope files\n\n")
+	if !ok {
+		t.Fatal("no Out of scope files section")
+	}
+	return body
+}
+
+const scopeStatus = "A  decisions/0406-a.md\x00A  decisions/0407-b.md\x00 M CHANGELOG.md\x00"
+
+// S696: a listed file whose content equals the tip of main is marked, and stays listed.
+func TestGateBriefNotesFilesIdenticalToMain(t *testing.T) {
+	h := filesScopeHarnessWith(t, []string{"internal/engine"}, scopeStatus, "", func(P, W string) []clitest.Route {
+		routes := []clitest.Route{{Tool: "git", Args: []string{"-C", P, "symbolic-ref", "--short", "HEAD"}, Stdout: "main\n"}}
+		routes = append(routes, baseReads(W, "decisions/0406-a.md", "aaa", 0, "aaa", 0)...)
+		routes = append(routes, baseReads(W, "decisions/0407-b.md", "bbb", 0, "ccc", 0)...)
+		routes = append(routes, clitest.Route{Tool: "git", Args: []string{"-C", W, "rev-parse", "--verify", "-q", "main:CHANGELOG.md"}, Exit: 1})
+		return routes
+	})
+	brief, _ := scopeGateBrief(t, h)
+	body := scopeBody(t, brief)
+	lines := map[string]string{}
+	for _, line := range strings.Split(body, "\n") {
+		if rest, ok := strings.CutPrefix(line, "- "); ok {
+			path, _, _ := strings.Cut(rest, " ")
+			lines[path] = rest
+		}
+	}
+	for _, path := range []string{"decisions/0406-a.md", "decisions/0407-b.md", "CHANGELOG.md"} {
+		if _, ok := lines[path]; !ok {
+			t.Errorf("scope section lacks %s: %s", path, body)
+		}
+	}
+	if got, want := lines["decisions/0406-a.md"], "decisions/0406-a.md (identical to main)"; got != want {
+		t.Errorf("0406 line %q, want %q", got, want)
+	}
+	for _, path := range []string{"decisions/0407-b.md", "CHANGELOG.md"} {
+		if strings.Contains(lines[path], "identical") {
+			t.Errorf("%s marked identical: %q", path, lines[path])
+		}
+	}
+	if n := strings.Count(body, "(identical to main)"); n != 1 {
+		t.Errorf("%d marks, want 1: %s", n, body)
+	}
+	for _, want := range []string{"warning", "does not fail the gate", "A path marked identical has the same content as the tip of main."} {
+		if !strings.Contains(body, want) {
+			t.Errorf("scope section lacks %q: %s", want, body)
+		}
+	}
+}
+
+func TestGateBriefScopeListStaysPlainWhenMainReadFails(t *testing.T) {
+	baselineHarness := filesScopeHarness(t, []string{"internal/engine"}, " M internal/engine/check.go\x00", "")
+	_, baseline := scopeGateBrief(t, baselineHarness)
+	paths := []string{"decisions/0406-a.md", "decisions/0407-b.md", "CHANGELOG.md"}
+	for _, tc := range []struct {
+		name   string
+		routes func(P, W string) []clitest.Route
+	}{
+		{"every read exits 1", func(P, W string) []clitest.Route {
+			var routes []clitest.Route
+			for _, path := range paths {
+				routes = append(routes, baseReads(W, path, "aaa", 1, "aaa", 1)...)
+			}
+			return routes
+		}},
+		{"the base branch read fails", func(P, W string) []clitest.Route {
+			// The blob reads would match, so only the failed base read keeps the lines plain.
+			routes := []clitest.Route{{Tool: "git", Args: []string{"-C", P, "symbolic-ref", "--short", "HEAD"}, Stdout: "main\n", Exit: 128, Stderr: "fatal: ref HEAD is not a symbolic ref"}}
+			for _, path := range paths {
+				routes = append(routes, baseReads(W, path, "aaa", 0, "aaa", 0)...)
+			}
+			return routes
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := filesScopeHarnessWith(t, []string{"internal/engine"}, scopeStatus, "", tc.routes)
+			brief, rec := scopeGateBrief(t, h)
+			body := scopeBody(t, brief)
+			for _, path := range paths {
+				if !strings.Contains(body, "- "+path+"\n") {
+					t.Errorf("scope section lacks the plain line for %s: %s", path, body)
+				}
+			}
+			if strings.Contains(body, "identical") {
+				t.Errorf("scope section marks a file identical: %s", body)
+			}
+			if rec.State != runrec.StateAwaitingApproval || !reflect.DeepEqual(rec.Pending, baseline.Pending) {
+				t.Fatalf("scope changed state or pending: %s %+v", rec.State, rec.Pending)
+			}
+		})
+	}
+}
+
+func TestGateBriefDoesNotMarkADeletedFileIdentical(t *testing.T) {
+	h := filesScopeHarnessWith(t, []string{"internal/engine"}, " D decisions/0406-a.md\x00", "", func(P, W string) []clitest.Route {
+		return append([]clitest.Route{{Tool: "git", Args: []string{"-C", P, "symbolic-ref", "--short", "HEAD"}, Stdout: "main\n"}},
+			baseReads(W, "decisions/0406-a.md", "aaa", 0, "aaa", 128)...)
+	})
+	brief, _ := scopeGateBrief(t, h)
+	body := scopeBody(t, brief)
+	if !strings.Contains(body, "- decisions/0406-a.md\n") {
+		t.Errorf("scope section lacks the plain line: %s", body)
+	}
+	if strings.Contains(body, "identical") {
+		t.Errorf("deleted file marked identical: %s", body)
 	}
 }

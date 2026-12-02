@@ -384,14 +384,14 @@ func TestHintBarOnTheOtherViews(t *testing.T) {
 		h, _ := wavesHarness(t)
 		openWaves(t, h)
 		hint := hintLine(h.view())
-		if !strings.Contains(hint, "enter item") || !strings.Contains(hint, "space tick item") || strings.Contains(hint, "l launch") {
+		if !strings.Contains(hint, "enter item") || !strings.Contains(hint, "space tick;") || strings.Contains(hint, "space tick item") || strings.Contains(hint, "l launch") {
 			t.Errorf("waves hint before a tick: %q", hint)
 		}
 		h.deliver(press("l"))
 		if h.m.confirm != nil || h.m.waves.checking {
 			t.Error("l launched with nothing ticked")
 		}
-		tickWave(t, h, "y", "n")
+		tickWave(t, h)
 		hint = hintLine(h.view())
 		if !strings.Contains(hint, "l launch") {
 			t.Errorf("waves hint after a tick: %q", hint)
@@ -408,7 +408,7 @@ func TestHintBarOnTheOtherViews(t *testing.T) {
 		h.m.cfg.Live = nil
 		hint := hintLine(h.view())
 		h.deliver(press(" "))
-		if h.m.waves.inputs != nil {
+		if len(h.m.waves.picked) != 0 || h.m.waves.planning != "" {
 			t.Fatal("space ticked with no daemon")
 		}
 		if strings.Contains(hint, "space tick") {
@@ -509,11 +509,7 @@ func TestHintBarListsAnswerKeysOnlyWhenTheAnswerActs(t *testing.T) {
 func TestHintBarListsTickOnlyWhenTickingActs(t *testing.T) {
 	h, _ := wavesHarness(t)
 	openWaves(t, h)
-	h.deliver(press(" "))
-	h.deliver(tea.PasteMsg{Content: "y"})
-	h.deliver(press("tab"))
-	h.deliver(tea.PasteMsg{Content: "n"})
-	_, plan := h.m.Update(press("enter"))
+	_, plan := h.m.Update(press(" "))
 	if plan == nil || h.m.waves.planning == "" {
 		t.Fatal("no plan pending")
 	}
@@ -524,7 +520,7 @@ func TestHintBarListsTickOnlyWhenTickingActs(t *testing.T) {
 	h.deliver(press("down"))
 	hint := hintLine(h.view())
 	h.deliver(press(" "))
-	if h.m.waves.inputs != nil {
+	if len(h.m.waves.picked) != 1 || h.m.waves.planning != "A" {
 		t.Fatal("space ticked another item while a plan was pending")
 	}
 	if strings.Contains(hint, "space tick") {
@@ -579,16 +575,16 @@ func TestViewBarDropsTheCountWhenItDoesNotFit(t *testing.T) {
 	}
 	checkGolden(t, "hint-questions-12-80x24.txt", h.m.View().Content)
 
-	// "Overview (Running)" leaves no room for the count: the count goes.
+	// The Running entry shows two tabs (S262), so the count fits beside
+	// "Overview (Running)" at 80x24 and wider.
 	h.m.active = runningEntry
 	bar = strings.Split(plainView(h.m), "\n")[0]
-	if !strings.HasSuffix(strings.TrimRight(bar, " "), "Decisions") || strings.Contains(bar, "Questions 12") {
+	if !strings.HasSuffix(strings.TrimRight(bar, " "), "Overview (Running) │ Questions 12") {
 		t.Errorf("the Running bar at 80x24: %q", bar)
 	}
-	// Wider, the count stays with it.
 	h.send(tea.WindowSizeMsg{Width: 120, Height: 24})
 	bar = strings.Split(plainView(h.m), "\n")[0]
-	if !strings.Contains(bar, "Overview (Running) │ Questions 12 │") {
+	if !strings.HasSuffix(strings.TrimRight(bar, " "), "Overview (Running) │ Questions 12") {
 		t.Errorf("the Running bar at 120 wide: %q", bar)
 	}
 }
@@ -668,7 +664,8 @@ func TestHintBarUsesTheScreensOwnWords(t *testing.T) {
 		twoWaveItems(t, h)
 		hint := hintLine(h.view())
 		v := h.view()
-		for _, want := range []string{"enter item", "space tick item", "l launch"} {
+		// With two ticked at 100x30 `enter item` is the first hint to go (adj 270).
+		for _, want := range []string{"space tick;", "l launch"} {
 			if !strings.Contains(hint, want) {
 				t.Errorf("waves hint lacks %q: %q", want, hint)
 			}
@@ -695,7 +692,7 @@ func TestHintBarUsesTheScreensOwnWords(t *testing.T) {
 // the rest, so the hint does not repeat "enter is no".
 func TestHintBarConfirmNamesWhatYDoes(t *testing.T) {
 	for verb, want := range map[string]string{
-		"launch": "y run; n cancel; e edit lineup", "wave": "y start; n cancel", "approve": "y approve; n cancel",
+		"launch": "y run; n cancel; e edit lineup; s split; up/down scroll", "wave": "y start; n cancel", "approve": "y approve; n cancel",
 		"stop": "y stop; n cancel", "retry": "y retry; n cancel", "cleanup": "y clean up; n cancel",
 		"answer": "y send; n cancel", "file": "y file; n cancel", "other": "y confirm; n cancel",
 	} {
@@ -730,16 +727,11 @@ func TestHintRound2Prompts(t *testing.T) {
 	if got := wideHint(w); strings.Contains(got, "e edit lineup") {
 		t.Errorf("unticked: %q", got)
 	}
-	w.deliver(press(" "))
+	tickWave(t, w)
 	if strings.Contains(plainView(w.m), "[l] launches") {
 		t.Error("Waves status repeats launch key")
 	}
-	if got := wideHint(w); !strings.Contains(got, "tab next field; enter plan; esc cancel") {
-		t.Errorf("inputs: %q", got)
-	}
-	w.deliver(press("esc"))
-	tickWave(t, w, "y", "n")
-	if got := wideHint(w); !strings.Contains(got, "e edit lineup") {
+	if got := wideHint(w); !strings.Contains(got, "e edit lineup") || strings.Contains(got, "next field") || strings.Contains(got, "enter plan") {
 		t.Errorf("planned: %q", got)
 	}
 	l, _ := launchHarness(t)
@@ -748,8 +740,8 @@ func TestHintRound2Prompts(t *testing.T) {
 		t.Errorf("launch list: %q", got)
 	}
 	l.deliver(press("enter"))
-	if got := wideHint(l); !strings.Contains(got, "enter next field; esc cancel") {
-		t.Errorf("launch input: %q", got)
+	if got := wideHint(l); !strings.Contains(got, "y run; n cancel") || strings.Contains(got, "next field") {
+		t.Errorf("launch plan: %q", got)
 	}
 }
 
@@ -970,7 +962,7 @@ func TestQuitHintNeverDropsOnMainViews(t *testing.T) {
 		{"Waves", func(t *testing.T) *harness {
 			h, _ := wavesHarness(t)
 			openWaves(t, h)
-			tickWave(t, h, "y", "n")
+			tickWave(t, h)
 			return h
 		}},
 		{"Roadmap", func(t *testing.T) *harness {
@@ -1223,7 +1215,7 @@ func TestCtrlDUHintsShowInThosePanes(t *testing.T) {
 }
 
 // ctrl+u clears the text in a field, and the help says so on the line of the
-// scroll keys, which leaves the standard help as long as it was (S152).
+// scroll keys. Full labels may need scrolling at the standard size (S401).
 func TestHelpMentionsCtrlUClearsAField(t *testing.T) {
 	h := newHarness(t, four...)
 	h.start()
@@ -1235,19 +1227,22 @@ func TestHelpMentionsCtrlUClearsAField(t *testing.T) {
 	if !strings.Contains(v, "ctrl+d/u scroll a pane half a page") {
 		t.Errorf("the help lost the scroll keys:\n%s", v)
 	}
+	h.deliver(tea.KeyPressMsg{Code: tea.KeyPgDown})
+	v = h.view()
 	if strings.Contains(v, "more lines") || !strings.Contains(v, "esc close run, question, item, decision, help or message") {
-		t.Errorf("the help is cut at 100x30:\n%s", v)
+		t.Errorf("the help end is unreachable at 100x30:\n%s", v)
 	}
 }
 
-// The Waves hint at the standard size holds the edit key beside the way out
-// (owner decision 2026-10-29: l launch, not l launch wave).
+// The Waves hint at the standard size holds the edit key, the save keys and the
+// way out (owner decision 2026-10-29: l launch, not l launch wave; adj 270: the
+// tick hint is short and `enter item` goes first so that w save and L saved fit).
 func TestWavesHintHoldsEditLineupAt100x30(t *testing.T) {
 	h, _ := wavesHarness(t)
 	twoWaveItems(t, h)
 	h.send(tea.WindowSizeMsg{Width: 100, Height: 30})
 	hint := hintLine(plainView(h.m))
-	for _, want := range []string{"enter item", "l launch", "e edit lineup", "q quit", "? help"} {
+	for _, want := range []string{"space tick;", "l launch", "e edit lineup", "w save", "L saved", "q quit", "? help"} {
 		if !strings.Contains(hint, want) {
 			t.Errorf("the Waves hint lacks %q: %q", want, hint)
 		}
@@ -1358,7 +1353,8 @@ func TestRoadmapNewHelpFitsEightyColumns(t *testing.T) {
 	h.m.cfg.Live = &newLive{}
 	h.m.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
 	h.m.Update(press("?"))
-	if v := plainView(h.m); !strings.Contains(v, "n new slice") {
+	v := strings.Join(strings.Fields(helpBody(h)), " ")
+	if !strings.Contains(v, "n new slice") {
 		t.Fatalf("new action clipped in help:\n%s", v)
 	}
 }

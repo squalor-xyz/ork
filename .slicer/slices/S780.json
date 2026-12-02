@@ -1,0 +1,39 @@
+{
+  "id": "S780",
+  "title": "Classify role exits that end unclassified, so that each one retries or names its cause",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #791 was decided to file it:\n\nProposal: Classify role exits that end unclassified, so that each one retries or names its cause\nRole: ork\nRun: ork-20261130-172408-0df23cfe, ork-20261130-170717-3622186e\nProject: ork\nItem: \nEvidence: unclassified-exit: 2 events costing 0.4 minutes in ork run records; runs ork-20261130-172408-0df23cfe, ork-20261130-170717-3622186e"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

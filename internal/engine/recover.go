@@ -13,6 +13,15 @@ import (
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
+// MarkRebuildResume records a held role start for the successor daemon to
+// retry once. The caller keeps the rebuild hold set until shutdown. Use the
+// engine's live record handle so cancellation cannot overwrite the marker.
+func (e *Engine) MarkRebuildResume() error {
+	// The rebuild-wait friction event opened when the start first waited
+	// (waitForHold); the successor daemon closes it when it resumes the run.
+	return e.run.Update(func(rec *runrec.Record) { rec.RebuildResume = true })
+}
+
 // Recover loads every unfinished run in the store and reconciles it with the
 // live process groups (engine.restart). A run whose project lookup fails is
 // named in the returned error; the others are still recovered.
@@ -104,6 +113,7 @@ func (e *Engine) Reconcile(ctx context.Context) error {
 		}
 		p.Kind, p.Role, p.Round = runrec.PendingLost, last.Role, last.Round
 		p.AutomaticShapeRetry = false
+		p.AcceptShape = false // no round ended that accepted the report
 		if rec.State != runrec.StatePaused {
 			p.State = rec.State
 		}
@@ -120,6 +130,7 @@ func (e *Engine) Reconcile(ctx context.Context) error {
 	if !resting(rec.State) {
 		if p := rec.AutomaticShapeRetry(); p != nil {
 			p.AutomaticShapeRetry = false
+			p.ShapePauses++ // the restart pause is a shape pause (S298, *proposed*)
 			if err := e.run.Update(func(rr *runrec.Record) {
 				for i := range rr.Roles {
 					if sr := rr.Roles[i].ShapeRetry; sr != nil && sr.AutomaticShapeRetry {

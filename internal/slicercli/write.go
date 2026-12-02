@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -20,6 +21,18 @@ import (
 // longTimeout is the deadline of a call that renders or checks, when the
 // client sets none.
 const longTimeout = time.Minute
+
+// checkID refuses a blank id, with the message the wrappers already used, and
+// an id that starts with "-" so slicer cannot read it as a flag.
+func checkID(name, id string) error {
+	if strings.TrimSpace(id) == "" {
+		return errors.New(name + " must not be empty")
+	}
+	if strings.HasPrefix(id, "-") {
+		return fmt.Errorf("%s must not start with %q", name, "-")
+	}
+	return nil
+}
 
 func (c Client) longCall(args ...string) clirun.Call {
 	call := c.call(args...)
@@ -55,6 +68,9 @@ func (c Client) UnsetRelayPin(ctx context.Context, root string) error {
 // ShowRaw runs `slicer show ID --json --lean --root ROOT` and returns stdout
 // as printed.
 func (c Client) ShowRaw(ctx context.Context, root, id string) ([]byte, error) {
+	if err := checkID("item", id); err != nil {
+		return nil, err
+	}
 	res, err := clirun.Run(ctx, c.call("show", id, "--json", "--lean", "--root", root))
 	if err != nil {
 		return nil, err
@@ -71,6 +87,16 @@ func (c Client) Config(ctx context.Context, root, key string) (string, error) {
 		return "", err
 	}
 	return out.Value, nil
+}
+
+// ConfigAll runs `slicer config --json --root ROOT` and returns the object it
+// prints, every setting of the project's slicer config, as printed.
+func (c Client) ConfigAll(ctx context.Context, root string) (json.RawMessage, error) {
+	var out json.RawMessage
+	if err := clirun.RunJSON(ctx, c.call("config", "--json", "--root", root), &out); err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 // Check runs `slicer check --json --root ROOT`. A failed check (exit 1) is a
@@ -100,6 +126,18 @@ func yesNo(b bool) string {
 		return "yes"
 	}
 	return "no"
+}
+
+// Init runs slicer init without overwriting existing project state.
+func (c Client) Init(ctx context.Context, w runrec.Writer, root string) error {
+	_, err := c.write(ctx, w, root, "init", "--json")
+	return err
+}
+
+// RelayRolesInit asks slicer to create and render its example role matrix.
+func (c Client) RelayRolesInit(ctx context.Context, w runrec.Writer, root string) error {
+	_, err := c.write(ctx, w, root, "relay-roles", "init", "--render", "--json")
+	return err
 }
 
 // RecommendRoles runs `slicer relay-roles recommend ID --well-specified yes|no
@@ -179,15 +217,59 @@ func (c Client) RelayEnd(ctx context.Context, w runrec.Writer, root, run, outcom
 	return err
 }
 
-// Note runs `slicer note ID --text TEXT --render --json`.
+// Note runs `slicer note ID --text=TEXT --render --json`. The text is attached
+// to its flag, so a text that starts with a dash stays text.
 func (c Client) Note(ctx context.Context, w runrec.Writer, root, id, text string) error {
-	if strings.TrimSpace(id) == "" {
-		return errors.New("item must not be empty")
+	return c.NoteBy(ctx, w, root, id, text, "")
+}
+
+// NoteBy is Note with `--owner=OWNER`, the author of the note. An empty owner
+// leaves the flag out and slicer picks the author (S384, *proposed*).
+func (c Client) NoteBy(ctx context.Context, w runrec.Writer, root, id, text, owner string) error {
+	if err := checkID("item", id); err != nil {
+		return err
 	}
 	if strings.TrimSpace(text) == "" {
-		return errors.New("Note must not be empty")
+		return errors.New("note text must not be empty")
 	}
-	_, err := c.write(ctx, w, root, "note", id, "--text", text, "--render", "--json")
+	argv := []string{"note", id, "--text=" + text}
+	if owner != "" {
+		argv = append(argv, "--owner="+owner)
+	}
+	_, err := c.write(ctx, w, root, append(argv, "--render", "--json")...)
+	return err
+}
+
+// Done runs `slicer done ID --note=NOTE [--owner=OWNER] --render --check
+// --json --root ROOT`: the finish step of implement_finish "done" (S384,
+// *proposed*). A failed check makes slicer exit 1, which is an error here.
+func (c Client) Done(ctx context.Context, w runrec.Writer, root, id, note, owner string) error {
+	if err := checkID("item", id); err != nil {
+		return err
+	}
+	if strings.TrimSpace(note) == "" {
+		return errors.New("done note must not be empty")
+	}
+	argv := []string{"done", id, "--note=" + note}
+	if owner != "" {
+		argv = append(argv, "--owner="+owner)
+	}
+	_, err := c.write(ctx, w, root, append(argv, "--render", "--check", "--json")...)
+	return err
+}
+
+// Handoff runs `slicer handoff ID [--owner=OWNER] --render --check --json
+// --root ROOT`: the finish step of implement_finish "handoff" (S384,
+// *proposed*).
+func (c Client) Handoff(ctx context.Context, w runrec.Writer, root, id, owner string) error {
+	if err := checkID("item", id); err != nil {
+		return err
+	}
+	argv := []string{"handoff", id}
+	if owner != "" {
+		argv = append(argv, "--owner="+owner)
+	}
+	_, err := c.write(ctx, w, root, append(argv, "--render", "--check", "--json")...)
 	return err
 }
 
@@ -216,6 +298,34 @@ type Matrix struct {
 	Markdown string `json:"relay_roles"`
 	Rows     []Row  `json:"rows"`
 	Rules    []Rule `json:"rules"`
+	// Revision is the matrix's revision when slicer prints one (S247,
+	// *proposed*; the slicer slice relay-roles-apply); empty otherwise.
+	Revision string `json:"revision,omitempty"`
+}
+
+// RelayRolesApply passes a change set unchanged to slicer. A dry run validates
+// without rendering or saving; the result is slicer's stdout as printed.
+func (c Client) RelayRolesApply(ctx context.Context, w runrec.Writer, root string, set json.RawMessage, dryRun bool) (json.RawMessage, error) {
+	argv := []string{"relay-roles", "apply", "--stdin"}
+	if dryRun {
+		argv = append(argv, "--dry-run")
+	} else {
+		argv = append(argv, "--render")
+	}
+	argv = append(argv, "--json")
+	call := c.longCall()
+	res, err := w.Run(ctx, runrec.Cmd{
+		Tool: "slicer", Bin: call.Bin, Root: root, Argv: argv,
+		Args:  append(append([]string{}, argv...), "--root", root),
+		Stdin: set, Timeout: call.Timeout,
+	})
+	if err != nil {
+		return nil, err
+	}
+	if !json.Valid(res.Stdout) {
+		return nil, errors.New("slicer relay-roles apply: invalid JSON output")
+	}
+	return json.RawMessage(res.Stdout), nil
 }
 
 // RelayMatrix runs `slicer relay-roles show --json --root ROOT`.
@@ -237,18 +347,183 @@ func (c Client) RelayRules(ctx context.Context, root string) ([]Rule, error) {
 	return m.Rules, nil
 }
 
+// RowFields maps a `slicer relay-roles add|set` flag name (without the dashes)
+// to its text value (S173, *proposed*). A name that is absent is not passed; a
+// name with an empty value clears that field.
+type RowFields map[string]string
+
+// rowFieldNames are the flags that `relay-roles add` and `set` take.
+var rowFieldNames = []string{"role", "size", "effort", "importance", "urgency", "well-specified", "split", "sliver", "agent", "vendor", "model", "reasoning", "note"}
+
+// RowArgs checks one relay-roles write and returns its arguments, from
+// "relay-roles" up to the last value, without --render, --json or --root. op is
+// add, set, remove, move or rule-edit. The client calls below and the daemon's
+// preview line both come from here, so they cannot drift.
+//
+// Every field value is attached (--name=VALUE): slicer's parser reads a
+// separate value that starts with a dash and has no space as an option. The
+// rule text of rule-edit is a positional and Client.write puts --root after
+// it, so a text that starts with a dash and has no space is refused. Fields go
+// in name order, with role first.
+func RowArgs(op, id string, f RowFields, before string, last bool, text string) ([]string, error) {
+	switch op {
+	case "add", "set", "remove", "move", "rule-edit":
+	default:
+		return nil, fmt.Errorf("relay-roles: unknown op %q", op)
+	}
+	if op != "add" && strings.TrimSpace(id) == "" {
+		return nil, errors.New("row id must not be empty")
+	}
+	if op != "add" && op != "set" && len(f) > 0 {
+		return nil, fmt.Errorf("relay-roles %s takes no fields", op)
+	}
+	args := []string{"relay-roles", op}
+	if op != "add" {
+		args = append(args, id)
+	}
+	switch op {
+	case "add", "set":
+		for name := range f {
+			if !slices.Contains(rowFieldNames, name) {
+				return nil, fmt.Errorf("relay-roles %s: unknown field %q", op, name)
+			}
+		}
+		if op == "add" && strings.TrimSpace(f["role"]) == "" {
+			return nil, errors.New("relay-roles add needs a role")
+		}
+		if op == "set" && len(f) == 0 {
+			return nil, errors.New("relay-roles set needs at least one field")
+		}
+		names := make([]string, 0, len(f))
+		for name := range f {
+			names = append(names, name)
+		}
+		slices.Sort(names)
+		if i := slices.Index(names, "role"); i > 0 {
+			names = slices.Insert(slices.Delete(names, i, i+1), 0, "role")
+		}
+		for _, name := range names {
+			args = append(args, "--"+name+"="+f[name])
+		}
+	case "move":
+		given := strings.TrimSpace(before) != ""
+		if given == last {
+			return nil, errors.New("relay-roles move needs exactly one of before and last")
+		}
+		if last {
+			args = append(args, "--last")
+		} else {
+			args = append(args, "--before="+before)
+		}
+	case "rule-edit":
+		if strings.TrimSpace(text) == "" {
+			return nil, errors.New("rule text must not be empty")
+		}
+		if strings.HasPrefix(text, "-") && !strings.Contains(text, " ") {
+			return nil, errors.New("rule text must not start with a dash unless it holds a space: slicer would read it as a flag")
+		}
+		args = append(args, text)
+	}
+	return args, nil
+}
+
+// relayRowWrite runs the arguments of RowArgs as one write, with --render and
+// --json. The change is left uncommitted in root.
+func (c Client) relayRowWrite(ctx context.Context, w runrec.Writer, root, op, id string, f RowFields, before string, last bool, text string) (clirun.Result, error) {
+	args, err := RowArgs(op, id, f, before, last, text)
+	if err != nil {
+		return clirun.Result{}, err
+	}
+	return c.write(ctx, w, root, append(args, "--render", "--json")...)
+}
+
+// RelayRowAdd runs `slicer relay-roles add --role=ROLE [--NAME=VALUE ...]
+// --render --json --root ROOT` and returns the new row's id. f must hold a role.
+func (c Client) RelayRowAdd(ctx context.Context, w runrec.Writer, root string, f RowFields) (string, error) {
+	res, err := c.relayRowWrite(ctx, w, root, "add", "", f, "", false, "")
+	if err != nil {
+		return "", err
+	}
+	var out struct {
+		ID string `json:"id"`
+	}
+	if err := json.Unmarshal(bytes.TrimSpace(res.Stdout), &out); err != nil || out.ID == "" {
+		return "", errors.New("slicer relay-roles add: no row id in the output")
+	}
+	return out.ID, nil
+}
+
+// RelayRowSet runs `slicer relay-roles set ID --NAME=VALUE ... --render --json
+// --root ROOT`. It passes only the fields in f.
+func (c Client) RelayRowSet(ctx context.Context, w runrec.Writer, root, id string, f RowFields) error {
+	_, err := c.relayRowWrite(ctx, w, root, "set", id, f, "", false, "")
+	return err
+}
+
+// RelayRowRemove runs `slicer relay-roles remove ID --render --json --root ROOT`.
+func (c Client) RelayRowRemove(ctx context.Context, w runrec.Writer, root, id string) error {
+	_, err := c.relayRowWrite(ctx, w, root, "remove", id, nil, "", false, "")
+	return err
+}
+
+// RelayRowMove runs `slicer relay-roles move ID --before=BEFORE|--last
+// --render --json --root ROOT`. Exactly one of before and last is given.
+func (c Client) RelayRowMove(ctx context.Context, w runrec.Writer, root, id, before string, last bool) error {
+	_, err := c.relayRowWrite(ctx, w, root, "move", id, nil, before, last, "")
+	return err
+}
+
+// RelayRuleEdit runs `slicer relay-roles rule-edit ID TEXT --render --json
+// --root ROOT`.
+func (c Client) RelayRuleEdit(ctx context.Context, w runrec.Writer, root, id, text string) error {
+	_, err := c.relayRowWrite(ctx, w, root, "rule-edit", id, nil, "", false, text)
+	return err
+}
+
 var uiPassRow = regexp.MustCompile(`UI pass row \((r\d+)\)`)
 
 // UIPassRowID finds the matrix row of the UI pass: the id that a rule names as
 // "UI pass row (rNN)" (rule u10 today). It is empty when no rule names one.
 // The matrix can still use a reviewer row for this separate ledger role.
 func UIPassRowID(rules []Rule) string {
-	for _, r := range rules {
-		if m := uiPassRow.FindStringSubmatch(r.Text); m != nil {
-			return m[1]
-		}
+	if ids := UIPassRowIDs(rules); len(ids) > 0 {
+		return ids[0]
 	}
 	return ""
+}
+
+var localUIPassRow = regexp.MustCompile(`Local UI pass row \((r\d+)\)`)
+var localSpecCheckRow = regexp.MustCompile(`Local spec check row \((r\d+)\)`)
+
+// UIPassRowIDs returns ordered unique defaults, excluding local trial classification.
+func UIPassRowIDs(rules []Rule) []string {
+	return namedRowIDs(rules, uiPassRow, localUIPassRow)
+}
+
+// LocalUIPassRowIDs classifies trial rows without activating them by default.
+func LocalUIPassRowIDs(rules []Rule) []string {
+	return namedRowIDs(rules, localUIPassRow, nil)
+}
+
+// LocalSpecCheckRowIDs classifies trial rows without activating them by default.
+func LocalSpecCheckRowIDs(rules []Rule) []string {
+	return namedRowIDs(rules, localSpecCheckRow, nil)
+}
+
+func namedRowIDs(rules []Rule, pattern, exclude *regexp.Regexp) []string {
+	var ids []string
+	for _, r := range rules {
+		text := r.Text
+		if exclude != nil {
+			text = exclude.ReplaceAllString(text, "")
+		}
+		for _, m := range pattern.FindAllStringSubmatch(text, -1) {
+			if !slices.Contains(ids, m[1]) {
+				ids = append(ids, m[1])
+			}
+		}
+	}
+	return ids
 }
 
 var specCheckRow = regexp.MustCompile(`Spec check row \((r\d+)\)`)
@@ -258,22 +533,44 @@ var specCheckRow = regexp.MustCompile(`Spec check row \((r\d+)\)`)
 // names one. The matrix can still use a reviewer row for this separate
 // ledger role.
 func SpecCheckRowID(rules []Rule) string {
-	for _, r := range rules {
-		if m := specCheckRow.FindStringSubmatch(r.Text); m != nil {
-			return m[1]
-		}
+	if ids := SpecCheckRowIDs(rules); len(ids) > 0 {
+		return ids[0]
 	}
 	return ""
 }
 
-// EditAppend runs `slicer edit ID --section SECTION --append --text TEXT
+// SpecCheckRowIDs lists every row that a rule names as "Spec check row (rNN)",
+// in rule order, each once (S258, *proposed*). SpecCheckRowID is the first.
+func SpecCheckRowIDs(rules []Rule) []string {
+	return namedRowIDs(rules, specCheckRow, localSpecCheckRow)
+}
+
+// EditAppend runs `slicer edit ID --section SECTION --append --text=TEXT
 // --render --json --lean --root ROOT`: it adds TEXT to the section as a new
-// paragraph.
+// paragraph. The text is attached to its flag, so a leading dash stays text.
 func (c Client) EditAppend(ctx context.Context, w runrec.Writer, root, id, section, text string) error {
 	if strings.TrimSpace(text) == "" {
 		return fmt.Errorf("slicer edit %s: nothing to append", id)
 	}
-	_, err := c.write(ctx, w, root, "edit", id, "--section", section, "--append", "--text", text, "--render", "--json", "--lean")
+	_, err := c.write(ctx, w, root, "edit", id, "--section", section, "--append", "--text="+text, "--render", "--json", "--lean")
+	return err
+}
+
+// EditReplaceArgs is the call of EditReplace from "edit" up to the text,
+// without --render, --json, --lean or --root. The client and the daemon's
+// preview line both come from here, so they cannot drift.
+func EditReplaceArgs(id, section, text string) []string {
+	return []string{"edit", id, "--section", section, "--text=" + text}
+}
+
+// EditReplace runs `slicer edit ID --section SECTION --text=TEXT --render
+// --json --lean --root ROOT`: it replaces the section's body with TEXT (S179,
+// scope.spec-drafting). An empty TEXT would clear the section, so it is refused.
+func (c Client) EditReplace(ctx context.Context, w runrec.Writer, root, id, section, text string) error {
+	if strings.TrimSpace(text) == "" {
+		return fmt.Errorf("slicer edit %s: nothing to replace %s with", id, section)
+	}
+	_, err := c.write(ctx, w, root, append(EditReplaceArgs(id, section, text), "--render", "--json", "--lean")...)
 	return err
 }
 
@@ -288,10 +585,16 @@ type Added struct {
 // Add runs `slicer add TITLE --discovered-from ID --key KEY --render --json
 // --lean --root ROOT`. The key is the filing identity: a retry returns the
 // item the first call filed. A leading dash is cut from the title so that
-// slicer does not read it as a flag.
+// slicer does not read it as a flag. An empty discoveredFrom leaves the flag
+// out (S387, *proposed*): an item in another project has no item of that
+// project to be discovered from.
 func (c Client) Add(ctx context.Context, w runrec.Writer, root, title, discoveredFrom, key string) (*Added, error) {
 	title = strings.TrimLeft(title, "- ")
-	res, err := c.write(ctx, w, root, "add", title, "--discovered-from", discoveredFrom, "--key", key, "--render", "--json", "--lean")
+	argv := []string{"add", title}
+	if discoveredFrom != "" {
+		argv = append(argv, "--discovered-from", discoveredFrom)
+	}
+	res, err := c.write(ctx, w, root, append(argv, "--key", key, "--render", "--json", "--lean")...)
 	if err != nil {
 		return nil, err
 	}
@@ -316,11 +619,18 @@ func (c Client) SetScores(ctx context.Context, w runrec.Writer, root, id string,
 	return err
 }
 
-// RelayAsk mirrors a structured blocker question on the orchestrator step.
-func (c Client) RelayAsk(ctx context.Context, w runrec.Writer, root, run, step, key string, q runrec.OwnerQuestion) (string, error) {
-	argv := []string{"relay-run", "ask", run, "--step", step, "--title", q.Title, "--blocker"}
+// RelayAsk records a structured owner question on the orchestrator step. The
+// title and each option are attached (`--title=TEXT`, `--option=LABEL:SUMMARY`)
+// so that one that starts with a dash stays text. With
+// blocker the step waits on the owner until it is answered; without, slicer
+// records the question and the step keeps running (S223, proposed).
+func (c Client) RelayAsk(ctx context.Context, w runrec.Writer, root, run, step, key string, q runrec.OwnerQuestion, blocker bool) (string, error) {
+	argv := []string{"relay-run", "ask", run, "--step", step, "--title=" + q.Title}
+	if blocker {
+		argv = append(argv, "--blocker")
+	}
 	for _, o := range q.Options {
-		argv = append(argv, "--option", o.Label+":"+o.Summary)
+		argv = append(argv, "--option="+o.Label+":"+o.Summary)
 	}
 	if q.Recommend > 0 && q.Recommend <= len(q.Options) {
 		argv = append(argv, "--recommend", q.Options[q.Recommend-1].Label)
@@ -354,28 +664,46 @@ type RelayAnswerSpec struct{ Option, Text, By string }
 func (c Client) RelayAnswer(ctx context.Context, w runrec.Writer, root, run, question string, spec RelayAnswerSpec) error {
 	args := []string{"relay-run", "answer", run, question}
 	if spec.Option != "" {
-		args = append(args, "--option", spec.Option)
+		args = append(args, "--option="+spec.Option)
 	} else {
-		args = append(args, "--text", spec.Text)
+		args = append(args, "--text="+spec.Text)
 	}
 	if spec.By != "" {
-		args = append(args, "--by", spec.By)
+		args = append(args, "--by="+spec.By)
 	}
 	args = append(args, "--json")
 	_, err := c.write(ctx, w, root, args...)
 	return err
 }
 
+// RelayAnswerGet runs `slicer relay-run answer RUN QUESTION_ID --get --json
+// --root ROOT` and returns the question. It is a read: slicer takes no lock and
+// writes nothing, and --get takes no other flag. Answer is nil while the
+// question is open (S223, proposed).
+func (c Client) RelayAnswerGet(ctx context.Context, root, run, question string) (*LedgerQuestion, error) {
+	var out struct {
+		Question *LedgerQuestion `json:"question"`
+	}
+	if err := clirun.RunJSON(ctx, c.call("relay-run", "answer", run, question, "--get", "--json", "--root", root), &out); err != nil {
+		return nil, err
+	}
+	if out.Question == nil || out.Question.ID == "" {
+		return nil, errors.New("slicer relay-run answer --get: no question in the output")
+	}
+	return out.Question, nil
+}
+
 // AddSpec contains the optional fields of an owner-filed item.
 type AddSpec struct {
 	Title, DiscoveredFrom, Key, Size string
+	Parent                           string // the existing item this one is a sliver of (`--parent`, S359)
 	Importance, Urgency, Effort      int
 }
 
 // AddItem files an item, leaving unspecified fields to slicer.
 func (c Client) AddItem(ctx context.Context, w runrec.Writer, root string, spec AddSpec) (*Added, error) {
 	args := []string{"add", strings.TrimLeft(spec.Title, "- ")}
-	for _, field := range []struct{ name, value string }{{"discovered-from", spec.DiscoveredFrom}, {"key", spec.Key}, {"size", spec.Size}} {
+	for _, field := range []struct{ name, value string }{{"discovered-from", spec.DiscoveredFrom}, {"parent", spec.Parent}, {"key", spec.Key}, {"size", spec.Size}} {
 		if field.value != "" {
 			args = append(args, "--"+field.name, field.value)
 		}
@@ -402,8 +730,8 @@ func (c Client) AddItem(ctx context.Context, w runrec.Writer, root string, spec 
 
 // Park runs `slicer park ID --render --json`.
 func (c Client) Park(ctx context.Context, w runrec.Writer, root, id string) error {
-	if strings.TrimSpace(id) == "" {
-		return errors.New("item must not be empty")
+	if err := checkID("item", id); err != nil {
+		return err
 	}
 	_, err := c.write(ctx, w, root, "park", id, "--render", "--json")
 	return err
@@ -411,8 +739,8 @@ func (c Client) Park(ctx context.Context, w runrec.Writer, root, id string) erro
 
 // Unpark runs `slicer unpark ID --render --json`.
 func (c Client) Unpark(ctx context.Context, w runrec.Writer, root, id string) error {
-	if strings.TrimSpace(id) == "" {
-		return errors.New("item must not be empty")
+	if err := checkID("item", id); err != nil {
+		return err
 	}
 	_, err := c.write(ctx, w, root, "unpark", id, "--render", "--json")
 	return err
@@ -422,6 +750,12 @@ func (c Client) Unpark(ctx context.Context, w runrec.Writer, root, id string) er
 func (c Client) Move(ctx context.Context, w runrec.Writer, root, id, other, position string) error {
 	if strings.TrimSpace(id) == "" || strings.TrimSpace(other) == "" {
 		return errors.New("item and other must not be empty")
+	}
+	if err := checkID("item", id); err != nil {
+		return err
+	}
+	if err := checkID("other", other); err != nil {
+		return err
 	}
 	if position != "before" && position != "after" {
 		return errors.New("position must be before or after")

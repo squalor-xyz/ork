@@ -69,9 +69,16 @@ func setMerged(d *Daemon, id string, merged *bool) {
 	defer d.runs.mu.Unlock()
 	d.runs.merged[id] = merged
 }
+
+// commitAt is the time committedRun records on the run's commit.
+var commitAt = time.Date(2026, 11, 17, 15, 0, 0, 0, time.UTC)
+
 func committedRun(t *testing.T, store *runrec.Store, p registry.Project, id, state string) {
 	t.Helper()
-	_, e := store.Create(runrec.Record{ID: id, Project: p.Name, Item: "S63", State: state, Branch: "s63", Worktree: p.Path + "/.worktrees/s63"})
+	_, e := store.Create(runrec.Record{
+		ID: id, Project: p.Name, Item: "S63", State: state, Branch: "s63", Worktree: p.Path + "/.worktrees/s63",
+		Commit: &runrec.Commit{SHA: "c1", At: commitAt},
+	})
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -137,6 +144,201 @@ func TestMergedBranchIsOfferedNotRemoved(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
+// specCheckDirOfCommittedRun gives a committed run's item (S63) a stored spec
+// check and a remembered entry, as a spec check of that item left them.
+func specCheckDirOfCommittedRun(t *testing.T, d *Daemon, p registry.Project) string {
+	t.Helper()
+	dir := d.specDir(p.Name, "S63")
+	if err := writeSpecJSON(filepath.Join(dir, "answers.json"), storedSpecAnswers{Fingerprint: "f", Decisions: "d"}); err != nil {
+		t.Fatal(err)
+	}
+	// Every file the helper writes is dated before the run's commit, so an
+	// existing removal test still sees an old spec check (S402).
+	dateSpecFiles(t, dir, commitAt.Add(-time.Hour))
+	rememberSpecEntry(d, p)
+	return dir
+}
+
+// dateSpecFiles sets the modification time of every file under dir.
+func dateSpecFiles(t *testing.T, dir string, at time.Time) {
+	t.Helper()
+	err := filepath.WalkDir(dir, func(path string, ent os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if ent.IsDir() {
+			return nil
+		}
+		return os.Chtimes(path, at, at)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func rememberSpecEntry(d *Daemon, p registry.Project) {
+	d.runs.mu.Lock()
+	d.runs.specs[specKey(p.Name, "S63")] = specEntry{fingerprint: "f", ready: true, decisions: "d"}
+	d.runs.mu.Unlock()
+}
+func specCheckState(d *Daemon, p registry.Project, dir string) (dirKept, entryKept bool) {
+	_, err := os.Stat(dir)
+	d.runs.mu.Lock()
+	defer d.runs.mu.Unlock()
+	_, entryKept = d.runs.specs[specKey(p.Name, "S63")]
+	return err == nil, entryKept
+}
+
+// A run stopped after commit never lands through ork: the owner merges its
+// branch. The merge check finds that out and drops the item's spec-check
+// directory then (S229, *proposed*).
+func TestMergedCommitStoppedRunDropsItsSpecCheckDir(t *testing.T) {
+	d, s, p, _ := landingDaemon(t, 0, "")
+	committedRun(t, s, p, "run", "committed")
+	dir := specCheckDirOfCommittedRun(t, d, p)
+	refreshHead(t, d, p)
+	if dirKept, entryKept := specCheckState(d, p, dir); dirKept || entryKept {
+		t.Errorf("after the merge was found: directory kept %v, entry kept %v; want both gone", dirKept, entryKept)
+	}
+	// Only the pass that finds the merge removes: a later HEAD check that
+	// finds it merged again leaves a directory made since.
+	dir = specCheckDirOfCommittedRun(t, d, p)
+	refreshHead(t, d, p) // the same HEAD: no check
+	refreshHead(t, d, p) // a new HEAD: the branch is found merged again
+	if dirKept, _ := specCheckState(d, p, dir); !dirKept {
+		t.Error("a merge that was already known removed a directory made later")
+	}
+}
+
+// Not merged, and merge state unknown (a git error), remove nothing.
+func TestUnmergedOrUnknownCommitStoppedRunKeepsItsSpecCheckDir(t *testing.T) {
+	for _, exit := range []int{1, 2} {
+		t.Run(fmt.Sprint(exit), func(t *testing.T) {
+			d, s, p, _ := landingDaemon(t, exit, "")
+			committedRun(t, s, p, "run", "committed")
+			dir := specCheckDirOfCommittedRun(t, d, p)
+			refreshHead(t, d, p)
+			if dirKept, entryKept := specCheckState(d, p, dir); !dirKept || !entryKept {
+				t.Errorf("exit %d: directory kept %v, entry kept %v; want both kept", exit, dirKept, entryKept)
+			}
+		})
+	}
+}
+
+// A spec check dated after the merged run's commit stays, including on a new
+// daemon whose merge memory is empty (S402).
+func TestMergedSpecCleanupKeepsALaterSpecCheckAfterARestart(t *testing.T) {
+	d, s, p, _ := landingDaemon(t, 0, "")
+	committedRun(t, s, p, "run", "committed")
+	dir := specCheckDirOfCommittedRun(t, d, p)
+	dateSpecFiles(t, dir, commitAt.Add(time.Hour))
+	refreshHead(t, d, p)
+	if dirKept, entryKept := specCheckState(d, p, dir); !dirKept || !entryKept {
+		t.Fatalf("first daemon: directory kept %v, entry kept %v; want both kept", dirKept, entryKept)
+	}
+	d2 := New(d.cfg)
+	t.Cleanup(d2.cache.Close)
+	t.Cleanup(d2.closeRuns)
+	rememberSpecEntry(d2, p)
+	refreshHead(t, d2, p)
+	if dirKept, entryKept := specCheckState(d2, p, dir); !dirKept || !entryKept {
+		t.Fatalf("restart: directory kept %v, entry kept %v; want both kept", dirKept, entryKept)
+	}
+}
+
+// A newer spec check written after a git error stays when a later pass finds
+// the merge again (S402). The first pass still removes an older check.
+func TestMergedSpecCleanupKeepsALaterSpecCheckAfterAGitError(t *testing.T) {
+	d, s, p, _ := landingDaemon(t, 0, "")
+	committedRun(t, s, p, "run", "committed")
+	dir := specCheckDirOfCommittedRun(t, d, p)
+	mergeErrorGit(t, d, p, clitest.Reply{Exit: 0}, clitest.Reply{Exit: 2}, clitest.Reply{Exit: 0})
+	refreshHead(t, d, p)
+	if dirKept, entryKept := specCheckState(d, p, dir); dirKept || entryKept {
+		t.Fatalf("first pass: directory kept %v, entry kept %v; want both gone", dirKept, entryKept)
+	}
+	dir = specCheckDirOfCommittedRun(t, d, p)
+	dateSpecFiles(t, dir, commitAt.Add(time.Hour))
+	refreshHead(t, d, p)
+	if dirKept, entryKept := specCheckState(d, p, dir); !dirKept || !entryKept {
+		t.Fatalf("git error: directory kept %v, entry kept %v; want both kept", dirKept, entryKept)
+	}
+	refreshHead(t, d, p)
+	if dirKept, entryKept := specCheckState(d, p, dir); !dirKept || !entryKept {
+		t.Fatalf("third pass: directory kept %v, entry kept %v; want both kept", dirKept, entryKept)
+	}
+}
+
+// A branch first seen unmerged, then merged, removes its older spec check once.
+func TestMergedSpecCleanupOnAFalseToTrueTransition(t *testing.T) {
+	d, s, p, _ := landingDaemon(t, 1, "")
+	committedRun(t, s, p, "run", "committed")
+	dir := specCheckDirOfCommittedRun(t, d, p)
+	mergeErrorGit(t, d, p, clitest.Reply{Exit: 1}, clitest.Reply{Exit: 0})
+	refreshHead(t, d, p)
+	if dirKept, entryKept := specCheckState(d, p, dir); !dirKept || !entryKept {
+		t.Fatalf("not merged: directory kept %v, entry kept %v; want both kept", dirKept, entryKept)
+	}
+	refreshHead(t, d, p)
+	if dirKept, entryKept := specCheckState(d, p, dir); dirKept || entryKept {
+		t.Fatalf("merged: directory kept %v, entry kept %v; want both gone", dirKept, entryKept)
+	}
+}
+
+// A run cleaned while git ran is not newly merged, so its spec check stays.
+// The directory is older than the commit, so only that skip keeps it (S402).
+// There is no earlier HEAD refresh: that pass would itself be the finding pass
+// and would remove this directory before the in-flight one.
+func TestMergedSpecCleanupSkipsARunCleanedWhileGitRan(t *testing.T) {
+	d, s, p, _ := landingDaemon(t, 0, "")
+	committedRun(t, s, p, "run", "committed")
+	dir := specCheckDirOfCommittedRun(t, d, p)
+	blockDir, release := blockedGit(t, d)
+	pass := make(chan struct{})
+	go func() { d.checkMerged(context.Background(), p, "changed"); close(pass) }()
+	waitFor(t, "the merge check started", func() bool {
+		_, err := os.Stat(filepath.Join(blockDir, "started"))
+		return err == nil
+	})
+	if err := d.markCleaned("run"); err != nil {
+		t.Fatal(err)
+	}
+	release()
+	<-pass
+	if dirKept, entryKept := specCheckState(d, p, dir); !dirKept || !entryKept {
+		t.Fatalf("cleaned while git ran: directory kept %v, entry kept %v; want both kept", dirKept, entryKept)
+	}
+}
+
+// A committed run with no commit time is not a signal to remove the spec check.
+func TestMergedSpecCleanupNeedsACommitTime(t *testing.T) {
+	d, s, p, _ := landingDaemon(t, 0, "")
+	if _, err := s.Create(runrec.Record{
+		ID: "run", Project: p.Name, Item: "S63", State: runrec.StateCommitted,
+		Branch: "s63", Worktree: p.Path + "/.worktrees/s63",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	dir := specCheckDirOfCommittedRun(t, d, p)
+	refreshHead(t, d, p)
+	if dirKept, entryKept := specCheckState(d, p, dir); !dirKept || !entryKept {
+		t.Fatalf("no commit time: directory kept %v, entry kept %v; want both kept", dirKept, entryKept)
+	}
+}
+
+// The merge check takes specStateMu, never the role's specMu, so a spec check
+// that is running does not hold up the cache's refresh.
+func TestMergeCheckSpecCleanupDoesNotWaitForSpecMu(t *testing.T) {
+	d, s, p, _ := landingDaemon(t, 0, "")
+	committedRun(t, s, p, "run", "committed")
+	dir := specCheckDirOfCommittedRun(t, d, p)
+	assertSpecMuDoesNotBlock(t, d, func() error { return d.cache.Refresh(context.Background(), p, source.Head) })
+	if dirKept, _ := specCheckState(d, p, dir); dirKept {
+		t.Error("the directory was not removed")
+	}
+}
+
 func cleanupRequest(d *Daemon) error {
 	_, e := d.handle(context.Background(), "run.cleanup", json.RawMessage(`{"run":"run"}`))
 	return e
@@ -719,7 +921,7 @@ func staleGit(t *testing.T, d *Daemon, p registry.Project, branchExit, shaExit i
 	t.Helper()
 	// The fake routes are process-wide: the HEAD read of the cache needs its own.
 	f := clitest.Install(t,
-		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "rev-parse", "HEAD"}, Stdout: "h1"},
+		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "rev-parse", "HEAD"}, Seq: []clitest.Reply{{Stdout: "h1"}, {Stdout: "h2"}, {Stdout: "h3"}}},
 		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "merge-base", "--is-ancestor", "s63", "HEAD"}, Exit: 128},
 		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "rev-parse", "--verify", "--quiet", "refs/heads/s63"}, Exit: branchExit},
 		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "merge-base", "--is-ancestor", "abc123", "HEAD"}, Exit: shaExit},
@@ -763,8 +965,9 @@ func TestStaleRunWithGoneBranchAndMergedCommitIsCleaned(t *testing.T) {
 	}
 }
 
-// Anything short of "the branch and worktree are gone and the commit is in
-// HEAD" leaves the run as it was: one variable at a time.
+// A run is left as it was unless its branch and worktree are gone and git can
+// say whether the commit is in HEAD: one variable at a time. A gone branch
+// whose commit is not in HEAD is the other outcome (S263, adj 205).
 func TestStaleRunIsNotCleanedUnlessAllHold(t *testing.T) {
 	for _, tc := range []struct {
 		name                string
@@ -774,12 +977,8 @@ func TestStaleRunIsNotCleanedUnlessAllHold(t *testing.T) {
 	}{
 		{"the branch still exists", "abc123", 0, 0, false},
 		{"the worktree is still there", "abc123", 1, 0, true},
-		{"the commit is not in HEAD", "abc123", 1, 1, false},
 		{"git fails reading the commit", "abc123", 1, 2, false},
 		{"git fails reading the branch", "abc123", 2, 0, false},
-		{"no commit is recorded", "none", 1, 0, false},
-		{"the commit has no sha", "", 1, 0, false},
-		{"the commit looks like an option", "--x", 1, 0, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			d, s, p, _ := landingDaemon(t, 128, "")
@@ -799,6 +998,177 @@ func TestStaleRunIsNotCleanedUnlessAllHold(t *testing.T) {
 				t.Errorf("row %+v, want not cleaned and merge state unknown", row)
 			}
 		})
+	}
+}
+
+// A run whose branch and worktree are gone and whose work is not in HEAD has
+// nothing left to merge or clean: it is marked cleaned with a reason, whatever
+// commit is recorded. The state stays committed and no merge state is shown
+// (S263, adj 204 and 205).
+func TestGoneUnmergedBranchIsMarkedCleanedWithAReason(t *testing.T) {
+	d, s, p, _ := landingDaemon(t, 128, "")
+	staleRun(t, s, p, "abc123")
+	removeWorktree(t, p)
+	staleGit(t, d, p, 1, 1)
+	refreshHead(t, d, p)
+	rec := runRecord(t, s, "run")
+	if rec.CleanedAt.IsZero() || !rec.Cleaned() || rec.State != runrec.StateCommitted {
+		t.Errorf("the gone unmerged run is not marked cleaned: %+v", rec)
+	}
+	if !strings.Contains(rec.CleanedReason, "s63") || !strings.Contains(rec.CleanedReason, "not merged") {
+		t.Errorf("cleaned reason %q does not name the branch and say not merged", rec.CleanedReason)
+	}
+	if rec.Reason != "" {
+		t.Errorf("the reason of a landed run was used: %q", rec.Reason)
+	}
+	if row := d.engineRuns(p.Name)[0]; !row.Cleaned || row.Merged != nil {
+		t.Errorf("row %+v, want cleaned and merge state unknown", row)
+	}
+}
+
+// The recorded commit does not matter once the branch and worktree are gone
+// (adj 205): a missing, empty or option-like commit is not asked about in git.
+func TestGoneUnmergedRunIsCleanedWhateverTheCommit(t *testing.T) {
+	for _, tc := range []struct{ name, sha string }{
+		{"the commit is not in HEAD", "abc123"},
+		{"no commit is recorded", "none"},
+		{"the commit has no sha", ""},
+		{"the commit looks like an option", "--x"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			d, s, p, _ := landingDaemon(t, 128, "")
+			staleRun(t, s, p, tc.sha)
+			removeWorktree(t, p)
+			f := staleGit(t, d, p, 1, 1)
+			refreshHead(t, d, p)
+			if rec := runRecord(t, s, "run"); rec.CleanedAt.IsZero() || !strings.Contains(rec.CleanedReason, "not merged") {
+				t.Errorf("not marked cleaned with a reason: %+v", rec)
+			}
+			for _, c := range f.CallsTo("git") {
+				if len(c.Args) > 4 && c.Args[2] == "merge-base" && (c.Args[4] == "" || strings.HasPrefix(c.Args[4], "-")) {
+					t.Errorf("git was asked about an unusable commit: %v", c)
+				}
+			}
+		})
+	}
+}
+
+// With the worktree still there the work may be unmerged and still wanted: the
+// run is left as it was, and the error is logged once (S263, adj 205).
+func TestGoneUnmergedRunWithTheWorktreeStillThereIsNotCleaned(t *testing.T) {
+	d, s, p, _ := landingDaemon(t, 128, "")
+	staleRun(t, s, p, "abc123")
+	staleGit(t, d, p, 1, 1)
+	out := captureRunErrors(t, func() { refreshHead(t, d, p); refreshHead(t, d, p) })
+	if rec := runRecord(t, s, "run"); rec.Cleaned() || rec.CleanedReason != "" {
+		t.Errorf("marked cleaned: %+v", rec)
+	}
+	if n := strings.Count(out, "merge detection run:"); n != 1 {
+		t.Errorf("logged %d times, want once: %q", n, out)
+	}
+}
+
+// The mark is a record write: git only reads (S153).
+func TestGoneUnmergedMarkWritesNothingToGit(t *testing.T) {
+	d, s, p, _ := landingDaemon(t, 128, "")
+	staleRun(t, s, p, "abc123")
+	removeWorktree(t, p)
+	f := staleGit(t, d, p, 1, 1)
+	refreshHead(t, d, p)
+	if rec := runRecord(t, s, "run"); rec.CleanedAt.IsZero() {
+		t.Fatalf("not marked cleaned: %+v", rec)
+	}
+	for _, c := range f.CallsTo("git") {
+		if c.Args[2] != "merge-base" && c.Args[2] != "rev-parse" {
+			t.Errorf("git wrote: %v", c)
+		}
+	}
+}
+
+// mergeErrorGit fakes git for a run whose branch exists and whose merge check
+// answers with replies, one per pass; each pass sees a new HEAD.
+func mergeErrorGit(t *testing.T, d *Daemon, p registry.Project, replies ...clitest.Reply) {
+	t.Helper()
+	f := clitest.Install(t,
+		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "rev-parse", "HEAD"}, Seq: []clitest.Reply{{Stdout: "h1"}, {Stdout: "h2"}, {Stdout: "h3"}, {Stdout: "h4"}}},
+		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "merge-base", "--is-ancestor", "s63", "HEAD"}, Seq: replies},
+		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "rev-parse", "--verify", "--quiet", "refs/heads/s63"}})
+	setGitBin(d, f.Bin("git"))
+}
+
+func mergeErrorLines(out string) int { return strings.Count(out, "merge detection run:") }
+
+// The same error for the same run is not printed on every HEAD change.
+func TestMergeDetectionErrorIsLoggedOncePerRun(t *testing.T) {
+	d, s, p, _ := landingDaemon(t, 128, "")
+	committedRun(t, s, p, "run", "committed")
+	mergeErrorGit(t, d, p, clitest.Reply{Exit: 128, Stderr: "fatal: bad object"})
+	out := captureRunErrors(t, func() { refreshHead(t, d, p); refreshHead(t, d, p); refreshHead(t, d, p) })
+	if n := mergeErrorLines(out); n != 1 {
+		t.Errorf("logged %d lines, want 1: %q", n, out)
+	}
+	if !strings.Contains(out, "exit 128: fatal: bad object") {
+		t.Errorf("the error text changed: %q", out)
+	}
+}
+
+func TestMergeDetectionLogsAgainWhenTheErrorChanges(t *testing.T) {
+	d, s, p, _ := landingDaemon(t, 128, "")
+	committedRun(t, s, p, "run", "committed")
+	mergeErrorGit(t, d, p, clitest.Reply{Exit: 128, Stderr: "fatal: first"}, clitest.Reply{Exit: 128, Stderr: "fatal: second"})
+	out := captureRunErrors(t, func() { refreshHead(t, d, p); refreshHead(t, d, p) })
+	if n := mergeErrorLines(out); n != 2 {
+		t.Errorf("logged %d lines, want 2: %q", n, out)
+	}
+}
+
+// A pass that works forgets the error, so the same failure later is news again.
+func TestMergeDetectionLogsAgainAfterTheRunRecovers(t *testing.T) {
+	d, s, p, _ := landingDaemon(t, 128, "")
+	committedRun(t, s, p, "run", "committed")
+	mergeErrorGit(t, d, p, clitest.Reply{Exit: 128, Stderr: "fatal: bad"}, clitest.Reply{Exit: 1}, clitest.Reply{Exit: 128, Stderr: "fatal: bad"})
+	out := captureRunErrors(t, func() { refreshHead(t, d, p); refreshHead(t, d, p); refreshHead(t, d, p) })
+	if n := mergeErrorLines(out); n != 2 {
+		t.Errorf("logged %d lines, want 2: %q", n, out)
+	}
+}
+
+// Two runs with the same error each log once: the memory is per run.
+func TestMergeDetectionOnceIsPerRun(t *testing.T) {
+	d, s, p, _ := landingDaemon(t, 128, "")
+	committedRun(t, s, p, "run", "committed")
+	committedRun(t, s, p, "run2", "committed")
+	mergeErrorGit(t, d, p, clitest.Reply{Exit: 128, Stderr: "fatal: bad"})
+	out := captureRunErrors(t, func() { refreshHead(t, d, p); refreshHead(t, d, p) })
+	if n := strings.Count(out, "merge detection run:") + strings.Count(out, "merge detection run2:"); n != 2 {
+		t.Errorf("logged %d lines, want 2: %q", n, out)
+	}
+}
+
+// A pruned run drops its memory of the logged error.
+func TestPruneDropsTheLoggedMergeError(t *testing.T) {
+	d, s, p, _ := landingDaemon(t, 1, "")
+	for i := 0; i < 101; i++ {
+		committedRun(t, s, p, fmt.Sprintf("run%03d", i), "committed")
+	}
+	r, err := s.Open("run000")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := r.Update(func(rec *runrec.Record) { rec.CleanedAt = time.Date(2026, 10, 26, 12, 0, 0, 0, time.UTC) }); err != nil {
+		t.Fatal(err)
+	}
+	d.runs.mu.Lock()
+	d.runs.mergeLogged["run000"] = "old error"
+	d.runs.mu.Unlock()
+	refreshHead(t, d, p)
+	if _, err := s.Open("run000"); err == nil {
+		t.Fatal("the cleaned run was not pruned")
+	}
+	d.runs.mu.Lock()
+	defer d.runs.mu.Unlock()
+	if _, ok := d.runs.mergeLogged["run000"]; ok {
+		t.Error("the pruned run still has a logged error")
 	}
 }
 

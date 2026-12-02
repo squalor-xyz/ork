@@ -3,9 +3,6 @@
 package tui
 
 import (
-	"context"
-	"encoding/json"
-	"errors"
 	"fmt"
 	"reflect"
 	"strings"
@@ -16,6 +13,7 @@ import (
 	"charm.land/lipgloss/v2"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
+	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 	"github.com/squalor-xyz/ork/internal/source"
@@ -383,13 +381,20 @@ func TestSummaryAtEightyByTwentyFour(t *testing.T) {
 	}
 }
 
-func TestSummarySelectedRowShowsEverythingOnTheDetailLine(t *testing.T) {
+// The detail line under the rows holds only what the selected row lacks (S333,
+// adj 283): its state and age here, none of the row's own cells.
+func TestSummarySelectedRowShowsOnlyWhatTheRowLacksOnTheDetailLine(t *testing.T) {
 	h := runningHarness(t)
 	h.wide()
 	got := detailText(h.m, 150)
-	for _, want := range []string{"run-a", "S30", "review", "[##~~..]", "implementer>[reviewer]>gate", "heard 3m", sparkline(testActivity, false)} {
+	for _, want := range []string{"review", "10m"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("the detail line lacks %q: %q", want, got)
+		}
+	}
+	for _, repeated := range []string{"run-a", "S30", "[##~~..]", "implementer>", "heard", "activity", sparkline(testActivity, false)} {
+		if strings.Contains(got, repeated) {
+			t.Errorf("the detail line repeats %q from the row: %q", repeated, got)
 		}
 	}
 }
@@ -542,8 +547,8 @@ func TestOverviewTabIsLabelledRunningWhileTheRunningEntryIsSelected(t *testing.T
 	for _, size := range [][2]int{{160, 30}, {80, 24}} {
 		bar := strings.Split(h.at(size[0], size[1]), "\n")[0]
 		_, main, _ := strings.Cut(bar, "│")
-		if !strings.Contains(main, "Overview (Running)") || !strings.Contains(main, "Decisions") {
-			t.Fatalf("%dx%d: the view bar must read Overview (Running) and keep every tab: %q", size[0], size[1], main)
+		if !strings.Contains(main, "Overview (Running)") || !strings.Contains(main, "Questions") || strings.Contains(main, "Decisions") {
+			t.Fatalf("%dx%d: the view bar must read Overview (Running) and Questions only: %q", size[0], size[1], main)
 		}
 	}
 	h.send(press("]"))
@@ -554,15 +559,15 @@ func TestOverviewTabIsLabelledRunningWhileTheRunningEntryIsSelected(t *testing.T
 
 func TestSummaryDetailWrapsBetweenCellsOnly(t *testing.T) {
 	h := runningHarness(t)
-	for _, w := range []int{40, 50, 58, 72, 100} {
+	for _, w := range []int{12, 20, 40, 100} {
 		h.at(80, 24)
 		lines := h.m.overview(w).detail
 		if len(lines) == 0 {
 			t.Fatal("no detail line")
 		}
 		joined := strings.Join(lines, "\n")
-		for _, whole := range []string{"heard 3m", "activity " + sparkline(testActivity, false), "implementer>[reviewer]>gate", "[##~~..]"} {
-			if w >= 40 && !strings.Contains(joined, whole) {
+		for _, whole := range []string{"review", "10m"} {
+			if !strings.Contains(joined, whole) {
 				t.Errorf("width %d: %q is split across lines:\n%s", w, whole, joined)
 			}
 		}
@@ -1385,6 +1390,68 @@ func TestLongTitleOnLineTwoIsClippedToLeaveTheOutputRoom(t *testing.T) {
 	}
 }
 
+// A daemon wait on line 2 keeps its whole text when the line has room above the
+// 12-column floor. The title is what is cut. Any other output still keeps 20
+// columns (S792, adj 804).
+func TestDaemonWaitKeepsTheWholeTextBesideALongTitle(t *testing.T) {
+	long := "Make the very long slice title clip nicely"
+	const plainTail = "rechecking all four golden views carefully"
+	holdTail := "hold tail stays hidden from the row"
+	landTail := "land tail stays hidden from the row"
+	p := proj("ork", false)
+	h := newHarness(t, p)
+	items := []slicercli.Item{
+		{ID: "S79201", Title: long, ShortTitle: long},
+		{ID: "S79202", Title: long, ShortTitle: long},
+		{ID: "S79203", Title: long, ShortTitle: long},
+	}
+	created := t0.Add(-11 * time.Minute)
+	s := engineSnap(p,
+		source.EngineRun{ID: "hold", Item: "S79201", State: "implement", Wait: engine.HoldReason, Tail: holdTail, CreatedAt: created},
+		source.EngineRun{ID: "land", Item: "S79202", State: "land", Wait: engine.LandBuildReason, Tail: landTail, CreatedAt: created},
+		source.EngineRun{ID: "busy", Item: "S79203", State: "review", Tail: plainTail, CreatedAt: created},
+	)
+	s.Items.Value = items
+	h.src.set(s)
+	h.start()
+	body := h.body(80, 24)
+	plain := plainLines(body)
+	sel := bodyLine(t, plain, "S79201")
+	// The selected row's line 2 is padded to the pane: its width less the
+	// indent is the room line 2 has.
+	prefix := len(plain[sel+1]) - len(strings.TrimLeft(plain[sel+1], " "))
+	avail := lipgloss.Width(body[sel+1]) - prefix
+	for _, tc := range []struct {
+		id, output, tail string
+		reserved         int
+	}{
+		{"S79201", engine.HoldReason, holdTail, lipgloss.Width(engine.HoldReason)},
+		{"S79202", engine.LandBuildReason, landTail, lipgloss.Width(engine.LandBuildReason)},
+		{"S79203", plainTail, "", 20},
+	} {
+		i := bodyLine(t, plain, tc.id)
+		line2 := strings.TrimSpace(plain[i+1])
+		title, rest, ok := strings.Cut(line2, "...  ")
+		want := max(avail-2-tc.reserved, 12)
+		if !ok || lipgloss.Width(title+"...") != want || !strings.HasPrefix(long, title) {
+			t.Errorf("%s: the title must be cut to %d columns, then two spaces: %q", tc.id, want, line2)
+		}
+		rest = strings.TrimSpace(rest)
+		if tc.tail == "" {
+			if lipgloss.Width(rest) != 20 || !strings.HasPrefix(plainTail, strings.TrimSuffix(rest, "...")) {
+				t.Errorf("%s: the output must keep 20 columns: %q", tc.id, line2)
+			}
+			continue
+		}
+		if rest != tc.output {
+			t.Errorf("%s: line 2 must show the whole wait %q: %q", tc.id, tc.output, line2)
+		}
+		if strings.Contains(plain[i]+"\n"+plain[i+1], tc.tail) {
+			t.Errorf("%s: the waiting row shows its tail: %q", tc.id, plain[i+1])
+		}
+	}
+}
+
 // A title that fits beside its output is left whole, whatever its length; one
 // that does not is cut for a short output too, and never under 12 columns.
 func TestTitleIsWholeWhenItFitsBesideTheOutput(t *testing.T) {
@@ -1571,8 +1638,8 @@ func TestLiveRunCountIgnoresStaleRelayRuns(t *testing.T) {
 	if row := sidebarRow(h.m, "> Running"); !strings.Contains(compactSpaces(sgr.ReplaceAllString(row, "")), "> Running 1") {
 		t.Errorf("the sidebar badge must count one live run: %q", row)
 	}
-	if mainRow(v, "beta", "S41") == "" {
-		t.Errorf("the stale relay stays listed:\n%s", v)
+	if mainRow(v, "stale:", "1") == "" || mainRow(v, "beta", "S41") != "" {
+		t.Errorf("the stale relay must be behind the stale line, not listed (S333):\n%s", v)
 	}
 	if got := h.m.liveRunCount(); got != 1 {
 		t.Errorf("liveRunCount = %d, want 1", got)
@@ -1593,9 +1660,9 @@ func TestRunningDetailOrdersRoundBeforeHeard(t *testing.T) {
 	if r, hd := strings.Index(row, "fix 1"), strings.Index(row, "heard"); r < 0 || hd < 0 || r > hd {
 		t.Errorf("the row must show the round before last heard: %q", row)
 	}
-	got := detailText(h.m, 150)
-	if r, hd := strings.Index(got, "fix 1"), strings.Index(got, "heard"); r < 0 || hd < 0 || r > hd {
-		t.Errorf("the detail line must show the round before last heard: %q", got)
+	// The detail strip holds no cell of the row (S333), so the order is the row's only.
+	if got := detailText(h.m, 150); strings.Contains(got, "heard") || strings.Contains(got, "fix 1") {
+		t.Errorf("the detail line repeats the row: %q", got)
 	}
 }
 
@@ -1668,40 +1735,16 @@ func TestRunningSelectedEmptyGolden(t *testing.T) {
 	}
 }
 
-// byProjectLive answers each project's wave.suggest with its own plan or error.
-type byProjectLive struct {
-	wavesLive
-	plans map[string]*slicercli.ParallelPlan
-	errs  map[string]error
-}
-
-func (l *byProjectLive) WaveSuggest(_ context.Context, p string) (*slicercli.ParallelPlan, error) {
-	l.suggests = append(l.suggests, p)
-	return l.plans[p], l.errs[p]
-}
-
-func parsePlan(t *testing.T, doc string) *slicercli.ParallelPlan {
-	t.Helper()
-	var plan slicercli.ParallelPlan
-	if err := json.Unmarshal([]byte(doc), &plan); err != nil {
-		t.Fatal(err)
-	}
-	return &plan
-}
-
 // combinedHarness has two adj projects with a decision and an item each, on the
-// Running entry, with a wave plan per project.
-func combinedHarness(t *testing.T, live func(plans map[string]*slicercli.ParallelPlan) *byProjectLive) (*harness, *byProjectLive) {
+// Running entry. Its fake daemon records every wave.suggest call in l.suggests.
+func combinedHarness(t *testing.T) (*harness, *wavesLive) {
 	t.Helper()
 	alpha, beta := proj("alpha", true), proj("beta", true)
 	h := newHarness(t, alpha, beta)
 	h.src.set(snap(alpha, []adjcli.Record{openRec(7, "ui.alpha-key", "Alpha question")}, []slicercli.Item{item("S30", "Alpha item")}))
 	h.src.set(snap(beta, []adjcli.Record{openRec(8, "ui.beta-key", "Beta question")}, []slicercli.Item{item("S41", "Beta item")}))
 	h.start()
-	l := live(map[string]*slicercli.ParallelPlan{
-		"alpha": parsePlan(t, `{"waves":[{"wave":1,"items":[{"id":"A","title":"Alpha first"}]},{"wave":2,"items":[{"id":"B","title":"Alpha second"}]}],"unplaced":[{"id":"E","title":"Alpha loose"}]}`),
-		"beta":  parsePlan(t, `{"waves":[{"wave":1,"items":[{"id":"C","title":"Beta first"}]}],"unplaced":[{"id":"D","title":"Beta loose","reason":"no_files"}]}`),
-	})
+	l := &wavesLive{suggest: &slicercli.ParallelPlan{}}
 	h.m.cfg.Live = l
 	h.m.Update(tea.WindowSizeMsg{Width: 120, Height: 40})
 	h.send(press("["))
@@ -1709,10 +1752,6 @@ func combinedHarness(t *testing.T, live func(plans map[string]*slicercli.Paralle
 		t.Fatalf("active %d, want the Running entry", h.m.active)
 	}
 	return h, l
-}
-
-func plainLive(plans map[string]*slicercli.ParallelPlan) *byProjectLive {
-	return &byProjectLive{plans: plans}
 }
 
 func (h *harness) tabTo(view int) {
@@ -1725,130 +1764,138 @@ func (h *harness) tabTo(view int) {
 	}
 }
 
-// Questions, Waves, Roadmap and Decisions show every project together while the
-// Running entry is selected (S140, owner 2026-10-27). Questions, Decisions and
-// Roadmap lead each row with its project; Waves has one block per project.
-func TestRunningEntryTabsShowAllProjects(t *testing.T) {
-	h, l := combinedHarness(t, plainLive)
-	for _, tc := range []struct {
-		view  int
-		name  string
-		lines [][]string // words each expected line holds
-	}{
-		{questionsView, "Questions", [][]string{{"alpha", "#7", "Alpha question"}, {"beta", "#8", "Beta question"}}},
-		{roadmapView, "Roadmap", [][]string{{"alpha", "S30", "Alpha item"}, {"beta", "S41", "Beta item"}}},
-		{decisionsView, "Decisions", [][]string{{"alpha", "#7", "Alpha question"}, {"beta", "#8", "Beta question"}}},
-	} {
-		h.tabTo(tc.view)
-		v := plainView(h.m)
-		for _, words := range tc.lines {
-			if mainRow(v, words...) == "" {
-				t.Errorf("%s: no row holds %q while Running is selected:\n%s", tc.name, words, v)
-			}
+// Questions on the Running entry lists every project's questions, as Needs you
+// does (S262 keeps it; S140's other combined tabs are gone).
+func TestRunningQuestionsTabShowsAllProjects(t *testing.T) {
+	h, _ := combinedHarness(t)
+	h.tabTo(questionsView)
+	v := plainView(h.m)
+	for _, words := range [][]string{{"alpha", "#7", "Alpha question"}, {"beta", "#8", "Beta question"}} {
+		if mainRow(v, words...) == "" {
+			t.Errorf("no Questions row holds %q while Running is selected:\n%s", words, v)
 		}
-	}
-	if !reflect.DeepEqual(l.suggests, []string{"alpha", "beta"}) {
-		t.Errorf("Waves must ask each project once: %v", l.suggests)
-	}
-	// Nothing on the combined Waves or Roadmap opens or launches a project.
-	h.tabTo(wavesView)
-	h.deliver(press(" "))
-	if w := h.m.waves; w == nil || len(w.picked) != 0 || w.inputs != nil {
-		t.Fatalf("space must not tick a row of the combined Waves: %+v", w)
-	}
-	h.deliver(press("enter"))
-	if w := h.m.waves; w == nil || w.pane != nil {
-		t.Fatalf("enter must not open an item of the combined Waves: %+v", w)
-	}
-	h.tabTo(roadmapView)
-	h.deliver(press("enter"))
-	if h.m.itemPane != nil {
-		t.Errorf("Enter on the combined Roadmap must not open an item")
 	}
 }
 
-// The combined Waves tab is one block per project: the project's name, then its
-// own waves and unplaced items, in project order. Nothing is ticked there.
-func TestRunningWavesGroupByProject(t *testing.T) {
-	h, _ := combinedHarness(t, plainLive)
-	h.tabTo(wavesView)
-	lines := mainLines(plainView(h.m))
-	at := -1
-	for _, step := range [][]string{{"alpha"}, {"Wave 1"}, {"A", "Alpha first"}, {"Wave 2"}, {"B", "Alpha second"},
-		{"Unplaced"}, {"E", "Alpha loose"}, {"beta"}, {"Wave 1"}, {"C", "Beta first"}, {"Unplaced"}, {"D", "Beta loose"}} {
-		i := lineWith(lines, at+1, step...)
-		if i < 0 {
-			t.Fatalf("no line %q after line %d:\n%s", step, at, strings.Join(lines, "\n"))
+// barNames is the main part of the view bar's line (the first line, past the sidebar).
+func barNames(view string) string {
+	_, main, _ := strings.Cut(strings.Split(view, "\n")[0], "│")
+	return main
+}
+
+// The Running entry shows two tabs, Overview and Questions, at 100x30 and 80x24;
+// the Questions count fits at both sizes (S262).
+func TestRunningViewBarShowsOverviewAndQuestionsOnly(t *testing.T) {
+	for _, size := range [][2]int{{100, 30}, {80, 24}} {
+		m := runningGoldenModel(NewTheme(true), size[0], size[1])
+		bar := barNames(plainView(m))
+		a, q := strings.Index(bar, "Overview (Running)"), strings.Index(bar, "Questions 1")
+		if a < 0 || q < a {
+			t.Errorf("%dx%d: the bar must read Overview (Running), then Questions 1: %q", size[0], size[1], bar)
 		}
-		at = i
-	}
-	for _, line := range lines {
-		if strings.Contains(line, "[ ]") || strings.Contains(line, "[x]") {
-			t.Errorf("the read-only Waves tab must not draw tick boxes: %q", line)
+		for _, gone := range []string{"Waves", "Roadmap", "Decisions"} {
+			if strings.Contains(bar, gone) {
+				t.Errorf("%dx%d: the bar still shows %s: %q", size[0], size[1], gone, bar)
+			}
 		}
-	}
-	if got := len(h.m.waves.rows()); got != 5 {
-		t.Errorf("the cursor walks %d rows, want the 5 items of both projects", got)
-	}
-	// Each wave and each Unplaced list of every project starts a group.
-	if got := h.m.groupStarts(); !reflect.DeepEqual(got, []int{0, 1, 2, 3, 4}) {
-		t.Errorf("group starts = %v, want [0 1 2 3 4]", got)
-	}
-	h.deliver(press("G"))
-	if h.m.waves.cursor != 4 {
-		t.Errorf("G must reach the last item: cursor %d", h.m.waves.cursor)
 	}
 }
 
-// A project whose suggestion fails is named with its error; the others still
-// list. When every project fails each one is named.
-func TestRunningWavesNameFailedProjects(t *testing.T) {
-	for _, tc := range []struct {
-		name   string
-		errs   map[string]error
-		listed []string
-		failed []string
-	}{
-		{"one", map[string]error{"beta": errors.New("slicer plan-parallel exploded")}, []string{"Alpha first"}, []string{"beta"}},
-		{"all", map[string]error{"alpha": errors.New("alpha broke"), "beta": errors.New("beta broke")}, nil, []string{"alpha", "beta"}},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			h, _ := combinedHarness(t, func(plans map[string]*slicercli.ParallelPlan) *byProjectLive {
-				return &byProjectLive{plans: plans, errs: tc.errs}
-			})
-			h.tabTo(wavesView)
-			lines := mainLines(plainView(h.m))
-			for _, title := range tc.listed {
-				if lineWith(lines, 0, title) < 0 {
-					t.Errorf("%q is missing:\n%s", title, strings.Join(lines, "\n"))
-				}
+func TestTabOnRunningCyclesOverviewAndQuestions(t *testing.T) {
+	h := runningHarness(t)
+	for i, step := range []struct {
+		key  string
+		view int
+	}{{"tab", questionsView}, {"tab", 0}, {"shift+tab", questionsView}, {"shift+tab", 0}} {
+		h.send(press(step.key))
+		if h.m.view != step.view {
+			t.Fatalf("step %d: %s gave view %d, want %d", i, step.key, h.m.view, step.view)
+		}
+	}
+}
+
+// The help names the views the selected entry shows (S262).
+func TestHelpNamesOnlyTheViewsTheRunningEntryShows(t *testing.T) {
+	h := runningHarness(t)
+	// The main pane is 60 columns wide at 80x24 and 72 at 100x30; the sentence
+	// must be whole at both.
+	for _, w := range []int{60, 72} {
+		help := sgr.ReplaceAllString(strings.Join(h.m.helpLines(w, 60), "\n"), "")
+		if strings.Contains(help, "Roadmap and Decisions are available") || !strings.Contains(help, "Running has Overview and Questions only.\n") && !strings.HasSuffix(help, "Running has Overview and Questions only.") {
+			t.Errorf("width %d: the Running help lists the wrong views or cuts the sentence:\n%s", w, help)
+		}
+	}
+	h.send(press("]")) // Needs you
+	var help string
+	help = sgr.ReplaceAllString(strings.Join(h.m.helpLines(100, 60), "\n"), "")
+	if !strings.Contains(help, "Overview, Questions, Waves, Roadmap and Decisions are available.") {
+		t.Errorf("the Needs you help lists the wrong views:\n%s", help)
+	}
+}
+
+// Waves, Roadmap and Decisions are not on the Running entry, so arriving there
+// from one of them opens the Overview and asks no project for waves. Questions
+// stays.
+func TestSelectingRunningFromAHiddenViewOpensTheOverview(t *testing.T) {
+	for _, view := range []int{wavesView, roadmapView, decisionsView, questionsView} {
+		t.Run(fmt.Sprint(view), func(t *testing.T) {
+			h, l := combinedHarness(t)
+			h.send(press("]")) // Needs you
+			h.send(press("]")) // alpha
+			h.tabTo(view)
+			l.suggests = nil
+			h.send(press("[")) // Needs you
+			h.send(press("[")) // Running
+			if h.m.active != runningEntry {
+				t.Fatalf("active %d, want the Running entry", h.m.active)
 			}
-			if len(tc.listed) == 0 && lineWith(lines, 0, "No suggested items") >= 0 {
-				t.Errorf("\"No suggested items\" under the error lines:\n%s", strings.Join(lines, "\n"))
+			want := 0
+			if view == questionsView {
+				want = questionsView
 			}
-			for _, project := range tc.failed {
-				if lineWith(lines, 0, project) < 0 || lineWith(lines, 0, "!", tc.errs[project].Error()) < 0 {
-					t.Errorf("failed project %s is not named with its error:\n%s", project, strings.Join(lines, "\n"))
-				}
+			if h.m.view != want {
+				t.Errorf("view %d, want %d", h.m.view, want)
+			}
+			if !strings.Contains(barNames(plainView(h.m)), "Overview (Running)") {
+				t.Errorf("the bar does not name the Running Overview: %q", barNames(plainView(h.m)))
+			}
+			if len(l.suggests) != 0 {
+				t.Errorf("Running asked for waves: %v", l.suggests)
 			}
 		})
 	}
 }
 
-// Enter opens nothing on the combined Roadmap and Waves, so the hint line does
-// not offer it; `e` explains that it needs a project.
-func TestCombinedTabsDoNotOfferWhatTheyCannotDo(t *testing.T) {
-	h, _ := combinedHarness(t, plainLive)
-	for _, view := range []int{roadmapView, wavesView} {
-		h.tabTo(view)
-		hint := sgr.ReplaceAllString(h.m.hintLine(200), "")
-		if strings.Contains(hint, "enter") {
-			t.Errorf("view %d: the hint offers enter: %q", view, hint)
-		}
+func TestRunningNeverAsksEveryProjectForWaves(t *testing.T) {
+	h, l := combinedHarness(t)
+	for range 2 * len(views) {
+		h.send(press("tab"))
 	}
-	h.deliver(press("e"))
-	if got := h.m.actionStatus; !strings.Contains(got, "Select a project") {
-		t.Errorf("e on the combined Waves must explain, got %q", got)
+	if len(l.suggests) != 0 {
+		t.Errorf("Running asked for waves: %v", l.suggests)
+	}
+}
+
+// Needs you and a project keep all five tabs, and tab walks them all.
+func TestOtherEntriesKeepAllFiveTabs(t *testing.T) {
+	h, _ := combinedHarness(t)
+	for _, entry := range []string{"Needs you", "alpha"} {
+		h.send(press("]"))
+		h.tabTo(0)
+		bar := barNames(plainView(h.m))
+		for _, name := range []string{"Overview", "Questions", "Waves", "Roadmap", "Decisions"} {
+			if !strings.Contains(bar, name) {
+				t.Errorf("%s: the bar lacks %s: %q", entry, name, bar)
+			}
+		}
+		var seen []int
+		for range 6 {
+			seen = append(seen, h.m.view)
+			h.send(press("tab"))
+		}
+		if want := []int{0, 1, 2, 3, 4, 0}; !reflect.DeepEqual(seen, want) {
+			t.Errorf("%s: tab steps %v, want %v", entry, seen, want)
+		}
 	}
 }
 
@@ -1914,8 +1961,9 @@ func TestNothingRunningOnlyWhenNoRowIsListed(t *testing.T) {
 	h.start()
 	h.send(press("["))
 	v := h.wide()
-	if !strings.Contains(v, "Running 0") || mainRow(v, "alpha", "S41") == "" {
-		t.Fatalf("the stale relay is listed under Running 0:\n%s", v)
+	// The stale relay is behind the one `stale: N` line (S333, adj 284).
+	if !strings.Contains(v, "Running 0") || mainRow(v, "stale:", "1") == "" || mainRow(v, "alpha", "S41") != "" {
+		t.Fatalf("the stale relay is not folded into the stale line under Running 0:\n%s", v)
 	}
 	if strings.Contains(v, "nothing running") {
 		t.Errorf("\"nothing running\" above a listed row:\n%s", v)
@@ -1932,9 +1980,8 @@ func TestStoppedDetailBracketsItsRole(t *testing.T) {
 	h.src.set(engineSnap(runningProjects[0], stopped))
 	h.start()
 	h.send(press("["))
-	h.wide()
-	if got := detailText(h.m, 150); !strings.Contains(got, "implementer>[reviewer]>gate") {
-		t.Errorf("the detail line must bracket the stopped role: %q", got)
+	if row := mainRow(h.wide(), "alpha", "S07"); !strings.Contains(row, "implementer>[reviewer]>gate") {
+		t.Errorf("the row must bracket the stopped role: %q", row)
 	}
 
 	h = newHarness(t, runningProjects[0])
@@ -2028,25 +2075,6 @@ func TestOverviewRunningCountZeroOverAStaleRow(t *testing.T) {
 	}
 }
 
-// The combined Roadmap's failed-project line starts its name where the item
-// rows do, past the two-column ready slot.
-func TestCombinedRoadmapErrorLineLinesUpWithItemRows(t *testing.T) {
-	h, _ := combinedHarness(t, plainLive)
-	bad := snap(proj("beta", true), nil, nil)
-	bad.Items.Err = errors.New("items broke")
-	h.src.set(bad)
-	h.send(press("r"))
-	h.tabTo(roadmapView)
-	lines := mainLines(plainView(h.m))
-	item, fail := lineWith(lines, 0, "S30"), lineWith(lines, 0, "beta", "items broke")
-	if item < 0 || fail < 0 {
-		t.Fatalf("rows missing:\n%s", strings.Join(lines, "\n"))
-	}
-	if a, b := strings.Index(lines[item], "alpha"), strings.Index(lines[fail], "beta"); a != b {
-		t.Errorf("the failed project's name starts at column %d, item rows at %d:\n%s", b, a, strings.Join(lines, "\n"))
-	}
-}
-
 // Both Overview headings word the owner questions as the Running view does.
 func TestOverviewHeadingReadsOwnerQuestionsLikeRunning(t *testing.T) {
 	h := newHarness(t, runningProjects[0])
@@ -2093,5 +2121,55 @@ func TestRunningEntryHeardCellOfAVendorWaitCarriesNoCue(t *testing.T) {
 		if !strings.Contains(raw, th.Dim.Render("heard 31m")) {
 			t.Errorf("the heard cell of a vendor wait is dim:\n%s", raw)
 		}
+	}
+}
+
+// A run waiting for the daemon build or the rebuild hold has not gone quiet:
+// on the Running entry its heard cell is dim and carries no cue, as a vendor
+// wait is (S791). A run that is not waiting keeps the cue.
+func TestRunningEntryHeardCellOfARebuildWaitCarriesNoCue(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		wait       string
+		state      string
+		age        time.Duration
+		heard, cue string
+	}{
+		{"hold-12m", engine.HoldReason, "implement", 12 * time.Minute, "heard 12m", "! heard 12m"},
+		{"hold-42m", engine.HoldReason, "implement", 42 * time.Minute, "heard 42m", "!! heard 42m"},
+		{"land-12m", engine.LandBuildReason, "land", 12 * time.Minute, "heard 12m", "! heard 12m"},
+		{"land-42m", engine.LandBuildReason, "land", 42 * time.Minute, "heard 42m", "!! heard 42m"},
+		{"quiet-12m", "", "implement", 12 * time.Minute, "heard 12m", "! heard 12m"},
+		{"quiet-42m", "", "implement", 42 * time.Minute, "heard 42m", "!! heard 42m"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := proj("ork", false)
+			h := newHarness(t, p)
+			h.m.cfg.Theme = NewTheme(false)
+			th := h.m.cfg.Theme
+			first := liveEngine("run-a", "S29", "implement", nil)
+			second := liveEngine("run-b", "S30", tc.state, nil, roleRun("implementer", tc.age, 0))
+			second.Wait, second.CreatedAt = tc.wait, t0.Add(-tc.age)
+			h.src.set(engineSnap(p, first, second))
+			h.start()
+			h.send(press("["))
+			row := mainRow(h.wide(), "ork", "S30")
+			raw := h.m.View().Content
+			if tc.wait == "" {
+				if !strings.Contains(row, tc.cue) {
+					t.Errorf("a run that is not waiting keeps its cue %q: %q", tc.cue, row)
+				}
+				return
+			}
+			if !strings.Contains(row, tc.heard) {
+				t.Errorf("row lacks %q: %q", tc.heard, row)
+			}
+			if strings.Contains(row, "!") {
+				t.Errorf("a rebuild wait has a heard cell without a cue: %q", row)
+			}
+			if !strings.Contains(raw, th.Dim.Render(tc.heard)) {
+				t.Errorf("the heard cell of a rebuild wait is dim:\n%s", raw)
+			}
+		})
 	}
 }

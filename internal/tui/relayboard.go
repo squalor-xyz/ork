@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"charm.land/lipgloss/v2"
+	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 	"github.com/squalor-xyz/ork/internal/source"
 )
@@ -164,6 +165,16 @@ func (m *Model) heardCell(r slicercli.RelayRun) (string, lipgloss.Style) {
 // has a step in phase wait, has not gone quiet: it says when the wait began
 // instead, in the clock's zone and dim (S154).
 func (m *Model) lastHeard(r slicercli.RelayRun) (string, lipgloss.Style) {
+	if r.State == "queued" {
+		// A run queued behind the cap has not started, so it has not gone quiet. It
+		// says how long it has waited, dim and with no cue (S267). engineLedger puts
+		// the engine run's CreatedAt in UpdatedAt.
+		at, err := time.Parse(time.RFC3339Nano, r.UpdatedAt)
+		if err != nil {
+			return "queued", m.cfg.Theme.Dim
+		}
+		return "queued " + elapsed(m.cfg.Now().Sub(at)), m.cfg.Theme.Dim
+	}
 	if since, ok := waitingSince(r); ok {
 		return "waiting since " + clockOrDay(since, m.cfg.Now()), m.cfg.Theme.Dim
 	}
@@ -219,6 +230,9 @@ func waitingSince(r slicercli.RelayRun) (time.Time, bool) {
 // no durable wait-start timestamp, so their last update stands in. It is zero
 // when the record has neither.
 func waitStart(r source.EngineRun) time.Time {
+	if r.ResumeWaiting && !r.ResumeQueuedAt.IsZero() {
+		return r.ResumeQueuedAt
+	}
 	if !r.WaitStartedAt.IsZero() {
 		return r.WaitStartedAt
 	}
@@ -228,10 +242,18 @@ func waitStart(r source.EngineRun) time.Time {
 // engineLedger is the ledger the board shows for an engine run. The engine owns
 // the state; a linked ledger supplies only its steps. A run that waits on the
 // owner has no quiet time to report, so UpdatedAt carries the start of the wait.
+// A run queued behind the cap has none either: UpdatedAt carries when it was
+// queued, its CreatedAt, or nothing when the record has none (S267).
 func engineLedger(ledger slicercli.RelayRun, r source.EngineRun) slicercli.RelayRun {
 	ledger.State = r.State
 	if at := waitStart(r); ownerWaitState(r.State) && !at.IsZero() {
 		ledger.UpdatedAt = at.Format(time.RFC3339Nano)
+	}
+	if r.State == "queued" {
+		ledger.UpdatedAt = ""
+		if !r.CreatedAt.IsZero() {
+			ledger.UpdatedAt = r.CreatedAt.Format(time.RFC3339Nano)
+		}
 	}
 	return ledger
 }
@@ -276,7 +298,7 @@ func (m *Model) boardLines(steps []runTreeStep, width int) []string {
 	// Last heard sits on the bar's line, after its round word. A
 	// pane too narrow for both keeps it on a line of its own.
 	if heard, style := m.lastHeard(r); heard != "" {
-		if !strings.HasPrefix(heard, "waiting since ") {
+		if strings.HasPrefix(heard, "heard ") || strings.Contains(heard, " heard ") {
 			heard = strings.Replace(heard, "heard ", "last heard ", 1) + " ago"
 		}
 		if lipgloss.Width(bar)+2+lipgloss.Width(heard) <= width {
@@ -290,14 +312,36 @@ func (m *Model) boardLines(steps []runTreeStep, width int) []string {
 			lines = append(lines, m.cfg.Theme.Dim.Render(treeClip("activity "+sparkline(activity, m.cfg.ASCII)+"  last 5m", width)))
 		}
 	}
+	// The newest check row's command, as `ork status` says it (S325, adj 696).
+	if run, ok := m.paneEngineRun(); ok && run.LastCheck != nil {
+		lines = append(lines, m.cfg.Theme.Dim.Render(lastCheckLine(*run.LastCheck, width)))
+	}
 	return lines
 }
 
-func (m *Model) boardTail(steps []runTreeStep, width, roleWidth int) []string {
+// lastCheckLine is the check's text cut to width. A line too long is cut in the
+// command, so the result and the round, which the line is there to show, stay.
+// A pane too narrow to keep them beside a command clips the whole line.
+func lastCheckLine(c source.EngineCheck, width int) string {
+	text := c.Text()
+	if lipgloss.Width(text) <= width {
+		return text
+	}
+	prefix, command, suffix := c.Parts()
+	if room := width - lipgloss.Width(prefix) - lipgloss.Width(suffix); room >= 4 {
+		return prefix + treeClip(command, room) + suffix
+	}
+	return treeClip(text, width)
+}
+
+// boardTail lists the roles that have not begun. In a sliver's tree (nested)
+// they sit under the sliver node, two levels in (S62).
+func (m *Model) boardTail(steps []runTreeStep, width, roleWidth int, nested bool) []string {
 	if !boardLive(m.paneBoardRun().State) {
 		return nil
 	}
 	var lines []string
+	run, _ := m.paneEngineRun()
 	for _, role := range pipelineRoles(steps) {
 		begun := false
 		for _, step := range laneSteps(steps) {
@@ -306,10 +350,57 @@ func (m *Model) boardTail(steps []runTreeStep, width, roleWidth int) []string {
 			}
 		}
 		if !begun {
-			lines = append(lines, m.cfg.Theme.Dim.Render(treeClip(fmt.Sprintf(". %-*s queued", roleWidth, role), width)))
+			text := fmt.Sprintf(". %-*s queued", roleWidth, role)
+			if nested {
+				text = "    " + text
+			}
+			if plan := plannedEntry(run.Lineup, role); plan != "" {
+				text += "  " + plan
+			}
+			lines = append(lines, m.cfg.Theme.Dim.Render(treeClip(text, width)))
 		}
 	}
 	return lines
+}
+
+// paneEngineRun is the engine run the open pane shows, when it shows one.
+func (m *Model) paneEngineRun() (source.EngineRun, bool) {
+	p := m.byName[m.pane.project]
+	if p == nil || m.pane.ledger {
+		return source.EngineRun{}, false
+	}
+	for _, r := range p.snap.EngineRuns {
+		if r.ID == m.pane.run {
+			return r, true
+		}
+	}
+	return source.EngineRun{}, false
+}
+
+// plannedEntry is the vendor, model and effort a role has planned: the first
+// entry of its chain. The gate is the resumed reviewer, so it follows the
+// reviewer's chain when it has none (the engine's rule). It is "" when the run
+// has no plan for the role.
+func plannedEntry(lineup map[string][]runrec.LineupEntry, role string) string {
+	chain := lineup[role]
+	if len(chain) == 0 && role == "gate" {
+		chain = lineup["reviewer"]
+	}
+	if len(chain) == 0 {
+		return ""
+	}
+	return entryText(chain[0])
+}
+
+// entryText is "vendor model effort", leaving out what the entry has not set.
+func entryText(e runrec.LineupEntry) string {
+	var parts []string
+	for _, field := range []string{e.Vendor, e.Model, e.Effort} {
+		if field != "" {
+			parts = append(parts, treeText(field))
+		}
+	}
+	return strings.Join(parts, " ")
 }
 
 // recentActiveTime counts the union of completed worker intervals. A step's
@@ -350,6 +441,25 @@ func recentActiveTime(steps []slicercli.Step) (time.Duration, bool) {
 	return active + current.end.Sub(current.begin), true
 }
 
+// isSpecCheckRun reports a ledger run that holds only spec-check steps: the
+// batch readiness check before a wave (adj 164) writes one, and it is not a
+// relay run, so Recent leaves it out (S333, adj 284). A run with no step, or with
+// any other role, is a run.
+func isSpecCheckRun(r slicercli.RelayRun) bool {
+	return len(r.Steps) > 0 && !slices.ContainsFunc(r.Steps, func(s slicercli.Step) bool { return s.Role != "spec-check" })
+}
+
+// outcomeGlyphs are the pass and fail marks of a Recent outcome: "✓" and "✗",
+// or "+" and "x" with the ASCII option (S390, adj 418).
+func outcomeGlyphs(ascii bool) (pass, fail string) {
+	if ascii {
+		return "+", "x"
+	}
+	return "✓", "✗"
+}
+
+// recentRows lists the runs that ended in the last hour, newest first: landed,
+// stopped and failed runs, not spec-check results.
 func (m *Model) recentRows() []ovRow {
 	var rows []ovRow
 	for i, p := range m.projects {
@@ -367,18 +477,19 @@ func (m *Model) recentRows() []ovRow {
 		}
 		for _, r := range p.snap.BoardRuns.Value {
 			at, err := time.Parse(time.RFC3339Nano, r.UpdatedAt)
-			if r.State != "ended" || err != nil || m.cfg.Now().Sub(at) > time.Hour {
+			if r.State != "ended" || err != nil || m.cfg.Now().Sub(at) > time.Hour || isSpecCheckRun(r) {
 				continue
 			}
+			pass, fail := outcomeGlyphs(m.cfg.ASCII)
 			glyph := "~ stopped"
 			if r.Outcome == "pass" {
-				glyph = "✓ pass"
+				glyph = pass + " pass"
 			}
 			if r.Outcome == "fail" {
-				glyph = "✗ fail"
+				glyph = fail + " fail"
 			}
 			if landed[r.ID] && r.Outcome == "pass" {
-				glyph = "✓ landed"
+				glyph = pass + " landed"
 				if cleanupFailed[r.ID] {
 					glyph += ", cleanup failed"
 				}
@@ -443,6 +554,13 @@ func engineBoard(r source.EngineRun) (slicercli.RelayRun, []runTreeStep) {
 		}
 		if role.EndedAt.After(updated) {
 			updated = role.EndedAt
+		}
+	}
+	// A role that writes output is heard from, so its last output counts like a
+	// role time (S394, *proposed*, adj 427).
+	for _, w := range r.Working {
+		if w.LastOutput.After(updated) {
+			updated = w.LastOutput
 		}
 	}
 	stamp := ""

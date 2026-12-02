@@ -1,0 +1,39 @@
+{
+  "id": "S800",
+  "title": "Update the human check that still names the old `drafts (file or drop)` heading.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261201-024503-d9d72b74 for S764 (discovered from S764):\n\nUpdate the human check that still names the old `drafts (file or drop)` heading.\n`human-checks-todo.md:498` tells the owner to look for `drafts (file or drop)` in the stats-friction render. That heading is now `drafts`, followed by `state:` and `where:` lines. The file is not in this slice's Files, so it was left alone. The implementer noted the same thing. CONFIRMED by Grep.\nImportance: 1\nUrgency: 2\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

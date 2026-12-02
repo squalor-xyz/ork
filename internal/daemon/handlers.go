@@ -17,9 +17,11 @@ import (
 	"sync"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
+	"github.com/squalor-xyz/ork/internal/slicercli"
 	"github.com/squalor-xyz/ork/internal/source"
 )
 
@@ -60,6 +62,18 @@ func decode(params json.RawMessage, v any) error {
 
 func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessage) (any, error) {
 	switch method {
+	case MethodSpecPermission:
+		var p SpecPermissionParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.specPermission(ctx, p)
+	case MethodToolApprove:
+		var p ApprovalParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.approveTool(ctx, p)
 	case MethodRelayAnswer:
 		var p RelayAnswerParams
 		if err := decode(params, &p); err != nil {
@@ -78,18 +92,54 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 			return nil, err
 		}
 		return d.adjAsk(ctx, p)
+	case MethodTrackingCommit:
+		var p TrackingCommitParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.trackingCommit(ctx, p)
+	case MethodProjectWake:
+		var p WakeParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.projectWake(ctx, p)
 	case MethodWaveStart:
 		var p WaveStartParams
 		if err := decode(params, &p); err != nil {
 			return nil, err
 		}
 		return d.startWave(ctx, p)
+	case MethodWaveDefine:
+		var p WaveDefineParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.waveDefine(ctx, p)
+	case MethodWaveList:
+		var p WaveListParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.waveList(ctx, p)
+	case MethodWaveRm:
+		var p WaveRmParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.waveRm(p)
 	case MethodWaveStop:
 		var p WaveAction
 		if err := decode(params, &p); err != nil {
 			return nil, err
 		}
 		return d.stopWave(ctx, p)
+	case MethodWaveApprove:
+		var p WaveAction
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.approveWave(ctx, p)
 	case MethodWaveSuggest:
 		var p WaveSuggestParams
 		if err := decode(params, &p); err != nil {
@@ -108,6 +158,24 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 			return nil, err
 		}
 		return d.rolesMatrix(ctx, p)
+	case MethodMatrixEdit:
+		var p MatrixEditParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.matrixEdit(ctx, p)
+	case MethodMatrixApply:
+		var p MatrixApplyParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.matrixApply(ctx, p)
+	case MethodMatrixCopy:
+		var p MatrixCopyParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.matrixCopy(ctx, p)
 	case MethodSpecCheck:
 		var p SpecCheckParams
 		if err := decode(params, &p); err != nil {
@@ -120,6 +188,18 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 			return nil, err
 		}
 		return d.specAnswer(ctx, p)
+	case MethodSpecDraft:
+		var p SpecDraftParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.specDraft(ctx, p)
+	case MethodSpecDraftApply:
+		var p SpecDraftApplyParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.specDraftApply(ctx, p)
 	case MethodDaemonInfo:
 		return DaemonInfoResult{BuildID: d.cfg.BuildID}, nil
 	case MethodDaemonStop:
@@ -134,7 +214,7 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 			return nil, err
 		}
 		return nil, d.cleanupRun(ctx, p)
-	case MethodRunDismiss, MethodRunPlan, MethodRunStart, MethodRunApprove, MethodRunStop, MethodRunAnswer, MethodRunRetry, MethodRunFile, MethodRunFix, MethodRunCheck, MethodRunRender, MethodRunReport, MethodRunEndLedger:
+	case MethodRunLandCheck, MethodRunDismiss, MethodRunPlan, MethodRunStart, MethodRunApprove, MethodRunStop, MethodRunAnswer, MethodRunRetry, MethodRunFile, MethodRunFix, MethodRunCheck, MethodRunRender, MethodRunReport, MethodRunShow, MethodRunEndLedger:
 		return d.handleRun(ctx, method, params)
 	case MethodStatus:
 		var p StatusParams
@@ -148,6 +228,12 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 			return nil, err
 		}
 		return d.itemNew(ctx, p)
+	case MethodFeedbackFile:
+		var p FeedbackFileParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.feedbackFile(ctx, p)
 	case MethodItemPark, MethodItemUnpark:
 		var p ItemParkParams
 		if err := decode(params, &p); err != nil {
@@ -198,7 +284,12 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 		if err != nil {
 			return nil, err
 		}
-		return ProjectsResult{Projects: nonNil(f.Projects), Unavailable: d.unavailableProjects(f)}, nil
+		// The result masks vendor_env values; the registry keeps them (S192, adj 701).
+		masked := make([]registry.Project, len(f.Projects))
+		for i, p := range f.Projects {
+			masked[i] = p.WithMaskedVendorEnv()
+		}
+		return ProjectsResult{Projects: nonNil(masked), Unavailable: d.unavailableProjects(f)}, nil
 	case MethodProjectsAdd:
 		var p AddProjectParams
 		if err := decode(params, &p); err != nil {
@@ -211,12 +302,30 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 			return nil, err
 		}
 		return nil, d.removeProject(p.Name)
+	case MethodProjectSetup:
+		var p ProjectSetupParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.projectSetup(ctx, p)
 	case MethodProjectsSet:
 		var p SetProjectParams
 		if err := decode(params, &p); err != nil {
 			return nil, err
 		}
-		return d.setProject(p)
+		return d.setProject(ctx, p)
+	case MethodProjectsShow:
+		var p ProjectsShowParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.showProject(ctx, p)
+	case MethodStatsFriction:
+		var p FrictionParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.statsFriction(ctx, p)
 	case MethodVendorsList:
 		return d.listVendors()
 	case MethodVendorsSet:
@@ -284,19 +393,22 @@ func (d *Daemon) snapshot(ctx context.Context, p SnapshotParams) (*SnapshotResul
 	now := d.cfg.Clock.Now()
 	selfHost, behindMain := d.projectBuild(ctx, proj)
 	return &SnapshotResult{
-		SelfHost:     selfHost,
-		BehindMain:   behindMain,
-		RolesRunning: d.cfg.WaveRunning() || d.activeRuns(),
-		VendorsOut:   d.vendorsOut(),
-		Project:      s.Project,
-		EngineRuns:   s.EngineRuns,
-		Items:        partOf(s.Items, now),
-		Deps:         partOf(s.Deps, now),
-		Goals:        partOf(s.Goals, now),
-		Runs:         partOf(s.Runs, now),
-		BoardRuns:    partOf(s.BoardRuns, now),
-		Open:         partOf(s.Open, now),
-		Decided:      partOf(s.Decided, now),
+		DaemonBuild:     d.cfg.BuildID,
+		SelfHost:        selfHost,
+		BehindMain:      behindMain,
+		Rebuild:         d.rebuildStatus(proj),
+		RolesRunning:    d.cfg.WaveRunning() || d.activeRuns(),
+		VendorsOut:      d.vendorsOut(),
+		Project:         s.Project.WithMaskedVendorEnv(), // the registry keeps the values (S679, adj 701)
+		EngineRuns:      s.EngineRuns,
+		EngineRunsError: s.EngineRunsError,
+		Items:           partOf(s.Items, now),
+		Deps:            partOf(s.Deps, now),
+		Goals:           partOf(s.Goals, now),
+		Runs:            partOf(s.Runs, now),
+		BoardRuns:       partOf(s.BoardRuns, now),
+		Open:            partOf(s.Open, now),
+		Decided:         partOf(s.Decided, now),
 	}, nil
 }
 
@@ -331,6 +443,9 @@ func (d *Daemon) status(ctx context.Context, p StatusParams) (*StatusResult, err
 		go func() {
 			defer wg.Done()
 			snaps[i] = d.snapshotOf(ctx, proj)
+			if reader, ok := d.cfg.Source.(source.BoardReader); ok {
+				snaps[i].BoardRuns = reader.BoardRuns(ctx, proj)
+			}
 		}()
 	}
 	wg.Wait()
@@ -339,7 +454,9 @@ func (d *Daemon) status(ctx context.Context, p StatusParams) (*StatusResult, err
 	out := &StatusResult{BuildID: d.cfg.BuildID, RolesRunning: d.cfg.WaveRunning() || d.activeRuns(), VendorsOut: d.vendorsOut(), Projects: make([]ProjectStatus, 0, len(projects))}
 	for i, s := range snaps {
 		ps := projectStatus(projects[i], s, now)
+		d.addSpecQuestions(ctx, projects[i], &ps)
 		ps.SelfHost, ps.BehindMain = d.projectBuild(ctx, projects[i])
+		ps.Rebuild = d.rebuildStatus(projects[i])
 		out.Projects = append(out.Projects, ps)
 	}
 	for _, group := range unavailable {
@@ -348,6 +465,51 @@ func (d *Daemon) status(ctx context.Context, p StatusParams) (*StatusResult, err
 		}
 	}
 	return out, nil
+}
+
+// addSpecQuestions lists the open spec-check questions the daemon remembers
+// for the project and counts each in NeedsYou (S340, adj 475). An item counts
+// while its remembered check still matches the spec: the fingerprint is read
+// from slicer outside the runs lock, and an item whose spec cannot be read is
+// left out. An item that waits on an open adj record is left out too: that
+// record is already in NeedsYou. The questions are the daemon's cache and are
+// not saved (S143).
+func (d *Daemon) addSpecQuestions(ctx context.Context, proj registry.Project, ps *ProjectStatus) {
+	type candidate struct {
+		item        string
+		fingerprint string
+		keys        []string
+	}
+	var found []candidate
+	prefix := proj.Name + "\x00"
+	d.runs.mu.Lock()
+	for key, e := range d.runs.specs {
+		item, ok := strings.CutPrefix(key, prefix)
+		if !ok || e.ready || len(e.waitsOn) > 0 || len(e.questions) == 0 {
+			continue
+		}
+		keys := make([]string, len(e.questions))
+		for i, q := range e.questions {
+			keys[i] = q.Key
+			if q.Key == "" {
+				keys[i] = fmt.Sprintf("#%d", i+1) // as ork wave start addresses it
+			}
+		}
+		found = append(found, candidate{item, e.fingerprint, keys})
+	}
+	d.runs.mu.Unlock()
+	sort.Slice(found, func(i, j int) bool { return found[i].item < found[j].item })
+	for _, c := range found {
+		raw, err := d.runDeps(proj).Slicer.ShowRaw(ctx, proj.Path, c.item)
+		if err != nil {
+			continue
+		}
+		if fp, err := engine.SpecFingerprintWithNotes(ctx, d.runDeps(proj), proj.Path, c.item, raw); err != nil || fp != c.fingerprint {
+			continue
+		}
+		ps.SpecQuestions = append(ps.SpecQuestions, SpecQuestions{Item: c.item, Keys: c.keys, List: "ork wave start " + proj.Name + " " + c.item + " --questions"})
+		ps.NeedsYou += len(c.keys)
+	}
 }
 
 // unavailableProjects keeps display-only groups apart from registered projects.
@@ -387,6 +549,7 @@ func (d *Daemon) unavailableProjects(f *registry.File) []ProjectStatus {
 
 func projectStatus(p registry.Project, s source.Snapshot, now time.Time) ProjectStatus {
 	ps := ProjectStatus{
+		BuildCommand: p.BuildCommand,
 		Name:         p.Name,
 		Path:         p.Path,
 		Adj:          p.Adj,
@@ -418,7 +581,7 @@ func projectStatus(p registry.Project, s source.Snapshot, now time.Time) Project
 		ps.Parts["open"] = stateOf(s.Open, now)
 		ps.Parts["decided"] = stateOf(s.Decided, now)
 	}
-	for _, r := range s.Runs.Value {
+	appendRelay := func(r slicercli.RelayRun) {
 		relay := Relay{
 			ID: r.ID, Items: nonNil(r.Items), State: r.State, Worktree: r.Worktree,
 			BeganAt: r.BeganAt, UpdatedAt: r.UpdatedAt, Steps: r.Counts.Steps, Running: r.Counts.Running,
@@ -434,6 +597,14 @@ func projectStatus(p registry.Project, s source.Snapshot, now time.Time) Project
 			}
 		}
 		ps.ActiveRelays = append(ps.ActiveRelays, relay)
+	}
+	for _, r := range s.Runs.Value {
+		appendRelay(r)
+	}
+	for _, r := range s.BoardRuns.Value {
+		if r.State == "stale" {
+			appendRelay(r)
+		}
 	}
 	for _, part := range []struct {
 		name string
@@ -519,13 +690,29 @@ func (d *Daemon) removeProject(name string) error {
 		return &ipc.Error{Code: CodeRegistry, Message: err.Error()}
 	}
 	d.cache.Forget(name)
-	return d.removeProjectSpecsLocked(name)
+	// The project is gone: so are its saved waves (S215, NW-Q6, owner
+	// 2026-11-07), as are its spec check records. Both run; the first error is
+	// returned.
+	wavesErr := d.dropSavedWaves(name)
+	if err := d.removeProjectSpecsLocked(name); err != nil {
+		return err
+	}
+	return wavesErr
 }
 
 // setProject changes the optional registry fields p sets (S161, *proposed*).
-// It validates every value before it takes regMu, refuses while the project
-// has unfinished runs as removeProject does, and saves the registry once.
-func (d *Daemon) setProject(p SetProjectParams) (registry.Project, error) {
+// It validates every value before it takes regMu, and saves the registry once.
+// While the project has unfinished runs it refuses a call that sets a field a
+// running slice reads, and allows the cap, the budgets, the patterns and the
+// bell (S265, S224, *proposed*).
+func (d *Daemon) setProject(ctx context.Context, p SetProjectParams) (SetProjectResult, error) {
+	var result SetProjectResult
+	proj, err := d.updateProject(ctx, p, &result)
+	result.Project = proj.WithMaskedVendorEnv() // the saved registry keeps the values (S192, adj 701)
+	return result, err
+}
+
+func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *SetProjectResult) (registry.Project, error) {
 	bad := func(format string, args ...any) error {
 		return &ipc.Error{Code: CodeBadParams, Message: fmt.Sprintf(format, args...)}
 	}
@@ -537,6 +724,16 @@ func (d *Daemon) setProject(p SetProjectParams) (registry.Project, error) {
 	}
 	if p.UIPassSkills != nil {
 		if err := registry.ValidateUIPassSkills(*p.UIPassSkills); err != nil {
+			return registry.Project{}, bad("%v", err)
+		}
+	}
+	if p.SpecCheckRows != nil {
+		if err := registry.ValidateSpecCheckRows(*p.SpecCheckRows); err != nil {
+			return registry.Project{}, bad("%v", err)
+		}
+	}
+	if p.UIPassRows != nil {
+		if err := registry.ValidateUIPassRows(*p.UIPassRows); err != nil {
 			return registry.Project{}, bad("%v", err)
 		}
 	}
@@ -567,6 +764,21 @@ func (d *Daemon) setProject(p SetProjectParams) (registry.Project, error) {
 	if err := validateProjectExtras(p); err != nil {
 		return registry.Project{}, err
 	}
+	// The daemon's own rebuild is only for a self-host project (S431, *proposed*;
+	// adj 464). The read runs git, so it is before the locks below.
+	if p.AutoRebuild != nil && *p.AutoRebuild {
+		f0, err := d.loadRegistry()
+		if err != nil {
+			return registry.Project{}, err
+		}
+		cur, ok := find(f0, p.Name)
+		if !ok {
+			return registry.Project{}, notFound(p.Name, f0)
+		}
+		if selfHost, _ := d.projectBuild(ctx, cur); !selfHost {
+			return registry.Project{}, bad("auto_rebuild is only for a self-host project: the daemon's build is not a commit of %s", cur.Path)
+		}
+	}
 
 	d.regMu.Lock()
 	defer d.regMu.Unlock()
@@ -588,20 +800,103 @@ func (d *Daemon) setProject(p SetProjectParams) (registry.Project, error) {
 	if err != nil {
 		return registry.Project{}, ipc.ErrorOf(err)
 	}
-	if len(ids) != 0 {
-		return registry.Project{}, &ipc.Error{Code: CodeProjectBusy, Message: fmt.Sprintf("project %s has unfinished runs: %s", p.Name, strings.Join(ids, ", "))}
+	if refused := p.fieldsReadByARun(); len(ids) != 0 && len(refused) != 0 {
+		return registry.Project{}, &ipc.Error{Code: CodeProjectBusy, Message: busyMessage(p.Name, ids, refused)}
 	}
 	proj := &f.Projects[i]
-	withExtras, err := withProjectExtras(*proj, p)
+	// S248 (*proposed*): a dry run works on a copy and never saves, so the
+	// registry entry and the file stay where they are.
+	if p.DryRun {
+		c := *proj
+		proj = &c
+	}
+	if p.NotifyCommand != nil {
+		proj.NotifyCommand = *p.NotifyCommand
+	}
+	// The preset and allow_add read the check command this call saves.
+	base := *proj
+	if p.CheckCommand != nil {
+		base.CheckCommand = *p.CheckCommand
+	}
+	// S285 (*proposed*): a round check command needs a check command, so the
+	// check before the gate and the landing re-check always run a real one. The
+	// rule holds for what the registry would hold after this call.
+	if p.RoundCheckCommand != nil {
+		base.RoundCheckCommand = *p.RoundCheckCommand
+	}
+	if base.RoundCheckCommand != "" && base.CheckCommand == "" {
+		return registry.Project{}, bad("round_check_command needs a check_command: the check before the gate and the landing re-check run it; set --check with --round-check, or clear --round-check")
+	}
+	// S431 (*proposed*): auto_rebuild needs a build command, as the registry would
+	// hold it after this call.
+	rebuilds, buildCommand := proj.AutoRebuild, proj.BuildCommand
+	if p.AutoRebuild != nil {
+		rebuilds = *p.AutoRebuild
+	}
+	if p.BuildCommand != nil {
+		buildCommand = *p.BuildCommand
+	}
+	if rebuilds && buildCommand == "" {
+		return registry.Project{}, bad("auto_rebuild needs a build_command: the daemon runs it to rebuild; set --build with --auto-rebuild on, or set --auto-rebuild off")
+	}
+	if !p.NoVerify {
+		if refusal := verifyNewCheck(ctx, *proj, p); refusal != "" {
+			return registry.Project{}, bad("%s", refusal)
+		}
+	}
+	withExtras, err := withProjectExtras(base, p)
 	if err != nil {
 		return registry.Project{}, err
+	}
+	if len(p.AllowAdd) > 0 {
+		// Resolve the list before additions, including a preset in this call.
+		before, err := withProjectExtras(base, SetProjectParams{Preset: p.Preset})
+		if err != nil {
+			return registry.Project{}, err
+		}
+		result.Added, result.AlreadyListed = map[string][]string{}, map[string][]string{}
+		for role, patterns := range p.AllowAdd {
+			perm, err := engine.ResolvePermission(before, role)
+			if err != nil {
+				return registry.Project{}, err
+			}
+			listed := slices.Clone(perm.Allow)
+			for _, pattern := range patterns {
+				if slices.Contains(listed, pattern) {
+					result.AlreadyListed[role] = append(result.AlreadyListed[role], pattern)
+				} else {
+					result.Added[role] = append(result.Added[role], pattern)
+					listed = append(listed, pattern)
+				}
+			}
+		}
 	}
 	proj.EnvironmentLines, proj.Permissions, proj.VendorEnv = withExtras.EnvironmentLines, withExtras.Permissions, withExtras.VendorEnv
 	if p.Push != nil {
 		proj.Push = *p.Push
 	}
+	if p.WakeCommit != nil {
+		proj.WakeCommit = *p.WakeCommit
+	}
+	if p.FileLater != nil {
+		proj.FileLater = *p.FileLater
+	}
+	if p.Bell != nil {
+		bell := *p.Bell
+		proj.Bell = &bell
+	}
+	if p.AutoLand != nil {
+		autoLand := *p.AutoLand
+		proj.AutoLand = &autoLand
+	}
 	if p.UIPassSkills != nil {
 		proj.UIPassSkills = append([]string(nil), (*p.UIPassSkills)...)
+	}
+	if p.SpecCheckRows != nil {
+		proj.SpecCheckRows = append([]string(nil), (*p.SpecCheckRows)...)
+	}
+	if p.UIPassRows != nil {
+		proj.UIPassRows = append([]string(nil), (*p.UIPassRows)...)
 	}
 	if p.UIDoc != nil {
 		proj.UIDoc = *p.UIDoc
@@ -618,6 +913,24 @@ func (d *Daemon) setProject(p SetProjectParams) (registry.Project, error) {
 	if p.CheckCommand != nil {
 		proj.CheckCommand = *p.CheckCommand
 	}
+	if p.BuildCommand != nil {
+		proj.BuildCommand = *p.BuildCommand
+	}
+	if p.ContractProbe != nil {
+		proj.ContractProbe = *p.ContractProbe
+	}
+	if p.AutoRebuild != nil {
+		proj.AutoRebuild = *p.AutoRebuild
+	}
+	if p.RoundCheckCommand != nil {
+		proj.RoundCheckCommand = *p.RoundCheckCommand
+	}
+	if p.CheckCommand != nil || p.RoundCheckCommand != nil {
+		// S295 (*proposed*; owner decision 2026-11-10): --no-verify is
+		// remembered with the commands it stored, and a change of either
+		// command without it clears it.
+		proj.NoVerifyCheck = p.NoVerify
+	}
 	if p.CheckMinutes != nil {
 		proj.CheckMinutes = *p.CheckMinutes
 	}
@@ -630,10 +943,44 @@ func (d *Daemon) setProject(p SetProjectParams) (registry.Project, error) {
 	if p.BudgetTokens != nil {
 		proj.Budgets.Tokens = *p.BudgetTokens
 	}
-	if err := registry.Save(d.registryPath(), f); err != nil {
-		return registry.Project{}, &ipc.Error{Code: CodeRegistry, Message: err.Error()}
+	if !p.DryRun {
+		if err := registry.Save(d.registryPath(), f); err != nil {
+			return registry.Project{}, &ipc.Error{Code: CodeRegistry, Message: err.Error()}
+		}
+		if p.Cap != nil {
+			// A raised cap is read at the next admission; start the queued runs
+			// that now fit, as settings.set does (S265, *proposed*). A lowered
+			// cap stops nothing.
+			d.runs.lastRegistry = f
+			d.startQueuedLocked(f)
+		}
+		if p.AutoRebuild != nil && *p.AutoRebuild {
+			go d.checkRebuild() // a daemon already behind main starts its drain now (S431)
+		}
 	}
 	return *proj, nil
+}
+
+// verifyNewCheck is the static check (S295, *proposed*) of the check command
+// and the round check command that p sets and that are not empty. It returns the
+// refusal, or "" when they can run. The round check runs in the project's own
+// folder of the worktree (S293), and the main checkout's equivalent of that
+// folder is the project's path, not the top of its repository. A project path
+// that is not a directory is left to ork doctor.
+func verifyNewCheck(ctx context.Context, proj registry.Project, p SetProjectParams) string {
+	if info, err := os.Stat(proj.Path); err != nil || !info.IsDir() {
+		return ""
+	}
+	var problems []string
+	for _, command := range []*string{p.CheckCommand, p.RoundCheckCommand} {
+		if command != nil && *command != "" {
+			problems = append(problems, engine.VerifyCheckIn(ctx, proj.Path, *command, engine.CheckDirLabel)...)
+		}
+	}
+	if len(problems) == 0 {
+		return ""
+	}
+	return fmt.Sprintf(engine.CheckCannotRunPrefix+"%s: %s; fix it, or store it anyway with --no-verify", proj.Path, strings.Join(problems, "; "))
 }
 
 // stateOf is one part's age and state, for a status.
@@ -660,4 +1007,20 @@ func (d *Daemon) refresh(ctx context.Context, p RefreshParams) (any, error) {
 		return nil, notFound(p.Project, f)
 	}
 	return nil, d.cache.Refresh(ctx, proj, allParts...)
+}
+
+// busyMessage is the project_busy refusal of a projects.set call that sets
+// fields a running slice reads (S265, *proposed*). It names the command line
+// flags, since the command line is where the owner fixes the call.
+func busyMessage(project string, runs, flags []string) string {
+	list := strings.Join(flags, ", ")
+	if n := len(flags); n > 1 {
+		list = strings.Join(flags[:n-1], ", ") + " and " + flags[n-1]
+	}
+	pronoun := "it"
+	if len(flags) > 1 {
+		pronoun = "them"
+	}
+	return fmt.Sprintf("project %s has unfinished runs: %s; a running slice reads %s, so set %s after they finish or stop (--cap, --bell, the budgets and the worktree and branch patterns may change now)",
+		project, strings.Join(runs, ", "), list, pronoun)
 }

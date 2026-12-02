@@ -6,6 +6,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"sync"
 	"testing"
@@ -17,6 +18,11 @@ import (
 // retryWithQueuedQuestion runs a review where the reviewer breaks the report
 // shape and the UI pass asks the owner a question after that pause. The
 // reviewer's shape pause is first; the question is queued behind it (S159).
+//
+// A malformed report is retried once on its own (S275, S287), so the reviewer
+// pauses on its second malformed attempt. The first attempt is refused while
+// the UI pass asks an earlier question; its answer starts the second attempt,
+// and the UI pass asks again while that attempt pauses.
 func retryWithQueuedQuestion(t *testing.T) (*harness, *Engine, runrec.Record) {
 	t.Helper()
 	h := uiHarness(t, tuiFiles)
@@ -34,20 +40,32 @@ func retryWithQueuedQuestion(t *testing.T) (*harness, *Engine, runrec.Record) {
 		runs[req.Role]++
 		n := runs[req.Role]
 		mu.Unlock()
-		if n > 1 {
-			return Result{Exit: ExitOK, Session: "sess-" + req.Role, Report: cleanReview}, nil
-		}
 		if req.Role == RoleReviewer {
+			if n > 2 {
+				return Result{Exit: ExitOK, Session: "sess-reviewer", Report: cleanReview}, nil
+			}
 			return Result{Exit: ExitOK, Session: "sess-reviewer", Report: strings.Replace(noSections, "none", "Which report format?", 1)}, nil
 		}
-		for deadline := time.Now().Add(2 * time.Second); time.Now().Before(deadline); time.Sleep(time.Millisecond) {
-			if e.Snapshot().State == runrec.StatePaused {
-				break
+		switch n {
+		case 1:
+			return Result{Exit: ExitOK, Session: "sess-ui", Report: strings.Replace(cleanReview, "none", "Which scope?", 1)}, nil
+		case 2:
+			for deadline := time.Now().Add(2 * time.Second); time.Now().Before(deadline); time.Sleep(time.Millisecond) {
+				if e.Snapshot().State == runrec.StatePaused {
+					break
+				}
 			}
+			return Result{Exit: ExitOK, Session: "sess-ui", Report: strings.Replace(cleanReview, "none", "Which library?", 1)}, nil
 		}
-		return Result{Exit: ExitOK, Session: "sess-ui", Report: strings.Replace(cleanReview, "none", "Which library?", 1)}, nil
+		return Result{Exit: ExitOK, Session: "sess-ui", Report: cleanReview}, nil
 	}
 	if err := e.Run(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if rec := requireState(t, e, runrec.StatePaused); rec.Pending == nil || rec.Pending.Kind != runrec.PendingQuestion || rec.Pending.Role != RoleUI || rec.Pending.Question != "Which scope?" {
+		t.Fatalf("pending %+v, want the UI pass's first question", rec.Pending)
+	}
+	if err := e.Answer(context.Background(), "wide"); err != nil {
 		t.Fatal(err)
 	}
 	rec := requireState(t, e, runrec.StatePaused)
@@ -77,6 +95,39 @@ func TestRetryAsksTheQueuedQuestionFirst(t *testing.T) {
 	}
 	if rec.Pending.Retry == nil || rec.Pending.Retry.Kind != runrec.PendingShape {
 		t.Errorf("the retry context was dropped: %+v", rec.Pending.Retry)
+	}
+}
+
+// S346 (*proposed*): a retry with --allow that shows a queued question first
+// stores the grant at once, and a waiting resume refuses a bad pattern.
+func TestRetryAllowIsStoredWhenAQueuedQuestionComesFirst(t *testing.T) {
+	_, e, _ := retryWithQueuedQuestion(t)
+	if err := e.RetryWith(context.Background(), RetryOptions{Allow: []string{"Bash(make test*)"}}); err != nil {
+		t.Fatal(err)
+	}
+	rec := requireState(t, e, runrec.StatePaused)
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingQuestion {
+		t.Fatalf("pending %+v, want the queued question", rec.Pending)
+	}
+	if want := []string{"Bash(make test*)"}; !reflect.DeepEqual(rec.Grants, want) {
+		t.Errorf("grants %v, want %v", rec.Grants, want)
+	}
+}
+
+func TestSetResumeRefusesABadGrantAndStoresNothing(t *testing.T) {
+	_, e, _ := retryWithQueuedQuestion(t)
+	err := e.SetResume(runrec.ResumeRequest{Method: runrec.ResumeRetry, Allow: []string{"Bash(make test*)", ""}, At: time.Now()})
+	if !IsRefusal(err) || !strings.Contains(err.Error(), "blank pattern") {
+		t.Fatalf("SetResume with a blank pattern: %v", err)
+	}
+	if rec := e.Snapshot(); rec.Resume != nil || len(rec.Grants) != 0 {
+		t.Errorf("a refused resume changed the record: resume %+v grants %v", rec.Resume, rec.Grants)
+	}
+	if err := e.SetResume(runrec.ResumeRequest{Method: runrec.ResumeRetry, Allow: []string{"Bash(make test*)"}, At: time.Now()}); err != nil {
+		t.Fatal(err)
+	}
+	if rec := e.Snapshot(); rec.Resume == nil || !reflect.DeepEqual(rec.Resume.Allow, []string{"Bash(make test*)"}) || len(rec.Grants) != 0 {
+		t.Errorf("a waiting resume: resume %+v grants %v, want the patterns kept in the request only", rec.Resume, rec.Grants)
 	}
 }
 

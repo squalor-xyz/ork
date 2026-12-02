@@ -5,8 +5,10 @@ package daemon
 import (
 	"context"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"unicode/utf8"
@@ -15,31 +17,119 @@ import (
 	"github.com/squalor-xyz/ork/internal/agent/codex"
 	"github.com/squalor-xyz/ork/internal/agent/grok"
 	"github.com/squalor-xyz/ork/internal/engine"
+	"github.com/squalor-xyz/ork/internal/roles"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
 // claudeRunner connects the engine's vendor-neutral request to S16.
 type claudeRunner struct {
+	approval   func(context.Context, engine.Request, []string, string) (string, func() []runrec.DeniedCommand, error)
 	round      func(context.Context, claude.Spec) (claude.Round, error)
 	fixtureDir string
 	env        []string
 }
 
 func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Result, error) {
-	if req.Vendor != "claude" {
+	if req.Vendor != "claude" && req.Vendor != "claude-local" {
 		return engine.Result{}, fmt.Errorf("unsupported vendor %q", req.Vendor)
 	}
 	call := r.round
 	if call == nil {
 		call = claude.Run
 	}
+	allowlist := req.Allowlist
+	if req.ReadOnly {
+		allowlist = engine.LocalReadOnlyAllowlist(req.Worktree)
+	}
+	// A UI pass on claude or claude-local may write its renders under its run
+	// temp dir (S369, S667, adj 372, 374 and 687, *proposed*). Plan mode cannot
+	// allow that write, so the pass runs on an allowlist instead: the read-only
+	// tools a reviewer gets, Skill (it loads skills), plus the write rule Args
+	// adds. A claude-local approval hook gets the same rule below, and Args adds
+	// no TMPDIR rule on claude-local, so the command line and the hook agree.
+	writeDir := ""
+	if req.ReadOnly && req.Role == engine.RoleUI && req.TempDir != "" {
+		writeDir = req.TempDir
+		allowlist = engine.CloudUIAllowlist(req.Worktree)
+	}
+	// A reviewer may write its own process temp dir (S510,
+	// roles.read-only-temp-write, *proposed*), as its prompt says. Args adds
+	// the rules to the command line; a claude-local role's approval hook gets
+	// the same rules, because the hook decides there.
+	writeTMP := req.ReadOnly && req.Role == engine.RoleReviewer && req.TMPDir != ""
+	if writeTMP {
+		allowlist = append(slices.Clone(allowlist), engine.ReviewerTempSlicerWrites(req.TMPDir)...)
+		// The copy entry (S668, adj 726) lets a reviewer copy a worktree file
+		// into its temp dir for a revert probe.
+		allowlist = append(allowlist, engine.ReviewerTempCopies(req.Worktree, req.TMPDir)...)
+	}
+	addDir := ""
+	if req.Vendor == "claude-local" && req.ProgressFile != "" {
+		if !filepath.IsAbs(req.ProgressFile) || filepath.Clean(req.ProgressFile) != req.ProgressFile {
+			return engine.Result{}, fmt.Errorf("progress file must be an absolute clean path")
+		}
+		// Edit(path) governs both Edit and Write. Escape gitignore characters
+		// so a project path never turns this exact-file grant into a wildcard.
+		escape := strings.NewReplacer(`\`, `\\`, "*", `\*`, "?", `\?`, "[", `\[`, "]", `\]`, "!", `\!`)
+		allowlist = append(slices.Clone(allowlist), "Edit(/"+escape.Replace(filepath.ToSlash(req.ProgressFile))+")")
+		addDir = filepath.Dir(req.ProgressFile)
+	}
 	live := newLiveRedactor(r.env, req.OnLive)
+	hookCommand := ""
+	finishApproval := func() []runrec.DeniedCommand { return nil }
+	// A cloud write role runs the same path-checking hook (owner answer
+	// launch.cloud-remove-paths, 2026-11-18), so a removal outside the
+	// worktree is denied there too. A failed setup stops the role before launch.
+	if (req.Vendor == "claude-local" || (req.Vendor == "claude" && !req.ReadOnly)) && r.approval != nil {
+		var err error
+		hookAllow := allowlist
+		if writeTMP && req.Vendor == "claude-local" {
+			hookAllow = append(slices.Clone(allowlist), claude.EditRules(req.TMPDir)...)
+		}
+		if writeDir != "" && req.Vendor == "claude-local" {
+			hookAllow = append(slices.Clone(hookAllow), claude.EditRules(writeDir)...)
+		}
+		hookCommand, finishApproval, err = r.approval(ctx, req, hookAllow, addDir)
+		if err != nil {
+			return engine.Result{}, err
+		}
+		defer finishApproval()
+	}
+	systemFile := ""
+	if req.Vendor == "claude-local" {
+		dir := req.TempDir
+		if dir == "" {
+			var err error
+			if dir, err = os.MkdirTemp("", "ork-local-"); err != nil {
+				return engine.Result{}, err
+			}
+			defer os.RemoveAll(dir)
+		}
+		// ork's own system prompt replaces Claude Code's default one (S364).
+		systemFile = filepath.Join(dir, "local-system.md")
+		if err := os.WriteFile(systemFile, []byte(roles.LocalSystemPrompt()), 0o600); err != nil {
+			return engine.Result{}, fmt.Errorf("write local system prompt: %w", err)
+		}
+	}
 	var message claude.Usage
+	used := 0
+	lastContext := 0
 	total := func(u claude.Usage) int {
 		return int(u.InputTokens + u.OutputTokens + u.CacheReadTokens + u.CacheCreationTokens)
 	}
-	round, err := call(ctx, claude.Spec{Dir: req.Worktree, Env: r.env, Prompt: req.Brief, Model: req.Model, Effort: req.Effort,
-		ReadOnly: req.ReadOnly, Allowlist: req.Allowlist, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev claude.Event) {
+	processTemp := req.TMPDir
+	if processTemp == "" {
+		processTemp = req.TempDir
+	}
+	round, err := call(ctx, claude.Spec{Bin: req.Vendor, Dir: req.Worktree, AddDir: addDir, TMPDir: req.TMPDir, WriteDir: writeDir, WriteTMP: writeTMP, Env: claudeEnv(r.env, processTemp, req.Vendor), Prompt: req.Brief, Model: req.Model, Effort: req.Effort,
+		HookCommand: hookCommand, SystemPromptFile: systemFile,
+		ReadOnly: req.ReadOnly, Allowlist: allowlist, KeepSkills: req.Role == engine.RoleUI, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev claude.Event) {
+			if ev.ContextTokens > 0 {
+				lastContext = ev.ContextTokens
+			}
+			if ev.ContextTokens > 0 && req.OnContext != nil {
+				req.OnContext(ev.ContextTokens)
+			}
 			switch ev.Kind {
 			case claude.EventTextDelta:
 				live.send(ev.Text, 0, false)
@@ -60,7 +150,9 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 					}
 					message.OutputTokens = ev.Usage.OutputTokens
 				}
-				live.usage(total(message) - before)
+				delta := total(message) - before
+				used += delta
+				live.usage(delta)
 			}
 			if req.OnEvent != nil {
 				req.OnEvent()
@@ -75,19 +167,52 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 		class = engine.ExitUnclassified
 	case claude.ClassRateLimited:
 		class = engine.ExitRateLimited
+	case claude.ClassConnection:
+		class = engine.ExitConnection
 	}
-	result := engine.Result{Exit: class, Session: round.SessionID, Report: round.Report, CostUSD: round.Usage.CostUSD,
+	// CostUSD is the session's running cost; the engine records the step's own
+	// (engine.stepUsage, S380).
+	result := engine.Result{Exit: class, Reason: round.Reason, Session: round.SessionID, Report: round.Report, CostUSD: round.Usage.CostUSD,
 		Tokens: int(round.Usage.InputTokens + round.Usage.OutputTokens + round.Usage.CacheReadTokens + round.Usage.CacheCreationTokens)}
+	if req.Vendor == "claude-local" && err != nil && round.Result == nil {
+		result.Tokens = max(used, lastContext)
+	}
 	for _, d := range round.Denials {
 		result.Denials = append(result.Denials, runrec.DeniedCommand{Tool: d.ToolName, Command: d.Detail()})
 	}
+	// Hook denials need not appear in Claude's permission_denials. Preserve
+	// them independently, without double-counting a vendor-reported copy.
+	hookDenials := finishApproval()
+	result.ApprovalDenials = len(hookDenials)
+	for _, denial := range result.Denials {
+		for i, hook := range hookDenials {
+			if hook == denial {
+				hookDenials = append(hookDenials[:i], hookDenials[i+1:]...)
+				break
+			}
+		}
+	}
+	result.Denials = append(result.Denials, hookDenials...)
 	return result, err
 }
 
-// vendorRunner dispatches only to measured adapters.
-type vendorRunner struct{ claude, codex, grok engine.Runner }
+// vendorRunner dispatches cloud identities and local launchers to the same
+// adapters, with independent environments and fixture directories.
+type vendorRunner struct{ claude, codex, grok, claudeLocal, codexLocal, grokLocal engine.Runner }
 
-func supportsVendor(v string) bool { return v == "claude" || v == "codex" || v == "grok" }
+// vendorNames are the vendor names ork accepts, the one list behind
+// supportsVendor and every error that names the vendors.
+var vendorNames = []string{"claude", "codex", "grok", "claude-local", "codex-local", "grok-local"}
+
+// Vendors returns the vendor names ork accepts, in the order its errors list
+// them. The caller may change the slice.
+func Vendors() []string { return slices.Clone(vendorNames) }
+
+func supportsVendor(v string) bool { return slices.Contains(vendorNames, v) }
+
+// vendorList is the text the errors give for the vendors ork accepts.
+func vendorList() string { return strings.Join(vendorNames, ", ") }
+
 func (r vendorRunner) Run(ctx context.Context, req engine.Request) (engine.Result, error) {
 	switch req.Vendor {
 	case "claude":
@@ -96,6 +221,12 @@ func (r vendorRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 		return r.codex.Run(ctx, req)
 	case "grok":
 		return r.grok.Run(ctx, req)
+	case "claude-local":
+		return r.claudeLocal.Run(ctx, req)
+	case "codex-local":
+		return r.codexLocal.Run(ctx, req)
+	case "grok-local":
+		return r.grokLocal.Run(ctx, req)
 	default:
 		return engine.Result{}, fmt.Errorf("unsupported vendor %q", req.Vendor)
 	}
@@ -113,7 +244,11 @@ func (r codexRunner) Run(ctx context.Context, req engine.Request) (engine.Result
 		call = codex.Run
 	}
 	live := newLiveRedactor(r.env, req.OnLive)
-	round, err := call(ctx, codex.Spec{Dir: req.Worktree, AddDir: req.TempDir, Env: codexEnv(r.env, req.TempDir), Prompt: req.Brief, Model: req.Model, Effort: req.Effort, ReadOnly: req.ReadOnly, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev codex.Event) {
+	env := codexEnv(r.env, req.TempDir)
+	if req.TMPDir != "" {
+		env = roleEnv(env, map[string]string{"TMPDIR": req.TMPDir})
+	}
+	round, err := call(ctx, codex.Spec{Bin: req.Vendor, Dir: req.Worktree, AddDir: req.TempDir, TMPDir: req.TMPDir, Env: env, Prompt: req.Brief, Model: req.Model, Effort: req.Effort, ReadOnly: req.ReadOnly, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev codex.Event) {
 		if ev.Type == "item.completed" && ev.Item != nil && ev.Item.Type == "agent_message" {
 			live.send(ev.Item.Text+"\n", 0, false)
 		}
@@ -140,8 +275,9 @@ func (r codexRunner) Run(ctx context.Context, req engine.Request) (engine.Result
 }
 
 // grokRunner connects the engine's vendor-neutral request to the grok adapter
-// (S72, *proposed*). Request.Allowlist and TempDir are not used: grok runs
-// read-only roles in plan mode and refuses write roles.
+// (S72, *proposed*). TempDir is not used. A read-only role runs in plan mode;
+// a write role runs in dontAsk mode with allow rules built from
+// Request.Allowlist (S305, adj 373).
 type grokRunner struct {
 	fixtureDir string
 	env        []string
@@ -154,7 +290,7 @@ func (r grokRunner) Run(ctx context.Context, req engine.Request) (engine.Result,
 		call = grok.Run
 	}
 	live := newLiveRedactor(r.env, req.OnLive)
-	round, err := call(ctx, grok.Spec{Dir: req.Worktree, Env: r.env, Prompt: req.Brief, Model: req.Model, Effort: req.Effort, ReadOnly: req.ReadOnly, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev grok.Event) {
+	round, err := call(ctx, grok.Spec{Bin: req.Vendor, Dir: req.Worktree, Env: r.env, Prompt: req.Brief, Model: req.Model, Effort: req.Effort, Allowlist: req.Allowlist, ReadOnly: req.ReadOnly, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev grok.Event) {
 		if text, ok := ev.TextDelta(); ok {
 			live.send(text, 0, false)
 		}
@@ -174,25 +310,64 @@ func (r grokRunner) Run(ctx context.Context, req engine.Request) (engine.Result,
 		class = engine.ExitUnclassified
 	case grok.ExitOutOfCredits:
 		class = engine.ExitOutOfCredits
+	case grok.ExitConnection:
+		class = engine.ExitConnection
 	}
 	return engine.Result{Exit: class, Reason: round.Reason, Session: round.Session, Report: round.Report, Tokens: round.Tokens}, err
 }
 
-// codexEnv keeps the role's Go build cache inside its writable temp directory.
-func codexEnv(base []string, tempDir string) []string {
-	if tempDir == "" {
+// roleEnv returns base (the process environment when nil) with each named
+// variable set to the given value, replacing every inherited entry of that
+// name. With nothing to set it returns base unchanged. base is not modified.
+func roleEnv(base []string, set map[string]string) []string {
+	if len(set) == 0 {
 		return base
 	}
 	if base == nil {
 		base = os.Environ()
 	}
-	env := make([]string, 0, len(base)+1)
+	env := make([]string, 0, len(base)+len(set))
 	for _, entry := range base {
-		if !strings.HasPrefix(entry, "GOCACHE=") {
+		name, _, _ := strings.Cut(entry, "=")
+		if _, replaced := set[name]; !replaced {
 			env = append(env, entry)
 		}
 	}
-	return append(env, "GOCACHE="+filepath.Join(tempDir, "gocache"))
+	for _, name := range slices.Sorted(maps.Keys(set)) {
+		env = append(env, name+"="+set[name])
+	}
+	return env
+}
+
+// localBashOutputCap is the character cap on one Bash result for a claude-local
+// role (S360, *proposed*, roles.local-output-cap). The Claude Code CLI reads it
+// from BASH_MAX_OUTPUT_LENGTH. The owner measured the variable on 2026-11-12
+// (claude 2.1.322): with 2000 set, an 18.9 KB output became a "persisted-output"
+// notice with a ~2.2 KB preview. The owner chose 10000 for local roles.
+const localBashOutputCap = "10000"
+
+// claudeEnv points the role's TMPDIR at its own temp directory (S271,
+// *proposed*), so it needs no "env TMPDIR=DIR" prefix or mkdir. The role's
+// directory wins over a vendor_env TMPDIR. A claude-local role also gets the
+// Bash output cap (S360).
+func claudeEnv(base []string, tempDir, vendor string) []string {
+	set := map[string]string{}
+	if tempDir != "" {
+		set["TMPDIR"] = tempDir
+	}
+	if vendor == "claude-local" {
+		set["BASH_MAX_OUTPUT_LENGTH"] = localBashOutputCap
+	}
+	return roleEnv(base, set)
+}
+
+// codexEnv keeps the role's Go build cache inside its writable temp directory
+// (S87) and points TMPDIR there too (S271, *proposed*).
+func codexEnv(base []string, tempDir string) []string {
+	if tempDir == "" {
+		return base
+	}
+	return roleEnv(base, map[string]string{"GOCACHE": filepath.Join(tempDir, "gocache"), "TMPDIR": tempDir})
 }
 
 // liveRedactor withholds a possible secret prefix across assistant text events.

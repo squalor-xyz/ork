@@ -1,0 +1,39 @@
+{
+  "id": "S761",
+  "title": "allow go -C WORKTREE doc for the implementer, as S527 did for reviewers",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S723's implementer (claude sonnet high, run ork-20261130-075017-5cc0cc98, round 1) ran `go -C .worktrees/S723 doc ./internal/clitest Route`. The call was denied and the round ended in error, so the run stopped and had to be retried. S527 (adj 634, `roles.read-only-allowlist-additions`) added `Bash(go doc*)` and the pinned `Bash(go -C * doc*)` to the read-only reviewer list (`LocalReadOnlyAllowlist`, `internal/engine/perm.go:41`). It did not add them to the implementer's list, so the implementer has no allowed way to read a Go doc comment.\n\nThis slice adds the same two entries to the `go` implementer preset (`ImplementerPreset`, `internal/engine/perm.go:161`). The built-in default (`DefaultImplementerAllowlist`) is that preset, so it gets them too. `rolePermission` already pins every `go -C *` entry to the run's worktree at launch (`PinGitC`; adj 577, 579, 586). So `go -C WORKTREE doc ...` is allowed and nothing else of the form `go -C X ... doc` is, including write forms such as `go -C /w get example.com/m doc`. The owner already decided go doc for roles in adj 634; adj 94 (`engine.default-allowlist`) covers go -C forms in the default list. The `python` preset has no Go entries and is unchanged. A stored registry list is not rewritten when the preset changes (`docs/design.md:3460`), so a project with a stored list gets the new entries by running `ork projects set NAME --preset go` again."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/perm.go:161` (`ImplementerPreset`, `go` case: add `\"Bash(go doc*)\"` and `\"Bash(go -C * doc*)\"`; the doc comment of `ImplementerPreset` names them)\n- `internal/engine/perm_test.go:209-233` (`TestDefaultImplementerAllowlistIsExactlyTheDecidedOne`: `want` gains the two entries)\n- `internal/engine/perm_test.go:856-877` (new tests beside `TestImplementerGoCEntriesRefuseWritesEndingInTestOrVet`)\n- `internal/engine/engine_test.go:1200` (`TestChecksWithoutACheckCommandRunOnlySlicerCheck`: the default list length goes from 29 to 31)\n- `docs/design.md:3409-3421` (the built-in default paragraph: the new entries)\n- `docs/design.md:3466-3473` (the S265 preset paragraph: \"five Go entries\" becomes seven)\n- `landed-changed/S761.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestDefaultImplementerAllowlistIsExactlyTheDecidedOne (`internal/engine/perm_test.go:209`, existing, updated): `DefaultImplementerAllowlist(\"go test ./...\")` equals the new `want`. In `want`, `\"Bash(go doc*)\", \"Bash(go -C * doc*)\"` sit between `\"Bash(go vet*)\"` and `\"Bash(gofmt *)\"`. Without a check command the list is the same minus the last entry. Fails first: the entries are missing.\n- TestImplementerPresetGoAllowsGoDoc: `ImplementerPreset(\"go\", \"\")` holds `Bash(go doc*)` and `Bash(go -C * doc*)`. `ImplementerPreset(\"python\", \"\")` holds neither and no other `Bash(go` entry. Fails first: the entries are missing.\n- TestImplementerGoCEntriesRefuseWritesEndingInDoc: `PinGitC` of the go preset with worktree `/w` has no entry starting `Bash(go -C *`. The pinned list matches `go -C /w doc ./internal/clitest Route` and `go doc ./internal/clitest Route`. It matches none of `goWritesEndingIn(\"doc\")` (`go -C /w get example.com/m doc`, `go -C /w mod edit -droprequire=x doc`, `go -C /w build -o /w/bin doc`, `go -C /w install example.com/m doc`, `go -C /w generate doc`), `go -C /other doc ./x` or `go -C /w/sub doc ./x`. Fails first: no entry matches the allowed doc command.\n- TestRolePermissionPinsTheImplementersGoDocEntry: `e.rolePermission(runrec.Record{Worktree: \"/w\"}, RoleImplementer)` on an engine whose project has no `implementer` entry (so the default list) returns `Bash(go -C /w doc*)` and `Bash(go doc*)`, and no `Bash(go -C * doc*)`. With `Worktree: \"\"` the `go -C` doc entry is dropped and `Bash(go doc*)` stays (adj 580). Fails first: the entries are missing."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the failing tests above and watch each fail for the reason given. Update `want` in `TestDefaultImplementerAllowlistIsExactlyTheDecidedOne`.\n2. In `internal/engine/perm.go`, in the `go` case of `ImplementerPreset` (`:161`), add `\"Bash(go doc*)\"` and `\"Bash(go -C * doc*)\"` after `\"Bash(go vet*)\"` and before `\"Bash(gofmt *)\"`. Add no other entry. Do not touch the `python` case, `head`, `tail`, `PinGitC`, `rolePermission` or `LocalReadOnlyAllowlist`. `PinGitC` already pins the `go -C` template at launch.\n3. In `docs/design.md`, extend the default-list paragraph (`:3398-3402`) with `Bash(go doc*)` and `Bash(go -C * doc*)` (S761, adj 634, adj 94). In the S265 paragraph (`:3451-3454`) change \"five Go entries\" to seven and name the two new ones in the list that `go` adds back.\n4. Run `slicer changelog add S761 --text '...'` for `landed-changed/S761.md`. Do not edit `CHANGELOG.md`.\n5. Do not add a `Bash(go *)` wildcard, and do not change the reviewer, gate, architect, UI, spec or part lists."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: an implementer can run go doc and go -C WORKTREE doc without a permission denial, and no go -C write form ending in doc is allowed.\n\n- `go -C DIR test -run TestDefaultImplementerAllowlistIsExactlyTheDecidedOne ./internal/engine`\n- `go -C DIR test -run TestImplementerPresetGoAllowsGoDoc ./internal/engine`\n- `go -C DIR test -run TestImplementerGoCEntriesRefuseWritesEndingInDoc ./internal/engine`\n- `go -C DIR test -run TestRolePermissionPinsTheImplementersGoDocEntry ./internal/engine`\n- `go -C DIR test -run TestImplementerPreset ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

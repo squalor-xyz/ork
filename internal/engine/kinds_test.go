@@ -116,9 +116,130 @@ func TestAFindingKeptOnceAcrossRounds(t *testing.T) {
 		t.Errorf("the fix round after a gate FAIL carries only the fix findings:\n%s", fix)
 	}
 	notes := h.calls("slicer", "note")
-	if len(notes) != 1 || !strings.Contains(notes[0][3], "engine.go:10 missing nil check") || strings.Contains(notes[0][3], "--json flag") {
+	if len(notes) != 1 || !strings.Contains(noteText(notes[0]), "engine.go:10 missing nil check") || strings.Contains(noteText(notes[0]), "--json flag") {
 		t.Errorf("the Review FAIL note carries only the fix findings: %q", notes)
 	}
+}
+
+const (
+	rewordedLaterFinding = "- [later] Add a json flag to the ork status command"
+	otherLaterFinding    = "- [later] Move the cache to its own package"
+	similarOwnerFinding  = "- [owner] Add a --json flag to ork status?\n" +
+		"  Options:\n" +
+		"  1. add: add the flag\n" +
+		"  2. skip: leave it\n" +
+		"  Recommend: 1 - cheap"
+)
+
+// reviewerThenGateRepeat has the reviewer report laterFinding in round 1 and
+// the gate FAIL round 1 report the reworded copy.
+func reviewerThenGateRepeat(h *harness) {
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleReviewer && req.Round == 1 {
+			return Result{Exit: ExitOK, Session: "sess-reviewer", Report: review(laterFinding, "nothing", "nothing", "nothing")}, nil
+		}
+		if req.Role == RoleGate && req.Round == 1 {
+			return Result{Exit: ExitOK, Report: "VERDICT: FAIL\n\n- engine.go:10 missing nil check\n" + rewordedLaterFinding + "\nTests: 1 passed, 0 failed\n\n## Owner needed\n\nnone\n"}, nil
+		}
+		return Result{}, nil
+	}
+}
+
+func TestSimilarLaterFindingFromAnotherRoleIsMerged(t *testing.T) {
+	h := newHarness(t)
+	reviewerThenGateRepeat(h)
+	e := h.start()
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	if len(rec.Findings) != 1 {
+		t.Fatalf("a reworded later finding from another role is merged: %+v", rec.Findings)
+	}
+	f := rec.Findings[0]
+	if f.Kind != runrec.FindingLater || f.Title != "Add a --json flag to ork status" || f.Role != RoleReviewer || f.Round != 1 {
+		t.Errorf("the first finding is kept: %+v", f)
+	}
+}
+
+func TestSimilarLaterFindingsInOneReportAreMerged(t *testing.T) {
+	h := newHarness(t)
+	reviewerSays(h, review(laterFinding+"\n"+rewordedLaterFinding, "nothing", "nothing", "nothing"))
+	e := h.start()
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	if len(rec.Findings) != 1 {
+		t.Fatalf("two wordings in one report are one finding: %+v", rec.Findings)
+	}
+	if f := rec.Findings[0]; f.Title != "Add a --json flag to ork status" || f.Role != RoleReviewer || f.Round != 1 {
+		t.Errorf("the first wording is kept: %+v", f)
+	}
+}
+
+func TestMergedLaterFindingNamesTheRepeatingRole(t *testing.T) {
+	h := newHarness(t, fileRoutes("S130"))
+	reviewerThenGateRepeat(h)
+	e := h.start()
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	if len(rec.Findings) != 1 {
+		t.Fatalf("findings %+v", rec.Findings)
+	}
+	if want := "Also reported by the gate in round 1."; strings.Count(rec.Findings[0].Text, want) != 1 {
+		t.Errorf("the kept finding lacks the line %q once:\n%s", want, rec.Findings[0].Text)
+	}
+	if _, err := e.FileLater(context.Background(), 1); err != nil {
+		t.Fatal(err)
+	}
+	adds := h.calls("slicer", "add")
+	if len(adds) != 1 || adds[0][1] != "Add a --json flag to ork status" {
+		t.Errorf("filing uses the first finding's title: %q", adds)
+	}
+}
+
+func TestMergedLaterFindingNoteIsNotRepeatedOnARerun(t *testing.T) {
+	h := newHarness(t)
+	reviewerThenGateRepeat(h)
+	e := h.start()
+	requireState(t, e, runrec.StateAwaitingApproval)
+	again := &Triaged{Later: []Finding{{Kind: runrec.FindingLater, Title: "Add a json flag to the ork status command", Text: "Add a json flag to the ork status command"}}}
+	if err := e.recordFindings(round{role: RoleGate, n: 1}, again); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.recordFindings(round{role: RoleUI, n: 2}, again); err != nil {
+		t.Fatal(err)
+	}
+	found := e.Snapshot().Findings
+	if len(found) != 1 {
+		t.Fatalf("findings %+v", found)
+	}
+	for _, want := range []string{"Also reported by the gate in round 1.", "Also reported by the ui in round 2."} {
+		if n := strings.Count(found[0].Text, want); n != 1 {
+			t.Errorf("%q appears %d times:\n%s", want, n, found[0].Text)
+		}
+	}
+}
+
+func TestDifferentLaterFindingsAreBothKept(t *testing.T) {
+	t.Run("different titles", func(t *testing.T) {
+		h := newHarness(t)
+		reviewerSays(h, review(laterFinding+"\n"+otherLaterFinding, "nothing", "nothing", "nothing"))
+		e := h.start()
+		rec := requireState(t, e, runrec.StateAwaitingApproval)
+		if len(rec.Findings) != 2 || rec.Findings[0].Title != "Add a --json flag to ork status" || rec.Findings[1].Title != "Move the cache to its own package" {
+			t.Fatalf("findings %+v", rec.Findings)
+		}
+		for _, f := range rec.Findings {
+			if strings.Contains(f.Text, "Also reported") {
+				t.Errorf("an unrelated finding is not noted as repeated: %+v", f)
+			}
+		}
+	})
+
+	t.Run("a later and an owner finding", func(t *testing.T) {
+		h := newHarness(t)
+		reviewerSays(h, review(similarOwnerFinding+"\n"+laterFinding, "nothing", "nothing", "nothing"))
+		e := h.start()
+		rec := requireState(t, e, runrec.StateAwaitingApproval)
+		if len(rec.Findings) != 2 || rec.Findings[0].Kind != runrec.FindingOwner || rec.Findings[1].Kind != runrec.FindingLater {
+			t.Fatalf("only later findings merge: %+v", rec.Findings)
+		}
+	})
 }
 
 func TestOwnerFindingBlocksOnlyWhenMarked(t *testing.T) {
@@ -209,6 +330,91 @@ func TestMalformedOwnerFindingPausesOnAShapeError(t *testing.T) {
 	rec := requireState(t, e, runrec.StatePaused)
 	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingShape || !strings.Contains(rec.Pending.Reason, "Which one?") {
 		t.Errorf("pending %+v", rec.Pending)
+	}
+}
+
+func TestMalformedOwnerFindingBesideAQuestionRetriesOnce(t *testing.T) {
+	h := newHarness(t)
+	asking := func(finding string) string {
+		return strings.Replace(review(finding, "nothing", "nothing", "nothing"), ownerNone, "\n## Owner needed\n\n"+retryQuestion, 1)
+	}
+	calls := 0
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role != RoleReviewer {
+			return Result{}, nil
+		}
+		calls++
+		if calls == 1 {
+			return Result{Exit: ExitOK, Session: "sess-reviewer", Report: asking("- [owner] Which one?")}, nil
+		}
+		return Result{Exit: ExitOK, Session: "sess-reviewer", Report: asking("nothing")}, nil
+	}
+	rec := requireState(t, h.start(), runrec.StatePaused)
+	reqs := shapeRequests(h, RoleReviewer)
+	if len(reqs) != 2 {
+		t.Fatalf("reviewer calls = %d, want 2", len(reqs))
+	}
+	if reqs[0].Round != reqs[1].Round || reqs[1].Resume != "sess-reviewer" {
+		t.Fatalf("retry changed round or session: %+v", reqs[1])
+	}
+	for _, want := range []string{"## Report shape", "Which one?", "Keep your owner question"} {
+		if !strings.Contains(reqs[1].Brief, want) {
+			t.Errorf("retry brief missing %q:\n%s", want, reqs[1].Brief)
+		}
+	}
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingQuestion || rec.Pending.Role != RoleReviewer {
+		t.Fatalf("pending %+v", rec.Pending)
+	}
+	if len(rec.Questions) != 1 {
+		t.Fatalf("questions %+v, want the one question once", rec.Questions)
+	}
+}
+
+func TestMalformedGateBlockerBesideAQuestionRetriesOnce(t *testing.T) {
+	h := newHarness(t)
+	gate := func(finding string) string {
+		return "VERDICT: PASS\n\n" + finding + "\nTests: 12 passed, 0 failed\n\n## Owner needed\n\n" + retryQuestion
+	}
+	calls := 0
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role != RoleGate {
+			return Result{}, nil
+		}
+		calls++
+		if calls == 1 {
+			return Result{Exit: ExitOK, Session: "sess-gate", Report: gate("- [owner blocker] Which one?")}, nil
+		}
+		return Result{Exit: ExitOK, Session: "sess-gate", Report: gate("- earlier blockers resolved")}, nil
+	}
+	rec := requireState(t, h.start(), runrec.StatePaused)
+	reqs := shapeRequests(h, RoleGate)
+	if len(reqs) != 2 {
+		t.Fatalf("gate calls = %d, want 2", len(reqs))
+	}
+	if reqs[0].Round != reqs[1].Round || reqs[1].Resume != "sess-gate" {
+		t.Fatalf("retry changed round or session: %+v", reqs[1])
+	}
+	for _, want := range []string{"## Report shape", "Which one?", "Keep your owner question"} {
+		if !strings.Contains(reqs[1].Brief, want) {
+			t.Errorf("retry brief missing %q:\n%s", want, reqs[1].Brief)
+		}
+	}
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingQuestion || rec.Pending.Role != RoleGate {
+		t.Fatalf("pending %+v", rec.Pending)
+	}
+	if len(rec.Questions) != 1 {
+		t.Fatalf("questions %+v, want the one question once", rec.Questions)
+	}
+}
+
+func TestOwnerFindingWithAnEnDashKeepsItsAsk(t *testing.T) {
+	finding := strings.Replace(ownerFinding, "Recommend: 2 - isolation", "Recommend: 2 – isolation", 1)
+	got, err := Triage(review(finding, "nothing", "nothing", "nothing"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Owner) != 1 || got.Owner[0].Ask == nil || got.Owner[0].Ask.Recommend != 2 || got.Owner[0].Ask.Reason != "isolation is simpler" {
+		t.Fatalf("owner findings: %+v", got.Owner)
 	}
 }
 
@@ -568,5 +774,33 @@ func TestResumedBriefIncludesEachAnswerOnce(t *testing.T) {
 	brief := h.runner.requests()[2].Brief
 	if n := strings.Count(brief, "unique owner reply"); n != 1 {
 		t.Fatalf("latest answer appears %d times", n)
+	}
+}
+
+// S288: a blocker with list markers and prose around the block is asked as a
+// question, not paused as a shape error, and the question keeps the prose.
+func TestOwnerBlockerWithProseAndMarkersIsAsked(t *testing.T) {
+	h := newHarness(t)
+	finding := "- [owner blocker] Drop the old wire field now?\n" +
+		"  - The field is read by one old client.\n" +
+		"  - Options:\n" +
+		"    1. drop: remove it\n" +
+		"    2. keep: keep one more release\n" +
+		"  - Recommend: 1 - nothing reads it\n" +
+		"  Decision key: wire.old-field\n" +
+		"  A closing remark."
+	reviewerSays(h, review(finding, "nothing", "nothing", "nothing"))
+	e := h.start()
+	rec := requireState(t, e, runrec.StatePaused)
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingQuestion {
+		t.Fatalf("pending %+v, want a question", rec.Pending)
+	}
+	if ask := rec.Pending.Ask; ask == nil || len(ask.Options) != 2 || ask.Recommend != 1 || rec.Pending.Key != "wire.old-field" {
+		t.Errorf("pending ask %+v, key %q", rec.Pending.Ask, rec.Pending.Key)
+	}
+	for _, want := range []string{"The field is read by one old client.", "A closing remark."} {
+		if len(rec.Questions) != 1 || !strings.Contains(rec.Questions[0].Text, want) {
+			t.Errorf("question text lacks %q: %+v", want, rec.Questions)
+		}
 	}
 }

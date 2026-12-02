@@ -4,6 +4,7 @@ package runrec
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -103,6 +104,50 @@ func TestCreateWritesRunJSONAndOpenReadsItBack(t *testing.T) {
 	}
 	if !reflect.DeepEqual(snap.Lineup, r.Lineup) {
 		t.Fatalf("lineup: %+v", snap.Lineup)
+	}
+}
+
+// A lineup entry keeps the text the matrix gave beside the model ork resolved
+// (S244, *proposed*), and writes no requested key for a pinned model.
+func TestLineupEntryKeepsRequestedBesideTheResolvedModel(t *testing.T) {
+	s := newStore(t)
+	r := rec("a")
+	r.Lineup = map[string][]LineupEntry{"implementer": {
+		{Vendor: "codex", Model: "gpt-6.2-sol", Effort: "high", Requested: "gpt-*-sol@latest"},
+		{Vendor: "claude", Model: "sonnet", Effort: "high"},
+	}}
+	run, err := s.Create(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := readFile(t, filepath.Join(run.Dir(), "run.json"))
+	if n := strings.Count(text, `"requested"`); n != 1 || !strings.Contains(text, `"requested": "gpt-*-sol@latest"`) {
+		t.Errorf("run.json must hold requested once, for the resolved entry:\n%s", text)
+	}
+	got, err := s.Open("a")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(got.Snapshot().Lineup, r.Lineup) {
+		t.Errorf("lineup after a reopen: %+v", got.Snapshot().Lineup)
+	}
+}
+
+// ModelLabel is what plans and lineups print for an entry (S245, *proposed*): a
+// resolved latest model says so and names what it resolved to; a pinned model
+// is its own name.
+func TestModelLabelShowsLatestResolution(t *testing.T) {
+	for _, tc := range []struct {
+		entry LineupEntry
+		want  string
+	}{
+		{LineupEntry{Model: "gpt-6.2-sol", Requested: "gpt-*-sol@latest"}, "latest (resolves to gpt-6.2-sol)"},
+		{LineupEntry{Model: "opus"}, "opus"},
+		{LineupEntry{Vendor: "claude", Model: "opus", Effort: "high"}, "opus"},
+	} {
+		if got := ModelLabel(tc.entry); got != tc.want {
+			t.Errorf("ModelLabel(%+v) = %q, want %q", tc.entry, got, tc.want)
+		}
 	}
 }
 
@@ -270,6 +315,46 @@ func TestRunRecordFromBeforeS45LoadsWithoutCommands(t *testing.T) {
 	}
 }
 
+// S380, *proposed*: a record written before the session total fields loads with
+// the usage it holds, and is written back without the new fields.
+func TestOldRecordIsReadUnchanged(t *testing.T) {
+	const old = `{"version":1,"id":"old","project":"ork","item":"S04","worktree":"/p/.worktrees/S04","branch":"S04",
+"contract":12,"state":"stopped","round":1,
+"roles":[{"role":"implementer","round":1,"vendor":"claude","session":"s1","started_at":"2026-10-19T16:12:00Z","ended_at":"2026-10-19T16:20:00Z","exit":"ok","tokens":120,"cost_usd":4.75},
+{"role":"implementer","round":2,"vendor":"claude","session":"s1","started_at":"2026-10-19T16:21:00Z","ended_at":"2026-10-19T16:22:00Z","exit":"ok","tokens":30,"cost_usd":6.4}],
+"checks":[],"approvals":[],"questions":[],"writes":[],"created_at":"2026-10-19T16:12:00Z","updated_at":"2026-10-19T16:22:00Z"}`
+	s := newStore(t)
+	if err := os.MkdirAll(s.RunDir("old"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(s.RunDir("old"), "run.json"), []byte(old), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	run, err := s.Open("old")
+	if err != nil {
+		t.Fatalf("old record refused: %v", err)
+	}
+	roles := run.Snapshot().Roles
+	if len(roles) != 2 || roles[0].Tokens != 120 || roles[0].CostUSD != 4.75 || roles[1].Tokens != 30 || roles[1].CostUSD != 6.4 {
+		t.Fatalf("old roles changed: %+v", roles)
+	}
+	if roles[0].SessionTokens != 0 || roles[0].SessionCostUSD != 0 {
+		t.Fatalf("old role holds session totals: %+v", roles[0])
+	}
+	if err := run.Update(func(r *Record) { r.State = StateCommitted }); err != nil {
+		t.Fatal(err)
+	}
+	written := readFile(t, filepath.Join(s.RunDir("old"), "run.json"))
+	if strings.Contains(written, "session_tokens") || strings.Contains(written, "session_cost_usd") {
+		t.Errorf("an old record must not gain session totals:\n%s", written)
+	}
+	roles[0].SessionTokens, roles[0].SessionCostUSD = 250, 1.5
+	b, err := json.Marshal(roles[0])
+	if err != nil || !strings.Contains(string(b), `"session_tokens":250`) || !strings.Contains(string(b), `"session_cost_usd":1.5`) {
+		t.Errorf("session totals do not round-trip: %s, %v", b, err)
+	}
+}
+
 func TestStateDocSaysACommandIsCappedNotScrubbed(t *testing.T) {
 	b, err := os.ReadFile(filepath.Join("..", "..", "docs", "state.md"))
 	if err != nil {
@@ -404,6 +489,45 @@ func TestDefaultDirHonorsXDGStateHome(t *testing.T) {
 	t.Setenv("HOME", "/h")
 	if got, err := DefaultDir(); err != nil || got != "/h/.local/state/ork/runs" {
 		t.Fatalf("%q, %v", got, err)
+	}
+}
+
+func TestPruneRemovesRoleTMPDIRWithRun(t *testing.T) {
+	s := newStore(t)
+	shortPath := func(id string) string {
+		runKey := sha256.Sum256([]byte(id))
+		roleKey := sha256.Sum256([]byte("implementer-1"))
+		return filepath.Join(filepath.Dir(s.Dir), "t", fmt.Sprintf("%x", runKey[:8]), fmt.Sprintf("%x", roleKey[:8]))
+	}
+	for _, tc := range []struct{ id, state string }{
+		{"old", StateCommitted}, {"unlanded", StateCommitted}, {"active", StateImplement}, {"retained", StateCommitted},
+	} {
+		r := rec(tc.id)
+		r.State = tc.state
+		if _, err := s.Create(r); err != nil {
+			t.Fatal(err)
+		}
+		dir := shortPath(tc.id)
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "output"), []byte(tc.id), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := s.Prune(1, func(r Record) bool { return r.ID != "unlanded" }); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"old", "unlanded", "active", "retained"} {
+		path := filepath.Join(shortPath(id), "output")
+		got, err := os.ReadFile(path)
+		if id == "old" {
+			if !os.IsNotExist(err) {
+				t.Errorf("pruned run TMPDIR output remains: %q, %v", got, err)
+			}
+		} else if err != nil || string(got) != id {
+			t.Errorf("kept run %s lost TMPDIR output: %q, %v", id, got, err)
+		}
 	}
 }
 
@@ -676,6 +800,93 @@ func TestDismissedAtRoundTrips(t *testing.T) {
 	}
 }
 
+func TestRecordWaveNameRoundTrips(t *testing.T) {
+	s := newStore(t)
+	record := rec("named")
+	record.Wave = "wave-20261101-120000-abcd"
+	record.WaveName = "pair-a"
+	r, err := s.Create(record)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(readFile(t, filepath.Join(r.Dir(), "run.json")), `"wave_name": "pair-a"`) {
+		t.Fatal("wave_name was not written")
+	}
+	opened, err := s.Open("named")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := opened.Snapshot(); got.WaveName != "pair-a" || got.Wave != record.Wave || got.Version != 1 {
+		t.Fatalf("reopened: %+v", got)
+	}
+}
+
+func TestRecordWithoutWaveNameStillLoads(t *testing.T) {
+	s := newStore(t)
+	r, err := s.Create(rec("plain"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(readFile(t, filepath.Join(r.Dir(), "run.json")), "wave_name") {
+		t.Fatal("empty wave name was written")
+	}
+	const raw = `{"version":1,"id":"old","wave":"wave-20261101-120000-abcd","state":"stopped"}`
+	if err := os.MkdirAll(s.RunDir("old"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(s.RunDir("old"), "run.json"), []byte(raw), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	opened, err := s.Open("old")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := opened.Snapshot(); got.WaveName != "" || got.Wave != "wave-20261101-120000-abcd" {
+		t.Fatalf("old record: %+v", got)
+	}
+}
+
+func TestFindingLedgerQuestionRoundTrips(t *testing.T) {
+	s := newStore(t)
+	record := rec("ledger")
+	record.Findings = []Finding{
+		{Kind: FindingOwner, Title: "Which cap?", LedgerQuestion: "q3"},
+		{Kind: FindingOwner, Title: "No id"},
+	}
+	r, err := s.Create(record)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw := readFile(t, filepath.Join(r.Dir(), "run.json"))
+	if !strings.Contains(raw, `"ledger_question": "q3"`) || strings.Count(raw, "ledger_question") != 1 {
+		t.Fatalf("ledger_question is written once, for the finding that has one:\n%s", raw)
+	}
+	opened, err := s.Open("ledger")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := opened.Snapshot()
+	if got.Version != 1 || len(got.Findings) != 2 || got.Findings[0].LedgerQuestion != "q3" || got.Findings[1].LedgerQuestion != "" {
+		t.Fatalf("reopened: %+v", got)
+	}
+
+	// A run.json from before the field still loads.
+	const old = `{"version":1,"id":"old","state":"stopped","findings":[{"kind":"owner","title":"T","text":"x","role":"reviewer","round":1,"at":"2026-10-19T16:12:00Z"}]}`
+	if err := os.MkdirAll(s.RunDir("old"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(s.RunDir("old"), "run.json"), []byte(old), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	opened, err = s.Open("old")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := opened.Snapshot(); len(got.Findings) != 1 || got.Findings[0].Title != "T" || got.Findings[0].LedgerQuestion != "" {
+		t.Fatalf("old record: %+v", got)
+	}
+}
+
 func TestDismissRefusesUnstoppedRuns(t *testing.T) {
 	for _, state := range []string{StatePaused, StateImplement, StateCommitted, StateAwaitingApproval, StateQueued} {
 		t.Run(state, func(t *testing.T) {
@@ -825,6 +1036,43 @@ func TestCleanedAtRoundTripsAndKeepsVersion(t *testing.T) {
 	}
 }
 
+// A run the daemon marks cleaned although ork never cleaned it keeps the why in
+// its own field, and the reason of a landed run is not touched (S263). The
+// field is additive, so the version stays 1.
+func TestCleanedReasonRoundTripsApartFromReason(t *testing.T) {
+	s := newStore(t)
+	r, err := s.Create(rec("a"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if raw := readFile(t, filepath.Join(r.Dir(), "run.json")); strings.Contains(raw, "cleaned_reason") {
+		t.Fatalf("cleaned_reason written before a mark:\n%s", raw)
+	}
+	if err := r.Update(func(rec *Record) {
+		rec.State = StateCommitted
+		MarkCleanedWith(rec, t0, "branch s63 is gone and not merged into HEAD")
+	}); err != nil {
+		t.Fatal(err)
+	}
+	again, err := s.Open("a")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := again.Snapshot()
+	if got.CleanedReason != "branch s63 is gone and not merged into HEAD" || got.Reason != "" || !got.Cleaned() || got.Version != 1 {
+		t.Fatalf("cleaned reason %q, reason %q, cleaned %v, version %d", got.CleanedReason, got.Reason, got.Cleaned(), got.Version)
+	}
+	if raw := readFile(t, filepath.Join(r.Dir(), "run.json")); !strings.Contains(raw, `"cleaned_reason": "branch s63 is gone and not merged into HEAD"`) {
+		t.Fatalf("cleaned_reason missing:\n%s", raw)
+	}
+	// An empty reason keeps the one recorded.
+	again2 := again.Snapshot()
+	MarkCleaned(&again2, t0)
+	if again2.CleanedReason == "" {
+		t.Error("MarkCleaned dropped the recorded cleaned reason")
+	}
+}
+
 func TestCleanedReadsLandedRunsWithoutAFailedCleanup(t *testing.T) {
 	landed := Record{State: StateCommitted, LandedAt: t0}
 	failed := Record{State: StateCommitted, LandedAt: t0, Reason: "landed; cleanup failed at git branch -d s63: X"}
@@ -962,5 +1210,131 @@ func TestCreateClearsWaitStartedAtOutsideWait(t *testing.T) {
 				t.Fatal("non-wait creation retained caller wait timestamp")
 			}
 		})
+	}
+}
+
+func TestCheckRecordWritesDeferredOnlyWhenSet(t *testing.T) {
+	plain, err := json.Marshal(CheckRecord{Round: 1, Command: "go test ./...", OK: true})
+	if err != nil || strings.Contains(string(plain), "deferred") {
+		t.Fatalf("a check that deferred nothing has no deferred key: %s, %v", plain, err)
+	}
+	b, err := json.Marshal(CheckRecord{Round: 1, OK: true, Deferred: []string{"s443 / Why: unknown flag --stdin"}})
+	if err != nil || !strings.Contains(string(b), `"deferred":["s443 / Why: unknown flag --stdin"]`) {
+		t.Fatalf("deferred key: %s, %v", b, err)
+	}
+	var back CheckRecord
+	if err := json.Unmarshal(b, &back); err != nil || !reflect.DeepEqual(back.Deferred, []string{"s443 / Why: unknown flag --stdin"}) {
+		t.Fatalf("round trip: %+v, %v", back, err)
+	}
+}
+
+// S239: the rerun fields are omitted when absent, so an older record and an
+// older reader are unaffected.
+func TestCheckRecordAttemptsAndFlakyAreOmittedWhenAbsent(t *testing.T) {
+	plain, err := json.Marshal(CheckRecord{Round: 1, Command: "go test", OK: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(plain), "attempts") || strings.Contains(string(plain), "flaky") {
+		t.Errorf("a first-time pass: %s", plain)
+	}
+	again, err := json.Marshal(CheckRecord{Round: 1, Command: "go test", OK: true, Attempts: 2, Flaky: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`"attempts":2`, `"flaky":true`} {
+		if !strings.Contains(string(again), want) {
+			t.Errorf("a flaky pass lacks %s: %s", want, again)
+		}
+	}
+	var back CheckRecord
+	if err := json.Unmarshal([]byte(`{"round":1,"command":"go test","ok":true}`), &back); err != nil || back.Attempts != 0 || back.Flaky {
+		t.Errorf("an older record: %+v, %v", back, err)
+	}
+}
+
+// S701: flaky_tests is omitted when absent, so an older record and an older
+// reader are unaffected.
+func TestCheckRecordFlakyTestsAreOmittedWhenAbsent(t *testing.T) {
+	plain, err := json.Marshal(CheckRecord{Round: 1, Command: "go test", OK: true, Attempts: 2, Flaky: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(plain), "flaky_tests") {
+		t.Errorf("a record without tests: %s", plain)
+	}
+	named, err := json.Marshal(CheckRecord{Round: 1, Command: "go test", OK: true, Attempts: 2, Flaky: true, FlakyTests: []string{"TestSecond"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := `"flaky_tests":["TestSecond"]`; !strings.Contains(string(named), want) {
+		t.Errorf("a record with tests lacks %s: %s", want, named)
+	}
+	var back CheckRecord
+	if err := json.Unmarshal([]byte(`{"round":1,"command":"go test","ok":true,"attempts":2,"flaky":true}`), &back); err != nil || len(back.FlakyTests) != 0 {
+		t.Errorf("an older record: %+v, %v", back, err)
+	}
+}
+
+// An entry whose key the record already holds is skipped (S387, proposed; adj
+// 414 feedback.dedupe). A skipped entry does not count against the cap, the
+// entries added come back in order, and an entry without a key is never a
+// repeat of another.
+func TestAddToolFeedbackSkipsARepeatedKey(t *testing.T) {
+	var r Record
+	entry := func(key, proposal string) ToolFeedback {
+		return ToolFeedback{Role: "reviewer", Tool: "slicer", Kind: "friction", Proposal: proposal, Evidence: "e", Key: key}
+	}
+	added := r.AddToolFeedback([]ToolFeedback{entry("k1", "one"), entry("k1", "one again"), entry("k2", "two")})
+	var got, gotAdded []string
+	for _, f := range r.ToolFeedback {
+		got = append(got, f.Proposal)
+	}
+	for _, f := range added {
+		gotAdded = append(gotAdded, f.Proposal)
+	}
+	if want := []string{"one", "two"}; !reflect.DeepEqual(got, want) || !reflect.DeepEqual(gotAdded, want) {
+		t.Fatalf("kept %v, added %v, want %v", got, gotAdded, want)
+	}
+	// A repeat in a later call is skipped too, and frees no room.
+	if more := r.AddToolFeedback([]ToolFeedback{entry("k2", "two later"), entry("k3", "three"), entry("k4", "four")}); len(more) != 1 || more[0].Proposal != "three" {
+		t.Fatalf("added %+v, want only three (a repeat is skipped, the cap is 3)", more)
+	}
+	if len(r.ToolFeedback) != 3 {
+		t.Fatalf("kept %+v", r.ToolFeedback)
+	}
+	var plain Record
+	plain.AddToolFeedback([]ToolFeedback{entry("", "a"), entry("", "b")})
+	if len(plain.ToolFeedback) != 2 {
+		t.Fatalf("entries without a key repeat nothing: %+v", plain.ToolFeedback)
+	}
+}
+
+// A run keeps at most 3 tool feedback entries, in the order they came
+// (relay v12, adj 325 relay.tool-feedback).
+func TestAddToolFeedbackKeepsTheFirstThreeInOrder(t *testing.T) {
+	var r Record
+	entry := func(role, proposal string) ToolFeedback {
+		return ToolFeedback{Role: role, Tool: "slicer", Kind: "friction", Proposal: proposal, Evidence: "e"}
+	}
+	r.AddToolFeedback([]ToolFeedback{entry("implementer", "one"), entry("implementer", "two")})
+	r.AddToolFeedback(nil)
+	r.AddToolFeedback([]ToolFeedback{entry("reviewer", "three"), entry("reviewer", "four"), entry("gate", "five")})
+	var got []string
+	for _, f := range r.ToolFeedback {
+		got = append(got, f.Role+":"+f.Proposal)
+	}
+	if want := []string{"implementer:one", "implementer:two", "reviewer:three"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("tool feedback %v, want %v", got, want)
+	}
+	var raw map[string]any
+	b, _ := json.Marshal(r)
+	json.Unmarshal(b, &raw)
+	list, _ := raw["tool_feedback"].([]any)
+	if len(list) != 3 || list[0].(map[string]any)["role"] != "implementer" || list[0].(map[string]any)["proposal"] != "one" {
+		t.Fatalf("run.json tool_feedback: %v", raw["tool_feedback"])
+	}
+	if b, _ := json.Marshal(Record{}); strings.Contains(string(b), "tool_feedback") {
+		t.Fatalf("an empty record writes tool_feedback: %s", b)
 	}
 }

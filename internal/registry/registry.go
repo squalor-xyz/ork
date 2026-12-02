@@ -12,14 +12,16 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"time"
 )
 
 // Version is the projects.json version this package writes. It also reads
-// version 1, which lacks daemon_idle_minutes; Load returns such a file as
-// version 2, so the next Save writes version 2.
-const Version = 2
+// version 1, which lacks daemon_idle_minutes, and version 2, which lacks owner
+// and file_answers (S314, *proposed*); Load returns such a file as version 3,
+// so the next Save writes version 3.
+const Version = 3
 
 // DefaultDaemonIdleMinutes is how long an idle daemon waits before it exits
 // (daemon.idle). A daemon_idle_minutes of 0 means this default
@@ -95,6 +97,34 @@ func ValidateUIPassSkills(skills []string) error {
 			return fmt.Errorf("ui_pass_skills: name %q is listed twice (items %d and %d)", name, first, i+1)
 		}
 		seen[name] = i + 1
+	}
+	return nil
+}
+
+var specCheckRowName = regexp.MustCompile(`^r\d+$`)
+
+// ValidateSpecCheckRows checks the optional spec check row list (S258,
+// *proposed*). Each item is a matrix row id such as "r16", and no id is listed
+// twice. ork does not check that the rows exist; the matrix is slicer's.
+func ValidateSpecCheckRows(rows []string) error {
+	return validateRoleRows("spec_check_rows", rows)
+}
+
+// ValidateUIPassRows checks ordered matrix row IDs without consulting slicer.
+func ValidateUIPassRows(rows []string) error {
+	return validateRoleRows("ui_pass_rows", rows)
+}
+
+func validateRoleRows(field string, rows []string) error {
+	seen := map[string]int{}
+	for i, id := range rows {
+		if !specCheckRowName.MatchString(id) {
+			return fmt.Errorf("%s: item %d %q is not a matrix row id such as r16", field, i+1, id)
+		}
+		if first, ok := seen[id]; ok {
+			return fmt.Errorf("%s: %q is listed twice (items %d and %d)", field, id, first, i+1)
+		}
+		seen[id] = i + 1
 	}
 	return nil
 }
@@ -191,7 +221,14 @@ func ValidatePermissionEntry(role string, p Permission) error {
 	case len(p.Allow) == 0:
 		return fmt.Errorf("%s must be the preset read-only or a non-empty list of patterns", name)
 	}
-	for _, pat := range p.Allow {
+	return ValidatePatterns(name, p.Allow)
+}
+
+// ValidatePatterns checks a list of tool patterns (S346, *proposed*): none is
+// blank, none holds a NUL byte or newline. name opens the error. It is the
+// check of a permissions entry's list, and of ork retry --allow.
+func ValidatePatterns(name string, patterns []string) error {
+	for _, pat := range patterns {
 		if strings.TrimSpace(pat) == "" {
 			return fmt.Errorf("%s has a blank pattern", name)
 		}
@@ -206,13 +243,30 @@ func ValidatePermissionEntry(role string, p Permission) error {
 // optional; a zero value means unset and is not written. WorktreePattern and
 // BranchPattern accept {id} and {id_lower} (S124, *proposed*).
 type Project struct {
-	Name             string                       `json:"name"`
-	Path             string                       `json:"path"`
-	Adj              bool                         `json:"adj"`
-	Cap              int                          `json:"cap,omitempty"`
-	WorktreePattern  string                       `json:"worktree_pattern,omitempty"`
-	BranchPattern    string                       `json:"branch_pattern,omitempty"`
-	CheckCommand     string                       `json:"check_command,omitempty"`
+	Name            string `json:"name"`
+	Path            string `json:"path"`
+	Adj             bool   `json:"adj"`
+	Cap             int    `json:"cap,omitempty"`
+	WorktreePattern string `json:"worktree_pattern,omitempty"`
+	BranchPattern   string `json:"branch_pattern,omitempty"`
+	CheckCommand    string `json:"check_command,omitempty"`
+	ContractProbe   string `json:"contract_probe,omitempty"` // adj 484: optional read-only relay contract command, run before fast-forward
+	BuildCommand    string `json:"build_command,omitempty"`  // S315, proposed: explicit self-host rebuild only
+	// AutoRebuild lets the daemon of a self-host project rebuild and restart
+	// itself after a landing that leaves it behind main (S431, *proposed*; adj
+	// 464). Off by default. It needs a non-empty BuildCommand and a self-host
+	// project; the daemon checks the second when it is set.
+	AutoRebuild bool `json:"auto_rebuild,omitempty"`
+	// RoundCheckCommand is a faster check command for the checks after
+	// implementer rounds (S285, *proposed*). Empty means CheckCommand runs
+	// everywhere. CheckCommand still runs after a green round check, before
+	// review or the gate, and at the landing re-check.
+	RoundCheckCommand string `json:"round_check_command,omitempty"`
+	// NoVerifyCheck says the check commands were stored with `projects set
+	// --no-verify` (S295, *proposed*; owner decision 2026-11-10): the static
+	// check of the command is skipped at run setup and in the implement step.
+	// A change of either check command without --no-verify clears it.
+	NoVerifyCheck    bool                         `json:"no_verify_check,omitempty"`
 	CheckMinutes     int                          `json:"check_minutes,omitempty"`
 	EnvironmentLines []string                     `json:"environment_lines,omitempty"`
 	Budgets          Budgets                      `json:"budgets,omitzero"`
@@ -221,6 +275,13 @@ type Project struct {
 	// Push says ork pushes the base branch after it lands a slice (S119,
 	// *proposed*; adj 162). Off by default; the owner turns it on per project.
 	Push bool `json:"push,omitempty"`
+	// WakeCommit says a relay wake commits tracking files (S803; adj 806,
+	// decided). Off by default, the same as push. Absent means off.
+	WakeCommit bool `json:"wake_commit,omitempty"`
+	// FileLater says a relay wake files every open later finding (S809; adj
+	// 808, decided). Off by default, the same as push and wake_commit. Absent
+	// means off. A started run does not read it.
+	FileLater bool `json:"file_later,omitempty"`
 	// UIDoc is the path, relative to the project, of the project's UI design
 	// doc (S136, *proposed*). The UI pass's brief names it. Empty means the
 	// brief tells the pass to find the project's own UI docs.
@@ -229,12 +290,56 @@ type Project struct {
 	// UIPassSkills names skills a Claude UI pass is advised to load (S209, *proposed*).
 	UIPassSkills []string `json:"ui_pass_skills,omitempty"`
 
+	// SpecCheckRows names the matrix rows the spec check runs on, in order
+	// (S258, *proposed*): the first row with an adapter runs and the next is
+	// its fallback. Every row listed stays out of the reviewer and gate
+	// chains. Unset means every row named by a Spec check row rule, in rule order.
+	SpecCheckRows []string `json:"spec_check_rows,omitempty"`
+
+	// UIPassRows selects UI pass rows in order; empty uses the rule defaults.
+	// Every listed row stays out of reviewer and gate chains (S344).
+	UIPassRows []string `json:"ui_pass_rows,omitempty"`
+
 	// Bell controls every terminal bell for this project (S100, *proposed*).
 	Bell *bool `json:"bell,omitempty"`
+	// NotifyCommand stores the owner's notification command (S311, proposed).
+	NotifyCommand string `json:"notify_command,omitempty"`
+
+	// AutoLand says ork approves and lands a run whose gate passes with no open
+	// owner finding and green checks, with no `ork approve` call (S331,
+	// *proposed*; adj 281). Absent means on; false is the opt-out.
+	AutoLand *bool `json:"auto_land,omitempty"`
+}
+
+// MaskedValue replaces every vendor_env value in a result that leaves the
+// daemon (S192, adj 701, adj 708).
+const MaskedValue = "***"
+
+// WithMaskedVendorEnv returns a copy of the project whose vendor_env values
+// are all MaskedValue (S192, adj 701). The vendors and keys stay. The receiver
+// and its maps are not changed. A project with no vendor_env keeps nil.
+func (p Project) WithMaskedVendorEnv() Project {
+	if p.VendorEnv == nil {
+		return p
+	}
+	masked := make(map[string]map[string]string, len(p.VendorEnv))
+	for vendor, keys := range p.VendorEnv {
+		m := make(map[string]string, len(keys))
+		for key := range keys {
+			m[key] = MaskedValue
+		}
+		masked[vendor] = m
+	}
+	p.VendorEnv = masked
+	return p
 }
 
 // BellOn reports whether the project rings the bell; absent means on.
 func (p Project) BellOn() bool { return p.Bell == nil || *p.Bell }
+
+// AutoLandOn reports whether ork lands a passing run without an approve call;
+// absent means on (adj 281).
+func (p Project) AutoLandOn() bool { return p.AutoLand == nil || *p.AutoLand }
 
 // File is the content of projects.json.
 type File struct {
@@ -244,7 +349,17 @@ type File struct {
 
 	// DaemonIdleMinutes is new in version 2. Zero means unset.
 	DaemonIdleMinutes int `json:"daemon_idle_minutes,omitempty"`
+
+	// Owner and FileAnswers are new in version 3 (S314, *proposed*). Owner is
+	// the name ork files spec-question answers under in adj when
+	// ADJ_DECIDED_BY is not set; empty means unset. FileAnswers false turns
+	// that filing off; absent means on.
+	Owner       string `json:"owner,omitempty"`
+	FileAnswers *bool  `json:"file_answers,omitempty"`
 }
+
+// FileAnswersOn reports whether ork files answers in adj; absent means on.
+func (f *File) FileAnswersOn() bool { return f.FileAnswers == nil || *f.FileAnswers }
 
 // fileV1 is the version 1 shape. Decoding a version 1 file into it keeps the
 // strict-key rule: a key added in version 2 is unknown there.
@@ -254,11 +369,19 @@ type fileV1 struct {
 	Projects  []Project `json:"projects"`
 }
 
+// fileV2 is the version 2 shape: a key added in version 3 is unknown there.
+type fileV2 struct {
+	Version           int       `json:"version"`
+	GlobalCap         int       `json:"global_cap,omitempty"`
+	Projects          []Project `json:"projects"`
+	DaemonIdleMinutes int       `json:"daemon_idle_minutes,omitempty"`
+}
+
 // VersionError reports a file version this package does not know.
 type VersionError struct{ Got int }
 
 func (e *VersionError) Error() string {
-	return fmt.Sprintf("unknown registry version %d (this ork reads versions 1 and %d)", e.Got, Version)
+	return fmt.Sprintf("unknown registry version %d (this ork reads versions 1, 2 and %d)", e.Got, Version)
 }
 
 // DefaultPath returns $XDG_CONFIG_HOME/ork/projects.json, else
@@ -290,20 +413,29 @@ func Load(path string) (*File, error) {
 	if err := json.Unmarshal(data, &head); err != nil {
 		return nil, fmt.Errorf("registry %s: %w", path, err)
 	}
-	if head.Version != 1 && head.Version != Version {
+	if head.Version < 1 || head.Version > Version {
 		return nil, fmt.Errorf("registry %s: %w", path, &VersionError{Got: head.Version})
 	}
 	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.DisallowUnknownFields()
 	var f File
-	if head.Version == 1 {
+	switch head.Version {
+	case 1:
 		var v1 fileV1
 		if err := dec.Decode(&v1); err != nil {
 			return nil, fmt.Errorf("registry %s: %w", path, err)
 		}
 		f = File{Version: Version, GlobalCap: v1.GlobalCap, Projects: v1.Projects}
-	} else if err := dec.Decode(&f); err != nil {
-		return nil, fmt.Errorf("registry %s: %w", path, err)
+	case 2:
+		var v2 fileV2
+		if err := dec.Decode(&v2); err != nil {
+			return nil, fmt.Errorf("registry %s: %w", path, err)
+		}
+		f = File{Version: Version, GlobalCap: v2.GlobalCap, Projects: v2.Projects, DaemonIdleMinutes: v2.DaemonIdleMinutes}
+	default:
+		if err := dec.Decode(&f); err != nil {
+			return nil, fmt.Errorf("registry %s: %w", path, err)
+		}
 	}
 	if _, err := dec.Token(); err != io.EOF {
 		return nil, fmt.Errorf("registry %s: trailing data after the JSON object", path)
@@ -335,6 +467,12 @@ func (f *File) Validate() error {
 		}
 		seen[p.Name] = true
 		if err := ValidateUIPassSkills(p.UIPassSkills); err != nil {
+			return fmt.Errorf("project %q: %w", p.Name, err)
+		}
+		if err := ValidateSpecCheckRows(p.SpecCheckRows); err != nil {
+			return fmt.Errorf("project %q: %w", p.Name, err)
+		}
+		if err := ValidateUIPassRows(p.UIPassRows); err != nil {
 			return fmt.Errorf("project %q: %w", p.Name, err)
 		}
 		if !filepath.IsAbs(p.Path) {
@@ -384,7 +522,9 @@ func Save(path string, f *File) error {
 	if err := writeTemp(tmp, data); err != nil {
 		return fail(err)
 	}
-	if err := tmp.Chmod(0o644); err != nil {
+	// 0600: vendor_env holds values other users of the machine must not read
+	// (S192, adj 701). The rename replaces an older 0644 file.
+	if err := tmp.Chmod(0o600); err != nil {
 		return fail(err)
 	}
 	if err := tmp.Sync(); err != nil {

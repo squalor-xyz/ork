@@ -1,0 +1,32 @@
+{
+  "id": "S10",
+  "title": "Spec view",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "See `changelog.correct-entry` and adj 12, then again `changelog.correct-entry` and adj 12.\nwhy line 2\nwhy line 3\nwhy line 4\nwhy line 5\nwhy line 6\nwhy line 7\nwhy line 8\nwhy line 9\nwhy line 10\nwhy line 11\nwhy line 12\nwhy line 13\nwhy line 14\nwhy line 15\nwhy line 16\nwhy line 17\nwhy line 18\nwhy line 19\nwhy line 20\nwhy line 21\nwhy line 22\nwhy line 23\nwhy line 24\nwhy line 25\nwhy line 26\nwhy line 27\nwhy line 28\nwhy line 29\nwhy line 30\nwhy line 31\nwhy line 32\nwhy line 33\nwhy line 34\nwhy line 35\nwhy line 36\nwhy line 37\nwhy line 38\nwhy line 39\nwhy line 40\nwhy line 41\nwhy line 42\nwhy line 43\nwhy line 44\nwhy line 45\nwhy line 46\nwhy line 47\nwhy line 48\nwhy line 49\nwhy line 50\nwhy line 51\nwhy line 52\nwhy line 53\nwhy line 54\nwhy line 55\nwhy line 56\nwhy line 57\nwhy line 58\nwhy line 59\nwhy line 60\nwhy line 61\nwhy line 62\nwhy line 63\nwhy line 64\nwhy line 65\nwhy line 66\nwhy line 67\nwhy line 68\nwhy line 69\nwhy line 70\nwhy line 71\nwhy line 72\nwhy line 73\nwhy line 74\nwhy line 75\nwhy line 76\nwhy line 77\nwhy line 78\nwhy line 79\nwhy line 80\nwhy line 81\nwhy line 82\nwhy line 83\nwhy line 84\nwhy line 85\nwhy line 86\nwhy line 87\nwhy line 88\nwhy line 89\nwhy line 90\nwhy line 91\nwhy line 92\nwhy line 93\nwhy line 94\nwhy line 95\nwhy line 96\nwhy line 97\nwhy line 98\nwhy line 99\nwhy line 100\nwhy line 101\nwhy line 102\nwhy line 103\nwhy line 104\nwhy line 105\nwhy line 106\nwhy line 107\nwhy line 108\nwhy line 109\nwhy line 110\nwhy line 111\nwhy line 112\nwhy line 113\nwhy line 114\nwhy line 115\nwhy line 116\nwhy line 117\nwhy line 118\nwhy line 119\nwhy line 120\nwhy line 121\nwhy line 122\nwhy line 123\nwhy line 124\nwhy line 125\nwhy line 126\nwhy line 127\nwhy line 128\nwhy line 129\nwhy line 130\nwhy line 131\nwhy line 132\nwhy line 133\nwhy line 134\nwhy line 135\nwhy line 136\nwhy line 137\nwhy line 138\nwhy line 139\nwhy line 140\nwhy line 141\nwhy line 142\nwhy line 143\nwhy line 144\nwhy line 145\nwhy line 146\nwhy line 147\nwhy line 148\nwhy line 149\nwhy line 150\nwhy line 151\nwhy line 152\nwhy line 153\nwhy line 154\nwhy line 155\nwhy line 156\nwhy line 157\nwhy line 158\nwhy line 159\nwhy line 160\nwhy line 161\nwhy line 162\nwhy line 163\nwhy line 164\nwhy line 165\nwhy line 166\nwhy line 167\nwhy line 168\nwhy line 169\nwhy line 170\nwhy line 171\nwhy line 172\nwhy line 173\nwhy line 174\nwhy line 175\nwhy line 176\nwhy line 177\nwhy line 178\nwhy line 179\nwhy line 180\nwhy line 181\nwhy line 182\nwhy line 183\nwhy line 184\nwhy line 185\nwhy line 186\nwhy line 187\nwhy line 188\nwhy line 189\nwhy line 190\nwhy line 191\nwhy line 192\nwhy line 193\nwhy line 194\nwhy line 195\nwhy line 196\nwhy line 197\nwhy line 198\nwhy line 199\nwhy line 200"
+    },
+    {
+      "heading": "Files",
+      "body": "The files live here."
+    }
+  ],
+  "boundary": "Boundary cites `storage.missing-key`.",
+  "keys": [
+    {
+      "id": 7,
+      "key": "",
+      "status": "open",
+      "title": "Open record"
+    },
+    {
+      "id": 12,
+      "key": "changelog.correct-entry",
+      "status": "decided",
+      "title": "Corrections edit the entry"
+    }
+  ],
+  "missing": [
+    "storage.missing-key"
+  ]
+}

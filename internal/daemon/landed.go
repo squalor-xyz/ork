@@ -8,9 +8,11 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
@@ -26,12 +28,48 @@ type landingFetcher struct {
 	d *Daemon
 }
 
+// batchLandingFetcher is a landingFetcher over a source that also reads in
+// batches. The batched parts (items, goals, runs) are not HEAD, so they need no
+// landing check.
+type batchLandingFetcher struct {
+	landingFetcher
+	batch source.Batcher
+}
+
+func (f batchLandingFetcher) FetchBatch(ctx context.Context, reqs []source.BatchRequest) ([]source.BatchResult, error) {
+	return f.batch.FetchBatch(ctx, reqs)
+}
+
+// newLandingFetcher wraps src for the cache. The result is a source.Batcher
+// exactly when src is, so the cache keeps the batched read of a source that has
+// one and reads part by part over one that does not.
+func newLandingFetcher(src source.Fetcher, d *Daemon) source.Fetcher {
+	lf := landingFetcher{Fetcher: src, d: d}
+	if b, ok := src.(source.Batcher); ok {
+		return batchLandingFetcher{landingFetcher: lf, batch: b}
+	}
+	return lf
+}
+
 func (f landingFetcher) Fetch(ctx context.Context, p registry.Project, part source.Part) (any, error) {
 	v, err := f.Fetcher.Fetch(ctx, p, part)
-	if part == source.Head && err == nil {
+	if err != nil {
+		return v, err
+	}
+	switch part {
+	case source.Head:
 		if head, ok := v.(string); ok && head != "" {
 			f.d.checkMerged(ctx, p, head)
 		}
+	case source.Decided:
+		// A decided tool feedback question is filed once, whoever decided it
+		// (S388, *proposed*).
+		if records, ok := v.([]adjcli.Record); ok {
+			f.d.fileDecidedToolFeedback(ctx, p, records)
+		}
+		// An entry of slicer's feedback log that adj does not hold is asked
+		// once (S726, *proposed*; adj 778, 780).
+		f.d.askSlicerFeedbackLog(ctx, p)
 	}
 	return v, err
 }
@@ -62,21 +100,66 @@ func (d *Daemon) landed(ctx context.Context, p registry.Project, rec runrec.Reco
 	return nil, err
 }
 
-// goneAndMerged reports whether the run's worktree and branch no longer exist
-// and the commit ork made on it is in HEAD. Anything else, including a git
-// error or a worktree that is still there, is false: the run keeps its state
-// (S153).
-func (d *Daemon) goneAndMerged(ctx context.Context, p registry.Project, rec runrec.Record) bool {
-	if !worktreeGone(rec) || rec.Commit == nil || rec.Commit.SHA == "" || strings.HasPrefix(rec.Commit.SHA, "-") || rec.Branch == "" || strings.HasPrefix(rec.Branch, "-") {
+// branchGone reports whether the run's worktree path and its branch ref no
+// longer exist. A git error, a branch that exists or a worktree that is still
+// there is false: the run keeps its state (S153, S263).
+func (d *Daemon) branchGone(ctx context.Context, p registry.Project, rec runrec.Record) bool {
+	if !worktreeGone(rec) || rec.Branch == "" || strings.HasPrefix(rec.Branch, "-") {
 		return false
 	}
 	result, err := d.git(ctx, p, "rev-parse", "--verify", "--quiet", "refs/heads/"+rec.Branch)
 	var exit *clirun.ExitError
-	if !errors.As(err, &exit) || result.ExitCode != 1 {
-		return false // the branch exists, or git could not say
+	return errors.As(err, &exit) && result.ExitCode == 1
+}
+
+// commitInHead says whether the commit ork made on the run's branch is in
+// HEAD. A run with no usable commit has no merged work to find: false and
+// known. Only a git error leaves it unknown (S263).
+func (d *Daemon) commitInHead(ctx context.Context, p registry.Project, rec runrec.Record) (inHead, known bool) {
+	if rec.Commit == nil || rec.Commit.SHA == "" || strings.HasPrefix(rec.Commit.SHA, "-") {
+		return false, true
 	}
-	_, err = d.git(ctx, p, "merge-base", "--is-ancestor", rec.Commit.SHA, "HEAD")
-	return err == nil
+	result, err := d.git(ctx, p, "merge-base", "--is-ancestor", rec.Commit.SHA, "HEAD")
+	if err == nil {
+		return true, true
+	}
+	var exit *clirun.ExitError
+	return false, errors.As(err, &exit) && result.ExitCode == 1
+}
+
+// markGone marks a run cleaned when its branch and worktree are gone and git
+// can say whether its commit is in HEAD: a run from before S95 whose commit is
+// in HEAD was merged and cleaned up (S153); one whose work is not in HEAD has
+// nothing left to merge or clean, and keeps a reason (S263, adj 204 and 205).
+// Anything else, including a git error, leaves the run as it was.
+func (d *Daemon) markGone(ctx context.Context, p registry.Project, rec runrec.Record) {
+	if !d.branchGone(ctx, p, rec) {
+		return
+	}
+	inHead, known := d.commitInHead(ctx, p, rec)
+	if !known {
+		return
+	}
+	reason := ""
+	if !inHead {
+		reason = fmt.Sprintf("branch %s is gone and not merged into HEAD", rec.Branch)
+	}
+	if err := d.markCleanedWith(rec.ID, reason); err != nil {
+		fmt.Fprintf(os.Stderr, "merge detection %s: mark cleaned: %v\n", rec.ID, err)
+	}
+}
+
+// logMergeError prints a merge detection error unless it is the one last
+// printed for the run. The memory is in this process only (adj 206).
+func (d *Daemon) logMergeError(id string, err error) {
+	text := err.Error()
+	d.runs.mu.Lock()
+	last, seen := d.runs.mergeLogged[id]
+	d.runs.mergeLogged[id] = text
+	d.runs.mu.Unlock()
+	if !seen || last != text {
+		fmt.Fprintf(os.Stderr, "merge detection %s: %s\n", id, text)
+	}
 }
 
 // cleanedLocked reads the run's record and reports whether it is cleaned.
@@ -135,19 +218,24 @@ func (d *Daemon) checkMerged(ctx context.Context, p registry.Project, head strin
 		merged, err := d.landed(ctx, p, rec)
 		results[rec.ID] = merged
 		if err != nil {
-			fmt.Fprintf(os.Stderr, "merge detection %s: %v\n", rec.ID, err)
-			// A run from before S95 can have no worktree or branch left: its
-			// commit in HEAD says it was merged and cleaned up (S153).
-			if d.goneAndMerged(ctx, p, rec) {
-				if err := d.markCleaned(rec.ID); err != nil {
-					fmt.Fprintf(os.Stderr, "merge detection %s: mark cleaned: %v\n", rec.ID, err)
-				}
-			}
+			d.logMergeError(rec.ID, err)
+			// A run from before S95 can have no worktree or branch left (S153, S263).
+			d.markGone(ctx, p, rec)
+			continue
 		}
+		d.runs.mu.Lock()
+		delete(d.runs.mergeLogged, rec.ID)
+		d.runs.mu.Unlock()
 	}
+	// The runs whose merge this pass found, with their items (S229, *proposed*).
+	var found []runrec.Record
 	d.runs.mu.Lock()
 	// A newer HEAD check owns the displayed state if it overtook this pass.
 	if d.runs.heads[key] == head {
+		byID := make(map[string]runrec.Record, len(records))
+		for _, rec := range records {
+			byID[rec.ID] = rec
+		}
 		for id, merged := range results {
 			// A cleanup that finished while git ran leaves no branch to have a
 			// merge state: do not write one back (S153).
@@ -155,12 +243,83 @@ func (d *Daemon) checkMerged(ctx context.Context, p registry.Project, head strin
 				delete(d.runs.merged, id)
 				continue
 			}
+			if previous := d.runs.merged[id]; merged != nil && *merged && (previous == nil || !*previous) {
+				found = append(found, byID[id])
+			}
 			d.runs.merged[id] = merged
 		}
 	}
 	d.pruneRunsLocked()
 	d.runs.mu.Unlock()
+	d.removeMergedSpecDirs(found)
 	d.changed(p.Name, source.Runs)
+}
+
+// removeMergedSpecDirs drops the spec-check directory of the item of each run
+// whose merge was just found, when that run has a commit time and nothing in
+// the directory is newer than it. A later spec check of the same item stays,
+// so a restart or a git error does not remove it (S402, *proposed*, adj 405).
+// A run stopped after commit never lands through ork, so the owner's merge is
+// the only sign that its item is done (S191, *proposed*). Times are read
+// before either lock. The lock order is specStateMu before mu, as at
+// recoverRuns; no git runs under either.
+func (d *Daemon) removeMergedSpecDirs(found []runrec.Record) {
+	if len(found) == 0 {
+		return
+	}
+	var remove []runrec.Record
+	for _, rec := range found {
+		if rec.Commit == nil || rec.Commit.At.IsZero() {
+			continue
+		}
+		newer, err := specDirNewerThan(d.specDir(rec.Project, rec.Item), rec.Commit.At)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "remove spec check: %v\n", err)
+			continue
+		}
+		if newer {
+			continue
+		}
+		remove = append(remove, rec)
+	}
+	if len(remove) == 0 {
+		return
+	}
+	d.runs.specStateMu.Lock()
+	defer d.runs.specStateMu.Unlock()
+	d.runs.mu.Lock()
+	defer d.runs.mu.Unlock()
+	for _, rec := range remove {
+		d.removeSpecDirLocked(rec.Project, rec.Item)
+	}
+}
+
+// specDirNewerThan reports whether any file in dir has a modification time
+// after at. The directory itself is not a file. A missing directory is not
+// newer.
+func specDirNewerThan(dir string, at time.Time) (bool, error) {
+	newer := false
+	err := filepath.WalkDir(dir, func(path string, ent fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if ent.IsDir() {
+			return nil
+		}
+		info, err := ent.Info()
+		if err != nil {
+			return err
+		}
+		if info.ModTime().After(at) {
+			newer = true
+			return fs.SkipAll
+		}
+		return nil
+	})
+	if errors.Is(err, fs.ErrNotExist) {
+		return false, nil
+	}
+	return newer, err
 }
 
 // pruneRunsLocked uses only previously checked results; pruning never adds git
@@ -173,6 +332,7 @@ func (d *Daemon) pruneRunsLocked() {
 	})
 	for _, id := range removed {
 		delete(d.runs.merged, id)
+		delete(d.runs.mergeLogged, id)
 		delete(d.runs.runs, id)
 	}
 	if err != nil {
@@ -230,7 +390,11 @@ func (d *Daemon) cleanupRun(ctx context.Context, a RunAction) error {
 
 // markCleaned records a finished cleanup, and drops the "cleanup failed" reason
 // of a landed run, so the row leaves Ready to land (S119, S95).
-func (d *Daemon) markCleaned(id string) error {
+func (d *Daemon) markCleaned(id string) error { return d.markCleanedWith(id, "") }
+
+// markCleanedWith is markCleaned that also records why the run counts as
+// cleaned when ork did not clean it up (S263). An empty reason records none.
+func (d *Daemon) markCleanedWith(id, reason string) error {
 	lock := d.runRecordLock(id)
 	lock.Lock()
 	defer lock.Unlock()
@@ -239,11 +403,11 @@ func (d *Daemon) markCleaned(id string) error {
 	managed := d.runs.runs[id]
 	d.runs.mu.Unlock()
 	if managed != nil && managed.engine != nil {
-		return managed.engine.MarkCleaned(at)
+		return managed.engine.MarkCleanedWith(at, reason)
 	}
 	r, err := d.runs.deps.Store.Open(id)
 	if err != nil {
 		return err
 	}
-	return r.Update(func(rec *runrec.Record) { runrec.MarkCleaned(rec, at) })
+	return r.Update(func(rec *runrec.Record) { runrec.MarkCleanedWith(rec, at, reason) })
 }

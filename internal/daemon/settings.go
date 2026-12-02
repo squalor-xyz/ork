@@ -3,18 +3,21 @@
 package daemon
 
 import (
+	"errors"
 	"fmt"
 	"maps"
 	"slices"
+	"strings"
 
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
 )
 
-// validateProjectExtras checks the environment_lines, permissions and
-// vendor_env values of a projects.set call (S174, *proposed*), before the
-// registry lock. Which roles may hold which permission is checked later, on
+// validateProjectExtras checks the environment_lines, permissions,
+// implementer_preset, allow_add and vendor_env values of a projects.set call
+// (S174 and S265, *proposed*), before the registry lock. A preset's name is
+// checked when it is applied. Which roles may hold which permission is checked later, on
 // the project as it would be saved. A key removed with a nil value is not
 // checked, so an entry that a hand edit made odd can still be removed. No
 // message quotes a vendor_env value.
@@ -36,6 +39,19 @@ func validateProjectExtras(p SetProjectParams) error {
 			}
 		}
 	}
+	if p.Preset != nil {
+		if _, has := p.Permissions[engine.RoleImplementer]; has {
+			return bad(errors.New("permissions and implementer_preset both set implementer"))
+		}
+	}
+	for _, role := range slices.Sorted(maps.Keys(p.AllowAdd)) {
+		if _, has := p.Permissions[role]; has {
+			return bad(fmt.Errorf("permissions and allow_add both set %s", role))
+		}
+		if err := registry.ValidatePermissionEntry(role, registry.Permission{Allow: p.AllowAdd[role]}); err != nil {
+			return bad(err)
+		}
+	}
 	for _, vendor := range slices.Sorted(maps.Keys(p.VendorEnv)) {
 		for _, key := range slices.Sorted(maps.Keys(p.VendorEnv[vendor])) {
 			if v := p.VendorEnv[vendor][key]; v != nil {
@@ -48,8 +64,17 @@ func validateProjectExtras(p SetProjectParams) error {
 	return nil
 }
 
-// withProjectExtras returns proj with the environment_lines, permissions and
-// vendor_env changes of p applied, on copies: proj is not changed. Every role
+// permissionError is the bad_params error for a role whose permission does not
+// resolve. It names the registry key, permissions.ROLE, the form
+// registry.ValidatePermissionEntry uses, so a --allow call reads as the
+// registry entry it would write (S192).
+func permissionError(role string, err error) error {
+	return &ipc.Error{Code: CodeBadParams, Message: "permissions." + role + ": " + err.Error()}
+}
+
+// withProjectExtras returns proj with the environment_lines, permissions,
+// implementer_preset, allow_add and vendor_env changes of p applied, in that
+// order (proj holds the check command the call saves), on copies: proj is not changed. Every role
 // in the permissions patch must resolve (engine.ResolvePermission) in the
 // result, so a read-only role cannot get an allowlist and an unknown role is
 // refused; the exception is a null entry for a key already in the file. An emptied map is dropped, so the file does not hold `{}`.
@@ -84,7 +109,47 @@ func withProjectExtras(proj registry.Project, p SetProjectParams) (registry.Proj
 				continue
 			}
 			if _, err := engine.ResolvePermission(proj, role); err != nil {
+				return registry.Project{}, permissionError(role, err)
+			}
+		}
+	}
+	if p.Preset != nil || len(p.AllowAdd) != 0 {
+		perms := maps.Clone(proj.Permissions)
+		if perms == nil {
+			perms = map[string]registry.Permission{}
+		}
+		proj.Permissions = perms
+		if p.Preset != nil {
+			// The check command is the one the call saves, so the preset holds its entry.
+			list, err := engine.ImplementerPreset(*p.Preset, proj.CheckCommand)
+			if err != nil {
 				return registry.Project{}, &ipc.Error{Code: CodeBadParams, Message: err.Error()}
+			}
+			perms[engine.RoleImplementer] = registry.Permission{Allow: list}
+		}
+		for _, role := range slices.Sorted(maps.Keys(p.AllowAdd)) {
+			var list []string
+			if role == engine.RoleImplementer {
+				// No entry means the built-in default, which the owner then edits.
+				current, err := engine.ResolvePermission(proj, role)
+				if err != nil {
+					return registry.Project{}, permissionError(role, err)
+				}
+				if current.ReadOnly {
+					return registry.Project{}, &ipc.Error{Code: CodeBadParams, Message: "role implementer has the read-only preset, so allow_add cannot add to it (reset it with permissions, or replace the list)"}
+				}
+				list = slices.Clone(current.Allow)
+			}
+			for _, pattern := range p.AllowAdd[role] {
+				if !slices.Contains(list, pattern) {
+					list = append(list, pattern)
+				}
+			}
+			perms[role] = registry.Permission{Allow: list}
+		}
+		for _, role := range slices.Sorted(maps.Keys(p.AllowAdd)) {
+			if _, err := engine.ResolvePermission(proj, role); err != nil {
+				return registry.Project{}, permissionError(role, err)
 			}
 		}
 	}
@@ -121,6 +186,7 @@ func settingsResult(f *registry.File) SettingsResult {
 	res := SettingsResult{
 		GlobalCap: f.GlobalCap, DaemonIdleMinutes: f.DaemonIdleMinutes,
 		EffectiveGlobalCap: f.GlobalCap, EffectiveDaemonIdleMinutes: f.DaemonIdleMinutes,
+		Owner: f.Owner, FileAnswers: f.FileAnswersOn(),
 	}
 	if res.EffectiveGlobalCap == 0 {
 		res.EffectiveGlobalCap = defaultGlobalCap
@@ -132,7 +198,8 @@ func settingsResult(f *registry.File) SettingsResult {
 }
 
 // getSettings returns the registry's global_cap and daemon_idle_minutes with
-// the values the daemon uses (S174, *proposed*).
+// the values the daemon uses, and the owner and file_answers (S174 and S314,
+// *proposed*).
 func (d *Daemon) getSettings() (SettingsResult, error) {
 	f, err := d.loadRegistry()
 	if err != nil {
@@ -150,8 +217,15 @@ func (d *Daemon) setSettings(p SetSettingsParams) (SettingsResult, error) {
 	bad := func(format string, args ...any) error {
 		return &ipc.Error{Code: CodeBadParams, Message: fmt.Sprintf(format, args...)}
 	}
-	if p.GlobalCap == nil && p.DaemonIdleMinutes == nil {
+	if p.GlobalCap == nil && p.DaemonIdleMinutes == nil && p.Owner == nil && p.FileAnswers == nil {
 		return SettingsResult{}, bad("settings.set sets no field")
+	}
+	owner := ""
+	if p.Owner != nil {
+		owner = strings.TrimSpace(*p.Owner)
+		if strings.ContainsAny(owner, "\r\n\x00") {
+			return SettingsResult{}, bad("owner must be one line without a NUL byte")
+		}
 	}
 	for _, n := range []struct {
 		name string
@@ -175,6 +249,17 @@ func (d *Daemon) setSettings(p SetSettingsParams) (SettingsResult, error) {
 	}
 	if p.DaemonIdleMinutes != nil {
 		f.DaemonIdleMinutes = *p.DaemonIdleMinutes
+	}
+	if p.Owner != nil {
+		f.Owner = owner
+	}
+	if p.FileAnswers != nil {
+		// On is the default: the key is stored only for off.
+		f.FileAnswers = nil
+		if !*p.FileAnswers {
+			off := false
+			f.FileAnswers = &off
+		}
 	}
 	if err := registry.Save(d.registryPath(), f); err != nil {
 		return SettingsResult{}, &ipc.Error{Code: CodeRegistry, Message: err.Error()}

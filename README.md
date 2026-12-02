@@ -22,6 +22,15 @@ the launch. `ork stop WAVE` stops the unfinished runs in the returned
 `wave-` id, including queued runs.
 The Waves screen also composes and launches waves.
 
+*Proposed (S123):* `ork stats [PROJECT] [--since DATE] [--json]` displays slicer's relay-run statistics.
+
+*Proposed (S215):* a wave you start often can be saved under a name:
+`ork wave define --project PROJECT NAME ITEM...` keeps the item ids in
+`waves.json` beside the registry, `ork wave list` shows each member's status,
+`ork wave start NAME` starts the members that are not done, retired or gone
+from slicer (it names the others as skipped), and
+`ork wave rm NAME` removes it.
+
 ## Install
 
 *Proposed:* download the archive for darwin/arm64, darwin/amd64 or linux/amd64
@@ -38,6 +47,9 @@ Go writes `ork` to `$(go env GOBIN)`, or to `$(go env GOPATH)/bin` when
 `GOBIN` is unset. `GOPATH` defaults to `~/go`, so no sudo is needed unless you
 set `GOBIN` or `GOPATH` elsewhere. Put that directory on your `PATH`. `ork doctor` prints the path of the binary
 it runs, which shows which copy you are calling.
+To build from a checkout into `~/.local/bin` and restart the daemon on the new
+build, run `./build-in-home-dir.sh`; `./run-in-home-dir.sh` does the same and
+then opens the TUI. Both need `~/.local/bin` on your `PATH`.
 `ork doctor` also prints the commands to upgrade slicer, adj or ork when one is
 behind or missing, and `ork doctor --upgrade` prints them for all three. It runs
 none of them.
@@ -62,6 +74,8 @@ and writes slicer and adj only through their CLIs.
   tools, one slice, and who drafts, checks and judges.
 - [docs/guide.md](docs/guide.md): a walk-through for a new owner, from
   install to a landed slice, a wave, and daily monitoring.
+  An agent that drives ork's CLI runs `ork ai instructions` for its own
+  guide; `ork ai skill --install` writes it as a skill (*proposed*, S233).
 - [docs/diagrams.md](docs/diagrams.md): Mermaid diagrams of the components,
   a run's states, one relay round, a wave, setup and daily use.
 - [docs/orchestrator-parity.md](docs/orchestrator-parity.md): what the

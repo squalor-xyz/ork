@@ -88,7 +88,11 @@ func (m *Model) decisionPage() (w, visible int) {
 func (m *Model) scrollDecision(delta int, page bool) {
 	w, visible := m.decisionPage()
 	if page {
-		delta *= visible
+		step := visible
+		if visible >= 3 {
+			step-- // the more-lines marker occupies the last row
+		}
+		delta *= step
 	}
 	detail := recordDetailLines(*m.decisionPane, w, m.cfg.Theme, m.decisionAnswerable())
 	last := max(len(detail)-visible, 0)
@@ -122,7 +126,7 @@ func (m *Model) decisions(w int) overviewView {
 	finish := func() overviewView { return out }
 
 	if !all && !m.projects[m.active].reg.Adj {
-		add("no adj in this project")
+		add("no adj in this project; press S, then i, to run adj init")
 		return finish()
 	}
 	nameW := 0
@@ -195,11 +199,13 @@ func recordOptions(r adjcli.Record, w int, th Theme, prefix string, numbered boo
 		}
 	}
 	for i, o := range r.Options {
-		label := o.Label
+		// A long option hangs under its label, past the number, and an empty
+		// summary leaves no colon (S132, *proposed*).
+		number := ""
 		if numbered && i < 4 {
-			label = fmt.Sprintf("%d. %s", i+1, label)
+			number = fmt.Sprintf("%d. ", i+1)
 		}
-		add(label+": "+o.Summary, false)
+		lines = append(lines, hangLines(prefix+number, prefix+strings.Repeat(" ", len(number)), optionText(o.Label, o.Summary), w)...)
 		if o.Tradeoffs != "" {
 			add(o.Tradeoffs, true)
 		}

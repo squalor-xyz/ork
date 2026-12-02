@@ -1,0 +1,39 @@
+{
+  "id": "S807",
+  "title": "ork wait --until paused: do not end the wait on a run whose resume only waits for a slot or the daemon, so one wait covers every pause that needs the owner; evidence: S233, S251 and S261 sat paused about 4h on 2026-11-24/25",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "On 2026-11-24 and 2026-11-25, S233, S251 and S261 sat paused for about four hours. `ork wait --until paused` ends as soon as any followed run's record state is `paused`, so a pause whose resume only waits for a slot, or a run that only waits for the daemon, ends the wait before a later pause that needs the owner.\n\nS621 (adj 613, `wait.resume-waiting-source`) already skips an answered question while status says `ResumeWaiting`. That run counts as in progress and matches no wait state. The hint is read from the status call, and `run.show` gains no field. Any other pending kind still matches `paused`, and a daemon wait is not consulted. Adj 807 (`wait.paused-slot`) chooses option 1: skip a run with `ResumeWaiting` or a daemon wait the same way, so one wait covers every pause that needs the owner."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/wait.go`\n- `internal/cli/wait_test.go`\n- `docs/state.md:1074-1085`\n- `docs/guide.md:790-792`\n- `landed-changed/S807.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestWaitResumeWaitingPauseIsNotUntilPaused: a followed run whose `run.show` is paused with pending kind `error`, while status has `ResumeWaiting`, does not end `ork wait RUN --until paused`. The next show is landed. The command exits 0, stdout is the landed block, and `run.show` is read at least twice. Today the first read stops on the error pause.\n- TestWaitDaemonWaitIsNotUntilPaused: the same sequence for each daemon wait text status already sets, `engine.HoldReason` (`waiting for daemon rebuild`) and `engine.LandBuildReason` (`landing waits for daemon build`), with `ResumeWaiting` false. Neither text ends `--until paused`. The command exits 0 on the later landed show. Today the first read stops on the pause.\n- TestWaitUntilPausedPrintsOnlyTheOwnerPause: two runs are paused with pending kind `error`. Status marks only the first `ResumeWaiting`. `ork wait r1 r2 --until paused` exits 0 and prints only the second run's line. Today both lines are printed.\n- TestWaitInProgressPauseJudgment: `judge` returns no verdict for a paused error while `slotWait` is set and `--until` is `paused`, and while `daemonWait` is set for the same show. A state change from `implement` to `land` with `daemonWait` set and no `--until` is also no verdict. The same `land` show without the hint is a changed verdict. A paused error with neither hint and `--until paused` is a changed verdict. A grown ended-role count with `daemonWait` set is still a stage verdict. A landed show is a changed verdict when `--until` contains `landed`, even if a hint is still set."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/cli/wait_test.go`, add the four tests above next to the S621 slot-wait tests. Use `multiFake`, which already notifies after each `run.show`, so a non-stop read is followed by another read within `runWait`'s deadline. For the resume-waiting pause, set `slotWait` for that run id, as `TestWaitSlotWaitingQuestionIsNotAStop` does. For the daemon wait, set `detail` under project `p` (the project an empty status project asks this fake for) with `Wait` set to the engine constant and `ResumeWaiting` left false. The single-run landed block is `r1 landed`. The two-run owner line is `RUN ITEM paused` plus the pause's `next:` command, and the resume-waiting run is absent. `TestWaitInProgressPauseJudgment` calls `judge` on a `waiter` and a `followed`. Keep `TestWaitSlotWaitingQuestionIsNotAStop`, `TestWaitSlotWaitingJudgment`, `TestWaitQuestionStillStopsWhenTheRunDoesNotWaitForASlot` and `TestWaitSlotWaitingRunStopsOnANewQuestion` as they are.\n2. In `internal/cli/wait.go`, keep `followed.slotWait` as the status `ResumeWaiting` hint (adj 613). Add `followed.daemonWait`, set when that run's status `Wait` is `engine.HoldReason` or `engine.LandBuildReason`. Once per read round, before judging, make one status call, the call `slotWaiting` already makes, and set both hints for every followed run still being read. A failed status call drops the connection as `slotWaiting` does now. Do not add a `run.show` field (adj 613, adj 807).\n3. In `judge`, keep the bookkeeping for the base state, the last show and the ended-role count. A run is in progress when `slotWait` is set and the show state is `paused`, or when `daemonWait` is set and the show is not final and not `awaiting-approval`. An in-progress run does not produce the question verdict or the changed verdict, so it matches no wait state: not `paused`, not `question`, and not a bare state change. `--stage` and a final show are unchanged. A question that is not in progress still ends the wait with exit 3. A pause that needs the owner, with neither hint, still matches `paused` and exits 0.\n4. In `docs/state.md:1074-1085`, extend the `question` and `paused` rows and the following paragraph. A run whose resume only waits for a slot (`ResumeWaiting`) or for the daemon (those two `Wait` texts) counts as in progress and matches no wait state (adj 613, adj 807, `wait.paused-slot`). A pause that needs the owner still matches. In `docs/guide.md:790-792`, say the same for the question exception and for `paused`, including that either run matches no wait state.\n5. Record the changelog with `slicer changelog add S807 --root DIR --text 'ork wait --until paused no longer ends on a run whose resume only waits for a slot or the daemon, so one wait covers every pause that needs the owner.'`, which writes `landed-changed/S807.md`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: ork wait --until paused stays open through a pause whose resume only waits for a slot or the daemon, and ends on a pause that needs the owner, printing that run and exiting 0, or 3 when that pause is an owner question.\n\n- `go -C DIR test -run TestWaitResumeWaitingPauseIsNotUntilPaused ./internal/cli`\n- `go -C DIR test -run TestWaitDaemonWaitIsNotUntilPaused ./internal/cli`\n- `go -C DIR test -run TestWaitUntilPausedPrintsOnlyTheOwnerPause ./internal/cli`\n- `go -C DIR test -run TestWaitInProgressPauseJudgment ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

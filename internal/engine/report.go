@@ -22,11 +22,12 @@ var ErrNoReport = errors.New("no such report")
 
 const maxReportBytes = 64 << 10
 
-// ReadReport reads a regular .md file by its plain name in the run directory.
-// Links, paths, missing files and failed reads return ErrNoReport. Text is
-// sanitized for the terminal and cut at a line end when over 64 KiB.
+// ReadReport reads a regular .md file (a role report) or .log file (a check
+// log, S297) by its plain name in the run directory. Links, paths, missing
+// files and failed reads return ErrNoReport. Text is sanitized for the
+// terminal and cut at a line end when over 64 KiB.
 func ReadReport(runDir, name string) (string, error) {
-	if filepath.Base(name) != name || !strings.HasSuffix(name, ".md") {
+	if filepath.Base(name) != name || !(strings.HasSuffix(name, ".md") || strings.HasSuffix(name, ".log")) {
 		return "", ErrNoReport
 	}
 	entries, err := os.ReadDir(runDir)
@@ -50,7 +51,7 @@ func readReport(dir string, ent fs.DirEntry) (string, bool) {
 		return "", false
 	}
 	path := filepath.Join(dir, ent.Name())
-	f, err := os.Open(path)
+	f, err := openNoBlock(path)
 	if err != nil {
 		return "", false
 	}
@@ -80,20 +81,36 @@ func readReport(dir string, ent fs.DirEntry) (string, bool) {
 type OwnerQuestion = runrec.OwnerQuestion
 type Option = runrec.Option
 
+// ToolFeedback is one advisory tool feedback line of a report (relay v12).
+type ToolFeedback = runrec.ToolFeedback
+
 // Report is what the engine reads from a role's report.
 type Report struct {
-	Ask      *OwnerQuestion
-	Verdict  string // "PASS" or "FAIL" for a gate, else empty
-	Passed   int    // from the Tests lines
-	Failed   int
-	HasTests bool
-	Key      string // optional adj decision key
-	Question string // the Owner needed section; empty for none
+	Outcome         string // verified outcome for the plain v13 finish step
+	Ask             *OwnerQuestion
+	Verdict         string // "PASS" or "FAIL" for a gate, else empty
+	Passed          int    // from the Tests lines
+	Failed          int
+	HasTests        bool
+	RelianceOnRound bool
+	// IntendedRed is the count of the gate's "Intended red: N failed" lines:
+	// evidence of a base-overlay revert run that fails by design. It is never
+	// added to Passed or Failed.
+	IntendedRed int
+	Key         string // optional adj decision key
+	Question    string // the Owner needed section; empty for none
+
+	ToolFeedback []ToolFeedback // at most 3 well-formed lines, advisory (relay v12)
 }
 
 // ShapeError lists every way a report breaks the shape the prompts ask for
 // (role.report-shape). The owner sees it.
-type ShapeError struct{ Problems []string }
+type ShapeError struct {
+	Problems []string
+	// Findings holds the lines of each owner or later finding that failed its
+	// check, tag line included, as the report wrote them (S298, *proposed*).
+	Findings []string
+}
 
 func (e *ShapeError) Error() string {
 	return "report shape: " + strings.Join(e.Problems, "; ")
@@ -101,19 +118,97 @@ func (e *ShapeError) Error() string {
 
 var decisionKey = regexp.MustCompile(`^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$`)
 
-var testsLine = regexp.MustCompile(`(?m)^Tests: (\d+) passed, (\d+) failed\r?$`)
+var testsLine = regexp.MustCompile(`(?m)^(?:(?:[-*+]|\d+[.)])[ \t]+)?Tests: (\d+) passed, (\d+) failed\r?$`)
+
+// adj 635 and adj 636 allow a gate's reliance line, including a list marker.
+var relianceLine = regexp.MustCompile(`(?m)^(?:(?:[-*+]|\d+[.)])[ \t]+)?Tests: relied on ork round results\r?$`)
+
+// adj 658 lets a gate report a base-overlay revert run that fails by design on
+// its own line, apart from the Tests line. Same list marker form and strict
+// whole-line match as testsLine (adj 636).
+var intendedRedLine = regexp.MustCompile(`(?m)^(?:(?:[-*+]|\d+[.)])[ \t]+)?Intended red: (\d+) failed\r?$`)
+
+var outcomeLine = regexp.MustCompile(`(?m)^Outcome:([^\r\n]*)\r?$`)
 
 const ownerHeading = "## Owner needed"
+
+// toolFeedbackPrefix starts a tool feedback line of a role's report (relay v12,
+// adj 325 relay.tool-feedback).
+const toolFeedbackPrefix = "tool feedback:"
+
+// toolFeedbackLine is one well-formed tool feedback line, in the run report's
+// shape: the number and the role come first, every value but evidence holds no
+// "|", and evidence is last and takes the rest of the line.
+var toolFeedbackLine = regexp.MustCompile(`^tool feedback: \d+\. [a-z][a-z-]* \| tool: ([^|]+) \| kind: (friction|feature|deterministic-check) \| proposal: ([^|]+) \| evidence: (.+)$`)
+
+// listMarker is a bullet or a number that starts a list item.
+var listMarker = regexp.MustCompile(`^(?:[-*+]|\d+[.)])\s+`)
+
+// undressToolFeedback trims a line and takes off a leading list marker and
+// surrounding backticks, which a role may put around a tool feedback line.
+func undressToolFeedback(line string) string {
+	s := strings.TrimSpace(line)
+	s = strings.TrimSpace(listMarker.ReplaceAllString(s, ""))
+	if strings.HasPrefix(s, "`") {
+		s = strings.TrimSpace(strings.Trim(s, "`"))
+	}
+	return s
+}
+
+// splitToolFeedback removes every line that starts with "tool feedback:" from
+// a role's report and returns the rest with up to runrec.MaxToolFeedback
+// well-formed entries, in report order, each with the reporting role. Tool
+// feedback is advisory: it is not a finding and no check reads it, so a
+// malformed line, a surplus line and "tool feedback: none" are dropped without
+// a shape error.
+func splitToolFeedback(role, text string) (string, []ToolFeedback) {
+	if !strings.Contains(text, toolFeedbackPrefix) {
+		return text, nil
+	}
+	var kept []string
+	var found []ToolFeedback
+	for _, line := range strings.Split(text, "\n") {
+		trimmed := undressToolFeedback(line)
+		if !strings.HasPrefix(trimmed, toolFeedbackPrefix) {
+			kept = append(kept, line)
+			continue
+		}
+		m := toolFeedbackLine.FindStringSubmatch(runrec.PlainText(trimmed))
+		if m == nil || len(found) >= runrec.MaxToolFeedback {
+			continue
+		}
+		f := ToolFeedback{Role: role, Tool: strings.TrimSpace(m[1]), Kind: m[2], Proposal: strings.TrimSpace(m[3]), Evidence: strings.TrimSpace(m[4])}
+		if f.Tool != "" && f.Proposal != "" {
+			found = append(found, f)
+		}
+	}
+	return strings.Join(kept, "\n"), found
+}
 
 // CheckReport checks a role's report against the shape the prompts ask for:
 // the gate's first line, a Tests line from the implementer and the gate, and
 // a final Owner needed section from every role. finish is the implementer's
 // finish step, which needs no Tests line. The architect needs only the shared
 // Owner needed section; its whole report is findings context (adj 150).
-// A shape error is a *ShapeError.
-func CheckReport(role string, finish bool, text string) (*Report, error) {
+// The gate alone may add an "Intended red: N failed" line for a base-overlay
+// revert run that fails by design (adj 658); it is read into Report.IntendedRed,
+// adds nothing to the Tests counts and never refuses a PASS.
+// Tool feedback lines are read out of the report first (splitToolFeedback) and
+// never count toward the shape. A shape error is a *ShapeError.
+// needsOutcome, when true, requires one non-empty Outcome line from a plain
+// v13 implementer. Older contracts, split leads and slivers do not require it.
+func CheckReport(role string, finish bool, text string, needsOutcome ...bool) (*Report, error) {
 	var rep Report
 	var problems []string
+	text, rep.ToolFeedback = splitToolFeedback(role, text)
+	if role == RoleImplementer && !finish && len(needsOutcome) > 0 && needsOutcome[0] {
+		matches := outcomeLine.FindAllStringSubmatch(text, -1)
+		if len(matches) != 1 || strings.TrimSpace(matches[0][1]) == "" {
+			problems = append(problems, "need exactly one non-empty Outcome: line")
+		} else {
+			rep.Outcome = strings.TrimSpace(matches[0][1])
+		}
+	}
 
 	if role == RoleGate {
 		first, _, _ := strings.Cut(text, "\n")
@@ -127,9 +222,13 @@ func CheckReport(role string, finish bool, text string) (*Report, error) {
 		}
 	}
 
-	if (role == RoleImplementer && !finish) || role == RoleGate {
+	if ((role == RoleImplementer || role == RolePart) && !finish) || role == RoleGate {
 		matches := testsLine.FindAllStringSubmatch(text, -1)
-		if len(matches) == 0 {
+		if role == RoleGate && relianceLine.MatchString(text) {
+			rep.RelianceOnRound = true
+			rep.HasTests = true
+		}
+		if len(matches) == 0 && !rep.HasTests {
 			problems = append(problems, `no "Tests: N passed, M failed" line`)
 		}
 		for _, m := range matches {
@@ -141,6 +240,13 @@ func CheckReport(role string, finish bool, text string) (*Report, error) {
 		}
 	}
 
+	if role == RoleGate {
+		for _, m := range intendedRedLine.FindAllStringSubmatch(text, -1) {
+			n, _ := strconv.Atoi(m[1])
+			rep.IntendedRed += n
+		}
+	}
+
 	if role == RoleGate && rep.Verdict == "PASS" && rep.Failed > 0 {
 		problems = append(problems, "PASS reports failed tests")
 	}
@@ -148,11 +254,17 @@ func CheckReport(role string, finish bool, text string) (*Report, error) {
 		problems = append(problems, fmt.Sprintf("no %q section", ownerHeading))
 	} else if !isNone(body) {
 		rep.Question = strings.TrimSpace(body)
-		ask, err := parseOwnerQuestion(body)
+		ask, leading, context, err := parseOwnerBlock(body)
 		if err != nil {
 			problems = append(problems, err.Error())
 		} else {
 			rep.Ask = ask
+			if ask != nil && len(context) > 0 {
+				// The pane shows the text above the Question: line, so
+				// context inside or after the block goes there (as askBlocker
+				// does for a blocker finding).
+				rep.Question = strings.Join(append(append(leading, context...), questionText(ask)), "\n")
+			}
 		}
 
 		for _, line := range strings.Split(body, "\n") {
@@ -174,12 +286,24 @@ func CheckReport(role string, finish bool, text string) (*Report, error) {
 }
 
 var optionLine = regexp.MustCompile(`^([1-4])\. ([^:]+): (.+)$`)
-var recommendLine = regexp.MustCompile(`^Recommend: ([1-4]) - (.+)$`)
+var recommendLine = regexp.MustCompile(`^Recommend: ([1-4]) [-–—] (.+)$`)
 
 // fenceLine is a code fence line: three or more backticks, then at most one word.
 var fenceLine = regexp.MustCompile("^`{3,}[A-Za-z]*$")
 
+// ownerShapeTail ends the shape error of an owner block (an Owner needed block
+// or an owner finding), so every refusal names the rules that apply.
+const ownerShapeTail = "with no line between the options, no numbered line after Recommend:, and no list marker before Decision key:"
+
 func parseOwnerQuestion(body string) (*OwnerQuestion, error) {
+	q, _, _, err := parseOwnerBlock(body)
+	return q, err
+}
+
+// parseOwnerBlock is parseOwnerQuestion that also returns the context lines:
+// the lines before Question: (leading) and the other lines inside or after
+// the block (context).
+func parseOwnerBlock(body string) (q *OwnerQuestion, leading, context []string, err error) {
 	var lines []string
 	structured := false
 	for _, line := range strings.Split(body, "\n") {
@@ -195,55 +319,103 @@ func parseOwnerQuestion(body string) (*OwnerQuestion, error) {
 		}
 	}
 	if !structured {
-		return nil, nil
+		return nil, nil, nil, nil
 	}
-	// Context before Question stays in the raw section, outside the strict block.
-	for i, line := range lines {
-		if strings.HasPrefix(line, "Question:") {
-			lines = lines[i:]
-			break
-		}
+	bad := func(cause string) (*OwnerQuestion, []string, []string, error) {
+		return nil, nil, nil, &ownerShapeError{Cause: cause}
 	}
-	bad := func() (*OwnerQuestion, error) {
-		return nil, fmt.Errorf("Owner needed requires Question: title, Options: with 2 to 4 numbered unique labels and summaries, and Recommend: N - reason")
+	// Lines before Question are leading context, outside the block. From
+	// Question onward the block is read as an owner finding's body is (S288,
+	// *proposed*): one list marker is stripped from Options, the option lines
+	// and Recommend, and other lines are context. A line between two options
+	// is still a shape error.
+	for len(lines) > 0 && !strings.HasPrefix(lines[0], "Question:") {
+		leading = append(leading, lines[0])
+		lines = lines[1:]
 	}
-	if len(lines) < 5 || len(lines) > 7 || !strings.HasPrefix(lines[0], "Question:") || lines[1] != "Options:" {
-		return bad()
+	if len(lines) == 0 {
+		return bad("has no Question: line")
 	}
-	q := &OwnerQuestion{Title: strings.TrimSpace(strings.TrimPrefix(lines[0], "Question:"))}
-	if q.Title == "" {
-		return bad()
+	title := strings.TrimSpace(strings.TrimPrefix(lines[0], "Question:"))
+	if title == "" {
+		return bad("has no title after Question:")
 	}
+	lines, context, why := ownerBlockLines(title, lines[1:])
+	if why != "" {
+		return bad(why)
+	}
+	if len(lines) < 2 || lines[1] != "Options:" {
+		return bad("has no Options: line")
+	}
+	last := lines[len(lines)-1]
+	if !strings.HasPrefix(last, "Recommend:") {
+		return bad("has no Recommend: line after its options")
+	}
+	if n := len(lines) - 3; n < 2 || n > 4 {
+		return bad(fmt.Sprintf("needs 2 to 4 options, has %d", n))
+	}
+	q = &OwnerQuestion{Title: title}
 	labels := map[string]bool{}
 	for i, line := range lines[2 : len(lines)-1] {
 		m := optionLine.FindStringSubmatch(line)
-		if m == nil || m[1] != strconv.Itoa(i+1) {
-			return bad()
+		if m == nil {
+			return bad(fmt.Sprintf("option %d, %s, is not N. label: summary", i+1, quoteLine(line)))
+		}
+		if m[1] != strconv.Itoa(i+1) {
+			return bad(fmt.Sprintf("option %d is numbered %s, and %d was expected: %s", i+1, m[1], i+1, quoteLine(line)))
 		}
 		label, summary := strings.TrimSpace(m[2]), strings.TrimSpace(m[3])
-		if label == "" || summary == "" || labels[label] {
-			return bad()
+		if label == "" || summary == "" {
+			return bad(fmt.Sprintf("option %d, %s, has an empty label or summary", i+1, quoteLine(line)))
+		}
+		if labels[label] {
+			return bad(fmt.Sprintf("option %d repeats the label %q", i+1, label))
 		}
 		labels[label] = true
 		q.Options = append(q.Options, Option{Label: label, Summary: summary})
 	}
-	m := recommendLine.FindStringSubmatch(lines[len(lines)-1])
+	m := recommendAnyLine.FindStringSubmatch(last)
 	if m == nil {
-		return bad()
+		return bad(fmt.Sprintf("line %s is not \"Recommend: N - reason\"", quoteLine(last)))
 	}
 	q.Recommend, _ = strconv.Atoi(m[1])
 	q.Reason = strings.TrimSpace(m[2])
-	if q.Recommend > len(q.Options) || q.Reason == "" {
-		return bad()
+	if q.Recommend < 1 || q.Recommend > len(q.Options) {
+		return bad(fmt.Sprintf("Recommend: %s names no option; with %d options use 1 to %d", m[1], len(q.Options), len(q.Options)))
 	}
-	return q, nil
+	if q.Reason == "" {
+		return bad("has an empty reason after Recommend: N -")
+	}
+	return q, leading, context, nil
 }
+
+// ownerShapeError is the refusal of an owner block. Error is the text of the
+// Owner needed section; Cause names the rule that failed, for the finding's own
+// message (S298, *proposed*).
+type ownerShapeError struct{ Cause string }
+
+func (e *ownerShapeError) Error() string {
+	return "Owner needed requires Question: title, Options: with 2 to 4 numbered unique labels and summaries, and Recommend: N - reason, " + ownerShapeTail
+}
+
+// shapeCause is the cause that parseOwnerQuestion gave, or the error's text.
+func shapeCause(err error) string {
+	var se *ownerShapeError
+	if errors.As(err, &se) {
+		return se.Cause
+	}
+	return err.Error()
+}
+
+// recommendAnyLine reads a Recommend: line whatever number it names, so that a
+// number out of range is told apart from a line that has no number.
+var recommendAnyLine = regexp.MustCompile(`^Recommend: (\d+) [-–—] (.+)$`)
 
 // ParseOwnerQuestions reads every question block of a body: each block starts
 // at a line that begins with "Question:" and runs to the next such line. The
-// strict shape of parseOwnerQuestion holds for each block, which may carry one
-// Decision key line. Lines before the first block are context and are
-// dropped. A body without a block, or with a malformed one, is an error that
+// shape of parseOwnerQuestion holds for each block (context lines and list
+// markers allowed, S288), which may carry one Decision key line. Lines before
+// the first block are context and are dropped. A body without a block, or with a malformed one, is an error that
 // names the block.
 func ParseOwnerQuestions(body string) ([]SpecQuestion, error) {
 	var blocks [][]string
@@ -367,10 +539,15 @@ func Findings(text string) (string, error) {
 // a tag is a fix finding, so a report without tags is all fix. In section (C)
 // only tagged findings count. A malformed owner or later finding is a shape
 // error, with every other problem of the report.
-func Triage(text string) (*Triaged, error) {
+func Triage(text string) (*Triaged, error) { return triage(text, false) }
+
+// triage is Triage; lenient keeps an owner finding whose options are not right
+// as a plain finding (S298, *proposed*).
+func triage(text string, lenient bool) (*Triaged, error) {
+	text, _ = splitToolFeedback("", text)
 	sections := parseSections(text)
 	t := &Triaged{}
-	var problems []string
+	var problems, shown []string
 	var found []string
 	for _, letter := range []string{"A", "B", "C", "D"} {
 		s, ok := sections[letter]
@@ -396,20 +573,22 @@ func Triage(text string) (*Triaged, error) {
 			continue
 		}
 		t.Tagged = true
+		nothing := s.opensNothing()
 		var keep []string
 		for _, g := range segs {
 			text := strings.TrimSpace(strings.Join(g.lines, "\n"))
 			switch g.kind {
 			case "":
-				if letter != "C" && text != "" && !saysNothing(text) {
+				if letter != "C" && !nothing && text != "" && !saysNothing(text) {
 					keep = append(keep, text)
 				}
 			case KindFix:
 				keep = append(keep, text)
 			default:
-				f, perr := g.finding()
+				f, perr := g.finding(lenient)
 				if perr != "" {
 					problems = append(problems, perr)
+					shown = append(shown, g.text())
 				} else if f.Kind == KindOwner {
 					t.Owner = append(t.Owner, f)
 				} else {
@@ -422,7 +601,7 @@ func Triage(text string) (*Triaged, error) {
 		}
 	}
 	if len(problems) > 0 {
-		return nil, &ShapeError{Problems: problems}
+		return nil, &ShapeError{Problems: problems, Findings: shown}
 	}
 	t.Fix = strings.TrimSpace(strings.Join(found, "\n\n"))
 	return t, nil
@@ -433,9 +612,13 @@ func Triage(text string) (*Triaged, error) {
 // gate's own. Fix is the report without its owner and later findings, so a
 // fix round after a FAIL reads only what must change. A report without tags
 // comes back unchanged. The Owner needed section is not scanned.
-func TriageGate(text string) (*Triaged, error) {
+func TriageGate(text string) (*Triaged, error) { return triageGate(text, false) }
+
+// triageGate is TriageGate; lenient is as for triage.
+func triageGate(text string, lenient bool) (*Triaged, error) {
+	text, _ = splitToolFeedback("", text)
 	t := &Triaged{Fix: text}
-	var problems []string
+	var problems, shown []string
 	var kept []string
 	var segs []segment
 	skip := false
@@ -468,10 +651,11 @@ func TriageGate(text string) (*Triaged, error) {
 			t.Tagged = t.Tagged || g.kind != ""
 		default:
 			t.Tagged = true
-			f, perr := g.finding()
+			f, perr := g.finding(lenient)
 			switch {
 			case perr != "":
 				problems = append(problems, perr)
+				shown = append(shown, g.text())
 			case f.Kind == KindOwner:
 				t.Owner = append(t.Owner, f)
 			default:
@@ -480,7 +664,7 @@ func TriageGate(text string) (*Triaged, error) {
 		}
 	}
 	if len(problems) > 0 {
-		return nil, &ShapeError{Problems: problems}
+		return nil, &ShapeError{Problems: problems, Findings: shown}
 	}
 	if t.Tagged {
 		t.Fix = strings.Join(kept, "\n")
@@ -491,28 +675,40 @@ func TriageGate(text string) (*Triaged, error) {
 // content returns the section's findings text, empty when the section says
 // nothing. blank is true when the section holds nothing at all.
 func (s *reviewSection) content() (text string, blank bool) {
+	if s.opensNothing() {
+		return "", false
+	}
 	body := strings.TrimSpace(strings.Join(s.body, "\n"))
 	if body != "" {
-		if saysNothing(body) {
-			return "", false
-		}
 		return body, false
 	}
-	// No body: the heading line may carry the content after a colon, or end in
-	// "nothing".
+	// No body: the heading line may carry the content after a colon.
 	if _, after, ok := strings.Cut(s.remainder, ":"); ok && strings.TrimSpace(strings.Trim(after, "*_` ")) != "" {
-		if saysNothing(after) {
-			return "", false
-		}
 		return strings.TrimSpace(after), false
+	}
+	return "", true
+}
+
+// opensNothing reports whether the section opens by saying nothing or none
+// (adj 406, review.nothing-section): its heading line ends in the word, or the
+// first non-blank line of its body is the word on its own. Prose after it is
+// evidence, not a finding; only a tagged finding after it counts.
+func (s *reviewSection) opensNothing() bool {
+	if _, after, ok := strings.Cut(s.remainder, ":"); ok && saysNothing(after) {
+		return true
 	}
 	words := strings.Fields(strings.ToLower(strings.Trim(s.remainder, "*_`:.- ")))
 	if len(words) > 0 {
 		if last := strings.Trim(words[len(words)-1], "*_`:.-"); last == "nothing" || last == "none" {
-			return "", false
+			return true
 		}
 	}
-	return "", true
+	for _, line := range s.body {
+		if strings.TrimSpace(line) != "" {
+			return saysNothing(line)
+		}
+	}
+	return false
 }
 
 func saysNothing(s string) bool {

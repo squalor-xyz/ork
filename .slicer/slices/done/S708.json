@@ -1,0 +1,39 @@
+{
+  "id": "S708",
+  "title": "Assert the unchanged first line, and no launcher line, in the out-vendor-only refusal",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Round 1 of ork run ork-20261130-003409-0360f931 for S683 found that `TestSpecCheckAllRowsOutRefuses` (`internal/daemon/speccheck_test.go:2025-2054`) does not assert what S683's spec said it covers: \"with no missing launcher the message has no launcher line\". The test checks only the two vendor sentences, the `CodeRefused` code and that no role ran.\n\n`internal/daemon/speccheck.go:262-265` picks the first line of the refusal. With no missing launcher it is `every spec check row is on a vendor that is out, so the check cannot run:`. With a missing launcher it is the \"out or has no launcher on PATH\" form. If the code always used the mixed form, or always appended a launcher line, this test would still pass. Only `TestSpecCheckOutVendorRefusalNamesMissingLaunchers` pins the mixed case. S683 told its implementer to leave this test unchanged, so the gap is fixed here, not in S683."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/speccheck_test.go:2025-2054`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "No test fails on the current code. `TestSpecCheckAllRowsOutRefuses` already passes and gets stronger assertions. The slice is a test-strength fix, and the proof is that the new assertions fail under the mutation described in Implement.\n\n- TestSpecCheckAllRowsOutRefuses (existing, `internal/daemon/speccheck_test.go:2025`): with grok and claude both marked out and neither row on a local launcher, the refusal also satisfies these new assertions.\n  - Its first line, cut at the first newline, equals exactly `every spec check row is on a vendor that is out, so the check cannot run:`.\n  - No line of the message contains `launcher` or `PATH`.\n  - The existing assertions stay: both vendor sentences, `CodeRefused`, and no role ran."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/daemon/speccheck_test.go`, extend `TestSpecCheckAllRowsOutRefuses`, after the existing vendor-sentence loop and before the `rig.requests()` check:\n   - Take `first, _, _ := strings.Cut(got.Message, \"\\n\")` and fail with `t.Errorf` unless `first == \"every spec check row is on a vendor that is out, so the check cannot run:\"`. Show the actual first line in the failure text.\n   - Fail if `strings.Contains(got.Message, \"launcher\")` or `strings.Contains(got.Message, \"PATH\")`, and print the message.\n2. Leave `internal/daemon/speccheck.go`, the other tests and the existing assertions as they are.\n3. Confirm the new assertions have teeth. Briefly change `speccheck.go:263` so the mixed-case first line is always used, and confirm the test fails. Then revert that change and confirm the test passes. Leave no change in `speccheck.go`.\n4. Run the commands in Check."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: when every spec-check row is left out only because vendors are out, the refusal keeps its unchanged first line and has no launcher line; a test pins both.\n- With speccheck.go:263 temporarily changed to always use the mixed-case first line, go -C /home/jon/code/squalor-xyz/ork test -run TestSpecCheckAllRowsOutRefuses ./internal/daemon fails and its output names the first line. After the revert it passes and git -C /home/jon/code/squalor-xyz/ork diff --stat lists only internal/daemon/speccheck_test.go.\n\n- `go test -run TestSpecCheckAllRowsOutRefuses ./internal/daemon`\n- `go test -run TestSpecCheckOutVendorRefusalNamesMissingLaunchers ./internal/daemon`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

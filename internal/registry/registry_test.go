@@ -71,6 +71,38 @@ func dirNames(t *testing.T, dir string) []string {
 	return names
 }
 
+func TestRegistryRoundTripsContractProbe(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "projects.json")
+	writeFile(t, path, []byte(`{"version":3,"projects":[{"name":"demo","path":"/p/demo"}]}`))
+	f, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f.Projects[0].ContractProbe != "" {
+		t.Fatal("missing probe was not empty")
+	}
+	for _, value := range []string{"probe relay", ""} {
+		f.Projects[0].ContractProbe = value
+		if err := Save(path, f); err != nil {
+			t.Fatal(err)
+		}
+		b, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(string(b), `"contract_probe"`) != (value != "") {
+			t.Fatalf("probe JSON: %s", b)
+		}
+		got, err := Load(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.Projects[0].ContractProbe != value {
+			t.Fatalf("loaded probe %q, want %q", got.Projects[0].ContractProbe, value)
+		}
+	}
+}
+
 func TestRoundTripKeepsEveryField(t *testing.T) {
 	example := stateExample(t)
 	dir := t.TempDir()
@@ -82,8 +114,11 @@ func TestRoundTripKeepsEveryField(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if f.Version != 2 || f.GlobalCap != 2 || f.DaemonIdleMinutes != 10 || len(f.Projects) != 1 {
+	if f.Version != 3 || f.GlobalCap != 2 || f.DaemonIdleMinutes != 10 || len(f.Projects) != 1 {
 		t.Fatalf("loaded: %+v", f)
+	}
+	if f.Owner != "Jon Robbins" || f.FileAnswers == nil || *f.FileAnswers || f.FileAnswersOn() {
+		t.Fatalf("owner and file_answers: the docs example sets Jon Robbins and false, the file has %q and %v", f.Owner, f.FileAnswers)
 	}
 	p := f.Projects[0]
 	if p.Name != "DataBall" || p.Adj || p.Cap != 2 || p.CheckMinutes != 10 ||
@@ -103,6 +138,9 @@ func TestRoundTripKeepsEveryField(t *testing.T) {
 	}
 	if p.UIDoc != "docs/ui.md" {
 		t.Fatalf("ui_doc: the docs example sets docs/ui.md, the project has %q", p.UIDoc)
+	}
+	if !reflect.DeepEqual(p.SpecCheckRows, []string{"r16", "r24"}) {
+		t.Fatalf("spec_check_rows: the docs example sets r16 and r24, the project has %q", p.SpecCheckRows)
 	}
 	if !p.Push {
 		t.Fatalf("push: the docs example sets it, the project has %v", p.Push)
@@ -144,6 +182,85 @@ func TestPushIsOffByDefaultAndOnlyWrittenWhenOn(t *testing.T) {
 	}
 }
 
+func TestRegistryRoundTripsWakeCommit(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "projects.json")
+	if err := Save(path, &File{Version: Version, Projects: []Project{{Name: "a", Path: "/p/a", WakeCommit: true}, {Name: "b", Path: "/p/b"}}}); err != nil {
+		t.Fatal(err)
+	}
+	saved, _ := os.ReadFile(path)
+	if strings.Count(string(saved), `"wake_commit"`) != 1 || !strings.Contains(string(saved), `"wake_commit": true`) {
+		t.Fatalf("wake_commit written wrong:\n%s", saved)
+	}
+	back, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !back.Projects[0].WakeCommit || back.Projects[1].WakeCommit {
+		t.Fatalf("loaded wake_commit: %v %v", back.Projects[0].WakeCommit, back.Projects[1].WakeCommit)
+	}
+	if err := Save(path, &File{Version: Version, Projects: []Project{{Name: "a", Path: "/p/a"}}}); err != nil {
+		t.Fatal(err)
+	}
+	saved, _ = os.ReadFile(path)
+	if strings.Contains(string(saved), "wake_commit") {
+		t.Fatalf("saving false wrote wake_commit:\n%s", saved)
+	}
+	back, err = Load(path)
+	if err != nil || back.Projects[0].WakeCommit {
+		t.Fatalf("a file without the key loaded %v (%v)", back.Projects[0].WakeCommit, err)
+	}
+}
+
+func TestRegistryRoundTripsFileLater(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "projects.json")
+	if err := Save(path, &File{Version: Version, Projects: []Project{{Name: "a", Path: "/p/a", FileLater: true}, {Name: "b", Path: "/p/b"}}}); err != nil {
+		t.Fatal(err)
+	}
+	saved, _ := os.ReadFile(path)
+	if strings.Count(string(saved), `"file_later"`) != 1 || !strings.Contains(string(saved), `"file_later": true`) {
+		t.Fatalf("file_later written wrong:\n%s", saved)
+	}
+	back, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !back.Projects[0].FileLater || back.Projects[1].FileLater {
+		t.Fatalf("loaded file_later: %v %v", back.Projects[0].FileLater, back.Projects[1].FileLater)
+	}
+	if err := Save(path, &File{Version: Version, Projects: []Project{{Name: "a", Path: "/p/a"}}}); err != nil {
+		t.Fatal(err)
+	}
+	saved, _ = os.ReadFile(path)
+	if strings.Contains(string(saved), "file_later") {
+		t.Fatalf("saving false wrote file_later:\n%s", saved)
+	}
+	back, err = Load(path)
+	if err != nil || back.Projects[0].FileLater {
+		t.Fatalf("a file without the key loaded %v (%v)", back.Projects[0].FileLater, err)
+	}
+}
+
+// no_verify_check is written only for a project that has it on, and read back
+// (S295, *proposed*).
+func TestNoVerifyCheckIsOnlyWrittenWhenOn(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "projects.json")
+	f := &File{Version: Version, Projects: []Project{{Name: "a", Path: "/p/a", CheckCommand: "go test"}, {Name: "b", Path: "/p/b", CheckCommand: "go test", NoVerifyCheck: true}}}
+	if err := Save(path, f); err != nil {
+		t.Fatal(err)
+	}
+	saved, _ := os.ReadFile(path)
+	if strings.Count(string(saved), `"no_verify_check"`) != 1 || !strings.Contains(string(saved), `"no_verify_check": true`) {
+		t.Fatalf("no_verify_check is written for a project that has it off, or not for one that has it on:\n%s", saved)
+	}
+	back, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if back.Projects[0].NoVerifyCheck || !back.Projects[1].NoVerifyCheck {
+		t.Fatalf("loaded: %v %v", back.Projects[0].NoVerifyCheck, back.Projects[1].NoVerifyCheck)
+	}
+}
+
 func TestSaveKeepsAdjFalse(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "projects.json")
 	f := &File{Version: Version, Projects: []Project{{Name: "a", Path: "/p/a", Adj: false}}}
@@ -161,7 +278,7 @@ func TestUnknownVersionRefused(t *testing.T) {
 		name, body, want string
 		got              int
 	}{
-		{"newer", `{"version": 3, "projects": [], "future_field": true}`, "version 3", 3},
+		{"newer", `{"version": 4, "projects": [], "future_field": true}`, "version 4", 4},
 		{"missing", `{"projects": []}`, "version 0", 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -182,7 +299,7 @@ func TestUnknownVersionRefused(t *testing.T) {
 	}
 }
 
-func TestVersion1FileLoadsAndSavesAsVersion2(t *testing.T) {
+func TestVersion1FileLoadsAndSavesAsVersion3(t *testing.T) {
 	dir := t.TempDir()
 	in := filepath.Join(dir, "projects.json")
 	writeFile(t, in, []byte(`{"version": 1, "global_cap": 3, "projects": [{"name": "a", "path": "/p/a", "adj": true, "cap": 2}]}`))
@@ -190,7 +307,7 @@ func TestVersion1FileLoadsAndSavesAsVersion2(t *testing.T) {
 	if err != nil {
 		t.Fatalf("a version 1 file must load: %v", err)
 	}
-	if f.Version != 2 || f.GlobalCap != 3 || f.DaemonIdleMinutes != 0 || len(f.Projects) != 1 || f.Projects[0].Cap != 2 {
+	if f.Version != 3 || f.GlobalCap != 3 || f.DaemonIdleMinutes != 0 || len(f.Projects) != 1 || f.Projects[0].Cap != 2 {
 		t.Fatalf("loaded: %+v", f)
 	}
 	if err := Save(in, f); err != nil {
@@ -200,7 +317,7 @@ func TestVersion1FileLoadsAndSavesAsVersion2(t *testing.T) {
 	var head struct {
 		Version int `json:"version"`
 	}
-	if err := json.Unmarshal(saved, &head); err != nil || head.Version != 2 {
+	if err := json.Unmarshal(saved, &head); err != nil || head.Version != 3 {
 		t.Fatalf("saved version %d, %v:\n%s", head.Version, err, saved)
 	}
 	if strings.Contains(string(saved), "daemon_idle_minutes") {
@@ -214,6 +331,53 @@ func TestVersion1FileRefusesVersion2Field(t *testing.T) {
 	_, err := Load(path)
 	if err == nil || !strings.Contains(err.Error(), "daemon_idle_minutes") {
 		t.Fatalf("a version 1 file with a version 2 key must fail naming it: %v", err)
+	}
+}
+
+// A version 2 file loads and is saved as version 3 (S314, *proposed*; owner
+// decision owner.setting-store). It is strict about the keys version 3 added.
+func TestVersion2FileLoadsAsVersion3AndRefusesVersion3Keys(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "projects.json")
+	writeFile(t, path, []byte(`{"version": 2, "global_cap": 3, "daemon_idle_minutes": 5, "projects": []}`))
+	f, err := Load(path)
+	if err != nil {
+		t.Fatalf("a version 2 file must load: %v", err)
+	}
+	if f.Version != 3 || f.GlobalCap != 3 || f.DaemonIdleMinutes != 5 || f.Owner != "" || !f.FileAnswersOn() {
+		t.Fatalf("loaded: %+v", f)
+	}
+	for _, key := range []string{`"owner": "Jon"`, `"file_answers": false`} {
+		writeFile(t, path, []byte(`{"version": 2, `+key+`, "projects": []}`))
+		if _, err := Load(path); err == nil || !strings.Contains(err.Error(), strings.Split(key, `"`)[1]) {
+			t.Fatalf("a version 2 file with %s must fail naming the key: %v", key, err)
+		}
+	}
+}
+
+// owner and file_answers are written only when set, and file_answers false is
+// kept: absent means on (S314, *proposed*).
+func TestOwnerAndFileAnswersAreWrittenOnlyWhenSet(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "projects.json")
+	if err := Save(path, &File{Version: Version, Projects: []Project{}}); err != nil {
+		t.Fatal(err)
+	}
+	saved, _ := os.ReadFile(path)
+	if strings.Contains(string(saved), "owner") || strings.Contains(string(saved), "file_answers") {
+		t.Fatalf("unset settings are written:\n%s", saved)
+	}
+	off := false
+	if err := Save(path, &File{Version: Version, Owner: "Jon", FileAnswers: &off, Projects: []Project{}}); err != nil {
+		t.Fatal(err)
+	}
+	back, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if back.Owner != "Jon" || back.FileAnswersOn() {
+		t.Fatalf("loaded: %+v", back)
+	}
+	if !(&File{}).FileAnswersOn() {
+		t.Fatal("an absent file_answers must mean on")
 	}
 }
 
@@ -247,9 +411,9 @@ func TestDaemonIdle(t *testing.T) {
 
 func TestSaveRefusesUnknownVersion(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "projects.json")
-	err := Save(path, &File{Version: 3})
-	if err == nil || !strings.Contains(err.Error(), "version 3") {
-		t.Fatalf("Save of version 3: %v", err)
+	err := Save(path, &File{Version: 4})
+	if err == nil || !strings.Contains(err.Error(), "version 4") {
+		t.Fatalf("Save of version 4: %v", err)
 	}
 	if _, statErr := os.Stat(path); statErr == nil {
 		t.Fatal("Save wrote a file with an unknown version")
@@ -367,6 +531,91 @@ func TestSaveFailureKeepsOldFileAndLeavesNoTemp(t *testing.T) {
 			t.Fatalf("directory holds %v", names)
 		}
 	})
+}
+
+func TestSaveWritesRegistryAtMode0600(t *testing.T) {
+	f := &File{Version: Version, Projects: []Project{{Name: "a", Path: "/p/a"}}}
+
+	t.Run("new file", func(t *testing.T) {
+		path := filepath.Join(t.TempDir(), "ork", "projects.json")
+		if err := Save(path, f); err != nil {
+			t.Fatal(err)
+		}
+		info, err := os.Stat(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := info.Mode().Perm(); got != 0o600 {
+			t.Fatalf("new registry mode = %o, want 600", got)
+		}
+	})
+
+	t.Run("existing 0644 file", func(t *testing.T) {
+		dir := t.TempDir()
+		path := filepath.Join(dir, "projects.json")
+		writeFile(t, path, []byte(`{"version": 1, "projects": []}`)) // mode 0644
+		if err := os.Chmod(path, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := Save(path, f); err != nil {
+			t.Fatal(err)
+		}
+		info, err := os.Stat(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := info.Mode().Perm(); got != 0o600 {
+			t.Fatalf("saved registry mode = %o, want 600", got)
+		}
+		got, err := Load(path)
+		if err != nil || len(got.Projects) != 1 || got.Projects[0].Name != "a" {
+			t.Fatalf("content changed: %+v, %v", got, err)
+		}
+		if names := dirNames(t, dir); !reflect.DeepEqual(names, []string{"projects.json"}) {
+			t.Fatalf("directory holds %v", names)
+		}
+	})
+}
+
+func TestWithMaskedVendorEnvKeepsKeysAndHidesValues(t *testing.T) {
+	orig := Project{
+		Name: "p",
+		Path: "/p",
+		VendorEnv: map[string]map[string]string{
+			"codex":  {"A": "s3cr3t", "EMPTY": ""},
+			"gemini": {"B": "other"},
+		},
+	}
+	before := map[string]map[string]string{
+		"codex":  {"A": "s3cr3t", "EMPTY": ""},
+		"gemini": {"B": "other"},
+	}
+	got := orig.WithMaskedVendorEnv()
+	want := map[string]map[string]string{
+		"codex":  {"A": MaskedValue, "EMPTY": MaskedValue},
+		"gemini": {"B": MaskedValue},
+	}
+	if !reflect.DeepEqual(got.VendorEnv, want) {
+		t.Fatalf("masked vendor_env = %v, want %v", got.VendorEnv, want)
+	}
+	if !reflect.DeepEqual(orig.VendorEnv, before) {
+		t.Fatalf("receiver changed: %v", orig.VendorEnv)
+	}
+	got.VendorEnv["codex"]["A"] = "changed"
+	if orig.VendorEnv["codex"]["A"] != "s3cr3t" {
+		t.Fatal("the copy shares a map with the receiver")
+	}
+
+	// Only vendor_env differs.
+	got.VendorEnv = orig.VendorEnv
+	if !reflect.DeepEqual(got, orig) {
+		t.Fatalf("other fields changed: %+v", got)
+	}
+
+	none := Project{Name: "q", Path: "/q"}
+	if m := none.WithMaskedVendorEnv(); m.VendorEnv != nil || !reflect.DeepEqual(m, none) {
+		t.Fatalf("project without vendor_env = %+v", m)
+	}
 }
 
 func TestDefaultPaths(t *testing.T) {
@@ -506,7 +755,7 @@ func TestValidatePermissionEntry(t *testing.T) {
 
 func TestUIPassSkillsRoundTrip(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "projects.json")
-	raw := []byte(`{"version":2,"projects":[{"name":"p","path":"/p","adj":false,"ui_pass_skills":["tui-design","frontend-design"]}]}`)
+	raw := []byte(`{"version":3,"projects":[{"name":"p","path":"/p","adj":false,"ui_pass_skills":["tui-design","frontend-design"]}]}`)
 	writeFile(t, path, raw)
 	f, err := Load(path)
 	if err != nil {
@@ -631,5 +880,121 @@ func TestRegistryBellFieldDefaultsOn(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// S331 (*proposed*; adj 281): an absent auto_land reads as on, and a stored
+// false is kept through a load and a save.
+func TestRegistryAutoLandFieldDefaultsOn(t *testing.T) {
+	for _, value := range []string{"absent", "false", "true"} {
+		t.Run(value, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "projects.json")
+			field := ""
+			if value != "absent" {
+				field = ",\"auto_land\":" + value
+			}
+			writeFile(t, path, []byte(`{"version":2,"projects":[{"name":"a","path":"/p/a","adj":false`+field+`}]}`))
+			for round := 0; round < 2; round++ {
+				f, err := Load(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				p := f.Projects[0]
+				if p.AutoLandOn() != (value != "false") {
+					t.Fatalf("AutoLandOn() = %v for %s", p.AutoLandOn(), value)
+				}
+				if (p.AutoLand == nil) != (value == "absent") {
+					t.Fatalf("AutoLand presence differs for %s", value)
+				}
+				if err := Save(path, f); err != nil {
+					t.Fatal(err)
+				}
+				data, err := os.ReadFile(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if bytes.Contains(data, []byte(`"auto_land"`)) != (value != "absent") {
+					t.Fatalf("saved auto_land presence differs for %s: %s", value, data)
+				}
+				if value == "false" && !bytes.Contains(data, []byte(`"auto_land": false`)) {
+					t.Fatalf("saved file lacks auto_land: false: %s", data)
+				}
+			}
+		})
+	}
+}
+
+func TestRegistryUIPassRows(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "projects.json")
+	for _, rows := range [][]string{{"r36", "r14"}, {}} {
+		if err := Save(path, &File{Version: Version, Projects: []Project{{Name: "p", Path: "/p", UIPassRows: rows}}}); err != nil {
+			t.Fatal(err)
+		}
+		f, err := Load(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(f.Projects[0].UIPassRows, append([]string(nil), rows...)) {
+			t.Errorf("loaded rows %v, want %v", f.Projects[0].UIPassRows, rows)
+		}
+	}
+	for _, rows := range [][]string{{"r36", "r36"}, {""}, {"16"}, {" r36"}, {"r1x"}} {
+		raw, _ := json.Marshal(map[string]any{"version": Version, "projects": []any{map[string]any{"name": "p", "path": "/p", "ui_pass_rows": rows}}})
+		writeFile(t, path, raw)
+		if _, err := Load(path); err == nil || !strings.Contains(err.Error(), "ui_pass_rows") {
+			t.Errorf("load %v: %v", rows, err)
+		}
+		if err := Save(path, &File{Version: Version, Projects: []Project{{Name: "p", Path: "/p", UIPassRows: rows}}}); err == nil || !strings.Contains(err.Error(), "ui_pass_rows") {
+			t.Errorf("save %v: %v", rows, err)
+		}
+	}
+}
+
+func TestRegistryKeepsSpecCheckRows(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "projects.json")
+	raw := []byte(`{"version":3,"projects":[{"name":"p","path":"/p","adj":false,"spec_check_rows":["r16","r24"]}]}`)
+	writeFile(t, path, raw)
+	f, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(f.Projects[0].SpecCheckRows, []string{"r16", "r24"}) {
+		t.Fatalf("loaded %+v", f.Projects[0])
+	}
+	if err := Save(path, f); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(asAny(t, data), asAny(t, raw)) {
+		t.Fatalf("rows lost: %s", data)
+	}
+	// An empty list is not written.
+	f.Projects[0].SpecCheckRows = []string{}
+	if err := Save(path, f); err != nil {
+		t.Fatal(err)
+	}
+	if data, _ = os.ReadFile(path); strings.Contains(string(data), "spec_check_rows") {
+		t.Fatalf("an empty list is written: %s", data)
+	}
+}
+
+func TestRegistryRefusesInvalidSpecCheckRows(t *testing.T) {
+	for _, bad := range []string{"", "r1x", "16", "R16", " r16", "r"} {
+		raw, _ := json.Marshal(map[string]any{"version": 2, "projects": []any{map[string]any{"name": "p", "path": "/p", "spec_check_rows": []string{bad}}}})
+		path := filepath.Join(t.TempDir(), "projects.json")
+		writeFile(t, path, raw)
+		if _, err := Load(path); err == nil || !strings.Contains(err.Error(), "spec_check_rows") || strings.Contains(err.Error(), "unknown field") {
+			t.Errorf("%q: load error %v", bad, err)
+		}
+		if err := Save(path, &File{Version: Version, Projects: []Project{{Name: "p", Path: "/p", SpecCheckRows: []string{bad}}}}); err == nil || !strings.Contains(err.Error(), "spec_check_rows") {
+			t.Errorf("%q: save error %v", bad, err)
+		}
+	}
+	err := ValidateSpecCheckRows([]string{"r16", "r16"})
+	if err == nil || !strings.Contains(err.Error(), `"r16" is listed twice`) {
+		t.Errorf("duplicate: %v", err)
 	}
 }

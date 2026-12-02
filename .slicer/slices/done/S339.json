@@ -1,0 +1,39 @@
+{
+  "id": "S339",
+  "title": "projects add: a Python project gets the Go allowlist and no check command",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Observed 2026-11-11: the registered slicer project (pyproject.toml, no go.mod) had the built-in Go implementer allowlist and no check command, so the first `ork wave start` warned and refused; fixed by hand with `ork projects set slicer --preset python --check ...`. Wanted: detect the language at `projects add` (or when the first run plans) and suggest the preset and the check command from the project's AGENTS.md.\n\nWhat already exists (checked 2026-11-18):\n\n- The plan and `ork doctor` already detect it, after the fact. `SetupWarnings` (`internal/engine/setup.go:90-128`) warns when the implementer has the built-in Go list and the project has no go.mod, and `presetFix` (`internal/engine/setup.go:138-149`) names `--preset python` when pyproject.toml is present. The plan carries them (`internal/daemon/runs.go:808`); `ork doctor` prints them (`internal/cli/doctor.go:197-202`).\n- The check command: since S246 a run uses slicer's `check_command` config key when it is set, else the registry's (adj 32; `internal/daemon/runs.go:991-1005`). A project that sets it in slicer needs no `--check`.\n- `projects add` only registers the path and the adj flag (`internal/daemon/handlers.go:536-575`) and prints `added NAME PATH` (`internal/cli/daemoncmds.go:280-293`). It says nothing about setup, so the owner learns of the gap at the first start.\n- Reading a check command out of AGENTS.md prose is not deterministic (it is free text), so this spec does not do it; the fix text points to slicer's `check_command` key instead.\n- slicer has no language detection to reuse (`slicer --root ../slicer find language`: no such item).\n\nOwner decision adj 474 (`projects.add-setup` = warn, 2026-11-18): `projects add` prints the setup warnings with their fix commands and writes nothing."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/daemoncmds.go:242-315` (`projects add`: effective setup warnings after registration)\n- `internal/cli/doctor.go:124-141` (`effectiveCheckCommand`: reuse unchanged)\n- `internal/engine/setup.go:87-97` (`NoCheckMessage`)\n- `internal/engine/setup.go:105-161` (`SetupWarnings` and `presetFix`: reuse unchanged)\n- `internal/daemon/handlers.go:582-624` (`addProject`: reuse unchanged; warnings do not apply settings)\n- `internal/engine/setup_test.go:112-117` (`TestNoCheckMessageNamesSlicerCheckCommand`; also existing expectations)\n- `internal/cli/cli_test.go:375-449` (new add tests; also existing expectations)\n- `internal/cli/run_test.go` (quoted warning expectations)\n- `internal/daemon/runs_test.go` (quoted warning expectations)\n- `internal/daemon/wave_test.go` (quoted warning expectation)\n- `docs/guide.md:133-149`\n- `docs/design.md:3614-3629`\n- `landed-changed/S339.md` (slicer changelog entry)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "Per adj 474: print, do not apply. Per the brief and owner note for adj 506: use the effective check command.\n\n- `TestProjectsAddPrintsSetupLines` in `internal/cli/cli_test.go:375`: Python marker without go.mod; exits 0, prints added then the same setup lines as SetupWarnings. The pre-change add printed only added; output now at `internal/cli/daemoncmds.go:309`.\n- `TestProjectsAddGoProjectPrintsNoPresetLine` in `internal/cli/cli_test.go:379`: Go marker; prints only the check setup line. The pre-change add omitted that line; output now at `internal/cli/daemoncmds.go:309`.\n- `TestProjectsAddJSONCarriesSetupWarnings` in `internal/cli/cli_test.go:407`: JSON project plus setup array; effective slicer check suppresses no-check warning, failed/empty reads fall back, no warnings encodes []. The pre-change setup key was absent; output at `internal/cli/daemoncmds.go:303`.\n- `TestNoCheckMessageNamesSlicerCheckCommand` in `internal/engine/setup_test.go:112`: exact message names slicer config check_command CMD, registry --check CMD and --allow-no-check. Observed red: slicer fix absent at `internal/engine/setup.go:92`.\n\nThe CLI tests cannot observe the intended pre-change failure in the implementer sandbox: Unix socket connection is denied before registration."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the failing tests and see each red for the stated reason.\n2. `internal/engine/setup.go`: `NoCheckMessage` also names `slicer config check_command CMD` as a fix, since a run prefers slicer's key (S246, adj 32). Keep the `--allow-no-check` part. Update the expected strings in `TestSetupWarnings` and in the plan and doctor tests that quote the message.\n3. `projects add` in `internal/cli/daemoncmds.go`: after the add succeeds, compute `engine.SetupWarnings` for the new project with a `has` that stats files in its path, as `ork doctor` does (`internal/cli/doctor.go:197-200`). Text mode prints each as `setup: LINE`; `--json` adds `\"setup\": [...]` (empty list when none). Exit code stays 0.\n4. Per adj 474, `projects add` writes no preset; it only prints the setup lines.\n5. The TUI add flow (`internal/tui/welcome.go:72`) is not changed in this slice.\n6. Docs: `docs/guide.md` (projects add prints setup lines), `docs/design.md` (`projects add` JSON gains `setup`). Changelog entry with `slicer changelog add S339 --text \"...\"`.\n\nThis slice changes `internal/cli` output, so it gets a UI pass (rule u10)."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- Adding a project with pyproject.toml and no go.mod prints a line that names the python preset fix.\n- Adding a project with no check command prints a line that names both slicer's check_command key and the registry flag.\n- The JSON form carries the same lines under setup.\n- projects add still exits 0 and writes no preset (adj 474).\n\nCommands:\n- `go test ./internal/cli ./internal/engine -run 'TestProjectsAdd|TestNoCheckMessage|TestSetupWarnings' -v`\n- `go vet ./...`\n- `go test ./...`\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on the slice branch, message \"S339: projects add prints the setup a new project needs\"."
+    }
+  ],
+  "notes": []
+}

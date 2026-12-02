@@ -19,17 +19,141 @@ import (
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
+// humanChecksTodoFile is the file at the project root that a landing appends
+// the run's human checks to (S331, *proposed*; owner decision 2026-11-11, adj
+// 281). Human checks never block a landing.
+const humanChecksTodoFile = "human-checks-todo.md"
+
+// afterLandMarker replaces a check's leading deferredPrefix in the todo file.
+const afterLandMarker = "[AFTER LAND] "
+
+// humanChecksTodoHeader is the text a new todo file starts with.
+const humanChecksTodoHeader = "# Human checks to do\n\n" +
+	"Checks that a person runs by hand. They never block a landing: a slice that passes its gates and checks lands, and its human checks are added here (owner decision 2026-11-11, adj 281). The owner usually tests after a release, and anything found becomes a fix slice.\n\n" +
+	"Tick a box when the check is done, or delete the line. Write `-> SNNN` after a check that found a problem, naming the fix slice.\n"
+
+// laterChecks lists the checks of the card that are marked later, as the todo
+// file writes them: a leading "deferred to land: " becomes "[AFTER LAND] ". A
+// ticked check and an open one are left out.
+func laterChecks(card *runrec.ApprovalCard) []string {
+	if card == nil {
+		return nil
+	}
+	var out []string
+	for _, c := range card.HumanChecks {
+		if c.State != runrec.CheckLater {
+			continue
+		}
+		text := c.Text
+		if rest, ok := strings.CutPrefix(text, deferredPrefix); ok {
+			text = afterLandMarker + rest
+		}
+		out = append(out, text)
+	}
+	return out
+}
+
+// appendHumanChecksTodo adds a section for the run to the todo file at path:
+// "## ITEM (run RUN, DATE)" and one "- [ ] TEXT" line for each check. A missing
+// file is created with the header. The text already in the file is kept byte
+// for byte; the section is only appended (after a newline, when the last line
+// has none). A run that already has its section there is not added again, so a
+// landing that is retried appends once. No check adds nothing.
+func appendHumanChecksTodo(path, item, run, date string, lines []string) (err error) {
+	if len(lines) == 0 {
+		return nil
+	}
+	existing, err := os.ReadFile(path)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	heading := fmt.Sprintf("## %s (run %s, %s)", item, run, date)
+	if strings.Contains("\n"+string(existing), "\n## "+item+" (run "+run+",") {
+		return nil
+	}
+	var add strings.Builder
+	switch {
+	case len(existing) == 0:
+		add.WriteString(humanChecksTodoHeader)
+	case existing[len(existing)-1] != '\n':
+		add.WriteString("\n")
+	}
+	add.WriteString("\n" + heading + "\n\n")
+	for _, l := range lines {
+		add.WriteString("- [ ] " + l + "\n")
+	}
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0o644)
+	if err != nil {
+		return err
+	}
+	defer func() { err = errors.Join(err, f.Close()) }()
+	_, err = f.WriteString(add.String())
+	return err
+}
+
+// autoLandReady says ork approves the run itself (S331, *proposed*; adj 281):
+// the project has not opted out, the run is not set to stop after its commit,
+// the card read the slice's human checks, the latest check is green, and no
+// owner finding is still open. It is read when the gate has passed, so the
+// verdict is PASS.
+func (e *Engine) autoLandReady(rec runrec.Record, card *runrec.ApprovalCard) bool {
+	// A mid sliver of a chain is accepted at its gate and does not land (S62);
+	// the gate code handles it before this is asked.
+	if !e.proj.AutoLandOn() || rec.StopAfter == runrec.StopAfterCommit || card.ChecksError != "" || chainMid(rec) {
+		return false
+	}
+	if n := len(rec.Checks); n == 0 || !rec.Checks[n-1].OK {
+		return false
+	}
+	for _, f := range rec.Findings {
+		if f.Kind == runrec.FindingOwner && f.Answer == "" {
+			return false
+		}
+	}
+	return true
+}
+
 // humanCheckLine matches a [HUMAN CHECK] item: a bullet or numbered line of
 // any section of the slice, as the slices' Check sections write them.
 var humanCheckLine = regexp.MustCompile(`(?i)^\s*(?:[-*+]\s+|\d+[.)]\s+)?\[HUMAN CHECK\]\s*(\S.*?)\s*$`)
 
-// humanCheckTexts lists the [HUMAN CHECK] items of a slice, in order.
-func humanCheckTexts(sections []slicercli.Section) []string {
-	var out []string
+// afterLandLine matches a bullet or numbered line that holds an [AFTER LAND]
+// marker, with or without [HUMAN CHECK] (relay v11: such a Check line needs
+// something main does not have yet, so it is deferred to land; S204,
+// *proposed*). The line is read only in the slice's Check section.
+var afterLandLine = regexp.MustCompile(`(?i)^\s*(?:[-*+]\s+|\d+[.)]\s+)(.*\[AFTER LAND\].*?)\s*$`)
+
+// checkMarkers are the markers removed from a deferred line's text.
+var checkMarkers = regexp.MustCompile(`(?i)\[(?:AFTER LAND|HUMAN CHECK)\]`)
+
+// deferredPrefix starts the text of a check deferred to land.
+const deferredPrefix = "deferred to land: "
+
+// humanCheckItem is one check of the approval card: its text and whether it is
+// deferred to land.
+type humanCheckItem struct {
+	Text     string
+	Deferred bool
+}
+
+// humanCheckTexts lists the checks of a slice, in order: each [HUMAN CHECK]
+// item of any section, and each [AFTER LAND] line of the Check section as one
+// deferred check, once, with both markers removed from its text.
+func humanCheckTexts(sections []slicercli.Section) []humanCheckItem {
+	var out []humanCheckItem
 	for _, s := range sections {
+		inCheck := strings.EqualFold(strings.TrimSpace(s.Heading), "Check")
 		for _, line := range strings.Split(s.Body, "\n") {
+			if inCheck {
+				if m := afterLandLine.FindStringSubmatch(line); m != nil {
+					if rest := strings.Join(strings.Fields(checkMarkers.ReplaceAllString(m[1], "")), " "); rest != "" {
+						out = append(out, humanCheckItem{Text: deferredPrefix + rest, Deferred: true})
+					}
+					continue
+				}
+			}
 			if m := humanCheckLine.FindStringSubmatch(line); m != nil {
-				out = append(out, m[1])
+				out = append(out, humanCheckItem{Text: m[1]})
 			}
 		}
 	}
@@ -42,7 +166,7 @@ func humanCheckTexts(sections []slicercli.Section) []string {
 // on a check with the same text carry over. A diff stat that cannot be read
 // is left empty; human checks that cannot be read are named on the card.
 func (e *Engine) buildCard(ctx context.Context, rec runrec.Record, rep *Report) *runrec.ApprovalCard {
-	card := &runrec.ApprovalCard{Round: rec.Round, Verdict: rep.Verdict, Passed: rep.Passed, Failed: rep.Failed, Deviations: roleSwitches(rec)}
+	card := &runrec.ApprovalCard{Round: rec.Round, Verdict: rep.Verdict, Passed: rep.Passed, Failed: rep.Failed, RelianceOnRound: rep.RelianceOnRound, Deviations: roleSwitches(rec)}
 	if out, err := e.gitRead(ctx, rec.Worktree, "diff", "--stat", "HEAD"); err == nil {
 		card.DiffStat = strings.TrimSpace(out)
 	}
@@ -70,8 +194,14 @@ func (e *Engine) buildCard(ctx context.Context, rec runrec.Record, rep *Report) 
 		return card
 	}
 	if detail.Slice != nil {
-		for _, text := range humanCheckTexts(detail.Slice.Sections) {
-			card.HumanChecks = append(card.HumanChecks, runrec.HumanCheck{Text: text, State: marks[text]})
+		for _, item := range humanCheckTexts(detail.Slice.Sections) {
+			state, marked := marks[item.Text]
+			if item.Deferred && !marked {
+				// The owner runs a deferred line after landing, so it starts
+				// as later; a mark the owner made, or took back, is kept.
+				state = runrec.CheckLater
+			}
+			card.HumanChecks = append(card.HumanChecks, runrec.HumanCheck{Text: item.Text, State: state})
 		}
 	}
 	return card
@@ -162,6 +292,77 @@ func (e *Engine) MarkCheck(n int, state string) error {
 	return e.run.Update(func(r *runrec.Record) { r.Card.HumanChecks[n-1].State = state })
 }
 
+// deferredTextLimit is how many characters of a check's text MarkOpenLater names.
+const deferredTextLimit = 80
+
+// deferOpenChecks marks every open human check later, as MarkCheck does for one
+// (S316, *proposed*; adj 233). A ticked check and a check already marked later
+// are left as they are. It returns the checks it deferred as "N. text", the text
+// cut to its first 80 characters, and the one-based numbers it changed. The
+// caller holds e.mu.
+func (e *Engine) deferOpenChecks() (lines []string, changed []int, err error) {
+	rec := e.run.Snapshot()
+	if rec.State != runrec.StateAwaitingApproval {
+		return nil, nil, refusef("the slice is %s, not awaiting approval", rec.State)
+	}
+	if rec.Card == nil {
+		return nil, nil, nil
+	}
+	for i, c := range rec.Card.HumanChecks {
+		if c.Resolved() {
+			continue
+		}
+		text := c.Text
+		if r := []rune(text); len(r) > deferredTextLimit {
+			text = string(r[:deferredTextLimit]) + "..."
+		}
+		lines = append(lines, fmt.Sprintf("%d. %s", i+1, text))
+		changed = append(changed, i+1)
+	}
+	if len(changed) == 0 {
+		return nil, nil, nil
+	}
+	err = e.run.Update(func(r *runrec.Record) {
+		for _, n := range changed {
+			r.Card.HumanChecks[n-1].State = runrec.CheckLater
+		}
+	})
+	return lines, changed, err
+}
+
+// MarkOpenLater marks every open human check of the approval card later and
+// returns what it deferred as "N. text" (S316, *proposed*). It does not approve.
+func (e *Engine) MarkOpenLater() ([]string, error) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	lines, _, err := e.deferOpenChecks()
+	return lines, err
+}
+
+// ApproveLater defers every open human check, then approves, in one call
+// (S316, *proposed*). It returns what it deferred. When the approval fails the
+// checks it deferred are open again: the owner has not seen the list.
+func (e *Engine) ApproveLater(ctx context.Context) ([]string, error) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	lines, changed, err := e.deferOpenChecks()
+	if err != nil {
+		return nil, err
+	}
+	if err := e.accept(ctx); err != nil {
+		if len(changed) > 0 {
+			err = errors.Join(err, e.run.Update(func(r *runrec.Record) {
+				for _, n := range changed {
+					r.Card.HumanChecks[n-1].State = ""
+				}
+			}))
+		}
+		return nil, err
+	}
+	e.orchestratorPhase(ctx, "start", "")
+	return lines, e.advance(ctx)
+}
+
 // Fix sends the owner's note from the approval card to a fix round: the
 // implementer, resumed, acts on the note; then the checks and the gate run,
 // and the slice returns to awaiting approval. No review runs in between.
@@ -176,8 +377,8 @@ func (e *Engine) Fix(ctx context.Context, note string) error {
 	if note == "" {
 		return refusef("the fix note is empty")
 	}
-	if rec.Round+1 > e.d.maxRounds() {
-		return refusef("the round limit of %d implementer rounds was reached; approve or stop the slice", e.d.maxRounds())
+	if rec.Round+1 > e.roundLimit(rec) {
+		return refusef("the round limit of %d implementer rounds was reached; approve or stop the slice", e.roundLimit(rec))
 	}
 	name := fmt.Sprintf("owner-fix-%d.md", rec.Round+1)
 	path := filepath.Join(e.run.Dir(), name)
@@ -272,7 +473,7 @@ func (e *Engine) uiRenders(rec runrec.Record) (round int, renders []runrec.Rende
 		text, err := readRender(dir, ent)
 		if err != nil {
 			if readErr == "" {
-				readErr = ent.Name() + ": " + readReason(err)
+				readErr = ent.Name() + " (" + readReason(err) + ")"
 			}
 			continue
 		}
@@ -306,13 +507,17 @@ func ReadRender(runDir string, round int, name string) (string, error) {
 
 // errNotThatFile is the error of readRender for a file that is no longer the
 // one the listing named (a link put in its place).
-var errNotThatFile = errors.New("not the listed file")
+var errNotThatFile = errors.New("replaced while being read")
 
 // readRender reads one render file as plain text of bounded size. It returns
 // the error of an open or a read that failed, or errNotThatFile.
 func readRender(dir string, ent fs.DirEntry) (string, error) {
-	f, err := os.Open(filepath.Join(dir, ent.Name()))
+	f, err := openNoBlock(filepath.Join(dir, ent.Name()))
 	if err != nil {
+		// Preserve the replaced-file refusal when O_NOFOLLOW rejects a link.
+		if info, statErr := os.Lstat(filepath.Join(dir, ent.Name())); statErr == nil && info.Mode()&os.ModeSymlink != 0 {
+			return "", errNotThatFile
+		}
 		return "", err
 	}
 	defer f.Close()

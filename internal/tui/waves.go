@@ -16,17 +16,7 @@ import (
 
 const wavesView = 2
 
-type waveInputs struct {
-	item   string
-	fields [2]textField
-	focus  int
-}
-
 type wavesState struct {
-	// aggregate is the Waves tab of the Running entry: the suggestions of every
-	// project in one list, read-only (S140). It has no project.
-	aggregate      bool
-	groups         []waveBlock // aggregate: each project's suggestion, in project order
 	pane           *itemPane
 	paneItem       slicercli.ParallelItem
 	paneOffset     int
@@ -42,7 +32,6 @@ type wavesState struct {
 	cursor         int
 	picked         map[string]daemon.RunParams
 	lineup         *lineupEditor
-	inputs         *waveInputs
 	planning       string
 	planRequest    uint64
 	overlap        *slicercli.Overlap
@@ -52,6 +41,12 @@ type wavesState struct {
 	launched       map[string]string
 	starting       bool
 	checkRequest   uint64 // the check whose reply counts
+	naming         *nameInput
+	list           *savedList
+	listRequest    uint64
+	loaded         *loadedWave
+	planQueue      []string        // loaded items still to plan, one after another
+	replanning     map[string]bool // items whose plan is made again for the slivers a check carved (S359)
 	specState
 }
 
@@ -62,7 +57,6 @@ type wavesMsg struct {
 	kind       string
 	sequence   uint64
 	item       string
-	groups     []waveBlock
 	suggest    *slicercli.ParallelPlan
 	plan       *daemon.RunPlan
 	params     *daemon.RunParams
@@ -71,6 +65,9 @@ type wavesMsg struct {
 	check      *daemon.SpecCheckResult
 	answer     *daemon.SpecAnswerResult
 	action     runAction
+	name       string                 // define: the name that was sent
+	saved      *daemon.SavedWave      // define: the saved wave
+	waves      []daemon.SavedWaveView // saved: the project's saved waves
 	err        error
 }
 
@@ -83,9 +80,6 @@ func (m *Model) dropWaves() {
 
 func (m *Model) openWaves() tea.Cmd {
 	m.dropWaves()
-	if m.view == wavesView && m.active == runningEntry {
-		return m.openAllWaves()
-	}
 	if m.view != wavesView || m.active < 0 || m.projects[m.active].snap.Unavailable {
 		return nil
 	}
@@ -107,59 +101,20 @@ func (m *Model) openWaves() tea.Cmd {
 	}
 }
 
-// openAllWaves asks the daemon for each project's suggestion, one after the
-// other, and shows them as one list (S140). The tab is read-only: nothing on it
-// ticks, opens or launches, since each row belongs to a different project.
-func (m *Model) openAllWaves() tea.Cmd {
-	m.wavesRequest++
-	ctx, cancel := context.WithCancel(context.Background())
-	w := &wavesState{aggregate: true, request: m.wavesRequest, ctx: ctx, cancel: cancel, pending: true, picked: map[string]daemon.RunParams{}}
-	m.waves = w
-	if m.cfg.Live == nil {
-		w.pending = false
-		return nil
-	}
-	var names []string
-	for _, p := range m.projects {
-		if p.loaded && !p.snap.Unavailable && !p.setup() {
-			names = append(names, p.reg.Name)
-		}
-	}
-	live := m.cfg.Live
-	return func() tea.Msg {
-		groups := make([]waveBlock, len(names))
-		for i, name := range names {
-			if ctx.Err() != nil {
-				return nil
-			}
-			groups[i].project = name
-			groups[i].plan, groups[i].err = live.WaveSuggest(ctx, name)
-		}
-		return wavesMsg{request: w.request, kind: "suggest", groups: groups}
-	}
-}
-
-// waveBlock is one project's suggestion on the Waves tab: the only block of a
-// project's own tab, or one of the blocks of the combined tab (S140).
+// waveBlock is a project's suggestion on its Waves tab, the tab's only block.
 type waveBlock struct {
-	project string // set on the combined tab only
-	plan    *slicercli.ParallelPlan
-	err     error
+	plan *slicercli.ParallelPlan
 }
 
 // blocks lists what the Waves tab draws, in order.
 func (w *wavesState) blocks() []waveBlock {
-	switch {
-	case w.aggregate:
-		return w.groups
-	case w.suggest != nil:
+	if w.suggest != nil {
 		return []waveBlock{{plan: w.suggest}}
 	}
 	return nil
 }
 
 // rows keeps slicer's wave and item order. Unplaced items can also be chosen.
-// On the combined tab it walks the projects in order.
 func (w *wavesState) rows() []slicercli.ParallelItem {
 	var rows []slicercli.ParallelItem
 	for _, b := range w.blocks() {
@@ -274,72 +229,45 @@ func (m *Model) tickWave() tea.Cmd {
 	id := rows[w.cursor].ID
 	if _, ok := w.picked[id]; ok {
 		delete(w.picked, id)
+		w.planQueue = slices.DeleteFunc(w.planQueue, func(queued string) bool { return queued == id })
+		var next tea.Cmd
 		if w.planning == id {
 			w.planRequest++
 			w.planning = ""
+			next = m.planNext() // a loaded wave's next item
 		}
-	} else {
-		w.picked[id] = daemon.RunParams{Project: w.project, Item: id}
-		w.inputs = &waveInputs{item: id}
+		m.actionStatus = ""
+		return tea.Batch(m.waveOverlap(), next)
 	}
+	// Adj 189: plan at once as well specified = yes and split = no. The
+	// spec check holds an item that is not Ready.
+	p := daemon.RunParams{Project: w.project, Item: id, WellSpecified: true}
+	w.picked[id] = p
+	w.planning = id
+	w.planRequest++
 	m.actionStatus = ""
-	return m.waveOverlap()
+	return tea.Batch(m.waveOverlap(), m.planTicked(p))
 }
 
-func (m *Model) waveInputKey(msg tea.KeyPressMsg) tea.Cmd {
+// planTicked plans the ticked item p and reads its slice, so that the screen
+// can tell an engine item from a plain one.
+func (m *Model) planTicked(p daemon.RunParams) tea.Cmd {
 	w := m.waves
-	in := w.inputs
-	switch msg.String() {
-	case "ctrl+c":
-		return tea.Quit
-	case "esc":
-		delete(w.picked, in.item)
-		w.inputs = nil
-		m.actionStatus = "Cancelled"
-		return m.waveOverlap()
-	case "tab", "shift+tab":
-		in.focus = 1 - in.focus
-		return nil
-	case "enter":
-		well, valid := launchAnswerValue(in.fields[0].Value())
-		if !valid {
-			in.focus = 0
-			m.actionStatus = "Well specified? requires y or n"
+	live, ctx, request, seq := m.cfg.Live, w.ctx, w.request, w.planRequest
+	return func() tea.Msg {
+		if ctx.Err() != nil {
 			return nil
 		}
-		split, valid := launchAnswerValue(in.fields[1].Value())
-		if !valid {
-			in.focus = 1
-			m.actionStatus = "Split? requires y or n"
-			return nil
+		plan, err := live.Plan(ctx, p)
+		var engineItem *bool
+		if err == nil {
+			detail, detailErr := live.ItemShow(ctx, p.Project, p.Item)
+			err = detailErr
+			value := daemon.EngineSlice(detail)
+			engineItem = &value
 		}
-		p := w.picked[in.item]
-		p.WellSpecified, p.Split = well, split
-		w.picked[in.item] = p
-		w.planning = in.item
-		w.inputs = nil
-		w.planRequest++
-		m.actionStatus = ""
-		live, ctx, request, seq := m.cfg.Live, w.ctx, w.request, w.planRequest
-		return func() tea.Msg {
-			if ctx.Err() != nil {
-				return nil
-			}
-			plan, err := live.Plan(ctx, p)
-			var engineItem *bool
-			if err == nil {
-				detail, detailErr := live.ItemShow(ctx, p.Project, p.Item)
-				err = detailErr
-				value := daemon.EngineSlice(detail)
-				engineItem = &value
-			}
-			return wavesMsg{engineItem: engineItem, request: request, kind: "plan", sequence: seq, item: p.Item, plan: plan, err: err}
-		}
-	default:
-		in.fields[in.focus].update(msg)
-		m.actionStatus = ""
+		return wavesMsg{engineItem: engineItem, request: request, kind: "plan", sequence: seq, item: p.Item, plan: plan, err: err}
 	}
-	return nil
 }
 
 // waveLaunchRefusal is why l does not launch the ticked items: the status line
@@ -353,7 +281,7 @@ func (m *Model) waveLaunchRefusal() (status string, refused bool) {
 	if a, ok := m.waveFlights[w.project]; ok {
 		return a.command() + " is pending", true
 	}
-	if w.planning != "" {
+	if w.planning != "" || len(w.replanning) > 0 {
 		return "A plan is pending; wait before launching", true
 	}
 	if w.checking {
@@ -382,6 +310,12 @@ func (m *Model) confirmWave() tea.Cmd {
 		return nil
 	}
 	m.actionStatus = ""
+	for _, p := range m.waves.items() {
+		if p.Expected.CheckCommand == "" {
+			m.confirm = &runAction{verb: "wave", project: m.waves.project, items: m.waves.items(), plan: p.Expected}
+			return nil
+		}
+	}
 	return m.startSpecCheck(m.waves.items())
 }
 
@@ -389,7 +323,7 @@ func (m *Model) confirmWave() tea.Cmd {
 // the plan has loaded and nothing is starting or being checked.
 func (m *Model) wavesTickable() bool {
 	w := m.waves
-	return m.view == wavesView && !m.showHelp && w != nil && !w.aggregate && !w.pending && w.err == nil && !w.starting && !w.checking
+	return m.view == wavesView && !m.showHelp && w != nil && !w.pending && w.err == nil && !w.starting && !w.checking
 }
 
 func (m *Model) startWave(a runAction) tea.Cmd {
@@ -407,9 +341,10 @@ func (m *Model) startWave(a runAction) tea.Cmd {
 	w.starting = true
 	m.actionStatus = a.command() + ": pending"
 	live, request := m.cfg.Live, w.request
+	name := w.waveName(a.items) // a loaded wave's name, when its startable members are the items
 	// Confirmation authorizes this call even when the owner leaves the view.
 	return func() tea.Msg {
-		result, err := live.WaveStart(context.Background(), daemon.WaveStartParams{Items: a.items})
+		result, err := live.WaveStart(context.Background(), daemon.WaveStartParams{Items: a.items, Name: name})
 		return wavesMsg{request: request, kind: "start", action: a, result: result, err: err}
 	}
 }
@@ -456,10 +391,11 @@ func (m *Model) applyWaves(msg wavesMsg) tea.Cmd {
 		for _, itemError := range itemErrors {
 			status += "; " + itemError
 		}
+		jump := false
 		if w != nil && w.request == msg.request {
 			w.starting = false
 			if msg.err == nil {
-				// Ticked items that were not in the call wait on spec questions.
+				// Ticked items that were not in the call retain their spec holds.
 				var waiting []string
 				for _, p := range w.items() {
 					if !slices.ContainsFunc(msg.action.items, func(a daemon.RunParams) bool { return a.Item == p.Item }) {
@@ -467,11 +403,7 @@ func (m *Model) applyWaves(msg wavesMsg) tea.Cmd {
 					}
 				}
 				if len(waiting) > 0 {
-					verb := "waits"
-					if len(waiting) > 1 {
-						verb = "wait"
-					}
-					status += "; " + strings.Join(waiting, ", ") + " " + verb + " on spec questions"
+					status += "; " + strings.Join(w.heldNotes(waiting), "; ")
 				}
 				kept := map[string]daemon.RunParams{}
 				for _, id := range waiting {
@@ -481,12 +413,26 @@ func (m *Model) applyWaves(msg wavesMsg) tea.Cmd {
 				w.overlap = nil
 				w.overlapErr = nil
 				w.overlapRequest++
+				// The jump to Running (S262): the daemon accepted the call, an item
+				// launched, none failed or waits on spec questions, and the owner is
+				// still on this launch's composer. A held item keeps the owner here,
+				// since its questions are answered on this screen and leaving drops
+				// the composer with its ticks.
+				jump = len(launchedItems) > 0 && len(itemErrors) == 0 && len(waiting) == 0 && m.view == wavesView
 			}
 		}
-		m.actionStatus = status
 		if m.poller.InFlight(msg.action.project) {
 			m.byName[msg.action.project].dirty = true
 		}
+		if jump {
+			m.view = 0
+			cmd := m.switchTo(runningEntry) // drops the composer and clears the status
+			m.jumpRun = launchedRuns[0]
+			m.selectJumpRun()
+			m.actionStatus = status
+			return tea.Batch(cmd, m.fetch(msg.action.project, true))
+		}
+		m.actionStatus = status
 		return m.fetch(msg.action.project, true)
 	}
 	if w == nil || w.request != msg.request || m.view != wavesView {
@@ -495,6 +441,8 @@ func (m *Model) applyWaves(msg wavesMsg) tea.Cmd {
 	switch msg.kind {
 	case "check":
 		return m.applyCheck(msg)
+	case "carved":
+		return m.applyCarvedPlan(msg)
 	case "detail":
 		if w.pane != nil && w.paneRequest == msg.sequence && w.pane.id == msg.item {
 			w.pane.pending = false
@@ -503,7 +451,10 @@ func (m *Model) applyWaves(msg wavesMsg) tea.Cmd {
 	case "suggest":
 		w.pending = false
 		w.suggest, w.err = msg.suggest, msg.err
-		w.groups = msg.groups
+	case "define":
+		return m.applyDefine(msg)
+	case "saved":
+		m.applySavedList(msg)
 	case "overlap":
 		if w.overlapRequest == msg.sequence {
 			w.overlap, w.overlapErr = msg.overlap, msg.err
@@ -513,17 +464,18 @@ func (m *Model) applyWaves(msg wavesMsg) tea.Cmd {
 			return nil
 		}
 		w.planning = ""
+		// A loaded wave's next item plans once this one is back, planned or not.
 		if msg.err != nil {
 			m.actionStatus = actionError(msg.err)
-			return nil
+			return m.planNext()
 		}
 		if msg.plan == nil {
 			m.actionStatus = "No run plan returned"
-			return nil
+			return m.planNext()
 		}
 		p, ok := w.picked[msg.item]
 		if !ok {
-			return nil
+			return m.planNext()
 		}
 		if msg.params != nil {
 			p = *msg.params
@@ -536,6 +488,7 @@ func (m *Model) applyWaves(msg wavesMsg) tea.Cmd {
 		}
 		p.Expected = msg.plan
 		w.picked[msg.item] = p
+		return m.planNext()
 	}
 	return nil
 }
@@ -549,14 +502,26 @@ func (m *Model) wavesBody(width int) overviewView {
 
 // wavesParts returns the scrolling body. Keys live in the common hint line.
 func (m *Model) wavesParts(width int) (overviewView, []string) {
+	if m.confirm != nil && m.confirm.verb == "wave" && m.confirm.noCheck() {
+		// Share the launch plan's refusal and fixes, before any spec role runs.
+		preview := *m
+		preview.launch = &launchState{stage: launchConfirm, plan: m.confirm.plan}
+		out := preview.launchView(width)
+		out.scrolls = false // up and down belong to the launch confirm only
+		out.body[0] = m.cfg.Theme.Heading.Render("Wave launch refused")
+		return out, nil
+	}
 	out := overviewView{sel: -1}
 	th := m.cfg.Theme
 	w := m.waves
 	if w != nil && w.pane != nil {
 		return m.waveItemBody(width), nil
 	}
+	if w != nil && w.list != nil {
+		return m.savedListBody(width), nil
+	}
 	if w != nil && w.sitting != nil {
-		return m.sittingParts(&w.specState, width)
+		return m.sittingParts(&w.specState, width, m.specCheckBodyLines(width))
 	}
 	add := func(text string) {
 		for _, line := range wrapText(text, max(width-2, 1)) {
@@ -564,7 +529,7 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 		}
 	}
 	out.body = append(out.body, th.Heading.Render("Suggested (slicer plan-parallel)"))
-	if m.active < 0 && m.active != runningEntry {
+	if m.active < 0 {
 		add("Select a project for Waves")
 		return out, nil
 	}
@@ -582,6 +547,20 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 	}
 	// Reserve the key columns before giving the remaining width to titles.
 	rows := w.rows()
+	targetText := func(it slicercli.ParallelItem) string {
+		text := it.ReleaseTarget
+		if text != "" && it.PlannedWave != 0 {
+			text += fmt.Sprintf(" w%d", it.PlannedWave)
+		}
+		return text
+	}
+	targetWidth := 0
+	for _, it := range rows {
+		if it.ReleaseTarget != "" {
+			targetWidth = max(targetWidth, len("Target"), lipgloss.Width(targetText(it)))
+		}
+	}
+	targetWidth = min(targetWidth, max((width-2)/4, 1))
 	idWidth, sharesWidth := 1, len("Shares")
 	for _, it := range rows {
 		idWidth = max(idWidth, lipgloss.Width(it.ID))
@@ -606,6 +585,11 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 	if showLineup {
 		titleWidth = max(titleWidth-lineupWidth-2, 1)
 	}
+	if targetWidth > 0 {
+		// Reserve Lineup first, and leave room for clip's three-dot title.
+		targetWidth = min(targetWidth, max(titleWidth-5, 3))
+		titleWidth = max(titleWidth-targetWidth-2, 3)
+	}
 	titleCol := len(indent) + 4 + idWidth + 2
 	// cell pads text to n columns. A dim cell is dimmed on its text alone, so
 	// the style survives the resets that end every other cell.
@@ -626,8 +610,13 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 		}
 		return text + gap
 	}
-	columns := func(left, title, shares, lineup string, dimShares, dimAll, selected bool) string {
+	// dimTarget dims the target cell on item rows. The header leaves it plain:
+	// a dim cell would end the heading style for the cells after it.
+	columns := func(left, title, target, shares, lineup string, dimTarget, dimShares, dimAll, selected bool) string {
 		line := cell(indent+left, titleCol, dimAll, selected) + cell(clip(title, titleWidth), titleWidth, dimAll, selected) + cell("", 2, false, selected)
+		if targetWidth > 0 {
+			line += cell(clip(target, targetWidth), targetWidth, dimTarget, selected) + cell("", 2, false, selected)
+		}
 		line += cell(shares, sharesWidth, dimAll || (dimShares && !selected), selected)
 		if showLineup {
 			line += cell("", 2, false, selected) + cell(clip(lineup, lineupWidth), lineupWidth, dimAll, selected)
@@ -643,7 +632,7 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 			out.body = append(out.body, strings.Repeat(" ", titleCol)+line)
 		}
 	}
-	header := columns("", "Items", "Shares", "Lineup (* edited)", false, false, false)
+	header := columns("", "Items", "Target", "Shares", "Lineup (* edited)", false, false, false, false)
 	out.body = append(out.body, th.Heading.Render(header))
 	rule := func(label string, count int) {
 		_, h := th.rules(m.cfg.ASCII)
@@ -655,12 +644,15 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 		suffix := fmt.Sprintf(" %d %s", count, noun)
 		out.body = append(out.body, th.Group.Render(prefix+strings.Repeat(h, max(width-lipgloss.Width(prefix)-len(suffix), 1))+suffix))
 	}
+	// A compact note spans the title, Target and Shares columns, so the Lineup
+	// lines beside it stay in the Lineup column.
+	noteWidth := titleWidth + 2 + sharesWidth
+	if targetWidth > 0 {
+		noteWidth += targetWidth + 2
+	}
 	row := 0
 	draw := func(it slicercli.ParallelItem) {
 		tick := "[ ]"
-		if w.aggregate {
-			tick = "   " // read-only: nothing to tick
-		}
 		p, ok := w.picked[it.ID]
 		if ok {
 			tick = "[x]"
@@ -701,7 +693,7 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 		if selected {
 			out.sel = len(out.body)
 		}
-		out.body = append(out.body, columns(tick+" "+it.ID, title, shares, first, true, run != "", selected))
+		out.body = append(out.body, columns(tick+" "+it.ID, title, targetText(it), shares, first, true, true, run != "", selected))
 		if reasonBelow {
 			addAt(waveReason(it.Reason), true)
 		}
@@ -711,7 +703,7 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 		}
 		var noteParts []string
 		if compactNote {
-			noteParts = wrapText(note, max(titleWidth+2+sharesWidth, 1))
+			noteParts = wrapText(note, max(noteWidth, 1))
 		}
 		noteRow := 0
 		// Wrap the compact role summaries within their column.
@@ -723,39 +715,20 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 			for _, part := range parts {
 				fallback := strings.HasPrefix(strings.TrimSpace(part), "+")
 				if noteRow < len(noteParts) {
-					line := cell(indent, titleCol, false, selected) + cell(noteParts[noteRow], titleWidth+2+sharesWidth, !selected, selected) + cell("", 2, false, selected) + cell(part, lineupWidth, fallback, selected)
+					line := cell(indent, titleCol, false, selected) + cell(noteParts[noteRow], noteWidth, !selected, selected) + cell("", 2, false, selected) + cell(part, lineupWidth, fallback, selected)
 					out.body = append(out.body, line)
 					noteRow++
 				} else {
-					out.body = append(out.body, columns("", "", "", part, false, fallback, selected))
+					out.body = append(out.body, columns("", "", "", "", part, true, false, fallback, selected))
 				}
 			}
 		}
 		for _, part := range noteParts[noteRow:] {
 			addAt(part, true)
 		}
-		if w.inputs != nil && w.inputs.item == it.ID {
-			addAt("launch inputs", true)
-			for i, label := range []string{"Well specified? [y/n]:", "Split? [y/n]:"} {
-				room := max(width-titleCol-len(label)-1, 1)
-				value := clip(w.inputs.fields[i].Value(), room)
-				if w.inputs.focus == i {
-					value = w.inputs.fields[i].view(room, th)
-				}
-				out.body = append(out.body, strings.Repeat(" ", titleCol)+label+" "+value)
-			}
-			out.sel = len(out.body) - 1
-		}
 		row++
 	}
 	for _, b := range w.blocks() {
-		if w.aggregate {
-			out.body = append(out.body, th.Heading.Render(b.project))
-			if b.err != nil {
-				add("! " + actionError(b.err))
-				continue
-			}
-		}
 		plan := b.plan
 		if plan == nil {
 			continue
@@ -783,11 +756,7 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 			}
 		}
 	}
-	failedAll := len(w.blocks()) > 0
-	for _, b := range w.blocks() {
-		failedAll = failedAll && b.err != nil
-	}
-	if row == 0 && !failedAll {
+	if row == 0 {
 		add("No suggested items")
 	}
 	if conflict := w.engineConflict(); conflict != "" {
@@ -805,12 +774,26 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 	if w.overlap != nil {
 		for _, pair := range w.overlap.Overlap {
 			for _, path := range pair.Shared {
-				add("! " + pair.A + " and " + pair.B + " both touch " + path)
+				// Continuations hang like the engine-conflict marker (adj 419).
+				for i, line := range wrapText("! "+pair.A+" and "+pair.B+" both touch "+path, max(width-2-2, 1)) {
+					prefix := indent
+					if i > 0 {
+						prefix += indent
+					}
+					out.body = append(out.body, prefix+line)
+				}
 			}
 		}
 	}
 	if w.ownerNeeded != "" {
-		add("Owner needed: " + w.ownerNeeded)
+		// One line: the sitting shows the whole text (S264, *proposed*).
+		first, rest, more := strings.Cut(w.ownerNeeded, "\n")
+		marker := ""
+		if more {
+			marker = fmt.Sprintf(" (+%d more lines)", strings.Count(rest, "\n")+1)
+		}
+		line := clip("Owner needed: "+strings.TrimSuffix(first, "\r"), max(width-2-lipgloss.Width(marker), 1)) + marker
+		out.body = append(out.body, indent+line)
 	}
 	return out, nil
 }
@@ -818,6 +801,11 @@ func (m *Model) wavesParts(width int) (overviewView, []string) {
 func waveReason(reason string) string {
 	if reason == "no_files" {
 		return "no files listed"
+	}
+	// ork's own reason (S218, *proposed*): the daemon defers a second engine,
+	// daemon or cmd slice into a wave of its own and names the one kept.
+	if id, ok := strings.CutPrefix(reason, "engine: "); ok && id != "" {
+		return "one engine slice per wave; " + id + " goes first"
 	}
 	return reason
 }
@@ -841,11 +829,22 @@ func waveLineup(p daemon.RunParams) []string {
 			label += "*"
 		}
 		e := chain[0]
-		lines = append(lines, fmt.Sprintf("%-6s %s %s %s", label+":", e.Vendor, e.Model, e.Effort))
+		// The column is narrow, so a latest entry shows MODEL (latest), not the
+		// full runrec.ModelLabel text (S245, proposed; adj 273).
+		model := e.Model
+		if e.Requested != "" {
+			model += " (latest)"
+		}
+		lines = append(lines, fmt.Sprintf("%-6s %s %s %s", label+":", e.Vendor, model, e.Effort))
 		if len(chain) > 1 {
 			// Fallbacks sit under the values, past the label column.
 			lines = append(lines, fmt.Sprintf("%6s +%d fallbacks", "", len(chain)-1))
 		}
+	}
+	// A carved chain (S359, *proposed*): the plan lists the slivers the owner
+	// approves with the item.
+	if n := len(p.Expected.Slivers); n > 0 {
+		lines = append(lines, fmt.Sprintf("slivers: %d", n))
 	}
 	if p.StopAfter != "" {
 		lines = append(lines, "stop*: "+p.Expected.StopAfter)
@@ -900,7 +899,7 @@ func waveShares(reason string) (marker, paths string) {
 
 func (m *Model) openWaveItem() tea.Cmd {
 	w := m.waves
-	if m.showHelp || w == nil || w.aggregate || w.pending || w.err != nil || w.starting || w.pane != nil {
+	if m.showHelp || w == nil || w.pending || w.err != nil || w.starting || w.pane != nil {
 		return nil
 	}
 	rows := w.rows()
@@ -942,7 +941,7 @@ func (m *Model) waveItemKey(msg tea.KeyPressMsg) tea.Cmd {
 	case "pgdown", "pgup":
 		width, height, side := m.layoutSize()
 		headerLines := len(wrapText("Item "+m.waves.pane.id+"  (esc returns)", max(width-side, 1)))
-		step := max(height-4-headerLines, 1)
+		step := max(height-5-headerLines, 1)
 		if msg.String() == "pgup" {
 			step = -step
 		}

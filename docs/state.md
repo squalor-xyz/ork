@@ -10,33 +10,52 @@ The files ork owns. Everything else is read live from slicer, adj and git
 | Data | File |
 |---|---|
 | Project registry and per-project settings, created on the first add | `~/.config/ork/projects.json` |
+| Saved waves (S215, *proposed*): a name and item ids for each project, mode 0600 | `~/.config/ork/waves.json` |
 | UI preferences, free-form until v1 | `~/.config/ork/ui.json` |
 | Daemon socket and pidfile (the pidfile is locked while a daemon lives) | `~/.local/state/ork/ork.sock`, `ork.pid` |
 | One record per slice run | `~/.local/state/ork/runs/<run>/run.json` |
-| Role reports; `roles[].report` keeps the name, read on demand by `run.report` (S176, *proposed*) | `~/.local/state/ork/runs/<run>/<role>-<round>.md` or `<role>-<round>-attempt-<attempt>.md` |
-| Check output per round (S04) | `~/.local/state/ork/runs/<run>/checks-<round>.log` |
-| A role's own temp directory (S04) | `~/.local/state/ork/runs/<run>/tmp/<role>-<round>/` |
+| Role reports; `roles[].report` keeps the name, read on demand by `run.report` (S176, *proposed*) and printed by `ork show RUN NAME` (S297, *proposed*); an implementer may print a report its slice names with this command, without reading the state directory directly (adj 488) | `~/.local/state/ork/runs/<run>/<role>-<round>.md` or `<role>-<round>-attempt-<attempt>.md` |
+| Check output per round (S04); `checks[].log` keeps the name, read on demand by `run.report` and printed by `ork show RUN NAME` (S297, *proposed*) | `~/.local/state/ork/runs/<run>/checks-<round>.log`, and `land-checks-<round>.log` for the landing re-check |
+| A role's run assets (S04), including the local system prompt and Codex Go cache | `~/.local/state/ork/runs/<run>/tmp/<role>-<round>/` |
+| A slice-run role's process `TMPDIR` (S437, adj 491), mode 0700, removed when retention removes the run | `~/.local/state/ork/t/<run-key>/<round-key>/` |
+| A claude-local role's progress note (S361, adj 347) | `~/.local/state/ork/runs/<run>/tmp/progress-<role>.md` |
+| A claude-local role's read log (S371, *proposed*): one line per allowed Read (`path:start-end`) or Grep (`pattern in path`), appended by the approval point | `~/.local/state/ork/runs/<run>/tmp/readlog-<role>-<round>.txt` |
 | The UI pass's renders (S121, *proposed*): `VIEW-80x24.txt`, `VIEW-120x40.txt`, `VIEW-ascii.txt` | `~/.local/state/ork/runs/<run>/tmp/ui-<round>/renders/` |
 | A spec check's identity, report and temp directory, plus owner answers tied to the spec fingerprint until run start or a spec change (S143); role verdicts live in daemon memory | `~/.local/state/ork/spec-checks/<project-key>/<item-key>/` |
 | Fixture candidates: raw output of every non-ok vendor round or round with denials, mode 0600 | `~/.local/state/ork/fixtures/<vendor>/` |
+| The owner's vendor marks (S299, *proposed*), mode 0600 | `~/.local/state/ork/vendors-out.json` |
 
 ork honors `XDG_CONFIG_HOME` and `XDG_STATE_HOME`. Nothing is written
 inside a project except what git and slicer write for a slice: the
 worktree, the branch, the commit, and the ledger and notes through slicer
-commands.
+commands. *Proposed (S254):* the one other git write is the landing's commit
+of the project's uncommitted tracking files on the base branch (see
+`docs/boundaries.md`).
+
+The process temp path uses the first 16 hexadecimal characters of SHA-256
+of the run id and of `<role-or-part-label>-<round>` for its two keys. With
+the default state root on this host, it leaves room for test directories
+and a Unix socket. A longer configured state root still consumes socket
+path space. The run asset, UI render, progress-note and read-log paths do
+not move. Checks outside a slice run retain their existing temp directory.
 
 ## projects.json
 
 A missing registry is empty and valid. ork never seeds projects or writes
 this file on startup (`registry.no-seed`, adj 157). The first successful
 `ork projects add` or TUI add creates the config directory and this file.
+`projects add --scan` and the TUI checklist (S302, *proposed*) add one entry
+per ticked project through the same call, named after its folder. A path or
+name that is already registered is never sent.
 
 
 ```json
 {
-  "version": 2,
+  "version": 3,
   "global_cap": 2,
   "daemon_idle_minutes": 10,
+  "owner": "Jon Robbins",
+  "file_answers": false,
   "projects": [
     {
       "name": "DataBall",
@@ -47,6 +66,7 @@ this file on startup (`registry.no-seed`, adj 157). The first successful
       "worktree_pattern": ".worktrees/{id}",
       "branch_pattern": "{id}",
       "check_command": "dotnet test",
+      "round_check_command": "dotnet test --filter Category=Fast",
       "check_minutes": 10,
       "environment_lines": ["zsh on darwin; no timeout command", "..."],
       "budgets": {"minutes": 120, "tokens": 2000000},
@@ -57,7 +77,8 @@ this file on startup (`registry.no-seed`, adj 157). The first successful
       "vendor_env": {"codex": {"VENDOR_CODEX_NETWORK": "1"}},
       "push": true,
       "ui_doc": "docs/ui.md",
-      "ui_pass_skills": ["tui-design", "frontend-design"]
+      "ui_pass_skills": ["tui-design", "frontend-design"],
+      "spec_check_rows": ["r16", "r24"]
     }
   ]
 }
@@ -75,16 +96,150 @@ Notes on the fields:
   literal text, and every item would plan the same worktree.
 - `daemon_idle_minutes` is how long an idle daemon waits before it exits
   (`daemon.idle`). 0 or absent means 10. It is new in version 2.
-- `check_command` is a fallback. ork prefers slicer's config key once
-  slicer has one (`project.check-command`). The `check_minutes` value sets
+- `owner` and `file_answers` (*proposed*, S314; owner decisions
+  owner.name-source, owner.filing-default, owner.setting-store; adj 228, 229)
+  are new in version 3. `owner` is the owner's name for adj: the daemon files
+  the answers to spec questions under it when `ADJ_DECIDED_BY` is not set in
+  the caller's environment (the variable wins). *Proposed (S355):* the answers
+  to run questions are filed under it too. It is one line; absent means
+  unset. `file_answers` is a boolean: absent means on, and ork writes it only
+  as `false`, which turns that filing off, for run answers as well. `ork settings set --owner NAME` and
+  `--file-answers on|off` write them. An ork without S314 refuses a version 3
+  file with a version error.
+- `check_command` is a fallback. ork prefers slicer's config key
+  (`slicer config check_command --json --root PATH`, adj 32,
+  `project.check-command`): a run, a resumed run, `run.plan` and `ork doctor`
+  use slicer's value when it is set, and the registry's only when slicer's is
+  empty (S246). The registry file is never written from slicer's value, and
+  `ork projects set --check` still writes the registry. The `check_minutes` value sets
   the check command timeout (`internal/engine/states.go:198-202`).
+  *Proposed* (S265, adj 191): with no effective check command (slicer's key
+  and the registry's both empty, S246), `run.start` and `wave.start` refuse
+  the start unless the call carries `allow_no_check` (`ork run` and `ork wave
+  start --allow-no-check`), and `ork doctor` reports the missing command. A
+  project whose only command is slicer's is not refused. Only an empty
+  effective command leaves landing on `slicer check` alone.
+- `contract_probe` (S353; adj 484, `land.contract-bump-guard`) is an optional
+  read-only command run in the worktree after the landing re-check and before
+  the fast-forward. Its first output line must be `Contract: relay vN` for a
+  version ork accepts. Failure, timeout or an invalid line pauses in land;
+  retry runs the probe again without spending a fix round. It uses the check
+  runner and `check_minutes` (10 minutes when unset). Set or clear it with
+  `ork projects set NAME --contract-probe CMD`; an empty value clears it.
+  An absent field is empty and skips the probe.
+- `build_command` (*proposed*, S315; adj 231) is an optional shell command
+  for an explicit self-host rebuild. `ork projects set NAME --build CMD`
+  stores it; `--build ''` clears it. A started run does not read it, so it
+  may be changed while runs are unfinished. It is omitted when empty.
+  Older binaries reject this key because registry reads use strict keys.
+  For ork, set `sh ./build-only-in-home-dir.sh`. The script builds into
+  `~/.local/bin/ork`, outside the workspace, and does not restart the daemon.
+- `auto_rebuild` (*proposed*, S431; adj 464) lets the daemon of a self-host
+  project rebuild and restart itself after a landing that leaves it behind
+  main (`docs/design.md`, self-host rebuild). `ork projects set NAME
+  --auto-rebuild on|off` sets it. It is off, and omitted, unless on. `on` needs
+  a non-empty `build_command` and a self-host project. A started run does not
+  read it, so it may be changed while runs are unfinished. Older binaries reject
+  this key because registry reads use strict keys.
+- `round_check_command` (*proposed*, S285; owner decisions 2026-11-09, adj 252
+  to 254) is an optional faster command for the
+  checks after implementer rounds. `check_command` stays the full command: it
+  runs in the landing re-check, and, when this key is set and differs from it,
+  after a green round check, before review or the gate. Unset (or equal) means
+  `check_command` runs everywhere, and nothing changes. `ork projects set NAME
+  --round-check CMD` sets it and is refused with `bad_params` only while the
+  project would have no `check_command` after the call, so it needs no
+  `--check` in the same call once `check_command` is saved (and clearing
+  `check_command` is refused while this key is set); an empty value clears
+  it. A started run reads it, so the call is refused while the project has
+  unfinished runs. An older ork refuses a registry with this key because
+  `Load` uses strict keys.
+- `no_verify_check` (*proposed*, S295; owner decision 2026-11-10) is `true`
+  when the check commands were stored with `ork projects set NAME --check CMD
+  --no-verify`. ork then skips the static check of the commands (the first
+  word resolves, the named files exist) at run setup, in the implement step
+  and in the plan. Absent means `false`. Setting `check_command` or
+  `round_check_command` without `--no-verify` clears it; `projects set` calls
+  that set neither leave it. A started run reads it, so it changes only with
+  the check commands. An older ork refuses a registry with this key because
+  `Load` uses strict keys.
+- `notify_command` (*proposed*, S311) stores the per-project notification
+  command. `ork projects set NAME --notify CMD` sets it; an empty value
+  removes the key. A notify-only change is allowed with unfinished runs
+  (adj 279). `ork projects list` and `ork doctor` display it; doctor warns
+  when it cannot resolve to an executable. The whole string is one executable
+  name or path, spaces included, with no arguments or implicit shell (adj
+  358). Relative paths resolve in the project directory; plain names use
+  the daemon's PATH. The events are `question`, `awaiting-approval`, `paused`,
+  `stopped` and `landed`. Like `ork wait`, `failed` waits for a ledger read
+  (owner decision 2026-11-15, notify.failed-event).
 - `permissions` is the per-role allowlist (`launch.permissions`). Its exact
-  syntax per vendor waits on the vendor spike (design.md).
+  syntax per vendor waits on the vendor spike (design.md). *Proposed* (S265):
+  `ork projects set NAME --preset go|python` writes the language's full
+  implementer list as plain patterns, with `Bash(<check command>*)` for the
+  check command saved in the same call, so the registry format does not change
+  and an older ork reads it. A later change of the check command does not
+  update the list; `ork doctor` warns when the list lacks a pattern for the
+  command.
+  Preset changes do not rewrite stored lists. To pick up the git ls-files,
+  git mv, git rm and non-recursive rm entries (adj 478), run
+  `ork projects set NAME --preset go|python` again, or add individual
+  patterns with `--allow implementer=PATTERN` (adj 190).
+  For claude-local, and for a cloud Claude write role (S345, owner answer
+  `launch.cloud-remove-paths`), ork checks this resolved list at every tool call through
+  the daemon's `tool.approve` request. A cloud role's check denies outside
+  paths, a recursive rm and a removal it cannot check, never asks the owner,
+  and defers every other call to the CLI's own allowlist: the hook prints no
+  decision and no denial is counted (`launch.cloud-hook-scope`,
+  `launch.cloud-hook-passthrough`).
+  The request carries the attempt session
+  id, hook tool input and a deadline; it cannot supply the policy. The
+  session and pending permission questions live only in daemon memory and
+  are removed when the role attempt ends. They add no `run.json` fields.
+  Snapshots show an active permission question as `pending: "permission"`,
+  with `question` and `wait`, while retaining the run's current state.
+  The question appears under Needs you and in the run pane. An answer of
+  `allow` or `deny` replies to this call without pausing or resuming a role.
+  A hook denial joins the role's existing `denied_commands` and `denials`
+  when the round ends, with the same bounded detail and secret exposure
+  limits as vendor denials. Vendor copies are not counted a second time.
+  Before a run exists, a local spec check binds the attempt to its project
+  and checked item ids. `spec.permission` polls that scope, returning
+  `{id,question}` or an empty object. Supplying the same scope plus `id` and
+  `text` (`allow` or `deny`) answers that live call. The method does not take
+  `specMu` or record a spec decision. The Roadmap and Waves spec-check sitting
+  uses it while the check is pending; stale call ids are refused. These
+  questions are also memory-only. Assigned temp directories and exact report
+  paths are policy exceptions, not additional allowlist entries.
 - `push` (*proposed*, S119, adj 162) says ork runs `git push` in the main
   checkout after it lands a slice there. Absent or `false` means ork never
   pushes (the example turns it on). ork writes it only when the owner runs
   `ork projects set NAME --push on|off` (below); the owner can also edit the
   file (docs/manual-steps.md). An older ork refuses a registry with `push`
+  because `Load` uses strict keys.
+
+- `wake_commit` (S803, adj 806, decided) says `ork wait --wake` commits
+  tracking files before the wait and again after it. Absent means off, the
+  same as `push`. A started run does not read it. An older ork refuses the
+  key because `Load` uses strict keys.
+
+- `file_later` (S809, adj 808, decided) says `ork wait --wake` files every
+  open later finding as a slice, through `run.file`, before the wait and
+  again after it. Absent means off, the same as `push` and `wake_commit`.
+  A started run does not read it, so it may change while runs are unfinished.
+  With it off, the owner files them with `ork file RUN N` or the run pane.
+  An older ork refuses the key because `Load` uses strict keys.
+
+- `auto_land` (*proposed*, S331; owner decision 2026-11-11, adj 281) says ork
+  approves a run whose gate passes with no open owner finding and a green
+  check, and lands it with no `ork approve` call. Absent means on, for every
+  project; `false` is the owner's opt-out, written only by `ork projects set
+  NAME --auto-land on|off` (`on` stores `true`) or by editing the file. A
+  started run reads it at its gate, so the call is refused while the project
+  has unfinished runs. At landing ork adds the run's checks marked `later` to
+  `human-checks-todo.md` at the project's path (in the project's repository,
+  not in ork's state) and commits it with the landing's tracking commit
+  (design.md, Engine). An older ork refuses a registry with `auto_land`
   because `Load` uses strict keys.
 - `ui_doc` (*proposed*, S136, owner decision 2026-10-27) is the path of the
   project's UI design doc, relative to the project (the example uses
@@ -94,7 +249,8 @@ Notes on the fields:
   `ork projects set NAME --ui-doc PATH` or by editing the file. An older ork
   refuses a registry with `ui_doc` because `Load` uses strict keys.
 - `ui_pass_skills` (*proposed*, S209, adj 171) is an optional JSON array
-  of skill names. Only a UI pass whose vendor is `claude` gets a brief line
+  of skill names. Only a UI pass whose vendor is `claude` or `claude-local`
+  gets a brief line
   advising it to load these skills. A `codex` UI pass never gets the line;
   an absent or empty list adds no line. The base UI prompt stays neutral.
   ork never checks that the skills exist and never reads vendor files.
@@ -105,25 +261,60 @@ Notes on the fields:
   LF in wire calls and on registry load and save. Errors quote the bad name;
   blank-name errors give the item's position, counted from 1.
   An older ork refuses this key because `Load` uses strict keys.
+- `spec_check_rows` (*proposed*, S258, owner decision 2026-11-07) is an
+  optional ordered JSON array of matrix row ids (`r16`, `r24`). The spec
+  check runs on the first listed row that has an adapter; the next listed row
+  is its fallback. Every listed row, and every row a `Spec check row (rNN)`
+  rule names, stays out of a run's reviewer and gate chains, and
+  `roles.matrix` labels each one `Spec check row`. Absent or empty means ork
+  uses every row that a `Spec check row (rNN)` rule names, in rule order: the
+  first runs and each next one is its fallback (owner decision 2026-11-07).
+  With neither, or when none of the rows is a reviewer row with an adapter,
+  the spec check is refused with the `no_spec_check_row` code and a message
+  that gives the fix command with a real candidate row, the reviewer rows with
+  an adapter, and the warning that a spec check row leaves every run's
+  reviewer and gate chains. The list replaces the previous list; set
+  it with `ork projects set NAME --spec-check-rows r16,r24`;
+  `--spec-check-rows ""` clears it. Each item must be `r` and digits, and a
+  row is not listed twice (wire calls and registry load and save refuse
+  otherwise). ork does not check that a row exists; the matrix is slicer's and
+  ork never edits it. An older ork refuses this key because `Load` uses
+  strict keys.
 - `bell` (*proposed*, S100) is an optional JSON boolean per project.
   Absent or `true` means on; `false` silences every bell for that project.
   Counts and sidebar badges still update. The TUI reads it at start; restart
-  ork after editing the file. An older ork refuses this key because `Load`
-  uses strict keys. Set it by hand for now; `ork projects set NAME --bell on|off`
-  lands with the separate setter slice S224.
+  ork after changing it. An older ork refuses this key because `Load`
+  uses strict keys. `ork projects set NAME --bell on|off` (*proposed*, S224)
+  writes it: `on` stores `true` and `off` stores `false`. It is allowed while
+  the project has unfinished runs (owner decision 2026-11-11), because a
+  started run does not read it.
 - `ork projects set` (*proposed*, S161, owner decision 2026-10-27) is the only
-  way ork writes the optional per-project fields. It changes `push`, `ui_doc`,
-  `ui_pass_skills`, `worktree_pattern`, `branch_pattern`, `check_command`, `check_minutes`,
+  way ork writes the optional per-project fields. It changes `push`, `bell` (S224), `ui_doc`,
+  `ui_pass_skills`, `spec_check_rows` (S258), `worktree_pattern`, `branch_pattern`, `check_command`, `contract_probe` (S353), `build_command` (S315), `round_check_command` (S285), `no_verify_check` (S295, with `--no-verify`), `check_minutes`,
   `cap`, `budgets.minutes`, `budgets.tokens` and, since S174 (*proposed*,
   owner decision 2026-10-29), `environment_lines`, `permissions` and
   `vendor_env`, and leaves every other key as it was (`name`, `path` and
-  `adj` are set by `projects add`; `global_cap` and `daemon_idle_minutes` are
-  file-level and belong to `ork settings set`, below). The daemon validates
+  `adj` are set by `projects add`; *proposed (S249)*, `projects setup`
+  also sets `adj`: `adj-init` enables it only after `adj init` succeeds,
+  and `adj-off` disables it without changing adj's files. Both save under
+  the registry and runs locks and refuse unfinished runs.
+  `global_cap`, `daemon_idle_minutes`,
+  `owner` and `file_answers` are file-level and belong to `ork settings set`,
+  below). The daemon validates
   each value, refuses while the project has unfinished runs, and saves under
-  its registry lock.
+  its registry lock. *Proposed* (S265, owner answers 2026-11-03 and 2026-11-07):
+  while runs are unfinished the daemon allows a call that sets only `cap`, `bell`,
+  `budgets.minutes`, `budgets.tokens`, `worktree_pattern`, `branch_pattern`, `build_command`, `wake_commit` and `file_later`,
+  fields that no started run reads (the cap is read at each admission, the
+  budgets are copied into the run record at start, and the patterns are used
+  only when a run is planned). S224 adds `bell` to that list: the TUI reads it
+  at its start. It refuses any call that sets another field and
+  names the refused fields as command line flags; a refused call saves nothing.
+  A call that sets `cap` also starts the queued runs that now fit.
   A `ui_doc` must be a relative path inside the project (checked by name;
   symlinks are not resolved; it is stored cleaned; the file need not exist yet).
   A `ui_pass_skills` list replaces the whole list; an empty list clears it.
+  A `spec_check_rows` list does the same.
   A pattern must hold `{id}` or `{id_lower}`. Numbers must not be negative. An empty string or 0 clears
   a field (zero means unset). The command is design.md's `projects set`.
 - S174 (*proposed*) changes the three list and map fields without retyping
@@ -137,29 +328,107 @@ Notes on the fields:
   newline; the pattern syntax per vendor stays unchecked. The daemon resolves
   each changed role with the engine's rules, so an allowlist for a read-only
   role (reviewer, gate, architect, UI pass, spec check), a preset other than
-  `read-only` and an unknown role are refused. `vendor_env` changes one key at
+  `read-only` and an unknown role are refused. *Proposed* (S265, adj 190,
+  `cli.allow-adds`; reverses the S174 replace decision for `--allow` only):
+  `--allow ROLE=PATTERN` adds to the role's list, starting from the effective
+  list (the built-in default, with its check command entry, when the role has
+  no entry), and skips a pattern already in it; `--replace-allow` makes the
+  patterns of the call the role's whole list, as `--allow` did before. On the
+  wire, `allow_add` adds, `permissions` replaces, and a call that names a role
+  in both is `bad_params`; `implementer_preset` (`go` or `python`) sets the
+  implementer's list first, so `allow_add` in the same call follows it. An
+  implementer held to the `read-only` preset cannot gain patterns by adding.
+  `vendor_env` changes one key at
   a time: a vendor name is `[a-z0-9_-]`, a key is a shell name
   (`[A-Za-z_][A-Za-z0-9_]*`), a value holds no NUL byte, and a vendor with no
   keys left is removed. A hand-edited file that holds values these checks
   refuse still loads: `Load` does not apply them.
+  A `TMPDIR` key does not reach a Claude or Codex role: ork sets `TMPDIR` to
+  the role's process temp directory (S271; slice runs use the short
+  state-root path, S437, adj 491).
 - `ork settings set` (*proposed*, S174, owner decision 2026-10-29) writes the
   file-level `global_cap` and `daemon_idle_minutes`; 0 clears one. Unlike
   `projects set` it is not refused while runs are unfinished: the cap is read
   for every admission and the idle minutes each time the idle clock arms.
   Raising the cap starts queued runs that now fit; lowering it never stops a
   running one. `ork settings show` prints the stored and the effective values
-  (2 busy runs and 10 minutes when unset).
+  (2 busy runs and 10 minutes when unset). *Proposed (S314):* `--owner NAME`
+  (empty clears it) and `--file-answers on|off` write `owner` and
+  `file_answers`, and `show` prints both.
 - `vendor_env` is not a place for secrets. `projects.json` is written at mode
-  0644, so other users of the machine can read it, and ork never reads vendor
-  credentials. Use it for switches such as `VENDOR_CODEX_NETWORK`. ork's text
-  output and error messages name the keys of `vendor_env` and never a value.
-  `--json` output prints a project as the registry holds it, as `projects list
-  --json` does, so it includes the values.
+  0600 (S192, adj 701); a file an older ork wrote at 0644 is tightened at its
+  next save. ork never reads vendor credentials. Use `vendor_env` for switches
+  such as `VENDOR_CODEX_NETWORK`. ork's text output and error messages name
+  the keys of `vendor_env` and never a value. `--json` output of `projects
+  list`, `projects show` and `projects set`, and the `snapshot` wire result
+  (S679), keep the vendors and keys and mask every value as `***`. The file
+  keeps the real values, and a run reads them from it.
 - `vendor_env` is shown as an example. The DataBall entry reflects the
   agents repo's note that Codex needs network access for `dotnet test`
   (`agents@d7f869f:setup/lib/workflow-vendor.sh`).
 
+## waves.json
+
+*Proposed (S215; owner decisions 2026-11-07).* A saved wave is a name and the
+item ids of one project, so the owner can start the same set again by name
+(`ork wave define`, `ork wave start NAME`). The file lives in the directory of
+`projects.json`, so it follows `XDG_CONFIG_HOME` with the registry, and it is a
+separate file: the registry keeps its version and strict keys.
+
+```json
+{
+  "version": 1,
+  "waves": [
+    {
+      "project": "ork",
+      "name": "pair-a",
+      "items": ["S50", "S69"],
+      "created_at": "2026-11-01T12:00:00Z",
+      "updated_at": "2026-11-01T12:00:00Z"
+    }
+  ]
+}
+```
+
+- The key is `project` plus `name`: two projects may each save a wave named
+  `pair-a`. Waves keep the order they were saved in.
+- A saved wave holds no item status, title or spec. `wave.list` reads those from
+  slicer on every call (one `slicer list --all` for each project that has a
+  wave), so a member that finishes elsewhere shows as `done` without any write
+  to this file. A member that slicer no longer lists shows as `missing`.
+- A name is 1 to 32 characters of `a-z`, `0-9`, `.`, `_` and `-`, starts with a
+  letter or digit, and never starts with `wave-`, which `ork stop` reads as a
+  wave id (adj 138). Names are case-sensitive. A wave has 1 to 20 items, none
+  repeated, and each must be an item slicer lists (with `--all`, so a done item
+  can be saved) when the wave is defined.
+- Defining a name that the project already has is refused with
+  `duplicate_name` unless the call sets `replace`; a replace keeps the wave's
+  place in the file and its `created_at`, and sets `updated_at`.
+- A start of a saved wave leaves out the members that are `done`, `retired` or
+  `missing`, and names them with their status. It never rewrites this file.
+- `ork projects rm` drops the project's saved waves in the same step; adding
+  the project again does not bring them back.
+- The daemon writes the file at mode 0600 (it holds only names and item ids, so
+  it takes the least exposure), under one lock of its own, as a temporary file in
+  the same directory that is synced and renamed over the old one. A failed write
+  leaves the old file. A missing file is an empty list; reading it creates no
+  file and no directory. `Load` uses strict keys and refuses a newer version, as
+  for `projects.json`. An older ork does not know the file and ignores it.
+
 ## run.json
+
+*Proposed (S311):* `notified` is an optional list of occurrence keys, written
+as `EVENT@UTC-TIMESTAMP` with RFC3339 nanosecond precision. The timestamp is
+`wait_started_at` for a question, pause or approval, `updated_at` for a stop,
+and `landed_at` for a landing. The daemon records each key before attempting
+its executable. Each fresh transition is attempted once, including across
+restart (adj 359); same-state updates do not repeat it. A later need in the
+same run gets a new key, even if its event name is unchanged. An unsuccessful
+delivery does not retry that occurrence. The marker does not change state or
+timestamps. With no configured command it writes no notification metadata.
+Loading a record does not deliver an old state. A crash between the marker
+and execution can lose a notification; delivery is best effort, without
+retries. The version stays 1; older ork versions refuse the unknown key.
 
 ork writes `run.json` at mode 0600 (adj #106). It creates the runs root,
 each run directory, and role temp directories (including spec check temp
@@ -175,6 +444,36 @@ merge each nonzero launch field over the registry default. These values
 apply to this run only and do not change the matrix or registry
 (`lineup.override-scope`).
 
+A lineup entry is `{vendor, model, effort, requested?}`. *Proposed (S244):*
+when the matrix row (or a launch override) named a family as `FAMILY@latest`,
+`model` holds the model ork resolved when it built the plan and `requested`
+holds the text the row gave. A pinned model has no `requested` key. The engine,
+the adapters, the run record and the slicer ledger all use `model`, and a
+resumed or retried round reads it from the record, so a run never changes model
+halfway. An ork from before S244 refuses a `run.json` that holds `requested`,
+because `Store.Open` uses strict keys.
+
+*Proposed (S277):* each generated role brief has a `## Done when` checklist,
+including resumed rounds. It is generated from the resolved permission mode and
+allowlist, the slice's sections, and round sections; it adds no run-record field.
+It states the role's report criteria and blocked-check handling. A finish brief
+names its ordered commands and sends a denied finish command to `## Owner needed`
+for the orchestrator. Other denied implementer checks belong in report item 6.
+Denied tracking is reviewer section (C) commentary or a gate "Deviation for the
+orchestrator" evidence line, never a finding (`roles.denied-tracking-step`).
+
+*Proposed (S365):* `orientation.md` is an optional run artifact, outside
+`run.json`. The spec check writes one `## Orientation ID` report section for
+each item with a planned local primary implementer. ork saves that item's
+bounded pack as `orientation.md` beside its `check.json` and `spec-check.md`,
+then copies it into the run directory at start. Each pack contains at most
+300 lines and 12,000 Unicode characters, with a truncation notice included in
+those limits. A new check removes the old pack even if the check fails.
+The claude-local implementer's brief includes the saved pack under
+`## Orientation`; cloud implementers and other roles omit it. No saved pack
+means no Orientation section. The file follows its spec or run directory's
+existing retention rules and is saved with mode 0600.
+
 `decisions` is optional (S116, *proposed*). When the owner answered the item's
 spec check questions, it holds the `Owner decisions (date)` paragraph that was
 appended to the item's spec in the main checkout. The run's worktree lacks
@@ -183,7 +482,12 @@ that uncommitted edit, so every role's brief carries the paragraph in an
 restarts in the item's `answers.json` beside its check, tied to the updated
 spec fingerprint. Run start transfers it to this record and removes that
 file; a spec change drops the stored answers. The item's check directory is
-removed when its run lands, or when its project is removed. Startup sweeps
+removed when its run lands, when a run stopped after commit is found merged
+and that run has a commit time and no file in the spec check is newer than the commit
+(*proposed*, S229 and adj 405: the merge check at a HEAD change finds the
+owner's merge, and a restart or a git error never removes a later spec check
+of the same item),
+or when its project is removed. Startup sweeps
 identified directories older than 14 days whose item is done, retired or gone,
 using the ordinary slicer list without `--all`. It also removes old directories
 for unregistered projects and legacy random-named check directories
@@ -191,11 +495,21 @@ for unregistered projects and legacy random-named check directories
 files are discarded and logged with their full path, so the check asks the
 owner's questions again.
 
+A sliver run (*proposed*, S62) adds `parent`, the slice it was carved from.
+A chain started with `ork run PARENT --slivers` also sets `chain`,
+`sliver_index` (one-based) and `sliver_count`. The worktree and branch are
+the parent's. A lone sliver has `parent` and no `chain`. The chain holds one
+project slot and one global slot until its last sliver ends. A stop releases
+the slot, and a retry takes a slot again. A sliver that is not the last ends
+`committed` after its finish step and commit, with no landing; the last
+sliver waits for the owner's approval and lands the parent.
+
 ```json
 {
   "version": 1,
-  "id": "ork-20261018-161200-a1b2",
-  "wave": "wave-20261018-161150-77aa",
+  "id": "ork-20261018-161200-a1b2c3d4",
+  "wave": "wave-20261018-161150-77aa88bb",
+  "wave_name": "pair-a",
   "decisions": "Owner decisions (2026-10-18): ...",
   "project": "adjudicate",
   "item": "S18",
@@ -212,7 +526,8 @@ owner's questions again.
   "feedback": null,
   "lineup": {
     "implementer": [{"vendor": "claude", "model": "sonnet", "effort": "high"},
-                    {"vendor": "codex", "model": "gpt-6.1-sol", "effort": "medium"}],
+                    {"vendor": "codex", "model": "gpt-6.1-sol", "effort": "medium",
+                     "requested": "gpt-*-sol@latest"}],
     "reviewer": [{"vendor": "claude", "model": "opus", "effort": "medium"}]
   },
   "roles": [
@@ -220,10 +535,13 @@ owner's questions again.
      "session": "...", "pgid": 12345, "step": "2", "started_at": "...", "ended_at": "...",
      "exit": "ok", "tokens": 41000, "cost_usd": 0.62, "report": "implementer-1.md"}
   ],
-  "checks": [{"round": 1, "command": "go test ./...", "ok": true, "seconds": 58, "log": "checks-1.log"}],
+  "checks": [{"round": 1, "command": "go test ./...", "ok": true, "seconds": 58, "log": "checks-1.log",
+              "attempts": 2, "flaky": true}],
   "budgets": {"minutes": 120, "tokens": 2000000},
   "approvals": [{"what": "slice", "at": "..."}],
   "questions": [{"role": "implementer", "round": 1, "key": "area.topic", "text": "...", "at": "...", "answer": "...", "answered_at": "..."}],
+  "tool_feedback": [{"role": "reviewer", "tool": "slicer", "kind": "friction", "proposal": "...", "evidence": "...",
+                     "key": "tool-feedback-slicer-1a2b3c4d", "filed": "S12", "filed_at": "...", "file_error": "...", "asked": 12, "near": ["S419"]}],
   "findings": [{"kind": "later", "role": "reviewer", "round": 1, "title": "Add a --json flag", "text": "...", "at": "...", "filed": "S130", "filed_at": "..."}],
   "card": {"round": 1, "verdict": "PASS", "passed": 12, "failed": 0, "diff_stat": " a.go | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
            "untracked": ["b.go"], "human_checks": [{"text": "...", "state": "ticked"}],
@@ -234,10 +552,10 @@ owner's questions again.
      "argv": ["relay-run", "begin", "S18", "--worktree", "/.../S18", "--json"],
      "exit": 0, "ms": 640},
     {"at": "2026-10-19T16:40:11Z", "tool": "slicer", "root": "/.../S18",
-     "argv": ["note", "S18", "--text", "Review FAIL: ...", "--render", "--json"],
+     "argv": ["note", "S18", "--text=Review FAIL: ...", "--render", "--json"],
      "exit": 3, "code": "locked", "ms": 5100},
     {"at": "2026-10-19T16:40:16Z", "tool": "slicer", "root": "/.../S18",
-     "argv": ["note", "S18", "--text", "Review FAIL: ...", "--render", "--json"],
+     "argv": ["note", "S18", "--text=Review FAIL: ...", "--render", "--json"],
      "exit": 0, "retry": 1, "ms": 420}
   ],
   "commit": null,
@@ -247,22 +565,155 @@ owner's questions again.
 }
 ```
 
+*Proposed (S727; adj 772):* `friction` is an optional list of relay friction
+events of the run, for example
+`[{"kind": "merge-conflict", "at": "...", "seconds": 600}, {"kind": "rebuild-wait", "at": "...", "open": true}]`.
+Each has `kind`, `at` and `seconds`, and `open` while the event goes on. The kinds are `merge-conflict` (a landing paused on conflicts),
+`stray-tracking` (a landing stopped on uncommitted files in the main checkout),
+`unclassified-exit` (a role round that exited unclassified; `seconds` is the
+round's run time), `rebuild-wait` (a role start held for a daemon rebuild) and
+`flaky-retry` (a check that failed and passed on the retry; `seconds` is the
+check's run time). A pause-type event is written with `open` and 0 seconds when
+the pause or hold starts, and closed when the run leaves it (close-on-resume):
+the merge-conflict pause and the stray-tracking stop end when the run is no
+longer paused (retry, resume, stop or land). The rebuild wait starts when a
+role start first waits at the daemon's hold, so its minutes include the drain
+for other runs' roles but not the build, which runs before the hold is set
+(S777); it ends when the hold is released (the daemon stops) or when the
+successor daemon resumes the run. An event still open keeps 0 seconds.
+`ork stats --friction` reads the list; it is omitted for a run with none.
+The version stays 1; an older ork refuses a `run.json` with `friction` because
+`Store.Open` uses strict keys. ork keeps only the latest finished runs
+(`state.runs-retention`), so the report covers the runs still on disk.
+
 `state` and the role fields are ork's own record of the processes it
 started. They are not a copy of slicer state. The ledger link is
 `relay_run`, and `orchestrator_step` is ork's own step in it.
+
+*Proposed (S215):* `wave_name` is the name of the saved wave (`waves.json`) that
+`wave.start` started the run for. It is a label, not an id: each start of a
+saved wave gets a fresh `wave` id, and `ork stop` still takes that id. It is
+omitted for a run that was not started from a saved wave. The version stays 1;
+an older ork refuses a `run.json` with `wave_name` because `Store.Open` uses
+strict keys, as for `dismissed_at`. The engine rows of `ork status --json` carry
+`wave` (*proposed*, S222) and `wave_name` (*proposed*, S326, adj 265);
+`wave_name` is omitted when the run has none. The TUI does not display the
+name.
+
+*Proposed (S342; adj 477 `wave.overlap-order` = hold):* `after` is a list of
+item ids of the same wave. `wave.start` sets it on a member whose Files share a
+path with an item earlier in the typed list (`slicer deps --overlap`). The run
+is admitted `queued` and does not start until each listed item's newest run has
+landed; a run that stopped or failed keeps it queued (docs/design.md, Wave
+lifecycle). It is omitted for every other run. The version stays 1; an older
+ork refuses a `run.json` with `after` because `Store.Open` uses strict keys, as
+for `wave_name`.
 
 `state` is one of `queued`, `setup`, `implement`, `checks`, `review`, `architect`, `gate`,
 `awaiting-approval`, `finish`, `commit`, `land`, `committed`, `paused` and `stopped`;
 `committed` and `stopped` are final. `queued` is not final: the run waits for
 a slot under the caps and has no process and no writes. `round` counts implementer rounds and
 `fails` counts gate FAILs. `reason` says why a slice is stopped or paused.
-`pending` (kind `question`, `shape`, `lost`, `interrupted`, `budget` or `error`, with
+`pending` (kind `question`, `shape`, `lost`, `interrupted`, `budget`, `rounds` or `error`, with
 the state and role to re-enter, the reason, and for a question the optional adj
 `key`, the text and the answer) is set while a slice is paused.
+*Proposed (S294):* a `rounds` pause re-enters `implement` with `feedback`
+preserved. Retry advances `round` and sets the durable `round_limit` to the
+ended round plus the granted count (default 2). `roles[].tree_sha256` hashes
+the implementer's tracked diff against HEAD, including staged and binary
+changes, followed by untracked names. `checks[].log_sha256` hashes the bytes
+of the saved check log, which holds both runs of the project command when it
+was run again (S239). *Proposed (S293):* for a project that lives in a
+subfolder of its repository, each `$ COMMAND` line of the check log is followed
+by a line `(in libraries/p)`, the folder of the worktree the command ran in; a
+project at the repository root has no such line. Both adjacent hashes must be present and equal for
+the immediate no-progress pause. Older records without hashes remain readable.
+*Proposed (S424):* reviewer, gate and architect rows save
+`roles[].start_tree_sha256`, omitted when empty. It hashes the tracked binary
+diff against HEAD and each untracked file's name and content (a symlink's
+target text). Other untracked entries, including nested repositories, contribute
+only their name and mode and are not traversed. The next resumed round compares
+it with the previous row of
+that role and session to state that the tree is unchanged since that round
+(adj 490). *Proposed (S455, adj 645):* that section also says whether the
+slice is marked done and whether an implementer round ran after the role's last
+report. Neither fact is stored: the status comes from `slicer show`, and the
+fix round from the `roles[]` rows. A missing field leaves the
+original resumed instructions in place.
+This field does not replace `tree_sha256` or change its older comparisons.
+*Proposed (S317):* slice Check commands add rows to `checks[]` with `slice:
+true`, `command`, `exit`, `ok`, `seconds`, `log` and `log_sha256`. Unsupported
+commands have `not_run: "not run by ork: orchestrator"` and no execution.
+*Proposed (S406):* a plain `&&` chain has one row for each part, and a part
+after a failed one has `not_run: "not run by ork: an earlier part of the chain
+failed"` and no execution.
+
+*Proposed (S524, adj 677, `checks.read-only-pipes`):* a supported pipeline of
+`ls` and `rg` has one row whose `command` is the whole pipeline. Its `exit`
+and `ok` come from the last stage (adj 684), with any stage timeout failing
+the row. Its log holds every stage's stderr in order, then the last stage's
+stdout. The stages share the row's timeout. A chain part may be a pipeline.
+
+Logs are `slice-checks-ROUND-ROW.log` or `land-slice-checks-ROUND-ROW.log`.
+`product_sha256` fingerprints product paths, modes and contents (including
+untracked files and symlink targets) plus the Check section. Only `docs/`
+and `.slicer/` are excluded. Markdown outside `docs/`, including role prompts
+and `CHANGELOG.md`, and files under `decisions/` invalidate the fingerprint.
+This persisted evidence survives restart;
+only complete unchanged batches are reused, retaining a red result when red.
+Rows rerun as part of the landing re-check after the moved base is merged,
+including a retry with that re-check pending. Landing skips them when the base
+has not moved and no re-check is pending. HUMAN CHECK and `[AFTER LAND]` lines
+add no row. Cancellation records no row and spends no round; a command that
+cannot start pauses at the current state without recording reusable evidence.
+
+*Proposed (S239):* `checks[].attempts` is 2 when the project command failed
+and ork ran it once more, and `checks[].flaky` is true when that second run
+passed; both are omitted otherwise, and an older reader ignores them. The check
+log then holds the first run, a line `$ COMMAND (run again once: the first run
+failed)`, the second run, and the `slicer check --json` output. A run's output
+longer than 30 KB keeps its last 30 KB, with the failing tests of the cut part
+ahead of them. A log of two runs can be longer than the 64 KiB that `ork show
+RUN NAME` prints, which then cuts it at a line end; read the file for the rest.
+
+*Proposed (S701):* `checks[].flaky_tests` names the tests that failed in both
+project runs and passed when run alone; it is omitted otherwise, and an older
+reader ignores it. `attempts` stays 2 and `flaky` is true then, so `flaky` means
+a later run passed or all the failing tests passed alone. The check log then
+holds a third section after the second run: a line `$ go test ... -count=1 -run
+'^(A|B)$' PKG (run alone: the test failed in both runs)` and the focused run's
+output, one such section for each failing package. When a focused run fails, the
+section is there too, `flaky` stays false and `flaky_tests` is absent. The
+fix-round brief reads the second full run, not the focused sections.
+
+S746 (adj 785): when the diff changes a directory of a failing package or of a
+package it imports, the log holds one more section for each failing package after
+the focused ones: a line `$ go test ... -count=1 PKG (run alone, whole package:
+the diff reaches it)` and that run's output. A package run happens only when
+every focused run passed. When it fails, the section is there, `flaky` stays
+false and `flaky_tests` is absent. The fix-round brief does not read the package
+sections either.
+
+*Proposed (S655):* a red round check whose log hash equals the previous round's,
+with the tree changed, adds one more row for the same round, with log
+`checks-replay-ROUND.log`, from running the round check once more before the
+next implementer starts. That row has no field of its own. The no-progress test
+reads `checks-ROUND.log` rows only and ignores it. When the rerun is red, it is
+the fix round's `feedback` file, and its hash equal to the previous round's
+makes the brief's "Checks failed" section open with a possible-replay notice.
+
+*Proposed (S279):* `checks[].deferred` (omitted when empty) lists the
+`slicer check` problems on other items that did not make a round check red
+because the branch was behind its base. ork's landing merge and re-check
+decide them; on a run that stops after the commit (`committed`, no landing in
+ork) the owner's own landing decides them.
 *Proposed (S275):* `pending.automatic_shape_retry: true` also allows a shape
 context while the run stays in its active state. It schedules one automatic
 retry of the same role and round, without an owner note. A successful retry
 clears that pending context; another shape error pauses with the marker cleared.
+*Proposed (S287; adj 277):* `pending.asked: true` on a shape context says the
+refused report also asked the owner; the retry brief then tells the role to keep
+its question. A shape pause carries it too, so `ork retry` sends the same brief.
 The refused attempt's `roles[]` entry keeps `shape_retry`, a pending-shaped
 context, until the retry attempt starts, so concurrent reviewer and UI retries survive a sibling taking the single
 pending slot. The retry attempt clears its own context's automatic marker when
@@ -277,7 +728,31 @@ An active retry marks the run. Only the `roles[]` entry that ran as the
 automatic retry keeps `shape_retry` (the refused attempt's is cleared when the
 retry starts), so only that row is marked, and it stays marked after the retry
 ends. Text status and the TUI display "shape retry". No owner notice accompanies the first
-shape-only refusal.
+refusal, including a refused report that also asks the owner (S287).
+*Proposed (S298):* a shape pause also carries `pending.shape_pauses`, the count of
+consecutive shape pauses of its role and round (the automatic retry carries 0; the
+pause after it is 1; a restart pause counts); `pending.shape_error`, the plain
+error that the retry brief uses (a capped pause's `reason` adds the refused
+report file and the commands for the owner); and `pending.shape_finding`, the
+lines of the findings that failed, cut to 2 KiB. At 2 a plain `ork retry` is
+refused. `pending.accept_shape` is set by `ork retry RUN --accept-shape` and read
+by the next round, which keeps the owner findings that have no options and runs
+no role; that round sets `roles[].shape_accepted: true` on the role's newest
+entry. A finding kept this way has no `ask` in `findings[]`, and an accepted
+`[owner blocker]` is a pending `question` with no `ask`. The reviewer and the UI pass can both fail the shape check in one round while
+`pending` stays single: the role that does not hold `pending` keeps its counted
+context (the same fields, automatic marker off) in `shape_retry` of its newest
+role entry, and its next round reads the count from there; a pause with a higher
+count takes `pending` from a lower one and the displaced role keeps its own in
+`shape_retry`. A `shape_retry` with `shape_pauses` above 0 is a counted pause,
+not an automatic retry, and status does not label that row "shape retry". An
+accepted gate round opens a new ledger gate step and closes it with the
+report's verdict. A waiting resume
+(`resume`) carries the same two flags as `accept_shape` and `again`, and
+`restart_chain` (omitted when false; S252, *proposed*; adj 706) for
+`ork retry RUN --restart-chain`, and `merge_main` (omitted when false; S695,
+*proposed*; adj 738) for `ork retry RUN --merge-main`. Older
+records without these fields load; an older ork rejects them (strict keys).
 The proposed optional `queued_questions[]` (S135) keeps sibling owner questions
 as pending objects while `pending` stays single. Answering the current question
 shows the next queued question before roles resume. Each role receives its own
@@ -300,7 +775,11 @@ records without `ask` continue to use free text. An older ork refuses a
 `run.json` with `ask` because `Store.Open` uses strict keys. `feedback`
 names the file (kind
 `checks`, `findings`, `architect`, `fail`, `owner` or `land`) that the next implementer round must act on.
-`land_recheck` (omitted when false; *proposed*, S119) is set before the base
+`recheck_slice` (omitted when false; *proposed*, S545, `checks.red-evidence-retry`)
+is set by `ork retry` (a paused run and a resumed stopped run). The first slice
+check after a retry reruns a red batch even when its product and Check text are
+unchanged, and consumes the mark. This is a one-shot grant; a green batch is still
+reused and clears the mark too. `land_recheck` (omitted when false; *proposed*, S119) is set before the base
 branch is merged into the slice branch and cleared by the first green re-check
 after that (or when the landing is handed to the fix round); while it is set, a
 retried landing merges the base if it is not in yet, then renders and
@@ -315,11 +794,35 @@ cleaned, including one landed with `slicer land` (which leaves `landed_at`
 empty), and the same update clears the landing's `reason`. A run is *cleaned*
 when `cleaned_at` is set, or when ork landed it and left no `reason`; the
 daemon sends that as `cleaned: true` on the run's snapshot row (*proposed*).
+`cleaned_reason` (omitted until then; *proposed*, S263, adj 204) is one line
+the daemon records when it sets `cleaned_at` for a run whose branch is gone and
+not merged, for example `branch s63 is gone and not merged into HEAD`. It is
+separate from `reason`, which keeps the landing's text; the daemon does not
+send it on the row.
 A committed, uncleaned run whose `worktree` path no longer exists also carries
 `worktree_gone: true` on its row (*proposed*, S153): the cleanup key then skips
 `git worktree remove` and the confirm omits it.
 The version stays 1, as for `dismissed_at`: an older ork refuses a `run.json`
 with `cleaned_at` because `Store.Open` uses strict keys.
+The optional `resume` (S274, *proposed*; adj 177) is an answer or retry of a
+paused run that waits for a slot under the project cap or the global cap:
+`method` (`answer` or `retry`), `text`, `rounds`, `allow` (S346, *proposed*; the
+patterns of `ork retry --allow`), `restart_chain` (S252, *proposed*), `adj`, `by`
+and `at`. An answer
+that is filed in adj is filed when it is asked for, so `adj` is then false and
+the start does not file it again. The run
+stays `paused` and holds no slot. A freed slot starts it, oldest `at` first and
+before any queued run, and the field leaves the record as it starts. A stop
+clears it; a daemon restart keeps it. Records without it still load; an older
+ork refuses one that has it, because `Store.Open` uses strict keys.
+The optional `grants` (S346, *proposed*; adj 479) lists the tool patterns the
+owner granted this run's implementer with `ork retry RUN --allow PATTERN`,
+deduplicated, in the order given. Every implementer round of the run (and of
+its lead and parts) adds them to the allowlist it resolves from the registry;
+the registry is not written, and no other run reads them. They are stored in
+the same update that resumes the run, and stay for the run's later rounds.
+Records without it still load; an older ork refuses one that has it, because
+`Store.Open` uses strict keys.
 `wait_started_at` (omitted when zero; S138) records entry into
 `awaiting-approval` or `paused`. Metadata updates, including human-check marks,
 keep it. Leaving either state clears it; entering another wait resets it to
@@ -342,6 +845,10 @@ owner (*proposed*, S238). The daemon echoes `land_fixes` on the engine-run
 row, and `ork status` marks a repeat approval with it. A run that landed is
 `committed` with its worktree and branch removed; if the cleanup failed,
 `reason` says so.
+The daemon echoes the record's `wave` on the engine-run row (omitted when
+empty; *proposed*, S222), so the TUI can tell which runs share a wave. It
+also echoes `wave_name` on the engine-run row (omitted when empty; *proposed*,
+S326), so `ork status --json` shows which saved wave started the run.
 The `architect` state runs only when the lineup includes that role (adj #151),
 after accepted reviewer findings and before the gate (adj #123). Its whole
 report becomes `architect` feedback for a fix round (adj #150).
@@ -351,16 +858,25 @@ block, with the structured `ask` and an optional `key`) or `later` (an offer to
 file a slice). `title` is the finding's one-line title and `text` its body.
 `filed` and `filed_at` are set once the owner confirmed and ork ran
 `slicer add` and `slicer promote` for it; `filed` is the new slice id. A finding
-raised again under the same title is kept once.
+raised again under the same title is kept once. A later finding whose title is
+similar to an earlier later finding of the run (word-set similarity 0.5, adj
+493) is merged into it, and the kept finding's `text` gains the line "Also
+reported by the ROLE in round N." (*proposed*, S732).
 Proposed (S137): optional `scores` carries a role's proposed `importance`,
 `urgency` and `effort` (each 1 to 3). ork applies a complete proposal with
 `slicer set` after filing; absent scores leave the slice unscored.
 An answered non-blocking owner finding has `answer` and `answered_at`.
 Recording it does not pause or advance the run. A key also files the answer
 in adj when the project has adj.
+`ledger_question` (omitted when empty; *proposed*, S223) is the id of the owner
+finding's question in the relay ledger, asked without `--blocker`. ork writes an
+answer given in ork to that question and reads the question before the card and
+before the finish step; an answer found there is recorded as `answer` and
+`answered_at` and is not filed in adj. It stays empty when the ask failed, the
+run had no ledger run, or the run already had a commit.
 The record version stays 1. Records without these fields still load; an older
-ork that does not know `scores`, `answer` or `answered_at` refuses a
-`run.json` containing them because `Store.Open` uses strict keys.
+ork that does not know `scores`, `answer`, `answered_at` or `ledger_question`
+refuses a `run.json` containing them because `Store.Open` uses strict keys.
 Landed, dismissed and superseded runs retain their findings for the run pane,
 but those findings no longer contribute to Needs you or status counts.
 `card` (omitted until the gate first passes; *proposed*, S118) is the approval
@@ -371,7 +887,12 @@ diff --stat HEAD` in the worktree, which ork has not committed yet) and
 `[HUMAN CHECK]` bullets of the slice read with `slicer show`. Each check's
 `state` is empty (open), `ticked` or `later`; the owner sets it with
 `run.check`. A check with the same text keeps its mark when the card is built
-again after a fix round. `checks_error` says why the checks could not be read.
+again after a fix round. *Proposed* (S204): a bullet or numbered line of the
+slice's Check section marked `[AFTER LAND]` (with or without `[HUMAN CHECK]`)
+is also a check. Its `text` is `deferred to land: ` and the line without the
+markers, and it starts in state `later` when the owner has made no mark on that
+text, so a check the owner reopened stays open. The text prefix is the whole
+mark: `human_checks` has no extra field. `checks_error` says why the checks could not be read.
 `ui_round`, `renders` and `renders_dropped` (omitted when empty; *proposed*,
 S121, adj #165) list the views the UI pass wrote: `ui_round` is the round of
 the latest UI pass that ended well (omitted when none ran), `renders` the
@@ -387,7 +908,9 @@ control characters, and cuts a longer one at the last line end within 24 KiB
 KiB)`. A renders directory that is a link is not read. The files stay in the
 run directory. `renders_error` (omitted when empty; *proposed*, S147) says why
 the renders directory, or a render file it lists, exists and could not be read
-(for example `permission denied`), like `checks_error` for the checks. A missing
+(for example `permission denied`; a single file reads `NAME (WHY)`, such as
+`b-80x24.txt (permission denied)`, and a link put in a file's place reads
+`replaced while being read`), like `checks_error` for the checks. A missing
 directory is no error: the card then has `ui_round` and no `renders`.
 The record version stays 1; an older ork refuses a `run.json` with
 `renders_error` because `Store.Open` uses strict keys.
@@ -397,14 +920,95 @@ time. The note is also the file `owner-fix-N.md` in the run directory, which is
 the `owner` feedback of that round. An older ork refuses a `run.json` with
 `card` or `fixes` because `Store.Open` uses strict keys.
 A role with no `ended_at` is running; a restart marks it `lost`. A role the
-watchdog killed after 30 minutes without output has `exit` `hung` (S182,
+cloud watchdog killed after 30 minutes without output has `exit` `hung` (S182,
 *proposed*) and an `ended_at`; its pause is kind `lost`. Time the machine
 slept is not counted in those 30 minutes, and nothing about sleep is stored
-in `run.json` (S235, *proposed*). `commit` is
+in `run.json` (S235, *proposed*). A local role exceeding 90 minutes of
+elapsed runtime instead has `exit` `error` and an `ended_at`, and follows
+the existing lineup fallback rules (S343, adj 315). Output does not extend
+that limit, and time the machine slept is not counted in it. `commit` is
 `{"sha","title","at"}` once ork has committed. The fields `orchestrator_step`,
 `fails`, `reason`, `pending`, `feedback`, `created_at`, `updated_at`, the
 role's `model`, `effort` and `denials`, a check's `log`, and a write's
 `error` are *proposed* (S04).
+
+*Proposed (S380, adj `usage.session-total-fields`):* a role's `tokens` and
+`cost_usd` are that round's own usage. A resumed Claude session reports its
+running `total_cost_usd`, and a resumed Codex thread reports its running token
+usage (the fixtures `testdata/vendors/claude/03-resume.stdout` and
+`testdata/vendors/codex/02-resume-by-id.stdout` show both; Claude's and Grok's
+tokens are per step). For those two values ork keeps the vendor's reported
+total in `roles[].session_tokens` (int) or `roles[].session_cost_usd` (float),
+both omitted when zero, and records the step as the total minus the latest
+earlier nonzero total for the same `session` (a row that kept no total is
+skipped). A new session id, as after a fallback, starts from zero, and a total
+below the last one is taken whole. A run's tokens and cost are the sum of its
+rows, as before, so each session's usage is counted once, at its last total;
+a run that used several sessions shows the sum of those sessions' last totals.
+A record written before S380 has neither field and is read and shown as it is;
+its rows are not rewritten.
+
+*Proposed (S358):* `roles[].restarts`, omitted when empty, records each fresh
+claude-local session within the same role round as `{"at": TIMESTAMP,
+"tokens": INPUT_CONTEXT_TOKENS}`. Cached input is included. It is a list on
+one role row; `started_at` and the 90-minute runtime limit span all sessions.
+The row's tokens and cost include interrupted sessions; its session and PGID
+refer to the latest session. The dashboard keeps one row. The record version
+stays 1; older ork versions that enforce strict fields refuse `restarts`.
+The role's progress note is `RUNDIR/tmp/progress-ROLE.md` (S361, adj 347), outside
+the run record, and is passed with the original brief and the worktree's diff
+stat when ork starts a fresh session. Read-only Claude local roles have an
+exact-file Edit/Write exception for this note and no other file.
+The note stays in the run's state directory; ork creates no project
+`.scratch/` directory for it.
+
+*Proposed (S371):* the role's read log is `RUNDIR/tmp/readlog-ROLE-ROUND.txt`,
+outside the run record, mode 0600, one line per allowed Read (`path:start-end`)
+or Grep (`pattern in path`), appended in call order. *Proposed (S811):* an
+allowed `ork api outline` is `outline PATH`, and an allowed `ork api sym` is
+`sym NAME` or `sym NAME in PATH`. *Proposed (S804):* an allowed `ork api files`
+is `files ID`. *Proposed (S805, adj 822):* an allowed
+`ork api spec` read-log line is `spec ID`. *Proposed (S812, adj 838,
+roles.changed-base):* an allowed `ork api changed` read-log line is
+`changed`. *Proposed (S813):* an allowed `ork api refs` read-log line is
+`refs NAME` or `refs NAME in PATH`. A fresh session's brief
+holds it merged (a repeated line shows once, newest last, at most 80 lines)
+under `## Already read`. A new attempt of the round removes it. A cloud role
+has none.
+
+*Proposed (S255):* `chain_from` is an index into `roles[]` (omitted when 0).
+The vendor chain of every role is derived from the role records from that
+index on, so a retry that starts a fresh round restarts each role at its first
+lineup row (decisions 214, 215, 216). A retry at a `rounds` pause and the
+resume of a stopped run set it to the number of role records, in the same
+update that advances `round`. `ork retry RUN --restart-chain` (S252, *proposed*;
+adj 706) sets it at any other retry too. No other retry sets it. The older
+records stay.
+The version stays 1; an older ork refuses a `run.json` with `chain_from`
+because `Store.Open` uses strict keys.
+
+*Proposed (S296):* `stopped_from` is the state a stop left: the state the run
+was in, or for a paused run its `pending.state`. It is omitted until a stop.
+`ork retry RUN` resumes a stopped run that has no `commit`, whose
+`stopped_from` is not `setup` or `queued`, and whose worktree is intact.
+A stopped run that has a `commit` and `stopped_from` `land`, with its
+worktree and branch still there, is the exception (adj 458, adj 459):
+`ork retry RUN` sets `land_fixes` to 0, `land_recheck` to true and `state`
+to `land`, and does not change `round`. When the run is already at the
+round cap, it sets `round_limit` to `round` + 1 so the one land fix can
+start; otherwise it does not change `round_limit`. `--rounds` is
+refused. `ork run` and `ork wave start` do not resume that run. Any other committed run stays
+refused. For a run with no commit, the
+resume clears `stopped_from`, `reason` and `dismissed_at`, advances `round`
+(to the next round for the checks; unchanged when no implementer round ran
+and the run re-enters `implement`), sets `round_limit` to that round plus the
+grant for the checks (default 2), or to the round plus the grant minus 1 for
+`implement`, whose round 1 is the first granted round (the first-pause floor
+of 3 still applies), sets `wave` and `wave_name` (empty for an unnamed wave) when a start resumed it, replaces `relay_run` and `orchestrator_step` with the new
+ledger run's, and sets `state` to `checks`, or `implement` when `roles[]` has
+no implementer row. The older `roles[]`, `checks[]` and reports stay. The
+version stays 1; an older ork refuses a `run.json` with `stopped_from`
+because `Store.Open` uses strict keys.
 
 A stopped run can be dismissed with `ork dismiss RUN` (S34, adj #117).
 This sets `dismissed_at` to the dismissal time. It is omitted until then.
@@ -413,6 +1017,8 @@ Needs you and `ork status` text. Its findings are excluded from counts.
 `ork status --json` includes the dismissed run. Dismissal keeps the record
 and its files; finished-run retention is unchanged.
 A dismissed run still hides older stopped runs of the same slice.
+*Proposed (S296):* `ork retry RUN` on a dismissed run resumes it and clears
+`dismissed_at`; `ork run` never resumes a dismissed run.
 Repeating dismissal does not change the record. A run that is not stopped
 returns `run is not stopped` (`ErrNotStopped`). The version stays 1.
 An older ork refuses a `run.json` with `dismissed_at` because `Store.Open`
@@ -441,13 +1047,19 @@ answer. For a `shape`, `error`, `lost` or `interrupted` pause, `ork retry RUN`
 calls `Engine.Retry` to rerun the pending role or step (adj #101,
 `engine.pause-resume`). `lost` also means a hung role that the watchdog killed
 (S182, *proposed*); its `reason` names the role, round, limit and, when ork recorded one, the
-killed process group. `ork stop RUN` stops the run. Retrying a question
+killed process group. The kill also reaches the processes below the role that
+left its group (S236, *proposed*; see `design.md`); the record holds only the
+group id, so nothing new is stored. `ork stop RUN` stops the run. Retrying a question
 names `answer` and `stop`; answering a pause without a question names
 `retry`.
 
 Question `key` is optional and omitted when absent. It comes from a role report
 line `Decision key: area.topic` under `## Owner needed` and is also copied to
 `pending.key`. The proposed display field `EngineRun.key` carries it to the TUI.
+*Proposed (S568, adj 592):* `pending.adj_id` is the adj record id of the answer
+filed for the question: the record the answer decided, or the record already
+decided for the key. It is omitted (zero) when nothing was filed. The rerun
+brief's `Owner answer` section names the key and this id.
 
 `writes` lists every slicer, adj and git write ork makes for the run, with
 its argv, root, exit, error code and retry count, so a restart or the
@@ -465,6 +1077,42 @@ of `info/exclude` is a git write with argv `["exclude", ".worktrees/"]`.
 If recording a CLI write fails, the writer returns that error and makes no
 further retry. The CLI may already have changed the project.
 
+## Run event states (S257, *proposed*)
+
+One list of the states of a run that the owner or a script waits for. `ork
+wait --until` takes it (S257), and the notify command (S311) and the batched
+spec questions (S312) share it (adj 202, `cli.run-event-states`). Each name is
+read from the run record, not stored in it:
+
+| Name | Read as |
+| --- | --- |
+| `question` | `state` `paused` and `pending.kind` `question`, except a run that only waits for a slot or for the daemon |
+| `awaiting-approval` | `state` `awaiting-approval` |
+| `paused` | `state` `paused`, any `pending.kind`, except a run that only waits for a slot or for the daemon |
+| `stopped` | `state` `stopped` |
+| `landed` | `state` `committed` and `landed_at` set (`run.show` has `landed: true`) |
+
+A question is also a pause, so a run on a question matches both `question` and
+`paused`; `ork wait` reports it with its own exit code.
+A run whose resume only waits for a slot (`ResumeWaiting`) or for the daemon
+(those two `Wait` texts, `waiting for daemon rebuild` and `landing waits for
+daemon build`) counts as in progress and matches no wait state (adj 613,
+adj 807, `wait.paused-slot`). A pause that needs the owner still matches.
+`ork wait` reads both hints from the status call, and `run.show` gains no field.
+
+There is no `failed` name for now (adj 247, `cli.wait-failed-state`, which
+narrowed adj 202). It would mean a slicer ledger run that ended with outcome
+`fail`; the run record and `run.show` do not say that, and ork itself ends a
+ledger run only with outcome `pass` or `stopped` (`internal/engine/engine.go:740`,
+`internal/engine/states.go:890`). `ork wait --until failed` is an unknown
+state. S311 can add `failed` to this list, with the ledger read it needs.
+
+`ork wait` exit codes (adj 201, `cli.wait-exit-codes`, extended by adj 450):
+0 a run changed state or entered an `--until` state, 3 a question is pending,
+4 nothing is active, 5 timeout, 6 `--stage` and only a stage end (S403). With
+several results in one read, 3 wins over 0, and 0 over 6. S311 uses the same
+numbers 0, 3, 4 and 5.
+
 ## Engine display snapshot
 
 The daemon's snapshot has an `engine_runs` list, built by the same code as
@@ -475,6 +1123,9 @@ Texts are deduplicated across all roles. Repeats append a count, such as
 `Write: /x.txt x2`. A denial with no command is its tool name alone. A record from before
 S45 has no `denied_commands`, so its `denials` are tool names. Denials are
 omitted when empty and rendered by status and the TUI (`ui.denials-display`).
+*Proposed (S243):* text status counts the distinct denial texts and shows the
+first cut to 40 runes (37 plus `...` when longer). The `denials` array,
+`ork status --json` and the TUI's three-and-more display stay unchanged.
 The *proposed* optional `error` field holds a recovery or background job error.
 It lives in daemon memory only and is absent from `run.json`. It appears when
 the run is not busy. The next job clears it; cancellation is not a failure.
@@ -513,10 +1164,17 @@ read and each changed HEAD check every committed branch with
 `git -C PATH merge-base --is-ancestor BRANCH HEAD`. Exit 0 means merged,
 exit 1 means unmerged, and another error leaves the state unknown. When that
 error is a missing branch (`git rev-parse --verify --quiet refs/heads/BRANCH`
-exits 1), the run's worktree path no longer exists and its `commit.sha` is in
-HEAD, the run is from before S95: the daemon sets its `cleaned_at` (S153). A
-missing branch with a worktree still there, with no recorded commit, or with a
-commit not in HEAD, leaves the state unknown. A pass does not write a merge
+exits 1) and the run's worktree path no longer exists, nothing is left to merge
+or clean, and the daemon sets the run's `cleaned_at` (S153, S263; adj 205). If
+its `commit.sha` is in HEAD the run is from before S95 and nothing more is
+recorded. If the commit is not in HEAD, or no usable commit is recorded, the
+daemon also records `cleaned_reason`. The state stays `committed` and the row
+shows no merge state. A missing branch with a worktree still there, or a git
+error reading the branch or the commit (anything but exit 0 or 1), leaves the
+state unknown. The daemon logs a merge detection error for a run once, and
+again only when its text changes or after a pass for that run succeeded (S263;
+adj 206); the memory is kept in the daemon process only, so a restart logs each
+run's error once more. A pass does not write a merge
 state for a run that was cleaned while git ran. An
 unchanged HEAD adds no merge reads. While a pass runs, each run keeps the
 value of the last pass, so a snapshot and the cleanup key never see "unknown"
@@ -544,10 +1202,11 @@ the ledger run is absent from the active snapshot. In `ork status`,
   (`registry.zero-values`). `ork settings set` and `ork projects set` clear a
   value by writing 0, and ork does not write a zero value.
 - **Versioned files:** every file has a `version`, and ork refuses a
-  version it does not know. `projects.json` is at version 2; ork still reads
-  version 1 files, which lack `daemon_idle_minutes` and are strict about it
-  (a version 1 file with that key is an error), and the next save writes
-  version 2.
+  version it does not know. `projects.json` is at version 3 (S314,
+  *proposed*); ork still reads version 1 files, which lack
+  `daemon_idle_minutes` and are strict about it (a version 1 file with that
+  key is an error), and version 2 files, which lack `owner` and
+  `file_answers` and are strict about them. The next save writes version 3.
 - **No secrets:** no tokens or credentials in any ork file. Fixture
   candidates are the exception: they hold raw vendor output at mode 0600
   under the state directory, never in a repo, and are redacted when the owner
@@ -567,30 +1226,85 @@ the ledger run is absent from the active snapshot. In `ork status`,
 
 *Proposed wire fields:* each status project carries `self_host` and
 `behind_main`. Snapshots carry both fields and the existing global
-`roles_running` state to the TUI for the idle notice. They are derived from the daemon's VCS revision and local
-`main`, with no registry field. A dev build without a revision or an unknown
-commit never matches. Behind means a different main head that descends from
-the build revision. Failed Git reads do not establish behind state.
+`roles_running` state to the TUI for the idle notice. They are derived from
+the daemon's VCS revision and the branch the main checkout is on, with no
+registry field. A dev build without a revision or an unknown commit never
+matches. Behind means a different branch tip that descends from the build
+revision. Detached HEAD, an unborn branch or failed Git reads do not
+establish behind state. The field remains named `behind_main`.
+
+*Proposed (S103):* registered-project snapshots also carry `daemon_build`,
+the daemon's build ID (omitted when empty). It refreshes the TUI's stale-build
+marker after a daemon restart. Empty values keep the last known build, with
+the startup daemon.info value as the fallback. Unavailable-project snapshots
+remain unchanged.
 
 *Proposed behavior and wording:* `daemon behind main: restart with ork daemon restart`.
-It fires on any landing on main, not only engine landings, while no run is
-active. In the TUI it replaces the stale-build marker while shown. Text
+It fires on any landing on the base branch, not only engine landings, while
+no run is active. In the TUI it replaces the stale-build marker while shown. Text
 doctor prints `[WARN] daemon behind main: restart with ork daemon restart`
 on stdout. Status prints `ork: warning: daemon behind main: restart with ork daemon restart`
 on stderr. The daemon continues using its original binary, never a relay
 worktree build, and never restarts itself. See docs/design.md for wave
 admission rules.
 
+*Proposed (S315):* status projects also carry `build_command` when set.
+Status and doctor then append `--rebuild` to the behind notice's command.
+The TUI's landed action line offers `ork daemon restart --rebuild` for a
+self-host project behind main with a build command. The explicit CLI command
+checks status for running roles before building, names a busy run, and refuses
+if status cannot be read, the project is not self-host, or the command is
+unset. A failing or timed-out build keeps the old daemon running and prints
+the last twenty output lines and `daemon not restarted`. No automatic build
+or restart occurs. The build has a ten minute timeout.
+
 ### Vendor memory (S169, *proposed*)
 
 The vendors that are out, and the rounds that wait for a vendor slot, are
-daemon memory only. Neither is in `run.json` or `projects.json`, and a daemon
-restart clears both: nothing remembers a vendor as out across a restart, and
-a run that resumes starts with no wait. A mark made by a rate-limit or
-out-of-credits exit lasts 60 minutes or until `ork vendor back`; a mark the
-owner sets with `ork vendor out` has no expiry and holds until `back`. The slot cap (`codex` 1, `claude` unlimited) is built in
-and is not a registry field. The proposed snapshot fields `vendors_out[]`
-(`vendor`, `reason`, `since`, and `until`, absent for an owner mark) and `engine_runs[].vendor_wait` carry
+daemon memory, with one exception (S299, *proposed*): the marks the owner sets
+with `ork vendor out`. Nothing is in `run.json` or `projects.json`. A daemon
+restart clears the rounds that wait for a slot (a run that resumes starts with
+no wait) and the marks made by a rate-limit or out-of-credits exit, which last
+60 minutes or until `ork vendor back`. An owner mark holds until `back`, or
+until the time given with `--until`, and is written to `vendors-out.json`:
+
+```json
+{"version": 1, "marks": [
+  {"vendor": "codex", "reason": "weekly limit",
+   "since": "2026-11-03T23:56:00+01:00", "until": "2026-11-04T07:12:00+01:00"}
+]}
+```
+
+`until` is absent for a mark with no end. The daemon rewrites the whole file
+(a temp file in the same directory, then a rename, mode 0600) on every
+`out` and `back` of an owner mark (it also syncs the directory), and a call
+whose write fails changes nothing and returns an error. It reads the file once,
+at start, and drops a mark whose `until` has passed. A file that is not valid,
+or has a version this ork does not know, is reported on the daemon's standard
+error and starts the daemon with no owner marks; the next owner mark replaces
+the file. A stored mark of a vendor ork cannot run is not loaded, and the next
+write drops it. The cloud slot cap (`codex` 1, `claude` unlimited) and the
+shared four slots across `claude-local`, `codex-local` and `grok-local` are
+built in, not registry fields. Each local vendor has its own out mark,
+independent of its cloud twin. A run whose admitted primary implementer is
+local reserves one shared local slot until it stops or commits, including
+cloud review/gate rounds, pauses and approval waits. Its local roles use
+that slot one at a time. It takes no global/project cap slot. A
+frontier-primary run still uses the global/project caps after local fallback;
+each local role in that run takes a shared slot of its own. The cap class is
+derived from the stored implementer lineup's first entry, never from the
+currently executing role. Reservation handles and the serial local-role
+queue are daemon memory. Shutdown cancels and joins roles before releasing
+handles; recovery restores reservations for unfinished local runs before
+starting queued runs. No new stored field or registry setting is needed.
+Local fixture candidates use their launcher
+name as the vendor directory. Local launchers inherit the daemon environment,
+with no local endpoint, key or model setting in `projects.json`; a cloud
+`vendor_env` entry never applies to its local twin. The run tree labels a
+local role's cost `local`, with no dollar amount. No run-record schema
+changes are needed. The proposed snapshot fields `vendors_out[]`
+(`vendor`, `reason`, `since`, and `until`, absent for an owner mark with no
+end) and `engine_runs[].vendor_wait` carry
 them to the clients.
 
 ### Transient role detail (S99)
@@ -613,3 +1327,7 @@ Proposed snapshot flags `usage_known`, `live_usage_known` and
 `tail_truncated` carry usage presence (including reported zero) and whether
 the memory buffer dropped older text. These flags are not written to disk.
 A stored zero cost from a vendor without a cost field is displayed as `$-`.
+*Proposed* (S129): any finished role with zero stored cost shows `$-`; a
+non-zero cost is displayed regardless of vendor. A finished role with zero
+tokens and zero cost has no recorded usage and shows `tokens -  $-`.
+These recorded values cannot distinguish unrecorded usage from a reported zero.

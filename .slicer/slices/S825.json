@@ -1,0 +1,39 @@
+{
+  "id": "S825",
+  "title": "When the CLI render command names its own files, drop the brief's instruction to write VIEW-80x24.txt, or say which of the two rules applies",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261201-082317-476d0ad2, project ork, item S807:\n\nWhen the CLI render command names its own files, drop the brief's instruction to write VIEW-80x24.txt, or say which of the two rules applies\n\nEvidence: The brief section \"Renders are identical at every size\" asks for VIEW-80x24.txt, while TestRenderCLIViews writes NAME.txt and the role prompt says to keep those names."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

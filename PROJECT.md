@@ -30,8 +30,8 @@ once:
 
 ork replaces the outer Claude session's manual relay work and the agents
 repo's scripted orchestrator (N6, `orchestrate.sh`, `relay-call.sh`; deleted
-there on 2026-11-30) (`boundary.agents-scripts`). It does not replace slicer or adjudicate. It
-reads and writes them only through their CLIs.
+there on 2026-11-30) (`boundary.agents-scripts`). It does not replace slicer
+or adjudicate. It reads and writes them only through their CLIs.
 
 ## Motivation
 
@@ -66,8 +66,10 @@ reads and writes them only through their CLIs.
 v1 is the monitoring dashboard plus launching and supervising slice waves
 (`scope.v1`). v1.0 includes filing a slice (S170), adding slice notes (S171),
 and answering or asking adj records (S172, S185), as decided in
-`scope.v1-ork-edits` (#173). Roadmap reordering and parking (S67, including S68) are in v1.1.
-The role matrix editor (S173) and spec drafting (S179) stay later.
+`scope.v1-ork-edits` (#173). Roadmap reordering and parking (S67, including S68) and the role matrix editor (S173, S226) are in
+v1.1. Spec drafting (S179) is in v1.2: `scope.spec-drafting` (owner decision
+2026-11-16) lets ork replace a section of a slice's spec with `slicer edit`,
+only after the owner approves that section.
 
 **In v1:**
 - Dashboard over 4 registered projects: slicer, adjudicate, DataBall and
@@ -113,11 +115,16 @@ The role matrix editor (S173) and spec drafting (S179) stay later.
 
 **In v1.1:**
 - Reordering and parking roadmap items (S67, including S68).
+- The role matrix editor (S173, S226).
+- Changelog conflict resolution at landing (S180).
+
+**In v1.2:**
+- Spec drafting (S179): a read-only role proposes a slice's spec sections and
+  the owner approves each one before ork replaces it (`scope.spec-drafting`).
 
 **After v1:**
-- The role matrix editor (S173) and spec drafting (S179).
 - Decision editing beyond asking and answering adj records.
-- Batched landing and changelog conflict resolution.
+- Batched landing.
 - Sandboxed agent runs (`launch.sandbox`). The agents repo's agentbox was
   deleted on 2026-11-30, so this would be new work.
 - A web front end.

@@ -1,0 +1,39 @@
+{
+  "id": "S778",
+  "title": "when a landing check fails in a package the slice does not touch, say which files the slice touches, or retry that package once before blocking the landing",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A landing can stop on a failing test in a package the slice never touches. The implementer reported this on S737 (ork run `ork-20261130-161047-4422b102`): `TestFrictionDraftIsAskedWhenARunRecordsARepeat` in `internal/daemon` blocked the landing. The test passed 10 of 10 alone, in its package run and in the full run. The Landing blocked brief shows only the red output, so the implementer cannot tell a failure outside the diff from one the slice caused.\n\nThe title offers two remedies. The retry half is already built, so this slice does not touch it. A red landing re-check runs the project command a second time (S239). The failing tests then run alone once (S701). When the diff reaches a failing package, the whole package runs alone once more (S746, adj 785 `checks.touched-test-rerun`). These reruns are in `runChecks` and `rerunAlone` (`internal/engine/states.go:583-610`, `internal/engine/states.go:676-754`), and the landing re-check goes through them (`internal/engine/land.go:329`).\n\nThis draft could not establish whether the S737 run had S746. Its run id puts the start at 16:10:47 on 2026-11-30, and S746's closing note is stamped 16:26Z the same day.\n\nWhat is missing is the other remedy: the landing brief never says which files the slice changes. `landBlocked` writes only the check output into the fix brief and the `land-N.md` file (`internal/engine/land.go:335`, `internal/engine/land.go:357-371`). This slice adds a line to that detail. It names the files the slice changes against the merge base, capped at 30, and tells the implementer what to do when a failing test lies in a package none of those files reach, directly or by import. The line is advisory. ork does not judge package reach in the brief, because `rerunAlone` already does that with `go list`. A diff that cannot be read leaves the brief as it is today and adds no pause."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/land.go:329-337` (`mergeBaseIn`: build the note when the project checks are red after the merge)\n- `internal/engine/land.go:357-371` (`landBlocked`, read only: it writes the detail to `land-N.md` and the brief)\n- `internal/engine/land_test.go:1262-1288` (new tests beside `TestLandRedRecheckBriefHasTheFailureExcerpt`; `newLandEnv`'s slice adds `feature.txt`)\n- `internal/engine/brief.go:664-706` (`branchPaths` and `branchChange`, read only: reused for the changed paths)\n- `docs/design.md:1496-1504` (the red re-check paragraph of the land step)\n- `landed-changed/S778.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "All tests are in package `internal/engine`.\n- TestLandBlockedBriefNamesTheFilesTheSliceChanges in `internal/engine/land_test.go`: use `newLandEnv`, `moveBase`, a red re-check and a red rerun, then a green check after the fix round, as `TestLandConflictRunsOneFixRoundThenReturnsToApproval` does. The `## Landing blocked` brief and `land-1.md` both hold a line that says the slice changes 1 or more files and names `feature.txt`. The line says a failing test in a package none of those files reach, directly or by import, is outside the diff. It tells the implementer to say so in the report and to leave that test alone when it passes alone. The check output and the `failed in both runs` text stay in the brief.\n- TestLandBlockedSlicesChecksBriefHasNoFilesNote in `internal/engine/land_test.go`: when the project check is green and the slice's own checks are red after the merge (`land-slice-checks`), the Landing blocked brief holds no files line. Only the project check gets it.\n- TestChangedFilesNote in `internal/engine/land_test.go`: `changedFilesNote` is a pure function of the changed paths. For no paths it returns an empty string. For 3 paths it names all 3, with the count. For 35 paths it names the first 30 in order and ends the list with `and 5 more`."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the tests above first and see each fail.\n2. In `internal/engine/land.go`, add `changedFilesNote(paths []string) string`, a pure function. It returns an empty string for no paths.\n   - Otherwise it returns one paragraph in four parts: the count, the paths, the outside-the-diff rule, and the instruction.\n   - The count and the paths: \"The slice changes N files (git diff against the merge base): \" then the paths in backticks, comma-separated, in the order given. At most 30 are named; more end with \"and M more\".\n   - The outside-the-diff rule: a failing test in a package none of these files reach, directly or by import, is outside the diff.\n   - The instruction: if such a test passes when you run it alone, change nothing for it and say in your report what you saw. Otherwise fix it as the rest of this brief says.\n3. In `mergeBaseIn`, in the project-check red branch (`internal/engine/land.go:333-337`), call `e.branchPaths(ctx, e.run.Snapshot())`. On success, put `changedFilesNote(paths)` before the check detail, with a blank line between them. On error, leave `detail` as it is, add no pause and write no log line. Leave the slice-check red branch (`internal/engine/land.go:343-344`) as it is.\n4. Change nothing in `landBlocked`. It already writes `detail` to `land-N.md`, and the \"land\" case of `feedbackSection` (`internal/engine/states.go:177-180`) already reads that file into the brief.\n5. In `docs/design.md:1496-1504`, state that the fix round's brief names the files the slice changes (up to 30) and says what to do with a failure outside them (S778, not marked proposed once landed). Say that the reruns of S239, S701 and S746 are unchanged. Mention no change to the stop message.\n6. Run `slicer changelog add S778 --root DIR --text '...'` with one sentence: the landing fix brief now names the files the slice changes. Never edit `CHANGELOG.md`.\n7. UI: none. `internal/tui`, `internal/cli` output and the golden views are untouched."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: when a landing re-check is red after the merge, the implementer's Landing blocked brief and land-N.md name the files the slice changes (up to 30, then a count of the rest) and say what to do with a failing test in a package those files do not reach. A green re-check, a red slice check and an unreadable diff leave the brief as it is today.\n\n- `go -C DIR test -run TestLandBlockedBriefNamesTheFilesTheSliceChanges ./internal/engine`\n- `go -C DIR test -run TestLandBlockedSlicesChecksBriefHasNoFilesNote ./internal/engine`\n- `go -C DIR test -run TestChangedFilesNote ./internal/engine`\n- `go -C DIR test -run TestLandRedRecheckBriefHasTheFailureExcerpt ./internal/engine`\n- `go -C DIR test -run TestLandConflictRunsOneFixRoundThenReturnsToApproval ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

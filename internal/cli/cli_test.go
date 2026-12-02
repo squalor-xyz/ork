@@ -8,18 +8,21 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
-	"regexp"
-	"strconv"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/daemon"
+	"github.com/squalor-xyz/ork/internal/engine"
+	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/roles"
 	"github.com/squalor-xyz/ork/internal/runrec"
@@ -27,15 +30,233 @@ import (
 	"github.com/squalor-xyz/ork/internal/source"
 )
 
+const matrixApplyReply = `{"slicer":{"dry_run":true,"changed":true,"steps":[{"op":"add","id":"r25","changed":true},{"op":"move","id":"r25","changed":false}],"extra":42},"warnings":["r25: agent \"Acme\" has no ork adapter: a plan skips this row"]}`
+
+func TestRolesMatrixApplyReadsTheFileOrStdin(t *testing.T) {
+	for _, set := range []string{`{"ops":[]}`, `{"replace":{"rows":[],"rules":[]}}`} {
+		for _, stdin := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/%t", set, stdin), func(t *testing.T) {
+				a := &App{Input: strings.NewReader(set), Call: func(_ context.Context, method string, params, result any) error {
+					b, err := json.Marshal(params)
+					if err != nil {
+						t.Fatal(err)
+					}
+					var p struct {
+						Project string
+						Set     json.RawMessage
+					}
+					if err := json.Unmarshal(b, &p); err != nil {
+						t.Fatal(err)
+					}
+					if method != "matrix.apply" || p.Project != "p" || string(p.Set) != set {
+						t.Fatalf("call %s %s", method, b)
+					}
+					return json.Unmarshal([]byte(matrixApplyReply), result)
+				}}
+				args := []string{"roles", "matrix", "apply", "p"}
+				if stdin {
+					args = append(args, "--stdin")
+				} else {
+					path := filepath.Join(t.TempDir(), "set.json")
+					if err := os.WriteFile(path, []byte(set), 0600); err != nil {
+						t.Fatal(err)
+					}
+					args = append(args, "--file", path)
+				}
+				if code, stdout, stderr := run(t, a, args...); code != 0 || !strings.Contains(stdout, "r25") {
+					t.Fatalf("exit %d: %q %s", code, stdout, stderr)
+				}
+			})
+		}
+	}
+}
+
+func TestRolesMatrixApplyDryRunText(t *testing.T) {
+	a := &App{Input: strings.NewReader(`{"ops":[]}`), Call: func(_ context.Context, method string, params, result any) error {
+		b, _ := json.Marshal(params)
+		var p struct {
+			DryRun bool `json:"dry_run"`
+		}
+		json.Unmarshal(b, &p)
+		if !p.DryRun {
+			t.Fatalf("dry_run missing: %s", b)
+		}
+		return json.Unmarshal([]byte(matrixApplyReply), result)
+	}}
+	code, stdout, stderr := run(t, a, "roles", "matrix", "apply", "p", "--stdin", "--dry-run")
+	want := "dry run: nothing written\nadd r25: changed\nmove r25: unchanged\nr25: agent \"Acme\" has no ork adapter: a plan skips this row\n"
+	if code != 0 || stdout != want {
+		t.Fatalf("exit %d: %q %s; want %q", code, stdout, stderr, want)
+	}
+}
+
+func TestRolesMatrixApplyRealWriteHasNoDryRunLine(t *testing.T) {
+	a := &App{Input: strings.NewReader(`{"ops":[]}`), Call: func(_ context.Context, _ string, _, result any) error {
+		return json.Unmarshal([]byte(matrixApplyReply), result)
+	}}
+	code, stdout, stderr := run(t, a, "roles", "matrix", "apply", "p", "--stdin")
+	want := "add r25: changed\nmove r25: unchanged\nr25: agent \"Acme\" has no ork adapter: a plan skips this row\n"
+	if code != 0 || stdout != want {
+		t.Fatalf("exit %d: %q %s; want %q", code, stdout, stderr, want)
+	}
+}
+
+func TestRolesMatrixApplyEmptyResultSaysSo(t *testing.T) {
+	for _, dry := range []bool{false, true} {
+		t.Run(fmt.Sprintf("dry=%t", dry), func(t *testing.T) {
+			a := &App{Input: strings.NewReader(`{"ops":[]}`), Call: func(_ context.Context, _ string, _, result any) error {
+				return json.Unmarshal([]byte(`{"slicer":{"changed":false,"steps":[]},"warnings":[]}`), result)
+			}}
+			args := []string{"roles", "matrix", "apply", "p", "--stdin"}
+			want := "no steps: matrix unchanged\n"
+			if dry {
+				args = append(args, "--dry-run")
+				want = "dry run: nothing written\n" + want
+			}
+			code, stdout, stderr := run(t, a, args...)
+			if code != 0 || stdout != want {
+				t.Fatalf("exit %d: %q %s; want %q", code, stdout, stderr, want)
+			}
+		})
+	}
+}
+
+func setupApp(t *testing.T, preview bool, response string) *App {
+	t.Helper()
+	return &App{Call: func(_ context.Context, method string, params, result any) error {
+		if method != "project.setup" {
+			t.Fatalf("method: %s", method)
+		}
+		b, err := json.Marshal(params)
+		if err != nil {
+			return err
+		}
+		var p map[string]any
+		if err := json.Unmarshal(b, &p); err != nil {
+			return err
+		}
+		if p["project"] != "p" || p["step"] != "adj-init" || (p["preview"] == true) != preview {
+			t.Fatalf("params: %s", b)
+		}
+		return json.Unmarshal([]byte(response), result)
+	}}
+}
+
+func TestProjectsSetupDryRunPrintsTheCommand(t *testing.T) {
+	a := setupApp(t, true, `{"command":"adj init","done":false,"adj":false}`)
+	code, out, errs := run(t, a, "projects", "setup", "p", "adj-init", "--dry-run")
+	if code != 0 || out != "would run: adj init\n" || errs != "" {
+		t.Fatalf("dry run: %d %q %q", code, out, errs)
+	}
+}
+
+func TestProjectsSetupRunsAndReports(t *testing.T) {
+	const response = `{"command":"adj init","done":true,"adj":true}`
+	for _, asJSON := range []bool{false, true} {
+		t.Run(fmt.Sprint(asJSON), func(t *testing.T) {
+			a := setupApp(t, false, response)
+			args := []string{"projects", "setup", "p", "adj-init"}
+			if asJSON {
+				args = append(args, "--json")
+			}
+			code, out, errs := run(t, a, args...)
+			if code != 0 || errs != "" {
+				t.Fatalf("run: %d %q %q", code, out, errs)
+			}
+			if asJSON {
+				var got, want any
+				if err := json.Unmarshal([]byte(out), &got); err != nil {
+					t.Fatal(err)
+				}
+				_ = json.Unmarshal([]byte(response), &want)
+				if !reflect.DeepEqual(got, want) {
+					t.Fatalf("JSON: %s", out)
+				}
+			} else if out != "ran: adj init (adj on)\n" {
+				t.Fatalf("text: %q", out)
+			}
+		})
+	}
+}
+
+func TestRolesMatrixApplyJSONIsTheWireResult(t *testing.T) {
+	a := &App{Input: strings.NewReader(`{"ops":[]}`), Call: func(_ context.Context, _ string, _, result any) error {
+		return json.Unmarshal([]byte(matrixApplyReply), result)
+	}}
+	code, stdout, stderr := run(t, a, "roles", "matrix", "apply", "p", "--stdin", "--json")
+	if code != 0 {
+		t.Fatalf("exit %d: %s", code, stderr)
+	}
+	var got, want any
+	mustJSON(t, stdout, &got)
+	mustJSON(t, matrixApplyReply, &want)
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("wire JSON %s", stdout)
+	}
+}
+
+func TestRolesMatrixApplyUsage(t *testing.T) {
+	for _, args := range [][]string{
+		{"p"}, {"p", "--stdin", "--file", "set.json"}, {"--stdin"}, {"p", "q", "--stdin"},
+	} {
+		a := &App{Call: func(context.Context, string, any, any) error { t.Fatal("usage called daemon"); return nil }}
+		code, _, stderr := run(t, a, append([]string{"roles", "matrix", "apply"}, args...)...)
+		if code != ExitUsage || !strings.Contains(stderr, "roles matrix apply needs PROJECT and exactly one of --file PATH or --stdin") {
+			t.Fatalf("exit %d: %s", code, stderr)
+		}
+	}
+}
+
+func TestProjectsSetupUsage(t *testing.T) {
+	for _, args := range [][]string{{"projects", "setup"}, {"projects", "setup", "p"}, {"projects", "setup", "p", "bad"}, {"projects", "setup", "p", "adj-init", "extra"}} {
+		t.Run(strings.Join(args, " "), func(t *testing.T) {
+			a := &App{Call: func(context.Context, string, any, any) error { t.Fatal("usage called daemon"); return nil }}
+			code, _, errs := run(t, a, args...)
+			if code != ExitUsage || !strings.Contains(errs, "STEP") {
+				t.Fatalf("usage: %d %q", code, errs)
+			}
+		})
+	}
+	if !strings.Contains(usageText, "ork projects setup NAME STEP [--dry-run]") {
+		t.Fatal("help lacks setup usage")
+	}
+}
+
+// fakeVendorScript is the one script every fakeVendor link points at. It logs
+// to $0.log and answers --version from $0.version, so each link keeps its own
+// log and version beside it.
+const fakeVendorScript = `#!/bin/sh
+echo "$@" >> "$0.log"
+if [ "$1" = "--version" ]; then cat "$0.version"; exit 0; fi
+echo "unexpected call" >&2
+exit 97
+`
+
+// fakeVendorShared is the path of fakeVendorScript, written once per test
+// binary, because the first run of a newly written script is slow on some hosts.
+var fakeVendorShared string
+
 func TestMain(m *testing.M) {
 	clitest.Main()
-	os.Exit(m.Run())
+	dir, err := os.MkdirTemp("", "ork-fakes")
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	fakeVendorShared = filepath.Join(dir, "vendor")
+	if err := os.WriteFile(fakeVendorShared, []byte(fakeVendorScript), 0o755); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	code := m.Run()
+	os.RemoveAll(dir)
+	os.Exit(code)
 }
 
 // shortDir returns a directory whose socket path fits macOS's 104 byte limit.
 func shortDir(t *testing.T) string {
 	t.Helper()
-	dir, err := os.MkdirTemp("", "ork")
+	dir, err := os.MkdirTemp("", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -223,6 +444,41 @@ func TestNoStartFunctionExitsOne(t *testing.T) {
 	}
 }
 
+func TestDaemonThatNeverAnswersNamesTheSocketOnce(t *testing.T) {
+	w := newWorld(t, stubSource{})
+	w.app.Start = func(context.Context) error { return nil } // starts nothing
+	w.app.StartWait = 100 * time.Millisecond
+	code, _, stderr := run(t, w.app, "status")
+	if code != 1 || !strings.Contains(stderr, "did not answer at "+w.paths.Socket+" within") {
+		t.Fatalf("exit %d: %q", code, stderr)
+	}
+	if n := strings.Count(stderr, w.paths.Socket); n != 1 {
+		t.Fatalf("socket named %d times, want once: %q", n, stderr)
+	}
+	if strings.Contains(stderr, "dial unix") {
+		t.Fatalf("stderr has the dial text: %q", stderr)
+	}
+	line := strings.TrimSpace(stderr)
+	if !strings.HasSuffix(line, "connect: no such file or directory") && !strings.HasSuffix(line, "connect: connection refused") {
+		t.Fatalf("stderr does not end with the cause: %q", stderr)
+	}
+}
+
+func TestNoStartFunctionNamesTheSocketOnce(t *testing.T) {
+	w := newWorld(t, stubSource{})
+	w.app.Start = nil
+	code, _, stderr := run(t, w.app, "status")
+	if code != 1 || !strings.Contains(stderr, "no daemon answers at "+w.paths.Socket) {
+		t.Fatalf("exit %d: %q", code, stderr)
+	}
+	if n := strings.Count(stderr, w.paths.Socket); n != 1 {
+		t.Fatalf("socket named %d times, want once: %q", n, stderr)
+	}
+	if strings.Contains(stderr, "dial unix") {
+		t.Fatalf("stderr has the dial text: %q", stderr)
+	}
+}
+
 // ---- status ----
 
 func TestStatusFromTheDaemonsSourceSnapshot(t *testing.T) {
@@ -271,11 +527,11 @@ func TestStatusFromTheDaemonsSourceSnapshot(t *testing.T) {
 
 	// Text output: one line per project, then its relays and errors.
 	code, stdout, _ = run(t, w.app, "status", "--project", "ork")
-	want := "ork: needs you 2, active relays 2\n" +
+	want := "ork: needs you 2, in progress 0, active relays 2\n" +
 		"  #11 ui.slicer-tui  Does ork reimplement slicer's roadmap editor or reuse slicer tui?\n" +
 		"  #51 vendor.codex-ratelimit  Does codex count as rate-limit-capable in v1?\n" +
-		"  run-A S03 active (5 steps, 2 running)\n" +
-		"  run-B S04,S05 active (1 steps, 1 running)\n"
+		"  relay run-A S03 active (5 steps, 2 running)\n" +
+		"  relay run-B S04,S05 active (1 steps, 1 running)\n"
 	if code != 0 || stdout != want {
 		t.Fatalf("text status, exit %d:\n%s\nwant:\n%s", code, stdout, want)
 	}
@@ -285,11 +541,36 @@ func TestStatusErrorsAreListedInText(t *testing.T) {
 	w := newWorld(t, stubSource{"a": {Items: source.Result[[]slicercli.Item]{Err: fmt.Errorf("slicer is gone")}}},
 		registry.Project{Name: "a", Path: "/p/a"}, registry.Project{Name: "b", Path: "/p/b"})
 	_, stdout, _ := run(t, w.app, "status")
-	want := "a: needs you 0, active relays 0\n  error items: slicer is gone (internal)\n" +
-		"b: needs you 0, active relays 0\n"
+	want := "a: needs you 0, in progress 0, active relays 0\n  error items: slicer is gone (internal)\n" +
+		"b: needs you 0, in progress 0, active relays 0\n"
 	if stdout != want {
 		t.Fatalf("status:\n%s\nwant:\n%s", stdout, want)
 	}
+}
+
+// S431 (*proposed*; adj 464): status prints the daemon's own rebuild under the
+// project line: the drain's message, or a failed build's message and its output.
+func TestStatusPrintsTheDaemonRebuild(t *testing.T) {
+	a := statusRebuildFixture()
+	var out, errout bytes.Buffer
+	if code := a.Run(context.Background(), []string{"status"}, &out, &errout); code != 0 {
+		t.Fatalf("exit %d: %s", code, &errout)
+	}
+	want := "a: needs you 0, in progress 0, active relays 0\n  rebuild pending: waiting for 2 roles\n" +
+		"b: needs you 0, in progress 0, active relays 0\n  daemon not rebuilt: build failed (exit 1)\n    x.go:1: undefined: y\n    make: *** Error 1\n" +
+		"c: needs you 0, in progress 0, active relays 0\n"
+	if out.String() != want {
+		t.Fatalf("status:\n%s\nwant:\n%s", out.String(), want)
+	}
+}
+
+func statusRebuildFixture() App {
+	return App{Call: func(_ context.Context, method string, _, result any) error {
+		return json.Unmarshal([]byte(`{"build_id":"dev","projects":[
+			{"name":"a","rebuild":{"state":"draining","waiting":2,"message":"rebuild pending: waiting for 2 roles"}},
+			{"name":"b","rebuild":{"state":"failed","message":"daemon not rebuilt: build failed (exit 1)","output":["x.go:1: undefined: y","make: *** Error 1"]}},
+			{"name":"c"}]}`), result)
+	}}
 }
 
 func TestStatusUnknownProject(t *testing.T) {
@@ -322,6 +603,82 @@ func TestStatusWithNoProjects(t *testing.T) {
 
 // ---- projects ----
 
+func TestProjectsAddPrintsSetupLines(t *testing.T) {
+	testProjectsAddSetupText(t, "pyproject.toml", true)
+}
+
+func TestProjectsAddGoProjectPrintsNoPresetLine(t *testing.T) {
+	testProjectsAddSetupText(t, "go.mod", false)
+}
+
+func testProjectsAddSetupText(t *testing.T, marker string, python bool) {
+	t.Helper()
+	w := newWorld(t, stubSource{})
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, marker), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	fake := clitest.Install(t, clitest.Route{Tool: "slicer", Args: []string{"config", "check_command", "--json", "--root", dir}, Stdout: `{"value":""}`})
+	w.app.Tools.Slicer = fake.Bin("slicer")
+	code, out, errs := run(t, w.app, "projects", "add", dir, "--name", "demo")
+	want := fmt.Sprintf("added demo %s\nsetup: %s\n", dir, engine.NoCheckMessage("demo"))
+	if python {
+		want += "setup: the implementer has the built-in Go allowlist, but demo has no go.mod (fix: ork projects set demo --preset python)\n"
+	}
+	if code != 0 || out != want {
+		t.Errorf("add: exit %d, stdout %q, stderr %q; want %q", code, out, errs, want)
+	}
+	saved, err := registry.Load(w.regPath)
+	wantProject := registry.Project{Name: "demo", Path: dir}
+	if err != nil || len(saved.Projects) != 1 || !reflect.DeepEqual(saved.Projects[0], wantProject) {
+		t.Errorf("add applied setup: registry %+v, error %v", saved, err)
+	}
+}
+
+func TestProjectsAddJSONCarriesSetupWarnings(t *testing.T) {
+	for _, tc := range []struct {
+		name, marker, check string
+		failed              bool
+	}{
+		{"python", "pyproject.toml", "", false},
+		{"effective python", "pyproject.toml", " python3 -m unittest ", false},
+		{"effective go", "go.mod", "go test ./...", false},
+		{"failed read", "go.mod", "", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			w := newWorld(t, stubSource{})
+			dir := t.TempDir()
+			if err := os.WriteFile(filepath.Join(dir, tc.marker), nil, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			route := clitest.Route{Tool: "slicer", Args: []string{"config", "check_command", "--json", "--root", dir}, Stdout: fmt.Sprintf(`{"value":%q}`, tc.check)}
+			if tc.failed {
+				route.Exit = 1
+			}
+			fake := clitest.Install(t, route)
+			w.app.Tools.Slicer = fake.Bin("slicer")
+			code, out, errs := run(t, w.app, "projects", "add", dir, "--name", "demo", "--json")
+			var got struct {
+				Project registry.Project
+				Setup   []string
+			}
+			mustJSON(t, out, &got)
+			p := registry.Project{Name: "demo", Path: dir}
+			if code != 0 || !reflect.DeepEqual(got.Project, p) {
+				t.Errorf("add: exit %d, project %+v, stderr %q", code, got.Project, errs)
+			}
+			p.CheckCommand = strings.TrimSpace(tc.check)
+			want := engine.SetupWarnings(p, func(name string) bool { return name == tc.marker })
+			if want == nil {
+				want = []string{}
+			}
+			if !reflect.DeepEqual(got.Setup, want) {
+				t.Errorf("setup = %#v; want %#v; output %s", got.Setup, want, out)
+			}
+		})
+	}
+}
+
 func TestProjectsAddListRemove(t *testing.T) {
 	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep"})
 	withAdj := filepath.Join(w.dir, "with-adj")
@@ -332,7 +689,7 @@ func TestProjectsAddListRemove(t *testing.T) {
 	os.WriteFile(filepath.Join(withAdj, ".adjudicate.json"), []byte("{}"), 0o644)
 
 	code, stdout, stderr := run(t, w.app, "projects", "add", withAdj)
-	if code != 0 || stdout != fmt.Sprintf("added with-adj %s (adj)\n", withAdj) {
+	if code != 0 || stdout != fmt.Sprintf("added with-adj %s (adj)\nsetup: %s\nsetup: the implementer has the built-in Go allowlist, but with-adj has no go.mod (fix: ork projects set with-adj --preset go|python, or --allow implementer=PATTERN)\n", withAdj, engine.NoCheckMessage("with-adj")) {
 		t.Fatalf("add: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
 	}
 	// --name may follow the path.
@@ -344,14 +701,13 @@ func TestProjectsAddListRemove(t *testing.T) {
 	}
 
 	saved, err := registry.Load(w.regPath)
-	if err != nil || saved.Version != 2 || len(saved.Projects) != 3 || saved.Projects[1].Name != "with-adj" || !saved.Projects[1].Adj || saved.Projects[2].Name != "other" {
+	if err != nil || saved.Version != 3 || len(saved.Projects) != 3 || saved.Projects[1].Name != "with-adj" || !saved.Projects[1].Adj || saved.Projects[2].Name != "other" {
 		t.Fatalf("saved registry: %+v, %v", saved, err)
 	}
 
 	code, stdout, _ = run(t, w.app, "projects", "list")
-	want := "keep      /p/keep\n" +
-		fmt.Sprintf("with-adj  %s  adj\n", withAdj) +
-		fmt.Sprintf("other     %s\n", plain)
+	width := len(withAdj) + 2 // withAdj is the longest path; the third column follows it
+	want := fmt.Sprintf("keep      %-*s-\nwith-adj  %s  adj\nother     %-*s-\n", width, "/p/keep", withAdj, width, plain)
 	if code != 0 || stdout != want {
 		t.Fatalf("list text, exit %d:\n%q\nwant:\n%q", code, stdout, want)
 	}
@@ -492,7 +848,7 @@ func TestRolesPrintOne(t *testing.T) {
 	}
 	_, stdout, _ = run(t, noDaemon(t), "roles", "print", "--json")
 	mustJSON(t, stdout, &out)
-	if len(out.Roles) != 6 || out.Roles[0].Name != "implementer" || out.Roles[5].Name != "spec-check" {
+	if len(out.Roles) != 9 || out.Roles[0].Name != "implementer" || out.Roles[5].Name != "spec-check" || out.Roles[6].Name != "lead" || out.Roles[7].Name != "part" || out.Roles[8].Name != "spec-draft" {
 		t.Fatalf("--json for all: %s", stdout)
 	}
 }
@@ -548,14 +904,152 @@ func TestHelp(t *testing.T) {
 
 // ---- doctor ----
 
-// fakeVendor writes an executable that logs its arguments and answers
-// --version, and returns its path and the log.
+func TestDoctorMergeDriver(t *testing.T) {
+	for _, tc := range []struct {
+		name, input     string
+		fix, configured bool
+		json            bool
+		fault           string
+		otherWarning    bool
+	}{
+		{name: "report"},
+		{name: "enter declines", input: "\n", fix: true},
+		{name: "no declines", input: "n\n", fix: true},
+		{name: "yes configures", input: "y\n", fix: true, configured: true},
+		{name: "json yes", input: "y\n", fix: true, configured: true, json: true},
+		{name: "setup fails", fault: "setup failed"},
+		{name: "fix setup fails", fix: true, fault: "setup failed"},
+		{name: "execution fails", input: "y\n", fix: true, fault: "execution failed"},
+		{name: "yes keeps other warning", input: "y\n", fix: true, configured: true, otherWarning: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := t.TempDir()
+			t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(dir, "global"))
+			t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+			cmd := exec.Command("git", "-C", dir, "init", "-q")
+			if out, err := cmd.CombinedOutput(); err != nil {
+				t.Fatalf("init: %s %v", out, err)
+			}
+			if err := os.MkdirAll(filepath.Join(dir, ".slicer"), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(dir, ".slicer", ".gitattributes"), []byte("index.json merge=slicer-index\nlog.jsonl merge=union\n"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+			path, err := registry.DefaultPath()
+			if err != nil {
+				t.Fatal(err)
+			}
+			project := setUpProject(t, registry.Project{Name: "demo", Path: dir})
+			if tc.otherWarning {
+				project.BranchPattern = "fixed"
+			}
+			if err := registry.Save(path, &registry.File{Version: registry.Version, Projects: []registry.Project{project}}); err != nil {
+				t.Fatal(err)
+			}
+			contract, err := os.ReadFile(filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			setup := clitest.Route{Tool: "slicer", Args: []string{"setup-git", "--root", dir}, Stdout: "git config merge.slicer-index.driver 'slicer merge-index %O %A %B'\n"}
+			if tc.fault == "setup failed" {
+				setup.Stdout = ""
+				setup.Stderr = tc.fault
+				setup.Exit = 1
+			}
+			if tc.fault == "execution failed" {
+				setup.Stdout = "echo 'execution failed' >&2\nexit 1\n"
+			}
+			fake := clitest.Install(t,
+				setup,
+				clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json"}, Prefix: true, Stdout: string(contract)},
+				clitest.Route{Tool: "slicer", Args: []string{"--version"}, Stdout: "slicer test\n"},
+				clitest.Route{Tool: "adj", Args: []string{"--version"}, Stdout: "adj test\n"},
+			)
+			app := &App{Tools: Tools{Slicer: fake.Bin("slicer"), Adj: fake.Bin("adj"), Git: "git"}, Call: func(context.Context, string, any, any) error { return fmt.Errorf("offline") }}
+			app.Input = strings.NewReader(tc.input)
+			args := []string{"doctor"}
+			if tc.fix {
+				args = append(args, "--fix")
+			}
+			if tc.json {
+				args = append(args, "--json")
+			}
+			code, out, errs := run(t, app, args...)
+			if tc.fault != "" {
+				if !strings.Contains(out+errs, ": exit 1: "+tc.fault) || (tc.fix && code != 1) {
+					t.Errorf("failure not reported: exit %d: %s %s", code, out, errs)
+				}
+				return
+			}
+			if code != 0 || !strings.Contains(out, "git config merge.slicer-index.driver") {
+				t.Fatalf("missing finding or setup commands: exit %d: %s %s", code, out, errs)
+			}
+			if tc.fix && !strings.Contains(out+errs, "project demo ("+dir+"): merge drivers missing: slicer-index\n") {
+				t.Errorf("prompt header lacks missing names: %s %s", out, errs)
+			}
+			final := out
+			if !tc.json {
+				if i := strings.LastIndex(out, "project demo  "); i >= 0 {
+					final = out[i:]
+				}
+			}
+			if tc.configured {
+				if strings.Contains(final, "merge drivers missing") || !strings.Contains(final, "merge drivers configured: slicer-index") {
+					t.Errorf("stale or missing success finding: %s", final)
+				}
+				if !tc.json {
+					status := "[ok]"
+					if tc.otherWarning {
+						status = "[WARN]"
+					}
+					if !strings.Contains(out, status+" project demo  ") {
+						t.Errorf("wrong project status: %s", out)
+					}
+				}
+			} else if !strings.Contains(final, "merge drivers missing: slicer-index (fix: run the lines slicer setup-git prints)") {
+				t.Errorf("wrong missing drivers: %s", final)
+			}
+			if tc.otherWarning && !strings.Contains(final, "branch_pattern") {
+				t.Errorf("lost unrelated warning: %s", final)
+			}
+			if tc.json && !json.Valid([]byte(out)) {
+				t.Errorf("invalid JSON: %s", out)
+			}
+			if tc.fix && !strings.Contains(out+errs, "[y/N]") {
+				t.Error("missing default-No prompt")
+			}
+			if !tc.fix && strings.Contains(out+errs, "[y/N]") {
+				t.Error("prompted without --fix")
+			}
+			got, err := exec.Command("git", "-C", dir, "config", "--get", "merge.slicer-index.driver").Output()
+			if tc.configured {
+				if err != nil || strings.TrimSpace(string(got)) != "slicer merge-index %O %A %B" {
+					t.Errorf("driver not configured: %q %v", got, err)
+				}
+				_, out, _ = run(t, app, "doctor")
+				if strings.Contains(out, "merge drivers missing") {
+					t.Errorf("configured driver finding: %s", out)
+				}
+			} else if err == nil {
+				t.Errorf("driver configured without consent: %s", got)
+			}
+		})
+	}
+}
+
+// fakeVendor links the shared fake vendor script as DIR/NAME and writes
+// DIR/NAME.version, so the executable logs its arguments to DIR/NAME.log and
+// answers --version. It returns its path and the log.
 func fakeVendor(t *testing.T, dir, name, version string) (bin, log string) {
 	t.Helper()
 	bin = filepath.Join(dir, name)
 	log = filepath.Join(dir, name+".log")
-	script := fmt.Sprintf("#!/bin/sh\necho \"$@\" >> %q\nif [ \"$1\" = \"--version\" ]; then echo %q; exit 0; fi\necho \"unexpected call\" >&2\nexit 97\n", log, version)
-	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
+	if err := os.Symlink(fakeVendorShared, bin); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, name+".version"), []byte(version+"\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	return bin, log
@@ -568,6 +1062,36 @@ func readLog(t *testing.T, path string) []string {
 		t.Fatalf("the fake was never called: %v", err)
 	}
 	return strings.Split(strings.TrimSpace(string(b)), "\n")
+}
+
+// Two fakeVendor calls share one script file but keep their own version and
+// log, so no test depends on another test's files.
+func TestFakeVendorLinksKeepTheirOwnLogs(t *testing.T) {
+	dirA, dirB := t.TempDir(), t.TempDir()
+	binA, logA := fakeVendor(t, dirA, "claude", "1.1.1 (A)")
+	binB, logB := fakeVendor(t, dirB, "claude", "2.2.2 (B)")
+	for _, c := range []struct{ bin, version string }{{binA, "1.1.1 (A)"}, {binB, "2.2.2 (B)"}} {
+		out, err := exec.Command(c.bin, "--version").Output()
+		if err != nil || strings.TrimSpace(string(out)) != c.version {
+			t.Errorf("%s --version = %q, %v; want %q", c.bin, out, err, c.version)
+		}
+	}
+	if err := exec.Command(binA, "other", "call").Run(); err == nil {
+		t.Error("an unexpected call must exit non-zero")
+	} else if ee, ok := err.(*exec.ExitError); !ok || ee.ExitCode() != 97 {
+		t.Errorf("unexpected call: %v; want exit 97", err)
+	}
+	if got := readLog(t, logA); !reflect.DeepEqual(got, []string{"--version", "other call"}) {
+		t.Errorf("log A = %q", got)
+	}
+	if got := readLog(t, logB); !reflect.DeepEqual(got, []string{"--version"}) {
+		t.Errorf("log B = %q", got)
+	}
+	a, errA := filepath.EvalSymlinks(binA)
+	b, errB := filepath.EvalSymlinks(binB)
+	if errA != nil || errB != nil || a != b {
+		t.Errorf("the two fakes are not one shared script: %q (%v) and %q (%v)", a, errA, b, errB)
+	}
 }
 
 type doctorOut struct {
@@ -595,6 +1119,35 @@ type doctorOut struct {
 	Binary string `json:"binary"`
 }
 
+func TestLocalDoctorListsOptionalLaunchers(t *testing.T) {
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	fake := clitest.Install(t, clitest.Route{Tool: "slicer", Args: []string{"ai", "relay", "--json"}, Prefix: true, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")})
+	app := &App{Call: func(context.Context, string, any, any) error { return fmt.Errorf("no daemon") }, Tools: Tools{Slicer: fake.Bin("slicer"), Adj: fake.Bin("adj"), Git: fake.Bin("git")}}
+	dir := t.TempDir()
+	for _, vendor := range []string{"claude-local", "codex-local", "grok-local"} {
+		if err := os.WriteFile(filepath.Join(dir, vendor), []byte("#!/bin/sh\nprintf 'local-launcher-test\\n'\n"), 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("PATH", dir)
+	_, out, _ := run(t, app, "doctor", "--json")
+	var rep struct{ Tools []toolCheck }
+	if err := json.Unmarshal([]byte(out), &rep); err != nil {
+		t.Fatal(err)
+	}
+	for _, vendor := range []string{"claude-local", "codex-local", "grok-local"} {
+		found := false
+		for _, tool := range rep.Tools {
+			if tool.Name == vendor && tool.Present && tool.OK && !tool.Required && tool.Version == "local-launcher-test" {
+				found = true
+			}
+		}
+		if !found {
+			t.Errorf("doctor missing optional launcher %s: %+v", vendor, rep.Tools)
+		}
+	}
+}
+
 func doctorApp(t *testing.T, relayFirstLine string) (app *App, fake *clitest.Fake, logs map[string]string) {
 	t.Helper()
 	return doctorAppWith(t, relayFirstLine)
@@ -612,14 +1165,8 @@ func doctorAppWith(t *testing.T, relayFirstLine string, extra ...clitest.Route) 
 func doctorAppLead(t *testing.T, lead []clitest.Route, relayFirstLine string, extra ...clitest.Route) (app *App, fake *clitest.Fake, logs map[string]string) {
 	t.Helper()
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
-	// The recorded contract of the version in the line: v11 and newer lines use
-	// the v11 file, every other line the v10 file.
-	file, recordedAs := "relay-v10.json", `"contract": "relay v10"`
-	if m := regexp.MustCompile(`relay v(\d+)$`).FindStringSubmatch(relayFirstLine); m != nil {
-		if n, _ := strconv.Atoi(m[1]); n >= 11 {
-			file, recordedAs = "relay-v11.json", `"contract": "relay v11"`
-		}
-	}
+	// The recorded v13 contract, with the contract string of the line given.
+	file, recordedAs := "relay-v13.json", `"contract": "relay v13"`
 	raw, err := os.ReadFile(filepath.Join("..", "..", "testdata", "cli", "slicer", file))
 	if err != nil {
 		t.Fatal(err)
@@ -645,7 +1192,7 @@ func doctorAppLead(t *testing.T, lead []clitest.Route, relayFirstLine string, ex
 // doctorProjects writes only a temporary registry and uses fake tool binaries.
 func doctorProjects(t *testing.T, projects ...registry.Project) (*App, string) {
 	t.Helper()
-	app, _, _ := doctorApp(t, "Contract: relay v10")
+	app, _, _ := doctorApp(t, "Contract: relay v12")
 	path, err := registry.DefaultPath()
 	if err != nil {
 		t.Fatal(err)
@@ -656,6 +1203,21 @@ func doctorProjects(t *testing.T, projects ...registry.Project) (*App, string) {
 		}
 	}
 	return app, path
+}
+
+// setUpProject gives a doctor fixture what ork wants of a project, a go.mod and
+// a check command, so doctor reports no setup finding (S265).
+func setUpProject(t *testing.T, p registry.Project) registry.Project {
+	t.Helper()
+	if p.CheckCommand == "" {
+		p.CheckCommand = "go version"
+	}
+	if info, err := os.Stat(p.Path); err == nil && info.IsDir() {
+		if err := os.WriteFile(filepath.Join(p.Path, "go.mod"), nil, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return p
 }
 
 func projectReport(t *testing.T, app *App) doctorOut {
@@ -682,7 +1244,8 @@ func TestDoctorChecksEachProjectCheckCommand(t *testing.T) {
 		{"quoted", "'./check tool'", ""},
 		{"double-quoted", `"./check tool"`, ""},
 		{"escaped", `./check\ tool`, ""},
-		{"operator", "check-tool&& missing-second-command", ""},
+		{"operator", "check-tool&& missing-second-command", `check_command: "missing-second-command" not found on PATH`},
+		{"named-file", "check-tool App.slnx", `check_command: "App.slnx" does not exist in project directory`},
 		{"absolute", "ABSOLUTE", ""},
 		{"missing-relative", "./missing-check-tool", `check_command: "./missing-check-tool" not found in project directory`},
 		{"not-executable", "./plain-file", `check_command: "./plain-file" not executable`},
@@ -714,7 +1277,7 @@ func TestDoctorChecksEachProjectCheckCommand(t *testing.T) {
 			if command == "ABSOLUTE" {
 				command = filepath.Join(dir, "local-check-tool")
 			}
-			app, _ := doctorProjects(t, registry.Project{Name: "demo", Path: dir, CheckCommand: command})
+			app, _ := doctorProjects(t, setUpProject(t, registry.Project{Name: "demo", Path: dir, CheckCommand: command}))
 			t.Setenv("PATH", pathDir+string(os.PathListSeparator)+os.Getenv("PATH"))
 			d := projectReport(t, app)
 			findings := strings.Join(d.Projects[0].Findings, "\n")
@@ -728,10 +1291,61 @@ func TestDoctorChecksEachProjectCheckCommand(t *testing.T) {
 	}
 }
 
+// S246: doctor checks the command a run would use, slicer's check_command when
+// it is set, and names its source. The tools below exist nowhere on PATH, so the
+// finding says which command doctor looked at.
+func TestDoctorChecksTheEffectiveCheckCommand(t *testing.T) {
+	for _, tc := range []struct {
+		name, slicer, finding string
+	}{
+		{"slicer", "zz-slicer-tool test", `check_command (slicer): "zz-slicer-tool" not found on PATH`},
+		{"registry", "", `check_command: "zz-registry-tool" not found on PATH`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			P := t.TempDir()
+			p := setUpProject(t, registry.Project{Name: "p", Path: P, CheckCommand: "zz-registry-tool test"})
+			app, fake, _ := pinWorld(t, []clitest.Route{
+				{Tool: "slicer", Args: []string{"config", "check_command", "--json", "--root", P}, Stdout: fmt.Sprintf(`{"key":"check_command","value":%q}`, tc.slicer)},
+			}, p)
+			d := projectReport(t, app)
+			if got := strings.Join(d.Projects[0].Findings, "\n"); got != tc.finding {
+				t.Fatalf("findings %q, want %q", got, tc.finding)
+			}
+			asked := 0
+			for _, args := range slicerArgs(fake) {
+				if len(args) == 5 && args[0] == "config" && args[1] == "check_command" && args[4] == P {
+					asked++
+				}
+			}
+			if asked != 1 {
+				t.Fatalf("slicer asked for check_command %d times with --root %s: %v", asked, P, slicerArgs(fake))
+			}
+		})
+	}
+}
+
+// The findings of the shared static check (S295, *proposed*), read from
+// checkProject without a daemon: a later command's first word, and a named file
+// in the project directory.
+func TestDoctorFindsWhatTheStaticCheckFinds(t *testing.T) {
+	for _, tc := range []struct{ command, finding string }{
+		{"go vet ./... && missing-second-command", `check_command: "missing-second-command" not found on PATH`},
+		{"go build App.slnx", `check_command: "App.slnx" does not exist in project directory`},
+		{"./missing-check-tool", `check_command: "./missing-check-tool" not found in project directory`},
+		{"go build ./...", ""},
+	} {
+		t.Run(tc.command, func(t *testing.T) {
+			d := checkProject(context.Background(), setUpProject(t, registry.Project{Name: "demo", Path: t.TempDir(), CheckCommand: tc.command}), "registry")
+			if got := strings.Join(d.Findings, "\n"); !strings.Contains(got, tc.finding) || tc.finding == "" && got != "" {
+				t.Fatalf("findings %q, want %q", got, tc.finding)
+			}
+		})
+	}
+}
+
 func TestDoctorCheckCommandSyntaxError(t *testing.T) {
-	app, _ := doctorProjects(t, registry.Project{Name: "demo", Path: t.TempDir(), CheckCommand: "go test ("})
-	d := projectReport(t, app)
-	if got := strings.Join(d.Projects[0].Findings, " "); !strings.Contains(got, "syntax") {
+	d := checkProject(context.Background(), registry.Project{Name: "demo", Path: t.TempDir(), CheckCommand: "go test ("}, "registry")
+	if got := strings.Join(d.Findings, " "); !strings.Contains(strings.ToLower(got), "syntax") {
 		t.Fatalf("want syntax finding: %q", got)
 	}
 }
@@ -766,13 +1380,13 @@ func TestDoctorPatternWithoutIdIsReported(t *testing.T) {
 		{"Fixed/{id}/{id_lower}", "feat/{id_lower}/{id}", ""},
 	} {
 		t.Run(tc.worktree+"/"+tc.branch, func(t *testing.T) {
-			app, _ := doctorProjects(t, registry.Project{Name: "demo", Path: t.TempDir(), WorktreePattern: tc.worktree, BranchPattern: tc.branch})
+			app, _ := doctorProjects(t, setUpProject(t, registry.Project{Name: "demo", Path: t.TempDir(), WorktreePattern: tc.worktree, BranchPattern: tc.branch}))
 			d := projectReport(t, app)
 			got := strings.Join(d.Projects[0].Findings, " ")
 			if tc.finding == "" && got != "" || tc.finding != "" && (!strings.Contains(got, tc.finding) || !strings.Contains(got, "has no {id} or {id_lower}") || !strings.Contains(got, fmt.Sprintf("%q", tc.worktree+tc.branch))) {
 				t.Fatalf("findings %q, want %q", got, tc.finding)
 			}
-			if hint := "(fix: ork projects set demo --" + strings.ReplaceAll(tc.finding, "_", "-") + " PATTERN)"; tc.finding != "" && !strings.Contains(got, hint) {
+			if hint := "(fix: `ork projects set demo --" + strings.ReplaceAll(tc.finding, "_", "-") + " PATTERN`)"; tc.finding != "" && !strings.Contains(got, hint) {
 				t.Fatalf("findings %q lack the hint %q", got, hint)
 			}
 		})
@@ -783,16 +1397,44 @@ func TestDoctorPatternHintQuotesAnAwkwardName(t *testing.T) {
 	app, _ := doctorProjects(t, registry.Project{Name: "my proj", Path: t.TempDir(), BranchPattern: "fixed"})
 	d := projectReport(t, app)
 	got := strings.Join(d.Projects[0].Findings, " ")
-	if !strings.Contains(got, "(fix: ork projects set 'my proj' --branch-pattern PATTERN)") {
+	if !strings.Contains(got, "(fix: `ork projects set 'my proj' --branch-pattern PATTERN`)") {
 		t.Fatalf("findings %q", got)
 	}
 }
 
-func TestDoctorProjectWithoutCheckCommandIsNotAnError(t *testing.T) {
-	app, _ := doctorProjects(t, registry.Project{Name: "demo", Path: t.TempDir()})
+func TestDoctorProjectWithoutCheckCommandHasAFinding(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "go.mod"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	app, _ := doctorProjects(t, registry.Project{Name: "demo", Path: dir})
 	d := projectReport(t, app)
-	if d.Projects[0].Findings == nil || len(d.Projects[0].Findings) != 0 {
-		t.Fatalf("findings: %+v", d.Projects[0])
+	want := []string{"no check command: ork refuses to start a run (fix: slicer config check_command CMD, ork projects set demo --check CMD, or start with --allow-no-check)"}
+	if !reflect.DeepEqual(d.Projects[0].Findings, want) {
+		t.Fatalf("findings: %q, want %q", d.Projects[0].Findings, want)
+	}
+	// The finding keeps the exit code at zero.
+	code, out, _ := run(t, app, "doctor")
+	if code != 0 || !strings.Contains(out, "[WARN] project demo  "+dir+"\n  "+want[0]+"\n") {
+		t.Fatalf("text: exit %d: %s", code, out)
+	}
+}
+
+func TestDoctorWarnsOfAnAllowlistWithoutEdit(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "pyproject.toml"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	app, _ := doctorProjects(t, registry.Project{Name: "demo", Path: dir, CheckCommand: "true",
+		Permissions: map[string]registry.Permission{"implementer": {Allow: []string{"Bash(true*)"}}}})
+	d := projectReport(t, app)
+	want := []string{"the implementer allowlist has no Read, Edit or Write; it replaces the built-in list as a whole (fix: ork projects set demo --preset python)"}
+	if !reflect.DeepEqual(d.Projects[0].Findings, want) {
+		t.Fatalf("findings: %q, want %q", d.Projects[0].Findings, want)
+	}
+	code, out, _ := run(t, app, "doctor")
+	if code != 0 || !strings.Contains(out, "[WARN] project demo  "+dir+"\n  "+want[0]+"\n") {
+		t.Fatalf("text: exit %d: %s", code, out)
 	}
 }
 
@@ -810,10 +1452,10 @@ func TestDoctorProjectFindingsKeepExitZero(t *testing.T) {
 }
 
 func TestDoctorJSONListsEachProject(t *testing.T) {
-	projects := []registry.Project{{Name: "one", Path: t.TempDir()}, {Name: "two", Path: t.TempDir(), BranchPattern: "fixed"}}
+	projects := []registry.Project{setUpProject(t, registry.Project{Name: "one", Path: t.TempDir()}), setUpProject(t, registry.Project{Name: "two", Path: t.TempDir(), BranchPattern: "fixed"})}
 	app, path := doctorProjects(t, projects...)
 	// Compact, deliberately reordered JSON detects a doctor-side Save.
-	before := []byte(fmt.Sprintf(`{"projects":[{"path":%q,"name":"one","adj":false},{"path":%q,"name":"two","adj":false,"branch_pattern":"fixed"}],"version":2}`, projects[0].Path, projects[1].Path))
+	before := []byte(fmt.Sprintf(`{"projects":[{"path":%q,"name":"one","adj":false,"check_command":"go version"},{"path":%q,"name":"two","adj":false,"branch_pattern":"fixed","check_command":"go version"}],"version":2}`, projects[0].Path, projects[1].Path))
 	if err := os.WriteFile(path, before, 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -871,10 +1513,15 @@ func TestDoctorRegistryReadFailureIsAdvisory(t *testing.T) {
 		OK            bool   `json:"ok"`
 		Warning       string `json:"warning"`
 		RegistryError string `json:"registry_error"`
+		FileAnswers   bool   `json:"file_answers"`
 	}
 	mustJSON(t, out, &d)
 	if code != 0 || !d.OK || d.Warning != "" || !strings.Contains(d.RegistryError, "unexpected end of JSON input") {
 		t.Fatalf("exit %d: %s", code, out)
+	}
+	// An unreadable registry says nothing about filing: it is not reported as on.
+	if d.FileAnswers {
+		t.Fatalf("file_answers is true with a registry error: %s", out)
 	}
 }
 
@@ -889,7 +1536,7 @@ func TestDoctorFindingsAreSingleLine(t *testing.T) {
 				}
 				path = filepath.Join(file, "child")
 			}
-			app, _ := doctorProjects(t, registry.Project{Name: "demo", Path: path, CheckCommand: command})
+			app, _ := doctorProjects(t, setUpProject(t, registry.Project{Name: "demo", Path: path, CheckCommand: command}))
 			d := projectReport(t, app)
 			if len(d.Projects[0].Findings) != 1 {
 				t.Fatalf("findings: %+v", d.Projects[0].Findings)
@@ -914,7 +1561,7 @@ func TestDoctorFindingsAreSingleLine(t *testing.T) {
 }
 
 func TestDoctorSyntaxFindingOmitsShellCall(t *testing.T) {
-	app, _ := doctorProjects(t, registry.Project{Name: "demo", Path: t.TempDir(), CheckCommand: "go test ("})
+	app, _ := doctorProjects(t, setUpProject(t, registry.Project{Name: "demo", Path: t.TempDir(), CheckCommand: "go test ("}))
 	dir := t.TempDir()
 	script := `#!/bin/sh
 printf '%s\n' "sh: -c: line 1: syntax error near unexpected token '('" "sh: -c: line 1: go test (" >&2
@@ -931,22 +1578,13 @@ exit 2
 	}
 }
 
-func TestDoctorSkipsShellWords(t *testing.T) {
-	words := strings.Fields("! { } case do done elif else esac fi for if in then until while . : break continue eval exec exit export readonly return set shift times trap unset cd command time")
-	words = append(words, "$TOOL", "${TOOL}", "$(printf tool)", "`printf tool`", "~/bin/check", "~someone/bin/check")
-	for _, word := range words {
-		t.Run(word, func(t *testing.T) {
-			if got := checkCommandWord("MODE=test " + word); got != "" {
-				t.Fatalf("shell word %q must skip lookup, got %q", word, got)
-			}
-		})
-	}
-}
+// The parser's own test of shell words moved to the engine with the parser
+// (TestVerifyCheckSkipsShellWords, S295).
 
 func TestDoctorShellCommandsHaveNoLookupFinding(t *testing.T) {
 	for _, command := range []string{"if :; then :; fi", "{ :; }", ". ./missing-script", "cd /missing-dir", "command missing-check-tool", `"$TOOL"`, "`printf tool`", "~/bin/check"} {
 		t.Run(command, func(t *testing.T) {
-			app, _ := doctorProjects(t, registry.Project{Name: "demo", Path: t.TempDir(), CheckCommand: command})
+			app, _ := doctorProjects(t, setUpProject(t, registry.Project{Name: "demo", Path: t.TempDir(), CheckCommand: command}))
 			d := projectReport(t, app)
 			if len(d.Projects[0].Findings) != 0 {
 				t.Fatalf("findings: %+v", d.Projects[0].Findings)
@@ -963,7 +1601,7 @@ func TestDoctorReportsEachToolAndTheAcceptedContracts(t *testing.T) {
 	}
 	var d doctorOut
 	mustJSON(t, stdout, &d)
-	if !d.OK || len(d.Tools) != 5 {
+	if !d.OK || len(d.Tools) != 8 {
 		t.Fatalf("report: %s", stdout)
 	}
 	versions := map[string]string{"slicer": "slicer 1.15.0", "adj": "v0.1.0", "claude": "2.1.303 (Claude Code)", "codex": "codex-cli 0.163.0", "grok": "grok 1.0.62 (fake)"}
@@ -1000,7 +1638,7 @@ func TestDoctorReportsEachToolAndTheAcceptedContracts(t *testing.T) {
 }
 
 func TestDoctorTextOutput(t *testing.T) {
-	app, _, _ := doctorApp(t, "Contract: relay v11")
+	app, _, _ := doctorApp(t, "Contract: relay v12")
 	app.Tools.Grok = filepath.Join(t.TempDir(), "no-such-grok")
 	code, stdout, _ := run(t, app, "doctor")
 	if code != 0 {
@@ -1012,7 +1650,7 @@ func TestDoctorTextOutput(t *testing.T) {
 		"[ok] claude  2.1.303 (Claude Code)\n",
 		"[ok] codex  codex-cli 0.163.0\n",
 		"[--] grok  not found (optional)\n",
-		"[ok] contract  accepts v10 or v11, slicer prints \"Contract: relay v11\"\n",
+		"[ok] contract  accepts v12 or v13, slicer prints \"Contract: relay v12\"\n",
 	} {
 		if !strings.Contains(stdout, want) {
 			t.Errorf("output lacks %q:\n%s", want, stdout)
@@ -1031,7 +1669,7 @@ func TestDoctorReportsWhereTheBinaryIs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	app, _, _ := doctorApp(t, "Contract: relay v10")
+	app, _, _ := doctorApp(t, "Contract: relay v12")
 	code, stdout, stderr := run(t, app, "doctor", "--json")
 	var d doctorOut
 	mustJSON(t, stdout, &d)
@@ -1044,12 +1682,12 @@ func TestDoctorReportsWhereTheBinaryIs(t *testing.T) {
 	}
 }
 
-func TestDoctorAcceptsAV10Slicer(t *testing.T) {
-	app, _, _ := doctorApp(t, "Contract: relay v10")
+func TestDoctorAcceptsAV12Slicer(t *testing.T) {
+	app, _, _ := doctorApp(t, "Contract: relay v12")
 	code, stdout, _ := run(t, app, "doctor", "--json")
 	var d doctorOut
 	mustJSON(t, stdout, &d)
-	if code != 0 || !d.OK || !d.Contract.OK || d.Contract.Found != "Contract: relay v10" || !reflect.DeepEqual(d.Contract.Accepted, []int{10, 11}) || d.Contract.Error != "" {
+	if code != 0 || !d.OK || !d.Contract.OK || d.Contract.Found != "Contract: relay v12" || !reflect.DeepEqual(d.Contract.Accepted, []int{12, 13}) || d.Contract.Error != "" {
 		t.Fatalf("exit %d\n%s", code, stdout)
 	}
 }
@@ -1062,8 +1700,10 @@ func TestDoctorContractMismatchFails(t *testing.T) {
 	if code != 1 || d.OK || d.Contract.OK || d.Contract.Found != "Contract: relay v8" || d.Contract.Error == "" {
 		t.Fatalf("exit %d\n%s", code, stdout)
 	}
+	// A contract mismatch must not mark a present tool as failing. The
+	// optional local launchers are looked up on PATH and are absent on CI.
 	for _, tool := range d.Tools {
-		if !tool.OK {
+		if tool.Present && !tool.OK {
 			t.Errorf("%s should still be ok: %+v", tool.Name, tool)
 		}
 	}
@@ -1076,12 +1716,12 @@ func TestDoctorContractMismatchFails(t *testing.T) {
 // The accepted set replaces the exact pin (boundary.contract): an older
 // version is refused as well as a newer one, and the error names both sides.
 func TestDoctorRefusesEveryVersionOutsideTheAcceptedSet(t *testing.T) {
-	for _, v := range []int{6, 7, 8, 9, 12, 70} {
+	for _, v := range []int{6, 7, 8, 9, 10, 11, 14, 70} {
 		app, _, _ := doctorApp(t, fmt.Sprintf("Contract: relay v%d", v))
 		code, stdout, _ := run(t, app, "doctor", "--json")
 		var d doctorOut
 		mustJSON(t, stdout, &d)
-		if code != 1 || d.OK || d.Contract.OK || !strings.Contains(d.Contract.Error, fmt.Sprintf("v%d", v)) || !strings.Contains(d.Contract.Error, "ork accepts relay v10 or v11") {
+		if code != 1 || d.OK || d.Contract.OK || !strings.Contains(d.Contract.Error, fmt.Sprintf("v%d", v)) || !strings.Contains(d.Contract.Error, "ork accepts relay v12 or v13") {
 			t.Errorf("v%d: exit %d\n%s", v, code, stdout)
 		}
 	}
@@ -1100,7 +1740,7 @@ func TestDoctorUnrecognizedContractLine(t *testing.T) {
 func TestDoctorMissingRequiredToolFails(t *testing.T) {
 	for _, tool := range []string{"slicer", "adj"} {
 		t.Run(tool, func(t *testing.T) {
-			app, _, _ := doctorApp(t, "Contract: relay v10")
+			app, _, _ := doctorApp(t, "Contract: relay v12")
 			missing := filepath.Join(t.TempDir(), "gone")
 			if tool == "slicer" {
 				app.Tools.Slicer = missing
@@ -1126,7 +1766,7 @@ func TestDoctorMissingRequiredToolFails(t *testing.T) {
 }
 
 func TestDoctorMissingVendorIsNotAFailure(t *testing.T) {
-	app, _, _ := doctorApp(t, "Contract: relay v10")
+	app, _, _ := doctorApp(t, "Contract: relay v12")
 	app.Tools.Codex = filepath.Join(t.TempDir(), "gone")
 	code, stdout, _ := run(t, app, "doctor", "--json")
 	var d doctorOut
@@ -1140,7 +1780,7 @@ func TestDoctorMissingVendorIsNotAFailure(t *testing.T) {
 }
 
 func TestDoctorToolThatFailsItsVersionCall(t *testing.T) {
-	app, _, _ := doctorApp(t, "Contract: relay v10")
+	app, _, _ := doctorApp(t, "Contract: relay v12")
 	bad := filepath.Join(t.TempDir(), "claude")
 	os.WriteFile(bad, []byte("#!/bin/sh\necho 'boom' >&2\nexit 3\n"), 0o755)
 	app.Tools.Claude = bad
@@ -1156,6 +1796,39 @@ func TestDoctorToolThatFailsItsVersionCall(t *testing.T) {
 	}
 }
 
+// statusBoardSource adds the board read used by status to the ordinary stub.
+type statusBoardSource struct{ stubSource }
+
+func (s statusBoardSource) BoardRuns(_ context.Context, p registry.Project) source.Result[[]slicercli.RelayRun] {
+	return s.stubSource[p.Name].BoardRuns
+}
+
+func TestStatusStaleRelays(t *testing.T) {
+	for _, mixed := range []bool{false, true} {
+		name := "stale"
+		if mixed {
+			name = "mixed"
+		}
+		t.Run(name, func(t *testing.T) {
+			snap := source.Snapshot{BoardRuns: source.Result[[]slicercli.RelayRun]{Value: []slicercli.RelayRun{
+				{ID: "stale-ledger", Items: []string{"S308"}, State: "stale", Counts: slicercli.Counts{Steps: 3}},
+				{ID: "ended-ledger", State: "ended"},
+			}}}
+			want := "ork: needs you 0, in progress 0, active relays 1\n"
+			if mixed {
+				snap.Runs.Value = []slicercli.RelayRun{{ID: "active-ledger", Items: []string{"S30"}, State: "active", Counts: slicercli.Counts{Steps: 1, Running: 1}, Steps: []slicercli.Step{{Role: "implementer", Vendor: "codex", Model: "gpt-6.1", Phase: "start", Task: "Implement S30"}}}}
+				want = "ork: needs you 0, in progress 0, active relays 2\n  relay active-ledger S30 active (1 steps, 1 running)\n    running: implementer codex/gpt-6.1: Implement S30\n"
+			}
+			want += "  relay stale-ledger S308 stale (3 steps, 0 running)\n"
+			w := newWorld(t, statusBoardSource{stubSource{"ork": snap}}, registry.Project{Name: "ork", Path: "/projects/ork"})
+			code, stdout, stderr := run(t, w.app, "status")
+			if code != 0 || stdout != want {
+				t.Fatalf("stale status exit %d: %s\ngot:\n%swant:\n%s", code, stderr, stdout, want)
+			}
+		})
+	}
+}
+
 func TestStatusRelaySteps(t *testing.T) {
 	steps := []slicercli.Step{
 		{Role: "orchestrator", Vendor: "claude", Model: "sonnet", Phase: "start", Task: "Run relay"},
@@ -1168,7 +1841,7 @@ func TestStatusRelaySteps(t *testing.T) {
 		{ID: "ledger", Items: []string{"S30"}, State: "active", Counts: slicercli.Counts{Steps: 5, Running: 2}, Steps: steps},
 	}}}}, registry.Project{Name: "ork", Path: "/projects/ork"})
 	code, stdout, stderr := run(t, w.app, "status")
-	want := "ork: needs you 0, active relays 1\n  ledger S30 active (5 steps, 2 running)\n    running: implementer codex/gpt-6.1: Implement S30\n    failed: reviewer: Review S30\n"
+	want := "ork: needs you 0, in progress 0, active relays 1\n  relay ledger S30 active (5 steps, 2 running)\n    running: implementer codex/gpt-6.1: Implement S30\n    failed: reviewer: Review S30\n"
 	if code != 0 || stdout != want {
 		t.Fatalf("step status exit %d: %s\ngot:\n%swant:\n%s", code, stderr, stdout, want)
 	}
@@ -1206,7 +1879,7 @@ func TestStatusRunningTextCutsTheTaskLabel(t *testing.T) {
 				}},
 			}}}}, registry.Project{Name: "ork", Path: "/projects/ork"})
 			code, stdout, stderr := run(t, w.app, "status")
-			want := "ork: needs you 0, active relays 1\n  ledger S30 active (0 steps, 0 running)\n    " + tc.running + "\n    failed: reviewer: s30 reviewer\n"
+			want := "ork: needs you 0, in progress 0, active relays 1\n  relay ledger S30 active (0 steps, 0 running)\n    " + tc.running + "\n    failed: reviewer: s30 reviewer\n"
 			if code != 0 || stdout != want {
 				t.Fatalf("exit %d: %s\ngot %q\nwant %q", code, stderr, stdout, want)
 			}
@@ -1236,7 +1909,7 @@ func TestStatusRelayOptionalFields(t *testing.T) {
 				}},
 			}}}}, registry.Project{Name: "ork", Path: "/projects/ork"})
 			code, stdout, stderr := run(t, w.app, "status")
-			want := "ork: needs you 0, active relays 1\n  ledger S30 active (0 steps, 0 running)\n    " + tc.running + "\n    " + tc.failed + "\n"
+			want := "ork: needs you 0, in progress 0, active relays 1\n  relay ledger S30 active (0 steps, 0 running)\n    " + tc.running + "\n    " + tc.failed + "\n"
 			if code != 0 || stdout != want {
 				t.Fatalf("optional fields exit %d: %s\ngot %q\nwant %q", code, stderr, stdout, want)
 			}
@@ -1249,8 +1922,57 @@ func TestStatusBoundsDenials(t *testing.T) {
 		return json.Unmarshal([]byte(`{"projects":[{"name":"p","engine_runs":[{"id":"r1","item":"S43","state":"implement","denials":["A","B","C","D","E"]}]}]}`), result)
 	}}
 	code, stdout, stderr := run(t, app, "status")
-	if code != 0 || !strings.Contains(stdout, "(denied: A, B, C and 2 more)\n") {
+	if code != 0 || !strings.Contains(stdout, "(denied: 5 commands, first: A)\n") {
 		t.Fatalf("bounded denials missing: code %d stdout=%s stderr=%s", code, stdout, stderr)
+	}
+}
+
+func statusDenialsApp(t *testing.T, denials []string) *App {
+	t.Helper()
+	raw, err := json.Marshal(denials)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reply := `{"projects":[{"name":"p","engine_runs":[{"id":"r1","item":"S243","state":"implement","denials":` + string(raw) + `}]}]}`
+	return &App{Call: func(_ context.Context, _ string, _, result any) error { return json.Unmarshal([]byte(reply), result) }}
+}
+
+func TestStatusCountsDeniedCommands(t *testing.T) {
+	denials := []string{"Bash: " + strings.Repeat("x", 114), "second", "third", "fourth", "fifth"}
+	code, out, errout := run(t, statusDenialsApp(t, denials), "status")
+	want := "p: needs you 0, in progress 1, active relays 0\n  r1 S243 implement (denied: 5 commands, first: Bash: " + strings.Repeat("x", 31) + "...)\n"
+	if code != 0 || out != want {
+		t.Fatalf("status %d: got %q, want %q; %s", code, out, want, errout)
+	}
+}
+
+func TestStatusDeniedOneCommandIsSingular(t *testing.T) {
+	code, out, errout := run(t, statusDenialsApp(t, []string{"Write: /x.txt"}), "status")
+	want := "p: needs you 0, in progress 1, active relays 0\n  r1 S243 implement (denied: 1 command, first: Write: /x.txt)\n"
+	if code != 0 || out != want {
+		t.Fatalf("status %d: got %q, want %q; %s", code, out, want, errout)
+	}
+}
+
+func TestStatusDeniedCutsOnRunesNotBytes(t *testing.T) {
+	code, out, errout := run(t, statusDenialsApp(t, []string{"Bash: " + strings.Repeat("界", 50)}), "status")
+	want := "p: needs you 0, in progress 1, active relays 0\n  r1 S243 implement (denied: 1 command, first: Bash:" + " " + strings.Repeat("界", 31) + "...)\n"
+	if code != 0 || out != want || !utf8.ValidString(out) {
+		t.Fatalf("status %d: got %q, want %q; %s", code, out, want, errout)
+	}
+}
+
+func TestStatusJSONKeepsEveryDenial(t *testing.T) {
+	denials := []string{strings.Repeat("first", 30), strings.Repeat("second", 30), strings.Repeat("third", 30), strings.Repeat("fourth", 30), strings.Repeat("fifth", 30)}
+	code, out, errout := run(t, statusDenialsApp(t, denials), "status", "--json")
+	var got struct {
+		Projects []struct {
+			EngineRuns []source.EngineRun `json:"engine_runs"`
+		}
+	}
+	mustJSON(t, out, &got)
+	if code != 0 || len(got.Projects) != 1 || len(got.Projects[0].EngineRuns) != 1 || !reflect.DeepEqual(got.Projects[0].EngineRuns[0].Denials, denials) {
+		t.Fatalf("JSON changed denials: %d %s %s", code, out, errout)
 	}
 }
 
@@ -1297,6 +2019,81 @@ func TestProjectsSetUpdatesOneField(t *testing.T) {
 	}
 }
 
+// --contract-probe sets or clears the landing probe and names it in the summary.
+func TestProjectsSetContractProbe(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "demo", Path: "/p/demo"})
+	for _, value := range []string{"probe relay", ""} {
+		code, stdout, stderr := run(t, w.app, "projects", "set", "demo", "--contract-probe", value)
+		want := "updated demo: contract_probe=\"probe relay\"\n"
+		if value == "" {
+			want = "updated demo: contract_probe=unset\n"
+		}
+		if code != 0 || stdout != want {
+			t.Fatalf("set %q: exit %d stdout %q stderr %q", value, code, stdout, stderr)
+		}
+		saved, err := registry.Load(w.regPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, _ := json.Marshal(saved.Projects[0])
+		var fields map[string]any
+		if err := json.Unmarshal(b, &fields); err != nil {
+			t.Fatal(err)
+		}
+		got, _ := fields["contract_probe"].(string)
+		if got != value {
+			t.Fatalf("stored probe %q, want %q", got, value)
+		}
+	}
+}
+
+// --round-check sets the round check command beside --check (S285, *proposed*).
+// The daemon refuses it while the project has no check command.
+func TestProjectsSetRoundCheck(t *testing.T) {
+	w := newWorld(t, stubSource{},
+		registry.Project{Name: "plain", Path: "/p/plain"},
+		registry.Project{Name: "full", Path: "/p/full", CheckCommand: "make test"})
+	code, _, stderr := run(t, w.app, "projects", "set", "plain", "--round-check", "make fast")
+	if code == 0 || !strings.Contains(stderr, "round_check_command needs a check_command") {
+		t.Fatalf("no check command: exit %d, stderr %q", code, stderr)
+	}
+	code, stdout, stderr := run(t, w.app, "projects", "set", "full", "--round-check", "make fast")
+	if code != 0 || stdout != "updated full: round_check_command=\"make fast\"\n" {
+		t.Fatalf("exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
+	}
+	saved, _ := registry.Load(w.regPath)
+	if got := saved.Projects[1]; got.RoundCheckCommand != "make fast" || got.CheckCommand != "make test" {
+		t.Fatalf("saved: %+v", got)
+	}
+	code, stdout, _ = run(t, w.app, "projects", "set", "full", "--round-check", "")
+	if code != 0 || stdout != "updated full: round_check_command=unset\n" {
+		t.Fatalf("clear: exit %d: %q", code, stdout)
+	}
+}
+
+// --check is verified in the project's folder; --no-verify stores it anyway
+// (S295, *proposed*).
+func TestProjectsSetCheckVerifiesAndNoVerifyStoresIt(t *testing.T) {
+	dir := t.TempDir()
+	w := newWorld(t, stubSource{}, registry.Project{Name: "demo", Path: dir})
+	code, _, stderr := run(t, w.app, "projects", "set", "demo", "--check", "go build App.slnx")
+	if code == 0 || !strings.Contains(stderr, "App.slnx") || !strings.Contains(stderr, dir) || !strings.Contains(stderr, "--no-verify") {
+		t.Fatalf("a missing file: exit %d, stderr %q", code, stderr)
+	}
+	if saved, _ := registry.Load(w.regPath); saved.Projects[0].CheckCommand != "" {
+		t.Fatalf("a refusal stored %q", saved.Projects[0].CheckCommand)
+	}
+	code, stdout, stderr := run(t, w.app, "projects", "set", "demo", "--check", "go build App.slnx", "--no-verify")
+	if code != 0 || stdout != "updated demo: check_command=\"go build App.slnx\"\n" {
+		t.Fatalf("--no-verify: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
+	}
+	// --no-verify alone is not a field.
+	code, _, stderr = run(t, w.app, "projects", "set", "demo", "--no-verify")
+	if code == 0 || !strings.Contains(stderr, "at least one field flag") {
+		t.Fatalf("--no-verify alone: exit %d, stderr %q", code, stderr)
+	}
+}
+
 // The text says what the registry now holds, not what was typed (S161).
 func TestProjectsSetPrintsTheStoredValues(t *testing.T) {
 	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep"})
@@ -1334,6 +2131,406 @@ func TestProjectsSetRefusesUnknownField(t *testing.T) {
 	}
 }
 
+// --bell on|off sets the per-project bell (S224, *proposed*).
+func TestProjectsSetBellOnOff(t *testing.T) {
+	w := newWorld(t, stubSource{},
+		registry.Project{Name: "p", Path: "/p/p", Cap: 2},
+		registry.Project{Name: "q", Path: "/p/q"})
+	code, stdout, stderr := run(t, w.app, "projects", "set", "p", "--bell", "off")
+	if code != 0 || stdout != "updated p: bell=off\n" {
+		t.Fatalf("off: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
+	}
+	saved, _ := registry.Load(w.regPath)
+	if b := saved.Projects[0].Bell; b == nil || *b || saved.Projects[0].Cap != 2 || saved.Projects[1].Bell != nil {
+		t.Fatalf("saved after off: %+v", saved.Projects)
+	}
+	code, stdout, stderr = run(t, w.app, "projects", "set", "p", "--bell", "on")
+	if code != 0 || stdout != "updated p: bell=on\n" {
+		t.Fatalf("on: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
+	}
+	saved, _ = registry.Load(w.regPath)
+	if b := saved.Projects[0].Bell; b == nil || !*b {
+		t.Fatalf("saved after on: %+v", saved.Projects[0])
+	}
+	// The text lists the fields in a fixed order, not the order typed.
+	code, stdout, _ = run(t, w.app, "projects", "set", "p", "--bell", "off", "--push", "on")
+	if code != 0 || stdout != "updated p: push=on, bell=off\n" {
+		t.Fatalf("with push: exit %d: %q", code, stdout)
+	}
+	code, stdout, stderr = run(t, w.app, "projects", "set", "p", "--bell", "off", "--json")
+	var res struct{ Project map[string]any }
+	mustJSON(t, stdout, &res)
+	if code != 0 || res.Project["bell"] != false {
+		t.Fatalf("--json: exit %d\nstdout: %s\nstderr: %s", code, stdout, stderr)
+	}
+}
+
+// S248 (*proposed*): --dry-run validates and shows the change without saving.
+func TestProjectsSetDryRunText(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p/p"})
+	before, _ := os.ReadFile(w.regPath)
+	code, stdout, stderr := run(t, w.app, "projects", "set", "p", "--push", "on", "--dry-run")
+	if code != 0 || stdout != "would update p: push=on\n" {
+		t.Fatalf("exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
+	}
+	// Nothing was saved: dry_run reached the daemon.
+	if after, _ := os.ReadFile(w.regPath); string(after) != string(before) {
+		t.Fatalf("a dry run changed the registry:\n%s", after)
+	}
+}
+
+func TestProjectsSetDryRunJSON(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p/p"})
+	code, stdout, stderr := run(t, w.app, "projects", "set", "p", "--push", "on", "--dry-run", "--json")
+	m := map[string]any{}
+	mustJSON(t, stdout, &m)
+	if code != 0 || m["dry_run"] != true {
+		t.Fatalf("dry run: exit %d\nstdout: %s\nstderr: %s", code, stdout, stderr)
+	}
+	proj, _ := m["project"].(map[string]any)
+	if proj == nil || proj["push"] != true {
+		t.Fatalf("project: %v", m["project"])
+	}
+	// A real call has no dry_run key and saves.
+	code, stdout, stderr = run(t, w.app, "projects", "set", "p", "--push", "on", "--json")
+	m = map[string]any{}
+	mustJSON(t, stdout, &m)
+	if code != 0 {
+		t.Fatalf("real call: exit %d\nstdout: %s\nstderr: %s", code, stdout, stderr)
+	}
+	if _, has := m["dry_run"]; has {
+		t.Fatalf("a real call printed a dry_run key: %s", stdout)
+	}
+	proj, _ = m["project"].(map[string]any)
+	if proj == nil || proj["push"] != true {
+		t.Fatalf("project: %v", m["project"])
+	}
+	saved, _ := registry.Load(w.regPath)
+	if saved.Projects[0].Push != true {
+		t.Fatalf("real call saved nothing: %+v", saved.Projects[0])
+	}
+}
+
+func TestProjectsSetBellRefusesABadValue(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p/p"})
+	starts := w.starts.Load()
+	code, _, stderr := run(t, w.app, "projects", "set", "p", "--bell", "maybe")
+	if code != 2 || !strings.Contains(stderr, `projects set: --bell takes on or off, got "maybe"`) {
+		t.Fatalf("exit %d: %q", code, stderr)
+	}
+	if w.starts.Load() != starts {
+		t.Fatal("a usage error started the daemon")
+	}
+	if saved, _ := registry.Load(w.regPath); saved.Projects[0].Bell != nil {
+		t.Fatalf("a refusal changed the registry: %+v", saved.Projects)
+	}
+}
+
+// --auto-land on|off sets the per-project auto-land opt-out (S331, *proposed*;
+// adj 281).
+func TestProjectsSetAutoLandOnOff(t *testing.T) {
+	w := newWorld(t, stubSource{},
+		registry.Project{Name: "p", Path: "/p/p", Cap: 2},
+		registry.Project{Name: "q", Path: "/p/q"})
+	code, stdout, stderr := run(t, w.app, "projects", "set", "p", "--auto-land", "off")
+	if code != 0 || stdout != "updated p: auto_land=off\n" {
+		t.Fatalf("off: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
+	}
+	saved, _ := registry.Load(w.regPath)
+	if b := saved.Projects[0].AutoLand; b == nil || *b || saved.Projects[0].Cap != 2 || saved.Projects[1].AutoLand != nil {
+		t.Fatalf("saved after off: %+v", saved.Projects)
+	}
+	code, stdout, stderr = run(t, w.app, "projects", "set", "p", "--auto-land", "on")
+	if code != 0 || stdout != "updated p: auto_land=on\n" {
+		t.Fatalf("on: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
+	}
+	saved, _ = registry.Load(w.regPath)
+	if b := saved.Projects[0].AutoLand; b == nil || !*b {
+		t.Fatalf("saved after on: %+v", saved.Projects[0])
+	}
+	code, stdout, stderr = run(t, w.app, "projects", "set", "p", "--auto-land", "off", "--json")
+	var res struct{ Project map[string]any }
+	mustJSON(t, stdout, &res)
+	if code != 0 || res.Project["auto_land"] != false {
+		t.Fatalf("--json: exit %d\nstdout: %s\nstderr: %s", code, stdout, stderr)
+	}
+}
+
+// usageOnlyApp is an App for a command that fails as a usage error before it
+// reaches the daemon: it needs no socket directory, and fails the test when a
+// daemon is started.
+func usageOnlyApp(t *testing.T) *App {
+	t.Helper()
+	return &App{Socket: "/nonexistent-ork/none.sock", Start: func(context.Context) error {
+		t.Error("a usage error started the daemon")
+		return nil
+	}}
+}
+
+func TestProjectsSetAutoLandRefusesABadValue(t *testing.T) {
+	code, _, stderr := run(t, usageOnlyApp(t), "projects", "set", "p", "--auto-land", "maybe")
+	if code != 2 || !strings.Contains(stderr, `projects set: --auto-land takes on or off, got "maybe"`) {
+		t.Fatalf("exit %d: %q", code, stderr)
+	}
+}
+
+func TestProjectsSetNeedsAtLeastOneFlagNamesAutoLand(t *testing.T) {
+	code, _, stderr := run(t, usageOnlyApp(t), "projects", "set", "p")
+	if code != 2 || !strings.Contains(stderr, "needs at least one field flag") || !strings.Contains(stderr, "--auto-land") {
+		t.Fatalf("exit %d: %q", code, stderr)
+	}
+}
+
+func TestUsageTextNamesProjectsSetAutoLand(t *testing.T) {
+	if !strings.Contains(usageText, "[--auto-land on|off]") {
+		t.Errorf("usage lacks [--auto-land on|off]:\n%s", usageText)
+	}
+	for _, line := range strings.Split(usageText, "\n") {
+		if len(line) > 80 {
+			t.Errorf("usage line of %d columns: %q", len(line), line)
+		}
+	}
+}
+
+// --auto-rebuild on|off sets the daemon's own rebuild of a self-host project
+// (S431, *proposed*; adj 464). The daemon refuses on for a project that is not
+// self-host, or has no build command.
+func TestProjectsSetAutoRebuild(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p/p", Cap: 2, BuildCommand: "make build"})
+	code, stdout, stderr := run(t, w.app, "projects", "set", "p", "--auto-rebuild", "off")
+	if code != 0 || stdout != "updated p: auto_rebuild=off\n" {
+		t.Fatalf("off: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
+	}
+	code, _, stderr = run(t, w.app, "projects", "set", "p", "--auto-rebuild", "on")
+	if code == 0 || !strings.Contains(stderr, "auto_rebuild is only for a self-host project") {
+		t.Fatalf("on for a project that is not self-host: exit %d: %q", code, stderr)
+	}
+	if saved, _ := registry.Load(w.regPath); saved.Projects[0].AutoRebuild {
+		t.Fatalf("a refusal changed the registry: %+v", saved.Projects[0])
+	}
+}
+
+func TestProjectsSetAutoRebuildRefusesABadValue(t *testing.T) {
+	code, _, stderr := run(t, usageOnlyApp(t), "projects", "set", "p", "--auto-rebuild", "maybe")
+	if code != 2 || !strings.Contains(stderr, `projects set: --auto-rebuild takes on or off, got "maybe"`) {
+		t.Fatalf("exit %d: %q", code, stderr)
+	}
+}
+
+func TestUsageTextNamesProjectsSetAutoRebuild(t *testing.T) {
+	if !strings.Contains(usageText, "[--auto-rebuild on|off]") {
+		t.Errorf("usage lacks [--auto-rebuild on|off]:\n%s", usageText)
+	}
+	code, _, stderr := run(t, usageOnlyApp(t), "projects", "set", "p")
+	if code != 2 || !strings.Contains(stderr, "--auto-rebuild") {
+		t.Fatalf("the field flag list lacks --auto-rebuild: exit %d: %q", code, stderr)
+	}
+}
+
+func TestProjectsSetNeedsAtLeastOneFlagNamesBell(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p/p"})
+	code, _, stderr := run(t, w.app, "projects", "set", "p")
+	if code != 2 || !strings.Contains(stderr, "needs at least one field flag") || !strings.Contains(stderr, "--bell") {
+		t.Fatalf("exit %d: %q", code, stderr)
+	}
+}
+
+func TestUsageTextNamesProjectsSetBell(t *testing.T) {
+	if !strings.Contains(usageText, "[--bell on|off]") {
+		t.Errorf("usage lacks [--bell on|off]:\n%s", usageText)
+	}
+	for _, line := range strings.Split(usageText, "\n") {
+		if len(line) > 80 {
+			t.Errorf("usage line of %d columns: %q", len(line), line)
+		}
+	}
+}
+
+func storedWakeCommit(t *testing.T, path, name string) (value bool, present bool) {
+	t.Helper()
+	saved, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var file struct {
+		Projects []map[string]any `json:"projects"`
+	}
+	if err := json.Unmarshal(saved, &file); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range file.Projects {
+		if p["name"] != name {
+			continue
+		}
+		v, ok := p["wake_commit"]
+		on, _ := v.(bool)
+		return on, ok
+	}
+	t.Fatalf("project %s is not in the registry", name)
+	return false, false
+}
+
+func TestProjectsSetStoresWakeCommit(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p/p"})
+	code, stdout, stderr := run(t, w.app, "projects", "set", "p", "--wake-commit", "on")
+	if code != 0 || stdout != "updated p: wake_commit=on\n" || stderr != "" {
+		t.Fatalf("on: exit %d stdout %q stderr %q", code, stdout, stderr)
+	}
+	if on, present := storedWakeCommit(t, w.regPath, "p"); !present || !on {
+		t.Fatalf("wake_commit stored present=%v on=%v", present, on)
+	}
+	code, stdout, stderr = run(t, w.app, "projects", "set", "p", "--wake-commit", "off")
+	if code != 0 || stdout != "updated p: wake_commit=off\n" || stderr != "" {
+		t.Fatalf("off: exit %d stdout %q stderr %q", code, stdout, stderr)
+	}
+	if _, present := storedWakeCommit(t, w.regPath, "p"); present {
+		t.Fatal("wake_commit off was written")
+	}
+	code, _, stderr = run(t, usageOnlyApp(t), "projects", "set", "p", "--wake-commit", "maybe")
+	if code != 2 || !strings.Contains(stderr, "--wake-commit takes on or off") {
+		t.Fatalf("maybe: exit %d stderr %q", code, stderr)
+	}
+	code, _, stderr = run(t, usageOnlyApp(t), "projects", "set", "p")
+	if code != 2 || !strings.Contains(stderr, "--wake-commit") {
+		t.Fatalf("the field flag list lacks --wake-commit: exit %d: %q", code, stderr)
+	}
+}
+
+func TestProjectsSetWakeCommitDuringUnfinishedRuns(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep"})
+	if code, _, stderr := run(t, w.app, "projects", "list"); code != 0 {
+		t.Fatalf("start daemon: exit %d: %s", code, stderr)
+	}
+	store := &runrec.Store{Dir: filepath.Join(w.paths.Dir, "runs")}
+	if _, err := store.Create(runrec.Record{ID: "busy-run", Project: "keep", State: runrec.StatePaused}); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := run(t, w.app, "projects", "set", "keep", "--wake-commit", "on")
+	if code != 0 || stdout != "updated keep: wake_commit=on\n" || stderr != "" {
+		t.Fatalf("exit %d stdout %q stderr %q", code, stdout, stderr)
+	}
+	if on, present := storedWakeCommit(t, w.regPath, "keep"); !present || !on {
+		t.Fatalf("wake_commit stored present=%v on=%v", present, on)
+	}
+}
+
+func TestProjectsShowPrintsWakeCommit(t *testing.T) {
+	code, stdout, stderr := run(t, showApp(t, showFixture, nil), "projects", "show", "ork")
+	if code != ExitOK || stderr != "" {
+		t.Fatalf("exit %d, stderr %q", code, stderr)
+	}
+	block := showBlock(t, stdout, "ork (projects.json)")
+	at := slices.Index(block, "push on")
+	if at < 0 || at+1 >= len(block) || block[at+1] != "wake_commit off" {
+		t.Fatalf("want wake_commit off immediately after push on, got %q", block)
+	}
+}
+
+func storedFileLater(t *testing.T, path, name string) (value bool, present bool) {
+	t.Helper()
+	saved, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var file struct {
+		Projects []map[string]any `json:"projects"`
+	}
+	if err := json.Unmarshal(saved, &file); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range file.Projects {
+		if p["name"] != name {
+			continue
+		}
+		v, ok := p["file_later"]
+		on, _ := v.(bool)
+		return on, ok
+	}
+	t.Fatalf("project %s is not in the registry", name)
+	return false, false
+}
+
+func TestProjectsSetStoresFileLater(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "p", Path: "/p/p"})
+	code, stdout, stderr := run(t, w.app, "projects", "set", "p", "--file-later", "on")
+	if code != 0 || stdout != "updated p: file_later=on\n" || stderr != "" {
+		t.Fatalf("on: exit %d stdout %q stderr %q", code, stdout, stderr)
+	}
+	if on, present := storedFileLater(t, w.regPath, "p"); !present || !on {
+		t.Fatalf("file_later stored present=%v on=%v", present, on)
+	}
+	code, stdout, stderr = run(t, w.app, "projects", "set", "p", "--file-later", "off")
+	if code != 0 || stdout != "updated p: file_later=off\n" || stderr != "" {
+		t.Fatalf("off: exit %d stdout %q stderr %q", code, stdout, stderr)
+	}
+	if _, present := storedFileLater(t, w.regPath, "p"); present {
+		t.Fatal("file_later off was written")
+	}
+	code, _, stderr = run(t, usageOnlyApp(t), "projects", "set", "p", "--file-later", "maybe")
+	if code != 2 || !strings.Contains(stderr, "--file-later takes on or off") {
+		t.Fatalf("maybe: exit %d stderr %q", code, stderr)
+	}
+	code, _, stderr = run(t, usageOnlyApp(t), "projects", "set", "p")
+	if code != 2 || !strings.Contains(stderr, "--file-later") {
+		t.Fatalf("the field flag list lacks --file-later: exit %d: %q", code, stderr)
+	}
+}
+
+func TestProjectsSetFileLaterDuringUnfinishedRuns(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep"})
+	if code, _, stderr := run(t, w.app, "projects", "list"); code != 0 {
+		t.Fatalf("start daemon: exit %d: %s", code, stderr)
+	}
+	store := &runrec.Store{Dir: filepath.Join(w.paths.Dir, "runs")}
+	if _, err := store.Create(runrec.Record{ID: "busy-run", Project: "keep", State: runrec.StatePaused}); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := run(t, w.app, "projects", "set", "keep", "--file-later", "on")
+	if code != 0 || stdout != "updated keep: file_later=on\n" || stderr != "" {
+		t.Fatalf("exit %d stdout %q stderr %q", code, stdout, stderr)
+	}
+	if on, present := storedFileLater(t, w.regPath, "keep"); !present || !on {
+		t.Fatalf("file_later stored present=%v on=%v", present, on)
+	}
+}
+
+func TestProjectsShowPrintsFileLater(t *testing.T) {
+	code, stdout, stderr := run(t, showApp(t, showFixture, nil), "projects", "show", "ork")
+	if code != ExitOK || stderr != "" {
+		t.Fatalf("exit %d, stderr %q", code, stderr)
+	}
+	block := showBlock(t, stdout, "ork (projects.json)")
+	at := slices.Index(block, "wake_commit off")
+	if at < 0 || at+1 >= len(block) || block[at+1] != "file_later off" {
+		t.Fatalf("want file_later off immediately after wake_commit off, got %q", block)
+	}
+}
+
+func TestUsageNamesWake(t *testing.T) {
+	if !strings.Contains(usageText, "[--wake]") || !strings.Contains(usageText, "[--wake-commit on|off]") || !strings.Contains(usageText, "[--file-later on|off]") {
+		t.Fatalf("usage lacks the wake flags:\n%s", usageText)
+	}
+	if !strings.Contains(strings.Join(strings.Fields(usageText), " "), "commits tracking files and pushes") {
+		t.Fatalf("the wait description does not name the wake:\n%s", usageText)
+	}
+	for _, line := range strings.Split(usageText, "\n") {
+		if len(line) > 80 {
+			t.Errorf("usage line of %d columns: %q", len(line), line)
+		}
+	}
+}
+
+func TestUsageTextNamesProjectsSetDryRun(t *testing.T) {
+	if !strings.Contains(usageText, "[--dry-run]") {
+		t.Errorf("usage lacks [--dry-run]:\n%s", usageText)
+	}
+	for _, line := range strings.Split(usageText, "\n") {
+		if len(line) > 80 {
+			t.Errorf("usage line of %d columns: %q", len(line), line)
+		}
+	}
+}
+
 func TestProjectsSetValidatesUIDoc(t *testing.T) {
 	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep", UIDoc: "old.md"})
 	for _, bad := range []string{"/abs/ui.md", "../ui.md", "a/../../ui.md"} {
@@ -1365,7 +2562,7 @@ func TestProjectsSetRefusesAnUnfinishedRun(t *testing.T) {
 		t.Fatal(err)
 	}
 	code, _, stderr := run(t, w.app, "projects", "set", "keep", "--push", "on")
-	if code != 1 || !strings.Contains(stderr, "project keep has unfinished runs: busy-run") {
+	if code != 1 || !strings.Contains(stderr, "project keep has unfinished runs: busy-run; a running slice reads --push, so set it after they finish or stop (--cap, --bell, the budgets and the worktree and branch patterns may change now)") {
 		t.Fatalf("exit %d: %q", code, stderr)
 	}
 	if saved, _ := registry.Load(w.regPath); saved.Projects[0].Push {
@@ -1374,6 +2571,13 @@ func TestProjectsSetRefusesAnUnfinishedRun(t *testing.T) {
 	code, _, stderr = run(t, w.app, "projects", "set", "nope", "--push", "on")
 	if code != 1 || !strings.Contains(stderr, `"nope"`) {
 		t.Fatalf("unknown project: exit %d: %q", code, stderr)
+	}
+	// The cap, budgets and patterns are not read by a running slice.
+	if code, _, stderr := run(t, w.app, "projects", "set", "keep", "--cap", "2", "--budget-minutes", "30", "--branch-pattern", "b/{id}"); code != 0 {
+		t.Fatalf("safe fields: exit %d: %q", code, stderr)
+	}
+	if saved, _ := registry.Load(w.regPath); saved.Projects[0].Cap != 2 || saved.Projects[0].Budgets.Minutes != 30 || saved.Projects[0].BranchPattern != "b/{id}" {
+		t.Fatalf("safe fields did not save: %+v", saved.Projects[0])
 	}
 }
 
@@ -1402,7 +2606,7 @@ func TestDoctorRegistryErrorDoesNotRepeatTheWord(t *testing.T) {
 }
 
 func TestDoctorShellErrorPrefixStopsAtTheFirstMarker(t *testing.T) {
-	app, _ := doctorProjects(t, registry.Project{Name: "demo", Path: t.TempDir(), CheckCommand: "go test ("})
+	app, _ := doctorProjects(t, setUpProject(t, registry.Project{Name: "demo", Path: t.TempDir(), CheckCommand: "go test ("}))
 	dir := t.TempDir()
 	script := `#!/bin/sh
 printf '%s\n' "sh: -c: line 1: unexpected word sh: 2: tail" >&2
@@ -1425,7 +2629,7 @@ func TestDoctorTimeIsOnTheShellWordSkipList(t *testing.T) {
 	if err := os.Symlink("/bin/sh", filepath.Join(pathDir, "sh")); err != nil {
 		t.Fatal(err)
 	}
-	app, _ := doctorProjects(t, registry.Project{Name: "demo", Path: t.TempDir(), CheckCommand: "time go test"})
+	app, _ := doctorProjects(t, setUpProject(t, registry.Project{Name: "demo", Path: t.TempDir(), CheckCommand: "time go test"}))
 	t.Setenv("PATH", pathDir)
 	d := projectReport(t, app)
 	if len(d.Projects[0].Findings) != 0 {
@@ -1434,7 +2638,7 @@ func TestDoctorTimeIsOnTheShellWordSkipList(t *testing.T) {
 }
 
 func TestDoctorShowsNoneRegisteredForAnEmptyRegistry(t *testing.T) {
-	const want = "[--] projects  none registered: run ork projects add PATH\n"
+	const want = "[--] projects  none registered: run `ork projects add PATH`\n"
 	t.Run("missing", func(t *testing.T) {
 		app, _ := doctorProjects(t)
 		_, out, _ := run(t, app, "doctor")
@@ -1493,7 +2697,7 @@ func TestProjectsSetEnvLinePermissionAndAllowFlags(t *testing.T) {
 
 	code, stdout, stderr := run(t, w.app, "projects", "set", "keep",
 		"--env-line", "zsh on darwin", "--env-line", "Go 1.27.x",
-		"--permission", "reviewer=read-only", "--allow", "implementer=Read", "--allow", "implementer=Bash(go test*)",
+		"--permission", "reviewer=read-only", "--replace-allow", "--allow", "implementer=Read", "--allow", "implementer=Bash(go test*)",
 		"--vendor-env", "codex:A=1", "--vendor-env", "codex:URL=http://x?a=b")
 	want := "updated keep: environment_lines=2 lines, permissions=implementer:2 patterns; reviewer:read-only, vendor_env=codex:A,K,URL\n"
 	if code != 0 || stdout != want {
@@ -1518,16 +2722,16 @@ func TestProjectsSetEnvLinePermissionAndAllowFlags(t *testing.T) {
 		t.Fatalf("after clearing env lines:\n got %+v\nwant %+v", got, wantKeep)
 	}
 
-	// One line and one pattern read in the singular.
+	// One line reads in the singular, and --allow adds to the role's list.
 	code, stdout, stderr = run(t, w.app, "projects", "set", "keep", "--env-line", "just one", "--allow", "implementer=Edit")
-	if code != 0 || stdout != "updated keep: environment_lines=1 line, permissions=implementer:1 pattern\n" {
+	if code != 0 || stdout != "updated keep: environment_lines=1 line, permissions=implementer: 1 pattern added, 0 already listed\n" {
 		t.Fatalf("singular: exit %d: %q %q", code, stdout, stderr)
 	}
 	code, stdout, stderr = run(t, w.app, "projects", "set", "keep", "--env-line", "")
 	if code != 0 || stdout != "updated keep: environment_lines=unset\n" {
 		t.Fatalf("clear again: exit %d: %q %q", code, stdout, stderr)
 	}
-	wantKeep.Permissions["implementer"] = registry.Permission{Allow: []string{"Edit"}}
+	wantKeep.Permissions["implementer"] = registry.Permission{Allow: []string{"Read", "Bash(go test*)", "Edit"}}
 
 	// ROLE= removes the role's entry; the other roles stay.
 	code, stdout, stderr = run(t, w.app, "projects", "set", "keep", "--permission", "reviewer=")
@@ -1555,7 +2759,7 @@ func TestProjectsSetEnvLinePermissionAndAllowFlags(t *testing.T) {
 		t.Fatalf("after unsetting every key:\n got %+v\nwant %+v", got, wantKeep)
 	}
 	code, stdout, _ = run(t, w.app, "projects", "set", "keep", "--unset-vendor-env", "codex:URL")
-	if code != 0 || stdout != "updated keep: vendor_env=codex:unset\n" {
+	if code != 0 || stdout != "updated keep: vendor_env=codex:(no keys)\n" {
 		t.Fatalf("unset a missing key: exit %d: %q", code, stdout)
 	}
 }
@@ -1613,6 +2817,53 @@ func TestProjectsSetNeverPrintsVendorEnvValues(t *testing.T) {
 	code, stdout, stderr = run(t, w.app, "projects", "set", "keep", "--vendor-env", "codex:MYKEY="+secret)
 	if code != 1 || !strings.Contains(stderr, "unfinished runs") || strings.Contains(stdout+stderr, secret) {
 		t.Fatalf("busy: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
+	}
+}
+
+func TestProjectsJSONMasksVendorEnv(t *testing.T) {
+	const secret = "s3cr3t"
+	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep",
+		VendorEnv: map[string]map[string]string{"codex": {"K1": secret}}})
+
+	code, stdout, stderr := run(t, w.app, "projects", "list", "--json")
+	if code != 0 || strings.Contains(stdout, secret) {
+		t.Fatalf("list --json: exit %d\nstdout: %s\nstderr: %s", code, stdout, stderr)
+	}
+	var list struct{ Projects []registry.Project }
+	mustJSON(t, stdout, &list)
+	if want := map[string]map[string]string{"codex": {"K1": registry.MaskedValue}}; len(list.Projects) != 1 || !reflect.DeepEqual(list.Projects[0].VendorEnv, want) {
+		t.Fatalf("list --json vendor_env: %s", stdout)
+	}
+
+	code, stdout, stderr = run(t, w.app, "projects", "set", "keep", "--vendor-env", "codex:K2="+secret, "--json")
+	if code != 0 || strings.Contains(stdout, secret) {
+		t.Fatalf("set --json: exit %d\nstdout: %s\nstderr: %s", code, stdout, stderr)
+	}
+	var res struct{ Project registry.Project }
+	mustJSON(t, stdout, &res)
+	if want := map[string]map[string]string{"codex": {"K1": registry.MaskedValue, "K2": registry.MaskedValue}}; !reflect.DeepEqual(res.Project.VendorEnv, want) {
+		t.Fatalf("set --json vendor_env: %s", stdout)
+	}
+
+	f, err := registry.Load(w.regPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := map[string]map[string]string{"codex": {"K1": secret, "K2": secret}}; !reflect.DeepEqual(f.Projects[0].VendorEnv, want) {
+		t.Fatalf("the registry file holds %v, want the real values", f.Projects[0].VendorEnv)
+	}
+}
+
+func TestProjectsSetUnsetLastVendorKeyLabel(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep",
+		VendorEnv: map[string]map[string]string{"codex": {"K": "v"}}})
+	code, stdout, stderr := run(t, w.app, "projects", "set", "keep", "--unset-vendor-env", "codex:K")
+	if code != 0 || stdout != "updated keep: vendor_env=codex:(no keys)\n" {
+		t.Fatalf("unset the last key: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
+	}
+	code, stdout, stderr = run(t, w.app, "projects", "set", "keep", "--unset-vendor-env", "codex:K")
+	if code != 0 || stdout != "updated keep: vendor_env=codex:(no keys)\n" {
+		t.Fatalf("unset a key that is not there: exit %d\nstdout: %q\nstderr: %q", code, stdout, stderr)
 	}
 }
 
@@ -1731,6 +2982,245 @@ func TestProjectsSetUIPassSkillsRejectsControlCharacters(t *testing.T) {
 	}
 }
 
+// ---- projects show (S247, proposed) ----
+
+// showSecret is a vendor_env value in the stubbed wire result. The CLI prints
+// the wire result as it receives it, so --json shows it; the real daemon masks
+// the values (S192, adj 701). The text never prints a value.
+const showSecret = "http://secret-host.example"
+
+var showFixture = daemon.ProjectsShowResult{
+	Project: registry.Project{
+		Name: "ork", Path: "/p/ork", Adj: true, Push: true, Cap: 2, CheckCommand: "go test ./...",
+		VendorEnv: map[string]map[string]string{"claude": {"ANTHROPIC_BASE_URL": showSecret}},
+	},
+	Global: daemon.SettingsResult{GlobalCap: 3, EffectiveGlobalCap: 3, EffectiveDaemonIdleMinutes: 10, Owner: "jon", FileAnswers: true},
+	Slicer: daemon.ShowSlicer{
+		Config: json.RawMessage(`{"implement_finish":"done","relay_contract":11}`),
+		Matrix: &daemon.ShowMatrix{
+			Rows: []daemon.MatrixRow{
+				{ID: "r9", Role: "implementer", Agent: "Codex", Vendor: "OpenAI", Model: "gpt-6.1-sol", Reasoning: "medium", Use: "used as codex"},
+				{ID: "r6", Role: "gate", Agent: "Claude Code", Use: "used as claude"},
+			},
+			Rules:    []slicercli.Rule{{ID: "u1", Text: "A reviewer never wrote code."}},
+			Revision: "rev-1",
+		},
+		Errors: []daemon.PartError{},
+	},
+	Adj: daemon.ShowAdj{Enabled: true, ConfigFile: true},
+}
+
+// showApp answers projects.show for project ork with res, and fails the test on
+// any other call.
+func showApp(t *testing.T, res daemon.ProjectsShowResult, calls *[]any) *App {
+	t.Helper()
+	return &App{Call: func(_ context.Context, method string, params, result any) error {
+		if method != daemon.MethodProjectsShow {
+			t.Errorf("unexpected method %s", method)
+		}
+		if calls != nil {
+			*calls = append(*calls, params)
+		}
+		if p, ok := params.(daemon.ProjectsShowParams); !ok || p.Name != "ork" {
+			return &ipc.Error{Code: daemon.CodeNotFound, Message: `no project named "nope"`}
+		}
+		b, err := json.Marshal(res)
+		if err != nil {
+			return err
+		}
+		return json.Unmarshal(b, result)
+	}}
+}
+
+// showBlock is the lines of the block that starts at the line heading: up to
+// the next blank line, with each line's runs of spaces made single.
+func showBlock(t *testing.T, stdout, heading string) []string {
+	t.Helper()
+	lines := strings.Split(stdout, "\n")
+	for i, line := range lines {
+		if line != heading {
+			continue
+		}
+		var block []string
+		for _, l := range lines[i+1:] {
+			if l == "" {
+				break
+			}
+			block = append(block, strings.Join(strings.Fields(l), " "))
+		}
+		return block
+	}
+	t.Fatalf("no block %q in:\n%s", heading, stdout)
+	return nil
+}
+
+func TestProjectsShowContractProbe(t *testing.T) {
+	for _, tc := range []struct {
+		name, probe, want string
+	}{
+		{"set", "probe relay", "contract_probe probe relay"},
+		{"unset", "", "contract_probe unset"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			res := showFixture
+			res.Project.ContractProbe = tc.probe
+			code, stdout, stderr := run(t, showApp(t, res, nil), "projects", "show", "ork")
+			if code != ExitOK || stderr != "" {
+				t.Fatalf("exit %d, stderr %q", code, stderr)
+			}
+			block := showBlock(t, stdout, "ork (projects.json)")
+			at := slices.Index(block, "build_command unset")
+			if at < 0 || at+1 >= len(block) || block[at+1] != tc.want {
+				t.Errorf("want %q immediately after build_command, got %q", tc.want, block)
+			}
+		})
+	}
+}
+
+func TestProjectsShowTextHasOneBlockPerOwner(t *testing.T) {
+	var calls []any
+	code, stdout, stderr := run(t, showApp(t, showFixture, &calls), "projects", "show", "ork")
+	if code != ExitOK || stderr != "" {
+		t.Fatalf("exit %d\nstderr: %s", code, stderr)
+	}
+	if !reflect.DeepEqual(calls, []any{daemon.ProjectsShowParams{Name: "ork"}}) {
+		t.Fatalf("calls %+v", calls)
+	}
+	at := -1
+	lines := strings.Split(stdout, "\n")
+	for _, heading := range []string{"ork (projects.json)", "ork (global)", "slicer config", "slicer relay-roles", "adj"} {
+		i := slices.Index(lines, heading)
+		if i <= at {
+			t.Fatalf("heading %q at line %d, after line %d, in:\n%s", heading, i, at, stdout)
+		}
+		at = i
+	}
+	for _, want := range []string{
+		"r9 implementer Codex gpt-6.1-sol medium  used as codex",
+		"r6 gate Claude Code  used as claude",
+	} {
+		if !slices.Contains(lines, want) {
+			t.Errorf("no matrix line %q in:\n%s", want, stdout)
+		}
+	}
+	if strings.Contains(stdout, showSecret) {
+		t.Errorf("text prints a vendor_env value:\n%s", stdout)
+	}
+	for heading, want := range map[string][]string{
+		"ork (projects.json)": {"name ork", "path /p/ork", "adj on", "check_command go test ./...", "cap 2", "push on", "vendor_env claude: ANTHROPIC_BASE_URL"},
+		"ork (global)":        {"global_cap 3 (effective 3)", "owner jon"},
+		"slicer config":       {"implement_finish done", "relay_contract 11"},
+		"slicer relay-roles":  {"revision rev-1"},
+		"adj":                 {"enabled on", "config_file present"},
+	} {
+		block := showBlock(t, stdout, heading)
+		for _, line := range want {
+			if !slices.Contains(block, line) {
+				t.Errorf("block %q has no line %q: %q", heading, line, block)
+			}
+		}
+	}
+}
+
+func TestProjectsShowTextNamesAPartSlicerCouldNotRead(t *testing.T) {
+	res := showFixture
+	res.Slicer = daemon.ShowSlicer{Config: json.RawMessage("null"), Errors: []daemon.PartError{
+		{Part: "config", Code: "no_slicer", Message: "no .slicer directory"},
+		{Part: "matrix", Code: "no_relay_roles", Message: "no relay roles file"},
+	}}
+	code, stdout, stderr := run(t, showApp(t, res, nil), "projects", "show", "ork")
+	if code != ExitOK || stderr != "" {
+		t.Fatalf("exit %d\nstderr: %s", code, stderr)
+	}
+	for heading, want := range map[string]string{
+		"slicer config":      "unavailable no .slicer directory (no_slicer)",
+		"slicer relay-roles": "unavailable no relay roles file (no_relay_roles)",
+	} {
+		if block := showBlock(t, stdout, heading); !reflect.DeepEqual(block, []string{want}) {
+			t.Errorf("block %q: %q, want %q", heading, block, want)
+		}
+	}
+	if block := showBlock(t, stdout, "adj"); !slices.Contains(block, "enabled on") {
+		t.Errorf("adj block: %q", block)
+	}
+}
+
+func TestProjectsShowTextSaysSlicerHasNoConfigKeys(t *testing.T) {
+	res := showFixture
+	res.Slicer.Config = json.RawMessage("{}")
+	code, stdout, stderr := run(t, showApp(t, res, nil), "projects", "show", "ork")
+	if code != ExitOK || stderr != "" {
+		t.Fatalf("exit %d\nstderr: %s", code, stderr)
+	}
+	if block := showBlock(t, stdout, "slicer config"); !reflect.DeepEqual(block, []string{"no keys"}) {
+		t.Errorf("block %q, want one no keys line", block)
+	}
+}
+
+func TestProjectsShowJSONIsTheWireResult(t *testing.T) {
+	code, stdout, stderr := run(t, showApp(t, showFixture, nil), "projects", "show", "ork", "--json")
+	if code != ExitOK || stderr != "" {
+		t.Fatalf("exit %d\nstderr: %s", code, stderr)
+	}
+	var got, want any
+	dec := json.NewDecoder(strings.NewReader(stdout))
+	if err := dec.Decode(&got); err != nil {
+		t.Fatalf("output is not JSON: %v\n%s", err, stdout)
+	}
+	if dec.More() {
+		t.Fatalf("more than one value:\n%s", stdout)
+	}
+	b, err := json.Marshal(showFixture)
+	if err != nil {
+		t.Fatal(err)
+	}
+	mustJSON(t, string(b), &want)
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %s\nwant the daemon's result %s", stdout, b)
+	}
+	// The CLI prints the wire result as it receives it, vendor_env included;
+	// the daemon is what masks the values (S192, adj 701).
+	if !strings.Contains(stdout, showSecret) {
+		t.Errorf("--json changed the wire result's vendor_env:\n%s", stdout)
+	}
+}
+
+func TestProjectsShowUsage(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		args []string
+		code int
+		want string
+	}{
+		{"no name", []string{"projects", "show"}, ExitUsage, "NAME"},
+		{"two names", []string{"projects", "show", "ork", "other"}, ExitUsage, "NAME"},
+		{"no subcommand", []string{"projects"}, ExitUsage, "show"},
+		{"unknown project", []string{"projects", "show", "nope"}, ExitFailure, `no project named "nope"`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var calls []any
+			code, stdout, stderr := run(t, showApp(t, showFixture, &calls), tc.args...)
+			if code != tc.code || stdout != "" || !strings.Contains(stderr, tc.want) {
+				t.Fatalf("exit %d, want %d\nstdout: %q\nstderr: %q", code, tc.code, stdout, stderr)
+			}
+			if tc.code == ExitUsage && len(calls) != 0 {
+				t.Fatalf("a usage error called the daemon: %+v", calls)
+			}
+		})
+	}
+}
+
+func TestUsageTextNamesProjectsShow(t *testing.T) {
+	if !strings.Contains(usageText, "  ork projects show NAME") {
+		t.Errorf("usage lacks ork projects show NAME:\n%s", usageText)
+	}
+	for _, line := range strings.Split(usageText, "\n") {
+		if len(line) > 80 {
+			t.Errorf("usage line of %d columns: %q", len(line), line)
+		}
+	}
+}
+
 func TestUsageTextBuildsTheAcceptedSetFromRoles(t *testing.T) {
 	if !strings.Contains(usageText, "("+roles.AcceptedContractsPhrase()+") through slicer") {
 		t.Fatal("usage does not use accepted phrase")
@@ -1761,14 +3251,14 @@ func TestDoctorContractFailLineNamesTheSetOnce(t *testing.T) {
 		line, want string
 		invalid    bool
 	}{
-		{"Contract: relay v9", "[FAIL] contract  ork accepts relay v10 or v11 and slicer prints v9", false},
-		{"Contract: relay v11", `[FAIL] contract  accepts v10 or v11, slicer prints "Contract: relay v11": relay conformance missing finding_kinds`, true},
-		{"something else entirely", "[FAIL] contract  accepts v10 or v11, slicer prints \"Contract: something else entirely\": the first line of `slicer ai relay` is not a contract line", false},
+		{"Contract: relay v9", "[FAIL] contract  ork accepts relay v12 or v13 and slicer prints v9", false},
+		{"Contract: relay v12", `[FAIL] contract  accepts v12 or v13, slicer prints "Contract: relay v12": relay conformance missing finding_kinds`, true},
+		{"something else entirely", "[FAIL] contract  accepts v12 or v13, slicer prints \"Contract: something else entirely\": the first line of `slicer ai relay` is not a contract line", false},
 	} {
 		t.Run(tc.line+fmt.Sprint(tc.invalid), func(t *testing.T) {
 			var lead []clitest.Route
 			if tc.invalid {
-				raw, err := os.ReadFile(recordedSlicer("relay-v11.json"))
+				raw, err := os.ReadFile(recordedSlicer("relay-v12.json"))
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -1834,5 +3324,252 @@ func TestStatusShowsShapeRetry(t *testing.T) {
 	code, stdout, stderr := run(t, app, "status")
 	if code != 0 || !strings.Contains(stdout, "r1 S275 implement (shape retry)") {
 		t.Fatalf("shape retry missing: code %d stdout=%s stderr=%s", code, stdout, stderr)
+	}
+}
+
+func TestProjectsSetUIPassRows(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep"})
+	for _, tc := range []struct{ value, output string }{
+		{"r36,r14", "updated keep: ui_pass_rows=\"r36,r14\"\n"},
+		{" r36 , r14 ", "updated keep: ui_pass_rows=\"r36,r14\"\n"},
+		{"", "updated keep: ui_pass_rows=unset\n"},
+	} {
+		code, stdout, stderr := run(t, w.app, "projects", "set", "keep", "--ui-pass-rows", tc.value)
+		if code != 0 || stdout != tc.output {
+			t.Fatalf("%q: exit %d stdout %q stderr %s", tc.value, code, stdout, stderr)
+		}
+		saved, err := registry.Load(w.regPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := []string(nil)
+		if tc.value != "" {
+			want = []string{"r36", "r14"}
+		}
+		if !reflect.DeepEqual(saved.Projects[0].UIPassRows, want) {
+			t.Errorf("saved rows %v, want %v", saved.Projects[0].UIPassRows, want)
+		}
+	}
+	for _, bad := range []string{"r1x", "16", "r36,", "r36,r36"} {
+		code, _, stderr := run(t, w.app, "projects", "set", "keep", "--ui-pass-rows", bad)
+		if code != 1 || !strings.Contains(stderr, "ui_pass_rows") {
+			t.Errorf("%q: exit %d: %s", bad, code, stderr)
+		}
+	}
+}
+
+func TestProjectsSetSpecCheckRows(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "keep", Path: "/p/keep", UIDoc: "keep.md"})
+	for _, tc := range []struct {
+		value, output string
+		want          []string
+	}{
+		{"r16,r24", "updated keep: spec_check_rows=\"r16,r24\"\n", []string{"r16", "r24"}},
+		{" r16 , r24 ", "updated keep: spec_check_rows=\"r16,r24\"\n", []string{"r16", "r24"}},
+		{"", "updated keep: spec_check_rows=unset\n", nil},
+	} {
+		code, stdout, stderr := run(t, w.app, "projects", "set", "keep", "--spec-check-rows", tc.value)
+		if code != 0 || stdout != tc.output {
+			t.Fatalf("%q: exit %d stdout %q stderr %s", tc.value, code, stdout, stderr)
+		}
+		saved, err := registry.Load(w.regPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(saved.Projects[0].SpecCheckRows, tc.want) || saved.Projects[0].UIDoc != "keep.md" {
+			t.Fatalf("saved: %+v", saved.Projects[0])
+		}
+	}
+	for _, bad := range []string{"r1x", "16", "r16,", "r16,r16"} {
+		code, _, stderr := run(t, w.app, "projects", "set", "keep", "--spec-check-rows", bad)
+		if code != 1 || !strings.Contains(stderr, "spec_check_rows") {
+			t.Errorf("%q: exit %d: %s", bad, code, stderr)
+		}
+	}
+}
+
+// --spec-check-rows has its own clause in the usage, so the parenthetical about
+// the chains cannot read as describing --ui-pass-skills.
+func TestUsageGivesSpecCheckRowsItsOwnClause(t *testing.T) {
+	flat := strings.Join(strings.Fields(usageText), " ")
+	for _, want := range []string{
+		"--ui-pass-skills takes one comma-separated value; --spec-check-rows lists the matrix rows the spec check runs on, in order, as r16,r24 (a listed row leaves every run's reviewer and gate chains);",
+	} {
+		if !strings.Contains(flat, want) {
+			t.Errorf("usage lacks %q", want)
+		}
+	}
+}
+
+func TestProjectsSetAllowAdds(t *testing.T) {
+	keep := registry.Project{Name: "keep", Path: "/p/keep", Permissions: map[string]registry.Permission{"implementer": {Allow: []string{"Read", "Bash(go test*)"}}}}
+	w := newWorld(t, stubSource{}, keep)
+	list := func() []string {
+		t.Helper()
+		f, err := registry.Load(w.regPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return f.Projects[0].Permissions["implementer"].Allow
+	}
+	code, stdout, stderr := run(t, w.app, "projects", "set", "keep", "--allow", "implementer=Edit")
+	if code != 0 || stdout != "updated keep: permissions=implementer: 1 pattern added, 0 already listed\n" || !reflect.DeepEqual(list(), []string{"Read", "Bash(go test*)", "Edit"}) {
+		t.Fatalf("add: exit %d: %q %q, list %q", code, stdout, stderr, list())
+	}
+	// The same call again adds nothing.
+	code, stdout, _ = run(t, w.app, "projects", "set", "keep", "--allow", "implementer=Edit")
+	if code != 0 || stdout != "updated keep: permissions=implementer: 0 patterns added, 1 already listed\n" || len(list()) != 3 {
+		t.Fatalf("repeat: exit %d: %q, list %q", code, stdout, list())
+	}
+	code, stdout, stderr = run(t, w.app, "projects", "set", "keep", "--replace-allow", "--allow", "implementer=Edit")
+	if code != 0 || stdout != "updated keep: permissions=implementer:1 pattern\n" || !reflect.DeepEqual(list(), []string{"Edit"}) {
+		t.Fatalf("replace: exit %d: %q %q, list %q", code, stdout, stderr, list())
+	}
+	code, _, stderr = run(t, w.app, "projects", "set", "keep", "--replace-allow", "--cap", "2")
+	if code != ExitUsage || !strings.Contains(stderr, "--replace-allow needs --allow") {
+		t.Fatalf("--replace-allow alone: exit %d: %q", code, stderr)
+	}
+	code, _, stderr = run(t, w.app, "projects", "set", "keep", "--replace-allow", "--allow", "implementer=Read", "--preset", "go")
+	if code != ExitUsage || !strings.Contains(stderr, "--preset and --replace-allow both set implementer") {
+		t.Fatalf("--preset with --replace-allow: exit %d: %q", code, stderr)
+	}
+	if !reflect.DeepEqual(list(), []string{"Edit"}) {
+		t.Fatalf("a usage error changed the registry: %q", list())
+	}
+}
+
+func TestProjectsSetAllowSaysAddedAndAlreadyListed(t *testing.T) {
+	keep := registry.Project{Name: "keep", Path: "/p/keep", Permissions: map[string]registry.Permission{"implementer": {Allow: []string{"B"}}}}
+	w := newWorld(t, stubSource{}, keep)
+	code, stdout, stderr := run(t, w.app, "projects", "set", "keep", "--allow", "implementer=A", "--allow", "implementer=B")
+	if code != 0 || !strings.Contains(stdout, "implementer: 1 pattern added, 1 already listed") {
+		t.Fatalf("summary: exit %d, %q %q", code, stdout, stderr)
+	}
+}
+
+func TestProjectsSetAllowSummaryAndJSON(t *testing.T) {
+	const reply = `{"project":{"name":"keep","path":"/p/keep","adj":false,"permissions":{"implementer":["B","A"]}},"added":{"implementer":["A"]},"already_listed":{"implementer":["B"]}}`
+	for _, jsonMode := range []bool{false, true} {
+		t.Run(fmt.Sprint(jsonMode), func(t *testing.T) {
+			a := &App{Call: func(ctx context.Context, method string, params, result any) error {
+				return json.Unmarshal([]byte(reply), result)
+			}}
+			args := []string{"projects", "set", "keep", "--allow", "implementer=A", "--allow", "implementer=B"}
+			if jsonMode {
+				args = append(args, "--json")
+			}
+			code, stdout, stderr := run(t, a, args...)
+			if code != 0 {
+				t.Fatalf("exit %d: %s", code, stderr)
+			}
+			if !jsonMode {
+				if stdout != "updated keep: permissions=implementer: 1 pattern added, 1 already listed\n" {
+					t.Fatalf("summary: %q", stdout)
+				}
+			} else {
+				var got, want any
+				mustJSON(t, stdout, &got)
+				mustJSON(t, reply, &want)
+				if !reflect.DeepEqual(got, want) {
+					t.Fatalf("JSON: %s", stdout)
+				}
+			}
+		})
+	}
+}
+
+func TestOnlyAnswerAndRetryWaitSetWaitQueued(t *testing.T) {
+	for _, command := range []string{"answer", "retry"} {
+		for _, wait := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/%v", command, wait), func(t *testing.T) {
+				a := &App{Call: func(ctx context.Context, method string, params, result any) error {
+					b, err := json.Marshal(params)
+					if err != nil {
+						return err
+					}
+					var got struct {
+						WaitQueued bool `json:"wait_queued"`
+						NoWait     bool `json:"no_wait"`
+					}
+					if err := json.Unmarshal(b, &got); err != nil {
+						return err
+					}
+					if got.WaitQueued != wait || got.NoWait == wait {
+						t.Errorf("%s wait=%v: %s", method, wait, b)
+					}
+					return nil
+				}}
+				args := []string{command, "r1"}
+				if command == "answer" {
+					args = append(args, "yes")
+				}
+				if wait {
+					args = append(args, "--wait")
+				}
+				if code, _, stderr := run(t, a, args...); code != 0 {
+					t.Fatalf("exit %d: %s", code, stderr)
+				}
+			})
+		}
+	}
+}
+
+func TestProjectsSetPresetFlag(t *testing.T) {
+	w := newWorld(t, stubSource{}, registry.Project{Name: "slicer", Path: "/p/slicer"})
+	const check = "python3 -m unittest discover -s tests -t tests"
+	code, stdout, stderr := run(t, w.app, "projects", "set", "slicer", "--check", check, "--preset", "python")
+	want := `updated slicer: check_command="` + check + `", permissions=implementer:28 patterns (preset python)` + "\n"
+	if code != 0 || stdout != want {
+		t.Fatalf("exit %d\nstdout: %q\nwant:   %q\nstderr: %q", code, stdout, want, stderr)
+	}
+	f, _ := registry.Load(w.regPath)
+	wantList, _ := engine.ImplementerPreset("python", check)
+	if f.Projects[0].CheckCommand != check || !reflect.DeepEqual(f.Projects[0].Permissions["implementer"].Allow, wantList) {
+		t.Fatalf("saved: %+v", f.Projects[0])
+	}
+	// --allow after the preset adds to it.
+	code, stdout, _ = run(t, w.app, "projects", "set", "slicer", "--preset", "python", "--allow", "implementer=Bash(make *)")
+	if code != 0 || stdout != "updated slicer: permissions=implementer: 1 pattern added, 0 already listed (preset python)\n" {
+		t.Fatalf("preset and allow: exit %d: %q", code, stdout)
+	}
+	for _, args := range [][]string{
+		{"--preset", "python", "--permission", "implementer=read-only"},
+		{"--preset", "python", "--permission", "implementer="},
+	} {
+		code, _, stderr = run(t, w.app, append([]string{"projects", "set", "slicer"}, args...)...)
+		if code != ExitUsage || !strings.Contains(stderr, "--preset and --permission both set implementer") {
+			t.Errorf("%v: exit %d: %q", args, code, stderr)
+		}
+	}
+	// A preset the daemon does not know comes back as its error.
+	code, _, stderr = run(t, w.app, "projects", "set", "slicer", "--preset", "rust")
+	if code != 1 || !strings.Contains(stderr, `unknown preset "rust" (presets: go, python)`) {
+		t.Fatalf("unknown preset: exit %d: %q", code, stderr)
+	}
+}
+
+// S346 (*proposed*; adj 479): ork retry RUN --allow PATTERN.
+
+func TestRetryAllowSendsEachPattern(t *testing.T) {
+	calls, code, _, stderr := ownerCalls(t, "retry", "r1", "--allow", "Bash(git mv*)", "--allow", "Bash(git rm *)")
+	if want := `run.retry {"run":"r1","allow":["Bash(git mv*)","Bash(git rm *)"],"no_wait":true}`; code != ExitOK || len(calls) != 1 || calls[0] != want {
+		t.Errorf("retry --allow: code %d, stderr %q, calls %q, want %q", code, stderr, calls, want)
+	}
+	// Only retry takes it.
+	if calls, code, _, _ := ownerCalls(t, "answer", "r1", "text", "--allow", "Bash(git mv*)"); code != ExitUsage || len(calls) != 0 {
+		t.Errorf("answer --allow: code %d, calls %q, want a usage error", code, calls)
+	}
+}
+
+func TestRetryAllowRefusesABadPattern(t *testing.T) {
+	for name, pattern := range map[string]string{"empty": "", "blank": "  ", "newline": "Bash(git mv*)\nRead", "NUL": "Bash(git\x00 mv*)"} {
+		calls, code, _, stderr := ownerCalls(t, "retry", "r1", "--allow", pattern)
+		if code != ExitUsage || len(calls) != 0 || !strings.Contains(stderr, "--allow") {
+			t.Errorf("%s pattern: code %d, calls %q, stderr %q, want a usage error naming --allow and no call", name, code, calls, stderr)
+		}
+	}
+	// One bad pattern among good ones sends nothing.
+	if calls, code, _, _ := ownerCalls(t, "retry", "r1", "--allow", "Bash(git mv*)", "--allow", ""); code != ExitUsage || len(calls) != 0 {
+		t.Errorf("a bad pattern after a good one: code %d, calls %q", code, calls)
 	}
 }

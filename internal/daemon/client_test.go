@@ -87,6 +87,74 @@ func TestClientPlanAndStart(t *testing.T) {
 	}
 }
 
+func TestClientSnapshotCarriesTheDaemonBuild(t *testing.T) {
+	socket := filepath.Join(shortDir(t), "s")
+	listener, err := ipc.Listen(socket)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := &ipc.Server{Handler: func(_ context.Context, method string, _ json.RawMessage) (any, error) {
+		if method != MethodSnapshot {
+			return nil, fmt.Errorf("unexpected method: %s", method)
+		}
+		return SnapshotResult{DaemonBuild: "daemon-build"}, nil
+	}}
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { done <- server.Serve(ctx, listener) }()
+	t.Cleanup(func() {
+		cancel()
+		select {
+		case <-done:
+		case <-time.After(2 * time.Second):
+			t.Error("server did not stop")
+		}
+	})
+	c, err := Dial(ctx, socket)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	snap := c.Snapshot(context.Background(), registry.Project{Name: "alpha"})
+	if snap.DaemonBuild != "daemon-build" {
+		t.Fatalf("client snapshot daemon build = %q, want daemon-build", snap.DaemonBuild)
+	}
+}
+
+func TestClientSnapshotCarriesTheEngineRunsError(t *testing.T) {
+	socket := filepath.Join(shortDir(t), "s")
+	listener, err := ipc.Listen(socket)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := &ipc.Server{Handler: func(_ context.Context, method string, _ json.RawMessage) (any, error) {
+		if method != MethodSnapshot {
+			return nil, fmt.Errorf("unexpected method: %s", method)
+		}
+		return SnapshotResult{EngineRunsError: "run record bad"}, nil
+	}}
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { done <- server.Serve(ctx, listener) }()
+	t.Cleanup(func() {
+		cancel()
+		select {
+		case <-done:
+		case <-time.After(2 * time.Second):
+			t.Error("server did not stop")
+		}
+	})
+	c, err := Dial(ctx, socket)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	snap := c.Snapshot(context.Background(), registry.Project{Name: "alpha"})
+	if snap.EngineRunsError != "run record bad" {
+		t.Fatalf("client snapshot engine runs error = %q, want run record bad", snap.EngineRunsError)
+	}
+}
+
 func TestClientSpecCheckAndAnswer(t *testing.T) {
 	socket := filepath.Join(shortDir(t), "s")
 	listener, err := ipc.Listen(socket)
@@ -126,7 +194,7 @@ func TestClientSpecCheckAndAnswer(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer c.Close()
-	res, err := c.SpecCheck(ctx, "ork", []string{"S1", "S2"})
+	res, err := c.SpecCheck(ctx, "ork", []string{"S1", "S2"}, nil)
 	if err != nil || len(res.Items) != 1 || !res.Items[0].Ready {
 		t.Fatalf("check: %+v %v", res, err)
 	}

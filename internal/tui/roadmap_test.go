@@ -10,6 +10,8 @@ import (
 	"errors"
 	"fmt"
 	"github.com/squalor-xyz/ork/internal/daemon"
+	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -39,6 +41,211 @@ func roadmapHarness(t *testing.T) *harness {
 	h.m.switchTo(0)
 	h.m.view = 3
 	return h
+}
+
+func TestRoadmapGroupsByTheReleaseTargetWhenPassIsAbsent(t *testing.T) {
+	items := []slicercli.Item{{Fields: slicercli.Fields{ReleaseTarget: "v1.2"}}, {Fields: slicercli.Fields{ReleaseTarget: "v1.2", Pass: "old"}}, {Fields: slicercli.Fields{Pass: "v1.1"}}}
+	got := passRuns(items)
+	if len(got) != 2 || got[0].pass != "v1.2" || got[0].n != 2 || got[1].pass != "v1.1" {
+		t.Fatalf("groups: %+v", got)
+	}
+}
+
+func roadmapGoalsHarness(t *testing.T) *harness {
+	t.Helper()
+	h := roadmapHarness(t)
+	g := h.m.projects[0].snap.Goals.Value
+	for i := 2; i <= 6; i++ {
+		g.Records.Goal = append(g.Records.Goal, slicercli.GoalRecord{
+			ID: fmt.Sprintf("C%02d", i), Title: fmt.Sprintf("Extra goal %d", i),
+		})
+	}
+	h.m.Update(tea.WindowSizeMsg{Width: 80, Height: 10})
+	return h
+}
+
+func roadmapLinesAbove(t *testing.T, v string) int {
+	t.Helper()
+	end := strings.Index(v, " lines above")
+	if end < 0 {
+		return 0
+	}
+	start := strings.LastIndex(v[:end], "+")
+	var n int
+	if start < 0 {
+		t.Fatalf("missing marker number:\n%s", v)
+	}
+	if _, err := fmt.Sscanf(v[start:end], "+%d", &n); err != nil {
+		t.Fatal(err)
+	}
+	return n
+}
+
+func TestRoadmapPageUpAtTopScrollsGoalsIntoView(t *testing.T) {
+	h := roadmapGoalsHarness(t)
+	v := plainView(h.m)
+	if roadmapLinesAbove(t, v) == 0 || strings.Contains(v, "Visible progress") {
+		t.Fatalf("fixture must hide the first goal:\n%s", v)
+	}
+	for _, page := range []struct {
+		above int
+		goal  string
+	}{{7, "Extra goal 5"}, {4, "Extra goal 2"}, {0, "Visible progress"}} {
+		h.send(press("pgup"))
+		v = plainView(h.m)
+		if got := roadmapLinesAbove(t, v); got != page.above || !strings.Contains(v, page.goal) || h.m.roadmapCursor != 0 {
+			t.Fatalf("pgup did not reveal earlier Goals with cursor 0: above %d, want %d with %s, cursor %d\n%s", got, page.above, page.goal, h.m.roadmapCursor, v)
+		}
+	}
+	if !strings.Contains(v, "Goals") || !strings.Contains(v, "Visible progress") {
+		t.Fatalf("pgup did not reach the Goals heading and first goal:\n%s", v)
+	}
+	h.send(press("pgup"))
+	if got := plainView(h.m); got != v {
+		t.Fatalf("pgup moved past the top:\n%s", got)
+	}
+}
+
+func TestRoadmapUpAtTopScrollsOneLine(t *testing.T) {
+	h := roadmapGoalsHarness(t)
+	v := plainView(h.m)
+	for above := roadmapLinesAbove(t, v); above > 0; above = roadmapLinesAbove(t, v) {
+		h.send(press("up"))
+		v = plainView(h.m)
+		if got := roadmapLinesAbove(t, v); got != above-1 || h.m.roadmapCursor != 0 {
+			t.Fatalf("up must reveal one line with cursor 0: above %d -> %d, cursor %d\n%s", above, got, h.m.roadmapCursor, v)
+		}
+	}
+	h.send(press("up"))
+	if got := plainView(h.m); got != v {
+		t.Fatalf("up moved past the top:\n%s", got)
+	}
+}
+
+func TestRoadmapHomeScrollsToGoalsOnlyFromTheFirstRow(t *testing.T) {
+	h := roadmapGoalsHarness(t)
+	first := plainView(h.m)
+	h.m.roadmapCursor = 3
+	h.send(press("home"))
+	if got := plainView(h.m); got != first || h.m.roadmapCursor != 0 {
+		t.Fatalf("home from a later row must only select row 0:\n%s", got)
+	}
+	h.send(press("home"))
+	v := plainView(h.m)
+	if roadmapLinesAbove(t, v) != 0 || !strings.Contains(v, "Goals") || h.m.roadmapCursor != 0 {
+		t.Fatalf("home on row 0 must show the Goals heading:\n%s", v)
+	}
+}
+
+func TestRoadmapGoalsLiftDropsWhenTheCursorMoves(t *testing.T) {
+	for _, k := range []string{"down", "pgdown", "G", "{", "}"} {
+		t.Run(k, func(t *testing.T) {
+			h := roadmapGoalsHarness(t)
+			// Compare the same cursor key with and without a lift.
+			h.send(press(k))
+			want, cursor := plainView(h.m), h.m.roadmapCursor
+			h.m.roadmapCursor = 0
+			h.send(press("home"))
+			if !strings.Contains(plainView(h.m), "Goals") {
+				t.Fatal("home did not lift to Goals")
+			}
+			h.send(press(k))
+			if got := plainView(h.m); got != want || h.m.roadmapCursor != cursor {
+				t.Fatalf("%s did not end the lift and follow cursor %d:\n%s\nwant:\n%s", k, cursor, got, want)
+			}
+			if k == "G" && !strings.Contains(want, "S04") {
+				t.Fatalf("G must show the last row:\n%s", want)
+			}
+			if cursor != 0 {
+				h.send(press("home"))
+			}
+			before := roadmapLinesAbove(t, plainView(h.m))
+			h.send(press("pgup"))
+			if got := plainView(h.m); roadmapLinesAbove(t, got) >= before || h.m.roadmapCursor != 0 {
+				t.Fatalf("pgup could not lift again from row 0:\n%s", got)
+			}
+		})
+	}
+}
+
+func TestRoadmapGoalsLiftDropsWhenSwitching(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		switchBack func(*Model)
+	}{
+		{"view", func(m *Model) {
+			m.showView(decisionsView)
+			m.showView(roadmapView)
+		}},
+		{"project", func(m *Model) {
+			m.switchTo(1)
+			m.switchTo(0)
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := roadmapGoalsHarness(t)
+			want := plainView(h.m)
+			h.send(press("home"))
+			if got := plainView(h.m); got == want {
+				t.Fatal("home must lift before switching")
+			}
+			tc.switchBack(h.m)
+			if got := plainView(h.m); got != want {
+				t.Fatalf("%s switch retained the Goals lift:\n%s\nwant:\n%s", tc.name, got, want)
+			}
+		})
+	}
+}
+
+func TestRoadmapGoalsLiftMarkerNamesTheCursorRow(t *testing.T) {
+	marker := regexp.MustCompile(`(?m)(?:^|│)\s*\+\d+ more lines, cursor: S90\s*$`)
+	for _, tc := range []struct {
+		name       string
+		keys       []string
+		switchView bool
+		wantCue    bool
+	}{
+		{name: "no lift"},
+		{name: "home", keys: []string{"home"}, wantCue: true},
+		{name: "pgup", keys: []string{"pgup"}, wantCue: true},
+		{name: "down", keys: []string{"home", "down"}},
+		{name: "down then home", keys: []string{"home", "down", "home"}},
+		{name: "view switch", keys: []string{"home"}, switchView: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := roadmapGoalsHarness(t)
+			for _, k := range tc.keys {
+				h.send(press(k))
+			}
+			if tc.switchView {
+				h.m.showView(decisionsView)
+				h.m.showView(roadmapView)
+			}
+			v := plainView(h.m)
+			if tc.wantCue {
+				if !marker.MatchString(v) {
+					t.Fatalf("lifted marker must name cursor S90:\n%s", v)
+				}
+			} else if strings.Contains(v, "cursor:") {
+				t.Fatalf("unlifted view must not name a hidden cursor:\n%s", v)
+			}
+		})
+	}
+}
+
+func TestRoadmapEnterWhileLiftedOpensTheCuedRow(t *testing.T) {
+	h := roadmapGoalsHarness(t)
+	h.send(press("home"))
+	v := plainView(h.m)
+	marker := regexp.MustCompile(`(?m)(?:^|│)\s*\+\d+ more lines, cursor: (\S+)\s*$`)
+	match := marker.FindStringSubmatch(v)
+	if len(match) != 2 || match[1] != "S90" {
+		t.Fatalf("lifted marker must cue S90 before enter:\n%s", v)
+	}
+	h.m.Update(press("enter"))
+	if h.m.itemPane == nil || h.m.itemPane.id != match[1] {
+		t.Fatalf("enter must open cued row %s, got pane %+v", match[1], h.m.itemPane)
+	}
 }
 
 func TestRoadmapListsItemsInSlicerOrder(t *testing.T) {
@@ -353,6 +560,24 @@ func (l *roadmapLive) AnswerAction(ctx context.Context, a daemon.RunAction) (str
 	return "", l.Answer(ctx, a.Run, a.Text)
 }
 
+func TestRoadmapHeaderCountsParked(t *testing.T) {
+	for _, openStarted := range []bool{false, true} {
+		t.Run(fmt.Sprint(openStarted), func(t *testing.T) {
+			h := roadmapHarness(t)
+			h.m.projects[0].snap.Items.Value[3].Status = "parked"
+			want := "Roadmap  1 ready of 4, 2 open, 1 parked, 1 other"
+			if openStarted {
+				h.m.projects[0].snap.Items.Value[2].Status = "open"
+				want = "Roadmap  2 ready of 4, 3 open, 1 parked"
+			}
+			body := stripANSI(strings.Join(h.m.roadmap(100).body, "\n"))
+			if !strings.Contains(body, want) {
+				t.Fatalf("heading missing %q:\n%s", want, body)
+			}
+		})
+	}
+}
+
 func TestRoadmapHeaderCarriesCounts(t *testing.T) {
 	h := roadmapHarness(t)
 	body := strings.Join(h.m.roadmap(80).body, "\n")
@@ -497,6 +722,25 @@ func TestRoadmapGroupKeysLandOnHeadings(t *testing.T) {
 	}
 }
 
+func TestItemPaneNoteShowsALeadingDateWithoutMarkup(t *testing.T) {
+	for _, tc := range []struct{ note, want string }{
+		{"**2026-11-01** — first note", "2026-11-01 — first note"},
+		{"see **this** word", "see **this** word"},
+	} {
+		t.Run(tc.note, func(t *testing.T) {
+			h := roadmapHarness(t)
+			h.m.itemPane = &itemPane{project: "ork", id: "S90", detail: &slicercli.Detail{Item: slicercli.Item{Notes: []string{tc.note}}}}
+			lines := h.m.roadmap(100).body
+			for _, line := range lines {
+				if sgr.ReplaceAllString(line, "") == indent+"- "+tc.want {
+					return
+				}
+			}
+			t.Fatalf("note line missing: %q, lines %q", indent+"- "+tc.want, lines)
+		})
+	}
+}
+
 func TestItemPaneListsNotes(t *testing.T) {
 	h := roadmapHarness(t)
 	d := &slicercli.Detail{Item: slicercli.Item{Title: "Title", Notes: []string{"first note", "second note"}}, Slice: &slicercli.Spec{Sections: []slicercli.Section{{Heading: "Why", Body: "section text"}}}}
@@ -587,8 +831,14 @@ func TestRoadmapItemPaneScrollsByLinePageAndEnds(t *testing.T) {
 	offset(0, "up")
 	h.deliver(press("k"))
 	offset(0, "k at the top")
+	// A page moves by the lines the draw shows above the "+N more lines"
+	// marker, so the line under the marker starts the next page (S579).
+	page := pane.page
+	if page != room-1 {
+		t.Fatalf("the page step is %d, want the room %d less the marker line", page, room)
+	}
 	h.deliver(press("pgdown"))
-	offset(room, "pgdown")
+	offset(page, "pgdown")
 	h.deliver(press("pgup"))
 	offset(0, "pgup")
 	h.deliver(press("G"))
@@ -625,6 +875,72 @@ func TestRoadmapItemPaneScrollsByLinePageAndEnds(t *testing.T) {
 			t.Fatalf("%s moved a short pane to %d", k, h.m.itemPane.offset)
 		}
 	}
+}
+
+// hangWrap keeps the hang width for the lines after the first, also across a
+// newline: every later paragraph wraps at rest columns (S190 note 3).
+func TestHangWrapKeepsTheHangWidthAcrossANewline(t *testing.T) {
+	want := []string{"one two", "three", "four", "five six", "seven", "eight"}
+	for name, text := range map[string]string{
+		"lf":   "one two three four\nfive six seven eight",
+		"crlf": "one two three four\r\nfive six seven eight",
+		"cr":   "one two three four\rfive six seven eight",
+	} {
+		if got := hangWrap(text, 12, 8); !reflect.DeepEqual(got, want) {
+			t.Errorf("%s: hangWrap = %q, want %q", name, got, want)
+		}
+	}
+	for _, line := range hangWrap("one two three four\nfive six seven eight", 12, 8)[1:] {
+		if w := lipgloss.Width(line); w > 8 {
+			t.Errorf("line %q is %d columns, want at most 8", line, w)
+		}
+	}
+}
+
+// The stored offset of a Roadmap pane is clamped when the content or the window
+// changes, before any draw; the draw keeps its own clamp (adj 710,
+// ui.pane-offset-clamp, S190 note 2).
+func TestRoadmapPaneOffsetClampsOnLoadAndResize(t *testing.T) {
+	// drawn is the offset the draw leaves; it is the last top line.
+	drawn := func(h *harness) int {
+		plainView(h.m)
+		return h.m.itemPane.offset
+	}
+	t.Run("a shorter item load", func(t *testing.T) {
+		h := openLongItemPane(t)
+		pane := h.m.itemPane
+		h.deliver(press("G"))
+		h.view()
+		bottom := pane.offset
+		if bottom == 0 {
+			t.Fatal("the long pane did not scroll")
+		}
+		short := longItemDetail()
+		short.Slice.Sections = short.Slice.Sections[:35]
+		h.m.Update(itemShowMsg{project: pane.project, id: pane.id, request: pane.request, detail: short})
+		stored := pane.offset
+		if stored >= bottom {
+			t.Errorf("the stored offset is %d after a shorter load, was %d: not clamped before the draw", stored, bottom)
+		}
+		if last := drawn(h); stored != last {
+			t.Errorf("the stored offset is %d, the draw leaves %d", stored, last)
+		}
+	})
+	t.Run("a taller window", func(t *testing.T) {
+		h := openLongItemPane(t)
+		pane := h.m.itemPane
+		h.deliver(press("G"))
+		h.view()
+		bottom := pane.offset
+		h.m.Update(tea.WindowSizeMsg{Width: 100, Height: 50})
+		stored := pane.offset
+		if stored >= bottom {
+			t.Errorf("the stored offset is %d after a taller window, was %d: not clamped before the draw", stored, bottom)
+		}
+		if last := drawn(h); stored != last {
+			t.Errorf("the stored offset is %d, the draw leaves %d", stored, last)
+		}
+	})
 }
 
 // The Roadmap item pane offers the page and line keys in its hint, and they go

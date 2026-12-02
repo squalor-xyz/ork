@@ -1,0 +1,39 @@
+{
+  "id": "S706",
+  "title": "Join the fixture names in the CLI fixtures section with a bare comma so they can be pasted into -render-fixture",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`cliFixturesSection` in `internal/engine/clifixtures.go:80` joins each path's fixture names with `\", \"`. The sentence above the list gives the flag form as `-render-fixture NAME[,NAME...]`, with no space. The test flag parser in `internal/cli/render_test.go:574-575` trims each name, so a space inside a quoted value is harmless. A pass that pastes the list unquoted into a shell command gets `-render-fixture a, b`. The shell splits that into two arguments, and the flag then holds only `a,`. Joining with a bare comma makes the line match the flag form, so it can be pasted as it stands."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/clifixtures.go:80`\n- `internal/engine/uipass_test.go:1273`\n- `internal/engine/uipass_test.go:1318`\n- `docs/design.md:940-941`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestUIPassBriefNamesCLIFixturesForTheChangedOutput: for `status_summary.go` and `wait.go`, the section holds a line `- \\`PATH\\`: ` followed by the table's names for that path joined with `,` and no space. Today the section joins them with `, `, so the test fails. The test's expected line at `internal/engine/uipass_test.go:1273` changes from `strings.Join(names, \", \")` to `strings.Join(names, \",\")`. It also asserts that the line holds no `\", \"`.\n- TestUIPassBriefFlagsACLIPathNoFixtureShows: the mapped `status_summary.go` line beside the unmapped path is `- \\`internal/cli/status_summary.go\\`: ` followed by its names joined with `,`. The expected string at `internal/engine/uipass_test.go:1318` changes to `strings.Join(..., \",\")`."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/engine/uipass_test.go`, change the two expected lines (1273 and 1318) to join with `\",\"`. In the first test, add a check that no fixture line of the section contains `\", \"`. Run both tests and confirm they fail.\n2. In `internal/engine/clifixtures.go:80`, change `strings.Join(names, \", \")` to `strings.Join(names, \",\")`.\n3. In `docs/design.md`, extend the sentence at lines 940-941 that describes each path's line. It should say that the names of the fixtures are joined with a comma and no space, so the list can be pasted into `-render-fixture`.\n4. Run the engine package tests, `go vet ./...` and `gofmt -l .`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: in the UI brief's \"CLI render fixtures for the changed output\" section, each mapped path line joins its fixture names with , and no space. The none line is unchanged, and no other part of the brief changes.\n\n- `go test -run TestUIPassBriefNamesCLIFixturesForTheChangedOutput ./internal/engine`\n- `go test -run TestUIPassBriefFlagsACLIPathNoFixtureShows ./internal/engine`\n- `go test ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

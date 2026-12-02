@@ -677,6 +677,46 @@ func TestSnapshotOverTheSocketKeepsValuesAndToolErrorCodes(t *testing.T) {
 	}
 }
 
+func TestSnapshotMasksVendorEnv(t *testing.T) {
+	e := newEnv(t)
+	secret := registry.Project{Name: "alpha", Path: "/p/alpha", VendorEnv: map[string]map[string]string{"codex": {"K": "s3cr3t"}}}
+	plain := registry.Project{Name: "beta", Path: "/p/beta"}
+	e.writeRegistry(t, 7, secret, plain)
+	e.start(t)
+	c := e.dial(t)
+	ctx := context.Background()
+
+	var raw json.RawMessage
+	if err := c.Call(ctx, MethodSnapshot, SnapshotParams{Project: "alpha"}, &raw); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(raw), "s3cr3t") {
+		t.Fatalf("snapshot holds the value:\n%s", raw)
+	}
+	var got SnapshotResult
+	if err := json.Unmarshal(raw, &got); err != nil {
+		t.Fatal(err)
+	}
+	if want := map[string]map[string]string{"codex": {"K": registry.MaskedValue}}; !reflect.DeepEqual(got.Project.VendorEnv, want) {
+		t.Fatalf("snapshot vendor_env = %+v, want %v", got.Project.VendorEnv, want)
+	}
+	if got.Project.Name != "alpha" || got.Project.Path != "/p/alpha" {
+		t.Fatalf("project: %+v", got.Project)
+	}
+	file, err := os.ReadFile(e.regPath)
+	if err != nil || !strings.Contains(string(file), "s3cr3t") {
+		t.Fatalf("the registry file lost the value: %v\n%s", err, file)
+	}
+
+	var none SnapshotResult
+	if err := c.Call(ctx, MethodSnapshot, SnapshotParams{Project: "beta"}, &none); err != nil {
+		t.Fatal(err)
+	}
+	if none.Project.VendorEnv != nil || !reflect.DeepEqual(none.Project, plain) {
+		t.Fatalf("a project without vendor_env changed: %+v, want %+v", none.Project, plain)
+	}
+}
+
 func TestProjectsAddListRemoveSaveTheRegistry(t *testing.T) {
 	e := newEnv(t)
 	e.writeRegistry(t, 7, registry.Project{Name: "keep", Path: "/p/keep"})
@@ -703,7 +743,7 @@ func TestProjectsAddListRemoveSaveTheRegistry(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if saved.Version != 2 || saved.DaemonIdleMinutes != 7 || len(saved.Projects) != 3 || saved.Projects[1].Name != "with-adj" || saved.Projects[2].Name != "named" {
+	if saved.Version != 3 || saved.DaemonIdleMinutes != 7 || len(saved.Projects) != 3 || saved.Projects[1].Name != "with-adj" || saved.Projects[2].Name != "named" {
 		t.Fatalf("saved registry: %+v", saved)
 	}
 	list, err := c.Projects(ctx)
@@ -999,10 +1039,13 @@ func TestTwoClientsReadingAtOnceMakeOneCallPerPart(t *testing.T) {
 	e.writeRegistry(t, 0, registry.Project{Name: "alpha", Path: "/p/alpha", Adj: true})
 	const root = "/p/alpha"
 	fake := clitest.Install(t,
-		clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", root}, Stdout: "[]"},
+		// Items, goals and runs are read with one batched snapshot call (S335).
+		clitest.Route{Tool: "slicer", Args: []string{"snapshot", "--json", "--lean", "--parts", "items,goals,runs", "--root", root},
+			Stdout: `{"snapshot":2,"projects":[{"root":"/p/alpha","revision":"r","parts":{` +
+				`"items":{"revision":"i","fingerprint":null,"value":[]},` +
+				`"goals":{"revision":"g","fingerprint":null,"value":{}},` +
+				`"runs":{"revision":"u","fingerprint":null,"value":{"runs":[]}}},"error":null}]}`},
 		clitest.Route{Tool: "slicer", Args: []string{"deps", "--json", "--lean", "--root", root}, Stdout: "[]"},
-		clitest.Route{Tool: "slicer", Args: []string{"goals", "--json", "--root", root}, Stdout: "{}"},
-		clitest.Route{Tool: "slicer", Args: []string{"relay-run", "list", "--json", "--lean", "--active", "--root", root}, Stdout: `{"runs":[]}`},
 		clitest.Route{Tool: "slicer", Args: []string{"relay-run", "list", "--json", "--lean", "--root", root}, Stdout: `{"runs":[]}`},
 		clitest.Route{Tool: "adj", Args: []string{"inbox", "--json", "--root", root}, Stdout: `{"records":[]}`},
 		clitest.Route{Tool: "adj", Args: []string{"list", "--json", "--status", "decided", "--root", root}, Stdout: `{"records":[]}`},
@@ -1025,10 +1068,14 @@ func TestTwoClientsReadingAtOnceMakeOneCallPerPart(t *testing.T) {
 	wg.Wait()
 	waitFor(t, "git HEAD read", func() bool { return len(fake.CallsTo("git")) == 1 })
 	settle()
-	// Cached parts still share one call. Board runs are read per snapshot.
-	active, board := 0, 0
+	// Cached parts still share one call, and the items, goals and runs parts
+	// share one batched snapshot call. Board runs are read per snapshot.
+	snap, active, board := 0, 0, 0
 	for _, call := range fake.CallsTo("slicer") {
-		if len(call.Args) > 0 && call.Args[0] == "relay-run" {
+		switch {
+		case len(call.Args) > 0 && call.Args[0] == "snapshot":
+			snap++
+		case len(call.Args) > 0 && call.Args[0] == "relay-run":
 			if slices.Contains(call.Args, "--active") {
 				active++
 			} else {
@@ -1036,13 +1083,13 @@ func TestTwoClientsReadingAtOnceMakeOneCallPerPart(t *testing.T) {
 			}
 		}
 	}
-	if active != 1 || board != 2 {
-		t.Fatalf("active %d, board %d", active, board)
+	if snap != 1 || active != 0 || board != 2 {
+		t.Fatalf("snapshot %d, active %d, board %d", snap, active, board)
 	}
 	for _, tc := range []struct {
 		tool  string
 		verbs int
-	}{{"slicer", 6}, {"adj", 2}, {"git", 1}} {
+	}{{"slicer", 4}, {"adj", 2}, {"git", 1}} { // slicer: one snapshot, deps, two board reads
 		if n := len(fake.CallsTo(tc.tool)); n != tc.verbs {
 			t.Errorf("%s calls for two snapshots: %d, want %d (one per part)", tc.tool, n, tc.verbs)
 		}
@@ -1081,31 +1128,78 @@ func TestVisibleProjectRefreshesEvery5sAndOthersEvery30s(t *testing.T) {
 	}
 	waitFor(t, "other project's items read twice by 30 s", func() bool { return e.src.count("items beta") == 2 })
 
-	// The subscriber leaves: alpha is no longer visible, so it goes to 30 s.
+	// The subscriber leaves: no TUI is attached, so nothing is read on a timer
+	// (S336, adj 301).
 	sub.Close()
 	waitFor(t, "the subscriber's projects dropped", func() bool {
 		r.d.subsMu.Lock()
 		defer r.d.subsMu.Unlock()
 		return len(r.d.focus) == 0
 	})
-	for step := 0; step < 5; step++ { // 35 s to 55 s: nothing is read
-		advanceFiveSeconds(e)
-	}
+	e.clock.Advance(10 * time.Minute)
+	settle()
 	if n := e.src.count("items alpha"); n != 7 {
-		t.Fatalf("items read 25 s after the subscriber left: %d reads, want 7", n)
+		t.Fatalf("items read in 10 minutes after the subscriber left: %d reads, want 7", n)
 	}
-	e.clock.Advance(5 * time.Second) // 60 s
-	waitFor(t, "items read 30 s after the subscriber left", func() bool {
-		return e.src.count("items alpha") == 8
-	})
+	if n := e.src.count("items beta"); n != 2 {
+		t.Fatalf("beta's items read in 10 minutes after the subscriber left: %d reads, want 2", n)
+	}
+}
+
+// With no TUI attached the daemon reads nothing on a timer. A TUI that
+// attaches gets one read of each part of the projects it shows (S336, adj 301).
+func TestDaemonReadsNothingOnATimerUntilATUIAttaches(t *testing.T) {
+	e := newEnv(t)
+	twoProjects(t, e)
+	e.src.put("alpha", alphaItems)
+	e.src.put("beta", alphaItems)
+	e.start(t)
+	c := e.dial(t)
+	ctx := context.Background()
+	c.Snapshot(ctx, registry.Project{Name: "alpha"})
+	c.Snapshot(ctx, registry.Project{Name: "beta"})
+
+	e.clock.Advance(10 * time.Minute)
+	settle()
+	for _, k := range []string{"items alpha", "items beta", "runs alpha", "goals alpha", "decided alpha"} {
+		if n := e.src.count(k); n != 1 {
+			t.Fatalf("%s read %d times in 10 minutes with no TUI attached, want 1", k, n)
+		}
+	}
+
+	sub := e.dial(t)
+	if err := sub.Subscribe(ctx, []string{"alpha"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, k := range []string{"items alpha", "runs alpha", "goals alpha", "decided alpha"} {
+		waitFor(t, k+" read on attach", func() bool { return e.src.count(k) == 2 })
+	}
+	settle()
+	for _, k := range []string{"items alpha", "runs alpha", "goals alpha", "decided alpha"} {
+		if n := e.src.count(k); n != 2 {
+			t.Errorf("%s read %d times on attach, want 2", k, n)
+		}
+	}
+	if n := e.src.count("items beta"); n != 1 {
+		t.Errorf("beta's items read %d times on attach, want 1 (not shown)", n)
+	}
 }
 
 func TestSubscriberGetsANoticeOnlyWhenAPartChanges(t *testing.T) {
 	e := newEnv(t)
 	twoProjects(t, e)
 	e.src.put("alpha", alphaItems)
-	e.start(t)
+	r := e.start(t)
 	e.dial(t).Snapshot(context.Background(), registry.Project{Name: "alpha"})
+	// Snapshot does not wait for the Head read that the cache starts with the
+	// others. The first Head read ends in checkMerged, which sends a Runs notice
+	// (landed.go, S747). Wait for that read before subscribing so the notice
+	// cannot reach the new subscriber.
+	p, err := r.d.registered("alpha")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.d.cache.Get(context.Background(), p, source.Head)
 
 	sub := e.dial(t)
 	if err := sub.Subscribe(context.Background(), []string{"alpha"}); err != nil {
@@ -1137,6 +1231,58 @@ func TestSubscriberGetsANoticeOnlyWhenAPartChanges(t *testing.T) {
 	case n := <-ch:
 		t.Fatalf("a notice for unchanged items: %+v", n)
 	case <-time.After(100 * time.Millisecond):
+	}
+}
+
+// headGate blocks a Head read until the gate is opened and passes every other
+// call to the stub.
+type headGate struct {
+	*stubSource
+	gate chan struct{}
+}
+
+func (g headGate) Fetch(ctx context.Context, p registry.Project, part source.Part) (any, error) {
+	if part == source.Head {
+		select {
+		case <-g.gate:
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+	}
+	return g.stubSource.Fetch(ctx, p, part)
+}
+
+func TestFirstHeadReadSendsOneRunsNoticeToALateSubscriber(t *testing.T) {
+	e := newEnv(t)
+	twoProjects(t, e)
+	e.src.put("alpha", alphaItems)
+	g := headGate{stubSource: e.src, gate: make(chan struct{})}
+	e.fetch = g
+	var once sync.Once
+	open := func() { once.Do(func() { close(g.gate) }) }
+	t.Cleanup(open)
+	e.start(t)
+	e.dial(t).Snapshot(context.Background(), registry.Project{Name: "alpha"})
+
+	sub := e.dial(t)
+	if err := sub.Subscribe(context.Background(), []string{"alpha"}); err != nil {
+		t.Fatal(err)
+	}
+	ch := notices(t, sub)
+	open() // the first Head read ends now, after the subscription
+	select {
+	case n := <-ch:
+		if n.Project != "alpha" || !reflect.DeepEqual(n.Parts, []string{"runs"}) {
+			t.Fatalf("notice: %+v, want alpha's runs", n)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("no notice from the first Head read")
+	}
+	settle()
+	select {
+	case n := <-ch:
+		t.Fatalf("a second notice: %+v", n)
+	default:
 	}
 }
 
@@ -1333,8 +1479,16 @@ func TestWaveSuggestReturnsPlanParallel(t *testing.T) {
 	if !reflect.DeepEqual(got, want) || got.Width != 4 || len(got.Waves) != 14 {
 		t.Fatalf("suggest: %+v, want %+v", got, want)
 	}
-	if calls := lastFake.CallsTo("slicer"); len(calls) != 1 {
-		t.Fatalf("calls: %+v", calls)
+	// The engine rule reads each placed item with show (S218); the plan itself
+	// is read once. This fake answers no show, so those reads fail open.
+	plans := 0
+	for _, c := range lastFake.CallsTo("slicer") {
+		if len(c.Args) > 0 && c.Args[0] == "plan-parallel" {
+			plans++
+		}
+	}
+	if plans != 1 {
+		t.Fatalf("plan-parallel calls: %d in %+v", plans, lastFake.CallsTo("slicer"))
 	}
 }
 
@@ -1416,8 +1570,17 @@ func TestWaveReadsOverTheSocket(t *testing.T) {
 	if _, err := c.WaveSuggest(ctx, "p"); err != nil {
 		t.Fatal(err)
 	}
-	if calls := fake.CallsTo("slicer"); len(calls) != 2 {
-		t.Fatalf("two suggest requests made %d slicer calls, want 2: %+v", len(calls), calls)
+	// The engine rule also reads each placed item with show (S218); those reads
+	// fail open here, since the fake has no show route. The plan itself is read
+	// once per request, never cached.
+	plans := 0
+	for _, call := range fake.CallsTo("slicer") {
+		if len(call.Args) > 0 && call.Args[0] == "plan-parallel" {
+			plans++
+		}
+	}
+	if plans != 2 {
+		t.Fatalf("two suggest requests made %d plan-parallel calls, want 2: %+v", plans, fake.CallsTo("slicer"))
 	}
 	ov, err := c.WaveOverlap(ctx, "p", []string{"S60", "S52"})
 	if err != nil || len(ov.Overlap) != 1 || !reflect.DeepEqual(ov.Overlap[0].Shared, []string{"internal/cli/run.go", "docs/dashboard.md"}) {
@@ -1451,6 +1614,26 @@ func TestWaveReadsUnknownProject(t *testing.T) {
 	}
 	if calls := lastFake.CallsTo("slicer"); len(calls) != 0 {
 		t.Fatalf("slicer was called: %+v", calls)
+	}
+}
+
+func TestProjectStatusStaleRelays(t *testing.T) {
+	stale := slicercli.RelayRun{ID: "stale-ledger", Items: []string{"S308"}, State: "stale", Worktree: "/projects/ork/.worktrees/S308", BeganAt: "2026-11-08T00:00:00Z", UpdatedAt: "2026-11-08T00:10:00Z", Counts: slicercli.Counts{Steps: 3}}
+	active := slicercli.RelayRun{ID: "active-ledger", Items: []string{"S30"}, State: "active", Counts: slicercli.Counts{Steps: 1, Running: 1}, Steps: []slicercli.Step{{Role: "implementer", Phase: "start", Task: "Implement S30"}}}
+	wantStale := Relay{ID: stale.ID, Items: stale.Items, State: "stale", Worktree: stale.Worktree, BeganAt: stale.BeganAt, UpdatedAt: stale.UpdatedAt, Steps: 3}
+	for _, mixed := range []bool{false, true} {
+		t.Run(fmt.Sprintf("mixed=%t", mixed), func(t *testing.T) {
+			snap := source.Snapshot{BoardRuns: source.Result[[]slicercli.RelayRun]{Value: []slicercli.RelayRun{stale, {ID: "ended-ledger", State: "ended"}}}}
+			want := []Relay{wantStale}
+			if mixed {
+				snap.Runs.Value = []slicercli.RelayRun{active}
+				want = append([]Relay{{ID: active.ID, Items: active.Items, State: "active", Steps: 1, Running: 1, RunningStep: &RelayStep{Role: "implementer", Phase: "start", Task: "Implement S30"}}}, want...)
+			}
+			got := projectStatus(registry.Project{Name: "ork"}, snap, time.Now()).ActiveRelays
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("active relays: got %+v, want %+v", got, want)
+			}
+		})
 	}
 }
 
@@ -1508,7 +1691,7 @@ func TestProjectsSetUpdatesOneField(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if res, ok := got.(registry.Project); !ok || !res.Push || res.Name != "p" {
+	if res, ok := got.(SetProjectResult); !ok || !res.Project.Push || res.Project.Name != "p" {
 		t.Fatalf("result: %#v", got)
 	}
 	after, err := registry.Load(d.registryPath())
@@ -1523,6 +1706,86 @@ func TestProjectsSetUpdatesOneField(t *testing.T) {
 	}
 }
 
+// S248 (*proposed*): a dry run runs every check the real call runs and
+// returns the project as it would be saved, without saving.
+func TestProjectsSetDryRunSavesNothing(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	before, err := os.ReadFile(d.registryPath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","push":true,"dry_run":true}`))
+	if err != nil {
+		t.Fatalf("dry run: %v", err)
+	}
+	res, ok := got.(SetProjectResult)
+	if !ok || !res.Project.Push {
+		t.Fatalf("result: %#v", got)
+	}
+	if after, _ := os.ReadFile(d.registryPath()); string(after) != string(before) {
+		t.Fatalf("a dry run changed the registry file:\n%s", after)
+	}
+}
+
+// S248 (*proposed*): a dry run is refused exactly as a real call is, and a
+// refusal saves nothing.
+func TestProjectsSetDryRunRefusesLikeTheRealCall(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	if _, err := store.Create(runrec.Record{ID: "a-run", Project: p.Name, State: runrec.StatePaused}); err != nil {
+		t.Fatal(err)
+	}
+	before, _ := os.ReadFile(d.registryPath())
+	// A bad pattern is bad_params.
+	_, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","branch_pattern":"{ID}","dry_run":true}`))
+	var re *ipc.Error
+	if !errors.As(err, &re) || re.Code != CodeBadParams || !strings.Contains(re.Message, "branch_pattern") {
+		t.Fatalf("bad pattern: %v", err)
+	}
+	// An unknown project is not_found.
+	_, err = d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"nope","push":true,"dry_run":true}`))
+	if !errors.As(err, &re) || re.Code != CodeNotFound || !strings.Contains(re.Message, `"nope"`) {
+		t.Fatalf("unknown project: %v", err)
+	}
+	// An unfinished run is project_busy, with the same message as a real call.
+	_, err = d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","push":true,"dry_run":true}`))
+	if !errors.As(err, &re) || re.Code != CodeProjectBusy || re.Message != wantBusy("--push", "it") {
+		t.Fatalf("unfinished run: %v", err)
+	}
+	// A dry run with no field sets nothing.
+	_, err = d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","dry_run":true}`))
+	if !errors.As(err, &re) || re.Code != CodeBadParams || !strings.Contains(re.Message, "no field") {
+		t.Fatalf("no field: %v", err)
+	}
+	after, _ := os.ReadFile(d.registryPath())
+	if string(after) != string(before) {
+		t.Fatalf("a dry run refusal changed the registry:\n%s", after)
+	}
+}
+
+// S248 (*proposed*): idempotence. Two identical real calls give the same
+// project and leave the registry file byte-for-byte where the first one did.
+func TestProjectsSetTwiceIsTheSame(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	first, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","push":true,"cap":2,"budget_tokens":5000}`))
+	if err != nil {
+		t.Fatalf("first: %v", err)
+	}
+	mid, err := os.ReadFile(d.registryPath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","push":true,"cap":2,"budget_tokens":5000}`))
+	if err != nil {
+		t.Fatalf("second: %v", err)
+	}
+	if !reflect.DeepEqual(first, second) {
+		t.Fatalf("two identical calls gave different projects:\n%#v\n%#v", first, second)
+	}
+	if after, _ := os.ReadFile(d.registryPath()); string(after) != string(mid) {
+		t.Fatalf("a second identical call rewrote the registry:\n%s", after)
+	}
+}
+
 func TestProjectsSetSetsAndClearsEveryField(t *testing.T) {
 	d, _, _ := runDaemon(t, nil)
 	all := `{"name":"p","push":true,"ui_doc":"docs/ui.md","worktree_pattern":".wt/{id_lower}","branch_pattern":"b/{id}","check_command":"make test","check_minutes":9,"cap":2,"budget_minutes":30,"budget_tokens":5000}`
@@ -1530,8 +1793,10 @@ func TestProjectsSetSetsAndClearsEveryField(t *testing.T) {
 		t.Fatal(err)
 	}
 	f, _ := registry.Load(d.registryPath())
+	// runDaemon registers the project with auto_land off; this call leaves it.
+	noAutoLand := false
 	want := registry.Project{Name: "p", Path: f.Projects[0].Path, Push: true, UIDoc: "docs/ui.md", WorktreePattern: ".wt/{id_lower}", BranchPattern: "b/{id}",
-		CheckCommand: "make test", CheckMinutes: 9, Cap: 2, Budgets: registry.Budgets{Minutes: 30, Tokens: 5000}}
+		CheckCommand: "make test", CheckMinutes: 9, Cap: 2, Budgets: registry.Budgets{Minutes: 30, Tokens: 5000}, AutoLand: &noAutoLand}
 	if !reflect.DeepEqual(f.Projects[0], want) {
 		t.Fatalf("set all:\n got %+v\nwant %+v", f.Projects[0], want)
 	}
@@ -1550,8 +1815,85 @@ func TestProjectsSetSetsAndClearsEveryField(t *testing.T) {
 		t.Fatal(err)
 	}
 	f, _ = registry.Load(d.registryPath())
-	if !reflect.DeepEqual(f.Projects[0], registry.Project{Name: "p", Path: want.Path}) {
+	if !reflect.DeepEqual(f.Projects[0], registry.Project{Name: "p", Path: want.Path, AutoLand: &noAutoLand}) {
 		t.Fatalf("clear all: %+v", f.Projects[0])
+	}
+}
+
+// S285 (*proposed*): a round check command needs a check command, so the gate
+// and the landing always have a real command to run.
+func TestProjectsSetRoundCheckNeedsACheckCommand(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	set := func(raw string) (registry.Project, error) {
+		got, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, raw))
+		if err != nil {
+			return registry.Project{}, err
+		}
+		return got.(SetProjectResult).Project, nil
+	}
+	badParams := func(raw string) {
+		t.Helper()
+		before, _ := os.ReadFile(d.registryPath())
+		_, err := set(raw)
+		var re *ipc.Error
+		if !errors.As(err, &re) || re.Code != CodeBadParams || !strings.Contains(re.Message, "round_check_command needs a check_command") {
+			t.Errorf("%s: %v", raw, err)
+		}
+		if after, _ := os.ReadFile(d.registryPath()); string(after) != string(before) {
+			t.Errorf("%s: a refusal changed the registry:\n%s", raw, after)
+		}
+	}
+	stored := func() registry.Project {
+		t.Helper()
+		f, err := registry.Load(d.registryPath())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return f.Projects[0]
+	}
+
+	// No check command (the test project starts with one): refused.
+	if _, err := set(`{"name":"p","check_command":""}`); err != nil {
+		t.Fatal(err)
+	}
+	badParams(`{"name":"p","round_check_command":"fast"}`)
+	// With one, in the same call or already saved: stored and read back.
+	got, err := set(`{"name":"p","check_command":"full","round_check_command":"fast"}`)
+	if err != nil || got.RoundCheckCommand != "fast" || got.CheckCommand != "full" {
+		t.Fatalf("set both: %+v, %v", got, err)
+	}
+	if s := stored(); s.RoundCheckCommand != "fast" || s.CheckCommand != "full" {
+		t.Fatalf("stored: %+v", s)
+	}
+	// The key is on the wire as round_check_command.
+	if b, _ := json.Marshal(stored()); !strings.Contains(string(b), `"round_check_command":"fast"`) {
+		t.Errorf("wire form: %s", b)
+	}
+	// Clearing the check command would leave the round command alone: refused.
+	badParams(`{"name":"p","check_command":""}`)
+	if s := stored(); s.CheckCommand != "full" || s.RoundCheckCommand != "fast" {
+		t.Fatalf("a refusal changed the project: %+v", s)
+	}
+	// An empty value clears the round command and keeps the check command.
+	if got, err := set(`{"name":"p","round_check_command":""}`); err != nil || got.RoundCheckCommand != "" {
+		t.Fatalf("clear: %+v, %v", got, err)
+	}
+	if s := stored(); s.RoundCheckCommand != "" || s.CheckCommand != "full" {
+		t.Fatalf("after clear: %+v", s)
+	}
+	// With the round command gone, the check command may be cleared.
+	if _, err := set(`{"name":"p","check_command":""}`); err != nil {
+		t.Fatalf("clear check: %v", err)
+	}
+	// Clearing both in one call is fine.
+	if _, err := set(`{"name":"p","check_command":"full","round_check_command":"fast"}`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := set(`{"name":"p","check_command":"","round_check_command":""}`); err != nil {
+		t.Fatalf("clear both: %v", err)
+	}
+	if s := stored(); s.CheckCommand != "" || s.RoundCheckCommand != "" {
+		t.Fatalf("after clear both: %+v", s)
 	}
 }
 
@@ -1646,7 +1988,7 @@ func TestProjectsSetRefusesAnUnfinishedRun(t *testing.T) {
 	before, _ := os.ReadFile(d.registryPath())
 	_, err = d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","push":true}`))
 	var re *ipc.Error
-	if !errors.As(err, &re) || re.Code != CodeProjectBusy || re.Message != "project p has unfinished runs: a-run" {
+	if !errors.As(err, &re) || re.Code != CodeProjectBusy || re.Message != wantBusy("--push", "it") {
 		t.Fatalf("unfinished run: %v", err)
 	}
 	after, _ := os.ReadFile(d.registryPath())
@@ -1662,6 +2004,149 @@ func TestProjectsSetRefusesAnUnfinishedRun(t *testing.T) {
 	}
 	if _, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","push":true}`)); err != nil {
 		t.Fatalf("final run: %v", err)
+	}
+}
+
+// S295 (*proposed*): projects.set verifies a new check command where the round
+// check will run, and refuses one that cannot; no_verify stores it anyway.
+func TestProjectsSetCheckRefusesAMissingFile(t *testing.T) {
+	d, _, p := runDaemon(t, nil)
+	if err := os.MkdirAll(p.Path, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	const cmd = "go build App.slnx"
+	before, _ := os.ReadFile(d.registryPath())
+	_, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","check_command":"`+cmd+`"}`))
+	var re *ipc.Error
+	if !errors.As(err, &re) || re.Code != CodeBadParams {
+		t.Fatalf("a check that names a missing file: %v, want a bad-params refusal", err)
+	}
+	for _, part := range []string{"App.slnx", p.Path, cmd, "--no-verify"} {
+		if !strings.Contains(re.Message, part) {
+			t.Errorf("refusal %q lacks %q", re.Message, part)
+		}
+	}
+	if n := strings.Count(re.Message, p.Path); n != 1 {
+		t.Errorf("refusal %q names the directory %d times, want once", re.Message, n)
+	}
+	if after, _ := os.ReadFile(d.registryPath()); string(after) != string(before) {
+		t.Fatalf("a refusal changed the registry:\n%s", after)
+	}
+
+	// The same command with no_verify is stored.
+	got, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","check_command":"`+cmd+`","no_verify":true}`))
+	if err != nil || got.(SetProjectResult).Project.CheckCommand != cmd {
+		t.Fatalf("no_verify: %+v, %v", got, err)
+	}
+	if f, _ := registry.Load(d.registryPath()); f.Projects[0].CheckCommand != cmd {
+		t.Errorf("stored %q", f.Projects[0].CheckCommand)
+	}
+	// no_verify is not a field: it alone sets nothing.
+	_, err = d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","no_verify":true}`))
+	if !errors.As(err, &re) || !strings.Contains(re.Message, "sets no field") {
+		t.Errorf("no_verify alone: %v", err)
+	}
+
+	// A check that can run is stored; a field other than the check command is
+	// not verified (the stored command is not looked at again).
+	if _, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","check_command":"go test ./..."}`)); err != nil {
+		t.Fatalf("a check that can run: %v", err)
+	}
+	if _, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","check_command":"go test ./...","round_check_command":"go vet Fast.slnx"}`)); err == nil || !strings.Contains(err.Error(), "Fast.slnx") {
+		t.Errorf("a round check that names a missing file: %v", err)
+	}
+}
+
+// --no-verify is remembered per project (owner decision 2026-11-10,
+// no_verify_check): setup skips the verification until a check is changed
+// again without it.
+func TestProjectsSetRemembersNoVerify(t *testing.T) {
+	d, _, p := runDaemon(t, nil)
+	if err := os.MkdirAll(p.Path, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	set := func(raw string) error {
+		_, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, raw))
+		return err
+	}
+	stored := func() registry.Project {
+		t.Helper()
+		f, err := registry.Load(d.registryPath())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return f.Projects[0]
+	}
+	if err := set(`{"name":"p","check_command":"go build App.slnx","no_verify":true}`); err != nil {
+		t.Fatal(err)
+	}
+	if s := stored(); !s.NoVerifyCheck || s.CheckCommand != "go build App.slnx" {
+		t.Fatalf("stored %+v, want the check and no_verify_check", s)
+	}
+	if b, _ := os.ReadFile(d.registryPath()); !strings.Contains(string(b), `"no_verify_check": true`) {
+		t.Errorf("the registry lacks no_verify_check:\n%s", b)
+	}
+	// A field that is not a check leaves it.
+	if err := set(`{"name":"p","push":true}`); err != nil || !stored().NoVerifyCheck {
+		t.Fatalf("push: %v, stored %+v", err, stored())
+	}
+	// A refused call changes nothing.
+	if err := set(`{"name":"p","check_command":"go build Other.slnx"}`); err == nil || !stored().NoVerifyCheck {
+		t.Fatalf("a refused check: %v, stored %+v", err, stored())
+	}
+	// A changed check without --no-verify clears it.
+	if err := set(`{"name":"p","check_command":"go test ./..."}`); err != nil {
+		t.Fatal(err)
+	}
+	if s := stored(); s.NoVerifyCheck || s.CheckCommand != "go test ./..." {
+		t.Fatalf("stored %+v, want the flag cleared", s)
+	}
+	// So does a changed round check.
+	if err := set(`{"name":"p","check_command":"go test ./...","round_check_command":"go vet Fast.slnx","no_verify":true}`); err != nil || !stored().NoVerifyCheck {
+		t.Fatalf("round check with no_verify: %v, stored %+v", err, stored())
+	}
+	if err := set(`{"name":"p","round_check_command":"go vet ./..."}`); err != nil || stored().NoVerifyCheck {
+		t.Fatalf("round check without no_verify: %v, stored %+v", err, stored())
+	}
+}
+
+// The round check runs in the project's own folder of the worktree (S293), so
+// a new check is verified in the project's folder of the main checkout, which
+// is the registry path, and not at the repository's top level.
+func TestProjectsSetCheckVerifiesWhereTheRoundCheckRuns(t *testing.T) {
+	d, _, p := runDaemon(t, nil)
+	repo := filepath.Dir(p.Path)
+	sub := filepath.Join(repo, "sub")
+	if err := os.MkdirAll(sub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	f, err := registry.Load(d.registryPath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.Projects[0].Path = sub
+	if err := registry.Save(d.registryPath(), f); err != nil {
+		t.Fatal(err)
+	}
+	set := func(cmd string) error {
+		_, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","check_command":"`+cmd+`"}`))
+		return err
+	}
+
+	// The file is at the repository's top level only: the round check, in sub,
+	// would not find it.
+	if err := os.WriteFile(filepath.Join(repo, "Top.slnx"), []byte("<Solution/>\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := set("go build Top.slnx"); err == nil || !strings.Contains(err.Error(), sub) {
+		t.Errorf("a file at the repository top: %v, want a refusal that names %s", err, sub)
+	}
+	// The file is in the project's folder: accepted.
+	if err := os.WriteFile(filepath.Join(sub, "App.slnx"), []byte("<Solution/>\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := set("go build App.slnx"); err != nil {
+		t.Errorf("a file in the project's folder: %v", err)
 	}
 }
 
@@ -1689,6 +2174,10 @@ func TestProjectsSetConcurrentCallsKeepEveryChange(t *testing.T) {
 	}
 	want := registry.Project{Name: "p", Path: f.Projects[0].Path, Push: true, UIDoc: "u.md", WorktreePattern: "w/{id}", BranchPattern: "b/{id}",
 		CheckCommand: "make", CheckMinutes: 4, Cap: 2, Budgets: registry.Budgets{Minutes: 6, Tokens: 7}}
+	want.AutoLand = f.Projects[0].AutoLand // runDaemon registers the project with auto_land off; no call here sets it
+	if f.Projects[0].AutoLand == nil || *f.Projects[0].AutoLand {
+		t.Fatalf("a concurrent set changed auto_land: %+v", f.Projects[0].AutoLand)
+	}
 	if !reflect.DeepEqual(f.Projects[0], want) {
 		t.Fatalf("a concurrent set lost a change:\n got %+v\nwant %+v", f.Projects[0], want)
 	}
@@ -1727,7 +2216,7 @@ func TestProjectsSetEnvironmentPermissionsAndVendorEnv(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", raw, err)
 		}
-		return got.(registry.Project)
+		return got.(SetProjectResult).Project
 	}
 
 	res := call(`{"name":"p","environment_lines":["zsh on darwin","Go 1.27.x"],"permissions":{"implementer":["Read","Grep"],"reviewer":"read-only"},"vendor_env":{"codex":{"A":"1","B":"two words"},"claude":{"X":"y"}}}`)
@@ -1738,7 +2227,8 @@ func TestProjectsSetEnvironmentPermissionsAndVendorEnv(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(*after, want) || !reflect.DeepEqual(res, want.Projects[0]) {
+	// The file keeps the real values; the result masks them (S192, adj 701).
+	if !reflect.DeepEqual(*after, want) || !reflect.DeepEqual(res, want.Projects[0].WithMaskedVendorEnv()) {
 		t.Fatalf("first call:\n got %+v\nwant %+v\n res %+v", *after, want, res)
 	}
 
@@ -1792,6 +2282,116 @@ func TestProjectsSetEnvironmentPermissionsAndVendorEnv(t *testing.T) {
 	after, _ = registry.Load(d.registryPath())
 	if !reflect.DeepEqual(*after, want) {
 		t.Fatalf("clear env lines:\n got %+v\nwant %+v", *after, want)
+	}
+}
+
+func TestProjectsListMasksVendorEnv(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	f, err := registry.Load(d.registryPath())
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.Projects[0].VendorEnv = map[string]map[string]string{"codex": {"K": "s3cr3t"}}
+	if err := registry.Save(d.registryPath(), f); err != nil {
+		t.Fatal(err)
+	}
+	raw := request(t, d, MethodProjectsList, `{}`)
+	if strings.Contains(string(raw), "s3cr3t") {
+		t.Fatalf("projects.list holds the value:\n%s", raw)
+	}
+	var got ProjectsResult
+	if err := json.Unmarshal(raw, &got); err != nil {
+		t.Fatal(err)
+	}
+	if want := map[string]map[string]string{"codex": {"K": registry.MaskedValue}}; len(got.Projects) != 1 || !reflect.DeepEqual(got.Projects[0].VendorEnv, want) {
+		t.Fatalf("projects.list vendor_env = %+v, want %v", got.Projects, want)
+	}
+	file, err := os.ReadFile(d.registryPath())
+	if err != nil || !strings.Contains(string(file), "s3cr3t") {
+		t.Fatalf("the registry file lost the value: %v\n%s", err, file)
+	}
+}
+
+func TestProjectsSetResultMasksVendorEnv(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	seedSetFixture(t, d)
+	for _, dry := range []bool{false, true} {
+		before, err := os.ReadFile(d.registryPath())
+		if err != nil {
+			t.Fatal(err)
+		}
+		loaded, _ := registry.Load(d.registryPath())
+		wantProject := loaded.Projects[0]
+		call := `{"name":"p","vendor_env":{"codex":{"A":"s3cr3t"}}`
+		if dry {
+			call += `,"dry_run":true`
+		}
+		call += `}`
+		got, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, call))
+		if err != nil {
+			t.Fatalf("dry_run=%v: %v", dry, err)
+		}
+		raw, _ := json.Marshal(got)
+		if strings.Contains(string(raw), "s3cr3t") {
+			t.Errorf("dry_run=%v: the result holds the value:\n%s", dry, raw)
+		}
+		res := got.(SetProjectResult).Project
+		if res.VendorEnv["codex"]["A"] != registry.MaskedValue {
+			t.Errorf("dry_run=%v: A = %q, want %q", dry, res.VendorEnv["codex"]["A"], registry.MaskedValue)
+		}
+		// Only vendor_env differs from the project before the call.
+		wantProject.VendorEnv = map[string]map[string]string{"codex": {"A": registry.MaskedValue}}
+		if !reflect.DeepEqual(res, wantProject) {
+			t.Errorf("dry_run=%v: other fields changed:\n got %+v\nwant %+v", dry, res, wantProject)
+		}
+		after, err := os.ReadFile(d.registryPath())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if dry {
+			if string(after) != string(before) {
+				t.Errorf("dry_run changed the registry:\n%s", after)
+			}
+		} else if !strings.Contains(string(after), "s3cr3t") {
+			t.Errorf("the saved registry lost the value:\n%s", after)
+		}
+	}
+}
+
+func TestProjectsSetPermissionErrorsNameTheRegistryKey(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	before, _ := os.ReadFile(d.registryPath())
+	roles := "roles: architect, gate, implementer, reviewer, spec-check, spec-draft, ui"
+	for raw, want := range map[string][]string{
+		`{"name":"p","allow_add":{"reviewer":["Read"]}}`:   {"permissions.reviewer: ", "is read-only, so it takes no allowlist"},
+		`{"name":"p","permissions":{"reviewer":["Read"]}}`: {"permissions.reviewer: ", "is read-only, so it takes no allowlist"},
+		`{"name":"p","permissions":{"bogus":"read-only"}}`: {"permissions.bogus: ", `unknown role "bogus"`, roles},
+		`{"name":"p","allow_add":{"bogus":["Read"]}}`:      {"permissions.bogus: ", `unknown role "bogus"`, roles},
+	} {
+		_, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, raw))
+		var re *ipc.Error
+		if !errors.As(err, &re) || re.Code != CodeBadParams {
+			t.Errorf("%s: %v, want bad_params", raw, err)
+			continue
+		}
+		if !strings.HasPrefix(re.Message, want[0]) {
+			t.Errorf("%s: message %q does not start with %q", raw, re.Message, want[0])
+		}
+		for _, part := range want[1:] {
+			if !strings.Contains(re.Message, part) {
+				t.Errorf("%s: message %q lacks %q", raw, re.Message, part)
+			}
+		}
+		if strings.Contains(re.Message, "gives it") {
+			t.Errorf("%s: message %q still says \"gives it\"", raw, re.Message)
+		}
+		if strings.Count(re.Message, "permissions.") != 1 {
+			t.Errorf("%s: want the permissions.ROLE prefix once: %q", raw, re.Message)
+		}
+	}
+	after, _ := os.ReadFile(d.registryPath())
+	if string(after) != string(before) {
+		t.Fatalf("a refusal changed the registry:\n%s", after)
 	}
 }
 
@@ -1881,14 +2481,17 @@ func TestProjectsSetNewFieldsRefuseAnUnfinishedRun(t *testing.T) {
 		t.Fatal(err)
 	}
 	before, _ := os.ReadFile(d.registryPath())
-	for _, raw := range []string{
-		`{"name":"p","environment_lines":["x"]}`,
-		`{"name":"p","permissions":{"reviewer":"read-only"}}`,
-		`{"name":"p","vendor_env":{"codex":{"A":"1"}}}`,
+	for raw, field := range map[string]string{
+		`{"name":"p","environment_lines":["x"]}`:              "--env-line",
+		`{"name":"p","permissions":{"reviewer":"read-only"}}`: "--permission",
+		`{"name":"p","vendor_env":{"codex":{"A":"1"}}}`:       "--vendor-env",
+		`{"name":"p","allow_add":{"implementer":["Read"]}}`:   "--allow",
+		`{"name":"p","implementer_preset":"go"}`:              "--preset",
 	} {
 		_, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, raw))
 		var re *ipc.Error
-		if !errors.As(err, &re) || re.Code != CodeProjectBusy || re.Message != "project p has unfinished runs: a-run" {
+		want := wantBusy(field, "it")
+		if !errors.As(err, &re) || re.Code != CodeProjectBusy || re.Message != want {
 			t.Errorf("%s: %v", raw, err)
 		}
 	}
@@ -1913,7 +2516,7 @@ func TestProjectsSetOverTheSocket(t *testing.T) {
 	c := e.dial(t)
 	push, doc := true, "docs/ui.md"
 	p, err := c.SetProject(context.Background(), SetProjectParams{Name: "keep", Push: &push, UIDoc: &doc})
-	if err != nil || !p.Push || p.UIDoc != doc {
+	if err != nil || !p.Project.Push || p.Project.UIDoc != doc {
 		t.Fatalf("set: %+v, %v", p, err)
 	}
 	saved, _ := registry.Load(e.regPath)
@@ -1926,6 +2529,124 @@ func TestProjectsSetOverTheSocket(t *testing.T) {
 	}
 }
 
+// S224 (*proposed*): projects.set takes bell, a pointer to a boolean. The
+// other fields stay as they are.
+func TestProjectsSetBell(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	if _, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","cap":4}`)); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []bool{false, true} {
+		got, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, fmt.Sprintf(`{"name":"p","bell":%v}`, want)))
+		if err != nil {
+			t.Fatalf("bell %v: %v", want, err)
+		}
+		reply, _ := json.Marshal(got)
+		if want := fmt.Sprintf(`"bell":%v`, want); !strings.Contains(string(reply), want) {
+			t.Fatalf("reply lacks %s: %s", want, reply)
+		}
+		f, _ := registry.Load(d.registryPath())
+		if f.Projects[0].Bell == nil || *f.Projects[0].Bell != want || f.Projects[0].Cap != 4 {
+			t.Fatalf("saved after bell %v: %+v", want, f.Projects[0])
+		}
+	}
+}
+
+// The owner decided on 2026-11-11 (projects.set-busy-unread-fields) that bell
+// is not read by a started run: the call succeeds while a run is unfinished.
+func TestProjectsSetBellWhileARunIsUnfinished(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	if _, err := store.Create(runrec.Record{ID: "a-run", Project: p.Name, State: runrec.StatePaused}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","bell":false}`)); err != nil {
+		t.Fatalf("bell with an unfinished run: %v", err)
+	}
+	f, _ := registry.Load(d.registryPath())
+	if f.Projects[0].Bell == nil || *f.Projects[0].Bell {
+		t.Fatalf("bell not saved: %+v", f.Projects[0])
+	}
+	// A busy field in the same call still refuses it and saves nothing.
+	before, _ := os.ReadFile(d.registryPath())
+	_, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","bell":true,"push":true}`))
+	var re *ipc.Error
+	if !errors.As(err, &re) || re.Code != CodeProjectBusy || re.Message != wantBusy("--push", "it") {
+		t.Fatalf("bell with push: %v", err)
+	}
+	if after, _ := os.ReadFile(d.registryPath()); string(after) != string(before) {
+		t.Fatalf("a refusal changed the registry:\n%s", after)
+	}
+}
+
+// S331 (*proposed*; adj 281): projects.set takes auto_land, a pointer to a
+// boolean. The other fields stay as they are.
+func TestProjectsSetAutoLand(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	if _, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","cap":4}`)); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []bool{false, true} {
+		got, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, fmt.Sprintf(`{"name":"p","auto_land":%v}`, want)))
+		if err != nil {
+			t.Fatalf("auto_land %v: %v", want, err)
+		}
+		reply, _ := json.Marshal(got)
+		if want := fmt.Sprintf(`"auto_land":%v`, want); !strings.Contains(string(reply), want) {
+			t.Fatalf("reply lacks %s: %s", want, reply)
+		}
+		f, _ := registry.Load(d.registryPath())
+		if f.Projects[0].AutoLand == nil || *f.Projects[0].AutoLand != want || f.Projects[0].Cap != 4 {
+			t.Fatalf("saved after auto_land %v: %+v", want, f.Projects[0])
+		}
+	}
+}
+
+// A started run reads auto_land at its gate, so the call is refused while a
+// run is unfinished, as --push is, and nothing is saved.
+func TestProjectsSetAutoLandWhileARunIsUnfinished(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	if _, err := store.Create(runrec.Record{ID: "a-run", Project: p.Name, State: runrec.StatePaused}); err != nil {
+		t.Fatal(err)
+	}
+	before, _ := os.ReadFile(d.registryPath())
+	_, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, `{"name":"p","auto_land":false}`))
+	var re *ipc.Error
+	if !errors.As(err, &re) || re.Code != CodeProjectBusy || re.Message != wantBusy("--auto-land", "it") {
+		t.Fatalf("auto_land with an unfinished run: %v", err)
+	}
+	if after, _ := os.ReadFile(d.registryPath()); string(after) != string(before) {
+		t.Fatalf("a refusal changed the registry:\n%s", after)
+	}
+}
+
+func TestSetsNothingCountsAutoLand(t *testing.T) {
+	v := false
+	if (SetProjectParams{Name: "p", AutoLand: &v}).SetsNothing() {
+		t.Fatal("auto_land alone sets nothing")
+	}
+}
+
+func TestSetsNothingCountsBell(t *testing.T) {
+	v := false
+	if (SetProjectParams{Name: "p", Bell: &v}).SetsNothing() {
+		t.Fatal("bell alone sets nothing")
+	}
+}
+
+func TestSetsNothingCountsWakeCommit(t *testing.T) {
+	v := false
+	if (SetProjectParams{Name: "p", WakeCommit: &v}).SetsNothing() {
+		t.Fatal("wake_commit alone sets nothing")
+	}
+}
+
+func TestSetsNothingCountsFileLater(t *testing.T) {
+	v := false
+	if (SetProjectParams{Name: "p", FileLater: &v}).SetsNothing() {
+		t.Fatal("file_later alone sets nothing")
+	}
+}
+
 func TestProjectsSetUIPassSkills(t *testing.T) {
 	d, _, _ := runDaemon(t, nil)
 	for _, raw := range []string{`{"name":"p","ui_pass_skills":["tui-design","frontend-design"]}`, `{"name":"p","ui_pass_skills":[]}`} {
@@ -1934,7 +2655,9 @@ func TestProjectsSetUIPassSkills(t *testing.T) {
 			t.Fatal(err)
 		}
 		data, _ := json.Marshal(got)
-		var result map[string]json.RawMessage
+		var result struct {
+			Project map[string]json.RawMessage `json:"project"`
+		}
 		if err := json.Unmarshal(data, &result); err != nil {
 			t.Fatal(err)
 		}
@@ -1943,8 +2666,8 @@ func TestProjectsSetUIPassSkills(t *testing.T) {
 		}
 		json.Unmarshal([]byte(raw), &input)
 		var skills []string
-		if result["ui_pass_skills"] != nil {
-			json.Unmarshal(result["ui_pass_skills"], &skills)
+		if result.Project["ui_pass_skills"] != nil {
+			json.Unmarshal(result.Project["ui_pass_skills"], &skills)
 		}
 		if len(input.Skills) != len(skills) || (len(skills) > 0 && !reflect.DeepEqual(input.Skills, skills)) {
 			t.Fatalf("returned %s", data)
@@ -2001,4 +2724,312 @@ func TestProjectsSetUIPassSkillsStrictNames(t *testing.T) {
 	if string(before) != string(after) {
 		t.Fatal("invalid skills changed registry")
 	}
+}
+
+func TestProjectsSetUIPassRows(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	for _, rows := range [][]string{{"r36", "r14"}, {}} {
+		raw, _ := json.Marshal(map[string]any{"name": "p", "ui_pass_rows": rows})
+		got, err := d.handle(context.Background(), MethodProjectsSet, raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		proj := got.(SetProjectResult).Project
+		if !reflect.DeepEqual(proj.UIPassRows, append([]string(nil), rows...)) {
+			t.Errorf("returned rows %v, want %v", proj.UIPassRows, rows)
+		}
+		f, err := registry.Load(d.registryPath())
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(f.Projects[0].UIPassRows, append([]string(nil), rows...)) {
+			t.Errorf("saved rows %v, want %v", f.Projects[0].UIPassRows, rows)
+		}
+	}
+	for _, rows := range [][]string{{"r36", "r36"}, {""}, {"r1x"}, {"16"}, {" r36"}} {
+		raw, _ := json.Marshal(map[string]any{"name": "p", "ui_pass_rows": rows})
+		_, err := d.handle(context.Background(), MethodProjectsSet, raw)
+		var re *ipc.Error
+		if !errors.As(err, &re) || re.Code != CodeBadParams || !strings.Contains(re.Message, "ui_pass_rows") {
+			t.Errorf("%v: %v", rows, err)
+		}
+	}
+}
+
+func TestProjectsSetSpecCheckRows(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	for _, tc := range []struct {
+		raw  string
+		want []string
+	}{
+		{`{"name":"p","spec_check_rows":["r16","r24"]}`, []string{"r16", "r24"}},
+		{`{"name":"p","spec_check_rows":[]}`, nil},
+	} {
+		got, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, tc.raw))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if result, ok := got.(SetProjectResult); !ok || !reflect.DeepEqual(result.Project.SpecCheckRows, tc.want) {
+			t.Fatalf("returned %+v", got)
+		}
+		f, err := registry.Load(d.registryPath())
+		if err != nil || !reflect.DeepEqual(f.Projects[0].SpecCheckRows, tc.want) {
+			t.Fatalf("saved %+v %v, want %v", f.Projects, err, tc.want)
+		}
+	}
+	before, _ := os.ReadFile(d.registryPath())
+	for _, bad := range []any{[]string{"r1x"}, []string{"16"}, []string{""}, []string{"r16", "r16"}, []string{" r16"}} {
+		raw, _ := json.Marshal(map[string]any{"name": "p", "spec_check_rows": bad})
+		_, err := d.handle(context.Background(), MethodProjectsSet, raw)
+		var re *ipc.Error
+		if !errors.As(err, &re) || re.Code != CodeBadParams || !strings.Contains(re.Message, "spec_check_rows") {
+			t.Errorf("%v: %v", bad, err)
+		}
+	}
+	after, _ := os.ReadFile(d.registryPath())
+	if string(before) != string(after) {
+		t.Fatal("an invalid list changed the registry")
+	}
+}
+
+func TestProjectsSetAllowAddAppendsToTheList(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	set := func(raw string) (registry.Project, error) {
+		t.Helper()
+		got, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, raw))
+		if err != nil {
+			return registry.Project{}, err
+		}
+		return got.(SetProjectResult).Project, nil
+	}
+	list := func() []string {
+		t.Helper()
+		f, err := registry.Load(d.registryPath())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return f.Projects[0].Permissions["implementer"].Allow
+	}
+
+	// A project with no entry starts from the default, with its check command.
+	if _, err := set(`{"name":"p","allow_add":{"implementer":["Bash(python3 *)"]}}`); err != nil {
+		t.Fatal(err)
+	}
+	want := append(engine.DefaultImplementerAllowlist("go test ./..."), "Bash(python3 *)")
+	if got := list(); !reflect.DeepEqual(got, want) {
+		t.Fatalf("from the default:\n got %q\nwant %q", got, want)
+	}
+
+	// A project with a list appends to it; the same call again adds nothing.
+	editProject(t, d, func(p *registry.Project) {
+		p.Permissions = map[string]registry.Permission{"implementer": {Allow: []string{"Read", "Edit"}}}
+	})
+	for i := range 2 {
+		res, err := set(`{"name":"p","allow_add":{"implementer":["Bash(python3 *)"]}}`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := list(); !reflect.DeepEqual(got, []string{"Read", "Edit", "Bash(python3 *)"}) || !reflect.DeepEqual(res.Permissions["implementer"].Allow, got) {
+			t.Fatalf("call %d: %q, result %+v", i+1, got, res.Permissions)
+		}
+	}
+	// A pattern repeated inside one call counts once, and one already in the list is skipped.
+	if _, err := set(`{"name":"p","allow_add":{"implementer":["Edit","Write","Write"]}}`); err != nil {
+		t.Fatal(err)
+	}
+	if got := list(); !reflect.DeepEqual(got, []string{"Read", "Edit", "Bash(python3 *)", "Write"}) {
+		t.Fatalf("duplicates: %q", got)
+	}
+
+	before, _ := os.ReadFile(d.registryPath())
+	for raw, want := range map[string]string{
+		`{"name":"p","allow_add":{"reviewer":["Read"]}}`:                                           "role reviewer is read-only, so it takes no allowlist",
+		`{"name":"p","allow_add":{"implementer":["Read"]},"permissions":{"implementer":["Edit"]}}`: "permissions and allow_add both set implementer",
+		`{"name":"p","allow_add":{"implementer":[""]}}`:                                            "permissions.implementer has a blank pattern",
+		`{"name":"p","allow_add":{"implementer":[]}}`:                                              "permissions.implementer must be the preset read-only or a non-empty list of patterns",
+		`{"name":"p","allow_add":{"bogus":["Read"]}}`:                                              "unknown role",
+	} {
+		_, err := set(raw)
+		var re *ipc.Error
+		if !errors.As(err, &re) || re.Code != CodeBadParams || !strings.Contains(re.Message, want) {
+			t.Errorf("%s: %v, want bad_params %q", raw, err, want)
+		}
+	}
+	if got, _ := os.ReadFile(d.registryPath()); string(got) != string(before) {
+		t.Fatalf("a refusal changed the registry:\n%s", got)
+	}
+
+	// An implementer held to the read-only preset cannot gain patterns by adding.
+	editProject(t, d, func(p *registry.Project) {
+		p.Permissions = map[string]registry.Permission{"implementer": {Preset: "read-only"}}
+	})
+	_, err := set(`{"name":"p","allow_add":{"implementer":["Read"]}}`)
+	var re *ipc.Error
+	if !errors.As(err, &re) || re.Code != CodeBadParams || !strings.Contains(re.Message, "read-only preset") {
+		t.Fatalf("read-only implementer: %v", err)
+	}
+}
+
+func TestProjectsSetImplementerPreset(t *testing.T) {
+	d, _, _ := runDaemon(t, nil)
+	const check = "python3 -m unittest discover -s tests -t tests"
+	set := func(raw string) (registry.Project, error) {
+		t.Helper()
+		got, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, raw))
+		if err != nil {
+			return registry.Project{}, err
+		}
+		return got.(SetProjectResult).Project, nil
+	}
+	res, err := set(`{"name":"p","check_command":"` + check + `","implementer_preset":"python"}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, _ := engine.ImplementerPreset("python", check)
+	if res.CheckCommand != check || !reflect.DeepEqual(res.Permissions["implementer"].Allow, want) {
+		t.Fatalf("preset with the new check command: %+v", res)
+	}
+	saved, _ := registry.Load(d.registryPath())
+	if !reflect.DeepEqual(saved.Projects[0], res) {
+		t.Fatalf("saved %+v, result %+v", saved.Projects[0], res)
+	}
+
+	// The preset uses the check command already saved when the call sets none.
+	if _, err := set(`{"name":"p","permissions":{"implementer":null}}`); err != nil {
+		t.Fatal(err)
+	}
+	res, err = set(`{"name":"p","implementer_preset":"go"}`)
+	if err != nil || !reflect.DeepEqual(res.Permissions["implementer"].Allow, engine.DefaultImplementerAllowlist(check)) {
+		t.Fatalf("go preset: %+v, %v", res.Permissions, err)
+	}
+
+	// allow_add in the same call follows the preset.
+	res, err = set(`{"name":"p","implementer_preset":"python","allow_add":{"implementer":["Bash(make *)"]}}`)
+	want, _ = engine.ImplementerPreset("python", check)
+	if err != nil || !reflect.DeepEqual(res.Permissions["implementer"].Allow, append(want, "Bash(make *)")) {
+		t.Fatalf("preset then add: %+v, %v", res.Permissions, err)
+	}
+
+	before, _ := os.ReadFile(d.registryPath())
+	for raw, want := range map[string]string{
+		`{"name":"p","implementer_preset":"rust"}`:                                          `unknown preset "rust" (presets: go, python)`,
+		`{"name":"p","implementer_preset":"python","permissions":{"implementer":["Edit"]}}`: "permissions and implementer_preset both set implementer",
+		`{"name":"p","implementer_preset":"python","permissions":{"implementer":null}}`:     "permissions and implementer_preset both set implementer",
+	} {
+		_, err := set(raw)
+		var re *ipc.Error
+		if !errors.As(err, &re) || re.Code != CodeBadParams || re.Message != want {
+			t.Errorf("%s: %v, want bad_params %q", raw, err, want)
+		}
+	}
+	if got, _ := os.ReadFile(d.registryPath()); string(got) != string(before) {
+		t.Fatalf("a refusal changed the registry:\n%s", got)
+	}
+}
+
+func TestProjectsSetSafeFieldsWhileARunIsUnfinished(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	if _, err := store.Create(runrec.Record{ID: "a-run", Project: p.Name, State: runrec.StatePaused}); err != nil {
+		t.Fatal(err)
+	}
+	for _, raw := range []string{
+		`{"name":"p","cap":2}`, `{"name":"p","worktree_pattern":"w/{id}"}`, `{"name":"p","branch_pattern":"b/{id}"}`,
+		`{"name":"p","budget_minutes":30}`, `{"name":"p","budget_tokens":5000}`,
+		`{"name":"p","cap":3,"budget_minutes":31,"budget_tokens":5001,"worktree_pattern":"x/{id}","branch_pattern":"y/{id}"}`,
+	} {
+		if _, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, raw)); err != nil {
+			t.Errorf("%s: %v", raw, err)
+		}
+	}
+	f, _ := registry.Load(d.registryPath())
+	got := f.Projects[0]
+	if got.Cap != 3 || got.Budgets != (registry.Budgets{Minutes: 31, Tokens: 5001}) || got.WorktreePattern != "x/{id}" || got.BranchPattern != "y/{id}" {
+		t.Fatalf("safe fields did not save: %+v", got)
+	}
+
+	// One refused field refuses the call and saves nothing, and the message
+	// names the refused fields in the call's order.
+	before, _ := os.ReadFile(d.registryPath())
+	pronoun := map[string]string{"--push": "it", "--push, --check and --check-minutes": "them", "--ui-doc, --ui-pass-skills and --spec-check-rows": "them"}
+	for raw, fields := range map[string]string{
+		`{"name":"p","cap":9,"push":true}`:                                                     "--push",
+		`{"name":"p","cap":9,"check_command":"make","check_minutes":3,"push":false}`:           "--push, --check and --check-minutes",
+		`{"name":"p","cap":9,"ui_doc":"d.md","ui_pass_skills":["a"],"spec_check_rows":["r1"]}`: "--ui-doc, --ui-pass-skills and --spec-check-rows",
+	} {
+		_, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, raw))
+		var re *ipc.Error
+		want := wantBusy(fields, pronoun[fields])
+		if !errors.As(err, &re) || re.Code != CodeProjectBusy || re.Message != want {
+			t.Errorf("%s: %v\nwant %s", raw, err, want)
+		}
+	}
+	if after, _ := os.ReadFile(d.registryPath()); string(after) != string(before) {
+		t.Fatalf("a refusal changed the registry:\n%s", after)
+	}
+}
+
+func TestSetProjectParamsWire(t *testing.T) {
+	preset := "python"
+	p := SetProjectParams{Name: "p", AllowAdd: map[string][]string{"implementer": {"Bash(make *)"}}, Preset: &preset}
+	b, err := json.Marshal(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(b) != `{"name":"p","implementer_preset":"python","allow_add":{"implementer":["Bash(make *)"]}}` {
+		t.Fatalf("wire form: %s", b)
+	}
+	var back SetProjectParams
+	if err := json.Unmarshal(b, &back); err != nil || !reflect.DeepEqual(back, p) {
+		t.Fatalf("round trip: %+v, %v", back, err)
+	}
+	// Either new field alone is a field to set.
+	if (SetProjectParams{Name: "p", AllowAdd: map[string][]string{"implementer": {"x"}}}).SetsNothing() || (SetProjectParams{Name: "p", Preset: &preset}).SetsNothing() {
+		t.Fatal("allow_add or implementer_preset alone sets nothing")
+	}
+	if !(SetProjectParams{Name: "p", AllowAdd: map[string][]string{}}).SetsNothing() {
+		t.Fatal("an empty allow_add sets a field")
+	}
+	var run RunParams
+	if err := json.Unmarshal([]byte(`{"project":"p","item":"S1","allow_no_check":true}`), &run); err != nil || !run.AllowNoCheck {
+		t.Fatalf("allow_no_check: %+v, %v", run, err)
+	}
+}
+
+func TestProjectsSetRefusesEachFieldAStartedRunReads(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	if _, err := store.Create(runrec.Record{ID: "a-run", Project: p.Name, State: runrec.StateImplement}); err != nil {
+		t.Fatal(err)
+	}
+	before, _ := os.ReadFile(d.registryPath())
+	for raw, field := range map[string]string{
+		`{"name":"p","push":true}`:                          "--push",
+		`{"name":"p","ui_doc":"d.md"}`:                      "--ui-doc",
+		`{"name":"p","ui_pass_skills":["a"]}`:               "--ui-pass-skills",
+		`{"name":"p","spec_check_rows":["r1"]}`:             "--spec-check-rows",
+		`{"name":"p","ui_pass_rows":["r36","r14"]}`:         "--ui-pass-rows",
+		`{"name":"p","check_command":"make"}`:               "--check",
+		`{"name":"p","round_check_command":"f"}`:            "--round-check",
+		`{"name":"p","check_minutes":3}`:                    "--check-minutes",
+		`{"name":"p","environment_lines":["x"]}`:            "--env-line",
+		`{"name":"p","permissions":{"implementer":null}}`:   "--permission",
+		`{"name":"p","implementer_preset":"go"}`:            "--preset",
+		`{"name":"p","allow_add":{"implementer":["Read"]}}`: "--allow",
+		`{"name":"p","vendor_env":{"codex":{"A":"1"}}}`:     "--vendor-env",
+	} {
+		_, err := d.handle(context.Background(), MethodProjectsSet, setParams(t, raw))
+		var re *ipc.Error
+		want := wantBusy(field, "it")
+		if !errors.As(err, &re) || re.Code != CodeProjectBusy || re.Message != want {
+			t.Errorf("%s: %v", raw, err)
+		}
+	}
+	if after, _ := os.ReadFile(d.registryPath()); string(after) != string(before) {
+		t.Fatalf("a refusal changed the registry:\n%s", after)
+	}
+}
+
+// wantBusy is the project_busy message for the unfinished run a-run of project
+// p; reads is the flags a running slice reads, and pronoun is "it" or "them".
+func wantBusy(reads, pronoun string) string {
+	return "project p has unfinished runs: a-run; a running slice reads " + reads + ", so set " + pronoun + " after they finish or stop (--cap, --bell, the budgets and the worktree and branch patterns may change now)"
 }

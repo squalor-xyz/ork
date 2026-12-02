@@ -1,0 +1,39 @@
+{
+  "id": "S693",
+  "title": "Test that importers cut by the cap add no pointer or failing-importer sentence to the pass note",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261129-213620-9c0bcb8f for S659 (discovered from S659):\n\nTest that importers cut by the cap add no pointer or failing-importer sentence to the pass note\nStep 4 of the spec and `docs/design.md:2274` say this, and `internal/engine/baseoverlay.go:251-255` does it. But no test covers a passing file whose importers all fall past the 20-line cap, so a mutation that counts capped importers would not turn any test red. PLAUSIBLE: I traced the tests, and none of the new tests reaches the cap.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

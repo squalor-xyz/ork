@@ -4,19 +4,363 @@ package engine
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
+
+func TestTreeFullContentSeesAnUntrackedEdit(t *testing.T) {
+	h := launchTrackingHarness(t, false)
+	e := &Engine{d: h.deps}
+	path := filepath.Join(h.P, "new file.txt")
+	writeFile(t, path, "before")
+	before, err := e.treeFullContent(context.Background(), h.P)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, path, "after")
+	after, err := e.treeFullContent(context.Background(), h.P)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if before == after {
+		t.Fatal("untracked content edit did not change full fingerprint")
+	}
+}
+
+func TestTreeFullContentAcceptsAnUntrackedRepository(t *testing.T) {
+	h := launchTrackingHarness(t, false)
+	nested := filepath.Join(h.P, "sub")
+	writeFile(t, filepath.Join(nested, "new.txt"), "nested")
+	gitRun(t, nested, "init", "-q")
+	e := &Engine{d: h.deps}
+	if _, err := e.treeFullContent(context.Background(), h.P); err != nil {
+		t.Fatalf("untracked nested repository prevented fingerprinting: %v", err)
+	}
+}
+
+func resumedTreeBrief(t *testing.T, role string, edit, legacy bool) string {
+	t.Helper()
+	return resumedTreeBriefWith(t, role, treeScenario{edit: edit, legacy: legacy, fixRound: true})
+}
+
+// treeScenario shapes resumedTreeBriefWith. Beyond the role's own rounds 2 and
+// 3: edit makes the implementer change the tree, legacy clears the round 2
+// start fingerprint, fixRound runs an implementer round 3 between them,
+// firstRound runs an implementer round 1 before the role's round 2, and a
+// non-empty status replaces the fake slicer's status for the slice.
+type treeScenario struct {
+	edit, legacy, fixRound, firstRound bool
+	status                             string
+}
+
+func resumedTreeBriefWith(t *testing.T, role string, sc treeScenario) string {
+	t.Helper()
+	edit, legacy, fixRound, status := sc.edit, sc.legacy, sc.fixRound, sc.status
+	var opts []func(*harnessOpts)
+	if status != "" {
+		opts = append(opts, func(o *harnessOpts) {
+			o.routesFor = func(_, W string) []clitest.Route {
+				return []clitest.Route{{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W}, Stdout: fmt.Sprintf(`{"id":"S04","title":"Engine","status":%q}`, status)}}
+			}
+		})
+	}
+	h := launchTrackingHarness(t, false, opts...)
+	gitRun(t, h.P, "worktree", "add", h.W, "-b", "brief-test")
+	h.cfg.Lineup[RoleArchitect] = h.cfg.Lineup[RoleReviewer]
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.proj = h.proj
+	if err := e.run.Update(func(r *runrec.Record) { r.Worktree = h.W; r.State = runrec.StateGate; r.Round = 2 }); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, filepath.Join(h.W, "new.txt"), "before")
+	h.runner.script = func(req Request, _ int) (Result, error) {
+		if req.Role == RoleImplementer && edit {
+			writeFile(t, filepath.Join(h.W, "new.txt"), "after")
+		}
+		res := defaultResult(req)
+		if req.Role == RoleArchitect {
+			res.Report = cleanReview
+		}
+		return res, nil
+	}
+	run := func(role string, n int, resume bool) {
+		t.Helper()
+		r := round{role: role, n: n, state: runrec.StateGate}
+		if resume {
+			r.resumeFrom = []string{role}
+		}
+		out, err := e.runRound(context.Background(), r, nil)
+		if err != nil || !out.ok {
+			t.Fatalf("%s round %d: ok=%v err=%v record=%+v", role, n, out.ok, err, e.Snapshot())
+		}
+	}
+	if sc.firstRound {
+		run(RoleImplementer, 1, false)
+	}
+	run(role, 2, false)
+	if legacy {
+		if err := e.run.Update(func(r *runrec.Record) { r.Roles[len(r.Roles)-1].StartTreeSHA256 = "" }); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if fixRound {
+		run(RoleImplementer, 3, false)
+	}
+	run(role, 3, true)
+	reqs := h.runner.requests()
+	return reqs[len(reqs)-1].Brief
+}
+
+func TestResumedGateBriefSaysTreeUnchanged(t *testing.T) {
+	for _, role := range []string{RoleGate, RoleReviewer, RoleArchitect} {
+		t.Run(role, func(t *testing.T) {
+			brief := resumedTreeBrief(t, role, false, false)
+			if !strings.Contains(brief, "The tree is unchanged since round 2, when you last reported.") {
+				t.Fatal("resumed brief missing unchanged line")
+			}
+		})
+	}
+}
+
+func TestResumedGateBriefOmitsUnchangedAfterAnEdit(t *testing.T) {
+	if strings.Contains(resumedTreeBrief(t, RoleGate, true, false), "The tree is unchanged since round") {
+		t.Fatal("untracked edit incorrectly reported unchanged")
+	}
+}
+
+const (
+	noFixRoundLine = "No fix round has run since then."
+	fixRoundLine   = "A fix round ran after that report and left the tree unchanged."
+)
+
+func TestResumedReviewerBriefSaysNoFixRoundRanAfterOwnerAnswer(t *testing.T) {
+	// firstRound: an implementer round before the role's last report is not a
+	// fix round since it.
+	for _, first := range []bool{false, true} {
+		t.Run(fmt.Sprintf("firstRound=%v", first), func(t *testing.T) {
+			brief := resumedTreeBriefWith(t, RoleReviewer, treeScenario{firstRound: first})
+			for _, want := range []string{"The tree is unchanged since round 2", noFixRoundLine} {
+				if !strings.Contains(brief, want) {
+					t.Fatalf("resumed brief lacks %q", want)
+				}
+			}
+			if strings.Contains(brief, fixRoundLine) {
+				t.Fatal("brief says a fix round ran")
+			}
+		})
+	}
+}
+
+func TestResumedGateBriefSaysFixRoundLeftTreeUnchanged(t *testing.T) {
+	brief := resumedTreeBrief(t, RoleGate, false, false)
+	if !strings.Contains(brief, fixRoundLine) {
+		t.Fatal("resumed brief lacks the fix round line")
+	}
+	if strings.Contains(brief, noFixRoundLine) {
+		t.Fatal("brief says no fix round ran")
+	}
+}
+
+func TestResumedGateBriefOmitsFixRoundLineAfterAnEdit(t *testing.T) {
+	brief := resumedTreeBrief(t, RoleGate, true, false)
+	for _, bad := range []string{fixRoundLine, noFixRoundLine} {
+		if strings.Contains(brief, bad) {
+			t.Fatalf("edited-tree brief contains %q", bad)
+		}
+	}
+}
+
+func TestResumedGateBriefSaysSliceDoneFromSlicerStatus(t *testing.T) {
+	for _, tc := range []struct {
+		status string
+		want   bool
+	}{{"done", true}, {"started", false}} {
+		t.Run(tc.status, func(t *testing.T) {
+			brief := resumedTreeBriefWith(t, RoleGate, treeScenario{fixRound: true, status: tc.status})
+			if got := strings.Contains(brief, "The slice is marked done."); got != tc.want {
+				t.Fatalf("done sentence present = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestResumedBriefWithoutStartFingerprintOmitsUnchanged(t *testing.T) {
+	if strings.Contains(resumedTreeBrief(t, RoleGate, false, true), "The tree is unchanged since round") {
+		t.Fatal("legacy row incorrectly reported unchanged")
+	}
+}
+
+// Launch tests use real git so assertions cover the commit and checkout contents.
+func launchTrackingHarness(t *testing.T, subfolder bool, extra ...func(*harnessOpts)) *harness {
+	t.Helper()
+	h := newHarness(t, append([]func(*harnessOpts){func(o *harnessOpts) {
+		o.routes = append(o.routes, clitest.Route{Tool: "slicer", Args: []string{"list"}, Prefix: true, Stdout: `[]`})
+	}}, extra...)...)
+	t.Setenv("GIT_CONFIG_GLOBAL", filepath.Join(t.TempDir(), "gitconfig"))
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	for _, key := range []string{"GIT_AUTHOR_NAME", "GIT_COMMITTER_NAME"} {
+		t.Setenv(key, "Test")
+	}
+	for _, key := range []string{"GIT_AUTHOR_EMAIL", "GIT_COMMITTER_EMAIL"} {
+		t.Setenv(key, "test@example.invalid")
+	}
+	gitRun(t, h.P, "init", "-q", "-b", "main")
+	if subfolder {
+		h.proj.Path = filepath.Join(h.P, "project")
+	}
+	writeFile(t, filepath.Join(h.proj.Path, "seed.txt"), "seed\n")
+	gitRun(t, h.P, "add", "-A")
+	gitRun(t, h.P, "commit", "-qm", "seed")
+	h.deps.GitBin = "git"
+	return h
+}
+
+func launchTrackingSetup(t *testing.T, h *harness) *Engine {
+	t.Helper()
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.proj = h.proj
+	if err := e.setup(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	return e
+}
+
+func TestLaunchTrackingItemOnly(t *testing.T) {
+	for _, subfolder := range []bool{false, true} {
+		t.Run(fmt.Sprint(subfolder), func(t *testing.T) {
+			h := launchTrackingHarness(t, subfolder)
+			paths := []string{".slicer/index.json", ".slicer/render/slices/S04.md", ".slicer/slices/S04.json"}
+			// A promoted spec has never been committed; seed only index and render.
+			for _, p := range paths[:2] {
+				writeFile(t, filepath.Join(h.proj.Path, p), "old\n")
+			}
+			gitRun(t, h.P, "add", "-A")
+			gitRun(t, h.P, "commit", "-qm", "tracking seed")
+			before := gitRun(t, h.P, "rev-parse", "HEAD")
+			for _, p := range paths {
+				writeFile(t, filepath.Join(h.proj.Path, p), "edited\n")
+			}
+			for _, p := range []string{".slicer/slices/S05.json", ".slicer/config.json", "notes.txt"} {
+				writeFile(t, filepath.Join(h.proj.Path, p), "owner\n")
+				gitRun(t, h.proj.Path, "add", "--", p)
+			}
+			e := launchTrackingSetup(t, h)
+			requireState(t, e, runrec.StateImplement)
+			if got := gitRun(t, h.P, "log", "--format=%s", before+"..HEAD"); got != "Tracking edits on main before starting S04" {
+				t.Errorf("launch commit = %q", got)
+			}
+			if got := gitRun(t, h.proj.Path, "diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD", "--relative"); got != strings.Join(paths, "\n") {
+				t.Errorf("committed paths = %q", got)
+			}
+			for _, p := range paths {
+				base := e.Snapshot().Worktree
+				if subfolder {
+					base = filepath.Join(base, "project")
+				}
+				if b, err := os.ReadFile(filepath.Join(base, p)); err != nil || string(b) != "edited\n" {
+					t.Errorf("worktree %s = %q, %v", p, b, err)
+				}
+			}
+			if got := gitRun(t, h.proj.Path, "diff", "--cached", "--name-only", "--relative"); got != ".slicer/config.json\n.slicer/slices/S05.json\nnotes.txt" {
+				t.Errorf("owner staged paths = %q", got)
+			}
+		})
+	}
+}
+
+func TestLaunchTrackingNonTracking(t *testing.T) {
+	h := launchTrackingHarness(t, false)
+	before := gitRun(t, h.P, "rev-parse", "HEAD")
+	writeFile(t, filepath.Join(h.P, "notes.txt"), "owner\n")
+	gitRun(t, h.P, "add", "notes.txt")
+	requireState(t, launchTrackingSetup(t, h), runrec.StateImplement)
+	if got := gitRun(t, h.P, "rev-parse", "HEAD"); got != before {
+		t.Errorf("main moved: %s", got)
+	}
+	if got := gitRun(t, h.P, "status", "--porcelain"); got != "A  notes.txt" {
+		t.Errorf("owner status = %q", got)
+	}
+}
+
+func TestLaunchTrackingClean(t *testing.T) {
+	h := launchTrackingHarness(t, false)
+	before := gitRun(t, h.P, "rev-parse", "HEAD")
+	requireState(t, launchTrackingSetup(t, h), runrec.StateImplement)
+	if got := gitRun(t, h.P, "rev-parse", "HEAD"); got != before {
+		t.Errorf("clean main moved: %s", got)
+	}
+}
+
+func TestLaunchTrackingCommitFailure(t *testing.T) {
+	h := launchTrackingHarness(t, false)
+	before := gitRun(t, h.P, "rev-parse", "HEAD")
+	writeFile(t, filepath.Join(h.P, ".slicer/slices/S04.json"), "edited\n")
+	// A local hook fails the real git commit with multiline output.
+	hook := filepath.Join(h.P, ".git/hooks/pre-commit")
+	writeFile(t, hook, "#!/bin/sh\necho called >> \"$0.calls\"\nprintf 'commit failed\\nsecond line\\n' >&2\nexit 1\n")
+	if err := os.Chmod(hook, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	e := launchTrackingSetup(t, h)
+	if got := gitRun(t, h.P, "rev-parse", "HEAD"); got != before {
+		t.Errorf("failed hook moved HEAD: %s", got)
+	}
+	if calls, err := os.ReadFile(hook + ".calls"); err != nil || string(calls) != "called\n" {
+		t.Errorf("commit hook calls %q, %v; want one", calls, err)
+	}
+	rec := requireState(t, e, runrec.StatePaused)
+	if !strings.Contains(rec.Reason, "second line") {
+		t.Errorf("commit hook output missing: %q", rec.Reason)
+	}
+	if rec.Pending == nil || rec.Pending.State != runrec.StateSetup || !strings.Contains(rec.Reason, "git commit:") || strings.Contains(rec.Reason, "\n") {
+		t.Errorf("launch failure: %+v", rec)
+	}
+	if _, err := os.Stat(rec.Worktree); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("worktree exists after failed commit: %v", err)
+	}
+}
+
+func TestEngineRecordsWaveName(t *testing.T) {
+	h := newHarness(t)
+	h.cfg.Wave = "wave-20261101-120000-abcd"
+	h.cfg.WaveName = "pair-a"
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rec := e.Snapshot(); rec.WaveName != "pair-a" || rec.Wave != "wave-20261101-120000-abcd" {
+		t.Fatalf("wave lost: %+v", rec)
+	}
+	h2 := newHarness(t)
+	e2, err := New(context.Background(), h2.deps, h2.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if e2.Snapshot().WaveName != "" {
+		t.Fatal("a run with no wave name got one")
+	}
+}
 
 func TestGateWalkStartsAtTheReviewersSeedRow(t *testing.T) {
 	a := runrec.LineupEntry{Vendor: "claude", Model: "opus", Effort: "high"}
@@ -69,8 +413,21 @@ func TestHappyPathReachesAwaitingApproval(t *testing.T) {
 	}
 	reqs := h.runner.requests()
 	impl, rev, gate := reqs[0], reqs[1], reqs[2]
-	if impl.Resume != "" || impl.ReadOnly || !reflect.DeepEqual(impl.Allowlist, DefaultImplementerAllowlist("go test ./...")) {
+	if impl.Resume != "" || impl.ReadOnly || !reflect.DeepEqual(impl.Allowlist, PinGitC(DefaultImplementerAllowlist("go test ./..."), h.W)) {
 		t.Errorf("implementer request: %+v", impl)
+	}
+	// S586 (adj 579): the launch pins the implementer's git -C entries to the
+	// run's worktree.
+	if !slices.Contains(impl.Allowlist, "Bash(git -C "+h.W+" status*)") || slices.Contains(impl.Allowlist, "Bash(git -C * status*)") {
+		t.Errorf("implementer allowlist is not pinned to %s: %q", h.W, impl.Allowlist)
+	}
+	if !slices.Contains(impl.Allowlist, "Bash(go -C "+h.W+" test*)") {
+		t.Errorf("implementer Go allowlist is not pinned to %s: %q", h.W, impl.Allowlist)
+	}
+	for _, entry := range impl.Allowlist {
+		if strings.Contains(entry, "go -C *") {
+			t.Errorf("unpinned Go entry %s", entry)
+		}
 	}
 	if rev.Resume != "" || !rev.ReadOnly || len(rev.Allowlist) != 0 {
 		t.Errorf("reviewer request: %+v", rev)
@@ -92,7 +449,7 @@ func TestHappyPathReachesAwaitingApproval(t *testing.T) {
 		if want := filepath.Join(h.store.RunDir(rec.ID), r.Role+"-1.md"); r.ReportPath != want {
 			t.Errorf("%s report path %q, want %q", r.Role, r.ReportPath, want)
 		}
-		if !strings.HasPrefix(r.Brief, "Role: "+r.Role+". Contract: relay v11\n") || !strings.Contains(r.Brief, `"id":"S04"`) || !strings.Contains(r.Brief, "Shell: zsh on darwin.") {
+		if !strings.HasPrefix(r.Brief, "Role: "+r.Role+". Contract: relay v13\n") || !strings.Contains(r.Brief, `"id":"S04"`) || !strings.Contains(r.Brief, "Shell: zsh on darwin.") {
 			t.Errorf("%s brief is missing its parts:\n%.300s", r.Role, r.Brief)
 		}
 	}
@@ -106,7 +463,7 @@ func TestHappyPathReachesAwaitingApproval(t *testing.T) {
 	if impl.Vendor != "claude" || impl.Model != "sonnet" || impl.Effort != "high" || rev.Model != "opus" || gate.Model != "opus" {
 		t.Errorf("lineup not applied: %+v %+v %+v", impl, rev, gate)
 	}
-	if rec.Contract != 10 || rec.Item != item || rec.Worktree != h.W || rec.Branch != item || rec.RelayRun != "run-1" || rec.Project != "ork" {
+	if rec.Contract != 12 || rec.Item != item || rec.Worktree != h.W || rec.Branch != item || rec.RelayRun != "run-1" || rec.Project != "ork" {
 		t.Errorf("record: %+v", rec)
 	}
 	if len(rec.Roles) != 3 || len(rec.Checks) != 1 || !rec.Checks[0].OK || rec.Checks[0].Command != "go test ./..." {
@@ -132,7 +489,8 @@ func TestSetupRunsGitWorktreeAddAndExcludesTheWorktreeDirectory(t *testing.T) {
 	h := newHarness(t)
 	h.start()
 	git := h.fake.CallsTo("git")
-	if len(git) < 2 || join(git[0].Args) != "-C "+h.P+" rev-parse --git-path info/exclude" || join(git[1].Args) != "-C "+h.P+" worktree add "+h.W+" -b S04" {
+	add := h.calls("git", "-C", h.P, "worktree", "add")
+	if len(git) == 0 || join(git[0].Args) != "-C "+h.P+" rev-parse --git-path info/exclude" || len(add) != 1 || join(add[0]) != "-C "+h.P+" worktree add "+h.W+" -b S04" {
 		t.Fatalf("git calls: %+v", git)
 	}
 	b, err := os.ReadFile(filepath.Join(h.P, ".git", "info", "exclude"))
@@ -300,7 +658,8 @@ func TestLedgerBeginFailureIsAdvisory(t *testing.T) {
 
 func TestRedChecksSendTheImplementerBackWithoutSpendingAReview(t *testing.T) {
 	h := newHarness(t)
-	h.checks.outputs = []CheckOutput{{OK: false, Output: "--- FAIL: TestGate\n    gate_test.go:12: boom\nFAIL\n"}, {OK: true, Output: "ok\n"}}
+	red := CheckOutput{OK: false, Output: "--- FAIL: TestGate\n    gate_test.go:12: boom\nFAIL\n"}
+	h.checks.outputs = []CheckOutput{red, red, {OK: true, Output: "ok\n"}}
 	e := h.start()
 	rec := requireState(t, e, runrec.StateAwaitingApproval)
 	if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
@@ -327,6 +686,164 @@ func TestRedChecksSendTheImplementerBackWithoutSpendingAReview(t *testing.T) {
 	}
 }
 
+// roundCheckHarness is a harness whose project names a round check command
+// "fast" beside the check command "full" (S285, *proposed*).
+func roundCheckHarness(t *testing.T) *harness {
+	t.Helper()
+	toolsOnPath(t, "full", "fast")
+	return newHarness(t, func(o *harnessOpts) {
+		o.project = func(p *registry.Project) { p.CheckCommand, p.RoundCheckCommand = "full", "fast" }
+	})
+}
+
+// toolsOnPath puts an executable of each name on PATH, so a check command that
+// is only a name passes the setup verification (S295, *proposed*). The fake
+// check function runs in its place, so the tools never run.
+func toolsOnPath(t *testing.T, names ...string) {
+	t.Helper()
+	dir := t.TempDir()
+	for _, name := range names {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("#!/bin/sh\n"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+}
+
+// ranCommands is the command of each project check call, in order.
+func (h *harness) ranCommands() []string {
+	var out []string
+	for _, c := range h.checks.calls {
+		_, command, _ := strings.Cut(c, "|")
+		out = append(out, command)
+	}
+	return out
+}
+
+func TestRoundCheckCommandUnsetChangesNothing(t *testing.T) {
+	h := newHarness(t)
+	red := CheckOutput{OK: false, Output: "--- FAIL: TestGate\nFAIL\n"}
+	h.checks.outputs = []CheckOutput{red, red, {OK: true, Output: "ok\n"}}
+	e := h.start()
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	// Red twice (the S239 rerun), then green after the fix round: the one
+	// command, and no check row or log besides checks-N.log.
+	if got, want := h.ranCommands(), []string{"go test ./...", "go test ./...", "go test ./..."}; !reflect.DeepEqual(got, want) {
+		t.Errorf("commands %v, want %v", got, want)
+	}
+	if len(rec.Checks) != 2 {
+		t.Fatalf("checks: %+v", rec.Checks)
+	}
+	for i, c := range rec.Checks {
+		if c.Command != "go test ./..." || c.Log != fmt.Sprintf("checks-%d.log", i+1) {
+			t.Errorf("check %d: %+v", i, c)
+		}
+		if log := h.readReport(rec, c.Log); !strings.HasPrefix(log, "$ go test ./...\n") {
+			t.Errorf("log %s starts %.40q", c.Log, log)
+		}
+	}
+	if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("role rounds %v, want %v", got, want)
+	}
+}
+
+func TestRoundChecksRunTheRoundCommand(t *testing.T) {
+	h := roundCheckHarness(t)
+	e := h.start()
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	if len(rec.Checks) < 1 {
+		t.Fatalf("no checks: %+v", rec.Checks)
+	}
+	first := rec.Checks[0]
+	if first.Command != "fast" || first.Log != "checks-1.log" || first.Round != 1 {
+		t.Errorf("the round check row: %+v", first)
+	}
+	if log := h.readReport(rec, first.Log); !strings.HasPrefix(log, "$ fast\n") {
+		t.Errorf("the round check log starts %.40q, want it to start \"$ fast\"", log)
+	}
+	if got := h.ranCommands(); len(got) == 0 || got[0] != "fast" {
+		t.Errorf("the first check ran %v, want fast", got)
+	}
+}
+
+func TestAFullCheckRunsBeforeTheGate(t *testing.T) {
+	h := roundCheckHarness(t)
+	red := CheckOutput{OK: false, Output: "--- FAIL: TestFullOnly\n    full_test.go:9: boom\nFAIL\n"}
+	ok := CheckOutput{OK: true, Output: "ok\n"}
+	// Round 1: fast green, full red twice (the S239 rerun). Round 2: both green.
+	h.checks.outputs = []CheckOutput{ok, red, red, ok, ok}
+	e := h.start()
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	if got, want := h.ranCommands(), []string{"fast", "full", "full", "fast", "full"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("commands %v, want %v", got, want)
+	}
+	// A red full check sends a fix round, as a red round check does: no review
+	// was spent on round 1.
+	if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("role rounds %v, want %v", got, want)
+	}
+	if fix := h.runner.requests()[1].Brief; !strings.Contains(fix, "full_test.go:9: boom") || !strings.Contains(fix, "failed in both runs") {
+		t.Errorf("the full check's failure is not in the fix brief:\n%s", fix)
+	}
+	wantRows := []struct {
+		command, log string
+		ok           bool
+	}{{"fast", "checks-1.log", true}, {"full", "checks-full-1.log", false}, {"fast", "checks-2.log", true}, {"full", "checks-full-2.log", true}}
+	if len(rec.Checks) != len(wantRows) {
+		t.Fatalf("checks: %+v", rec.Checks)
+	}
+	for i, w := range wantRows {
+		if c := rec.Checks[i]; c.Command != w.command || c.Log != w.log || c.OK != w.ok {
+			t.Errorf("check %d: %+v, want %+v", i, c, w)
+		}
+	}
+	if log := h.readReport(rec, "checks-full-1.log"); !strings.HasPrefix(log, "$ full\n") {
+		t.Errorf("the full check log starts %.40q", log)
+	}
+}
+
+func TestFailingRoundCommandThenPassingFullCheck(t *testing.T) {
+	h := roundCheckHarness(t)
+	red := CheckOutput{OK: false, Output: "--- FAIL: TestFast\nFAIL\n"}
+	ok := CheckOutput{OK: true, Output: "ok\n"}
+	// fast red (and its rerun), a fix round, fast green, full green.
+	h.checks.outputs = []CheckOutput{red, red, ok, ok}
+	e := h.start()
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	if got, want := h.ranCommands(), []string{"fast", "fast", "fast", "full"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("commands %v, want %v", got, want)
+	}
+	if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("role rounds %v, want %v: one fix round, then the gate", got, want)
+	}
+	if rec.Round != 2 || rec.Card == nil || rec.Card.Verdict != "PASS" {
+		t.Errorf("round %d, card %+v", rec.Round, rec.Card)
+	}
+	if len(rec.Checks) != 3 || rec.Checks[0].OK || !rec.Checks[1].OK || rec.Checks[2].Command != "full" || !rec.Checks[2].OK {
+		t.Errorf("checks: %+v", rec.Checks)
+	}
+	// The brief splits the two runs of the round command (S239), so it must
+	// know that the row ran fast, not the check command.
+	if fix := h.runner.requests()[1].Brief; !strings.Contains(fix, "--- FAIL: TestFast") || !strings.Contains(fix, "failed in both runs") {
+		t.Errorf("the round check's failure is not in the fix brief:\n%s", fix)
+	}
+}
+
+func TestRoundCommandWithoutAFullCommandRunsNoFullCheck(t *testing.T) {
+	toolsOnPath(t, "fast")
+	h := newHarness(t, func(o *harnessOpts) {
+		o.project = func(p *registry.Project) { p.CheckCommand, p.RoundCheckCommand = "", "fast" }
+	})
+	e := h.start()
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	if got, want := h.ranCommands(), []string{"fast"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("commands %v, want %v", got, want)
+	}
+	if len(rec.Checks) != 1 {
+		t.Errorf("checks: %+v", rec.Checks)
+	}
+}
+
 func TestRedSlicerCheckAlsoSendsTheImplementerBack(t *testing.T) {
 	red := clitest.Route{Tool: "slicer", Args: []string{"check", "--json"}, Prefix: true,
 		Stdout: `{"ok":false,"stale_render":["ROADMAP.md"],"stale_sync":[],"problems":[],"warnings":[]}`, Exit: 1}
@@ -347,6 +864,332 @@ func TestRedSlicerCheckAlsoSendsTheImplementerBack(t *testing.T) {
 	}
 }
 
+// outsideProblem is the finding of the 2026-11-04 wave: the tracking text of
+// an item that landed on main, checked against code that lacks its flag.
+const outsideProblem = "s443 / Why: unknown flag --stdin in `slicer relay-roles apply --stdin`"
+
+// slicerCheckJSON is `slicer check --json` output with the given problems and
+// stale-render, stale-sync and orphan-render lists.
+func slicerCheckJSON(t *testing.T, problems []any, stale, sync, orphan []string) string {
+	t.Helper()
+	if stale == nil {
+		stale = []string{}
+	}
+	if sync == nil {
+		sync = []string{}
+	}
+	if orphan == nil {
+		orphan = []string{}
+	}
+	b, err := json.Marshal(map[string]any{"ok": false, "stale_render": stale, "orphan_render": orphan,
+		"stale_sync": sync, "problems": problems, "warnings": []string{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+// redThenGreenSlicerCheck answers the first `slicer check` with red and the
+// rest with green.
+func redThenGreenSlicerCheck(W, red string) clitest.Route {
+	return clitest.Route{Tool: "slicer", Args: []string{"check", "--json", "--root", W}, Seq: []clitest.Reply{
+		{Stdout: red, Exit: 1},
+		{Stdout: `{"ok":true,"stale_render":[],"orphan_render":[],"stale_sync":[],"problems":[],"warnings":[]}`},
+	}}
+}
+
+// branchIs answers the worktree's "is main in my branch" question: behind is
+// the branch lacking main, which git says with exit 1.
+func branchIs(W string, behind bool) clitest.Route {
+	r := clitest.Route{Tool: "git", Args: []string{"-C", W, "merge-base", "--is-ancestor", "main", "HEAD"}}
+	if behind {
+		r.Exit = 1
+	}
+	return r
+}
+
+func TestOutsideProblemsOnABehindBranchDoNotMakeTheRoundRed(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, w string) []clitest.Route {
+			return []clitest.Route{branchIs(w, true), {Tool: "slicer", Args: []string{"check", "--json", "--root", w},
+				Stdout: slicerCheckJSON(t, []any{outsideProblem}, nil, nil, nil), Exit: 1}}
+		}
+	})
+	e := h.start()
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	if got, want := h.runner.roles(), []string{"implementer-1", "reviewer-1", "gate-1"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("role rounds %v, want %v (no second implementer round)", got, want)
+	}
+	if len(rec.Checks) != 1 || !rec.Checks[0].OK || !reflect.DeepEqual(rec.Checks[0].Deferred, []string{outsideProblem}) {
+		t.Fatalf("checks: %+v", rec.Checks)
+	}
+	log := h.readReport(rec, "checks-1.log")
+	if want := "deferred to land (branch behind main): " + outsideProblem + "\n"; !strings.Contains(log, want) {
+		t.Errorf("the check log lacks the line %q:\n%s", want, log)
+	}
+	if strings.Index(log, "deferred to land") < strings.Index(log, "$ slicer check --json") {
+		t.Errorf("the deferred lines follow the slicer output:\n%s", log)
+	}
+	if rec.Round != 1 {
+		t.Errorf("round %d", rec.Round)
+	}
+}
+
+func TestADeferralNeverTouchesTheProjectCheck(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, w string) []clitest.Route {
+			return []clitest.Route{branchIs(w, true), redThenGreenSlicerCheck(w, slicerCheckJSON(t, []any{outsideProblem}, nil, nil, nil))}
+		}
+	})
+	h.checks.outputs = []CheckOutput{{OK: false, Output: "--- FAIL: TestGate\nFAIL\n"}, {OK: false, Output: "--- FAIL: TestGate\nFAIL\n"}, {OK: true, Output: "ok\n"}}
+	e := h.start()
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("a red project check still sends the implementer back: %v, want %v", got, want)
+	}
+	if rec.Checks[0].OK || !reflect.DeepEqual(rec.Checks[0].Deferred, []string{outsideProblem}) {
+		t.Errorf("checks[0]: %+v", rec.Checks[0])
+	}
+}
+
+func TestAProblemOnTheSlicesOwnItemStaysRed(t *testing.T) {
+	for name, own := range map[string]string{
+		"same-case":  item + ": slice file has no index row",
+		"other-case": strings.ToLower(item) + " / Why: unknown flag --x in `slicer y --x`",
+	} {
+		t.Run(name, func(t *testing.T) {
+			h := newHarness(t, func(o *harnessOpts) {
+				o.routesFor = func(P, w string) []clitest.Route {
+					return []clitest.Route{branchIs(w, true), redThenGreenSlicerCheck(w, slicerCheckJSON(t, []any{own, outsideProblem}, nil, nil, nil))}
+				}
+			})
+			e := h.start()
+			rec := requireState(t, e, runrec.StateAwaitingApproval)
+			if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
+				t.Fatalf("role rounds %v, want %v", got, want)
+			}
+			if rec.Checks[0].OK || len(rec.Checks[0].Deferred) != 0 {
+				t.Errorf("checks[0] must be red with nothing deferred: %+v", rec.Checks[0])
+			}
+			if strings.Contains(h.readReport(rec, "checks-1.log"), "deferred to land") {
+				t.Errorf("a red round defers nothing")
+			}
+		})
+	}
+}
+
+func TestOutsideProblemsOnAnUpToDateBranchStayRed(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, w string) []clitest.Route {
+			return []clitest.Route{branchIs(w, false), redThenGreenSlicerCheck(w, slicerCheckJSON(t, []any{outsideProblem}, nil, nil, nil))}
+		}
+	})
+	e := h.start()
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("role rounds %v, want %v", got, want)
+	}
+	if rec.Checks[0].OK || len(rec.Checks[0].Deferred) != 0 {
+		t.Errorf("checks[0]: %+v", rec.Checks[0])
+	}
+}
+
+func TestAGitErrorOnTheBaseCheckKeepsTheRoundRed(t *testing.T) {
+	for name, route := range map[string]func(P, W string) clitest.Route{
+		"merge-base": func(P, W string) clitest.Route {
+			return clitest.Route{Tool: "git", Args: []string{"-C", W, "merge-base", "--is-ancestor", "main", "HEAD"}, Exit: 128, Stderr: "fatal: Not a valid object name main"}
+		},
+		"base-branch": func(P, W string) clitest.Route {
+			// Stdout is set on purpose: the error alone must keep the round red.
+			return clitest.Route{Tool: "git", Args: []string{"-C", P, "symbolic-ref", "--short", "HEAD"}, Stdout: "main\n", Exit: 128, Stderr: "fatal: ref HEAD is not a symbolic ref"}
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			h := newHarness(t, func(o *harnessOpts) {
+				o.routesFor = func(P, w string) []clitest.Route {
+					return []clitest.Route{route(P, w), branchIs(w, true), redThenGreenSlicerCheck(w, slicerCheckJSON(t, []any{outsideProblem}, nil, nil, nil))}
+				}
+			})
+			e := h.start()
+			rec := requireState(t, e, runrec.StateAwaitingApproval)
+			if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
+				t.Fatalf("role rounds %v, want %v", got, want)
+			}
+			if rec.Checks[0].OK || len(rec.Checks[0].Deferred) != 0 {
+				t.Errorf("checks[0]: %+v", rec.Checks[0])
+			}
+		})
+	}
+}
+
+func TestAProblemWithNoItemOrAStaleRenderStaysRed(t *testing.T) {
+	cases := map[string]string{
+		"no-item":      slicerCheckJSON(t, []any{outsideProblem, "dependency data is unreadable"}, nil, nil, nil),
+		"only-no-item": slicerCheckJSON(t, []any{"dependency data is unreadable"}, nil, nil, nil),
+		"stale-render": slicerCheckJSON(t, []any{outsideProblem}, []string{"ROADMAP.md"}, nil, nil),
+		"stale-sync":   slicerCheckJSON(t, []any{outsideProblem}, nil, []string{"AGENTS.md: out of date"}, nil),
+		"orphan":       slicerCheckJSON(t, []any{outsideProblem}, nil, nil, []string{"S99.md"}),
+		"not-a-string": slicerCheckJSON(t, []any{outsideProblem, map[string]string{"item": "s443"}}, nil, nil, nil),
+		"no-problems":  slicerCheckJSON(t, []any{}, nil, nil, nil),
+	}
+	for name, red := range cases {
+		t.Run(name, func(t *testing.T) {
+			h := newHarness(t, func(o *harnessOpts) {
+				o.routesFor = func(P, w string) []clitest.Route {
+					return []clitest.Route{branchIs(w, true), redThenGreenSlicerCheck(w, red)}
+				}
+			})
+			e := h.start()
+			rec := requireState(t, e, runrec.StateAwaitingApproval)
+			if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
+				t.Fatalf("role rounds %v, want %v", got, want)
+			}
+			if rec.Checks[0].OK || len(rec.Checks[0].Deferred) != 0 {
+				t.Errorf("checks[0]: %+v", rec.Checks[0])
+			}
+			// The reviewer round shares one base read between its Base overlays
+			// section (S554) and its Untested call sites section (S564); the
+			// gate round makes one for its Stale doc references section (S569).
+			// The report's own deferral reads nothing.
+			rounds := 0
+			for _, req := range h.runner.requests() {
+				if req.Role == RoleReviewer || req.Role == RoleGate {
+					rounds++
+				}
+			}
+			if reads := h.calls("git", "-C", h.P, "symbolic-ref"); len(reads) != rounds {
+				t.Errorf("git is read only when the report could defer or a reviewer or gate starts: %d reads for %d reviewer and gate rounds, want one each: %v", len(reads), rounds, reads)
+			}
+		})
+	}
+}
+
+func TestTheLandingRecheckDoesNotDefer(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, w string) []clitest.Route {
+			return []clitest.Route{branchIs(w, true), {Tool: "slicer", Args: []string{"check", "--json", "--root", w},
+				Stdout: slicerCheckJSON(t, []any{outsideProblem}, nil, nil, nil), Exit: 1}}
+		}
+	})
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := e.Snapshot()
+	rec.Worktree, rec.Item = h.W, item
+	run, paused, err := e.runChecks(context.Background(), rec, runrec.StateLand, "land-checks", h.proj.CheckCommand)
+	if err != nil || paused {
+		t.Fatalf("paused %v, err %v", paused, err)
+	}
+	if run.ok {
+		t.Errorf("the landing re-check decides the problem and never defers it")
+	}
+	if got := e.Snapshot().Checks; len(got) != 1 || got[0].OK || len(got[0].Deferred) != 0 {
+		t.Errorf("checks: %+v", got)
+	}
+	// The same call as a round check defers: the state is the only difference.
+	run, _, err = e.runChecks(context.Background(), rec, runrec.StateChecks, "checks", h.proj.CheckCommand)
+	if err != nil || !run.ok {
+		t.Errorf("as a round check it defers: ok %v, err %v", run.ok, err)
+	}
+}
+
+func TestReviewerAndGateBriefsNameTheDeferredProblems(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, w string) []clitest.Route {
+			return []clitest.Route{branchIs(w, true), {Tool: "slicer", Args: []string{"check", "--json", "--root", w},
+				Stdout: slicerCheckJSON(t, []any{outsideProblem}, nil, nil, nil), Exit: 1}}
+		}
+	})
+	e := h.start()
+	requireState(t, e, runrec.StateAwaitingApproval)
+	for _, req := range h.runner.requests() {
+		if req.Role != RoleReviewer && req.Role != RoleGate {
+			if strings.Contains(req.Brief, outsideProblem) {
+				t.Errorf("the %s brief does not carry the deferred problems", req.Role)
+			}
+			continue
+		}
+		if !strings.Contains(req.Brief, outsideProblem) || !strings.Contains(req.Brief, "the landing merge") {
+			t.Errorf("the %s brief must name the deferred problem and say the landing merge decides it:\n%s", req.Role, req.Brief)
+		}
+		if !strings.Contains(req.Brief, "name them in your report as deferred problems, not as findings") {
+			t.Errorf("the %s brief must ask for the problems to be named as deferred, not as findings:\n%s", req.Role, req.Brief)
+		}
+	}
+}
+
+func TestTheFinishBriefNamesTheDeferredProblems(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, w string) []clitest.Route {
+			return []clitest.Route{branchIs(w, true), {Tool: "slicer", Args: []string{"check", "--json", "--root", w},
+				Stdout: slicerCheckJSON(t, []any{outsideProblem}, nil, nil, nil), Exit: 1}}
+		}
+	})
+	e := h.start()
+	requireState(t, e, runrec.StateAwaitingApproval)
+	_ = e.Approve(context.Background()) // the landing after the finish step is not under test
+	var finish *Request
+	for _, req := range h.runner.requests() {
+		if strings.Contains(req.Brief, "## Finish step") {
+			finish = &req
+		}
+	}
+	if finish == nil {
+		t.Fatal("no finish round ran")
+	}
+	for _, want := range []string{outsideProblem, "--check", "expected", "not an Owner needed item"} {
+		if !strings.Contains(finish.Brief, want) {
+			t.Errorf("the finish brief lacks %q:\n%s", want, finishSection(t, finish.Brief))
+		}
+	}
+}
+
+func TestTheFinishBriefHasNoDeferredSectionWhenNothingIsDeferred(t *testing.T) {
+	h := newHarness(t)
+	e := h.start()
+	requireState(t, e, runrec.StateAwaitingApproval)
+	_ = e.Approve(context.Background())
+	var finish string
+	for _, req := range h.runner.requests() {
+		if strings.Contains(req.Brief, "## Finish step") {
+			finish = req.Brief
+		}
+	}
+	if finish == "" || strings.Contains(finish, "Deferred tracking problems") {
+		t.Errorf("finish brief: %q", finish)
+	}
+}
+
+func TestABriefWithNoDeferredProblemsHasNoSection(t *testing.T) {
+	h := newHarness(t)
+	e := h.start()
+	requireState(t, e, runrec.StateAwaitingApproval)
+	for _, req := range h.runner.requests() {
+		if strings.Contains(req.Brief, "the landing merge") {
+			t.Errorf("the %s brief has a deferred section with nothing deferred", req.Role)
+		}
+	}
+}
+
+func TestProblemItemReadsTheLeadingID(t *testing.T) {
+	for problem, want := range map[string]string{
+		"s443 / Why: unknown flag --stdin": "s443",
+		"S12: missing the Files section":   "S12",
+		"S12 / Files: bad path: x":         "S12",
+		"x1.2-b_c: odd id":                 "x1.2-b_c",
+		"render is stale":                  "",
+		"stale render: ROADMAP.md":         "",
+		"":                                 "",
+		": no id":                          "",
+		"/ Why: x":                         "",
+	} {
+		if got := problemItem(problem); got != want {
+			t.Errorf("problemItem(%q) = %q, want %q", problem, got, want)
+		}
+	}
+}
+
 func TestChecksWithoutACheckCommandRunOnlySlicerCheck(t *testing.T) {
 	h := newHarness(t, func(o *harnessOpts) { o.project = func(p *registry.Project) { p.CheckCommand = "" } })
 	e := h.start()
@@ -354,7 +1197,7 @@ func TestChecksWithoutACheckCommandRunOnlySlicerCheck(t *testing.T) {
 	if len(h.checks.calls) != 0 || len(h.calls("slicer", "check")) != 1 {
 		t.Fatalf("check calls %v, slicer check %v", h.checks.calls, h.calls("slicer", "check"))
 	}
-	if req := h.runner.requests()[0]; len(req.Allowlist) != 21 {
+	if req := h.runner.requests()[0]; len(req.Allowlist) != 33 {
 		t.Errorf("allowlist without a check command: %v", req.Allowlist)
 	}
 }
@@ -384,6 +1227,25 @@ func TestReviewFindingsStartAFixRoundAndTheResumedReviewerGatesIt(t *testing.T) 
 	}
 }
 
+func TestReviewSkipsFixRoundOnNothingProse(t *testing.T) {
+	h := newHarness(t)
+	prose := "\n\nI traced engine.go:42 to its caller and the error is returned."
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleReviewer {
+			return Result{Exit: ExitOK, Session: "sess-reviewer", Report: review("nothing"+prose, "Nothing."+prose, "nothing", "**none**"+prose)}, nil
+		}
+		return Result{}, nil
+	}
+	e := h.start()
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	if got, want := h.runner.roles(), []string{"implementer-1", "reviewer-1", "gate-1"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("role rounds %v, want %v", got, want)
+	}
+	if rec.Round != 1 {
+		t.Errorf("round %d, want 1", rec.Round)
+	}
+}
+
 func TestGateFailIsNotedAndStartsAFixRound(t *testing.T) {
 	h := newHarness(t)
 	h.runner.script = func(req Request, n int) (Result, error) {
@@ -398,10 +1260,10 @@ func TestGateFailIsNotedAndStartsAFixRound(t *testing.T) {
 		t.Fatalf("role rounds %v, want %v", got, want)
 	}
 	notes := h.calls("slicer", "note")
-	if len(notes) != 1 || len(notes[0]) != 8 || notes[0][1] != item || notes[0][2] != "--text" || !strings.HasPrefix(notes[0][3], "Review FAIL: ") || !strings.Contains(notes[0][3], "engine.go:10 missing nil check") {
+	if len(notes) != 1 || len(notes[0]) != 7 || notes[0][1] != item || !strings.HasPrefix(notes[0][2], "--text=Review FAIL: ") || !strings.Contains(noteText(notes[0]), "engine.go:10 missing nil check") {
 		t.Fatalf("notes: %q", notes)
 	}
-	if notes[0][4] != "--render" || notes[0][5] != "--json" || notes[0][6] != "--root" || notes[0][7] != h.W {
+	if notes[0][3] != "--render" || notes[0][4] != "--json" || notes[0][5] != "--root" || notes[0][6] != h.W {
 		t.Errorf("note flags: %q", notes[0])
 	}
 	reqs := h.runner.requests()
@@ -416,7 +1278,7 @@ func TestGateFailIsNotedAndStartsAFixRound(t *testing.T) {
 	}
 }
 
-func TestAThirdGateFailStopsTheSlice(t *testing.T) {
+func TestGateFailsStillStopAtThree(t *testing.T) {
 	h := newHarness(t)
 	h.runner.script = func(req Request, n int) (Result, error) {
 		if req.Role == RoleGate {
@@ -456,14 +1318,356 @@ func TestTwoFailsThenPassIsNotAStop(t *testing.T) {
 	}
 }
 
-func TestTheRoundLimitStopsARedLoop(t *testing.T) {
-	h := newHarness(t)
+func TestTheRoundLimitPausesARedLoop(t *testing.T) {
+	h := redLoop(t, true, true)
 	h.deps.MaxRounds = 3
-	h.checks.outputs = []CheckOutput{{OK: false, Output: "red\n"}}
 	e := h.start()
-	rec := requireState(t, e, runrec.StateStopped)
+	rec := requireState(t, e, runrec.StatePaused)
 	if got := h.runner.roles(); len(got) != 3 || !strings.Contains(rec.Reason, "round") {
 		t.Fatalf("roles %v, reason %q", got, rec.Reason)
+	}
+}
+
+// redLoop scripts tracked content and check output independently. The diff
+// changes while status remains the same, as for an already modified file.
+func redLoop(t *testing.T, changedTree, changedOutput bool) *harness {
+	t.Helper()
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			var seq []clitest.Reply
+			for n := 1; n <= 12; n++ {
+				content := 1
+				if changedTree {
+					content = n
+				}
+				seq = append(seq, clitest.Reply{Stdout: fmt.Sprintf("diff --git a/a.go b/a.go\n-old\n+value%d\n", content)})
+			}
+			return []clitest.Route{
+				{Tool: "git", Args: []string{"-C", W, "diff", "HEAD", "--binary", "--no-ext-diff"}, Seq: seq},
+				{Tool: "git", Args: []string{"-C", W, "ls-files", "--others", "--exclude-standard", "-z"}},
+			}
+		}
+	})
+	for n := 1; n <= 12; n++ {
+		output := "broken\n"
+		if changedOutput {
+			output = fmt.Sprintf("broken %d\n", n)
+		}
+		// Each red round is run twice: the rerun gets the same output.
+		h.checks.outputs = append(h.checks.outputs, CheckOutput{OK: false, Output: output}, CheckOutput{OK: false, Output: output})
+	}
+	return h
+}
+
+func requireRoundsPause(t *testing.T, e *Engine, n int) runrec.Record {
+	t.Helper()
+	r := requireState(t, e, runrec.StatePaused)
+	if r.Round != n || r.Pending == nil || r.Pending.Kind != "rounds" || r.Pending.State != runrec.StateImplement || r.Feedback == nil || r.Feedback.Kind != "checks" {
+		t.Fatalf("round pause: round=%d pending=%+v feedback=%+v", r.Round, r.Pending, r.Feedback)
+	}
+	return r
+}
+
+func TestARedLoopPausesAfterRoundThree(t *testing.T) {
+	h := redLoop(t, true, true)
+	e := h.start()
+	r := requireRoundsPause(t, e, 3)
+	if len(h.runner.roles()) != 3 {
+		t.Fatalf("roles %v", h.runner.roles())
+	}
+	for _, text := range []string{"round 3 ended red", "checks failed (broken 3)", "more rounds (2 by default)", "change the check", "or stop"} {
+		if !strings.Contains(r.Pending.Reason, text) {
+			t.Errorf("reason lacks %q: %s", text, r.Pending.Reason)
+		}
+	}
+	if strings.Contains(r.Pending.Reason, "ork ") {
+		t.Errorf("pause reason contains a CLI command: %s", r.Pending.Reason)
+	}
+	if strings.Contains(r.Pending.Reason, "\n") {
+		t.Fatal("multiline pause reason")
+	}
+}
+
+func TestRoundPauseNamesTheFailedCheckSection(t *testing.T) {
+	for _, tc := range []struct {
+		name                           string
+		commandOK, slicerOK, noCommand bool
+		want                           string
+	}{
+		{"command", false, true, false, "MSB1009: Project file does not exist"},
+		{"both", false, false, false, "MSB1009: Project file does not exist"},
+		{"slicer", true, false, false, `"tracking render is stale"`},
+		{"slicer only", true, false, true, `"tracking render is stale"`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newHarness(t, func(o *harnessOpts) {
+				if tc.noCommand {
+					o.project = func(p *registry.Project) { p.CheckCommand = "" }
+				}
+				if !tc.slicerOK {
+					o.routesFor = func(P, W string) []clitest.Route {
+						return []clitest.Route{{Tool: "slicer", Args: []string{"check", "--json", "--root", W}, Exit: 1,
+							Stdout: "{\n  \"ok\": false,\n  \"problems\": [\n    \"tracking render is stale\"\n  ]\n}\n\n"}}
+					}
+				}
+			})
+			h.deps.MaxRounds = 1
+			h.checks.outputs = []CheckOutput{{OK: tc.commandOK, Output: "starting\nMSB1009: Project file does not exist\n\n"}}
+			r := requireRoundsPause(t, h.start(), 1)
+			want := "round 1 ended red: checks failed (" + tc.want + ");"
+			if !strings.HasPrefix(r.Pending.Reason, want) {
+				t.Fatalf("failure summary: %s; want prefix %s", r.Pending.Reason, want)
+			}
+		})
+	}
+}
+
+func TestRedFeedbackPausesAtRoundThree(t *testing.T) {
+	for _, tc := range []struct{ kind, step string }{{"checks", "checks"}, {"findings", "review"}, {"architect", "architect"}, {"fail", "gate"}} {
+		t.Run(tc.kind, func(t *testing.T) {
+			h := newHarness(t)
+			e, err := New(context.Background(), h.deps, h.cfg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := e.run.Update(func(r *runrec.Record) { r.Round = 3; r.State = tc.step }); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(e.run.Dir(), "feedback.log"), []byte("failure\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if err := e.bumpRound(context.Background(), runrec.Feedback{Kind: tc.kind, File: "feedback.log"}); err != nil {
+				t.Fatal(err)
+			}
+			r := requireState(t, e, runrec.StatePaused)
+			if r.Pending == nil || r.Pending.Kind != "rounds" || r.Pending.State != runrec.StateImplement || r.Round != 3 || r.Feedback == nil || r.Feedback.Kind != tc.kind {
+				t.Fatalf("pause lost feedback: %+v", r)
+			}
+			if !strings.HasPrefix(r.Pending.Reason, "round 3 ended red: "+tc.step+" failed (failure);") {
+				t.Fatal(r.Pending.Reason)
+			}
+		})
+	}
+}
+
+func TestARedLoopNeverStopsSilently(t *testing.T) {
+	h := redLoop(t, true, true)
+	e := h.start()
+	requireRoundsPause(t, e, 3)
+	if err := e.Run(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if len(h.runner.roles()) != 3 {
+		t.Fatal("round started without owner retry")
+	}
+	if err := e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	requireRoundsPause(t, e, 5)
+	if len(h.runner.roles()) != 5 {
+		t.Fatalf("roles %v", h.runner.roles())
+	}
+}
+
+func TestNoChangeAndTheSameCheckOutputPausesAtOnce(t *testing.T) {
+	h := redLoop(t, false, false)
+	r := requireRoundsPause(t, h.start(), 2)
+	if !strings.Contains(r.Pending.Reason, "no change in the worktree and the same check output as round 1") {
+		t.Fatal(r.Pending.Reason)
+	}
+}
+
+func TestSameOutputButAChangedTreeDoesNotPauseEarly(t *testing.T) {
+	h := redLoop(t, true, false)
+	requireRoundsPause(t, h.start(), 3)
+}
+
+func TestNoChangeButDifferentOutputDoesNotPauseEarly(t *testing.T) {
+	h := redLoop(t, false, true)
+	requireRoundsPause(t, h.start(), 3)
+}
+
+func TestRetryAtTheRoundPauseGrantsRounds(t *testing.T) {
+	h := redLoop(t, true, true)
+	e := h.start()
+	requireRoundsPause(t, e, 3)
+	// Reload to exercise the durable grant across daemon restarts.
+	if err := e.RetryNote(context.Background(), "continue", 2); err != nil {
+		t.Fatal(err)
+	}
+	requireRoundsPause(t, e, 5)
+	saved, err := h.store.Open(e.Snapshot().ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e = Load(h.deps, h.proj, saved)
+	if err := e.RetryNote(context.Background(), "continue", 1); err != nil {
+		t.Fatal(err)
+	}
+	requireRoundsPause(t, e, 6)
+	if !strings.Contains(h.runner.requests()[3].Brief, "continue") {
+		t.Fatal("retry note lost")
+	}
+}
+
+// S346 (*proposed*; adj 479): ork retry RUN --allow PATTERN grants a pattern
+// to one run's implementer.
+
+// grantBase is the implementer allowlist of the run a grant test builds.
+var grantBase = []string{"Read", "Edit", "Bash(go test*)"}
+
+// grantedRedLoop is a red loop at its rounds pause (round 3) whose project
+// gives the implementer grantBase, and an implementer that was denied git mv
+// in its last round.
+func grantedRedLoop(t *testing.T) (*harness, *Engine) {
+	t.Helper()
+	h := redLoop(t, true, true)
+	h.cfg.Project.Permissions = map[string]registry.Permission{RoleImplementer: {Allow: append([]string(nil), grantBase...)}}
+	h.proj = h.cfg.Project
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleImplementer && req.Round == 3 {
+			res := defaultResult(req)
+			res.Denials = []runrec.DeniedCommand{{Tool: "Bash", Command: "git mv a.go b.go"}}
+			return res, nil
+		}
+		return Result{}, nil
+	}
+	e := h.start()
+	requireRoundsPause(t, e, 3)
+	return h, e
+}
+
+// implementerAllowlists is the allowlist of each implementer request, in order.
+func implementerAllowlists(h *harness) [][]string {
+	var out [][]string
+	for _, req := range h.runner.requests() {
+		if req.Role == RoleImplementer {
+			out = append(out, req.Allowlist)
+		}
+	}
+	return out
+}
+
+func TestRetryAllowGrantsThePatternToThisRunOnly(t *testing.T) {
+	h, e := grantedRedLoop(t)
+	const pattern = "Bash(git mv*)"
+	if err := e.RetryWith(context.Background(), RetryOptions{Rounds: 1, Allow: []string{pattern}}); err != nil {
+		t.Fatal(err)
+	}
+	requireRoundsPause(t, e, 4)
+	lists := implementerAllowlists(h)
+	if len(lists) != 4 {
+		t.Fatalf("implementer rounds %d, want 4", len(lists))
+	}
+	for i := 0; i < 3; i++ {
+		if !reflect.DeepEqual(lists[i], grantBase) {
+			t.Errorf("round %d allowlist %v, want the project's %v", i+1, lists[i], grantBase)
+		}
+	}
+	if want := append(append([]string(nil), grantBase...), pattern); !reflect.DeepEqual(lists[3], want) {
+		t.Errorf("round 4 allowlist %v, want %v", lists[3], want)
+	}
+	if got := e.Snapshot().Grants; !reflect.DeepEqual(got, []string{pattern}) {
+		t.Errorf("record grants %v, want [%s]", got, pattern)
+	}
+	saved, err := h.store.Open(e.Snapshot().ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := saved.Snapshot().Grants; !reflect.DeepEqual(got, []string{pattern}) {
+		t.Errorf("stored grants %v, want [%s]", got, pattern)
+	}
+	// The registry project is not written.
+	if got := h.cfg.Project.Permissions[RoleImplementer].Allow; !reflect.DeepEqual(got, grantBase) {
+		t.Errorf("project allowlist %v, want %v", got, grantBase)
+	}
+	// The grant lasts: a later retry without --allow keeps it.
+	if err := e.RetryWith(context.Background(), RetryOptions{Rounds: 1}); err != nil {
+		t.Fatal(err)
+	}
+	if lists = implementerAllowlists(h); len(lists) != 5 || !slices.Contains(lists[4], pattern) {
+		t.Errorf("a later round lost the grant: %v", lists)
+	}
+}
+
+func TestRetryAllowKeepsGrantsDeduplicatedInOrder(t *testing.T) {
+	h, e := grantedRedLoop(t)
+	if err := e.RetryWith(context.Background(), RetryOptions{Rounds: 1, Allow: []string{"Bash(git mv*)", "Bash(git rm*)", "Bash(git mv*)"}}); err != nil {
+		t.Fatal(err)
+	}
+	requireRoundsPause(t, e, 4)
+	if err := e.RetryWith(context.Background(), RetryOptions{Rounds: 1, Allow: []string{"Bash(git rm*)", "Bash(make*)"}}); err != nil {
+		t.Fatal(err)
+	}
+	requireRoundsPause(t, e, 5)
+	want := []string{"Bash(git mv*)", "Bash(git rm*)", "Bash(make*)"}
+	if got := e.Snapshot().Grants; !reflect.DeepEqual(got, want) {
+		t.Errorf("grants %v, want %v", got, want)
+	}
+	lists := implementerAllowlists(h)
+	if got, wantList := lists[len(lists)-1], append(append([]string(nil), grantBase...), want...); !reflect.DeepEqual(got, wantList) {
+		t.Errorf("last allowlist %v, want %v", got, wantList)
+	}
+}
+
+func TestRetryAllowIsNotGivenToReadOnlyRoles(t *testing.T) {
+	h, e := grantedRedLoop(t)
+	h.checks.reset(CheckOutput{OK: true, Output: "ok\n"})
+	if err := e.RetryWith(context.Background(), RetryOptions{Rounds: 1, Allow: []string{"Bash(git mv*)"}}); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, e, runrec.StateAwaitingApproval)
+	seen := map[string]bool{}
+	for _, req := range h.runner.requests() {
+		if req.Round != 4 {
+			continue
+		}
+		seen[req.Role] = true
+		switch req.Role {
+		case RoleReviewer, RoleGate:
+			if !req.ReadOnly || len(req.Allowlist) != 0 {
+				t.Errorf("%s round 4: read-only %v allowlist %v, want read-only and no list", req.Role, req.ReadOnly, req.Allowlist)
+			}
+		case RoleImplementer:
+			// The fix round the retry grants runs first, with the grant.
+			if !slices.Contains(req.Allowlist, "Bash(git mv*)") {
+				t.Errorf("implementer round 4 allowlist %v lacks the grant", req.Allowlist)
+			}
+		}
+	}
+	if !seen[RoleReviewer] || !seen[RoleGate] {
+		t.Fatalf("roles of round 4: %v", h.runner.roles())
+	}
+}
+
+func TestRetryAllowRefusalsStoreNothing(t *testing.T) {
+	for name, tc := range map[string]struct {
+		perm  registry.Permission
+		allow []string
+		want  string
+	}{
+		"a blank pattern":       {registry.Permission{Allow: grantBase}, []string{"Bash(git mv*)", " "}, "blank pattern"},
+		"a newline":             {registry.Permission{Allow: grantBase}, []string{"Bash(git mv*)\nRead"}, "newline"},
+		"a read-only implement": {registry.Permission{Preset: "read-only"}, []string{"Bash(git mv*)"}, "read-only"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			h := redLoop(t, true, true)
+			h.cfg.Project.Permissions = map[string]registry.Permission{RoleImplementer: tc.perm}
+			h.proj = h.cfg.Project
+			e := h.start()
+			limit := requireRoundsPause(t, e, 3).RoundLimit
+			err := e.RetryWith(context.Background(), RetryOptions{Rounds: 1, Allow: tc.allow})
+			if !IsRefusal(err) || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("retry error %v, want a refusal naming %q", err, tc.want)
+			}
+			rec := requireRoundsPause(t, e, 3)
+			if len(rec.Grants) != 0 || rec.RoundLimit != limit {
+				t.Errorf("a refused retry changed the record: grants %v, round limit %d, was %d", rec.Grants, rec.RoundLimit, limit)
+			}
+			if len(h.runner.requests()) != 3 {
+				t.Errorf("a role ran after the refused retry: %v", h.runner.roles())
+			}
+		})
 	}
 }
 
@@ -569,19 +1773,17 @@ func TestContractCheckAcceptsTheSetAndRefusesOthers(t *testing.T) {
 		"Contract: relay v7":   "v7",
 		"Contract: relay v8":   "v8",
 		"Contract: relay v9":   "v9",
-		"Contract: relay v10":  "",
-		"Contract: relay v11":  "",
-		"Contract: relay v12":  "v12",
+		"Contract: relay v10":  "v10",
+		"Contract: relay v11":  "v11",
+		"Contract: relay v12":  "",
+		"Contract: relay v13":  "",
 		"Contract: relay v6":   "v6",
 		"something else":       "contract line",
 		"Contract: relay v7 x": "contract line",
 	} {
 		h := newHarness(t, func(o *harnessOpts) {
 			o.routesFor = func(P, W string) []clitest.Route {
-				file, recordedAs := "relay-v10.json", `"contract": "relay v10"`
-				if line == "Contract: relay v11" || line == "Contract: relay v12" {
-					file, recordedAs = "relay-v11.json", `"contract": "relay v11"`
-				}
+				file, recordedAs := "relay-v13.json", `"contract": "relay v13"`
 				raw, err := os.ReadFile(filepath.Join("..", "..", "testdata", "cli", "slicer", file))
 				if err != nil {
 					t.Fatal(err)
@@ -618,7 +1820,7 @@ func TestNewRefusesAProjectWhoseSlicerReportsContractMismatch(t *testing.T) {
 	})
 	_, err := New(context.Background(), h.deps, h.cfg)
 	var tool *clirun.ToolError
-	if !errors.As(err, &tool) || tool.Code != "contract_mismatch" || !strings.Contains(err.Error(), "pins relay v10") || !strings.Contains(err.Error(), "serves relay v11") {
+	if !errors.As(err, &tool) || tool.Code != "contract_mismatch" || !strings.Contains(err.Error(), "pins relay v11") || !strings.Contains(err.Error(), "serves relay v12") {
 		t.Fatalf("error %v, want contract_mismatch naming both versions", err)
 	}
 	if n := len(h.fake.CallsTo("git")); n != 0 {
@@ -629,6 +1831,53 @@ func TestNewRefusesAProjectWhoseSlicerReportsContractMismatch(t *testing.T) {
 	}
 }
 
+func TestNewRefusesAProjectWhoseAdjPinDoesNotMatch(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.project = func(p *registry.Project) { p.Adj = true }
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{{Tool: "adj", Args: []string{"contract", "--json", "--root", P}, Stdout: `{"contract":"adj-json v1","version":1,"pinned":2}`}}
+		}
+	})
+	h.deps.Adj = adjcli.Client{Bin: h.fake.Bin("adj")}
+	_, err := New(context.Background(), h.deps, h.cfg)
+	if err == nil || !strings.Contains(err.Error(), "v2") || !strings.Contains(err.Error(), "v1") {
+		t.Fatalf("error %v, want one naming both versions", err)
+	}
+	if runs, _ := h.store.List(); len(runs) != 0 {
+		t.Fatalf("a run record was created: %d", len(runs))
+	}
+}
+
+func TestNewRefusesAnAdjContractOutsideTheAcceptedSet(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.project = func(p *registry.Project) { p.Adj = true }
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{{Tool: "adj", Args: []string{"contract", "--json", "--root", P}, Stdout: `{"contract":"adj-json v2","version":2,"pinned":null}`}}
+		}
+	})
+	h.deps.Adj = adjcli.Client{Bin: h.fake.Bin("adj")}
+	_, err := New(context.Background(), h.deps, h.cfg)
+	if err == nil || !strings.Contains(err.Error(), "v2") {
+		t.Fatalf("error %v, want a refusal of v2", err)
+	}
+}
+
+func TestNewSkipsTheAdjCheckWhenAdjIsOff(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.project = func(p *registry.Project) { p.Adj = false }
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{{Tool: "adj", Args: []string{"contract", "--json", "--root", P}, Exit: 1, Stdout: `{"error":{"code":"contract_mismatch","message":"pins v2 speaks v1"}}`}}
+		}
+	})
+	h.deps.Adj = adjcli.Client{Bin: h.fake.Bin("adj")}
+	if _, err := New(context.Background(), h.deps, h.cfg); err != nil {
+		t.Fatal(err)
+	}
+	if n := len(h.fake.CallsTo("adj")); n != 0 {
+		t.Fatalf("%d adj calls at start", n)
+	}
+}
+
 func TestNewRecordsTheRunAndRefusesBadInput(t *testing.T) {
 	h := newHarness(t)
 	e, err := New(context.Background(), h.deps, h.cfg)
@@ -636,7 +1885,7 @@ func TestNewRecordsTheRunAndRefusesBadInput(t *testing.T) {
 		t.Fatal(err)
 	}
 	rec := e.Snapshot()
-	if rec.ID != "ork-20261019-161201-a1b2" || rec.State != runrec.StateSetup || rec.Contract != 10 || rec.Round != 1 || rec.Item != item {
+	if rec.ID != "ork-20261019-161201-a1b2" || rec.State != runrec.StateSetup || rec.Contract != 12 || rec.Round != 1 || rec.Item != item {
 		t.Fatalf("record: %+v", rec)
 	}
 	if !reflect.DeepEqual(rec.Lineup, h.cfg.Lineup) || rec.Worktree != h.W || rec.Branch != item {
@@ -663,6 +1912,65 @@ func TestNewRecordsTheRunAndRefusesBadInput(t *testing.T) {
 		if _, err := New(context.Background(), h.deps, cfg); err == nil {
 			t.Errorf("%s: accepted", name)
 		}
+	}
+}
+
+func TestNewRetriesTheRunIDWhenItsDirectoryExists(t *testing.T) {
+	h := newHarness(t)
+	suffixes := []string{"aaaaaaaa", "bbbbbbbb"}
+	calls := 0
+	h.deps.RandHex = func() string {
+		s := suffixes[min(calls, len(suffixes)-1)]
+		calls++
+		return s
+	}
+	if err := os.MkdirAll(h.store.RunDir("ork-20261019-161201-aaaaaaaa"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	if got := e.Snapshot().ID; got != "ork-20261019-161201-bbbbbbbb" {
+		t.Errorf("ID %q, want the second suffix", got)
+	}
+	if calls != 2 {
+		t.Errorf("RandHex called %d times, want 2", calls)
+	}
+}
+
+func TestNewGivesUpAfterEightCollidingRunIDs(t *testing.T) {
+	h := newHarness(t)
+	calls := 0
+	h.deps.RandHex = func() string { calls++; return "aaaaaaaa" }
+	if err := os.MkdirAll(h.store.RunDir("ork-20261019-161201-aaaaaaaa"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	_, err := New(context.Background(), h.deps, h.cfg)
+	if err == nil || !errors.Is(err, os.ErrExist) {
+		t.Fatalf("error %v, want one wrapping os.ErrExist", err)
+	}
+	if calls != 8 {
+		t.Errorf("RandHex called %d times, want 8", calls)
+	}
+	entries, err := os.ReadDir(h.store.Dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 1 || entries[0].Name() != "ork-20261019-161201-aaaaaaaa" {
+		t.Errorf("run directories: %v, want only the pre-made one", entries)
+	}
+}
+
+func TestNewRunIDEndsInEightHexDigits(t *testing.T) {
+	h := newHarness(t)
+	h.deps.RandHex = nil
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if id := e.Snapshot().ID; !regexp.MustCompile(`^ork-\d{8}-\d{6}-[0-9a-f]{8}$`).MatchString(id) {
+		t.Errorf("ID %q, want ork-DATE-TIME- and eight hex digits", id)
 	}
 }
 
@@ -789,7 +2097,7 @@ func TestEngineStartKeepsTheContractErrorTexts(t *testing.T) {
 		t.Run(fmt.Sprint(invalid), func(t *testing.T) {
 			h := newHarness(t, func(o *harnessOpts) {
 				o.routesFor = func(P, W string) []clitest.Route {
-					raw, err := os.ReadFile(filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v11.json"))
+					raw, err := os.ReadFile(filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json"))
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -797,7 +2105,7 @@ func TestEngineStartKeepsTheContractErrorTexts(t *testing.T) {
 					if invalid {
 						s = strings.ReplaceAll(s, `"key": "finding_kinds"`, `"key": "missing"`)
 					} else {
-						s = strings.Replace(s, `"contract": "relay v11"`, `"contract": "relay v12"`, 1)
+						s = strings.Replace(s, `"contract": "relay v12"`, `"contract": "relay v14"`, 1)
 					}
 					return []clitest.Route{{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", P}, Stdout: s}}
 				}
@@ -810,9 +2118,575 @@ func TestEngineStartKeepsTheContractErrorTexts(t *testing.T) {
 				if !strings.HasPrefix(err.Error(), "slicer ai relay --json: relay conformance missing finding_kinds") {
 					t.Fatalf("conformance error: %v", err)
 				}
-			} else if !strings.Contains(err.Error(), "v12") || strings.HasPrefix(err.Error(), "slicer ai relay --json:") {
+			} else if !strings.Contains(err.Error(), "v14") || strings.HasPrefix(err.Error(), "slicer ai relay --json:") {
 				t.Fatalf("version error: %v", err)
 			}
 		})
+	}
+}
+
+// S239: a red project check is run again once before a fix round.
+
+func goFailOutput(tests ...string) string {
+	var b strings.Builder
+	b.WriteString("ok  \tgithub.com/x/y/clean\t0.1s\n")
+	for _, name := range tests {
+		fmt.Fprintf(&b, "--- FAIL: %s (0.01s)\n    %s_test.go:12: got 1, want 2\n", name, strings.ToLower(name))
+	}
+	b.WriteString("FAIL\nFAIL\tgithub.com/x/y/broken\t0.5s\n")
+	return b.String()
+}
+
+func filler(n int) string {
+	var b strings.Builder
+	for b.Len() < n {
+		b.WriteString("goroutine 17 [select]: unrelated dump line that fills the log\n")
+	}
+	return b.String()
+}
+
+func TestRedCheckIsRunAgainOnceBeforeAFixRound(t *testing.T) {
+	h := newHarness(t)
+	h.checks.outputs = []CheckOutput{{Output: "first run failed: boom\n"}, {OK: true, Output: "second run passed\n"}}
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if got, want := h.runner.roles(), []string{"implementer-1", "reviewer-1", "gate-1"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("role rounds %v, want %v", got, want)
+	}
+	if len(h.checks.calls) != 2 {
+		t.Errorf("the project command ran %d times, want 2: %v", len(h.checks.calls), h.checks.calls)
+	}
+	if len(rec.Checks) != 1 || !rec.Checks[0].OK || rec.Checks[0].Attempts != 2 || !rec.Checks[0].Flaky {
+		t.Fatalf("checks: %+v", rec.Checks)
+	}
+	log := h.readReport(rec, "checks-1.log")
+	first, second := strings.Index(log, "first run failed: boom"), strings.Index(log, "second run passed")
+	if first < 0 || second < first {
+		t.Fatalf("the log holds both outputs in order:\n%s", log)
+	}
+	if head := log[first:second]; !strings.Contains(head, "$ go test ./... (run again once: the first run failed)") {
+		t.Errorf("a heading says the second output is a rerun:\n%s", log)
+	}
+}
+
+func TestCheckThatStaysRedSendsOneFixRoundWithTheFailures(t *testing.T) {
+	h := newHarness(t)
+	h.checks.outputs = []CheckOutput{{Output: goFailOutput("TestSecond")}, {Output: goFailOutput("TestSecond")}, {OK: true, Output: "ok\n"}}
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("role rounds %v, want %v", got, want)
+	}
+	// Two runs for the red round, one for the round after the fix.
+	if len(h.checks.calls) != 3 {
+		t.Errorf("project command calls: %v", h.checks.calls)
+	}
+	if c := rec.Checks[0]; c.OK || c.Attempts != 2 || c.Flaky {
+		t.Errorf("checks[0]: %+v", c)
+	}
+	if c := rec.Checks[1]; !c.OK || c.Attempts != 0 || c.Flaky {
+		t.Errorf("checks[1] ran once: %+v", c)
+	}
+	brief := h.runner.requests()[1].Brief
+	list, tailAt := strings.Index(brief, "The failing tests and assertion lines"), strings.Index(brief, "The end of the output:")
+	if list < 0 || tailAt < list {
+		t.Fatalf("the failing tests come before the tail:\n%s", brief)
+	}
+	for _, want := range []string{"--- FAIL: TestSecond (0.01s)", "testsecond_test.go:12: got 1, want 2", "FAIL\tgithub.com/x/y/broken"} {
+		if !strings.Contains(brief[list:tailAt], want) {
+			t.Errorf("the excerpt lacks %q:\n%s", want, brief[list:tailAt])
+		}
+	}
+	if !strings.Contains(brief, "failed in both runs") {
+		t.Errorf("the brief does not say the check failed twice:\n%s", brief)
+	}
+	if strings.Contains(brief, "Failed on the first run only") {
+		t.Errorf("both runs failed the same test:\n%s", brief)
+	}
+}
+
+func TestFixBriefKeepsTheAssertionWhenTheOutputIsLong(t *testing.T) {
+	h := newHarness(t)
+	long := "--- FAIL: TestEarly (0.01s)\n    early_test.go:7: got 1, want 2\n" + filler(60000)
+	h.checks.outputs = []CheckOutput{{Output: long}, {Output: long}, {OK: true, Output: "ok\n"}}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	brief := h.runner.requests()[1].Brief
+	for _, want := range []string{"--- FAIL: TestEarly (0.01s)", "early_test.go:7: got 1, want 2"} {
+		if !strings.Contains(brief, want) {
+			t.Errorf("the brief lost %q:\n%.1500s", want, brief)
+		}
+	}
+	// S417 adds named-report guidance to the implementer prompt. S586 adds the
+	// worktree path to six git -C entries in the Allowed forms item.
+	if n := len(brief); n > 30000+8200+8000+1500+300+200+500+500 { // S751: single-quote sentence; S779: git -C grep entry; S763: unlisted-test step; S769: timed event paragraph
+		t.Errorf("the brief grew to %d bytes", n)
+	}
+}
+
+func TestFixBriefListsTestsThatFailedOnlyOnTheFirstRun(t *testing.T) {
+	h := newHarness(t)
+	h.checks.outputs = []CheckOutput{{Output: goFailOutput("TestA", "TestB")}, {Output: goFailOutput("TestB")}, {OK: true, Output: "ok\n"}}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	brief := h.runner.requests()[1].Brief
+	if !strings.Contains(brief, "Failed on the first run only: `TestA`.") {
+		t.Errorf("the brief does not name TestA:\n%s", brief)
+	}
+	if strings.Contains(brief, "TestB.") {
+		t.Errorf("TestB failed in both runs:\n%s", brief)
+	}
+	list, tailAt := strings.Index(brief, "The failing tests and assertion lines"), strings.Index(brief, "The end of the output:")
+	if list < 0 || tailAt < list {
+		t.Fatalf("no excerpt ahead of the tail:\n%s", brief)
+	}
+	if strings.Contains(brief[list:tailAt], "--- FAIL: TestA ") || !strings.Contains(brief[list:tailAt], "--- FAIL: TestB ") {
+		t.Errorf("the excerpt shows the second run's failures:\n%s", brief[list:tailAt])
+	}
+}
+
+func TestTimedOutCheckIsNotRunAgain(t *testing.T) {
+	h := newHarness(t)
+	h.checks.outputs = []CheckOutput{{TimedOut: true, Output: "\ntimed out after 10m0s\n"}, {OK: true, Output: "ok\n"}}
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if got, want := h.runner.roles(), []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("role rounds %v, want %v", got, want)
+	}
+	if len(h.checks.calls) != 2 {
+		t.Errorf("one call for the timed-out round and one after the fix: %v", h.checks.calls)
+	}
+	if c := rec.Checks[0]; c.OK || c.Attempts != 0 || c.Flaky {
+		t.Errorf("checks[0]: %+v", c)
+	}
+	if strings.Contains(h.readReport(rec, "checks-1.log"), "run again once") {
+		t.Errorf("a timeout is not run again")
+	}
+}
+
+func TestGreenCheckRunsOnce(t *testing.T) {
+	h := newHarness(t)
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if len(h.checks.calls) != 1 || len(h.calls("slicer", "check")) != 1 {
+		t.Errorf("project command %d times, slicer check %d times", len(h.checks.calls), len(h.calls("slicer", "check")))
+	}
+	if c := rec.Checks[0]; c.Attempts != 0 || c.Flaky {
+		t.Errorf("a first-time pass records neither field: %+v", c)
+	}
+}
+
+func TestRedSlicerCheckIsNotRunAgain(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{redThenGreenSlicerCheck(W, `{"ok":false,"stale_render":["ROADMAP.md"],"stale_sync":[],"problems":[],"warnings":[]}`)}
+		}
+	})
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	// Round 1 is red on slicer check alone and goes to a fix round: each
+	// round runs the project command once and slicer check once.
+	if len(h.checks.calls) != 2 || len(h.calls("slicer", "check")) != 2 {
+		t.Errorf("project command %d times, slicer check %d times, want 2 and 2", len(h.checks.calls), len(h.calls("slicer", "check")))
+	}
+	if c := rec.Checks[0]; c.OK || c.Attempts != 0 || c.Flaky {
+		t.Errorf("checks[0]: %+v", c)
+	}
+}
+
+func TestRerunThatCannotRunPausesLikeTheFirstRun(t *testing.T) {
+	h := newHarness(t)
+	h.checks.outputs = []CheckOutput{{Output: "red\n"}}
+	h.checks.errAt = map[int]error{1: errors.New("sh went away")}
+	rec := requireState(t, h.start(), runrec.StatePaused)
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingError || rec.Pending.State != runrec.StateChecks || rec.Pending.Reason != "check command: sh went away" {
+		t.Fatalf("pending: %+v", rec.Pending)
+	}
+	if len(rec.Checks) != 0 || len(h.checks.calls) != 2 {
+		t.Errorf("checks %+v, calls %v", rec.Checks, h.checks.calls)
+	}
+	if got := h.runner.roles(); len(got) != 1 {
+		t.Errorf("no fix round starts: %v", got)
+	}
+}
+
+func TestStalledRoundWithARerunStillPausesAtOnce(t *testing.T) {
+	h := redLoop(t, false, false)
+	e := h.start()
+	r := requireRoundsPause(t, e, 2)
+	if !strings.Contains(r.Pending.Reason, "no change in the worktree and the same check output as round 1") {
+		t.Fatal(r.Pending.Reason)
+	}
+	if len(h.checks.calls) != 4 {
+		t.Errorf("two rounds with two runs each: %v", h.checks.calls)
+	}
+	if len(r.Checks) != 2 || r.Checks[0].Attempts != 2 || r.Checks[1].Attempts != 2 || r.Checks[0].LogSHA256 == "" || r.Checks[0].LogSHA256 != r.Checks[1].LogSHA256 {
+		t.Errorf("both rounds ran twice and their logs hash the same: %+v", r.Checks)
+	}
+}
+
+func TestIdenticalRedLogAfterATreeChangeRerunsTheCheckBeforeTheNextRound(t *testing.T) {
+	h := redLoop(t, true, false)
+	h.deps.MaxRounds = 2
+	r := requireRoundsPause(t, h.start(), 2)
+	if got := h.runner.roles(); len(got) != 2 || got[0] != "implementer-1" || got[1] != "implementer-2" {
+		t.Errorf("roles %v, want implementer-1 and implementer-2 only", got)
+	}
+	// Rounds 1 and 2 run the project command twice each (S239); the replay rerun twice more.
+	if len(h.checks.calls) != 6 {
+		t.Errorf("project command %d times, want 6: %v", len(h.checks.calls), h.checks.calls)
+	}
+	if len(r.Checks) != 3 {
+		t.Fatalf("check rows: %+v", r.Checks)
+	}
+	for i, want := range []struct {
+		round int
+		log   string
+	}{{1, "checks-1.log"}, {2, "checks-2.log"}, {2, "checks-replay-2.log"}} {
+		if c := r.Checks[i]; c.Round != want.round || c.Log != want.log {
+			t.Errorf("row %d: round %d log %s, want round %d log %s", i, c.Round, c.Log, want.round, want.log)
+		}
+	}
+	if r.Feedback == nil || r.Feedback.File != "checks-replay-2.log" {
+		t.Errorf("feedback %+v, want checks-replay-2.log", r.Feedback)
+	}
+}
+
+func TestReplayRerunThatPassesLetsTheRoundGoOn(t *testing.T) {
+	h := redLoop(t, true, false)
+	h.checks.outputs = []CheckOutput{{Output: "broken\n"}, {Output: "broken\n"}, {Output: "broken\n"}, {Output: "broken\n"}, {OK: true, Output: "ok\n"}}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	want := []string{"implementer-1", "implementer-2", "reviewer-2", "gate-2"}
+	if got := h.runner.roles(); strings.Join(got, ",") != strings.Join(want, ",") {
+		t.Errorf("roles %v, want %v", got, want)
+	}
+}
+
+func TestReplayRerunWithNewOutputBecomesTheFixFeedback(t *testing.T) {
+	h := redLoop(t, true, false)
+	h.checks.outputs = []CheckOutput{{Output: "broken\n"}, {Output: "broken\n"}, {Output: "broken\n"}, {Output: "broken\n"}, {Output: "other failure\n"}}
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fb *runrec.Feedback
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if n == 2 {
+			fb = e.Snapshot().Feedback
+		}
+		return Result{}, nil
+	}
+	if err := e.Run(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if fb == nil || fb.File != "checks-replay-2.log" {
+		t.Errorf("feedback of implementer-3: %+v, want checks-replay-2.log", fb)
+	}
+	reqs := h.runner.requests()
+	if len(reqs) < 3 || !strings.Contains(reqs[2].Brief, "other failure") {
+		t.Fatalf("implementer-3's brief lacks the rerun's output: %d requests", len(reqs))
+	}
+	if strings.Contains(reqs[2].Brief, "Possible replay") {
+		t.Error("a rerun with new output is not flagged as a replay")
+	}
+}
+
+func TestRedLogThatDiffersFromThePreviousRoundIsNotRerun(t *testing.T) {
+	h := redLoop(t, true, true)
+	h.deps.MaxRounds = 2
+	r := requireRoundsPause(t, h.start(), 2)
+	if len(h.checks.calls) != 4 || len(r.Checks) != 2 {
+		t.Errorf("project command %d times and %d check rows, want 4 and 2: %+v", len(h.checks.calls), len(r.Checks), r.Checks)
+	}
+}
+
+func TestReplayRerunThatCannotRunPausesLikeTheFirstRun(t *testing.T) {
+	// The default round limit leaves room for a third round, so a rerun that
+	// failed to run but let the round go on would start implementer-3.
+	h := redLoop(t, true, false)
+	h.checks.errAt = map[int]error{4: errors.New("sh went away")}
+	rec := requireState(t, h.start(), runrec.StatePaused)
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingError || rec.Pending.State != runrec.StateChecks || rec.Pending.Reason != "check command: sh went away" {
+		t.Fatalf("pending: %+v", rec.Pending)
+	}
+	if got := h.runner.roles(); len(got) != 2 {
+		t.Errorf("no third implementer starts: %v", got)
+	}
+}
+
+func TestRepeatedReplayFlagsTheChecksFailedSection(t *testing.T) {
+	h := redLoop(t, true, false)
+	requireState(t, h.start(), runrec.StatePaused)
+	reqs := h.runner.requests()
+	if len(reqs) < 3 {
+		t.Fatalf("roles %v: the fix round still starts", h.runner.roles())
+	}
+	for _, text := range []string{"## Checks failed\n\nPossible replay", "Run the failing test yourself", "what you saw"} {
+		if !strings.Contains(reqs[2].Brief, text) {
+			t.Errorf("implementer-3's brief lacks %q", text)
+		}
+	}
+	// Round 2's own brief follows a first-time red round: no notice.
+	if strings.Contains(reqs[1].Brief, "Possible replay") {
+		t.Error("implementer-2's brief carries the replay notice")
+	}
+}
+
+func TestCheckRecordOmitsAttemptsAndFlakyWhenAbsent(t *testing.T) {
+	h := newHarness(t)
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	raw := h.readReport(rec, "run.json")
+	for _, key := range []string{`"attempts"`, `"flaky"`} {
+		if strings.Contains(raw, key) {
+			t.Errorf("a first-time pass has no %s key:\n%s", key, raw)
+		}
+	}
+	h = newHarness(t)
+	h.checks.outputs = []CheckOutput{{Output: "red\n"}, {OK: true, Output: "ok\n"}}
+	rec = requireState(t, h.start(), runrec.StateAwaitingApproval)
+	raw = h.readReport(rec, "run.json")
+	for _, want := range []string{`"attempts": 2`, `"flaky": true`} {
+		if !strings.Contains(raw, want) {
+			t.Errorf("a flaky pass records %s:\n%s", want, raw)
+		}
+	}
+}
+
+func TestCancelledRunDoesNotRunAFailedCheckAgain(t *testing.T) {
+	h := newHarness(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	calls := 0
+	h.deps.Check = func(context.Context, string, string, time.Duration) (CheckOutput, error) {
+		calls++
+		cancel() // the owner stopped the run while the check ran
+		return CheckOutput{Output: "killed\n"}, nil
+	}
+	e, err := New(ctx, h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = e.Run(ctx)
+	if calls != 1 {
+		t.Errorf("the project command ran %d times after the run was cancelled, want 1", calls)
+	}
+}
+
+// S295 (*proposed*): setup verifies the check command where the round check
+// will run, before the implementer starts.
+
+func missingFileCheck(p *registry.Project) { p.CheckCommand = "go build App.slnx" }
+
+func relayBegins(h *harness) int { return len(h.calls("slicer", "relay-run", "begin")) }
+
+func TestSetupPausesWhenTheCheckCannotRun(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) { o.project = missingFileCheck })
+	e := h.start()
+	rec := requireState(t, e, runrec.StatePaused)
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingError || rec.Pending.State != runrec.StateImplement {
+		t.Fatalf("pending %+v, want an error pause that a retry takes back to implement", rec.Pending)
+	}
+	for _, part := range []string{
+		"check command cannot run in " + h.W, "App.slnx", "(command: go build App.slnx)",
+		"ork stop " + rec.ID, "ork projects set ork --check CMD", "ork retry " + rec.ID,
+	} {
+		if !strings.Contains(rec.Reason, part) {
+			t.Errorf("reason %q lacks %q", rec.Reason, part)
+		}
+	}
+	if strings.Contains(rec.Reason, "\n") {
+		t.Errorf("reason %q is not one line", rec.Reason)
+	}
+	if n := strings.Count(rec.Reason, h.W); n != 1 {
+		t.Errorf("reason %q names the directory %d times, want once", rec.Reason, n)
+	}
+	if got := h.runner.roles(); len(got) != 0 {
+		t.Errorf("roles ran before round 1: %v", got)
+	}
+	if len(h.checks.calls) != 0 {
+		t.Errorf("the check command ran: %q", h.checks.calls)
+	}
+	if n := relayBegins(h); n != 1 {
+		t.Errorf("RelayBegin called %d times, want 1", n)
+	}
+
+	// A retry with the file still missing pauses again, with no new ledger run.
+	if err := e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	again := requireState(t, e, runrec.StatePaused)
+	if again.Pending == nil || again.Pending.State != runrec.StateImplement || !strings.Contains(again.Reason, "App.slnx") {
+		t.Errorf("after a retry: pending %+v reason %q, want the same pause", again.Pending, again.Reason)
+	}
+	if got := h.runner.roles(); len(got) != 0 || relayBegins(h) != 1 {
+		t.Errorf("after a retry: roles %v, RelayBegin %d times, want none and 1", got, relayBegins(h))
+	}
+
+	// With the file there, the retry runs round 1.
+	h.mkWorktree()
+	writeFile(t, filepath.Join(h.W, "App.slnx"), "<Solution/>\n")
+	if err := e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, e, runrec.StateAwaitingApproval)
+	if got := h.runner.roles(); len(got) == 0 || got[0] != "implementer-1" {
+		t.Errorf("roles %v, want implementer round 1 first", got)
+	}
+	if n := relayBegins(h); n != 1 {
+		t.Errorf("RelayBegin called %d times, want 1", n)
+	}
+}
+
+func TestSetupPauseFixedByStopSetAndRetry(t *testing.T) {
+	h := resumeHarness(t, func(o *harnessOpts) { o.project = missingFileCheck })
+	h.mkWorktree()
+	e := h.start()
+	rec := requireState(t, e, runrec.StatePaused)
+	if rec.Pending == nil || rec.Pending.State != runrec.StateImplement {
+		t.Fatalf("pending %+v, want a pause at implement", rec.Pending)
+	}
+	if err := e.Stop(context.Background(), "fix the check"); err != nil {
+		t.Fatal(err)
+	}
+	if got := requireState(t, e, runrec.StateStopped).StoppedFrom; got != runrec.StateImplement {
+		t.Fatalf("stopped_from %q, want implement", got)
+	}
+
+	fixed := h.proj
+	fixed.CheckCommand = "go test ./..."
+	e3, err := h.resume(rec.ID, fixed, "")
+	if err != nil {
+		t.Fatalf("resume: %v", err)
+	}
+	requireState(t, e3, runrec.StateAwaitingApproval)
+	if got := h.runner.roles(); len(got) == 0 || got[0] != "implementer-1" {
+		t.Errorf("roles %v, want implementer round 1 first (not the checks)", got)
+	}
+	if len(h.checks.calls) == 0 || !strings.HasSuffix(h.checks.calls[0], "|go test ./...") {
+		t.Errorf("check calls %v, want the fixed command", h.checks.calls)
+	}
+	if n := relayBegins(h); n != 2 {
+		t.Errorf("RelayBegin called %d times, want 2 (the resume begins a new ledger run)", n)
+	}
+}
+
+// A project whose check was stored with --no-verify (owner decision
+// 2026-11-10, no_verify_check) is not verified: not at setup, and not in the
+// implement step of a retry or a resume.
+func TestNoVerifyCheckSkipsTheSetupVerification(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.project = func(p *registry.Project) { missingFileCheck(p); p.NoVerifyCheck = true }
+	})
+	e := h.start()
+	requireState(t, e, runrec.StateAwaitingApproval)
+	if got := h.runner.roles(); len(got) == 0 || got[0] != "implementer-1" {
+		t.Errorf("roles %v, want implementer round 1 first", got)
+	}
+}
+
+func TestNoVerifyCheckSkipsTheVerificationOfAResume(t *testing.T) {
+	h := resumeHarness(t, func(o *harnessOpts) { o.project = missingFileCheck })
+	h.mkWorktree()
+	e := h.start()
+	rec := requireState(t, e, runrec.StatePaused)
+	if err := e.Stop(context.Background(), "store the check with --no-verify"); err != nil {
+		t.Fatal(err)
+	}
+	stored := h.proj
+	stored.NoVerifyCheck = true
+	e2, err := h.resume(rec.ID, stored, "")
+	if err != nil {
+		t.Fatalf("resume: %v", err)
+	}
+	requireState(t, e2, runrec.StateAwaitingApproval)
+	if got := h.runner.roles(); len(got) == 0 || got[0] != "implementer-1" {
+		t.Errorf("roles %v, want implementer round 1 first", got)
+	}
+}
+
+// The resume verifies the command it was loaded with: a check that still
+// cannot run pauses the resumed run again, before round 1.
+func TestSetupPauseResumeWithABadCheckPausesAgain(t *testing.T) {
+	h := resumeHarness(t, func(o *harnessOpts) { o.project = missingFileCheck })
+	h.mkWorktree()
+	e := h.start()
+	rec := requireState(t, e, runrec.StatePaused)
+	if err := e.Stop(context.Background(), "fix the check"); err != nil {
+		t.Fatal(err)
+	}
+	still := h.proj
+	still.CheckCommand = "go build Other.slnx"
+	e2, err := h.resume(rec.ID, still, "")
+	if err != nil {
+		t.Fatalf("resume: %v", err)
+	}
+	again := requireState(t, e2, runrec.StatePaused)
+	if again.Pending == nil || again.Pending.State != runrec.StateImplement || !strings.Contains(again.Reason, "Other.slnx") {
+		t.Errorf("pending %+v reason %q, want a pause at implement that names Other.slnx", again.Pending, again.Reason)
+	}
+	if got := h.runner.roles(); len(got) != 0 {
+		t.Errorf("roles ran: %v", got)
+	}
+}
+
+const rerunHeading = "\n\n$ go test ./..." + rerunMarker + "\n"
+
+func TestCheckLogWithTheRerunMarkerInOutputIsNotSplitThere(t *testing.T) {
+	first := "--- FAIL: TestA (0.01s)\n    a_test.go:1: note: (run again once: the first run failed)\n    a_test.go:2: real assertion\na.go:2:3: real build error\nFAIL\n"
+	second := "--- FAIL: TestB (0.01s)\n    b_test.go:2: boom\nFAIL\n"
+	log := "$ go test ./...\n" + first + "\n" + rerunHeading[1:] + second + "\n\n$ slicer check --json\n{}\n"
+	body := checkFailureBody(log, "go test ./...", 2)
+	if !strings.Contains(body, "Failed on the first run only: `TestA`.") {
+		t.Errorf("the first run is the text before the real heading:\n%s", body)
+	}
+	list, tailAt := strings.Index(body, "The failing tests and assertion lines"), strings.Index(body, "The end of the output:")
+	if list < 0 || tailAt < list || !strings.Contains(body[list:tailAt], "b_test.go:2: boom") || strings.Contains(body[list:tailAt], "TestA") || strings.Contains(body[list:tailAt], "real build error") {
+		t.Errorf("the excerpt is of the second run:\n%s", body)
+	}
+}
+
+func TestSingleRunRedLogWithTheFullHeadingInItsOutputDoesNotSayBothRuns(t *testing.T) {
+	spoof := "--- FAIL: TestS (0.01s)\n    s_test.go:1: x\n" + rerunHeading + "--- FAIL: TestSpoof (0s)\n    spoof_test.go:2: y\n"
+	// The engine, with a timeout so that there is no rerun.
+	h := newHarness(t)
+	h.checks.outputs = []CheckOutput{{TimedOut: true, Output: spoof}, {OK: true, Output: "ok\n"}}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	brief := h.runner.requests()[1].Brief
+	if strings.Contains(brief, "failed in both runs") || strings.Contains(brief, "first run only") {
+		t.Errorf("a single run is not described as two:\n%s", brief)
+	}
+	if !strings.Contains(brief, "TestSpoof") || !strings.Contains(brief, "TestS (0.01s)") {
+		t.Errorf("both tests show in the excerpt of the one run:\n%s", brief)
+	}
+	// And the helper alone: one attempt means one run, whatever the text says.
+	body := checkFailureBody("$ go test ./...\n"+spoof+"\n\n$ slicer check --json\n{}\n", "go test ./...", 0)
+	if strings.Contains(body, "both runs") || strings.Contains(body, "first run only") {
+		t.Errorf("attempts 0:\n%s", body)
+	}
+}
+
+func TestFirstRunOnlyLineIsBoundedAndQuoted(t *testing.T) {
+	var firstNames []string
+	for i := 1; i <= 30; i++ {
+		firstNames = append(firstNames, fmt.Sprintf("TestOld%02d", i))
+	}
+	// A backtick in a name and a name far longer than a line.
+	firstNames = append([]string{"Test`evil`", "TestLong" + strings.Repeat("x", 900)}, firstNames...)
+	h := newHarness(t)
+	h.checks.outputs = []CheckOutput{{Output: goFailOutput(firstNames...)}, {Output: goFailOutput("TestNew")}, {OK: true, Output: "ok\n"}}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	brief := h.runner.requests()[1].Brief
+	var line string
+	for _, l := range strings.Split(brief, "\n") {
+		if strings.HasPrefix(l, "Failed on the first run only: ") {
+			line = l
+		}
+	}
+	if line == "" {
+		t.Fatalf("no first-run-only line:\n%.3000s", brief)
+	}
+	if !strings.Contains(line, "`Test'evil'`, `TestLong") || !strings.Contains(line, "`TestOld01`, `TestOld02`") || !strings.Contains(line, "`TestOld18`") || strings.Contains(line, "TestOld19") || strings.Contains(line, "`evil`") {
+		t.Errorf("20 names are listed, in backticks: %.300s", line)
+	}
+	if !strings.HasSuffix(line, ", and 12 more.") {
+		t.Errorf("the rest are counted: ...%s", line[max(0, len(line)-60):])
+	}
+	if !strings.Contains(line, strings.Repeat("x", 300)+"...`") || strings.Contains(line, strings.Repeat("x", 500)) {
+		t.Errorf("a long name is cut like an excerpt line")
+	}
+	if strings.Count(line, "`")%2 != 0 || len(line) > 1000 {
+		t.Errorf("the line is not bounded or its backticks are unbalanced (%d bytes)", len(line))
 	}
 }

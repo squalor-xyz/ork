@@ -14,6 +14,193 @@ import (
 
 const ownerNone = "\n## Owner needed\n\nnone\n"
 
+func TestCheckReportTestsLineAcceptsListMarker(t *testing.T) {
+	for _, role := range []string{RoleImplementer, RoleGate} {
+		for _, marker := range []string{"- ", "* ", "+ ", "1. ", "1) ", "12.\t"} {
+			t.Run(role+marker, func(t *testing.T) {
+				r, err := CheckReport(role, false, "VERDICT: PASS\n"+marker+"Tests: 3 passed, 0 failed\n"+ownerNone)
+				if err != nil || !r.HasTests || r.Passed != 3 || r.Failed != 0 {
+					t.Fatalf("list counts: %+v, %v", r, err)
+				}
+			})
+		}
+		for _, line := range []string{"  - Tests: 1 passed, 0 failed", "- see Tests: 1 passed, 0 failed", "- Tests: 1 passed, 0 failed (race)", "-\n Tests: 1 passed, 0 failed"} {
+			t.Run(role+line, func(t *testing.T) {
+				_, err := CheckReport(role, false, "VERDICT: PASS\n"+line+"\n"+ownerNone)
+				if err == nil {
+					t.Fatal("accepted malformed Tests line")
+				}
+				mustMention(t, shapeProblems(t, err), "Tests:")
+			})
+		}
+	}
+}
+
+func TestCheckReportGateAcceptsRelianceLine(t *testing.T) {
+	for _, marker := range []string{"", "- ", "* ", "+ ", "1. ", "1) ", "12.\t"} {
+		t.Run(marker, func(t *testing.T) {
+			r, err := CheckReport(RoleGate, false, "VERDICT: PASS\n"+marker+"Tests: relied on ork round results\r\n"+ownerNone)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !r.HasTests || r.Passed != 0 || r.Failed != 0 || !r.RelianceOnRound {
+				t.Fatalf("reliance report: %+v", r)
+			}
+		})
+	}
+}
+
+func TestCheckReportRelianceLineKeepsItsShape(t *testing.T) {
+	for _, line := range []string{"Tests: relied on ork round results (race)", "Tests: Relied on ork round results", "see Tests: relied on ork round results", "  Tests: relied on ork round results", "Tests: relied on ork round", "-\n Tests: relied on ork round results"} {
+		t.Run(line, func(t *testing.T) {
+			_, err := CheckReport(RoleGate, false, "VERDICT: PASS\n"+line+"\n"+ownerNone)
+			if err == nil {
+				t.Fatal("accepted malformed reliance line")
+			}
+			mustMention(t, shapeProblems(t, err), "Tests:")
+		})
+	}
+	// Prove the valid form first, so the mixed case cannot pass because the
+	// reliance line was ignored.
+	if _, err := CheckReport(RoleGate, false, "VERDICT: PASS\nTests: relied on ork round results\n"+ownerNone); err != nil {
+		t.Fatal(err)
+	}
+	text := "VERDICT: FAIL\nTests: relied on ork round results\nTests: 2 passed, 1 failed\n" + ownerNone
+	r, err := CheckReport(RoleGate, false, text)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Passed != 2 || r.Failed != 1 || !r.RelianceOnRound {
+		t.Fatalf("lost mixed counts: %+v", r)
+	}
+	_, err = CheckReport(RoleGate, false, strings.Replace(text, "VERDICT: FAIL", "VERDICT: PASS", 1))
+	if err == nil {
+		t.Fatal("PASS accepted failed tests")
+	}
+	mustMention(t, shapeProblems(t, err), "PASS reports failed tests")
+}
+
+func TestCheckReportRelianceLineIsGateOnly(t *testing.T) {
+	for _, role := range []string{RoleImplementer, RolePart} {
+		t.Run(role, func(t *testing.T) {
+			_, err := CheckReport(role, false, "Tests: relied on ork round results\n"+ownerNone)
+			if err == nil {
+				t.Fatal("non-gate accepted reliance")
+			}
+			mustMention(t, shapeProblems(t, err), "Tests:")
+		})
+	}
+	if _, err := CheckReport(RoleGate, false, "VERDICT: PASS\nTests: relied on ork round results\n"+ownerNone); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestCheckReportGateReadsIntendedRedLine(t *testing.T) {
+	for _, marker := range []string{"", "- ", "* ", "+ ", "1. ", "1) ", "12.\t"} {
+		t.Run(marker, func(t *testing.T) {
+			r, err := CheckReport(RoleGate, false, "VERDICT: PASS\nTests: 5 passed, 0 failed\n"+marker+"Intended red: 2 failed\n"+ownerNone)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if r.Passed != 5 || r.Failed != 0 || !r.HasTests || r.IntendedRed != 2 {
+				t.Fatalf("intended red report: %+v", r)
+			}
+		})
+	}
+	t.Run("crlf", func(t *testing.T) {
+		r, err := CheckReport(RoleGate, false, "VERDICT: PASS\r\nTests: 5 passed, 0 failed\r\nIntended red: 2 failed\r\n"+ownerNone)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if r.Passed != 5 || r.Failed != 0 || !r.HasTests || r.IntendedRed != 2 {
+			t.Fatalf("crlf intended red report: %+v", r)
+		}
+	})
+	t.Run("two lines add up", func(t *testing.T) {
+		r, err := CheckReport(RoleGate, false, "VERDICT: PASS\nTests: 5 passed, 0 failed\nIntended red: 1 failed\nIntended red: 2 failed\n"+ownerNone)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if r.IntendedRed != 3 || r.Passed != 5 || r.Failed != 0 {
+			t.Fatalf("summed intended red: %+v", r)
+		}
+	})
+}
+
+func TestCheckReportIntendedRedLineKeepsItsShape(t *testing.T) {
+	// Prove the valid form first, so the cases below cannot pass because the
+	// line was ignored.
+	r, err := CheckReport(RoleGate, false, "VERDICT: PASS\nTests: 5 passed, 0 failed\nIntended red: 1 failed\n"+ownerNone)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.IntendedRed != 1 {
+		t.Fatalf("valid line not read: %+v", r)
+	}
+	for _, line := range []string{"Intended red: 1 failed (overlay)", "Intended red: one failed", "Intended red: 1 passed", "Intended red: 1 Failed", "see Intended red: 1 failed", "  Intended red: 1 failed", "intended red: 1 failed"} {
+		t.Run(line, func(t *testing.T) {
+			r, err := CheckReport(RoleGate, false, "VERDICT: PASS\nTests: 5 passed, 0 failed\n"+line+"\n"+ownerNone)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if r.IntendedRed != 0 || r.Failed != 0 {
+				t.Fatalf("malformed line counted: %+v", r)
+			}
+		})
+	}
+}
+
+func TestCheckReportIntendedRedDoesNotRescueFailedTests(t *testing.T) {
+	text := "VERDICT: PASS\nTests: 2 passed, 1 failed\nIntended red: 1 failed\n" + ownerNone
+	_, err := CheckReport(RoleGate, false, text)
+	if err == nil {
+		t.Fatal("PASS accepted failed tests next to an intended red line")
+	}
+	mustMention(t, shapeProblems(t, err), "PASS reports failed tests")
+	r, err := CheckReport(RoleGate, false, strings.Replace(text, "VERDICT: PASS", "VERDICT: FAIL", 1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.Passed != 2 || r.Failed != 1 || r.IntendedRed != 1 {
+		t.Fatalf("FAIL counts: %+v", r)
+	}
+	_, err = CheckReport(RoleGate, false, "VERDICT: PASS\nIntended red: 1 failed\n"+ownerNone)
+	if err == nil {
+		t.Fatal("accepted an intended red line with no Tests line")
+	}
+	mustMention(t, shapeProblems(t, err), "Tests:")
+	r, err = CheckReport(RoleGate, false, "VERDICT: PASS\nTests: relied on ork round results\nIntended red: 1 failed\n"+ownerNone)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !r.RelianceOnRound || r.IntendedRed != 1 {
+		t.Fatalf("reliance with intended red: %+v", r)
+	}
+}
+
+func TestCheckReportIntendedRedLineIsGateOnly(t *testing.T) {
+	for _, role := range []string{RoleImplementer, RolePart} {
+		t.Run(role, func(t *testing.T) {
+			r, err := CheckReport(role, false, "Tests: 3 passed, 0 failed\nIntended red: 2 failed\n"+ownerNone)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if r.IntendedRed != 0 || r.Passed != 3 || r.Failed != 0 {
+				t.Fatalf("non-gate report: %+v", r)
+			}
+		})
+	}
+	t.Run(RoleReviewer, func(t *testing.T) {
+		r, err := CheckReport(RoleReviewer, false, "Intended red: 2 failed\n"+ownerNone)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if r.IntendedRed != 0 {
+			t.Fatalf("reviewer report: %+v", r)
+		}
+	})
+}
+
 func TestImplementerPromptExampleBlockPassesTheShapeCheck(t *testing.T) {
 	prompt, err := roles.Prompt("implementer")
 	if err != nil {
@@ -161,6 +348,46 @@ func TestCheckReportTestsLine(t *testing.T) {
 	}
 	if _, err := CheckReport(RoleImplementer, true, "Closed.\n"+ownerNone); err != nil {
 		t.Errorf("finish step: %v", err)
+	}
+}
+
+// A plain v13 implementer report carries exactly one non-empty Outcome line;
+// every other report is unchecked for it (S384).
+func TestCheckReportOutcomeLine(t *testing.T) {
+	const tests = "Tests: 1 passed, 0 failed\n"
+	for _, tc := range []struct {
+		name, text string
+		role       string
+		finish     bool
+		need       bool
+		want       string // the Outcome kept, or "" for a shape error naming it
+		ok         bool
+	}{
+		{"kept", "Outcome: Verified it.\n" + tests + ownerNone, RoleImplementer, false, true, "Verified it.", true},
+		{"trimmed", "Outcome:   spaced out  \n" + tests + ownerNone, RoleImplementer, false, true, "spaced out", true},
+		{"missing", tests + ownerNone, RoleImplementer, false, true, "", false},
+		{"empty", "Outcome:   \n" + tests + ownerNone, RoleImplementer, false, true, "", false},
+		{"twice", "Outcome: one\nOutcome: two\n" + tests + ownerNone, RoleImplementer, false, true, "", false},
+		{"mid line is no outcome", "The Outcome: x\n" + tests + ownerNone, RoleImplementer, false, true, "", false},
+		{"not needed", tests + ownerNone, RoleImplementer, false, false, "", true},
+		{"finish report", "Closed.\n" + ownerNone, RoleImplementer, true, true, "", true},
+		{"gate", "VERDICT: PASS\n" + tests + ownerNone, RoleGate, false, true, "", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rep, err := CheckReport(tc.role, tc.finish, tc.text, tc.need)
+			if tc.ok {
+				if err != nil {
+					t.Fatalf("refused: %v", err)
+				}
+				if rep.Outcome != tc.want {
+					t.Fatalf("outcome %q, want %q", rep.Outcome, tc.want)
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), "need exactly one non-empty Outcome: line") {
+				t.Fatalf("err %v, want the Outcome shape error", err)
+			}
+		})
 	}
 }
 
@@ -314,6 +541,115 @@ func TestFindingsErrorsOnAReportWithoutTheSections(t *testing.T) {
 	}
 }
 
+// ---- Triage: a section that opens with nothing (adj 406) ----
+
+const evidence = "I traced engine.go:42 to its caller and the error is returned."
+
+// oneSection is a report whose section letter has the given heading remainder
+// and body, and whose other sections say nothing.
+func oneSection(letter, head, body string) string {
+	sec := func(l, h, b string) string { return "## (" + l + ")" + h + "\n" + b + "\n\n" }
+	text := "Review of S04.\n\n"
+	for _, l := range []string{"A", "B", "C", "D"} {
+		if l == letter {
+			text += sec(l, head, body)
+		} else {
+			text += sec(l, " Section", "nothing")
+		}
+	}
+	return text + "## Owner needed\n\nnone\n"
+}
+
+func TestTriageNothingThenProseIsEmpty(t *testing.T) {
+	cases := map[string]struct{ head, body string }{
+		"nothing":      {" Section", "nothing\n\n" + evidence},
+		"Nothing.":     {" Section", "Nothing.\n\n" + evidence},
+		"**none**":     {" Section", "**none**\n\n" + evidence},
+		"blank first":  {" Section", "\n\nnothing\n" + evidence},
+		"heading line": {" Section: nothing", evidence},
+	}
+	for _, letter := range []string{"A", "B", "D"} {
+		for name, c := range cases {
+			got, err := Triage(oneSection(letter, c.head, c.body))
+			if err != nil || got.Fix != "" {
+				t.Errorf("(%s) %s: fix %q, err %v", letter, name, got.Fix, err)
+			}
+		}
+	}
+}
+
+func TestTriageNothingThenTaggedFindingKeepsTheFinding(t *testing.T) {
+	for _, letter := range []string{"A", "B", "D"} {
+		got, err := Triage(oneSection(letter, " Section", "nothing\n\n"+evidence+"\n\n"+fixFinding))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !got.Tagged || !strings.Contains(got.Fix, "engine.go:42 drops the error.") {
+			t.Errorf("(%s): the tagged finding is lost: tagged %v, fix %q", letter, got.Tagged, got.Fix)
+		}
+		if strings.Contains(got.Fix, "I traced") {
+			t.Errorf("(%s): the evidence is a finding: %q", letter, got.Fix)
+		}
+	}
+}
+
+func TestTriageUntaggedFindingIsStillFix(t *testing.T) {
+	for _, letter := range []string{"A", "B", "D"} {
+		got, err := Triage(oneSection(letter, " Section", "1. run.go:10 crashes on nil.\n\nnothing else was wrong."))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.Tagged || !strings.Contains(got.Fix, "run.go:10 crashes on nil.") {
+			t.Errorf("(%s): tagged %v, fix %q", letter, got.Tagged, got.Fix)
+		}
+	}
+}
+
+func TestTriageNothingAsFirstWordOfASentenceIsAFinding(t *testing.T) {
+	for _, letter := range []string{"A", "B", "D"} {
+		for _, body := range []string{"Nothing checks the error path.", "Nothing checks the error path.\n\n" + evidence} {
+			got, err := Triage(oneSection(letter, " Section", body))
+			if err != nil || !strings.Contains(got.Fix, "Nothing checks the error path.") {
+				t.Errorf("(%s) %q: fix %q, err %v", letter, body, got.Fix, err)
+			}
+		}
+	}
+}
+
+func TestReviewerAndUIPromptsAllowEvidenceAfterNothing(t *testing.T) {
+	for _, role := range []string{"reviewer", "ui"} {
+		prompt, err := roles.Prompt(role)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(prompt, `you may add evidence after it`) || !strings.Contains(prompt, "Put no finding after it") {
+			t.Errorf("%s prompt does not say that evidence may follow \"nothing\"", role)
+		}
+	}
+}
+
+func TestSavedReportsTriage(t *testing.T) {
+	files, err := filepath.Glob(filepath.Join("testdata", "reports", "*.md"))
+	if err != nil || len(files) != 6 {
+		t.Fatalf("saved reports %v, %v; want 6", files, err)
+	}
+	for _, file := range files {
+		data, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		wantFix := strings.HasPrefix(filepath.Base(file), "fix-")
+		got, err := Triage(string(data))
+		if err != nil {
+			t.Errorf("%s: %v", file, err)
+			continue
+		}
+		if (got.Fix != "") != wantFix {
+			t.Errorf("%s: fix %q, want fix %v", file, got.Fix, wantFix)
+		}
+	}
+}
+
 func TestReportFallbackIsWrittenAt0600EvenOverAnExistingFile(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "report.md")
 	if err := os.WriteFile(path, []byte("  \n"), 0o644); err != nil {
@@ -327,6 +663,31 @@ func TestReportFallbackIsWrittenAt0600EvenOverAnExistingFile(t *testing.T) {
 }
 
 const structuredQuestion = "Question: Which storage?\nOptions:\n1. local: use local storage\n2. remote: use remote storage\nRecommend: 1 - keeps data nearby\nDecision key: storage.engine"
+
+func TestRecommendAcceptsDashes(t *testing.T) {
+	for name, dash := range map[string]string{"hyphen": "-", "en dash": "–", "em dash": "—"} {
+		t.Run(name, func(t *testing.T) {
+			body := strings.Replace(structuredQuestion, "Recommend: 1 - keeps data nearby", "Recommend: 1 "+dash+" r", 1)
+			rep, err := CheckReport(RoleReviewer, false, "## Owner needed\n"+body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if rep.Ask == nil || rep.Ask.Recommend != 1 || rep.Ask.Reason != "r" {
+				t.Fatalf("ask %+v", rep.Ask)
+			}
+		})
+	}
+	for name, line := range map[string]string{"no separator": "Recommend: 1 r", "double hyphen": "Recommend: 1 -- r"} {
+		t.Run(name, func(t *testing.T) {
+			body := strings.Replace(structuredQuestion, "Recommend: 1 - keeps data nearby", line, 1)
+			_, err := CheckReport(RoleReviewer, false, "## Owner needed\n"+body)
+			if err == nil {
+				t.Fatal("accepted")
+			}
+			shapeProblems(t, err)
+		})
+	}
+}
 
 func TestCheckReportParsesAStructuredQuestion(t *testing.T) {
 	rep, err := CheckReport(RoleReviewer, false, "## Owner needed\n"+structuredQuestion)
@@ -369,17 +730,94 @@ func TestStructuredQuestionAcceptsLeadingContext(t *testing.T) {
 	}
 }
 
-func TestStructuredQuestionRejectsContextInsideBlock(t *testing.T) {
-	for _, after := range []string{"Question: Which storage?", "1. local: use local storage", "Recommend: 1 - keeps data nearby"} {
+// S288 (owner decision 2026-11-07): the Owner needed block gets the same
+// leniency as an owner finding. Lines that are not the block are context and
+// stay in the raw question, which replaces the S256 rule that refused them.
+func TestStructuredQuestionKeepsContextInsideBlock(t *testing.T) {
+	for _, after := range []string{"Question: Which storage?", "Recommend: 1 - keeps data nearby"} {
 		t.Run(after, func(t *testing.T) {
 			body := "Leading context is allowed.\n" + strings.Replace(structuredQuestion, after, after+"\nExtra context inside the block.", 1)
-			_, err := CheckReport(RoleReviewer, false, "## Owner needed\n"+body)
-			if err == nil {
-				t.Fatal("extra context inside the block was accepted")
+			rep, err := CheckReport(RoleReviewer, false, "## Owner needed\n"+body)
+			if err != nil {
+				t.Fatal(err)
 			}
-			shapeProblems(t, err)
+			if rep.Ask == nil || rep.Ask.Title != "Which storage?" || len(rep.Ask.Options) != 2 || rep.Ask.Recommend != 1 {
+				t.Errorf("question lost: %+v", rep.Ask)
+			}
+			if !strings.Contains(rep.Question, "Extra context inside the block.") || !strings.Contains(rep.Question, "Leading context is allowed.") {
+				t.Errorf("context not kept with the question: %q", rep.Question)
+			}
 		})
 	}
+}
+
+// S288: context inside or after the block is shown with the question, above
+// its block, as a blocker finding's question is (askBlocker).
+func TestOwnerNeededShowsTrailingContextBeforeTheBlock(t *testing.T) {
+	body := "Leading context.\n" + strings.Replace(structuredQuestion, "Question: Which storage?", "Question: Which storage?\nInside context.", 1) + "\nTrailing context.\n"
+	rep, err := CheckReport(RoleReviewer, false, "## Owner needed\n"+body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lead, inside, trail, block := strings.Index(rep.Question, "Leading context."), strings.Index(rep.Question, "Inside context."), strings.Index(rep.Question, "Trailing context."), strings.Index(rep.Question, "Question: Which storage?")
+	if lead < 0 || inside < 0 || trail < 0 || block < 0 || !(lead < inside && inside < trail && trail < block) {
+		t.Errorf("order wrong (lead %d, inside %d, trail %d, block %d): %q", lead, inside, trail, block, rep.Question)
+	}
+	if rep.Ask == nil || rep.Key != "storage.engine" {
+		t.Errorf("ask %+v, key %q", rep.Ask, rep.Key)
+	}
+}
+
+func TestStructuredQuestionRefusesMisplacedOrMarkedLines(t *testing.T) {
+	base := strings.Replace(structuredQuestion, "\nDecision key: storage.engine", "", 1)
+	for name, body := range map[string]string{
+		"marked decision key":    base + "\n- Decision key: a.b\n",
+		"option after recommend": base + "\n3. other: third\n",
+		"paren option":           strings.Replace(base, "Recommend:", "3) other: third\nRecommend:", 1),
+		"no space option":        strings.Replace(base, "Recommend:", "3.other: third\nRecommend:", 1),
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, err := CheckReport(RoleReviewer, false, "## Owner needed\n"+body)
+			if err == nil {
+				t.Fatal("accepted")
+			}
+			mustMention(t, shapeProblems(t, err), shapeTail)
+		})
+	}
+}
+
+func TestOwnerNeededFreeTextWithRecommendBulletsIsNotAQuestion(t *testing.T) {
+	body := "Two ways to go.\n- Recommend: wait for the owner\n- Reason: the API is not final\n"
+	rep, err := CheckReport(RoleReviewer, false, "## Owner needed\n"+body)
+	if err != nil || rep.Ask != nil || rep.Question != strings.TrimSpace(body) {
+		t.Errorf("free text: %+v, %v", rep, err)
+	}
+}
+
+func TestStructuredQuestionRefusesContextBetweenOptions(t *testing.T) {
+	body := strings.Replace(structuredQuestion, "1. local: use local storage", "1. local: use local storage\nExtra context between the options.", 1)
+	_, err := CheckReport(RoleReviewer, false, "## Owner needed\n"+body)
+	if err == nil {
+		t.Fatal("context between the options was accepted")
+	}
+	shapeProblems(t, err)
+}
+
+func TestStructuredQuestionAcceptsListMarkers(t *testing.T) {
+	body := "Question: Which storage?\n- Options:\n  - 1. local: use local storage\n  - 2. remote: use remote storage\n* Recommend: 1 - keeps data nearby\n"
+	rep, err := CheckReport(RoleReviewer, false, "## Owner needed\n"+body)
+	if err != nil || rep.Ask == nil || len(rep.Ask.Options) != 2 || rep.Ask.Options[1].Label != "remote" || rep.Ask.Recommend != 1 || rep.Ask.Reason != "keeps data nearby" {
+		t.Fatalf("marked block: %+v, %v", rep, err)
+	}
+}
+
+func TestVerdictLineIsNeverLenient(t *testing.T) {
+	text := "- VERDICT: PASS\n\nTests: 1 passed, 0 failed\n\n## Owner needed\nnone\n"
+	_, err := CheckReport(RoleGate, false, text)
+	if err == nil {
+		t.Fatal("a verdict line behind a list marker was accepted")
+	}
+	mustMention(t, shapeProblems(t, err), "VERDICT")
 }
 
 const fencedQuestionBlock = "Question: ONE LINE TITLE\nOptions:\n1. LABEL: summary\n2. OTHER: another summary\nRecommend: 1 - reason"
@@ -398,9 +836,15 @@ func TestStructuredQuestionInsideAFenceIsAccepted(t *testing.T) {
 	}
 }
 
+// S288: context after the block, even inside a copied fence, is kept as
+// context; it no longer refuses the block (it did under S256).
 func TestFenceDoesNotHideContextInsideTheBlock(t *testing.T) {
-	_, err := parseOwnerQuestion("```text\n" + fencedQuestionBlock + "\nSome context after the block.\n```\n")
+	q, err := parseOwnerQuestion("```text\n" + fencedQuestionBlock + "\nSome context after the block.\n```\n")
+	if err != nil || q == nil || q.Title != "ONE LINE TITLE" || len(q.Options) != 2 || q.Recommend != 1 {
+		t.Errorf("fenced block with trailing context: %+v, %v", q, err)
+	}
+	_, err = parseOwnerQuestion("```text\n" + strings.Replace(fencedQuestionBlock, "1. LABEL: summary", "1. LABEL: summary\nSome context between the options.", 1) + "\n```\n")
 	if err == nil || !strings.Contains(err.Error(), "Owner needed requires") {
-		t.Errorf("context inside a fenced block was accepted: %v", err)
+		t.Errorf("context between options inside a fence was accepted: %v", err)
 	}
 }

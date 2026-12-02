@@ -11,6 +11,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/clitest"
@@ -22,6 +23,36 @@ func TestMain(m *testing.M) {
 }
 
 const root = "/projects/ork"
+
+func TestLastSpecWriteReadsTheNewestEditOrPromote(t *testing.T) {
+	for _, tc := range []struct {
+		name, body, code string
+		exit             int
+		found            bool
+	}{
+		{"write", `[{"when":"2026-11-26T01:00:00Z","item":"S10","action":"edit","note":"Implement","by":"Jon"}]`, "", 0, true},
+		{"empty", `[]`, "", 0, false},
+		{"error", `{"error":{"code":"not_found","message":"missing"}}`, "not_found", 2, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c, _ := client(t, clitest.Route{Tool: "slicer", Args: []string{"log", "--item", "S10", "--action", "edit", "--action", "promote", "--limit", "1", "--json", "--lean", "--root", root}, Stdout: tc.body, Exit: tc.exit})
+			got, found, err := c.LastSpecWrite(context.Background(), root, "S10")
+			if tc.code != "" {
+				var tool *clirun.ToolError
+				if !errors.As(err, &tool) || tool.Code != tc.code {
+					t.Fatalf("error = %v", err)
+				}
+				return
+			}
+			if err != nil || found != tc.found {
+				t.Fatalf("write = %v, %v, %v", got, found, err)
+			}
+			if found && got.Format(time.RFC3339) != "2026-11-26T01:00:00Z" {
+				t.Fatalf("write time = %v", got)
+			}
+		})
+	}
+}
 
 func recorded(name string) string {
 	return filepath.Join("..", "..", "testdata", "cli", "slicer", name)
@@ -35,6 +66,113 @@ func client(t *testing.T, routes ...clitest.Route) (Client, *clitest.Fake) {
 
 func route(file string, args ...string) clitest.Route {
 	return clitest.Route{Tool: "slicer", Args: args, File: recorded(file)}
+}
+
+func TestRelayStatsDecodesTheRecordedOutput(t *testing.T) {
+	raw, err := os.ReadFile(recorded("relay-run-stats.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	// An unknown per-run shape must not affect aggregate decoding.
+	body := strings.TrimSuffix(strings.TrimSpace(string(raw)), "}") + `,"per_run":{"unknown":"ignored"}}`
+	c, _ := client(t, clitest.Route{Tool: "slicer", Args: []string{"relay-run", "stats", "--json", "--root", root}, Stdout: body})
+	got, err := c.RelayStats(context.Background(), root, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	encoded, err := json.Marshal(got)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var want, actual any
+	if err := json.Unmarshal(raw, &want); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(encoded, &actual); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(actual, want) {
+		t.Fatalf("stats JSON = %s; want %s", encoded, raw)
+	}
+}
+
+func TestRelayStatsNullMediansDecodeAsAbsent(t *testing.T) {
+	c, _ := client(t, route("relay-run-stats-empty.json", "relay-run", "stats", "--json", "--since", "2099-01-01", "--root", root))
+	got, err := c.RelayStats(context.Background(), root, "2099-01-01")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.WallSeconds.Median != nil || got.WallSeconds.Max != nil || got.OwnerWait.MedianSeconds != nil || got.OwnerWait.MaxSeconds != nil || len(got.Roles) != 0 || got.Since == nil || *got.Since != "2099-01-01T00:00:00Z" {
+		t.Fatalf("null stats: %+v", got)
+	}
+	var zero RelayStats
+	if err := json.Unmarshal([]byte(`{"wall_seconds":{"median":0,"max":0},"owner_wait":{"median_seconds":0,"max_seconds":0}}`), &zero); err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range []*int{zero.WallSeconds.Median, zero.WallSeconds.Max, zero.OwnerWait.MedianSeconds, zero.OwnerWait.MaxSeconds} {
+		if p == nil || *p != 0 {
+			t.Fatalf("zero was lost: %v", p)
+		}
+	}
+}
+
+func TestRelayStatsPassesSinceAndRoot(t *testing.T) {
+	for _, since := range []string{"", "2026-10-23"} {
+		t.Run(since, func(t *testing.T) {
+			args := []string{"relay-run", "stats", "--json"}
+			if since != "" {
+				args = append(args, "--since", since)
+			}
+			args = append(args, "--root", root)
+			c, _ := client(t, route("relay-run-stats.json", args...))
+			got, err := c.RelayStats(context.Background(), root, since)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got.Runs.Total != 174 {
+				t.Fatalf("runs = %d", got.Runs.Total)
+			}
+		})
+	}
+}
+
+func TestRelayStatsKeepsSlicersErrorCode(t *testing.T) {
+	for _, code := range []string{"usage", "not_found"} {
+		t.Run(code, func(t *testing.T) {
+			body := `{"error":{"code":"` + code + `","message":"slicer diagnostic"}}`
+			c, _ := client(t, clitest.Route{Tool: "slicer", Args: []string{"relay-run", "stats", "--json", "--root", root}, Stdout: body, Exit: 2})
+			_, err := c.RelayStats(context.Background(), root, "")
+			var tool *clirun.ToolError
+			if !errors.As(err, &tool) || tool.Code != code || tool.Message != "slicer diagnostic" {
+				t.Fatalf("error = %v", err)
+			}
+		})
+	}
+}
+
+func TestItemFieldsReadReleaseTargetAndWave(t *testing.T) {
+	var item Item
+	if err := json.Unmarshal([]byte(`{"fields":{"release_target":"v1.2","wave":2}}`), &item); err != nil {
+		t.Fatal(err)
+	}
+	if item.Fields.Target() != "v1.2" || item.Fields.Wave != 2 {
+		t.Fatalf("fields: %+v", item.Fields)
+	}
+}
+
+func TestItemFieldsFallBackToPassWhenOnlyPassIsPresent(t *testing.T) {
+	for _, tc := range []struct{ raw, want string }{
+		{`{"fields":{"pass":"v1.1"}}`, "v1.1"},
+		{`{"fields":{"pass":"old","release_target":"v1.2","wave":null}}`, "v1.2"},
+	} {
+		var item Item
+		if err := json.Unmarshal([]byte(tc.raw), &item); err != nil {
+			t.Fatal(err)
+		}
+		if item.Fields.Target() != tc.want || item.Fields.Wave != 0 {
+			t.Fatalf("fields: %+v, want %s without wave", item.Fields, tc.want)
+		}
+	}
 }
 
 func TestList(t *testing.T) {
@@ -153,6 +291,79 @@ func TestRelayRunsActiveOnlyPassesFlag(t *testing.T) {
 	}
 }
 
+func TestSnapshotPassesRootsPartsAndDecodesTheRecordedReply(t *testing.T) {
+	c, fake := client(t, route("snapshot.json", "snapshot", "--json", "--lean", "--parts", "items,goals,runs", "--root", root))
+	reply, err := c.Snapshot(context.Background(), []string{root}, []string{"items", "goals", "runs"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if calls := fake.CallsTo("slicer"); len(calls) != 1 {
+		t.Fatalf("calls: %+v", calls)
+	}
+	if len(reply.Projects) != 1 || reply.Projects[0].Root != root || reply.Projects[0].Error != nil {
+		t.Fatalf("projects: %+v", reply.Projects)
+	}
+	parts := reply.Projects[0].Parts
+	if parts["items"].Revision != "a3f90c1b7e52" || parts["goals"].Revision != "7be2d4410c8f" || parts["runs"].Revision != "c90b3a6e18d5" {
+		t.Fatalf("revisions: %+v", parts)
+	}
+	items, err := parts["items"].Items()
+	if err != nil || len(items) != 11 || items[0].Title != "Core: registry and CLI adapters" || items[1].DependsOn[0] != "S01" {
+		t.Fatalf("items: %d, %v", len(items), err)
+	}
+	goals, err := parts["goals"].Goals()
+	if err != nil || len(goals.Records.Goal) != 11 || len(goals.Records.NonGoal) != 7 {
+		t.Fatalf("goals: %+v, %v", goals, err)
+	}
+	runs, err := parts["runs"].RelayRuns()
+	if err != nil || len(runs) != 3 || runs[1].Steps[1].Vendor != "claude" || runs[1].Steps[1].BeganAt != "2026-10-19T02:42:11Z" {
+		t.Fatalf("runs: %+v, %v", runs, err)
+	}
+}
+
+func TestSnapshotKeepsTheOtherProjectsWhenOneFails(t *testing.T) {
+	// slicer prints every project and exits non-zero when one has an error.
+	reply := `{"snapshot":2,"slicer":"1.22.1","contract":12,"projects":[` +
+		`{"root":"/a","revision":"r","parts":{"runs":{"revision":"x","fingerprint":null,"value":{"runs":[]}}},"error":null},` +
+		`{"root":"/b","revision":null,"parts":{},"error":{"code":"io","message":"cannot read","command":"snapshot"}}]}`
+	c, _ := client(t, clitest.Route{Tool: "slicer", Args: []string{"snapshot", "--json", "--lean", "--parts", "runs", "--root", "/a", "--root", "/b"}, Stdout: reply, Exit: 3})
+	got, err := c.Snapshot(context.Background(), []string{"/a", "/b"}, []string{"runs"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Projects[0].Error != nil || got.Projects[0].Parts["runs"].Revision != "x" {
+		t.Fatalf("first project: %+v", got.Projects[0])
+	}
+	if e := got.Projects[1].Error; e == nil || e.Code != "io" || len(got.Projects[1].Parts) != 0 {
+		t.Fatalf("second project: %+v", got.Projects[1])
+	}
+}
+
+func TestSnapshotUsageErrorKeepsItsCode(t *testing.T) {
+	c, _ := client(t, clitest.Route{Tool: "slicer", Args: []string{"snapshot", "--json", "--lean", "--parts", "bogus", "--root", root},
+		Stdout: `{"error":{"code":"usage","message":"unknown snapshot part(s) bogus","command":"snapshot"}}`, Exit: 2})
+	_, err := c.Snapshot(context.Background(), []string{root}, []string{"bogus"})
+	var te *clirun.ToolError
+	if !errors.As(err, &te) || te.Code != "usage" {
+		t.Fatalf("error: %v", err)
+	}
+}
+
+func TestSnapshotOfAnOtherSchemaOrProjectCountIsAnError(t *testing.T) {
+	for name, reply := range map[string]string{
+		"schema 1":      `{"snapshot":1,"projects":[{"root":"/projects/ork","parts":{},"error":null}]}`,
+		"missing":       `{"projects":[{"root":"/projects/ork","parts":{},"error":null}]}`,
+		"fewer results": `{"snapshot":2,"projects":[]}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			c, _ := client(t, clitest.Route{Tool: "slicer", Args: []string{"snapshot", "--json", "--lean", "--parts", "items", "--root", root}, Stdout: reply})
+			if got, err := c.Snapshot(context.Background(), []string{root}, []string{"items"}); err == nil {
+				t.Fatalf("decoded without an error: %+v", got)
+			}
+		})
+	}
+}
+
 func TestListReadsFlags(t *testing.T) {
 	c, _ := client(t, clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", root},
 		Stdout: `[{"id":"X1","title":"t","status":"open","has_slice":false,"fields":{"flags":["needs-owner","other"]}},` +
@@ -163,6 +374,22 @@ func TestListReadsFlags(t *testing.T) {
 	}
 	if !reflect.DeepEqual(items[0].Fields.Flags, []string{"needs-owner", "other"}) || len(items[1].Fields.Flags) != 0 {
 		t.Fatalf("flags: %+v, %+v", items[0].Fields.Flags, items[1].Fields.Flags)
+	}
+}
+
+func TestListAllPassesAllFlag(t *testing.T) {
+	c, fake := client(t, clitest.Route{Tool: "slicer", Args: []string{"list", "--all", "--json", "--lean", "--root", root},
+		Stdout: `[{"id":"X1","title":"open one","status":"open","has_slice":false},` +
+			`{"id":"X2","title":"finished","status":"done","has_slice":true}]`})
+	items, err := c.ListAll(context.Background(), root)
+	if err != nil || len(items) != 2 {
+		t.Fatalf("ListAll: %+v, %v", items, err)
+	}
+	if items[1].ID != "X2" || items[1].Status != "done" {
+		t.Fatalf("done item: %+v", items[1])
+	}
+	if calls := fake.CallsTo("slicer"); len(calls) != 1 {
+		t.Fatalf("calls: %+v", calls)
 	}
 }
 

@@ -1,0 +1,39 @@
+{
+  "id": "S816",
+  "title": "Add a CLI render fixture for `ork feedback` text output",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261201-033342-1f1d0253 for S765 (discovered from S765):\n\nAdd a CLI render fixture for `ork feedback` text output\nNo fixture in `TestRenderCLIViews` prints `ork feedback` output, so the approval card cannot show the filed, possible-duplicate or possibly-covered lines. I rendered `help` and `stats-friction` and searched both, and neither shows the string \"possibly covered by done\". A `feedback` fixture with near and covered ids would let the owner see these lines on the card.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

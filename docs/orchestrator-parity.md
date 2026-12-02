@@ -53,9 +53,9 @@ the tables below.
 | # | Job | Status | ork surface and evidence | Gap slice (size, UI) |
 |---|---|---|---|---|
 | 2.1 | Show the role matrix | exists | `ork roles matrix PROJECT` shows slicer's matrix and which rows ork uses (`internal/cli/roles.go:69-89`). Roadmap `m` opens the matrix pane (S168; `internal/tui/roadmap.go:67-85`) | none |
-| 2.2 | Edit the matrix (`relay-roles add/set/remove/move/rule-edit`) | missing | No ork code calls these. The matrix is slicer's (`docs/glossary.md`, `docs/boundaries.md`), so ork would only call slicer's commands. Deferred to v1.1 (adj 173) | "Role matrix editor" (L, UI) |
-| 2.3 | Pick the lineup for one slice | exists | S166 adds lineup and budget overrides to the launch paths. `ork run` registers the role and budget flags (`internal/cli/run.go:51-52`, `internal/cli/lineup.go:27-35`); `ork wave start` accepts them for every item (`internal/cli/wave.go:94,108`). Waves `e` and the Roadmap launch confirmation's `e edit lineup` use the run-only editor (`internal/tui/keys.go:269-271`, `internal/tui/lineup.go`). Neither edits the matrix | none |
-| 2.4 | One Codex slot at a time, Claude as stand-in when Codex is out of credits | exists | S169 shares one Codex slot across the daemon (`internal/daemon/vendors.go:17`, `internal/daemon/runs.go:164-168`). Rounds wait for a slot and skip vendors remembered as out when a later usable row exists (`internal/engine/round.go:187-211`). Rate-limit and out-of-credits exits mark a vendor out for 60 minutes; owner marks last until `ork vendor back` or daemon restart (`internal/engine/vendors.go:17-23`, `internal/engine/round.go:360-372`). The matrix must supply the Claude stand-in. Claude still has no measured rate-limit class (`internal/agent/claude/types.go:24-28`) | none |
+| 2.2 | Edit the matrix (`relay-roles add/set/remove/move/rule-edit`) | exists | Met by S173 and S226 (*proposed*). The daemon method `matrix.edit` previews or runs one `slicer relay-roles` edit in the registered project (`internal/daemon/wire.go:29`), and the Roadmap matrix pane's `e`, `n`, `d`, `m` and `r` keys open a form and ask `[y/N]` (`internal/tui/keys.go:104`, `docs/dashboard.md`). The change is left uncommitted, and the matrix stays slicer's (`docs/glossary.md`, `docs/boundaries.md`). There is no CLI command | none |
+| 2.3 | Pick the lineup for one slice | exists | S166 adds lineup and budget overrides to the launch paths. `ork run` registers the role and budget flags (`internal/cli/run.go:51-52`, `internal/cli/lineup.go:27-35`); `ork wave start` accepts them for every item (`internal/cli/wave.go:249-255`). Waves `e` and the Roadmap launch confirmation's `e edit lineup` use the run-only editor (`internal/tui/keys.go:269-271`, `internal/tui/lineup.go`). Neither edits the matrix | none |
+| 2.4 | One Codex slot at a time, Claude as stand-in when Codex is out of credits | exists | S169 shares one Codex slot across the daemon (`internal/daemon/vendors.go:15-18`, `internal/daemon/runs.go:171-185`). Rounds wait for a slot and skip vendors remembered as out when a later usable row exists (`internal/engine/round.go:233-250`). Rate-limit and out-of-credits exits mark a vendor out for 60 minutes; owner marks last until `ork vendor back` or their `--until` time, also across a daemon restart (S299) (`internal/engine/vendors.go:22-29`, `internal/engine/round.go:421-430`). The matrix must supply the Claude stand-in. Claude still has no measured rate-limit class (`internal/agent/claude/types.go:24-28`) | none |
 | 2.5 | Confirm the setup with the owner before the worktree exists | exists | The plan shows worktree, branch, check command, budgets, lineup and permissions, and asks `Start this slice? [y/N]` (`docs/design.md:1173-1188`, `internal/cli/run.go`). The wave plan does the same per item (`internal/cli/wave.go`) | none |
 | 2.6 | Choose how the relay ends: handoff, commit or landed | exists | S177 adds per-run `--stop-after land\|commit` (`internal/cli/cli.go:43,52`, `internal/cli/lineup.go:29`). Commit stops with the worktree and branch kept; land continues through landing (`internal/engine/states.go:650-656`, `docs/design.md:375-380`). The finish step follows slicer's `implement_finish` setting (`internal/engine/states.go:663-686`); there is no separate handoff stop point | none |
 | 2.7 | Split a slice into parts or slivers | missing | The `split` input only changes the matrix recommendation (`internal/slicercli/write.go:94-101`). `rg sliver` finds only a field in `internal/slicercli/types.go`; no engine code runs parts or a sliver chain. Matrix rule u7 names `ork run PARENT --slivers`; `ork run` has no such flag (`internal/cli/cli.go:43-50`) | "Run a slice as parts or a sliver chain" (L, UI) |
@@ -77,7 +77,7 @@ the tables below.
 | # | Job | Status | ork surface and evidence | Gap slice (size, UI) |
 |---|---|---|---|---|
 | 4.1 | Ask the owner and route the answer to the right role | exists | A role's `## Owner needed` pauses the run; the answer resumes the same role (`docs/design.md:543-549`). TUI: Questions view, `1`-`4`, `t`, `enter`. CLI: `ork answer RUN TEXT` (`internal/cli/run.go:251-258`) | none |
-| 4.2 | Blocker questions | exists | `[owner blocker]` findings pause the round with a question (`docs/design.md:335-346`). Non-blocking owner findings are answered with `o` (`internal/tui/keys.go:87`) | none |
+| 4.2 | Blocker questions | exists | `[owner blocker]` findings pause the round with a question (`docs/design.md:335-346`). Non-blocking owner findings are answered with `o` (`internal/tui/keys.go:87`). *Proposed (S223):* each is also asked in the ledger without `--blocker` and its answer is written there and read back before the card and the finish step (`internal/engine/ledger.go`, `askFinding` and `syncLedgerAnswers`) | none |
 | 4.3 | Questions from the outer session about design, order or scope | exists | S172 adds `ork adj ask` for a new question and `ork adj answer` for an open record (`internal/cli/adj.go:34,138`). S185 adds answers in the Questions and Decisions panes: `1`-`4` or `t`, then y/N confirmation (`internal/tui/decisionanswer.go:47-108`). The owner supplies the question | none |
 
 ## 5. Landing
@@ -118,6 +118,44 @@ These are owner acts, not orchestrator jobs, and stay with the owner:
 deciding in adj (`AGENTS.md`, Decisions), approving a wave and each landing,
 and choosing what to build.
 
+## Relay v11 process rules
+
+*Proposed* (S204). Each row is a rule of `slicer ai relay` or `slicer ai relay-orchestrator`
+(relay v11, which v12 keeps), by name; the text is slicer's and is not copied here. Owner
+decisions of 2026-11-07: the gate close (Q1 option b) and the two merge and
+fix-round rows (Q2 option a); and of 2026-11-10 (`relay.after-land-check`):
+`[AFTER LAND]` lines are listed, not run (Q3 option a). Rows 3.3 and 5.1 above stay as they are.
+
+| # | Rule | ork | Evidence |
+|---|------|-----|----------|
+| v11.1 | A small fix round is checked and gated in one pass by the read-only role that raised its findings | met | A fix round goes to the checks and then the gate, which resumes the reviewer's session; no second review round runs (`beforeGate` and the gate round's `resumeFrom`, `internal/engine/states.go`; `TestReviewFindingsStartAFixRoundAndTheResumedReviewerGatesIt`, `internal/engine/engine_test.go`) |
+| v11.2 | A clean merge of main is regated by the one-pass small-fix check on the merge diff | deviation | ork merges main in, renders, re-runs the project check command and `slicer check`, then fast-forwards, with no role round (`mergeBaseIn`, `internal/engine/land.go`). The ledger run has ended at the finish step, and relay-run refuses steps after that (S153), so a regate round could not be recorded |
+| v11.3 | A Check line marked `[AFTER LAND]` is deferred to Land | listed on the card | The approval card lists the line as `deferred to land: ...`, already in state `later`. The owner runs it after landing; ork never runs a slice's Check line (`humanCheckTexts`, `internal/engine/approval.go`). The implementer and gate prompts say not to run it. The owner decided that ork lists the line and does not run it (owner decision 2026-11-10, `relay.after-land-check`); running a single-command line at landing is not built |
+| v11.4 | A non-blocker owner question is recorded in the ledger | not in S204 | Its own slice, S223 |
+| v11.5 | `relay-run list` `counts.roles` counts lane steps only | not read | ork decodes `Counts.Roles` (`internal/slicercli/types.go`) and never reads it |
+| v11.6 | A gate round closes with its verdict | met when the engine accepts the round | `--phase done --verdict pass\|fail` only for a round the engine accepts (`closeStep`, `internal/engine/round.go`). A round paused for a shape problem, an owner question or a blocker finding closes without a verdict, and the rerun is a new ledger step that carries it |
+
+## Relay v12 process rules
+
+Each row is a rule of `slicer ai relay` or `slicer ai relay-orchestrator`
+(relay v12, `changes[]`), by name; the text is slicer's and is not copied here.
+Owner decision of 2026-11-12 (`relay.tool-feedback`, adj 325): build it in full.
+
+| # | Rule | ork | Evidence |
+|---|------|-----|----------|
+| v12.1 | Every role may end its report with up to 3 tool feedback lines | met | Each role prompt allows them (`internal/roles/prompts/*.md`). `CheckReport` reads the lines and drops a malformed or surplus one without a shape error; `routeReport` keeps up to 3 in `tool_feedback` of the run record, each with its role (`splitToolFeedback`, `internal/engine/report.go`; `AddToolFeedback`, `internal/runrec/record.go`) |
+| v12.2 | Tool feedback is advisory: not a finding, never gated, never acted on in the slice | met | The lines are removed from a report before triage and before a fix round's brief; no verdict, finding or ledger call reads them (`TestToolFeedbackNeverChangesAGatesVerdictOrFindings`, `TestAGatesToolFeedbackDoesNotChangeTheRun`). A spec check has no run, so its lines are not recorded (*proposed*, S389: they are filed, see v12.3). *Proposed* (S387, adj 410-414): ork files an entry of kind `friction` or `deterministic-check` as a slice outside the run, after the report is routed; a failure is `file_error` on the entry and never changes the run (`FileToolFeedback`, `internal/engine/toolfeedback.go`; `TestToolFeedbackFilingFailureDoesNotStopTheRun`). *Proposed* (S388, adj 415, 416): a `feature` entry is asked in the target project's adj (`asked` on the entry), not filed; when the record is decided `file`, by the owner or by the relay-session orchestrator as the owner's delegate, the daemon files one slice (`TestToolFeedbackFeatureIsAskedInAdj`, `TestDecidedToolFeedbackFileIsFiledOnce`) |
+| v12.3 | The run report carries `tool feedback: N. ROLE \| ...` lines and `--json` a `tool_feedback` key | met | The run record holds the entries. *Proposed* (S389, adj 417 `feedback.scope-extras`, `both`): `ork show RUN` prints a `tool feedback:` section and `run.show` carries `tool_feedback` with each entry's filed item, adj question or error (`ShowToolFeedback`, `internal/daemon/runs.go`; `TestShowListsToolFeedbackWithFiledAndAsked`, `TestShowJSONCarriesToolFeedback`). The TUI does not show them. A spec check files its entries and keeps none (`TestSpecCheckFilesItsToolFeedback`) |
+
+## Relay v13 process rules
+
+The v13 change is named by `slicer ai relay --json` (`changes[]`).
+ork accepts v12 and v13 (adj 470); finish behavior stays unchanged (adj 471).
+
+| ID | Rule | Status |
+| --- | --- | --- |
+| v13.1 | A program orchestrator may run the closing note and the finish step | not used: ork resumes the implementer (S384 plans the change, adj 407) |
+
 ## Prioritized gaps
 
 The original order is kept so the owner decisions below retain their gap
@@ -132,26 +170,28 @@ numbers. Met rows record the later slices; other titles remain *proposed*.
 | 5 | File a slice from a note or a request (1.7) | M | yes | Met by S170: `ork new` files from a request or a slice note |
 | 6 | Add a note to a slice (1.6) | S | yes | Met by S171: `ork note` and Roadmap `N` |
 | 7 | Answer and ask adj records in ork (6.2, 4.3) | M | yes | Met by S172 and S185: CLI ask/answer and confirmed TUI answers |
-| 8 | Role matrix editor (2.2) | L | yes | Deferred to v1.1 by adj 173; the matrix view exists |
+| 8 | Role matrix editor (2.2) | L | yes | Met in v1.1 by S173 (wire) and S226 (TUI); adj 173 had deferred it to v1.1 |
 | 9 | Registry settings for the remaining fields and the global cap (7.2) | M | yes | Met by S174: `ork projects set` and `ork settings` |
 | 10 | End a stale ledger run from the run pane (7.4) | S | yes | Met by S175: `x end run` confirms ending a stale ledger run (adj 174) |
 | 11 | Open a role report in the run pane (7.7) | S | yes | Met by S176: `run.report` and run pane `p` |
 | 12 | Per-run stop point: after commit, or land (2.6) | S | yes | Met by S177: per-run `--stop-after land\|commit` |
 | 13 | Upgrade command hints (7.5) | M | yes | Met by S178: `ork doctor --upgrade` prints commands; the owner runs them |
-| 14 | Spec drafting round (1.5, 1.3) | L | yes | Deferred to v1.1 by adj 173 (`scope.v1-ork-edits`) |
+| 14 | Spec drafting round (1.5, 1.3) | L | yes | Deferred to v1.1 by adj 173 (`scope.v1-ork-edits`); the owner moved S179 to v1.2 on 2026-10-31 |
 | 15 | Changelog conflict resolver (5.4) | M | no | Met by S180: *proposed* root `CHANGELOG.md`-only entry-aware resolver in Go at landing |
 | 16 | Run a slice as parts or a sliver chain (2.7) | L | yes | Largest; the matrix already has slivers (r8) |
 | 17 | Refuse or warn on a blocked item at wave start (3.7) | S | yes | Met: wave start refuses blocked selections before admitting any member (3.7) |
 | 18 | Watchdog for a hung role (7.4) | M | yes | Met by S182: silent roles pause as lost after the watchdog kills their process group |
 
-Gaps 7 and 13 are met under the owner decisions below. Gap 14 remains
-deferred to v1.1 by adj 173; it needs no new scope decision.
+Gaps 7 and 13 are met under the owner decisions below. Gap 8 is met in v1.1.
+Gap 14 was deferred to v1.1 by adj 173 and the owner moved it to v1.2
+(S179, 2026-10-31); it needs no new scope decision.
 
 ## What the owner still needs an orchestrator session for today
 
-- Changing the role matrix. ork shows it and supports per-run overrides.
+- Changing the role matrix from the shell. The Roadmap matrix pane edits it
+  (S226); there is no CLI command.
 - Writing or fixing a thin spec. ork files slices and notes, but spec
-  drafting stays later under adj 173.
+  drafting is in v1.2 (S179; adj 173 kept it after v1.0).
 - Running design interviews that no role raised.
 - Running slivers and split slices.
 - Pulling and rebuilding slicer, adj and ork with the commands that
@@ -184,7 +224,7 @@ S183 corrects the stale Waves status in README, development status in
 PROJECT, landing rules in boundaries, check timeout in state, the missing
 `land` state in design, and the mouse promise in dashboard. The contract
 wording in boundaries already said v9 and v10 and needed no change (S198 moved
-it to v10 and v11).
+it to v10 and v11; S354 moved it to v11 and v12).
 
 The dated notes and review update matrix viewing (S168), vendor slots and memory
 (S169), registry settings (S174), upgrade hints (S178),

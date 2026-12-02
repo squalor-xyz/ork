@@ -11,25 +11,32 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
+
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
+	"github.com/squalor-xyz/ork/internal/source"
 )
 
 type launchLive struct {
 	fakeLive
 	plans, starts     []daemon.RunParams
+	runID             string // the ID Start returns; new-run when empty
 	plan              daemon.RunPlan
 	planErr, startErr error
 	checks            [][]string
+	lineups           []map[string]map[string][]runrec.LineupEntry // the lineups of each spec check (S359)
 	check             func([]string) (*daemon.SpecCheckResult, error)
 	answers           []daemon.SpecAnswerParams
 	answerErr         error
+	answerCarved      []string // the slivers an answer reports it carved (S359)
 }
 
 func (l *launchLive) Plan(_ context.Context, p daemon.RunParams) (*daemon.RunPlan, error) {
@@ -39,10 +46,14 @@ func (l *launchLive) Plan(_ context.Context, p daemon.RunParams) (*daemon.RunPla
 }
 func (l *launchLive) Start(_ context.Context, p daemon.RunParams) (runrec.Record, error) {
 	l.starts = append(l.starts, p)
+	if l.runID != "" {
+		return runrec.Record{ID: l.runID}, l.startErr
+	}
 	return runrec.Record{ID: "new-run"}, l.startErr
 }
-func (l *launchLive) SpecCheck(_ context.Context, project string, items []string) (*daemon.SpecCheckResult, error) {
+func (l *launchLive) SpecCheck(_ context.Context, project string, items []string, lineups map[string]map[string][]runrec.LineupEntry) (*daemon.SpecCheckResult, error) {
 	l.checks = append(l.checks, append([]string{project}, items...))
+	l.lineups = append(l.lineups, lineups)
 	if l.check != nil {
 		return l.check(items)
 	}
@@ -54,7 +65,7 @@ func (l *launchLive) SpecCheck(_ context.Context, project string, items []string
 }
 func (l *launchLive) SpecAnswer(_ context.Context, p daemon.SpecAnswerParams) (*daemon.SpecAnswerResult, error) {
 	l.answers = append(l.answers, p)
-	return &daemon.SpecAnswerResult{Item: p.Item, Ready: true}, l.answerErr
+	return &daemon.SpecAnswerResult{Item: p.Item, Ready: true, Carved: l.answerCarved}, l.answerErr
 }
 func launchHarness(t *testing.T) (*harness, *launchLive) {
 	t.Helper()
@@ -71,36 +82,74 @@ func launchHarness(t *testing.T) (*harness, *launchLive) {
 	h.m.Update(tea.WindowSizeMsg{Width: 100, Height: 30})
 	return h, l
 }
-func launchPick(t *testing.T, h *harness) {
-	t.Helper()
-	h.m.Update(press("l"))
-	h.m.Update(press("enter"))
-	if !strings.Contains(h.view(), "Well specified? [y/n]:") {
-		t.Fatalf("missing first prompt:\n%s", h.view())
-	}
-}
-func launchAnswer(h *harness, answer string) tea.Cmd {
-	h.m.Update(tea.PasteMsg{Content: answer})
-	_, cmd := h.m.Update(press("enter"))
-	return cmd
-}
+
+// launchPlanning opens the launch list and picks the first slice. The pick
+// asks nothing and returns the run.plan command (adj 189).
 func launchPlanning(t *testing.T, h *harness) tea.Cmd {
 	t.Helper()
-	launchPick(t, h)
-	if cmd := launchAnswer(h, "YeS"); cmd != nil {
-		t.Fatal("command before both answers")
-	}
-	cmd := launchAnswer(h, "nO")
+	h.m.Update(press("l"))
+	_, cmd := h.m.Update(press("enter"))
 	if cmd == nil {
-		t.Fatal("missing plan command")
+		t.Fatalf("missing plan command:\n%s", h.view())
 	}
 	return cmd
 }
 func launchConfirmed(t *testing.T, h *harness) {
 	t.Helper()
 	h.deliver(launchPlanning(t, h)())
-	if !strings.Contains(h.view(), "ork run ork S90? [y/N] (Enter is No)") {
-		t.Fatalf("missing confirmation:\n%s", h.view())
+	// A plan with no check command asks nothing: the bar says it is refused.
+	if v := h.view(); !strings.Contains(v, "ork run ork S90? [y/N] (Enter is No)") && !strings.Contains(v, "ork run ork S90: refused (n or esc closes)") {
+		t.Fatalf("missing confirmation:\n%s", v)
+	}
+}
+
+func TestLaunchConfirmScrollsToClippedWarnings(t *testing.T) {
+	for _, mono := range []bool{true, false} {
+		t.Run(fmt.Sprint(mono), func(t *testing.T) {
+			h, l := launchHarness(t)
+			h.m.cfg.Theme = NewTheme(mono)
+			for i := 1; i <= 8; i++ {
+				l.plan.Warnings = append(l.plan.Warnings, fmt.Sprintf("warning number %d", i))
+			}
+			launchConfirmed(t, h)
+			h.m.Update(tea.WindowSizeMsg{Width: 80, Height: 24})
+			before := plainView(h.m)
+			if strings.Contains(before, "warning number 8") {
+				t.Fatal("last warning was not clipped in the fixture")
+			}
+			// One press moves the view: the owner has no cursor to count (S449).
+			h.deliver(press("down"))
+			one := plainView(h.m)
+			if one == before {
+				t.Error("one down press left the view as it was")
+			}
+			for range 30 {
+				h.deliver(press("down"))
+			}
+			bottom := plainView(h.m)
+			if !strings.Contains(bottom, "warning number 8") {
+				t.Error("down did not reveal the clipped last warning")
+			}
+			checkGolden(t, fmt.Sprintf("launch-scrolled-80x24-mono-%t.txt", mono), h.m.View().Content)
+			h.deliver(press("up"))
+			if plainView(h.m) == bottom {
+				t.Error("one up press from the bottom left the view as it was")
+			}
+			h.deliver(press("down"))
+			if plainView(h.m) != bottom {
+				t.Error("down after up did not return to the bottom")
+			}
+			for range 30 {
+				h.deliver(press("up"))
+			}
+			if plainView(h.m) != before {
+				t.Error("up did not restore the top of the plan")
+			}
+			h.deliver(press("y"))
+			if !strings.Contains(plainView(h.m), "launched S90 as new-run") {
+				t.Error("y did not start after scrolling")
+			}
+		})
 	}
 }
 func TestLaunchListsOnlyReadySlices(t *testing.T) {
@@ -124,41 +173,8 @@ func TestLaunchListsOnlyReadySlices(t *testing.T) {
 	if v = h.view(); !strings.Contains(v, "No ready slices") || strings.Contains(v, "S90") {
 		t.Fatalf("deps error permits launch:\n%s", v)
 	}
-	h.m.Update(press("enter"))
-	if strings.Contains(h.view(), "Well specified?") {
+	if _, c := h.m.Update(press("enter")); c != nil || strings.Contains(h.view(), "pending: run.plan") {
 		t.Fatal("empty list picked a slice")
-	}
-}
-func TestLaunchAsksWellSpecifiedAndSplit(t *testing.T) {
-	for _, a := range []string{"y", "YES", "YeS", "n", "NO", "nO"} {
-		t.Run(a, func(t *testing.T) {
-			h, l := launchHarness(t)
-			launchPick(t, h)
-			for _, bad := range []string{"", "maybe"} {
-				if c := launchAnswer(h, bad); c != nil {
-					t.Fatal("invalid input issued command")
-				}
-				if !strings.Contains(h.view(), "Well specified? requires y or n") {
-					t.Fatal("missing input error")
-				}
-				h.m.Update(tea.KeyPressMsg{Code: 'u', Mod: tea.ModCtrl})
-			}
-			if c := launchAnswer(h, a); c != nil || len(l.plans) != 0 || !strings.Contains(h.view(), "Split? [y/n]:") {
-				t.Fatal("must ask split before Plan")
-			}
-			if c := launchAnswer(h, ""); c != nil || !strings.Contains(h.view(), "Split? requires y or n") {
-				t.Fatal("split has no default")
-			}
-			c := launchAnswer(h, a)
-			if c == nil {
-				t.Fatal("accepted answer gave no Plan")
-			}
-			h.deliver(c())
-			want := strings.HasPrefix(strings.ToLower(a), "y")
-			if len(l.plans) != 1 || l.plans[0].WellSpecified != want || l.plans[0].Split != want {
-				t.Fatalf("answers: %+v", l.plans)
-			}
-		})
 	}
 }
 func TestLaunchPlanBeforeConfirm(t *testing.T) {
@@ -175,6 +191,163 @@ func TestLaunchPlanBeforeConfirm(t *testing.T) {
 	for _, s := range []string{"ork S90", "worktree: /project/.worktrees/S90", "branch: S90", "check: go test ./...", "implementer: Codex gpt high", "reviewer: Claude opus medium", "gate: Codex gpt low", "permissions: read-only", "ork run ork S90? [y/N] (Enter is No)"} {
 		if !strings.Contains(h.view(), s) {
 			t.Errorf("missing %q:\n%s", s, h.view())
+		}
+	}
+}
+
+// S61 (*proposed*): the launch confirm of a split plan shows the lead (the
+// implementer's slot) and the part rows, and a plan with no split shows neither.
+func TestLaunchPlanShowsTheLeadAndPartRowsOfASplit(t *testing.T) {
+	for _, split := range []bool{true, false} {
+		h, l := launchHarness(t)
+		l.plan.Split = split
+		if split {
+			l.plan.Lineup["part"] = []runrec.LineupEntry{{Vendor: "Claude", Model: "haiku", Effort: "medium"}}
+			l.plan.Permissions["part"] = engine.Permission{Allow: []string{"Read", "Bash(slicer show*)"}}
+		}
+		c := launchPlanning(t, h)
+		h.deliver(c())
+		v := h.view()
+		if got := strings.Contains(v, "lead: Codex gpt high") && strings.Contains(v, "part: Claude haiku medium"); got != split {
+			t.Errorf("split %v: lead and part rows shown = %v:\n%s", split, got, v)
+		}
+		if !split && (strings.Contains(v, "lead:") || strings.Contains(v, "part:")) {
+			t.Errorf("a plan with no split shows split rows:\n%s", v)
+		}
+	}
+}
+
+// S61 (*proposed*; owner decision 2026-10-28: a toggle in the launch confirm):
+// s on the launch confirm flips split and plans again; the start carries the
+// split and the new plan.
+func TestLaunchConfirmToggleSplitPlansAgainAndStartsASplit(t *testing.T) {
+	h, l := launchHarness(t)
+	launchConfirmed(t, h)
+	if v := h.view(); !strings.Contains(v, "s split") || strings.Contains(v, "split: yes") {
+		t.Fatalf("the confirm of a run with no split offers s split and shows no split:\n%s", v)
+	}
+	l.plan.Split = true
+	l.plan.Lineup["part"] = []runrec.LineupEntry{{Vendor: "Claude", Model: "haiku", Effort: "medium"}}
+	l.plan.Permissions["part"] = engine.Permission{Allow: []string{"Read"}}
+	_, cmd := h.m.Update(press("s"))
+	if cmd == nil || !strings.Contains(h.view(), "pending: run.plan") {
+		t.Fatalf("s did not ask for a new plan:\n%s", h.view())
+	}
+	h.deliver(cmd())
+	if len(l.plans) != 2 || l.plans[0].Split || !l.plans[1].Split || l.plans[1].Item != "S90" {
+		t.Fatalf("plans %+v, want the first with no split and the second with split", l.plans)
+	}
+	v := h.view()
+	for _, want := range []string{"split: yes", "lead: Codex gpt high", "part: Claude haiku medium", "ork run ork S90? [y/N]"} {
+		if !strings.Contains(v, want) {
+			t.Errorf("the split confirm lacks %q:\n%s", want, v)
+		}
+	}
+	_, start := h.m.Update(press("y"))
+	if start == nil {
+		t.Fatal("no start")
+	}
+	start()
+	if len(l.starts) != 1 || !l.starts[0].Split || l.starts[0].Expected == nil || !l.starts[0].Expected.Split {
+		t.Fatalf("starts %+v, want a split start that carries the split plan", l.starts)
+	}
+}
+
+// s again turns the split off; the part override of a split plan goes with it,
+// because the daemon refuses a part override on a run with no split.
+func TestLaunchConfirmToggleSplitBackDropsThePartOverride(t *testing.T) {
+	h, l := launchHarness(t)
+	launchConfirmed(t, h)
+	l.plan.Split = true
+	l.plan.Lineup["part"] = []runrec.LineupEntry{{Vendor: "Claude", Model: "haiku", Effort: "medium"}}
+	_, cmd := h.m.Update(press("s"))
+	if cmd == nil {
+		t.Fatal("s did not ask for a new plan")
+	}
+	h.deliver(cmd())
+	h.m.launch.params.Lineup = map[string][]runrec.LineupEntry{"part": {{Vendor: "Claude", Model: "custom", Effort: "low"}}, "implementer": {{Vendor: "Codex", Model: "x", Effort: "high"}}}
+	l.plan.Split = false
+	delete(l.plan.Lineup, "part")
+	_, cmd = h.m.Update(press("s"))
+	if cmd == nil {
+		t.Fatal("no replan")
+	}
+	h.deliver(cmd())
+	if len(l.plans) != 3 || l.plans[2].Split {
+		t.Fatalf("plans %+v", l.plans)
+	}
+	if _, has := l.plans[2].Lineup["part"]; has || l.plans[2].Lineup["implementer"][0].Model != "x" {
+		t.Fatalf("the third plan params %+v: the part override must go and the implementer override stay", l.plans[2].Lineup)
+	}
+	if strings.Contains(h.view(), "split: yes") {
+		t.Errorf("the confirm still shows a split:\n%s", h.view())
+	}
+}
+
+// esc during the new plan keeps the plan the owner was looking at.
+func TestLaunchConfirmToggleSplitEscKeepsThePlan(t *testing.T) {
+	h, l := launchHarness(t)
+	launchConfirmed(t, h)
+	old := *h.m.confirm
+	_, cmd := h.m.Update(press("s"))
+	if cmd == nil {
+		t.Fatal("no replan")
+	}
+	h.m.Update(press("esc"))
+	if h.m.confirm == nil || !reflect.DeepEqual(*h.m.confirm, old) || h.m.launch.params.Split {
+		t.Fatalf("esc did not restore the plan: %+v", h.m.confirm)
+	}
+	_ = l
+}
+
+// The lineup editor of a split plan has the lead and the part row, and the part
+// chain is an override like the others.
+func TestLineupEditorOfASplitPlanHasAPartRow(t *testing.T) {
+	plan := &daemon.RunPlan{Split: true, Lineup: map[string][]runrec.LineupEntry{
+		"implementer": {{Vendor: "claude", Model: "sonnet", Effort: "high"}},
+		"reviewer":    {{Vendor: "claude", Model: "opus", Effort: "medium"}},
+		"part":        {{Vendor: "claude", Model: "haiku", Effort: "medium"}},
+	}}
+	e := newLineupEditor("S1", plan)
+	if fmt.Sprint(e.roles) != "[implementer reviewer architect part]" {
+		t.Fatalf("roles %v", e.roles)
+	}
+	if got := newLineupEditor("S1", &daemon.RunPlan{}).roles; len(got) != len(lineupRoles) {
+		t.Fatalf("a plan with no split has roles %v", got)
+	}
+	e.chains[3] = []runrec.LineupEntry{{Vendor: "claude", Model: "custom", Effort: "low"}}
+	p, changed, ok := lineupOverrides(e, daemon.RunParams{Project: "ork", Item: "S1", Split: true})
+	if !ok || !changed || p.Lineup["part"][0].Model != "custom" || len(p.Lineup) != 1 {
+		t.Fatalf("overrides %+v changed %v ok %v", p.Lineup, changed, ok)
+	}
+}
+
+// The launch confirm marks a fallback entry, so two rows of one role are not read
+// as two parts.
+func TestLaunchPlanMarksAFallbackRow(t *testing.T) {
+	h, l := launchHarness(t)
+	l.plan.Split = true
+	l.plan.Lineup["part"] = []runrec.LineupEntry{{Vendor: "Claude", Model: "haiku", Effort: "medium"}, {Vendor: "Codex", Model: "gpt", Effort: "low"}}
+	h.deliver(launchPlanning(t, h)())
+	v := h.view()
+	if !strings.Contains(v, "part: Claude haiku medium\n") && !strings.Contains(v, "part: Claude haiku medium ") {
+		t.Fatalf("no first part row:\n%s", v)
+	}
+	if !strings.Contains(v, "part: Codex gpt low (fallback)") || strings.Contains(v, "part: Claude haiku medium (fallback)") {
+		t.Fatalf("the second part entry is not marked as a fallback:\n%s", v)
+	}
+}
+
+// The launch confirm names the round check command under the check command
+// when the plan has one (S285), and shows no such line when it has none.
+func TestLaunchPlanShowsTheRoundCheckCommand(t *testing.T) {
+	for _, round := range []string{"go test -short ./...", ""} {
+		h, l := launchHarness(t)
+		l.plan.RoundCheckCommand = round
+		c := launchPlanning(t, h)
+		h.deliver(c())
+		if got := strings.Contains(h.view(), "round check: go test -short ./..."); got != (round != "") {
+			t.Errorf("round %q: round check line shown = %v:\n%s", round, got, h.view())
 		}
 	}
 }
@@ -230,10 +403,76 @@ func TestLaunchYesStartsWithExpectedPlan(t *testing.T) {
 			if len(l.starts) != 1 || !reflect.DeepEqual(l.starts[0].Expected, &l.plan) || !l.starts[0].WellSpecified || l.starts[0].Split || l.starts[0].Project != "ork" || l.starts[0].Item != "S90" || l.starts[0].Lineup != nil || l.starts[0].Budgets != nil {
 				t.Fatalf("start: %+v", l.starts)
 			}
-			if refresh == nil || !strings.Contains(h.view(), "ork run ork S90: done") {
-				t.Fatal("success must show and refresh")
+			if refresh == nil || !strings.Contains(h.view(), "launched S90 as new-run; enter opens it") {
+				t.Fatal("success must show the launch and refresh")
 			}
 		})
+	}
+}
+
+// A single-item launch from the Roadmap moves to the Running entry with the new
+// run selected once a snapshot shows it (S262, owner 2026-11-07).
+func TestRoadmapLaunchJumpsToRunning(t *testing.T) {
+	h, l := launchHarness(t)
+	l.runID = "ork-one"
+	launchConfirmed(t, h)
+	h.deliver(press("y"))
+	if h.m.active != runningEntry || h.m.view != 0 || h.m.launch != nil {
+		t.Fatalf("active %d view %d launch %v, want the Running Overview", h.m.active, h.m.view, h.m.launch)
+	}
+	if want := "launched S90 as ork-one; enter opens it"; h.m.actionStatus != want {
+		t.Errorf("status %q, want %q", h.m.actionStatus, want)
+	}
+	s := h.m.projects[0].snap
+	s.EngineRuns = []source.EngineRun{{ID: "other", Item: "S01", State: "queued"}, {ID: "ork-one", Item: "S90", State: "queued"}}
+	h.deliver(snapshotMsg{name: "ork", snap: s})
+	if r, ok := h.m.selectedRow(); !ok || r.engineID != "ork-one" {
+		t.Fatalf("the jump selected %q, want ork-one", r.engineID)
+	}
+}
+
+// Retry and answer act on a run that is already on the screen, so they never
+// move the owner (S262).
+func TestRetryAndAnswerDoNotJump(t *testing.T) {
+	t.Run("retry", func(t *testing.T) {
+		h := actionHarness(t, "paused", "shape")
+		h.deliver(tea.WindowSizeMsg{Width: 100, Height: 30})
+		h.m.switchTo(needsEntry)
+		h.deliver(press("t"))
+		h.deliver(press("y"))
+		if !strings.Contains(h.view(), "S22  implement") {
+			t.Fatalf("the retry did not run:\n%s", h.view())
+		}
+		if h.m.active != needsEntry {
+			t.Errorf("retry moved the owner to entry %d", h.m.active)
+		}
+	})
+	t.Run("answer", func(t *testing.T) {
+		h := actionHarness(t, "paused", "question")
+		h.m.switchTo(needsEntry)
+		h.deliver(press("enter"))
+		if h.m.pane == nil {
+			t.Fatal("enter did not open the answer pane")
+		}
+		typeAnswer(h, "use local storage")
+		h.deliver(press("enter"))
+		if !strings.Contains(h.view(), "answered") {
+			t.Fatalf("the answer did not go:\n%s", h.view())
+		}
+		if h.m.active != needsEntry {
+			t.Errorf("answer moved the owner to entry %d", h.m.active)
+		}
+	})
+}
+
+// A failed Start stays on the Roadmap with its error.
+func TestRoadmapLaunchErrorDoesNotJump(t *testing.T) {
+	h, l := launchHarness(t)
+	l.startErr = &ipc.Error{Code: "start_failed", Message: "Exact ERROR."}
+	launchConfirmed(t, h)
+	h.deliver(press("y"))
+	if h.m.active != 0 || h.m.view != roadmapView {
+		t.Errorf("active %d view %d: a failed Start must stay on the Roadmap", h.m.active, h.m.view)
 	}
 }
 func TestLaunchErrorVerbatim(t *testing.T) {
@@ -265,17 +504,12 @@ func TestLaunchErrorVerbatim(t *testing.T) {
 	}
 }
 func TestLaunchEscapeAndLateResults(t *testing.T) {
-	for _, stage := range []string{"list", "well", "split", "pending", "confirm"} {
+	for _, stage := range []string{"list", "pending", "confirm"} {
 		t.Run(stage, func(t *testing.T) {
 			h, l := launchHarness(t)
 			var late tea.Msg
 			if stage == "list" {
 				h.m.Update(press("l"))
-			} else if stage == "well" {
-				launchPick(t, h)
-			} else if stage == "split" {
-				launchPick(t, h)
-				launchAnswer(h, "y")
 			} else {
 				c := launchPlanning(t, h)
 				late = c()
@@ -361,29 +595,6 @@ func TestLaunchScopeAndHelp(t *testing.T) {
 		t.Fatal("launch missing from help")
 	}
 }
-func TestLaunchPromptOwnsKeysAndPaste(t *testing.T) {
-	h, l := launchHarness(t)
-	launchPick(t, h)
-	for _, k := range []string{"n", "y", "q", "s", "r", "?"} {
-		if _, c := h.m.Update(press(k)); c != nil {
-			t.Fatalf("prompt key %s issued command", k)
-		}
-	}
-	if !strings.Contains(h.view(), "nyqsr?") || len(l.plans) != 0 || h.m.showHelp || h.m.sidebarHidden {
-		t.Fatalf("prompt lost keys:\n%s", h.view())
-	}
-	h.m.Update(tea.KeyPressMsg{Code: 'u', Mod: tea.ModCtrl})
-	launchAnswer(h, "yes")
-	h.m.Update(tea.PasteMsg{Content: "no"})
-	if len(l.plans) != 0 {
-		t.Fatal("paste submitted")
-	}
-	_, c := h.m.Update(press("ctrl+c"))
-	if c == nil {
-		t.Fatal("ctrl+c did not quit")
-	}
-}
-
 func TestLaunchReadyListNavigation(t *testing.T) {
 	h, _ := launchHarness(t)
 	s := h.m.projects[0].snap
@@ -403,9 +614,7 @@ func TestLaunchReadyListNavigation(t *testing.T) {
 		for _, k := range keys {
 			h.m.Update(press(k))
 		}
-		h.m.Update(press("enter"))
-		launchAnswer(h, "y")
-		c := launchAnswer(h, "n")
+		_, c := h.m.Update(press("enter"))
 		if c == nil {
 			t.Fatal("missing Plan")
 		}
@@ -560,6 +769,9 @@ func TestLaunchStartReplyMatchesFlightRequest(t *testing.T) {
 	_, first := h.m.Update(press("y"))
 	oldReply := first()
 	h.send(oldReply)
+	// The reply moved to Running (S262); go back to the Roadmap to launch again.
+	h.m.switchTo(0)
+	h.m.view = roadmapView
 	launchConfirmed(t, h)
 	_, second := h.m.Update(press("y"))
 	current := h.m.launch
@@ -568,7 +780,7 @@ func TestLaunchStartReplyMatchesFlightRequest(t *testing.T) {
 		t.Error("stale reply changed the current Start flight")
 	}
 	h.m.Update(second())
-	if len(h.m.launchFlights) != 0 || h.m.actionStatus != "ork run ork S90: done" {
+	if len(h.m.launchFlights) != 0 || h.m.actionStatus != "launched S90 as new-run; enter opens it" {
 		t.Error("current Start reply was dropped")
 	}
 }
@@ -711,34 +923,21 @@ func TestLaunchListUsesCurrentReadiness(t *testing.T) {
 	h.m.Update(press("l"))
 	h.m.projects[0].snap.Deps.Err = errors.New("deps failed after list opened")
 	h.m.Update(press("enter"))
-	if !strings.Contains(h.view(), "No ready slices") || strings.Contains(h.view(), "Well specified?") || len(l.plans) != 0 {
+	if !strings.Contains(h.view(), "No ready slices") || strings.Contains(h.view(), "pending: run.plan") || len(l.plans) != 0 {
 		t.Fatalf("stale readiness selected a slice:\n%s", h.view())
 	}
 }
 
-func TestLaunchStartsWithBothAnswers(t *testing.T) {
-	for _, well := range []bool{false, true} {
-		for _, split := range []bool{false, true} {
-			t.Run(fmt.Sprintf("well-%t/split-%t", well, split), func(t *testing.T) {
-				h, l := launchHarness(t)
-				launchPick(t, h)
-				answers := map[bool]string{false: "no", true: "yes"}
-				launchAnswer(h, answers[well])
-				c := launchAnswer(h, answers[split])
-				if c == nil {
-					t.Fatal("no Plan")
-				}
-				h.deliver(c())
-				_, c = h.m.Update(press("y"))
-				if c == nil {
-					t.Fatal("no Start")
-				}
-				h.deliver(c())
-				if len(l.plans) != 1 || len(l.starts) != 1 || l.starts[0].WellSpecified != well || l.starts[0].Split != split || !reflect.DeepEqual(l.starts[0].Expected, &l.plan) {
-					t.Fatalf("Plan and Start: %+v %+v", l.plans, l.starts)
-				}
-			})
-		}
+func TestLaunchStartsWithTheDefaults(t *testing.T) {
+	h, l := launchHarness(t)
+	h.deliver(launchPlanning(t, h)())
+	_, c := h.m.Update(press("y"))
+	if c == nil {
+		t.Fatal("no Start")
+	}
+	h.deliver(c())
+	if len(l.plans) != 1 || len(l.starts) != 1 || !l.plans[0].WellSpecified || l.plans[0].Split || !l.starts[0].WellSpecified || l.starts[0].Split || !reflect.DeepEqual(l.starts[0].Expected, &l.plan) {
+		t.Fatalf("Plan and Start: %+v %+v", l.plans, l.starts)
 	}
 }
 
@@ -1053,10 +1252,11 @@ func launchQuestions(l *launchLive) {
 func TestLaunchRunsTheSpecCheckBeforeTheConfirmation(t *testing.T) {
 	h, l := launchHarness(t)
 	_, check := h.m.Update(launchPlanning(t, h)())
-	if check == nil || h.m.confirm != nil || !strings.Contains(h.view(), "pending: spec.check") {
+	const wait = "spec check: S90, 0s; wait for the confirmation"
+	if check == nil || h.m.confirm != nil || !strings.Contains(h.view(), wait) {
 		t.Fatalf("no pending check before confirmation:\n%s", h.view())
 	}
-	if m := h.m; m.actionStatus != "" || strings.Count(h.view(), "pending: spec.check") != 1 {
+	if m := h.m; m.actionStatus != "" || strings.Count(h.view(), wait) != 1 {
 		t.Fatalf("pending check must appear in the launch body only; status %q:\n%s", m.actionStatus, h.view())
 	}
 	h.deliver(press("y"))
@@ -1070,6 +1270,45 @@ func TestLaunchRunsTheSpecCheckBeforeTheConfirmation(t *testing.T) {
 		t.Fatalf("checks %v confirm %v", l.checks, h.m.confirm)
 	}
 }
+func TestLaunchSpecCheckSaysToWaitWithItsElapsedTime(t *testing.T) {
+	h, _ := launchHarness(t)
+	_, check := h.m.Update(launchPlanning(t, h)())
+	const wait = "spec check: S90, 0s; wait for the confirmation"
+	if v := h.view(); strings.Count(v, wait) != 1 || h.m.actionStatus != "" {
+		t.Fatalf("wait text %d times, status %q:\n%s", strings.Count(v, wait), h.m.actionStatus, v)
+	}
+	h.now = h.now.Add(12 * time.Second)
+	if v := h.view(); strings.Count(v, "spec check: S90, 12s; wait for the confirmation") != 1 {
+		t.Fatalf("clock did not move:\n%s", v)
+	}
+	h.deliver(check())
+	if h.m.confirm == nil || strings.Contains(h.view(), "wait for the confirmation") {
+		t.Fatalf("no confirmation:\n%s", h.view())
+	}
+}
+
+func TestLaunchCheckingGolden(t *testing.T) {
+	for _, size := range [][2]int{{80, 24}, {100, 30}} {
+		for _, mono := range []bool{false, true} {
+			theme := "color"
+			if mono {
+				theme = "mono"
+			}
+			name := fmt.Sprintf("launch-checking-%dx%d-%s.txt", size[0], size[1], theme)
+			t.Run(name, func(t *testing.T) {
+				h, _ := launchHarness(t)
+				h.m.cfg.Theme = NewTheme(mono)
+				h.m.Update(launchPlanning(t, h)())
+				h.now = h.now.Add(72 * time.Second)
+				if v := h.at(size[0], size[1]); !strings.Contains(v, "spec check: S90, 1m12s; wait for the confirmation") {
+					t.Fatalf("no wait text:\n%s", v)
+				}
+				checkGolden(t, name, h.m.View().Content)
+			})
+		}
+	}
+}
+
 func TestLaunchSittingAnswersRecordThenConfirm(t *testing.T) {
 	h, l := launchHarness(t)
 	launchQuestions(l)
@@ -1101,6 +1340,47 @@ func TestLaunchSittingAnswersRecordThenConfirm(t *testing.T) {
 		t.Fatal("ready launch did not start")
 	}
 }
+
+func TestLaunchNoSpecStatusNamesPromote(t *testing.T) {
+	h, l := launchHarness(t)
+	l.check = func([]string) (*daemon.SpecCheckResult, error) {
+		return &daemon.SpecCheckResult{Items: []daemon.SpecItemResult{{Item: "S90", NoSpec: true}}}, nil
+	}
+	h.deliver(launchPlanning(t, h)())
+	if h.m.launch != nil || h.m.confirm != nil || len(l.starts) != 0 {
+		t.Errorf("launch %v confirm %v starts %v", h.m.launch, h.m.confirm, l.starts)
+	}
+	if want := "S90: no slice spec; run slicer promote S90; l starts the launch again"; h.m.actionStatus != want {
+		t.Errorf("status %q, want %q", h.m.actionStatus, want)
+	}
+	if strings.Contains(h.view(), "waits on 0") {
+		t.Errorf("no-spec launch contains waits on 0: %s", h.view())
+	}
+}
+
+func TestLaunchCheckFindingNamesTheEditBeforeRetry(t *testing.T) {
+	const finding = `Check entry "q quit": first word "q" is not a runnable command`
+	const want = "S90: " + finding + "; edit Check, then l starts the launch again"
+	for _, size := range [][2]int{{80, 24}, {120, 40}} {
+		for _, ascii := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%dx%d/ascii-%t", size[0], size[1], ascii), func(t *testing.T) {
+				h, l := launchHarness(t)
+				h.m.cfg.Theme, h.m.cfg.ASCII = NewTheme(ascii), ascii
+				h.m.Update(tea.WindowSizeMsg{Width: size[0], Height: size[1]})
+				l.check = func([]string) (*daemon.SpecCheckResult, error) {
+					return &daemon.SpecCheckResult{Items: []daemon.SpecItemResult{{Item: "S90", Findings: []string{finding}}}}, nil
+				}
+				h.deliver(launchPlanning(t, h)())
+				view := strings.NewReplacer("\u2502", "", "|", "").Replace(plainView(h.m))
+				view = strings.Join(strings.Fields(view), " ")
+				if !strings.Contains(view, want) {
+					t.Fatalf("launch status lacks %q:\n%s", want, plainView(h.m))
+				}
+			})
+		}
+	}
+}
+
 func TestLaunchSittingSkipClosesTheLaunchWithAStatus(t *testing.T) {
 	for _, key := range []string{"s", "esc"} {
 		t.Run(key, func(t *testing.T) {
@@ -1261,7 +1541,7 @@ func TestLaunchStaleSpecCheckAfterNavigation(t *testing.T) {
 	h.deliver(press("esc"))
 	_, next := h.m.Update(launchPlanning(t, h)())
 	h.deliver(late)
-	if h.m.confirm != nil || !strings.Contains(h.view(), "pending: spec.check") {
+	if h.m.confirm != nil || !strings.Contains(h.view(), "spec check: S90, 0s; wait for the confirmation") {
 		t.Fatal("old request confirmed new launch")
 	}
 	h.deliver(next())
@@ -1304,5 +1584,169 @@ func TestLaunchLateAnswerDoesNotConfirmAnotherLaunch(t *testing.T) {
 	}
 	if h.m.confirm != confirm || len(l.answers) != 1 || len(l.starts) != 0 {
 		t.Fatal("old answer affected new launch or was not recorded")
+	}
+}
+
+// A plan's setup warnings show in the confirm after the plan rows and before
+// the note, in the Warn style, wrapped to the width (S265, *proposed*). An
+// empty check command reads "check: none".
+func TestLaunchConfirmShowsSetupWarnings(t *testing.T) {
+	const long = "the implementer has the built-in Go allowlist, but ork has no go.mod (fix: ork projects set ork --preset go|python, or --allow implementer=PATTERN)"
+	for _, present := range []bool{false, true} {
+		h, l := launchHarness(t)
+		h.m.cfg.Theme = NewTheme(false)
+		l.plan.Note = "a note"
+		if present {
+			l.plan.Warnings = []string{"short warning", long}
+			l.plan.CheckCommand = ""
+		}
+		launchConfirmed(t, h)
+		view := h.view()
+		if got := strings.Contains(view, "check: none"); got != present {
+			t.Fatalf("present=%v: check line:\n%s", present, view)
+		}
+		if !present {
+			if strings.Contains(view, "warning:") {
+				t.Fatalf("a plan without warnings shows one:\n%s", view)
+			}
+			continue
+		}
+		if !strings.Contains(h.m.View().Content, h.m.cfg.Theme.Warn.Render("warning: short warning")) {
+			t.Errorf("the warning is not drawn in the Warn style:\n%q", h.m.View().Content)
+		}
+		if i := strings.Index(view, "warning: short warning"); !(strings.Index(view, "gate: Codex gpt low") < i && i < strings.Index(view, "note: a note") && strings.Index(view, "note: a note") < strings.Index(view, "ork run ork S90: refused")) {
+			t.Errorf("warnings are not between the plan rows and the note:\n%s", view)
+		}
+		// The long warning wraps at the width: no line is wider than the screen.
+		for _, line := range strings.Split(view, "\n") {
+			if lipgloss.Width(line) > 100 {
+				t.Errorf("line of %d columns: %q", lipgloss.Width(line), line)
+			}
+		}
+		if joined := strings.Join(strings.Fields(strings.ReplaceAll(view, "│", " ")), " "); !strings.Contains(joined, "warning: "+long) {
+			t.Errorf("the long warning is cut:\n%s", view)
+		}
+		// At 80 columns no line runs off the edge either.
+		for _, line := range strings.Split(h.view80(), "\n") {
+			if lipgloss.Width(line) > 80 {
+				t.Errorf("line of %d columns at 80: %q", lipgloss.Width(line), line)
+			}
+		}
+	}
+}
+
+// The warning that the check command cannot run shows by the check line, not
+// after the role rows, where a long plan can clip it (S295, *proposed*; UI pass
+// finding). It is said once.
+func TestLaunchConfirmShowsACheckThatCannotRunByTheCheckLine(t *testing.T) {
+	h, l := launchHarness(t)
+	h.m.cfg.Theme = NewTheme(true)
+	l.plan.Warnings = []string{"other warning", engine.CheckCannotRunPrefix + `/w: "App.slnx" does not exist in the check directory (command: go test ./...) (fix: ork projects set ork --check CMD)`}
+	launchConfirmed(t, h)
+	view := h.view()
+	at := func(s string) int { return strings.Index(view, s) }
+	if n := strings.Count(view, "check command cannot run in"); n != 1 {
+		t.Fatalf("the warning shows %d times, want once:\n%s", n, view)
+	}
+	check, warn, stop, other := at("check: "), at("check command cannot run in"), at("stop: "), at("warning: other warning")
+	if check < 0 || warn < check || warn > stop || other < stop {
+		t.Errorf("order: check %d, cannot-run warning %d, stop %d, other warning %d; want check < warning < stop < other:\n%s", check, warn, stop, other, view)
+	}
+}
+
+// The merge drivers warning shows by the check line too, so a plan with ui and
+// architect rows does not clip it at 80x24 (S348, UI pass finding). It is said
+// once, for both its texts.
+func TestLaunchConfirmShowsMissingMergeDriversByTheCheckLine(t *testing.T) {
+	// key is the start of each text, short enough not to wrap at 80 columns.
+	for _, tc := range []struct{ warning, key string }{
+		{engine.MissingDriversWarning([]string{"slicer-render"}), "warning: merge drivers missing: slicer-render"},
+		{engine.MissingDriversPrefix + ": read .slicer/.gitattributes: is a directory", "warning: merge drivers: read"},
+	} {
+		warning, key := tc.warning, tc.key
+		h, l := launchHarness(t)
+		h.m.cfg.Theme = NewTheme(true)
+		l.plan.Lineup["ui"] = []runrec.LineupEntry{{Vendor: "claude", Model: "opus", Effort: "medium"}}
+		l.plan.Lineup["architect"] = []runrec.LineupEntry{{Vendor: "codex", Model: "sol", Effort: "high"}}
+		l.plan.Permissions["ui"] = engine.Permission{ReadOnly: true}
+		l.plan.Permissions["architect"] = engine.Permission{ReadOnly: true}
+		l.plan.Warnings = []string{"other warning", warning}
+		launchConfirmed(t, h)
+		for name, view := range map[string]string{"100x30": h.view(), "80x24": h.view80()} {
+			at := func(s string) int { return strings.Index(view, s) }
+			if n := strings.Count(view, key); n != 1 {
+				t.Fatalf("%s: %q shows %d times, want once:\n%s", name, key, n, view)
+			}
+			check, warn, stop := at("check: "), at(key), at("stop: ")
+			if check < 0 || warn < check || warn > stop {
+				t.Errorf("%s: order: check %d, drivers warning %d, stop %d; want check < warning < stop:\n%s", name, check, warn, stop, view)
+			}
+		}
+	}
+}
+
+// A plan with no check command cannot start (adj 191): the confirm says why
+// and how to fix it, once, and y starts nothing.
+func TestLaunchConfirmRefusesAPlanWithNoCheckCommand(t *testing.T) {
+	h, l := launchHarness(t)
+	h.m.cfg.Theme = NewTheme(false)
+	l.plan.CheckCommand = ""
+	l.plan.Warnings = []string{engine.NoCheckMessage("ork"), "other warning"}
+	launchConfirmed(t, h)
+	view := h.view()
+	for _, want := range []string{
+		"check: none",
+		"refused: ork has no check command",
+		"fix: ork projects set ork --check CMD",
+		"start anyway: ork run ork S90 --allow-no-check",
+		"warning: other warning",
+	} {
+		if !strings.Contains(strings.Join(strings.Fields(view), " "), want) {
+			t.Errorf("missing %q:\n%s", want, view)
+		}
+	}
+	if strings.Contains(view, "warning: no check command") {
+		t.Errorf("the refusal is said twice:\n%s", view)
+	}
+	if !strings.Contains(h.m.View().Content, h.m.cfg.Theme.Warn.Render("refused: ork has no check command, so only slicer check would run.")) {
+		t.Errorf("the refusal is not drawn in the Warn style:\n%q", h.m.View().Content)
+	}
+	// The bar and the hint offer no start: no y, and the bar says it is refused.
+	if !strings.Contains(view, "ork run ork S90: refused (n or esc closes)") || strings.Contains(view, "[y/N]") {
+		t.Errorf("the bar offers a start it refuses:\n%s", view)
+	}
+	if strings.Contains(view, "y run") || !strings.Contains(view, "n cancel") {
+		t.Errorf("the hint offers a start it refuses:\n%s", view)
+	}
+	_, cmd := h.m.Update(press("y"))
+	if cmd != nil || len(l.starts) != 0 {
+		t.Fatalf("y started a run: %+v", l.starts)
+	}
+	view = h.view()
+	if !strings.Contains(view, "Not started: no check command") || !strings.Contains(view, "ork run ork S90: refused (n or esc closes)") || strings.Contains(view, "[y/N]") {
+		t.Fatalf("y must leave the confirm open and say why:\n%s", view)
+	}
+	h.m.Update(press("n"))
+	if !strings.Contains(h.view(), "Cancelled") || h.m.confirm != nil {
+		t.Fatalf("n must cancel:\n%s", h.view())
+	}
+}
+
+// The confirm of a plan with no check command and a setup warning, at the two
+// sizes the golden views cover (S265, *proposed*).
+func TestGoldenLaunchNoCheck(t *testing.T) {
+	for _, size := range [][2]int{{100, 30}, {80, 24}} {
+		for _, mono := range []bool{false, true} {
+			name := fmt.Sprintf("launch-nocheck-%dx%d-%s.txt", size[0], size[1], map[bool]string{false: "color", true: "mono"}[mono])
+			t.Run(name, func(t *testing.T) {
+				h, l := launchHarness(t)
+				l.plan.CheckCommand = ""
+				l.plan.Warnings = []string{engine.NoCheckMessage("ork"), "the implementer has the built-in Go allowlist, but ork has no go.mod (fix: ork projects set ork --preset go|python, or --allow implementer=PATTERN)"}
+				h.m.cfg.Theme = NewTheme(mono)
+				launchConfirmed(t, h)
+				h.m.Update(tea.WindowSizeMsg{Width: size[0], Height: size[1]})
+				checkGolden(t, name, h.m.View().Content)
+			})
+		}
 	}
 }

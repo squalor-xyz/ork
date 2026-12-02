@@ -5,6 +5,7 @@ package engine
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -46,6 +47,9 @@ const fakeGitScript = `#!/bin/sh
 d=$(dirname "$0")
 echo "$@" >> "$d/git.log"
 if [ "$3" = merge ] && [ "$4" = -m ] && [ -f "$d/merge-fails" ]; then echo "merge broke" >&2; exit 1; fi
+if [ "$3" = merge ] && [ "$4" = --ff-only ] && [ -f "$d/ff-fails" ]; then rm "$d/ff-fails"; printf 'fatal: one\nfatal: two\n' >&2; exit 1; fi
+if [ "$3" = merge ] && [ "$4" = --ff-only ] && [ -f "$d/ff-moves" ]; then rm "$d/ff-moves"; git -C "$2" commit --allow-empty -qm outside || exit 1; fi
+if [ "$3" = status ] && [ -f "$d/status-fails" ] && [ "$2" = "$(cat "$d/status-fails")" ]; then echo "status broke" >&2; exit 1; fi
 for op in add commit; do
 	if [ "$3" = "$op" ] && [ -f "$d/$op-fails" ]; then rm "$d/$op-fails"; echo "$op broke" >&2; exit 1; fi
 done
@@ -101,6 +105,20 @@ func writeFile(t *testing.T, path, text string) {
 	}
 }
 
+// replaceFake gives a test its own script in place of a link to a shared one.
+// It removes the link first, because writing through it would change the
+// shared script for every later test.
+func replaceFake(t *testing.T, path, text string) {
+	t.Helper()
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, path, text)
+	if err := os.Chmod(path, 0o755); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func newLandEnv(t *testing.T, opts ...func(*registry.Project)) *landEnv {
 	t.Helper()
 	root := t.TempDir()
@@ -126,15 +144,20 @@ func newLandEnv(t *testing.T, opts ...func(*registry.Project)) *landEnv {
 	writeFile(t, filepath.Join(W, "feature.txt"), "the slice\n")
 
 	fakes := filepath.Join(root, "fakes")
-	for name, body := range map[string]string{"slicer": fakeSlicerScript, "gitw": fakeGitScript} {
-		writeFile(t, filepath.Join(fakes, name), body)
-		if err := os.Chmod(filepath.Join(fakes, name), 0o755); err != nil {
+	if err := os.MkdirAll(fakes, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"slicer", "gitw"} {
+		if err := os.Symlink(sharedFakes[name], filepath.Join(fakes, name)); err != nil {
 			t.Fatal(err)
 		}
 	}
 	writeFile(t, filepath.Join(fakes, "show.json"), sliceJSON())
 
-	proj := registry.Project{Name: "ork", Path: P, CheckCommand: "go test ./...", CheckMinutes: 10}
+	// The default is off: these tests rest at approval after a fix round and
+	// approve by hand. A test of the automatic landing (S331) sets it to nil.
+	noAutoLand := false
+	proj := registry.Project{Name: "ork", Path: P, CheckCommand: "go test ./...", CheckMinutes: 10, AutoLand: &noAutoLand}
 	for _, o := range opts {
 		o(&proj)
 	}
@@ -173,6 +196,62 @@ func newLandEnv(t *testing.T, opts ...func(*registry.Project)) *landEnv {
 	env.run = run
 	env.e = Load(env.deps, proj, run)
 	return env
+}
+
+// Two landing environments share the fake scripts but keep their own switches
+// and logs, so no test depends on another test's files.
+func TestLandFakesStayPerTest(t *testing.T) {
+	one, two := newLandEnv(t), newLandEnv(t)
+	for _, name := range []string{"slicer", "gitw"} {
+		a, errA := filepath.EvalSymlinks(filepath.Join(one.fakes, name))
+		b, errB := filepath.EvalSymlinks(filepath.Join(two.fakes, name))
+		if errA != nil || errB != nil || a != b {
+			t.Errorf("%s: the two environments do not share one script: %q (%v) and %q (%v)", name, a, errA, b, errB)
+		}
+	}
+	// A switch in the first environment's directory stops only the first.
+	writeFile(t, filepath.Join(one.fakes, "push-fails"), "")
+	if out, err := exec.Command(filepath.Join(one.fakes, "gitw"), "-C", one.P, "push").CombinedOutput(); err == nil || !strings.Contains(string(out), "push refused") {
+		t.Errorf("first push: %q, %v; want it refused", out, err)
+	}
+	if out, err := exec.Command(filepath.Join(two.fakes, "gitw"), "-C", two.P, "push").CombinedOutput(); err != nil {
+		t.Errorf("second push: %q, %v; want success", out, err)
+	}
+	// Each call is logged only in its own directory.
+	for env, arg := range map[*landEnv]string{one: "first", two: "second"} {
+		if err := exec.Command(filepath.Join(env.fakes, "slicer"), "config", arg).Run(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := one.log("slicer.log"); len(got) != 1 || got[0] != "config first" {
+		t.Errorf("first slicer.log = %q", got)
+	}
+	if got := two.log("slicer.log"); len(got) != 1 || got[0] != "config second" {
+		t.Errorf("second slicer.log = %q", got)
+	}
+	if got := one.log("git.log"); len(got) != 1 {
+		t.Errorf("first git.log = %q", got)
+	}
+	if got := two.log("git.log"); len(got) != 1 {
+		t.Errorf("second git.log = %q", got)
+	}
+}
+
+// A test that needs its own script replaces its link and leaves the shared
+// script, and so every other test's fake, as it was.
+func TestLandReplacedFakeLeavesTheSharedScript(t *testing.T) {
+	one := newLandEnv(t)
+	replaceFake(t, filepath.Join(one.fakes, "gitw"), "#!/bin/sh\nexit 42\n")
+	if err := exec.Command(filepath.Join(one.fakes, "gitw"), "-C", one.P, "push").Run(); err == nil {
+		t.Error("the replaced fake did not run")
+	}
+	two := newLandEnv(t)
+	if out, err := exec.Command(filepath.Join(two.fakes, "gitw"), "-C", two.P, "push").CombinedOutput(); err != nil {
+		t.Errorf("another environment's fake changed: %q, %v", out, err)
+	}
+	if b, err := os.ReadFile(sharedFakes["gitw"]); err != nil || string(b) != fakeGitScript {
+		t.Errorf("the shared script changed: %q, %v", b, err)
+	}
 }
 
 // secondRun adds a run of another slice (S05) in the same project and main
@@ -218,6 +297,107 @@ func (env *landEnv) moveBase(name, text string) string {
 	gitRun(env.t, env.P, "add", "-A")
 	gitRun(env.t, env.P, "commit", "-q", "-m", "base moves: "+name)
 	return gitRun(env.t, env.P, "rev-parse", "main")
+}
+
+func TestLandPausesWhenTheContractProbePrintsAnUnacceptedVersion(t *testing.T) {
+	env := newLandEnv(t, func(p *registry.Project) { p.ContractProbe = "probe relay" })
+	answer := "Contract: relay v14\n"
+	env.e.d.Check = func(context.Context, string, string, time.Duration) (CheckOutput, error) {
+		return CheckOutput{OK: true, Output: answer}, nil
+	}
+	env.approve()
+	r := env.run.Snapshot()
+	if r.Pending == nil || r.Pending.Kind != runrec.PendingError || r.Pending.State != runrec.StateLand {
+		t.Fatalf("pending: %+v", r.Pending)
+	}
+	for _, part := range []string{"v14", "v12 or v13", "land it after an ork that accepts relay v14"} {
+		if !strings.Contains(r.Pending.Reason, part) {
+			t.Errorf("reason %q missing %q", r.Pending.Reason, part)
+		}
+	}
+	if indexOf(env.gitCalls(), "P: merge --ff-only") >= 0 {
+		t.Error("fast-forwarded refused contract")
+	}
+	if got := gitRun(t, env.P, "rev-parse", "main"); got != env.baseTip {
+		t.Errorf("main moved: %s", got)
+	}
+	if r.LandFixes != 0 {
+		t.Errorf("probe spent %d fix rounds", r.LandFixes)
+	}
+	answer = "Contract: relay v12\n"
+	if err := env.e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if got := env.run.Snapshot(); got.State != runrec.StateCommitted || got.Pending != nil || got.LandedAt.IsZero() {
+		t.Fatalf("retry: %+v", got)
+	}
+}
+
+func TestLandProceedsWhenTheContractProbePrintsAnAcceptedVersion(t *testing.T) {
+	env := newLandEnv(t, func(p *registry.Project) { p.ContractProbe = "probe relay"; p.CheckMinutes = 3 })
+	env.moveBase("other.txt", "base moved\n")
+	checked := false
+	probeReceipt := filepath.Join(env.fakes, "probe-receipt")
+	env.e.d.Check = func(ctx context.Context, dir, command string, timeout time.Duration) (CheckOutput, error) {
+		if command != "probe relay" {
+			checked = true
+			return CheckOutput{OK: true}, nil
+		}
+		writeFile(t, probeReceipt, "Contract: relay v12\n")
+		if dir != env.W || timeout != 3*time.Minute || !checked {
+			t.Errorf("probe dir=%q timeout=%s after-check=%v", dir, timeout, checked)
+		}
+		if indexOf(env.gitCalls(), "P: merge --ff-only") >= 0 {
+			t.Error("probe ran after fast-forward")
+		}
+		return CheckOutput{OK: true, Output: "Contract: relay v12\nother text\n"}, nil
+	}
+	env.approve()
+	if b, err := os.ReadFile(probeReceipt); err != nil || string(b) != "Contract: relay v12\n" {
+		t.Errorf("probe receipt %q: %v", b, err)
+	}
+	if got := env.run.Snapshot(); got.State != runrec.StateCommitted || got.LandedAt.IsZero() {
+		t.Fatalf("did not land: %+v", got)
+	}
+}
+
+func TestLandPausesWhenTheContractProbeFails(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		out    CheckOutput
+		err    error
+		reason string
+	}{
+		{"exit", CheckOutput{Output: "probe broke"}, nil, "probe broke"},
+		{"runner", CheckOutput{}, errors.New("cannot start probe"), "cannot start probe"},
+		{"timeout", CheckOutput{TimedOut: true}, nil, "timed out"},
+		{"missing", CheckOutput{OK: true, Output: "hello\nContract: relay v12\n"}, nil, "not a contract line"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := newLandEnv(t, func(p *registry.Project) { p.ContractProbe = "probe relay" })
+			env.e.d.Check = func(context.Context, string, string, time.Duration) (CheckOutput, error) { return tc.out, tc.err }
+			env.approve()
+			r := env.run.Snapshot()
+			if r.Pending == nil || r.Pending.Kind != runrec.PendingError || r.Pending.State != runrec.StateLand || !strings.Contains(r.Pending.Reason, tc.reason) {
+				t.Fatalf("pending: %+v, want %q", r.Pending, tc.reason)
+			}
+			if indexOf(env.gitCalls(), "P: merge --ff-only") >= 0 || gitRun(t, env.P, "rev-parse", "main") != env.baseTip {
+				t.Error("fast-forwarded failed probe")
+			}
+		})
+	}
+}
+
+func TestLandWithoutAContractProbeIsUnchanged(t *testing.T) {
+	env := newLandEnv(t)
+	env.e.d.Check = func(context.Context, string, string, time.Duration) (CheckOutput, error) {
+		t.Fatal("unexpected probe")
+		return CheckOutput{}, nil
+	}
+	env.approve()
+	if got := env.run.Snapshot(); got.State != runrec.StateCommitted || got.LandedAt.IsZero() {
+		t.Fatalf("did not land: %+v", got)
+	}
 }
 
 func (env *landEnv) approve() {
@@ -364,10 +544,11 @@ func TestLandStopsOnRedRecheck(t *testing.T) {
 		}
 		return Result{}, nil
 	}
-	// call 0: the re-check after the merge is red; call 1: the checks after
-	// the fix round are green; call 2: the second landing's re-check is red.
+	// calls 0 and 1: the re-check after the merge is red, and so is its rerun;
+	// call 2: the checks after the fix round are green; calls 3 and 4: the
+	// second landing's re-check and its rerun are red.
 	red := CheckOutput{Output: "FAIL TestGolden sidebar\n"}
-	env.setCheckOutputs(red, CheckOutput{OK: true, Output: "ok\n"}, red)
+	env.setCheckOutputs(red, red, CheckOutput{OK: true, Output: "ok\n"}, red, red)
 
 	env.approve()
 	// A red re-check gets one implementer fix round, the check, the gate, and
@@ -401,7 +582,7 @@ func TestLandStopsOnRedRecheck(t *testing.T) {
 	// The second landing is red again: stopped in Needs you, worktree kept.
 	env.approve()
 	rec = requireState(t, env.e, runrec.StateStopped)
-	if rec.Reason != "land blocked: checks red after merging main" {
+	if rec.Reason != "land blocked: checks red after merging main; ork retry "+rec.ID+" re-lands with one more fix round" {
 		t.Errorf("reason %q", rec.Reason)
 	}
 	if indexOf(env.gitCalls(), "P: merge --ff-only") >= 0 {
@@ -560,9 +741,9 @@ func TestLandKeepsTheRunCommittedWhenTheCleanupFails(t *testing.T) {
 func TestLandConflictRunsOneFixRoundThenReturnsToApproval(t *testing.T) {
 	env := newLandEnv(t)
 	env.moveBase("base.txt", "from main\n")
-	// call 0: the re-check after the merge is red; call 1: the checks after
-	// the fix round are green.
-	env.setCheckOutputs(CheckOutput{Output: "FAIL TestGolden sidebar\n"}, CheckOutput{OK: true, Output: "ok\n"})
+	// calls 0 and 1: the re-check after the merge is red, and so is its rerun;
+	// call 2: the checks after the fix round are green.
+	env.setCheckOutputs(CheckOutput{Output: "FAIL TestGolden sidebar\n"}, CheckOutput{Output: "FAIL TestGolden sidebar\n"}, CheckOutput{OK: true, Output: "ok\n"})
 	var brief string
 	env.runner.script = func(req Request, n int) (Result, error) {
 		if req.Role == RoleImplementer && strings.Contains(req.Brief, "## Landing blocked") {
@@ -618,7 +799,7 @@ func TestLandConflictRunsOneFixRoundThenReturnsToApproval(t *testing.T) {
 func TestLandFixRoundRecordsNoLedgerStepsAfterTheRunEnded(t *testing.T) {
 	env := newLandEnv(t)
 	env.moveBase("base.txt", "from main\n")
-	env.setCheckOutputs(CheckOutput{Output: "FAIL TestGolden sidebar\n"}, CheckOutput{OK: true, Output: "ok\n"})
+	env.setCheckOutputs(CheckOutput{Output: "FAIL TestGolden sidebar\n"}, CheckOutput{Output: "FAIL TestGolden sidebar\n"}, CheckOutput{OK: true, Output: "ok\n"})
 	env.runner.script = func(req Request, n int) (Result, error) {
 		if req.Role == RoleImplementer && strings.Contains(req.Brief, "## Landing blocked") {
 			writeFile(t, filepath.Join(req.Worktree, "shared.txt"), "resolved\n")
@@ -665,8 +846,8 @@ func TestLandConflictTwiceStopsAndKeepsTheWorktree(t *testing.T) {
 	env := newLandEnv(t)
 	env.moveBase("base.txt", "from main\n")
 	red := CheckOutput{Output: "FAIL TestGolden sidebar\n"}
-	// red after the merge; green after the fix round; red again at the second landing
-	env.setCheckOutputs(red, CheckOutput{OK: true, Output: "ok\n"}, red)
+	// red twice after the merge (the rerun too); green after the fix round; red twice again at the second landing
+	env.setCheckOutputs(red, red, CheckOutput{OK: true, Output: "ok\n"}, red, red)
 	env.runner.script = func(req Request, n int) (Result, error) {
 		if req.Role == RoleImplementer && strings.Contains(req.Brief, "## Landing blocked") {
 			writeFile(t, filepath.Join(req.Worktree, "shared.txt"), "resolved\n")
@@ -678,7 +859,7 @@ func TestLandConflictTwiceStopsAndKeepsTheWorktree(t *testing.T) {
 	requireState(t, env.e, runrec.StateAwaitingApproval)
 	env.approve()
 	rec := requireState(t, env.e, runrec.StateStopped)
-	if rec.Reason != "land blocked: checks red after merging main" {
+	if rec.Reason != "land blocked: checks red after merging main; ork retry "+rec.ID+" re-lands with one more fix round" {
 		t.Errorf("reason %q", rec.Reason)
 	}
 	if _, err := os.Stat(env.W); err != nil {
@@ -719,12 +900,16 @@ func TestLandRunsSlicerLandAndCommitsTheTrackingOnTheBase(t *testing.T) {
 func TestLandPausesWhenTheFastForwardFails(t *testing.T) {
 	env := newLandEnv(t)
 	// An untracked file in the main checkout that the slice also adds: git
-	// refuses to overwrite it.
+	// would refuse to overwrite it, so the landing stops before the merge
+	// (S254) and names it.
 	writeFile(t, filepath.Join(env.P, "feature.txt"), "mine\n")
 	env.approve()
 	rec := requireState(t, env.e, runrec.StatePaused)
-	if rec.Pending == nil || rec.Pending.State != runrec.StateLand || !strings.Contains(rec.Reason, "git merge --ff-only") {
-		t.Errorf("pending %+v, reason %q", rec.Pending, rec.Reason)
+	if want := dirtyStop(env.P, "feature.txt"); rec.Pending == nil || rec.Pending.State != runrec.StateLand || rec.Reason != want {
+		t.Errorf("pending %+v, reason %q, want %q", rec.Pending, rec.Reason, want)
+	}
+	if i := indexOf(env.gitCalls(), "P: merge --ff-only"); i >= 0 {
+		t.Errorf("the fast-forward ran: %q", env.gitCalls())
 	}
 	if _, err := os.Stat(env.W); err != nil {
 		t.Errorf("worktree removed: %v", err)
@@ -907,6 +1092,92 @@ func TestLandingsOfOneProjectGoOneAtATime(t *testing.T) {
 	}
 }
 
+// A landing that waits for the project's slot reports the wait while it waits
+// (S784); a landing that finds the slot free never does.
+func TestLandingWaitingForTheSlotIsReported(t *testing.T) {
+	one := newLandEnv(t)
+	one.moveBase("base.txt", "from main\n")
+	two := one.secondRun()
+
+	// The slot is free: the landing runs its re-check and reports no wait.
+	reported, checks := false, 0
+	one.beforeCheck = func() {
+		checks++
+		if one.e.WaitsForLanding() {
+			reported = true
+		}
+	}
+	one.approve()
+	requireState(t, one.e, runrec.StateCommitted)
+	if checks == 0 {
+		t.Fatal("the landing ran no re-check, so the free slot was not observed")
+	}
+	if reported || one.e.WaitsForLanding() {
+		t.Errorf("a landing that found the slot free reported a wait (during %v, after %v)", reported, one.e.WaitsForLanding())
+	}
+
+	// The slot is taken: the landing waits and reports it, still in state land.
+	holder, err := one.deps.Landings.Acquire(context.Background(), one.P)
+	if err != nil {
+		t.Fatal(err)
+	}
+	done := make(chan error, 1)
+	go func() { done <- two.e.Approve(context.Background()) }()
+	deadline := time.Now().Add(30 * time.Second)
+	for !two.e.WaitsForLanding() {
+		if time.Now().After(deadline) {
+			t.Fatal("the landing never reported that it waits for the slot")
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	if rec := two.e.Snapshot(); rec.State != runrec.StateLand || len(two.seen) != 0 {
+		t.Errorf("the waiting landing is %q with %d checks", rec.State, len(two.seen))
+	}
+	if one.e.WaitsForLanding() {
+		t.Error("the engine of the first landing reports the wait of the second")
+	}
+	holder()
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, two.e, runrec.StateCommitted)
+	if two.e.WaitsForLanding() {
+		t.Error("the landing still reports a wait after it landed")
+	}
+}
+
+// AcquireWait calls back once, only when the slot is busy, and says so (S784).
+func TestLandingsAcquireWaitCallsBackOnlyWhenBusy(t *testing.T) {
+	var l Landings
+	calls := 0
+	release, waited, err := l.AcquireWait(context.Background(), "p", func() { calls++ })
+	if err != nil || waited || calls != 0 {
+		t.Fatalf("a free slot: waited %v, %d calls, err %v", waited, calls, err)
+	}
+	type result struct {
+		waited bool
+		err    error
+	}
+	done := make(chan result, 1)
+	called := make(chan struct{})
+	go func() {
+		rel, waited, err := l.AcquireWait(context.Background(), "p", func() { calls++; close(called) })
+		if rel != nil {
+			rel()
+		}
+		done <- result{waited, err}
+	}()
+	select {
+	case <-called:
+	case <-time.After(30 * time.Second):
+		t.Fatal("a busy slot never called back")
+	}
+	release()
+	if r := <-done; !r.waited || r.err != nil || calls != 1 {
+		t.Fatalf("a busy slot: waited %v, %d calls, err %v", r.waited, calls, r.err)
+	}
+}
+
 // A landing leaves the time it landed in the run record, apart from the
 // outcome of its cleanup.
 func TestLandRecordsWhenTheRunLanded(t *testing.T) {
@@ -932,7 +1203,7 @@ func TestAStoppedLandingIsNotLanded(t *testing.T) {
 	env.moveBase("base.txt", "from main\n")
 	env.setCheckOutputs(CheckOutput{Output: "FAIL\n"})
 	env.runner.script = func(req Request, n int) (Result, error) { return Result{}, nil }
-	env.setCheckOutputs(CheckOutput{Output: "FAIL\n"}, CheckOutput{OK: true}, CheckOutput{Output: "FAIL\n"})
+	env.setCheckOutputs(CheckOutput{Output: "FAIL\n"}, CheckOutput{Output: "FAIL\n"}, CheckOutput{OK: true}, CheckOutput{Output: "FAIL\n"}, CheckOutput{Output: "FAIL\n"})
 	env.approve()
 	rec := env.e.Snapshot()
 	if !rec.LandedAt.IsZero() {
@@ -970,6 +1241,9 @@ func TestLandingWaitingForTheLockGivesUpOnCancel(t *testing.T) {
 	if n := one.deps.Landings.waiters(one.P); n != 0 {
 		t.Errorf("%d landings still wait after the cancel", n)
 	}
+	if two.e.WaitsForLanding() {
+		t.Error("the cancelled landing still reports a wait (S784)")
+	}
 	if rec := two.e.Snapshot(); rec.State != runrec.StateLand || len(two.seen) != 0 {
 		t.Errorf("the cancelled landing is %q with %d checks", rec.State, len(two.seen))
 	}
@@ -1000,9 +1274,9 @@ func TestSecondApprovalAfterALandingFixRoundRecordsTheChecksOnce(t *testing.T) {
 		t.Fatal(err)
 	}
 	env.moveBase("base.txt", "from main\n")
-	// call 0: the re-check after the merge is red; call 1: the checks after the
-	// fix round are green.
-	env.setCheckOutputs(CheckOutput{Output: "FAIL TestGolden sidebar\n"}, CheckOutput{OK: true, Output: "ok\n"})
+	// calls 0 and 1: the re-check after the merge is red, and so is its rerun;
+	// call 2: the checks after the fix round are green.
+	env.setCheckOutputs(CheckOutput{Output: "FAIL TestGolden sidebar\n"}, CheckOutput{Output: "FAIL TestGolden sidebar\n"}, CheckOutput{OK: true, Output: "ok\n"})
 
 	env.approve()
 	rec := requireState(t, env.e, runrec.StateAwaitingApproval)
@@ -1024,4 +1298,382 @@ func TestSecondApprovalAfterALandingFixRoundRecordsTheChecksOnce(t *testing.T) {
 	if notes != 1 {
 		t.Errorf("%d human-checks notes after two approvals, want 1:\n%s", notes, strings.Join(env.log("slicer.log"), "\n"))
 	}
+}
+
+// S239: the landing re-check is run again once, and a red one's brief shows
+// the failing tests.
+
+func TestLandRecheckRunsTheFullCommand(t *testing.T) {
+	env := newLandEnv(t, func(p *registry.Project) { p.CheckCommand, p.RoundCheckCommand = "full", "fast" })
+	env.moveBase("base.txt", "from main\n")
+	env.approve()
+	rec := requireState(t, env.e, runrec.StateCommitted)
+	if len(env.checks.calls) != 1 || !strings.HasSuffix(env.checks.calls[0], "|full") {
+		t.Errorf("the re-check ran %v, want the full command once and never fast", env.checks.calls)
+	}
+	if last := rec.Checks[len(rec.Checks)-1]; last.Command != "full" || last.Log != "land-checks-1.log" {
+		t.Errorf("the re-check row: %+v", last)
+	}
+	b, err := os.ReadFile(filepath.Join(env.store.RunDir(rec.ID), "land-checks-1.log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(string(b), "$ full\n") {
+		t.Errorf("the re-check log starts %.40q", b)
+	}
+}
+
+func TestLandRecheckIsRunAgainOnceToo(t *testing.T) {
+	env := newLandEnv(t)
+	env.moveBase("base.txt", "from main\n")
+	env.setCheckOutputs(CheckOutput{Output: "first re-check failed\n"}, CheckOutput{OK: true, Output: "second re-check passed\n"})
+	env.approve()
+	rec := requireState(t, env.e, runrec.StateCommitted)
+	if rec.LandFixes != 0 {
+		t.Errorf("land fixes %d: the rerun passed, so the landing is not blocked", rec.LandFixes)
+	}
+	if len(env.checks.calls) != 2 {
+		t.Errorf("the re-check ran %d times, want 2: %v", len(env.checks.calls), env.checks.calls)
+	}
+	b, err := os.ReadFile(filepath.Join(env.store.RunDir(rec.ID), "land-checks-1.log"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	log := string(b)
+	first, second := strings.Index(log, "first re-check failed"), strings.Index(log, "second re-check passed")
+	if first < 0 || second < first || !strings.Contains(log, "(run again once: the first run failed)") {
+		t.Errorf("the log holds both outputs in order with a rerun heading:\n%s", log)
+	}
+	if last := rec.Checks[len(rec.Checks)-1]; !last.OK || last.Attempts != 2 || !last.Flaky {
+		t.Errorf("checks: %+v", rec.Checks)
+	}
+}
+
+func TestLandRedRecheckBriefHasTheFailureExcerpt(t *testing.T) {
+	env := newLandEnv(t)
+	env.moveBase("base.txt", "from main\n")
+	long := "--- FAIL: TestGolden (0.02s)\n    golden_test.go:44: sidebar differs\n" + filler(60000)
+	env.setCheckOutputs(CheckOutput{Output: long}, CheckOutput{Output: long}, CheckOutput{OK: true, Output: "ok\n"})
+	var brief string
+	env.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleImplementer && strings.Contains(req.Brief, "## Landing blocked") {
+			brief = req.Brief
+		}
+		return Result{}, nil
+	}
+	env.approve()
+	requireState(t, env.e, runrec.StateAwaitingApproval)
+	list, tailAt := strings.Index(brief, "The failing tests and assertion lines"), strings.Index(brief, "The end of the output:")
+	if list < 0 || tailAt < list {
+		t.Fatalf("the landing brief has the excerpt ahead of the tail:\n%.2000s", brief)
+	}
+	for _, want := range []string{"--- FAIL: TestGolden (0.02s)", "golden_test.go:44: sidebar differs"} {
+		if !strings.Contains(brief[list:tailAt], want) {
+			t.Errorf("the excerpt lacks %q", want)
+		}
+	}
+	if !strings.Contains(brief, "failed in both runs") || !strings.Contains(brief, "checks red after merging main") {
+		t.Errorf("brief:\n%.2000s", brief)
+	}
+}
+
+// S778: the Landing blocked brief of a red project check names the files the
+// slice changes and says what to do with a failure outside them.
+
+func TestLandBlockedBriefNamesTheFilesTheSliceChanges(t *testing.T) {
+	env := newLandEnv(t)
+	env.moveBase("base.txt", "from main\n")
+	red := "--- FAIL: TestFriction (0.01s)\n    friction_test.go:9: boom\n"
+	env.setCheckOutputs(CheckOutput{Output: red}, CheckOutput{Output: red}, CheckOutput{OK: true, Output: "ok\n"})
+	var brief string
+	env.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleImplementer && strings.Contains(req.Brief, "## Landing blocked") {
+			brief = req.Brief
+		}
+		return Result{}, nil
+	}
+	env.approve()
+	rec := requireState(t, env.e, runrec.StateAwaitingApproval)
+	b, err := os.ReadFile(filepath.Join(env.store.RunDir(rec.ID), "land-1.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, text := range map[string]string{"brief": brief, "land-1.md": string(b)} {
+		for _, want := range []string{
+			"The slice changes ",
+			" (git diff against the merge base): ",
+			"`feature.txt`",
+			"A failing test in a package none of these files reach, directly or by import, is outside the diff.",
+			"If such a test passes when you run it alone, change nothing for it and say in your report what you saw.",
+			"--- FAIL: TestFriction (0.01s)",
+			"friction_test.go:9: boom",
+		} {
+			if !strings.Contains(text, want) {
+				t.Errorf("%s lacks %q:\n%.2000s", name, want, text)
+			}
+		}
+	}
+	if !strings.Contains(brief, "failed in both runs") {
+		t.Errorf("the brief lost the failed-in-both-runs text:\n%.4000s", brief[strings.Index(brief, "## Landing blocked"):])
+	}
+	if note := strings.Index(brief, "The slice changes"); note < 0 || note > strings.Index(brief, "--- FAIL: TestFriction") {
+		t.Errorf("the files note does not come before the check output")
+	}
+}
+
+func TestLandBlockedSlicesChecksBriefHasNoFilesNote(t *testing.T) {
+	env := newLandEnv(t)
+	env.moveBase("base.txt", "from main\n")
+	writeFile(t, filepath.Join(env.fakes, "show.json"), `{"id":"S04","title":"Engine","status":"started","slice":{"id":"S04","title":"Engine","size":"M","sections":[`+
+		`{"heading":"Why","body":"Because."},{"heading":"Check","body":"- `+"`false`"+`"},`+
+		`{"heading":"Git","body":"One commit: \"`+gitTitle+`\"."}]}}`)
+	env.setCheckOutputs(CheckOutput{OK: true, Output: "ok\n"})
+	var brief string
+	env.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleImplementer && strings.Contains(req.Brief, "## Landing blocked") {
+			brief = req.Brief
+		}
+		return Result{}, nil
+	}
+	env.approve()
+	rec := env.e.Snapshot()
+	if !strings.Contains(brief, "slice checks red after merging main") {
+		t.Fatalf("state %q: no slice-checks landing brief:\n%.2000s", rec.State, brief)
+	}
+	for _, not := range []string{"The slice changes", "feature.txt", "outside the diff"} {
+		if strings.Contains(brief, not) {
+			t.Errorf("the slice-checks brief holds %q:\n%.2000s", not, brief)
+		}
+	}
+}
+
+func TestChangedFilesNote(t *testing.T) {
+	if got := changedFilesNote(nil); got != "" {
+		t.Errorf("no paths: %q, want an empty string", got)
+	}
+	three := changedFilesNote([]string{"a.go", "b/c.go", "d.md"})
+	for _, want := range []string{"The slice changes 3 files", "`a.go`, `b/c.go`, `d.md`"} {
+		if !strings.Contains(three, want) {
+			t.Errorf("3 paths lack %q: %s", want, three)
+		}
+	}
+	if strings.Contains(three, "and ") && strings.Contains(three, " more") {
+		t.Errorf("3 paths name a rest: %s", three)
+	}
+	var paths []string
+	for i := 1; i <= 35; i++ {
+		paths = append(paths, fmt.Sprintf("f%02d.go", i))
+	}
+	got := changedFilesNote(paths)
+	var named []string
+	for _, p := range paths[:30] {
+		named = append(named, "`"+p+"`")
+	}
+	if want := "The slice changes 35 files (git diff against the merge base): " + strings.Join(named, ", ") + ", and 5 more."; !strings.Contains(got, want) {
+		t.Errorf("35 paths: want %q in\n%s", want, got)
+	}
+	if strings.Contains(got, "f31.go") {
+		t.Errorf("35 paths name a 31st file: %s", got)
+	}
+}
+
+// S377: a commit that lands on the base after the merge-in (the tree is clean,
+// so the dirty-tracking check does not see it) is merged in once more, and
+// the landing fast-forwards.
+func TestLandRemergesWhenBaseMovesBeforeFastForward(t *testing.T) {
+	env := newLandEnv(t)
+	env.moveBase("base.txt", "from main\n")
+	var moved string
+	n := 0
+	env.beforeCheck = func() {
+		n++
+		if n == 1 {
+			moved = env.moveBase("later.txt", "during the landing\n")
+		}
+	}
+	env.approve()
+	rec := env.e.Snapshot()
+	if rec.State != runrec.StateCommitted {
+		t.Errorf("state %q, reason %q", rec.State, rec.Reason)
+	}
+	if got := gitRun(t, env.P, "show", "main:later.txt"); got != "during the landing" {
+		t.Errorf("later.txt on main: %q", got)
+	}
+	if got := gitRun(t, env.P, "show", "main:feature.txt"); got != "the slice" {
+		t.Errorf("feature.txt on main: %q", got)
+	}
+	if got := gitRun(t, env.P, "rev-list", "--merges", "--count", "main"); got != "2" {
+		t.Errorf("%s merge commits on main, want the base move and the commit during the landing", got)
+	}
+	if len(env.seen) != 2 || !env.seen[1].hasBase || env.seen[1].mainTip != moved {
+		t.Errorf("re-checks %+v, want a second one that contains %s", env.seen, moved)
+	}
+}
+
+// S377, the S206 order: the retry commits a dirty log on main while the
+// conflict's merge is still open, so that commit is not in the settlement.
+// The landing merges main in again and fast-forwards.
+func TestLandAfterConflictRetryCommitsTrackingThenMerges(t *testing.T) {
+	env := newLandEnv(t)
+	writeFile(t, filepath.Join(env.P, ".slicer", "log.jsonl"), "a\n")
+	writeFile(t, filepath.Join(env.P, ".slicer", ".gitattributes"), "log.jsonl merge=union\n")
+	gitRun(t, env.P, "add", "-A")
+	gitRun(t, env.P, "commit", "-q", "-m", "tracking base")
+	gitRun(t, env.W, "merge", "--ff-only", "main")
+	appendLine(t, filepath.Join(env.W, ".slicer", "log.jsonl"), "branch\n")
+	writeFile(t, filepath.Join(env.W, "shared.txt"), "branch\n")
+	env.moveBase("shared.txt", "base\n")
+	env.approve()
+	requireConflictPause(t, env)
+	appendLine(t, filepath.Join(env.P, ".slicer", "log.jsonl"), "owner\n")
+	writeFile(t, filepath.Join(env.W, "shared.txt"), "resolved\n")
+	if err := env.e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	rec := env.e.Snapshot()
+	if rec.State != runrec.StateCommitted {
+		t.Errorf("state %q, reason %q", rec.State, rec.Reason)
+	}
+	commits := trackingCommits(t, env)
+	if len(commits) != 1 {
+		t.Fatalf("%d tracking commits, want 1", len(commits))
+	}
+	log := gitRun(t, env.P, "show", "main:.slicer/log.jsonl")
+	if strings.Count(log, "owner") != 1 || strings.Count(log, "branch") != 1 {
+		t.Errorf("log.jsonl on main: %q, want owner and branch once each", log)
+	}
+	if got := gitRun(t, env.P, "show", "main:shared.txt"); got != "resolved" {
+		t.Errorf("shared.txt on main: %q", got)
+	}
+	if got := gitRun(t, env.P, "rev-list", "--merges", "--count", "main"); got != "2" {
+		t.Errorf("%s merge commits on main, want the settled conflict and the merge after the tracking commit", got)
+	}
+	if len(env.seen) != 2 || env.seen[0].hasBase || env.seen[0].mainTip != commits[0] || !env.seen[1].hasBase || env.seen[1].mainTip != commits[0] {
+		t.Errorf("re-checks %+v, want the settlement to miss %s and the next merge to contain it", env.seen, commits[0])
+	}
+}
+
+// S377: a base that moves after every merge-in is merged once more, then the
+// fast-forward pauses with the same one-line reason as any other failed
+// fast-forward.
+func TestLandPausesWhenBaseKeepsMoving(t *testing.T) {
+	env := newLandEnv(t)
+	env.moveBase("base.txt", "from main\n")
+	texts := []string{"one\n", "two\n", "three\n", "four\n"}
+	n := 0
+	env.beforeCheck = func() {
+		env.moveBase("later.txt", texts[n%len(texts)])
+		n++
+	}
+	env.approve()
+	rec := requireState(t, env.e, runrec.StatePaused)
+	if len(env.seen) != 4 {
+		t.Errorf("%d re-checks, want 4", len(env.seen))
+	}
+	if strings.Contains(rec.Reason, "\n") || !strings.HasPrefix(rec.Reason, "git merge --ff-only "+item+": ") || !strings.Contains(rec.Reason, "fatal: Not possible to fast-forward, aborting.") {
+		t.Errorf("reason %q", rec.Reason)
+	}
+	if indexOf(env.gitCalls(), "P: merge --ff-only "+item) < 0 {
+		t.Errorf("the fast-forward did not run: %q", env.gitCalls())
+	}
+	if indexOf(env.log("slicer.log"), "land ") >= 0 {
+		t.Errorf("slicer land ran")
+	}
+	if got := gitRun(t, env.P, "rev-list", "--merges", "--count", item); got != "4" {
+		t.Errorf("%s merge commits on %s, want 4", got, item)
+	}
+}
+
+func TestLandRetriesTheFastForwardOnceWhenMainMoved(t *testing.T) {
+	env := newLandEnv(t)
+	writeFile(t, filepath.Join(env.fakes, "ff-moves"), "")
+	env.approve()
+	requireState(t, env.e, runrec.StateCommitted)
+	if got := gitRun(t, env.P, "log", "--format=%s", "main"); !strings.Contains(got, "outside") {
+		t.Errorf("main lacks outside commit: %s", got)
+	}
+	if got := gitRun(t, env.P, "show", "main:feature.txt"); got != "the slice" {
+		t.Errorf("slice output %q", got)
+	}
+	if got := gitRun(t, env.P, "rev-list", "--merges", "--count", "main"); got != "1" {
+		t.Errorf("merge count %s, want 1", got)
+	}
+	if len(env.seen) != 1 {
+		t.Fatalf("%d re-checks, want 1", len(env.seen))
+	}
+	if !env.seen[0].hasBase || gitRun(t, env.P, "show", "-s", "--format=%s", env.seen[0].mainTip) != "outside" {
+		t.Errorf("re-check missed outside commit: %+v", env.seen[0])
+	}
+}
+
+func TestLandWaitsForTheMainLock(t *testing.T) {
+	env := newLandEnv(t)
+	two := env.secondRun()
+	two.e.d.Landings = &Landings{}
+	checked := make(chan struct{}, 1)
+	check := two.e.d.Check
+	two.e.d.Check = func(ctx context.Context, dir, command string, timeout time.Duration) (CheckOutput, error) {
+		checked <- struct{}{}
+		return check(ctx, dir, command, timeout)
+	}
+	env.moveBase("base.txt", "moved\n")
+	tip := gitRun(t, env.P, "rev-parse", "main")
+	release, err := lockMainFile(context.Background(), filepath.Join(env.P, ".git", "ork-main.lock"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer release()
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- two.e.Approve(ctx) }()
+	select {
+	case err := <-done:
+		t.Fatalf("landing returned while lock held: %v", err)
+	case <-time.After(200 * time.Millisecond):
+	}
+	select {
+	case <-checked:
+		t.Error("re-check ran while main lock held")
+	default:
+	}
+	if got := gitRun(t, env.P, "rev-parse", "main"); got != tip {
+		t.Errorf("main moved while locked: %s", got)
+	}
+	release()
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, two.e, runrec.StateCommitted)
+	if len(two.seen) != 1 {
+		t.Errorf("%d re-checks, want 1 after release", len(two.seen))
+	}
+}
+
+func TestLandWaitingForTheMainLockGivesUpOnCancel(t *testing.T) {
+	env := newLandEnv(t)
+	env.moveBase("base.txt", "moved\n")
+	release, err := lockMainFile(context.Background(), filepath.Join(env.P, ".git", "ork-main.lock"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer release()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { done <- env.e.Approve(ctx) }()
+	time.Sleep(200 * time.Millisecond)
+	cancel()
+	if err := <-done; !errors.Is(err, context.Canceled) {
+		t.Fatalf("Approve: %v, want context.Canceled", err)
+	}
+	requireState(t, env.e, runrec.StateLand)
+	if len(env.seen) != 0 {
+		t.Errorf("%d checks while locked", len(env.seen))
+	}
+	release()
+	if err := env.e.land(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, env.e, runrec.StateCommitted)
 }

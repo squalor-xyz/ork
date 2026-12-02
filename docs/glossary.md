@@ -6,7 +6,7 @@ are ork's own.
 
 Sources are in the sibling repos under `squalor-xyz/`. For slicer's relay
 contract the source is the constant in `slicer/src/slicer/ai.py` that prints
-the text (relay v11), since the line numbers move. ork accepts v10 and v11.
+the text (relay v13), since the line numbers move. ork accepts v12 and v13 (adj 470).
 
 ## Relay roles
 
@@ -31,7 +31,12 @@ Roles.
 
 **Lead and part implementers.** In a split, the lead runs the slicer
 commands. The parts change only their own files and run no slicer command
-that writes. Owner: slicer, `ai.py` Roles.
+that writes. Owner: slicer, `ai.py` Roles. In ork (*proposed*, S61) the lead
+holds the implementer's slot in a split run and lists the parts in a `## Parts`
+section of its first report; ork runs the parts in the slice worktree and the
+ledger records the lead and each part as an `implementer` step, a part's under
+the lead's. A fix round goes to the lead, who may hand a file's findings back
+to the part that owns the file for that round (owner decision, adj 385).
 
 **Reviewer.** Read-only. Reviews correctness, test strength and direction
 against `slicer goals`. Never wrote code in the slice it reviews. Owner:
@@ -141,8 +146,8 @@ worktrees of a clone. A run goes stale after 30 minutes with no event. Owner:
 slicer.
 
 **Contract version.** The integer on the first line of `slicer ai relay` and
-`slicer ai relay-orchestrator` (`Contract: relay v11`). ork accepts v10 and v11;
-its embedded role prompts are written against v11. The engine and doctor
+`slicer ai relay-orchestrator` (`Contract: relay v13`). ork accepts v12 and v13 (adj 470);
+its embedded role prompts are written against v13. The engine and doctor
 validate the machine-readable contract with `slicer ai relay --json`.
 It is bumped only when a
 rule changes. The agents-repo orchestrator role carries a matching
@@ -166,14 +171,29 @@ cleared by `release`, `handoff` or `reject`. Separate from status and
 readiness. Owner: slicer.
 
 **Split.** One slice implemented by a lead and parts with disjoint files.
-Owner: slicer.
+Owner: slicer. ork runs a split only when the owner asks for it for one run
+(`ork run ID --split y`, *proposed*, S61); it counts as one run against the
+caps, its parts run at the same time only when their files are disjoint (at
+most 3 at once), and one review and one gate cover the combined diff.
 
 **Sliver.** A small item carved from a slice and linked by `parent`, so that a
-cheaper model can implement it. Owner: slicer.
+cheaper model can implement it. Owner: slicer. ork runs a parent's slivers as
+one chain in the parent's worktree and branch (`ork run PARENT --slivers`,
+*proposed*, S62): one run record per sliver, one cap slot for the chain, and
+one landing of the parent's branch after the last sliver. A lone sliver is
+one record with no chain id.
 
-**Wave.** A set of items that can run in parallel, from dependencies and
-`Files` paths. Printed by `slicer plan-parallel` (s376, done
-2026-10-18). Owner: slicer.
+**Release target.** The release an item aims for, stored by slicer as
+`release_target`. `pass` is its deprecated alias. ork reads the target on
+each use and falls back to `pass` when no release target is set. Owner: slicer.
+
+**Planned wave.** The owner's numbered stage inside a release target,
+stored by slicer as `wave`. It does not guarantee parallel execution.
+Owner: slicer.
+
+**Parallel set.** A set of items that can run in parallel, computed from
+dependencies and `Files` paths. Printed as `waves` by `slicer plan-parallel`
+(s376). It is separate from a planned wave. Owner: slicer.
 
 **Handoff.** Moving a started slice to review (`slicer handoff`). One of the
 two finish policies (`implement_finish`: `done` or `handoff`). Owner: slicer.
@@ -221,9 +241,17 @@ implement, checks, review, fix round, architect (when its lineup has an
 entry), gate, awaiting approval, commit. See
 [design.md](design.md).
 
-**Wave.** In ork, a set of items from one project that the owner launched
-together (`wave.scope`). It is suggested from slicer's wave
-(`wave.selection`), and its items run under the caps (`wave.limits`).
+**Wave.** In ork, a **launched wave** is a set of items from one project
+that the owner launched together (`wave.scope`), with a fresh `wave-` id.
+Its suggestion comes from slicer's parallel sets (`wave.selection`).
+`ork wave start PROJECT --next` narrows those sets to the lowest unfinished
+planned wave of the first release target and applies the cap (adj 691-693).
+Its items run under the caps (`wave.limits`).
+*Proposed (S215):* a **named wave** is a set of items of one project that the
+owner saved under a name (`ork wave define`) in `waves.json`, and starts by name
+(`ork wave start NAME`). It holds only the name and the item ids; status is
+read from slicer on each use. Each start of it is a new wave with a new
+`wave-` id, and its runs carry the name as `wave_name`.
 
 **Checkpoint.** A point where the engine waits for the owner. There are two:
 the wave launch, and a slice's result after the gate. A slice can also pause
@@ -250,8 +278,8 @@ The TUI and the CLI are its clients (`daemon.lifetime`).
 both (`registry.initial`). See [state.md](state.md).
 
 **Project registry.** `projects.json`: the projects ork shows and their
-settings (caps, patterns, check command, budgets, permissions, `ui_doc`
-and `ui_pass_skills`).
+settings (caps, patterns, check command, budgets, permissions, `ui_doc`,
+`ui_pass_skills` and `spec_check_rows`).
 
 **UI pass skills.** The optional project registry list `ui_pass_skills`
 (*proposed*, S209, adj 171), set with `--ui-pass-skills a,b`. A Claude UI

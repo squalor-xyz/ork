@@ -6,6 +6,7 @@ import (
 	"context"
 
 	"github.com/squalor-xyz/ork/internal/daemon"
+	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
@@ -20,13 +21,16 @@ import (
 // Approve, Stop, Retry and Answer act on engine run IDs. Plan and Start take
 // a project and an item, with the owner's two launch answers.
 type Live interface {
+	LandCheck(context.Context, string) (engine.LandCheck, error)
 	ProjectsRemove(ctx context.Context, name string) error
 	ProjectsAdd(ctx context.Context, path string) (registry.Project, error)
 	Cleanup(ctx context.Context, run string) error
 	WaveSuggest(context.Context, string) (*slicercli.ParallelPlan, error)
 	WaveOverlap(context.Context, string, []string) (*slicercli.Overlap, error)
 	WaveStart(context.Context, daemon.WaveStartParams) (*daemon.WaveResult, error)
-	SpecCheck(ctx context.Context, project string, items []string) (*daemon.SpecCheckResult, error)
+	WaveDefine(context.Context, daemon.WaveDefineParams) (*daemon.SavedWave, error)
+	WaveList(ctx context.Context, project string) ([]daemon.SavedWaveView, error)
+	SpecCheck(ctx context.Context, project string, items []string, lineups map[string]map[string][]runrec.LineupEntry) (*daemon.SpecCheckResult, error)
 	SpecAnswer(context.Context, daemon.SpecAnswerParams) (*daemon.SpecAnswerResult, error)
 	Plan(context.Context, daemon.RunParams) (*daemon.RunPlan, error)
 	Start(context.Context, daemon.RunParams) (runrec.Record, error)

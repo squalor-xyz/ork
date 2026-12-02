@@ -1,0 +1,39 @@
+{
+  "id": "S797",
+  "title": "when a spec-check brief and Grok plan mode disagree, state in the brief that the report is the final message and that plan mode must not require a plan file or exit_plan_mode",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S715, project ork, item S715:\n\nwhen a spec-check brief and Grok plan mode disagree, state in the brief that the report is the final message and that plan mode must not require a plan file or exit_plan_mode\n\nEvidence: this brief says the report is the final message and the report path is read-only; the session plan mode says to write plan.md and call exit_plan_mode. The brief won."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

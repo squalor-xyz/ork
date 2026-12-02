@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/slicercli"
+	"github.com/squalor-xyz/ork/internal/source"
 )
 
 func TestPipelineLineMarksTheRunningRole(t *testing.T) {
@@ -173,6 +174,80 @@ func TestRecentSectionListsRunsEndedWithinTheHour(t *testing.T) {
 	}
 }
 
+// recentOutcomeHarness holds four ended runs within the hour: pass, fail,
+// stopped, and a pass that ork landed (S390, adj 418).
+func recentOutcomeHarness(t *testing.T) *harness {
+	t.Helper()
+	h := newHarness(t, proj("ork", false))
+	s := snap(proj("ork", false), nil, nil)
+	for i, run := range []struct{ id, outcome string }{{"pass", "pass"}, {"fail", "fail"}, {"stopped", "stopped"}, {"landed", "pass"}} {
+		minutes := time.Duration(i+1) * time.Minute
+		s.BoardRuns.Value = append(s.BoardRuns.Value, slicercli.RelayRun{ID: run.id, Items: []string{"S97"}, State: "ended", Outcome: run.outcome, BeganAt: h.now.Add(-minutes - 10*time.Minute).Format(time.RFC3339), UpdatedAt: h.now.Add(-minutes).Format(time.RFC3339), Steps: []slicercli.Step{{Role: "implementer"}}})
+	}
+	s.EngineRuns = []source.EngineRun{{ID: "engine-1", Item: "S97", State: "landed", Landed: true, RelayRun: "landed"}}
+	h.src.set(s)
+	h.start()
+	return h
+}
+
+func TestRecentOutcomeGlyphsFollowTheASCIIOption(t *testing.T) {
+	for _, ascii := range []bool{true, false} {
+		want := []string{"✓ pass", "✗ fail", "~ stopped", "✓ landed"}
+		if ascii {
+			want = []string{"+ pass", "x fail", "~ stopped", "+ landed"}
+		}
+		t.Run(fmt.Sprintf("ascii-%t", ascii), func(t *testing.T) {
+			h := recentOutcomeHarness(t)
+			h.m.cfg.ASCII = ascii
+			rows := h.m.recentRows()
+			if len(rows) != len(want) {
+				t.Fatalf("%d rows, want %d: %+v", len(rows), len(want), rows)
+			}
+			for i, r := range rows {
+				if r.cells[0] != want[i] {
+					t.Errorf("row %d outcome %q, want %q", i, r.cells[0], want[i])
+				}
+				if ascii {
+					for j := 0; j < len(r.text); j++ {
+						if r.text[j] >= 128 {
+							t.Errorf("row %d holds a non-ASCII byte: %q", i, r.text)
+							break
+						}
+					}
+				}
+			}
+		})
+	}
+}
+
+func TestRecentASCIIOutcomeKeepsItsColour(t *testing.T) {
+	h := recentOutcomeHarness(t)
+	h.m.cfg.ASCII = true
+	th := NewTheme(false)
+	h.m.cfg.Theme = th
+	rows := h.m.recentRows()
+	if len(rows) != 4 {
+		t.Fatalf("%d rows", len(rows))
+	}
+	for _, c := range []struct {
+		row   ovRow
+		want  string
+		style func() string
+	}{
+		{rows[0], "+ pass", func() string { return th.Passed.Render("+ pass") }},
+		{rows[1], "x fail", func() string { return th.Error.Render("x fail") }},
+		{rows[3], "+ landed", func() string { return th.Passed.Render("+ landed") }},
+	} {
+		line := h.m.rowLine(c.row, false, 3, 80)
+		if got := c.style(); !strings.Contains(line, got) || got == c.want {
+			t.Errorf("row %q is not drawn in its colour %q:\n%q", c.want, got, line)
+		}
+	}
+	if line := h.m.rowLine(rows[2], false, 3, 80); strings.Contains(line, th.Passed.Render("~ stopped")) || strings.Contains(line, th.Error.Render("~ stopped")) {
+		t.Errorf("a stopped run takes a pass or error colour: %q", line)
+	}
+}
+
 func TestNarrowRowsDropCellsFromTheRightWhole(t *testing.T) {
 	h := treeHarness(t, treeFixture(t, "relay-run-tree.json"), "")
 	if line := sgr.ReplaceAllString(h.m.pipelineLine(h.m.paneSteps(), false, 35), ""); strings.Contains(line, "round") || strings.Contains(line, "...") {
@@ -213,6 +288,39 @@ func TestStaleRunFreezesAtLastEvent(t *testing.T) {
 	v = treePaneView(h.m, 120, 60)
 	if !strings.Contains(v, "~ implementer stale 30m") || !strings.Contains(v, "!! last heard 1h30m ago") {
 		t.Fatal(v)
+	}
+}
+
+// An engine run with no ledger run counts its quiet time from the role's last
+// output, not from the role's start (S394, adj 427). With no output yet it
+// counts from the start.
+func TestEngineRunHeardFollowsTheLastOutput(t *testing.T) {
+	h := newHarness(t, proj("ork", false))
+	h.start()
+	th := NewTheme(false)
+	h.m.cfg.Theme = th
+	for _, tc := range []struct {
+		name       string
+		lastOutput time.Time
+		want       string
+		dim        bool
+	}{
+		{"wrote 2m ago", t0.Add(-2 * time.Minute), "heard 2m", true},
+		{"no output yet", time.Time{}, "!! heard 45m", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			r := source.EngineRun{ID: "e", Item: "S1", State: "implementing", CreatedAt: t0.Add(-46 * time.Minute),
+				Roles:   []source.EngineRole{roleRun("implementer", 45*time.Minute, 0)},
+				Working: []source.EngineWork{{What: "implementer round 1", Since: t0.Add(-45 * time.Minute), LastOutput: tc.lastOutput}}}
+			ledger, _ := engineBoard(r)
+			text, style := h.m.lastHeard(engineLedger(ledger, r))
+			if text != tc.want {
+				t.Fatalf("heard = %q, want %q", text, tc.want)
+			}
+			if tc.dim && style.Render(text) != th.Dim.Render(text) {
+				t.Errorf("the cell is not dim: %q", style.Render(text))
+			}
+		})
 	}
 }
 

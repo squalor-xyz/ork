@@ -1,0 +1,39 @@
+{
+  "id": "S349",
+  "title": "Retry of a stopped run skips the implementer and goes straight to checks and the gate",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Observed 2026-11-11 (slicer s453, ork-20261111-213809-376f): the run paused after round 3 with the gate's one [fix] open (a denied git mv). After the run was stopped, the allow added, and `ork retry RUN --rounds 2`, round 4 ran checks and the gate only (no implementer-4 report); the gate failed on the same [fix] and the run stopped at 3 gate fails. The help says a stopped run resumes 'with N more implementer rounds'. Wanted: the retry starts with an implementer fix round carrying the open [fix] findings.\n\nEvidence (2026-11-18):\n\n- `resumeStopped` enters `checks` whenever an implementer round has run, and clears `Feedback` on that path (`internal/engine/resume.go:139-160`). The stopped run's `Feedback` (kind `findings`, `architect`, `fail`, `owner` or `land`, `internal/runrec/record.go:302-309`) is the file the next implementer round would have fixed; `bumpRound` stores it before the rounds pause (S294), and stop keeps it. So a run stopped at a rounds pause after a gate FAIL loses the gate's fix text on resume.\n- This is S296's decided design: \"re-enters the checks (or `implement` when no implementer round has run)\" (owner decisions 2026-11-05, S296 lead). It was chosen for a fixed check command (red checks); it did not consider a pause that holds review or gate findings. Changing it needs the owner.\n- The gate FAIL count is not reset on resume: `resumeStopped` does not touch `Fails` (`internal/engine/resume.go:145-163`), and the gate stops the run at `Fails >= 3` (`internal/engine/states.go:999-1001`). A run stopped after two gate FAILs stops again at its first FAIL after a resume, which is what s453 did.\n- Help text: \"a stopped run resumes from its worktree with N more implementer rounds (default 2)\" (`internal/cli/cli.go:161`; `internal/cli/stoppedresume_test.go:80`).\n\nOpen owner questions: per the owner's answers to `run.resume-open-findings` (what a resume enters when the stopped run holds findings) and `run.resume-gate-fails` (whether a resume resets the gate FAIL count)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/resume.go:107-185` (`resumeStopped`: the entered state, `Feedback` and `Fails`; `resumesFixRound`, `ResumeEntry`)\n- `internal/engine/stoppedresume_test.go`\n- `internal/daemon/runs.go:1461` (the start message of a resumed stopped run names the path)\n- `internal/daemon/stoppedresume_test.go`\n- `internal/cli/cli.go:163-171` (retry help: wording still holds, not changed)\n- `docs/guide.md:948`\n- `docs/design.md:1273-1313` (the resume of a stopped run, S296)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "Written for the owner's answers (adj 481: enter `implement` with the stored non-check feedback; adj 482: reset the gate FAIL count).\n\n- `TestResumeWithGateFixFindingsStartsAnImplementerRound` in `internal/engine/stoppedresume_test.go`: a run whose gate FAILs with one [fix] finding at the last granted round (`MaxRounds` 2), pauses for rounds, then is stopped; `resume(ID, proj, \"\", 2)`. The next role is `implementer-3`, its brief holds the gate's fix text, the checks run after it, then `gate-3` (the reviewer ran in round 1 and is not asked again). Red before: the resume entered `checks` and cleared `Feedback`, so the next role was the gate.\n- `TestResumeWithReviewerFindingsStartsAnImplementerRound` in `internal/engine/stoppedresume_test.go`: the same with `Feedback.Kind == \"findings\"` (`MaxRounds` 1, pause at round 1). Red before for the same reason.\n- `TestResumeAfterRedChecksStillEntersChecks` in `internal/engine/stoppedresume_test.go`: `Feedback.Kind == \"checks\"` and no feedback keep the path into `checks` (`reviewer-4`, `gate-4`, no implementer first). Green before; it guards the old path with `TestResumeAStoppedRunReentersChecksWithMoreRounds`.\n- `TestResumeResetsTheGateFailCount` in `internal/engine/stoppedresume_test.go`: a run stopped by the third gate FAIL is resumed; the next gate FAIL starts a fix round (`implementer-5`) instead of stopping. Red before: `Fails` stayed 3 and the run stopped at once.\n- `TestResumeGrantCountsTheFirstImplementerRound` in `internal/engine/stoppedresume_test.go`: with `--rounds 2` on the findings path (the gate keeps failing), exactly `implementer-3` and `implementer-4` run before the rounds pause. Red before: that path did not exist.\n- `TestRunStartResumeMessageNamesTheFixRound` in `internal/daemon/stoppedresume_test.go`: the message of a start that resumes a stopped run holding gate findings says it starts an implementer fix round carrying the gate's findings; the existing message test also expects \"re-enters the checks\" for a run with no feedback."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the failing tests and see each red for the stated reason.\n2. `resumeStopped`, per the owner's answer to `run.resume-open-findings`: when the stopped record's `Feedback` is set and its kind is not `checks`, enter `implement` at `rec.Round+1` with the feedback kept, and set the limit so the grant counts that round as the first (as the no-implementer path does). Keep the checks path for `checks` feedback or none.\n3. Per the owner's answer to `run.resume-gate-fails`: reset `Fails` to 0 in the same record update (recommended), or keep it and say in the resume message how many gate FAILs remain.\n4. The resume message names the path: \"resumes with an implementer fix round carrying the gate's (or the reviewer's) findings\" or \"re-enters the checks\".\n5. Docs: `docs/guide.md:908` (what a resume enters), `docs/design.md` S296 resume section; the retry help at `internal/cli/cli.go:161` only if its wording no longer holds. Changelog entry with `slicer changelog add S349 --text \"...\"`."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- A stopped run whose last pause held gate, reviewer, architect or owner findings resumes with an implementer round whose brief carries them.\n- A stopped run whose last pause held a red check, or no feedback, still resumes at the checks.\n- The gate FAIL count after a resume follows the owner's answer to run.resume-gate-fails.\n- The rounds a resume grants count the same way on both paths.\n\nCommands:\n- `go test ./internal/engine -run 'TestResume' -v`\n- `go vet ./...`\n- `go test ./...`\n- `gofmt -l .` prints nothing.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on the slice branch, message \"S349: resuming a stopped run carries its open findings to an implementer round\"."
+    }
+  ],
+  "notes": []
+}

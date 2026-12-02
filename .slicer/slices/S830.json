@@ -1,0 +1,39 @@
+{
+  "id": "S830",
+  "title": "Update how-it-works.md and state.md, which still say the gate uses the reviewer's lineup",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261201-100712-a4a0da9f for S810 (discovered from S810):\n\nUpdate how-it-works.md and state.md, which still say the gate uses the reviewer's lineup\n`docs/how-it-works.md:74` and `docs/how-it-works.md:98`, and `docs/state.md:435`, still say the gate runs on the reviewer's lineup or chain. They are outside this slice's Files list. The chain rule is the one at `docs/design.md:3289-3291`.\nImportance: 2\nUrgency: 2\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

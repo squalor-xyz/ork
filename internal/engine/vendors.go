@@ -4,7 +4,13 @@ package engine
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
 	"maps"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -18,28 +24,54 @@ import (
 // the classifier cannot tell a 429, a usage window and out of credits apart,
 // so that memory expires on its own. `ork vendor back` ends it earlier, and a
 // daemon restart clears it. A mark the owner sets with `ork vendor out` has no
-// expiry.
+// expiry unless the owner gave an end (`--until`), is stored in the state
+// directory (S299, *proposed*), and so survives a restart.
 const VendorOutFor = 60 * time.Minute
+
+// IsLocalVendor identifies the three launcher identities decided for S301.
+func IsLocalVendor(vendor string) bool {
+	return vendor == "claude-local" || vendor == "codex-local" || vendor == "grok-local"
+}
+
+const LocalSlotCap = 4
+const localPoolName = "\x00local"
+
+// IsLocalRun uses the admitted primary implementer, never the active fallback.
+func IsLocalRun(lineup map[string][]runrec.LineupEntry) bool {
+	entries := lineup[RoleImplementer]
+	return len(entries) > 0 && IsLocalVendor(entries[0].Vendor)
+}
+
+func vendorPool(vendor string) string {
+	if IsLocalVendor(vendor) {
+		return localPoolName
+	}
+	return vendor
+}
 
 // VendorOut is a vendor that the daemon remembers as out.
 type VendorOut struct {
 	Vendor string
 	Reason string    // the exit text of the round that marked it, or the owner's
 	Since  time.Time // when it was first marked, in this stretch
-	Until  time.Time // when the memory expires; zero for a mark the owner set, which holds until back
+	Until  time.Time // when the memory expires; zero for a mark the owner set without an end, which holds until back
+	Owner  bool      // the owner set it with `ork vendor out`; only these are stored (S299)
 }
 
 // Vendors is the per-vendor slot cap and the vendor-out memory (S169,
 // *proposed*). One value is shared by every engine of a daemon, like
-// Landings. It lives in memory only. A nil *Vendors has no cap and no memory,
-// and every method is safe on it.
+// Landings. The marks live in memory, except the owner's (S299, *proposed*),
+// which WithStore keeps in a file. A nil *Vendors has no cap and no memory, and
+// every method is safe on it.
 type Vendors struct {
-	mu    sync.Mutex
-	now   func() time.Time
-	caps  map[string]int
-	held  map[string]int
-	queue map[string][]*vendorWaiter // oldest first
-	out   map[string]VendorOut
+	mu      sync.Mutex
+	store   string // the file of the owner's marks; "" keeps them in memory
+	now     func() time.Time
+	caps    map[string]int
+	held    map[string]int
+	queue   map[string][]*vendorWaiter // oldest first
+	out     map[string]VendorOut
+	changed chan struct{} // one daemon admission watcher; notifications coalesce
 }
 
 // vendorWaiter is one round that waits for a vendor slot. granted is closed
@@ -48,14 +80,16 @@ type vendorWaiter struct {
 	granted chan struct{}
 }
 
-// NewVendors returns a Vendors with the given slot caps by vendor. A vendor
-// with a cap of 0, or none, is unlimited.
+// NewVendors returns a Vendors with the given cloud slot caps by vendor. A
+// cloud vendor with no cap is unlimited. The three local launchers always
+// share four slots (adj 187).
 func NewVendors(caps map[string]int) *Vendors {
 	return &Vendors{
-		caps:  maps.Clone(caps),
-		held:  map[string]int{},
-		queue: map[string][]*vendorWaiter{},
-		out:   map[string]VendorOut{},
+		caps:    maps.Clone(caps),
+		held:    map[string]int{},
+		queue:   map[string][]*vendorWaiter{},
+		out:     map[string]VendorOut{},
+		changed: make(chan struct{}, 1),
 	}
 }
 
@@ -82,6 +116,51 @@ func (v *Vendors) Acquire(ctx context.Context, vendor string) (release func(), w
 	return v.AcquireWait(ctx, vendor, nil)
 }
 
+func (v *Vendors) limitLocked(pool string) int {
+	if pool == localPoolName {
+		return LocalSlotCap
+	}
+	return v.caps[pool]
+}
+
+// HasSlot is a read-only admission check. TryAcquire must still claim the slot.
+func (v *Vendors) HasSlot(vendor string) bool {
+	if v == nil {
+		return true
+	}
+	pool := vendorPool(vendor)
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	limit := v.limitLocked(pool)
+	return limit <= 0 || v.held[pool] < limit && len(v.queue[pool]) == 0
+}
+
+// TryAcquire reserves a slot without waiting or overtaking an existing waiter.
+func (v *Vendors) TryAcquire(vendor string) (release func(), ok bool) {
+	if v == nil {
+		return func() {}, true
+	}
+	pool := vendorPool(vendor)
+	v.mu.Lock()
+	limit := v.limitLocked(pool)
+	if limit > 0 && (v.held[pool] >= limit || len(v.queue[pool]) > 0) {
+		v.mu.Unlock()
+		return nil, false
+	}
+	v.held[pool]++
+	v.mu.Unlock()
+	return v.releaser(pool), true
+}
+
+// SlotChanges wakes the daemon when a shared local slot is released. It is
+// memory only, and has one consumer. A nil Vendors supplies no notifications.
+func (v *Vendors) SlotChanges() <-chan struct{} {
+	if v == nil {
+		return nil
+	}
+	return v.changed
+}
+
 // AcquireWait is Acquire with a callback: onWait is called once, from the
 // caller's goroutine, when the caller has taken its place in the queue and is
 // about to block.
@@ -92,8 +171,9 @@ func (v *Vendors) AcquireWait(ctx context.Context, vendor string, onWait func())
 	if err := ctx.Err(); err != nil {
 		return nil, false, err
 	}
+	vendor = vendorPool(vendor)
 	v.mu.Lock()
-	limit := v.caps[vendor]
+	limit := v.limitLocked(vendor)
 	if limit <= 0 || v.held[vendor] < limit {
 		v.held[vendor]++
 		v.mu.Unlock()
@@ -131,6 +211,14 @@ func (v *Vendors) releaser(vendor string) func() {
 		once.Do(func() {
 			v.mu.Lock()
 			defer v.mu.Unlock()
+			defer func() {
+				if vendor == localPoolName {
+					select {
+					case v.changed <- struct{}{}:
+					default:
+					}
+				}
+			}()
 			if q := v.queue[vendor]; len(q) > 0 {
 				v.queue[vendor] = q[1:]
 				close(q[0].granted) // the slot stays held, now by the waiter
@@ -151,7 +239,8 @@ func (v *Vendors) waiters(vendor string) int {
 // MarkOut remembers the vendor as out for VendorOutFor from at, because a
 // round exited with a rate limit or out of credits. A vendor that is out
 // already keeps its Since; its reason and expiry are renewed. A mark the owner
-// set (MarkOutOwner) is not touched: it holds until back.
+// set (MarkOutOwner) is not touched: it holds until back, or until its end.
+// These marks are memory only.
 func (v *Vendors) MarkOut(vendor, reason string, at time.Time) {
 	if v == nil {
 		return
@@ -161,7 +250,7 @@ func (v *Vendors) MarkOut(vendor, reason string, at time.Time) {
 	v.expireLocked()
 	entry := VendorOut{Vendor: vendor, Reason: reason, Since: at, Until: at.Add(VendorOutFor)}
 	if old, ok := v.out[vendor]; ok {
-		if old.Until.IsZero() {
+		if old.Owner {
 			return
 		}
 		entry.Since = old.Since
@@ -170,28 +259,55 @@ func (v *Vendors) MarkOut(vendor, reason string, at time.Time) {
 }
 
 // MarkOutOwner remembers the vendor as out because the owner said so. The
-// mark has no expiry (Until is zero): it holds until Back or a daemon restart
-// (owner decision 2026-10-29). It replaces any earlier mark.
-func (v *Vendors) MarkOutOwner(vendor, reason string, at time.Time) {
-	if v == nil {
-		return
-	}
-	v.mu.Lock()
-	defer v.mu.Unlock()
-	v.out[vendor] = VendorOut{Vendor: vendor, Reason: reason, Since: at}
+// mark has no expiry (Until is zero): it holds until Back (owner decision
+// 2026-10-29), also across a daemon restart when the value has a store (S299,
+// *proposed*). It replaces any earlier mark. The error says the mark could not
+// be stored; the vendor is then not marked.
+func (v *Vendors) MarkOutOwner(vendor, reason string, at time.Time) error {
+	return v.MarkOutOwnerUntil(vendor, reason, at, time.Time{})
 }
 
-// Back forgets that the vendor is out. It says whether the vendor was out.
-func (v *Vendors) Back(vendor string) bool {
+// MarkOutOwnerUntil is MarkOutOwner with an end: the mark lapses at until and
+// holds until then. A zero until is a mark with no end.
+func (v *Vendors) MarkOutOwnerUntil(vendor, reason string, at, until time.Time) error {
 	if v == nil {
-		return false
+		return nil
 	}
 	v.mu.Lock()
 	defer v.mu.Unlock()
 	v.expireLocked()
-	_, was := v.out[vendor]
+	old, had := v.out[vendor]
+	v.out[vendor] = VendorOut{Vendor: vendor, Reason: reason, Since: at, Until: until, Owner: true}
+	if err := v.saveLocked(); err != nil {
+		if had {
+			v.out[vendor] = old
+		} else {
+			delete(v.out, vendor)
+		}
+		return err
+	}
+	return nil
+}
+
+// Back forgets that the vendor is out. It says whether the vendor was out. The
+// error says the end of an owner mark could not be stored; the vendor is then
+// still out, and was is false.
+func (v *Vendors) Back(vendor string) (was bool, err error) {
+	if v == nil {
+		return false, nil
+	}
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	v.expireLocked()
+	old, was := v.out[vendor]
 	delete(v.out, vendor)
-	return was
+	if was && old.Owner {
+		if err := v.saveLocked(); err != nil {
+			v.out[vendor] = old
+			return false, err
+		}
+	}
+	return was, nil
 }
 
 // IsOut reports whether the vendor is out now.
@@ -204,6 +320,19 @@ func (v *Vendors) IsOut(vendor string) bool {
 	v.expireLocked()
 	_, ok := v.out[vendor]
 	return ok
+}
+
+// Lookup returns the mark of the vendor when it is out now (S379, *proposed*):
+// the spec check names the vendors and their end times when it refuses.
+func (v *Vendors) Lookup(vendor string) (VendorOut, bool) {
+	if v == nil {
+		return VendorOut{}, false
+	}
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	v.expireLocked()
+	entry, ok := v.out[vendor]
+	return entry, ok
 }
 
 // Out lists the vendors that are out now, sorted by vendor.
@@ -220,6 +349,110 @@ func (v *Vendors) Out() []VendorOut {
 	}
 	slices.SortFunc(list, func(a, b VendorOut) int { return strings.Compare(a.Vendor, b.Vendor) })
 	return list
+}
+
+// vendorStoreVersion is the version of the file of the owner's marks.
+const vendorStoreVersion = 1
+
+// vendorStoreFile is the file of the owner's marks (S299, *proposed*).
+type vendorStoreFile struct {
+	Version int               `json:"version"`
+	Marks   []vendorStoreMark `json:"marks"`
+}
+
+type vendorStoreMark struct {
+	Vendor string    `json:"vendor"`
+	Reason string    `json:"reason,omitempty"`
+	Since  time.Time `json:"since"`
+	Until  time.Time `json:"until,omitzero"` // absent for a mark with no end
+}
+
+// WithStore keeps the owner's marks in the file at path, and returns v: it
+// loads the marks the file holds that have not ended, and writes the file again
+// whenever the owner marks a vendor out or back. Exit marks are never stored. A
+// missing file holds no marks. When the file cannot be read, is not valid or
+// has a version this ork does not know, WithStore returns v with no marks
+// loaded and the error, and the next owner mark replaces the file. A mark of a
+// vendor that known rejects is not loaded, so it cannot stay out with no command
+// that ends it (known nil accepts every name). Call it before the value is shared.
+func (v *Vendors) WithStore(path string, known func(vendor string) bool) (*Vendors, error) {
+	if v == nil {
+		return nil, nil
+	}
+	v.mu.Lock()
+	defer v.mu.Unlock()
+	v.store = path
+	b, err := os.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return v, nil
+	}
+	if err != nil {
+		return v, fmt.Errorf("read the vendor marks: %w", err)
+	}
+	var file vendorStoreFile
+	if err := json.Unmarshal(b, &file); err != nil {
+		return v, fmt.Errorf("read the vendor marks in %s: %w", path, err)
+	}
+	if file.Version != vendorStoreVersion {
+		return v, fmt.Errorf("read the vendor marks in %s: version %d is not one this ork knows", path, file.Version)
+	}
+	// A mark whose end has passed is dropped by the next read of the marks.
+	for _, m := range file.Marks {
+		if m.Vendor == "" || (known != nil && !known(m.Vendor)) {
+			continue
+		}
+		v.out[m.Vendor] = VendorOut{Vendor: m.Vendor, Reason: m.Reason, Since: m.Since, Until: m.Until, Owner: true}
+	}
+	return v, nil
+}
+
+// saveLocked writes the owner's marks to the store, if there is one. The file
+// is replaced whole, at mode 0600, so a reader never sees half of it. The caller
+// holds v.mu.
+func (v *Vendors) saveLocked() error {
+	if v.store == "" {
+		return nil
+	}
+	file := vendorStoreFile{Version: vendorStoreVersion, Marks: []vendorStoreMark{}}
+	for _, entry := range v.out {
+		if entry.Owner {
+			file.Marks = append(file.Marks, vendorStoreMark{Vendor: entry.Vendor, Reason: entry.Reason, Since: entry.Since, Until: entry.Until})
+		}
+	}
+	slices.SortFunc(file.Marks, func(a, b vendorStoreMark) int { return strings.Compare(a.Vendor, b.Vendor) })
+	b, err := json.MarshalIndent(file, "", "  ")
+	if err != nil {
+		return err
+	}
+	dir := filepath.Dir(v.store)
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return fmt.Errorf("store the vendor marks: %w", err)
+	}
+	f, err := os.CreateTemp(dir, ".vendors-out-*")
+	if err != nil {
+		return fmt.Errorf("store the vendor marks: %w", err)
+	}
+	defer os.Remove(f.Name()) // a no-op once the rename has moved it
+	if _, err := f.Write(append(b, '\n')); err != nil {
+		f.Close()
+		return fmt.Errorf("store the vendor marks: %w", err)
+	}
+	if err := f.Sync(); err != nil {
+		f.Close()
+		return fmt.Errorf("store the vendor marks: %w", err)
+	}
+	if err := f.Close(); err != nil {
+		return fmt.Errorf("store the vendor marks: %w", err)
+	}
+	if err := os.Rename(f.Name(), v.store); err != nil {
+		return fmt.Errorf("store the vendor marks: %w", err)
+	}
+	// Make the rename itself durable. The mark is stored whether or not this works.
+	if d, err := os.Open(dir); err == nil {
+		_ = d.Sync()
+		d.Close()
+	}
+	return nil
 }
 
 // expireLocked drops the marks whose time is up. The caller holds v.mu.
@@ -251,7 +484,7 @@ func (w *vendorWaits) add(vendor string, n int) {
 	}
 }
 
-// VendorWait names the vendor a round of this run waits for a slot of, or "".
+// VendorWait names the vendor a role or local run waits for a slot of, or "".
 // It is memory only, like Live: a restarted daemon has no waits. With two
 // rounds waiting on different vendors it names the first by name.
 func (e *Engine) VendorWait() string {

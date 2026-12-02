@@ -108,7 +108,11 @@ func (m *Model) approvalBlock(project, run string, inPane bool) string {
 func (m *Model) cardSummary(card *runrec.ApprovalCard, width int) []string {
 	th := m.cfg.Theme
 	var lines []string
-	for _, l := range wrapText(fmt.Sprintf("Gate %s (round %d)  Tests: %d passed, %d failed", card.Verdict, card.Round, card.Passed, card.Failed), width) {
+	summary := fmt.Sprintf("Gate %s (round %d)  Tests: %d passed, %d failed", card.Verdict, card.Round, card.Passed, card.Failed)
+	if card.RelianceOnRound {
+		summary = fmt.Sprintf("Gate %s (round %d)  Tests: relied on ork round results", card.Verdict, card.Round)
+	}
+	for _, l := range wrapText(summary, width) {
 		lines = append(lines, th.Heading.Render(l))
 	}
 	diff := diffLine(card.DiffStat)
@@ -264,7 +268,7 @@ func (m *Model) renderArrived(msg renderMsg) {
 	}
 	f := renderFetch{done: true, text: msg.text, seq: msg.seq}
 	if msg.err != nil {
-		f.err = actionError(msg.err)
+		f.err = viewerError(msg.err)
 	}
 	m.pane.fetched[k] = f
 }
@@ -445,6 +449,30 @@ func (m *Model) cardLandNote() string {
 		return "Approve lands and pushes it, then removes its worktree and branch."
 	}
 	return "Approve lands it, then removes its worktree and branch."
+}
+
+// cardLandWarning is advisory: the existing approval rule alone gates a.
+func (m *Model) cardLandWarning() string {
+	if m.pane == nil {
+		return ""
+	}
+	check := m.pane.landCheck
+	if check.Error != "" {
+		return ""
+	}
+	if check.Reason != "" {
+		return "Landing will stop: " + runrec.PlainText(check.Reason)
+	}
+	if len(check.Blockers) == 0 {
+		return ""
+	}
+	names := check.Blockers
+	more := ""
+	if len(names) > 3 {
+		more = fmt.Sprintf(" (+%d more)", len(names)-3)
+		names = names[:3]
+	}
+	return "Landing will stop: main has uncommitted changes to " + runrec.PlainText(strings.Join(names, ", ")) + more + ". Commit, stash or remove them first."
 }
 
 // cardPushes reports whether approval pushes: the project's registry setting.
@@ -636,6 +664,9 @@ func (a runAction) pendingText() string {
 		}
 		return fmt.Sprintf("marking check %d %s", a.check, markWord(a.state))
 	}
+	if a.verb == "approve-wave" {
+		return "approving " + a.wave + ": " + strings.Join(a.waveItems, ", ") + ": pending"
+	}
 	if a.verb == "approve" && a.item != "" {
 		if a.stopAfter == runrec.StopAfterCommit {
 			return "committing " + a.item + ": pending"
@@ -650,6 +681,15 @@ func (a runAction) pendingText() string {
 	}
 	return a.command() + ": pending"
 }
+
+// retrier is the part of the daemon connection that retries a paused run and
+// returns the reply's notice: the resume waits for a slot (S274). A test double
+// may not have it; the call then goes through Retry.
+type retrier interface {
+	RetryAction(ctx context.Context, run string) (string, error)
+}
+
+var _ retrier = (*Daemon)(nil)
 
 // approver is the part of the daemon connection that approves and returns the
 // run record the reply carries. A test double may not have it.
@@ -684,6 +724,9 @@ func (a runAction) doneText() string {
 		case "committed":
 			return "committed " + a.item + "; ready to land"
 		case "landed":
+			if a.rebuild {
+				return "landed " + a.item + "; ork daemon restart --rebuild"
+			}
 			return "landed " + a.item
 		case "fix round":
 			return "landing " + a.item + " blocked; fix round done, awaiting approval"

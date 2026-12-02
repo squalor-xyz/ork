@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"github.com/squalor-xyz/ork/internal/daemon"
+	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 	"reflect"
@@ -25,6 +26,9 @@ var errNoMoreNotices = errors.New("no more notices in the script")
 // into log when log is set, and answers Next from a script: each project name
 // in turn, then an error. It never touches a socket.
 type fakeLive struct {
+	landCheck engine.LandCheck
+	landErr   error
+	landCalls []string
 	addPaths  []string
 	mu        sync.Mutex
 	log       *[]string     // refresh calls, when set
@@ -33,6 +37,13 @@ type fakeLive struct {
 	notices   []string
 	focused   [][]string
 	nexts     int
+}
+
+func (l *fakeLive) LandCheck(_ context.Context, run string) (engine.LandCheck, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.landCalls = append(l.landCalls, run)
+	return l.landCheck, l.landErr
 }
 
 func (l *fakeLive) Refresh(_ context.Context, project string) error {
@@ -231,7 +242,14 @@ func (*fakeLive) WaveStart(context.Context, daemon.WaveStartParams) (*daemon.Wav
 	return nil, errors.New("unexpected wave start")
 }
 
-func (*fakeLive) SpecCheck(_ context.Context, _ string, items []string) (*daemon.SpecCheckResult, error) {
+func (*fakeLive) WaveDefine(context.Context, daemon.WaveDefineParams) (*daemon.SavedWave, error) {
+	return nil, errors.New("unexpected wave define")
+}
+func (*fakeLive) WaveList(context.Context, string) ([]daemon.SavedWaveView, error) {
+	return nil, errors.New("unexpected wave list")
+}
+
+func (*fakeLive) SpecCheck(_ context.Context, _ string, items []string, _ map[string]map[string][]runrec.LineupEntry) (*daemon.SpecCheckResult, error) {
 	out := &daemon.SpecCheckResult{}
 	for _, id := range items {
 		out.Items = append(out.Items, daemon.SpecItemResult{Item: id, Ready: true})

@@ -55,10 +55,55 @@ func (e *Engine) scopeSection(ctx context.Context, rec runrec.Record) *BriefSect
 	if err != nil {
 		return nil
 	}
-	warnings := ScopeWarnings(changed, detail.Paths)
+	allowed := detail.Paths
+	// S332: the item's own changelog entry is part of the slice. A config read
+	// error leaves the list as it is; the section is advisory.
+	if entry, on, err := e.changelogEntry(ctx, rec); err == nil && on {
+		allowed = append(append([]string(nil), allowed...), entry)
+	}
+	warnings := ScopeWarnings(changed, allowed)
 	if len(warnings) == 0 {
 		return nil
 	}
-	return &BriefSection{Title: "Out of scope files", Body: "- " + strings.Join(warnings, "\n- ") +
-		"\n\nThis is a warning from the Files list (adj 119); the gate decides whether each file is needed, and this warning does not fail the gate by itself."}
+	// S696: the marking is advisory; an unreadable comparison leaves the line plain.
+	base, same := e.identicalToBase(ctx, rec.Worktree, warnings)
+	lines := make([]string, len(warnings))
+	for i, path := range warnings {
+		lines[i] = path
+		if same[path] {
+			lines[i] += " (identical to " + base + ")"
+		}
+	}
+	text := "- " + strings.Join(lines, "\n- ") +
+		"\n\nThis is a warning from the Files list (adj 119); the gate decides whether each file is needed, and this warning does not fail the gate by itself."
+	if len(same) > 0 {
+		text += " A path marked identical has the same content as the tip of " + base + "."
+	}
+	return &BriefSection{Title: "Out of scope files", Body: text}
+}
+
+// identicalToBase reports which paths hold, in the worktree, the same content as
+// the same path at the tip of the main checkout's branch (S696). Staged, unstaged
+// and untracked content count alike. Any failed read (no base branch, a detached
+// HEAD, a path absent on base, a file deleted in the worktree) leaves that path
+// out of the map; nothing is returned or recorded for it.
+func (e *Engine) identicalToBase(ctx context.Context, worktree string, paths []string) (string, map[string]bool) {
+	out, err := e.gitRead(ctx, e.proj.Path, "symbolic-ref", "--short", "HEAD")
+	base := strings.TrimSpace(out)
+	if err != nil || base == "" {
+		return "", nil
+	}
+	same := map[string]bool{}
+	for _, path := range paths {
+		onBase, err := e.gitRead(ctx, worktree, "rev-parse", "--verify", "-q", base+":"+path)
+		if err != nil || strings.TrimSpace(onBase) == "" {
+			continue
+		}
+		inTree, err := e.gitRead(ctx, worktree, "hash-object", "--", path)
+		if err != nil || strings.TrimSpace(inTree) != strings.TrimSpace(onBase) {
+			continue
+		}
+		same[path] = true
+	}
+	return base, same
 }

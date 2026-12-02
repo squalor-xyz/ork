@@ -1,0 +1,39 @@
+{
+  "id": "S688",
+  "title": "The muted `m` is cut first on a \"no slicer\" or \"removed\" row in a terminal narrower than 48 columns. PLAUSIBLE: traced in code, not rendered, because no fixture has a muted project without slicer.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A project with `bell: false` ends its sidebar row with a dim `m` (`ui.muted-bell-cue`, adj 702, S234). `internal/tui/view.go:546-559` builds each row as prefix (2), label plus padding plus badge (`room`), marker (1) and cue (1). `view.go:610` then cuts the row to `w-1` with `MaxWidth`, so whatever overflows is lost from the right end. That end holds the marker and the `m`.\n\nRead from the code, the overflow starts earlier than the slice title says. `clip` (`internal/tui/overview.go:1498-1507`) returns `...` (3 columns) for any label wider than `n` when `n` is under 4. With the 10-column badge ` no slicer`, a long name on a muted row overflows through the 3-column `w == 17` case, not only below `w == 15`. The overflow can also reach the badge's last letters (for example `w == 15`: 17 cells in a 14-cell budget). An unmuted row overflows too, but only into the marker, which is a blank. Nothing renders this today, because no fixture has a muted project without slicer (`bell-muted` in `internal/tui/render_views_test.go:80-88` has only healthy projects), and `TestSidebarBellOffMarkCostsTheLabelOneColumn` (`internal/tui/bell_test.go:268`) only checks a 28-column sidebar. The implementer must confirm these widths with a failing test before changing `view.go`.\n\nThis slice makes the row fit at every sidebar width. The cue and the badge are kept, and the label gives way. It also adds the narrow render fixture that S686 asked for, so the tight sidebar is checked by rendering."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/tui/view.go:503-559`\n- `internal/tui/bell_test.go`\n- `internal/tui/render_views_test.go`\n- `docs/dashboard.md:529-531`\n- `docs/design.md:943-950`\n- `docs/guide.md:1119-1127`\n- `landed-changed/S688.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestSidebarMutedRowFitsAndKeepsTheCueInANarrowSidebar (`internal/tui/bell_test.go`): build a muted project with a long name, then draw `h.m.sidebar(w, 30)` for each sidebar width from 13 to 20. Run it once for each badge: `no slicer` (`noSlicer`), `removed` (`snap.Unavailable`) and a count of 1 (an open record). For every row it asserts the plain width equals `w` and the row ends with `m│`. For each width where the badge fits whole in `w-5` columns it also asserts the full badge text is on the row. A muted row still ends with `m│` when the label has no room left.\n- TestRenderBellMutedNoSlicerFixtureShowsTheCue (`internal/tui/render_views_test.go`): `renderViewByName(t, \"bell-muted-no-slicer\")` builds a model with a muted no-slicer project and a muted removed project. `renderViewTexts` at 45x24 (sidebar 15) and 42x24 (sidebar 14) gives sidebar rows that are `w` wide, end with `m│` and still show the badge text. It fails today because the fixture does not exist.\n- TestRenderTUIFixtureDocsListEveryFixture (existing, `internal/tui/render_views_test.go:476`): fails once the fixture is added until `docs/guide.md` and `docs/design.md` name `bell-muted-no-slicer` in backticks."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/tui/view.go` (`sidebar`, lines 547-559), compute `avail := room - lipgloss.Width(badge)`. When `avail >= 3`, or the label already fits in `avail`, keep today's `clip(label, max(avail, 1))` and padding. Otherwise cut the label to `max(avail, 0)` columns with no ellipsis, and when `avail < 0` also cut the badge from the right to `room`. The marker and the `m` cue stay in their columns, so the row is never wider than `w-1` and `MaxWidth` at line 610 stays only as a safety net. Cut by display width, as `clip` does, not by bytes. Do not change the `Needs you` and `Running` rows or rows with the bell on, except that the narrow-label rule applies to them too.\n2. Run the new tests first and confirm they fail on today's code. Record the widths where the cue and badge drop, and correct the slice text if they differ from the Why.\n3. In `internal/tui/render_views_test.go`, add the non-default fixture `bell-muted-no-slicer` (`general: false`) after `bell-muted`. It builds `newHarness` with two muted projects (`Bell` false) with long names. One gets `bellRead(h, noSlicer(...))` and the other `h.m.projects[i].snap.Unavailable = true`. It returns `h.m`. Add `TestRenderBellMutedNoSlicerFixtureShowsTheCue`.\n4. In `internal/tui/bell_test.go`, add `TestSidebarMutedRowFitsAndKeepsTheCueInANarrowSidebar`, using `sideRowOf`, `noSlicer`, `bellRead` and `plainView` as `TestSidebarBellOffMarkCostsTheLabelOneColumn` does.\n5. Docs: in `docs/dashboard.md:529-531`, say that when a sidebar is too narrow for the name beside its badge, the name is cut with no ellipsis and the badge and the muted `m` stay, in that order. In `docs/guide.md:1122-1124` and `docs/design.md:945-949`, name `bell-muted-no-slicer` (*proposed*; a narrow sidebar with muted no-slicer and removed rows) in backticks, with the same non-default wording as the other fixtures.\n6. Add the changelog entry with `slicer changelog add S688 --text \"...\"`. Do not edit `CHANGELOG.md`.\n7. Run the Check commands. The slice touches `internal/tui` and `docs/dashboard.md`, so the relay's UI pass applies."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance (adj 733, name first): a muted no slicer or removed sidebar row cuts its name first with no ellipsis and keeps the badge and the m at every sidebar width; the badge is cut from the right only when it alone exceeds the row.\n\n- `go test -run TestSidebarMutedRowFitsAndKeepsTheCueInANarrowSidebar ./internal/tui`\n- `go test -run TestRenderBellMutedNoSlicerFixtureShowsTheCue ./internal/tui`\n- `go test -run TestSidebarBellOffMarkCostsTheLabelOneColumn ./internal/tui`\n- `go test -run TestSidebarMarksAProjectWithBellOff ./internal/tui`\n- `go test -run TestRenderTUIFixtureDocsListEveryFixture ./internal/tui`\n- `go test ./...`\n- `go test ./internal/tui -run TestRenderTUIViews -render-print -v -render-fixture bell-muted-no-slicer -render-size 45x24`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`\n- [HUMAN CHECK] Look at bell-muted-no-slicer-45x24 and bell-muted-no-slicer-42x24 from the render command. The muted no slicer and removed rows should still show their badge and the dim m before the rule, with the name cut short or gone, and no row should lose a letter of its badge at 45 columns."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

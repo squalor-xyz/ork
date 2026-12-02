@@ -1,0 +1,39 @@
+{
+  "id": "S707",
+  "title": "Keep the `+N more` file count on one line when the pane wraps a landing-conflict reason",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261130-000455-55751045 for S685 (discovered from S685). At 80x24 the pane wraps the five-file landing-conflict reason so that `+2` ends line 12 and `more;` starts line 13 (`pane-landing-conflict-80x24.txt:12-13`). The owner can read `+2` as part of the file name above it.\n\nThe cause is `breakAt` in `internal/tui/overview.go:1535`. `wrapText` uses it to break at the last single space that fits, so it breaks between `+2` and `more`. The reason text comes from `conflictReason` in `internal/engine/landmerge.go:294`, which writes ` +N more` after the file list. The same wrap shows other reasons that carry ` +N more`, such as the dirty-landing pause (`internal/engine/landdirty.go:61`). The slice changes the wrap so a `+N` count and the word `more` after it always stay on one line. It changes no engine text."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/tui/overview.go:1533-1547`\n- `internal/tui/pane_test.go:1482-1515`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestWrapTextKeepsPlusNMoreTogether (new, in `internal/tui/pane_test.go`): `wrapText(\"aaaa bbbb +2 more; cccc\", 14)` returns lines in which `+2` and `more;` share one line, and no line is wider than 14. Today `breakAt` breaks at the space before `more;`, so the first line is `aaaa bbbb +2` and the test fails. The same test also asserts that `wrapText(\"a +2 b\", 4)` still breaks between `+2` and `b`, and that `wrapText(\"5 more words here\", 8)` still breaks between `5` and `more`. Only a `+` then digits then `more` is held together.\n- TestPaneLandingConflictKeepsPlusNMoreOnOneLine (new, in `internal/tui/pane_test.go`): with the reason from `landingConflictReason()` set through `setPaneWait` on `paneHarness(t, \"paused\", \"error\")`, the 80x24 view has a pane line that contains `+2 more`, and no pane line ends with `+2`. Today the `+2` ends a line and `more;` starts the next, so it fails.\n- TestPaneFiveFileConflictReasonWrapsAt80x24 and TestRenderLandingConflictPaneFixtureShowsReason (existing): must keep passing. No line is wider than 80, all five file names stay whole, and the flattened pane text still contains `+2 more`."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/tui/overview.go`, add a helper `plusCountBreak(s string, i int) bool`. It reports true when the space at `s[i]` sits between a token that is `+` followed by one or more digits and a following word that starts with `more`. To decide, read back from `s[i]` to the previous space or the start of `s`, check that token matches `+` then digits, and check `strings.HasPrefix(s[i+1:], \"more\")`.\n2. In `breakAt`, skip a space for which `plusCountBreak(s, i)` is true, the same way it skips a space that follows a space. The loop then picks the last earlier space that fits, so `+2 more;` moves to the next line whole. When no earlier space fits, `wrapText` falls back to `splitAt` as before.\n3. Add the two new tests to `internal/tui/pane_test.go`, next to `TestPaneFiveFileConflictReasonWrapsAt80x24`, with the assertions listed under Failing tests.\n4. In `docs/dashboard.md`, where the run pane's reason wrap is described, add one sentence in the S707 style: the pane's wrap keeps a `+N more` count on one line. Mark it *proposed* with S707. If the section has no fitting place, put the sentence next to the existing `+N more` mentions near line 1349.\n5. Add the changelog entry with `slicer changelog add S707 --text \"...\"`. Do not edit `CHANGELOG.md`.\n6. Because the slice touches the TUI, run the UI pass for the `pane-landing-conflict` fixture. Rewrite the TUI goldens with `go test ./internal/tui -update` and review the diff in `testdata/golden/`. Only views that show a reason with `+N more` should change."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance (adj 745, shared wrap): the pane never splits a +N more count across two lines, and a wrapped landing-conflict reason shows +2 more on one line at 80x24; no other wrapped text changes.\n\n- `go test -run TestWrapTextKeepsPlusNMoreTogether ./internal/tui`\n- `go test -run TestPaneLandingConflictKeepsPlusNMoreOnOneLine ./internal/tui`\n- `go test -run TestPaneFiveFileConflictReasonWrapsAt80x24 ./internal/tui`\n- `go test -run TestRenderLandingConflictPaneFixtureShowsReason ./internal/tui`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`\n- [HUMAN CHECK] Run go -C /home/jon/code/squalor-xyz/ork test ./internal/tui -run TestRenderTUIViews -v -render-fixture pane-landing-conflict -render-print and read the printed pane-landing-conflict-80x24 text. You should see +2 more; together on one line, not +2 at the end of a line and more; at the start of the next. All five file names should still be whole, and no line should be wider than 80 columns."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

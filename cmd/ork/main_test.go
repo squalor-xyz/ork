@@ -139,13 +139,24 @@ func dialUntilUp(t *testing.T, socket string) *daemon.Client {
 	}
 }
 
-func TestVersionPrintsAndStartsNoTUI(t *testing.T) {
+func TestVersionLineIsFirstOnAPipe(t *testing.T) {
 	for _, flag := range []string{"--version", "-version"} {
 		var out, errOut bytes.Buffer
 		code := run(context.Background(), []string{flag}, &out, &errOut, refused(t))
-		if code != 0 || out.String() != strings.Join(brand.Mark(false, asciiLocale(os.Getenv)), "\n")+"\nork "+version+"\n" {
+		if code != 0 || out.String() != "ork "+version+"\n" {
 			t.Errorf("%s: code %d, stdout %q, stderr %q", flag, code, out.String(), errOut.String())
 		}
+	}
+}
+
+func TestVersionPrintsTheMarkOnATerminal(t *testing.T) {
+	var out, errOut bytes.Buffer
+	p := refused(t)
+	p.terminal = func(io.Writer) bool { return true }
+	code := run(context.Background(), []string{"--version"}, &out, &errOut, p)
+	want := strings.Join(brand.Mark(false, asciiLocale(os.Getenv)), "\n") + "\nork " + version + "\n"
+	if code != 0 || out.String() != want {
+		t.Fatalf("terminal version: code %d, stdout %q, stderr %q", code, out.String(), errOut.String())
 	}
 }
 
@@ -200,7 +211,7 @@ func TestStatusReachesTheCommandLineThroughTheDaemon(t *testing.T) {
 		t.Error("the TUI started for status")
 		return nil
 	}))
-	if want := "mine: needs you 0, active relays 0\n"; code != 0 || out.String() != want {
+	if want := "mine: needs you 0, in progress 0, active relays 0\n"; code != 0 || out.String() != want {
 		t.Fatalf("code %d, stdout %q (want %q), stderr %q", code, out.String(), want, errOut.String())
 	}
 }
@@ -278,6 +289,19 @@ func TestDaemonRunServesTheSocketUntilItsContextEnds(t *testing.T) {
 		}
 	case <-time.After(5 * time.Second):
 		t.Fatal("daemon run did not stop when its context ended")
+	}
+}
+
+// ork daemon run --help and -h print the usage line on stdout and exit 0,
+// without serving the socket (S290).
+func TestDaemonRunHelpExitsZero(t *testing.T) {
+	// ork help daemon run reaches internal/cli and prints the same line.
+	for _, args := range [][]string{{"daemon", "run", "--help"}, {"daemon", "run", "-h"}, {"help", "daemon", "run"}} {
+		var out, errOut bytes.Buffer
+		code := run(context.Background(), args, &out, &errOut, refused(t))
+		if code != 0 || out.String() != "usage: ork daemon run\n" || errOut.Len() != 0 {
+			t.Errorf("%v: code %d, stdout %q, stderr %q", args, code, out.String(), errOut.String())
+		}
 	}
 }
 

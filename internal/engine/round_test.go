@@ -5,14 +5,494 @@ package engine
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"runtime"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
+
+// The section that carries the owner's answer names the decision key and the
+// adj record, so a role needs no adj check (S568, adj 592, adj 597).
+func TestPendingSectionNamesTheKeyAndAdjID(t *testing.T) {
+	pend := func(key string, adjID int) *runrec.Pending {
+		return &runrec.Pending{Kind: runrec.PendingQuestion, Question: "Which library?", Answer: "use stdlib", Key: key, AdjID: adjID}
+	}
+	one := func(p *runrec.Pending) BriefSection {
+		t.Helper()
+		got := pendingSection(p)
+		if len(got) != 1 {
+			t.Fatalf("sections: %+v", got)
+		}
+		return got[0]
+	}
+	s := one(pend("storage.engine", 42))
+	if !strings.Contains(s.Title, "(adj 42, storage.engine)") {
+		t.Errorf("title %q lacks the key and the id", s.Title)
+	}
+	if !strings.Contains(s.Body, "Which library?") || !strings.Contains(s.Body, "use stdlib") {
+		t.Errorf("body lost the question or the answer: %q", s.Body)
+	}
+	if s := one(pend("storage.engine", 0)); !strings.Contains(s.Title, "(storage.engine)") || strings.Contains(s.Title, "adj") {
+		t.Errorf("key without an id: title %q", s.Title)
+	}
+	if s := one(pend("", 0)); s.Title != "Owner answer" {
+		t.Errorf("no key: title %q, want Owner answer", s.Title)
+	}
+}
+
+func TestRoleTMPDIRLeavesRoomForASocket(t *testing.T) {
+	const root = "/home/jon/.local/state/ork"
+	const run = "ork-20261118-130342-787e"
+	for _, label := range []string{RoleImplementer, RoleReviewer, RoleGate, RoleArchitect, RoleUI, RoleSpecCheck, RolePart + "-backend"} {
+		t.Run(label, func(t *testing.T) {
+			dir := runrec.RoleTMPDir(root, run, label, 1)
+			if !strings.HasPrefix(dir, filepath.Join(root, "t")+string(filepath.Separator)) {
+				t.Errorf("TMPDIR %s is not under state-root/t", dir)
+			}
+			for _, other := range []string{
+				runrec.RoleTMPDir(root, run+"-other", label, 1),
+				runrec.RoleTMPDir(root, run, label+"-other", 1),
+				runrec.RoleTMPDir(root, run, label, 2),
+			} {
+				if dir == other {
+					t.Error("distinct role rounds share TMPDIR")
+				}
+			}
+			path := filepath.Join(dir, "ork1234567890", "state", "ork", "ork.sock")
+			if len(path) > 100 {
+				t.Errorf("socket path has %d bytes, want <=100: %s", len(path), path)
+			}
+		})
+	}
+}
+
+func TestRoleTMPDIRCreatedBeforeRunner(t *testing.T) {
+	h := newHarness(t)
+	var mu sync.Mutex
+	h.runner.script = func(req Request, _ int) (Result, error) {
+		mu.Lock()
+		defer mu.Unlock()
+		want := runrec.RoleTMPDir(filepath.Dir(h.store.Dir), req.RunID, req.Role, req.Round)
+		if req.TMPDir != want {
+			t.Errorf("process TMPDIR %q, want %q", req.TMPDir, want)
+		}
+		if info, err := os.Stat(want); err != nil {
+			t.Errorf("process TMPDIR missing before runner: %v", err)
+		} else if !info.IsDir() || info.Mode().Perm() != 0o700 {
+			t.Errorf("process TMPDIR mode %v, want directory 0700", info.Mode())
+		}
+		if err := os.WriteFile(filepath.Join(want, "role-output"), []byte("ok"), 0o600); err != nil {
+			t.Errorf("role cannot write process TMPDIR: %v", err)
+		}
+		if !strings.Contains(req.Brief, "ork sets TMPDIR to "+want+" for Claude and Codex roles") {
+			t.Error("brief does not name process TMPDIR")
+		}
+		return Result{}, nil
+	}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+}
+
+func TestApprovalDenialTimeoutFallback(t *testing.T) {
+	for _, tc := range []struct {
+		name                     string
+		approval, restart, mixed bool
+	}{
+		{"approval", true, false, false},
+		{"allowlist", false, false, false},
+		{"approval-restart", true, true, false},
+		{"mixed", true, false, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			clock := newVendorClock()
+			h := newHarness(t, withDiff)
+			h.deps.Now = clock.Now
+			h.deps.HungAfter = 4 * time.Millisecond
+			h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}, {Vendor: "claude", Model: "sonnet"}}
+			session := 0
+			h.deps.Runner = &hangRunner{silent: func(req Request) bool { return req.Vendor == "claude-local" }, script: func(ctx context.Context, req Request) (Result, error) {
+				session++
+				res := Result{}
+				if session == 1 {
+					res.Denials = []runrec.DeniedCommand{{Tool: "Read", Command: "long.go"}}
+					if tc.approval {
+						res.ApprovalDenials = 1
+					}
+					if tc.mixed {
+						res.Denials = append(res.Denials, runrec.DeniedCommand{Tool: "Bash", Command: "unlisted"})
+					}
+				}
+				if tc.restart && session == 1 {
+					req.OnContext(70001)
+				} else {
+					clock.Advance(91 * time.Minute)
+				}
+				select {
+				case <-ctx.Done():
+					return res, ctx.Err()
+				case <-time.After(time.Second):
+					t.Error("local session was not canceled")
+					return res, context.DeadlineExceeded
+				}
+			}}
+			e := h.start()
+			rec := e.Snapshot()
+			if tc.approval && !tc.mixed {
+				if rec.State != runrec.StateAwaitingApproval || len(rec.Roles) < 2 || h.readReport(rec, rec.Roles[1].Report) != implReport {
+					t.Fatalf("approval denial blocked fallback report: state=%s reason=%s", rec.State, rec.Reason)
+				}
+			} else if rec.State != runrec.StateStopped || len(rec.Roles) != 1 || !strings.Contains(rec.Reason, "permission denied") {
+				t.Fatalf("allowlist denial did not stop round: state=%s roles=%+v reason=%s", rec.State, rec.Roles, rec.Reason)
+			}
+		})
+	}
+}
+
+// freshSessionRound uses the real round state machine and a cancelling runner.
+// Its first request resumes an older session, so forgetting to clear Resume
+// cannot accidentally pass the fresh-session assertion.
+func freshSessionRound(t *testing.T, vendor string, tokens int, stale ...bool) (*Engine, *harness, []Request, outcome) {
+	t.Helper()
+	return freshSessionRoundWith(t, vendor, tokens, nil, stale...)
+}
+
+// freshSessionRoundWith runs onFirst in the first session, as the approval
+// point does while a role works.
+func freshSessionRoundWith(t *testing.T, vendor string, tokens int, onFirst func(Request), stale ...bool) (*Engine, *harness, []Request, outcome) {
+	t.Helper()
+	h := newHarness(t, withDiff)
+	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: vendor, Model: "local", Effort: "medium"}}
+	at := time.Date(2026, 11, 13, 0, 0, 0, 0, time.UTC)
+	h.deps.Now = func() time.Time { return at }
+	h.store.Now = h.deps.Now
+	var requests []Request
+	hr := &hangRunner{silent: onlyRole(RoleImplementer)}
+	hr.script = func(ctx context.Context, req Request) (Result, error) {
+		requests = append(requests, req)
+		if len(requests) == 1 {
+			if onFirst != nil {
+				onFirst(req)
+			}
+			if len(stale) > 0 && stale[0] {
+				if err := os.WriteFile(req.ReportPath, []byte("interrupted report"), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if req.ProgressFile != "" && !(len(stale) > 1 && stale[1]) {
+				note := "Done: edits saved. Next: run narrow checks."
+				if len(stale) > 2 && stale[2] {
+					note = " \n"
+				}
+				if err := os.WriteFile(req.ProgressFile, []byte(note), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if req.OnContext != nil {
+				req.OnContext(tokens)
+			}
+			if vendor == "claude" || tokens <= localFreshLimit() {
+				if ctx.Err() != nil {
+					return Result{}, ctx.Err()
+				}
+				return defaultResult(req), nil
+			}
+			select {
+			case <-ctx.Done():
+				return Result{Tokens: 123, CostUSD: 0.1}, ctx.Err()
+			case <-time.After(100 * time.Millisecond):
+				return Result{Exit: ExitError, Reason: "threshold did not cancel"}, nil
+			}
+		}
+		return defaultResult(req), nil
+	}
+	h.deps.Runner = hr
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = e.run.Update(func(r *runrec.Record) {
+		r.State = runrec.StateImplement
+		r.Roles = append(r.Roles, runrec.RoleRecord{Role: RoleImplementer, Vendor: vendor, Model: "local", Effort: "medium", Session: "older", StartedAt: at, EndedAt: at, Exit: "ok"})
+	}); err != nil {
+		t.Fatal(err)
+	}
+	out, err := e.runRound(context.Background(), round{role: RoleImplementer, n: 1, state: runrec.StateImplement, resumeFrom: []string{RoleImplementer}}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return e, h, requests, out
+}
+
+func TestFreshLocalImplementerReadsNoteInsteadOfAnchors(t *testing.T) {
+	_, _, requests, _ := freshSessionRound(t, "claude-local", 70001)
+	_, fresh, _ := strings.Cut(requests[1].Brief, "## Fresh local session")
+	if !strings.Contains(fresh, "Read the progress note first; do not reread the files listed in its anchor log") {
+		t.Fatal("restart does not use the note instead of rereading anchors")
+	}
+}
+
+func appendReadLog(t *testing.T, req Request, entries ...string) {
+	t.Helper()
+	for _, entry := range entries {
+		if err := AppendReadLog(req.ReadLog, entry); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// S371, *proposed*: ork keeps the log of what a local role read; the model's
+// own note does not have to.
+func TestRestartBriefCarriesTheReadLog(t *testing.T) {
+	_, _, requests, _ := freshSessionRoundWith(t, "claude-local", 70001, func(req Request) {
+		appendReadLog(t, req, "internal/daemon/runs.go:1-500", "runs_test.go:1-40", "internal/daemon/runs.go:1-500", "func Start in internal")
+	})
+	_, fresh, _ := strings.Cut(requests[1].Brief, "## Fresh local session")
+	note := strings.Index(fresh, "Done: edits saved. Next: run narrow checks.")
+	read := strings.Index(fresh, "## Already read")
+	stat := strings.Index(fresh, "Git diff --stat:")
+	if note < 0 || read < note || stat < read {
+		t.Fatalf("want the progress note, then ## Already read, then the diff stat; got note=%d read=%d stat=%d in %q", note, read, stat, fresh)
+	}
+	section := fresh[read:stat]
+	want := "## Already read\n\nYou already read these; do not read them again unless you are about to edit that range.\n\nruns_test.go:1-40\ninternal/daemon/runs.go:1-500\nfunc Start in internal\n"
+	if strings.TrimSpace(section) != strings.TrimSpace(want) {
+		t.Fatalf("read log section:\n%q\nwant:\n%q", section, want)
+	}
+}
+
+// A new attempt of the round starts a new log: its fresh session has not read
+// what the earlier attempt read.
+func TestNewAttemptStartsANewReadLog(t *testing.T) {
+	e, _, requests, _ := freshSessionRoundWith(t, "claude-local", 70001, func(req Request) { appendReadLog(t, req, "a.go:1-500") })
+	if got, _ := ReadReadLog(requests[0].ReadLog); len(got) != 1 {
+		t.Fatalf("first attempt log = %q", got)
+	}
+	if _, err := e.runRound(context.Background(), round{role: RoleImplementer, n: 1, state: runrec.StateImplement, resumeFrom: []string{RoleImplementer}}, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := ReadReadLog(requests[0].ReadLog); len(got) != 0 {
+		t.Fatalf("second attempt kept the first attempt's log: %q", got)
+	}
+}
+
+func TestReadLogMergesRepeatedRanges(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "readlog.txt")
+	for _, entry := range []string{"a.go:1-500", "b.go:1-20", "a.go:1-500", "a.go:501-600"} {
+		if err := AppendReadLog(path, entry); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, err := ReadReadLog(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"b.go:1-20", "a.go:1-500", "a.go:501-600"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("merged log = %q, want %q", got, want)
+	}
+}
+
+func TestReadLogKeepsTheNewest80(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "readlog.txt")
+	for i := 1; i <= 100; i++ {
+		if err := AppendReadLog(path, fmt.Sprintf("f%d.go:1-10", i)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got, err := ReadReadLog(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 80 || got[0] != "f21.go:1-10" || got[79] != "f100.go:1-10" {
+		t.Fatalf("log has %d entries: %q", len(got), got)
+	}
+}
+
+func TestMissingReadLogIsEmpty(t *testing.T) {
+	got, err := ReadReadLog(filepath.Join(t.TempDir(), "none.txt"))
+	if err != nil || len(got) != 0 {
+		t.Fatalf("missing log = %q, %v", got, err)
+	}
+}
+
+// A local role that read nothing gets no empty section.
+func TestRestartBriefOmitsAnEmptyReadLog(t *testing.T) {
+	_, _, requests, _ := freshSessionRound(t, "claude-local", 70001)
+	if strings.Contains(requests[1].Brief, "## Already read") {
+		t.Fatal("restart brief holds a read log section for a role that read nothing")
+	}
+}
+
+func TestCloudRoleHasNoReadLog(t *testing.T) {
+	var logPath string
+	e, _, requests, out := freshSessionRoundWith(t, "claude", 70001, func(req Request) { logPath = req.ReadLog })
+	if !out.ok || len(requests) != 1 {
+		t.Fatalf("cloud round: requests=%d outcome=%+v", len(requests), out)
+	}
+	if logPath != "" || requests[0].ReadLog != "" {
+		t.Fatalf("cloud request names a read log: %q", requests[0].ReadLog)
+	}
+	if strings.Contains(requests[0].Brief, "Already read") {
+		t.Fatal("cloud brief mentions a read log")
+	}
+	found, err := filepath.Glob(filepath.Join(e.run.Dir(), "tmp", "*readlog*"))
+	if err != nil || len(found) != 0 {
+		t.Fatalf("cloud run dir holds read logs: %q, %v", found, err)
+	}
+	_, _, local, _ := freshSessionRound(t, "claude-local", 70001)
+	if local[0].ReadLog == "" {
+		t.Fatal("local request names no read log")
+	}
+}
+
+func TestFreshLocalImplementerWithoutSavedProgress(t *testing.T) {
+	for _, missing := range []bool{true, false} {
+		for _, part := range []string{"start", "no-continue"} {
+			t.Run(fmt.Sprintf("missing=%t/%s", missing, part), func(t *testing.T) {
+				_, _, requests, _ := freshSessionRound(t, "claude-local", 70001, false, missing, !missing)
+				_, fresh, _ := strings.Cut(requests[1].Brief, "## Fresh local session")
+				if part == "start" {
+					if !strings.Contains(fresh, "No progress was saved; start at step 1 and write the note first") {
+						t.Fatal("restart without a note does not start at step 1")
+					}
+				} else if strings.Contains(fresh, "Continue its saved work") {
+					t.Fatal("restart without a note claims saved work")
+				}
+			})
+		}
+	}
+}
+
+func TestFreshSessionRestoresTheBrief(t *testing.T) {
+	for _, part := range []string{"original", "progress", "stat", "resume", "instructions", "no-project-scratch", "no-scratch-permission", "accounting"} {
+		t.Run(part, func(t *testing.T) {
+			e, h, requests, out := freshSessionRound(t, "claude-local", 70001)
+			if !out.ok || len(requests) != 2 {
+				t.Fatalf("local stream did not restart with a valid report: requests=%d outcome=%+v reason=%s", len(requests), out, e.Snapshot().Reason)
+			}
+			switch part {
+			case "original":
+				if !strings.HasPrefix(requests[1].Brief, requests[0].Brief) {
+					t.Fatal("restart lost original brief")
+				}
+			case "progress":
+				if !strings.Contains(requests[1].Brief, "Done: edits saved. Next: run narrow checks.") {
+					t.Fatal("restart lost progress note")
+				}
+			case "stat":
+				if !strings.Contains(requests[1].Brief, stat) {
+					t.Fatal("restart lost git diff --stat")
+				}
+			case "resume":
+				if requests[1].Resume != "" {
+					t.Fatalf("fresh request resumed %q", requests[1].Resume)
+				}
+			case "instructions":
+				want := filepath.Join(e.run.Dir(), "tmp", "progress-implementer.md")
+				if requests[0].ProgressFile != want || !strings.Contains(requests[0].Brief, "After each step") || !strings.Contains(requests[0].Brief, want) {
+					t.Fatal("missing progress-file instructions or exact path")
+				}
+			case "no-project-scratch":
+				if _, err := os.Stat(filepath.Join(h.P, ".scratch")); !os.IsNotExist(err) {
+					t.Fatalf("project .scratch exists or stat failed: %v", err)
+				}
+			case "no-scratch-permission":
+				if requests[0].ProjectRoot != "" {
+					t.Fatalf("slice round grants project scratch: ProjectRoot=%q", requests[0].ProjectRoot)
+				}
+			case "accounting":
+				role := e.Snapshot().Roles[1]
+				if role.Tokens != 1123 || role.CostUSD != 0.6 {
+					t.Fatalf("session usage was lost: %+v", role)
+				}
+			}
+		})
+	}
+}
+
+func TestFreshSessionRestartIsPersistedOnOneRole(t *testing.T) {
+	e, h, _, out := freshSessionRound(t, "claude-local", 70001)
+	if !out.ok {
+		t.Fatal("local restart did not finish")
+	}
+	r, err := h.store.Open(e.Snapshot().ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := json.Marshal(r.Snapshot().Roles)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []struct {
+		Restarts []struct {
+			At     time.Time
+			Tokens int
+		}
+	}
+	if err = json.Unmarshal(b, &got); err != nil {
+		t.Fatal(err)
+	}
+	want := []struct {
+		Restarts []struct {
+			At     time.Time
+			Tokens int
+		}
+	}{
+		{}, {Restarts: []struct {
+			At     time.Time
+			Tokens int
+		}{{At: time.Date(2026, 11, 13, 0, 0, 0, 0, time.UTC), Tokens: 70001}}},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("persisted role restarts = %s", b)
+	}
+}
+
+func TestCloudContextDoesNotRestart(t *testing.T) {
+	_, _, local, localOut := freshSessionRound(t, "claude-local", 70001)
+	_, _, cloud, cloudOut := freshSessionRound(t, "claude", 70001)
+	if !localOut.ok || len(local) != 2 || !cloudOut.ok || len(cloud) != 1 || cloudOut.text != localOut.text {
+		t.Fatalf("local/cloud differential: requests=%d/%d reports=%+v/%+v", len(local), len(cloud), localOut, cloudOut)
+	}
+}
+
+func TestFreshSessionThresholdIsStrict(t *testing.T) {
+	_, _, over, overOut := freshSessionRound(t, "claude-local", 70001)
+	_, _, at, atOut := freshSessionRound(t, "claude-local", 70000)
+	if !overOut.ok || len(over) != 2 || !atOut.ok || len(at) != 1 || atOut.text != overOut.text {
+		t.Fatalf("threshold differential: requests=%d/%d reports=%+v/%+v", len(over), len(at), overOut, atOut)
+	}
+}
+
+// ORK_LOCAL_FRESH_TOKENS moves the threshold for a measurement only (S364,
+// *proposed*); an unset or unusable value leaves 70,000 (adj 335).
+func TestFreshSessionThresholdEnvOverride(t *testing.T) {
+	t.Setenv("ORK_LOCAL_FRESH_TOKENS", "95000")
+	_, _, below, belowOut := freshSessionRound(t, "claude-local", 95000)
+	_, _, over, overOut := freshSessionRound(t, "claude-local", 95001)
+	if !belowOut.ok || len(below) != 1 || !overOut.ok || len(over) != 2 || belowOut.text != overOut.text {
+		t.Fatalf("override differential: requests=%d/%d reports=%+v/%+v", len(below), len(over), belowOut, overOut)
+	}
+	for _, bad := range []string{"", "abc", "0", "-5"} {
+		t.Setenv("ORK_LOCAL_FRESH_TOKENS", bad)
+		if got := localFreshLimit(); got != 70000 {
+			t.Errorf("ORK_LOCAL_FRESH_TOKENS=%q gives %d, want 70000", bad, got)
+		}
+	}
+}
+
+func TestFreshSessionDiscardsInterruptedReport(t *testing.T) {
+	_, _, _, out := freshSessionRound(t, "claude-local", 70001, true)
+	if !out.ok || out.text != implReport {
+		t.Fatalf("fresh session used the interrupted report: %+v", out)
+	}
+}
 
 func requireDirectoryMode0700(t *testing.T, path string) {
 	t.Helper()
@@ -41,6 +521,42 @@ func TestRunDirectoriesAre0700(t *testing.T) {
 	for _, req := range reqs {
 		requireDirectoryMode0700(t, filepath.Dir(req.TempDir))
 		requireDirectoryMode0700(t, req.TempDir)
+	}
+}
+
+func TestPermissionCancelledGrokReviewerFallsBackToTheNextRow(t *testing.T) {
+	h := newHarness(t)
+	h.deps.Vendors = NewVendors(nil).WithClock(h.deps.Now)
+	h.cfg.Lineup[RoleReviewer] = append([]runrec.LineupEntry{{Vendor: "grok", Model: "grok-4.7", Effort: "medium"}}, h.cfg.Lineup[RoleReviewer]...)
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Vendor == "grok" {
+			return Result{Exit: ExitError, Reason: "grok: cancelled on a permission prompt: refused command"}, nil
+		}
+		return defaultResult(req), nil
+	}
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	reqs := shapeRequests(h, RoleReviewer)
+	if len(reqs) != 2 {
+		t.Fatalf("reviewer requests = %d, want 2", len(reqs))
+	}
+	if reqs[0].Vendor != "grok" || reqs[1].Vendor != "claude" || reqs[0].Round != reqs[1].Round {
+		t.Errorf("fallback requests = %+v", reqs)
+	}
+	if h.deps.Vendors.IsOut("grok") {
+		t.Error("permission cancellation marked Grok out")
+	}
+	foundReport := false
+	for _, role := range rec.Roles {
+		if role.Role == RoleReviewer && role.Vendor == "claude" {
+			foundReport = true
+			b, err := os.ReadFile(filepath.Join(h.store.RunDir(rec.ID), role.Report))
+			if err != nil || string(b) != defaultResult(reqs[1]).Report {
+				t.Errorf("fallback report = %q, err=%v", b, err)
+			}
+		}
+	}
+	if !foundReport {
+		t.Fatal("no Claude reviewer report recorded")
 	}
 }
 
@@ -242,17 +758,617 @@ func TestShapeRetryAppliesToEveryReportingRole(t *testing.T) {
 	}
 }
 
-func TestShapeProblemWithAQuestionStillPausesForTheOwner(t *testing.T) {
+// misnumbered is an owner finding whose second option is numbered 3.
+const misnumbered = "- [owner] Which format?\n  Options:\n  1. json: machine readable\n  3. text: human readable\n  Recommend: 1 - tools read it"
+
+// noOptions is an owner finding that gives a detail and no options.
+const noOptions = "- [owner] Which format?\n  Needs a call from the owner; no options yet."
+
+// reviewerReports makes the reviewer give each report in turn, and the last one
+// for every later call. The session is sess.
+func reviewerReports(h *harness, sess string, reports ...string) {
+	calls := 0
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role != RoleReviewer {
+			return Result{}, nil
+		}
+		i := min(calls, len(reports)-1)
+		calls++
+		return Result{Exit: ExitOK, Session: sess, Report: reports[i]}, nil
+	}
+}
+
+func TestShapeRetryBriefCarriesTheCauseAndTheFindingText(t *testing.T) {
+	h := newHarness(t)
+	reviewerReports(h, "sess-reviewer", review(misnumbered, "nothing", "nothing", "nothing"), cleanReview)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	reqs := shapeRequests(h, RoleReviewer)
+	if len(reqs) != 2 {
+		t.Fatalf("reviewer calls = %d, want 2", len(reqs))
+	}
+	section := shapeSection(reqs[1].Brief)
+	for _, want := range []string{"option 2 is numbered 3", "[owner] Which format?", "1. json: machine readable", "3. text: human readable", "Recommend: 1 - tools read it"} {
+		if !strings.Contains(section, want) {
+			t.Errorf("Report shape section lacks %q:\n%s", want, section)
+		}
+	}
+}
+
+func TestShapeRetryBriefHoldsWithoutAResumableSession(t *testing.T) {
+	h := newHarness(t)
+	// The vendor gave no session id, so the retry resumes nothing.
+	reviewerReports(h, "", review(misnumbered, "nothing", "nothing", "nothing"), cleanReview)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	reqs := shapeRequests(h, RoleReviewer)
+	if len(reqs) != 2 || reqs[1].Resume != "" {
+		t.Fatalf("reviewer requests %+v, want 2 and no resumed session", reqs)
+	}
+	// The error quotes only the offending line; the finding's other lines are in
+	// the brief only because it carries the finding.
+	// A brief with no session also lists the earlier reports, the refused one
+	// whole, so only the section itself shows what the check fix is for.
+	section := shapeSection(reqs[1].Brief)
+	for _, want := range []string{"option 2 is numbered 3", "[owner] Which format?", "1. json: machine readable", "Recommend: 1 - tools read it"} {
+		if !strings.Contains(section, want) {
+			t.Errorf("Report shape section lacks %q:\n%s", want, section)
+		}
+	}
+}
+
+// shapeSection is the "Report shape" section of a brief.
+func shapeSection(brief string) string {
+	_, rest, _ := strings.Cut(brief, "## Report shape\n")
+	body, _, _ := strings.Cut(rest, "\n## ")
+	return body
+}
+
+func TestShapeFindingTextIsCutTo2KiB(t *testing.T) {
+	if got := shapeFindingText([]string{"- [owner] a", "- [owner] b"}); got != "- [owner] a\n\n- [owner] b" {
+		t.Errorf("short findings %q", got)
+	}
+	got := shapeFindingText([]string{strings.Repeat("é", 3000)})
+	if !strings.HasSuffix(got, "\n(cut)") || len(got) > runrec.MaxShapeFindingBytes+len("\n(cut)") || strings.ContainsRune(got, '�') {
+		t.Errorf("long finding: %d bytes, suffix %q", len(got), got[max(0, len(got)-8):])
+	}
+}
+
+func TestNextShapePauses(t *testing.T) {
+	shape := func(role string, round, n int) *runrec.Pending {
+		return &runrec.Pending{Kind: runrec.PendingShape, Role: role, Round: round, ShapePauses: n}
+	}
+	for name, tc := range map[string]struct {
+		pend *runrec.Pending
+		want int
+	}{
+		"no context":                 {nil, 1},
+		"after the automatic retry":  {shape(RoleReviewer, 1, 0), 1},
+		"after one pause":            {shape(RoleReviewer, 1, 1), 2},
+		"after two pauses":           {shape(RoleReviewer, 1, 2), 3},
+		"another role":               {shape(RoleGate, 1, 1), 1},
+		"another round":              {shape(RoleReviewer, 2, 1), 1},
+		"another kind of pause":      {&runrec.Pending{Kind: runrec.PendingBudget, Role: RoleReviewer, Round: 1, ShapePauses: 1}, 1},
+		"an answered owner question": {&runrec.Pending{Kind: runrec.PendingQuestion, Role: RoleReviewer, Round: 1}, 1},
+	} {
+		if got := nextShapePauses(tc.pend, RoleReviewer, 1); got != tc.want {
+			t.Errorf("%s: %d, want %d", name, got, tc.want)
+		}
+	}
+}
+
+func TestShapePauseCounterCountsConsecutivePausesOfOneRoleAndRound(t *testing.T) {
+	bad := review(misnumbered, "nothing", "nothing", "nothing")
+	t.Run("two pauses in a row", func(t *testing.T) {
+		h := newHarness(t)
+		reviewerReports(h, "sess-reviewer", bad)
+		e := h.start()
+		rec := requireState(t, e, runrec.StatePaused)
+		if rec.Pending.Kind != runrec.PendingShape || rec.Pending.ShapePauses != 1 {
+			t.Fatalf("first pause %+v, want shape count 1", rec.Pending)
+		}
+		if err := e.RetryNote(context.Background(), ""); err != nil {
+			t.Fatal(err)
+		}
+		rec = requireState(t, e, runrec.StatePaused)
+		if rec.Pending.Kind != runrec.PendingShape || rec.Pending.ShapePauses != 2 {
+			t.Fatalf("second pause %+v, want shape count 2", rec.Pending)
+		}
+	})
+	t.Run("a clean report ends the count", func(t *testing.T) {
+		h := newHarness(t)
+		reviewerReports(h, "sess-reviewer", bad, bad, cleanReview)
+		e := h.start()
+		requireState(t, e, runrec.StatePaused)
+		if err := e.RetryNote(context.Background(), ""); err != nil {
+			t.Fatal(err)
+		}
+		if rec := requireState(t, e, runrec.StateAwaitingApproval); rec.Pending != nil {
+			t.Fatalf("pending %+v after a clean round", rec.Pending)
+		}
+	})
+	t.Run("another role starts again", func(t *testing.T) {
+		h := newHarness(t)
+		impl := 0
+		h.runner.script = func(req Request, n int) (Result, error) {
+			switch req.Role {
+			case RoleImplementer:
+				impl++
+				if impl <= 2 {
+					return Result{Exit: ExitOK, Session: "sess-implementer", Report: "Done.\n" + ownerNone}, nil
+				}
+			case RoleReviewer:
+				return Result{Exit: ExitOK, Session: "sess-reviewer", Report: bad}, nil
+			}
+			return Result{}, nil
+		}
+		e := h.start()
+		rec := requireState(t, e, runrec.StatePaused)
+		if rec.Pending.Role != RoleImplementer || rec.Pending.ShapePauses != 1 {
+			t.Fatalf("implementer pause %+v", rec.Pending)
+		}
+		if err := e.RetryNote(context.Background(), ""); err != nil {
+			t.Fatal(err)
+		}
+		rec = requireState(t, e, runrec.StatePaused)
+		if rec.Pending.Role != RoleReviewer || rec.Pending.ShapePauses != 1 {
+			t.Fatalf("reviewer pause %+v, want its own count 1", rec.Pending)
+		}
+	})
+}
+
+// cappedReviewer runs a reviewer that always gives report to its second shape
+// pause, and returns the engine there.
+func cappedReviewer(t *testing.T, h *harness, report string) (*Engine, runrec.Record) {
+	t.Helper()
+	reviewerReports(h, "sess-reviewer", report)
+	e := h.start()
+	requireState(t, e, runrec.StatePaused)
+	if err := e.RetryNote(context.Background(), ""); err != nil {
+		t.Fatal(err)
+	}
+	return e, requireState(t, e, runrec.StatePaused)
+}
+
+func TestSecondShapePauseNamesTheReportAndTheWayPast(t *testing.T) {
+	h := newHarness(t)
+	_, rec := cappedReviewer(t, h, review(misnumbered, "nothing", "nothing", "nothing"))
+	for _, want := range []string{
+		"option 2 is numbered 3", "reviewer-1-attempt-3.md",
+		"ork show " + rec.ID, "ork retry " + rec.ID + " --accept-shape",
+	} {
+		if !strings.Contains(rec.Reason, want) || !strings.Contains(rec.Pending.Reason, want) {
+			t.Errorf("reason %q lacks %q", rec.Reason, want)
+		}
+	}
+	// The role's brief must not carry the owner's commands.
+	if strings.Contains(rec.Pending.ShapeError, "ork retry") || !strings.Contains(rec.Pending.ShapeError, "option 2 is numbered 3") {
+		t.Errorf("plain shape error %q", rec.Pending.ShapeError)
+	}
+}
+
+func TestFirstShapePauseIsUnchanged(t *testing.T) {
+	h := newHarness(t)
+	reviewerReports(h, "sess-reviewer", review(misnumbered, "nothing", "nothing", "nothing"))
+	rec := requireState(t, h.start(), runrec.StatePaused)
+	if !strings.HasPrefix(rec.Reason, "report shape: ") || !strings.Contains(rec.Reason, "option 2 is numbered 3") {
+		t.Errorf("reason %q", rec.Reason)
+	}
+	for _, not := range []string{"--accept-shape", "ork show", "ork retry"} {
+		if strings.Contains(rec.Reason, not) {
+			t.Errorf("first pause reason %q names %q", rec.Reason, not)
+		}
+	}
+}
+
+func TestPlainRetryAtTheShapeCapIsRefused(t *testing.T) {
+	h := newHarness(t)
+	e, rec := cappedReviewer(t, h, review(misnumbered, "nothing", "nothing", "nothing"))
+	before := len(h.runner.requests())
+	err := e.RetryNote(context.Background(), "go on")
+	if !IsRefusal(err) {
+		t.Fatalf("err %v, want a refusal", err)
+	}
+	for _, want := range []string{"ork show " + rec.ID, "ork retry " + rec.ID + " --accept-shape", "ork retry " + rec.ID + " --again", "ork stop " + rec.ID} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("refusal %q lacks %q", err, want)
+		}
+	}
+	if strings.Contains(err.Error(), "\n") {
+		t.Errorf("refusal %q is not one line", err)
+	}
+	if got := len(h.runner.requests()); got != before {
+		t.Errorf("a refused retry ran a role: %d requests, want %d", got, before)
+	}
+	requireState(t, e, runrec.StatePaused)
+}
+
+func TestRetryAgainAtTheShapeCapRerunsTheRoleOnce(t *testing.T) {
+	h := newHarness(t)
+	e, _ := cappedReviewer(t, h, review(misnumbered, "nothing", "nothing", "nothing"))
+	before := len(h.runner.requests())
+	if err := e.RetryWith(context.Background(), RetryOptions{Again: true}); err != nil {
+		t.Fatal(err)
+	}
+	if got := len(h.runner.requests()); got != before+1 {
+		t.Fatalf("requests %d, want %d: --again runs the role once", got, before+1)
+	}
+	rec := requireState(t, e, runrec.StatePaused)
+	if rec.Pending.ShapePauses != 3 || !strings.Contains(rec.Reason, "--accept-shape") {
+		t.Errorf("pending %+v: a further failure must pause capped again", rec.Pending)
+	}
+	if err := e.RetryNote(context.Background(), ""); !IsRefusal(err) {
+		t.Errorf("a plain retry after --again: err %v, want a refusal", err)
+	}
+}
+
+func TestAcceptShapeKeepsAnOwnerFindingWithoutOptions(t *testing.T) {
+	h := newHarness(t)
+	e, _ := cappedReviewer(t, h, review(noOptions, "nothing", "nothing", "nothing"))
+	before := len(shapeRequests(h, RoleReviewer))
+	if err := e.RetryWith(context.Background(), RetryOptions{AcceptShape: true}); err != nil {
+		t.Fatal(err)
+	}
+	if got := len(shapeRequests(h, RoleReviewer)); got != before {
+		t.Fatalf("reviewer requests %d, want %d: accepting runs no role", got, before)
+	}
+	rec := requireState(t, e, runrec.StateAwaitingApproval)
+	if len(rec.Findings) != 1 {
+		t.Fatalf("findings %+v", rec.Findings)
+	}
+	f := rec.Findings[0]
+	if f.Kind != runrec.FindingOwner || f.Ask != nil || f.Title != "Which format?" || !strings.Contains(f.Text, "no options yet") {
+		t.Errorf("finding %+v, want an owner finding with its text and no ask", f)
+	}
+	var accepted bool
+	for _, role := range rec.Roles {
+		if role.Role == RoleReviewer {
+			accepted = role.ShapeAccepted
+		}
+	}
+	if !accepted {
+		t.Error("the reviewer's role record does not say the report was accepted")
+	}
+	// The run went on: the gate ran.
+	if got := len(shapeRequests(h, RoleGate)); got != 1 {
+		t.Errorf("gate requests %d, want 1", got)
+	}
+}
+
+func TestAcceptShapeKeepsTheFixFindingsOfTheReport(t *testing.T) {
+	h := newHarness(t)
+	e, _ := cappedReviewer(t, h, review(fixFinding+"\n"+noOptions, "nothing", "nothing", "nothing"))
+	if err := e.RetryWith(context.Background(), RetryOptions{AcceptShape: true}); err != nil {
+		t.Fatal(err)
+	}
+	// The fix finding starts round 2; the reviewer of that round gives the same
+	// report again, so the run pauses there.
+	rec := e.Snapshot()
+	if rec.Round != 2 || len(shapeRequests(h, RoleImplementer)) != 2 {
+		t.Fatalf("round %d with %d implementer rounds: the fix finding did not start a fix round", rec.Round, len(shapeRequests(h, RoleImplementer)))
+	}
+	b, err := os.ReadFile(filepath.Join(e.run.Dir(), "findings-1.md"))
+	if err != nil || !strings.Contains(string(b), "engine.go:42 drops the error.") {
+		t.Errorf("findings file %q, %v", b, err)
+	}
+}
+
+func TestAcceptShapeOfABlockerAsksAFreeTextQuestion(t *testing.T) {
+	h := newHarness(t)
+	blocker := "- [owner blocker] Which format?\n  Needs a call from the owner; no options yet."
+	reviewerAsked := 0
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role != RoleReviewer {
+			return Result{}, nil
+		}
+		reviewerAsked++
+		if strings.Contains(req.Brief, "Owner answer") {
+			return Result{Exit: ExitOK, Session: "sess-reviewer", Report: cleanReview}, nil
+		}
+		return Result{Exit: ExitOK, Session: "sess-reviewer", Report: review(blocker, "nothing", "nothing", "nothing")}, nil
+	}
+	e := h.start()
+	requireState(t, e, runrec.StatePaused)
+	if err := e.RetryNote(context.Background(), ""); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, e, runrec.StatePaused)
+	ran := reviewerAsked
+	if err := e.RetryWith(context.Background(), RetryOptions{AcceptShape: true}); err != nil {
+		t.Fatal(err)
+	}
+	if reviewerAsked != ran {
+		t.Fatalf("accepting ran the reviewer")
+	}
+	rec := requireState(t, e, runrec.StatePaused)
+	p := rec.Pending
+	if p == nil || p.Kind != runrec.PendingQuestion || p.Ask != nil || p.Role != RoleReviewer || !strings.Contains(p.Question, "Which format?") || !strings.Contains(p.Question, "no options yet") {
+		t.Fatalf("pending %+v, want a free-text question with the finding text", p)
+	}
+	if len(rec.Questions) != 1 || rec.Questions[0].Ask != nil {
+		t.Fatalf("questions %+v", rec.Questions)
+	}
+	if err := e.Answer(context.Background(), "json"); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, e, runrec.StateAwaitingApproval)
+}
+
+func TestAcceptShapeRefusesOtherProblems(t *testing.T) {
+	const want = "only an owner finding's missing options can be accepted"
+	noSection := strings.Split(cleanReview, ownerHeading)[0]
+	t.Run("no Owner needed section", func(t *testing.T) {
+		h := newHarness(t)
+		e, _ := cappedReviewer(t, h, noSection)
+		before := len(h.runner.requests())
+		err := e.RetryWith(context.Background(), RetryOptions{AcceptShape: true})
+		if !IsRefusal(err) || !strings.Contains(err.Error(), want) || strings.Contains(err.Error(), "\n") {
+			t.Fatalf("err %v, want a one-line refusal saying %q", err, want)
+		}
+		if len(h.runner.requests()) != before {
+			t.Error("a refused accept ran a role")
+		}
+		requireState(t, e, runrec.StatePaused)
+	})
+	t.Run("a missing section beside an owner finding without options", func(t *testing.T) {
+		h := newHarness(t)
+		e, _ := cappedReviewer(t, h, strings.Split(review(noOptions, "nothing", "nothing", "nothing"), ownerHeading)[0])
+		if err := e.RetryWith(context.Background(), RetryOptions{AcceptShape: true}); !IsRefusal(err) || !strings.Contains(err.Error(), want) {
+			t.Fatalf("err %v, want a refusal saying %q", err, want)
+		}
+	})
+	t.Run("a gate with no verdict", func(t *testing.T) {
+		h := newHarness(t)
+		h.runner.script = func(req Request, n int) (Result, error) {
+			if req.Role == RoleGate {
+				return Result{Exit: ExitOK, Session: "sess-gate", Report: "No verdict.\nTests: 12 passed, 0 failed\n" + ownerNone}, nil
+			}
+			return Result{}, nil
+		}
+		e := h.start()
+		requireState(t, e, runrec.StatePaused)
+		if err := e.RetryNote(context.Background(), ""); err != nil {
+			t.Fatal(err)
+		}
+		rec := requireState(t, e, runrec.StatePaused)
+		if rec.Pending.Role != RoleGate || rec.Pending.ShapePauses != 2 {
+			t.Fatalf("pending %+v", rec.Pending)
+		}
+		if err := e.RetryWith(context.Background(), RetryOptions{AcceptShape: true}); !IsRefusal(err) || !strings.Contains(err.Error(), want) {
+			t.Fatalf("err %v, want a refusal saying %q", err, want)
+		}
+		requireState(t, e, runrec.StatePaused)
+	})
+	t.Run("before the cap", func(t *testing.T) {
+		h := newHarness(t)
+		reviewerReports(h, "sess-reviewer", review(noOptions, "nothing", "nothing", "nothing"))
+		e := h.start()
+		requireState(t, e, runrec.StatePaused)
+		if err := e.RetryWith(context.Background(), RetryOptions{AcceptShape: true}); !IsRefusal(err) {
+			t.Fatalf("err %v, want a refusal at the first shape pause", err)
+		}
+	})
+	t.Run("both flags", func(t *testing.T) {
+		h := newHarness(t)
+		e, _ := cappedReviewer(t, h, review(noOptions, "nothing", "nothing", "nothing"))
+		if err := e.RetryWith(context.Background(), RetryOptions{AcceptShape: true, Again: true}); !IsRefusal(err) {
+			t.Fatalf("err %v, want a refusal", err)
+		}
+	})
+}
+
+// shapeCount is the shape-pause count a role holds: in the pause when the role
+// owns the single pending slot, else on its newest role record.
+func shapeCount(rec runrec.Record, role string) int {
+	if p := rec.Pending; p != nil && p.Kind == runrec.PendingShape && p.Role == role {
+		return p.ShapePauses
+	}
+	for i := len(rec.Roles) - 1; i >= 0; i-- {
+		if r := rec.Roles[i]; r.Role == role && r.Round == rec.Round {
+			if r.ShapeRetry != nil {
+				return r.ShapeRetry.ShapePauses
+			}
+			return 0
+		}
+	}
+	return 0
+}
+
+func TestTwoRolesKeepTheirOwnShapePauseCount(t *testing.T) {
+	h := uiHarness(t, tuiFiles)
+	bad := review(misnumbered, "nothing", "nothing", "nothing")
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleReviewer || req.Role == RoleUI {
+			return Result{Exit: ExitOK, Session: "sess-" + req.Role, Report: bad}, nil
+		}
+		return Result{}, nil
+	}
+	e := h.start()
+	rec := requireState(t, e, runrec.StatePaused)
+	for _, role := range []string{RoleReviewer, RoleUI} {
+		if got := shapeCount(rec, role); got != 1 {
+			t.Fatalf("after the first pause the %s holds count %d, want 1 (pending %+v)", role, got, rec.Pending)
+		}
+	}
+	if err := e.RetryNote(context.Background(), ""); err != nil {
+		t.Fatal(err)
+	}
+	rec = requireState(t, e, runrec.StatePaused)
+	for _, role := range []string{RoleReviewer, RoleUI} {
+		if got := shapeCount(rec, role); got != runrec.ShapePauseCap {
+			t.Errorf("after the second pause the %s holds count %d, want %d", role, got, runrec.ShapePauseCap)
+		}
+	}
+	// Both roles are at the cap: a plain retry starts neither of them.
+	before := len(h.runner.requests())
+	if err := e.RetryNote(context.Background(), ""); !IsRefusal(err) {
+		t.Fatalf("a plain retry with both roles at the cap: err %v, want a refusal", err)
+	}
+	if got := len(h.runner.requests()); got != before {
+		t.Errorf("a refused retry started %d role runs", got-before)
+	}
+}
+
+func TestACappedRoleTakesThePauseFromALowerCount(t *testing.T) {
+	h := uiHarness(t, tuiFiles)
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	at := time.Date(2026, 11, 11, 12, 0, 0, 0, time.UTC)
+	if err := e.run.Update(func(rec *runrec.Record) {
+		rec.State = runrec.StateReview
+		rec.Roles = []runrec.RoleRecord{
+			{Role: RoleReviewer, Round: 1, StartedAt: at, EndedAt: at},
+			{Role: RoleUI, Round: 1, StartedAt: at, EndedAt: at},
+		}
+	}); err != nil {
+		t.Fatal(err)
+	}
+	pending := func(role string, n int) runrec.Pending {
+		return runrec.Pending{Kind: runrec.PendingShape, State: runrec.StateReview, Role: role, Round: 1, Reason: role, ShapePauses: n}
+	}
+	if err := e.pauseShape(pending(RoleReviewer, 1)); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.pauseShape(pending(RoleUI, 1)); err != nil { // equal: the first keeps the slot
+		t.Fatal(err)
+	}
+	rec := requireState(t, e, runrec.StatePaused)
+	if rec.Pending.Role != RoleReviewer || shapeCount(rec, RoleUI) != 1 {
+		t.Fatalf("pending %+v, ui count %d: the first pause keeps the slot and the other keeps its count", rec.Pending, shapeCount(rec, RoleUI))
+	}
+	if err := e.pauseShape(pending(RoleUI, 2)); err != nil {
+		t.Fatal(err)
+	}
+	rec = e.Snapshot()
+	if rec.Pending.Role != RoleUI || rec.Pending.ShapePauses != 2 || rec.Reason != RoleUI {
+		t.Fatalf("pending %+v reason %q: the capped role takes the slot", rec.Pending, rec.Reason)
+	}
+	if got := shapeCount(rec, RoleReviewer); got != 1 {
+		t.Errorf("the displaced reviewer keeps count %d on its record, want 1", got)
+	}
+}
+
+func TestAcceptedGateReportClosesANewLedgerStepWithItsVerdict(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) { o.contract = 12 })
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleGate {
+			return Result{Exit: ExitOK, Session: "sess-gate", Report: "VERDICT: PASS\n\n" + noOptions + "\nTests: 12 passed, 0 failed\n\n## Owner needed\n\nnone\n"}, nil
+		}
+		return Result{}, nil
+	}
+	e := h.start()
+	requireState(t, e, runrec.StatePaused)
+	if err := e.RetryNote(context.Background(), ""); err != nil {
+		t.Fatal(err)
+	}
+	rec := requireState(t, e, runrec.StatePaused)
+	if rec.Pending.Role != RoleGate || rec.Pending.ShapePauses != 2 {
+		t.Fatalf("pending %+v", rec.Pending)
+	}
+	if _, verdicts := gateLedger(h); len(verdicts) != 0 {
+		t.Fatalf("a refused gate round closed with a verdict: %v", verdicts)
+	}
+	gateRuns := len(shapeRequests(h, RoleGate))
+	if err := e.RetryWith(context.Background(), RetryOptions{AcceptShape: true}); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, e, runrec.StateAwaitingApproval)
+	if got := len(shapeRequests(h, RoleGate)); got != gateRuns {
+		t.Fatalf("accepting ran the gate: %d requests, want %d", got, gateRuns)
+	}
+	steps, verdicts := gateLedger(h)
+	if len(steps) != gateRuns+1 {
+		t.Fatalf("%d gate steps, want one more than the %d attempts: the accepted round opens its own", len(steps), gateRuns)
+	}
+	last := steps[len(steps)-1]
+	if len(verdicts) != 1 || verdicts[0].verdict != "pass" || verdicts[0].step != last.id {
+		t.Fatalf("verdicts %v, want one pass on the accepted round's step %s", verdicts, last.id)
+	}
+	// The step carries the lineup row of the refused attempt.
+	var started stepCall
+	for _, s := range h.steps() {
+		if s.Role == "gate" {
+			started = s
+		}
+	}
+	if started.Vendor != "claude" || started.Model != "opus" {
+		t.Errorf("accepted gate step %+v, want the refused attempt's row", started)
+	}
+}
+
+// retryQuestion is a well-formed Owner needed block.
+const retryQuestion = "Question: Which format?\nOptions:\n1. json: machine readable\n2. text: human readable\nRecommend: 1 - tools read it\n"
+
+func TestShapeProblemWithAQuestionRetriesOnce(t *testing.T) {
 	h := newHarness(t)
 	h.runner.script = func(req Request, n int) (Result, error) {
-		return Result{Exit: ExitOK, Report: "## Owner needed\nWhich format?\n"}, nil
+		res := defaultResult(req)
+		if req.Role == RoleImplementer {
+			res.Report = "Diff stat.\n\n## Owner needed\n\n" + retryQuestion
+			if n > 0 {
+				res.Report = "Diff stat.\n\nTests: 12 passed, 0 failed\n\n## Owner needed\n\n" + retryQuestion
+			}
+		}
+		return res, nil
 	}
 	rec := requireState(t, h.start(), runrec.StatePaused)
-	if got := len(h.runner.requests()); got != 1 {
-		t.Fatalf("calls = %d, want immediate owner pause", got)
+	reqs := shapeRequests(h, RoleImplementer)
+	if len(reqs) != 2 {
+		t.Fatalf("implementer calls = %d, want 2", len(reqs))
+	}
+	if reqs[0].Round != reqs[1].Round || reqs[1].Resume != "sess-implementer" {
+		t.Fatalf("retry changed round or session: %+v", reqs[1])
+	}
+	for _, want := range []string{"## Report shape", `no "Tests: N passed, M failed" line`, "Keep your owner question"} {
+		if !strings.Contains(reqs[1].Brief, want) {
+			t.Errorf("retry brief missing %q:\n%s", want, reqs[1].Brief)
+		}
+	}
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingQuestion {
+		t.Fatalf("pending = %+v", rec.Pending)
+	}
+	if len(rec.Questions) != 1 || rec.Questions[0].Role != RoleImplementer {
+		t.Fatalf("questions = %+v, want the one question once", rec.Questions)
+	}
+}
+
+func TestShapeProblemWithAQuestionPausesAfterTheRetry(t *testing.T) {
+	h := newHarness(t)
+	h.runner.script = func(req Request, n int) (Result, error) {
+		res := defaultResult(req)
+		if req.Role == RoleImplementer {
+			res.Report = "Diff stat.\n\n## Owner needed\n\n" + retryQuestion
+		}
+		return res, nil
+	}
+	rec := requireState(t, h.start(), runrec.StatePaused)
+	if got := len(shapeRequests(h, RoleImplementer)); got != 2 {
+		t.Fatalf("implementer calls = %d, want 2 before the pause", got)
 	}
 	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingShape {
 		t.Fatalf("pending = %+v", rec.Pending)
+	}
+	if rec.AutomaticShapeRetry() != nil {
+		t.Fatal("automatic retry marker remained on the pause")
+	}
+	if len(rec.Questions) != 0 {
+		t.Fatalf("a refused report's question was recorded: %+v", rec.Questions)
+	}
+	if !rec.Pending.Asked {
+		t.Fatalf("the pause lost the note that the report asked: %+v", rec.Pending)
+	}
+}
+
+func TestShapeRetryBriefSaysKeepTheQuestion(t *testing.T) {
+	const reason = `report shape: no "Tests: N passed, M failed" line`
+	plain := shapeRetryBrief(reason, false)
+	want := "ork checked your last report and refused it: " + reason + "\n\nWrite the report again so that it has the shape the prompt asks for, and exit."
+	if plain != want {
+		t.Fatalf("brief without a question changed:\n got %q\nwant %q", plain, want)
+	}
+	asked := shapeRetryBrief(reason, true)
+	if !strings.HasPrefix(asked, plain) || !strings.Contains(asked, "Keep your owner question") {
+		t.Fatalf("brief with a question = %q", asked)
 	}
 }
 

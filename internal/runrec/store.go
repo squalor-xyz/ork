@@ -4,6 +4,7 @@ package runrec
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -20,6 +21,9 @@ import (
 type Store struct {
 	Dir string           // the runs directory
 	Now func() time.Time // the clock; nil means time.Now
+	// OnChange observes successful updates after the run lock is released.
+	// Set it before using the store. It must return promptly.
+	OnChange func(*Run, Record, Record)
 }
 
 func (s *Store) now() time.Time {
@@ -43,6 +47,20 @@ func DefaultDir() (string, error) {
 
 // RunDir returns the directory of the run with this id.
 func (s *Store) RunDir(id string) string { return filepath.Join(s.Dir, id) }
+
+// roleTempRoot groups one run's process temporary directories for retention.
+func roleTempRoot(stateRoot, runID string) string {
+	key := sha256.Sum256([]byte(runID))
+	return filepath.Join(stateRoot, "t", fmt.Sprintf("%x", key[:8]))
+}
+
+// RoleTMPDir builds a bounded role round name under the state root (adj 491).
+// Hashes keep long role/part names and run ids from consuming socket path space.
+// Asset directories remain under runs/<run>/tmp, independently of TMPDIR.
+func RoleTMPDir(stateRoot, runID, label string, round int) string {
+	key := sha256.Sum256([]byte(fmt.Sprintf("%s-%d", label, round)))
+	return filepath.Join(roleTempRoot(stateRoot, runID), fmt.Sprintf("%x", key[:8]))
+}
 
 // Run is one open run record. Its methods are safe for concurrent use.
 type Run struct {
@@ -204,6 +222,12 @@ func (s *Store) Prune(keep int, landed func(Record) bool) ([]string, error) {
 		if !landed(rec) {
 			continue
 		}
+		// Remove TMPDIRs first, so a failure leaves the run available for a
+		// later retention attempt. Older runs need not have this directory.
+		if rmErr := os.RemoveAll(roleTempRoot(filepath.Dir(s.Dir), rec.ID)); rmErr != nil {
+			errs = append(errs, rmErr)
+			continue
+		}
 		if rmErr := os.RemoveAll(finished[i].dir); rmErr != nil {
 			errs = append(errs, rmErr)
 			continue
@@ -241,8 +265,15 @@ func clone(rec Record) Record {
 // fails the record in memory is rolled back and the file is untouched.
 func (r *Run) Update(fn func(*Record)) error {
 	r.mu.Lock()
-	defer r.mu.Unlock()
-	before := clone(r.rec)
+	var before, after Record
+	saved := false
+	defer func() {
+		r.mu.Unlock()
+		if saved && r.store.OnChange != nil {
+			r.store.OnChange(r, before, after)
+		}
+	}()
+	before = clone(r.rec)
 	fn(&r.rec)
 	r.rec.UpdatedAt = r.store.now()
 	// Only a state transition starts a new wait. Metadata writes keep its age.
@@ -251,12 +282,41 @@ func (r *Run) Update(fn func(*Record)) error {
 	} else if r.rec.State != before.State {
 		r.rec.WaitStartedAt = r.rec.UpdatedAt
 	}
+	// A pause-type friction event ends when the run leaves the pause: retry,
+	// resume, stop or land (S727, close-on-resume).
+	if r.rec.State != StatePaused {
+		r.rec.CloseFriction(FrictionMergeConflict, r.rec.UpdatedAt)
+		r.rec.CloseFriction(FrictionStrayTracking, r.rec.UpdatedAt)
+	}
 	r.rec = normalize(r.rec)
 	if err := r.save(); err != nil {
 		r.rec = before
 		return err
 	}
+	if r.store.OnChange != nil {
+		after = clone(r.rec)
+	}
+	saved = true
 	return nil
+}
+
+// ClaimNotification durably claims one occurrence key before delivery.
+// It does not change state or its timestamps, and emits no change callback.
+func (r *Run) ClaimNotification(key string) (bool, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, seen := range r.rec.Notified {
+		if seen == key {
+			return false, nil
+		}
+	}
+	before := clone(r.rec)
+	r.rec.Notified = append(r.rec.Notified, key)
+	if err := r.save(); err != nil {
+		r.rec = before
+		return false, err
+	}
+	return true, nil
 }
 
 // ErrNotStopped means only a stopped run can be dismissed.

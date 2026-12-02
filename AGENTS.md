@@ -50,6 +50,12 @@ before any other dependency. Every new Go file starts with
 - In a slice's Files section, put each path in backticks, for example
   `internal/tui/model.go`, so slicer can read it. Inside the backticks, allow
   only a `:N` or `:N-M` line anchor; put any other anchor after the backtick.
+- *Proposed:* a slice's changelog entry is written with
+  `slicer changelog add ID --text '...'` (single quotes, so a backtick stays
+  literal) into `landed-changed/ID.md`. Never
+  edit `CHANGELOG.md`; `slicer changelog assemble` fills it at release. A spec
+  step that says "CHANGELOG.md: one bullet" means this command (adj 402,
+  adj 404, adj 445).
 
 ## Environment
 
@@ -70,11 +76,12 @@ Do not open, search, parse, or edit tracking files; use the slicer commands.
 ## Decisions (adj)
 
 This repo logs decisions with `adj`. Agents ask, check and read. Only the
-owner decides, so never run `adj reject` or `adj supersede`, and run
-`adj decide` only to record an option the owner explicitly picked in an
-interactive question that named it (`process.owner-answers`, #170): use
-`--by` with the owner's name and a `--why` that cites the session and the
-date. Anything the owner did not explicitly pick stays an open ask.
+owner decides. When the owner states a decision (in an interactive
+question or a chat reply), the agent records it as the owner's delegate:
+`adj ask` if needed, `adj decide`, and `adj supersede` or `adj reject` when
+the owner's decision calls for it (`process.owner-answers`, #316). Use
+`--by` with the owner's name and a `--why` that cites the session, the date
+and the owner's words. Anything the owner did not decide stays an open ask.
 
 - Before asking, check: `adj check "storage.engine"`. Line 1 of the output is
   `decided`, `open`, `closed` or `not found`, and the exit code is 0 for all
@@ -91,6 +98,18 @@ date. Anything the owner did not explicitly pick stays an open ask.
   only, since S11).
 - Rewrite TUI golden views after an intended layout change:
   `go test ./internal/tui -update`, then review the diff in `testdata/golden/`.
+- Rewrite CLI text goldens after an intended output change:
+  `go test ./internal/cli -update`, then review the diff in `testdata/golden/`.
+- Render TUI views (the UI pass; adj 644, S538). Run one plain command:
+  `go test ./internal/tui -run TestRenderTUIViews -renders DIR`, with the role's
+  renders directory as DIR. It writes `NAME-80x24.txt`, `NAME-120x40.txt` and
+  `NAME-ascii.txt` for the five default fixtures (`overview`, `roadmap`,
+  `launch-confirm`, `approval-card`, `approval-render`).
+  `-render-fixture NAME[,NAME...]` picks fixtures, `-render-size WxH[,WxH...]`
+  adds `NAME-WxH.txt`, and `-render-print` (with `-v`) prints each text to
+  stdout. The slice that changes a TUI view adds its fixture to
+  `internal/tui/render_views_test.go`. CLI views use the test flag of S475
+  (adj 505).
 - Run tests: `go test ./...`, plus `go vet ./...` and `gofmt -l .`.
 - Check tracking: `slicer check`.
 - Check decisions: `adj lint`.
@@ -102,7 +121,7 @@ date. Anything the owner did not explicitly pick stays an open ask.
   (`slicer show S05 --root DIR`), because the allowlist matches on the leading
   words. Keep `go -C DIR` and `git -C DIR` as they are.
 - ork implements slicer's relay contract and accepts only the versions it
-  lists (v10 and v11 on 2026-10-30; `boundary.contract-set`). Do not paste the contract's text into docs; refer to it by
+  lists (v12 and v13 on 2026-11-18; `boundary.contract-set`, adj 470). Do not paste the contract's text into docs; refer to it by
   command (`slicer ai relay`). Role prompts are ork's own text
   (`roles.prompts`).
 - Never read vendor credentials or login files; use each vendor CLI's own
@@ -119,26 +138,8 @@ date. Anything the owner did not explicitly pick stays an open ask.
 
 ## Release
 
-*Proposed:* the owner writes a `## vX.Y.Z (YYYY-MM-DD)` section in
-`CHANGELOG.md`, creates an annotated `vX.Y.Z` tag whose message is the short
-release summary, and pushes that tag. Check the Release Actions run after
-the push. ork does not create or push tags.
-
-The proposed workflow tests on Ubuntu and macOS before building darwin/arm64,
-darwin/amd64 and linux/amd64 archives. Each archive holds `ork`, `LICENSE`,
-`NOTICE` and `README.md`. It uploads archives and `SHA256SUMS` to the release.
-New release notes use the annotated tag message followed by the matching
-CHANGELOG section; lightweight tags use the section alone. A new release
-fails before it is created when `CHANGELOG.md` has no section for the tag.
-A signed tag's signature block is left out of the notes. An existing
-release keeps its notes and receives replacement assets with `--clobber`.
-
-After landing, the owner first runs `workflow_dispatch` from the Actions tab.
-This proposed dry run tests and builds, retains the archives and checksums
-as workflow artifacts, and never creates or edits a release. Its version is
-`dev-` plus the short commit SHA. Confirm both test platforms pass, all three
-archives and checksums exist, and the binaries print that version with
-`--version` before pushing a release tag.
+*Proposed:* the release workflow is in [docs/release.md](docs/release.md).
+Read it before any release work. ork does not create or push tags.
 
 ## Handoff
 

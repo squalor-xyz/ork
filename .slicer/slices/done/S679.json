@@ -1,0 +1,39 @@
+{
+  "id": "S679",
+  "title": "Mask vendor_env in the `snapshot` wire result too",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`projects list`, `projects set` and `projects show` mask `vendor_env` values as `***`, as adj 701 (`registry.vendor-env-secrets`) and adj 708 (`registry.vendor-env-mask-text`) decided in S192. The `snapshot` wire result does not. `internal/daemon/handlers.go:384` puts `s.Project` in `SnapshotResult.Project`, which `snapshot` fills from `find(f, p.Project)`, the whole registry entry (`internal/daemon/wire.go:282`). Any snapshot caller therefore still receives every real `vendor_env` value. Callers include the TUI and `internal/cli/adj.go`. The reviewer of S192 raised this in round 1 of ork run ork-20261129-193626-b857d664.\n\nThis slice closes the gap with the existing `Project.WithMaskedVendorEnv()` (`internal/registry/registry.go:314`). Only the wire result is masked. `d.snapshotOf` still reads with the unmasked entry, and the registry file keeps the real values, because a run reads them at launch (`internal/daemon/runs.go:359-363`). No client reads a value: `internal/tui/settings.go:529-533` and `internal/cli/daemoncmds.go:494` read keys only. The other `registry.Project` wire carriers need no change. `projects.add` returns a new project that has no `vendor_env`. `status` returns `ProjectStatus`, which has no `vendor_env`. The not-found path of `snapshot` returns only `registry.Project{Name: ...}`."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/daemon/handlers.go:377-395`\n- `internal/daemon/daemon_test.go`\n- `docs/design.md:125`\n- `docs/state.md:345-352`\n- `landed-changed/S679.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestSnapshotMasksVendorEnv (`internal/daemon/daemon_test.go`): use `newEnv` and `e.writeRegistry` with a project that holds `VendorEnv: {\"codex\": {\"K\": \"s3cr3t\"}}`, as `TestSnapshotOverTheSocketKeepsValuesAndToolErrorCodes` does (`:632`). Start the daemon and make a raw `snapshot` call with `c.Call` into a `json.RawMessage`.\n  - The raw JSON never contains `s3cr3t`.\n  - Decoded into `SnapshotResult`, `Project.VendorEnv` equals `{\"codex\": {\"K\": registry.MaskedValue}}`.\n  - `Project.Name` and `Project.Path` are unchanged.\n  - The registry file at `e.regPath` still holds `s3cr3t`.\n  - The test is red until the handler changes, because the result now carries `s3cr3t`.\n- TestSnapshotMasksVendorEnv also asserts a project with no `vendor_env` still returns nil `VendorEnv`, so `reflect.DeepEqual` of the returned project against the registered one holds."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Tests first. Add `TestSnapshotMasksVendorEnv` in `internal/daemon/daemon_test.go` and run it to see it fail.\n2. `internal/daemon/handlers.go`, in `(*Daemon).snapshot`: set `Project: proj.WithMaskedVendorEnv()` in the returned `SnapshotResult`, with a short comment that the registry keeps the values (S679, adj 701). Keep `d.snapshotOf(ctx, proj)`, `BoardReader`, `projectBuild`, `rebuildStatus` and every other use of `proj` on the unmasked entry. Leave the `Unavailable` branch as it is, because it carries only the name.\n3. `docs/design.md`, `snapshot` wire row (`:125`): add that the result's `project` is the registry entry as `projects.list` returns it, with `vendor_env` keeping its keys and masking every value as `***` (adj 701). Cite no `path:line` in new text.\n4. `docs/state.md`, `vendor_env` bullet (`:349-352`): add `snapshot` to the list of results that keep the vendors and keys and mask every value as `***`.\n5. `slicer changelog add S679 --text \"...\" --root /home/jon/code/squalor-xyz/ork`: one line saying the `snapshot` result masks `vendor_env` values like `projects list`. Do not edit `CHANGELOG.md`.\n6. Run the Check commands."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- The snapshot wire result keeps every vendor and key of project.vendor_env and prints *** (registry.MaskedValue) as each value. No real value appears anywhere in its JSON.\n- The registry file still holds the real values, and a run still receives them.\n- The docs name snapshot among the masked results.\n\n- `go test -run TestSnapshotMasksVendorEnv ./internal/daemon`\n- `go test -run TestSnapshotOverTheSocketKeepsValuesAndToolErrorCodes ./internal/daemon`\n- `go test -run TestProjectsListMasksVendorEnv ./internal/daemon`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`\n- [HUMAN CHECK] On a project with ork projects set P --vendor-env codex:VENDOR_CODEX_NETWORK=1, call the snapshot method for P, for example by opening the TUI and checking the raw wire call. You should see \"VENDOR_CODEX_NETWORK\": \"***\" and no 1 as a value. projects.json should still hold \"1\"."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

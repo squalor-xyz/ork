@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/squalor-xyz/ork/internal/runrec"
+	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
 // questionText is the raw text of a finding's question, in the shape of an
@@ -29,10 +30,28 @@ func findingKey(kind, title string) string {
 	return kind + "\x00" + strings.ToLower(strings.Join(strings.Fields(title), " "))
 }
 
+// similarLaterIndex returns the index in findings of the first later finding
+// whose title is similar to title (the word-set check of adj 493), or -1. It
+// compares titles only and skips findings of other kinds.
+func similarLaterIndex(findings []runrec.Finding, title string) int {
+	for i, f := range findings {
+		if f.Kind == runrec.FindingLater && similarTitles(title, f.Title, nearDuplicateMin) {
+			return i
+		}
+	}
+	return -1
+}
+
 // recordFindings keeps the owner findings that do not block and the later
 // findings of a report in the run record, once each: a finding that a later
-// round raises again under the same title is not added twice. A fix finding
-// goes to the fix round, and a blocker is asked by askBlocker.
+// round raises again under the same title is not added twice. A later finding
+// whose title is similar to an earlier later finding of the run (word-set
+// similarity 0.5, adj 493, S732 proposed) is merged into it: the first is kept
+// and gains the line "Also reported by the ROLE in round N.". Owner findings
+// match by exact title only. A fix finding goes to the fix round, and a blocker
+// is asked by askBlocker. Each owner finding that is newly kept is asked in the
+// relay ledger without a wait, once the record holds it (S223, proposed); it
+// has no context of its own to cancel from, and a ledger write is advisory.
 func (e *Engine) recordFindings(r round, t *Triaged) error {
 	var add []runrec.Finding
 	for _, f := range t.Owner {
@@ -46,26 +65,61 @@ func (e *Engine) recordFindings(r round, t *Triaged) error {
 	if len(add) == 0 {
 		return nil
 	}
-	return e.run.Update(func(rr *runrec.Record) {
+	var kept []runrec.Finding
+	err := e.run.Update(func(rr *runrec.Record) {
+		kept = nil
 		seen := map[string]bool{}
 		for _, f := range rr.Findings {
 			seen[findingKey(f.Kind, f.Title)] = true
 		}
 		for _, f := range add {
-			if k := findingKey(f.Kind, f.Title); !seen[k] {
-				seen[k] = true
-				f.Role, f.Round, f.At = r.role, r.n, e.d.now()
-				rr.Findings = append(rr.Findings, f)
+			k := findingKey(f.Kind, f.Title)
+			if seen[k] {
+				continue
 			}
+			seen[k] = true
+			if f.Kind == runrec.FindingLater {
+				if i := similarLaterIndex(rr.Findings, f.Title); i >= 0 {
+					// The first finding keeps its place, filed state and scores. A
+					// repeat is noted once per role and round, so a rerun adds nothing.
+					if note := fmt.Sprintf("Also reported by the %s in round %d.", r.role, r.n); !strings.Contains(rr.Findings[i].Text, note) {
+						rr.Findings[i].Text += "\n\n" + note
+					}
+					continue
+				}
+			}
+			f.Role, f.Round, f.At = r.role, r.n, e.d.now()
+			rr.Findings = append(rr.Findings, f)
+			kept = append(kept, f)
 		}
 	})
+	if err != nil {
+		return err
+	}
+	for _, f := range kept {
+		if f.Kind == runrec.FindingOwner {
+			e.askFinding(context.Background(), f)
+		}
+	}
+	return nil
 }
 
 // askBlocker pauses the slice on an owner finding that its report marks as a
-// blocker, as a question with the finding's structured shape. After the
-// answer the role runs again with it.
+// blocker, as a question with the finding's structured shape, or as a free-text
+// question when the owner accepted it without options. After the answer the
+// role runs again with it.
 func (e *Engine) askBlocker(r round, f Finding) error {
-	text := fmt.Sprintf("The %s's report marks this owner finding as a blocker.\n%s", r.role, questionText(f.Ask))
+	text := fmt.Sprintf("The %s's report marks this owner finding as a blocker.\n", r.role)
+	if f.Context != "" {
+		text += f.Context + "\n"
+	}
+	if f.Ask != nil {
+		text += questionText(f.Ask)
+	} else {
+		// The owner kept a blocker that has no options (S298, *proposed*): a
+		// free-text question with the finding's own text.
+		text += f.Text
+	}
 	err := e.run.Update(func(rr *runrec.Record) {
 		rr.Questions = append(rr.Questions, runrec.Question{Ask: f.Ask, Role: r.role, Round: r.n, Text: text, Key: f.Key, At: e.d.now()})
 	})
@@ -168,7 +222,7 @@ func (e *Engine) AnswerFinding(ctx context.Context, n int, text, by string) (str
 			return "", fmt.Errorf("ADJ_DECIDED_BY is unset; set it in the caller before filing an answer in adj")
 		}
 		var err error
-		message, err = fileDecision(ctx, e.d, e.wr, e.AdjRoot(), f.Key, f.Title, rec.Item, questionText(f.Ask), text, by)
+		message, _, err = fileDecision(ctx, e.d, e.wr, e.AdjRoot(), f.Key, f.Title, rec.Item, questionText(f.Ask), text, by)
 		if err != nil {
 			return "", err
 		}
@@ -177,5 +231,15 @@ func (e *Engine) AnswerFinding(ctx context.Context, n int, text, by string) (str
 		r.Findings[n-1].Answer = text
 		r.Findings[n-1].AnsweredAt = e.d.now()
 	})
-	return message, err
+	if err != nil {
+		return message, err
+	}
+	// The answer goes to the ledger question too, unless the run has committed
+	// and no ledger step is recorded any more. The write is advisory. The id is
+	// read after the update: an ask in flight may have stored it since the
+	// snapshot above (askFinding writes the answer itself when it finds one).
+	if now := e.run.Snapshot(); now.RelayRun != "" && now.Commit == nil && now.Findings[n-1].LedgerQuestion != "" {
+		e.d.Slicer.RelayAnswer(ctx, e.wr, now.Worktree, now.RelayRun, now.Findings[n-1].LedgerQuestion, slicercli.RelayAnswerSpec{Text: text, By: by})
+	}
+	return message, nil
 }

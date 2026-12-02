@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	tea "charm.land/bubbletea/v2"
+	"charm.land/lipgloss/v2"
 	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/source"
@@ -27,6 +28,37 @@ func decisionsHarness(t *testing.T) *harness {
 	h.send(tea.WindowSizeMsg{Width: 100, Height: 30})
 	h.src.take()
 	return h
+}
+
+func TestRecordOptionsHangUnderTheirLabel(t *testing.T) {
+	r := adjcli.Record{Options: []adjcli.Option{{Label: "Files", Summary: strings.Repeat("abcdefgh ", 8)}, {Label: "Database", Summary: "short"}}}
+	lines := plainPaneLines(recordOptions(r, 40, NewTheme(true), indent, true))
+	if len(lines) < 3 || !strings.HasPrefix(lines[0], indent+"1. Files: abcdefgh") {
+		t.Fatalf("lines: %q", lines)
+	}
+	last := len(lines) - 1
+	if !strings.HasPrefix(lines[last], indent+"2. Database") {
+		t.Fatalf("lines: %q", lines)
+	}
+	for _, l := range lines[1:last] {
+		if !strings.HasPrefix(l, indent+"   abcdefgh") {
+			t.Errorf("continuation is not under the label text: %q", l)
+		}
+	}
+}
+
+func TestRecordOptionWithAnEmptySummaryHasNoColon(t *testing.T) {
+	r := adjcli.Record{Options: []adjcli.Option{{Label: "Files"}}}
+	for _, numbered := range []bool{true, false} {
+		lines := plainPaneLines(recordOptions(r, 40, NewTheme(true), indent, numbered))
+		want := indent + "Files"
+		if numbered {
+			want = indent + "1. Files"
+		}
+		if len(lines) != 1 || lines[0] != want {
+			t.Errorf("numbered %v: lines %q, want %q", numbered, lines, want)
+		}
+	}
 }
 
 func TestDecisionsListsOpenFirstWithOptionsAndRecommendation(t *testing.T) {
@@ -68,8 +100,72 @@ func TestDecisionsAllProjectsMergesAdjProjectsOnly(t *testing.T) {
 func TestDecisionsNoAdjProject(t *testing.T) {
 	h := decisionsHarness(t)
 	h.send(press("3"))
-	if !strings.Contains(h.view(), "no adj in this project") {
-		t.Fatal(h.view())
+	v := h.view()
+	if !strings.Contains(v, "no adj in this project; press S, then i, to run adj init") || !strings.Contains(v, "│plain") {
+		t.Fatal(v)
+	}
+}
+
+func TestDecisionsNoAdjHintWrapsInNarrowView(t *testing.T) {
+	h := decisionsHarness(t)
+	h.send(press("3"))
+	h.send(tea.WindowSizeMsg{Width: 40, Height: 24})
+	v := plainView(h.m)
+	for _, line := range strings.Split(v, "\n") {
+		if w := lipgloss.Width(line); w > 40 {
+			t.Errorf("line is %d wide, over 40: %q", w, line)
+		}
+	}
+	if !strings.Contains(v, "adj init") {
+		t.Fatal(v)
+	}
+	// The pane is the text right of the sidebar rule.
+	var pane []string
+	for _, line := range strings.Split(v, "\n") {
+		if _, cell, ok := strings.Cut(line, "│"); ok {
+			pane = append(pane, cell)
+		}
+	}
+	first := -1
+	for i, cell := range pane {
+		if strings.Contains(cell, "no adj in this project") {
+			first = i
+			break
+		}
+	}
+	if first < 0 {
+		t.Fatalf("hint line missing:\n%s", v)
+	}
+	var words []string
+	rows := 0
+	for _, cell := range pane[first:] {
+		if strings.TrimSpace(cell) == "" {
+			break
+		}
+		if !strings.HasPrefix(cell, indent) || strings.HasPrefix(cell, indent+" ") {
+			t.Errorf("hint row is not under indent: %q", cell)
+		}
+		words = append(words, strings.TrimSpace(cell))
+		rows++
+	}
+	if rows < 2 {
+		t.Errorf("hint did not wrap at width 40:\n%s", v)
+	}
+	if got := strings.Join(words, " "); got != "no adj in this project; press S, then i, to run adj init" {
+		t.Errorf("wrapped hint reads %q", got)
+	}
+}
+
+func TestDecisionsNoAdjGolden(t *testing.T) {
+	for _, mono := range []bool{false, true} {
+		h := decisionsHarness(t)
+		h.send(press("3"))
+		h.m.cfg.Theme = NewTheme(mono)
+		name := "color"
+		if mono {
+			name = "mono"
+		}
+		checkGolden(t, "decisions-no-adj-100x30-"+name+".txt", h.m.View().Content)
 	}
 }
 
@@ -439,8 +535,8 @@ func TestDecisionsFixScrollIsTopLineAndClamped(t *testing.T) {
 		t.Error("one up did not restore the initial view")
 	}
 	h.send(tea.KeyPressMsg{Code: tea.KeyPgDown})
-	if h.m.decisionScroll != 25 { // the 26 rows of the body less the hint line (S149)
-		t.Errorf("pgdown offset %d, want page 25", h.m.decisionScroll)
+	if h.m.decisionScroll != 24 { // the 26 body rows less the hint and more-lines marker
+		t.Errorf("pgdown offset %d, want page 24", h.m.decisionScroll)
 	}
 	h.send(tea.KeyPressMsg{Code: tea.KeyPgUp})
 	if h.m.decisionScroll != 0 {

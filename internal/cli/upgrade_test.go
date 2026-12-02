@@ -16,6 +16,7 @@ import (
 	"runtime/debug"
 
 	"github.com/squalor-xyz/ork/internal/clitest"
+	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/roles"
 )
 
@@ -54,7 +55,7 @@ type upgradeOut struct {
 
 // upOpts picks one case of the upgrade tests. Every field has a default.
 type upOpts struct {
-	contract string // first line of `slicer ai relay`; default relay v10
+	contract string // first line of `slicer ai relay`; default relay v12
 	slicer   string // checkout, dotvenv-nogit, dotvenv-nested, venv or unknown; default unknown
 	behind   string // `rev-list --left-right --count` output; "" means no upstream
 	adj      string // build (build info readable) or unreadable; default unreadable
@@ -94,7 +95,7 @@ func resolvedTemp(t *testing.T) string {
 func setupUpgrade(t *testing.T, o upOpts) *upEnv {
 	t.Helper()
 	if o.contract == "" {
-		o.contract = "Contract: relay v10"
+		o.contract = "Contract: relay v12"
 	}
 	if o.slicer == "" {
 		o.slicer = "unknown"
@@ -337,9 +338,9 @@ func TestDoctorHintsWhenSlicerContractIsOlder(t *testing.T) {
 	}
 	d := env.slicerD
 	for _, want := range []string{
-		"[upgrade] slicer  slicer prints relay v9, older than the versions ork accepts (v10 or v11)\n",
-		"\n  git -C " + shellWord(d) + " pull --ff-only\n",
-		"\n  " + shellWord(d+"/.venv/bin/pip") + " install -e " + shellWord(d) + "\n",
+		"[upgrade] slicer  slicer prints relay v9, older than the versions ork accepts (v12 or v13)\n",
+		"\n  git -C " + engine.ShellWord(d) + " pull --ff-only\n",
+		"\n  " + engine.ShellWord(d+"/.venv/bin/pip") + " install -e " + engine.ShellWord(d) + "\n",
 	} {
 		if !strings.Contains(stdout, want) {
 			t.Errorf("output lacks %q:\n%s", want, stdout)
@@ -386,7 +387,7 @@ func TestDoctorQuotesPathsInHints(t *testing.T) {
 }
 
 func TestDoctorHintsWhenSlicerContractIsNewer(t *testing.T) {
-	env := setupUpgrade(t, upOpts{contract: "Contract: relay v12"})
+	env := setupUpgrade(t, upOpts{contract: "Contract: relay v14"})
 	code, stdout, _ := run(t, env.app, "doctor")
 	if code != 1 {
 		t.Fatalf("exit %d, want 1\n%s", code, stdout)
@@ -400,9 +401,9 @@ func TestDoctorHintsWhenSlicerContractIsNewer(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		"[upgrade] ork  slicer prints relay v12, newer than the versions ork accepts (v10 or v11)\n",
-		"\n  go -C ORK_CHECKOUT build -o " + shellWord(bin) + " ./cmd/ork\n",
-		"\n  " + shellWord(bin) + " daemon restart\n",
+		"[upgrade] ork  slicer prints relay v14, newer than the versions ork accepts (v12 or v13)\n",
+		"\n  go -C ORK_CHECKOUT build -o " + engine.ShellWord(bin) + " ./cmd/ork\n",
+		"\n  " + engine.ShellWord(bin) + " daemon restart\n",
 	} {
 		if !strings.Contains(stdout, want) {
 			t.Errorf("output lacks %q:\n%s", want, stdout)
@@ -422,7 +423,7 @@ func TestDoctorHintsWhenTheCheckoutIsBehindItsUpstream(t *testing.T) {
 	if !strings.Contains(stdout, "[upgrade] slicer  3 commits behind origin/main as of its last fetch\n") {
 		t.Errorf("no reason line:\n%s", stdout)
 	}
-	if !strings.Contains(stdout, "\n  git -C "+shellWord(env.slicerD)+" pull --ff-only\n") {
+	if !strings.Contains(stdout, "\n  git -C "+engine.ShellWord(env.slicerD)+" pull --ff-only\n") {
 		t.Errorf("no pull line:\n%s", stdout)
 	}
 	if strings.Contains(stdout, "[upgrade] ork") || strings.Contains(stdout, "[upgrade] adj") {
@@ -443,7 +444,7 @@ func TestDoctorHintsForAVenvSlicer(t *testing.T) {
 		t.Fatalf("upgrade: %+v", d.Upgrade)
 	}
 	venv := filepath.Dir(filepath.Dir(d.Tools[0].Resolved))
-	want := []string{shellWord(venv+"/bin/pip") + " install --upgrade squalor-slicer"}
+	want := []string{engine.ShellWord(venv+"/bin/pip") + " install --upgrade squalor-slicer"}
 	if !slices.Equal(d.Upgrade[0].Commands, want) {
 		t.Errorf("commands %q, want %q", d.Upgrade[0].Commands, want)
 	}
@@ -463,6 +464,45 @@ func TestDoctorPrintsNoHintWhenNothingIsBehind(t *testing.T) {
 	}
 }
 
+func TestDoctorGoldenOk(t *testing.T) {
+	env := setupUpgrade(t, upOpts{slicer: "checkout", behind: "0\t0"})
+	prepareDoctorGolden(t, env)
+	_, stdout, _ := run(t, env.app, "doctor")
+	golden(t, "cli-doctor-ok.txt", normalizeDoctor(t, env, stdout))
+}
+
+func TestDoctorGoldenUpgrade(t *testing.T) {
+	env := setupUpgrade(t, upOpts{slicer: "checkout", behind: "0\t0", adj: "build"})
+	prepareDoctorGolden(t, env)
+	_, stdout, _ := run(t, env.app, "doctor", "--upgrade")
+	golden(t, "cli-doctor-upgrade.txt", normalizeDoctor(t, env, stdout))
+}
+
+func TestDoctorGoldenUpgradeUnknown(t *testing.T) {
+	env := setupUpgrade(t, upOpts{slicer: "unknown", adj: "unreadable"})
+	prepareDoctorGolden(t, env)
+	_, stdout, _ := run(t, env.app, "doctor", "--upgrade")
+	golden(t, "cli-doctor-upgrade-unknown.txt", normalizeDoctor(t, env, stdout))
+}
+
+func TestDoctorGoldenHasNoTempPath(t *testing.T) {
+	for _, name := range []string{"cli-doctor-ok.txt", "cli-doctor-upgrade.txt", "cli-doctor-upgrade-unknown.txt"} {
+		t.Run(name, func(t *testing.T) {
+			data, err := os.ReadFile(filepath.Join("..", "..", "testdata", "golden", name))
+			if err != nil {
+				t.Fatal(err)
+			}
+			prefix, err := filepath.EvalSymlinks(os.TempDir())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Contains(string(data), prefix) {
+				t.Errorf("%s contains temporary directory prefix %q", name, prefix)
+			}
+		})
+	}
+}
+
 func TestDoctorUpgradeFlagPrintsEveryTool(t *testing.T) {
 	t.Run("recognized sources", func(t *testing.T) {
 		env := setupUpgrade(t, upOpts{slicer: "checkout", behind: "0\t0", adj: "build"})
@@ -473,7 +513,7 @@ func TestDoctorUpgradeFlagPrintsEveryTool(t *testing.T) {
 		for _, want := range []string{
 			"[upgrade] slicer  ", "[upgrade] adj  ", "[upgrade] ork  ",
 			"\n  git -C ADJ_CHECKOUT pull --ff-only\n",
-			"\n  go -C ADJ_CHECKOUT build -o " + shellWord(env.adjPath) + " ./cmd/adj\n",
+			"\n  go -C ADJ_CHECKOUT build -o " + engine.ShellWord(env.adjPath) + " ./cmd/adj\n",
 			"\n  go -C ORK_CHECKOUT build -o ",
 			" daemon restart\n",
 		} {
@@ -602,7 +642,7 @@ func TestDoctorNeverRunsAnUpgradeCommand(t *testing.T) {
 		check string
 	}{
 		{"older contract", upOpts{slicer: "checkout", contract: "Contract: relay v8", behind: "0\t0"}, nil, ""},
-		{"newer contract", upOpts{contract: "Contract: relay v12"}, nil, ""},
+		{"newer contract", upOpts{contract: "Contract: relay v14"}, nil, ""},
 		{"behind", upOpts{slicer: "checkout", behind: "0\t3"}, nil, ""},
 		{"nothing behind", upOpts{slicer: "checkout", behind: "0\t0"}, nil, ""},
 		{"upgrade flag", upOpts{slicer: "checkout", behind: "0\t0", adj: "build"}, []string{"--upgrade"}, ""},
@@ -705,16 +745,31 @@ func TestContractDirectionFollowsTheAcceptedSet(t *testing.T) {
 			t.Errorf("%s: (%d,%d), want (%d,%d)", tc.line, d, v, tc.dir, tc.version)
 		}
 	}
+}
+
+func TestAcceptedListFollowsTheContractsHook(t *testing.T) {
+	old := acceptedContracts
+	t.Cleanup(func() { acceptedContracts = old })
+	for _, tc := range []struct {
+		set  []int
+		want string
+	}{{[]int{20, 21}, "v20 or v21"}, {[]int{20}, "v20"}, {[]int{10, 11, 12}, "v10, v11 or v12"}} {
+		acceptedContracts = func() []int { return tc.set }
+		if got := acceptedList(); got != tc.want {
+			t.Errorf("acceptedList() with %v = %q, want %q", tc.set, got, tc.want)
+		}
+	}
+	acceptedContracts = old
 	if got := acceptedList(); got != roles.AcceptedContractsPhrase() {
-		t.Errorf("accepted list %q", got)
+		t.Errorf("acceptedList() with the real set = %q, want %q", got, roles.AcceptedContractsPhrase())
 	}
 }
 
 func TestDoctorReasonsNameTheVersionsOrkAccepts(t *testing.T) {
-	for _, tc := range []struct{ version, tool, direction string }{{"9", "slicer", "older"}, {"12", "ork", "newer"}} {
+	for _, tc := range []struct{ version, tool, direction string }{{"9", "slicer", "older"}, {"14", "ork", "newer"}} {
 		env := setupUpgrade(t, upOpts{contract: "Contract: relay v" + tc.version})
 		_, d, _ := env.json(t)
-		want := "slicer prints relay v" + tc.version + ", " + tc.direction + " than the versions ork accepts (v10 or v11)"
+		want := "slicer prints relay v" + tc.version + ", " + tc.direction + " than the versions ork accepts (v12 or v13)"
 		if len(d.Upgrade) != 1 || d.Upgrade[0].Tool != tc.tool || d.Upgrade[0].Reason != want {
 			t.Errorf("hints %+v want %q", d.Upgrade, want)
 		}
@@ -745,7 +800,7 @@ func TestDoctorUpgradeReasonShowsTheInstalledVersion(t *testing.T) {
 			if version == "" {
 				t.Fatal("fixture has no version")
 			}
-			want += " (installed: " + version + ")"
+			want += " (installed: " + strings.TrimPrefix(version, name+" ") + ")"
 		}
 		count := 0
 		for _, hint := range d.Upgrade {
@@ -764,6 +819,35 @@ func TestDoctorUpgradeReasonShowsTheInstalledVersion(t *testing.T) {
 	for _, hint := range hints {
 		if hint.Reason != "requested with --upgrade" {
 			t.Errorf("empty version: %+v", hint)
+		}
+	}
+}
+
+// S398: the reason names the tool once; a version that starts with "NAME " loses that prefix.
+func TestDoctorUpgradeReasonNamesTheToolOnce(t *testing.T) {
+	hints := buildHints(DoctorReport{Tools: []toolCheck{
+		{Name: "slicer", Present: true, Version: "slicer 1.22.1"},
+		{Name: "adj", Present: true, Version: "v1.0.0"},
+	}}, true)
+	want := map[string]string{
+		"slicer": "requested with --upgrade (installed: 1.22.1)",
+		"adj":    "requested with --upgrade (installed: v1.0.0)",
+	}
+	for _, hint := range hints {
+		if w, ok := want[hint.Tool]; ok {
+			if hint.Reason != w {
+				t.Errorf("%s reason %q, want %q", hint.Tool, hint.Reason, w)
+			}
+			delete(want, hint.Tool)
+		}
+	}
+	if len(want) != 0 {
+		t.Errorf("no hint for %v", want)
+	}
+	// adj prints a bare version today; a prefixed one is trimmed the same way.
+	for _, hint := range buildHints(DoctorReport{Tools: []toolCheck{{Name: "adj", Present: true, Version: "adj v1.0.0"}}}, true) {
+		if hint.Tool == "adj" && hint.Reason != "requested with --upgrade (installed: v1.0.0)" {
+			t.Errorf("adj reason %q", hint.Reason)
 		}
 	}
 }
@@ -808,5 +892,13 @@ func TestDesignUsageBlockFitsEightyColumns(t *testing.T) {
 	}
 	if !found {
 		t.Fatal("usage block not found")
+	}
+}
+
+func TestDoctorContractOkOnV13(t *testing.T) {
+	app, _, _ := doctorApp(t, "Contract: relay v13")
+	code, out, stderr := run(t, app, "doctor")
+	if code != 0 || !strings.Contains(out, "[ok] contract  accepts v12 or v13, slicer prints \"Contract: relay v13\"") || strings.Contains(out, "[upgrade]") {
+		t.Fatalf("doctor v13: exit %d: %s %s", code, out, stderr)
 	}
 }

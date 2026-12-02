@@ -1,0 +1,39 @@
+{
+  "id": "S791",
+  "title": "Drop the stale heard cue while a run waits for the daemon build or the rebuild hold",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A landing that waits for the daemon build, and a run whose next role waits on the rebuild hold, already explains itself on line 2 with `landing waits for daemon build` (`engine.LandBuildReason`, S784) or `waiting for daemon rebuild` (`engine.HoldReason`, S431, adj 464). Line 1 still paints the ordinary quiet cue. The 80x24 `running-landing-wait` render shows that as `! heard 12m` on the landing row, and a build may run until its ten-minute timeout, so the row looks stalled while it is waiting. A run waiting for a vendor slot already has a dim heard cell with no `!` or `!!` (S169): `engineRunRow` and `liveText` trim a leading `! ` or `!! ` and draw the cell with the dim style. This slice gives those two wait texts that same heard cell, on the Overview row and on the Running entry. The age text stays `heard Nm`. The pane's board line keeps `lastHeard`, the same cell a vendor wait already shows there. Once the cue is gone, last heard follows the existing narrow-row rule and no longer outlasts the bar or the role."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/tui/overview.go:1039-1045`\n- `internal/tui/rebuild_test.go`\n- `internal/tui/running_test.go`\n- `internal/tui/render_views_test.go`\n- `docs/dashboard.md:2812-2816`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestHeardCellOfARebuildWaitIsDimWithNoCue: on the Overview, a run whose Wait is `engine.HoldReason` or `engine.LandBuildReason` shows a dim `heard 12m` at the golden clock when it started at 16:30, and a dim `heard 42m` when it started at 16:00. The cell has no `!` or `!!`. A second run with the same start time and an empty Wait still shows `! heard 12m` or `!! heard 42m`. Line 2 of the waiting run still shows its wait text.\n- TestRunningEntryHeardCellOfARebuildWaitCarriesNoCue: on the Running entry, an unselected row waiting on either reason shows the same dim heard text with no cue, at 12 minutes and at 42 minutes. A row with an empty Wait and the same age keeps `! heard 12m` or `!! heard 42m`.\n- TestRenderRunningLandingWaitFixtureDropsTheHeardCue: every default render of `running-landing-wait` (80x24, 120x40, and ASCII) has `heard 12m` on the line that contains S13, and that line has no `!`. The following line still contains `landing waits for daemon build`."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Add TestHeardCellOfARebuildWaitIsDimWithNoCue to `internal/tui/rebuild_test.go`. Use `goldenModel` with `NewTheme(false)` and the golden clock 16:42:07. For each of `engine.HoldReason` (state `implement`) and `engine.LandBuildReason` (state `land`), and for each start time 16:30 and 16:00, put two engine runs on the snapshot: the waiting run, and a sibling with the same `CreatedAt`, an empty Wait, and a different item. Read `overview(120).body`. The waiting run's plain text contains `heard 12m` or `heard 42m` and does not contain `! heard` or `!! heard`. The raw text contains `Theme.Dim.Render` of that heard text. The sibling contains the cued form. The waiting run's line 2 contains the wait text.\n2. Add TestRunningEntryHeardCellOfARebuildWaitCarriesNoCue to `internal/tui/running_test.go`, in the shape of TestRunningEntryHeardCellOfAVendorWaitCarriesNoCue. The harness clock is `t0`. Set `Theme` to `NewTheme(false)`. The selected row is an ordinary run. The unselected row, after `[`, is the row under test. Cover both wait texts at `t0` minus 12 minutes and `t0` minus 42 minutes, and an empty Wait at those ages. Assert the plain row text and `Theme.Dim.Render` of the uncued heard text on `View().Content`.\n3. Add TestRenderRunningLandingWaitFixtureDropsTheHeardCue to `internal/tui/render_views_test.go`. Build the existing `running-landing-wait` fixture through `renderViewTexts` and `renderFileNames`. On each render, the line that contains `S13` contains `heard 12m` and does not contain `!`, and the next line contains `engine.LandBuildReason`.\n4. In `engineRunRow` (`internal/tui/overview.go`), extend the vendor-wait heard branch so it also runs when `r.Wait` is `engine.HoldReason` or `engine.LandBuildReason`. Keep the trim and the dim style as they are. Say in the comment that those two waits have not gone quiet (S791), beside the existing S169 comment.\n5. On `liveRun`, add `quietWait bool`, set where the row is built (`vendorWait: r.VendorWait`) when `r.Wait` is `engine.HoldReason` or `engine.LandBuildReason`. In `liveText`, trim and dim the heard cell when `vendorWait` is set or `quietWait` is set. Leave `lastHeard` and `boardLines` unchanged, so the pane keeps its cue.\n6. In `docs/dashboard.md`, in the S431 paragraph that already names both wait texts, add that while either wait is showing the row's heard cell is dim `heard Nm` with no `!` or `!!`, on the Overview and the Running entry, as a vendor-slot wait is (S169), and that the pane's last heard stays as it is (S791, *proposed*).\n7. Record the changelog with `slicer changelog add S791 --text 'A run waiting for the daemon build or the rebuild hold shows a dim heard time with no stale cue.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a run waiting for the daemon build or the rebuild hold shows a dim heard time with no exclamation cue, line 2 still names the wait, and a run that is not waiting keeps its cue.\n\n- `go -C DIR test -run TestHeardCellOfARebuildWaitIsDimWithNoCue ./internal/tui`\n- `go -C DIR test -run TestRunningEntryHeardCellOfARebuildWaitCarriesNoCue ./internal/tui`\n- `go -C DIR test -run TestRenderRunningLandingWaitFixtureDropsTheHeardCue ./internal/tui`\n- `go -C DIR test ./internal/tui -run TestRenderTUIViews -renders .scratch/renders -render-fixture running-landing-wait`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

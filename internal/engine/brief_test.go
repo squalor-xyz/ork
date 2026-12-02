@@ -4,12 +4,459 @@ package engine
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
+	"github.com/squalor-xyz/ork/internal/adjcli"
+	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/registry"
+	"github.com/squalor-xyz/ork/internal/roles"
 	"github.com/squalor-xyz/ork/internal/runrec"
+	"github.com/squalor-xyz/ork/internal/slicercli"
 )
+
+func pathArgumentWarnings(t *testing.T, tree, files string, commands ...string) []string {
+	t.Helper()
+	var body strings.Builder
+	for _, command := range commands {
+		fmt.Fprintf(&body, "- `%s`\n", command)
+	}
+	raw, err := json.Marshal(map[string]any{"slice": map[string]any{"sections": []map[string]string{
+		{"heading": "Files", "body": files}, {"heading": "Check", "body": body.String()},
+	}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return SliceCheckCommandWarnings(string(raw), tree)
+}
+
+func requirePathWarnings(t *testing.T, got []string, commands, paths []string) {
+	t.Helper()
+	var want []string
+	for i, path := range paths {
+		want = append(want, fmt.Sprintf("Check entry %q: path argument %q does not exist in the worktree", commands[i], path))
+	}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Fatalf("warnings %q, want %q", got, want)
+	}
+}
+
+func TestSliceCheckCommandWarningsFlagsAMissingPathArgument(t *testing.T) {
+	tree := t.TempDir()
+	for _, path := range []string{"internal/ok", "scripts"} {
+		if err := os.MkdirAll(filepath.Join(tree, path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(tree, "scripts/ok.sh"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	commands := []string{"gofmt -l ./roles", "go vet internal/missing", "GOFLAGS=-count=1 go test ./internal/ok", "go vet scripts/ok.sh"}
+	requirePathWarnings(t, pathArgumentWarnings(t, tree, "", commands...), commands[:2], []string{"./roles", "internal/missing"})
+}
+
+func TestSliceCheckCommandWarningsAllowsAMissingRendersPath(t *testing.T) {
+	tree := t.TempDir()
+	for _, path := range []string{"internal/tui", "internal/cli"} {
+		if err := os.MkdirAll(filepath.Join(tree, path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tui := "go -C DIR test -run TestRenderTUIViews ./internal/tui -renders DIR/.scratch/renders -render-fixture running-landing-wait"
+	cli := "go test -run TestRenderCLIViews ./internal/cli -renders .scratch/renders"
+	t.Run("tui", func(t *testing.T) {
+		if got := pathArgumentWarnings(t, tree, "", tui); len(got) != 0 {
+			t.Fatalf("warnings %q, want none", got)
+		}
+	})
+	t.Run("cli", func(t *testing.T) {
+		if got := pathArgumentWarnings(t, tree, "", cli); len(got) != 0 {
+			t.Fatalf("warnings %q, want none", got)
+		}
+	})
+	t.Run("later missing path", func(t *testing.T) {
+		withMissing := tui + " ./internal/missing"
+		requirePathWarnings(t, pathArgumentWarnings(t, tree, "", withMissing), []string{withMissing}, []string{"./internal/missing"})
+	})
+	t.Run("render-fixture", func(t *testing.T) {
+		fixture := "go test -run TestRenderTUIViews ./internal/tui -render-fixture ./scratch/out"
+		requirePathWarnings(t, pathArgumentWarnings(t, tree, "", fixture), []string{fixture}, []string{"./scratch/out"})
+	})
+}
+
+func TestSliceCheckCommandWarningsSkipsWordsThatAreNotPaths(t *testing.T) {
+	for _, command := range []string{
+		"go test -run TestX ./...", "gofmt -l .", "curl https://example.com/a/b",
+		"rg 'a/b' -n", `rg "a/b"`, "ls /nonexistent/abs", "rg --glob=src/x",
+		"ls ./internal/*", "ls ../outside/x", "go -C /nonexistent test ./...",
+		"slicer show S1 --root /nonexistent", `ls a\/b`, "ls ~/x", "ls $ROOT/x",
+		"ls ./a? ./a[bc] ./a{b,c}", "ls > ./redirect/output",
+		"go test -run TestX/sub ./...", "go test -bench BenchmarkX/sub ./...",
+		"go test -skip TestX/sub ./...", "git show main:internal/engine/brief.go",
+		"go test github.com/x/y", "go test charm.land/z",
+	} {
+		t.Run(command, func(t *testing.T) {
+			// Each exclusion is tested beside the same positive control.
+			commands := []string{"ls ./missing", command}
+			requirePathWarnings(t, pathArgumentWarnings(t, t.TempDir(), "", commands...), commands[:1], []string{"./missing"})
+		})
+	}
+}
+
+func TestSliceCheckCommandWarningsExemptsAFilesPathArgument(t *testing.T) {
+	files := "- `scripts/new.sh`\n- `./docs/new.md:3-9`\n- `internal/newpkg/x_test.go` (new)"
+	commands := []string{"go vet scripts/new.sh", "go vet ./docs/new.md", "go test internal/newpkg/x_test.go", "ls ./scripts ./docs internal/newpkg", "ls ./other"}
+	requirePathWarnings(t, pathArgumentWarnings(t, t.TempDir(), files, commands...), commands[4:], []string{"./other"})
+}
+
+func TestSliceCheckCommandWarningsChecksEachPartOfAChain(t *testing.T) {
+	for _, command := range []string{"go vet ./... && gofmt -l ./roles", "go vet ./... | gofmt -l ./roles", "go vet ./... && A=1 gofmt -l ./roles"} {
+		requirePathWarnings(t, pathArgumentWarnings(t, t.TempDir(), "", command), []string{command}, []string{"./roles"})
+	}
+}
+
+func TestSliceCheckCommandWarningsReportsOneWarningForEachMissingPath(t *testing.T) {
+	command := "ls ./a ./b ./a"
+	requirePathWarnings(t, pathArgumentWarnings(t, t.TempDir(), "", command), []string{command, command}, []string{"./a", "./b"})
+}
+
+func TestSliceCheckCommandWarningsExemptsAFilesPath(t *testing.T) {
+	for _, prefix := range []string{"", "./", "A=1 B=2 "} {
+		t.Run(prefix, func(t *testing.T) {
+			raw, err := json.Marshal(map[string]any{"slice": map[string]any{"sections": []map[string]string{
+				{"heading": "Files", "body": "- `scripts/new-check.sh`\n- `internal/newpkg/gen.go:12-20`\n- `./tools/x.sh`"},
+				{"heading": "Check", "body": "- `" + prefix + "scripts/new-check.sh --x`\n- `internal/newpkg/gen.go`\n- `tools/x.sh`\n- `internal/other`"},
+			}}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			got := SliceCheckCommandWarnings(string(raw), t.TempDir())
+			want := `Check entry "internal/other": first word "internal/other" is not a runnable command`
+			if len(got) != 1 || got[0] != want {
+				t.Fatalf("warnings %q, want only %q", got, want)
+			}
+		})
+	}
+}
+
+func checkBodyWarnings(t *testing.T, body string) []string {
+	t.Helper()
+	raw, err := json.Marshal(map[string]any{"slice": map[string]any{"sections": []map[string]string{
+		{"heading": "Files", "body": ""}, {"heading": "Check", "body": body},
+	}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return SliceCheckCommandWarnings(string(raw), t.TempDir())
+}
+
+func TestSliceCheckCommandWarningsFlagsASecondCommandOutsideTheBackticks(t *testing.T) {
+	warn := func(first, name string) string {
+		return fmt.Sprintf("Check entry %q: text outside the backticks names a second command %q; put each command in its own backticked entry", first, name)
+	}
+	for _, tc := range []struct {
+		name, body string
+		want       []string
+	}{
+		{"S598", "- `go test ./...` exits 0, go vet ./... prints nothing, and gofmt -l . prints nothing.", []string{warn("go test ./...", "go vet"), warn("go test ./...", "gofmt -l")}},
+		{"S606", "- `go vet ./...` reports nothing, and gofmt -l /home/x prints nothing.", []string{warn("go vet ./...", "gofmt -l")}},
+		{"S622", "- `go test ./...` passes; go vet ./... prints nothing; gofmt -l . prints nothing.", []string{warn("go test ./...", "go vet"), warn("go test ./...", "gofmt -l")}},
+		{"sentence end", "- `go test ./...` passes. go vet ./... prints nothing.", []string{warn("go test ./...", "go vet")}},
+		{"or", "- `go test ./...` passes or go vet ./... fails", []string{warn("go test ./...", "go vet")}},
+		{"git", "- `go test ./...` passes, git status --short prints nothing", []string{warn("go test ./...", "git status")}},
+		{"slicer", "- `go test ./...` passes, slicer check --root X exits 0", []string{warn("go test ./...", "slicer check")}},
+		{"adj", "- `go test ./...` passes; adj lint exits 0", []string{warn("go test ./...", "adj lint")}},
+		{"ork", "- `go test ./...` passes and ork show R exits 0", []string{warn("go test ./...", "ork show")}},
+		{"two backticked commands", "- `go test ./...`; go vet ./... prints nothing, `gofmt -l .`", []string{warn("go test ./...", "go vet")}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := checkBodyWarnings(t, tc.body)
+			if strings.Join(got, "\n") != strings.Join(tc.want, "\n") {
+				t.Fatalf("warnings %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestSliceCheckCommandWarningsAllowsProseOutsideTheBackticks(t *testing.T) {
+	for _, tc := range []struct{ name, body string }{
+		{"prose", "- `go test ./...` exits 0 and lists each new test as PASS."},
+		{"gofmt", "- `gofmt -l .` prints nothing."},
+		{"chain inside", "- `go test ./... && go vet ./...`"},
+		{"no argument", "- `go test ./...` exits 0, then go."},
+		{"clause start without argument", "- `go test ./...` exits 0, and go"},
+		{"not at a clause start", "- `go test ./...` passes when run with go vet clean"},
+		{"first word", "- go vet ./... is clean when `go test ./...` exits 0"},
+		{"dotted path ends no clause", "- `go test ./...` runs against ./... go vet is not run, nor against . go vet"},
+		{"capitalised", "- `go test ./...` exits 0 and Go vet is clean"},
+		{"human", "- HUMAN CHECK: `go test ./...` passes, go vet ./... prints nothing"},
+		{"after land", "- [AFTER LAND] `go test ./...`, go vet ./..."},
+		{"acceptance", "Acceptance criteria:\n- `go test ./...` passes, go vet ./... prints nothing\nCommands:\n- `go test ./...` exits 0"},
+		{"no backticks", "- go test ./... passes, go vet ./... prints nothing"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := checkBodyWarnings(t, tc.body); len(got) != 0 {
+				t.Fatalf("warnings %q, want none", got)
+			}
+		})
+	}
+}
+
+func TestSliceCheckCommandWarningsFlagsAnExistingFilesPathThatDoesNotRun(t *testing.T) {
+	tree := t.TempDir()
+	for path, mode := range map[string]os.FileMode{"internal/plain.go": 0o644, "scripts/run.sh": 0o755} {
+		full := filepath.Join(tree, path)
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte("x\n"), mode); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chmod(full, mode); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.MkdirAll(filepath.Join(tree, "internal", "cli"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := json.Marshal(map[string]any{"slice": map[string]any{"sections": []map[string]string{
+		{"heading": "Files", "body": "- `internal/cli:12-20`\n- `internal/plain.go`\n- `scripts/run.sh`\n- `scripts/new-check.sh`"},
+		{"heading": "Check", "body": "- `internal/cli`\n- `internal/plain.go`\n- `scripts/run.sh`\n- `scripts/new-check.sh --x`"},
+	}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := SliceCheckCommandWarnings(string(raw), tree)
+	want := []string{
+		`Check entry "internal/cli": first word "internal/cli" is not a runnable command`,
+		`Check entry "internal/plain.go": first word "internal/plain.go" is not a runnable command`,
+	}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Fatalf("warnings %q, want %q", got, want)
+	}
+}
+
+func TestReadOnlyBriefsNameTheDeniedForms(t *testing.T) {
+	const want = "Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. Do not join test names in one `-run` pattern with `|`: that command is denied as multiple operations, so run one test per command."
+	for _, vendor := range []string{"claude", "claude-local", "codex", "grok"} {
+		for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleSpecCheck, RoleSpecDraft, RoleUI} {
+			t.Run(vendor+"/"+role, func(t *testing.T) {
+				in := baseBrief()
+				in.Role, in.Vendor, in.ReadOnly = role, vendor, true
+				got, err := BuildBrief(in)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if strings.Count(got, want) != 1 {
+					t.Error("brief must have exactly one shared denied-forms line")
+				}
+			})
+		}
+	}
+}
+
+func TestReadOnlyBriefsNameTheGrepTool(t *testing.T) {
+	const want = "Search file contents with the Grep tool. `git grep`, `rg` and `grep` are denied in the shell."
+	for _, vendor := range []string{"claude", "claude-local", "codex", "grok"} {
+		wantCount := 0
+		if vendor == "claude" || vendor == "claude-local" {
+			wantCount = 1
+		}
+		for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleSpecCheck, RoleSpecDraft, RoleUI} {
+			t.Run(vendor+"/"+role, func(t *testing.T) {
+				in := baseBrief()
+				in.Role, in.Vendor, in.ReadOnly = role, vendor, true
+				got, err := BuildBrief(in)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if n := strings.Count(got, want); n != wantCount {
+					t.Errorf("brief has the Grep tool line %d times, want %d", n, wantCount)
+				}
+			})
+		}
+	}
+}
+
+// S692: a Grep over the whole worktree also searches .slicer/ and decisions/.
+func TestReadOnlyBriefsNameTheGrepScope(t *testing.T) {
+	const grepTool = "Search file contents with the Grep tool. `git grep`, `rg` and `grep` are denied in the shell."
+	const want = "A Grep over the whole worktree also searches `.slicer/` and `decisions/`. Leave them out with the glob `!{.slicer,decisions}/**`, or give Grep a `path` inside the code you are searching."
+	for _, vendor := range []string{"claude", "claude-local", "codex", "grok"} {
+		wantCount := 0
+		if vendor == "claude" || vendor == "claude-local" {
+			wantCount = 1
+		}
+		for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleSpecCheck, RoleSpecDraft, RoleUI} {
+			t.Run(vendor+"/"+role, func(t *testing.T) {
+				in := baseBrief()
+				in.Role, in.Vendor, in.ReadOnly = role, vendor, true
+				got, err := BuildBrief(in)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if n := strings.Count(got, want); n != wantCount {
+					t.Errorf("brief has the Grep scope line %d times, want %d", n, wantCount)
+				}
+				if wantCount == 1 && !strings.Contains(got, "- [ ] "+grepTool+"\n- [ ] "+want+"\n") {
+					t.Error("the Grep scope item does not directly follow the Grep tool item")
+				}
+			})
+		}
+	}
+}
+
+func TestReadOnlyBriefsNameTheRunAnchorRule(t *testing.T) {
+	anchoredExample := regexp.MustCompile("`[^`\n]*-run[ \\t]+[^`\n]*\\$`")
+	for _, vendor := range []string{"claude", "claude-local", "codex", "grok"} {
+		for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleSpecCheck, RoleSpecDraft, RoleUI} {
+			t.Run(vendor+"/"+role, func(t *testing.T) {
+				in := baseBrief()
+				in.Role, in.Vendor, in.ReadOnly = role, vendor, true
+				got, err := BuildBrief(in)
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, want := range []string{"Do not end a `go test -run` pattern with `$`", "`-run NAME`", "no anchor"} {
+					if !strings.Contains(got, want) {
+						t.Errorf("brief lacks %q", want)
+					}
+				}
+				if example := anchoredExample.FindString(got); example != "" {
+					t.Errorf("brief gives an end-anchored -run example: %s", example)
+				}
+			})
+		}
+	}
+}
+
+// S745: a -run pattern joined with a pipe is denied as multiple operations.
+func TestReadOnlyBriefsNameTheRunPipeRule(t *testing.T) {
+	const want = "Do not join test names in one `-run` pattern with `|`: that command is denied as multiple operations, so run one test per command."
+	for _, vendor := range []string{"claude", "claude-local", "codex", "grok"} {
+		for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleSpecCheck, RoleSpecDraft, RoleUI} {
+			t.Run(vendor+"/"+role, func(t *testing.T) {
+				in := baseBrief()
+				in.Role, in.Vendor, in.ReadOnly = role, vendor, true
+				got, err := BuildBrief(in)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if n := strings.Count(got, want); n != 1 {
+					t.Errorf("brief has the -run pipe rule %d times, want 1", n)
+				}
+			})
+		}
+	}
+}
+
+func TestImplementerBriefNotesSandboxSocketTests(t *testing.T) {
+	const want = "Socket-bound tests may fail in sandbox; report as sandbox-limited. ork's round check is the evidence."
+	for _, vendor := range []string{"claude", "claude-local", "codex", "grok"} {
+		t.Run(vendor, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.Vendor = RoleImplementer, vendor
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(got, want) {
+				t.Error("implementer brief lacks sandbox socket-test reporting and round-check evidence")
+			}
+		})
+	}
+}
+
+func TestReviewerAndGateBriefsNoteSandboxSocketTests(t *testing.T) {
+	const want = "Socket-bound tests may fail in sandbox; report them as sandbox-limited, not as findings. ork's round check is the evidence: its result and captured log, with the failing lines, are in the Ork round check result section; you need not run go test ./...."
+	for _, role := range []string{RoleReviewer, RoleGate} {
+		t.Run(role, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.ReadOnly = role, true
+			got := checklist(t, in)
+			if count := strings.Count(got, want); count != 1 {
+				t.Errorf("sandbox socket-test line count = %d, want 1", count)
+			}
+			for _, line := range strings.Split(got, "\n") {
+				if !strings.Contains(line, "Socket-bound tests") {
+					continue
+				}
+				for _, path := range []string{"internal/", "./internal"} {
+					if strings.Contains(line, path) {
+						t.Errorf("sandbox socket-test line names package path %q: %s", path, line)
+					}
+				}
+			}
+		})
+	}
+}
+
+func TestSavedOrientationReachesOnlyLocalImplementer(t *testing.T) {
+	for _, vendor := range []string{"claude-local", "claude"} {
+		t.Run(vendor, func(t *testing.T) {
+			h := newHarness(t)
+			h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: vendor, Model: "model"}}
+			e, err := New(context.Background(), h.deps, h.cfg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(h.deps.Store.RunDir(e.Snapshot().ID), "orientation.md"), []byte("quoted function and nearest test"), 0600); err != nil {
+				t.Fatal(err)
+			}
+			if err := e.Run(context.Background()); err != nil {
+				t.Fatal(err)
+			}
+			for _, req := range h.runner.requests() {
+				want := vendor == "claude-local" && req.Role == RoleImplementer
+				if strings.Contains(req.Brief, "## Orientation\n\nquoted function and nearest test") != want {
+					t.Errorf("orientation in %s %s brief: want %v", vendor, req.Role, want)
+				}
+			}
+		})
+	}
+}
+
+func TestLocalRunWithoutOrientation(t *testing.T) {
+	h := newHarness(t)
+	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "model"}}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, req := range h.runner.requests() {
+		if strings.Contains(req.Brief, "## Orientation") {
+			t.Fatal("missing pack produced an Orientation section")
+		}
+	}
+}
+
+func TestOrientationBriefSelection(t *testing.T) {
+	for _, tc := range []struct {
+		role, vendor string
+		want         bool
+	}{
+		{RoleImplementer, "claude-local", true},
+		{RoleImplementer, "claude", false},
+		{RoleReviewer, "claude-local", false},
+	} {
+		t.Run(tc.role+"/"+tc.vendor, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.Vendor, in.Orientation = tc.role, tc.vendor, "saved pack"
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Contains(got, "## Orientation\n\nsaved pack") != tc.want {
+				t.Fatalf("orientation selection: want %v", tc.want)
+			}
+		})
+	}
+}
 
 func TestFirstRowBriefIsUnchanged(t *testing.T) {
 	h := fallbackHarness(t, RoleImplementer)
@@ -17,9 +464,10 @@ func TestFirstRowBriefIsUnchanged(t *testing.T) {
 	req := h.runner.requests()[0]
 	want, err := BuildBrief(BriefInput{
 		Role: req.Role, SliceID: item, Worktree: req.Worktree,
-		TempDir: req.TempDir, ReportPath: req.ReportPath,
+		TempDir: req.TempDir, TMPDir: req.TMPDir, ReportPath: req.ReportPath,
 		SliceJSON: sliceJSON(), EnvLines: h.proj.EnvironmentLines,
 		CheckCommand: h.proj.CheckCommand,
+		Allow:        PinGitC(DefaultImplementerAllowlist(h.proj.CheckCommand), req.Worktree),
 		Sections:     []BriefSection{{Title: "Round", Body: "This is the first round. The slice is not started: run `slicer start " + item + " --render --strict` first."}},
 	})
 	if err != nil {
@@ -39,6 +487,1253 @@ func baseBrief() BriefInput {
 	}
 }
 
+func TestResumedBriefUnchangedLine(t *testing.T) {
+	for _, n := range []int{0, 2} {
+		t.Run(fmt.Sprint(n), func(t *testing.T) {
+			in := baseBrief()
+			in.Resumed = true
+			in.TreeUnchangedSince = n
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			section, _ := section(got, "## Resumed session")
+			if n == 0 && strings.Contains(section, "The tree is unchanged since round") {
+				t.Error("unchanged line printed without fingerprint")
+			}
+			if n == 2 && !strings.Contains(section, "The tree is unchanged since round 2, when you last reported.") {
+				t.Error("unchanged line presence wrong")
+			}
+			if strings.Contains(section, "run git status and git diff") != (n == 0) {
+				t.Error("git re-run instruction presence wrong")
+			}
+			if n == 2 && strings.Contains(got, "run git status and git diff") {
+				t.Error("git re-run instruction remains elsewhere in brief")
+			}
+			if !strings.Contains(section, "read again every file you cite") {
+				t.Error("cited-file read instruction missing")
+			}
+		})
+	}
+}
+
+func resumedSection(t *testing.T, mutate func(*BriefInput)) string {
+	t.Helper()
+	in := baseBrief()
+	in.Resumed = true
+	mutate(&in)
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, _ := section(got, "## Resumed session")
+	return s
+}
+
+const (
+	unchangedSentence  = "The tree is unchanged since round 2, when you last reported."
+	doneSentence       = "The slice is marked done."
+	noFixRoundSentence = "No fix round has run since then."
+	fixRoundSentence   = "A fix round ran after that report and left the tree unchanged."
+)
+
+func TestResumedBriefDoneUnchangedLine(t *testing.T) {
+	s := resumedSection(t, func(in *BriefInput) { in.TreeUnchangedSince = 2; in.SliceDone = true })
+	for _, want := range []string{unchangedSentence, doneSentence, noFixRoundSentence, "read again every file you cite"} {
+		if !strings.Contains(s, want) {
+			t.Errorf("section lacks %q:\n%s", want, s)
+		}
+	}
+	if strings.Contains(s, fixRoundSentence) {
+		t.Errorf("section says a fix round ran:\n%s", s)
+	}
+}
+
+func TestResumedBriefDoneUnchangedAfterFixRoundLine(t *testing.T) {
+	s := resumedSection(t, func(in *BriefInput) {
+		in.TreeUnchangedSince = 2
+		in.SliceDone = true
+		in.FixRoundSince = true
+	})
+	for _, want := range []string{unchangedSentence, doneSentence, fixRoundSentence} {
+		if !strings.Contains(s, want) {
+			t.Errorf("section lacks %q:\n%s", want, s)
+		}
+	}
+	if strings.Contains(s, noFixRoundSentence) {
+		t.Errorf("section says no fix round ran:\n%s", s)
+	}
+}
+
+func TestResumedBriefUnchangedNotDoneOmitsDoneLine(t *testing.T) {
+	s := resumedSection(t, func(in *BriefInput) { in.TreeUnchangedSince = 2 })
+	for _, want := range []string{unchangedSentence, noFixRoundSentence} {
+		if !strings.Contains(s, want) {
+			t.Errorf("section lacks %q:\n%s", want, s)
+		}
+	}
+	if strings.Contains(s, doneSentence) {
+		t.Errorf("section says the slice is done:\n%s", s)
+	}
+}
+
+func TestResumedBriefChangedTreeOmitsNoChangeLines(t *testing.T) {
+	s := resumedSection(t, func(in *BriefInput) { in.SliceDone = true })
+	for _, bad := range []string{"marked done", noFixRoundSentence, fixRoundSentence} {
+		if strings.Contains(s, bad) {
+			t.Errorf("changed-tree section contains %q:\n%s", bad, s)
+		}
+	}
+	if !strings.Contains(s, "run git status and git diff") {
+		t.Errorf("git re-run instruction missing:\n%s", s)
+	}
+}
+
+func localImplementerBrief(t *testing.T) string {
+	t.Helper()
+	in := baseBrief()
+	in.Vendor = "claude-local"
+	in.ProgressFile = "/state/runs/r1/tmp/progress-implementer.md"
+	in.Allow = []string{"Read", "Edit", "Write", "Bash(go test*)"}
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return got
+}
+
+func TestLocalImplementerStartsWithToolsAndNote(t *testing.T) {
+	got := localImplementerBrief(t)
+	_, rest, _ := strings.Cut(got, "\n")
+	t.Run("tool-rules-first", func(t *testing.T) {
+		if !strings.HasPrefix(rest, "\n## Tool rules\n\nAllowed forms, verbatim: Read; Edit; Write; Bash(go test*);") {
+			t.Fatal("tool rules are not first after the role line")
+		}
+	})
+	for _, phrase := range []string{"one plain command per call", "no pipes", "An env prefix is allowed only where an allowed form starts with one.", "Write your progress note now", "/state/runs/r1/tmp/progress-implementer.md"} {
+		t.Run(phrase, func(t *testing.T) {
+			prefix := got[:max(0, strings.Index(got, "Read the project's"))]
+			if !strings.Contains(prefix, phrase) {
+				t.Fatalf("missing early instruction: %s", phrase)
+			}
+		})
+	}
+}
+
+func TestCloudImplementerByteBaseline(t *testing.T) {
+	for _, vendor := range []string{"claude", "codex", "grok"} {
+		t.Run(vendor, func(t *testing.T) {
+			in := baseBrief()
+			in.Vendor = vendor
+			in.Allow = []string{"Read", "Edit", "Write", "Bash(go test*)"}
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			// Normalize the contract marker (S432). S384 adds the plain-v13
+			// Outcome report guidance to the implementer prompt.
+			// S417 adds guidance for reading named run reports with ork show.
+			// S505 adds the sandbox socket-test note to the checklist.
+			// S511 adds the one-Question-block, one-Decision-key paragraph.
+			// S751 single-quotes the changelog text and says why.
+			// S769 adds the Timed event report paragraph.
+			// S763 adds the step that asks for a test per Implement step.
+			// S811 adds the Helpers section to every brief.
+			// S804 adds the Files resolution section and the re-anchor sentence.
+			// S813 adds the refs sentence to that Helpers section.
+			got = strings.Replace(got, "Role: implementer. Contract: relay v13\n", "Role: implementer. Contract: relay v12\n", 1)
+			want := "a6015362ea627fd712318a20cc914258150a5075e4a8f30ade900d1aa677476e"
+			switch vendor {
+			case "claude":
+				want = "20f02f10c58a477c76222d542526847cf3eee226668d5558e86fc0beb6c85e41"
+			case "grok":
+				// S305: a grok implementer's checklist names dontAsk mode.
+				want = "9d9edc675d0f6ad90c8477e05f9d973d2d783b48efd8ccb8cd6c759497a2b492"
+			}
+			if fmt.Sprintf("%x", sha256.Sum256([]byte(got))) != want {
+				t.Fatalf("%s cloud brief changed %x", vendor, sha256.Sum256([]byte(got)))
+			}
+		})
+	}
+}
+
+func TestLocalImplementerTrustsCheckedAnchors(t *testing.T) {
+	got := localImplementerBrief(t)
+	_, work, _ := strings.Cut(got, "## Work\n")
+	work, _, _ = strings.Cut(work, "## Later rounds")
+	for _, phrase := range []string{"anchors were checked by the spec check", "trust the symbol names"} {
+		t.Run(phrase, func(t *testing.T) {
+			if !strings.Contains(work, phrase) {
+				t.Fatalf("local Work missing: %s", phrase)
+			}
+		})
+	}
+	for _, phrase := range []string{"Re-anchor", "slicer edit", "the files the slice names"} {
+		t.Run("omit/"+phrase, func(t *testing.T) {
+			if strings.Contains(work, phrase) {
+				t.Fatalf("local Work still requests %s", phrase)
+			}
+		})
+	}
+}
+
+func TestLocalImplementerOneTestAtATime(t *testing.T) {
+	got := localImplementerBrief(t)
+	_, got, _ = strings.Cut(got, "## Work\n")
+	got, _, _ = strings.Cut(got, "## Later rounds")
+	steps := []string{"write one listed test", "see it fail", "write the code", "see it pass", "update the note", "next test", "After the last test", "mutation-check every new assertion", "full test suite"}
+	for i, phrase := range steps {
+		t.Run(phrase, func(t *testing.T) {
+			pos := strings.Index(got, phrase)
+			previous := -1
+			if i > 0 {
+				previous = strings.Index(got, steps[i-1])
+			}
+			if pos < 0 || pos <= previous || (i > 0 && previous < 0) {
+				t.Fatalf("missing or out-of-order local step: %s", phrase)
+			}
+		})
+	}
+}
+
+func TestLocalImplementerAnchorLog(t *testing.T) {
+	got := localImplementerBrief(t)
+	for _, phrase := range []string{"Append an anchor log every few reads", "file:line symbol: purpose"} {
+		t.Run(phrase, func(t *testing.T) {
+			if !strings.Contains(got, phrase) {
+				t.Fatalf("missing note instruction: %s", phrase)
+			}
+		})
+	}
+}
+
+func TestLocalImplementerWorkspaceLimitNamesNote(t *testing.T) {
+	got := localImplementerBrief(t)
+	_, limit, ok := strings.Cut(got, "## Workspace limit\n")
+	if !ok {
+		t.Fatal("no workspace limit section")
+	}
+	limit, _, _ = strings.Cut(limit, "\n## ")
+	if !strings.Contains(limit, "/state/runs/r1/tmp/progress-implementer.md") {
+		t.Fatal("workspace limit does not name the progress note as a write exception")
+	}
+}
+
+func TestLocalImplementerMutationCheckRunsOnce(t *testing.T) {
+	in := baseBrief()
+	in.Vendor = "claude-local"
+	in.ProgressFile = "/state/runs/r1/tmp/progress-implementer.md"
+	in.Allow = []string{"Read", "Edit", "Write", "Bash(go test*)"}
+	in.SliceJSON = `{"id":"S04","slice":{"sections":[{"heading":"Failing tests","body":"- ` + "`TestA`" + `: first.\n- ` + "`TestB`" + `: second."}]}}`
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, done, ok := strings.Cut(got, "## Done when\n")
+	if !ok {
+		t.Fatal("no Done when section")
+	}
+	done, _, _ = strings.Cut(done, "\n## ")
+	if n := strings.Count(done, "mutation-check every new assertion"); n != 1 {
+		t.Fatalf("Done when names the mutation check %d times, want once", n)
+	}
+	for _, phrase := range []string{"TestA", "TestB"} {
+		if !strings.Contains(done, phrase+"`: first.") && !strings.Contains(done, phrase+"`: second.") {
+			t.Fatalf("Done when lost the %s item", phrase)
+		}
+	}
+	if !strings.Contains(done, "After the last listed test, mutation-check every new assertion once") || !strings.Contains(done, "full test suite of each affected project once") {
+		t.Fatal("Done when lacks the once-after-the-last-test item")
+	}
+	cloud := baseBrief()
+	cloud.Vendor = "claude"
+	cloud.Allow = in.Allow
+	cloud.SliceJSON = in.SliceJSON
+	cb, err := BuildBrief(cloud)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Count(cb, "mutation-check every new assertion") != 2 {
+		t.Fatal("cloud Done when no longer mutation-checks each failing test")
+	}
+}
+
+func TestLocalImplementerBriefIsShorter(t *testing.T) {
+	local := localImplementerBrief(t)
+	in := baseBrief()
+	in.Vendor = "claude"
+	in.ProgressFile = "/state/runs/r1/tmp/progress-implementer.md"
+	in.Allow = []string{"Read", "Edit", "Write", "Bash(go test*)"}
+	cloud, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("local=%d bytes cloud=%d bytes", len(local), len(cloud))
+	if len(local) >= len(cloud) {
+		t.Fatal("local implementer brief is not shorter than cloud")
+	}
+}
+
+func TestReadOnlyProgressBriefException(t *testing.T) {
+	in := baseBrief()
+	in.Vendor, in.Role, in.ReadOnly = "claude-local", RoleReviewer, true
+	in.ProgressFile = "/state/runs/r1/tmp/progress-reviewer.md"
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(got, "The sole exception to the read-only and workspace rules above is") || !strings.Contains(got, "After each step") || !strings.Contains(got, in.ProgressFile) {
+		t.Fatal("read-only brief lacks its scoped progress exception")
+	}
+}
+
+// Only a reviewer with a process temp dir is told it may write there (S510);
+// the runner grants the write under the same condition.
+func TestReviewerBriefSaysItMayWriteItsTempDir(t *testing.T) {
+	const grant = "You may create and change files under your temp directory with Edit or Write"
+	for _, tc := range []struct {
+		name, vendor, role, tmp string
+		want                    bool
+	}{
+		{"cloud reviewer", "claude", RoleReviewer, "/state/t/r1/reviewer-1", true},
+		{"local reviewer", "claude-local", RoleReviewer, "/state/t/r1/reviewer-1", true},
+		{"reviewer without a process temp dir", "claude", RoleReviewer, "", false},
+		{"codex reviewer", "codex", RoleReviewer, "/state/t/r1/reviewer-1", false},
+		{"grok reviewer", "grok", RoleReviewer, "/state/t/r1/reviewer-1", false},
+		{"codex-local reviewer", "codex-local", RoleReviewer, "/state/t/r1/reviewer-1", false},
+		{"grok-local reviewer", "grok-local", RoleReviewer, "/state/t/r1/reviewer-1", false},
+		{"gate", "claude", RoleGate, "/state/t/r1/gate-1", false},
+		{"architect", "claude", RoleArchitect, "/state/t/r1/architect-1", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Vendor, in.Role, in.ReadOnly, in.TMPDir = tc.vendor, tc.role, true, tc.tmp
+			in.ProgressFile = "/state/runs/r1/tmp/progress-reviewer.md"
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Contains(got, grant) != tc.want {
+				t.Fatalf("grant sentence present = %v, want %v", !tc.want, tc.want)
+			}
+			if tc.vendor == "claude-local" && tc.want != strings.Contains(got, "this note and the files in its temp directory are the only files it may change") {
+				t.Fatalf("local progress note wording does not match the grant (%v)", tc.want)
+			}
+		})
+	}
+}
+
+// The copy sentence (S668, adj 726) is shown under the same condition as the
+// temp-dir write sentence, and names the form the grant allows.
+func TestReviewerBriefSaysItMayCopyIntoItsTempDir(t *testing.T) {
+	const copySentence = "You may copy a file from the worktree into your temp directory with `cp WORKTREE/PATH TMPDIR`, then change the copy there, for example to overlay a product file for a revert probe."
+	for _, tc := range []struct {
+		name, vendor, role, tmp string
+		want                    bool
+	}{
+		{"cloud reviewer", "claude", RoleReviewer, "/state/t/r1/reviewer-1", true},
+		{"local reviewer", "claude-local", RoleReviewer, "/state/t/r1/reviewer-1", true},
+		{"reviewer without a process temp dir", "claude", RoleReviewer, "", false},
+		{"codex reviewer", "codex", RoleReviewer, "/state/t/r1/reviewer-1", false},
+		{"grok reviewer", "grok", RoleReviewer, "/state/t/r1/reviewer-1", false},
+		{"codex-local reviewer", "codex-local", RoleReviewer, "/state/t/r1/reviewer-1", false},
+		{"grok-local reviewer", "grok-local", RoleReviewer, "/state/t/r1/reviewer-1", false},
+		{"gate", "claude", RoleGate, "/state/t/r1/gate-1", false},
+		{"architect", "claude", RoleArchitect, "/state/t/r1/architect-1", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Vendor, in.Role, in.ReadOnly, in.TMPDir = tc.vendor, tc.role, true, tc.tmp
+			in.ProgressFile = "/state/runs/r1/tmp/progress-reviewer.md"
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Contains(got, copySentence) != tc.want {
+				t.Fatalf("copy sentence present = %v, want %v", !tc.want, tc.want)
+			}
+			if tc.want && !strings.Contains(got, "That is the only place you may write; the tree stays unchanged.") {
+				t.Fatal("the only-place sentence is gone")
+			}
+		})
+	}
+}
+
+// The brief names the exact destination form the grant admits (S714, adj 766):
+// the temp directory path itself, with several sources allowed before it.
+func TestReviewerBriefNamesTheExactCopyForm(t *testing.T) {
+	const formSentence = "The destination must be exactly the temp directory path printed under \"Your temp directory\", with no trailing slash, no sub-directory and no file name; more than one worktree file may come before it, for example `cp WORKTREE/PATH1 WORKTREE/PATH2 TMPDIR`."
+	for _, tc := range []struct {
+		name, vendor, role, tmp string
+		want                    bool
+	}{
+		{"cloud reviewer", "claude", RoleReviewer, "/state/t/r1/reviewer-1", true},
+		{"local reviewer", "claude-local", RoleReviewer, "/state/t/r1/reviewer-1", true},
+		{"reviewer without a process temp dir", "claude", RoleReviewer, "", false},
+		{"codex reviewer", "codex", RoleReviewer, "/state/t/r1/reviewer-1", false},
+		{"grok reviewer", "grok", RoleReviewer, "/state/t/r1/reviewer-1", false},
+		{"codex-local reviewer", "codex-local", RoleReviewer, "/state/t/r1/reviewer-1", false},
+		{"grok-local reviewer", "grok-local", RoleReviewer, "/state/t/r1/reviewer-1", false},
+		{"gate", "claude", RoleGate, "/state/t/r1/gate-1", false},
+		{"architect", "claude", RoleArchitect, "/state/t/r1/architect-1", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Vendor, in.Role, in.ReadOnly, in.TMPDir = tc.vendor, tc.role, true, tc.tmp
+			in.ProgressFile = "/state/runs/r1/tmp/progress-reviewer.md"
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Contains(got, formSentence) != tc.want {
+				t.Fatalf("copy form sentence present = %v, want %v", !tc.want, tc.want)
+			}
+			if tc.want && !strings.Contains(got, "with `cp WORKTREE/PATH TMPDIR`, then change the copy there") {
+				t.Fatal("the existing copy sentence is gone")
+			}
+		})
+	}
+}
+
+func TestLocalBriefHasTargetedReads(t *testing.T) {
+	for _, vendor := range []string{"claude-local", "codex-local", "grok-local", "claude", "codex", "grok"} {
+		for _, role := range []string{RoleImplementer, RoleReviewer, RoleGate, RoleArchitect, RoleSpecCheck, RoleUI} {
+			capPhrase := "Never read a whole file over about 500 lines."
+			if role == RoleImplementer {
+				capPhrase = "Never read a whole file over about 150 lines; Grep for the symbol and Read 150 lines around it."
+			}
+			for _, phrase := range []string{"Read files in targeted ranges (offset and limit), or grep first.", capPhrase, "Keep reasoning brief."} {
+				t.Run(vendor+"/"+role+"/"+phrase, func(t *testing.T) {
+					in := baseBrief()
+					in.Vendor, in.Role = vendor, role
+					got, err := BuildBrief(in)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if strings.Contains(got, phrase) != strings.HasSuffix(vendor, "-local") {
+						t.Fatalf("brief targeted-read guidance %q: vendor %s", phrase, vendor)
+					}
+				})
+			}
+		}
+	}
+}
+
+func TestLocalBriefKeepsItsAdapterRules(t *testing.T) {
+	for _, tc := range []struct {
+		vendor, role, want string
+		readonly           bool
+	}{
+		{"claude-local", RoleUI, "Load these skills for the UI pass: tui-design", true},
+		{"claude-local", RoleImplementer, "Change files with the Edit and Write tools only", false},
+		{"grok-local", RoleReviewer, "Grok plan mode:", true},
+	} {
+		t.Run(tc.vendor+"/"+tc.role, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.Vendor, in.ReadOnly = tc.role, tc.vendor, tc.readonly
+			in.UIPassSkills = []string{"tui-design"}
+			in.Allow = DefaultImplementerAllowlist("go test ./...")
+			got, err := BuildBrief(in)
+			if err != nil || !strings.Contains(got, tc.want) {
+				t.Fatalf("local brief missing %q: %v", tc.want, err)
+			}
+		})
+	}
+}
+
+var claudeShellRules = []string{
+	"Change files with the Edit and Write tools only: no `sed -i`, no scripts (python or others), no heredocs, no redirects into files.",
+	"Run one plain command per shell call: no pipes, no `&&` or `;`, no command substitution, no `cd` (use absolute paths, `go -C DIR` and `git -C DIR`).",
+	"If a command is denied, use an allowed form; do not retry it another way.",
+}
+
+func requireClaudeShellRules(t *testing.T, brief string) {
+	t.Helper()
+	_, done, ok := strings.Cut(brief, "## Done when\n\n")
+	if !ok {
+		t.Fatal("missing Done when")
+	}
+	previous := strings.Index(done, "Allowed forms, verbatim:")
+	if previous < 0 {
+		t.Fatal("missing resolved allowlist")
+	}
+	for _, rule := range claudeShellRules {
+		pos := strings.Index(done, "- [ ] "+rule+"\n")
+		if pos <= previous {
+			t.Errorf("missing or misplaced shell rule: %s", rule)
+		}
+		previous = pos
+	}
+}
+
+func TestClaudeImplementerBriefHasShellRules(t *testing.T) {
+	in := baseBrief()
+	in.Vendor = "claude"
+	in.Allow = DefaultImplementerAllowlist("go test ./...")
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	requireClaudeShellRules(t, got)
+}
+
+func TestShellRulesOnlyForTheClaudeImplementer(t *testing.T) {
+	for _, tc := range []struct {
+		role, vendor string
+		readOnly     bool
+	}{
+		{RoleImplementer, "codex", false}, {RoleImplementer, "", false},
+		{RoleImplementer, "Claude", false}, {RoleImplementer, "claude", true},
+		{RoleReviewer, "claude", false}, {RoleGate, "claude", false},
+		{RoleArchitect, "claude", false}, {RoleUI, "claude", false},
+		{RoleSpecCheck, "claude", false},
+	} {
+		t.Run(tc.role+"/"+tc.vendor+"/"+fmt.Sprint(tc.readOnly), func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.Vendor, in.ReadOnly = tc.role, tc.vendor, tc.readOnly
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, rule := range claudeShellRules {
+				if strings.Contains(got, rule) {
+					t.Errorf("unexpected shell rule: %s", rule)
+				}
+			}
+		})
+	}
+}
+
+func TestShellRulesFollowTheRegistryAllowlist(t *testing.T) {
+	for _, allow := range [][]string{{"Edit", "Bash(dotnet test*)"}, {"Edit"}, {"Edit", "Bash(check ```\nnext*)"}} {
+		in := baseBrief()
+		in.Vendor, in.Allow = "claude", allow
+		want := "- [ ] Allowed forms, verbatim: " + strings.Join(allow, "; ") + "; any other command is denied; no pipes, no cd, no env prefix unless an entry allows it.\n"
+		got, err := BuildBrief(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		requireClaudeShellRules(t, got)
+		if strings.Count(got, want) != 1 || strings.Count(got, "Allowed forms, verbatim:") != 1 || strings.Contains(got, "slicer *") || strings.Contains(got, "## Shell commands") {
+			t.Error("resolved allowlist changed or duplicated")
+		}
+	}
+}
+
+func TestFinishStepBriefKeepsTheShellRules(t *testing.T) {
+	in := baseBrief()
+	in.Vendor, in.Finish = "claude", true
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	requireClaudeShellRules(t, got)
+}
+
+func TestClaudeFallbackBriefListsTheRealAllowlist(t *testing.T) {
+	h := fallbackHarness(t, RoleImplementer)
+	h.runner.exits = map[string]ExitClass{"codex": ExitOutOfCredits}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	var vendors []string
+	for _, req := range h.runner.requests() {
+		if req.Role != RoleImplementer {
+			continue
+		}
+		vendors = append(vendors, req.Vendor)
+		if req.Vendor == "claude" {
+			requireClaudeShellRules(t, req.Brief)
+			want := "- [ ] Allowed forms, verbatim: " + strings.Join(req.Allowlist, "; ") + "; any other command is denied; no pipes, no cd, no env prefix unless an entry allows it.\n"
+			if len(req.Allowlist) == 0 || strings.Count(req.Brief, want) != 1 || strings.Count(req.Brief, "Allowed forms, verbatim:") != 1 {
+				t.Error("fallback brief does not list the request's real allowlist exactly once")
+			}
+		} else {
+			for _, rule := range claudeShellRules {
+				if strings.Contains(req.Brief, rule) {
+					t.Errorf("codex brief has shell rule: %s", rule)
+				}
+			}
+		}
+	}
+	if strings.Join(vendors, ",") != "codex,claude" {
+		t.Fatalf("fallback vendors: %v", vendors)
+	}
+}
+
+func TestSpecCheckFlagsUnrunnableChecks(t *testing.T) {
+	in := baseBrief()
+	in.Role = RoleSpecCheck
+	raw, _ := json.Marshal([]any{map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": "- `GOOS=linux go vet ./...`\n- `slicer check --root /old/checkout`"}}}}})
+	in.SliceJSON = string(raw)
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// S406: an env prefix is run by ork; a path outside the worktree is the
+	// orchestrator's and is listed without a question.
+	for _, want := range []string{"## Check commands ork runs\n\n- GOOS=linux go vet ./...\n", "## Orchestrator-run Check commands\n\n- slicer check --root /old/checkout\n"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("spec-check brief lacks %q", want)
+		}
+	}
+	if strings.Contains(got, "Orchestrator-only") {
+		t.Error("spec-check brief still names Orchestrator-only Check commands")
+	}
+}
+
+// S406 (adj 454): the brief splits Check lines three ways, in code.
+func TestCheckSectionsSplitThreeWays(t *testing.T) {
+	in := baseBrief()
+	in.Role = RoleSpecCheck
+	in.Allow = []string{"Bash(go vet *)"}
+	body := "- `go vet ./...`\n- `go test ./internal/x -run 'A|B' -v`\n- `rg -n 'credential' testdata/vendors`\n- `go vet ./... && go test ./...`\n- `go test ./... | tee out`"
+	raw, _ := json.Marshal([]any{map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": body}}}}})
+	in.SliceJSON = string(raw)
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "Check command classification for S04:\n\n" +
+		"## Implementer-runnable Check commands\n\n- go vet ./...\n\n" +
+		"## Check commands ork runs\n\n- go test ./internal/x -run 'A|B' -v\n- rg -n 'credential' testdata/vendors\n- go vet ./... && go test ./...\n\n" +
+		"## Orchestrator-run Check commands\n\n- go test ./... | tee out\n\n"
+	if !strings.Contains(got, want) {
+		_, section, _ := strings.Cut(got, "Check command classification for S04:")
+		t.Errorf("check sections are not split three ways; got:\n%s", section)
+	}
+}
+
+// S406: only an && outside quotes and escapes splits a line.
+func TestSplitAndChain(t *testing.T) {
+	for _, tc := range []struct {
+		command string
+		want    []string
+	}{
+		{"go vet ./...", []string{"go vet ./..."}},
+		{"a && b", []string{"a", "b"}},
+		{"a  &&  b&&c", []string{"a", "b", "c"}},
+		{"rg 'a && b' docs", []string{"rg 'a && b' docs"}},
+		{`rg "a && b" docs`, []string{`rg "a && b" docs`}},
+		{`rg "a\" && b" x && y`, []string{`rg "a\" && b" x`, "y"}},
+		{"a & b", []string{"a & b"}},
+		{"a &&", []string{"a", ""}},
+	} {
+		if got := splitAndChain(tc.command); strings.Join(got, "\x00") != strings.Join(tc.want, "\x00") {
+			t.Errorf("splitAndChain(%q) = %q, want %q", tc.command, got, tc.want)
+		}
+	}
+}
+
+// S406: ork runs a plain && chain, so checkRunByOrk is true for it and false for
+// a line with real shell syntax or a part ork would not run.
+func TestCheckRunByOrk(t *testing.T) {
+	const worktree = "/p/.worktrees/S04"
+	for _, tc := range []struct {
+		command string
+		want    bool
+	}{
+		{"go vet ./...", true},
+		{"GOOS=linux go vet ./...", true},
+		{"go test ./x -run 'A|B' -v", true},
+		{"rg -n 'a && b' docs", true},
+		{"go vet ./... && go test ./...", true},
+		{"go vet ./... && GOOS=linux go test ./... && gofmt -l .", true},
+		{"go test ./... | tee out", false},
+		{"go test ./... ; go vet ./...", false},
+		{"go test ./... & go vet ./...", false},
+		{"go vet ./... &&", false},
+		{"&& go vet ./...", false},
+		{"go vet ./... && && go test ./...", false},
+		{"go vet ./... && go test /old/checkout", false},
+		{"go vet ./... && go test ./... | tee out", false},
+		{"go vet ./... && go test $X", false},
+		{"go vet ./... && --yes", false},
+		{"slicer check --root /old/checkout", false},
+		{"--yes", false},
+	} {
+		if got := checkRunByOrk(tc.command, worktree); got != tc.want {
+			t.Errorf("checkRunByOrk(%q) = %v, want %v", tc.command, got, tc.want)
+		}
+	}
+}
+
+// S524: read-only pipelines run without extending the plain-command allowlist.
+func TestCheckRunByOrkRunsAReadOnlyPipeline(t *testing.T) {
+	for _, command := range []string{
+		"ls testdata/golden | rg 'runtree-fix-round-real'", "ls a | rg b | rg c",
+		"rg -n A docs | rg B", "ls . | rg 'a|b'", "ls . | rg x && ls docs | rg y",
+	} {
+		t.Run(command, func(t *testing.T) {
+			if !checkRunByOrk(command, "/p/worktree") {
+				t.Errorf("read-only pipeline is not ork-run: %s", command)
+			}
+		})
+	}
+	for _, command := range []string{
+		"go test ./... | tee out", "go test ./... | rg x", "ls . | cat", "ls . | go vet ./...",
+		"ls . |", "| rg x", "ls . || rg x", "ls . |& rg x",
+		"A=1 ls . | rg x", "ls . | A=1 rg x", "ls /old/checkout | rg x", "ls ../x | rg y",
+		"ls . | rg x > out", "ls . | rg $X", "ls . | rg --pre ./x y",
+		"ls . | rg --pre=./x y", "ls . | rg --hostname-bin=x y", "ls . | rg --hostname-bin x y",
+	} {
+		t.Run(command, func(t *testing.T) {
+			if checkRunByOrk(command, "/p/worktree") {
+				t.Errorf("unsupported pipeline is ork-run: %s", command)
+			}
+		})
+	}
+}
+
+func TestCheckSectionsListAPipelineAmongTheCommandsOrkRuns(t *testing.T) {
+	in := baseBrief()
+	in.Role = RoleSpecCheck
+	in.Allow = []string{"Bash(go vet *)"}
+	raw, _ := json.Marshal([]any{map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": "- `ls testdata/golden | rg 'runtree-fix-round-real'`\n- `go test ./... | tee out`"}}}}})
+	in.SliceJSON = string(raw)
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"## Check commands ork runs\n\n- ls testdata/golden | rg 'runtree-fix-round-real'\n",
+		"## Orchestrator-run Check commands\n\n- go test ./... | tee out\n",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("brief lacks pipeline classification %q", want)
+		}
+	}
+}
+
+// S407: criteria bullets never reach the spec check as Check commands.
+func TestCheckSectionsSkipAcceptanceCriteria(t *testing.T) {
+	in := baseBrief()
+	in.Role = RoleSpecCheck
+	raw, _ := json.Marshal([]any{map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": "Acceptance criteria:\n- the run prints `friction` once\n\nCommands:\n- `true` exits 0."}}}}})
+	in.SliceJSON = string(raw)
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(got, "- true\n") {
+		t.Error("spec-check brief lacks the command under Commands:")
+	}
+	if strings.Contains(got, "- friction\n") {
+		t.Error("spec-check brief lists a backticked criterion as a Check command")
+	}
+}
+
+func TestGateBriefSplitsCheckCommands(t *testing.T) {
+	t.Run("prose", func(t *testing.T) {
+		in := baseBrief()
+		in.Role = RoleGate
+		const prose = "No internal/tui change; no UI pass."
+		raw, _ := json.Marshal(map[string]any{"slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": "- " + prose}}}})
+		in.SliceJSON = string(raw)
+		got, err := BuildBrief(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(got, "- "+prose+"\n") {
+			t.Error("prose Check bullet appears in a command list")
+		}
+	})
+	for _, tc := range []struct {
+		name, command, group string
+	}{
+		{"test", "go test ./...", "Implementer-runnable"},
+		{"env", "GOOS=linux go vet ./...", "Check commands ork runs"},
+		{"outside", "slicer check --root /old/checkout", "Orchestrator-run"},
+		{"sibling-prefix", "go -C /p/.worktrees/S040 test ./...", "Orchestrator-run"},
+		{"inside", "go -C /p/.worktrees/S04 test ./...", "Implementer-runnable"},
+		{"unknown", "make check", "Check commands ork runs"},
+		{"custom", "custom-check ./...", "Implementer-runnable"},
+		{"compound", "go test ./...; make check", "Orchestrator-run"},
+		{"and-chain", "make check && make test", "Check commands ork runs"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Role = RoleGate
+			in.Allow = append(DefaultImplementerAllowlist(""), "Bash(custom-check *)")
+			raw, _ := json.Marshal(map[string]any{"slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": "- `" + tc.command + "`"}}}})
+			in.SliceJSON = string(raw)
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			heading := "## " + tc.group + " Check commands\n\n"
+			if tc.group == "Check commands ork runs" {
+				heading = "## Check commands ork runs\n\n"
+			}
+			if !strings.Contains(got, heading+"- "+tc.command+"\n") {
+				t.Errorf("command classified incorrectly: want %q", heading+"- "+tc.command)
+			}
+		})
+	}
+}
+
+func TestCheckCommandRunnableQuotedPipe(t *testing.T) {
+	allow, err := ImplementerPreset("go", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const worktree = "/p/.worktrees/S409"
+	for _, tc := range []struct {
+		name, command string
+		runnable      bool
+	}{
+		{"single-quoted pipe", "go test ./internal/daemon -run 'MergedSpecCleanup|MergedCommitStopped' -v", true},
+		{"double-quoted pipe", `go test ./internal/cli -run "SpecQuestion|PromptWraps" -v`, true},
+		{"quoted redirect and semicolon", `go test ./... -run 'A>B;C&D<E'`, true},
+		{"quoted dollar in single quotes", `go test ./... -run 'A$'`, true},
+		{"dollar in double quotes", `go test ./... -run "A$B"`, false},
+		{"backtick in double quotes", "go test ./... -run \"A`x`\"", false},
+		{"unquoted pipe", "go test ./... | tee out", false},
+		{"unquoted and", "go test ./... && rm -rf x", false},
+		{"unquoted semicolon", "go test ./...; make check", false},
+		{"unquoted redirect", "go test ./... > out", false},
+		{"unquoted dollar", "go test ./... $X", false},
+		{"unquoted pipe after quoted pipe", "go test ./... -run 'A|B' | tee out", false},
+		{"unterminated quote", "go test ./... -run 'A|B", false},
+		{"newline", "go test ./...\nrm -rf x", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := checkCommandRunnable(tc.command, worktree, allow); got != tc.runnable {
+				t.Errorf("checkCommandRunnable(%q) = %v, want %v", tc.command, got, tc.runnable)
+			}
+		})
+	}
+	// An allowlist form that names the whole compound command still allows it.
+	if !checkCommandRunnable("go test ./... | tee out", worktree, []string{"Bash(go test ./... | tee out)"}) {
+		t.Error("an explicit whole-command form must allow its compound command")
+	}
+}
+
+// The owner dropped rg from the presets (launch.allowlist-rg, adj 457): an rg
+// Check line stays orchestrator-only, even with a quoted pipe.
+func TestCheckCommandRunnableRgStaysOrchestratorOnly(t *testing.T) {
+	const worktree = "/p/.worktrees/S409"
+	lists := map[string][]string{"default": DefaultImplementerAllowlist("")}
+	for _, name := range PresetNames() {
+		list, err := ImplementerPreset(name, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		lists["preset "+name] = list
+	}
+	for name, list := range lists {
+		for _, command := range []string{`rg -n "adj 416" docs/boundaries.md`, `rg -n 'a|b' docs`} {
+			if checkCommandRunnable(command, worktree, list) {
+				t.Errorf("%s: %q is runnable, want orchestrator-only", name, command)
+			}
+		}
+	}
+}
+
+func TestGatePromptUsesOrkEvidence(t *testing.T) {
+	in := baseBrief()
+	in.Role = RoleGate
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"must accept ork's round check result", "The slice's own Check rows are required tests-green evidence", "Never fail tests-green solely for an orchestrator-run", "name them from ork's rows", "an earlier part of the chain failed", "Name which Check commands you ran", "Do not attempt commands your read-only mode cannot run"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("gate brief lacks %q", want)
+		}
+	}
+	if strings.Contains(got, "tests green: run the project's check and test commands yourself") {
+		t.Error("gate still requires its own test run")
+	}
+}
+
+func TestGateBriefClassifiesCheckCommandsAgainstThePinnedImplementerList(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(p, w string) []clitest.Route {
+			raw, err := json.Marshal([]any{map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{
+				{"heading": "Check", "body": "- `go -C " + w + " test ./...`\n- `go -C " + w + "/sub test ./...`"},
+			}}}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			return []clitest.Route{{Tool: "slicer", Args: []string{"show", "S04", "--json", "--lean", "--root", w}, Stdout: string(raw)}}
+		}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, req := range h.runner.requests() {
+		if req.Role != RoleGate {
+			continue
+		}
+		_, section, found := strings.Cut(req.Brief, "## Implementer-runnable Check commands\n\n")
+		section, _, _ = strings.Cut(section, "\n## ")
+		if !found || !strings.Contains(section, "- go -C "+h.W+" test ./...\n") {
+			t.Errorf("gate runnable section lacks worktree test command: %s", section)
+		}
+		if strings.Contains(section, "go -C "+h.W+"/sub test ./...") {
+			t.Errorf("gate classifies subdirectory test as implementer-runnable: %s", section)
+		}
+		return
+	}
+	t.Fatal("no gate request")
+}
+
+// S526, adj 659: a Check line goes into a brief with an unquoted -run pattern
+// that holds | in single quotes, so a read-only role can run it as written.
+func TestQuoteRunPipePattern(t *testing.T) {
+	for _, tc := range []struct {
+		name, command, want string
+	}{
+		{"separate word", "go test ./internal/cli -run A|B -v", "go test ./internal/cli -run 'A|B' -v"},
+		{"equals form", "go test ./internal/cli -run=A|B", "go test ./internal/cli -run='A|B'"},
+		{"last word", "go test ./internal/cli -run A|B", "go test ./internal/cli -run 'A|B'"},
+		{"three alternatives", "go test ./... -run A|B|C", "go test ./... -run 'A|B|C'"},
+		{"whitespace kept", "go  test\t-run   A|B  -v", "go  test\t-run   'A|B'  -v"},
+		{"and chain quotes only the pattern", "go test ./... -run A|B && make check", "go test ./... -run 'A|B' && make check"},
+		{"no pipe", "go test ./... -run A -v", "go test ./... -run A -v"},
+		{"no run flag", "go test ./... -v", "go test ./... -v"},
+		{"single quoted", "go test ./... -run 'A|B' -v", "go test ./... -run 'A|B' -v"},
+		{"double quoted", `go test ./... -run "A|B" -v`, `go test ./... -run "A|B" -v`},
+		{"single quoted equals", "go test ./... -run='A|B'", "go test ./... -run='A|B'"},
+		{"semicolon", "go test ./... -run A|B;C", "go test ./... -run A|B;C"},
+		{"ampersand", "go test ./... -run A|B&C", "go test ./... -run A|B&C"},
+		{"less than", "go test ./... -run A|B<C", "go test ./... -run A|B<C"},
+		{"greater than", "go test ./... -run A|B>C", "go test ./... -run A|B>C"},
+		{"dollar", "go test ./... -run A|B$", "go test ./... -run A|B$"},
+		{"backtick", "go test ./... -run A|B`x`", "go test ./... -run A|B`x`"},
+		{"backslash", `go test ./... -run A|B\C`, `go test ./... -run A|B\C`},
+		{"pipe first", "go test ./... -run |A", "go test ./... -run |A"},
+		{"pipe last", "go test ./... -run A|", "go test ./... -run A|"},
+		{"doubled pipe", "go test ./... -run A||B", "go test ./... -run A||B"},
+		{"pipe is the word", "go test ./... -run | tee out", "go test ./... -run | tee out"},
+		{"real pipe", "go test ./... | tee out", "go test ./... | tee out"},
+		{"real pipe after pattern", "go test ./... -run A | tee out", "go test ./... -run A | tee out"},
+		{"flag without pattern", "go test ./... -run", "go test ./... -run"},
+		{"other flag", "go test ./... -skip A|B", "go test ./... -skip A|B"},
+		{"unterminated quote", "go test ./... -run 'A|B", "go test ./... -run 'A|B"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := quoteRunPipe(tc.command); got != tc.want {
+				t.Errorf("quoteRunPipe(%q) = %q, want %q", tc.command, got, tc.want)
+			}
+		})
+	}
+	t.Run("spans", func(t *testing.T) {
+		const entry = "Run `go test ./... -run A|B` then `make check`, and a|b stays; -run C|D outside too."
+		const want = "Run `go test ./... -run 'A|B'` then `make check`, and a|b stays; -run C|D outside too."
+		if got := quoteRunPipeSpans(entry); got != want {
+			t.Errorf("quoteRunPipeSpans = %q, want %q", got, want)
+		}
+	})
+}
+
+func TestGateBriefQuotesARunPatternWithAPipe(t *testing.T) {
+	in := baseBrief()
+	in.Role = RoleGate
+	in.Allow = DefaultImplementerAllowlist("")
+	raw, _ := json.Marshal(map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": "- `go test ./internal/cli -run A|B`"}}}})
+	in.SliceJSON = string(raw)
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, runnable, found := strings.Cut(got, "## Implementer-runnable Check commands\n\n")
+	runnable, _, _ = strings.Cut(runnable, "\n## ")
+	if !found || !strings.Contains(runnable, "- go test ./internal/cli -run 'A|B'\n") {
+		t.Errorf("runnable list lacks the quoted command: %q", runnable)
+	}
+	if strings.Contains(got, "\n- go test ./internal/cli -run A|B\n") {
+		t.Error("the unquoted command is listed")
+	}
+	if !strings.Contains(got, "-run A|B") {
+		t.Error("the Slice JSON lost the stored text")
+	}
+}
+
+// ork runs the stored text, so a quoted line that is not implementer-runnable is
+// grouped as the stored line is: with an unquoted | ork does not run it, so it
+// is orchestrator-run, never "Check commands ork runs".
+func TestGateBriefQuotedRunPatternNotRunByOrkStaysOrchestratorRun(t *testing.T) {
+	in := baseBrief()
+	in.Role = RoleGate
+	in.Allow = DefaultImplementerAllowlist("")
+	raw, _ := json.Marshal(map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": "- `GOFLAGS=-count=1 go test ./internal/cli -run A|B`"}}}})
+	in.SliceJSON = string(raw)
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const quoted = "- GOFLAGS=-count=1 go test ./internal/cli -run 'A|B'\n"
+	_, byOrk, _ := strings.Cut(got, "## Check commands ork runs\n\n")
+	byOrk, _, _ = strings.Cut(byOrk, "\n## ")
+	if strings.Contains(byOrk, quoted) {
+		t.Errorf("quoted line is under Check commands ork runs: %q", byOrk)
+	}
+	_, orchestrator, _ := strings.Cut(got, "## Orchestrator-run Check commands\n\n")
+	orchestrator, _, _ = strings.Cut(orchestrator, "\n## ")
+	if !strings.Contains(orchestrator, quoted) {
+		t.Errorf("quoted line is not under Orchestrator-run Check commands: %q", orchestrator)
+	}
+}
+
+func TestSpecCheckBriefQuotesARunPatternWithAPipe(t *testing.T) {
+	in := baseBrief()
+	in.Role = RoleSpecCheck
+	in.Allow = DefaultImplementerAllowlist("")
+	raw, _ := json.Marshal([]any{map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": "- `go test ./internal/cli -run A|B`"}}}}})
+	in.SliceJSON = string(raw)
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, list, found := strings.Cut(got, "Check command classification for S04:\n\n## Implementer-runnable Check commands\n\n")
+	list, _, _ = strings.Cut(list, "\n## ")
+	if !found || !strings.Contains(list, "- go test ./internal/cli -run 'A|B'\n") {
+		t.Errorf("classification lacks the quoted command under Implementer-runnable: %q", list)
+	}
+	if strings.Contains(got, "\n- go test ./internal/cli -run A|B\n") {
+		t.Error("the unquoted command is listed")
+	}
+}
+
+func TestImplementerBriefQuotesARunPatternWithAPipe(t *testing.T) {
+	in := baseBrief()
+	raw, _ := json.Marshal(map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": "- `go test ./internal/cli -run A|B` passes, not -run C|D in prose.\n- `make check` passes."}}}})
+	in.SliceJSON = string(raw)
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "Run or report blocked: `go test ./internal/cli -run 'A|B'` passes, not -run C|D in prose."; !strings.Contains(got, want) {
+		t.Errorf("Done-when lacks %q", want)
+	}
+	if strings.Contains(got, "Run or report blocked: `go test ./internal/cli -run A|B`") {
+		t.Error("Done-when still holds the unquoted command")
+	}
+	if !strings.Contains(got, "Run or report blocked: `make check` passes.") {
+		t.Error("an entry without a pattern changed")
+	}
+}
+
+// implementerBriefWithCheck builds the implementer brief for one Check body, with
+// the allowlist a real run uses (S754).
+func implementerBriefWithCheck(t *testing.T, body string) string {
+	t.Helper()
+	in := baseBrief()
+	in.Allow = PinGitC(DefaultImplementerAllowlist(""), in.Worktree)
+	raw, _ := json.Marshal(map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": body}}}})
+	in.SliceJSON = string(raw)
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return got
+}
+
+func TestImplementerBriefLabelsAnOrkRunCheckLineNotToRun(t *testing.T) {
+	const entry = "`go -C DIR run ./cmd/ork ai feedback` prints the text."
+	got := implementerBriefWithCheck(t, "- "+entry)
+	if want := "Ork runs this line after the round; do not run it: " + entry; !strings.Contains(got, want) {
+		t.Errorf("Done-when lacks %q", want)
+	}
+	if strings.Contains(got, "Run or report blocked: "+entry) {
+		t.Error("Done-when still tells the implementer to run an ork-run line")
+	}
+}
+
+func TestImplementerBriefStillRunsDIRCheckLines(t *testing.T) {
+	const entry = "`go -C DIR test -run TestX ./internal/cli` passes."
+	got := implementerBriefWithCheck(t, "- "+entry)
+	if want := "Run or report blocked: " + entry; !strings.Contains(got, want) {
+		t.Errorf("Done-when lacks %q", want)
+	}
+	if strings.Contains(got, "Ork runs this line after the round") {
+		t.Error("a focused test line was relabeled")
+	}
+}
+
+func TestImplementerBriefKeepsRunOrReportBlockedForOrchestratorLines(t *testing.T) {
+	const entry = "`go test ./... | tee out` passes."
+	got := implementerBriefWithCheck(t, "- "+entry)
+	if want := "Run or report blocked: " + entry; !strings.Contains(got, want) {
+		t.Errorf("Done-when lacks %q", want)
+	}
+	if strings.Contains(got, "Ork runs this line after the round") {
+		t.Error("an orchestrator-run line was labeled as run by ork")
+	}
+}
+
+func TestImplementerBriefKeepsRunOrReportBlockedForAMixedEntry(t *testing.T) {
+	const entry = "`go -C DIR run ./cmd/ork ai feedback` and `go -C DIR test ./internal/cli` pass."
+	got := implementerBriefWithCheck(t, "- "+entry)
+	if want := "Run or report blocked: " + entry; !strings.Contains(got, want) {
+		t.Errorf("Done-when lacks %q", want)
+	}
+	if strings.Contains(got, "Ork runs this line after the round") {
+		t.Error("a mixed entry was labeled as run by ork")
+	}
+}
+
+func TestReviewerBriefTellsItNotToRunOrkRunChecks(t *testing.T) {
+	const lead = "Run only the commands under \"Implementer-runnable Check commands\" that your allowed forms permit."
+	for _, vendor := range []string{"claude", "claude-local", "codex"} {
+		in := baseBrief()
+		in.Role = RoleReviewer
+		in.Vendor = vendor
+		got, err := BuildBrief(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, want := range []string{lead, "\"Check commands ork runs\" or \"Orchestrator-run Check commands\"", "name them from ork's rows", "A denial of such a line is not a finding."} {
+			if !strings.Contains(got, want) {
+				t.Errorf("%s reviewer brief lacks %q", vendor, want)
+			}
+		}
+	}
+	in := baseBrief()
+	in.Role = RoleGate
+	in.Vendor = "claude"
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(got, lead) {
+		t.Error("gate brief has the reviewer item")
+	}
+}
+
+func TestReviewerBriefListsCheckCommandsWithAQuotedRunPattern(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(p, w string) []clitest.Route {
+			raw, err := json.Marshal([]any{map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{
+				{"heading": "Check", "body": "- `go -C " + w + " test ./internal/cli -run A|B`"},
+			}}}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			return []clitest.Route{{Tool: "slicer", Args: []string{"show", "S04", "--json", "--lean", "--root", w}, Stdout: string(raw)}}
+		}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, req := range h.runner.requests() {
+		if req.Role != RoleReviewer {
+			continue
+		}
+		for _, heading := range []string{"## Implementer-runnable Check commands", "## Check commands ork runs", "## Orchestrator-run Check commands"} {
+			if !strings.Contains(req.Brief, heading+"\n\n") {
+				t.Errorf("reviewer brief lacks %q", heading)
+			}
+		}
+		_, section, found := strings.Cut(req.Brief, "## Implementer-runnable Check commands\n\n")
+		section, _, _ = strings.Cut(section, "\n## ")
+		if !found || !strings.Contains(section, "- go -C "+h.W+" test ./internal/cli -run 'A|B'\n") {
+			t.Errorf("reviewer runnable section lacks the quoted command: %s", section)
+		}
+		if !strings.Contains(req.Brief, "-run A|B") {
+			t.Error("the Slice JSON lost the stored text")
+		}
+		return
+	}
+	t.Fatal("no reviewer request")
+}
+
+func TestGateReceivesRoundCheckEvidence(t *testing.T) {
+	h := newHarness(t)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, req := range h.runner.requests() {
+		if req.Role != RoleGate {
+			continue
+		}
+		for _, want := range []string{"## Ork round check result", "checks-1.log", "Exit status: 0", "all packages", "A successful ork round check result is the tests-green evidence. You must accept it and must not run the suite."} {
+			if !strings.Contains(req.Brief, want) {
+				t.Errorf("gate request lacks %q", want)
+			}
+		}
+		if strings.Contains(req.Brief, "Run the project's check command yourself") {
+			t.Error("gate request still instructs the gate to run the project check itself")
+		}
+		return
+	}
+	t.Fatal("no gate request")
+}
+
+func TestReviewerReceivesRoundCheckEvidence(t *testing.T) {
+	h := newHarness(t)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	found := false
+	for _, req := range h.runner.requests() {
+		if req.Role != RoleReviewer {
+			continue
+		}
+		found = true
+		for _, want := range []string{"## Ork round check result", "checks-1.log", "Exit status: 0", "all packages"} {
+			if !strings.Contains(req.Brief, want) {
+				t.Errorf("reviewer request lacks %q", want)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("no reviewer request")
+	}
+	t.Run("architect excluded", func(t *testing.T) {
+		h := architectHarness(t)
+		requireState(t, h.start(), runrec.StateAwaitingApproval)
+		for _, req := range h.runner.requests() {
+			if req.Role != RoleArchitect {
+				continue
+			}
+			if strings.Contains(req.Brief, "## Ork round check result") {
+				t.Error("architect request includes round check evidence")
+			}
+			return
+		}
+		t.Fatal("no architect request")
+	})
+}
+
+func TestRoundCheckSectionCarriesFailingLines(t *testing.T) {
+	dir := t.TempDir()
+	const log = "--- FAIL: TestX\nFAIL\texample/pkg\n"
+	if err := os.WriteFile(filepath.Join(dir, "checks-1.log"), []byte(log), 0600); err != nil {
+		t.Fatal(err)
+	}
+	check := runrec.CheckRecord{Round: 1, Command: "go test ./...", Log: "checks-1.log"}
+	t.Run("failure", func(t *testing.T) {
+		section, err := roundCheckSection(dir, []runrec.CheckRecord{check})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if section.Title != "Ork round check result" {
+			t.Errorf("title = %q", section.Title)
+		}
+		want := "Round: 1\nCommand: go test ./...\nCheck log: checks-1.log\nExit status: nonzero (failed; see log for exit code or timeout)\n\n```\n--- FAIL: TestX\nFAIL    example/pkg\n```"
+		if section.Body != want {
+			t.Errorf("failure evidence = %q, want %q", section.Body, want)
+		}
+	})
+	t.Run("no records", func(t *testing.T) {
+		section, err := roundCheckSection(dir, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if section.Body != "No round check result is available. Do not claim tests green without evidence." {
+			t.Errorf("no-record evidence = %q", section.Body)
+		}
+	})
+	t.Run("later slice row", func(t *testing.T) {
+		before, err := roundCheckSection(dir, []runrec.CheckRecord{check})
+		if err != nil {
+			t.Fatal(err)
+		}
+		slice := check
+		slice.Slice, slice.Round = true, 2
+		after, err := roundCheckSection(dir, []runrec.CheckRecord{check, slice})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if after != before {
+			t.Errorf("later slice row changed evidence: %+v, want %+v", after, before)
+		}
+	})
+}
+
 func TestBuildBriefFillsThePromptPlaceholders(t *testing.T) {
 	in := baseBrief()
 	got, err := BuildBrief(in)
@@ -49,7 +1744,7 @@ func TestBuildBriefFillsThePromptPlaceholders(t *testing.T) {
 		i := strings.Index(got, "{{")
 		t.Fatalf("a placeholder is left: %q", got[i:min(len(got), i+30)])
 	}
-	if first, _, _ := strings.Cut(got, "\n"); first != "Role: implementer. Contract: relay v11" {
+	if first, _, _ := strings.Cut(got, "\n"); first != "Role: implementer. Contract: relay v13" {
 		t.Errorf("first line %q", first)
 	}
 	for _, want := range []string{
@@ -187,6 +1882,281 @@ func checkBriefInstructionsOnlyForImplementer(t *testing.T) {
 	}
 }
 
+func uiBriefBody(t *testing.T, cli, tui bool) string {
+	t.Helper()
+	in := baseBrief()
+	in.Role = RoleUI
+	in.RenderCLI, in.RenderTUI = cli, tui
+	in.TempDir = "/state/role scratch/ui-1"
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, body, ok := strings.Cut(got, "\n# Brief\n")
+	if !ok {
+		t.Fatal("missing brief marker")
+	}
+	return body
+}
+
+func TestUIPassBriefGatesRenderSectionsByWorktreeTests(t *testing.T) {
+	for _, tc := range []struct{ cli, tui bool }{{true, true}, {true, false}, {false, true}, {false, false}} {
+		t.Run(fmt.Sprintf("cli=%t/tui=%t", tc.cli, tc.tui), func(t *testing.T) {
+			body := uiBriefBody(t, tc.cli, tc.tui)
+			for _, section := range []struct {
+				name string
+				want bool
+			}{{"CLI text renders", tc.cli}, {"TUI renders", tc.tui}, {"Renders", !tc.cli || !tc.tui}} {
+				if got := strings.Contains(body, "\n## "+section.name+"\n"); got != section.want {
+					t.Errorf("%s present = %t, want %t", section.name, got, section.want)
+				}
+			}
+		})
+	}
+}
+
+func TestUIPassBriefFallbackRendersSection(t *testing.T) {
+	body := uiBriefBody(t, false, false)
+	_, section, ok := strings.Cut(body, "\n## Renders\n")
+	if !ok {
+		t.Fatal("missing generic Renders section")
+	}
+	section, _, _ = strings.Cut(section, "\n## Test run patterns\n")
+	for _, want := range []string{"CLI and TUI", "AGENTS.md", "docs", "only that tooling", "/state/role scratch/ui-1/renders", "without changing the tree", "report"} {
+		if !strings.Contains(section, want) {
+			t.Errorf("fallback lacks %q", want)
+		}
+	}
+	for _, bad := range []string{"TestRenderCLIViews", "TestRenderTUIViews", "-renders"} {
+		if strings.Contains(body, bad) {
+			t.Errorf("generic brief contains %q", bad)
+		}
+	}
+	if !strings.Contains(body, "go -C /p/.worktrees/S04 test -run NAME PKG") {
+		t.Error("generic test run form missing")
+	}
+}
+
+// S665 (adj 680): every render paragraph that is present tells the UI role to
+// keep at most 24 files, the number ork's approval card keeps.
+func TestUIPassBriefNamesTheRenderFileCap(t *testing.T) {
+	for _, tc := range []struct{ cli, tui bool }{{true, true}, {true, false}, {false, true}, {false, false}} {
+		body := uiBriefBody(t, tc.cli, tc.tui)
+		for _, section := range []struct {
+			name string
+			want bool
+		}{{"CLI text renders", tc.cli}, {"TUI renders", tc.tui}, {"Renders", !tc.cli || !tc.tui}} {
+			_, text, ok := strings.Cut(body, "\n## "+section.name+"\n")
+			if ok != section.want {
+				t.Errorf("cli=%t tui=%t: %s present = %t, want %t", tc.cli, tc.tui, section.name, ok, section.want)
+				continue
+			}
+			if !ok {
+				continue
+			}
+			text, _, _ = strings.Cut(text, "\n## ")
+			if !strings.Contains(text, "at most 24 files") {
+				t.Errorf("cli=%t tui=%t: %s does not name the cap", tc.cli, tc.tui, section.name)
+			}
+			if section.name == "CLI text renders" && !strings.Contains(text, "ork's approval card lists every `.txt` file in the renders directory") {
+				t.Errorf("cli=%t tui=%t: CLI section lost the approval card sentence", tc.cli, tc.tui)
+			}
+		}
+	}
+}
+
+func TestUIPassBriefPointsRenderFlagAtRendersDir(t *testing.T) {
+	body := uiBriefBody(t, true, true)
+	for _, pkg := range []string{"cli", "tui"} {
+		name := "CLI text renders"
+		if pkg == "tui" {
+			name = "TUI renders"
+		}
+		_, section, _ := strings.Cut(body, "\n## "+name+"\n")
+		section, _, _ = strings.Cut(section, "\n## ")
+		if !strings.Contains(section, "-renders '/state/role scratch/ui-1/renders'`") {
+			t.Errorf("%s command does not target renders directory", pkg)
+		}
+		if strings.Contains(section, "Copy the views") {
+			t.Errorf("%s still requires copying", pkg)
+		}
+	}
+}
+
+func TestUIPassBriefNamesTheRenderCommand(t *testing.T) {
+	for _, tc := range []struct {
+		name, tmpDir, want string
+	}{
+		{"TMPDir", "/state/process-temp", "'/state/role scratch/ui-1/renders'"},
+		{"TempDir fallback", "", "'/state/role scratch/ui-1/renders'"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Role = RoleUI
+			in.TempDir = "/state/role scratch/ui-1"
+			in.TMPDir = tc.tmpDir
+			in.RenderCLI, in.RenderTUI = true, true
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := "go test ./internal/cli -run TestRenderCLIViews -renders " + tc.want
+			if !strings.Contains(got, want) {
+				t.Fatalf("UI brief lacks render command %q", want)
+			}
+		})
+	}
+}
+
+// The UI pass brief has a TUI renders section after the CLI one, with the TUI
+// render command and its flags, and no overlay recipe (S538, adj 644, adj 649,
+// adj 650, adj 651).
+func TestUIPassBriefNamesTheTUIRenderCommand(t *testing.T) {
+	in := baseBrief()
+	in.RenderCLI, in.RenderTUI = true, true
+	in.Role = RoleUI
+	in.TempDir = "/state/role scratch/ui-1"
+	in.TMPDir = "/state/process-temp"
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The prompt names the section too, so look for the heading at a line start.
+	cli := strings.Index(got, "\n## CLI text renders\n")
+	tui := strings.Index(got, "\n## TUI renders\n")
+	pat := strings.Index(got, "\n## Test run patterns\n")
+	if cli < 0 || tui < 0 || pat < 0 || !(cli < tui && tui < pat) {
+		t.Fatalf("heading order wrong: CLI text renders %d, TUI renders %d, Test run patterns %d", cli, tui, pat)
+	}
+	section := got[tui:pat]
+	for _, want := range []string{
+		"`go test ./internal/tui -run TestRenderTUIViews -renders '/state/role scratch/ui-1/renders'`",
+		"`-render-fixture NAME[,NAME...]`",
+		"`-render-print`",
+		"`-render-size WxH[,WxH...]`",
+		"overview, roadmap, launch-confirm, approval-card and approval-render",
+		"NAME-80x24.txt",
+	} {
+		if !strings.Contains(section, want) {
+			t.Errorf("TUI renders section lacks %q:\n%s", want, section)
+		}
+	}
+	if strings.Contains(got, "-overlay") {
+		t.Error("UI brief names -overlay")
+	}
+	for _, role := range []string{RoleImplementer, RoleReviewer, RoleGate} {
+		in.Role = role
+		got, err := BuildBrief(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(got, "\n## TUI renders\n") {
+			t.Errorf("%s brief has a TUI renders section", role)
+		}
+	}
+}
+
+// The UI prompt sends the pass to the brief's TUI render command, not to a test
+// file of its own (S538).
+func TestUIPromptHasNoOverlayRecipe(t *testing.T) {
+	prompt, err := roles.Prompt(RoleUI)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, bad := range []string{"-overlay", "render_overlay_test.go"} {
+		if strings.Contains(prompt, bad) {
+			t.Errorf("UI prompt names %q", bad)
+		}
+	}
+	if !strings.Contains(prompt, "## TUI renders") {
+		t.Error("UI prompt does not point to the brief's TUI renders section")
+	}
+}
+
+// The UI pass brief says that -renders alone writes five files and names the
+// -render-fixture flag with the twenty-one fixtures it adds (S607, adj 542; S633,
+// adj 629; S673, adj 728; S743, adj 763; S768, adj 781; S785).
+func TestUIPassBriefNamesRenderFixtures(t *testing.T) {
+	in := baseBrief()
+	in.RenderCLI, in.RenderTUI = true, true
+	in.Role = RoleUI
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"This writes status.txt, status-summary.txt, status-summary-long.txt, show.txt and help.txt into the renders directory",
+		"`-render-fixture NAME[,NAME...]`",
+		"writes only NAME.txt for each name",
+		"projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction and status-rebuild-building",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("UI brief lacks %q", want)
+		}
+	}
+	if strings.Contains(got, "This writes status.txt, show.txt and help.txt") {
+		t.Error("UI brief still says -renders writes three files")
+	}
+	in.Role = RoleImplementer
+	got, err = BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(got, "-render-fixture") {
+		t.Error("non-UI brief names -render-fixture")
+	}
+}
+
+// The UI pass brief says a go test -run pattern holds no pipe and gives the
+// one-test-per-command form; no other role's brief has the section (S565).
+func TestUIPassBriefNamesRunPatternRule(t *testing.T) {
+	in := baseBrief()
+	in.RenderCLI, in.RenderTUI = true, true
+	in.Role = RoleUI
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		"## Test run patterns",
+		"A `go test -run` pattern must not contain a pipe",
+		"`go -C " + in.Worktree + " test -run TestRenderCLIViews ./internal/cli`",
+		"one test per command",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("UI brief lacks %q", want)
+		}
+	}
+	cli := strings.Index(got, "\n## CLI text renders\n")
+	pat := strings.Index(got, "\n## Test run patterns\n")
+	doc := strings.Index(got, "## UI design doc")
+	if cli < 0 || pat < 0 || doc < 0 || !(cli < pat && pat < doc) {
+		t.Fatalf("heading order wrong: CLI text renders %d, Test run patterns %d, UI design doc %d", cli, pat, doc)
+	}
+	section := got[pat:doc]
+	if want := "`go -C " + in.Worktree + " test -run NAME PKG`"; !strings.Contains(section, want) {
+		t.Errorf("Test run patterns section lacks %q:\n%s", want, section)
+	}
+	if strings.Contains(section, "common name prefix") {
+		t.Errorf("Test run patterns section still allows a shared prefix:\n%s", section)
+	}
+	for _, line := range strings.Split(section, "\n") {
+		if strings.Contains(line, "-run") && strings.Contains(line, "|") {
+			t.Errorf("Test run patterns has a -run line with a pipe: %s", line)
+		}
+	}
+	for _, role := range []string{RoleImplementer, RoleReviewer, RoleGate} {
+		in.Role = role
+		got, err := BuildBrief(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(got, "## Test run patterns") {
+			t.Errorf("%s brief has the Test run patterns section", role)
+		}
+	}
+}
+
 // The UI pass brief names the project's design doc from the registry field
 // ui_doc, or tells the pass to find the project's own UI docs (S136).
 func TestUIBriefNamesTheProjectDesignDoc(t *testing.T) {
@@ -302,6 +2272,159 @@ func yourFilesSection(t *testing.T, brief string) string {
 	return section
 }
 
+// S416: a cloud Claude UI pass runs on an allowlist, so its brief names the
+// forms it may run. The list is the one the runner sends (CloudUIAllowlist).
+func TestCloudUIPassDoneWhenListsItsAllowedForms(t *testing.T) {
+	item := func(t *testing.T, in BriefInput) string {
+		t.Helper()
+		got, err := BuildBrief(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_, rest, ok := strings.Cut(got, "## Done when\n")
+		if !ok {
+			t.Fatalf("no Done when section:\n%s", got)
+		}
+		done, _, _ := strings.Cut(rest, "\n## ")
+		for _, line := range strings.Split(done, "\n") {
+			if strings.Contains(line, "Allowed forms") {
+				return line
+			}
+		}
+		return ""
+	}
+	in := baseBrief()
+	in.Role, in.Vendor, in.ReadOnly = RoleUI, "claude", true
+	line := item(t, in)
+	if line == "" {
+		t.Fatal("cloud UI pass Done when has no Allowed forms item")
+	}
+	for _, entry := range CloudUIAllowlist(in.Worktree) {
+		if !strings.Contains(line, entry) {
+			t.Errorf("Allowed forms lacks %q", entry)
+		}
+	}
+	// S586 (adj 577): the forms are pinned to the worktree; none is a wildcard.
+	if strings.Contains(line, "git -C *") {
+		t.Errorf("Allowed forms holds an unpinned git -C entry: %s", line)
+	}
+	if want := "Bash(git -C " + in.Worktree + " status*)"; !strings.Contains(line, want) {
+		t.Errorf("Allowed forms lacks %q", want)
+	}
+	for _, want := range []string{"Skill", "Edit and Write under " + in.TempDir, "any other command is denied", "one plain command"} {
+		if !strings.Contains(line, want) {
+			t.Errorf("Allowed forms lacks %q", want)
+		}
+	}
+	// No other role or vendor gets it: the reviewer's brief has no such item.
+	for _, other := range []struct{ role, vendor string }{{RoleReviewer, "claude"}, {RoleUI, "codex"}, {RoleUI, "claude-local"}} {
+		o := baseBrief()
+		o.Role, o.Vendor, o.ReadOnly = other.role, other.vendor, true
+		if got := item(t, o); got != "" {
+			t.Errorf("%s %s brief has an Allowed forms item: %s", other.role, other.vendor, got)
+		}
+	}
+}
+
+func TestClaudeReadOnlyBriefHasNoPlanModeText(t *testing.T) {
+	for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleUI, RoleSpecCheck, RoleSpecDraft} {
+		t.Run(role, func(t *testing.T) {
+			in := baseBrief()
+			in.Vendor, in.Role, in.ReadOnly = "claude", role, true
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, forbidden := range []string{"plan mode", "ExitPlanMode"} {
+				if strings.Contains(strings.ToLower(got), strings.ToLower(forbidden)) {
+					t.Errorf("Claude brief contains %q", forbidden)
+				}
+			}
+		})
+	}
+}
+
+func TestReadOnlyReportSentenceRejectsDrift(t *testing.T) {
+	got, err := readOnlyReportPrompt(RoleReviewer, "When you finish, write a report elsewhere.")
+	if err == nil {
+		t.Fatal("drifted report sentence accepted")
+	}
+	if !strings.Contains(err.Error(), RoleReviewer) {
+		t.Errorf("error does not name role: %v", err)
+	}
+	if got != "" {
+		t.Errorf("drift returned a usable prompt: %q", got)
+	}
+}
+
+func requireOneReadOnlyReportRule(t *testing.T, in BriefInput) {
+	t.Helper()
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(got, "write your final report to") {
+		t.Error("read-only brief still tells the role to write its report")
+	}
+	_, report, found := strings.Cut(got, "\n## Report\n")
+	if !found {
+		t.Fatal("missing Report section")
+	}
+	report, _, _ = strings.Cut(report, "\n# Brief\n")
+	if !strings.Contains(report, "give your whole report as your final message and exit; ork saves it to "+in.ReportPath+".") {
+		t.Error("Report section lacks the final-message rule with the report path")
+	}
+	if n := strings.Count(report, in.ReportPath); n != 1 {
+		t.Errorf("Report section names the report path %d times, want 1", n)
+	}
+}
+
+func TestReadOnlyBriefHasOneReportRule(t *testing.T) {
+	for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleUI, RoleSpecCheck, RoleSpecDraft} {
+		t.Run(role, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.ReadOnly = role, true
+			requireOneReadOnlyReportRule(t, in)
+		})
+	}
+}
+
+func TestReadOnlyPresetImplementerBriefHasOneReportRule(t *testing.T) {
+	in := baseBrief()
+	in.ReadOnly = true
+	requireOneReadOnlyReportRule(t, in)
+}
+
+func TestWriteRoleBriefKeepsTheReportPathRule(t *testing.T) {
+	in := baseBrief()
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(got, "write your final report to "+in.ReportPath) {
+		t.Fatal("write-role brief lost its report-path rule")
+	}
+}
+
+func TestReadOnlyReportSentenceIsInEveryPrompt(t *testing.T) {
+	for _, name := range roles.Names() {
+		t.Run(name, func(t *testing.T) {
+			prompt, err := roles.Prompt(name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(prompt, originalReportSentence) {
+				t.Fatal("prompt lacks the exact report sentence replaced for read-only roles")
+			}
+		})
+	}
+	t.Run("carve", func(t *testing.T) {
+		if !strings.Contains(roles.CarvePrompt(), originalReportSentence) {
+			t.Fatal("carve prompt lacks the exact report sentence replaced for read-only roles")
+		}
+	})
+}
+
 func TestReadOnlyBriefSaysTheReportIsTheFinalMessage(t *testing.T) {
 	const pathLine = "Your report path: /state/runs/r1/implementer-1.md (ork saves your final message there; you cannot write it)\n"
 	const finalLine = "Give your whole report as your final message, as plain text. Do not wrap it or any part of it in a code fence.\n"
@@ -386,6 +2509,1116 @@ func TestFreshBriefHasNoResumedSection(t *testing.T) {
 		}
 		if strings.Contains(got, "## Resumed session") || strings.Contains(got, "git status --porcelain when") {
 			t.Errorf("%s: a fresh brief has a resumed section", role)
+		}
+	}
+}
+
+// Inspect only the generated checklist, never matching text elsewhere in the prompt.
+func checklist(t *testing.T, in BriefInput) string {
+	t.Helper()
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, rest, ok := strings.Cut(got, "\n## Done when\n\n")
+	if !ok {
+		t.Fatal("missing Done when section")
+	}
+	section, _, _ := strings.Cut(rest, "\n\n## ")
+	return section
+}
+
+func requireChecklistText(t *testing.T, in BriefInput, wants ...string) {
+	t.Helper()
+	got := checklist(t, in)
+	for _, want := range wants {
+		if !strings.Contains(got, want) {
+			t.Errorf("checklist lacks %q", want)
+		}
+	}
+}
+
+func TestEveryRoleBriefHasADoneWhenSection(t *testing.T) {
+	for _, role := range []string{RoleImplementer, RoleReviewer, RoleGate, RoleArchitect, RoleUI, RoleSpecCheck} {
+		t.Run(role, func(t *testing.T) {
+			in := baseBrief()
+			in.Role = role
+			got := checklist(t, in)
+			if strings.Count(got, "- [ ] ") < 3 {
+				t.Fatal("fewer than three checklist items")
+			}
+			if len(strings.Split(got, "\n")) >= 40 {
+				t.Fatal("checklist reaches 40 lines")
+			}
+		})
+	}
+}
+
+func TestGrokReadOnlyDoneWhenNamesTheFormsThatRun(t *testing.T) {
+	for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleUI, RoleSpecCheck} {
+		t.Run(role, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.Vendor = role, "grok"
+			in.Allow = []string{"Bash(unverified *)"}
+			requireChecklistText(t, in, "git status --short", "git diff -- PATH", "git diff --check -- PATH", "read_file", "grep", "list_dir", "one command per call", "&&", ";", "pipe", "echo", "redirect", "python3 -c", "needs approval ends the run", "loses the report")
+			got := checklist(t, in)
+			if !strings.Contains(got, "Use one command per call. Do not use &&, ;, a pipe, echo, a redirect or python3 -c.") {
+				t.Error("Grok lacks the single-command restrictions")
+			}
+			if strings.Contains(got, "Bash(") || strings.Contains(got, "Allowed forms") {
+				t.Errorf("Grok got Allow entries: %s", got)
+			}
+		})
+	}
+}
+
+// A grok implementer runs in dontAsk mode with allow rules (S305, adj 373): the
+// checklist keeps the allowed forms and adds what grok does with them.
+func TestGrokWriteDoneWhenNamesTheDontAskLimits(t *testing.T) {
+	for _, vendor := range []string{"grok", "grok-local"} {
+		t.Run(vendor, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.Vendor, in.ReadOnly = RoleImplementer, vendor, false
+			in.Allow = DefaultImplementerAllowlist("go test ./...")
+			got := checklist(t, in)
+			for _, want := range []string{
+				"Allowed forms, verbatim: " + strings.Join(in.Allow, "; "),
+				"Grok dontAsk mode: change files with the write and search_replace tools only",
+				"Use one command per call. Do not use &&, ;, a pipe, echo, a redirect or python3 -c.",
+				"A command that needs approval ends the run",
+			} {
+				if !strings.Contains(got, want) {
+					t.Errorf("Grok write checklist lacks %q:\n%s", want, got)
+				}
+			}
+			for _, bad := range []string{"Grok plan mode", "You may only read the tree", "sed -i"} {
+				if strings.Contains(got, bad) {
+					t.Errorf("Grok write checklist has %q", bad)
+				}
+			}
+		})
+	}
+}
+
+func TestClaudeAndCodexReadOnlyDoneWhen(t *testing.T) {
+	wantByRole := map[string]string{
+		RoleReviewer:  "- [ ] You may only read the tree; no git or tracking writes. Give the whole report as your final message when the report path is read-only.\n- [ ] Each [fix] has file:line and a reproduction or a test; each [later] has proposed Importance, Urgency and Effort scores (1 to 3). Apply owner answers and keep findings within the slice.\n- [ ] A tracking step denied to the implementer is a Deviation for the orchestrator, never a [fix]: one untagged line under section (C), not a finding or a reason to start a fix round.\n- [ ] Run only the commands under \"Implementer-runnable Check commands\" that your allowed forms permit. Do not issue the commands under \"Check commands ork runs\" or \"Orchestrator-run Check commands\": name them from ork's rows. A denial of such a line is not a finding.\n- [ ] Complete sections (A)-(D), marking findings CONFIRMED or PLAUSIBLE; end with the exact unnumbered heading ## Owner needed and questions or none. In gate mode use the gate's first line and one evidence line per criterion; put denied tracking in a Deviation for the orchestrator evidence line.\n- [ ] Report blocked checks with the verbatim command and denial text, apart from test counts; never claim an unrun check passed.\n",
+		RoleGate:      "- [ ] You may only read the tree; no git or tracking writes. Give the whole report as your final message when the report path is read-only.\n- [ ] Each [fix] has file:line and a reproduction or a test; each [later] has proposed Importance, Urgency and Effort scores (1 to 3). Apply owner answers and keep findings within the slice.\n- [ ] Report first line exactly VERDICT: PASS or VERDICT: FAIL, with nothing else on that line; one evidence line per criterion. PASS requires resolved earlier blockers with proving tests, no [fix], no blocker owner finding, tests green, and docs match the code; otherwise FAIL.\n- [ ] For a tracking step denied to the implementer, add one Deviation for the orchestrator evidence line beside the criterion lines, never a [fix]; it is not a finding and starts no fix round.\n- [ ] Include the exact standalone line Tests: N passed, M failed with integer counts of tests actually run and nothing after the counts, or Tests: relied on ork round results when you ran no tests and relied on ork's round check; either Tests form may start with a list marker. End with the exact unnumbered heading ## Owner needed and questions or none.\n- [ ] Report blocked checks with the verbatim command and denial text, apart from test counts; never claim an unrun check passed.\n",
+		RoleArchitect: "- [ ] You may only read the tree; no git or tracking writes. Give the whole report as your final message when the report path is read-only.\n- [ ] Support placement, ownership, rollback, test-shape and direction findings with file:line and CONFIRMED or PLAUSIBLE; separate change-now from later. On second check, mark every earlier finding CONFIRMED-FIXED, PARTIAL or NOT-FIXED with evidence.\n- [ ] End the review with blockers or no blockers, then the exact unnumbered heading ## Owner needed with questions or none; in gate mode use its first line and evidence per criterion.\n- [ ] Name blocked checks and their verbatim command and denial text; do not claim unrun checks.\n",
+		RoleUI:        "- [ ] You may only read the tree; no git or tracking writes. Give the whole report as your final message when the report path is read-only.\n- [ ] Complete sections (A)-(D): findings name the view, size, visible defect, file:line, concrete edit and CONFIRMED or PLAUSIBLE. Produce the required renders or explain each blocked view; list the files produced.\n- [ ] End with the exact unnumbered heading ## Owner needed and questions or none; give no verdict. Each [later] has proposed Importance, Urgency and Effort scores (1 to 3).\n- [ ] Name checks or views you could not run or see, with the verbatim command and denial text when blocked.\n",
+		RoleSpecCheck: "- [ ] You may only read the tree; no git or tracking writes. Give the whole report as your final message when the report path is read-only.\n- [ ] Give one ## Slice ID section per slice in order, with Ready or structured owner questions. Only an unresolved owner decision is a question; close code-readable gaps yourself and respect settled decisions.\n- [ ] End with the exact unnumbered heading ## Owner needed and none beneath it; questions belong under their slices. Use that final section only for a whole-check blocker.\n- [ ] State any unreadable slice or blocked read with its verbatim command and denial text; never invent readiness.\n",
+	}
+	for _, vendor := range []string{"claude", "codex"} {
+		for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect, RoleUI, RoleSpecCheck} {
+			in := baseBrief()
+			in.Role, in.Vendor = role, vendor
+			got := checklist(t, in)
+			if vendor == "claude" && role == RoleUI {
+				// S416: a cloud Claude UI pass adds one Allowed forms item;
+				// TestCloudUIPassDoneWhenListsItsAllowedForms checks its text.
+				var kept []string
+				for _, line := range strings.SplitAfter(got, "\n") {
+					if !strings.HasPrefix(line, "- [ ] Allowed forms, verbatim: ") {
+						kept = append(kept, line)
+					}
+				}
+				if len(kept) == strings.Count(got, "\n")+1 {
+					t.Error("claude ui checklist lacks the Allowed forms item")
+				}
+				got = strings.Join(kept, "")
+			}
+			want := wantByRole[role]
+			if vendor == "claude" && role == RoleReviewer {
+				want = strings.Replace(want, "- [ ] Run only the commands", "- [ ] Your permission allowlist comes from the ork build that started this run, so a permission this slice adds or changes is not in effect for you. If a command is denied, do not retry it another way: report the verbatim command and denial text as one untagged line under section (C) for the orchestrator to run; it is not a [fix] and does not start a fix round.\n- [ ] Run only the commands", 1)
+			}
+			if role == RoleReviewer || role == RoleGate {
+				want = strings.Replace(want, "\n", "\n- [ ] Socket-bound tests may fail in sandbox; report them as sandbox-limited, not as findings. ork's round check is the evidence: its result and captured log, with the failing lines, are in the Ork round check result section; you need not run go test ./....\n", 1)
+			}
+			deniedForms := "- [ ] Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. Do not join test names in one `-run` pattern with `|`: that command is denied as multiple operations, so run one test per command.\n"
+			if vendor == "claude" {
+				// S650: the Grep tool item follows the denied-forms item directly.
+				deniedForms += "- [ ] Search file contents with the Grep tool. `git grep`, `rg` and `grep` are denied in the shell.\n"
+				// S692: the Grep scope item follows the Grep tool item directly.
+				deniedForms += "- [ ] A Grep over the whole worktree also searches `.slicer/` and `decisions/`. Leave them out with the glob `!{.slicer,decisions}/**`, or give Grep a `path` inside the code you are searching.\n"
+			}
+			want = strings.Replace(want, "\n", "\n"+deniedForms, 1)
+			if got != want {
+				t.Errorf("%s %s checklist changed", vendor, role)
+			}
+			if !strings.HasPrefix(got, "- [ ] You may only read the tree; no git or tracking writes. Give the whole report as your final message when the report path is read-only.\n") {
+				t.Errorf("read-only instruction changed: %s", got)
+			}
+		}
+	}
+}
+
+func TestImplementerDoneWhenNamesTheExactReportLines(t *testing.T) {
+	requireChecklistText(t, baseBrief(), "Tests: N passed, M failed", "## Owner needed", "nothing may follow the counts", "skipped tests go under item 6", "report parts in the prompt", "docs")
+}
+
+func TestImplementerDoneWhenListsTheSlicesFailingTestsAndChecks(t *testing.T) {
+	in := baseBrief()
+	in.SliceJSON = `{"slice":{"sections":[{"heading":"Failing tests","body":"- TestA\n- TestB"},{"heading":"Check","body":"- go test ./alpha\n- go test ./beta\n- [HUMAN CHECK] look"}]}}`
+	requireChecklistText(t, in, "TestA: red before the code, green after", "TestB: red before the code, green after", "go test ./alpha", "go test ./beta")
+	if strings.Contains(checklist(t, in), "HUMAN CHECK") {
+		t.Fatal("human check required in sandbox")
+	}
+	requireChecklistText(t, baseBrief(), "Failing tests: the slice lists none", "Check: the slice lists none")
+}
+
+func TestImplementerDoneWhenShowsTheAllowedCommands(t *testing.T) {
+	in := baseBrief()
+	in.Allow = DefaultImplementerAllowlist("python3 -m unittest")
+	requireChecklistText(t, in, append(in.Allow, "any other command is denied", "no pipes, no cd, no env prefix unless an entry allows it")...)
+	in.Allow = []string{"Bash(go  test*)"}
+	requireChecklistText(t, in, "Bash(go  test*)")
+	in.ReadOnly = true
+	requireChecklistText(t, in, "may only read")
+}
+
+// S368: an owner answer that changes the slice's text (S241: "tighten" a Check
+// line) is applied to the slice before the Check lines run.
+func TestImplementerBriefSaysToApplySpecAnswersFirst(t *testing.T) {
+	h := newHarness(t)
+	h.cfg.Decisions = "Owner decisions (2026-11-16): Check question -> tighten: drop the `--yes` flags from the Check."
+	h.start()
+	implementers, reviewers := 0, 0
+	for _, r := range h.runner.requests() {
+		decisions := strings.Index(r.Brief, "## Owner decisions\n\n")
+		apply := strings.Index(r.Brief, "## Apply the owner's spec answers first\n\n")
+		confirm := strings.Index(r.Brief, "## Confirm the owner's spec answers were applied\n\n")
+		switch r.Role {
+		case RoleImplementer:
+			implementers++
+			if apply < 0 || decisions < 0 || apply < decisions {
+				t.Errorf("implementer brief: apply heading at %d, decisions at %d", apply, decisions)
+				continue
+			}
+			_, body, _ := strings.Cut(r.Brief[apply:], "\n\n")
+			body, _, _ = strings.Cut(body, "\n\n## ")
+			for _, want := range []string{"first step", "slicer edit " + item + " --section", "--render --strict", "Spec edits", "dropped backticked flag is recorded as not a command and is not run", "any other dropped command is still run by ork and can pause the run"} {
+				if !strings.Contains(body, want) {
+					t.Errorf("apply section lacks %q: %s", want, body)
+				}
+			}
+		case RoleReviewer:
+			reviewers++
+			if confirm < 0 || apply >= 0 {
+				t.Errorf("reviewer brief: confirm heading at %d, apply heading at %d", confirm, apply)
+			}
+		default:
+			if apply >= 0 || confirm >= 0 {
+				t.Errorf("%s brief has an apply or confirm heading", r.Role)
+			}
+		}
+	}
+	if implementers == 0 || reviewers == 0 {
+		t.Fatalf("implementer rounds %d, reviewer rounds %d", implementers, reviewers)
+	}
+}
+
+func TestARunWithoutDecisionsHasNoApplyAnswersSection(t *testing.T) {
+	h := newHarness(t)
+	h.start()
+	for _, r := range h.runner.requests() {
+		if strings.Contains(r.Brief, "spec answers") {
+			t.Errorf("%s brief names spec answers", r.Role)
+		}
+	}
+}
+
+func TestOwnerDecisionKeyChecksReachBriefs(t *testing.T) {
+	for _, state := range []string{"not found", "decided", "open", "closed"} {
+		t.Run(state, func(t *testing.T) {
+			h := newHarness(t, func(o *harnessOpts) {
+				o.project = func(p *registry.Project) { p.Adj = true }
+				o.routesFor = func(p, w string) []clitest.Route {
+					found := `{}`
+					if state != "not found" {
+						found = fmt.Sprintf(`{%q:[{"id":42,"key":"brief.target"}]}`, state)
+					}
+					return []clitest.Route{
+						{Tool: "adj", Args: []string{"contract", "--json", "--root", p}, Stdout: `{"contract":"adj-json v1","version":1}`},
+						{Tool: "adj", Args: []string{"check", "brief.target", "--json", "--root", p}, Stdout: found},
+						{Tool: "adj", Args: []string{"check"}, Prefix: true, Stdout: `{}`},
+					}
+				}
+			})
+			h.deps.Adj = adjcli.Client{Bin: h.fake.Bin("adj")}
+			h.cfg.Decisions = "Unrelated [brief.outside].\n\nOwner decisions (2026-11-25):\nAlways missing -> x [brief.missing].\nTarget -> y [brief.target].\nReused -> z [brief.reused, adj 7].\n\nOther paragraph [brief.after]."
+			h.start()
+			for _, r := range h.runner.requests() {
+				_, body, ok := strings.Cut(r.Brief, "## Owner decisions\n\n")
+				if !ok {
+					t.Fatal("brief lacks owner decisions section")
+				}
+				body, _, _ = strings.Cut(body, "\n\n## ")
+				if !strings.Contains(body, "adj check brief.missing: not found") {
+					t.Fatal("brief lacks missing-key annotation")
+				}
+				if got := strings.Contains(body, "adj check brief.target: not found"); got != (state == "not found") {
+					t.Fatalf("target annotation = %t for %s", got, state)
+				}
+				for _, key := range []string{"brief.outside", "brief.reused", "brief.after"} {
+					if strings.Contains(body, "adj check "+key+":") {
+						t.Fatalf("unexpected annotation for %s", key)
+					}
+				}
+			}
+			for _, call := range h.fake.CallsTo("adj") {
+				if len(call.Args) > 0 && call.Args[0] == "contract" {
+					continue
+				}
+				// The cited decisions section reads adj 7, which the text cites (S684).
+				// It also checks the keys anywhere in the owner decision text; the
+				// annotation assertions above still hold the scoping (S684).
+				if len(call.Args) > 1 && call.Args[0] == "show" && call.Args[1] == "7" {
+					continue
+				}
+				if len(call.Args) > 1 && call.Args[0] == "check" && slices.Contains([]string{"brief.outside", "brief.reused", "brief.after"}, call.Args[1]) {
+					continue
+				}
+				if len(call.Args) < 2 || (call.Args[1] != "brief.missing" && call.Args[1] != "brief.target") {
+					t.Fatalf("unexpected adj call: %v", call.Args)
+				}
+			}
+		})
+	}
+}
+
+const ownerDecisionKeyText = "Owner decisions (2026-11-25): Which store? -> memory: rebuilt [brief.target]."
+
+func TestOwnerDecisionKeysAreNotCheckedWhenAdjIsOff(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.project = func(p *registry.Project) { p.Adj = false }
+		o.routes = []clitest.Route{{Tool: "adj", Args: []string{"check"}, Prefix: true, Exit: 1}}
+	})
+	h.deps.Adj = adjcli.Client{Bin: h.fake.Bin("adj")}
+	h.cfg.Decisions = ownerDecisionKeyText
+	e := h.start()
+	requireState(t, e, runrec.StateAwaitingApproval)
+	if n := len(h.fake.CallsTo("adj")); n != 0 {
+		t.Fatalf("%d adj calls with adj off", n)
+	}
+	for _, r := range h.runner.requests() {
+		if strings.Contains(r.Brief, "adj check brief.target") {
+			t.Errorf("%s brief names an adj check", r.Role)
+		}
+	}
+}
+
+func TestAFailedOwnerDecisionKeyCheckAddsASoftLine(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.project = func(p *registry.Project) { p.Adj = true }
+		o.routesFor = func(p, w string) []clitest.Route {
+			return []clitest.Route{
+				{Tool: "adj", Args: []string{"contract", "--json", "--root", p}, Stdout: `{"contract":"adj-json v1","version":1}`},
+				{Tool: "adj", Args: []string{"check"}, Prefix: true, Exit: 1},
+			}
+		}
+	})
+	h.deps.Adj = adjcli.Client{Bin: h.fake.Bin("adj")}
+	h.cfg.Decisions = ownerDecisionKeyText
+	e := h.start()
+	requireState(t, e, runrec.StateAwaitingApproval)
+	reqs := h.runner.requests()
+	if len(reqs) == 0 {
+		t.Fatal("no role ran")
+	}
+	for _, r := range reqs {
+		if !strings.Contains(r.Brief, "adj check brief.target: could not be read") {
+			t.Errorf("%s brief lacks the soft line", r.Role)
+		}
+		if strings.Contains(r.Brief, "adj check brief.target: not found") {
+			t.Errorf("%s brief says not found for an unreadable check", r.Role)
+		}
+	}
+}
+
+func TestDoneWhenSaysWhatToWriteWhenACheckCannotRun(t *testing.T) {
+	requireChecklistText(t, baseBrief(), "denied or impossible check", "item 6", "verbatim command and denial text", "counts of tests actually run", "never a made-up zero", "ork re-runs the checks outside the sandbox")
+}
+
+func TestFixRoundDoneWhenListsEachFinding(t *testing.T) {
+	for _, title := range []string{"Review findings", "Gate FAIL", "Architect findings"} {
+		t.Run(title, func(t *testing.T) {
+			in := baseBrief()
+			in.Sections = []BriefSection{{Title: title, Body: "- [fix] alpha.go:1 loses error\n  Fix: return it\n- [later] polish\n- [fix] beta.go:2 races"}}
+			requireChecklistText(t, in, "alpha.go:1 loses error: proving test or a stated reason it needs none", "beta.go:2 races: proving test or a stated reason it needs none")
+			if strings.Contains(checklist(t, in), "polish") {
+				t.Fatal("later finding included")
+			}
+		})
+	}
+}
+
+func TestDoneWhenSeparatesBulletsAcrossProse(t *testing.T) {
+	for _, tc := range []struct{ heading, first, second string }{
+		{"Failing tests", "- [ ] First item continued: red before the code, green after", "- [ ] Second item: red before the code, green after"},
+		{"Check", "- [ ] Run or report blocked: First item continued\n", "- [ ] Run or report blocked: Second item"},
+	} {
+		t.Run(tc.heading, func(t *testing.T) {
+			in := baseBrief()
+			raw, err := json.Marshal(map[string]any{"slice": map[string]any{"sections": []map[string]string{{"heading": tc.heading, "body": "- First item\n  continued\nIn other_test.go:\n  Detached prose\n- Second item"}}}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			in.SliceJSON = string(raw)
+			got := checklist(t, in)
+			if !strings.Contains(got, tc.first) {
+				t.Errorf("first bullet does not retain only its indented continuation: %s", got)
+			}
+			if !strings.Contains(got, tc.second) {
+				t.Errorf("second bullet missing: %s", got)
+			}
+			for _, unwanted := range []string{"In other_test.go:", "Detached prose"} {
+				if strings.Contains(got, unwanted) {
+					t.Errorf("prose leaked into checklist: %q", unwanted)
+				}
+			}
+		})
+	}
+}
+
+// directionItem is one open item of the direction fixture. Files are the paths
+// its `slicer show` lists; an item with no spec (noSpec) has none and is never
+// shown.
+type directionItem struct {
+	id, title, status string
+	deps, files       []string
+	noSpec            bool
+	showFails         bool
+}
+
+const directionGoals = `{"records":{"goal":[{"id":"C01","kind":"goal","title":"One clear owner for each relay step","status":"active"},{"id":"C02","kind":"goal","title":"Keep the outer session small","status":"active"}],"non_goal":[{"id":"C05","kind":"non_goal","title":"No unattended runs","status":"active"},{"id":"C06","kind":"non_goal","title":"No tracking state of its own","status":"active"}]}}`
+
+// directionFixture installs fake slicer and git answers for one review of S383
+// whose diff changes the given paths, and returns the engine and run record to
+// build the Direction section from. With listFails, `slicer list` exits non-zero.
+func directionFixture(t *testing.T, items []directionItem, changed []string, listFails bool, why ...string) (*Engine, runrec.Record) {
+	t.Helper()
+	P := t.TempDir()
+	W := filepath.Join(P, ".worktrees", "S383")
+	var rows []string
+	var routes []clitest.Route
+	for _, it := range items {
+		rows = append(rows, fmt.Sprintf(`{"id":%q,"title":%q,"status":%q,"has_slice":%t,"depends_on":%s,"fields":{}}`, it.id, it.title, it.status, !it.noSpec, jsonList(it.deps)))
+		if it.noSpec || it.id == "S383" {
+			continue
+		}
+		show := clitest.Route{Tool: "slicer", Args: []string{"show", it.id, "--json", "--lean", "--root", W}, Stdout: fmt.Sprintf(`{"id":%q,"title":%q,"status":%q,"paths":%s}`, it.id, it.title, it.status, jsonList(it.files))}
+		if it.showFails {
+			show.Stdout, show.Exit = "", 1
+		}
+		routes = append(routes, show)
+	}
+	body := ""
+	if len(why) > 0 {
+		body = why[0]
+	}
+	routes = append(routes, clitest.Route{Tool: "slicer", Args: []string{"show", "S383", "--json", "--lean", "--root", W}, Stdout: fmt.Sprintf(`{"id":"S383","slice":{"sections":[{"heading":"Why","body":%q},{"heading":"Implement","body":"unrelated title must not match"}]}}`, body)})
+	list := clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", W}, Stdout: "[" + strings.Join(rows, ",") + "]"}
+	if listFails {
+		list.Stdout, list.Exit = "", 1
+	}
+	routes = append(routes, list,
+		clitest.Route{Tool: "slicer", Args: []string{"goals", "--json", "--lean", "--root", W}, Stdout: directionGoals},
+		clitest.Route{Tool: "git", Args: []string{"-C", P, "symbolic-ref", "--short", "HEAD"}, Stdout: "main\n"},
+		clitest.Route{Tool: "git", Args: []string{"-C", W, "merge-base", "main", "HEAD"}, Stdout: "abc123\n"},
+		clitest.Route{Tool: "git", Args: []string{"-C", W, "diff", "--name-only", "-z", "--no-renames", "--no-relative", "abc123"}, Stdout: strings.Join(changed, "\x00") + "\x00"},
+		clitest.Route{Tool: "git", Args: []string{"-C", W, "ls-files", "--others", "--exclude-standard", "-z", "--full-name"}},
+	)
+	fake := clitest.Install(t, routes...)
+	e := &Engine{d: Deps{Slicer: slicercli.Client{Bin: fake.Bin("slicer")}, GitBin: fake.Bin("git")}, proj: registry.Project{Path: P}}
+	return e, runrec.Record{Item: "S383", Worktree: W}
+}
+
+func jsonList(s []string) string {
+	if s == nil {
+		return "[]"
+	}
+	b, _ := json.Marshal(s)
+	return string(b)
+}
+
+func directionFixtureItems() []directionItem {
+	return []directionItem{
+		{id: "S383", title: "This slice itself", status: "started", files: []string{"internal/engine/brief.go"}},
+		{id: "S10", title: "Touch the brief file", status: "open", deps: []string{"S09", "S08"}, files: []string{"internal/engine/brief.go", "docs/x.md"}},
+		{id: "S11", title: "Touch the engine directory", status: "started", files: []string{"internal/engine"}},
+		{id: "S12", title: "Unrelated tui work", status: "open", files: []string{"internal/tui/model.go"}},
+		{id: "S13", title: "Not specified yet", status: "open", noSpec: true},
+		{id: "S14", title: "Already done", status: "done", files: []string{"internal/engine/brief.go"}},
+		{id: "S15", title: "Already retired", status: "retired", noSpec: true},
+		{id: "S16", title: "Files cannot be read", status: "open", showFails: true},
+	}
+}
+
+// splitDirection cuts a Direction body at the heading of the other open items.
+func splitDirection(t *testing.T, body string) (touching, rest string) {
+	t.Helper()
+	i := strings.Index(body, "Other open items")
+	if i < 0 {
+		t.Fatalf("no Other open items heading in:\n%s", body)
+	}
+	return body[:i], body[i:]
+}
+
+func TestDirectionDigestNamesOverlappingItems(t *testing.T) {
+	e, rec := directionFixture(t, directionFixtureItems(), []string{"internal/engine/brief.go"}, false)
+	section := e.directionSection(context.Background(), rec)
+	if section.Title != "Direction" {
+		t.Fatalf("title %q", section.Title)
+	}
+	touching, rest := splitDirection(t, section.Body)
+	// S10 names the changed file; S11 names its directory.
+	for _, want := range []string{"S10", "Touch the brief file", "open", "S09", "S08", "S11", "Touch the engine directory", "started"} {
+		if !strings.Contains(touching, want) {
+			t.Errorf("touching part lacks %q:\n%s", want, touching)
+		}
+	}
+	for _, id := range []string{"S12", "S13", "S14", "S15", "S16", "S383"} {
+		if strings.Contains(touching, id+" ") {
+			t.Errorf("touching part names %s:\n%s", id, touching)
+		}
+	}
+	// An item whose Files could not be read is not claimed to overlap, and the
+	// digest says so.
+	if !strings.Contains(rest, "S16") || !strings.Contains(section.Body, "Files unread for 1 item") {
+		t.Errorf("an item with unreadable Files is not reported:\n%s", section.Body)
+	}
+}
+
+func TestDirectionDigestLikelyDuplicates(t *testing.T) {
+	const title = "name -render-fixture and the fixture list in the UI pass brief's CLI text renders section"
+	items := []directionItem{
+		{id: "S550", title: title, status: "open", noSpec: true},
+		{id: "S383", title: "different storage policy", status: "started"},
+		{id: "S551", title: title, status: "done"},
+		{id: "S552", title: title, status: "retired"},
+		{id: "S553", title: "unrelated title must not match", status: "open", noSpec: true},
+	}
+	for _, tc := range []struct {
+		name, why string
+		want      bool
+	}{
+		{"match", "Evidence: S550 \"" + title + "\" duplicates the requested scope. Extra prose does not dilute containment.", true},
+		{"below", "fixture unrelated", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			e, rec := directionFixture(t, items, nil, false, tc.why)
+			body := e.directionSection(context.Background(), rec).Body
+			start := strings.Index(body, "Likely duplicates")
+			end := strings.Index(body, "Open items that touch")
+			if start < 0 || end < start {
+				t.Fatalf("missing likely duplicate group:\n%s", body)
+			}
+			if got := strings.Contains(body[start:end], "- S550 "+title+"\n"); got != tc.want {
+				t.Fatalf("likely duplicate S550 = %v, want %v:\n%s", got, tc.want, body)
+			}
+			if strings.Contains(body[start:end], "S553") || strings.Contains(body, "S383") || strings.Contains(body, "S551") || strings.Contains(body, "S552") {
+				t.Fatalf("unmatched or excluded item in duplicate output:\n%s", body)
+			}
+			if strings.Count(body, "- S550 ") != 1 || !strings.Contains(body, "- S553 unrelated title must not match\n") || !strings.Contains(body, "0 open items left out of 2.") {
+				t.Fatalf("items duplicated, lost, or miscounted:\n%s", body)
+			}
+		})
+	}
+}
+
+func TestDirectionDigestLikelyDuplicatesMatchByTitle(t *testing.T) {
+	items := []directionItem{
+		{id: "S383", title: near438, status: "started"},
+		{id: "S560", title: near419, status: "open", noSpec: true},
+		{id: "S561", title: near423, status: "open", noSpec: true},
+		{id: "S562", title: near419, status: "done"},
+		{id: "S563", title: near419, status: "retired"},
+	}
+	e, rec := directionFixture(t, items, nil, false, "unrelated storage policy")
+	body := e.directionSection(context.Background(), rec).Body
+	start, end := strings.Index(body, "Likely duplicates"), strings.Index(body, "Open items that touch")
+	if start < 0 || end < start {
+		t.Fatalf("missing duplicate group:\n%s", body)
+	}
+	if !strings.Contains(body[start:end], "- S560 ") || strings.Count(body, "- S560 ") != 1 || strings.Contains(body[end:], "S560") {
+		t.Errorf("S560 must appear once under Likely duplicates:\n%s", body)
+	}
+	if strings.Contains(body[start:end], "S561") || !strings.Contains(body[strings.Index(body, "Other open items"):], "S561") {
+		t.Errorf("unrelated S561 must remain under Other open items:\n%s", body)
+	}
+	for _, id := range []string{"S383", "S562", "S563"} {
+		if strings.Contains(body, id) {
+			t.Errorf("excluded %s appears:\n%s", id, body)
+		}
+	}
+	if !strings.Contains(body, "or a title like this slice's") {
+		t.Errorf("heading lacks title rule:\n%s", body)
+	}
+}
+
+func TestDirectionDigestListsTheRestByTitle(t *testing.T) {
+	e, rec := directionFixture(t, directionFixtureItems(), []string{"internal/engine/brief.go"}, false)
+	section := e.directionSection(context.Background(), rec)
+	_, rest := splitDirection(t, section.Body)
+	for _, line := range []string{"- S12 Unrelated tui work\n", "- S13 Not specified yet\n"} {
+		if !strings.Contains(rest, line) {
+			t.Errorf("rest lacks the exact line %q:\n%s", line, rest)
+		}
+	}
+	for _, gone := range []string{"S14", "Already done", "S15", "Already retired"} {
+		if strings.Contains(section.Body, gone) {
+			t.Errorf("digest holds a done or retired item (%q):\n%s", gone, section.Body)
+		}
+	}
+	// The slice under review is not its own direction.
+	if strings.Contains(section.Body, "S383") || strings.Contains(section.Body, "This slice itself") {
+		t.Errorf("digest names the slice under review:\n%s", section.Body)
+	}
+}
+
+func TestDirectionDigestHoldsTheGoals(t *testing.T) {
+	e, rec := directionFixture(t, directionFixtureItems(), []string{"internal/engine/brief.go"}, false)
+	body := e.directionSection(context.Background(), rec).Body
+	for _, title := range []string{"One clear owner for each relay step", "Keep the outer session small", "No unattended runs", "No tracking state of its own"} {
+		if !strings.Contains(body, title) {
+			t.Errorf("digest lacks goal %q:\n%s", title, body)
+		}
+	}
+}
+
+func TestDirectionDigestIsBounded(t *testing.T) {
+	var items []directionItem
+	for i := 1; i <= 300; i++ {
+		items = append(items, directionItem{id: fmt.Sprintf("S%d", 1000+i), title: fmt.Sprintf("Open item number %d with a title of ordinary length", i), status: "open", noSpec: true})
+	}
+	e, rec := directionFixture(t, items, []string{"internal/engine/brief.go"}, false)
+	body := e.directionSection(context.Background(), rec).Body
+	if len(body) >= 8000 {
+		t.Fatalf("digest is %d bytes, want under 8000", len(body))
+	}
+	m := regexp.MustCompile(`(\d+) open items? left out`).FindStringSubmatch(body)
+	if m == nil {
+		t.Fatalf("no line says how many items were left out:\n%s", body)
+	}
+	left, _ := strconv.Atoi(m[1])
+	listed := strings.Count(body, "\n- S1")
+	if left == 0 || listed+left != 300 {
+		t.Errorf("%d listed and %d left out, want 300 in all:\n%s", listed, left, body)
+	}
+}
+
+func TestDirectionDigestFailureKeepsTheOldRead(t *testing.T) {
+	e, rec := directionFixture(t, directionFixtureItems(), []string{"internal/engine/brief.go"}, true)
+	section := e.directionSection(context.Background(), rec)
+	if section.Title != "Direction" {
+		t.Fatalf("title %q: the section is not in the brief", section.Title)
+	}
+	// The failed call's own error text names the command, so look for the
+	// instruction, which backticks both commands.
+	for _, want := range []string{"run `slicer goals --json --lean` and `slicer list --json --lean`"} {
+		if !strings.Contains(section.Body, want) {
+			t.Errorf("fallback lacks %q:\n%s", want, section.Body)
+		}
+	}
+	for _, digest := range []string{"One clear owner", "Touch the brief file", "S12"} {
+		if strings.Contains(section.Body, digest) {
+			t.Errorf("fallback holds digest text %q:\n%s", digest, section.Body)
+		}
+	}
+}
+
+// The reviewer and the architect get the section in a real round; the
+// implementer does not (S383, Not in this slice: the gate and implementer briefs).
+func TestReviewerAndArchitectBriefsCarryTheDirectionSection(t *testing.T) {
+	h := architectHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{
+				{Tool: "slicer", Args: []string{"goals", "--json", "--lean", "--root", W}, Stdout: directionGoals},
+				{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", W}, Stdout: `[{"id":"S99","title":"Later work","status":"open","has_slice":false,"fields":{}}]`},
+				{Tool: "git", Args: []string{"-C", W, "merge-base", "main", "HEAD"}, Stdout: "abc123\n"},
+				{Tool: "git", Args: []string{"-C", W, "diff", "--name-only", "-z", "--no-renames", "--no-relative", "abc123"}, Stdout: "internal/engine/brief.go\x00"},
+				{Tool: "git", Args: []string{"-C", W, "ls-files", "--others", "--exclude-standard", "-z", "--full-name"}},
+			}
+		}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	seen := map[string]bool{}
+	for _, req := range h.runner.requests() {
+		carries := strings.Contains(req.Brief, "## Direction\n") && strings.Contains(req.Brief, "No unattended runs") && strings.Contains(req.Brief, "- S99 Later work")
+		switch req.Role {
+		case RoleReviewer, RoleArchitect:
+			seen[req.Role] = true
+			if !carries {
+				t.Errorf("%s brief lacks the Direction section", req.Role)
+			}
+		case RoleImplementer:
+			if strings.Contains(req.Brief, "## Direction") {
+				t.Errorf("%s brief holds a Direction section", req.Role)
+			}
+		}
+	}
+	if !seen[RoleReviewer] || !seen[RoleArchitect] {
+		t.Fatalf("roles run: %v", h.runner.roles())
+	}
+}
+
+func TestResumedBriefRepeatsDoneWhen(t *testing.T) {
+	in := baseBrief()
+	in.Resumed = true
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Index(got, "\n## Done when\n") <= strings.Index(got, "\n## Resumed session\n") {
+		t.Fatal("Done when missing after Resumed session")
+	}
+	requireChecklistText(t, in, "First re-run git status and git diff")
+}
+
+func TestFinishStepDoneWhen(t *testing.T) {
+	in := baseBrief()
+	in.Finish = true
+	in.Sections = []BriefSection{{Title: "Finish step", Body: "1. `slicer note S04 --text \"outcome\" --render`\n2. `slicer handoff S04 --render --check`"}}
+	got := checklist(t, in)
+	requireChecklistText(t, in, "slicer note S04", "slicer handoff S04", "in order", "denied", "## Owner needed", "orchestrator", "engine.denials", "not retried")
+	if strings.Index(got, "slicer note S04") > strings.Index(got, "slicer handoff S04") {
+		t.Fatal("finish commands out of order")
+	}
+	if strings.Contains(got, "Tests:") {
+		t.Fatal("finish checklist requires Tests line")
+	}
+}
+
+func TestReviewerAndGateDoneWhen(t *testing.T) {
+	for _, role := range []string{RoleReviewer, RoleGate} {
+		t.Run(role, func(t *testing.T) {
+			in := baseBrief()
+			in.Role = role
+			in.ReadOnly = true
+			const evidence = "Socket-bound tests may fail in sandbox; report them as sandbox-limited, not as findings. ork's round check is the evidence: its result and captured log, with the failing lines, are in the Ork round check result section; you need not run go test ./...."
+			for _, vendor := range []string{"claude", "codex"} {
+				in.Vendor = vendor
+				got := checklist(t, in)
+				if strings.Count(got, evidence) != 1 {
+					t.Errorf("%s checklist must carry round-check evidence line once", vendor)
+				}
+				if strings.Index(got, evidence) < strings.Index(got, "Run one plain command per call:") {
+					t.Errorf("%s evidence line precedes denied-forms instruction", vendor)
+				}
+			}
+			requireChecklistText(t, in, "file:line", "reproduction or a test", "Deviation", "never a [fix]", "Importance", "Urgency", "Effort", "## Owner needed", "may only read")
+			if role == RoleReviewer {
+				requireChecklistText(t, in, "untagged line under section (C)")
+			} else {
+				requireChecklistText(t, in, "first line exactly VERDICT: PASS or VERDICT: FAIL", "one evidence line per criterion", "Tests: N passed, M failed", "Deviation for the orchestrator", "no [fix]", "no blocker", "tests green", "docs match")
+			}
+		})
+	}
+}
+
+func TestReviewerDoneWhenNamesTheOldAllowlist(t *testing.T) {
+	for _, vendor := range []string{"claude", "claude-local"} {
+		t.Run(vendor, func(t *testing.T) {
+			in := baseBrief()
+			in.Role = RoleReviewer
+			in.ReadOnly = true
+			in.Vendor = vendor
+			requireChecklistText(t, in, "- [ ] Your permission allowlist comes from the ork build that started this run, so a permission this slice adds or changes is not in effect for you. If a command is denied, do not retry it another way: report the verbatim command and denial text as one untagged line under section (C) for the orchestrator to run; it is not a [fix] and does not start a fix round.")
+			if n := strings.Count(checklist(t, in), "Your permission allowlist comes from"); n != 1 {
+				t.Errorf("old-allowlist item appears %d times, want 1", n)
+			}
+		})
+	}
+}
+
+func TestReviewerDoneWhenOldAllowlistNoteIsReviewerOnly(t *testing.T) {
+	for _, tc := range []struct {
+		role   string
+		vendor string
+	}{
+		{RoleGate, "claude"},
+		{RoleGate, "claude-local"},
+		{RoleImplementer, "claude"},
+		{RoleImplementer, "claude-local"},
+		{RoleReviewer, "codex"},
+		{RoleReviewer, "grok"},
+	} {
+		t.Run(tc.role+"/"+tc.vendor, func(t *testing.T) {
+			in := baseBrief()
+			in.Role = RoleReviewer
+			in.ReadOnly = true
+			in.Vendor = "claude"
+			if tc.vendor == "claude-local" {
+				in.Vendor = tc.vendor
+			}
+			// A positive control makes absence meaningful; change only role or vendor.
+			requireChecklistText(t, in, "Your permission allowlist comes from")
+			in.Role = tc.role
+			in.Vendor = tc.vendor
+			if strings.Contains(checklist(t, in), "Your permission allowlist comes from") {
+				t.Error("old-allowlist item present outside a Claude reviewer brief")
+			}
+		})
+	}
+}
+
+func TestBriefNamesAPIRefsForEveryRole(t *testing.T) {
+	const phrase = "ork api refs NAME"
+	for _, tc := range []struct {
+		name, role, vendor    string
+		lead, readOnly, carve bool
+	}{
+		{"implementer", RoleImplementer, "claude", false, false, false},
+		{"lead", RoleImplementer, "claude", true, false, false},
+		{"part", RolePart, "claude", false, false, false},
+		{"reviewer", RoleReviewer, "claude", false, true, false},
+		{"gate", RoleGate, "claude", false, true, false},
+		{"architect", RoleArchitect, "claude", false, true, false},
+		{"ui", RoleUI, "claude", false, true, false},
+		{"spec draft", RoleSpecDraft, "claude", false, true, false},
+		{"spec check", RoleSpecCheck, "claude", false, true, false},
+		{"carve", RoleSpecCheck, "claude", false, true, true},
+		{"claude-local implementer", RoleImplementer, "claude-local", false, false, false},
+		{"claude-local lead", RoleImplementer, "claude-local", true, false, false},
+		{"claude-local part", RolePart, "claude-local", false, false, false},
+		{"claude-local reviewer", RoleReviewer, "claude-local", false, true, false},
+		{"claude-local gate", RoleGate, "claude-local", false, true, false},
+		{"claude-local architect", RoleArchitect, "claude-local", false, true, false},
+		{"claude-local ui", RoleUI, "claude-local", false, true, false},
+		{"claude-local spec draft", RoleSpecDraft, "claude-local", false, true, false},
+		{"claude-local spec check", RoleSpecCheck, "claude-local", false, true, false},
+		{"claude-local carve", RoleSpecCheck, "claude-local", false, true, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.Vendor, in.Lead, in.ReadOnly, in.Carve = tc.role, tc.vendor, tc.lead, tc.readOnly, tc.carve
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Count(got, "\n## Helpers\n") != 1 {
+				t.Fatalf("## Helpers count = %d", strings.Count(got, "\n## Helpers\n"))
+			}
+			body, ok := section(got, "## Helpers")
+			if !ok || !strings.Contains(body, phrase) {
+				t.Fatalf("helpers section lacks %q\n%s", phrase, body)
+			}
+		})
+	}
+}
+
+func TestBriefNamesTheHelpersForEveryRole(t *testing.T) {
+	const banned = "Never read a whole file over about 150 lines; Grep for the symbol and Read 150 lines around it."
+	for _, tc := range []struct {
+		name, role, vendor string
+		lead, readOnly     bool
+		local              bool
+	}{
+		{"cloud implementer", RoleImplementer, "claude", false, false, false},
+		{"lead", RoleImplementer, "claude", true, false, false},
+		{"part", RolePart, "claude", false, false, false},
+		{"cloud reviewer", RoleReviewer, "claude", false, true, false},
+		{"gate", RoleGate, "claude", false, true, false},
+		{"architect", RoleArchitect, "claude", false, true, false},
+		{"ui", RoleUI, "claude", false, true, false},
+		{"claude-local implementer", RoleImplementer, "claude-local", false, false, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.Vendor, in.Lead, in.ReadOnly = tc.role, tc.vendor, tc.lead, tc.readOnly
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Count(got, "\n## Helpers\n") != 1 {
+				t.Fatalf("## Helpers count = %d", strings.Count(got, "\n## Helpers\n"))
+			}
+			for _, name := range []string{"ork api outline", "ork api sym"} {
+				if !strings.Contains(got, name) {
+					t.Fatalf("brief lacks %s", name)
+				}
+			}
+			if !tc.local && strings.Contains(got, banned) {
+				t.Fatal("cloud brief contains the local read-cap sentence")
+			}
+		})
+	}
+}
+
+func TestSpecCheckBriefNamesTheHelpers(t *testing.T) {
+	for _, tc := range []struct {
+		name, role string
+		carve      bool
+	}{
+		{"spec check", RoleSpecCheck, false},
+		{"spec draft", RoleSpecDraft, false},
+		{"carve", RoleSpecCheck, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.Vendor, in.ReadOnly, in.Carve = tc.role, "claude", true, tc.carve
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Count(got, "\n## Helpers\n") != 1 {
+				t.Fatalf("## Helpers count = %d", strings.Count(got, "\n## Helpers\n"))
+			}
+			for _, name := range []string{"ork api outline", "ork api sym"} {
+				if !strings.Contains(got, name) {
+					t.Fatalf("brief lacks %s", name)
+				}
+			}
+		})
+	}
+}
+
+const resolveGoFixture = "package p\n" +
+	"\n" +
+	"// F is a function.\n" +
+	"func F() {\n" +
+	"}\n" +
+	"\n" +
+	"func G() {\n" +
+	"}\n"
+
+func filesResolutionInput(t *testing.T) BriefInput {
+	t.Helper()
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "p.go"), []byte(resolveGoFixture), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := json.Marshal(map[string]any{
+		"id": "S1",
+		"slice": map[string]any{
+			"sections": []map[string]string{
+				{"heading": "Files", "body": "- `p.go:4-5`\n"},
+			},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	in := baseBrief()
+	in.SliceID = "S1"
+	in.Worktree = root
+	in.SliceJSON = string(raw)
+	return in
+}
+
+func TestFilesResolutionInWorkerBriefs(t *testing.T) {
+	const want = "S1\n" +
+		"p.go  8 lines\n" +
+		"  4-5  func  F  3-5\n"
+	cases := []struct {
+		name string
+		set  func(*BriefInput)
+	}{
+		{"cloud implementer", func(in *BriefInput) { in.Vendor = "claude" }},
+		{"lead", func(in *BriefInput) { in.Vendor = "claude"; in.Lead = true }},
+		{"part", func(in *BriefInput) { in.Role = RolePart; in.Vendor = "claude" }},
+		{"claude-local implementer", func(in *BriefInput) {
+			in.Vendor = "claude-local"
+			in.ProgressFile = "/state/runs/r1/tmp/progress-implementer.md"
+			in.Allow = []string{"Read", "Edit", "Write", "Bash(go test*)"}
+		}},
+		{"finish implementer", func(in *BriefInput) { in.Vendor = "claude"; in.Finish = true }},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			in := filesResolutionInput(t)
+			tc.set(&in)
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Count(got, "\n## Files resolution\n") != 1 {
+				t.Fatalf("## Files resolution count = %d", strings.Count(got, "\n## Files resolution\n"))
+			}
+			body, ok := section(got, "## Files resolution")
+			if !ok {
+				t.Fatal("no Files resolution section")
+			}
+			if strings.TrimSpace(body) != strings.TrimSpace(want) || !strings.Contains(body, "func  F") {
+				t.Fatalf("body\n%s\nwant\n%s", body, want)
+			}
+		})
+	}
+}
+
+func TestFilesResolutionAbsentFromOtherBriefs(t *testing.T) {
+	worker := filesResolutionInput(t)
+	worker.Vendor = "claude"
+	got, err := BuildBrief(worker)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := section(got, "## Files resolution"); !ok {
+		t.Fatal("implementer brief has no Files resolution section")
+	}
+	cases := []struct {
+		name  string
+		role  string
+		carve bool
+	}{
+		{"reviewer", RoleReviewer, false},
+		{"gate", RoleGate, false},
+		{"architect", RoleArchitect, false},
+		{"ui", RoleUI, false},
+		{"spec-check", RoleSpecCheck, false},
+		{"spec-draft", RoleSpecDraft, false},
+		{"carve", RoleSpecCheck, true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			in := filesResolutionInput(t)
+			in.Role = tc.role
+			in.Vendor = "claude"
+			in.ReadOnly = true
+			in.Carve = tc.carve
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, ok := section(got, "## Files resolution"); ok {
+				t.Fatal("Files resolution section is present")
+			}
+			if strings.Contains(got, "func  F") {
+				t.Fatal("brief contains the resolved symbol")
+			}
+		})
+	}
+}
+
+func TestFilesResolutionKeepsParseError(t *testing.T) {
+	root := t.TempDir()
+	const src = "package p\n\nfunc Ok() {}\n\nfunc Bad( {\n}\n"
+	if err := os.WriteFile(filepath.Join(root, "bad.go"), []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := json.Marshal(map[string]any{
+		"id": "S1",
+		"slice": map[string]any{
+			"sections": []map[string]string{
+				{"heading": "Files", "body": "- `bad.go:3`\n"},
+			},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	in := baseBrief()
+	in.SliceID = "S1"
+	in.Worktree = root
+	in.SliceJSON = string(raw)
+	in.Vendor = "claude"
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, ok := section(got, "## Files resolution")
+	if !ok {
+		t.Fatal("no Files resolution section")
+	}
+	if !strings.Contains(body, "func  Ok") || strings.Contains(body, "func  Bad") {
+		t.Fatalf("body\n%s", body)
+	}
+}
+
+func TestSpecDraftAndSpecCheckBriefsNameTheSpecCommand(t *testing.T) {
+	for _, tc := range []struct {
+		name, role  string
+		carve, want bool
+	}{
+		{"spec draft", RoleSpecDraft, false, true},
+		{"spec check", RoleSpecCheck, false, true},
+		{"implementer", RoleImplementer, false, false},
+		{"carve", RoleSpecCheck, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.Vendor, in.ReadOnly, in.Carve = tc.role, "claude", tc.role != RoleImplementer, tc.carve
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			has := strings.Contains(got, "ork api spec ID")
+			if has != tc.want {
+				t.Fatalf("ork api spec ID present = %v, want %v", has, tc.want)
+			}
+			for _, sentence := range []string{"no 150-line cap", "does not need the daemon"} {
+				if strings.Contains(got, sentence) != tc.want {
+					t.Fatalf("%q present = %v, want %v", sentence, !tc.want, tc.want)
+				}
+			}
+		})
+	}
+}
+
+func TestBriefChangedHelpersForReviewRoles(t *testing.T) {
+	for _, role := range []string{RoleReviewer, RoleGate, RoleArchitect} {
+		in := baseBrief()
+		in.Role = role
+		in.ReadOnly = true
+		in.Vendor = "claude"
+		got, err := BuildBrief(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(got, "ork api changed") {
+			t.Fatalf("%s brief lacks ork api changed", role)
+		}
+		if !strings.Contains(got, "at most 150 lines and needs no daemon") {
+			t.Fatalf("%s brief lacks the changed helper bound", role)
+		}
+	}
+	for _, role := range []string{RoleImplementer, RoleUI, RoleSpecDraft, RoleSpecCheck} {
+		in := baseBrief()
+		in.Role = role
+		in.Vendor = "claude"
+		in.ReadOnly = role != RoleImplementer
+		got, err := BuildBrief(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(got, "ork api changed") {
+			t.Fatalf("%s brief names ork api changed", role)
+		}
+	}
+}
+
+func TestReviewerBriefNamesAPIChanged(t *testing.T) {
+	h := newHarness(t)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	var brief string
+	for _, req := range h.runner.requests() {
+		if req.Role == RoleReviewer {
+			brief = req.Brief
+		}
+	}
+	if brief == "" {
+		t.Fatal("the harness started no reviewer")
+	}
+	const want = "Run `ork api changed` before `git diff` or `git show`"
+	if !strings.Contains(brief, want) {
+		t.Fatalf("reviewer brief lacks %q", want)
+	}
+	const old = "Use `git status` and `git diff`"
+	if strings.Contains(brief, old) {
+		t.Fatalf("reviewer brief still says %q", old)
+	}
+}
+
+func TestGateBriefChecklistNamesTheRelianceLine(t *testing.T) {
+	in := baseBrief()
+	in.Role = RoleGate
+	for name, text := range map[string]string{"checklist": checklist(t, in), "criteria": gateCriteria} {
+		for _, want := range []string{"Tests: N passed, M failed", "Tests: relied on ork round results", "ran no tests"} {
+			t.Run(name+want, func(t *testing.T) {
+				if !strings.Contains(text, want) {
+					t.Fatalf("%s lacks %q", name, want)
+				}
+			})
 		}
 	}
 }

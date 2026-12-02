@@ -12,11 +12,180 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/ipc"
 )
+
+func TestWaveStartSpecCheckOffSkipsTheCheck(t *testing.T) {
+	testSpecCheckOffLaunch(t, true)
+}
+
+func testSpecCheckOffLaunch(t *testing.T, wave bool) {
+	t.Helper()
+	for _, tc := range []struct {
+		name, input string
+		flags       []string
+		start       bool
+	}{
+		{"yes", "", []string{"--yes"}, true},
+		{"confirm", "y\n", nil, true},
+		{"decline", "n\n", nil, false},
+		{"json", "", []string{"--yes", "--json"}, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			stub := &specStub{t: t, check: specCheckTwoQuestions}
+			var out, errs bytes.Buffer
+			args := []string{"run", "p", "S1"}
+			method := daemon.MethodRunStart
+			wantItems := []string{"S1"}
+			if wave {
+				args = []string{"wave", "start", "p", "S1", "S2"}
+				method = daemon.MethodWaveStart
+				wantItems = []string{"S1", "S2"}
+			}
+			var starts [][]string
+			app := &App{Input: strings.NewReader(tc.input), Call: func(ctx context.Context, m string, params, result any) error {
+				if m == daemon.MethodSpecCheck {
+					t.Error("spec.check called with --spec-check off")
+				}
+				if m == method {
+					prompts := out.String()
+					if containsFlag(tc.flags, "--json") {
+						prompts = errs.String()
+					}
+					if !strings.Contains(prompts, "spec check: off (--spec-check off)\n") {
+						t.Error("off line missing before start on prompts writer")
+					}
+					if wave {
+						var items []string
+						for _, p := range params.(daemon.WaveStartParams).Items {
+							items = append(items, p.Item)
+						}
+						starts = append(starts, items)
+					} else {
+						starts = append(starts, []string{params.(daemon.RunParams).Item})
+						return json.Unmarshal([]byte(`{"id":"r1","state":"setup"}`), result)
+					}
+				}
+				return stub.call(ctx, m, params, result)
+			}}
+			args = append(args, "--spec-check", "off")
+			code := app.Run(context.Background(), append(args, tc.flags...), &out, &errs)
+			if code != ExitOK {
+				t.Fatalf("code %d: %s", code, errs.String())
+			}
+			var want [][]string
+			if tc.start {
+				want = [][]string{wantItems}
+			}
+			if !reflect.DeepEqual(starts, want) {
+				t.Errorf("started items: %v, want %v", starts, want)
+			}
+			if containsFlag(tc.flags, "--json") && strings.Contains(out.String(), "spec check:") {
+				t.Errorf("diagnostic on JSON stdout: %s", out.String())
+			}
+		})
+	}
+}
+
+func containsFlag(args []string, flag string) bool {
+	for _, arg := range args {
+		if arg == flag {
+			return true
+		}
+	}
+	return false
+}
+
+func TestSpecCheckFlagTakesOnlyOff(t *testing.T) {
+	for _, prefix := range [][]string{{"run", "p", "S1"}, {"wave", "start", "p", "S1", "S2"}} {
+		for _, value := range []string{"on", "maybe", ""} {
+			t.Run(prefix[0]+"/"+value, func(t *testing.T) {
+				var out, errs bytes.Buffer
+				app := &App{Call: func(_ context.Context, method string, _, _ any) error {
+					return fmt.Errorf("unexpected call: %s", method)
+				}}
+				code := app.Run(context.Background(), append(prefix, "--spec-check="+value), &out, &errs)
+				if code != ExitUsage || !strings.Contains(errs.String(), "--spec-check takes only off") {
+					t.Fatalf("code %d: %s", code, errs.String())
+				}
+			})
+		}
+	}
+}
+
+func TestSpecCheckOffWithQuestionsOrAnswerIsAUsageError(t *testing.T) {
+	for _, prefix := range [][]string{{"run", "p", "S1"}, {"wave", "start", "p", "S1", "S2"}} {
+		for _, flag := range []string{"--questions", "--answer=store=file"} {
+			t.Run(prefix[0]+"/"+flag, func(t *testing.T) {
+				var out, errs bytes.Buffer
+				app := &App{Call: func(_ context.Context, method string, _, _ any) error {
+					return fmt.Errorf("unexpected call: %s", method)
+				}}
+				code := app.Run(context.Background(), append(prefix, "--spec-check", "off", flag), &out, &errs)
+				if code != ExitUsage || !strings.Contains(errs.String(), "--spec-check off cannot be used with --questions or --answer") {
+					t.Fatalf("code %d: %s", code, errs.String())
+				}
+			})
+		}
+	}
+}
+
+func TestSpecCheckOffStillRefusesOpenQuestions(t *testing.T) {
+	stub := &specStub{t: t, check: specCheckTwoQuestions}
+	var out, errs bytes.Buffer
+	const refusal = "S1 has 2 open spec questions; answer them first"
+	app := &App{Call: func(ctx context.Context, method string, params, result any) error {
+		if method == daemon.MethodWaveStart {
+			return &ipc.Error{Code: daemon.CodeSpecQuestions, Message: refusal}
+		}
+		return stub.call(ctx, method, params, result)
+	}}
+	code := app.Run(context.Background(), []string{"wave", "start", "p", "S1", "--spec-check", "off", "--yes"}, &out, &errs)
+	if code != ExitFailure || !strings.Contains(errs.String(), refusal) {
+		t.Fatalf("code %d: %s", code, errs.String())
+	}
+}
+
+func TestSpecCheckSendsRunLineupOverrides(t *testing.T) {
+	for _, args := range [][]string{
+		{"run", "p", "S1", "--implementer", "claude-local:qwen3.8-27b:low", "--yes"},
+		{"wave", "start", "p", "S1", "S2", "--implementer", "claude-local:qwen3.8-27b:low", "--yes"},
+	} {
+		t.Run(args[0], func(t *testing.T) {
+			stub := &savedStub{t: t}
+			var wire []byte
+			app := &App{Input: strings.NewReader(""), Call: func(ctx context.Context, method string, params, result any) error {
+				if method == daemon.MethodSpecCheck {
+					wire, _ = json.Marshal(params)
+				}
+				if method == daemon.MethodRunStart {
+					return json.Unmarshal([]byte(`{"id":"run-1","state":"setup"}`), result)
+				}
+				return stub.call(ctx, method, params, result)
+			}}
+			var out, errs bytes.Buffer
+			if code := app.Run(context.Background(), args, &out, &errs); code != ExitOK {
+				t.Fatalf("command: %d: %s %s", code, &out, &errs)
+			}
+			var got struct {
+				Items   []string                   `json:"items"`
+				Lineups map[string]json.RawMessage `json:"lineups"`
+			}
+			if err := json.Unmarshal(wire, &got); err != nil {
+				t.Fatal(err)
+			}
+			for _, id := range got.Items {
+				if string(got.Lineups[id]) != `{"implementer":[{"vendor":"claude-local","model":"qwen3.8-27b","effort":"low"}]}` {
+					t.Errorf("spec-check wire lost %s lineup: %s", id, wire)
+				}
+			}
+		})
+	}
+}
 
 func waveApp(t *testing.T, failure bool) (*App, *clitest.Fake) {
 	t.Helper()
@@ -34,6 +203,119 @@ func waveApp(t *testing.T, failure bool) (*App, *clitest.Fake) {
 	return app, fake
 }
 
+func TestWaveStartNextSuggestsTheNextPlannedWave(t *testing.T) {
+	for _, overrides := range [][]string{nil, {"--release-target", "v1.2", "--wave", "1"}} {
+		stub := &specStub{t: t, check: specCheckTwoQuestions}
+		var planned, started []string
+		app := &App{Call: func(ctx context.Context, m string, p, r any) error {
+			if m == daemon.MethodWaveSuggest {
+				b, _ := json.Marshal(p)
+				want := `{"project":"p","next":true}`
+				if len(overrides) > 0 {
+					want = `{"project":"p","next":true,"release_target":"v1.2","wave":1}`
+				}
+				if string(b) != want {
+					t.Errorf("suggest params: %s", b)
+				}
+				return json.Unmarshal([]byte(`{"waves":[{"wave":1,"items":[{"id":"A"},{"id":"B"}]}],"next":{"release_target":"v1.2","wave":1,"cap":2,"deferred":[{"id":"C","reason":"cap 2"}]}}`), r)
+			}
+			if m == daemon.MethodRunPlan {
+				planned = append(planned, p.(daemon.RunParams).Item)
+			}
+			if m == daemon.MethodWaveStart {
+				for _, it := range p.(daemon.WaveStartParams).Items {
+					started = append(started, it.Item)
+				}
+			}
+			return stub.call(ctx, m, p, r)
+		}}
+		args := append([]string{"wave", "start", "p", "--next", "--yes", "--spec-check", "off"}, overrides...)
+		code, out, errs := runCLI(app, args...)
+		if code != ExitOK || !strings.Contains(out, "suggested: release target v1.2, planned wave 1: A, B\n") || !strings.Contains(out, "deferred: C (cap 2)\n") || !reflect.DeepEqual(planned, []string{"A", "B"}) || !reflect.DeepEqual(started, []string{"A", "B"}) {
+			t.Fatalf("exit %d planned=%v started=%v\n%s\n%s", code, planned, started, out, errs)
+		}
+	}
+}
+
+func TestWaveStartNextSuggestionLineNamesOnlyWhatSlicerHas(t *testing.T) {
+	for _, c := range []struct{ next, want string }{
+		{`"waves":[{"wave":1,"items":[{"id":"A"}]}],"next":{"release_target":"v1.1","wave":0,"cap":2}`, "suggested: release target v1.1: A\n"},
+		{`"waves":[{"wave":1,"items":[{"id":"A"}]}],"next":{"release_target":"","wave":0,"cap":2}`, "suggested: no release target: A\n"},
+		{`"waves":[{"wave":1,"items":[{"id":"A"}]}],"next":{"release_target":"","wave":3,"cap":2}`, "suggested: no release target, planned wave 3: A\n"},
+		{`"next":{"release_target":"v1.2","wave":1,"cap":2,"deferred":[{"id":"A","reason":"in flight"}]}`, "suggested: release target v1.2, planned wave 1: none\n"},
+	} {
+		stub := &specStub{t: t, check: specCheckTwoQuestions}
+		app := &App{Call: func(ctx context.Context, m string, p, r any) error {
+			if m == daemon.MethodWaveSuggest {
+				return json.Unmarshal([]byte("{"+c.next+"}"), r)
+			}
+			return stub.call(ctx, m, p, r)
+		}}
+		_, out, _ := runCLI(app, "wave", "start", "p", "--next", "--yes", "--spec-check", "off")
+		if !strings.Contains(out, c.want) {
+			t.Errorf("want %q in:\n%s", c.want, out)
+		}
+	}
+}
+
+func TestWaveStartNextRefusesItemsAndNeedsAProject(t *testing.T) {
+	for _, args := range [][]string{{"--next"}, {"p", "A", "--next"}, {"p", "--release-target", "v1"}, {"p", "--wave", "2"}, {"name", "--next", "--project", "p"}, {"p", "--next", "--wave", "-1"}} {
+		app := &App{Call: func(context.Context, string, any, any) error { t.Error("usage must not call daemon"); return nil }}
+		code, _, errs := runCLI(app, append([]string{"wave", "start"}, args...)...)
+		if code != ExitUsage || !strings.Contains(errs, "--") {
+			t.Errorf("%v: %d %s", args, code, errs)
+		}
+	}
+}
+
+func TestWaveStartNextWithNothingReadyStartsNothing(t *testing.T) {
+	app := &App{Call: func(_ context.Context, m string, _, r any) error {
+		if m != daemon.MethodWaveSuggest {
+			t.Fatalf("unexpected call %s", m)
+		}
+		return json.Unmarshal([]byte(`{"next":{"release_target":"v1.2","wave":1,"deferred":[{"id":"A","reason":"no_files"}]}}`), r)
+	}}
+	code, out, errs := runCLI(app, "wave", "start", "p", "--next", "--yes")
+	if code != ExitFailure || !strings.Contains(out, "deferred: A (no_files)") || !strings.Contains(out+errs, "no item is ready to start") {
+		t.Fatalf("%d %s %s", code, out, errs)
+	}
+}
+
+func TestWaveStartTypedItemsDoNotAskForASuggestion(t *testing.T) {
+	stub := &specStub{t: t, check: specCheckTwoQuestions}
+	var started []string
+	app := &App{Call: func(ctx context.Context, m string, p, r any) error {
+		if m == daemon.MethodWaveSuggest {
+			t.Fatal("typed launch requested suggestion")
+		}
+		if m == daemon.MethodWaveStart {
+			for _, it := range p.(daemon.WaveStartParams).Items {
+				started = append(started, it.Item)
+			}
+		}
+		return stub.call(ctx, m, p, r)
+	}}
+	code, out, errs := runCLI(app, "wave", "start", "p", "A", "B", "--yes", "--spec-check", "off")
+	if code != ExitOK || !reflect.DeepEqual(started, []string{"A", "B"}) {
+		t.Fatalf("%d started=%v %s %s", code, started, out, errs)
+	}
+}
+
+func TestWaveSuggestPrintsReleaseTargetAndWave(t *testing.T) {
+	app, _ := waveApp(t, false)
+	fake := clitest.Install(t,
+		clitest.Route{Tool: "slicer", Args: []string{"plan-parallel"}, Prefix: true, Stdout: `{"waves":[{"wave":1,"items":[{"id":"S55","title":"Run tree","reason":"after: S1"},{"id":"S38","title":"Other"}]}],"unplaced":[{"id":"U","title":"Unready","reason":"no_files"}]}`},
+		clitest.Route{Tool: "slicer", Args: []string{"list"}, Prefix: true, Stdout: `[{"id":"S55","fields":{"release_target":"v1.2","wave":2}},{"id":"U","fields":{"pass":"v1.1"}}]`})
+	app.Tools.Slicer = fake.Bin("slicer")
+	code, out, errs := runCLI(app, "wave", "suggest", "p")
+	if code != ExitOK || !strings.Contains(out, "  S55 Run tree [v1.2 wave 2] (after: S1)\n  S38 Other\n") {
+		t.Fatalf("%d %s %s", code, out, errs)
+	}
+	if !strings.Contains(out, "Unplaced: U Unready [v1.1] (no_files)\n") {
+		t.Fatalf("unplaced target missing: %s", out)
+	}
+}
+
 func TestWaveSuggestPrintsPlanParallelWaves(t *testing.T) {
 	app, fake := waveApp(t, false)
 	var out, errs bytes.Buffer
@@ -49,8 +331,84 @@ func TestWaveSuggestPrintsPlanParallelWaves(t *testing.T) {
 		}
 		last = idx
 	}
-	if calls := fake.CallsTo("slicer"); len(calls) != 1 {
-		t.Fatalf("calls: %+v", calls)
+	// Wave suggest also reads each placed item with show for the engine rule
+	// (S218); this fake answers no show, so those reads fail open.
+	if n := planParallelCalls(fake); n != 1 {
+		t.Fatalf("plan-parallel calls: %d in %+v", n, fake.CallsTo("slicer"))
+	}
+}
+
+// planParallelCalls counts the calls that read slicer's plan.
+func planParallelCalls(fake *clitest.Fake) int {
+	n := 0
+	for _, c := range fake.CallsTo("slicer") {
+		if len(c.Args) > 0 && c.Args[0] == "plan-parallel" {
+			n++
+		}
+	}
+	return n
+}
+
+// engineWaveApp is waveApp with a plan whose first wave holds three engine
+// slices and one plain slice; show answers each item's Files section.
+func engineWaveApp(t *testing.T, withShow bool) (*App, *clitest.Fake) {
+	t.Helper()
+	plan := `{"width":4,"waves":[{"wave":1,"items":[{"id":"E1","title":"first engine"},{"id":"E2","title":"second engine","reason":"shares: E1 internal/engine/a.go"},{"id":"N1","title":"plain"},{"id":"E3","title":"third engine"}]},{"wave":2,"items":[{"id":"N2","title":"after the engine","reason":"after: E2"}]}],"in_flight":[],"unplaced":[],"blocked":[],"held":[],"unspecified":[]}`
+	routes := []clitest.Route{{Tool: "slicer", Args: []string{"plan-parallel", "--json", "--lean", "--root", "/project/p"}, Stdout: plan}}
+	if withShow {
+		for id, path := range map[string]string{"E1": "internal/engine/a.go", "E2": "internal/daemon/b.go", "E3": "cmd/ork/main.go", "N1": "docs/c.md", "N2": "docs/d.md"} {
+			body := fmt.Sprintf(`{"id":%q,"title":"t","slice":{"id":%q,"title":"t","sections":[{"heading":"Files","body":"- `+"`%s`"+`"}]}}`, id, id, path)
+			routes = append(routes, clitest.Route{Tool: "slicer", Args: []string{"show", id, "--json", "--lean", "--root", "/project/p"}, Stdout: body})
+		}
+	}
+	fake := clitest.Install(t, routes...)
+	app := &App{Tools: Tools{Slicer: fake.Bin("slicer")}, Call: func(_ context.Context, method string, params, result any) error {
+		return json.Unmarshal([]byte(`{"projects":[{"name":"p","path":"/project/p"}]}`), result)
+	}}
+	return app, fake
+}
+
+func TestWaveSuggestDefersASecondEngineSlice(t *testing.T) {
+	app, _ := engineWaveApp(t, true)
+	var out, errs bytes.Buffer
+	if code := app.Run(context.Background(), []string{"wave", "suggest", "p"}, &out, &errs); code != ExitOK {
+		t.Fatalf("code %d: %s %s", code, &out, &errs)
+	}
+	want := "Width: 4\nWave 1\n  E1 first engine\n  N1 plain\nWave 2\n  E2 second engine (engine: E1)\nWave 3\n  E3 third engine (engine: E1)\nWave 4\n  N2 after the engine (after: E2)\n"
+	if out.String() != want {
+		t.Fatalf("text:\n%s\nwant:\n%s", &out, want)
+	}
+	out.Reset()
+	if code := app.Run(context.Background(), []string{"wave", "suggest", "p", "--json"}, &out, &errs); code != ExitOK {
+		t.Fatalf("json code %d: %s %s", code, &out, &errs)
+	}
+	var plan struct {
+		Waves []struct {
+			Wave  int
+			Items []struct{ ID, Reason string }
+		}
+	}
+	if err := json.Unmarshal(out.Bytes(), &plan); err != nil {
+		t.Fatal(err)
+	}
+	if len(plan.Waves) != 4 || plan.Waves[1].Wave != 2 || plan.Waves[1].Items[0].ID != "E2" || plan.Waves[1].Items[0].Reason != "engine: E1" || plan.Waves[2].Items[0].Reason != "engine: E1" {
+		t.Fatalf("JSON: %s", &out)
+	}
+}
+
+func TestWaveSuggestStillWorksWithoutAShowRoute(t *testing.T) {
+	app, fake := engineWaveApp(t, false)
+	var out, errs bytes.Buffer
+	if code := app.Run(context.Background(), []string{"wave", "suggest", "p"}, &out, &errs); code != ExitOK {
+		t.Fatalf("code %d: %s %s", code, &out, &errs)
+	}
+	want := "Width: 4\nWave 1\n  E1 first engine\n  E2 second engine (shares: E1 internal/engine/a.go)\n  N1 plain\n  E3 third engine\nWave 2\n  N2 after the engine (after: E2)\n"
+	if out.String() != want {
+		t.Fatalf("text:\n%s\nwant:\n%s", &out, want)
+	}
+	// One plan, five engine-rule shows, and the current metadata list.
+	if n := planParallelCalls(fake); n != 1 || len(fake.CallsTo("slicer")) != 7 {
+		t.Fatalf("calls: %+v", fake.CallsTo("slicer"))
 	}
 }
 
@@ -103,11 +461,11 @@ func TestWaveStartPlansChosenItemsBeforeConfirmation(t *testing.T) {
 		start       bool
 		code        int
 	}{
-		{"confirm", "y\nn\nn\ny\ny\n", nil, true, ExitOK},
-		{"decline", "y\nn\nn\ny\n\n", nil, false, ExitOK},
-		{"closed", "y\nn\nn\ny\n", nil, false, ExitUsage},
-		{"yes", "", []string{"--yes", "--well-specified", "yes", "--split", "no"}, true, ExitOK},
-		{"missing inputs", "", []string{"--yes"}, false, ExitUsage},
+		{"confirm", "y\n", nil, true, ExitOK},
+		{"decline", "\n", nil, false, ExitOK},
+		{"closed", "", nil, false, ExitUsage},
+		{"yes", "", []string{"--yes"}, true, ExitOK},
+		{"bad flag", "", []string{"--yes", "--split", "maybe"}, false, ExitUsage},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var out, errs bytes.Buffer
@@ -115,19 +473,21 @@ func TestWaveStartPlansChosenItemsBeforeConfirmation(t *testing.T) {
 			app := &App{Input: strings.NewReader(tc.input)}
 			app.Call = func(_ context.Context, method string, params, result any) error {
 				switch method {
+				case daemon.MethodItemShow:
+					return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
+				case daemon.MethodProjectsList:
+					return json.Unmarshal([]byte(`{"projects":[]}`), result)
 				case "run.plan":
 					p := params.(daemon.RunParams)
 					want := []string{"S2", "S1"}[plans]
 					if p.Project != "p" || p.Item != want || p.Expected != nil {
 						t.Fatalf("plan inputs: %+v", p)
 					}
-					well := plans == 0 || tc.name == "yes"
-					split := plans == 1 && tc.name != "yes"
-					if p.WellSpecified != well || p.Split != split {
+					if !p.WellSpecified || p.Split {
 						t.Fatalf("answers: %+v", p)
 					}
 					plans++
-					*(result.(*daemon.RunPlan)) = daemon.RunPlan{Item: p.Item, Worktree: "/p/" + p.Item}
+					*(result.(*daemon.RunPlan)) = daemon.RunPlan{CheckCommand: "go test ./...", Item: p.Item, Worktree: "/p/" + p.Item}
 				case "spec.check":
 					p := params.(daemon.SpecCheckParams)
 					if plans != 2 || p.Project != "p" || !reflect.DeepEqual(p.Items, []string{"S2", "S1"}) {
@@ -154,7 +514,7 @@ func TestWaveStartPlansChosenItemsBeforeConfirmation(t *testing.T) {
 			}
 			args := append([]string{"wave", "start", "p", "S2", "S1", "--json"}, tc.flags...)
 			code := app.Run(context.Background(), args, &out, &errs)
-			if checked != (tc.name != "missing inputs") {
+			if checked != (tc.name != "bad flag") {
 				t.Fatalf("spec check ran: %t", checked)
 			}
 			if code != tc.code || started != tc.start || !json.Valid(out.Bytes()) {
@@ -190,11 +550,39 @@ func TestStopWavePrefixAndPartialFailure(t *testing.T) {
 	}
 }
 
-func TestWaveUsage(t *testing.T) {
-	for _, args := range [][]string{{"wave"}, {"wave", "stop"}, {"wave", "suggest"}, {"wave", "start", "p"}, {"wave", "start", "p", "S1", "--well-specified", "maybe"}, {"stop"}} {
+func TestWaveUsageListsDefineListRmStart(t *testing.T) {
+	// One positional after "wave start" is now a saved wave's name, so it is no
+	// longer a usage error; the forms below still are.
+	for _, args := range [][]string{
+		{"wave"}, {"wave", "stop"}, {"wave", "suggest"}, {"wave", "start"},
+		{"wave", "start", "p", "S1", "--well-specified", "maybe"}, {"stop"},
+		{"wave", "define"}, {"wave", "define", "--project", "p"}, {"wave", "define", "--project", "p", "pair-a"},
+		{"wave", "define", "pair-a", "S1"}, {"wave", "rm"}, {"wave", "rm", "a", "b"}, {"wave", "list", "extra"},
+		{"wave", "bogus"},
+	} {
 		var out, errs bytes.Buffer
 		if code := (&App{}).Run(context.Background(), args, &out, &errs); code != ExitUsage {
 			t.Fatalf("%v: %d %s %s", args, code, &out, &errs)
+		}
+	}
+	// The command's own usage line and the help text name all four.
+	var out, errs bytes.Buffer
+	if code := (&App{}).Run(context.Background(), []string{"wave"}, &out, &errs); code != ExitUsage ||
+		!strings.Contains(errs.String(), "define") || !strings.Contains(errs.String(), "list") ||
+		!strings.Contains(errs.String(), "rm") || !strings.Contains(errs.String(), "start") {
+		t.Fatalf("wave usage: %d %s", code, &errs)
+	}
+	out.Reset()
+	errs.Reset()
+	if code := (&App{}).Run(context.Background(), []string{"help"}, &out, &errs); code != ExitOK {
+		t.Fatalf("help: %d", code)
+	}
+	for _, want := range []string{
+		"ork wave define --project P NAME ITEM...", "ork wave list [--project P]", "ork wave rm [--project P] NAME",
+		"ork wave start [--project P] NAME", "ork wave start P ITEM...",
+	} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("help does not show %q:\n%s", want, &out)
 		}
 	}
 }
@@ -208,6 +596,7 @@ type specStub struct {
 	adj     bool
 	started []string
 	check   string
+	planErr map[string]error // the run.plan error of an item, by id
 }
 
 const specCheckTwoQuestions = `{"items":[{"item":"S2","ready":true},{"item":"S1","ready":false,"questions":[` +
@@ -219,15 +608,22 @@ func (s *specStub) call(_ context.Context, method string, params, result any) er
 	switch method {
 	case "projects.list":
 		return json.Unmarshal([]byte(fmt.Sprintf(`{"projects":[{"name":"p","adj":%t}]}`, s.adj)), result)
+	case daemon.MethodItemShow:
+		return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
 	case "run.plan":
 		p := params.(daemon.RunParams)
-		*(result.(*daemon.RunPlan)) = daemon.RunPlan{Item: p.Item, Worktree: "/p/" + p.Item}
+		if err := s.planErr[p.Item]; err != nil {
+			return err
+		}
+		*(result.(*daemon.RunPlan)) = daemon.RunPlan{CheckCommand: "go test ./...", Item: p.Item, Worktree: "/p/" + p.Item}
 	case "spec.check":
 		return json.Unmarshal([]byte(s.check), result)
 	case "spec.answer":
 		p := params.(daemon.SpecAnswerParams)
 		s.answers = append(s.answers, p)
 		*(result.(*daemon.SpecAnswerResult)) = daemon.SpecAnswerResult{Item: p.Item, Ready: true}
+	case "wave.overlap":
+		return json.Unmarshal([]byte(`{"overlap":[]}`), result)
 	case "wave.start":
 		for _, item := range params.(daemon.WaveStartParams).Items {
 			s.started = append(s.started, item.Item)
@@ -246,6 +642,297 @@ func runWaveStart(t *testing.T, stub *specStub, input string, extra ...string) (
 	args := append([]string{"wave", "start", "p", "S2", "S1", "--well-specified", "yes", "--split", "no"}, extra...)
 	code = app.Run(context.Background(), args, &o, &e)
 	return code, o.String(), e.String()
+}
+
+// runWaveItems runs `ork wave start p ITEM...` with the default answers.
+func runWaveItems(t *testing.T, stub *specStub, input string, items []string, extra ...string) (code int, out, errs string) {
+	t.Helper()
+	var o, e bytes.Buffer
+	app := &App{Input: strings.NewReader(input), Call: stub.call}
+	args := append(append([]string{"wave", "start", "p"}, items...), "--well-specified", "yes", "--split", "no")
+	code = app.Run(context.Background(), append(args, extra...), &o, &e)
+	return code, o.String(), e.String()
+}
+
+func (s *specStub) waveStarts() (n int) {
+	for _, c := range s.calls {
+		if c == "wave.start" {
+			n++
+		}
+	}
+	return n
+}
+
+const specCheckS2NoSpec = `{"items":[{"item":"S1","ready":true},{"item":"S2","ready":false,"no_spec":true}]}`
+
+// orderStub is specStub plus wave.overlap, which answers with overlap and
+// records the items it was asked about.
+func orderStub(t *testing.T, overlap string, asked *[]string) (*specStub, func(context.Context, string, any, any) error) {
+	stub := &specStub{t: t, check: `{"items":[{"item":"s455","ready":true},{"item":"s450","ready":true},{"item":"s456","ready":true},{"item":"s451","ready":true}]}`}
+	return stub, func(ctx context.Context, method string, params, result any) error {
+		if method == daemon.MethodWaveOverlap {
+			p := params.(daemon.WaveOverlapParams)
+			if p.Project != "p" {
+				t.Errorf("overlap project %q", p.Project)
+			}
+			*asked = append(*asked, p.Items...)
+			return json.Unmarshal([]byte(overlap), result)
+		}
+		return stub.call(ctx, method, params, result)
+	}
+}
+
+const orderOverlap = `{"overlap":[{"a":"s455","b":"s456","shared":["snapshot.py"]},{"a":"s455","b":"s451","shared":["snapshot.py"]}]}`
+
+func TestWaveStartPrintsTheOrder(t *testing.T) {
+	const line = "order: s456 after s455 (snapshot.py); s451 after s455 (snapshot.py)"
+	for _, tc := range []struct {
+		name, input string
+		flags       []string
+	}{
+		{"confirm", "y\n", nil},
+		{"decline", "n\n", nil},
+		{"yes", "", []string{"--yes"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var asked []string
+			stub, call := orderStub(t, orderOverlap, &asked)
+			var o, e bytes.Buffer
+			app := &App{Input: strings.NewReader(tc.input), Call: call}
+			args := append([]string{"wave", "start", "p", "s455", "s450", "s456", "s451", "--well-specified", "yes", "--split", "no"}, tc.flags...)
+			if code := app.Run(context.Background(), args, &o, &e); code != ExitOK {
+				t.Fatalf("code %d: %s %s", code, &o, &e)
+			}
+			out := o.String()
+			at := strings.Index(out, line)
+			if at < 0 {
+				t.Fatalf("no order line in:\n%s", out)
+			}
+			if confirm := strings.Index(out, "Start this wave?"); tc.input != "" && (confirm < 0 || confirm < at) {
+				t.Errorf("order line at %d, confirm at %d:\n%s", at, confirm, out)
+			}
+			if pair := strings.Index(out, "pair rule:"); pair < 0 || pair > at {
+				t.Errorf("order line before the pair rule line:\n%s", out)
+			}
+			if !reflect.DeepEqual(asked, []string{"s455", "s450", "s456", "s451"}) {
+				t.Errorf("overlap asked about %q", asked)
+			}
+			if started := stub.waveStarts() == 1; started != (tc.name != "decline") {
+				t.Errorf("wave started: %t", started)
+			}
+		})
+	}
+}
+
+func TestWaveStartPrintsNoOrderLineWithoutOverlap(t *testing.T) {
+	var asked []string
+	_, call := orderStub(t, `{"overlap":[{"a":"s455","b":"s456"}]}`, &asked)
+	var o, e bytes.Buffer
+	app := &App{Input: strings.NewReader(""), Call: call}
+	args := []string{"wave", "start", "p", "s455", "s450", "s456", "s451", "--well-specified", "yes", "--split", "no", "--yes"}
+	if code := app.Run(context.Background(), args, &o, &e); code != ExitOK || strings.Contains(o.String(), "order:") {
+		t.Fatalf("code %d: %s %s", code, &o, &e)
+	}
+}
+
+func TestWaveStartSaysToWaitForTheSpecCheck(t *testing.T) {
+	stub := &specStub{t: t, check: specCheckTwoQuestions}
+	var o, e bytes.Buffer
+	var atCall string // what stdout held when the spec check was called
+	app := &App{Input: strings.NewReader("2\ncustom flag\ny\n"), Call: func(ctx context.Context, method string, params, result any) error {
+		if method == "spec.check" {
+			atCall = o.String()
+		}
+		return stub.call(ctx, method, params, result)
+	}}
+	code := app.Run(context.Background(), []string{"wave", "start", "p", "S2", "S1", "--well-specified", "yes", "--split", "no"}, &o, &e)
+	out, errs := o.String(), e.String()
+	if !strings.HasSuffix(atCall, "(it runs even with --well-specified)\n") {
+		t.Errorf("the wait line must come before the spec.check call; stdout then:\n%s", atCall)
+	}
+	if code != ExitOK {
+		t.Fatalf("code %d: %s %s", code, out, errs)
+	}
+	var lines []string
+	for _, line := range strings.Split(out, "\n") {
+		if strings.HasPrefix(line, "spec check: reading ") {
+			lines = append(lines, line)
+		}
+	}
+	if len(lines) != 1 || !strings.Contains(lines[0], "S1") || !strings.Contains(lines[0], "S2") || !strings.HasSuffix(lines[0], "(it runs even with --well-specified)") {
+		t.Fatalf("wait lines %q in:\n%s", lines, out)
+	}
+	if i, j := strings.Index(out, lines[0]), strings.Index(out, "[S1 1/2]"); i < 0 || j < 0 || i > j {
+		t.Errorf("the wait line must come before the questions:\n%s", out)
+	}
+}
+
+func TestWaveStartHoldsAnItemWithACheckFinding(t *testing.T) {
+	stub := &specStub{t: t, check: `{"items":[{"item":"S1","ready":false,"findings":["Check entry q quit is not a runnable command"]},{"item":"S2","ready":true}]}`}
+	code, out, errs := runWaveStart(t, stub, "y\n")
+	if code != ExitOK {
+		t.Fatalf("code %d: %s %s", code, out, errs)
+	}
+	if !strings.Contains(out, "held: S1: Check entry q quit is not a runnable command\n") {
+		t.Errorf("missing finding: %s", out)
+	}
+	if !reflect.DeepEqual(stub.started, []string{"S2"}) {
+		t.Errorf("started %v", stub.started)
+	}
+	if len(stub.answers) != 0 || strings.Contains(out, "[S1 ") || strings.Contains(out, "0 open spec") {
+		t.Errorf("asked about finding: %s answers %+v", out, stub.answers)
+	}
+}
+
+func TestWaveStartQuestionsExitsOKForACheckFindingHold(t *testing.T) {
+	stub := &specStub{t: t, check: `{"items":[{"item":"S1","ready":false,"findings":["Check entry q quit is not a runnable command"]},{"item":"S2","ready":true}]}`}
+	code, out, errs := runWaveItems(t, stub, "", []string{"S1", "S2"}, "--questions")
+	if code != ExitOK {
+		t.Fatalf("code %d: %s %s", code, out, errs)
+	}
+	if !strings.Contains(out, "held: S1: Check entry q quit is not a runnable command\n") {
+		t.Errorf("missing held line: %s", out)
+	}
+	if strings.Contains(out, "Question") || strings.Contains(out, "[S1 ") || strings.Contains(out, "no open spec questions") {
+		t.Errorf("a finding is not a question: %s", out)
+	}
+	if stub.waveStarts() != 0 || len(stub.started) != 0 || len(stub.answers) != 0 {
+		t.Errorf("--questions starts nothing: calls %v started %v", stub.calls, stub.started)
+	}
+}
+
+func TestWaveStartQuestionsStillExitsWaitQuestionForARealQuestion(t *testing.T) {
+	stub := &specStub{t: t, check: `{"items":[{"item":"S1","ready":false,"findings":["Check entry q quit is not a runnable command"]},{"item":"S2","ready":false,"questions":[` +
+		`{"ask":{"title":"Which store?","options":[{"label":"file","summary":"one JSON file"},{"label":"memory","summary":"rebuilt at each start"}],"recommend":2,"reason":"nothing reads it"},"key":"cache.store","text":"Question: Which store?"}]}]}`}
+	code, out, errs := runWaveItems(t, stub, "", []string{"S1", "S2"}, "--questions")
+	if code != ExitWaitQuestion {
+		t.Fatalf("code %d: %s %s", code, out, errs)
+	}
+	if !strings.Contains(out, "held: S1: Check entry q quit is not a runnable command\n") || !strings.Contains(out, "Which store?") {
+		t.Errorf("want the held line and S2's question: %s", out)
+	}
+}
+
+func TestWaveStartQuestionsKeepsExitWaitQuestionForAFindingWithMore(t *testing.T) {
+	for name, check := range map[string]string{
+		"waits on adj": `{"items":[{"item":"S1","ready":false,"findings":["Check entry q is not a runnable command"],"waits_on":[42]},{"item":"S2","ready":true}]}`,
+		"question": `{"items":[{"item":"S1","ready":false,"findings":["Check entry q is not a runnable command"],"questions":[` +
+			`{"ask":{"title":"Which store?","options":[{"label":"file","summary":"one JSON file"},{"label":"memory","summary":"rebuilt at each start"}],"recommend":2,"reason":"nothing reads it"},"key":"cache.store","text":"Question: Which store?"}]},{"item":"S2","ready":true}]}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			stub := &specStub{t: t, check: check}
+			code, out, errs := runWaveItems(t, stub, "", []string{"S1", "S2"}, "--questions")
+			if code != ExitWaitQuestion {
+				t.Fatalf("code %d: %s %s", code, out, errs)
+			}
+		})
+	}
+}
+
+func TestWaveStartSkipsAnItemWithNoSpec(t *testing.T) {
+	stub := &specStub{t: t, check: specCheckS2NoSpec}
+	code, out, errs := runWaveItems(t, stub, "", []string{"S1", "S2"}, "--yes")
+	if code != ExitOK {
+		t.Fatalf("code %d: %s %s", code, out, errs)
+	}
+	if stub.waveStarts() != 1 || !reflect.DeepEqual(stub.started, []string{"S1"}) {
+		t.Errorf("want one wave.start with S1 alone: calls %v started %v", stub.calls, stub.started)
+	}
+	if !strings.Contains(out, "S2: no slice spec; run `slicer promote S2`\n") {
+		t.Errorf("the skipped item is not named with its fix:\n%s%s", out, errs)
+	}
+	if strings.Contains(out, "S1: no slice spec") || strings.Contains(out, "held:") {
+		t.Errorf("only S2 is skipped, and not as held:\n%s", out)
+	}
+}
+
+func TestWaveStartAllItemsWithoutASpecStartsNothing(t *testing.T) {
+	stub := &specStub{t: t, check: `{"items":[{"item":"S1","ready":false,"no_spec":true},{"item":"S2","ready":false,"no_spec":true}]}`}
+	code, out, errs := runWaveItems(t, stub, "", []string{"S1", "S2"}, "--yes")
+	if code != ExitFailure || stub.waveStarts() != 0 || len(stub.started) != 0 {
+		t.Fatalf("code %d calls %v: %s %s", code, stub.calls, out, errs)
+	}
+	for _, want := range []string{"S1: no slice spec; run `slicer promote S1`\n", "S2: no slice spec; run `slicer promote S2`\n", "no item is ready to start"} {
+		if !strings.Contains(out+errs, want) {
+			t.Errorf("missing %q:\n%s%s", want, out, errs)
+		}
+	}
+}
+
+func TestWaveStartJSONListsTheSkippedItems(t *testing.T) {
+	stub := &specStub{t: t, check: specCheckS2NoSpec}
+	code, out, errs := runWaveItems(t, stub, "", []string{"S1", "S2"}, "--json", "--yes")
+	var result map[string]json.RawMessage
+	if code != ExitOK || json.Unmarshal([]byte(out), &result) != nil {
+		t.Fatalf("code %d: %s %s", code, out, errs)
+	}
+	var noSpec, held []string
+	if json.Unmarshal(result["no_spec"], &noSpec) != nil || !reflect.DeepEqual(noSpec, []string{"S2"}) {
+		t.Errorf("no_spec: %s", out)
+	}
+	if json.Unmarshal(result["held"], &held) != nil || held == nil || len(held) != 0 {
+		t.Errorf("held must stay an empty array: %s", out)
+	}
+	if string(result["wave"]) != `"wave-1"` {
+		t.Errorf("the wave result is kept: %s", out)
+	}
+	if strings.Contains(out, "slicer promote") || !strings.Contains(errs, "S2: no slice spec; run `slicer promote S2`") {
+		t.Errorf("the hint goes to stderr with --json:\nstdout %s\nstderr %s", out, errs)
+	}
+	// Nothing starts: the same array shows beside started false, also when the
+	// start is declined.
+	for name, tc := range map[string]struct {
+		check, input string
+		flags        []string
+		code         int
+	}{
+		"none ready": {`{"items":[{"item":"S1","ready":false,"no_spec":true},{"item":"S2","ready":false,"no_spec":true}]}`, "", []string{"--yes"}, ExitFailure},
+		"declined":   {specCheckS2NoSpec, "n\n", nil, ExitOK},
+	} {
+		stub := &specStub{t: t, check: tc.check}
+		code, out, errs := runWaveItems(t, stub, tc.input, []string{"S1", "S2"}, append([]string{"--json"}, tc.flags...)...)
+		var got struct {
+			Started bool     `json:"started"`
+			Held    []string `json:"held"`
+			NoSpec  []string `json:"no_spec"`
+		}
+		if code != tc.code || json.Unmarshal([]byte(out), &got) != nil || got.Started || got.Held == nil || len(got.NoSpec) == 0 || stub.waveStarts() != 0 {
+			t.Errorf("%s: code %d: %s %s", name, code, out, errs)
+		}
+	}
+}
+
+func TestWaveStartOtherPlanFailuresStillAbort(t *testing.T) {
+	stub := &specStub{t: t, check: specCheckS2NoSpec, planErr: map[string]error{"S2": &ipc.Error{Code: "not_found", Message: "S2 cannot be planned"}}}
+	code, out, errs := runWaveItems(t, stub, "", []string{"S1", "S2"}, "--yes")
+	if code != ExitFailure || !strings.Contains(out+errs, "S2 cannot be planned") {
+		t.Fatalf("code %d: %s %s", code, out, errs)
+	}
+	for _, c := range stub.calls {
+		if c == "spec.check" || c == "wave.start" {
+			t.Errorf("%s ran after a plan failure: %v", c, stub.calls)
+		}
+	}
+	if len(stub.started) != 0 {
+		t.Errorf("started %v", stub.started)
+	}
+}
+
+func TestWaveStartMissingSpecAfterAnOpenQuestion(t *testing.T) {
+	stub := &specStub{t: t, check: strings.Replace(specCheckTwoQuestions, `{"item":"S2","ready":true}`, `{"item":"S2","ready":false,"no_spec":true}`, 1)}
+	code, out, errs := runWaveStart(t, stub, "2\nthe --flag-name\ny\n")
+	if code != ExitOK {
+		t.Fatalf("code %d: %s %s", code, out, errs)
+	}
+	if len(stub.answers) != 1 || stub.answers[0].Item != "S1" || len(stub.answers[0].Answers) != 2 {
+		t.Errorf("answers: %+v", stub.answers)
+	}
+	if !reflect.DeepEqual(stub.started, []string{"S1"}) || stub.waveStarts() != 1 {
+		t.Errorf("started %v, calls %v", stub.started, stub.calls)
+	}
+	if !strings.Contains(out, "S2: no slice spec; run `slicer promote S2`") || strings.Contains(out, "S2 needs") {
+		t.Errorf("S2 is skipped, never asked about:\n%s", out)
+	}
 }
 
 func TestWaveStartAsksTheSpecQuestionsInOneSittingThenStartsEveryItem(t *testing.T) {
@@ -274,9 +961,111 @@ func TestWaveStartAsksTheSpecQuestionsInOneSittingThenStartsEveryItem(t *testing
 	if !reflect.DeepEqual(stub.started, []string{"S2", "S1"}) {
 		t.Errorf("started %v", stub.started)
 	}
-	want := []string{"run.plan", "run.plan", "spec.check", "projects.list", "spec.answer", "wave.start"}
+	want := []string{"run.plan", "projects.list", "item.show", "run.plan", "item.show", "spec.check", "projects.list", "spec.answer", "wave.overlap", "wave.start"}
 	if !reflect.DeepEqual(stub.calls, want) {
 		t.Errorf("calls %v, want %v", stub.calls, want)
+	}
+}
+
+// S404: a wave start never reads spec answers from input that is not a terminal;
+// as for an incomplete --answer batch, nothing starts, the ready S2 included.
+func TestWaveStartRefusesPipedSpecAnswers(t *testing.T) {
+	stub := &specStub{t: t, check: specCheckTwoQuestions}
+	var out, errs bytes.Buffer
+	app := &App{Input: strings.NewReader("1\n1\ny\n"), Terminal: func() bool { return false }, Call: stub.call}
+	code := app.Run(context.Background(), []string{"wave", "start", "p", "S1", "S2", "--well-specified", "yes", "--split", "no", "--yes"}, &out, &errs)
+	if code != ExitWaitQuestion || len(stub.answers) != 0 || len(stub.started) != 0 || stub.waveStarts() != 0 {
+		t.Fatalf("exit %d answers %+v started %v calls %v: %s %s", code, stub.answers, stub.started, stub.calls, out.String(), errs.String())
+	}
+	for _, want := range []string{"[S1 1/2] Which store?", "Decision key: cache.store", "[S1 2/2] What flag?", "Answer as: S1:#2", "held: S1: input is not a terminal; answer with --answer ITEM:KEY=LABEL\n"} {
+		if !strings.Contains(out.String(), want) {
+			t.Errorf("missing %q:\n%s", want, out.String())
+		}
+	}
+}
+
+// runWaveNoTerminal runs `ork wave start p S1 S2` on empty input that is not a
+// terminal (S337).
+func runWaveNoTerminal(t *testing.T, stub *specStub, extra ...string) (code int, out, errs string) {
+	t.Helper()
+	var o, e bytes.Buffer
+	app := &App{Input: strings.NewReader(""), Terminal: func() bool { return false }, Call: stub.call}
+	args := append([]string{"wave", "start", "p", "S1", "S2", "--well-specified", "yes", "--split", "no"}, extra...)
+	code = app.Run(context.Background(), args, &o, &e)
+	return code, o.String(), e.String()
+}
+
+func (s *specStub) called(method string) bool {
+	for _, c := range s.calls {
+		if c == method {
+			return true
+		}
+	}
+	return false
+}
+
+// S337: with no terminal to confirm on and no --yes, a wave start prints the
+// plans and stops before the spec check, which is a model call.
+func TestWaveStartWithoutTerminalOrYesRunsNoSpecCheck(t *testing.T) {
+	stub := &specStub{t: t, check: `{"items":[{"item":"S1","ready":true},{"item":"S2","ready":true}]}`}
+	code, out, errs := runWaveNoTerminal(t, stub)
+	if code != ExitUsage {
+		t.Errorf("exit %d, want %d: %s %s", code, ExitUsage, out, errs)
+	}
+	if stub.called("spec.check") || stub.called("wave.start") {
+		t.Errorf("calls %v, want no spec.check and no wave.start", stub.calls)
+	}
+	for _, want := range []string{"/p/S1", "/p/S2"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("plan for %s not printed:\n%s", want, out)
+		}
+	}
+	const line = "not started: input is not a terminal to confirm on; rerun with --yes, or with --questions to see the spec questions\n"
+	if !strings.Contains(out+errs, line) {
+		t.Errorf("missing %q:\n%s\n%s", line, out, errs)
+	}
+}
+
+func TestWaveStartWithoutTerminalOrYesJSONPrintsNotStarted(t *testing.T) {
+	stub := &specStub{t: t, check: `{"items":[{"item":"S1","ready":true},{"item":"S2","ready":true}]}`}
+	code, out, errs := runWaveNoTerminal(t, stub, "--json")
+	if code != ExitUsage || stub.called("spec.check") {
+		t.Fatalf("exit %d calls %v: %s %s", code, stub.calls, out, errs)
+	}
+	var got struct {
+		Started bool     `json:"started"`
+		Held    []string `json:"held"`
+		NoSpec  []string `json:"no_spec"`
+	}
+	if err := json.Unmarshal([]byte(out), &got); err != nil || got.Started || got.Held == nil || got.NoSpec == nil {
+		t.Errorf("stdout %q: %+v, %v", out, got, err)
+	}
+}
+
+func TestWaveStartWithoutTerminalWithYesStillChecksAndStarts(t *testing.T) {
+	stub := &specStub{t: t, check: `{"items":[{"item":"S1","ready":true},{"item":"S2","ready":true}]}`}
+	code, out, errs := runWaveNoTerminal(t, stub, "--yes")
+	if code != ExitOK || !stub.called("spec.check") || stub.waveStarts() != 1 {
+		t.Errorf("exit %d calls %v: %s %s", code, stub.calls, out, errs)
+	}
+}
+
+func TestWaveStartWithoutTerminalQuestionsStillRuns(t *testing.T) {
+	stub := &specStub{t: t, check: specCheckTwoQuestions}
+	code, out, errs := runWaveNoTerminal(t, stub, "--questions")
+	if !stub.called("spec.check") || stub.waveStarts() != 0 {
+		t.Errorf("exit %d calls %v: %s %s", code, stub.calls, out, errs)
+	}
+	if !strings.Contains(out, "Which store?") {
+		t.Errorf("questions not printed:\n%s", out)
+	}
+}
+
+func TestWaveStartWithoutTerminalAnswersStillRun(t *testing.T) {
+	stub := &specStub{t: t, check: specCheckTwoQuestions}
+	code, out, errs := runWaveNoTerminal(t, stub, "--answer", "S1:cache.store=1")
+	if !stub.called("spec.check") {
+		t.Errorf("exit %d calls %v: %s %s", code, stub.calls, out, errs)
 	}
 }
 
@@ -408,9 +1197,14 @@ func TestWaveStartPrintsTheBlockedRefusal(t *testing.T) {
 		t.Run(fmt.Sprint(jsonMode), func(t *testing.T) {
 			const text = `S2 waits on S1 "Title" (in this wave, not done); untick S2 or land S1 first`
 			app := &App{Input: strings.NewReader("y\n"), Call: func(_ context.Context, method string, params, result any) error {
+				if method == daemon.MethodItemShow {
+					return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
+				}
 				switch method {
+				case daemon.MethodProjectsList:
+					return json.Unmarshal([]byte(`{"projects":[]}`), result)
 				case "run.plan":
-					*(result.(*daemon.RunPlan)) = daemon.RunPlan{Item: "S2"}
+					*(result.(*daemon.RunPlan)) = daemon.RunPlan{CheckCommand: "go test ./...", Item: "S2"}
 					return nil
 				case "spec.check":
 					return &ipc.Error{Code: daemon.CodeRefused, Message: text}
@@ -449,12 +1243,18 @@ func TestWaveStartLineupFlagsApplyToEveryItem(t *testing.T) {
 	var started daemon.WaveStartParams
 	app := &App{Call: func(_ context.Context, method string, params, result any) error {
 		switch method {
+		case daemon.MethodItemShow:
+			return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
+		case daemon.MethodProjectsList:
+			return json.Unmarshal([]byte(`{"projects":[]}`), result)
 		case daemon.MethodRunPlan:
 			p := params.(daemon.RunParams)
 			plans = append(plans, p)
-			*result.(*daemon.RunPlan) = daemon.RunPlan{Item: p.Item, Lineup: p.Lineup}
+			*result.(*daemon.RunPlan) = daemon.RunPlan{CheckCommand: "go test ./...", Item: p.Item, Lineup: p.Lineup}
 		case "spec.check":
 			return json.Unmarshal([]byte(`{"items":[{"item":"S1","ready":true},{"item":"S2","ready":true}]}`), result)
+		case daemon.MethodWaveOverlap:
+			return json.Unmarshal([]byte(`{"overlap":[]}`), result)
 		case daemon.MethodWaveStart:
 			started = params.(daemon.WaveStartParams)
 		default:
@@ -482,12 +1282,18 @@ func TestWaveStartStopAfterFlag(t *testing.T) {
 	var started daemon.WaveStartParams
 	app := &App{Call: func(_ context.Context, method string, params, result any) error {
 		switch method {
+		case daemon.MethodItemShow:
+			return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
+		case daemon.MethodProjectsList:
+			return json.Unmarshal([]byte(`{"projects":[]}`), result)
 		case daemon.MethodRunPlan:
 			p := params.(daemon.RunParams)
 			plans = append(plans, p)
-			*result.(*daemon.RunPlan) = daemon.RunPlan{Item: p.Item, Lineup: p.Lineup}
+			*result.(*daemon.RunPlan) = daemon.RunPlan{CheckCommand: "go test ./...", Item: p.Item, Lineup: p.Lineup}
 		case "spec.check":
 			return json.Unmarshal([]byte(`{"items":[{"item":"S1","ready":true},{"item":"S2","ready":true}]}`), result)
+		case daemon.MethodWaveOverlap:
+			return json.Unmarshal([]byte(`{"overlap":[]}`), result)
 		case daemon.MethodWaveStart:
 			started = params.(daemon.WaveStartParams)
 		default:
@@ -535,7 +1341,9 @@ func TestSpecCheckErrorHasAPrefixInTextMode(t *testing.T) {
 					}}
 					args := []string{"run", "p", "S1", "--well-specified", "y", "--split", "n"}
 					if wave {
-						args = append([]string{"wave", "start"}, args[1:]...)
+						// --yes: without it a wave start with no terminal stops
+						// before the spec check (S337).
+						args = append([]string{"wave", "start", "--yes"}, args[1:]...)
 					}
 					if jsonMode {
 						args = append(args, "--json")
@@ -598,6 +1406,446 @@ func TestSpecQuestionsWrapAtEightyColumns(t *testing.T) {
 			t.Errorf("missing hanging lines: %s", out)
 		}
 	}
+}
+
+// savedList is what wave.list answers in the saved wave tests: pair-a in two
+// projects, and solo, whose members cannot start.
+const savedList = `{"waves":[` +
+	`{"project":"p","name":"pair-a","items":[{"item":"S1","status":"open","title":"One"},{"item":"S2","status":"done","title":"Two"},{"item":"S4","status":"started","title":"Four"}],"created_at":"2026-11-01T12:00:00Z","updated_at":"2026-11-01T12:00:00Z"},` +
+	`{"project":"q","name":"pair-a","items":[{"item":"Q1","status":"open","title":"Quick"}],"created_at":"2026-11-01T12:00:00Z","updated_at":"2026-11-01T12:00:00Z"},` +
+	`{"project":"p","name":"solo","items":[{"item":"S3","status":"retired","title":"Three"},{"item":"S9","status":"missing","title":""}],"created_at":"2026-11-01T12:00:00Z","updated_at":"2026-11-01T12:00:00Z"}]}`
+
+// savedStub answers the saved wave methods and the calls of a wave start, and
+// records every call.
+type savedStub struct {
+	t       *testing.T
+	list    string // the wave.list result before the project filter
+	calls   []string
+	listed  []daemon.WaveListParams
+	defined []daemon.WaveDefineParams
+	removed []daemon.WaveRmParams
+	planned []daemon.RunParams
+	checked []daemon.SpecCheckParams
+	started []daemon.WaveStartParams
+}
+
+func (s *savedStub) call(_ context.Context, method string, params, result any) error {
+	s.calls = append(s.calls, method)
+	switch method {
+	case daemon.MethodWaveList:
+		p := params.(daemon.WaveListParams)
+		s.listed = append(s.listed, p)
+		var all daemon.WaveListResult
+		if err := json.Unmarshal([]byte(s.list), &all); err != nil {
+			s.t.Fatal(err)
+		}
+		out := daemon.WaveListResult{Waves: []daemon.SavedWaveView{}}
+		for _, w := range all.Waves {
+			if p.Project == "" || w.Project == p.Project {
+				out.Waves = append(out.Waves, w)
+			}
+		}
+		*(result.(*daemon.WaveListResult)) = out
+	case daemon.MethodWaveDefine:
+		p := params.(daemon.WaveDefineParams)
+		s.defined = append(s.defined, p)
+		at := time.Date(2026, 11, 1, 12, 0, 0, 0, time.UTC)
+		*(result.(*daemon.SavedWave)) = daemon.SavedWave{Project: p.Project, Name: p.Name, Items: p.Items, CreatedAt: at, UpdatedAt: at}
+	case daemon.MethodWaveRm:
+		p := params.(daemon.WaveRmParams)
+		s.removed = append(s.removed, p)
+		*(result.(*daemon.SavedWave)) = daemon.SavedWave{Project: p.Project, Name: p.Name, Items: []string{"S1"}}
+	case daemon.MethodItemShow:
+		return json.Unmarshal([]byte(`{"detail":{"slice":{"sections":[]}}}`), result)
+	case daemon.MethodWaveOverlap:
+		return json.Unmarshal([]byte(`{"overlap":[]}`), result)
+	case daemon.MethodProjectsList:
+		return json.Unmarshal([]byte(`{"projects":[]}`), result)
+	case daemon.MethodRunPlan:
+		p := params.(daemon.RunParams)
+		s.planned = append(s.planned, p)
+		*(result.(*daemon.RunPlan)) = daemon.RunPlan{CheckCommand: "go test ./...", Item: p.Item, Worktree: "/p/" + p.Item, Lineup: p.Lineup}
+	case daemon.MethodSpecCheck:
+		p := params.(daemon.SpecCheckParams)
+		s.checked = append(s.checked, p)
+		ready := make([]string, 0, len(p.Items))
+		for _, id := range p.Items {
+			ready = append(ready, fmt.Sprintf(`{"item":%q,"ready":true}`, id))
+		}
+		return json.Unmarshal([]byte(`{"items":[`+strings.Join(ready, ",")+`]}`), result)
+	case daemon.MethodWaveStart:
+		p := params.(daemon.WaveStartParams)
+		s.started = append(s.started, p)
+		items := make([]string, 0, len(p.Items))
+		for _, item := range p.Items {
+			items = append(items, fmt.Sprintf(`{"item":%q,"run":{"id":"run-%s","state":"setup"}}`, item.Item, item.Item))
+		}
+		name := ""
+		if p.Name != "" {
+			name = fmt.Sprintf(`"name":%q,`, p.Name)
+		}
+		return json.Unmarshal([]byte(`{"wave":"wave-9",`+name+`"items":[`+strings.Join(items, ",")+`]}`), result)
+	default:
+		s.t.Fatalf("unexpected method %s", method)
+	}
+	return nil
+}
+
+func (s *savedStub) run(args ...string) (code int, out, errs string) {
+	s.t.Helper()
+	var o, e bytes.Buffer
+	app := &App{Input: strings.NewReader(""), Call: s.call}
+	code = app.Run(context.Background(), args, &o, &e)
+	return code, o.String(), e.String()
+}
+
+func (s *savedStub) has(method string) bool {
+	for _, c := range s.calls {
+		if c == method {
+			return true
+		}
+	}
+	return false
+}
+
+func TestWaveDefineListRm(t *testing.T) {
+	// define prints the saved wave.
+	stub := &savedStub{t: t, list: savedList}
+	code, out, errs := stub.run("wave", "define", "--project", "p", "pair-a", "S4", "S1")
+	if code != ExitOK || out != "pair-a  p\n  S4\n  S1\n" || errs != "" {
+		t.Fatalf("define: %d %q %q", code, out, errs)
+	}
+	if want := []daemon.WaveDefineParams{{Project: "p", Name: "pair-a", Items: []string{"S4", "S1"}}}; !reflect.DeepEqual(stub.defined, want) {
+		t.Fatalf("define params: %+v", stub.defined)
+	}
+	code, out, _ = stub.run("wave", "define", "--project", "p", "pair-a", "S2", "--replace", "--json")
+	var saved daemon.SavedWave
+	if code != ExitOK || json.Unmarshal([]byte(out), &saved) != nil || saved.Name != "pair-a" || !reflect.DeepEqual(saved.Items, []string{"S2"}) || !strings.Contains(out, `"created_at"`) {
+		t.Fatalf("define --json: %d %s", code, out)
+	}
+	if got := stub.defined[1]; !got.Replace || got.Name != "pair-a" || !reflect.DeepEqual(got.Items, []string{"S2"}) {
+		t.Fatalf("--replace: %+v", got)
+	}
+
+	// list prints a block per wave: name and project, then each member with its
+	// status and title.
+	code, out, errs = stub.run("wave", "list")
+	want := "pair-a  p\n  S1  open     One\n  S2  done     Two\n  S4  started  Four\n\n" +
+		"pair-a  q\n  Q1  open  Quick\n\n" +
+		"solo  p\n  S3  retired  Three\n  S9  missing\n"
+	if code != ExitOK || out != want || errs != "" {
+		t.Fatalf("list: %d\n%q\nwant\n%q\n%q", code, out, want, errs)
+	}
+	code, out, _ = stub.run("wave", "list", "--json")
+	var listed daemon.WaveListResult
+	if code != ExitOK || json.Unmarshal([]byte(out), &listed) != nil || len(listed.Waves) != 3 || listed.Waves[1].Items[0].Item != "Q1" || listed.Waves[0].Items[1].Status != "done" {
+		t.Fatalf("list --json: %d %s", code, out)
+	}
+	var raw map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(out), &raw); err != nil || len(raw) != 1 || raw["waves"] == nil {
+		t.Fatalf("list --json prints the daemon result: %s", out)
+	}
+	// A project that slicer could not be read for shows its error, and its
+	// members without a status.
+	broken := &savedStub{t: t, list: `{"waves":[{"project":"q","name":"b","items":[{"item":"Q1","status":"","title":""}],"error":{"code":"no_root","message":"no slicer root here"}}]}`}
+	code, out, _ = broken.run("wave", "list")
+	if code != ExitOK || out != "b  q\n  error: no slicer root here (no_root)\n  Q1\n" {
+		t.Fatalf("list with an error: %d %q", code, out)
+	}
+	// No saved wave at all.
+	empty := &savedStub{t: t, list: `{"waves":[]}`}
+	code, out, _ = empty.run("wave", "list")
+	if code != ExitOK || out != "no saved waves\n" {
+		t.Fatalf("empty list: %d %q", code, out)
+	}
+	code, out, _ = empty.run("wave", "list", "--json")
+	if code != ExitOK || strings.Contains(out, "null") || !strings.Contains(out, `"waves": []`) {
+		t.Fatalf("empty list --json: %d %s", code, out)
+	}
+
+	// rm removes it.
+	code, out, errs = stub.run("wave", "rm", "--project", "p", "pair-a")
+	if code != ExitOK || out != "removed pair-a (p)\n" || errs != "" || !reflect.DeepEqual(stub.removed, []daemon.WaveRmParams{{Project: "p", Name: "pair-a"}}) {
+		t.Fatalf("rm: %d %q %q %+v", code, out, errs, stub.removed)
+	}
+	code, out, _ = stub.run("wave", "rm", "--project", "p", "pair-a", "--json")
+	saved = daemon.SavedWave{}
+	if code != ExitOK || json.Unmarshal([]byte(out), &saved) != nil || saved.Name != "pair-a" {
+		t.Fatalf("rm --json: %d %s", code, out)
+	}
+	// A daemon refusal is the command's failure, shown as for other commands.
+	refuse := func(_ context.Context, method string, _, _ any) error {
+		return &ipc.Error{Code: daemon.CodeDuplicateName, Message: `a saved wave "pair-a" already exists for project p`}
+	}
+	var o, e bytes.Buffer
+	if code := (&App{Call: refuse}).Run(context.Background(), []string{"wave", "define", "--project", "p", "pair-a", "S1"}, &o, &e); code != ExitFailure || !strings.Contains(e.String(), "already exists") {
+		t.Fatalf("refused define: %d %s %s", code, &o, &e)
+	}
+}
+
+func TestWaveStartByNameSkipsDoneMembers(t *testing.T) {
+	stub := &savedStub{t: t, list: savedList}
+	code, out, errs := stub.run("wave", "start", "--project", "p", "pair-a", "--yes", "--well-specified", "y", "--split", "n")
+	if code != ExitOK {
+		t.Fatalf("code %d: %s %s", code, out, errs)
+	}
+	ids := func(items []daemon.RunParams) (got []string) {
+		for _, p := range items {
+			got = append(got, p.Item)
+		}
+		return got
+	}
+	if got := ids(stub.planned); !reflect.DeepEqual(got, []string{"S1", "S4"}) {
+		t.Fatalf("planned %v", got)
+	}
+	if len(stub.checked) != 1 || stub.checked[0].Project != "p" || !reflect.DeepEqual(stub.checked[0].Items, []string{"S1", "S4"}) {
+		t.Fatalf("spec check: %+v", stub.checked)
+	}
+	if len(stub.started) != 1 || stub.started[0].Name != "pair-a" || !reflect.DeepEqual(ids(stub.started[0].Items), []string{"S1", "S4"}) {
+		t.Fatalf("wave.start: %+v", stub.started)
+	}
+	for _, item := range stub.started[0].Items {
+		if item.Project != "p" || item.Expected == nil {
+			t.Fatalf("item: %+v", item)
+		}
+	}
+	if !strings.Contains(out, "skipped S2: done\n") || strings.Contains(out, "skipped S1") || !strings.Contains(out, "wave-9") {
+		t.Fatalf("output:\n%s", out)
+	}
+
+	// With --json the skipped line goes to stderr, and stdout is JSON that keeps
+	// the name and names the skipped member.
+	stub = &savedStub{t: t, list: savedList}
+	code, out, errs = stub.run("wave", "start", "--project", "p", "pair-a", "--yes", "--well-specified", "y", "--split", "n", "--json")
+	var result struct {
+		Wave    string                  `json:"wave"`
+		Name    string                  `json:"name"`
+		Skipped []daemon.SkippedItem    `json:"skipped"`
+		Held    []string                `json:"held"`
+		Items   []daemon.WaveItemResult `json:"items"`
+	}
+	if code != ExitOK || json.Unmarshal([]byte(out), &result) != nil {
+		t.Fatalf("json: %d %s %s", code, out, errs)
+	}
+	if result.Name != "pair-a" || result.Wave != "wave-9" || len(result.Items) != 2 || result.Held == nil ||
+		!reflect.DeepEqual(result.Skipped, []daemon.SkippedItem{{Item: "S2", Status: "done"}}) {
+		t.Fatalf("json result: %s", out)
+	}
+	if !strings.Contains(errs, "skipped S2: done") || strings.Contains(out, "skipped S2: done") {
+		t.Fatalf("the skipped line goes to stderr: %q %q", out, errs)
+	}
+	// A wave with nothing skipped still prints the key, as an empty array.
+	stub = &savedStub{t: t, list: `{"waves":[{"project":"p","name":"all","items":[{"item":"S1","status":"open","title":"One"}]}]}`}
+	_, out, _ = stub.run("wave", "start", "all", "--yes", "--well-specified", "y", "--split", "n", "--json")
+	if !strings.Contains(out, `"skipped": []`) {
+		t.Fatalf("skipped is not an empty array: %s", out)
+	}
+	// The typed form prints no such key.
+	stub = &savedStub{t: t}
+	_, out, _ = stub.run("wave", "start", "p", "S1", "--yes", "--well-specified", "y", "--split", "n", "--json")
+	if strings.Contains(out, "skipped") || strings.Contains(out, `"name"`) {
+		t.Fatalf("typed start output changed: %s", out)
+	}
+}
+
+func TestWaveStartByNameWithNoStartableMemberDoesNotStart(t *testing.T) {
+	stub := &savedStub{t: t, list: savedList}
+	code, out, errs := stub.run("wave", "start", "solo", "--yes", "--well-specified", "y", "--split", "n")
+	if code != ExitFailure {
+		t.Fatalf("code %d: %s %s", code, out, errs)
+	}
+	for _, want := range []string{"skipped S3: retired", "skipped S9: missing", "no item is ready to start"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("stdout does not say %q:\n%s%s", want, out, errs)
+		}
+	}
+	for _, method := range []string{daemon.MethodRunPlan, daemon.MethodSpecCheck, daemon.MethodWaveStart} {
+		if stub.has(method) {
+			t.Errorf("%s was called for a wave with nothing to start", method)
+		}
+	}
+
+	stub = &savedStub{t: t, list: savedList}
+	code, out, errs = stub.run("wave", "start", "solo", "--yes", "--well-specified", "y", "--split", "n", "--json")
+	var got struct {
+		Started bool                 `json:"started"`
+		Held    []string             `json:"held"`
+		Skipped []daemon.SkippedItem `json:"skipped"`
+	}
+	if code != ExitFailure || json.Unmarshal([]byte(out), &got) != nil || got.Started || got.Held == nil || len(got.Held) != 0 ||
+		!reflect.DeepEqual(got.Skipped, []daemon.SkippedItem{{Item: "S3", Status: "retired"}, {Item: "S9", Status: "missing"}}) {
+		t.Fatalf("json: %d %s %s", code, out, errs)
+	}
+	if !strings.Contains(errs, "no item is ready to start") || stub.has(daemon.MethodWaveStart) || stub.has(daemon.MethodRunPlan) {
+		t.Fatalf("json mode: %s calls %v", errs, stub.calls)
+	}
+
+	// A wave whose project slicer could not be read starts nothing either, and
+	// says why.
+	stub = &savedStub{t: t, list: `{"waves":[{"project":"q","name":"b","items":[{"item":"Q1","status":"","title":""}],"error":{"code":"no_root","message":"no slicer root here"}}]}`}
+	code, out, errs = stub.run("wave", "start", "b", "--yes")
+	if code != ExitFailure || !strings.Contains(out+errs, "no slicer root here") || stub.has(daemon.MethodWaveStart) || stub.has(daemon.MethodRunPlan) {
+		t.Fatalf("unreadable project: %d %s %s calls %v", code, out, errs, stub.calls)
+	}
+}
+
+func TestWaveStartByNameUnknownNameIsNotFound(t *testing.T) {
+	stub := &savedStub{t: t, list: savedList}
+	code, out, errs := stub.run("wave", "start", "nope", "--yes")
+	if code != ExitFailure || !strings.Contains(errs, `no saved wave "nope"`) || out != "" {
+		t.Fatalf("code %d: %q %q", code, out, errs)
+	}
+	code, out, errs = stub.run("wave", "start", "--project", "p", "nope", "--yes", "--json")
+	var got struct {
+		Error ipc.Error `json:"error"`
+	}
+	if code != ExitFailure || json.Unmarshal([]byte(out), &got) != nil || got.Error.Code != daemon.CodeNotFound || !strings.Contains(got.Error.Message, `"nope"`) || !strings.Contains(got.Error.Message, "p") {
+		t.Fatalf("json: %d %s %s", code, out, errs)
+	}
+	// The name exists, but not in the project asked for.
+	code, _, errs = stub.run("wave", "start", "--project", "q", "solo", "--yes")
+	if code != ExitFailure || !strings.Contains(errs, `no saved wave "solo"`) {
+		t.Fatalf("other project: %d %s", code, errs)
+	}
+	for _, method := range []string{daemon.MethodRunPlan, daemon.MethodSpecCheck, daemon.MethodWaveStart} {
+		if stub.has(method) {
+			t.Errorf("%s was called for an unknown wave", method)
+		}
+	}
+}
+
+func TestWaveStartByNameKeepsTheTypedFormWorking(t *testing.T) {
+	stub := &savedStub{t: t, list: savedList}
+	code, out, errs := stub.run("wave", "start", "p", "S2", "S1", "--yes", "--well-specified", "y", "--split", "n")
+	if code != ExitOK || len(stub.started) != 1 {
+		t.Fatalf("code %d: %s %s", code, out, errs)
+	}
+	if stub.has(daemon.MethodWaveList) {
+		t.Fatal("the typed form read the saved waves")
+	}
+	start := stub.started[0]
+	if start.Name != "" || len(start.Items) != 2 || start.Items[0].Item != "S2" || start.Items[1].Item != "S1" || start.Items[0].Project != "p" {
+		t.Fatalf("wave.start: %+v", start)
+	}
+	if strings.Contains(out, "skipped") {
+		t.Fatalf("typed start mentions skipped members: %s", out)
+	}
+	// A typed item that happens to be done is still planned, as before.
+	stub = &savedStub{t: t, list: savedList}
+	stub.run("wave", "start", "p", "S3", "S9", "--yes", "--well-specified", "y", "--split", "n")
+	if len(stub.planned) != 2 {
+		t.Fatalf("typed items planned: %+v", stub.planned)
+	}
+}
+
+func TestWaveStartByNameAppliesFlagsToEveryMember(t *testing.T) {
+	stub := &savedStub{t: t, list: savedList}
+	code, out, errs := stub.run("wave", "start", "--project", "p", "pair-a", "--yes", "--well-specified", "n", "--split", "y", "--stop-after", "commit", "--allow-no-check",
+		"--implementer", "codex:sol:medium", "--implementer", "claude:sonnet:high", "--architect", "off", "--budget-minutes", "20", "--budget-tokens", "0")
+	if code != ExitOK || len(stub.planned) != 2 || len(stub.started) != 1 || len(stub.started[0].Items) != 2 {
+		t.Fatalf("code %d planned %d: %s %s", code, len(stub.planned), out, errs)
+	}
+	for i, p := range stub.started[0].Items {
+		if p.Expected == nil || p.Expected.Item != stub.planned[i].Item {
+			t.Fatalf("item %d: Expected lost: %+v", i, p)
+		}
+		p.Expected = nil
+		if !reflect.DeepEqual(p, stub.planned[i]) {
+			t.Fatalf("item %d: started %+v, planned %+v", i, p, stub.planned[i])
+		}
+		if p.WellSpecified || !p.Split || p.StopAfter != "commit" || !p.AllowNoCheck || len(p.Lineup["implementer"]) != 2 ||
+			p.Lineup["architect"] == nil || p.Budgets == nil || p.Budgets.Minutes != 20 || p.Budgets.Tokens != 0 {
+			t.Fatalf("item %d: %+v", i, p)
+		}
+	}
+	if stub.started[0].Name != "pair-a" {
+		t.Fatalf("name %q", stub.started[0].Name)
+	}
+	// Without --yes, the saved wave asks to confirm like a typed list does.
+	stub = &savedStub{t: t, list: savedList}
+	var o, e bytes.Buffer
+	app := &App{Input: strings.NewReader("n\n"), Call: stub.call}
+	code = app.Run(context.Background(), []string{"wave", "start", "--project", "p", "pair-a", "--well-specified", "y", "--split", "n"}, &o, &e)
+	if code != ExitOK || stub.has(daemon.MethodWaveStart) || !strings.Contains(o.String(), "Start this wave? [y/N]: ") || !strings.Contains(o.String(), "cancelled") {
+		t.Fatalf("declined: %d %s %s", code, &o, &e)
+	}
+	// A bad flag value is a usage error before anything is asked of the daemon.
+	stub = &savedStub{t: t, list: savedList}
+	if code, _, _ := stub.run("wave", "start", "--project", "p", "pair-a", "--split", "maybe"); code != ExitUsage || len(stub.calls) != 0 {
+		t.Fatalf("bad flag: %d calls %v", code, stub.calls)
+	}
+}
+
+func TestWaveProjectArgumentFollowsNWQ1(t *testing.T) {
+	// NW-Q1, owner 2026-11-07: --project P is required on define, optional on
+	// list, and optional on rm and start when the name is saved for one project.
+	t.Run("define needs --project", func(t *testing.T) {
+		stub := &savedStub{t: t, list: savedList}
+		code, _, errs := stub.run("wave", "define", "pair-a", "S1")
+		if code != ExitUsage || !strings.Contains(errs, "--project") || len(stub.calls) != 0 {
+			t.Fatalf("%d %s calls %v", code, errs, stub.calls)
+		}
+	})
+	t.Run("list takes it or not", func(t *testing.T) {
+		stub := &savedStub{t: t, list: savedList}
+		if code, _, errs := stub.run("wave", "list"); code != ExitOK || !reflect.DeepEqual(stub.listed, []daemon.WaveListParams{{}}) {
+			t.Fatalf("%d %s %+v", code, errs, stub.listed)
+		}
+		code, out, errs := stub.run("wave", "list", "--project", "q")
+		if code != ExitOK || stub.listed[1] != (daemon.WaveListParams{Project: "q"}) || strings.Contains(out, "solo") || !strings.Contains(out, "Q1") {
+			t.Fatalf("%d %s %s %+v", code, out, errs, stub.listed)
+		}
+	})
+	t.Run("rm and start take the project from a unique name", func(t *testing.T) {
+		stub := &savedStub{t: t, list: savedList}
+		if code, _, errs := stub.run("wave", "rm", "solo"); code != ExitOK || !reflect.DeepEqual(stub.removed, []daemon.WaveRmParams{{Project: "p", Name: "solo"}}) || !reflect.DeepEqual(stub.listed, []daemon.WaveListParams{{}}) {
+			t.Fatalf("rm: %d %s removed %+v listed %+v", code, errs, stub.removed, stub.listed)
+		}
+		stub = &savedStub{t: t, list: savedList}
+		if code, out, errs := stub.run("wave", "start", "solo", "--yes"); code != ExitFailure || !reflect.DeepEqual(stub.listed, []daemon.WaveListParams{{}}) || !strings.Contains(out, "skipped S3: retired") {
+			t.Fatalf("start: %d %s %s listed %+v", code, out, errs, stub.listed)
+		}
+		// The saved wave supplies the project of the started items.
+		stub = &savedStub{t: t, list: `{"waves":[{"project":"q","name":"only-q","items":[{"item":"Q1","status":"open","title":"Quick"}]}]}`}
+		if code, out, errs := stub.run("wave", "start", "only-q", "--yes", "--well-specified", "y", "--split", "n"); code != ExitOK || len(stub.started) != 1 || stub.started[0].Items[0].Project != "q" || stub.started[0].Name != "only-q" {
+			t.Fatalf("start: %d %s %s %+v", code, out, errs, stub.started)
+		}
+	})
+	t.Run("an ambiguous name needs --project", func(t *testing.T) {
+		for _, args := range [][]string{{"wave", "rm", "pair-a"}, {"wave", "start", "pair-a", "--yes"}} {
+			stub := &savedStub{t: t, list: savedList}
+			code, _, errs := stub.run(args...)
+			if code != ExitUsage || !strings.Contains(errs, "pair-a") || !strings.Contains(errs, "p, q") || !strings.Contains(errs, "--project") {
+				t.Fatalf("%v: %d %s", args, code, errs)
+			}
+			if len(stub.removed) != 0 || stub.has(daemon.MethodWaveStart) || stub.has(daemon.MethodRunPlan) {
+				t.Fatalf("%v: acted on an ambiguous name: %v", args, stub.calls)
+			}
+		}
+		// With --project it is not ambiguous.
+		stub := &savedStub{t: t, list: savedList}
+		if code, _, errs := stub.run("wave", "rm", "--project", "q", "pair-a"); code != ExitOK || !reflect.DeepEqual(stub.removed, []daemon.WaveRmParams{{Project: "q", Name: "pair-a"}}) {
+			t.Fatalf("rm --project: %d %s %+v", code, errs, stub.removed)
+		}
+		stub = &savedStub{t: t, list: savedList}
+		if code, _, errs := stub.run("wave", "start", "--project", "q", "pair-a", "--yes", "--well-specified", "y", "--split", "n"); code != ExitOK || len(stub.started) != 1 || stub.started[0].Items[0].Item != "Q1" {
+			t.Fatalf("start --project: %d %s %+v", code, errs, stub.started)
+		}
+	})
+	t.Run("an unknown name is not found", func(t *testing.T) {
+		stub := &savedStub{t: t, list: savedList}
+		code, _, errs := stub.run("wave", "rm", "nope")
+		if code != ExitFailure || !strings.Contains(errs, `no saved wave "nope"`) || len(stub.removed) != 0 {
+			t.Fatalf("%d %s", code, errs)
+		}
+	})
+	t.Run("the typed form takes no --project", func(t *testing.T) {
+		stub := &savedStub{t: t, list: savedList}
+		code, _, errs := stub.run("wave", "start", "--project", "p", "p", "S1", "--yes")
+		if code != ExitUsage || !strings.Contains(errs, "--project") || len(stub.calls) != 0 {
+			t.Fatalf("%d %s calls %v", code, errs, stub.calls)
+		}
+	})
 }
 
 func TestConfirmCancelledStartsOnANewLineWhenInputEndsWithoutNewline(t *testing.T) {

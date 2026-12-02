@@ -4,7 +4,9 @@ package engine
 
 import (
 	"context"
+	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -12,6 +14,44 @@ import (
 
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
+
+func TestLandMergeDriverPause(t *testing.T) {
+	// Each subtest's fixture starts beneath a path containing spaces.
+	temp := filepath.Join(t.TempDir(), "space dir")
+	if err := os.MkdirAll(temp, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("TMPDIR", temp)
+	for _, tc := range []struct {
+		name       string
+		path       string
+		configured bool
+		clause     bool
+	}{
+		{"slicer missing", ".slicer/render/ROADMAP.md", false, true},
+		{"source missing", "internal/x.go", false, false},
+		{"slicer configured", ".slicer/render/ROADMAP.md", true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			env := changelogConflict(t, tc.path, true)
+			writeFile(t, filepath.Join(env.W, ".slicer", ".gitattributes"), "render/* merge=slicer-generated\nlog.jsonl merge=union\n")
+			if tc.configured {
+				// A real text merge driver still conflicts, isolating configuration
+				// from the conflicted path and file contents.
+				gitRun(t, env.W, "config", "merge.slicer-generated.driver", "git merge-file %A %O %B")
+			}
+			env.approve()
+			rec := requireConflictPause(t, env)
+			want := conflictReason("main", rec.Branch, env.W, rec.ID, []string{tc.path})
+			if tc.clause {
+				want += "; slicer merge drivers are not configured in this clone; run slicer setup-git and the lines it prints, then git -C " + ShellWord(env.W) + " merge --abort and retry"
+			}
+			if rec.Reason != want {
+				t.Errorf("pause reason = %q; want %q", rec.Reason, want)
+			}
+		})
+	}
+}
 
 // mixedConflict is a landing where both CHANGELOG.md (an entry on each side)
 // and shared.txt (the same line on each side) conflict.
@@ -84,6 +124,53 @@ func TestLandMixedConflictResolvesTheChangelogAndPausesOnTheRest(t *testing.T) {
 	}
 }
 
+// compactChangelogConflict is a CHANGELOG.md-only conflict where old holds the
+// Unreleased entries of the merge base, in CHANGELOG.md's layout: compact
+// entries with two-space continuation lines.
+func compactChangelogConflict(t *testing.T, old string) *landEnv {
+	t.Helper()
+	env := newLandEnv(t)
+	const head = "# Changelog\n\n## Unreleased\n\n"
+	const tail = "\n## v1.0.0\n\n- released\n"
+	env.moveBase("CHANGELOG.md", head+old+tail)
+	gitRun(t, env.W, "merge", "--no-edit", "main")
+	writeFile(t, filepath.Join(env.W, "CHANGELOG.md"), head+"- S1: branch thing.\n  Docs updated: `docs/design.md`.\n"+old+tail)
+	env.moveBase("CHANGELOG.md", head+"- S2: base thing.\n  Docs updated: `docs/design.md`.\n"+old+tail)
+	return env
+}
+
+func TestLandResolvesACompactChangelogConflict(t *testing.T) {
+	const old = "- old one\n  second line.\n- old two.\n"
+	env := compactChangelogConflict(t, old)
+	env.approve()
+	rec := env.run.Snapshot()
+	if rec.LandFixes != 0 {
+		t.Fatalf("LandFixes = %d, want 0", rec.LandFixes)
+	}
+	requireState(t, env.e, runrec.StateCommitted)
+	want := "# Changelog\n\n## Unreleased\n\n- S1: branch thing.\n  Docs updated: `docs/design.md`.\n- S2: base thing.\n  Docs updated: `docs/design.md`.\n" + old + "\n## v1.0.0\n\n- released"
+	if got := gitRun(t, env.P, "show", "main:CHANGELOG.md"); got != want {
+		t.Errorf("merged content: %q, want %q", got, want)
+	}
+	if got := strings.Fields(gitRun(t, env.P, "show", "-s", "--format=%P", gitRun(t, env.P, "log", "--merges", "-1", "--format=%H", "main"))); len(got) != 2 {
+		t.Errorf("merge parents: %v", got)
+	}
+	if indexOf(env.gitCalls(), "P: merge --ff-only") < 0 {
+		t.Error("landing did not finish")
+	}
+}
+
+func TestLandResolvesAMixedLayoutChangelogConflict(t *testing.T) {
+	const old = "- old one\n  second line.\n- old two.\n\n- old three.\n"
+	env := compactChangelogConflict(t, old)
+	env.approve()
+	requireState(t, env.e, runrec.StateCommitted)
+	want := "# Changelog\n\n## Unreleased\n\n- S1: branch thing.\n  Docs updated: `docs/design.md`.\n- S2: base thing.\n  Docs updated: `docs/design.md`.\n" + old + "\n## v1.0.0\n\n- released"
+	if got := gitRun(t, env.P, "show", "main:CHANGELOG.md"); got != want {
+		t.Errorf("merged content: %q, want %q", got, want)
+	}
+}
+
 func TestLandLeavesOtherConflictsToThePause(t *testing.T) {
 	env := mixedConflict(t)
 	env.approve()
@@ -96,6 +183,301 @@ func TestLandLeavesOtherConflictsToThePause(t *testing.T) {
 	}
 	if b, err := os.ReadFile(filepath.Join(env.W, "shared.txt")); err != nil || !strings.Contains(string(b), "<<<<<<<") {
 		t.Errorf("the conflict markers were lost: %q %v", b, err)
+	}
+}
+
+const trackingConflictPath = ".slicer/slices/S04.json"
+
+func trackingConflict(t *testing.T) *landEnv {
+	t.Helper()
+	env := newLandEnv(t)
+	env.moveBase(trackingConflictPath, "{\"Files\":\"old\",\"note\":\"old\"}\n")
+	gitRun(t, env.W, "merge", "--no-edit", "main")
+	writeFile(t, filepath.Join(env.W, trackingConflictPath), "{\"Files\":\"branch edit\",\"note\":\"old\"}\n")
+	env.moveBase(trackingConflictPath, "{\"Files\":\"old\",\"note\":\"base note\"}\n")
+	return env
+}
+
+func wantTrackingPause(rec runrec.Record, path string) string {
+	return "merging main into " + rec.Branch + " stopped on conflicts in " + path +
+		"; slicer tracking files: both sides changed them; inspect branch with git -C " + ShellWord(rec.Worktree) +
+		" show " + ShellWord(":2:"+path) + "; inspect base with git -C " + ShellWord(rec.Worktree) +
+		" show " + ShellWord(":3:"+path) + "; keep both changes and remove the markers in " + rec.Worktree +
+		" (no need to git add), then retry; ork commits the merge"
+}
+
+func TestLandTrackingOnlyConflictPauseNamesTheFix(t *testing.T) {
+	env := trackingConflict(t)
+	env.approve()
+	rec := requireConflictPause(t, env)
+	if want := wantTrackingPause(rec, trackingConflictPath); rec.Reason != want {
+		t.Errorf("tracking pause = %q; want %q", rec.Reason, want)
+	}
+}
+
+func TestLandTrackingOnlyConflictKeepsBothTextsAfterRetry(t *testing.T) {
+	env := trackingConflict(t)
+	env.approve()
+	rec := requireConflictPause(t, env)
+	if want := wantTrackingPause(rec, trackingConflictPath); rec.Reason != want {
+		t.Errorf("tracking pause = %q; want %q", rec.Reason, want)
+	}
+	const resolved = "{\"Files\":\"branch edit\",\"note\":\"base note\"}"
+	writeFile(t, filepath.Join(env.W, trackingConflictPath), resolved+"\n")
+	if err := env.e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, env.e, runrec.StateCommitted)
+	if got := gitRun(t, env.P, "show", "main:"+trackingConflictPath); got != resolved {
+		t.Errorf("landed tracking text = %q; want %q", got, resolved)
+	}
+	if got := gitRun(t, env.P, "show", "main:rendered.txt"); got != "render" {
+		t.Errorf("landed render = %q; want render", got)
+	}
+	if len(env.seen) != 1 || !env.seen[0].treeClean || !env.seen[0].hasBase {
+		t.Errorf("re-check: %+v", env.seen)
+	}
+}
+
+const (
+	movedOldPath  = ".slicer/slices/S04.json"
+	movedDonePath = ".slicer/slices/done/S04.json"
+)
+
+// sliceDoc is a slice JSON with eight long fields, a line no test changes and
+// a note. Rewriting the fields (letter) leaves too little of the file for git
+// to see a rename, so the branch's move to done/ shows as a delete and an add.
+func sliceDoc(letter byte, note string) string {
+	var b strings.Builder
+	b.WriteString("{\n")
+	for i := 0; i < 8; i++ {
+		fmt.Fprintf(&b, "  \"f%d\": \"%s\",\n", i, strings.Repeat(string(rune(int(letter)+i)), 40))
+	}
+	b.WriteString("  \"keep\": \"same\",\n  \"note\": \"" + note + "\"\n}\n")
+	return b.String()
+}
+
+// movedSliceJSON is a landing where the branch ran `slicer done` (the file
+// moved to done/ and rewritten, with branchNote) while the base edited the old
+// path (mainNote). Git reports the old path as deleted by us.
+func movedSliceJSON(t *testing.T, branchNote, mainNote string) *landEnv {
+	t.Helper()
+	env := newLandEnv(t)
+	env.moveBase(movedOldPath, sliceDoc('a', "old"))
+	gitRun(t, env.W, "merge", "--no-edit", "main")
+	if err := os.Remove(filepath.Join(env.W, movedOldPath)); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, filepath.Join(env.W, movedDonePath), sliceDoc('A', branchNote))
+	env.moveBase(movedOldPath, sliceDoc('a', mainNote))
+	return env
+}
+
+func wantMovedPause(rec runrec.Record) string {
+	return "merging main into " + rec.Branch + " stopped on conflicts in " + movedDonePath +
+		"; slicer tracking files: both sides changed them; inspect branch with git -C " + ShellWord(rec.Worktree) +
+		" show " + ShellWord("HEAD:"+movedDonePath) + "; inspect base with git -C " + ShellWord(rec.Worktree) +
+		" show " + ShellWord(":3:"+movedOldPath) + "; keep both changes and remove the markers in " + rec.Worktree +
+		" (no need to git add), then retry; ork commits the merge"
+}
+
+func pathOnMain(env *landEnv, path string) bool {
+	return exec.Command("git", "-C", env.P, "cat-file", "-e", "main:"+path).Run() == nil
+}
+
+func TestLandMergesMainsEditIntoTheMovedSliceJSON(t *testing.T) {
+	env := movedSliceJSON(t, "old", "main note")
+	env.approve()
+	rec := requireState(t, env.e, runrec.StateCommitted)
+	if rec.LandFixes != 0 {
+		t.Errorf("LandFixes = %d, want 0", rec.LandFixes)
+	}
+	if want := sliceDoc('A', "main note"); gitRun(t, env.P, "show", "main:"+movedDonePath) != strings.TrimSpace(want) {
+		t.Errorf("done copy on main:\n%s\nwant:\n%s", gitRun(t, env.P, "show", "main:"+movedDonePath), want)
+	}
+	if pathOnMain(env, movedOldPath) {
+		t.Error("the old path is back on main")
+	}
+	if got := gitRun(t, env.P, "show", "main:rendered.txt"); got != "render" {
+		t.Errorf("render did not run after the merge: %q", got)
+	}
+	if got := gitRun(t, env.P, "log", "--merges", "-1", "--format=%s", "main"); got != "Merge main into "+item {
+		t.Errorf("merge commit message %q", got)
+	}
+}
+
+func TestLandPausesWhenBothSidesEditedTheMovedSliceJSON(t *testing.T) {
+	env := movedSliceJSON(t, "branch note", "main note")
+	env.approve()
+	rec := requireConflictPause(t, env)
+	if want := wantMovedPause(rec); rec.Reason != want {
+		t.Errorf("pause = %q; want %q", rec.Reason, want)
+	}
+	if got := unmerged(t, env); got != movedOldPath {
+		t.Errorf("unmerged = %q, want the old path", got)
+	}
+	b, err := os.ReadFile(filepath.Join(env.W, movedDonePath))
+	if err != nil || !hasConflictMarkers(filepath.Join(env.W, movedDonePath)) {
+		t.Errorf("the done copy holds no markers: %q %v", b, err)
+	}
+	for _, want := range []string{"branch note", "main note"} {
+		if !strings.Contains(string(b), want) {
+			t.Errorf("the done copy lost %q:\n%s", want, b)
+		}
+	}
+}
+
+func TestLandRetryAfterAHandMergeOfTheMovedSliceJSON(t *testing.T) {
+	env := movedSliceJSON(t, "branch note", "main note")
+	env.approve()
+	requireConflictPause(t, env)
+	// The owner merges by hand into the done copy and leaves the old path
+	// absent; no git rm.
+	const resolved = "{\"merged\":\"by hand\"}"
+	writeFile(t, filepath.Join(env.W, movedDonePath), resolved+"\n")
+	if err := os.Remove(filepath.Join(env.W, movedOldPath)); err != nil && !os.IsNotExist(err) {
+		t.Fatal(err)
+	}
+	if err := env.e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, env.e, runrec.StateCommitted)
+	if got := gitRun(t, env.P, "show", "main:"+movedDonePath); got != resolved {
+		t.Errorf("done copy on main = %q; want %q", got, resolved)
+	}
+	if pathOnMain(env, movedOldPath) {
+		t.Error("the old path is back on main")
+	}
+}
+
+func TestLandRetryPausesAgainWhileTheMovedSliceJSONHoldsMarkers(t *testing.T) {
+	env := movedSliceJSON(t, "branch note", "main note")
+	env.approve()
+	first := requireConflictPause(t, env)
+	commits := countCalls(env, "W: commit")
+	if err := env.e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	rec := requireConflictPause(t, env)
+	if rec.Reason != first.Reason {
+		t.Errorf("reason changed:\n%q\n%q", first.Reason, rec.Reason)
+	}
+	if got := unmerged(t, env); got != movedOldPath {
+		t.Errorf("unmerged = %q, want the old path", got)
+	}
+	if countCalls(env, "W: commit") != commits {
+		t.Errorf("committed with markers left: %q", env.gitCalls())
+	}
+}
+
+// Deleted by them: the base removed the old path, the branch edited it and
+// also holds the done copy. Retry stages the absent path as deleted.
+func TestLandRetryStagesAnAbsentSliceJSONDeletedByThem(t *testing.T) {
+	env := newLandEnv(t)
+	env.moveBase(movedOldPath, sliceDoc('a', "old"))
+	gitRun(t, env.W, "merge", "--no-edit", "main")
+	writeFile(t, filepath.Join(env.W, movedOldPath), sliceDoc('a', "branch note"))
+	writeFile(t, filepath.Join(env.W, movedDonePath), sliceDoc('A', "branch note"))
+	gitRun(t, env.P, "rm", "-q", movedOldPath)
+	gitRun(t, env.P, "commit", "-q", "-m", "base removes the old path")
+	env.approve()
+	rec := requireConflictPause(t, env)
+	if want := wantTrackingPause(rec, movedOldPath); rec.Reason != want {
+		t.Errorf("pause = %q; want %q", rec.Reason, want)
+	}
+	if err := os.Remove(filepath.Join(env.W, movedOldPath)); err != nil {
+		t.Fatal(err)
+	}
+	if err := env.e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, env.e, runrec.StateCommitted)
+	if pathOnMain(env, movedOldPath) {
+		t.Error("the old path is back on main")
+	}
+	if !pathOnMain(env, movedDonePath) {
+		t.Error("the done copy is missing on main")
+	}
+}
+
+// Both sides modified the old path (stages 1, 2 and 3) and the branch also holds
+// a done copy. An absent old path is no deletion then: retry must not drop the
+// branch's and the base's edits, and pauses again.
+func TestLandRetryKeepsAnAbsentSliceJSONBothSidesModified(t *testing.T) {
+	env := newLandEnv(t)
+	env.moveBase(movedOldPath, sliceDoc('a', "old"))
+	gitRun(t, env.W, "merge", "--no-edit", "main")
+	writeFile(t, filepath.Join(env.W, movedOldPath), sliceDoc('a', "branch note"))
+	writeFile(t, filepath.Join(env.W, movedDonePath), sliceDoc('A', "branch note"))
+	env.moveBase(movedOldPath, sliceDoc('a', "main note"))
+	env.approve()
+	requireConflictPause(t, env)
+	if err := os.Remove(filepath.Join(env.W, movedOldPath)); err != nil {
+		t.Fatal(err)
+	}
+	commits := countCalls(env, "W: commit")
+	if err := env.e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	rec := requireConflictPause(t, env)
+	if want := wantTrackingPause(rec, movedOldPath); rec.Reason != want {
+		t.Errorf("pause = %q; want %q", rec.Reason, want)
+	}
+	if got := unmerged(t, env); got != movedOldPath {
+		t.Errorf("unmerged = %q, want the old path", got)
+	}
+	if countCalls(env, "W: commit") != commits {
+		t.Errorf("committed with the old path still unmerged: %q", env.gitCalls())
+	}
+}
+
+// Without a done copy the absent path stays unmerged, as before.
+func TestLandRetryKeepsAnAbsentSliceJSONWithoutADoneCopy(t *testing.T) {
+	env := trackingConflict(t)
+	env.approve()
+	requireConflictPause(t, env)
+	if err := os.Remove(filepath.Join(env.W, trackingConflictPath)); err != nil {
+		t.Fatal(err)
+	}
+	if err := env.e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	rec := requireConflictPause(t, env)
+	if want := wantTrackingPause(rec, trackingConflictPath); rec.Reason != want {
+		t.Errorf("pause = %q; want %q", rec.Reason, want)
+	}
+	if got := unmerged(t, env); got != trackingConflictPath {
+		t.Errorf("unmerged = %q", got)
+	}
+}
+
+func TestLandMixedTrackingAndCodeConflictPausesAsToday(t *testing.T) {
+	env := trackingConflict(t)
+	writeFile(t, filepath.Join(env.W, "main.go"), "branch\n")
+	env.moveBase("main.go", "base\n")
+	env.approve()
+	rec := requireConflictPause(t, env)
+	if want := conflictReason("main", rec.Branch, env.W, rec.ID, []string{trackingConflictPath, "main.go"}); rec.Reason != want {
+		t.Errorf("mixed pause = %q; want generic %q", rec.Reason, want)
+	}
+}
+
+func TestLandTrackingPathsAreUnderTheProjectRoot(t *testing.T) {
+	for _, path := range []string{"sub/" + trackingConflictPath, "other/.slicer/slices/X.json", "sub/.slicer/index.json", "sub/.slicer/log.jsonl", "sub/.slicer/relay-roles.json", "sub/.slicer/render/ROADMAP.md"} {
+		t.Run(path, func(t *testing.T) {
+			env := changelogConflict(t, path, true)
+			writeFile(t, filepath.Join(env.P, "sub", "placeholder"), "project\n")
+			env.e.proj.Path = filepath.Join(env.P, "sub")
+			env.approve()
+			rec := requireConflictPause(t, env)
+			want := conflictReason("main", rec.Branch, env.W, rec.ID, []string{path})
+			if path == "sub/"+trackingConflictPath {
+				want = wantTrackingPause(rec, path)
+			}
+			if rec.Reason != want {
+				t.Errorf("project tracking pause = %q; want %q", rec.Reason, want)
+			}
+		})
 	}
 }
 
@@ -123,7 +505,7 @@ func TestLandConflictPauseIsOneLineAndNamesFilesWorktreeAndRetry(t *testing.T) {
 			t.Errorf("reason names %s beyond the fifth: %q", n, rec.Reason)
 		}
 	}
-	for _, want := range []string{"+2 more", env.W, "ork retry " + rec.ID, "no need to git add"} {
+	for _, want := range []string{"+2 more", env.W, "then retry; ork commits the merge", "no need to git add"} {
 		if !strings.Contains(rec.Reason, want) {
 			t.Errorf("reason lacks %q: %q", want, rec.Reason)
 		}
@@ -141,6 +523,33 @@ func TestConflictReasonNamesEveryFileUpToFive(t *testing.T) {
 	got = conflictReason("main", "S04", "/w", "run-1", []string{"a", "b", "c", "d", "e", "f"})
 	if !strings.Contains(got, "+1 more") || strings.Contains(got, "f,") {
 		t.Errorf("six files: %q", got)
+	}
+}
+
+func TestLandConflictReasonNamesRetryOnce(t *testing.T) {
+	files := []string{"a.txt", "b.txt"}
+	reasons := map[string]string{
+		"conflictReason":         conflictReason("main", "S04", "/w", "run-1", files),
+		"trackingConflictReason": trackingConflictReason("main", "S04", "/w", "run-1", files),
+		"movedConflictReason":    movedConflictReason("main", "S04", "/w", "run-1", movedOldPath, movedDonePath),
+	}
+	for name, got := range reasons {
+		if !strings.Contains(got, "retry") {
+			t.Errorf("%s lacks retry: %q", name, got)
+		}
+		if strings.Contains(got, "ork retry") || strings.Contains(got, "run-1") {
+			t.Errorf("%s names the command or the run: %q", name, got)
+		}
+	}
+}
+
+func TestConflictReasonSaysHowToResolveADeletion(t *testing.T) {
+	got := conflictReason("main", "S04", "/w", "run-1", []string{"a.txt"})
+	if !strings.Contains(got, "a file resolved by deleting it needs git rm FILE") {
+		t.Errorf("reason does not say how to resolve a deletion: %q", got)
+	}
+	if strings.Contains(got, "\n") {
+		t.Errorf("reason has a newline: %q", got)
 	}
 }
 

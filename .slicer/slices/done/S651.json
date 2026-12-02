@@ -1,0 +1,39 @@
+{
+  "id": "S651",
+  "title": "run the new spec-open-key and decision-key checks on the slice's own spec and diff before the review, so a slice that adds such a check can see its own false positives",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Reviewer and gate briefs list two advisory checks. `## Decision keys not found` lists keys the branch diff cites as owner decisions that `adj check` does not find. `## Spec text calls a decided key open` flags a spec line that names a decided key as open. They run on the slice's own spec and diff only when the reviewer and gate briefs are built (`internal/engine/round.go:660-724`). The implementer never sees them. A slice that adds or changes such a check can therefore show its own false positives only to the reviewer. The reviewer reported this as tool feedback on run ork-20261127-183724-914b, item S537. S537's own Implement step 5 line cites the key `review.spec-open-key`, and `specOpenLines` flagged that line because the key name contains \"open\".\n\nThe key-name false positive itself is already fixed. `specOpenLines` strips key citations before it looks for the open words (`internal/engine/decisionkeys.go:109-121`, S537's third note). This slice does not change the rules. It moves the two sections earlier, so the implementer sees them on its own spec and diff before the review."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/decisionkeys.go` (new helper added beside `specOpenKeysSection`, line 208)\n- `internal/engine/round.go:659-724` (the reviewer and gate blocks that build the two sections; the implementer brief is built at lines 644-655)\n- `internal/engine/decisionkeys_test.go` (new tests; reuse `decisionKeysHarness` at line 82 and `decisionSection` at line 118)\n- `internal/engine/staledocs_test.go:58` (`staleDocsRequest`, reused unchanged)\n- `docs/design.md:2397-2419` (the two section bullets: say which roles get them)\n- `landed-changed/S651.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "All are in `internal/engine/decisionkeys_test.go`. The tests below follow adj 721 (implementer brief). Both tests below fail today because the implementer's brief has neither section.\n- TestImplementerBriefDecisionSections: with adj on, a slice spec line that cites `test.decided` and says it is open, and a branch diff line `adj test.missing`, give the implementer's brief both a `## Spec text calls a decided key open` section and a `## Decision keys not found` section. The first section names `test.decided`. The second lists ``- `test.missing` ``. A spec line citing `test.open` as open adds nothing, and a diff line citing `test.decided` adds nothing. The reviewer and gate sections stay as they are (TestUnfoundDecisionKeysSection and TestSpecCallsDecidedKeyOpen keep passing).\n- TestImplementerBriefDecisionSectionsAdvisory: an `adj check` failure on the implementer round adds \"Check incomplete: adj check KEY could not be read\". A failed branch or diff read adds an incomplete notice. Neither blocks the run, which still ends in `awaiting_approval`. A project with `Adj` false gets no section in the implementer brief."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the two tests first and confirm each fails because the implementer brief lacks the sections.\n2. In `internal/engine/decisionkeys.go` add `(e *Engine) decisionAdvisorySections(ctx, rec runrec.Record, sliceJSON []byte, change branchChangeResult, check func(string) decisionKeyResult) []BriefSection`. It returns the non-nil results of `unfoundDecisionKeysSection` and then `specOpenKeysSection`, in that order. It adds no new rule.\n3. In `internal/engine/round.go`, replace the two inline pairs of calls in the reviewer block (lines 666-671) and the gate block (lines 719-724) with one call to the helper. Reviewer and gate output stays the same, including the order and the shared `change` and checker per round. Do not add a `branchChange` call to those blocks.\n4. In `internal/engine/round.go`, for `r.role == RoleImplementer`, read `e.branchChange(ctx, rec)` once, build `branchChangeResult`, call the helper with the round's `decisionChecker`, and append the sections to `in.Sections`. The sections are information only. The implementer cannot edit the spec, so it states in its report any hit it cannot fix. Nothing blocks or pauses the run.\n5. If existing engine tests count git reads (`symbolic-ref`, `merge-base`, `diff --name-only`, `ls-files`, `diff --unified=0`) and now fail because the implementer round reads them too, fix the count in the shared harness helper, not test by test.\n6. In `docs/design.md`, change the two bullets at lines 2397-2419. The implementer, the reviewer and the gate get both sections, and the architect gets none. The implementer's sections are built on every implementer round from the tree as it stands then, so a first round sees the spec section and the diff section only for what is already in the worktree. State that both stay advisory. Name S651.\n7. `slicer changelog add S651 --text \"...\"`; do not edit `CHANGELOG.md`.\n\nDelivery route: the implementer brief (adj 721, `review.advisory-before-review`)."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the implementer brief carries both advisory sections for the slice's own spec and diff (TestImplementerBriefDecisionSections), without blocking the run, while the reviewer and gate sections stay as they were.\n\n- `go test -run TestImplementerBriefDecisionSections ./internal/engine`\n- `go test -run TestImplementerBriefDecisionSectionsAdvisory ./internal/engine`\n- `go test -run TestUnfoundDecisionKeysSection ./internal/engine`\n- `go test -run TestSpecCallsDecidedKeyOpen ./internal/engine`\n- `go test -run TestBaseOverlayAndUntestedCallSitesShareOneBranchRead ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

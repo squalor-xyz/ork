@@ -1,0 +1,39 @@
+{
+  "id": "S326",
+  "title": "ork status --json: show the wave name on engine runs",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "Found by the S215 implementer 2026-11-10: NW-Q9 (a) assumed the wave name is in ork status --json, but source.EngineRun (internal/source/source.go:273) has neither wave nor wave_name, so only run.json carries them. Owner chose a follow-up slice (adj wave.name-in-status). Needed: add wave and wave_name to source.EngineRun and engineRuns so ork status --json shows them, with tests; update docs/state.md, which S215 words as 'run.json only'.",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "`ork status --json` lists the daemon's engine rows. `source.EngineRun` (`internal/source/source.go:406`) already carries `wave` (S222) but has no `wave_name`. `engineRuns` (`internal/daemon/runs.go:2942`) copies `rec.Wave` and never reads `rec.WaveName`. Only `run.json` therefore shows which saved wave started a run.\n\nThe owner decided to add the name to the engine rows (adj 265, `wave.name-in-status`, option 2, 2026-11-10, from S215 NW-Q9). `docs/state.md:557-563` still says the rows \"still omit `wave_name`\". The dashboard text (`docs/dashboard.md:1821`) already says `ork status --json` shows `wave_name`. The slice makes that true and updates state.md.\n\nThe finding says to add both `wave` and `wave_name`. Reading the code shows `wave` is already there, so the slice adds `wave_name` only."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/source/source.go:449` (add `WaveName` after `Wave` in `EngineRun`)\n- `internal/daemon/runs.go:3088` (set `WaveName: rec.WaveName` in the `EngineRun` literal in `engineRuns`)\n- `internal/daemon/waveapprove_test.go:450` (new test next to `TestEngineRunRowsCarryTheWave`)\n- `docs/state.md:557-563` (replace the \"still omit `wave_name`\" sentence)\n- `docs/state.md:779-780` (the paragraph on the echoed `wave`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestEngineRunRowsCarryTheWaveName (`internal/daemon/waveapprove_test.go`): it stores three records through `store.Create`:\n  - one with `Wave` set and `WaveName: \"pair-a\"`;\n  - one with `Wave` set and no name;\n  - one with neither.\n\n  For each row from `d.engineRuns(p.Name)` it asserts:\n  - `row.WaveName` equals the stored name;\n  - the marshaled JSON contains `\"wave_name\":\"pair-a\"` for the named run;\n  - the JSON has no `wave_name` key for the other two runs (omitempty);\n  - `wave` is unchanged.\n\n  It fails today because `EngineRun` has no `WaveName` field, so the test does not compile."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Add the failing test `TestEngineRunRowsCarryTheWaveName` in `internal/daemon/waveapprove_test.go`, modelled on `TestEngineRunRowsCarryTheWave`, and see it fail.\n2. In `internal/source/source.go`, add `WaveName string `json:\"wave_name,omitempty\"`` to `EngineRun`, directly after `Wave`. Use the comment style of the neighbouring fields: `// proposed (S326): the saved wave's name, a label and not an id`.\n3. In `internal/daemon/runs.go`, set `WaveName: rec.WaveName` next to `Wave: rec.Wave` in the `EngineRun` literal in `engineRuns`. The `WaveName` field already exists on `runrec.Record` (`internal/runrec/record.go:452`).\n4. In `docs/state.md`, edit the S215 paragraph (lines 562-563). Replace \"The engine rows of `ork status --json` and the TUI carry `wave` (*proposed*, S222) and still omit `wave_name`.\" with text saying the engine rows carry `wave` (S222) and `wave_name` (S326, adj 265), and that `wave_name` is omitted when the run has none. Edit lines 779-780 the same way: the daemon echoes `wave_name` on the engine-run row, omitted when empty. Leave the TUI unchanged; it does not display the name.\n5. Write the changelog entry with `slicer changelog add S326 --text \"...\"`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: an engine row for a run started from a saved wave shows wave_name in ork status --json. A run with no saved wave has no wave_name key, and wave is unchanged.\n- `go test -run TestEngineRunRowsCarryTheWaveName ./internal/daemon` passes.\n- `go test -run TestEngineRunRowsCarryTheWave ./internal/daemon` still passes. This is the existing wave test, and the run also picks up the new test through the prefix match.\n- `go test ./...` passes.\n- `go vet ./...` is clean.\n- `gofmt -l .` prints nothing.\n- `slicer check` passes."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

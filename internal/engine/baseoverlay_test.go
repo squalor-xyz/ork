@@ -1,0 +1,2651 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package engine
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/squalor-xyz/ork/internal/clitest"
+	"github.com/squalor-xyz/ork/internal/registry"
+	"github.com/squalor-xyz/ork/internal/runrec"
+)
+
+const olderBinaryNote = "Note: an ork binary older than this slice's code made this list, so it may offer commands that do not build."
+
+func behindFunc(v bool) func(context.Context, registry.Project) bool {
+	return func(context.Context, registry.Project) bool { return v }
+}
+
+// baseOverlayRoutes answers the three git reads that list the slice's changed
+// paths against the merge base "base".
+func baseOverlayRoutes(W, changed, untracked string, extra ...clitest.Route) []clitest.Route {
+	return append([]clitest.Route{
+		{Tool: "git", Args: []string{"-C", W, "merge-base", "main", "HEAD"}, Stdout: "base\n"},
+		{Tool: "git", Args: []string{"-C", W, "diff", "--name-only", "-z", "--no-renames", "--no-relative", "base"}, Stdout: changed},
+		{Tool: "git", Args: []string{"-C", W, "ls-files", "--others", "--exclude-standard", "-z", "--full-name"}, Stdout: untracked},
+	}, extra...)
+}
+
+func TestBaseOverlayAndUntestedCallSitesShareOneBranchRead(t *testing.T) {
+	h := ucsReviewerHarness(t, ucsReviewerFiles, "internal/x/x.go\x00", ucsXRoutes)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	reviewers, gates := 0, 0
+	for _, req := range h.runner.requests() {
+		if req.Role == RoleGate {
+			gates++
+		}
+		if req.Role != RoleReviewer {
+			continue
+		}
+		reviewers++
+		base, hasBase := baseOverlayBody(req.Brief)
+		ucs, hasUCS := ucsBody(req.Brief)
+		if !hasBase || !strings.Contains(base, "overlay-1.json") || !hasUCS || !strings.Contains(ucs, "- `Helper`") {
+			t.Errorf("reviewer sections missing: base = %q, call sites = %q", base, ucs)
+		}
+	}
+	for _, args := range [][]string{
+		{"-C", h.P, "symbolic-ref", "--short", "HEAD"},
+		{"-C", h.W, "merge-base", "main", "HEAD"},
+		{"-C", h.W, "diff", "--name-only"},
+		{"-C", h.W, "ls-files", "--others", "--exclude-standard", "-z", "--full-name"},
+	} {
+		// A reviewer round shares one branch read between its sections, and a
+		// gate round makes one for its Stale doc references section (S569).
+		if reads := h.calls("git", args...); len(reads) != reviewers+gates {
+			t.Errorf("git %v: %d reads for %d reviewer and %d gate rounds, want one each", args, len(reads), reviewers, gates)
+		}
+	}
+}
+
+func baseOverlayShow(W, path, stdout string) clitest.Route {
+	return clitest.Route{Tool: "git", Args: []string{"-C", W, "show", "base:" + path}, Stdout: stdout}
+}
+
+// baseOverlayNotInBase is the answer git gives for a path the base lacks.
+func baseOverlayNotInBase(W, path string) clitest.Route {
+	return clitest.Route{Tool: "git", Args: []string{"-C", W, "show", "base:" + path}, Exit: 128, Stderr: fmt.Sprintf("fatal: path '%s' does not exist in 'base'\n", path)}
+}
+
+// baseOverlayReviewer returns the reviewer's request of a finished run.
+func baseOverlayReviewer(t *testing.T, h *harness) Request {
+	t.Helper()
+	for _, req := range h.runner.requests() {
+		if req.Role == RoleReviewer {
+			return req
+		}
+	}
+	t.Fatalf("no reviewer ran: %v", h.runner.roles())
+	return Request{}
+}
+
+// baseOverlayBody returns the body of the brief's Base overlays section.
+func baseOverlayBody(brief string) (string, bool) {
+	_, body, found := strings.Cut(brief, "## Base overlays\n\n")
+	if !found {
+		return "", false
+	}
+	body, _, _ = strings.Cut(body, "\n## ")
+	return body, true
+}
+
+// baseOverlayEntries returns the entry lines of the section body.
+func baseOverlayEntries(body string) []string {
+	var out []string
+	for _, line := range strings.Split(body, "\n") {
+		if strings.HasPrefix(line, "- `") {
+			out = append(out, line)
+		}
+	}
+	return out
+}
+
+func baseOverlayReplace(t *testing.T, file string) map[string]string {
+	t.Helper()
+	raw, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct{ Replace map[string]string }
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatalf("%s: %v", file, err)
+	}
+	return doc.Replace
+}
+
+func baseOverlayCommand(W, tmp string, n int, dir string) string {
+	return fmt.Sprintf("go -C %s test -overlay %s -count=1 ./%s", ShellWord(W), ShellWord(filepath.Join(tmp, fmt.Sprintf("overlay-%d.json", n))), dir)
+}
+
+func baseOverlayVetCalls(h *harness) []clitest.Call {
+	var calls []clitest.Call
+	for _, call := range baseOverlayReviewerGoCalls(h) {
+		if len(call.Args) > 2 && call.Args[2] == "vet" {
+			calls = append(calls, call)
+		}
+	}
+	return calls
+}
+
+// baseOverlayReviewerGoCalls excludes the gate's fresh overlay probes. List
+// calls have no overlay argument, so select those between reviewer and gate vet.
+func baseOverlayReviewerGoCalls(h *harness) []clitest.Call {
+	var tmp string
+	for _, req := range h.runner.requests() {
+		if req.Role == RoleReviewer {
+			tmp = req.TMPDir
+			break
+		}
+	}
+	var calls []clitest.Call
+	for _, call := range h.fake.CallsTo("go") {
+		if len(call.Args) > 4 && call.Args[3] == "-overlay" && !strings.HasPrefix(call.Args[4], tmp+string(filepath.Separator)) {
+			break
+		}
+		calls = append(calls, call)
+	}
+	return calls
+}
+
+func baseOverlayReviewerCalls(h *harness, args ...string) [][]string {
+	var calls [][]string
+	for _, call := range baseOverlayReviewerGoCalls(h) {
+		if len(call.Args) >= len(args) && reflect.DeepEqual(call.Args[:len(args)], args) {
+			calls = append(calls, call.Args)
+		}
+	}
+	return calls
+}
+
+func TestBaseOverlayOtherFilesSkipTrackingPaths(t *testing.T) {
+	tracking := []string{".slicer/index.json", ".slicer/config.json", ".slicer/slices/S04.json", "landed-changed/S04.md"}
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return baseOverlayRoutes(W, "internal/x/x.go\x00README.md\x00docs/landed-changed/notes.md\x00"+strings.Join(tracking, "\x00")+"\x00", "",
+				baseOverlayShow(W, "internal/x/x.go", "package x\n"), baseOverlayShow(W, "README.md", "readme"), baseOverlayShow(W, "docs/landed-changed/notes.md", "notes"))
+		}
+	})
+	req, body, entries := overlayVetResult(t, h)
+	requireOtherFileLines(t, body, h.W, []string{"README.md", "docs/landed-changed/notes.md"})
+	want := []string{"- `internal/x/x.go`: `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`"}
+	if !reflect.DeepEqual(entries, want) {
+		t.Errorf("Go entries = %q, want %q", entries, want)
+	}
+	for _, p := range tracking {
+		if strings.Contains(body, p) || len(h.calls("git", "-C", h.W, "show", "base:"+p)) != 0 {
+			t.Errorf("tracking path read or shown: %s", p)
+		}
+	}
+}
+
+func TestBaseOverlayTrackingPathsDoNotCountTowardOtherFileLimit(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			changed := ".slicer/index.json\x00.slicer/slices/S04.json\x00landed-changed/S04.md\x00"
+			var extra []clitest.Route
+			for i := 25; i >= 1; i-- {
+				p := fmt.Sprintf("docs/f%02d.md", i)
+				changed += p + "\x00"
+				extra = append(extra, baseOverlayShow(W, p, "doc"))
+			}
+			return baseOverlayRoutes(W, changed, "", extra...)
+		}
+	})
+	_, body, _ := overlayVetResult(t, h)
+	var want []string
+	for i := 1; i <= 20; i++ {
+		want = append(want, fmt.Sprintf("docs/f%02d.md", i))
+	}
+	requireOtherFileLines(t, body, h.W, want)
+	if !strings.Contains(body, "5 more changed other files were left out") || strings.Contains(body, ".slicer/") || strings.Contains(body, "landed-changed/") {
+		t.Errorf("wrong limit notice or tracking paths: %s", body)
+	}
+}
+
+func TestBaseOverlayNoSectionForTrackingOnlyDiff(t *testing.T) {
+	for _, untracked := range []bool{false, true} {
+		t.Run(fmt.Sprint(untracked), func(t *testing.T) {
+			h := newHarness(t, func(o *harnessOpts) {
+				o.routesFor = func(P, W string) []clitest.Route {
+					paths := ".slicer/index.json\x00landed-changed/S04.md\x00"
+					if untracked {
+						return baseOverlayRoutes(W, "", paths)
+					}
+					return baseOverlayRoutes(W, paths, "")
+				}
+			})
+			requireState(t, h.start(), runrec.StateAwaitingApproval)
+			if body, found := baseOverlayBody(baseOverlayReviewer(t, h).Brief); found {
+				t.Errorf("tracking-only diff has section: %s", body)
+			}
+			if calls := h.calls("git", "-C", h.W, "show"); len(calls) != 0 {
+				t.Errorf("tracking-only git show calls: %v", calls)
+			}
+		})
+	}
+}
+
+// importerJSON emits the same concatenated object stream as go list.
+func importerJSON(pkg, field string, imports ...string) string {
+	doc := map[string]any{"ImportPath": "m/" + pkg, "Module": map[string]string{"Path": "m"}}
+	if pkg == "." {
+		doc["ImportPath"] = "m"
+	}
+	if field != "" {
+		doc[field] = imports
+	}
+	data, _ := json.Marshal(doc)
+	return string(data) + "\n"
+}
+
+func importerHarness(t *testing.T, changed, listed string, listExit int, vet ...clitest.Reply) *harness {
+	t.Helper()
+	return newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			extra := []clitest.Route{
+				{Tool: "go", Args: []string{"-C", W, "list", "-e", "-json", "./..."}, Stdout: listed, Exit: listExit},
+				{Tool: "go", Args: []string{"-C", W, "vet"}, Prefix: true, Seq: vet},
+			}
+			for _, p := range strings.Split(strings.TrimSuffix(changed, "\x00"), "\x00") {
+				extra = append(extra, baseOverlayShow(W, p, "package x\n"))
+			}
+			return baseOverlayRoutes(W, changed, "", extra...)
+		}
+	})
+}
+
+func importerLines(body string) []string {
+	var lines []string
+	for _, line := range strings.Split(body, "\n") {
+		if strings.HasPrefix(line, "- Importer ") {
+			lines = append(lines, line)
+		}
+	}
+	return lines
+}
+
+func importerLine(W, tmp, file string, n int, pkg string) string {
+	return "- Importer `./" + pkg + "` of `" + file + "`: `" + baseOverlayCommand(W, tmp, n, pkg) + "`"
+}
+
+func TestBaseOverlayListsDirectImporterPackages(t *testing.T) {
+	listed := importerJSON("internal/x", "Imports", "m/internal/x") +
+		importerJSON("internal/tui", "TestImports", "m/internal/x", "m/internal/x") +
+		importerJSON("internal/cli", "Imports", "m/internal/x") +
+		importerJSON("internal/ext", "XTestImports", "m/internal/x") +
+		importerJSON("internal/far", "Imports", "m/internal/cli") + importerJSON("internal/z", "")
+	h := importerHarness(t, "internal/x/x.go\x00", listed, 0, clitest.Reply{})
+	req, body, entries := overlayVetResult(t, h)
+	var want []string
+	for _, pkg := range []string{"internal/cli", "internal/ext", "internal/tui"} {
+		want = append(want, importerLine(h.W, req.TMPDir, "internal/x/x.go", 1, pkg))
+		calls := h.calls("go", "-C", h.W, "vet", "-overlay", filepath.Join(req.TMPDir, "overlay-1.json"), "./"+pkg)
+		if len(calls) != 1 {
+			t.Errorf("importer %s vet calls = %v", pkg, calls)
+		}
+	}
+	if got := importerLines(body); !reflect.DeepEqual(got, want) {
+		t.Errorf("importer lines = %q, want %q", got, want)
+	}
+	if len(entries) != 1 || strings.Index(body, want[0]) < strings.Index(body, entries[0]) {
+		t.Errorf("Go entry count or importer order: %s", body)
+	}
+	if calls := baseOverlayReviewerCalls(h, "-C", h.W, "list"); !reflect.DeepEqual(calls, [][]string{{"-C", h.W, "list", "-e", "-json", "./..."}}) {
+		t.Errorf("list calls = %v", calls)
+	}
+}
+
+func TestBaseOverlayImporterLinePerRevertedFile(t *testing.T) {
+	listed := importerJSON("internal/x", "") + importerJSON("internal/y", "") + importerJSON("internal/cli", "Imports", "m/internal/x", "m/internal/y")
+	h := importerHarness(t, "internal/y/b.go\x00internal/x/a.go\x00", listed, 0, clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	want := []string{importerLine(h.W, req.TMPDir, "internal/x/a.go", 1, "internal/cli"), importerLine(h.W, req.TMPDir, "internal/y/b.go", 2, "internal/cli")}
+	if got := importerLines(body); !reflect.DeepEqual(got, want) {
+		t.Errorf("per-file importer lines = %q, want %q", got, want)
+	}
+	if calls := baseOverlayReviewerCalls(h, "-C", h.W, "list"); len(calls) != 1 {
+		t.Errorf("list calls = %v", calls)
+	}
+}
+
+func TestBaseOverlayImporterThatDoesNotBuildIsReported(t *testing.T) {
+	listed := importerJSON("internal/x", "") + importerJSON("internal/cli", "Imports", "m/internal/x") + importerJSON("internal/tui", "Imports", "m/internal/x")
+	h := importerHarness(t, "internal/x/x.go\x00", listed, 0, clitest.Reply{}, clitest.Reply{Exit: 1, Stderr: "undefined helper"}, clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	want := []string{"- Importer `./internal/cli` of `internal/x/x.go`: does not build: undefined helper.", importerLine(h.W, req.TMPDir, "internal/x/x.go", 1, "internal/tui")}
+	if got := importerLines(body); !reflect.DeepEqual(got, want) {
+		t.Errorf("importer build results = %q, want %q", got, want)
+	}
+}
+
+func TestBaseOverlayImporterListFailureIsAdvisory(t *testing.T) {
+	for _, mode := range []string{"exit", "json"} {
+		t.Run(mode, func(t *testing.T) {
+			exit, listed := 1, ""
+			if mode == "json" {
+				exit, listed = 0, "{invalid"
+			}
+			h := importerHarness(t, "internal/x/x.go\x00", listed, exit, clitest.Reply{})
+			req, body, entries := overlayVetResult(t, h)
+			if len(entries) != 1 || !strings.Contains(entries[0], baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x")) || len(importerLines(body)) != 0 || strings.Count(body, "Check incomplete: the packages that import the reverted files could not be listed") != 1 {
+				t.Errorf("missing advisory list failure with own command: %s", body)
+			}
+		})
+	}
+}
+
+func TestBaseOverlayNoImporterListWhenNoOverlayBuilds(t *testing.T) {
+	for _, builds := range []bool{true, false} {
+		t.Run(fmt.Sprint(builds), func(t *testing.T) {
+			vet := clitest.Reply{}
+			if !builds {
+				vet = clitest.Reply{Exit: 1, Stderr: "undefined helper"}
+			}
+			h := importerHarness(t, "internal/x/x.go\x00", importerJSON("internal/x", "")+importerJSON("internal/cli", "Imports", "m/internal/x"), 0, vet)
+			_, body, _ := overlayVetResult(t, h)
+			want := 0
+			if builds {
+				want = 1
+			}
+			if len(importerLines(body)) != want || len(baseOverlayReviewerCalls(h, "-C", h.W, "list")) != want {
+				t.Errorf("builds %v: wrong importer lines or list calls: %s", builds, body)
+			}
+		})
+	}
+}
+
+func TestBaseOverlayImporterListLimit(t *testing.T) {
+	listed := importerJSON("internal/x", "") + importerJSON("internal/y", "")
+	for i := 12; i >= 1; i-- {
+		listed += importerJSON(fmt.Sprintf("internal/c%02d", i), "Imports", "m/internal/x", "m/internal/y")
+	}
+	h := importerHarness(t, "internal/y/b.go\x00internal/x/a.go\x00", listed, 0, clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	var want []string
+	for i := 1; i <= 12; i++ {
+		want = append(want, importerLine(h.W, req.TMPDir, "internal/x/a.go", 1, fmt.Sprintf("internal/c%02d", i)))
+	}
+	for i := 1; i <= 8; i++ {
+		want = append(want, importerLine(h.W, req.TMPDir, "internal/y/b.go", 2, fmt.Sprintf("internal/c%02d", i)))
+	}
+	if got := importerLines(body); !reflect.DeepEqual(got, want) || !strings.Contains(body, "4 more importer lines were left out (ork lists at most 20).") {
+		t.Errorf("wrong capped importer list: %q; body: %s", got, body)
+	}
+}
+
+func overlayVetHarness(t *testing.T, changed string, isNew bool, replies ...clitest.Reply) *harness {
+	t.Helper()
+	return newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			extra := []clitest.Route{{Tool: "go", Args: []string{"-C", W, "vet"}, Prefix: true, Seq: replies}}
+			for _, p := range strings.Split(strings.TrimRight(changed, "\x00"), "\x00") {
+				if isNew {
+					extra = append(extra, baseOverlayNotInBase(W, p))
+				} else {
+					extra = append(extra, baseOverlayShow(W, p, "package x\n"))
+				}
+			}
+			return baseOverlayRoutes(W, changed, "", extra...)
+		}
+	})
+}
+
+func overlayVetResult(t *testing.T, h *harness) (Request, string, []string) {
+	t.Helper()
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	req := baseOverlayReviewer(t, h)
+	body, found := baseOverlayBody(req.Brief)
+	if !found {
+		t.Fatal("missing Base overlays section")
+	}
+	return req, body, baseOverlayEntries(body)
+}
+
+const overlayPassWant = "Passes in full with this file reverted: no test in the package fails for this change, so no test in this package covers it."
+const overlayPointerWant = "A test in a package that imports this one may still cover it: see the importer lines below."
+const overlayTestOnlyWant = "Every changed Go file is a test file, so a base overlay cannot isolate the product change: the tests are part of the change. Read each file's base version with `git show` instead."
+
+func overlayPassHarness(t *testing.T, changed string, isNew bool, vet clitest.Reply, tests ...clitest.Reply) *harness {
+	t.Helper()
+	return newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			extra := []clitest.Route{
+				{Tool: "go", Args: []string{"-C", W, "vet"}, Prefix: true, Seq: []clitest.Reply{vet}},
+				{Tool: "go", Args: []string{"-C", W, "test"}, Prefix: true, Seq: tests},
+			}
+			for _, p := range strings.Split(strings.TrimRight(changed, "\x00"), "\x00") {
+				if isNew {
+					extra = append(extra, baseOverlayNotInBase(W, p))
+				} else {
+					extra = append(extra, baseOverlayShow(W, p, "package x\n"))
+				}
+			}
+			return baseOverlayRoutes(W, changed, "", extra...)
+		}
+	})
+}
+
+func TestBaseOverlayMarksPackagePassWithFileReverted(t *testing.T) {
+	h := overlayPassHarness(t, "internal/x/a.go\x00internal/x/b.go\x00", false, clitest.Reply{}, clitest.Reply{}, clitest.Reply{Exit: 1})
+	req, _, entries := overlayVetResult(t, h)
+	want := []string{
+		"- `internal/x/a.go`: `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`. " + overlayPassWant,
+		"- `internal/x/b.go`: `" + baseOverlayCommand(h.W, req.TMPDir, 2, "internal/x") + "`",
+	}
+	if !reflect.DeepEqual(entries, want) {
+		t.Errorf("entries = %q, want %q", entries, want)
+	}
+	var wantCalls []clitest.Call
+	for i := 1; i <= 2; i++ {
+		for _, verb := range []string{"vet", "test"} {
+			args := []string{"-C", h.W, verb, "-overlay", filepath.Join(req.TMPDir, fmt.Sprintf("overlay-%d.json", i))}
+			if verb == "test" {
+				args = append(args, "-count=1")
+			}
+			wantCalls = append(wantCalls, clitest.Call{Tool: "go", Args: append(args, "./internal/x")})
+		}
+	}
+	wantCalls = append(wantCalls, clitest.Call{Tool: "go", Args: []string{"-C", h.W, "list", "-e", "-json", "./..."}})
+	if got := baseOverlayReviewerGoCalls(h); !reflect.DeepEqual(got, wantCalls) {
+		t.Errorf("go calls = %v, want %v", got, wantCalls)
+	}
+}
+
+func TestBaseOverlayNoPassNoteWhenVetFails(t *testing.T) {
+	for _, fails := range []bool{false, true} {
+		t.Run(fmt.Sprint(fails), func(t *testing.T) {
+			vet := clitest.Reply{}
+			if fails {
+				vet = clitest.Reply{Exit: 1, Stderr: "undefined helper"}
+			}
+			h := overlayPassHarness(t, "internal/x/a.go\x00", false, vet, clitest.Reply{})
+			req, _, entries := overlayVetResult(t, h)
+			want := "- `internal/x/a.go`: `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`. " + overlayPassWant
+			if fails {
+				want = "- `internal/x/a.go`: does not build: undefined helper. Trace its base version with `git -C " + ShellWord(h.W) + " show " + ShellWord("base:internal/x/a.go") + "` instead."
+			}
+			if !reflect.DeepEqual(entries, []string{want}) {
+				t.Errorf("entries = %q, want %q", entries, want)
+			}
+			wantCalls := 1
+			if fails {
+				wantCalls = 0
+			}
+			if calls := baseOverlayReviewerCalls(h, "-C", h.W, "test"); len(calls) != wantCalls {
+				t.Errorf("test calls = %v, vet fails = %v", calls, fails)
+			}
+		})
+	}
+}
+
+func TestBaseOverlayPassNoteNeedsAnExitZeroTestRun(t *testing.T) {
+	for _, mode := range []string{"pass", "fail", "missing", "timeout"} {
+		t.Run(mode, func(t *testing.T) {
+			reply := clitest.Reply{}
+			if mode == "fail" {
+				reply.Exit = 1
+			}
+			h := overlayPassHarness(t, "internal/x/a.go\x00", false, clitest.Reply{}, reply)
+			ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+			defer cancel()
+			if mode == "missing" {
+				h.deps.GoBin = filepath.Join(h.W, "missing-go")
+			}
+			if mode == "timeout" {
+				// Vet succeeds, then the test process runs until its parent deadline.
+				bin := filepath.Join(t.TempDir(), "go")
+				if err := os.WriteFile(bin, []byte("#!/bin/sh\nif [ \"$3\" = vet ]; then exit 0; fi\nwhile :; do :; done\n"), 0700); err != nil {
+					t.Fatal(err)
+				}
+				h.deps.GoBin = bin
+			}
+			e := &Engine{d: h.deps, proj: h.proj}
+			section := e.baseOverlaySection(ctx, runrec.Record{Worktree: h.W}, t.TempDir(), branchChangeResult{MergeBase: "base", Paths: []string{"internal/x/a.go"}}, "")
+			entries := baseOverlayEntries(section.Body)
+			if len(entries) != 1 {
+				t.Fatalf("entries = %q", entries)
+			}
+			wantSuffix := "`"
+			if mode == "pass" {
+				wantSuffix += ". " + overlayPassWant
+			}
+			if !strings.Contains(entries[0], " test -overlay ") || !strings.HasSuffix(entries[0], wantSuffix) {
+				t.Errorf("%s entry = %q, want command ending %q", mode, entries[0], wantSuffix)
+			}
+			if mode == "timeout" && ctx.Err() != context.DeadlineExceeded {
+				t.Error("test run did not reach its deadline")
+			}
+		})
+	}
+}
+
+func TestBaseOverlayPassNoteOnNewFile(t *testing.T) {
+	h := overlayPassHarness(t, "internal/x/new.go\x00", true, clitest.Reply{}, clitest.Reply{})
+	req, _, entries := overlayVetResult(t, h)
+	want := "- `internal/x/new.go` (new in this slice; the overlay hides it): `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`. " + overlayPassWant
+	if !reflect.DeepEqual(entries, []string{want}) {
+		t.Errorf("entries = %q, want %q", entries, want)
+	}
+}
+
+// overlayImporterPassHarness routes go list, go vet (replies in call order: each
+// file's own vet, then each importer's) and go test, with the base reads.
+func overlayImporterPassHarness(t *testing.T, changed, listed string, listExit int, vets, tests []clitest.Reply) *harness {
+	t.Helper()
+	return newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			extra := []clitest.Route{
+				{Tool: "go", Args: []string{"-C", W, "list", "-e", "-json", "./..."}, Stdout: listed, Exit: listExit},
+				{Tool: "go", Args: []string{"-C", W, "vet"}, Prefix: true, Seq: vets},
+				{Tool: "go", Args: []string{"-C", W, "test"}, Prefix: true, Seq: tests},
+			}
+			for _, p := range strings.Split(strings.TrimSuffix(changed, "\x00"), "\x00") {
+				extra = append(extra, baseOverlayShow(W, p, "package x\n"))
+			}
+			return baseOverlayRoutes(W, changed, "", extra...)
+		}
+	})
+}
+
+func TestBaseOverlayPassNoteNamesImporterThatDoesNotBuild(t *testing.T) {
+	listed := importerJSON("internal/x", "") + importerJSON("internal/cli", "Imports", "m/internal/x") + importerJSON("internal/tui", "Imports", "m/internal/x")
+	h := overlayImporterPassHarness(t, "internal/x/x.go\x00", listed, 0,
+		[]clitest.Reply{{}, {Exit: 1, Stderr: "undefined helper"}, {}}, []clitest.Reply{{}})
+	req, body, entries := overlayVetResult(t, h)
+	want := "- `internal/x/x.go`: `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`. " + overlayPassWant + " " + overlayPointerWant +
+		" `./internal/cli` does not build with this file reverted, so code or a test there uses it."
+	if !reflect.DeepEqual(entries, []string{want}) {
+		t.Errorf("entries = %q, want %q", entries, want)
+	}
+	wantImporters := []string{"- Importer `./internal/cli` of `internal/x/x.go`: does not build: undefined helper.", importerLine(h.W, req.TMPDir, "internal/x/x.go", 1, "internal/tui")}
+	if got := importerLines(body); !reflect.DeepEqual(got, wantImporters) {
+		t.Errorf("importer lines = %q, want %q", got, wantImporters)
+	}
+}
+
+func TestBaseOverlayPassNotePointsToImporterLines(t *testing.T) {
+	listed := importerJSON("internal/x", "") + importerJSON("internal/cli", "Imports", "m/internal/x") + importerJSON("internal/tui", "TestImports", "m/internal/x")
+	h := overlayImporterPassHarness(t, "internal/x/x.go\x00", listed, 0, []clitest.Reply{{}}, []clitest.Reply{{}})
+	req, _, entries := overlayVetResult(t, h)
+	want := "- `internal/x/x.go`: `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`. " + overlayPassWant + " " + overlayPointerWant
+	if !reflect.DeepEqual(entries, []string{want}) {
+		t.Errorf("entries = %q, want %q", entries, want)
+	}
+	if strings.Contains(entries[0], "does not build") {
+		t.Errorf("entry names a failing importer: %q", entries[0])
+	}
+}
+
+func TestBaseOverlayPassNoteNamesOnlyThatFilesImporters(t *testing.T) {
+	listed := importerJSON("internal/a", "") + importerJSON("internal/b", "") +
+		importerJSON("internal/ca", "Imports", "m/internal/a") + importerJSON("internal/cb", "Imports", "m/internal/b")
+	h := overlayImporterPassHarness(t, "internal/a/a.go\x00internal/b/b.go\x00", listed, 0,
+		[]clitest.Reply{{}, {}, {Exit: 1, Stderr: "undefined helper"}, {}}, []clitest.Reply{{}})
+	req, _, entries := overlayVetResult(t, h)
+	want := []string{
+		"- `internal/a/a.go`: `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/a") + "`. " + overlayPassWant + " " + overlayPointerWant +
+			" `./internal/ca` does not build with this file reverted, so code or a test there uses it.",
+		"- `internal/b/b.go`: `" + baseOverlayCommand(h.W, req.TMPDir, 2, "internal/b") + "`. " + overlayPassWant + " " + overlayPointerWant,
+	}
+	if !reflect.DeepEqual(entries, want) {
+		t.Errorf("entries = %q, want %q", entries, want)
+	}
+}
+
+func TestBaseOverlayPassNoteHasNoImporterSentenceWithoutImporters(t *testing.T) {
+	for _, mode := range []string{"none", "exit", "json"} {
+		t.Run(mode, func(t *testing.T) {
+			listed, exit := importerJSON("internal/x", "")+importerJSON("internal/far", "Imports", "m/internal/cli"), 0
+			switch mode {
+			case "exit":
+				listed, exit = "", 1
+			case "json":
+				listed = "{invalid"
+			}
+			h := overlayImporterPassHarness(t, "internal/x/x.go\x00", listed, exit, []clitest.Reply{{}}, []clitest.Reply{{}})
+			req, _, entries := overlayVetResult(t, h)
+			want := "- `internal/x/x.go`: `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`. " + overlayPassWant
+			if !reflect.DeepEqual(entries, []string{want}) {
+				t.Errorf("entries = %q, want %q", entries, want)
+			}
+		})
+	}
+}
+
+func TestBaseOverlayTestOnlyChangeSaysOverlayCannotIsolate(t *testing.T) {
+	h := overlayPassHarness(t, "internal/x/x_test.go\x00README.md\x00", false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	if strings.Count(body, overlayTestOnlyWant) != 1 || !strings.Contains(body, overlayTestOnlyWant+"\n\nThe overlays cover non-test Go files only") {
+		t.Errorf("missing single test-only paragraph before closing guidance: %s", body)
+	}
+	if calls := h.fake.CallsTo("go"); len(calls) != 0 {
+		t.Errorf("unexpected Go calls: %v", calls)
+	}
+}
+
+func TestBaseOverlayTestOnlyOffersMutationOverlay(t *testing.T) {
+	h := mutationHarness(t, map[string]string{"internal/x/x.go": mutationSix}, 0, "internal/x/x_test.go")
+	tmp, body := mutationSection(t, h, "- Mutation check: with internal/x/x.go:3-4 deleted, go test fails", "internal/x/x_test.go")
+	overlay := filepath.Join(tmp, "overlay-mutation-1.json")
+	want := fmt.Sprintf("go -C %s test -overlay %s -count=1 ./internal/x", ShellWord(h.W), ShellWord(overlay))
+	lines := mutationLines(body)
+	if len(lines) != 1 || !strings.Contains(lines[0], "`internal/x/x.go:3-4`") || !strings.Contains(lines[0], "`"+want+"`") || !strings.Contains(lines[0], "first deleted line `func A() {}`") {
+		t.Fatalf("mutation lines = %q, want one with %q", lines, want)
+	}
+	copyPath := filepath.Join(tmp, "mutation", "1", "internal", "x", "x.go")
+	if got, wantReplace := baseOverlayReplace(t, overlay), map[string]string{filepath.Join(h.W, "internal", "x", "x.go"): copyPath}; !reflect.DeepEqual(got, wantReplace) {
+		t.Errorf("overlay Replace = %v, want %v", got, wantReplace)
+	}
+	if got, err := os.ReadFile(copyPath); err != nil || string(got) != "package x\n\nfunc C() {}\nfunc D() {}\n" {
+		t.Errorf("mutated copy = %q, %v; want lines 1, 2, 5 and 6 of the original", got, err)
+	}
+	if got, err := os.ReadFile(filepath.Join(h.W, "internal", "x", "x.go")); err != nil || string(got) != mutationSix {
+		t.Errorf("worktree file changed: %q, %v", got, err)
+	}
+	vets := baseOverlayVetCalls(h)
+	if len(vets) != 1 || !reflect.DeepEqual(vets[0].Args, []string{"-C", h.W, "vet", "-overlay", overlay, "./internal/x"}) {
+		t.Errorf("vet calls = %v, want one on the mutation overlay", vets)
+	}
+	if calls := baseOverlayReviewerCalls(h, "-C", h.W, "test"); len(calls) != 0 {
+		t.Errorf("ork ran go test: %v", calls)
+	}
+	if strings.Count(body, overlayTestOnlyWant) != 1 {
+		t.Errorf("test-only paragraph count != 1: %s", body)
+	}
+	if strings.Index(body, "- Mutation: ") > strings.Index(body, overlayTestOnlyWant) {
+		t.Errorf("mutation entry comes after the test-only paragraph: %s", body)
+	}
+}
+
+func TestBaseOverlayNoTestOnlyNoteWithProductFile(t *testing.T) {
+	for _, changed := range []string{"internal/x/a_test.go\x00", "internal/x/a.go\x00internal/x/a_test.go\x00", "README.md\x00"} {
+		t.Run(changed, func(t *testing.T) {
+			h := overlayPassHarness(t, changed, false, clitest.Reply{}, clitest.Reply{Exit: 1})
+			_, body, _ := overlayVetResult(t, h)
+			want := changed == "internal/x/a_test.go\x00"
+			if got := strings.Contains(body, overlayTestOnlyWant); got != want {
+				t.Errorf("test-only note = %v, want %v: %s", got, want, body)
+			}
+		})
+	}
+}
+
+func TestBaseOverlayVetsEachOverlayFirst(t *testing.T) {
+	h := overlayVetHarness(t, "internal/x/b.go\x00internal/x/a.go\x00", false, clitest.Reply{}, clitest.Reply{})
+	req, _, entries := overlayVetResult(t, h)
+	calls := baseOverlayVetCalls(h)
+	if len(calls) != 2 {
+		t.Fatalf("go calls = %v, want exactly two vet calls", calls)
+	}
+	if len(entries) != 2 {
+		t.Fatalf("entries = %q, want two", entries)
+	}
+	for i, p := range []string{"a.go", "b.go"} {
+		want := []string{"-C", h.W, "vet", "-overlay", filepath.Join(req.TMPDir, fmt.Sprintf("overlay-%d.json", i+1)), "./internal/x"}
+		if !reflect.DeepEqual(calls[i].Args, want) {
+			t.Errorf("vet args = %q, want %q", calls[i], want)
+		}
+		if !strings.Contains(entries[i], "internal/x/"+p) || !strings.Contains(entries[i], baseOverlayCommand(h.W, req.TMPDir, i+1, "internal/x")) {
+			t.Errorf("sorted command entry = %q", entries[i])
+		}
+	}
+}
+
+func TestBaseOverlayNotesOlderBinary(t *testing.T) {
+	h := overlayVetHarness(t, "internal/x/a.go\x00", false, clitest.Reply{})
+	h.deps.Behind = behindFunc(true)
+	req, body, entries := overlayVetResult(t, h)
+	if !strings.HasPrefix(body, olderBinaryNote+"\n\n") {
+		t.Errorf("body does not start with the note and a blank line: %q", body)
+	}
+	if strings.Count(body, "older than this slice's code") != 1 {
+		t.Errorf("want the note once: %q", body)
+	}
+	if want := "- `internal/x/a.go`: `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`"; len(entries) != 1 || entries[0] != want {
+		t.Errorf("entries = %q, want [%q]", entries, want)
+	}
+}
+
+const sliceChangeNote = "Note: this slice changes `internal/engine/baseoverlay.go`, which builds this section, and the ork binary that ran this round predates that change. Lines the slice adds to this section, such as a new kind of line, are not in this list. Read the slice's diff of that file for them."
+
+const overlayCodeChanged = "internal/engine/baseoverlay.go\x00internal/engine/baseoverlay_test.go\x00"
+
+func TestBaseOverlayNotesSliceChangedOverlayCode(t *testing.T) {
+	h := overlayVetHarness(t, overlayCodeChanged, false, clitest.Reply{})
+	req, body, entries := overlayVetResult(t, h)
+	if !strings.HasPrefix(body, sliceChangeNote+"\n\nEach command runs one package's tests") {
+		t.Errorf("body does not start with the slice-change note, a blank line and the intro: %q", body)
+	}
+	if strings.Count(body, "this slice changes `internal/engine/baseoverlay.go`") != 1 {
+		t.Errorf("want the note once: %q", body)
+	}
+	if want := "- `internal/engine/baseoverlay.go`: `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/engine") + "`"; len(entries) != 1 || entries[0] != want {
+		t.Errorf("entries = %q, want [%q]", entries, want)
+	}
+}
+
+func TestBaseOverlaySliceChangeNoteFollowsOlderBinaryNote(t *testing.T) {
+	h := overlayVetHarness(t, overlayCodeChanged, false, clitest.Reply{})
+	h.deps.Behind = behindFunc(true)
+	_, body, _ := overlayVetResult(t, h)
+	if !strings.HasPrefix(body, olderBinaryNote+"\n\n"+sliceChangeNote+"\n\nEach command runs one package's tests") {
+		t.Errorf("body does not start with both notes and the intro: %q", body)
+	}
+	if strings.Count(body, "older than this slice's code") != 1 || strings.Count(body, "this slice changes `internal/engine/baseoverlay.go`") != 1 {
+		t.Errorf("want each note once: %q", body)
+	}
+}
+
+// TestBaseOverlayNoSliceChangeNoteForOtherFiles guards against over-triggering
+// the slice-change note.
+// ork:passes-on-base
+func TestBaseOverlayNoSliceChangeNoteForOtherFiles(t *testing.T) {
+	for _, tc := range []struct{ name, changed string }{
+		{"other package file", "internal/x/a.go\x00"},
+		{"other engine file", "internal/engine/other.go\x00"},
+		{"test file with another file", "internal/engine/baseoverlay_test.go\x00internal/x/a.go\x00"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := overlayVetHarness(t, tc.changed, false, clitest.Reply{})
+			_, body, _ := overlayVetResult(t, h)
+			if strings.Contains(body, "this slice changes `internal/engine/baseoverlay.go`") {
+				t.Errorf("slice-change note present: %q", body)
+			}
+			if !strings.HasPrefix(body, "Each command runs one package's tests") {
+				t.Errorf("first line is not the intro: %q", body)
+			}
+		})
+	}
+}
+
+func TestBaseOverlayNoNoteWhenBinaryCurrent(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		behind func(context.Context, registry.Project) bool
+	}{{"nil", nil}, {"false", behindFunc(false)}} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := overlayVetHarness(t, "internal/x/a.go\x00", false, clitest.Reply{})
+			h.deps.Behind = tc.behind
+			_, body, _ := overlayVetResult(t, h)
+			if strings.Contains(body, "older than this slice's code") {
+				t.Errorf("note present with the binary current: %q", body)
+			}
+			if !strings.HasPrefix(body, "Each command runs one package's tests") {
+				t.Errorf("first line is not the intro: %q", body)
+			}
+		})
+	}
+}
+
+func TestBaseOverlayNoteWhenNothingBuilds(t *testing.T) {
+	h := overlayVetHarness(t, "internal/x/a.go\x00internal/x/b.go\x00", false, clitest.Reply{Exit: 1, Stderr: "undefined helper"})
+	h.deps.Behind = behindFunc(true)
+	_, body, entries := overlayVetResult(t, h)
+	if !strings.HasPrefix(body, olderBinaryNote+"\n\n- `internal/x/a.go`: does not build:") {
+		t.Errorf("body does not start with the note then the first entry: %q", body)
+	}
+	// Two single-file failures, then the combined overlay's entry (it follows
+	// when no single-file overlay builds), as in the no-intro test.
+	if len(entries) != 2 || strings.Count(body, "does not build: undefined helper") != 3 {
+		t.Errorf("want three build failures: %s", body)
+	}
+}
+
+func TestBaseOverlayNoNoteWithoutGoFiles(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return baseOverlayRoutes(W, "internal/x/x_test.go\x00README.md\x00", "",
+				baseOverlayShow(W, "internal/x/x_test.go", "package x\n"), baseOverlayShow(W, "README.md", "readme"))
+		}
+	})
+	h.deps.Behind = behindFunc(true)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	req := baseOverlayReviewer(t, h)
+	if body, found := baseOverlayBody(req.Brief); !found || strings.Contains(body, "older than this slice's code") {
+		t.Errorf("want a section without the older-binary note: found %v, body %q", found, body)
+	}
+	if strings.Contains(req.Brief, "older than this slice's code") {
+		t.Errorf("the note stands alone in the brief")
+	}
+}
+
+func TestBaseOverlayBuildFailureReplacesCommand(t *testing.T) {
+	const diagnostic = "internal/x/b.go:12:5: not enough arguments in call to engine.LocalReadOnlyAllowlist"
+	h := overlayVetHarness(t, "internal/x/b.go\x00internal/x/a.go\x00", false, clitest.Reply{}, clitest.Reply{Exit: 1, Stderr: "# pkg\n" + diagnostic})
+	req, body, entries := overlayVetResult(t, h)
+	if len(entries) != 2 {
+		t.Fatalf("entries = %q, want two", entries)
+	}
+	want := "- `internal/x/b.go`: does not build: # pkg; " + diagnostic + ". Trace its base version with `git -C " + ShellWord(h.W) + " show " + ShellWord("base:internal/x/b.go") + "` instead."
+	if entries[1] != want {
+		t.Errorf("failed entry = %q, want %q", entries[1], want)
+	}
+	if !strings.Contains(entries[0], baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x")) {
+		t.Errorf("first entry lost command: %s", entries[0])
+	}
+	for _, want := range []string{"reverted to the base version", "reverted too", "-run NAME", "one test per command"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("intro lacks %q: %s", want, body)
+		}
+	}
+	// Even a rejected overlay remains available for inspection.
+	baseOverlayReplace(t, filepath.Join(req.TMPDir, "overlay-2.json"))
+}
+
+func TestBaseOverlayNoIntroWhenNothingBuilds(t *testing.T) {
+	h := overlayVetHarness(t, "internal/x/a.go\x00internal/x/b.go\x00", false, clitest.Reply{Exit: 1, Stderr: "undefined helper"})
+	_, body, entries := overlayVetResult(t, h)
+	if len(entries) != 2 || strings.Count(body, "does not build: undefined helper") != 3 {
+		t.Errorf("want three build failures: %s", body)
+	}
+	for _, gone := range []string{"go -C", "-run NAME", "Each command runs"} {
+		if strings.Contains(body, gone) {
+			t.Errorf("failed-only section contains %q: %s", gone, body)
+		}
+	}
+}
+
+func TestBaseOverlayIntroSaysADirectoryListingTestDoesNotSeeAnOverlay(t *testing.T) {
+	h := overlayVetHarness(t, "internal/x/a.go\x00", false, clitest.Reply{})
+	_, body, entries := overlayVetResult(t, h)
+	if len(entries) != 1 || !strings.Contains(entries[0], "go -C") {
+		t.Fatalf("want one offered command: %q", entries)
+	}
+	for _, phrase := range []string{`os.ReadDir(".")`, "does not see", "swap the source"} {
+		if !strings.Contains(body, phrase) {
+			t.Errorf("intro lacks %q:\n%s", phrase, body)
+		}
+	}
+	if n := strings.Count(body, "os.ReadDir"); n != 1 {
+		t.Errorf("os.ReadDir appears %d times, want once (intro only):\n%s", n, body)
+	}
+}
+
+func TestBaseOverlayNoDirectoryListingNoteWhenNothingBuilds(t *testing.T) {
+	h := overlayVetHarness(t, "internal/x/a.go\x00internal/x/b.go\x00", false, clitest.Reply{Exit: 1, Stderr: "undefined helper"})
+	_, body, _ := overlayVetResult(t, h)
+	if strings.Contains(body, "os.ReadDir") {
+		t.Errorf("section with no command mentions os.ReadDir: %s", body)
+	}
+}
+
+func TestBaseOverlayBuildErrorIsOneShortLine(t *testing.T) {
+	var lines []string
+	var wantLines []string
+	for i := range 10 {
+		line := fmt.Sprintf("line%d|", i) + strings.Repeat("x", 310)
+		lines = append(lines, line)
+		if i < 3 {
+			wantLines = append(wantLines, strings.ReplaceAll(line, "|", "/")[:200])
+		}
+	}
+	h := overlayVetHarness(t, "internal/x/a.go\x00", false, clitest.Reply{Exit: 1, Stderr: "\n" + strings.Join(lines, "\n\n")})
+	_, body, entries := overlayVetResult(t, h)
+	want := "- `internal/x/a.go`: does not build: " + strings.Join(wantLines, "; ") + ". Trace its base version with `git -C " + ShellWord(h.W) + " show " + ShellWord("base:internal/x/a.go") + "` instead."
+	want += "\n\nSample of a real `go vet` failure from these overlays: `" + wantLines[0] + "`"
+	if len(entries) != 1 || strings.TrimSpace(body) != want {
+		t.Errorf("short one-line section = %q, want %q", body, want)
+	}
+}
+
+func TestBaseOverlayNewFileBuildFailureKeepsNote(t *testing.T) {
+	h := overlayVetHarness(t, "internal/x/new.go\x00", true, clitest.Reply{Exit: 1, Stderr: "undefined helper"})
+	_, _, entries := overlayVetResult(t, h)
+	want := "- `internal/x/new.go` (new in this slice; the overlay hides it): does not build: undefined helper. Trace its base version with `git -C " + ShellWord(h.W) + " show " + ShellWord("base:internal/x/new.go") + "` instead."
+	if len(entries) != 1 || entries[0] != want {
+		t.Errorf("new-file failure = %q, want %q", entries, want)
+	}
+}
+
+func baseOverlayAllEntry(body string) string {
+	for _, line := range strings.Split(body, "\n") {
+		if strings.HasPrefix(line, "- All changed Go files at once") {
+			return line
+		}
+	}
+	return ""
+}
+
+func TestBaseOverlayAllTogetherWhenEverySingleFileFails(t *testing.T) {
+	fail := clitest.Reply{Exit: 1, Stderr: "undefined helper"}
+	h := overlayVetHarness(t, "internal/y/b.go\x00internal/x/a.go\x00", false, fail, fail, clitest.Reply{})
+	req, body, entries := overlayVetResult(t, h)
+	overlay := filepath.Join(req.TMPDir, "overlay-all.json")
+	calls := baseOverlayVetCalls(h)
+	if len(calls) != 3 {
+		t.Fatalf("vet calls = %d, want three", len(calls))
+	}
+	wantArgs := []string{"-C", h.W, "vet", "-overlay", overlay, "./internal/x", "./internal/y"}
+	if !reflect.DeepEqual(calls[2].Args, wantArgs) {
+		t.Errorf("combined vet args = %q, want %q", calls[2].Args, wantArgs)
+	}
+	wantReplace := map[string]string{}
+	for _, p := range []string{"internal/x/a.go", "internal/y/b.go"} {
+		wantReplace[filepath.Join(h.W, p)] = filepath.Join(req.TMPDir, "base", p)
+	}
+	if got := baseOverlayReplace(t, overlay); !reflect.DeepEqual(got, wantReplace) {
+		t.Errorf("combined Replace = %v, want %v", got, wantReplace)
+	}
+	if len(entries) != 2 {
+		t.Fatalf("per-file entries = %q, want two", entries)
+	}
+	for _, entry := range entries {
+		if !strings.Contains(entry, "does not build: undefined helper") || strings.Contains(entry, " test -overlay ") {
+			t.Errorf("per-file failure = %s", entry)
+		}
+	}
+	entry := baseOverlayAllEntry(body)
+	command := "go -C " + ShellWord(h.W) + " test -overlay " + ShellWord(overlay) + " -count=1 ./internal/x ./internal/y"
+	for _, want := range []string{"(2 files)", command, "no single-file overlay builds", "reverts every file listed above together", "-run NAME", "before the package list", "one test per command", "never join test names"} {
+		if !strings.Contains(entry, want) {
+			t.Errorf("combined entry lacks %q: %s", want, entry)
+		}
+	}
+	if strings.Contains(body, "|") || strings.Contains(body, "Each command runs one package's tests") {
+		t.Errorf("combined-only guidance contains pipe or single-file intro: %s", body)
+	}
+	if strings.TrimSpace(body) != strings.Join(append(entries, entry), "\n")+"\n\nSample of a real `go vet` failure from these overlays: `undefined helper`" {
+		t.Errorf("combined entry is not last: %s", body)
+	}
+}
+
+func TestBaseOverlayAllTogetherNotOfferedWhenOneFileBuilds(t *testing.T) {
+	for _, builds := range []bool{false, true} {
+		t.Run(fmt.Sprintf("builds=%v", builds), func(t *testing.T) {
+			fail := clitest.Reply{Exit: 1, Stderr: "undefined helper"}
+			second := fail
+			if builds {
+				second = clitest.Reply{}
+			}
+			h := overlayVetHarness(t, "internal/x/a.go\x00internal/x/b.go\x00", false, fail, second, clitest.Reply{})
+			req, body, _ := overlayVetResult(t, h)
+			wantCalls := 3
+			if builds {
+				wantCalls = 2
+			}
+			if got := len(baseOverlayVetCalls(h)); got != wantCalls {
+				t.Errorf("vet calls = %d, want %d", got, wantCalls)
+			}
+			_, err := os.Stat(filepath.Join(req.TMPDir, "overlay-all.json"))
+			if builds && !errors.Is(err, os.ErrNotExist) || !builds && err != nil {
+				t.Errorf("combined overlay stat = %v, builds = %v", err, builds)
+			}
+			if got := baseOverlayAllEntry(body) != ""; got == builds {
+				t.Errorf("combined entry present = %v, builds = %v", got, builds)
+			}
+		})
+	}
+}
+
+func TestBaseOverlayAllTogetherNeedsTwoFiles(t *testing.T) {
+	for _, two := range []bool{true, false} {
+		t.Run(fmt.Sprintf("two=%v", two), func(t *testing.T) {
+			changed := "internal/x/a.go\x00"
+			wantCalls := 1
+			if two {
+				changed += "internal/x/b.go\x00"
+				wantCalls = 3
+			}
+			h := overlayVetHarness(t, changed, false, clitest.Reply{Exit: 1, Stderr: "undefined helper"})
+			req, body, _ := overlayVetResult(t, h)
+			if got := len(baseOverlayVetCalls(h)); got != wantCalls {
+				t.Errorf("vet calls = %d, want %d", got, wantCalls)
+			}
+			_, err := os.Stat(filepath.Join(req.TMPDir, "overlay-all.json"))
+			if !two && !errors.Is(err, os.ErrNotExist) || two && err != nil {
+				t.Errorf("combined overlay stat = %v, two = %v", err, two)
+			}
+			if got := baseOverlayAllEntry(body) != ""; got != two {
+				t.Errorf("combined entry present = %v, two = %v", got, two)
+			}
+		})
+	}
+}
+
+func TestBaseOverlayAllTogetherThatDoesNotBuildIsReported(t *testing.T) {
+	diagnostic := strings.Repeat("x", 210) + "|tail\nsecond|line\nthird\nfourth"
+	h := overlayVetHarness(t, "internal/x/a.go\x00internal/x/b.go\x00", false, clitest.Reply{Exit: 1, Stderr: diagnostic})
+	req, body, _ := overlayVetResult(t, h)
+	want := "- All changed Go files at once (2 files): does not build: " + strings.Repeat("x", 200) + "; second/line; third. Trace the base versions with `git show` instead."
+	if got := baseOverlayAllEntry(body); got != want {
+		t.Errorf("combined failure = %q, want %q", got, want)
+	}
+	baseOverlayReplace(t, filepath.Join(req.TMPDir, "overlay-all.json"))
+}
+
+func TestBaseOverlayAllTogetherMapsNewFileToEmpty(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			fail := clitest.Reply{Exit: 1, Stderr: "undefined helper"}
+			return baseOverlayRoutes(W, "internal/x/a.go\x00internal/x/new.go\x00", "",
+				clitest.Route{Tool: "go", Args: []string{"-C", W, "vet"}, Prefix: true, Seq: []clitest.Reply{fail, fail, {}}},
+				baseOverlayShow(W, "internal/x/a.go", "package x\n"), baseOverlayNotInBase(W, "internal/x/new.go"))
+		}
+	})
+	req, body, _ := overlayVetResult(t, h)
+	want := map[string]string{filepath.Join(h.W, "internal/x/a.go"): filepath.Join(req.TMPDir, "base/internal/x/a.go"), filepath.Join(h.W, "internal/x/new.go"): ""}
+	if got := baseOverlayReplace(t, filepath.Join(req.TMPDir, "overlay-all.json")); !reflect.DeepEqual(got, want) {
+		t.Errorf("mixed Replace = %v, want %v", got, want)
+	}
+	if _, err := os.Stat(filepath.Join(req.TMPDir, "base/internal/x/new.go")); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("new base copy stat = %v, want absent", err)
+	}
+	entry := baseOverlayAllEntry(body)
+	wantCommand := "go -C " + ShellWord(h.W) + " test -overlay " + ShellWord(filepath.Join(req.TMPDir, "overlay-all.json")) + " -count=1 ./internal/x"
+	if !strings.Contains(entry, "`"+wantCommand+"`") {
+		t.Errorf("mixed entry lacks deduplicated command: %s", entry)
+	}
+}
+
+func TestBaseOverlayVetCannotRunKeepsCommand(t *testing.T) {
+	// The control proves vet is wired before checking that an unavailable tool
+	// is advisory. Only the GoBin path differs between the two cases.
+	for _, unavailable := range []bool{false, true} {
+		t.Run(fmt.Sprintf("unavailable=%v", unavailable), func(t *testing.T) {
+			h := overlayVetHarness(t, "internal/x/a.go\x00", false, clitest.Reply{Exit: 1, Stderr: "undefined helper"})
+			if unavailable {
+				h.deps.GoBin = filepath.Join(h.W, "missing-go")
+			}
+			req, body, _ := overlayVetResult(t, h)
+			if got := strings.Contains(body, baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x")); got != unavailable {
+				t.Errorf("test command present = %v, want %v: %s", got, unavailable, body)
+			}
+			if got := strings.Contains(body, "does not build:"); got == unavailable {
+				t.Errorf("build diagnostic present = %v, unavailable = %v: %s", got, unavailable, body)
+			}
+		})
+	}
+}
+
+func TestBaseOverlaySectionForChangedGoFile(t *testing.T) {
+	const source = "package x\n\nfunc Old() int { return 1 }\n"
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return baseOverlayRoutes(W, "internal/x/x.go\x00", "",
+				baseOverlayShow(W, "internal/x/x.go", source))
+		}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	req := baseOverlayReviewer(t, h)
+	body, found := baseOverlayBody(req.Brief)
+	if !found {
+		t.Fatalf("reviewer brief lacks the Base overlays section")
+	}
+	entries := baseOverlayEntries(body)
+	if len(entries) != 1 || !strings.Contains(entries[0], "internal/x/x.go") {
+		t.Fatalf("entries %q, want one for internal/x/x.go", entries)
+	}
+	if want := baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x"); !strings.Contains(entries[0], want) {
+		t.Errorf("entry lacks the command %q:\n%s", want, entries[0])
+	}
+	got, err := os.ReadFile(filepath.Join(req.TMPDir, "base", "internal", "x", "x.go"))
+	if err != nil || string(got) != source {
+		t.Errorf("base copy = %q, %v; want %q", got, err, source)
+	}
+	want := map[string]string{filepath.Join(h.W, "internal/x/x.go"): filepath.Join(req.TMPDir, "base", "internal/x/x.go")}
+	if replace := baseOverlayReplace(t, filepath.Join(req.TMPDir, "overlay-1.json")); !reflect.DeepEqual(replace, want) {
+		t.Errorf("overlay-1.json Replace = %v, want %v", replace, want)
+	}
+	if _, err := os.Stat(filepath.Join(req.TMPDir, "overlay-2.json")); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("overlay-2.json: %v, want it absent", err)
+	}
+	for _, line := range []string{"reverted to the base version", "reverted too", "-run NAME", "one test per command", "never join test names in one `-run` pattern"} {
+		if !strings.Contains(body, line) {
+			t.Errorf("section lacks %q:\n%s", line, body)
+		}
+	}
+	for _, line := range strings.Split(body, "\n") {
+		if strings.Contains(line, "-run") && strings.Contains(line, "|") {
+			t.Errorf("section has a -run line with a pipe: %s", line)
+		}
+	}
+	for _, entry := range entries {
+		if strings.Contains(entry, "|") {
+			t.Errorf("entry holds a pipe: %s", entry)
+		}
+	}
+}
+
+func TestBaseOverlayNamesGitShowForNonGoFiles(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return baseOverlayRoutes(W, "internal/x/x.go\x00internal/x/x_test.go\x00internal/roles/prompts/reviewer.md\x00README.md\x00", "",
+				baseOverlayShow(W, "internal/x/x.go", "package x\n"),
+				baseOverlayShow(W, "internal/x/x_test.go", "package x\n"),
+				baseOverlayShow(W, "internal/roles/prompts/reviewer.md", "review"), baseOverlayShow(W, "README.md", "readme"))
+		}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	body, found := baseOverlayBody(baseOverlayReviewer(t, h).Brief)
+	if !found {
+		t.Fatal("reviewer brief lacks the Base overlays section")
+	}
+	if entries := baseOverlayEntries(body); len(entries) != 1 || !strings.Contains(entries[0], "internal/x/x.go") {
+		t.Errorf("entries = %q, want one for internal/x/x.go", entries)
+	}
+	requireOtherFileLines(t, body, h.W, []string{"README.md", "internal/roles/prompts/reviewer.md", "internal/x/x_test.go"})
+	for _, want := range []string{"not overlaid", "`git grep` is not available"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("section lacks %q:\n%s", want, body)
+		}
+	}
+}
+
+func TestBaseOverlayNoNonGoNoteForGoOnlyDiff(t *testing.T) {
+	h := overlayVetHarness(t, "internal/x/a.go\x00internal/x/b.go\x00", false, clitest.Reply{}, clitest.Reply{})
+	_, body, entries := overlayVetResult(t, h)
+	if len(entries) != 2 {
+		t.Fatalf("entries = %q, want two", entries)
+	}
+	for _, gone := range []string{"git grep", "base:PATH", "not overlaid"} {
+		if strings.Contains(body, gone) {
+			t.Errorf("Go-only section contains %q:\n%s", gone, body)
+		}
+	}
+}
+
+func TestBaseOverlayUnreadableDiffNamesEveryChangedFile(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			routes := baseOverlayRoutes(W, "internal/x/x.go\x00", "")
+			routes[1].Exit = 1
+			return routes
+		}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	body, found := baseOverlayBody(baseOverlayReviewer(t, h).Brief)
+	if !found {
+		t.Fatal("reviewer brief lacks the Base overlays section")
+	}
+	for _, want := range []string{"incomplete", "git show", "each changed file"} {
+		if !strings.Contains(body, want) {
+			t.Errorf("section lacks %q:\n%s", want, body)
+		}
+	}
+	if strings.Contains(body, "changed Go file") {
+		t.Errorf("section still limits the notice to Go files:\n%s", body)
+	}
+}
+
+func TestBaseOverlayNewFileMapsToEmpty(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return baseOverlayRoutes(W, "", "internal/x/new.go\x00", baseOverlayNotInBase(W, "internal/x/new.go"))
+		}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	req := baseOverlayReviewer(t, h)
+	body, found := baseOverlayBody(req.Brief)
+	if !found {
+		t.Fatalf("reviewer brief lacks the Base overlays section")
+	}
+	for _, want := range []string{"new in this slice", "hides", baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x")} {
+		if !strings.Contains(body, want) {
+			t.Errorf("section lacks %q:\n%s", want, body)
+		}
+	}
+	if strings.Contains(body, "incomplete") {
+		t.Errorf("a new file is not an incomplete check:\n%s", body)
+	}
+	replace := baseOverlayReplace(t, filepath.Join(req.TMPDir, "overlay-1.json"))
+	if value, ok := replace[filepath.Join(h.W, "internal/x/new.go")]; !ok || value != "" || len(replace) != 1 {
+		t.Errorf("overlay-1.json Replace = %q, want the new file mapped to the empty string", replace)
+	}
+	if _, err := os.Stat(filepath.Join(req.TMPDir, "base")); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("a base copy was written for a new file: %v", err)
+	}
+}
+
+func TestBaseOverlayPromptOnlyDiffGetsHint(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return baseOverlayRoutes(W, "internal/x/x_test.go\x00README.md\x00docs/a.go.md\x00", "",
+				baseOverlayShow(W, "internal/x/x_test.go", "package x\n"),
+				baseOverlayShow(W, "README.md", "readme"), baseOverlayShow(W, "docs/a.go.md", "doc"))
+		}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	req := baseOverlayReviewer(t, h)
+	body, found := baseOverlayBody(req.Brief)
+	if !found {
+		t.Error("missing Base overlays section")
+	}
+	requireOtherFileLines(t, body, h.W, []string{"README.md", "docs/a.go.md", "internal/x/x_test.go"})
+	if !strings.Contains(body, "not overlaid") || strings.Contains(body, "Each command runs") {
+		t.Errorf("wrong prompt-only guidance: %q", body)
+	}
+	var paths []string
+	for _, call := range h.calls("git", "-C", h.W, "show") {
+		paths = append(paths, call[3])
+	}
+	// Both reviewer and gate read the other files for their own sections.
+	wantPaths := []string{"base:README.md", "base:docs/a.go.md", "base:internal/x/x_test.go"}
+	wantPaths = append(wantPaths, wantPaths...)
+	if !reflect.DeepEqual(paths, wantPaths) {
+		t.Errorf("git show paths = %q", paths)
+	}
+	if calls := h.fake.CallsTo("go"); len(calls) != 0 {
+		t.Errorf("unexpected Go calls: %v", calls)
+	}
+	if _, err := os.Stat(filepath.Join(req.TMPDir, "base")); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("base directory: %v, want it absent", err)
+	}
+	if overlays, _ := filepath.Glob(filepath.Join(req.TMPDir, "overlay-*.json")); len(overlays) != 0 {
+		t.Errorf("overlay files written: %v", overlays)
+	}
+}
+
+func otherFileLines(body string) []string {
+	var lines []string
+	for _, line := range strings.Split(body, "\n") {
+		if strings.HasPrefix(line, "- Other file") {
+			lines = append(lines, line)
+		}
+	}
+	return lines
+}
+
+func requireOtherFileLines(t *testing.T, body, W string, paths []string) {
+	t.Helper()
+	var want []string
+	for _, p := range paths {
+		want = append(want, "- Other file `"+p+"`: `git -C "+ShellWord(W)+" show "+ShellWord("base:"+p)+"`")
+	}
+	if got := otherFileLines(body); !reflect.DeepEqual(got, want) {
+		t.Errorf("other-file lines = %q, want %q", got, want)
+	}
+}
+
+func TestBaseOverlayOtherFileNewInSlice(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return baseOverlayRoutes(W, "", "docs/new.md\x00", baseOverlayNotInBase(W, "docs/new.md"))
+		}
+	})
+	_, body, _ := overlayVetResult(t, h)
+	if got := otherFileLines(body); !reflect.DeepEqual(got, []string{"- Other file `docs/new.md`: new in this slice, no base version"}) {
+		t.Errorf("new-file line = %q", got)
+	}
+	if strings.Contains(body, "base:docs/new.md") || strings.Contains(body, "incomplete") {
+		t.Errorf("new file has a command or incomplete notice: %q", body)
+	}
+}
+
+func TestBaseOverlayOtherFileListLimit(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			changed := "internal/x/x.go\x00"
+			extra := []clitest.Route{baseOverlayShow(W, "internal/x/x.go", "package x\n")}
+			for i := 25; i >= 1; i-- {
+				p := fmt.Sprintf("docs/f%02d.md", i)
+				changed += p + "\x00"
+				extra = append(extra, baseOverlayShow(W, p, "doc"))
+			}
+			return baseOverlayRoutes(W, changed, "", extra...)
+		}
+	})
+	_, body, entries := overlayVetResult(t, h)
+	var paths []string
+	for i := 1; i <= 20; i++ {
+		paths = append(paths, fmt.Sprintf("docs/f%02d.md", i))
+	}
+	requireOtherFileLines(t, body, h.W, paths)
+	if !strings.Contains(body, "5 more changed other files were left out") || strings.Contains(body, "f21.md") {
+		t.Errorf("wrong limit notice: %q", body)
+	}
+	if len(entries) != 1 || !strings.Contains(entries[0], "internal/x/x.go") {
+		t.Errorf("Go entries changed: %q", entries)
+	}
+}
+
+func TestBaseOverlayOtherFileUnreadable(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			route := baseOverlayShow(W, "README.md", "")
+			route.Exit, route.Stderr = 128, "fatal: bad object base"
+			return baseOverlayRoutes(W, "README.md\x00", "", route)
+		}
+	})
+	_, body, _ := overlayVetResult(t, h)
+	if !strings.Contains(body, "Check incomplete: the base version of `README.md` could not be read. Trace it yourself with `git show`") {
+		t.Errorf("missing unreadable notice: %q", body)
+	}
+	if lines := otherFileLines(body); len(lines) != 0 {
+		t.Errorf("unreadable file has command lines: %q", lines)
+	}
+}
+
+func TestBaseOverlayRejectsEscapingOtherFiles(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return baseOverlayRoutes(W, "../evil.md\x00/abs/evil.md\x00", "")
+		}
+	})
+	_, body, _ := overlayVetResult(t, h)
+	if !strings.Contains(body, "incomplete") {
+		t.Errorf("missing incomplete notice: %q", body)
+	}
+	if lines := otherFileLines(body); len(lines) != 0 {
+		t.Errorf("rejected paths listed: %q", lines)
+	}
+	if calls := h.calls("git", "-C", h.W, "show"); len(calls) != 0 {
+		t.Errorf("rejected paths read: %v", calls)
+	}
+}
+
+func TestBaseOverlayNoSectionWithoutChangedFiles(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route { return baseOverlayRoutes(W, "", "") }
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if body, found := baseOverlayBody(baseOverlayReviewer(t, h).Brief); found {
+		t.Errorf("section for empty diff: %q", body)
+	}
+}
+
+func TestBaseOverlayAdvisory(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		routes func(W string) []clitest.Route
+	}{
+		{"changed paths unreadable", func(W string) []clitest.Route {
+			routes := baseOverlayRoutes(W, "internal/x/x.go\x00", "")
+			routes[1].Exit = 1
+			return routes
+		}},
+		{"git show fails", func(W string) []clitest.Route {
+			return baseOverlayRoutes(W, "internal/x/x.go\x00", "",
+				clitest.Route{Tool: "git", Args: []string{"-C", W, "show", "base:internal/x/x.go"}, Exit: 128, Stderr: "fatal: bad object base\n"})
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newHarness(t, func(o *harnessOpts) {
+				o.routesFor = func(P, W string) []clitest.Route { return tc.routes(W) }
+			})
+			requireState(t, h.start(), runrec.StateAwaitingApproval)
+			req := baseOverlayReviewer(t, h)
+			body, found := baseOverlayBody(req.Brief)
+			if !found {
+				t.Fatalf("reviewer brief lacks the Base overlays section")
+			}
+			for _, want := range []string{"incomplete", "git show"} {
+				if !strings.Contains(body, want) {
+					t.Errorf("section lacks %q:\n%s", want, body)
+				}
+			}
+			if overlays, _ := filepath.Glob(filepath.Join(req.TMPDir, "overlay-*.json")); len(overlays) != 0 {
+				t.Errorf("overlay files written for an unreadable base: %v", overlays)
+			}
+		})
+	}
+}
+
+// A path that is absolute or climbs out with .. is never read or written: the
+// base copy goes under TMPDIR/base only.
+func TestBaseOverlayRejectsEscapingPaths(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return baseOverlayRoutes(W, "../evil.go\x00/abs/evil.go\x00internal/../../evil2.go\x00", "")
+		}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	req := baseOverlayReviewer(t, h)
+	body, found := baseOverlayBody(req.Brief)
+	if !found || !strings.Contains(body, "incomplete") {
+		t.Errorf("section = %q, found %v; want an incomplete notice", body, found)
+	}
+	if entries := baseOverlayEntries(body); len(entries) != 0 {
+		t.Errorf("entries for rejected paths: %q", entries)
+	}
+	if shown := h.calls("git", "-C", h.W, "show"); len(shown) != 0 {
+		t.Errorf("git show ran for a rejected path: %v", shown)
+	}
+	for _, p := range []string{filepath.Join(req.TMPDir, "..", "evil.go"), filepath.Join(req.TMPDir, "base"), filepath.Join(req.TMPDir, "overlay-1.json")} {
+		if _, err := os.Stat(p); !errors.Is(err, os.ErrNotExist) {
+			t.Errorf("%s: %v, want it absent", p, err)
+		}
+	}
+}
+
+func TestBaseOverlayListLimit(t *testing.T) {
+	var changed strings.Builder
+	var extra []clitest.Route
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			for i := 25; i >= 1; i-- {
+				path := fmt.Sprintf("internal/p/f%02d.go", i)
+				changed.WriteString(path + "\x00")
+				extra = append(extra, baseOverlayShow(W, path, "package p\n"))
+			}
+			return baseOverlayRoutes(W, changed.String(), "", extra...)
+		}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	req := baseOverlayReviewer(t, h)
+	body, found := baseOverlayBody(req.Brief)
+	if !found {
+		t.Fatalf("reviewer brief lacks the Base overlays section")
+	}
+	entries := baseOverlayEntries(body)
+	if len(entries) != 20 {
+		t.Fatalf("%d entries, want 20", len(entries))
+	}
+	if !strings.Contains(entries[0], "f01.go") || !strings.Contains(entries[19], "f20.go") {
+		t.Errorf("entries are not the first 20 in order: %q ... %q", entries[0], entries[19])
+	}
+	if !strings.Contains(body, "5 more changed Go files were left out") {
+		t.Errorf("section does not say 5 were left out:\n%s", body)
+	}
+	for n, want := range map[int]bool{20: true, 21: false} {
+		_, err := os.Stat(filepath.Join(req.TMPDir, fmt.Sprintf("overlay-%d.json", n)))
+		if (err == nil) != want {
+			t.Errorf("overlay-%d.json exists = %v, want %v", n, err == nil, want)
+		}
+	}
+}
+
+// namedVetHarness is overlayVetHarness with vet replies that may name the
+// worktree, which the harness picks.
+func namedVetHarness(t *testing.T, changed string, isNew func(p string) bool, replies func(W string) []clitest.Reply) *harness {
+	t.Helper()
+	return newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			extra := []clitest.Route{{Tool: "go", Args: []string{"-C", W, "vet"}, Prefix: true, Seq: replies(W)}}
+			for _, p := range strings.Split(strings.TrimRight(changed, "\x00"), "\x00") {
+				if isNew(p) {
+					extra = append(extra, baseOverlayNotInBase(W, p))
+				} else {
+					extra = append(extra, baseOverlayShow(W, p, "package x\n"))
+				}
+			}
+			return baseOverlayRoutes(W, changed, "", extra...)
+		}
+	})
+}
+
+func namedVetReplies(replies ...clitest.Reply) func(string) []clitest.Reply {
+	return func(string) []clitest.Reply { return replies }
+}
+
+func baseOverlayWantReplace(h *harness, tmp string, files ...string) map[string]string {
+	want := map[string]string{}
+	for _, p := range files {
+		want[filepath.Join(h.W, p)] = filepath.Join(tmp, "base", p)
+	}
+	return want
+}
+
+func TestBaseOverlayIntroSaysRerevertedTooRevertsMoreThanOneFile(t *testing.T) {
+	fail := clitest.Reply{Exit: 1, Stderr: "# pkg\ninternal/x/b.go:20:12: w.quoted undefined"}
+	h := overlayVetHarness(t, "internal/x/a.go\x00internal/x/b.go\x00", false, fail, clitest.Reply{}, clitest.Reply{})
+	_, body, entries := overlayVetResult(t, h)
+	if len(entries) == 0 || !strings.Contains(entries[0], "(with `internal/x/b.go` reverted too)") {
+		t.Fatalf("entries = %q, want a reverted-too entry", entries)
+	}
+	const sentence = `An entry marked "(with ... reverted too)" reverts more than one file: the listed file and each file named after "with", all together in one overlay.`
+	if !strings.Contains(body, sentence) {
+		t.Errorf("intro lacks %q:\n%s", sentence, body)
+	}
+	if strings.Contains(body, "only that file reverted") {
+		t.Errorf("intro still says only one file is reverted:\n%s", body)
+	}
+}
+
+func TestBaseOverlayRevertsANamedChangedFileToo(t *testing.T) {
+	fail := clitest.Reply{Exit: 1, Stderr: "# pkg\ninternal/x/b.go:20:12: w.quoted undefined"}
+	h := overlayVetHarness(t, "internal/x/a.go\x00internal/x/b.go\x00", false, fail, clitest.Reply{}, clitest.Reply{})
+	req, body, entries := overlayVetResult(t, h)
+	want := []string{
+		"- `internal/x/a.go` (with `internal/x/b.go` reverted too): `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`",
+		"- `internal/x/b.go`: `" + baseOverlayCommand(h.W, req.TMPDir, 2, "internal/x") + "`",
+	}
+	if !reflect.DeepEqual(entries, want) {
+		t.Errorf("entries = %q, want %q", entries, want)
+	}
+	if got, want := baseOverlayReplace(t, filepath.Join(req.TMPDir, "overlay-1.json")), baseOverlayWantReplace(h, req.TMPDir, "internal/x/a.go", "internal/x/b.go"); !reflect.DeepEqual(got, want) {
+		t.Errorf("overlay-1 = %v, want %v", got, want)
+	}
+	if got, want := baseOverlayReplace(t, filepath.Join(req.TMPDir, "overlay-2.json")), baseOverlayWantReplace(h, req.TMPDir, "internal/x/b.go"); !reflect.DeepEqual(got, want) {
+		t.Errorf("overlay-2 = %v, want %v", got, want)
+	}
+	calls := baseOverlayVetCalls(h)
+	if len(calls) != 3 {
+		t.Fatalf("vet calls = %v, want three", calls)
+	}
+	for i, n := range []int{1, 1, 2} {
+		wantArgs := []string{"-C", h.W, "vet", "-overlay", filepath.Join(req.TMPDir, fmt.Sprintf("overlay-%d.json", n)), "./internal/x"}
+		if !reflect.DeepEqual(calls[i].Args, wantArgs) {
+			t.Errorf("vet call %d args = %q, want %q", i, calls[i].Args, wantArgs)
+		}
+	}
+	if baseOverlayAllEntry(body) != "" {
+		t.Errorf("unexpected all-files entry: %s", body)
+	}
+}
+
+func TestBaseOverlayNamedFileClosureRepeatsUntilItBuilds(t *testing.T) {
+	h := overlayVetHarness(t, "internal/x/a.go\x00internal/x/b.go\x00internal/x/c.go\x00", false,
+		clitest.Reply{Exit: 1, Stderr: "internal/x/b.go:1:1: undefined"},
+		clitest.Reply{Exit: 1, Stderr: "internal/x/c.go:1:1: undefined"},
+		clitest.Reply{}, clitest.Reply{}, clitest.Reply{})
+	req, _, entries := overlayVetResult(t, h)
+	if len(entries) != 3 {
+		t.Fatalf("entries = %q, want three", entries)
+	}
+	want := "- `internal/x/a.go` (with `internal/x/b.go`, `internal/x/c.go` reverted too): `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`"
+	if entries[0] != want {
+		t.Errorf("entry 1 = %q, want %q", entries[0], want)
+	}
+	if got, want := baseOverlayReplace(t, filepath.Join(req.TMPDir, "overlay-1.json")), baseOverlayWantReplace(h, req.TMPDir, "internal/x/a.go", "internal/x/b.go", "internal/x/c.go"); !reflect.DeepEqual(got, want) {
+		t.Errorf("overlay-1 = %v, want %v", got, want)
+	}
+	if calls := baseOverlayVetCalls(h); len(calls) != 5 {
+		t.Errorf("vet calls = %d, want five", len(calls))
+	}
+}
+
+func TestBaseOverlayNamedFileClosureAcceptsPackageRelativeAndAbsoluteNames(t *testing.T) {
+	for _, tc := range []struct{ name, line string }{
+		{"bare", "b.go:20:12: w.quoted undefined"},
+		{"dot", "./b.go:20:12: w.quoted undefined"},
+		{"dot-full", "./internal/x/b.go:20:12: w.quoted undefined"},
+		{"indented", "vet: internal/x/b.go:20:12: w.quoted undefined"},
+		{"absolute", "WORKTREE/internal/x/b.go:20:12: w.quoted undefined"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := namedVetHarness(t, "internal/x/a.go\x00internal/x/b.go\x00", func(string) bool { return false }, func(W string) []clitest.Reply {
+				line := strings.ReplaceAll(tc.line, "WORKTREE", W)
+				return []clitest.Reply{{Exit: 1, Stderr: "# pkg\ninternal/x/zzz.go:1:1: control\n" + line}, {}, {}}
+			})
+			req, _, entries := overlayVetResult(t, h)
+			if len(entries) != 2 {
+				t.Fatalf("entries = %q, want two", entries)
+			}
+			want := "- `internal/x/a.go` (with `internal/x/b.go` reverted too): `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`"
+			if entries[0] != want {
+				t.Errorf("entry 1 = %q, want %q", entries[0], want)
+			}
+			if got, want := baseOverlayReplace(t, filepath.Join(req.TMPDir, "overlay-1.json")), baseOverlayWantReplace(h, req.TMPDir, "internal/x/a.go", "internal/x/b.go"); !reflect.DeepEqual(got, want) {
+				t.Errorf("overlay-1 = %v, want %v", got, want)
+			}
+		})
+	}
+}
+
+func TestBaseOverlayNamedFileClosureStopsWhenNoNewFileIsNamed(t *testing.T) {
+	output := "# pkg\ninternal/x/a.go:1:1: self\ninternal/x/other.go:2:2: unchanged\ninternal/x/a_test.go:3:3: test"
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return baseOverlayRoutes(W, "internal/x/a.go\x00", "",
+				baseOverlayShow(W, "internal/x/a.go", "package x\n"),
+				baseOverlayShow(W, "internal/x/other.go", "package x\n"),
+				baseOverlayShow(W, "internal/x/a_test.go", "package x\n"),
+				clitest.Route{Tool: "go", Args: []string{"-C", W, "vet"}, Prefix: true, Stderr: output, Exit: 1})
+		}
+	})
+	req, _, entries := overlayVetResult(t, h)
+	if len(entries) != 1 {
+		t.Fatalf("entries = %q, want one", entries)
+	}
+	want := "- `internal/x/a.go`: does not build: # pkg; internal/x/a.go:1:1: self; internal/x/other.go:2:2: unchanged. Trace its base version with `git -C " + ShellWord(h.W) + " show " + ShellWord("base:internal/x/a.go") + "` instead."
+	if entries[0] != want {
+		t.Errorf("entry = %q, want %q", entries[0], want)
+	}
+	if calls := baseOverlayVetCalls(h); len(calls) != 1 {
+		t.Errorf("vet calls = %v, want one", calls)
+	}
+	if got, want := baseOverlayReplace(t, filepath.Join(req.TMPDir, "overlay-1.json")), baseOverlayWantReplace(h, req.TMPDir, "internal/x/a.go"); !reflect.DeepEqual(got, want) {
+		t.Errorf("overlay-1 = %v, want %v", got, want)
+	}
+}
+
+func TestBaseOverlayNamedFileClosureIgnoresASameNamedFileInAnotherDirectory(t *testing.T) {
+	h := overlayVetHarness(t, "internal/x/a.go\x00internal/x/b.go\x00", false, clitest.Reply{Exit: 1, Stderr: "internal/y/b.go:1:1: other package\nfoo/b.go:2:2: other"})
+	req, _, entries := overlayVetResult(t, h)
+	if len(entries) != 2 || strings.Contains(entries[0], "reverted too") {
+		t.Errorf("entries = %q, want a.go without a reverted-too note", entries)
+	}
+	if got, want := baseOverlayReplace(t, filepath.Join(req.TMPDir, "overlay-1.json")), baseOverlayWantReplace(h, req.TMPDir, "internal/x/a.go"); !reflect.DeepEqual(got, want) {
+		t.Errorf("overlay-1 = %v, want %v", got, want)
+	}
+}
+
+func TestBaseOverlayNamedFileClosureThatStillFailsReportsTheFinalError(t *testing.T) {
+	h := overlayVetHarness(t, "internal/x/a.go\x00internal/x/b.go\x00", false,
+		clitest.Reply{Exit: 1, Stderr: "internal/x/b.go:20:12: w.quoted undefined"},
+		clitest.Reply{Exit: 1, Stderr: "undefined helper"})
+	_, body, entries := overlayVetResult(t, h)
+	want := "- `internal/x/a.go` (with `internal/x/b.go` reverted too): does not build: undefined helper. Trace its base version with `git -C " + ShellWord(h.W) + " show " + ShellWord("base:internal/x/a.go") + "` instead."
+	if len(entries) != 2 || entries[0] != want {
+		t.Errorf("entries = %q, want first %q", entries, want)
+	}
+	if strings.Contains(entries[0], "go -C "+ShellWord(h.W)+" test") {
+		t.Errorf("a failing entry carries a test command: %s", entries[0])
+	}
+	if baseOverlayAllEntry(body) == "" {
+		t.Errorf("the all-files fallback is missing: %s", body)
+	}
+	if calls := h.calls("go", "-C", h.W, "test"); len(calls) != 0 {
+		t.Errorf("test calls = %v, want none", calls)
+	}
+}
+
+func TestBaseOverlayNamedFileClosureReadsTheWholeVetOutput(t *testing.T) {
+	output := "# pkg\nx.go:1:1: one\nx.go:2:2: two\nx.go:3:3: three\ninternal/x/b.go:20:12: w.quoted undefined"
+	h := overlayVetHarness(t, "internal/x/a.go\x00internal/x/b.go\x00", false,
+		clitest.Reply{Exit: 1, Stderr: output}, clitest.Reply{Exit: 1, Stderr: output})
+	req, _, entries := overlayVetResult(t, h)
+	// The first three lines are all the entry shows; b.go is only in the fifth.
+	want := "- `internal/x/a.go` (with `internal/x/b.go` reverted too): does not build: # pkg; x.go:1:1: one; x.go:2:2: two. Trace its base version with `git -C " + ShellWord(h.W) + " show " + ShellWord("base:internal/x/a.go") + "` instead."
+	if len(entries) < 1 || entries[0] != want {
+		t.Errorf("entries = %q, want first %q", entries, want)
+	}
+	if got, want := baseOverlayReplace(t, filepath.Join(req.TMPDir, "overlay-1.json")), baseOverlayWantReplace(h, req.TMPDir, "internal/x/a.go", "internal/x/b.go"); !reflect.DeepEqual(got, want) {
+		t.Errorf("overlay-1 = %v, want %v", got, want)
+	}
+}
+
+func TestBaseOverlayNamedFileClosureKeepsNewFileNote(t *testing.T) {
+	// b.go has a base version here; a.go does not.
+	h := namedVetHarness(t, "internal/x/a.go\x00internal/x/b.go\x00", func(p string) bool { return p == "internal/x/a.go" }, namedVetReplies(
+		clitest.Reply{Exit: 1, Stderr: "internal/x/b.go:20:12: w.quoted undefined"}, clitest.Reply{}, clitest.Reply{}))
+	req, _, entries := overlayVetResult(t, h)
+	want := "- `internal/x/a.go` (new in this slice; the overlay hides it) (with `internal/x/b.go` reverted too): `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`"
+	if len(entries) < 1 || entries[0] != want {
+		t.Errorf("entries = %q, want first %q", entries, want)
+	}
+	wantReplace := map[string]string{
+		filepath.Join(h.W, "internal/x/a.go"): "",
+		filepath.Join(h.W, "internal/x/b.go"): filepath.Join(req.TMPDir, "base", "internal/x/b.go"),
+	}
+	if got := baseOverlayReplace(t, filepath.Join(req.TMPDir, "overlay-1.json")); !reflect.DeepEqual(got, wantReplace) {
+		t.Errorf("overlay-1 = %v, want %v", got, wantReplace)
+	}
+}
+
+func TestBaseOverlayRevertsANamedTestFileToo(t *testing.T) {
+	for _, name := range []string{"internal/x/a_test.go", "./a_test.go", "WORKTREE/internal/x/a_test.go"} {
+		t.Run(name, func(t *testing.T) {
+			h := namedVetHarness(t, "internal/x/a.go\x00internal/x/a_test.go\x00", func(string) bool { return false }, func(W string) []clitest.Reply {
+				return []clitest.Reply{{Exit: 1, Stderr: strings.ReplaceAll(name, "WORKTREE", W) + ":201:12: pane.page undefined"}, {}}
+			})
+			req, body, entries := overlayVetResult(t, h)
+			want := "- `internal/x/a.go` (with `internal/x/a_test.go` reverted too): `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`. Tests this slice added in `internal/x/a_test.go` do not run."
+			if !reflect.DeepEqual(entries, []string{want}) {
+				t.Errorf("entries = %q, want %q", entries, want)
+			}
+			if got, want := baseOverlayReplace(t, filepath.Join(req.TMPDir, "overlay-1.json")), baseOverlayWantReplace(h, req.TMPDir, "internal/x/a.go", "internal/x/a_test.go"); !reflect.DeepEqual(got, want) {
+				t.Errorf("overlay-1 = %v, want %v", got, want)
+			}
+			if calls := baseOverlayVetCalls(h); len(calls) != 2 {
+				t.Errorf("vet calls = %d, want two", len(calls))
+			}
+			if baseOverlayAllEntry(body) != "" {
+				t.Errorf("unexpected all-files entry: %s", body)
+			}
+			requireOtherFileLines(t, body, h.W, []string{"internal/x/a_test.go"})
+		})
+	}
+}
+
+func TestBaseOverlayTestFileClosureHidesANewTestFile(t *testing.T) {
+	h := namedVetHarness(t, "internal/x/a.go\x00internal/x/a_test.go\x00", func(p string) bool { return strings.HasSuffix(p, "_test.go") }, namedVetReplies(
+		clitest.Reply{Exit: 1, Stderr: "internal/x/a_test.go:201:12: pane.page undefined"}, clitest.Reply{}))
+	req, _, entries := overlayVetResult(t, h)
+	want := baseOverlayWantReplace(h, req.TMPDir, "internal/x/a.go")
+	want[filepath.Join(h.W, "internal/x/a_test.go")] = ""
+	if got := baseOverlayReplace(t, filepath.Join(req.TMPDir, "overlay-1.json")); !reflect.DeepEqual(got, want) {
+		t.Errorf("overlay-1 = %v, want %v", got, want)
+	}
+	if len(entries) != 1 || !strings.HasSuffix(entries[0], ". Tests this slice added in `internal/x/a_test.go` do not run.") {
+		t.Errorf("missing reverted-test note: %q", entries)
+	}
+}
+
+func TestBaseOverlayTestFileClosureRepeatsAcrossFileKinds(t *testing.T) {
+	h := overlayVetHarness(t, "internal/x/a.go\x00internal/x/b.go\x00internal/x/a_test.go\x00", false,
+		clitest.Reply{Exit: 1, Stderr: "internal/x/a_test.go:201:12: pane.page undefined"},
+		clitest.Reply{Exit: 1, Stderr: "internal/x/b.go:1:1: undefined"}, clitest.Reply{}, clitest.Reply{})
+	req, _, entries := overlayVetResult(t, h)
+	want := []string{
+		"- `internal/x/a.go` (with `internal/x/a_test.go`, `internal/x/b.go` reverted too): `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`. Tests this slice added in `internal/x/a_test.go` do not run.",
+		"- `internal/x/b.go`: `" + baseOverlayCommand(h.W, req.TMPDir, 2, "internal/x") + "`",
+	}
+	if !reflect.DeepEqual(entries, want) {
+		t.Errorf("entries = %q, want %q", entries, want)
+	}
+	if got, want := baseOverlayReplace(t, filepath.Join(req.TMPDir, "overlay-1.json")), baseOverlayWantReplace(h, req.TMPDir, "internal/x/a.go", "internal/x/a_test.go", "internal/x/b.go"); !reflect.DeepEqual(got, want) {
+		t.Errorf("overlay-1 = %v, want %v", got, want)
+	}
+	if calls := baseOverlayVetCalls(h); len(calls) != 4 {
+		t.Errorf("vet calls = %d, want four", len(calls))
+	}
+}
+
+func TestBaseOverlayRevertedTestFileGetsNoPassRun(t *testing.T) {
+	// A successful test reply would wrongly claim coverage if the probe ran.
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return baseOverlayRoutes(W, "internal/x/a.go\x00internal/x/a_test.go\x00", "",
+				baseOverlayShow(W, "internal/x/a.go", "package x\n"),
+				baseOverlayShow(W, "internal/x/a_test.go", "package x\n"),
+				clitest.Route{Tool: "go", Args: []string{"-C", W, "vet"}, Prefix: true, Seq: []clitest.Reply{{Exit: 1, Stderr: "internal/x/a_test.go:201:12: pane.page undefined"}, {}}},
+				clitest.Route{Tool: "go", Args: []string{"-C", W, "test"}, Prefix: true})
+		}
+	})
+	req, _, entries := overlayVetResult(t, h)
+	if len(baseOverlayVetCalls(h)) != 2 || len(entries) != 1 || strings.Contains(entries[0], "does not build") {
+		t.Errorf("closure did not build: %q", entries)
+	}
+	if len(entries) != 1 || strings.Contains(entries[0], "Passes in full") {
+		t.Errorf("reverted tests got a pass note: %q", entries)
+	}
+	if calls := h.calls("go", "-C", h.W, "test", "-overlay", filepath.Join(req.TMPDir, "overlay-1.json")); len(calls) != 0 {
+		t.Errorf("reverted tests got a pass run: %v", calls)
+	}
+}
+
+func TestBaseOverlayGateBriefHasItsOwnSection(t *testing.T) {
+	h := overlayVetHarness(t, "internal/x/a.go\x00", false, clitest.Reply{})
+	reviewer, _, _ := overlayVetResult(t, h)
+	seen := false
+	for _, gate := range h.runner.requests() {
+		if gate.Role != RoleGate {
+			continue
+		}
+		seen = true
+		body, found := baseOverlayBody(gate.Brief)
+		if !found {
+			t.Error("gate missing Base overlays section")
+			continue
+		}
+		want := []string{"- `internal/x/a.go`: `" + baseOverlayCommand(h.W, gate.TMPDir, 1, "internal/x") + "`"}
+		if got := baseOverlayEntries(body); !reflect.DeepEqual(got, want) {
+			t.Errorf("gate entries = %q, want %q", got, want)
+		}
+		if gate.TMPDir == reviewer.TMPDir {
+			t.Error("gate reused reviewer temp directory")
+		}
+		overlay := filepath.Join(gate.TMPDir, "overlay-1.json")
+		if got, want := baseOverlayReplace(t, overlay), baseOverlayWantReplace(h, gate.TMPDir, "internal/x/a.go"); !reflect.DeepEqual(got, want) {
+			t.Errorf("gate overlay = %v, want %v", got, want)
+		}
+		if calls := h.calls("go", "-C", h.W, "vet", "-overlay", overlay, "./internal/x"); len(calls) != 1 {
+			t.Errorf("gate vet calls = %v, want one", calls)
+		}
+	}
+	if !seen {
+		t.Fatal("no gate ran")
+	}
+}
+
+func TestBaseOverlayOnlyForReviewerAndGate(t *testing.T) {
+	h := architectHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return baseOverlayRoutes(W, "internal/x/x.go\x00", "", baseOverlayShow(W, "internal/x/x.go", "package x\n"))
+		}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	seen := map[string]bool{}
+	for _, req := range h.runner.requests() {
+		seen[req.Role] = true
+		_, has := baseOverlayBody(req.Brief)
+		if want := req.Role == RoleReviewer || req.Role == RoleGate; has != want {
+			t.Errorf("%s brief holds a Base overlays section = %v, want %v", req.Role, has, want)
+		}
+	}
+	for _, role := range []string{RoleReviewer, RoleArchitect, RoleGate} {
+		if !seen[role] {
+			t.Fatalf("role %s did not run: %v", role, h.runner.roles())
+		}
+	}
+}
+
+// overlaySourceHarness keeps the changed test sources on disk while routing vet.
+func overlaySourceHarness(t *testing.T, files map[string]string, changed string, newProduct bool, replies ...clitest.Reply) *harness {
+	t.Helper()
+	return overlayBaseSourceHarness(t, files, nil, changed, newProduct, replies...)
+}
+
+// overlayBaseAbsent marks a path in the bases map of overlayBaseSourceHarness
+// that the base lacks.
+const overlayBaseAbsent = "\x00absent"
+
+// overlayBaseUnreadable marks a path whose base read fails for another reason.
+const overlayBaseUnreadable = "\x00unreadable"
+
+// overlayBaseSourceHarness is overlaySourceHarness with the base version of
+// chosen paths: bases maps a path to its base source or to overlayBaseAbsent.
+// Every other changed path has the base source "package x\n".
+func overlayBaseSourceHarness(t *testing.T, files, bases map[string]string, changed string, newProduct bool, replies ...clitest.Reply) *harness {
+	t.Helper()
+	return ucsReviewerHarness(t, files, changed, func(W string) []clitest.Route {
+		routes := []clitest.Route{{Tool: "go", Args: []string{"-C", W, "vet"}, Prefix: true, Seq: replies}}
+		for _, p := range strings.Split(strings.TrimSuffix(changed, "\x00"), "\x00") {
+			base, custom := bases[p]
+			switch {
+			case custom && base == overlayBaseAbsent, !custom && newProduct && p == "internal/x/a.go":
+				routes = append(routes, baseOverlayNotInBase(W, p))
+			case custom && base == overlayBaseUnreadable:
+				routes = append(routes, clitest.Route{Tool: "git", Args: []string{"-C", W, "show", "base:" + p}, Exit: 1, Stderr: "fatal: unreadable\n"})
+			case custom:
+				routes = append(routes, baseOverlayShow(W, p, base))
+			default:
+				routes = append(routes, baseOverlayShow(W, p, "package x\n"))
+			}
+		}
+		return routes
+	})
+}
+
+func overlayTestLines(body string) []string {
+	var lines []string
+	for _, line := range strings.Split(body, "\n") {
+		if strings.HasPrefix(line, "  - Test `") {
+			lines = append(lines, line)
+		}
+	}
+	return lines
+}
+
+func wantOverlayTestLine(h *harness, req Request, name string, n int) string {
+	return "  - Test `" + name + "`: `go -C " + ShellWord(h.W) + " test -overlay " + ShellWord(filepath.Join(req.TMPDir, fmt.Sprintf("overlay-%d.json", n))) + " -count=1 -run " + name + " ./internal/x`"
+}
+
+func TestBaseOverlayPerTestLines(t *testing.T) {
+	source := "package x\nfunc TestOne(t *T) {}\nfunc helper() {}\nfunc TestMain(m *M) {}\nfunc BenchmarkX(b *B) {}\nfunc (r R) TestM(t *T) {}\nfunc Testlower(t *T) {}\nfunc TestResult(t *T) int {return 0}\nfunc TestZero() {}\nfunc TestMany(a, b *T) {}\nfunc TestTwo(t *T) {}\n"
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": source}, "internal/x/a.go\x00internal/x/a_test.go\x00", false, clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	want := []string{wantOverlayTestLine(h, req, "TestOne", 1), wantOverlayTestLine(h, req, "TestTwo", 1)}
+	if got := overlayTestLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("per-test lines = %q, want %q", got, want)
+	}
+	if !strings.Contains(body, "\n"+strings.Join(want, "\n")) {
+		t.Fatal("per-test lines are not consecutive entry sub-lines")
+	}
+}
+
+func TestBaseOverlayPerTestLinesOnlySamePackage(t *testing.T) {
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": "package x\nfunc TestOne(t *T) {}", "internal/y/b_test.go": "package y\nfunc TestOther(t *T) {}"}, "internal/x/a.go\x00internal/x/a_test.go\x00internal/y/b_test.go\x00", false, clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	if got, want := overlayTestLines(body), []string{wantOverlayTestLine(h, req, "TestOne", 1)}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("same-package lines = %q, want %q", got, want)
+	}
+}
+
+func TestBaseOverlayPerTestLinesSkipRevertedTestFile(t *testing.T) {
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": "package x\nfunc TestReverted(t *T) {}", "internal/x/b_test.go": "package x\nfunc TestKept(t *T) {}"}, "internal/x/a.go\x00internal/x/a_test.go\x00internal/x/b_test.go\x00", false, clitest.Reply{Exit: 1, Stderr: "internal/x/a_test.go:1:1: undefined"}, clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	if got, want := overlayTestLines(body), []string{wantOverlayTestLine(h, req, "TestKept", 1)}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("kept-test lines = %q, want %q", got, want)
+	}
+}
+
+func TestBaseOverlayPerTestLinesUnreadableFileIsSilent(t *testing.T) {
+	for _, source := range []string{"", "package x\nfunc TestBroken("} {
+		t.Run(fmt.Sprintf("source-%d", len(source)), func(t *testing.T) {
+			files := map[string]string{"internal/x/a_test.go": "package x\nfunc TestOne(t *T) {}"}
+			if source != "" {
+				files["internal/x/b_test.go"] = source
+			}
+			h := overlaySourceHarness(t, files, "internal/x/a.go\x00internal/x/a_test.go\x00internal/x/b_test.go\x00", false, clitest.Reply{})
+			req, body, entries := overlayVetResult(t, h)
+			if got, want := overlayTestLines(body), []string{wantOverlayTestLine(h, req, "TestOne", 1)}; !reflect.DeepEqual(got, want) {
+				t.Fatalf("readable-test lines = %q, want %q", got, want)
+			}
+			if strings.Contains(body, "Check incomplete") || len(entries) != 1 || entries[0] != "- `internal/x/a.go`: `"+baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x")+"`" {
+				t.Fatalf("unreadable source changed entry: %s", body)
+			}
+		})
+	}
+}
+
+func TestBaseOverlayPerTestLinesLimit(t *testing.T)   { checkOverlayTestLimit(t, 2, 13) }
+func TestBaseOverlayPerTestLinesCapAt20(t *testing.T) { checkOverlayTestLimit(t, 1, 25) }
+
+func checkOverlayTestLimit(t *testing.T, products, tests int) {
+	t.Helper()
+	source := "package x\n"
+	for i := range tests {
+		source += fmt.Sprintf("func Test%02d(t *T) {}\n", i)
+	}
+	changed := "internal/x/a.go\x00internal/x/a_test.go\x00"
+	if products == 2 {
+		changed += "internal/x/b.go\x00"
+	}
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": source}, changed, false, clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	var want []string
+	for n := 1; n <= products; n++ {
+		for i := 0; i < tests && len(want) < 20; i++ {
+			want = append(want, wantOverlayTestLine(h, req, fmt.Sprintf("Test%02d", i), n))
+		}
+	}
+	if got := overlayTestLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("capped lines = %q, want %q", got, want)
+	}
+	wantNotice := fmt.Sprintf("%d more test lines were left out (ork lists at most 20).", products*tests-20)
+	if !strings.Contains(body, wantNotice) {
+		t.Fatalf("missing %q", wantNotice)
+	}
+}
+
+// The guard marker, note and intro sentence of S682 (adj 732); the note also
+// covers a negative-only test (S775, adj 801).
+const (
+	overlayGuardMarker = "// ork:passes-on-base\n"
+	overlayGuardNote   = "Passes on the base by design: it guards against over-skipping or asserts that something does not happen, so green with the file reverted is expected."
+	overlayGuardIntro  = "A `Test` line that ends with the guard note is meant to stay green with the file reverted."
+)
+
+func TestBaseOverlayMarksATestThatPassesOnBaseByDesign(t *testing.T) {
+	source := "package x\n" + overlayGuardMarker + "func TestOne(t *T) {}\nfunc TestTwo(t *T) {}\n"
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": source}, "internal/x/a.go\x00internal/x/a_test.go\x00", false, clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	want := []string{wantOverlayTestLine(h, req, "TestOne", 1) + ". " + overlayGuardNote, wantOverlayTestLine(h, req, "TestTwo", 1)}
+	if got := overlayTestLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("per-test lines = %q, want %q", got, want)
+	}
+}
+
+func TestBaseOverlayGuardNoteNamesANegativeOnlyTest(t *testing.T) {
+	source := "package x\n" + overlayGuardMarker + "func TestNever(t *T) {}\n"
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": source}, "internal/x/a.go\x00internal/x/a_test.go\x00", false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	lines := overlayTestLines(body)
+	if len(lines) != 1 {
+		t.Fatalf("per-test lines = %q, want one", lines)
+	}
+	for _, phrase := range []string{"guards against over-skipping", "asserts that something does not happen"} {
+		if !strings.Contains(lines[0], phrase) {
+			t.Fatalf("marked test line lacks %q: %s", phrase, lines[0])
+		}
+	}
+}
+
+func TestBaseOverlayGuardMarkOnlyCountsOnATestFunction(t *testing.T) {
+	source := "package x\n" +
+		overlayGuardMarker + "func helper() {}\n" +
+		overlayGuardMarker + "func (r R) TestM(t *T) {}\n" +
+		overlayGuardMarker + "func Testlower(t *T) {}\n" +
+		overlayGuardMarker + "\nfunc TestDetached(t *T) {}\n" +
+		"func TestInBody(t *T) {\n\t" + overlayGuardMarker + "\t_ = 1\n}\n" +
+		"func TestPlain(t *T) {}\n" +
+		"// TestProse has a doc comment without the marker.\nfunc TestProse(t *T) {}\n" +
+		"// ork:passes-on-base later\nfunc TestNearMiss(t *T) {}\n" +
+		"// TestMulti has more doc lines.\n" + overlayGuardMarker + "func TestMulti(t *T) {}\n" +
+		overlayGuardMarker + "func TestMarked(t *T) {}\n"
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": source}, "internal/x/a.go\x00internal/x/a_test.go\x00", false, clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	want := []string{
+		wantOverlayTestLine(h, req, "TestDetached", 1),
+		wantOverlayTestLine(h, req, "TestInBody", 1),
+		wantOverlayTestLine(h, req, "TestPlain", 1),
+		wantOverlayTestLine(h, req, "TestProse", 1),
+		wantOverlayTestLine(h, req, "TestNearMiss", 1),
+		wantOverlayTestLine(h, req, "TestMulti", 1) + ". " + overlayGuardNote,
+		wantOverlayTestLine(h, req, "TestMarked", 1) + ". " + overlayGuardNote,
+	}
+	if got := overlayTestLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("per-test lines = %q, want %q", got, want)
+	}
+	if n := strings.Count(body, overlayGuardNote); n != 2 {
+		t.Fatalf("guard note appears %d times, want 2: %s", n, body)
+	}
+}
+
+func TestBaseOverlayGuardNoteSurvivesTheLineLimit(t *testing.T) {
+	build := func(marked int) string {
+		source := "package x\n"
+		for i := range 25 {
+			if i == marked {
+				source += overlayGuardMarker
+			}
+			source += fmt.Sprintf("func Test%02d(t *T) {}\n", i)
+		}
+		return source
+	}
+	run := func(t *testing.T, marked int) (*harness, Request, string) {
+		h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": build(marked)}, "internal/x/a.go\x00internal/x/a_test.go\x00", false, clitest.Reply{})
+		req, body, _ := overlayVetResult(t, h)
+		return h, req, body
+	}
+	t.Run("listed", func(t *testing.T) {
+		h, req, body := run(t, 19)
+		lines := overlayTestLines(body)
+		if len(lines) != 20 {
+			t.Fatalf("listed %d test lines, want 20", len(lines))
+		}
+		if want := wantOverlayTestLine(h, req, "Test19", 1) + ". " + overlayGuardNote; lines[19] != want {
+			t.Fatalf("last line = %q, want %q", lines[19], want)
+		}
+		if !strings.Contains(body, "5 more test lines were left out (ork lists at most 20).") {
+			t.Fatalf("missing left-out count: %s", body)
+		}
+	})
+	t.Run("left out", func(t *testing.T) {
+		h, req, body := run(t, 20)
+		lines := overlayTestLines(body)
+		if len(lines) != 20 || lines[19] != wantOverlayTestLine(h, req, "Test19", 1) {
+			t.Fatalf("test lines = %q", lines)
+		}
+		if strings.Contains(body, overlayGuardNote) || strings.Contains(body, overlayGuardIntro) {
+			t.Fatalf("a marked test left out by the cap added a guard text: %s", body)
+		}
+		if !strings.Contains(body, "5 more test lines were left out (ork lists at most 20).") {
+			t.Fatalf("missing left-out count: %s", body)
+		}
+	})
+}
+
+func TestBaseOverlayIntroNamesGuardLinesOnlyWhenListed(t *testing.T) {
+	const anchor = "A test this slice added for that file should fail with the file reverted. "
+	for _, tc := range []struct {
+		name   string
+		source string
+		want   bool
+	}{
+		{"marked", "package x\n" + overlayGuardMarker + "func TestOne(t *T) {}\nfunc TestTwo(t *T) {}\n", true},
+		{"unmarked", "package x\nfunc TestOne(t *T) {}\nfunc TestTwo(t *T) {}\n", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": tc.source}, "internal/x/a.go\x00internal/x/a_test.go\x00", false, clitest.Reply{})
+			_, body, _ := overlayVetResult(t, h)
+			if n := strings.Count(body, overlayGuardIntro); (n == 1) != tc.want || n > 1 {
+				t.Fatalf("intro holds the guard sentence %d times, want present = %v: %s", n, tc.want, body)
+			}
+			wantIntro := anchor + "An entry marked"
+			if tc.want {
+				wantIntro = anchor + overlayGuardIntro + " An entry marked"
+			}
+			if !strings.Contains(body, wantIntro) {
+				t.Fatalf("intro does not hold %q: %s", wantIntro, body)
+			}
+		})
+	}
+}
+
+func TestBaseOverlayMarkedTestInRevertedFileGetsNoLine(t *testing.T) {
+	changed := "internal/x/a.go\x00internal/x/a_test.go\x00internal/x/b_test.go\x00"
+	vet := []clitest.Reply{{Exit: 1, Stderr: "internal/x/a_test.go:1:1: undefined"}, {}}
+	t.Run("only the reverted file is marked", func(t *testing.T) {
+		files := map[string]string{
+			"internal/x/a_test.go": "package x\n" + overlayGuardMarker + "func TestReverted(t *T) {}\n",
+			"internal/x/b_test.go": "package x\nfunc TestKept(t *T) {}\n",
+		}
+		h := overlaySourceHarness(t, files, changed, false, vet...)
+		req, body, _ := overlayVetResult(t, h)
+		if got, want := overlayTestLines(body), []string{wantOverlayTestLine(h, req, "TestKept", 1)}; !reflect.DeepEqual(got, want) {
+			t.Fatalf("test lines = %q, want %q", got, want)
+		}
+		if strings.Contains(body, overlayGuardNote) || strings.Contains(body, overlayGuardIntro) {
+			t.Fatalf("a marked test in a reverted file added a guard text: %s", body)
+		}
+	})
+	t.Run("the kept file is marked too", func(t *testing.T) {
+		files := map[string]string{
+			"internal/x/a_test.go": "package x\n" + overlayGuardMarker + "func TestReverted(t *T) {}\n",
+			"internal/x/b_test.go": "package x\n" + overlayGuardMarker + "func TestKept(t *T) {}\n",
+		}
+		h := overlaySourceHarness(t, files, changed, false, vet...)
+		req, body, _ := overlayVetResult(t, h)
+		if got, want := overlayTestLines(body), []string{wantOverlayTestLine(h, req, "TestKept", 1) + ". " + overlayGuardNote}; !reflect.DeepEqual(got, want) {
+			t.Fatalf("test lines = %q, want %q", got, want)
+		}
+		if strings.Contains(body, "TestReverted") {
+			t.Fatalf("the reverted file's test is listed: %s", body)
+		}
+		if n := strings.Count(body, overlayGuardIntro); n != 1 {
+			t.Fatalf("intro holds the guard sentence %d times, want 1", n)
+		}
+	})
+}
+
+// overlayHelperLines returns the section's helper lines (S675).
+func overlayHelperLines(body string) []string {
+	var lines []string
+	for _, line := range strings.Split(body, "\n") {
+		if strings.Contains(line, "Helper `") {
+			lines = append(lines, line)
+		}
+	}
+	return lines
+}
+
+func wantOverlayHelperLine(name, file string, line int, signature string) string {
+	return fmt.Sprintf("  - Helper `%s` (`%s:%d`): `%s`", name, file, line, signature)
+}
+
+const overlayHelperChanged = "internal/x/a.go\x00internal/x/a_test.go\x00"
+
+func TestBaseOverlayListsHelpersTheSliceAdds(t *testing.T) {
+	source := "package x\nfunc TestOne(t *T) {}\nfunc ownerMarks(names ...string) []string {\n\treturn nil\n}\n\nfunc vendorModel(w, h int) *Model {\n\treturn nil\n}\n"
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": source}, overlayHelperChanged, false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	want := []string{
+		wantOverlayHelperLine("ownerMarks", "internal/x/a_test.go", 3, "func ownerMarks(names ...string) []string"),
+		wantOverlayHelperLine("vendorModel", "internal/x/a_test.go", 7, "func vendorModel(w, h int) *Model"),
+	}
+	if got := overlayHelperLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("helper lines = %q, want %q", got, want)
+	}
+	if !strings.Contains(body, "\n  - Test `TestOne`") || strings.Index(body, "  - Test `TestOne`") > strings.Index(body, want[0]) {
+		t.Fatalf("helper lines do not follow the test lines: %s", body)
+	}
+}
+
+func TestBaseOverlayHelperSignatureJoinsLines(t *testing.T) {
+	source := "package x\nfunc wide(\n\ta int,\n\tb string,\n) (\n\tint, error,\n) {\n\treturn 0, nil\n}\n"
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": source}, overlayHelperChanged, false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	want := []string{wantOverlayHelperLine("wide", "internal/x/a_test.go", 2, "func wide( a int, b string, ) ( int, error, )")}
+	if got := overlayHelperLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("helper lines = %q, want %q", got, want)
+	}
+}
+
+func TestBaseOverlayHelpersSkipFunctionsAlreadyInBase(t *testing.T) {
+	source := "package x\nfunc oldHelper() {}\nfunc newHelper() {}\n"
+	h := overlayBaseSourceHarness(t, map[string]string{"internal/x/a_test.go": source}, map[string]string{"internal/x/a_test.go": "package x\nfunc oldHelper() {}\n"}, overlayHelperChanged, false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	want := []string{wantOverlayHelperLine("newHelper", "internal/x/a_test.go", 3, "func newHelper()")}
+	if got := overlayHelperLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("helper lines = %q, want %q", got, want)
+	}
+}
+
+func TestBaseOverlayHelpersOfNewTestFileAreAllNew(t *testing.T) {
+	source := "package x\nfunc oldHelper() {}\nfunc newHelper() {}\n"
+	h := overlayBaseSourceHarness(t, map[string]string{"internal/x/a_test.go": source}, map[string]string{"internal/x/a_test.go": overlayBaseAbsent}, overlayHelperChanged, false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	want := []string{
+		wantOverlayHelperLine("oldHelper", "internal/x/a_test.go", 2, "func oldHelper()"),
+		wantOverlayHelperLine("newHelper", "internal/x/a_test.go", 3, "func newHelper()"),
+	}
+	if got := overlayHelperLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("helper lines = %q, want %q", got, want)
+	}
+}
+
+func TestBaseOverlayHelpersExcludeTestsMethodsAndSpecialNames(t *testing.T) {
+	source := "package x\nfunc TestMain(m *M) {}\nfunc BenchmarkX(b *B) {}\nfunc FuzzX(f *F) {}\nfunc ExampleX() {}\nfunc (r R) helper() {}\nfunc Testlower(t *T) {}\nfunc build() {}\nfunc init() {}\n"
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": source}, overlayHelperChanged, false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	want := []string{
+		wantOverlayHelperLine("Testlower", "internal/x/a_test.go", 7, "func Testlower(t *T)"),
+		wantOverlayHelperLine("build", "internal/x/a_test.go", 8, "func build()"),
+	}
+	if got := overlayHelperLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("helper lines = %q, want %q", got, want)
+	}
+}
+
+func TestBaseOverlayHelpersOnlySamePackage(t *testing.T) {
+	files := map[string]string{"internal/x/a_test.go": "package x\nfunc mine() {}\n", "internal/y/b_test.go": "package y\nfunc other() {}\n"}
+	h := overlaySourceHarness(t, files, overlayHelperChanged+"internal/y/b_test.go\x00", false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	want := []string{wantOverlayHelperLine("mine", "internal/x/a_test.go", 2, "func mine()")}
+	if got := overlayHelperLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("same-package helper lines = %q, want %q", got, want)
+	}
+}
+
+func TestBaseOverlayHelpersSkipRevertedTestFile(t *testing.T) {
+	files := map[string]string{"internal/x/a_test.go": "package x\nfunc revertedHelper() {}\n", "internal/x/b_test.go": "package x\nfunc keptHelper() {}\n"}
+	h := overlaySourceHarness(t, files, overlayHelperChanged+"internal/x/b_test.go\x00", false, clitest.Reply{Exit: 1, Stderr: "internal/x/a_test.go:1:1: undefined"}, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	want := []string{wantOverlayHelperLine("keptHelper", "internal/x/b_test.go", 2, "func keptHelper()")}
+	if got := overlayHelperLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("kept-test helper lines = %q, want %q", got, want)
+	}
+}
+
+func TestBaseOverlayHelpersUnreadableFileIsSilent(t *testing.T) {
+	for _, source := range []string{"", "package x\nfunc broken("} {
+		t.Run(fmt.Sprintf("source-%d", len(source)), func(t *testing.T) {
+			files := map[string]string{"internal/x/a_test.go": "package x\nfunc readable() {}\n"}
+			if source != "" {
+				files["internal/x/b_test.go"] = source
+			}
+			h := overlaySourceHarness(t, files, overlayHelperChanged+"internal/x/b_test.go\x00", false, clitest.Reply{})
+			req, body, entries := overlayVetResult(t, h)
+			want := []string{wantOverlayHelperLine("readable", "internal/x/a_test.go", 2, "func readable()")}
+			if got := overlayHelperLines(body); !reflect.DeepEqual(got, want) {
+				t.Fatalf("readable-file helper lines = %q, want %q", got, want)
+			}
+			if strings.Contains(body, "Check incomplete") || len(entries) != 1 || entries[0] != "- `internal/x/a.go`: `"+baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x")+"`" {
+				t.Fatalf("unreadable source changed entry: %s", body)
+			}
+		})
+	}
+}
+
+func TestBaseOverlayHelpersUnreadableBaseIsSilent(t *testing.T) {
+	for name, base := range map[string]string{"read-error": overlayBaseUnreadable, "unparseable": "package x\nfunc broken("} {
+		t.Run(name, func(t *testing.T) {
+			h := overlayBaseSourceHarness(t, map[string]string{"internal/x/a_test.go": "package x\nfunc newHelper() {}\n"}, map[string]string{"internal/x/a_test.go": base}, overlayHelperChanged, false, clitest.Reply{})
+			req, body, entries := overlayVetResult(t, h)
+			if got := overlayHelperLines(body); len(got) != 0 {
+				t.Fatalf("helper lines = %q, want none", got)
+			}
+			if len(entries) != 1 || entries[0] != "- `internal/x/a.go`: `"+baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x")+"`" {
+				t.Fatalf("unreadable base changed entry: %s", body)
+			}
+			// The other-file lines already report a base that git cannot read; the
+			// helper lines add no notice of their own.
+			if got, want := strings.Count(body, "Check incomplete"), map[string]int{"read-error": 1, "unparseable": 0}[name]; got != want {
+				t.Fatalf("%d Check incomplete notices, want %d: %s", got, want, body)
+			}
+		})
+	}
+}
+
+func TestBaseOverlayHelpersReadEachBaseOnce(t *testing.T) {
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": "package x\nfunc newHelper() {}\n"}, overlayHelperChanged+"internal/x/b.go\x00", false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	if got := len(overlayHelperLines(body)); got != 2 {
+		t.Fatalf("helper lines = %d, want one under each of the two entries: %s", got, body)
+	}
+	// Two reads in all, with the Base overlays section sharing one read between
+	// both entries and its other-file line; a separate read for any of them adds
+	// to the count.
+	if reads := h.calls("git", "-C", h.W, "show", "base:internal/x/a_test.go"); len(reads) != 2 {
+		t.Fatalf("%d reads of the test file's base version, want 2", len(reads))
+	}
+}
+
+func TestBaseOverlayHelpersLimit(t *testing.T) {
+	source := "package x\n"
+	for i := range 22 {
+		source += fmt.Sprintf("func Test%02d(t *T) {}\n", i)
+	}
+	for i := range 25 {
+		source += fmt.Sprintf("func helper%02d() {}\n", i)
+	}
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": source}, overlayHelperChanged, false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	var want []string
+	for i := range 20 {
+		want = append(want, wantOverlayHelperLine(fmt.Sprintf("helper%02d", i), "internal/x/a_test.go", 24+i, fmt.Sprintf("func helper%02d()", i)))
+	}
+	if got := overlayHelperLines(body); !reflect.DeepEqual(got, want) {
+		t.Fatalf("capped helper lines = %q, want %q", got, want)
+	}
+	if got := len(overlayTestLines(body)); got != 20 {
+		t.Fatalf("test lines = %d, want 20 (the helper lines must not share their cap): %s", got, body)
+	}
+	testNotice := "2 more test lines were left out (ork lists at most 20)."
+	helperNotice := "5 more helper lines were left out (ork lists at most 20)."
+	if !strings.Contains(body, testNotice) || strings.Index(body, helperNotice) < strings.Index(body, testNotice) {
+		t.Fatalf("want %q then %q in: %s", testNotice, helperNotice, body)
+	}
+}
+
+func TestBaseOverlayNoHelperLinesWhenNoneAdded(t *testing.T) {
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": "package x\nfunc TestOne(t *T) {}\nfunc TestTwo(t *T) {}\n"}, overlayHelperChanged, false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	if strings.Contains(body, "Helper `") || strings.Contains(body, "helper lines were left out") {
+		t.Fatalf("helper text without a helper: %s", body)
+	}
+}
+
+func TestBaseOverlayProductOnlyOverlayWhenTestFileReverted(t *testing.T) {
+	checkProductOverlay(t, false)
+}
+func TestBaseOverlayProductOnlyOverlayMapsNewProductFileToEmpty(t *testing.T) {
+	checkProductOverlay(t, true)
+}
+func checkProductOverlay(t *testing.T, newProduct bool) {
+	t.Helper()
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": "package x\nfunc TestOne(t *T) {}"}, "internal/x/a.go\x00internal/x/a_test.go\x00internal/x/b.go\x00", newProduct,
+		clitest.Reply{Exit: 1, Stderr: "internal/x/a_test.go:1:1: undefined\ninternal/x/b.go:1:1: undefined"}, clitest.Reply{}, clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	file := filepath.Join(req.TMPDir, "overlay-1-product.json")
+	want := baseOverlayWantReplace(h, req.TMPDir, "internal/x/a.go")
+	if newProduct {
+		want[filepath.Join(h.W, "internal/x/a.go")] = ""
+	}
+	if got := baseOverlayReplace(t, file); !reflect.DeepEqual(got, want) {
+		t.Fatalf("product Replace = %v, want %v", got, want)
+	}
+	command := "go -C " + ShellWord(h.W) + " test -overlay " + ShellWord(file) + " -count=1 ./internal/x"
+	wantLine := "  - Product file only, with this slice's tests kept (a test that needs a new symbol fails to build, which shows it is red): `" + command + "`"
+	if !strings.Contains(body, "\n"+wantLine+"\n") {
+		t.Fatalf("missing product command: %s", body)
+	}
+	for _, call := range baseOverlayReviewerGoCalls(h) {
+		if slices.Contains(call.Args, file) {
+			t.Fatalf("product overlay ran automatically: %v", call.Args)
+		}
+	}
+}
+
+func TestBaseOverlayNoProductOnlyOverlayWithoutRevertedTest(t *testing.T) {
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": "package x\nfunc TestOne(t *T) {}"}, "internal/x/a.go\x00internal/x/a_test.go\x00", false, clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	if !strings.Contains(body, wantOverlayTestLine(h, req, "TestOne", 1)) {
+		t.Fatal("missing kept-test command")
+	}
+	if _, err := os.Stat(filepath.Join(req.TMPDir, "overlay-1-product.json")); !os.IsNotExist(err) {
+		t.Fatalf("unexpected product overlay: %v", err)
+	}
+	if strings.Contains(body, "Product file only") {
+		t.Fatal("unexpected product line")
+	}
+}
+
+func TestBaseOverlayNoProductOnlyOverlayWhenEntryDoesNotBuild(t *testing.T) {
+	h := overlaySourceHarness(t, map[string]string{"internal/y/b_test.go": "package y\nfunc TestOne(t *T) {}"}, "internal/x/a.go\x00internal/x/a_test.go\x00internal/y/b.go\x00internal/y/b_test.go\x00", false,
+		clitest.Reply{Exit: 1, Stderr: "internal/x/a_test.go:1:1: undefined"}, clitest.Reply{Exit: 1, Stderr: "undefined helper"}, clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	// The second entry supplies a positive control while the first cannot build.
+	if !strings.Contains(body, "  - Test `TestOne`:") {
+		t.Fatal("missing built-entry test command")
+	}
+	if _, err := os.Stat(filepath.Join(req.TMPDir, "overlay-1-product.json")); !os.IsNotExist(err) {
+		t.Fatalf("unexpected failed-entry product overlay: %v", err)
+	}
+	if strings.Contains(body, "Product file only") {
+		t.Fatal("failed entry has product line")
+	}
+}
+
+func overlaySample(body string) string {
+	for _, line := range strings.Split(body, "\n") {
+		if strings.HasPrefix(line, "Sample of a real `go vet`") {
+			return line
+		}
+	}
+	return ""
+}
+func requireOverlaySample(t *testing.T, body, line string) {
+	t.Helper()
+	want := "Sample of a real `go vet` failure from these overlays: `" + line + "`"
+	if got := overlaySample(body); got != want {
+		t.Fatalf("sample = %q, want %q", got, want)
+	}
+}
+func TestBaseOverlayVetSampleQuotesFirstFailureLine(t *testing.T) {
+	h := overlaySourceHarness(t, nil, "internal/x/a.go\x00", false, clitest.Reply{Exit: 1, Stderr: "# pkg\ninternal/x/b.go:20:12: w.quoted undefined\nsecond error"})
+	_, body, _ := overlayVetResult(t, h)
+	requireOverlaySample(t, body, "internal/x/b.go:20:12: w.quoted undefined")
+}
+func TestBaseOverlayVetSampleIsTheFirstFailureOfTheSection(t *testing.T) {
+	h := overlaySourceHarness(t, nil, "internal/x/a.go\x00internal/x/b.go\x00", false, clitest.Reply{Exit: 1, Stderr: "internal/x/b.go:1:1: first"}, clitest.Reply{}, clitest.Reply{Exit: 1, Stderr: "later error"})
+	_, body, _ := overlayVetResult(t, h)
+	requireOverlaySample(t, body, "internal/x/b.go:1:1: first")
+}
+func TestBaseOverlayVetSampleFromImporterFailure(t *testing.T) {
+	h := importerHarness(t, "internal/x/a.go\x00", importerJSON("internal/x", "")+importerJSON("internal/y", "Imports", "m/internal/x"), 0, clitest.Reply{}, clitest.Reply{Exit: 1, Stderr: "# importer\ninternal/y/b.go:1:1: importer error"})
+	_, body, _ := overlayVetResult(t, h)
+	requireOverlaySample(t, body, "internal/y/b.go:1:1: importer error")
+}
+func TestBaseOverlayNoVetSampleWhenNoVetFails(t *testing.T) { checkNoOverlaySample(t, clitest.Reply{}) }
+func TestBaseOverlayVetSampleSkipsExitCodeFallback(t *testing.T) {
+	checkNoOverlaySample(t, clitest.Reply{Exit: 1})
+}
+func checkNoOverlaySample(t *testing.T, reply clitest.Reply) {
+	t.Helper()
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": "package x\nfunc TestOne(t *T) {}"}, "internal/x/a.go\x00internal/x/a_test.go\x00internal/y/b.go\x00", false, clitest.Reply{}, reply)
+	req, body, _ := overlayVetResult(t, h)
+	if !strings.Contains(body, wantOverlayTestLine(h, req, "TestOne", 1)) {
+		t.Fatal("missing test command")
+	}
+	if got := overlaySample(body); got != "" {
+		t.Fatalf("unexpected sample: %s", got)
+	}
+}
+func TestBaseOverlayVetSampleIsOneSafeLine(t *testing.T) {
+	line := "error|`" + strings.Repeat("界", 293)
+	h := overlaySourceHarness(t, nil, "internal/x/a.go\x00", false, clitest.Reply{Exit: 1, Stderr: "# pkg\n\n" + line + "\nsecond"})
+	_, body, _ := overlayVetResult(t, h)
+	requireOverlaySample(t, body, "error/'"+strings.Repeat("界", 193))
+}
+
+// The os.ReadFile marks of S715: a test that reads the reverted file from disk
+// is unaffected by an overlay, which replaces a file for the compiler only.
+const (
+	overlayDiskReadLineNote  = "Unaffected by overlays: it reads this file from disk with os.ReadFile, so the overlay does not change what it sees."
+	overlayDiskReadEntryNote = "A test reads this file from disk with os.ReadFile and is unaffected by the overlay, so this entry does not say the package passes in full."
+	overlayDiskReadIntro     = "When a test reads the reverted file from disk with `os.ReadFile`, it is unaffected by the overlay, and the entry does not say the package passes in full."
+	overlayDiskReadAnchor    = "A test this slice added for that file should fail with the file reverted. "
+)
+
+// overlayDiskReadHarness keeps the changed test sources on disk and routes go
+// list (no importers), go vet and go test in call order. A product file the
+// base lacks is internal/x/a.go when newProduct is set.
+func overlayDiskReadHarness(t *testing.T, files map[string]string, changed string, newProduct bool, listed string, vets, tests []clitest.Reply) *harness {
+	t.Helper()
+	if listed == "" {
+		listed = importerJSON("internal/x", "")
+	}
+	return ucsReviewerHarness(t, files, changed, func(W string) []clitest.Route {
+		routes := []clitest.Route{
+			{Tool: "go", Args: []string{"-C", W, "list", "-e", "-json", "./..."}, Stdout: listed},
+			{Tool: "go", Args: []string{"-C", W, "vet"}, Prefix: true, Seq: vets},
+			{Tool: "go", Args: []string{"-C", W, "test"}, Prefix: true, Seq: tests},
+		}
+		for _, p := range strings.Split(strings.TrimSuffix(changed, "\x00"), "\x00") {
+			if newProduct && p == "internal/x/a.go" {
+				routes = append(routes, baseOverlayNotInBase(W, p))
+			} else {
+				routes = append(routes, baseOverlayShow(W, p, "package x\n"))
+			}
+		}
+		return routes
+	})
+}
+
+const overlayDiskReadChanged = "internal/x/a.go\x00internal/x/a_test.go\x00"
+
+func overlayDiskReadHead(h *harness, req Request, file string, n int) string {
+	return "- `" + file + "`: `" + baseOverlayCommand(h.W, req.TMPDir, n, "internal/x") + "`"
+}
+
+func TestBaseOverlayMarksATestThatReadsItsSourceWithOsReadFile(t *testing.T) {
+	t.Run("marked", func(t *testing.T) {
+		source := "package x\n" +
+			"func TestReadsA(t *T) { _, _ = os.ReadFile(\"a.go\") }\n" +
+			"func TestReadsDotA(t *T) { _, _ = os.ReadFile(\"./a.go\") }\n" +
+			"func TestReadsRaw(t *T) { _, _ = os.ReadFile(`a.go`) }\n" +
+			"func TestNested(t *T) {\n\tt.Run(\"s\", func(t *T) {\n\t\t_, _ = os.ReadFile(\"a.go\")\n\t})\n}\n" +
+			"func TestPlain(t *T) {}\n"
+		h := overlayDiskReadHarness(t, map[string]string{"internal/x/a_test.go": source}, overlayDiskReadChanged, false, "", []clitest.Reply{{}}, []clitest.Reply{{}})
+		req, body, entries := overlayVetResult(t, h)
+		wantLines := []string{
+			wantOverlayTestLine(h, req, "TestReadsA", 1) + ". " + overlayDiskReadLineNote,
+			wantOverlayTestLine(h, req, "TestReadsDotA", 1) + ". " + overlayDiskReadLineNote,
+			wantOverlayTestLine(h, req, "TestReadsRaw", 1) + ". " + overlayDiskReadLineNote,
+			wantOverlayTestLine(h, req, "TestNested", 1) + ". " + overlayDiskReadLineNote,
+			wantOverlayTestLine(h, req, "TestPlain", 1),
+		}
+		if got := overlayTestLines(body); !reflect.DeepEqual(got, wantLines) {
+			t.Errorf("test lines = %q, want %q", got, wantLines)
+		}
+		if want := []string{overlayDiskReadHead(h, req, "internal/x/a.go", 1) + ". " + overlayDiskReadEntryNote}; !reflect.DeepEqual(entries, want) {
+			t.Errorf("entries = %q, want %q", entries, want)
+		}
+		if strings.Contains(body, overlayPassWant) {
+			t.Errorf("the body says the package passes in full: %s", body)
+		}
+		if !strings.Contains(body, overlayDiskReadAnchor+overlayDiskReadIntro+" An entry marked") {
+			t.Errorf("the intro lacks the disk-read sentence: %s", body)
+		}
+		if calls := baseOverlayReviewerCalls(h, "-C", h.W, "test"); len(calls) != 1 {
+			t.Errorf("go test calls = %v, want one", calls)
+		}
+	})
+	for _, tc := range []struct{ name, body, changed string }{
+		{"another file", "_, _ = os.ReadFile(\"b.go\")", overlayDiskReadChanged},
+		{"a path with a directory", "_, _ = os.ReadFile(\"x/a.go\")", overlayDiskReadChanged},
+		{"through a helper", "readSource()", overlayDiskReadChanged},
+		{"a non-literal", "name := \"a.go\"\n\t_, _ = os.ReadFile(name)", overlayDiskReadChanged},
+		{"a concatenation", "_, _ = os.ReadFile(\"a\" + \".go\")", overlayDiskReadChanged},
+		{"two arguments", "_, _ = os.ReadFile(\"a.go\", 1)", overlayDiskReadChanged},
+		{"another package", "_, _ = ioutil.ReadFile(\"a.go\")", overlayDiskReadChanged},
+		{"another os function", "_, _ = os.ReadDir(\"a.go\")", overlayDiskReadChanged},
+		{"a method", "_, _ = r.ReadFile(\"a.go\")", overlayDiskReadChanged},
+		{"a comment", "// os.ReadFile(\"a.go\")\n\t/* os.ReadFile(\"a.go\") */", overlayDiskReadChanged},
+	} {
+		t.Run("unmarked: "+tc.name, func(t *testing.T) {
+			source := "package x\nfunc TestReads(t *T) {\n\t" + tc.body + "\n}\nfunc readSource() { _, _ = os.ReadFile(\"a.go\") }\n"
+			h := overlayDiskReadHarness(t, map[string]string{"internal/x/a_test.go": source}, tc.changed, false, "", []clitest.Reply{{}}, []clitest.Reply{{}})
+			req, body, entries := overlayVetResult(t, h)
+			if got, want := overlayTestLines(body), []string{wantOverlayTestLine(h, req, "TestReads", 1)}; !reflect.DeepEqual(got, want) {
+				t.Errorf("test lines = %q, want %q", got, want)
+			}
+			if want := []string{overlayDiskReadHead(h, req, "internal/x/a.go", 1) + ". " + overlayPassWant}; !reflect.DeepEqual(entries, want) {
+				t.Errorf("entries = %q, want %q", entries, want)
+			}
+			if strings.Contains(body, overlayDiskReadEntryNote) || strings.Contains(body, overlayDiskReadIntro) {
+				t.Errorf("an unmarked test added a disk-read sentence: %s", body)
+			}
+		})
+	}
+	t.Run("a test function without a body", func(t *testing.T) {
+		source := "package x\nfunc TestNoBody(t *T)\nfunc TestReadsA(t *T) { _, _ = os.ReadFile(\"a.go\") }\n"
+		h := overlayDiskReadHarness(t, map[string]string{"internal/x/a_test.go": source}, overlayDiskReadChanged, false, "", []clitest.Reply{{}}, []clitest.Reply{{}})
+		req, body, _ := overlayVetResult(t, h)
+		wantLines := []string{wantOverlayTestLine(h, req, "TestNoBody", 1), wantOverlayTestLine(h, req, "TestReadsA", 1) + ". " + overlayDiskReadLineNote}
+		if got := overlayTestLines(body); !reflect.DeepEqual(got, wantLines) {
+			t.Errorf("test lines = %q, want %q", got, wantLines)
+		}
+	})
+	t.Run("a test file of another directory", func(t *testing.T) {
+		files := map[string]string{"internal/y/b_test.go": "package y\nfunc TestElsewhere(t *T) { _, _ = os.ReadFile(\"a.go\") }\n"}
+		h := overlayDiskReadHarness(t, files, "internal/x/a.go\x00internal/y/b_test.go\x00", false, "", []clitest.Reply{{}}, []clitest.Reply{{}})
+		req, body, entries := overlayVetResult(t, h)
+		if want := []string{overlayDiskReadHead(h, req, "internal/x/a.go", 1) + ". " + overlayPassWant}; !reflect.DeepEqual(entries, want) {
+			t.Errorf("entries = %q, want %q", entries, want)
+		}
+		if strings.Contains(body, overlayDiskReadEntryNote) || strings.Contains(body, overlayDiskReadIntro) || len(overlayTestLines(body)) != 0 {
+			t.Errorf("a test file of another directory counted: %s", body)
+		}
+	})
+	t.Run("go test exits non-zero", func(t *testing.T) {
+		source := "package x\nfunc TestReadsA(t *T) { _, _ = os.ReadFile(\"a.go\") }\nfunc TestPlain(t *T) {}\n"
+		h := overlayDiskReadHarness(t, map[string]string{"internal/x/a_test.go": source}, overlayDiskReadChanged, false, "", []clitest.Reply{{}}, []clitest.Reply{{Exit: 1}})
+		req, body, entries := overlayVetResult(t, h)
+		wantLines := []string{wantOverlayTestLine(h, req, "TestReadsA", 1) + ". " + overlayDiskReadLineNote, wantOverlayTestLine(h, req, "TestPlain", 1)}
+		if got := overlayTestLines(body); !reflect.DeepEqual(got, wantLines) {
+			t.Errorf("test lines = %q, want %q", got, wantLines)
+		}
+		if want := []string{overlayDiskReadHead(h, req, "internal/x/a.go", 1)}; !reflect.DeepEqual(entries, want) {
+			t.Errorf("entries = %q, want %q", entries, want)
+		}
+		if strings.Contains(body, overlayPassWant) || strings.Contains(body, overlayDiskReadEntryNote) {
+			t.Errorf("a failed run added a sentence about passing: %s", body)
+		}
+	})
+	t.Run("the reverted file is new", func(t *testing.T) {
+		source := "package x\nfunc TestReadsA(t *T) { _, _ = os.ReadFile(\"a.go\") }\n"
+		h := overlayDiskReadHarness(t, map[string]string{"internal/x/a_test.go": source}, overlayDiskReadChanged, true, "", []clitest.Reply{{}}, []clitest.Reply{{}})
+		req, body, entries := overlayVetResult(t, h)
+		want := "- `internal/x/a.go` (new in this slice; the overlay hides it): `" + baseOverlayCommand(h.W, req.TMPDir, 1, "internal/x") + "`. " + overlayDiskReadEntryNote
+		if !reflect.DeepEqual(entries, []string{want}) {
+			t.Errorf("entries = %q, want %q", entries, want)
+		}
+		if got, wantLine := overlayTestLines(body), []string{wantOverlayTestLine(h, req, "TestReadsA", 1) + ". " + overlayDiskReadLineNote}; !reflect.DeepEqual(got, wantLine) {
+			t.Errorf("test lines = %q, want %q", got, wantLine)
+		}
+	})
+}
+
+func TestBaseOverlayDiskReadNoteComesBeforeTheGuardNote(t *testing.T) {
+	source := "package x\n" + overlayGuardMarker + "func TestGuardRead(t *T) { _, _ = os.ReadFile(\"a.go\") }\n" + overlayGuardMarker + "func TestGuardOnly(t *T) {}\n"
+	h := overlayDiskReadHarness(t, map[string]string{"internal/x/a_test.go": source}, overlayDiskReadChanged, false, "", []clitest.Reply{{}}, []clitest.Reply{{}})
+	req, body, _ := overlayVetResult(t, h)
+	want := []string{
+		wantOverlayTestLine(h, req, "TestGuardRead", 1) + ". " + overlayDiskReadLineNote + " " + overlayGuardNote,
+		wantOverlayTestLine(h, req, "TestGuardOnly", 1) + ". " + overlayGuardNote,
+	}
+	if got := overlayTestLines(body); !reflect.DeepEqual(got, want) {
+		t.Errorf("test lines = %q, want %q", got, want)
+	}
+	if !strings.Contains(body, overlayDiskReadAnchor+overlayGuardIntro+" "+overlayDiskReadIntro+" An entry marked") {
+		t.Errorf("the intro does not hold the guard sentence then the disk-read sentence: %s", body)
+	}
+}
+
+func TestBaseOverlayDiskReadIsPerFile(t *testing.T) {
+	source := "package x\nfunc TestReadsA(t *T) { _, _ = os.ReadFile(\"a.go\") }\n"
+	changed := "internal/x/a.go\x00internal/x/a_test.go\x00internal/x/b.go\x00"
+	h := overlayDiskReadHarness(t, map[string]string{"internal/x/a_test.go": source}, changed, false, "", []clitest.Reply{{}}, []clitest.Reply{{}})
+	req, body, entries := overlayVetResult(t, h)
+	wantEntries := []string{
+		overlayDiskReadHead(h, req, "internal/x/a.go", 1) + ". " + overlayDiskReadEntryNote,
+		overlayDiskReadHead(h, req, "internal/x/b.go", 2) + ". " + overlayPassWant,
+	}
+	if !reflect.DeepEqual(entries, wantEntries) {
+		t.Errorf("entries = %q, want %q", entries, wantEntries)
+	}
+	wantLines := []string{
+		wantOverlayTestLine(h, req, "TestReadsA", 1) + ". " + overlayDiskReadLineNote,
+		wantOverlayTestLine(h, req, "TestReadsA", 2),
+	}
+	if got := overlayTestLines(body); !reflect.DeepEqual(got, wantLines) {
+		t.Errorf("test lines = %q, want %q", got, wantLines)
+	}
+	if calls := baseOverlayReviewerCalls(h, "-C", h.W, "test"); len(calls) != 2 {
+		t.Errorf("go test calls = %v, want two", calls)
+	}
+}
+
+func TestBaseOverlayDiskReadPastTheCapDropsThePassNote(t *testing.T) {
+	source := "package x\n"
+	for i := range 20 {
+		source += fmt.Sprintf("func Test%02d(t *T) {}\n", i)
+	}
+	source += "func Test20(t *T) { _, _ = os.ReadFile(\"a.go\") }\n"
+	h := overlayDiskReadHarness(t, map[string]string{"internal/x/a_test.go": source}, overlayDiskReadChanged, false, "", []clitest.Reply{{}}, []clitest.Reply{{}})
+	req, body, entries := overlayVetResult(t, h)
+	var wantLines []string
+	for i := range 20 {
+		wantLines = append(wantLines, wantOverlayTestLine(h, req, fmt.Sprintf("Test%02d", i), 1))
+	}
+	if got := overlayTestLines(body); !reflect.DeepEqual(got, wantLines) {
+		t.Errorf("test lines = %q, want %q", got, wantLines)
+	}
+	if strings.Contains(body, overlayDiskReadLineNote) || strings.Contains(body, "Test20") {
+		t.Errorf("a test left out by the cap is listed or marked: %s", body)
+	}
+	if want := []string{overlayDiskReadHead(h, req, "internal/x/a.go", 1) + ". " + overlayDiskReadEntryNote}; !reflect.DeepEqual(entries, want) {
+		t.Errorf("entries = %q, want %q", entries, want)
+	}
+	if !strings.Contains(body, "1 more test lines were left out (ork lists at most 20).") {
+		t.Errorf("missing the left-out count: %s", body)
+	}
+	if !strings.Contains(body, overlayDiskReadAnchor+overlayDiskReadIntro+" An entry marked") {
+		t.Errorf("the intro lacks the disk-read sentence: %s", body)
+	}
+}
+
+func TestBaseOverlayDiskReadOmitsImporterPassSentences(t *testing.T) {
+	source := "package x\nfunc TestReadsA(t *T) { _, _ = os.ReadFile(\"a.go\") }\n"
+	listed := importerJSON("internal/x", "") + importerJSON("internal/cli", "Imports", "m/internal/x") + importerJSON("internal/tui", "Imports", "m/internal/x")
+	vets := []clitest.Reply{{}, {Exit: 1, Stderr: "undefined helper"}, {}}
+	h := overlayDiskReadHarness(t, map[string]string{"internal/x/a_test.go": source}, overlayDiskReadChanged, false, listed, vets, []clitest.Reply{{}})
+	req, body, entries := overlayVetResult(t, h)
+	if want := []string{overlayDiskReadHead(h, req, "internal/x/a.go", 1) + ". " + overlayDiskReadEntryNote}; !reflect.DeepEqual(entries, want) {
+		t.Errorf("entries = %q, want %q", entries, want)
+	}
+	for _, text := range []string{overlayPassWant, overlayPointerWant, "does not build with this file reverted"} {
+		if strings.Contains(body, text) {
+			t.Errorf("the body holds %q: %s", text, body)
+		}
+	}
+	wantImporters := []string{"- Importer `./internal/cli` of `internal/x/a.go`: does not build: undefined helper.", importerLine(h.W, req.TMPDir, "internal/x/a.go", 1, "internal/tui")}
+	if got := importerLines(body); !reflect.DeepEqual(got, wantImporters) {
+		t.Errorf("importer lines = %q, want %q", got, wantImporters)
+	}
+}

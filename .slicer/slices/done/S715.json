@@ -1,0 +1,39 @@
+{
+  "id": "S715",
+  "title": "in Base overlays, mark a test that reads its own source with os.ReadFile as unaffected by overlays, instead of saying the package passes in full with the file reverted",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A reviewer of S699 saw the Base overlays entry for `perm.go` say the package passes in full with that file reverted. The test that covers the change, `TestReviewerTempCopiesCommentNamesEveryAdmittedFlag`, reads `perm.go` with `os.ReadFile` (`internal/engine/perm_test.go:707`). `go test` runs in the package directory, and an overlay replaces a file for the compiler only, so that read still sees the worktree file. The package exits zero, and the entry then claims that no test covers the change. That claim is the pass note added after an exit-zero overlay test run (adj 618, run-at-brief).\n\nThis slice marks each such test on its `Test` line as unaffected by overlays. When the overlay test run exits zero and any qualifying test reads the reverted file that way, the entry carries that fact instead of the passes-in-full note, including the importer sentences that hang off the note. The run still happens. A test that does not read the reverted file is unchanged, and a run that does not exit zero adds neither sentence."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/baseoverlay.go`\n- `internal/engine/baseoverlay_test.go`\n- `docs/design.md:2549-2594`\n- `landed-changed/S715.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestBaseOverlayMarksATestThatReadsItsSourceWithOsReadFile: with vet and `go test` both exiting zero, a qualifying test whose body calls `os.ReadFile` on the string `a.go` or `./a.go`, including a call nested in a `t.Run` closure, gets a `Test` line ending in the unaffected note, and the `a.go` entry contains the disk-read sentence and not the passes-in-full note. The `go test` run still happens once. A sibling test with no such call is unmarked. A test that reads `b.go`, reads `a.go` only through a helper, or passes a non-literal to `os.ReadFile` is unmarked, and that entry keeps the passes-in-full note. A comment that merely contains the call text does not count. When `go test` exits non-zero, the reading test is still marked and the entry has neither sentence. The same mark and disk-read sentence apply when the reverted file is new in the slice.\n- TestBaseOverlayDiskReadIsPerFile: for changed `internal/x/a.go` and `internal/x/b.go`, a test that reads `a.go` is marked only on the `a.go` entry, which gets the disk-read sentence and not the passes-in-full note, while the `b.go` entry keeps the passes-in-full note and an unmarked line for that test. Both overlay test runs still happen.\n- TestBaseOverlayDiskReadPastTheCapDropsThePassNote: twenty-one qualifying tests, only the last of which reads `a.go`, leave that test out of the twenty listed lines, list none of those lines with the unaffected note, and still give the entry the disk-read sentence rather than the passes-in-full note, plus the one-line left-out count and the intro sentence.\n- TestBaseOverlayDiskReadOmitsImporterPassSentences: when a test reads the reverted file and the package run exits zero, the entry has the disk-read sentence and neither the passes-in-full note, the importer pointer, nor the importer-does-not-build sentence, while the importer lines themselves stay, including a listed importer whose vet fails."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/engine/baseoverlay.go`, add three sentences. The test-line note is \"Unaffected by overlays: it reads this file from disk with os.ReadFile, so the overlay does not change what it sees.\" The entry sentence is \"A test reads this file from disk with os.ReadFile and is unaffected by the overlay, so this entry does not say the package passes in full.\" The intro sentence is \"When a test reads the reverted file from disk with `os.ReadFile`, it is unaffected by the overlay, and the entry does not say the package passes in full.\"\n2. Extend `overlayTest` with a flag set by a walk of that test function's body only. A call counts when its function is the selector `os.ReadFile` (the identifier `os` and the name `ReadFile`, not typechecked), it has one argument, that argument is a string basic literal, and `path.Clean` of the slash form of the unquoted text equals `path.Base` of the reverted file. A call nested in a function literal inside the body counts. A call in a helper, a method, or another function does not. A literal that fails to unquote does not count. `testNames` takes that base name. An unreadable or unparseable file still adds no tests.\n3. In the per-test loop of `baseOverlaySection`, scan every qualifying test of each changed test file in the reverted file's directory that this overlay does not revert, including tests the twenty-line cap leaves out. Do not scan unchanged test files, reverted test files, or another directory. Record that the entry has a disk read when any of those tests matches. On each listed matching line, append the unaffected note before the guard note, so a guard-only line still ends with the guard note.\n4. Keep `overlayPackagePasses` as it is (adj 618): one `go test` of the package per buildable single-file overlay that reverts no test file. When that run exits zero and the entry has a disk read, append the disk-read entry sentence where the pass note would go, and do not append `baseOverlayPassNote`, `baseOverlayImporterPointer`, or `baseOverlayImporterFailFormat`. Importer lines are unchanged. Any other run result appends neither the pass note nor the disk-read sentence. The test line is still marked.\n5. When any built entry has a disk read, add the intro sentence to the command intro, next to the guard sentence. The intro remains absent when no single-file test command remains.\n6. Update the Base overlays description in `docs/design.md:2549-2594` so the pass-note paragraph and the per-test paragraph state this detection rule, the test-line sentence, the entry sentence in place of the passes-in-full note and its importer sentences, the cap behavior, and that the package run still happens.\n7. Add the four tests in `internal/engine/baseoverlay_test.go`. Write the test sources the way `overlaySourceHarness` does, and route `go test` to the exits above the way `overlayPassHarness` does, with vet exiting zero, so today's code would add the passes-in-full note.\n8. Add the changelog entry with `slicer changelog add S715 --text 'Base overlays mark a test that reads the reverted file from disk with os.ReadFile as unaffected by the overlay, and do not say the package passes in full when such a test is present.'`"
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a Base overlays entry marks a test that reads the reverted file from disk with os.ReadFile as unaffected by overlays, and when that package test exits zero the entry does not say the package passes in full.\n\n- `go -C DIR test -run TestBaseOverlayMarksATestThatReadsItsSourceWithOsReadFile ./internal/engine`\n- `go -C DIR test -run TestBaseOverlayDiskReadIsPerFile ./internal/engine`\n- `go -C DIR test -run TestBaseOverlayDiskReadPastTheCapDropsThePassNote ./internal/engine`\n- `go -C DIR test -run TestBaseOverlayDiskReadOmitsImporterPassSentences ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

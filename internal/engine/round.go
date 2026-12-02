@@ -4,12 +4,16 @@ package engine
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/clirun"
@@ -19,14 +23,40 @@ import (
 
 const heartbeatInterval = 10 * time.Minute
 
+// sliceStatusDone reports whether the top-level status of `slicer show --json
+// --lean` output is "done". A parse failure is false (S455, adj 645, *proposed*).
+func sliceStatusDone(raw []byte) bool {
+	var s struct {
+		Status string `json:"status"`
+	}
+	return json.Unmarshal(raw, &s) == nil && s.Status == "done"
+}
+
+const localFreshTokens = 70000
+
+// localFreshLimit is the context size above which a claude-local session ends
+// and restarts fresh (adj 335). ORK_LOCAL_FRESH_TOKENS overrides it so a
+// measurement can try another size (S364, *proposed*); it is not a setting, and
+// changing adj 335 is the owner's call.
+func localFreshLimit() int {
+	if n, err := strconv.Atoi(os.Getenv("ORK_LOCAL_FRESH_TOKENS")); err == nil && n > 0 {
+		return n
+	}
+	return localFreshTokens
+}
+
 // round is one role round the state machine asks for.
 type round struct {
-	role     string
-	n        int    // the round number, for file names
-	state    string // the state the round belongs to; a pause re-enters it
-	task     string // the ledger step's label
-	finish   bool   // the implementer's finish step
-	sections []BriefSection
+	role         string
+	n            int    // the round number, for file names
+	state        string // the state the round belongs to; a pause re-enters it
+	task         string // the ledger step's label
+	finish       bool   // the implementer's finish step
+	needsOutcome bool   // plain v13 implementer report
+	lead         bool   // the implementer's slot is the lead of a split run (S61, *proposed*)
+	part         string // the split part's id, for a RolePart round (S61, *proposed*)
+	parent       string // the ledger step the round's step goes under; empty means the orchestrator's
+	sections     []BriefSection
 	// resumeFrom lists the roles whose latest session this round resumes. A
 	// pause on a question or a shape error also lets the round resume its own
 	// role's session.
@@ -44,11 +74,31 @@ type outcome struct {
 	file     string // the report file name in the run directory
 }
 
-// latestSession returns the newest session id among the roles.
-func latestSession(rec runrec.Record, from []string, vendor, model string) string {
+// label names the round in file names: the role, then the part's id for a
+// part, so parts that run at the same time keep their own files.
+func (r round) label() string {
+	if r.part == "" {
+		return r.role
+	}
+	return r.role + "-" + r.part
+}
+
+// is reports whether a role record is a round of r: the same role, round and
+// part.
+func (r round) is(old runrec.RoleRecord) bool {
+	return old.Role == r.role && old.Round == r.n && old.Part == r.part
+}
+
+// latestSession returns the newest session id among the roles. A part never
+// resumes another part's session.
+func latestSession(rec runrec.Record, from []string, vendor, model string, partID ...string) string {
+	part := ""
+	if len(partID) > 0 {
+		part = partID[0]
+	}
 	for i := len(rec.Roles) - 1; i >= 0; i-- {
 		r := rec.Roles[i]
-		if r.Session != "" && contains(from, r.Role) && r.Vendor == vendor && r.Model == model {
+		if r.Part == part && r.Session != "" && contains(from, r.Role) && r.Vendor == vendor && r.Model == model {
 			return r.Session
 		}
 	}
@@ -106,6 +156,63 @@ func (e *Engine) treeStatus(ctx context.Context, worktree string) (string, error
 	return out, nil
 }
 
+// treeContent fingerprints tracked changes (including staged changes and
+// binary files) and untracked names. Read-only role checks keep treeStatus.
+func (e *Engine) treeContent(ctx context.Context, worktree string) (string, error) {
+	diff, err := e.gitRead(ctx, worktree, "diff", "HEAD", "--binary", "--no-ext-diff")
+	if err != nil {
+		return "", fmt.Errorf("git diff: %w", err)
+	}
+	names, err := e.gitRead(ctx, worktree, "ls-files", "--others", "--exclude-standard", "-z")
+	if err != nil {
+		return "", fmt.Errorf("git ls-files: %w", err)
+	}
+	return fmt.Sprintf("%x", sha256.Sum256([]byte(diff+"\x00"+names))), nil
+}
+
+// treeFullContent includes untracked contents for resumed read-only briefs.
+// Keep treeContent's historical format for comparisons with older records.
+func (e *Engine) treeFullContent(ctx context.Context, worktree string) (string, error) {
+	diff, err := e.gitRead(ctx, worktree, "diff", "HEAD", "--binary", "--no-ext-diff")
+	if err != nil {
+		return "", fmt.Errorf("git diff: %w", err)
+	}
+	names, err := e.gitRead(ctx, worktree, "ls-files", "--others", "--exclude-standard", "-z")
+	if err != nil {
+		return "", fmt.Errorf("git ls-files: %w", err)
+	}
+	h := sha256.New()
+	fmt.Fprintf(h, "%d:%s", len(diff), diff)
+	for _, name := range strings.Split(names, "\x00") {
+		if name == "" {
+			continue
+		}
+		path := filepath.Join(worktree, name)
+		info, err := os.Lstat(path)
+		if err != nil {
+			return "", fmt.Errorf("untracked %q: %w", name, err)
+		}
+		var content []byte
+		if info.Mode()&os.ModeSymlink != 0 {
+			var target string
+			target, err = os.Readlink(path)
+			content = []byte(target)
+		} else if info.Mode().IsRegular() {
+			content, err = os.ReadFile(path)
+		} else {
+			// Git lists an untracked nested repository as a directory entry.
+			// Other modes contribute metadata without opening or traversing them.
+			fmt.Fprintf(h, "%d:%s:%d\x00", len(name), name, info.Mode())
+			continue
+		}
+		if err != nil {
+			return "", fmt.Errorf("untracked %q: %w", name, err)
+		}
+		fmt.Fprintf(h, "%d:%s%x", len(name), name, sha256.Sum256(content))
+	}
+	return fmt.Sprintf("%x", h.Sum(nil)), nil
+}
+
 // earlierReports reads the reports of the rounds so far.
 func (e *Engine) earlierReports(rec runrec.Record) []EarlierReport {
 	var out []EarlierReport
@@ -113,11 +220,53 @@ func (e *Engine) earlierReports(rec runrec.Record) []EarlierReport {
 		if r.Report == "" {
 			continue
 		}
-		if b, err := os.ReadFile(filepath.Join(e.run.Dir(), r.Report)); err == nil {
-			out = append(out, EarlierReport{Name: strings.TrimSuffix(r.Report, ".md"), Text: string(b)})
+		if b, err := clirun.ReadRegularFile(filepath.Join(e.run.Dir(), r.Report)); err == nil {
+			// A role's tool feedback is advisory and is not sent on (relay v12).
+			text, _ := splitToolFeedback("", string(b))
+			out = append(out, EarlierReport{Name: strings.TrimSuffix(r.Report, ".md"), Text: text})
 		}
 	}
 	return out
+}
+
+// nextShapePauses is the count of the shape pause that a round of role at round
+// is about to make, given the context the round started from: one more than the
+// shape pause or automatic retry it reruns, else 1 (S298, *proposed*). A round
+// that ends clean clears the context, a round of another role or round does not
+// read it, so only consecutive shape pauses of one role and round add up.
+func nextShapePauses(pend *runrec.Pending, role string, round int) int {
+	if pend != nil && pend.Kind == runrec.PendingShape && pend.Role == role && pend.Round == round {
+		return pend.ShapePauses + 1
+	}
+	return 1
+}
+
+// shapeCapped reports whether a pause is a shape pause that repeated: a plain
+// retry is refused there (S298, owner decision 2026-11-05).
+func shapeCapped(p *runrec.Pending) bool {
+	return p != nil && p.Kind == runrec.PendingShape && p.ShapePauses >= runrec.ShapePauseCap
+}
+
+// cappedShapeReason is the reason of a capped shape pause: the plain error, the
+// refused report and the ways past.
+func cappedShapeReason(plain, role, report, runID string, pauses int) string {
+	return fmt.Sprintf("%s; the %s's report %s was refused %d times in a row; read it with ork show %s; ork retry %s --accept-shape keeps an owner finding that has no options as it is, ork retry %s --again runs the %s once more, ork stop %s stops the run",
+		plain, role, report, pauses, runID, runID, runID, role, runID)
+}
+
+// cappedRetryRefusal is the one line that refuses a plain retry at the cap.
+func cappedRetryRefusal(id string, pauses int) string {
+	return fmt.Sprintf("run %s paused on report shape %d times in a row; read the report with ork show %s, then ork retry %s --accept-shape, ork retry %s --again (one more rerun) or ork stop %s",
+		id, pauses, id, id, id, id)
+}
+
+// shapeFindingText cuts the offending findings to what a pause keeps.
+func shapeFindingText(findings []string) string {
+	text := strings.Join(findings, "\n\n")
+	if len(text) > runrec.MaxShapeFindingBytes {
+		text = strings.ToValidUTF8(text[:runrec.MaxShapeFindingBytes], "") + "\n(cut)"
+	}
+	return text
 }
 
 // pendingSection is what a resumed round tells its role about why it runs
@@ -133,19 +282,157 @@ func pendingSection(p *runrec.Pending) []BriefSection {
 	return sections
 }
 
+// reportAsksOwner reports whether a report asks the owner: its Owner needed
+// section is not none, or a line opens an [owner] finding. It reads the text
+// as it is, so it also answers for a report that failed its shape checks.
+func reportAsksOwner(text string) bool {
+	if body, _ := section(text, ownerHeading); !isNone(body) {
+		return true
+	}
+	for _, line := range strings.Split(text, "\n") {
+		if m := kindTag.FindStringSubmatch(strings.TrimSuffix(line, "\r")); m != nil && strings.HasPrefix(strings.ToLower(m[3]), KindOwner) {
+			return true
+		}
+	}
+	return false
+}
+
+// shapeRetryBrief is the brief of a shape retry. asked is true when the
+// refused report asked the owner: the role then keeps its question (S287,
+// *proposed*).
+func shapeRetryBrief(reason string, asked bool) string {
+	body := "ork checked your last report and refused it: " + reason + "\n\nWrite the report again so that it has the shape the prompt asks for, and exit."
+	if asked {
+		body += "\n\nKeep your owner question as it was; fix only the shape."
+	}
+	return body
+}
+
+// ownerAnswerTitle is the title of the section that carries the owner's
+// answer. It names the decision key and the adj record, so a role needs no adj
+// check: "Owner answer (adj 42, storage.engine)", "Owner answer
+// (storage.engine)" when nothing was filed, "Owner answer" with no key (S568,
+// adj 592, adj 597).
+func ownerAnswerTitle(p *runrec.Pending) string {
+	switch {
+	case p.Key == "":
+		return "Owner answer"
+	case p.AdjID > 0:
+		return fmt.Sprintf("Owner answer (adj %d, %s)", p.AdjID, p.Key)
+	}
+	return "Owner answer (" + p.Key + ")"
+}
+
 func pendingKindSection(p *runrec.Pending) []BriefSection {
 	if p.Answer != "" {
-		return []BriefSection{{Title: "Owner answer", Body: fmt.Sprintf("Your report asked the owner:\n\n%s\n\nThe owner answered:\n\n%s", p.Question, p.Answer)}}
+		return []BriefSection{{Title: ownerAnswerTitle(p), Body: fmt.Sprintf("Your report asked the owner:\n\n%s\n\nThe owner answered:\n\n%s", p.Question, p.Answer)}}
 	}
 	switch p.Kind {
 	case runrec.PendingQuestion:
-		return []BriefSection{{Title: "Owner answer", Body: fmt.Sprintf("Your report asked the owner:\n\n%s\n\nThe owner answered:\n\n%s", p.Question, p.Answer)}}
+		return []BriefSection{{Title: ownerAnswerTitle(p), Body: fmt.Sprintf("Your report asked the owner:\n\n%s\n\nThe owner answered:\n\n%s", p.Question, p.Answer)}}
 	case runrec.PendingShape:
-		return []BriefSection{{Title: "Report shape", Body: "ork checked your last report and refused it: " + p.Reason + "\n\nWrite the report again so that it has the shape the prompt asks for, and exit."}}
+		// The plain error: a capped pause's reason names commands for the owner.
+		reason := p.ShapeError
+		if reason == "" {
+			reason = p.Reason
+		}
+		body := shapeRetryBrief(reason, p.Asked)
+		if p.ShapeFinding != "" {
+			// The role may not resume its session, and then sees only this.
+			fence := fenceFor(p.ShapeFinding)
+			body += "\n\nThe lines that failed the check, as your report wrote them:\n\n" + fence + "\n" + p.ShapeFinding + "\n" + fence
+		}
+		return []BriefSection{{Title: "Report shape", Body: body}}
 	case runrec.PendingLost:
-		return []BriefSection{{Title: "Earlier process lost", Body: "The process that ran this role before was lost (" + p.Reason + "). The worktree may hold its partial work. Look at it, then continue from it."}}
+		return []BriefSection{lostBrief(p.Reason)}
 	}
 	return nil
+}
+
+// lostBrief is the "Earlier process lost" section of a role that runs again.
+func lostBrief(reason string) BriefSection {
+	return BriefSection{Title: "Earlier process lost", Body: "The process that ran this role before was lost (" + reason + "). The worktree may hold its partial work. Look at it, then continue from it."}
+}
+
+// lostSection is the lost section for a role whose own process was lost or hung
+// while the pause names another role: the reviewer and the UI pass of one state
+// can both end that way, and the pending slot holds one role (S391, *proposed*).
+// It is nil when the round's pending already gave this role the section, or
+// when the role's newest record of the round did not end hung or lost.
+func lostSection(rec runrec.Record, r round, pend *runrec.Pending) []BriefSection {
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingLost {
+		return nil
+	}
+	if pend != nil && pend.Kind == runrec.PendingLost {
+		return nil
+	}
+	for i := len(rec.Roles) - 1; i >= 0; i-- {
+		if old := rec.Roles[i]; r.is(old) {
+			if old.Exit == "hung" || old.Exit == "lost" {
+				return []BriefSection{lostBrief(rec.Pending.Reason)}
+			}
+			return nil
+		}
+	}
+	return nil
+}
+
+// sessionTotals reports which of a vendor's usage values are the running total
+// of a resumed session, not the step's own (S380, *proposed*). Claude's
+// total_cost_usd and Codex's turn token usage grow with the session, in 63 of 63
+// and 20 of 20 resumed sequences of the run records read on 2026-11-12, and in
+// testdata/vendors/claude/03-resume.stdout and codex/02-resume-by-id.stdout.
+// Claude's tokens and Grok's tokens are per step.
+func sessionTotals(vendor string) (tokens, cost bool) {
+	switch vendor {
+	case "codex", "codex-local":
+		return true, false
+	case "claude", "claude-local":
+		return false, true
+	}
+	return false, false
+}
+
+// stepUsage turns the usage a vendor reported for a round into the round's own
+// (S380, *proposed*). For each value the vendor reports as a session total,
+// SessionTokens or SessionCostUSD keeps that total and Tokens or CostUSD holds
+// the total minus the latest nonzero total of the same session in the earlier
+// rows (a row that kept no total is skipped). A new
+// session id starts from zero, and a total below the last one is taken whole.
+// A value the vendor reports per step is left as it is.
+func stepUsage(vendor string, earlier []runrec.RoleRecord, res Result) Result {
+	totalTokens, totalCost := sessionTotals(vendor)
+	var lastTokens int
+	var lastCost float64
+	if res.Session != "" {
+		for i := len(earlier) - 1; i >= 0; i-- {
+			old := earlier[i]
+			if old.Session != res.Session {
+				continue
+			}
+			// A row that kept no total (an older record, or a round that ended
+			// before the vendor reported) does not hide the one before it.
+			if lastTokens == 0 {
+				lastTokens = old.SessionTokens
+			}
+			if lastCost == 0 {
+				lastCost = old.SessionCostUSD
+			}
+		}
+	}
+	if totalTokens {
+		res.SessionTokens = res.Tokens
+		if res.Tokens >= lastTokens {
+			res.Tokens -= lastTokens
+		}
+	}
+	if totalCost {
+		res.SessionCostUSD = res.CostUSD
+		if res.CostUSD >= lastCost {
+			res.CostUSD -= lastCost
+		}
+	}
+	return res
 }
 
 // overBudget compares recorded role usage with the run's limits. Only role
@@ -172,17 +459,42 @@ func (e *Engine) overBudget(rec runrec.Record) (string, bool) {
 	return "", false
 }
 
+func roundCheckSection(runDir string, checks []runrec.CheckRecord) (BriefSection, error) {
+	body := "No round check result is available. Do not claim tests green without evidence."
+	if len(checks) > 0 {
+		check := checks[len(checks)-1]
+		for i := len(checks) - 1; i >= 0; i-- {
+			if !checks[i].Slice {
+				check = checks[i]
+				break
+			}
+		}
+		log, err := ReadReport(runDir, check.Log)
+		if err != nil {
+			return BriefSection{}, fmt.Errorf("round check evidence: %w", err)
+		}
+		status := "nonzero (failed; see log for exit code or timeout)"
+		if check.OK {
+			status = "0"
+		}
+		fence := fenceFor(log)
+		body = fmt.Sprintf("Round: %d\nCommand: %s\nCheck log: %s\nExit status: %s\n\n%s\n%s\n%s", check.Round, check.Command, check.Log, status, fence, log, fence)
+	}
+	return BriefSection{Title: "Ork round check result", Body: body}, nil
+}
+
 // runRound runs one role round: brief, ledger step, process, stop rules,
 // report checks. When it returns ok false the slice stopped, paused, or has
 // an automatic retry ready (or err says why not).
 func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (outcome, error) {
 	rec := e.run.Snapshot()
+	r.needsOutcome = orkFinishes(rec)
 	// A sibling can own the single pending slot. The latest role record keeps
 	// this role's automatic retry durable until its next attempt ends.
 	if pend == nil {
 		for i := len(rec.Roles) - 1; i >= 0; i-- {
 			old := rec.Roles[i]
-			if old.Role == r.role && old.Round == r.n {
+			if r.is(old) {
 				if old.ShapeRetry != nil {
 					p := *old.ShapeRetry
 					pend = &p
@@ -190,6 +502,11 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 				break
 			}
 		}
+	}
+	// The owner kept the refused report as it is (S298, *proposed*): no role
+	// runs, so no budget, slot or lineup row is needed.
+	if pend != nil && pend.AcceptShape && pend.Kind == runrec.PendingShape && pend.Role == r.role && pend.Round == r.n && pend.Part == r.part {
+		return e.acceptShape(ctx, r)
 	}
 	// A retry of a budget pause grants this round. Its pending context is
 	// cleared when the round ends, so the next round checks the limits again.
@@ -218,15 +535,32 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	first := entryIndex
 	var entry runrec.LineupEntry
 	var release func()
+	waitStep := rec.OrchestratorStep
+	if rec.RelayRun == "" || rec.Commit != nil {
+		waitStep = ""
+	}
+	stopWait := e.heartbeat(ctx, rec, waitStep)
 	for {
+		// A daemon that drains for a rebuild holds every new role start (S431).
+		// The check is before the slot, and again after it, so a start that was
+		// queued for a slot when the hold began waits too.
+		if err := e.waitForHold(ctx); err != nil {
+			stopWait()
+			return outcome{}, err
+		}
 		entryIndex = e.skipVendorsOut(entries, first)
 		entry = entries[entryIndex]
-		rel, waited, err := e.d.Vendors.AcquireWait(ctx, entry.Vendor, func() { e.vendorWait.add(entry.Vendor, 1) })
+		rel, waited, err := e.acquireRoleSlot(ctx, entry.Vendor, func() { e.vendorWait.add(entry.Vendor, 1) })
 		if waited {
 			e.vendorWait.add(entry.Vendor, -1)
 		}
 		if err != nil {
+			stopWait()
 			return outcome{}, err
+		}
+		if e.d.Hold.Held() {
+			rel()
+			continue
 		}
 		if waited && e.skipVendorsOut(entries, first) != entryIndex {
 			rel()
@@ -235,8 +569,24 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		release = rel
 		break
 	}
+	stopWait()
 	defer release()
-	perm, err := ResolvePermission(e.proj, r.role)
+	// A connection attempt stays on its row. Its history bounds the resume
+	// to one per row and round, including when a report later needs a retry.
+	connectionRetried := false
+	for i := len(rec.Roles) - 1; i >= max(rec.ChainFrom, 0); i-- {
+		old := rec.Roles[i]
+		if old.Role != r.role || old.Part != r.part {
+			continue
+		}
+		if old.Round != r.n || fallbackExit(ExitClass(old.Exit)) || old.Vendor != entry.Vendor || old.Model != entry.Model || old.Effort != entry.Effort {
+			break
+		}
+		if old.Exit == string(ExitConnection) {
+			connectionRetried = true
+		}
+	}
+	perm, err := e.rolePermission(rec, r.role)
 	if err != nil {
 		return outcome{}, e.pauseError(r, "permissions: "+err.Error())
 	}
@@ -244,20 +594,24 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		return outcome{}, e.pauseError(r, what+": "+err.Error())
 	}
 
-	reportName := fmt.Sprintf("%s-%d.md", r.role, r.n)
+	reportName := fmt.Sprintf("%s-%d.md", r.label(), r.n)
 	attempt := 1
 	for _, old := range rec.Roles {
-		if old.Role == r.role && old.Round == r.n {
+		if r.is(old) {
 			attempt++
 		}
 	}
 	if attempt > 1 {
-		reportName = fmt.Sprintf("%s-%d-attempt-%d.md", r.role, r.n, attempt)
+		reportName = fmt.Sprintf("%s-%d-attempt-%d.md", r.label(), r.n, attempt)
 	}
 	reportPath := filepath.Join(e.run.Dir(), reportName)
-	tempDir := filepath.Join(e.run.Dir(), "tmp", fmt.Sprintf("%s-%d", r.role, r.n))
+	tempDir := filepath.Join(e.run.Dir(), "tmp", fmt.Sprintf("%s-%d", r.label(), r.n))
 	if err := os.MkdirAll(tempDir, 0o700); err != nil {
 		return fail("temp directory", err)
+	}
+	tmpDir := runrec.RoleTMPDir(filepath.Dir(filepath.Dir(e.run.Dir())), rec.ID, r.label(), r.n)
+	if err := os.MkdirAll(tmpDir, 0o700); err != nil {
+		return fail("process temp directory", err)
 	}
 	if r.role == RoleUI {
 		// A rerun starts with no renders: an earlier attempt's files are not
@@ -265,30 +619,123 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		if err := os.RemoveAll(filepath.Join(tempDir, rendersDir)); err != nil {
 			return fail("old renders", err)
 		}
+		// The role writes into the directory without making it (S581).
+		if err := os.MkdirAll(filepath.Join(tempDir, rendersDir), 0o700); err != nil {
+			return fail("renders directory", err)
+		}
 	}
 	if err := os.Remove(reportPath); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return fail("old report", err)
 	}
 
 	allowed := r.resumeFrom
+	if connectionRetried {
+		allowed = append([]string{r.role}, allowed...)
+	}
 	if pend != nil && (pend.Kind == runrec.PendingQuestion || pend.Kind == runrec.PendingShape) {
 		allowed = append([]string{r.role}, allowed...)
 	}
-	session := latestSession(rec, allowed, entry.Vendor, entry.Model)
+	session := latestSession(rec, allowed, entry.Vendor, entry.Model, r.part)
 
 	sliceJSON, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)
 	if err != nil {
 		return fail("slicer show", err)
 	}
 	in := BriefInput{
-		Role: r.role, SliceID: rec.Item, Worktree: rec.Worktree, TempDir: tempDir, ReportPath: reportPath,
-		SliceJSON: string(sliceJSON), EnvLines: e.proj.EnvironmentLines,
+		Role: r.role, SliceID: rec.Item, Worktree: rec.Worktree, TempDir: tempDir, TMPDir: tmpDir, ReportPath: reportPath,
+		SliceJSON: string(sliceJSON), SliceDone: sliceStatusDone(sliceJSON), EnvLines: e.proj.EnvironmentLines,
 		CheckCommand: e.proj.CheckCommand,
+		Allow:        perm.Allow,
 		UIDoc:        e.proj.UIDoc,
 		Vendor:       entry.Vendor,
 		UIPassSkills: e.proj.UIPassSkills,
 		Finish:       r.finish,
-		Sections:     append(pendingSection(pend), r.sections...),
+		Lead:         r.lead,
+		Sections:     append(append(lostSection(rec, r, pend), pendingSection(pend)...), r.sections...),
+	}
+	if r.role == RoleUI {
+		in.RenderCLI, in.RenderTUI = renderTestsIn(rec.Worktree)
+	}
+	decisionChecker := e.decisionKeyChecker(ctx)
+	if r.role == RoleImplementer && e.proj.Adj {
+		// Information only: the implementer sees the spec and diff checks
+		// before the review (S651, adj 721).
+		mergeBase, paths, err := e.branchChange(ctx, rec)
+		change := branchChangeResult{MergeBase: mergeBase, Paths: paths, Err: err}
+		in.Sections = append(in.Sections, e.decisionAdvisorySections(ctx, rec, sliceJSON, change, decisionChecker)...)
+	}
+	if r.role == RoleReviewer {
+		if section := e.decisionPathsSection(ctx, rec, sliceJSON); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
+		mergeBase, paths, err := e.branchChange(ctx, rec)
+		change := branchChangeResult{MergeBase: mergeBase, Paths: paths, Err: err}
+		in.Sections = append(in.Sections, e.decisionAdvisorySections(ctx, rec, sliceJSON, change, decisionChecker)...)
+		if section := e.baseOverlaySection(ctx, rec, tmpDir, change, sliceChecklistSections(string(sliceJSON))["Check"]); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
+		if section := goModuleImportsSection(rec.Worktree); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
+		if section := e.timedEventsSection(rec); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
+		if section := e.untestedCallSitesSection(ctx, rec, change); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
+		if section := e.staleDocsSection(ctx, rec, change); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
+		if section := e.bashGlobGrantsSection(ctx, rec, change); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
+		section, err := roundCheckSection(e.run.Dir(), rec.Checks)
+		if err != nil {
+			return fail("reviewer check evidence", err)
+		}
+		in.Sections = append(in.Sections, section)
+	}
+	if r.role == RoleImplementer && entry.Vendor == "claude-local" {
+		pack, err := os.ReadFile(filepath.Join(e.run.Dir(), "orientation.md"))
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			return fail("read orientation", err)
+		}
+		in.Orientation = string(pack)
+	}
+	progressFile := ""
+	readLog := ""
+	if entry.Vendor == "claude-local" {
+		progressFile = filepath.Join(e.run.Dir(), "tmp", fmt.Sprintf("progress-%s.md", r.label()))
+		in.ProgressFile = progressFile
+		// ork keeps the log of what this local role reads (S371). Each attempt
+		// starts a new one; a fresh session of the attempt keeps adding to it.
+		readLog = filepath.Join(e.run.Dir(), "tmp", fmt.Sprintf("readlog-%s-%d.txt", r.label(), r.n))
+		if err := os.Remove(readLog); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return fail("old read log", err)
+		}
+	}
+	if r.role == RoleGate || r.role == RoleReviewer {
+		implementerPerm, err := ResolvePermission(e.proj, RoleImplementer)
+		if err != nil {
+			return fail("implementer permissions", err)
+		}
+		in.Allow = PinGitC(implementerPerm.Allow, rec.Worktree)
+	}
+	if r.role == RoleGate {
+		mergeBase, paths, err := e.branchChange(ctx, rec)
+		change := branchChangeResult{MergeBase: mergeBase, Paths: paths, Err: err}
+		in.Sections = append(in.Sections, e.decisionAdvisorySections(ctx, rec, sliceJSON, change, decisionChecker)...)
+		if section := e.baseOverlaySection(ctx, rec, tmpDir, change, sliceChecklistSections(string(sliceJSON))["Check"]); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
+		if section := e.staleDocsSection(ctx, rec, change); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
+		section, err := roundCheckSection(e.run.Dir(), rec.Checks)
+		if err != nil {
+			return fail("gate check evidence", err)
+		}
+		in.Sections = append(in.Sections, section)
 	}
 	if entryIndex > 0 {
 		if section := fallbackSection(rec, r.role, entries[:entryIndex]); section.Body != "" {
@@ -300,9 +747,18 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			in.Sections = append(in.Sections, BriefSection{Title: "Owner answer", Body: q.Text + "\n\nOwner answered: " + q.Answer})
 		}
 	}
+	if section := e.citedDecisionsSection(ctx, sliceJSON, rec.Decisions, decisionChecker); section != nil {
+		// A worktree's adj copy lacks records decided on main since the
+		// branch was cut (S684, adj 777).
+		in.Sections = append(in.Sections, *section)
+	}
 	if rec.Decisions != "" {
 		// The worktree's spec lacks the owner's spec check answers (S116).
-		in.Sections = append([]BriefSection{{Title: "Owner decisions", Body: rec.Decisions}}, in.Sections...)
+		first := []BriefSection{{Title: "Owner decisions", Body: e.ownerDecisionBody(ctx, rec.Decisions)}}
+		if s := specAnswersSection(r.role, rec.Item, r.finish); s != nil {
+			first = append(first, *s)
+		}
+		in.Sections = append(first, in.Sections...)
 	}
 	if session == "" {
 		in.Earlier = e.earlierReports(rec)
@@ -320,6 +776,31 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		}
 		in.Tree = before
 	}
+	var startTree string
+	if r.role == RoleReviewer || r.role == RoleGate || r.role == RoleArchitect {
+		startTree, err = e.treeFullContent(ctx, rec.Worktree)
+		if err != nil {
+			return fail("round start content fingerprint", err)
+		}
+		if in.Resumed {
+			for i := len(rec.Roles) - 1; i >= 0; i-- {
+				old := rec.Roles[i]
+				if old.Role != r.role || old.Part != r.part {
+					continue
+				}
+				if old.Session == session && old.StartTreeSHA256 != "" && old.StartTreeSHA256 == startTree {
+					in.TreeUnchangedSince = old.Round
+					// S455, adj 645, *proposed*: say whether a fix round ran since.
+					for _, later := range rec.Roles {
+						if later.Role == RoleImplementer && later.Round > old.Round {
+							in.FixRoundSince = true
+						}
+					}
+				}
+				break
+			}
+		}
+	}
 	brief, err := BuildBrief(in)
 	if err != nil {
 		return fail("brief", err)
@@ -335,13 +816,14 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		retry := automaticShapeRetry(pend)
 		if retry != nil {
 			for i := range rr.Roles {
-				if rr.Roles[i].Role == r.role && rr.Roles[i].Round == r.n {
+				if r.is(rr.Roles[i]) {
 					rr.Roles[i].ShapeRetry = nil
 				}
 			}
 		}
 		rr.Roles = append(rr.Roles, runrec.RoleRecord{
-			Role: r.role, Round: r.n, Vendor: entry.Vendor, Model: entry.Model, Effort: entry.Effort,
+			StartTreeSHA256: startTree,
+			Role:            r.role, Part: r.part, Round: r.n, Vendor: entry.Vendor, Model: entry.Model, Effort: entry.Effort,
 			ShapeRetry: retry,
 			Step:       stepID, StartedAt: e.d.now(),
 		})
@@ -352,24 +834,100 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	}
 
 	onEvent, endActivity := e.startActivity(r.role)
+	defer endActivity()
 	onLive := e.liveHook(r.role)
 	// The watchdog (S182) ends runCtx when the role has been silent for too
 	// long; the adapters kill the role's process group when their context ends.
 	runCtx, kill := context.WithCancel(ctx)
 	defer kill()
-	watch, stopWatch, hung := e.watchRole(runCtx, kill)
+	watch, stopWatch, hung := e.watchRole(runCtx, kill, entry.Vendor)
 	defer stopWatch()
-	defer e.beginWork(fmt.Sprintf("%s round %d", r.role, r.n), watch)()
-	res, runErr := e.d.Runner.Run(runCtx, Request{
-		Role: r.role, Round: r.n, Vendor: entry.Vendor, Model: entry.Model, Effort: entry.Effort,
-		Brief: brief, Worktree: rec.Worktree, TempDir: tempDir, ReportPath: reportPath,
-		Allowlist: perm.Allow, ReadOnly: perm.ReadOnly, Resume: session,
-		OnEvent: func() { watch.touch(); onEvent() },
-		OnLive:  func(l Live) { watch.touch(); onLive(l) },
-		OnStart: func(pgid int) { e.run.Update(func(rr *runrec.Record) { rr.Roles[idx].PGID = pgid }) },
-	})
+	what := fmt.Sprintf("%s round %d", r.role, r.n)
+	if r.part != "" {
+		what = fmt.Sprintf("%s %s round %d", r.role, r.part, r.n)
+	}
+	endWork := e.beginWork(what, watch)
+	defer endWork()
+	originalBrief := brief
+	var res Result
+	var runErr error
+	var spentTokens int
+	var spentCost float64
+	var denials []runrec.DeniedCommand
+	var approvalDenials int
+	for {
+		sessionCtx, endSession := context.WithCancel(runCtx)
+		var contextTokens atomic.Int64
+		res, runErr = e.d.Runner.Run(sessionCtx, Request{
+			RunID: rec.ID,
+			Role:  r.role, Part: r.part, Round: r.n, Vendor: entry.Vendor, Model: entry.Model, Effort: entry.Effort,
+			Brief: brief, Worktree: rec.Worktree, TempDir: tempDir, TMPDir: tmpDir, ReportPath: reportPath,
+			ProgressFile: progressFile, ReadLog: readLog,
+			OnContext: func(tokens int) {
+				if entry.Vendor == "claude-local" && tokens > localFreshLimit() && contextTokens.CompareAndSwap(0, int64(tokens)) {
+					endSession()
+				}
+			},
+			Allowlist: perm.Allow, ReadOnly: perm.ReadOnly, Resume: session,
+			OnEvent: func() { watch.touch(); onEvent() },
+			OnLive:  func(l Live) { watch.touch(); onLive(l) },
+			OnStart: func(pgid int) { e.run.Update(func(rr *runrec.Record) { rr.Roles[idx].PGID = pgid }) },
+		})
+		endSession()
+		res = stepUsage(entry.Vendor, e.run.Snapshot().Roles[:idx], res)
+		res.Tokens += spentTokens
+		res.CostUSD += spentCost
+		res.Denials = append(denials, res.Denials...)
+		res.ApprovalDenials += approvalDenials
+		tokens := int(contextTokens.Load())
+		if tokens == 0 || runCtx.Err() != nil || !errors.Is(runErr, context.Canceled) {
+			break
+		}
+		// Run has joined the old process and its stream callbacks. The round's
+		// slot, heartbeat and watchdog stay alive while only this session ends.
+		stat, err := e.gitRead(runCtx, rec.Worktree, "diff", "--stat", "HEAD")
+		if err != nil {
+			runErr = fmt.Errorf("restart git diff: %w", err)
+			break
+		}
+		progress, err := ReadReport(filepath.Dir(progressFile), filepath.Base(progressFile))
+		savedProgress := err == nil && strings.TrimSpace(progress) != ""
+		if err != nil {
+			progress = "No readable progress note is available."
+		}
+		if err := os.Remove(reportPath); err != nil && !errors.Is(err, os.ErrNotExist) {
+			runErr = fmt.Errorf("restart old report: %w", err)
+			break
+		}
+		instruction := "Continue its saved work; do not repeat completed steps."
+		if r.role == RoleImplementer {
+			instruction = "Read the progress note first; do not reread the files listed in its anchor log. Continue its saved work; do not repeat completed steps."
+			if !savedProgress {
+				instruction = "No progress was saved; start at step 1 and write the note first."
+			}
+		}
+		read, err := readLogSection(readLog)
+		if err != nil {
+			runErr = fmt.Errorf("restart read log: %w", err)
+			break
+		}
+		brief = originalBrief + "\n## Fresh local session\n\nThe previous session ended at its context threshold. " + instruction + "\n\nProgress note:\n\n" + progress + "\n\n" + read + "Git diff --stat:\n\n" + stat + "\n"
+		session = ""
+		spentTokens, spentCost, denials = res.Tokens, res.CostUSD, res.Denials
+		approvalDenials = res.ApprovalDenials
+		if err := e.run.Update(func(rr *runrec.Record) {
+			role := &rr.Roles[idx]
+			role.Restarts = append(role.Restarts, runrec.SessionRestart{At: e.d.now(), Tokens: tokens})
+			role.PGID = 0
+			role.Session = ""
+			role.SessionTokens, role.SessionCostUSD = 0, 0
+			role.Tokens, role.CostUSD = spentTokens, spentCost
+			role.Denials, role.DeniedCommands = denialNames(denials), denials
+		}); err != nil {
+			return outcome{}, err
+		}
+	}
 	stopWatch()
-	endActivity()
 	if err := ctx.Err(); err != nil {
 		release()
 		if e.run.Snapshot().State == runrec.StateStopped {
@@ -380,15 +938,23 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 				role.Session = res.Session
 				role.Tokens = res.Tokens
 				role.CostUSD = res.CostUSD
+				role.SessionTokens = res.SessionTokens
+				role.SessionCostUSD = res.SessionCostUSD
 			})
 			return outcome{}, updateErr
 		}
 		return outcome{}, err // the role stays running in the record; a restart marks it lost
 	}
-	if hung() {
+	// A runner without an error finished by itself; its result is real even
+	// when it returned in the tick the watchdog fired.
+	if hung() && runErr != nil && !IsLocalVendor(entry.Vendor) {
 		release()
 		limit, _ := e.d.hungLimit()
 		return e.endHungRound(ctx, rec, r, idx, stepID, res, limit, stop)
+	}
+	if hung() && runErr != nil && IsLocalVendor(entry.Vendor) {
+		res.Reason = "local role exceeded " + formatLimit(LocalRoleAfter)
+		runErr = fmt.Errorf("%s: %w", res.Reason, runErr)
 	}
 	class := res.Exit
 	switch {
@@ -423,12 +989,20 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		}
 	}
 
+	connectionFailure := class == ExitConnection
+	// Once the resume is spent, use error only when another row exists.
+	// A last-row connection stays retryable after the owner resumes it.
+	if connectionFailure && (connectionRetried || res.Session == "") && nextEntry(entries, entryIndex, ExitError) < len(entries) {
+		class = ExitError
+	}
+	resumeConnection := connectionFailure && !connectionRetried && res.Session != "" && len(res.Denials) == 0 && !changed && statusErr == nil
+
 	text, file := "", ""
 	if class == ExitOK {
 		text, file = e.readReport(reportPath, reportName, res.Report)
 	}
 	fallback := fallbackExit(class)
-	fallingBack := fallback && len(res.Denials) == 0 && !changed && statusErr == nil && nextEntry(entries, entryIndex, class) < len(entries)
+	fallingBack := fallback && len(res.Denials) == res.ApprovalDenials && !changed && statusErr == nil && nextEntry(entries, entryIndex, class) < len(entries)
 	err = e.run.Update(func(rr *runrec.Record) {
 		// A sibling round of the same state may have paused the slice already;
 		// its pause context is not this round's to clear.
@@ -438,9 +1012,15 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		role := &rr.Roles[idx]
 		role.EndedAt = e.d.now()
 		role.Exit = string(class)
+		if class == ExitUnclassified {
+			// The round's own run time is what the exit cost (S727).
+			rr.AddFriction(FrictionUnclassifiedExit, role.EndedAt, int(role.EndedAt.Sub(role.StartedAt).Seconds()))
+		}
 		role.Session = res.Session
 		role.Tokens = res.Tokens
 		role.CostUSD = res.CostUSD
+		role.SessionTokens = res.SessionTokens
+		role.SessionCostUSD = res.SessionCostUSD
 		role.Denials = denialNames(res.Denials)
 		role.DeniedCommands = res.Denials
 		role.Report = file
@@ -450,6 +1030,28 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	})
 	if err != nil {
 		return outcome{}, err
+	}
+	endActivity()
+
+	if resumeConnection {
+		stop()
+		kill()
+		endWork()
+		e.stepFail(ctx, rec, stepID, class, res.Reason, runErr)
+		if e.d.Sleep != nil {
+			if err := e.d.Sleep(ctx, 30*time.Second); err != nil {
+				return outcome{}, err
+			}
+		} else {
+			timer := time.NewTimer(30 * time.Second)
+			defer timer.Stop()
+			select {
+			case <-ctx.Done():
+				return outcome{}, ctx.Err()
+			case <-timer.C:
+			}
+		}
+		return e.runRound(ctx, r, pend)
 	}
 
 	if fallingBack {
@@ -477,68 +1079,58 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	if stopReason != "" {
 		stop()
 		e.stepFail(ctx, rec, stepID, class, res.Reason, runErr)
+		if connectionFailure && len(res.Denials) == 0 && !changed && statusErr == nil {
+			reason := strings.Join(strings.Fields(fmt.Sprintf("%s round %d (%s): connection error: %s", r.role, r.n, entry.Vendor, res.Reason)), " ")
+			return outcome{}, e.pauseError(r, reason)
+		}
 		return outcome{}, e.stop(ctx, stopReason)
 	}
 	stop()
-	// From relay v11 a gate round closes with its verdict, which is known only
-	// once the report is read (slicer s408). Every other round, and every v10
-	// round, closes here.
-	closeWithVerdict := r.role == RoleGate && rec.Contract >= 11
-	if !closeWithVerdict {
-		e.stepEnd(ctx, rec, stepID, "done", "")
+	// A gate round closes with its verdict, which is known only once the
+	// report is read (slicer s408), and only when the engine accepts the round:
+	// a round that pauses (a shape problem, an owner question, a blocker
+	// finding, an error) closes without one, and its rerun is a new step that
+	// carries the verdict (S204, *proposed*). Every other round closes here. closeStep closes the step once: the
+	// deferred call closes a held gate step on every exit that did not close
+	// it with the verdict.
+	closed := false
+	closeStep := func(verdict string) {
+		if closed {
+			return
+		}
+		closed = true
+		e.stepEnd(ctx, rec, stepID, "done", verdict)
+	}
+	if r.role == RoleGate {
+		defer closeStep("")
+	} else {
+		closeStep("")
 	}
 	if statusErr != nil {
-		if closeWithVerdict {
-			e.stepEnd(ctx, rec, stepID, "done", "")
-		}
 		return fail("read-only fingerprint", statusErr)
 	}
 
 	// The report.
-	rep, err := CheckReport(r.role, r.finish, text)
-	if closeWithVerdict {
-		// A report with a shape error has no verdict to record.
-		verdict := ""
-		if rep != nil {
-			verdict = strings.ToLower(rep.Verdict)
-		}
-		e.stepEnd(ctx, rec, stepID, "done", verdict)
-	}
-	var problems []string
-	var se *ShapeError
-	if errors.As(err, &se) {
-		problems = se.Problems
-	} else if err != nil {
+	rep, tri, findings, bad, err := judgeReport(r, text, false)
+	if err != nil {
 		return outcome{}, err
 	}
-	var findings string
-	var tri *Triaged
-	if r.role == RoleReviewer || r.role == RoleUI || r.role == RoleGate {
-		var ferr error
-		if r.role == RoleGate {
-			tri, ferr = TriageGate(text)
-		} else {
-			tri, ferr = Triage(text)
-		}
-		if ferr != nil {
-			var fse *ShapeError
-			if errors.As(ferr, &fse) {
-				problems = append(problems, fse.Problems...)
-			}
-		} else if r.role != RoleGate {
-			findings = tri.Fix
-		}
+	// A report with a shape error has no verdict to record.
+	verdict := ""
+	if rep != nil {
+		verdict = strings.ToLower(rep.Verdict)
 	}
-	if len(problems) > 0 {
+	if bad != nil {
+		plain := bad.Error()
 		p := runrec.Pending{
-			Kind: runrec.PendingShape, State: r.state, Role: r.role, Round: r.n,
-			Reason: (&ShapeError{Problems: problems}).Error(),
+			Kind: runrec.PendingShape, State: r.state, Role: r.role, Part: r.part, Round: r.n,
+			Reason: plain, ShapeError: plain, ShapeFinding: shapeFindingText(bad.Findings),
+			Asked: reportAsksOwner(text),
 		}
-		// CheckReport returns no Report on a shape error. Read its existing
-		// section helper so even a malformed owner question prevents an auto retry.
-		body, _ := section(text, ownerHeading)
-		if isNone(body) && (tri == nil || len(tri.Owner) == 0) &&
-			!(pend != nil && pend.Kind == runrec.PendingShape && pend.Role == r.role && pend.Round == r.n) {
+		// A report that also asks the owner is retried too (S287, *proposed*):
+		// the retry brief tells the role to keep its question. Only the one
+		// automatic retry per role and round runs.
+		if !(pend != nil && pend.Kind == runrec.PendingShape && pend.Role == r.role && pend.Round == r.n && pend.Part == r.part) {
 			p.AutomaticShapeRetry = true
 			return outcome{}, e.run.Update(func(rr *runrec.Record) {
 				rr.Roles[idx].ShapeRetry = &p
@@ -547,7 +1139,81 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 				}
 			})
 		}
-		return outcome{}, e.pause(p)
+		// A pause: count it, and at the cap name the refused report and the
+		// ways past (S298, *proposed*).
+		p.ShapePauses = nextShapePauses(pend, r.role, r.n)
+		if shapeCapped(&p) {
+			p.Reason = cappedShapeReason(plain, r.role, file, rec.ID, p.ShapePauses)
+		}
+		return outcome{}, e.pauseShape(p)
+	}
+	out, err := e.routeReport(r, rep, tri, findings, text, file)
+	if err != nil || !out.ok {
+		return out, err
+	}
+	closeStep(verdict) // a no-op for a round that closed above
+	return out, nil
+}
+
+// judgeReport checks a role's report: the shared shape checks, then, for the
+// reviewer, UI pass and gate, the findings. A report that breaks the shape comes
+// back as bad, with every problem and the lines of each finding that failed.
+// With lenient set (the owner accepted the report, S298, *proposed*) an owner
+// finding whose options are not right is kept as a plain finding.
+func judgeReport(r round, text string, lenient bool) (rep *Report, tri *Triaged, findings string, bad *ShapeError, err error) {
+	rep, err = CheckReport(r.role, r.finish, text, r.needsOutcome)
+	var problems, shown []string
+	var se *ShapeError
+	if errors.As(err, &se) {
+		problems = se.Problems
+	} else if err != nil {
+		return nil, nil, "", nil, err
+	}
+	if r.role == RoleReviewer || r.role == RoleUI || r.role == RoleGate {
+		var ferr error
+		if r.role == RoleGate {
+			tri, ferr = triageGate(text, lenient)
+		} else {
+			tri, ferr = triage(text, lenient)
+		}
+		if ferr != nil {
+			var fse *ShapeError
+			if errors.As(ferr, &fse) {
+				problems = append(problems, fse.Problems...)
+				shown = fse.Findings
+			}
+		} else if r.role != RoleGate {
+			findings = tri.Fix
+		}
+	}
+	if len(problems) > 0 {
+		return rep, tri, findings, &ShapeError{Problems: problems, Findings: shown}, nil
+	}
+	return rep, tri, findings, nil, nil
+}
+
+// routeReport acts on a report that passed its checks: an owner question or a
+// blocker finding pauses the slice, other findings are kept. The outcome is ok
+// when the round goes on.
+func (e *Engine) routeReport(r round, rep *Report, tri *Triaged, findings, text, file string) (outcome, error) {
+	// Tool feedback is advisory (relay v12, adj 325): the run keeps up to 3
+	// entries, and the report goes on without those lines, so no later brief
+	// or fix round carries them.
+	text, _ = splitToolFeedback(r.role, text)
+	if len(rep.ToolFeedback) > 0 {
+		// Each entry gets its stable key; an entry whose key the run holds is
+		// not added again, so a repeat is filed once (S387, *proposed*).
+		entries := make([]ToolFeedback, len(rep.ToolFeedback))
+		for i, f := range rep.ToolFeedback {
+			f.Key = ToolFeedbackKey(f.Tool, f.Kind, f.Proposal)
+			entries[i] = f
+		}
+		var added []ToolFeedback
+		if err := e.run.Update(func(rr *runrec.Record) { added = rr.AddToolFeedback(entries) }); err != nil {
+			return outcome{}, err
+		}
+		// Filing is advisory and its failure never reaches the round.
+		e.fileToolFeedback(added)
 	}
 	if rep.Question != "" {
 		err := e.run.Update(func(rr *runrec.Record) {
@@ -557,8 +1223,8 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			return outcome{}, err
 		}
 		return outcome{}, e.pause(runrec.Pending{
-			Kind: runrec.PendingQuestion, State: r.state, Role: r.role, Round: r.n,
-			Reason:   fmt.Sprintf("%s round %d needs the owner", r.role, r.n),
+			Kind: runrec.PendingQuestion, State: r.state, Role: r.role, Part: r.part, Round: r.n,
+			Reason:   fmt.Sprintf("%s round %d needs the owner", r.label(), r.n),
 			Question: rep.Question, Ask: rep.Ask, Key: rep.Key,
 		})
 	}
@@ -589,6 +1255,104 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		}
 	}
 	return outcome{ok: true, text: text, report: rep, findings: findings, triage: tri, file: file}, nil
+}
+
+// acceptShape is a round that the owner ended with ork retry --accept-shape
+// (S298, *proposed*): the refused report is read again with the lenient rule
+// for owner findings, and goes on as if the role had given it. No role runs. A
+// gate round opens its own ledger step, on the lineup row of the refused
+// attempt, and closes it with the verdict once the engine accepts the round (the
+// refused attempt's step closed without one, S204).
+func (e *Engine) acceptShape(ctx context.Context, r round) (outcome, error) {
+	rec := e.run.Snapshot()
+	text, file, err := e.refusedReport(rec, r.role, r.n, r.part)
+	if err != nil {
+		return outcome{}, e.pauseError(r, "accept-shape: "+err.Error())
+	}
+	rep, tri, findings, bad, err := judgeReport(r, text, true)
+	if err == nil && bad != nil {
+		err = bad
+	}
+	if err != nil {
+		return outcome{}, e.pauseError(r, "accept-shape: "+err.Error())
+	}
+	var entry runrec.LineupEntry
+	for i := len(rec.Roles) - 1; i >= 0; i-- {
+		if old := rec.Roles[i]; old.Role == r.role && old.Round == r.n {
+			entry = runrec.LineupEntry{Vendor: old.Vendor, Model: old.Model, Effort: old.Effort}
+			break
+		}
+	}
+	// The verdict goes only with a round the engine accepts; every other exit
+	// closes the step without one.
+	verdict := ""
+	if r.role == RoleGate {
+		if stepID := e.stepStart(ctx, rec, r, entry); stepID != "" {
+			defer func() { e.stepEnd(ctx, rec, stepID, "done", verdict) }()
+		}
+	}
+	err = e.run.Update(func(rr *runrec.Record) {
+		for i := len(rr.Roles) - 1; i >= 0; i-- {
+			if r.is(rr.Roles[i]) {
+				rr.Roles[i].ShapeAccepted = true
+				rr.Roles[i].ShapeRetry = nil // the counted context is spent
+				break
+			}
+		}
+		if rr.State == r.state && (rr.Pending == nil || rr.Pending.Role == "" || rr.Pending.Role == r.role) {
+			rr.Pending = nil
+		}
+	})
+	if err != nil {
+		return outcome{}, err
+	}
+	out, err := e.routeReport(r, rep, tri, findings, text, file)
+	if err == nil && out.ok {
+		verdict = strings.ToLower(rep.Verdict)
+	}
+	return out, err
+}
+
+// refusedReport reads the newest report of the role in the round, the one the
+// shape check refused.
+func (e *Engine) refusedReport(rec runrec.Record, role string, round int, part string) (text, file string, err error) {
+	for i := len(rec.Roles) - 1; i >= 0; i-- {
+		if old := rec.Roles[i]; old.Role == role && old.Round == round && old.Part == part {
+			file = old.Report
+			break
+		}
+	}
+	if file == "" {
+		return "", "", errors.New("the refused report is not in the run record")
+	}
+	b, err := clirun.ReadRegularFile(filepath.Join(e.run.Dir(), file))
+	if err != nil {
+		return "", "", fmt.Errorf("the refused report cannot be read: %w", err)
+	}
+	return string(b), file, nil
+}
+
+// acceptShapeCheck says whether the report the paused role gave can be
+// accepted: only the missing options of an owner finding of a reviewer, UI
+// pass or gate can. It returns a refusal otherwise.
+func (e *Engine) acceptShapeCheck(rec runrec.Record) error {
+	const only = "only an owner finding's missing options can be accepted"
+	p := rec.Pending
+	if p.Role != RoleReviewer && p.Role != RoleUI && p.Role != RoleGate {
+		return refusef("%s; the %s's report has no findings", only, p.Role)
+	}
+	text, _, err := e.refusedReport(rec, p.Role, p.Round, p.Part)
+	if err != nil {
+		return refusef("%s: %v", only, err)
+	}
+	_, _, _, bad, err := judgeReport(round{role: p.Role, n: p.Round}, text, true)
+	if err != nil {
+		return refusef("%s: %v", only, err)
+	}
+	if bad != nil {
+		return refusef("%s; the report also has: %s", only, oneLine(strings.Join(bad.Problems, "; ")))
+	}
+	return nil
 }
 
 // fallbackSection gives the next row the failed attempts of earlier rows of
@@ -632,15 +1396,24 @@ func fallbackReasons(rec runrec.Record, role string) string {
 // is saved to the report path. file is the report's name in the run
 // directory, empty when there is no report.
 func (e *Engine) readReport(path, name, fallback string) (text, file string) {
-	if b, err := os.ReadFile(path); err == nil && strings.TrimSpace(string(b)) != "" {
+	if b, err := clirun.ReadRegularFile(path); err == nil && strings.TrimSpace(string(b)) != "" {
 		return string(b), name
 	}
 	if strings.TrimSpace(fallback) == "" {
 		return "", ""
 	}
-	err := os.WriteFile(path, []byte(fallback), 0o600)
+	// A role can leave a FIFO or a symlink at the report path: it is no report
+	// file, and the write must not block on it or follow it.
+	f, err := clirun.OpenNoBlockWrite(path, 0o600)
+	if err != nil {
+		return fallback, ""
+	}
+	_, err = f.WriteString(fallback)
 	if err == nil {
-		err = os.Chmod(path, 0o600)
+		err = f.Chmod(0o600)
+	}
+	if cerr := f.Close(); err == nil {
+		err = cerr
 	}
 	if err != nil {
 		return fallback, ""
@@ -651,7 +1424,7 @@ func (e *Engine) readReport(path, name, fallback string) (text, file string) {
 // pauseError pauses the slice on a failure the engine cannot go on from. The
 // owner retries the state or stops the slice.
 func (e *Engine) pauseError(r round, reason string) error {
-	return e.pause(runrec.Pending{Kind: runrec.PendingError, State: r.state, Role: r.role, Round: r.n, Reason: reason})
+	return e.pause(runrec.Pending{Kind: runrec.PendingError, State: r.state, Role: r.role, Part: r.part, Round: r.n, Reason: reason})
 }
 
 // stepStart records a role round as a ledger step under the orchestrator step
@@ -667,9 +1440,14 @@ func (e *Engine) stepStart(ctx context.Context, rec runrec.Record, r round, entr
 	if role == "" {
 		role = r.role
 	} // records created before the contract snapshot
+	// A part is a step under the lead's step (S61, *proposed*).
+	parent := rec.OrchestratorStep
+	if r.parent != "" {
+		parent = r.parent
+	}
 	step, err := e.d.Slicer.RelayStep(ctx, e.wr, rec.Worktree, rec.RelayRun, slicercli.StepSpec{
 		Role: role, Agent: entry.Vendor, Vendor: entry.Vendor, Model: entry.Model, Reasoning: entry.Effort,
-		Parent: rec.OrchestratorStep, Phase: "start", Task: r.task,
+		Parent: parent, Phase: "start", Task: r.task,
 	})
 	if err != nil {
 		return ""
@@ -678,7 +1456,7 @@ func (e *Engine) stepStart(ctx context.Context, rec runrec.Record, r round, entr
 }
 
 // stepEnd sets the phase of a ledger step when its round ends. verdict is
-// "pass", "fail" or "": a v11 gate round closes with its verdict.
+// "pass", "fail" or "": a gate round closes with its verdict.
 func (e *Engine) stepEnd(ctx context.Context, rec runrec.Record, id, phase, verdict string) {
 	if id == "" || rec.RelayRun == "" {
 		return

@@ -1,0 +1,39 @@
+{
+  "id": "S674",
+  "title": "add a waves fixture (ticked items with spec-check results) to render_views_test.go so Waves-screen changes reach the approval card",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S321 changed only what the Waves screen says about a ticked item after its spec check: the row note and the held statuses. None of the five default TUI fixtures shows them, so none of the 15 default renders, and no render reached the approval card for that slice. `internal/tui/render_views_test.go:45-66` does list a `waves-target` fixture, built by `wavesTargetModel` in `internal/tui/waves_test.go:146-154`. It is not a default fixture, and it ticks nothing and has no spec-check results. A UI pass on a slice that changes the Waves spec-check notes therefore has no fixture to name.\n\nThis slice adds one non-default fixture, `waves-spec-check`: the Waves screen with three ticked items, whose notes come from three kinds of spec-check result (ready, no slice spec, a Check finding). It follows the pattern of `waves-target`, `pane-last-check`, `decisions-no-adj` and `bell-muted`. The five defaults stay as they are, and no product code changes. The fixture is named in `docs/guide.md` and `docs/design.md`, which `TestRenderTUIFixtureDocsListEveryFixture` requires."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/tui/render_views_test.go:46-48` (new `waves-spec-check` entry in `renderViews`, with `general` false; new test beside `TestRenderTUIViewsPrintsText`)\n- `internal/tui/waves_test.go:146-154` (new `wavesSpecCheckModel` beside `wavesTargetModel`)\n- `docs/guide.md:1111-1116` (the TUI render list: name `waves-spec-check` among the non-default fixtures)\n- `docs/design.md:919-924` (the same list in the UI pass paragraph)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestRenderWavesSpecCheckFixtureShowsSpecResults (`internal/tui/render_views_test.go`): `renderViewByName(t, \"waves-spec-check\")` finds the fixture. Its 120x40 text, from `renderViewTexts`, shows:\n  - three ticked rows (`[x]`);\n  - the notes `spec ready`, `no slice spec; run slicer promote B` and `fix Check` (the three results for A, B and C);\n  - no `waits on` and no ESC byte.\n\n  It fails first: `renderViewByName` calls `t.Fatalf` with `no render fixture \"waves-spec-check\"`.\n- TestRenderTUIFixtureDocsListEveryFixture (existing, `internal/tui/render_views_test.go:411`): once the fixture is in `renderViews`, the subtests `guide.md/waves-spec-check` and `design.md/waves-spec-check` fail until both docs name `` `waves-spec-check` `` in their lists.\n- TestRenderTUIViewsWritesFiles and TestRenderTUIViewsFitTheirSize (existing): both loop over `allRenderFixtures()`, so they gain a `waves-spec-check` subtest each. These pass with no change to either test:\n  - the fixture writes its three files with no ANSI escape;\n  - its 80x24 and 120x40 renders fit their size;\n  - its ASCII render has no box-drawing runes."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/tui/waves_test.go`, add `wavesSpecCheckModel(t *testing.T) *Model` beside `wavesTargetModel`:\n   - Call `wavesHarness(t)` and `openWaves(t, h)`.\n   - Tick A with `tickWave`, then `down`, tick B, then `down`, tick C. If `down` does not reach C across the wave header, stop and say so in the handoff.\n   - Set `l.check` to answer A `{Item: \"A\", Ready: true}`, B `{Item: \"B\", NoSpec: true}` and C `{Item: \"C\", Findings: []string{\"fix Check\"}}`.\n   - Press `l`, then `n`. This is the path `TestWavesOpenNoSpecRowAndHeldPrompt` takes: it fills `h.m.waves.specs` through the real spec check and dismisses the confirmation, so the notes show on the rows.\n   - Return `h.m`.\n2. In `internal/tui/render_views_test.go`, add `{name: \"waves-spec-check\", build: wavesSpecCheckModel}` to `renderViews` after `waves-target`. Leave `general` unset, so `renderSelected(\"\")` still returns the five defaults.\n3. Add `TestRenderWavesSpecCheckFixtureShowsSpecResults` as in Failing tests. Build the model with `renderViewByName(t, \"waves-spec-check\").build(t)`, call `renderViewTexts`, and read the `waves-spec-check-120x40` key. If a note wraps at 120x40, shorten the finding text rather than loosen the assertions.\n4. In `docs/guide.md` (the paragraph after `-render-fixture NAME[,NAME...]`), add `` `waves-spec-check` `` with the gloss `S674, *proposed*; the Waves screen with three ticked items showing ready, no-spec and Check-finding notes`. Say it is not a default and is written only when named, as is done for the other non-defaults.\n5. In `docs/design.md` (the UI pass paragraph that lists `waves-target`, `pane-last-check`, `decisions-no-adj` and `bell-muted`), add `waves-spec-check` the same way. Use backticks on the name, which the docs test needs.\n6. Add the changelog entry with `slicer changelog add S674 --text \"...\"`. Never edit `CHANGELOG.md`.\n7. This slice changes a test fixture and two docs paragraphs, not a TUI view, so it needs no golden update and `testdata/golden/` must not change. Run the Check."
+    },
+    {
+      "heading": "Check",
+      "body": "\n- `go test -run TestRenderWavesSpecCheckFixtureShowsSpecResults ./internal/tui`\n- `go test -run TestRenderTUIFixtureDocsListEveryFixture ./internal/tui`\n- `go test -run TestRenderTUIViewsWritesFiles ./internal/tui`\n- `go test -run TestRenderTUIViewsFitTheirSize ./internal/tui`\n- `go test ./internal/tui -run TestRenderTUIViews -v -render-print -render-fixture waves-spec-check`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`\n- [HUMAN CHECK] Read the printed waves-spec-check-120x40 text. Three rows should be ticked [x] with the notes spec ready, no slice spec; run slicer promote B and fix Check. The Waves hint line should still show l launch."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

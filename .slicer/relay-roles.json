@@ -110,6 +110,24 @@
       "note": "terra high per part of a split slice (owner 2026-11-03)"
     },
     {
+      "id": "r37",
+      "role": "implementer",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": false,
+        "sliver": false
+      },
+      "agent": "Grok",
+      "vendor": "xAI",
+      "model": "grok-*@latest",
+      "reasoning": "medium",
+      "note": "Grok implementer, first choice until the grok accounts end on 2026-12-09 (owner 2026-11-16, relay session 8d711f67, adj 373 and 379); codex then claude sonnet fall back. Removed by S374 before 2026-12-09. Model 'latest' = the grok CLI default."
+    },
+    {
       "id": "r15",
       "role": "implementer",
       "when": {
@@ -245,7 +263,7 @@
       },
       "agent": "Grok",
       "vendor": "xAI",
-      "model": "latest",
+      "model": "grok-*@latest",
       "reasoning": "medium",
       "note": "Grok reviewer, first choice (owner 2026-11-03); Claude opus (r5) is the fallback. cross-vendor review is allowed by review.cross-vendor (#25). Model 'latest' = the grok CLI default. Grok runs in plan mode, which can run read-only shell commands (probe 13, 2026-11-03)."
     },
@@ -339,7 +357,7 @@
       },
       "agent": "Grok",
       "vendor": "xAI",
-      "model": "latest",
+      "model": "grok-*@latest",
       "reasoning": "medium",
       "note": "Grok gate, first choice (owner 2026-11-03); Claude opus (r6) is the fallback. cross-vendor gate is allowed by review.cross-vendor (#25). Model 'latest' = the grok CLI default. Grok runs in plan mode, which can run read-only shell commands (probe 13, 2026-11-03)."
     },
@@ -384,6 +402,24 @@
       "note": "gate at high for a size L slice (owner 2026-10-29)"
     },
     {
+      "id": "r38",
+      "role": "gate",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": null,
+        "sliver": null
+      },
+      "agent": "Claude Code",
+      "vendor": "Claude",
+      "model": "opus",
+      "reasoning": "low",
+      "note": ""
+    },
+    {
       "id": "r6",
       "role": "gate",
       "when": {
@@ -417,7 +453,7 @@
       },
       "agent": "Grok",
       "vendor": "xAI",
-      "model": "latest",
+      "model": "grok-*@latest",
       "reasoning": "high",
       "note": "Grok architect, size L (owner 2026-11-03): first choice, Claude opus (r7) is the fallback; model 'latest' = the grok CLI default; grok runs read-only in plan mode, which can run read-only shell commands (probe 13, 2026-11-03)"
     },
@@ -491,7 +527,7 @@
       },
       "agent": "Grok",
       "vendor": "xAI",
-      "model": "latest",
+      "model": "grok-*@latest",
       "reasoning": "medium",
       "note": "Grok orchestrator alternative (owner 2026-11-02). Model 'latest' = do not pin a version: use the grok CLI default (grok-4.7 on 2026-11-02); owner 2026-11-02: default to the latest unless asked. ork cannot run Grok until S72 lands, so it is used by hand until then"
     },
@@ -509,9 +545,65 @@
       },
       "agent": "Grok",
       "vendor": "xAI",
-      "model": "latest",
+      "model": "grok-*@latest",
       "reasoning": "medium",
       "note": "Spec check row on Grok (owner 2026-11-02): one read-only pass over every ticked slice before a wave (rule u11); an alternative to r16"
+    },
+    {
+      "id": "r33",
+      "role": "implementer",
+      "when": {
+        "size": [
+          "S"
+        ],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": true,
+        "split": null,
+        "sliver": null
+      },
+      "agent": "claude-local",
+      "vendor": "Local",
+      "model": "qwen3.8-27b",
+      "reasoning": "medium",
+      "note": "Fallback only, after cloud rows; explicit local use until S304 measures role suitability (owner 2026-11-09)."
+    },
+    {
+      "id": "r35",
+      "role": "reviewer",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": null,
+        "sliver": null
+      },
+      "agent": "claude-local",
+      "vendor": "Local",
+      "model": "qwen3.8-27b",
+      "reasoning": "medium",
+      "note": "Spec check row, local; S304 trial only (adj 296)"
+    },
+    {
+      "id": "r36",
+      "role": "reviewer",
+      "when": {
+        "size": [],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": null,
+        "split": null,
+        "sliver": null
+      },
+      "agent": "claude-local",
+      "vendor": "Local",
+      "model": "qwen3.8-27b",
+      "reasoning": "medium",
+      "note": "UI pass row, local; S304 trial only (adj 296)"
     }
   ],
   "rules": [
@@ -554,8 +646,12 @@
     {
       "id": "u11",
       "text": "The spec check before a wave runs the Spec check row (r16): one read-only pass over every ticked slice, answered in one sitting. The matrix has no spec-check or ui role (slicer's ledger records them as roles spec-check and ui, but a row is a reviewer row), so r14 and r16 are reviewer rows with notes; they are never a fallback of the reviewer or the gate, and the reviewer's rule u1 does not apply to the spec check because it reads specs and writes no code."
+    },
+    {
+      "id": "u12",
+      "text": "Local spec check row (r35) and Local UI pass row (r36) are S304 trial rows (adj 296, 341, 342). They never enter reviewer or gate chains. Only project spec_check_rows and ui_pass_rows select them; normal runs keep the cloud rows."
     }
   ],
-  "next_row": 33,
-  "next_rule": 12
+  "next_row": 39,
+  "next_rule": 13
 }

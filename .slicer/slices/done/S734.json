@@ -1,0 +1,39 @@
+{
+  "id": "S734",
+  "title": "Retry a CLI call that gets EOF while the daemon restarts after a rebuild",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "On 2026-11-29 `ork tracking commit ork ...` printed `ork: EOF` and exited 1 because the daemon was restarting after its own auto-rebuild (S431). A second call then hung for more than two minutes. The cause of the hang is not established; see the Owner needed note.\n\n`App.connect` (`internal/cli/cli.go:515`) starts a daemon and re-dials only when the first dial fails. A daemon that accepts the connection and then ends before it replies makes `Client.Call` return a bare `io.EOF`. `callRewriting` and `withDaemon` print that and give up. `ork wait` is the only command that already re-dials after a dropped connection (`internal/cli/wait.go:162-165` and `:282-288`). The slice adds a bounded retry on a dropped connection for the other daemon calls, and it tells the owner on stderr that ork is waiting for the daemon.\n\nThe slice note says \"ork run already retries on EOF\". I found no such retry in `internal/cli/run.go`. The only retry I found is in `ork wait`."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/cli.go:513-566`: add the retry helper next to `connect` and `withDaemon`, and use it in `withDaemon`.\n- `internal/cli/run.go:22-78`: the socket branch of `callRewriting` (`:72-77`) goes through the same retry.\n- `internal/cli/redial_test.go` (new): the failing tests, run against a real socket server that drops the first connection.\n- `docs/design.md:41-48`: add one paragraph on the CLI waiting through a daemon restart."
+    },
+    {
+      "heading": "Failing tests",
+      "body": "All tests are in `internal/cli/redial_test.go`. Each serves a fake daemon on a temp socket (`waitSocket`, `internal/cli/wait_test.go:169`) with `Start` and `StartWait` set on the `App`, as `TestWaitReconnectsAfterADaemonRestart` does (`internal/cli/wait_test.go:436`).\n- TestCallRetriesWhenTheConnectionEndsBeforeAReply: the first connection is accepted and closed with no reply, and the second daemon answers. `ork tracking commit P` exits 0 and prints the commit line. The second daemon sees exactly one request. Stderr names `waiting for the daemon` once.\n- TestCallRetriesWhenTheSocketIsGoneAndTheDaemonComesBack: the first dial is refused, `Start` brings the daemon up late, and a call that dropped once still ends with the daemon's reply and exit 0.\n- TestCallGivesUpAfterTheRetryBound: no daemon ever answers again. The command exits 1 within the bound plus 3 seconds, and the stderr error names the socket and the last error. The text is not a bare `EOF`.\n- TestCallDoesNotRetryADaemonError: the daemon replies with an `ipc.Error` such as `not_found`. The command exits 1 after exactly one request, and stderr has no `waiting for the daemon`.\n- TestCallRetryStopsWhenTheContextEnds: the context is cancelled while ork waits. The command returns at once with a failure exit and does not wait out the bound.\n- TestWithDaemonCommandsRetryAnEOF: `ork show RUN` goes through `withDaemon`, and `CheckDaemonBuild` gets an EOF on the first connection. The command succeeds on the second connection."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/cli/cli.go`, add `func (a *App) retryWait() time.Duration`. It returns `a.StartWait`, or `defaultStartWait` when that is zero. The bound is an owner decision.\n2. Add `func (a *App) dropped(ctx context.Context, err error) bool`. It is true when `ctx.Err() == nil` and `err` is a transport error, that is, not an `*ipc.Error`. This is the test `transport` already applies in `internal/cli/wait.go:162-165`; reuse it rather than writing a second one. It must not match a context error.\n3. Add `func (a *App) callDaemon(ctx context.Context, o *output, f func(*daemon.Client) error) error`. Each attempt runs `connect`, then `CheckDaemonBuild`, then `f(c)`, and closes the client. When an attempt fails with a dropped connection, it:\n   - prints `ork: waiting for the daemon to restart` to `o.stderr` once;\n   - repeats until the deadline (now plus `retryWait()`), polling every `PollEvery` or `defaultPollEvery`;\n   - returns the last error wrapped as `the daemon did not answer within %v: %w` when the deadline passes.\n   It returns at once on a success, on an `*ipc.Error`, or when `ctx` ends.\n4. Rewrite `withDaemon` in `internal/cli/cli.go` so that it calls `callDaemon`. It keeps `o.fail(ExitFailure, codeDaemon, ...)` for a connect failure and `o.failErr` for the rest.\n5. In `internal/cli/run.go`, change the socket branch of `callRewriting` (`:72-77`) to use `callDaemon`. Keep `fail`, `finish` and the `a.Call` injection branch as they are.\n6. Write the tests in `internal/cli/redial_test.go` and watch them fail first.\n7. In `docs/design.md`, after the Stop and restart bullet (`:41-58`), add a bullet. It says a CLI call that gets EOF, or cannot reach the daemon, retries for the bound and prints `ork: waiting for the daemon to restart` once. It also says an error the daemon sends is never retried. Mark the wording *proposed*.\n8. Run `slicer changelog add S734 --text \"...\"`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance (adj 753-755): a call whose connection ends with EOF before a reply is retried against the restarted daemon and prints one waiting for the daemon line on stderr. It gives up after the bound with an error that is not a bare EOF. An error the daemon sends is never retried. A cancelled context ends the wait at once.\n\n- `go test -run TestCallRetriesWhenTheConnectionEndsBeforeAReply ./internal/cli`\n- `go test -run TestCallRetriesWhenTheSocketIsGoneAndTheDaemonComesBack ./internal/cli`\n- `go test -run TestCallGivesUpAfterTheRetryBound ./internal/cli`\n- `go test -run TestCallDoesNotRetryADaemonError ./internal/cli`\n- `go test -run TestCallRetryStopsWhenTheContextEnds ./internal/cli`\n- `go test -run TestWithDaemonCommandsRetryAnEOF ./internal/cli`\n- `go test -run TestWaitReconnectsAfterADaemonRestart ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

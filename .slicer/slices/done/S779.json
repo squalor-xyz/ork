@@ -1,0 +1,39 @@
+{
+  "id": "S779",
+  "title": "allow git -C WORKTREE grep for the implementer",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S768's implementer (run ork-20261130-172411-26c9d8c9, round 1) ran `git -C .worktrees/S768 grep -n \"spec-draft-apply\" -- internal/engine/brief.go docs/guide.md docs/design.md`. The call was denied and the round ended in error. The run then stopped for about 4 hours until it was retried. The implementer list has `git -C` entries for `status`, `diff`, `log`, `ls-files`, `mv` and `rm` (`ImplementerPreset`, `internal/engine/perm.go:163-168`), but none for `grep`. The only allowed way to search text from the implementer's Bash is therefore none. This is the same shape as S761, which added `go doc` to the implementer.\n\nThis slice adds one entry, `Bash(git -C * grep*)`, to the `tail` list of `ImplementerPreset`. Both presets and the built-in default (`DefaultImplementerAllowlist`) take it, as they take the other `git -C` entries (adj 478). `rolePermission` already pins every `git -C *` entry to the run's worktree at launch (`PinGitC`; adj 577, 579, 586). The launched entry is `Bash(git -C WORKTREE grep*)`, so `git -C /w commit -m grep` and `git -C /other grep x` do not match it. A worktree that cannot be pinned drops the entry (adj 580). The slice adds no plain `Bash(git grep*)` entry and no other git subcommand.\n\nThe entry's `*` admits any flag after `grep`. That residual risk is accepted (adj 793, `launch.implementer-git-grep`) and named in `ImplementerPreset`'s doc comment; compare adj 457 (`rg` was dropped because `rg --pre` runs a program) and the `gofmt -d*` precedent in `LocalReadOnlyAllowlist`. A stored registry list is not rewritten when the preset changes (`docs/design.md:3564`), so a project with a stored list gets the entry by running `ork projects set NAME --preset go` again."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/perm.go:157-184` (`ImplementerPreset`: add `\"Bash(git -C * grep*)\"` to `tail` after `\"Bash(git -C * rm *)\"`; extend the doc comment with the entry and its residual risk)\n- `internal/engine/perm_test.go:209-234` (`TestDefaultImplementerAllowlistIsExactlyTheDecidedOne`: `want` gains the entry)\n- `internal/engine/perm_test.go:329-355` (`TestImplementerPresetPython`: `want` gains the entry)\n- `internal/engine/perm_test.go:951-978` (new tests after `TestRolePermissionPinsTheImplementersGoDocEntry`)\n- `internal/engine/engine_test.go:1200` (`TestChecksWithoutACheckCommandRunOnlySlicerCheck`: the default list length goes from 31 to 32)\n- `docs/design.md:3494-3509` (the built-in default paragraph and the \"Both presets and the built-in default also include\" sentence: the new entry)\n- `docs/guide.md:297` (the sentence on what the presets include)\n- `landed-changed/S779.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestDefaultImplementerAllowlistIsExactlyTheDecidedOne (`internal/engine/perm_test.go:209`, existing, updated): `DefaultImplementerAllowlist(\"go test ./...\")` equals the new `want`. In `want`, `\"Bash(git -C * grep*)\"` follows `\"Bash(git -C * rm *)\"` and precedes `\"Bash(adj check*)\"`. Without a check command the list is the same minus the last entry. Fails first: the entry is missing.\n- TestImplementerPresetPython (`internal/engine/perm_test.go:329`, existing, updated): `ImplementerPreset(\"python\", check)` equals the new `want`, which has `\"Bash(git -C * grep*)\"` after `\"Bash(git -C * rm *)\"`. Fails first: the entry is missing.\n- TestImplementerPresetsAllowGitGrep: for each of `PresetNames()`, `ImplementerPreset(name, \"\")` holds `Bash(git -C * grep*)` and holds no plain `Bash(git grep*)`. Fails first: the entry is missing.\n- TestImplementerGitCGrepRefusesWritesEndingInGrep: `PinGitC` of the go preset with worktree `/w` has no entry starting `Bash(git -C *`. The pinned list matches `git -C /w grep -n spec-draft-apply -- internal/engine/brief.go docs/guide.md`. It matches none of `gitWritesEndingIn(\"grep\")` (`git -C /w commit -m grep`, `git -C /w push origin grep`, `git -C /w checkout grep`, `git -C /w reset --hard grep`, `git -C /w branch -D grep`, `git -C /w tag grep`), `git -C /other grep x`, `git -C /w/sub grep x`, or plain `git grep x`. Fails first: no entry matches the allowed grep command.\n- TestRolePermissionPinsTheImplementersGitGrepEntry: `e.rolePermission(runrec.Record{Worktree: \"/w\"}, role)` for `RoleImplementer` and `RolePart`, on an engine whose project has no `implementer` entry (so the default list), returns `Bash(git -C /w grep*)` and no `Bash(git -C * grep*)`. With `Worktree: \"\"` no entry containing `git -C` and ` grep*` remains (adj 580). Fails first: the entry is missing.\n- TestChecksWithoutACheckCommandRunOnlySlicerCheck (`internal/engine/engine_test.go:1193`, existing, updated): the first launched request carries an allowlist of 32 entries, not 31. Fails first: the list has 31."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the failing tests above and watch each fail for the reason given. Update `want` in `TestDefaultImplementerAllowlistIsExactlyTheDecidedOne` and `TestImplementerPresetPython`, and the count in `TestChecksWithoutACheckCommandRunOnlySlicerCheck`.\n2. In `internal/engine/perm.go`, in `ImplementerPreset` (`:157`), add `\"Bash(git -C * grep*)\"` to the `tail` slice after `\"Bash(git -C * rm *)\"` (`:165`). Add no other entry, no plain `Bash(git grep*)` and no change to `head`, the `go` or `python` cases, `PinGitC`, `rolePermission`, `partAllowlist` or `LocalReadOnlyAllowlist`. `PinGitC` already pins the `git -C` template at launch.\n3. In the doc comment of `ImplementerPreset`, state that both presets include the `git -C` grep template, which `rolePermission` pins to the worktree (S779). Add a residual-risk paragraph in the style of `LocalReadOnlyAllowlist`'s gofmt note. It must say that the trailing `*` admits any flag after `grep`, and name `-O` / `--open-files-in-pager` (runs a pager program), `--no-index` (searches paths outside the worktree) and `-f` (reads patterns from a file). Confirm each against git's own grep documentation before naming it. Cite adj 457 and the owner's recorded decision for this entry.\n4. In `docs/design.md`, extend the built-in default paragraph (`:3494-3509`): add `Bash(git -C * grep*)` to the sentence that lists the entries both presets and the built-in default include after `git -C * rm *` (S779, adj 94), and say it is pinned to the worktree at launch like the other `git -C` entries. In `docs/guide.md:297`, add `git -C` grep to the list of what the presets include.\n5. Run `slicer changelog add S779 --text '...'` for `landed-changed/S779.md`. Do not edit `CHANGELOG.md`.\n6. Do not change the reviewer, gate, architect, UI, spec or part lists, and do not add a `Bash(git *)` wildcard."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: an implementer can run git -C WORKTREE grep without a permission denial, and no git write command that ends in grep is allowed.\n\n- `go -C DIR test -run TestDefaultImplementerAllowlistIsExactlyTheDecidedOne ./internal/engine`\n- `go -C DIR test -run TestImplementerPresetPython ./internal/engine`\n- `go -C DIR test -run TestImplementerPresetsAllowGitGrep ./internal/engine`\n- `go -C DIR test -run TestImplementerGitCGrepRefusesWritesEndingInGrep ./internal/engine`\n- `go -C DIR test -run TestRolePermissionPinsTheImplementersGitGrepEntry ./internal/engine`\n- `go -C DIR test -run TestChecksWithoutACheckCommandRunOnlySlicerCheck ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

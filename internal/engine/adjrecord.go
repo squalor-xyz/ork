@@ -60,8 +60,17 @@ func AnswerRecord(ctx context.Context, d Deps, cfg AnswerRecordConfig) (string, 
 			return "", fmt.Errorf("adj record #%d is %s; option %q is not offered", cfg.ID, record.Status, cfg.Option)
 		}
 	}
-	why := "Answered in ork (" + cfg.Via + ") on " + d.now().Format("2006-01-02") + ": " + record.Title
 	w := runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}
+	if record.Key != "" {
+		state, id, err := d.Adj.Check(ctx, w, cfg.Project.Path, record.Key)
+		if err != nil {
+			return "", err
+		}
+		if state == "decided" {
+			return "", fmt.Errorf("%s is decided as #%d; adj record #%d not decided", record.Key, id, cfg.ID)
+		}
+	}
+	why := "Answered in ork (" + cfg.Via + ") on " + d.now().Format("2006-01-02") + ": " + record.Title
 	if cfg.Option != "" {
 		err = d.Adj.DecideOption(ctx, w, cfg.Project.Path, cfg.ID, cfg.Option, why, cfg.By)
 	} else {

@@ -1,0 +1,369 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package engine
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/squalor-xyz/ork/internal/adjcli"
+	"github.com/squalor-xyz/ork/internal/slicercli"
+)
+
+// citedDecisionsSection puts the adj records that the slice or the owner
+// decisions cite into the brief (S684, adj 777). A role runs adj in its
+// worktree, whose own decisions copy lacks a record decided on main after the
+// branch was cut. ork reads the records in the project's main checkout instead.
+// Unavailable evidence is advisory and never pauses a run.
+func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, decisions string, check func(string) decisionKeyResult) *BriefSection {
+	if !e.proj.Adj {
+		return nil
+	}
+	var unavailable []string
+	var text strings.Builder
+	var detail slicercli.Detail
+	if json.Unmarshal(sliceJSON, &detail) != nil || detail.Slice == nil {
+		unavailable = append(unavailable, "slice text could not be read")
+	} else {
+		text.WriteString(strings.Join(detail.Slice.Lead, "\n"))
+		text.WriteString("\n" + detail.Slice.Boundary)
+		for _, section := range detail.Slice.Sections {
+			text.WriteString("\n" + section.Body)
+		}
+	}
+	text.WriteString("\n" + decisions)
+
+	type entry struct{ key, status, title, decision, rationale string }
+	entries := map[int]entry{}
+	add := func(id int, e entry) {
+		if old, ok := entries[id]; ok {
+			if old.key == "" {
+				old.key = e.key
+			}
+			e = old
+		}
+		entries[id] = e
+	}
+	seen := map[int]bool{}
+	for _, match := range decisionNumber.FindAllStringSubmatch(text.String(), -1) {
+		id, _ := strconv.Atoi(match[1])
+		if id <= 0 || seen[id] {
+			continue
+		}
+		seen[id] = true
+		r, err := e.d.Adj.Show(ctx, e.AdjRoot(), id)
+		if err != nil {
+			unavailable = append(unavailable, "adj "+match[1]+" could not be read")
+			continue
+		}
+		add(id, entry{r.Key, r.Status, r.Title, r.Decision, r.Rationale})
+	}
+	seenKeys := map[string]bool{}
+	for _, match := range decisionPathKey.FindAllStringSubmatch(text.String(), -1) {
+		key := match[1]
+		if seenKeys[key] {
+			continue
+		}
+		seenKeys[key] = true
+		r := check(key)
+		if r.err != nil {
+			unavailable = append(unavailable, "adj key "+key+" could not be read")
+		} else if r.record != nil {
+			add(r.record.ID, entry{key, r.state, r.record.Title, r.record.Decision, r.record.Rationale})
+		}
+	}
+	if len(entries) == 0 && len(unavailable) == 0 {
+		return nil
+	}
+
+	ids := make([]int, 0, len(entries))
+	for id := range entries {
+		ids = append(ids, id)
+	}
+	slices.Sort(ids)
+	hits := []string{"These records are cited in the slice or the owner decisions. ork read them in the project's main checkout; the worktree's own copy may not hold them.\n"}
+	for _, id := range ids {
+		en := entries[id]
+		label := en.status
+		if en.key != "" {
+			label = "key " + en.key + ", " + en.status
+		}
+		hit := fmt.Sprintf("- adj %d (%s): %s", id, label, en.title)
+		if en.status == "decided" {
+			hit += "\n  Decision: " + indentContinuation(en.decision) + "\n  Rationale: " + indentContinuation(en.rationale)
+		}
+		hits = append(hits, hit)
+	}
+	return decisionKeysSection("Cited decisions", hits, unavailable)
+}
+
+// indentContinuation keeps a multi-line value under its list entry.
+func indentContinuation(s string) string {
+	return strings.ReplaceAll(strings.TrimSpace(s), "\n", "\n  ")
+}
+
+// SpecKey is one adj record a slice cites, without its decision or rationale
+// (S805, adj 822, roles.spec-view-brief).
+type SpecKey struct {
+	ID     int    `json:"id"`
+	Key    string `json:"key"`
+	Status string `json:"status"`
+	Title  string `json:"title"`
+}
+
+// SpecView is one slice's sections and the status of every adj key they cite.
+// It has no decision field and no rationale field.
+type SpecView struct {
+	ID         string              `json:"id"`
+	Title      string              `json:"title"`
+	Sections   []slicercli.Section `json:"sections"`
+	Boundary   string              `json:"boundary"`
+	Keys       []SpecKey           `json:"keys"`
+	Missing    []string            `json:"missing,omitempty"`
+	Unreadable []string            `json:"unreadable,omitempty"`
+}
+
+// specResolved is the citation scan shared by the brief section and the spec view.
+type specResolved struct {
+	plural     bool
+	keys       []SpecKey
+	missing    []string
+	unreadable []string
+}
+
+// SpecCitedDecisions is the key-status section for a spec draft or spec check
+// brief (S805, adj 822). raw is one slicer show object or an array of them.
+// A found record is one line, with no decision and no rationale. A failed read
+// stays advisory. It returns nil when the text cites nothing and every read worked.
+func SpecCitedDecisions(raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error)) *BriefSection {
+	resolved, _, err := resolveSpecCites(raw, check, show)
+	if err != nil {
+		return decisionKeysSection("Cited decisions", []string{specCiteIntro(false)}, []string{"slice text could not be read"})
+	}
+	return resolved.section()
+}
+
+// SpecViewOf reads one slice from raw and resolves the keys it cites.
+func SpecViewOf(raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error)) (SpecView, error) {
+	detail, err := specOne(raw)
+	if err != nil {
+		return SpecView{}, err
+	}
+	resolved, _, err := resolveSpecCites(raw, check, show)
+	if err != nil {
+		return SpecView{}, err
+	}
+	sections := detail.Slice.Sections
+	if sections == nil {
+		sections = []slicercli.Section{}
+	}
+	keys := resolved.keys
+	if keys == nil {
+		keys = []SpecKey{}
+	}
+	return SpecView{
+		ID: detail.Slice.ID, Title: detail.Slice.Title,
+		Sections: sections, Boundary: detail.Slice.Boundary,
+		Keys: keys, Missing: resolved.missing, Unreadable: resolved.unreadable,
+	}, nil
+}
+
+// SpecText prints one slice's sections, a non-empty boundary, and the cited-key
+// lines. There is no line cap.
+func SpecText(raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error)) (string, error) {
+	detail, err := specOne(raw)
+	if err != nil {
+		return "", err
+	}
+	var b strings.Builder
+	for i, sec := range detail.Slice.Sections {
+		if i > 0 {
+			b.WriteByte('\n')
+		}
+		fmt.Fprintf(&b, "## %s\n\n%s\n", sec.Heading, strings.TrimSpace(sec.Body))
+	}
+	if boundary := strings.TrimSpace(detail.Slice.Boundary); boundary != "" {
+		if b.Len() > 0 {
+			b.WriteByte('\n')
+		}
+		b.WriteString(boundary)
+		b.WriteByte('\n')
+	}
+	if sec := SpecCitedDecisions(raw, check, show); sec != nil {
+		if b.Len() > 0 {
+			b.WriteByte('\n')
+		}
+		fmt.Fprintf(&b, "## %s\n\n%s\n", sec.Title, strings.TrimSpace(sec.Body))
+	}
+	return b.String(), nil
+}
+
+func specCiteIntro(plural bool) string {
+	subject := "this slice cites"
+	if plural {
+		subject = "these slices cite"
+	}
+	return "These lines are the status of every adj key " + subject + ". The section text is in the Slice JSON above. The role does not run slicer show for a listed slice or adj check or adj show for a listed key or record.\n"
+}
+
+func (r specResolved) section() *BriefSection {
+	if len(r.keys) == 0 && len(r.missing) == 0 && len(r.unreadable) == 0 {
+		return nil
+	}
+	hits := []string{specCiteIntro(r.plural)}
+	for _, key := range r.keys {
+		if key.Key != "" {
+			hits = append(hits, fmt.Sprintf("- adj %d (key %s, %s): %s", key.ID, key.Key, key.Status, key.Title))
+			continue
+		}
+		hits = append(hits, fmt.Sprintf("- adj %d (%s): %s", key.ID, key.Status, key.Title))
+	}
+	for _, key := range r.missing {
+		hits = append(hits, "- "+key+": not found")
+	}
+	return decisionKeysSection("Cited decisions", hits, r.unreadable)
+}
+
+func specDetails(raw []byte) ([]slicercli.Detail, error) {
+	raw = bytes.TrimSpace(raw)
+	if len(raw) == 0 {
+		return nil, fmt.Errorf("slicer show: invalid JSON")
+	}
+	if raw[0] == '[' {
+		var details []slicercli.Detail
+		if err := json.Unmarshal(raw, &details); err != nil {
+			return nil, fmt.Errorf("slicer show: invalid JSON")
+		}
+		return details, nil
+	}
+	var detail slicercli.Detail
+	if err := json.Unmarshal(raw, &detail); err != nil {
+		return nil, fmt.Errorf("slicer show: invalid JSON")
+	}
+	return []slicercli.Detail{detail}, nil
+}
+
+func specOne(raw []byte) (slicercli.Detail, error) {
+	details, err := specDetails(raw)
+	if err != nil {
+		return slicercli.Detail{}, err
+	}
+	if len(details) != 1 || details[0].Slice == nil {
+		id := "item"
+		if len(details) == 1 && details[0].ID != "" {
+			id = details[0].ID
+		}
+		return slicercli.Detail{}, fmt.Errorf("%s has no slice", id)
+	}
+	return details[0], nil
+}
+
+func specCitationText(details []slicercli.Detail) string {
+	var b strings.Builder
+	for _, detail := range details {
+		if detail.Slice == nil {
+			continue
+		}
+		b.WriteString(strings.Join(detail.Slice.Lead, "\n"))
+		b.WriteString("\n" + detail.Slice.Boundary)
+		for _, section := range detail.Slice.Sections {
+			b.WriteString("\n" + section.Body)
+		}
+	}
+	return b.String()
+}
+
+func resolveSpecCites(raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error)) (specResolved, []slicercli.Detail, error) {
+	details, err := specDetails(raw)
+	if err != nil {
+		return specResolved{}, nil, err
+	}
+	text := specCitationText(details)
+	entries := map[int]SpecKey{}
+	var unreadable []string
+	seen := map[int]bool{}
+	for _, match := range decisionNumber.FindAllStringSubmatch(text, -1) {
+		id, _ := strconv.Atoi(match[1])
+		if id <= 0 || seen[id] {
+			continue
+		}
+		seen[id] = true
+		record, err := show(id)
+		if err != nil || record == nil {
+			unreadable = append(unreadable, "adj "+match[1]+" could not be read")
+			continue
+		}
+		if record.ID > 0 {
+			id = record.ID
+		}
+		entries[id] = SpecKey{ID: id, Key: record.Key, Status: record.Status, Title: record.Title}
+	}
+	var cited []string
+	seenKeys := map[string]bool{}
+	for _, match := range decisionPathKey.FindAllStringSubmatch(text, -1) {
+		key := match[1]
+		if seenKeys[key] {
+			continue
+		}
+		seenKeys[key] = true
+		cited = append(cited, key)
+		state, record, err := check(key)
+		if err != nil {
+			unreadable = append(unreadable, "adj key "+key+" could not be read")
+			continue
+		}
+		if record == nil {
+			continue
+		}
+		id := record.ID
+		keyName := record.Key
+		if keyName == "" {
+			keyName = key
+		}
+		status := record.Status
+		if status == "" {
+			status = state
+		}
+		if old, ok := entries[id]; ok {
+			if old.Key == "" {
+				old.Key = keyName
+			}
+			if old.Status == "" {
+				old.Status = status
+			}
+			if old.Title == "" {
+				old.Title = record.Title
+			}
+			entries[id] = old
+			continue
+		}
+		entries[id] = SpecKey{ID: id, Key: keyName, Status: status, Title: record.Title}
+	}
+	onRecord := map[string]bool{}
+	for _, key := range entries {
+		if key.Key != "" {
+			onRecord[key.Key] = true
+		}
+	}
+	var missing []string
+	for _, key := range cited {
+		if !onRecord[key] && !slices.Contains(unreadable, "adj key "+key+" could not be read") {
+			missing = append(missing, key)
+		}
+	}
+	ids := make([]int, 0, len(entries))
+	for id := range entries {
+		ids = append(ids, id)
+	}
+	slices.Sort(ids)
+	keys := make([]SpecKey, 0, len(ids))
+	for _, id := range ids {
+		keys = append(keys, entries[id])
+	}
+	return specResolved{plural: len(details) > 1, keys: keys, missing: missing, unreadable: unreadable}, details, nil
+}

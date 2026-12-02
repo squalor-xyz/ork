@@ -1,0 +1,39 @@
+{
+  "id": "S770",
+  "title": "give Check lines with -renders an absolute path in the slice, or resolve the path against the worktree, so the run leaves no internal/cli/.scratch directory",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A render Check line such as `go -C DIR test ./internal/cli -run TestRenderCLIViews -renders .scratch/s756-renders` writes into `internal/cli/.scratch/`. `go test` runs the test binary with the package directory as its working directory, so the relative `-renders` value resolves there and not against the worktree. `.gitignore` ignores only the root `/.scratch/`, so the stray `internal/cli/.scratch` shows up as untracked and out-of-scope output. The S756 implementer also could not remove the empty directories it left. S771 and S772, now merged into this slice, name the same two symptoms: the relative path is not resolved against the worktree, and the render Check line writes inside the package directory.\n\nBoth render tests, `TestRenderCLIViews` in `internal/cli` and `TestRenderTUIViews` in `internal/tui`, are the ones that write the `-renders` directory. This slice makes each resolve a relative `-renders` value against the module root (the nearest parent directory holding `go.mod`, which is the worktree root) before it creates or writes anything. A spec can then write `-renders .scratch/NAME` and the files land in the ignored root `.scratch/`, whether ork, the implementer or the UI pass runs the line. An absolute `-renders` path, including the UI pass's renders directory, is used as given, so the existing flag and its docs keep working."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/render_test.go:685-725`\n- `internal/tui/render_views_test.go:208-262`\n- `docs/guide.md:1078-1094`\n- `docs/guide.md:1152-1155`\n- `docs/design.md:941-942`\n- `docs/design.md:966-968`\n- `docs/design.md:1046-1048`\n- `landed-changed/S770.md`"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- TestRenderCLIViewsResolvesRelativeRendersDir: in `internal/cli/render_test.go`, run the test binary on `TestRenderCLIViews` with `-renders .scratch/r -render-fixture wave-start`. Its working directory is `internal/pkg` under a `t.TempDir()` root that holds a `go.mod`. It asserts that `ROOT/.scratch/r/wave-start.txt` exists and is not empty, and that `ROOT/internal/pkg/.scratch` does not exist. It fails today because the file lands under the package directory.\n- TestRenderTUIViewsResolvesRelativeRendersDir: in `internal/tui/render_views_test.go`, the same set-up through `renderRunArgs` with `-renders .scratch/r -render-fixture overview`. It asserts that `ROOT/.scratch/r` holds exactly the files `renderFixtureFiles(\"overview\")` lists, and that `ROOT/internal/pkg/.scratch` does not exist. It fails today for the same reason.\n- The existing `TestRenderCLIViewsCreatesRendersDir`, `TestRenderCLIViewsWritesFiles` and `TestRenderTUIViewsCreatesRendersDir` pass absolute paths and must stay green. They show that an absolute path is used as given."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. In `internal/cli/render_test.go`, add `rendersDir() (string, error)`. It returns `*renders` unchanged when that is empty or absolute. Otherwise it walks up from `os.Getwd()` to the first directory that has a `go.mod` and returns `filepath.Join(thatDir, *renders)`. When no `go.mod` is found it returns the relative path unchanged, so the old behavior holds.\n2. In `TestRenderCLIViews`, call `rendersDir()` once before the loop, fail the test on an error, and use the result in the `os.MkdirAll` and `os.WriteFile` calls instead of `*renders`. Keep the `*renders == \"\"` early return.\n3. In `internal/tui/render_views_test.go`, add the same `rendersDir()` helper. The two packages cannot share a test helper and ork's approved dependencies do not change, so the 10-line helper is written once in each file. In `TestRenderTUIViews`, resolve once after the early return and use the result in `MkdirAll` and `WriteFile`.\n4. Add `TestRenderCLIViewsResolvesRelativeRendersDir` and `TestRenderTUIViewsResolvesRelativeRendersDir` as described under Failing tests. Each builds the temp root with a `go.mod` containing `module x`, creates `internal/pkg`, and runs the test binary with `cmd.Dir` set to that directory, as the existing `renderRunArgs` and `exec.CommandContext` runs do.\n5. In `docs/guide.md` (the `-renders` paragraphs for the CLI and TUI views) and `docs/design.md` (the matching UI-pass entries), add one clause: a relative `-renders` path is resolved against the module root (the worktree), not the package directory, and an absolute path is used as given. Leave every fixture name in the lists as it is, so `TestRenderFixtureDocsListEveryFixture` and `TestRenderTUIFixtureDocsListEveryFixture` still pass.\n6. Change no non-test code and do not touch `internal/engine/brief.go`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a render Check line with a relative -renders .scratch/NAME writes into .scratch/NAME at the worktree root and leaves no .scratch directory under internal/cli or internal/tui.\n- ls DIR/.scratch/s770-renders prints help.txt\n\n- `go -C DIR test -run TestRenderCLIViewsResolvesRelativeRendersDir ./internal/cli`\n- `go -C DIR test -run TestRenderTUIViewsResolvesRelativeRendersDir ./internal/tui`\n- `go -C DIR test -run TestRenderCLIViewsCreatesRendersDir ./internal/cli`\n- `go -C DIR test -run TestRenderCLIViewsWritesFiles ./internal/cli`\n- `go -C DIR test -run TestRenderTUIViewsCreatesRendersDir ./internal/tui`\n- `go -C DIR test -run TestRenderFixtureDocsListEveryFixture ./internal/cli`\n- `go -C DIR test -run TestRenderTUIFixtureDocsListEveryFixture ./internal/tui`\n- `go -C DIR test -count=1 ./internal/cli -run TestRenderCLIViews -renders .scratch/s770-renders -render-fixture help`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

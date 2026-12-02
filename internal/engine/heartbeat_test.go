@@ -92,10 +92,31 @@ func (s heartbeatEndSink) AddWrite(w runrec.Write) error {
 	return s.Sink.AddWrite(w)
 }
 
+// Check at the terminal write so the deferred stop at round return cannot
+// hide a missing explicit stop before stepEnd.
+type heartbeatRetryEndSink struct {
+	runrec.Sink
+	t       *testing.T
+	stopped <-chan struct{}
+}
+
+func (s heartbeatRetryEndSink) AddWrite(w runrec.Write) error {
+	if strings.Contains(join(w.Argv), "--phase done") || strings.Contains(join(w.Argv), "--phase fail") {
+		select {
+		case <-s.stopped:
+		default:
+			s.t.Error("heartbeat retry not canceled before stepEnd")
+		}
+	}
+	return s.Sink.AddWrite(w)
+}
+
 func TestHeartbeatStopsAtStepEnd(t *testing.T) {
 	for _, exit := range []ExitClass{ExitOK, ExitError, ExitRateLimited} {
 		t.Run(string(exit), func(t *testing.T) {
-			h, e := heartbeatEngine(t)
+			h, e := heartbeatEngine(t, func(o *harnessOpts) {
+				o.routes = []clitest.Route{{Tool: "slicer", Args: []string{"relay-run", "step", "run-1", "--step", "1", "--phase", "start"}, Prefix: true, Exit: 3, Stderr: `{"error":{"code":"locked","message":"busy"}}`}}
+			})
 			if exit == ExitRateLimited {
 				if err := e.run.Update(func(r *runrec.Record) {
 					r.Lineup[RoleImplementer] = append(r.Lineup[RoleImplementer], runrec.LineupEntry{Vendor: "codex", Model: "test", Effort: "high"})
@@ -103,9 +124,22 @@ func TestHeartbeatStopsAtStepEnd(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			e.wr.Sink = heartbeatEndSink{e.run}
+			// Wait after the fake CLI has exited and released its lock. Canceling
+			// it mid-call can strand that lock and time out the terminal write.
+			sleeping, stopped := make(chan struct{}), make(chan struct{})
+			e.wr.Sleep = func(ctx context.Context, _ time.Duration) error {
+				close(sleeping)
+				<-ctx.Done()
+				close(stopped)
+				return ctx.Err()
+			}
+			e.wr.Sink = heartbeatRetryEndSink{Sink: e.run, t: t, stopped: stopped}
 			h.runner.script = func(Request, int) (Result, error) {
-				time.Sleep(3 * testHeartbeatEvery)
+				select {
+				case <-sleeping:
+				case <-time.After(2 * time.Second):
+					return Result{}, context.DeadlineExceeded
+				}
 				if exit != ExitOK {
 					return Result{Exit: exit}, nil
 				}
@@ -115,7 +149,6 @@ func TestHeartbeatStopsAtStepEnd(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			time.Sleep(2 * testHeartbeatEvery)
 			ended := false
 			for _, s := range h.steps() {
 				if s.Phase == "done" || s.Phase == "fail" {
@@ -179,6 +212,100 @@ func TestHeartbeatSkipsMissingStep(t *testing.T) {
 	time.Sleep(3 * testHeartbeatEvery)
 	if len(h.steps()) != 0 {
 		t.Fatal("heartbeat sent without a step id")
+	}
+}
+
+func TestVendorSlotWaitSendsHeartbeatsOnTheOrchestratorStep(t *testing.T) {
+	h, e := heartbeatEngine(t)
+	if err := e.run.Update(func(r *runrec.Record) { r.OrchestratorStep = "orch-1" }); err != nil {
+		t.Fatal(err)
+	}
+	e.d.Vendors = NewVendors(map[string]int{"claude": 1})
+	release, _, err := e.d.Vendors.Acquire(context.Background(), "claude")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer release()
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() {
+		out, err := e.runRound(ctx, round{role: RoleImplementer, n: 1, state: runrec.StateImplement, task: "S04 implementer"}, nil)
+		if err == nil && !out.ok {
+			err = context.Canceled
+		}
+		done <- err
+	}()
+	joined := false
+	defer func() {
+		cancel()
+		if !joined {
+			<-done
+		}
+	}()
+	deadline := time.Now().Add(2 * time.Second)
+	for len(h.steps()) == 0 && time.Now().Before(deadline) {
+		time.Sleep(5 * time.Millisecond)
+	}
+	if len(h.steps()) == 0 {
+		t.Fatal("no orchestrator heartbeat while vendor slot held")
+	}
+	for _, s := range h.steps() {
+		if s.Step != "orch-1" || s.Phase != "start" || s.Task != "" {
+			t.Errorf("step during wait: %+v", s)
+		}
+	}
+	release()
+	err = <-done
+	joined = true
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := len(h.steps())
+	time.Sleep(3 * testHeartbeatEvery)
+	if len(h.steps()) != before {
+		t.Error("heartbeat continued after round returned")
+	}
+}
+
+func TestVendorSlotWaitWithoutAnOrchestratorStepSendsNoHeartbeat(t *testing.T) {
+	h, e := heartbeatEngine(t)
+	e.d.Vendors = NewVendors(map[string]int{"claude": 1})
+	release, _, err := e.d.Vendors.Acquire(context.Background(), "claude")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer release()
+	done := make(chan error, 1)
+	go func() {
+		out, err := e.runRound(context.Background(), round{role: RoleImplementer, n: 1, state: runrec.StateImplement, task: "S04 implementer"}, nil)
+		if err == nil && !out.ok {
+			err = context.Canceled
+		}
+		done <- err
+	}()
+	time.Sleep(3 * testHeartbeatEvery)
+	steps := h.steps()
+	release()
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	if len(steps) != 0 {
+		t.Fatalf("step without orchestrator during wait: %+v", steps)
+	}
+}
+
+func TestImmediateVendorSlotSendsNoOrchestratorHeartbeat(t *testing.T) {
+	h, e := heartbeatEngine(t)
+	if err := e.run.Update(func(r *runrec.Record) { r.OrchestratorStep = "orch-1" }); err != nil {
+		t.Fatal(err)
+	}
+	e.d.Vendors = NewVendors(map[string]int{"claude": 1})
+	e.heartbeatEvery = time.Hour
+	runHeartbeatRound(t, e)
+	for _, s := range h.steps() {
+		if s.Step == "orch-1" {
+			t.Errorf("immediate slot sent orchestrator heartbeat: %+v", s)
+		}
 	}
 }
 

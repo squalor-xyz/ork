@@ -1,0 +1,248 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package cli
+
+import (
+	"context"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"strings"
+
+	"github.com/squalor-xyz/ork/internal/adjcli"
+	"github.com/squalor-xyz/ork/internal/clirun"
+	"github.com/squalor-xyz/ork/internal/codemap"
+	"github.com/squalor-xyz/ork/internal/engine"
+	"github.com/squalor-xyz/ork/internal/ipc"
+	"github.com/squalor-xyz/ork/internal/runrec"
+	"github.com/squalor-xyz/ork/internal/slicercli"
+)
+
+// api is `ork api outline`, `ork api sym` (S811), `ork api refs` (S813,
+// *proposed*), `ork api spec` (S805, adj 822), `ork api files` (S804,
+// *proposed*) and `ork api changed` (S812, *proposed*). All six are read-only
+// and none dials the daemon. Outline, sym, refs, files and changed print at
+// most 150 lines. Spec prints the whole slice.
+func (a *App) api(ctx context.Context, o *output, args []string) int {
+	if len(args) == 0 || strings.HasPrefix(args[0], "-") {
+		return apiUsage(o, "api needs a subcommand")
+	}
+	sub, rest := args[0], args[1:]
+	switch sub {
+	case "outline", "sym", "refs", "spec", "files", "changed":
+	default:
+		return apiUsage(o, fmt.Sprintf("unknown api subcommand %q", sub))
+	}
+	flags := flag.NewFlagSet("api "+sub, flag.ContinueOnError)
+	flags.BoolVar(&o.json, "json", o.json, "print JSON")
+	var match string
+	if sub == "outline" {
+		flags.StringVar(&match, "match", "", "keep items whose name contains TEXT")
+	}
+	pos, err := parse(flags, rest)
+	if err != nil {
+		return o.usage("api "+sub+": %v", err)
+	}
+	if sub == "outline" && len(pos) != 1 {
+		return apiUsage(o, "api outline takes one PATH")
+	}
+	if sub == "sym" && len(pos) < 1 {
+		return apiUsage(o, "api sym needs a NAME")
+	}
+	if sub == "refs" && len(pos) < 1 {
+		return apiUsage(o, "api refs needs a NAME")
+	}
+	if sub == "files" && len(pos) != 1 {
+		if len(pos) == 0 {
+			return apiUsage(o, "api files needs an ID")
+		}
+		return apiUsage(o, "api files takes one ID")
+	}
+	if sub == "spec" && len(pos) != 1 {
+		return apiUsage(o, "api spec takes one ID")
+	}
+	if sub == "changed" && len(pos) != 0 {
+		return apiUsage(o, "api changed takes no arguments")
+	}
+	root, err := a.getwd()
+	if err != nil {
+		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
+	}
+	if sub == "spec" {
+		return a.apiSpec(ctx, o, root, pos[0])
+	}
+	if sub == "changed" {
+		return a.apiChanged(ctx, o, root)
+	}
+	var doc any
+	var text string
+	var code int
+	switch sub {
+	case "outline":
+		doc, text, code = codemap.OutlineValue(root, pos[0], match)
+	case "sym":
+		doc, text, code = codemap.SymValue(root, pos[0], pos[1:])
+	case "refs":
+		doc, text, code = codemap.RefsValue(root, pos[0], pos[1:])
+	default:
+		raw, err := (slicercli.Client{Bin: a.Tools.Slicer}).ShowRaw(ctx, root, pos[0])
+		if err != nil {
+			return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
+		}
+		doc, text, code = codemap.ResolveFiles(root, pos[0], filesBody(raw))
+	}
+	if o.json && code == ExitOK && doc != nil {
+		if c := o.printJSON(doc); c != ExitOK {
+			return c
+		}
+		return ExitOK
+	}
+	fmt.Fprint(o.stdout, text)
+	return code
+}
+
+// filesBody is the Files section of `slicer show --json --lean`, matched
+// without regard to the heading's case, as sliceChecklistSections reads a
+// section.
+func filesBody(raw []byte) string {
+	var detail struct {
+		Slice struct {
+			Sections []struct{ Heading, Body string }
+		}
+	}
+	if json.Unmarshal(raw, &detail) != nil {
+		return ""
+	}
+	body := ""
+	for _, s := range detail.Slice.Sections {
+		if strings.EqualFold(s.Heading, "Files") {
+			body = s.Body
+		}
+	}
+	return body
+}
+
+// apiSpec is `ork api spec ID`. It reads the slice and the status of every
+// adj key it cites, and it does not dial the daemon (S805, adj 822).
+func (a *App) apiSpec(ctx context.Context, o *output, root, id string) int {
+	raw, err := (slicercli.Client{Bin: a.Tools.Slicer}).ShowRaw(ctx, root, id)
+	if err != nil {
+		return o.failErr(err)
+	}
+	check := func(key string) (string, *adjcli.Record, error) {
+		return (adjcli.Client{Bin: a.Tools.Adj}).CheckRecord(ctx, runrec.Writer{}, root, key)
+	}
+	show := func(n int) (*adjcli.Record, error) {
+		return (adjcli.Client{Bin: a.Tools.Adj}).Show(ctx, root, n)
+	}
+	if o.json {
+		view, err := engine.SpecViewOf(raw, check, show)
+		if err != nil {
+			return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
+		}
+		return o.printJSON(view)
+	}
+	text, err := engine.SpecText(raw, check, show)
+	if err != nil {
+		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
+	}
+	fmt.Fprint(o.stdout, text)
+	return ExitOK
+}
+
+// apiChanged is `ork api changed`. It reads the working tree with git and does
+// not dial the daemon (S812, adj 838, *proposed*).
+func (a *App) apiChanged(ctx context.Context, o *output, root string) int {
+	git := a.Tools.Git
+	if git == "" {
+		git = "git"
+	}
+	run := func(label string, args ...string) (string, int) {
+		res, err := clirun.Run(ctx, clirun.Call{Bin: git, Args: args, Dir: root, Timeout: versionTimeout})
+		if err != nil {
+			fmt.Fprintf(o.stdout, "git %s: %s\n", label, err)
+			return "", ExitFailure
+		}
+		return string(res.Stdout), ExitOK
+	}
+	wt, code := run("worktree list", "worktree", "list", "--porcelain")
+	if code != ExitOK {
+		return ExitFailure
+	}
+	base, ok := mainCheckoutBranch(wt)
+	if !ok {
+		fmt.Fprint(o.stdout, "the main checkout is not on a branch\n")
+		return ExitFailure
+	}
+	mb, code := run("merge-base", "merge-base", base, "HEAD")
+	if code != ExitOK {
+		return ExitFailure
+	}
+	sha := strings.TrimSpace(mb)
+	diff, code := run("diff", "diff", "-U0", "--no-renames", "--no-relative", sha)
+	if code != ExitOK {
+		return ExitFailure
+	}
+	ls, code := run("ls-files", "ls-files", "--others", "--exclude-standard", "-z", "--full-name")
+	if code != ExitOK {
+		return ExitFailure
+	}
+	doc, text, code := codemap.Changed(ctx, codemap.ChangedInput{
+		Root: root, Git: git, Timeout: versionTimeout,
+		Base: base, MergeBase: sha, Diff: diff, Untracked: splitNUL(ls),
+	})
+	if o.json && code == ExitOK {
+		return o.printJSON(doc)
+	}
+	fmt.Fprint(o.stdout, text)
+	return code
+}
+
+// mainCheckoutBranch is the branch of the first `git worktree list --porcelain`
+// record, which is the main checkout. detached, and any record with no
+// refs/heads line, is not a branch.
+func mainCheckoutBranch(porcelain string) (string, bool) {
+	rec := porcelain
+	if i := strings.Index(porcelain, "\n\n"); i >= 0 {
+		rec = porcelain[:i]
+	}
+	for _, line := range strings.Split(rec, "\n") {
+		rest, ok := strings.CutPrefix(line, "branch ")
+		if !ok {
+			continue
+		}
+		name, ok := strings.CutPrefix(rest, "refs/heads/")
+		if !ok || name == "" {
+			return "", false
+		}
+		return name, true
+	}
+	return "", false
+}
+
+func splitNUL(s string) []string {
+	if s == "" {
+		return nil
+	}
+	var out []string
+	for _, p := range strings.Split(s, "\x00") {
+		if p != "" {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+// apiUsage reports an argument error. With --json it is the same error object
+// as every other command. Otherwise it is an ork: line, then the group usage.
+func apiUsage(o *output, msg string) int {
+	if o.json {
+		return o.usage("%s", msg)
+	}
+	text, ok := commandUsage([]string{"api"})
+	if !ok {
+		return o.usage("unknown command %q", "api")
+	}
+	fmt.Fprintf(o.stderr, "ork: %s\n%s", msg, text)
+	return ExitUsage
+}

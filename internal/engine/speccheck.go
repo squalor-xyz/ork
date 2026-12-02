@@ -14,12 +14,13 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clirun"
 	"github.com/squalor-xyz/ork/internal/registry"
-	"github.com/squalor-xyz/ork/internal/roles"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
@@ -27,9 +28,10 @@ import (
 // SpecQuestion is one open question of a spec check: the parsed block, its
 // optional adj decision key and the block as the role wrote it.
 type SpecQuestion struct {
-	Ask  *OwnerQuestion `json:"ask"`
-	Key  string         `json:"key,omitempty"`
-	Text string         `json:"text"`
+	Previous string         `json:"previous,omitempty"` // stale adj answer shown with this question
+	Ask      *OwnerQuestion `json:"ask"`
+	Key      string         `json:"key,omitempty"`
+	Text     string         `json:"text"`
 }
 
 // SpecVerdict is the spec check's answer for one slice: ready, or the
@@ -43,20 +45,26 @@ type SpecVerdict struct {
 // SpecCheckConfig describes one spec check: a batch of slices, checked in one
 // read-only pass of the spec-check row's chain (adj 164, roles.spec-check).
 type SpecCheckConfig struct {
-	ledger  *specLedger
-	Project registry.Project
-	Items   []string
-	Lineup  []runrec.LineupEntry // the spec check row, then its fallbacks
-	Dir     string               // holds the role's temp directory and its report; the caller owns it
+	LocalItems []string // items whose planned implementer is local
+	ledger     *specLedger
+	Project    registry.Project
+	Items      []string
+	Lineup     []runrec.LineupEntry // the spec check row, then its fallbacks
+	Dir        string               // holds the role's temp directory and its report; the caller owns it
 }
 
 // SpecCheckResult holds a verdict for each item, in the order of the config,
 // and the fingerprint of the spec each verdict was made against.
 type SpecCheckResult struct {
-	Verdicts    []SpecVerdict
-	Specs       map[string]string
-	OwnerNeeded string
+	Orientations map[string]string // bounded packs keyed by item
+	Verdicts     []SpecVerdict
+	Specs        map[string]string
+	OwnerNeeded  string
 }
+
+// ErrNoSpec is the error of SpecFingerprint for an item that has no slice
+// spec, so a caller can tell it from a read failure (S283, *proposed*).
+var ErrNoSpec = errors.New("the item has no slice spec")
 
 // SpecFingerprint identifies the spec in the output of `slicer show ID --json
 // --lean`: its slice object alone, so a change of status or claim does not
@@ -69,7 +77,7 @@ func SpecFingerprint(raw []byte) (string, error) {
 		return "", fmt.Errorf("slicer show: %w", err)
 	}
 	if len(bytes.TrimSpace(out.Slice)) == 0 || string(bytes.TrimSpace(out.Slice)) == "null" {
-		return "", errors.New("the item has no slice spec")
+		return "", ErrNoSpec
 	}
 	var compact bytes.Buffer
 	if err := json.Compact(&compact, out.Slice); err != nil {
@@ -80,32 +88,131 @@ func SpecFingerprint(raw []byte) (string, error) {
 }
 
 // gitStatusAt is the read-only fingerprint of a directory (role.readonly-
-// fingerprint): the output of `git status --porcelain`.
+// fingerprint): `git status --porcelain -- .` includes only paths under dir,
+// including its own tracking files when they are visible to git status.
 func gitStatusAt(ctx context.Context, d Deps, dir string) (string, error) {
-	res, err := clirun.Run(ctx, clirun.Call{Bin: d.gitBin(), Args: []string{"-C", dir, "status", "--porcelain"}, Timeout: 30 * time.Second})
+	res, err := clirun.Run(ctx, clirun.Call{Bin: d.gitBin(), Args: []string{"-C", dir, "status", "--porcelain", "--", "."}, Timeout: 30 * time.Second})
 	if err != nil {
 		return "", fmt.Errorf("git status: %w", err)
 	}
 	return string(res.Stdout), nil
 }
 
+// specStatusAt is the spec check's fingerprint: gitStatusAt without the
+// project's own .slicer/ (adj 476, specs.readonly-tracking-change = ignore,
+// which narrows adj 28). Another session may file or edit a slice in the
+// project while the role runs, and the role is not to blame for that. A
+// .slicer/ elsewhere in the tree stays in. prefix is the project directory
+// relative to the repository root (projectPrefix), because porcelain paths
+// are relative to the repository root.
+func specStatusAt(ctx context.Context, d Deps, dir, prefix string) (string, error) {
+	status, err := gitStatusAt(ctx, d, dir)
+	if err != nil {
+		return "", err
+	}
+	tracking := prefix + ".slicer/"
+	var kept strings.Builder
+	for _, line := range strings.SplitAfter(status, "\n") {
+		if len(line) > 3 && strings.HasPrefix(line[3:], tracking) {
+			continue
+		}
+		kept.WriteString(line)
+	}
+	return kept.String(), nil
+}
+
+// statusChangedPaths lists the path of every porcelain line that is in one of
+// the two fingerprints and not in the other, sorted and without repeats. A path
+// whose status code changed is listed once.
+func statusChangedPaths(before, after string) []string {
+	lines := func(s string) map[string]bool {
+		m := map[string]bool{}
+		for _, line := range strings.Split(s, "\n") {
+			if line != "" {
+				m[line] = true
+			}
+		}
+		return m
+	}
+	b, a := lines(before), lines(after)
+	seen := map[string]bool{}
+	var paths []string
+	for _, side := range []struct{ from, other map[string]bool }{{b, a}, {a, b}} {
+		for line := range side.from {
+			if side.other[line] {
+				continue
+			}
+			path := line
+			if len(line) > 3 {
+				path = line[3:]
+			}
+			if !seen[path] {
+				seen[path] = true
+				paths = append(paths, path)
+			}
+		}
+	}
+	slices.Sort(paths)
+	return paths
+}
+
+// treeChangedError is base followed by ": changed PATH, PATH": the paths whose
+// status changed between the two fingerprints, at most five and then "and N
+// more". It wraps base. With no path to name it is base.
+func treeChangedError(base error, before, after string) error {
+	paths := statusChangedPaths(before, after)
+	if len(paths) == 0 {
+		return base
+	}
+	const most = 5
+	more := ""
+	if len(paths) > most {
+		more = fmt.Sprintf(" and %d more", len(paths)-most)
+		paths = paths[:most]
+	}
+	return fmt.Errorf("%w: changed %s%s", base, strings.Join(paths, ", "), more)
+}
+
+var errSpecTreeChanged = errors.New("spec-check changed the tree, and it is a read-only role")
 var errSpecMainMoved = errors.New("main moved during the spec check")
-var errSpecStatusChanged = errors.New("main checkout status changed outside the spec-check role")
+var errSpecStatusChanged = errors.New("the main checkout changed outside the check")
 
 // SpecCheckRetryError retains the failure and tells clients that the automatic
 // retry has been used. It unwraps so callers can still inspect a ShapeError.
-type SpecCheckRetryError struct{ First, Cause error }
+// Resumed says that the check's own session was also resumed once with the
+// error before it gave up (S266, *proposed*).
+type SpecCheckRetryError struct {
+	First, Cause error
+	Items        []string
+	Resumed      bool
+}
 
 func (e *SpecCheckRetryError) Unwrap() error { return e.Cause }
 func (e *SpecCheckRetryError) Error() string {
+	items := strings.Join(e.Items, ", ")
+	const safe = "Check again; the check changes nothing, so a rerun is safe."
 	if errors.Is(e.First, errSpecMainMoved) && errors.Is(e.Cause, errSpecMainMoved) {
-		return "main moved during the spec check and again on its retry; check again"
+		return fmt.Sprintf("main moved during the check of %s and again on its retry. %s", items, safe)
 	}
 	if errors.Is(e.First, errSpecStatusChanged) && errors.Is(e.Cause, errSpecStatusChanged) {
-		return "main checkout status changed outside the role during the spec check and again on its retry; check again"
+		return fmt.Sprintf("the main checkout changed outside the check of %s and again on its retry. %s", items, safe)
 	}
-	return fmt.Sprintf("spec check failed on its automatic retry; check again: %v", e.Cause)
+	// No "spec check" here: the CLI prefixes "spec check failed: ".
+	var denied *specDenialError
+	hint := ""
+	if errors.As(e.Cause, &denied) {
+		hint = " (the role kept using a denied command, such as a pipe)"
+	}
+	if e.Resumed {
+		return fmt.Sprintf("%s failed again after ork gave the role its error once: %v%s. %s", items, e.Cause, hint, safe)
+	}
+	return fmt.Sprintf("%s failed again on its automatic retry: %v%s. %s", items, e.Cause, hint, safe)
 }
+
+// specDenialError is a spec check round that ended with denied commands.
+type specDenialError struct{ text string }
+
+func (e *specDenialError) Error() string { return "permission denied: " + e.text }
 
 type specLedger struct {
 	current   int
@@ -113,12 +220,78 @@ type specLedger struct {
 	run       string
 	contract  *slicercli.RelayContract
 	writer    runrec.Writer
+	// resumed is set once the check has resumed its session with an error
+	// (S266, *proposed*). It does so once for the whole check, however many
+	// times the check starts over; first is the error that earned the resume.
+	resumed bool
+	first   error
+	// failed counts the reports kept for a shape failure (S494); it numbers
+	// the files spec-check-failed-N.md.
+	failed int
+}
+
+// specShapeKept is a ShapeError that says where its report was kept and how
+// the offending sections begin (S494). It unwraps to the ShapeError.
+type specShapeKept struct {
+	Cause *ShapeError
+	Path  string
+	Heads []string // `ID begins "first line"`, one for each offending section
+}
+
+func (e *specShapeKept) Unwrap() error { return e.Cause }
+func (e *specShapeKept) Error() string {
+	msg := e.Cause.Error()
+	if len(e.Heads) > 0 {
+		msg += " (" + strings.Join(e.Heads, "; ") + ")"
+	}
+	return msg + " [report kept in " + e.Path + "]"
+}
+
+// removeFailedSpecReports deletes the spec-check-failed-N.md files of dir.
+func removeFailedSpecReports(dir string) {
+	old, _ := filepath.Glob(filepath.Join(dir, "spec-check-failed-*.md"))
+	for _, p := range old {
+		os.Remove(p)
+	}
+}
+
+// keepFailedSpecReport copies a report that failed its shape to
+// spec-check-failed-N.md in the check's directory and returns err with the
+// path and the first line of each offending section. When the copy fails, err
+// comes back as it was.
+func keepFailedSpecReport(cfg SpecCheckConfig, text string, err error) error {
+	var shape *ShapeError
+	if !errors.As(err, &shape) {
+		return err
+	}
+	path := filepath.Join(cfg.Dir, fmt.Sprintf("spec-check-failed-%d.md", cfg.ledger.failed+1))
+	if werr := os.WriteFile(path, []byte(text), 0600); werr != nil {
+		return err
+	}
+	cfg.ledger.failed++
+	kept := &specShapeKept{Cause: shape, Path: path}
+	clean, _ := splitToolFeedback("", text)
+	for _, id := range cfg.Items {
+		if !slices.ContainsFunc(shape.Problems, func(p string) bool { return strings.HasPrefix(p, id+": write Ready") }) {
+			continue
+		}
+		body, _ := section(clean, "## Slice "+id)
+		first, _, _ := strings.Cut(strings.TrimSpace(body), "\n")
+		if r := []rune(strings.TrimSpace(first)); len(r) > 120 {
+			first = string(r[:117]) + "..."
+		}
+		kept.Heads = append(kept.Heads, fmt.Sprintf("%s begins %q", id, strings.TrimSpace(first)))
+	}
+	return kept
 }
 
 // RunSpecCheck checks every item read-only and returns its verdict. A change
-// inside the role with HEAD unchanged stops the check. A moving HEAD, a
-// status change outside the role, or a malformed report gets one retry with
-// fresh specs. A second failure says that the retry has already been used.
+// inside the role with HEAD unchanged stops the check. A malformed report or a
+// denied command resumes the role's own session once with the error and the
+// expected forms (S266, *proposed*). A moving HEAD or a status change outside
+// the role gets one retry with fresh specs; so does a malformed report that
+// could not be resumed. A second failure says that the retry has already been
+// used and that checking again is safe.
 func RunSpecCheck(ctx context.Context, d Deps, cfg SpecCheckConfig) (result *SpecCheckResult, finalErr error) {
 	if len(cfg.Items) == 0 {
 		return nil, errors.New("spec check needs items")
@@ -127,6 +300,7 @@ func RunSpecCheck(ctx context.Context, d Deps, cfg SpecCheckConfig) (result *Spe
 	if err != nil {
 		return nil, fmt.Errorf("slicer ai relay --json: %w", err)
 	}
+	removeFailedSpecReports(cfg.Dir) // a new check starts with no failed report of an old one (S494)
 	cfg.ledger = &specLedger{contract: contract, exhausted: map[string]bool{}, writer: runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}}
 	if run, err := d.Slicer.RelayBegin(ctx, cfg.ledger.writer, cfg.Project.Path, cfg.Project.Path, cfg.Items...); err == nil {
 		cfg.ledger.run = run.ID
@@ -145,12 +319,19 @@ func RunSpecCheck(ctx context.Context, d Deps, cfg SpecCheckConfig) (result *Spe
 	for attempt := 0; ; attempt++ {
 		res, err := runSpecCheckOnce(ctx, d, cfg)
 		var shape *ShapeError
-		if attempt == 0 && ctx.Err() == nil && (errors.Is(err, errSpecMainMoved) || errors.Is(err, errSpecStatusChanged) || errors.As(err, &shape)) {
+		var denied *specDenialError
+		isShape, isDenied := errors.As(err, &shape), errors.As(err, &denied)
+		// A shape error after the session was resumed once is final: the
+		// resume was the retry.
+		if attempt == 0 && ctx.Err() == nil && (errors.Is(err, errSpecMainMoved) || errors.Is(err, errSpecStatusChanged) || isShape && !cfg.ledger.resumed) {
 			first = err
 			continue
 		}
-		if attempt > 0 && err != nil && ctx.Err() == nil {
-			return nil, &SpecCheckRetryError{First: first, Cause: err}
+		if err != nil && ctx.Err() == nil && (attempt > 0 || cfg.ledger.resumed && (isShape || isDenied)) {
+			if first == nil {
+				first = cfg.ledger.first
+			}
+			return nil, &SpecCheckRetryError{First: first, Cause: err, Items: cfg.Items, Resumed: cfg.ledger.resumed}
 		}
 		return res, err
 	}
@@ -179,15 +360,24 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		return nil, err
 	}
 	root := cfg.Project.Path
+	implementerPerm, err := ResolvePermission(cfg.Project, RoleImplementer)
+	if err != nil {
+		return nil, err
+	}
 	head, err := specHeadAt(ctx, d, root)
 	if err != nil {
 		return nil, err
 	}
-	baseline, err := gitStatusAt(ctx, d, root)
+	prefix, err := projectPrefixWith(ctx, d.gitBin(), root)
+	if err != nil {
+		return nil, fmt.Errorf("read-only fingerprint: %w", err)
+	}
+	baseline, err := specStatusAt(ctx, d, root, prefix)
 	if err != nil {
 		return nil, fmt.Errorf("read-only fingerprint: %w", err)
 	}
 	specs := map[string]string{}
+	var noteBody strings.Builder
 	var raws []string
 	for _, id := range cfg.Items {
 		raw, err := d.Slicer.ShowRaw(ctx, root, id)
@@ -198,7 +388,17 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", id, err)
 		}
-		specs[id] = fp
+		notes, err := SpecNotesAfterWrite(ctx, d, root, id, raw)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", id, err)
+		}
+		specs[id] = specFingerprintNotes(fp, notes)
+		if len(notes) > 0 {
+			fmt.Fprintf(&noteBody, "%s:\n", id)
+			for _, n := range notes {
+				fmt.Fprintf(&noteBody, "- id: %s; created_at: %s; by: %s; kind: %s; text: %s\n", n.ID, n.CreatedAt, n.By, n.Kind, n.Text)
+			}
+		}
 		raws = append(raws, strings.TrimSpace(string(raw)))
 	}
 	tempDir := filepath.Join(cfg.Dir, "tmp")
@@ -206,15 +406,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		return nil, fmt.Errorf("temp directory: %w", err)
 	}
 	reportPath := filepath.Join(cfg.Dir, "spec-check.md")
-	brief, err := BuildBrief(BriefInput{
-		Role: RoleSpecCheck, ReadOnly: true, SliceID: strings.Join(cfg.Items, ", "), Worktree: root, TempDir: tempDir, ReportPath: reportPath,
-		SliceJSON: "[" + strings.Join(raws, ",") + "]", EnvLines: cfg.Project.EnvironmentLines,
-		Sections: []BriefSection{{Title: "Spec check", Body: "Check these slices in one pass: " + strings.Join(cfg.Items, ", ") + ". Report one `## Slice ID` section for each, in this order. The project checkout is your working directory; you may not change it."}},
-	})
-	if err != nil {
-		return nil, err
-	}
-	before, err := gitStatusAt(ctx, d, root)
+	before, err := specStatusAt(ctx, d, root, prefix)
 	if err != nil {
 		return nil, fmt.Errorf("read-only fingerprint: %w", err)
 	}
@@ -223,6 +415,8 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	}
 	var text string
 	exhausted := cfg.ledger.exhausted
+	taskBase := strings.Join(cfg.Items, ", ") + " spec-check"
+entries:
 	for i, entry := range cfg.Lineup {
 		if i < cfg.ledger.current || exhausted[entry.Vendor] {
 			continue
@@ -230,102 +424,332 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		if err := os.Remove(reportPath); err != nil && !errors.Is(err, os.ErrNotExist) {
 			return nil, fmt.Errorf("old report: %w", err)
 		}
-
-		stepID := ""
-		if cfg.ledger != nil && cfg.ledger.run != "" {
-			step, err := d.Slicer.RelayStep(ctx, cfg.ledger.writer, root, cfg.ledger.run, slicercli.StepSpec{Role: cfg.ledger.contract.LedgerRole(RoleSpecCheck), Agent: entry.Vendor, Vendor: entry.Vendor, Model: entry.Model, Reasoning: entry.Effort, Phase: "start", Task: strings.Join(cfg.Items, ", ") + " spec-check"})
-			if err == nil {
-				stepID = step.ID
+		sections := []BriefSection{{Title: "Spec check", Body: "Check these slices in one pass: " + strings.Join(cfg.Items, ", ") + ". Report one `## Slice ID` section for each, in this order. The project checkout is your working directory; you may not change it." + orientationRequest(cfg.LocalItems)}}
+		if noteBody.Len() > 0 {
+			sections = append(sections, BriefSection{Title: "Notes recorded after the spec", Body: noteBody.String()})
+		}
+		sliceJSON := "[" + strings.Join(raws, ",") + "]"
+		if cfg.Project.Adj {
+			w := runrec.Writer{Now: d.Now, Sleep: d.Sleep, Backoff: d.Backoff}
+			check := func(key string) (string, *adjcli.Record, error) {
+				return d.Adj.CheckRecord(ctx, w, root, key)
+			}
+			show := func(id int) (*adjcli.Record, error) {
+				return d.Adj.Show(ctx, root, id)
+			}
+			if s := SpecCitedDecisions([]byte(sliceJSON), check, show); s != nil {
+				sections = append(sections, *s)
 			}
 		}
-		res, runErr := d.Runner.Run(ctx, Request{
-			Role: RoleSpecCheck, Round: 1, Vendor: entry.Vendor, Model: entry.Model, Effort: entry.Effort,
-			Brief: brief, Worktree: root, TempDir: tempDir, ReportPath: reportPath,
-			Allowlist: perm.Allow, ReadOnly: perm.ReadOnly,
+		brief, err := BuildBrief(BriefInput{
+			Allow: implementerPerm.Allow,
+			Role:  RoleSpecCheck, Vendor: entry.Vendor, ReadOnly: true, SliceID: strings.Join(cfg.Items, ", "), Worktree: root, TempDir: tempDir, ReportPath: reportPath,
+			SliceJSON: sliceJSON, EnvLines: cfg.Project.EnvironmentLines,
+			Sections: sections,
 		})
-
-		if stepID != "" {
-			phase := "done"
-			reason := ""
-			if runErr != nil || res.Exit != ExitOK {
-				phase = "fail"
-				reason = res.Reason
-				if reason == "" {
-					reason = string(res.Exit)
-				}
-				if runErr != nil {
-					reason = runErr.Error()
-				}
-			}
-			version, _ := roles.CheckContractLine("Contract: " + cfg.ledger.contract.Contract)
-			if version < 10 {
-				reason = ""
-			}
-			d.Slicer.RelayStep(context.WithoutCancel(ctx), cfg.ledger.writer, root, cfg.ledger.run, slicercli.StepSpec{Step: stepID, Phase: phase, Reason: strings.Join(strings.Fields(reason), " ")})
-		}
-		if err := ctx.Err(); err != nil {
-			return nil, err
-		}
-		after, statusErr := gitStatusAt(ctx, d, root)
-		if statusErr != nil {
-			return nil, fmt.Errorf("read-only fingerprint: %w", statusErr)
-		}
-		afterHead, err := specHeadAt(ctx, d, root)
 		if err != nil {
 			return nil, err
 		}
-		class := res.Exit
-		if runErr != nil || class == "" {
-			class = ExitError
+		req := Request{
+			SpecProject: cfg.Project.Name, SpecItems: append([]string(nil), cfg.Items...), ProjectRoot: cfg.Project.Path,
+			Role: RoleSpecCheck, Round: 1, Vendor: entry.Vendor, Model: entry.Model, Effort: entry.Effort,
+			Brief: brief, Worktree: root, TempDir: tempDir, ReportPath: reportPath,
+			Allowlist: perm.Allow, ReadOnly: perm.ReadOnly,
 		}
-		if len(res.Denials) > 0 {
-			return nil, fmt.Errorf("spec-check exited %s: permission denied: %s", class, denialTexts(res.Denials))
+		task := taskBase
+
+		// A round that ends with denied commands or a malformed report is
+		// resumed once in its own session (S266, *proposed*); every other
+		// outcome leaves this loop.
+		for {
+			stepID := ""
+			if cfg.ledger != nil && cfg.ledger.run != "" {
+				step, err := d.Slicer.RelayStep(ctx, cfg.ledger.writer, root, cfg.ledger.run, slicercli.StepSpec{Role: cfg.ledger.contract.LedgerRole(RoleSpecCheck), Agent: entry.Vendor, Vendor: entry.Vendor, Model: entry.Model, Reasoning: entry.Effort, Phase: "start", Task: task})
+				if err == nil {
+					stepID = step.ID
+				}
+			}
+			res, runErr := d.runSpecRole(ctx, req)
+
+			class := res.Exit
+			if runErr != nil || class == "" {
+				class = ExitError
+			}
+			// The nudge, when this round earned one: the same session, the
+			// same row, the error and the expected forms. Only an untouched
+			// tree and a still HEAD qualify, so the checks below keep their
+			// order of precedence for a role that changed something.
+			var problem error
+			var nudge string
+			switch {
+			case len(res.Denials) > 0:
+				problem = &specDenialError{text: denialTexts(res.Denials)}
+				nudge = specDenialNudge(res.Denials, cfg.Items)
+			case class == ExitOK:
+				if _, perr := ParseSpecCheck(readSpecReport(reportPath, res.Report), cfg.Items); perr != nil {
+					problem = perr
+					nudge = specShapeNudge(perr, cfg.Items)
+				}
+			}
+			if stepID != "" {
+				phase := "done"
+				reason := ""
+				if problem != nil && runErr == nil && res.Exit == ExitOK {
+					// The round ran to its end but its answer is refused: the
+					// run tree should explain the second spec-check row.
+					phase, reason = "fail", specProblemReason(res.Denials)
+				}
+				if runErr != nil || res.Exit != ExitOK {
+					phase = "fail"
+					reason = res.Reason
+					if reason == "" && problem != nil {
+						reason = specProblemReason(res.Denials)
+					}
+					if reason == "" {
+						reason = string(res.Exit)
+					}
+					if runErr != nil {
+						reason = runErr.Error()
+					}
+				}
+				d.Slicer.RelayStep(context.WithoutCancel(ctx), cfg.ledger.writer, root, cfg.ledger.run, slicercli.StepSpec{Step: stepID, Phase: phase, Reason: strings.Join(strings.Fields(reason), " ")})
+			}
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+			after, statusErr := specStatusAt(ctx, d, root, prefix)
+			if statusErr != nil {
+				return nil, fmt.Errorf("read-only fingerprint: %w", statusErr)
+			}
+			afterHead, err := specHeadAt(ctx, d, root)
+			if err != nil {
+				return nil, err
+			}
+			resumable := class == ExitOK || class == ExitError
+			if problem != nil && resumable && !cfg.ledger.resumed && res.Session != "" && afterHead == head && after == before {
+				cfg.ledger.resumed, cfg.ledger.first = true, problem
+				if err := os.Remove(reportPath); err != nil && !errors.Is(err, os.ErrNotExist) {
+					return nil, fmt.Errorf("old report: %w", err)
+				}
+				req.Resume, req.Brief, task = res.Session, nudge+orientationRequest(cfg.LocalItems), taskBase+" resumed with error"
+				continue
+			}
+			if len(res.Denials) > 0 {
+				return nil, problem
+			}
+			if afterHead != head {
+				return nil, errSpecMainMoved
+			}
+			if after != before {
+				return nil, treeChangedError(errSpecTreeChanged, before, after)
+			}
+			if class == ExitOK {
+				text = readSpecReport(reportPath, res.Report)
+				break entries
+			}
+			if class == ExitOutOfCredits {
+				exhausted[entry.Vendor] = true
+			}
+			// A rate limit or out of credits marks the vendor out for the rounds
+			// of every run too, as a role round does (S379, *proposed*).
+			if class == ExitRateLimited || class == ExitOutOfCredits {
+				reason := strings.TrimSpace(res.Reason)
+				if reason == "" {
+					reason = string(class)
+				}
+				d.Vendors.MarkOut(entry.Vendor, reason, d.now())
+			}
+			// The next row is the first whose vendor is not out. When every row
+			// left is on a vendor that is out, the first of them that is not
+			// exhausted is tried anyway, as skipVendorsOut does.
+			next := i + 1
+			for next < len(cfg.Lineup) && (exhausted[cfg.Lineup[next].Vendor] || d.Vendors.IsOut(cfg.Lineup[next].Vendor)) {
+				next++
+			}
+			if next >= len(cfg.Lineup) {
+				next = i + 1
+				for next < len(cfg.Lineup) && exhausted[cfg.Lineup[next].Vendor] {
+					next++
+				}
+			}
+			if fallbackExit(class) && next < len(cfg.Lineup) {
+				cfg.ledger.current = next
+				continue entries
+			}
+			msg := fmt.Sprintf("spec-check (%s %s %s) exited %s", entry.Vendor, entry.Model, entry.Effort, class)
+			if runErr != nil {
+				msg += ": " + runErr.Error()
+			}
+			return nil, errors.New(msg)
 		}
-		if afterHead != head {
-			return nil, errSpecMainMoved
-		}
-		if after != before {
-			return nil, errors.New("spec-check changed the tree, and it is a read-only role")
-		}
-		if class == ExitOK {
-			text = readSpecReport(reportPath, res.Report)
-			break
-		}
-		if class == ExitOutOfCredits {
-			exhausted[entry.Vendor] = true
-		}
-		next := i + 1
-		for next < len(cfg.Lineup) && exhausted[cfg.Lineup[next].Vendor] {
-			next++
-		}
-		if fallbackExit(class) && next < len(cfg.Lineup) {
-			cfg.ledger.current = next
-			continue
-		}
-		msg := fmt.Sprintf("spec-check (%s %s %s) exited %s", entry.Vendor, entry.Model, entry.Effort, class)
-		if runErr != nil {
-			msg += ": " + runErr.Error()
-		}
-		return nil, errors.New(msg)
 	}
 	verdicts, err := ParseSpecCheck(text, cfg.Items)
 	if err != nil {
-		return nil, err
+		return nil, keepFailedSpecReport(cfg, text, err)
 	}
 	if err := os.WriteFile(reportPath, []byte(text), 0600); err != nil {
 		return nil, fmt.Errorf("save spec report: %w", err)
 	}
-	owner, _ := section(text, ownerHeading)
-	if isNone(owner) {
-		owner = ""
+	removeFailedSpecReports(cfg.Dir) // a passing check keeps none, even from its own first attempt (S494)
+	clean, feedback := splitToolFeedback(RoleSpecCheck, text)
+	// A spec check has no run record, so its tool feedback is filed and not
+	// kept (S389, *proposed*; adj 417). The filer's key keeps a retried check
+	// from filing twice; a failure changes no verdict.
+	if len(feedback) > 0 {
+		item := ""
+		if len(cfg.Items) == 1 {
+			item = cfg.Items[0]
+		}
+		FileToolFeedback(ctx, d, cfg.ledger.writer, cfg.Dir, cfg.Project, item, ToolFeedbackSource{SpecItems: cfg.Items}, feedback)
 	}
-	return &SpecCheckResult{Verdicts: verdicts, Specs: specs, OwnerNeeded: strings.TrimSpace(owner)}, nil
+	owner, _ := section(clean, ownerHeading)
+	packs := map[string]string{}
+	for _, id := range cfg.LocalItems {
+		for _, line := range strings.Split(clean, "\n") {
+			heading := strings.TrimSpace(line)
+			item, ok := strings.CutPrefix(heading, "## Orientation ")
+			if !ok || !strings.EqualFold(item, id) {
+				continue
+			}
+			if body, ok := section(clean, strings.TrimSuffix(line, "\r")); ok {
+				if pack := limitOrientation(body); pack != "" {
+					packs[id] = pack
+				}
+			}
+			break
+		}
+	}
+	return &SpecCheckResult{Verdicts: verdicts, Specs: specs, OwnerNeeded: SpecOwnerText(owner), Orientations: packs}, nil
+}
+
+func orientationRequest(ids []string) string {
+	var b strings.Builder
+	for _, id := range ids {
+		fmt.Fprintf(&b, "\nWrite `## Orientation %s` after `## Owner needed`: this slice's planned implementer is local. Follow the orientation format in your role prompt. Keep the whole pack within 300 lines and 12,000 characters.", id)
+	}
+	return b.String()
+}
+
+// limitOrientation counts Unicode characters and includes the truncation notice
+// in both limits. The saved pack and the brief use the same bounded text.
+func limitOrientation(body string) string {
+	body = strings.TrimSpace(body)
+	lines := strings.Split(body, "\n")
+	if len(lines) <= 300 && len([]rune(body)) <= 12000 {
+		return body
+	}
+	const notice = "\n[Orientation truncated.]"
+	if len(lines) > 299 {
+		body = strings.Join(lines[:299], "\n")
+	}
+	runes := []rune(body)
+	if len(runes) > 12000-len(notice) {
+		body = string(runes[:12000-len(notice)])
+	}
+	return strings.TrimRight(body, "\n") + notice
+}
+
+// SpecOwnerText is the Owner needed text of a spec check that ork shows (S264,
+// *proposed*): the body of the section without its code fence lines, trimmed.
+// It is empty when the first non-blank line says none, so prose the role
+// writes after a none does not reach the screen. The saved report keeps it all.
+func SpecOwnerText(body string) string {
+	var kept []string
+	for _, line := range strings.Split(body, "\n") {
+		if strings.HasPrefix(strings.TrimSpace(line), "```") {
+			continue
+		}
+		kept = append(kept, line)
+	}
+	text := strings.TrimSpace(strings.Join(kept, "\n"))
+	first, _, _ := strings.Cut(text, "\n")
+	if isNone(first) {
+		return ""
+	}
+	return text
+}
+
+// runSpecRole applies the shared pool and elapsed limit to a local spec
+// check, which has no Engine run. Cloud spec checks retain their existing
+// behavior. Cancellation is joined before the slot is released.
+func (d Deps) runSpecRole(ctx context.Context, req Request) (Result, error) {
+	// A daemon that drains for a rebuild holds every new role start (S431).
+	if err := d.Hold.WaitSpec(ctx); err != nil {
+		return Result{}, err
+	}
+	if !IsLocalVendor(req.Vendor) {
+		return d.Runner.Run(ctx, req)
+	}
+	release, _, err := d.Vendors.Acquire(ctx, req.Vendor)
+	if err != nil {
+		return Result{}, err
+	}
+	defer release()
+	runCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	e := Engine{d: d}
+	watch, stop, expired := e.watchRole(runCtx, cancel, req.Vendor)
+	defer stop()
+	req.OnEvent = watch.touch
+	req.OnLive = func(Live) { watch.touch() }
+	res, runErr := d.Runner.Run(runCtx, req)
+	stop()
+	if ctx.Err() == nil && expired() && runErr != nil {
+		res.Reason = "local role exceeded " + formatLimit(LocalRoleAfter)
+		runErr = fmt.Errorf("%s: %w", res.Reason, runErr)
+	}
+	return res, runErr
+}
+
+// specProblemReason is the short ledger reason of a refused spec check round.
+func specProblemReason(denials []runrec.DeniedCommand) string {
+	if len(denials) == 0 {
+		return "report shape"
+	}
+	reason := "denied: " + denialTexts(denials)
+	if r := []rune(reason); len(r) > 80 {
+		reason = string(r[:77]) + "..."
+	}
+	return reason
+}
+
+// specShapeNudge is the prompt of a spec check session resumed after a
+// malformed report: the shape problems and the forms the report may take.
+func specShapeNudge(err error, ids []string) string {
+	return "ork checked your report and refused it: " + err.Error() + "\n\n" +
+		"Write the whole report again as your final message, as plain text with no code fence. " +
+		"It has one `## Slice ID` section for each of " + strings.Join(ids, ", ") + ", in that order. " +
+		"Under each, write `Ready` alone, or one or more question blocks that each start with `Question:` " +
+		"(then `Options:` with lines `1. label: summary`, `Recommend: N - reason`, and an optional `Decision key:` line). " +
+		"End with the shared `## Owner needed` section (`none` when nothing is open). " +
+		"You may only read the tree. Do not start the check over; fix the report from what you already read.\n"
+}
+
+// specDenialNudge is the prompt of a spec check session resumed after denied
+// commands: what was denied, how to read without it, and the report forms.
+func specDenialNudge(denials []runrec.DeniedCommand, ids []string) string {
+	var b strings.Builder
+	b.WriteString("These commands were denied and did not run:\n\n")
+	const shown = 10
+	for i, d := range denials {
+		if i == shown {
+			fmt.Fprintf(&b, "- and %d more\n", len(denials)-shown)
+			break
+		}
+		b.WriteString("- " + d.Text() + "\n")
+	}
+	b.WriteString("\nYou may only read the tree. Use one command per call: no pipe, no `&&`, no `;`, no redirect, no subshell. " +
+		"Do not repeat a denied command; use the built-in read, search and list tools, or a plainer single command. " +
+		"Read what you still need, then give the whole report as your final message, as plain text with no code fence: " +
+		"one `## Slice ID` section for each of " + strings.Join(ids, ", ") + ", in that order, holding `Ready` alone or question blocks that start with `Question:`, " +
+		"then the shared `## Owner needed` section.\n")
+	return b.String()
 }
 
 // readSpecReport returns the report file's text, else the vendor's final
 // result text (role.report-io).
 func readSpecReport(path, fallback string) string {
-	if b, err := os.ReadFile(path); err == nil && strings.TrimSpace(string(b)) != "" {
+	if b, err := clirun.ReadRegularFile(path); err == nil && strings.TrimSpace(string(b)) != "" {
 		return string(b)
 	}
 	return fallback
@@ -338,6 +762,7 @@ var sliceHeading = regexp.MustCompile(`^## Slice (\S+)\s*$`)
 // needed` section. The verdicts come back in the order of ids. Every way the
 // report breaks the shape is listed in the *ShapeError.
 func ParseSpecCheck(text string, ids []string) ([]SpecVerdict, error) {
+	text, _ = splitToolFeedback("", text) // advisory, no part of a verdict (relay v12)
 	var problems []string
 	type part struct {
 		id    string
@@ -350,6 +775,11 @@ func ParseSpecCheck(text string, ids []string) ([]SpecVerdict, error) {
 		if m := sliceHeading.FindStringSubmatch(line); m != nil {
 			cur = nil
 			id := m[1]
+			// The role may change an id's case (S374 for s374); the batch
+			// id is the one that counts.
+			if i := slices.IndexFunc(ids, func(b string) bool { return strings.EqualFold(b, id) }); i >= 0 {
+				id = ids[i]
+			}
 			switch {
 			case !slices.Contains(ids, id):
 				problems = append(problems, fmt.Sprintf("a section for %s, which is not in the batch", id))
@@ -403,16 +833,70 @@ func ParseSpecCheck(text string, ids []string) ([]SpecVerdict, error) {
 
 // SpecAnswerConfig is the owner's answers to one slice's spec questions.
 type SpecAnswerConfig struct {
+	ReusedIDs []int // adj records reused read-only, parallel to Questions
 	Project   registry.Project
 	Item      string
 	Questions []SpecQuestion
 	Answers   []string // one for each question: an option as "Label: summary", or free text
 	Adj       bool     // file the keyed questions in adj
-	By        string   // the owner's name for adj (ADJ_DECIDED_BY)
+	By        string   // the owner's name for adj, from ResolveOwner
+}
+
+// FiledAnswer is one answered question as FileSpecAnswers returns it: the
+// question's title and decision key, the answer as recorded and the adj record
+// that holds it (0 when nothing was filed).
+type FiledAnswer struct {
+	Title  string
+	Key    string
+	Answer string
+	ID     int
+}
+
+// ErrEmptyAnswer is the error of ResolveSpecAnswer for an answer with no text.
+var ErrEmptyAnswer = errors.New("empty answer")
+
+// AnswerRangeError is the error of ResolveSpecAnswer for a number that names
+// no option; Max is the number of options.
+type AnswerRangeError struct{ Max int }
+
+func (e *AnswerRangeError) Error() string {
+	return fmt.Sprintf("answer must be 1-%d or text", e.Max)
+}
+
+// ResolveSpecAnswer turns an owner's value for a question into the answer that
+// is recorded. Whitespace is collapsed. For a question with options, a number
+// picks that option, and the text of an option's label, in any case, picks it
+// too; both give "Label: summary" (S404). Any other text is a free answer, and
+// so is every value for a question with no options. An empty value is
+// ErrEmptyAnswer, and a number out of range is an *AnswerRangeError.
+func ResolveSpecAnswer(q SpecQuestion, value string) (string, error) {
+	value = strings.Join(strings.Fields(value), " ")
+	if value == "" {
+		return "", ErrEmptyAnswer
+	}
+	if q.Ask == nil {
+		return value, nil
+	}
+	options := q.Ask.Options
+	if n, err := strconv.Atoi(value); err == nil || errors.Is(err, strconv.ErrRange) {
+		if err != nil || n < 1 || n > len(options) {
+			return "", &AnswerRangeError{Max: len(options)}
+		}
+		return strings.Join(strings.Fields(options[n-1].Label+": "+options[n-1].Summary), " "), nil
+	}
+	// S404: the text of an option's label picks that option.
+	for _, o := range options {
+		if strings.EqualFold(strings.TrimSpace(o.Label), value) {
+			return strings.Join(strings.Fields(o.Label+": "+o.Summary), " "), nil
+		}
+	}
+	return value, nil
 }
 
 // RecordSpecAnswers writes the answers into the slice's spec as one
-// "Owner decisions (date)" paragraph appended to its Implement section, then
+// "Owner decisions (date):" paragraph appended to its Implement section: the
+// header on the first line, then one "title -> answer [key]." line for each
+// question, so a check can tell a title from the answer (adj 569). It then
 // files each answered question that has a decision key in adj through the
 // answer path of a run (S28). It returns the paragraph, which the run of the
 // item carries into its briefs (a worktree does not see the main checkout's
@@ -435,9 +919,13 @@ func RecordSpecAnswers(ctx context.Context, d Deps, cfg SpecAnswerConfig) (strin
 		if q.Ask != nil {
 			title = q.Ask.Title
 		}
-		fmt.Fprintf(&para, " %s -> %s", title, answers[i])
+		fmt.Fprintf(&para, "\n%s -> %s", title, answers[i])
 		if q.Key != "" {
-			fmt.Fprintf(&para, " [%s]", q.Key)
+			if i < len(cfg.ReusedIDs) && cfg.ReusedIDs[i] > 0 {
+				fmt.Fprintf(&para, " [%s, adj %d]", q.Key, cfg.ReusedIDs[i])
+			} else {
+				fmt.Fprintf(&para, " [%s]", q.Key)
+			}
 		}
 		para.WriteString(".")
 	}
@@ -446,25 +934,153 @@ func RecordSpecAnswers(ctx context.Context, d Deps, cfg SpecAnswerConfig) (strin
 	if err := d.Slicer.EditAppend(ctx, wr, root, cfg.Item, "Implement", para.String()); err != nil {
 		return "", nil, err
 	}
-	var notices []string
+	_, notices := FileSpecAnswers(ctx, d, cfg)
+	return para.String(), notices, nil
+}
+
+// FileSpecAnswers files each answered question that has a decision key in adj
+// through the answer path of a run (S28), when cfg.Adj is set, and writes
+// nothing to the spec. It returns one FiledAnswer for each answered question,
+// in order, with the adj record's ID when the answer was filed or the key was
+// already decided (0 when nothing is in adj), and notices that say what went
+// to adj, or why not. Answers are parallel to Questions; whitespace in them
+// is collapsed, as RecordSpecAnswers records them.
+func FileSpecAnswers(ctx context.Context, d Deps, cfg SpecAnswerConfig) ([]FiledAnswer, []string) {
+	var out []FiledAnswer
 	for i, q := range cfg.Questions {
-		if q.Key == "" || !cfg.Adj {
-			continue
-		}
-		if strings.TrimSpace(cfg.By) == "" {
-			notices = append(notices, "ADJ_DECIDED_BY is unset; not filed in adj: "+q.Key)
-			continue
+		if i >= len(cfg.Answers) {
+			break
 		}
 		title := ""
 		if q.Ask != nil {
 			title = q.Ask.Title
 		}
-		notice, err := fileDecision(ctx, d, wr, root, q.Key, title, cfg.Item, q.Text, answers[i], cfg.By)
-		if err != nil {
-			notices = append(notices, "not filed in adj: "+q.Key+": "+err.Error())
+		out = append(out, FiledAnswer{Title: title, Key: q.Key, Answer: strings.Join(strings.Fields(cfg.Answers[i]), " ")})
+	}
+	if !cfg.Adj {
+		return out, nil
+	}
+	var notices []string
+	if strings.TrimSpace(cfg.By) == "" {
+		// One notice for the whole item, not one for each key (S314).
+		var keys []string
+		for _, a := range out {
+			if a.Key != "" {
+				keys = append(keys, a.Key)
+			}
+		}
+		if len(keys) > 0 {
+			notices = append(notices, "no owner set; run ork settings set --owner NAME (not filed in adj: "+strings.Join(keys, ", ")+")")
+		}
+		return out, notices
+	}
+	wr := runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}
+	date := d.now().Format("2006-01-02")
+	for i, a := range out {
+		if a.Key == "" {
 			continue
 		}
-		notices = append(notices, q.Key+": "+notice)
+		q := cfg.Questions[i]
+		// Adj's rule: only an option the owner picked is an option decision.
+		// Free text is recorded in the slice and not filed.
+		if !pickedOption(q, a.Answer) {
+			notices = append(notices, "not filed in adj: "+a.Key+" (free text answer, not one of the options)")
+			continue
+		}
+		// The why names the date and the slice the question came from (the
+		// answer comes before any run of it).
+		why := "Answered in ork on " + date + ": " + a.Title + " (" + cfg.Item + ")"
+		id, already, err := decideInAdj(ctx, d, wr, cfg.Project.Path, a.Key, a.Title, cfg.Item, q.Text, a.Answer, why, cfg.By)
+		switch {
+		case err != nil:
+			notices = append(notices, "not filed in adj: "+a.Key+": "+err.Error())
+		case already:
+			out[i].ID = id
+			notices = append(notices, fmt.Sprintf("already decided in adj: %s (adj %d); not changed", a.Key, id))
+		default:
+			out[i].ID = id
+			notices = append(notices, fmt.Sprintf("filed in adj: %s (adj %d)", a.Key, id))
+		}
 	}
-	return para.String(), notices, nil
+	return out, notices
+}
+
+// SpecReuse is the unresolved part of a verdict after exact-key adj lookup.
+// Waiting retains the original blocks so the daemon can recheck open records
+// without rerunning the role. Reused answers never file a new adj record.
+type SpecReuse struct {
+	Questions, Waiting []SpecQuestion
+	WaitsOn            []int
+	Notices            []string
+	Decisions          string
+}
+
+// ReuseSpecAnswers resolves keyed questions through adj and records fitting
+// answers in the slice. Missing or failed lookups leave the question open.
+func ReuseSpecAnswers(ctx context.Context, d Deps, project registry.Project, item string, questions []SpecQuestion) (SpecReuse, error) {
+	var out SpecReuse
+	var reused []SpecQuestion
+	var answers []string
+	var ids []int
+	w := runrec.Writer{Now: d.now, Sleep: d.Sleep, Backoff: d.Backoff}
+	for _, q := range questions {
+		q.Previous = ""
+		if !project.Adj || q.Key == "" {
+			out.Questions = append(out.Questions, q)
+			continue
+		}
+		state, record, err := d.Adj.CheckRecord(ctx, w, project.Path, q.Key)
+		if err != nil {
+			out.Notices = append(out.Notices, "adj check "+q.Key+": "+strings.Join(strings.Fields(err.Error()), " "))
+			out.Questions = append(out.Questions, q)
+			continue
+		}
+		switch state {
+		case "open":
+			out.Waiting = append(out.Waiting, q)
+			if !slices.Contains(out.WaitsOn, record.ID) {
+				out.WaitsOn = append(out.WaitsOn, record.ID)
+			}
+			continue
+		case "decided":
+			answer := record.Decision
+			for _, option := range record.Options {
+				if option.Label == answer {
+					answer = option.Label + ": " + option.Summary
+					break
+				}
+			}
+			answer = strings.Join(strings.Fields(answer), " ")
+			if pickedOption(q, answer) {
+				reused = append(reused, q)
+				answers = append(answers, answer)
+				ids = append(ids, record.ID)
+				continue
+			}
+			q.Previous = "decided as " + answer + " on " + record.DecidedAt
+		}
+		out.Questions = append(out.Questions, q)
+	}
+	if len(reused) > 0 {
+		var err error
+		out.Decisions, _, err = RecordSpecAnswers(ctx, d, SpecAnswerConfig{Project: project, Item: item, Questions: reused, Answers: answers, ReusedIDs: ids})
+		if err != nil {
+			return SpecReuse{}, err
+		}
+	}
+	return out, nil
+}
+
+// pickedOption reports whether the answer is one of the question's options as
+// the clients write it: "Label: summary".
+func pickedOption(q SpecQuestion, answer string) bool {
+	if q.Ask == nil {
+		return false
+	}
+	for _, o := range q.Ask.Options {
+		if answer == strings.Join(strings.Fields(o.Label+": "+o.Summary), " ") {
+			return true
+		}
+	}
+	return false
 }
