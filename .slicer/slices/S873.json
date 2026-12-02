@@ -1,0 +1,39 @@
+{
+  "id": "S873",
+  "title": "give the implementer a test-count helper (for example ork api testcount) so the Tests line needs no -json dump of 10MB",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261202-165740-62e897ca, project ork, item S797:\n\ngive the implementer a test-count helper (for example ork api testcount) so the Tests line needs no -json dump of 10MB\n\nEvidence: go test -json ./... produced 10.4MB and the harness saved it to a file before I could count pass and fail events with Grep"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
