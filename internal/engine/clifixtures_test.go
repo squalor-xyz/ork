@@ -88,6 +88,23 @@ func TestCLIFixturesForStatsFriction(t *testing.T) {
 	}
 }
 
+// api.go is printed by the api fixture, so a change to it points the UI pass at
+// it instead of none (S832, adj 823, adj 824).
+func TestCLIFixturesForAPI(t *testing.T) {
+	path := "internal/cli/api.go"
+	want := []string{"api"}
+	if got := cliFixturesFor(path); !reflect.DeepEqual(got, want) {
+		t.Fatalf("cliFixturesFor(%s) = %v, want %v", path, got, want)
+	}
+	body := cliFixturesSection([]string{path}, cliChange{}).Body
+	if !slices.Contains(strings.Split(body, "\n"), "- `"+path+"`: api") {
+		t.Errorf("the section has no line naming api for %s:\n%s", path, body)
+	}
+	if strings.Contains(body, "No fixture prints this file's output") {
+		t.Errorf("the section says no fixture prints %s:\n%s", path, body)
+	}
+}
+
 const s734Diff = "diff --git a/internal/cli/cli.go b/internal/cli/cli.go\n" +
 	"--- a/internal/cli/cli.go\n" +
 	"+++ b/internal/cli/cli.go\n" +

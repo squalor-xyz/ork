@@ -44120,7 +44120,7 @@
       "id": "S832",
       "title": "add a CLI render fixture for ork api outline/sym/files output so the UI pass can render the api views",
       "short_title": "add a CLI render fixture for ork api outline/sym/files output so the UI pass can render the api views",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S834"
@@ -44132,6 +44132,34 @@
           "text": "**2026-12-02** — 2026-12-02: S837 folded in (a CLI render fixture for ork api spec too).",
           "created_at": "2026-12-02T12:57:07Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "ae6a12fe-e6ea-4252-b044-828864f8a310",
+          "kind": "",
+          "text": "**2026-12-02** — Human checks at approval (S832):\n- later: Open .scratch/S832/api.txt in the worktree. It has four $ ork api ... steps; the outline, sym and files views match their goldens, and the spec view ends with the Cited decisions lines.",
+          "created_at": "2026-12-02T21:28:40Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "63061521-c193-4c67-83a7-1536ecc16ab2",
+          "kind": "",
+          "text": "**2026-12-02** — A new api CLI render fixture runs ork api outline, sym, files and spec on one sample file and slice. The outline, sym and files steps match their goldens, and the spec step shows the S834 text: no empty Git heading and no dangling Not in this slice label. The engine table maps internal/cli/api.go to api, and the UI brief, guide and design doc name the fixture.",
+          "created_at": "2026-12-02T21:28:41Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -44158,7 +44186,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

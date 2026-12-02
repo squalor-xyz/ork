@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/cli/render_test.go:92-97`\n- `internal/cli/render_test.go:788`\n- `internal/cli/render_test.go:1291-1309`\n- `internal/cli/api_test.go:18-42`\n- `internal/cli/api_test.go:254-282`\n- `internal/cli/api_test.go:415-430`\n- `internal/engine/clifixtures.go:58-59`\n- `internal/engine/clifixtures_test.go:70-101`\n- `internal/engine/brief.go:277`\n- `internal/engine/brief_test.go:2079-2095`\n- `docs/guide.md:1113-1134`\n- `docs/design.md:970-995`\n- `landed-changed/S832.md` (new)"
+      "body": "- `internal/cli/render_test.go:44-99`\n- `internal/cli/render_test.go:793`\n- `internal/cli/render_test.go:1296-1314`\n- `internal/cli/api_test.go:18-42`\n- `internal/cli/api_test.go:254-282`\n- `internal/cli/api_test.go:420-424`\n- `internal/engine/clifixtures.go:58-59`\n- `internal/engine/clifixtures_test.go:70-89`\n- `internal/engine/brief.go:278`\n- `internal/engine/brief_test.go:2077-2109`\n- `docs/guide.md:1114-1137`\n- `docs/design.md:971-996`\n- `landed-changed/S832.md` (new)"
     },
     {
       "heading": "Failing tests",

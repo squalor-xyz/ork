@@ -991,9 +991,11 @@ slice.
     --apply`: applied, nothing to apply, a daemon refusal and the `--json`
     usage error; `ork spec draft --apply --check`: the applied lines and
     `S1: ready`), `stats-friction` (`ork stats --friction`: the report with
-    its per-day, per-run and drafts tables, and the empty report) and
+    its per-day, per-run and drafts tables, and the empty report),
     `status-rebuild-building` (S785, *proposed*; `ork status` while the daemon
-    builds) (adj 542, adj 629; S743, adj 763; S768, adj 781). A relative `-renders` path
+    builds) and `api` (`ork api outline`, `sym`, `files` and `spec` on one
+    sample file and slice) (adj 542, adj 629; S743, adj 763; S768, adj 781;
+    S832). A relative `-renders` path
     is resolved against the module root (the worktree), not the package
     directory, and an absolute path is used as given (S770).
     With no flag it writes nothing.
