@@ -9939,3 +9939,5 @@
 {"when": "2026-12-02T17:15:23Z", "item": "S842", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-02T17:15:24Z", "item": "S820", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-02T17:15:24Z", "item": "S822", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T17:23:50Z", "item": "S874", "action": "add", "from": "", "to": "open", "note": "List only adj keys under Cited decisions. Code identifiers reported as not found look like missing records."}
+{"when": "2026-12-02T17:23:50Z", "item": "S874", "action": "promote", "from": "", "to": "", "note": ""}

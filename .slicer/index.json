@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 874,
+  "next_id": 875,
   "preamble": "",
   "passes": [
     {
@@ -45454,6 +45454,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-1b0961bd",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S874",
+      "title": "List only adj keys under Cited decisions. Code identifiers reported as not found look like missing records.",
+      "short_title": "List only adj keys under Cited decisions. Code identifiers reported as not found look like missing records.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S822",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-fab50b97",
         "pass": "v1.2",
         "group": "",
         "reason": "",
