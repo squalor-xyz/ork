@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-874 items · — 43 · done 596 · retired 235
+874 items · — 42 · done 597 · retired 235
 
 ## v1.3
 
@@ -609,7 +609,7 @@ v1.2
 | 548 | [S839](slices/S839.md) | ork stats report: write the relay progress data file (slices done, release progress, runs and fix rounds, by-model effectiveness) and render a local HTML page from it | M | 3 | cli,daemon | Jon 2026-12-01: the dashboard artifact is built by .scratch/relay-snapshot.py and a hand-kept page. Built in ork, the same data file and an HTML page would exist locally and feed the artifact. Slicer has relay stats already (S123); check it before specifying. Decide: file shape, ork stats vs ork dashboard command, page theme, daemon serving vs static file. | — |
 | 549 | [S840](slices/S840.md) | When an implement step must measure a cloud Claude first-turn token count, allow one read-only claude invocation from the checkout | S | 1 |  | Duplicate: folded into S850 (a spec step that needs a vendor CLI command the implementer cannot run). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29). · discovered from S382 | retired |
 | 550 | [S841](slices/S841.md) | Cap thinking tokens for claude-local and end a round early when a restart shows an unchanged diff stat (local qwen made 0 edits in 6 attempts) | S | - |  |  | done |
-| 551 | [S842](slices/S842.md) | check that every usage entry in usageTemplate starts its description at the same column as its wrapped lines | S | 1 |  | discovered from S812 | — |
+| 551 | [S842](slices/S842.md) | check that every usage entry in usageTemplate starts its description at the same column as its wrapped lines | S | 1 |  | discovered from S812 | done |
 | 552 | [S843](slices/S843.md) | give the settings pane a TUI render fixture so a slice that adds a settings row can render it without copying the goldens by hand | S | 1 |  | discovered from S809 | — |
 | 553 | [S844](slices/S844.md) | Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so a revert check can run | S | 1 |  | Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02. · discovered from S809 | retired |
 | 554 | [S845](slices/S845.md) | Do not list daemon method names or the draft report filename as adj keys in Cited decisions | S | 1 |  | Duplicate: folded into S838 (Cited decisions keys: drop dates, method names, Go calls, file names). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29). · discovered from S808 | retired |

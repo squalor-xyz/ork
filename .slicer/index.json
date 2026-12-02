@@ -44334,10 +44334,25 @@
       "id": "S842",
       "title": "check that every usage entry in usageTemplate starts its description at the same column as its wrapped lines",
       "short_title": "check that every usage entry in usageTemplate starts its description at the same column as its wrapped lines",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "7aa9c590-aa0c-4ba0-b18a-cdd1033177f8",
+          "kind": "",
+          "text": "**2026-12-02** — Added checks enforcing column 30 for usage descriptions and wrapped lines without changing help output.",
+          "created_at": "2026-12-02T17:53:29Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -44355,7 +44370,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
