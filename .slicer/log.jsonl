@@ -9874,3 +9874,5 @@
 {"when": "2026-12-02T14:37:37Z", "item": "S867", "action": "add", "from": "", "to": "open", "note": "check that a line-anchored citation in a spec's Implement text points at the sentence it quotes, so a stale range is caught before the implementer copies it"}
 {"when": "2026-12-02T14:37:37Z", "item": "S867", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-02T14:55:28Z", "item": "S800", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T14:59:51Z", "item": "S868", "action": "add", "from": "", "to": "open", "note": "tell the gate where to report a mutation probe that failed by design and was not a base overlay"}
+{"when": "2026-12-02T14:59:51Z", "item": "S868", "action": "promote", "from": "", "to": "", "note": ""}
