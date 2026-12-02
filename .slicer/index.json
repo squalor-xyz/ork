@@ -44419,10 +44419,25 @@
       "id": "S846",
       "title": "check that a new text normalizer reads entries the same way as the parser whose entries it claims to rewrite, by feeding both the same fixture bodies",
       "short_title": "check that a new text normalizer reads entries the same way as the parser whose entries it claims to rewrite, by feeding both the same fixture bodies",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "70d123e7-05a1-4c0d-933a-db9d9b0b1b14",
+          "kind": "",
+          "text": "**2026-12-02** — Added six parser-versus-normalizer fixtures that pass on current code and detect reverted mutations, including both blank-line regressions.",
+          "created_at": "2026-12-02T16:34:48Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -44440,7 +44455,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

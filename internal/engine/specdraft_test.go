@@ -1031,6 +1031,40 @@ func TestNormalizeDraftCheckOrdersProseCommandsThenHuman(t *testing.T) {
 	}
 }
 
+func TestNormalizeCheckBodyReadsEntriesLikeChecklistEntries(t *testing.T) {
+	bt := func(s string) string { return "`" + s + "`" }
+	for _, tc := range []struct {
+		name string
+		body string
+	}{
+		{"blank-then-indented", "- " + bt("go test ./a") + " runs\n\n  and lists packages"},
+		{"tab-continuation", "- " + bt("go test ./a") + "\n\t" + bt("go vet ./a") + " too"},
+		{"prose-ends-entry", "- " + bt("go test ./a") + "\nThen read the log.\n- " + bt("go vet ./b")},
+		{"two-blank-lines", "- " + bt("go test ./a") + "\n\n\n    -run TestX"},
+		{"bulletless", "Run " + bt("go test ./a") + " and " + bt("go vet ./a") + "."},
+		{"acceptance-block", "Acceptance criteria:\n- the views match\nCommands:\n- " + bt("go test ./a") + "\n  " + bt("go vet ./a")},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			normalized := normalizeCheckBody(tc.body, t.TempDir(), nil)
+			want := commandEntries(checklistEntries(tc.body))
+			got := commandEntries(checklistEntries(normalized))
+			if !reflect.DeepEqual(got, want) {
+				t.Fatalf("command entries = %q, want %q\nnormalized body:\n%s", got, want, normalized)
+			}
+		})
+	}
+}
+
+func commandEntries(entries []string) []string {
+	var commands []string
+	for _, entry := range entries {
+		if strings.Contains(entry, "`") {
+			commands = append(commands, entry)
+		}
+	}
+	return commands
+}
+
 func TestRunSpecDraftNormalizesCheckBeforeProblems(t *testing.T) {
 	for _, tc := range specDraftCheckCases() {
 		t.Run(tc.name, func(t *testing.T) {
