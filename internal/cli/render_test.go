@@ -328,20 +328,25 @@ func renderWaitStop(t *testing.T) string {
 	)
 }
 
-// renderWaitWake is one wake tick with both settings off and one run line
-// (S803, *proposed*).
+// renderWaitWake shows two wake ticks around the wait, with the run paused
+// in the after tick (S803, S822, adj 865).
 func renderWaitWake(t *testing.T) string {
 	f, app := newWaitFake(t, waitShow("paused"))
 	f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
+	f.detailAfter = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "paused"}}}
 	return renderSteps(t, renderStep{app: app, args: []string{"wait", "--project", "p", "--wake", "--until", "paused"}})
 }
 
 func TestRenderWaitWakeShowsTheTick(t *testing.T) {
 	text := renderWaitWake(t)
-	for _, want := range []string{"wake p", "push: off", "tracking: off", "  r1 S1 implement"} {
+	for _, want := range []string{"wake p", "push: off", "tracking: off", "  r1 S1 implement", "r1 paused\n\nwake p"} {
 		if !strings.Contains(text, want) {
 			t.Errorf("wait-wake lacks %q:\n%s", want, text)
 		}
+	}
+	_, after, _ := strings.Cut(text, "r1 paused\n")
+	if !strings.Contains(after, "  r1 S1 paused") || strings.Contains(after, "  r1 S1 implement") {
+		t.Errorf("after tick does not show the paused run:\n%s", after)
 	}
 }
 

@@ -9941,6 +9941,23 @@
 {"when": "2026-12-02T17:15:24Z", "item": "S822", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-02T17:23:50Z", "item": "S874", "action": "add", "from": "", "to": "open", "note": "List only adj keys under Cited decisions. Code identifiers reported as not found look like missing records."}
 {"when": "2026-12-02T17:23:50Z", "item": "S874", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T18:01:27Z", "item": "S822", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-02T18:01:40Z", "item": "S822", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T18:03:14Z", "item": "S822", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T19:01:12Z", "item": "S822", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S822):", "by": "Jon Robbins"}
+{"when": "2026-12-02T19:01:13Z", "item": "S822", "action": "note", "from": "", "to": "", "note": "Rechecked S822 against the supplied UI report, which request", "by": "Jon Robbins"}
+{"when": "2026-12-02T19:01:13Z", "item": "S822", "action": "status", "from": "started", "to": "done", "note": "Rechecked S822 against the supplied UI report, which requests no fixes; implementation remains unchanged, static checks pass, and socket-based verification remains sandbox-limited.", "by": "Jon Robbins"}
+{"when": "2026-12-02T18:15:13Z", "item": "S826", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-02T18:15:14Z", "item": "S826", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T18:16:39Z", "item": "S826", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T18:20:55Z", "item": "S826", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T18:37:28Z", "item": "S826", "action": "note", "from": "", "to": "", "note": "Every role receives the required Helpers sentence; focused t", "by": "Jon Robbins"}
+{"when": "2026-12-02T18:37:28Z", "item": "S826", "action": "status", "from": "started", "to": "done", "note": "Every role receives the required Helpers sentence; focused tests and the full engine suite pass, and no API flag was added.", "by": "Jon Robbins"}
+{"when": "2026-12-02T17:47:58Z", "item": "S820", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-02T17:47:58Z", "item": "S820", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T17:50:23Z", "item": "S820", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T18:07:42Z", "item": "S820", "action": "note", "from": "", "to": "", "note": "S820 removes git call text from daemon push errors and the r", "by": "Jon Robbins"}
+{"when": "2026-12-02T18:07:42Z", "item": "S820", "action": "status", "from": "started", "to": "done", "note": "S820 removes git call text from daemon push errors and the repeated CLI prefix; focused daemon and CLI formatting checks pass, while socket-based verification is sandbox-limited.", "by": "Jon Robbins"}
 {"when": "2026-12-02T17:35:43Z", "item": "S842", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-02T17:53:29Z", "item": "S842", "action": "note", "from": "", "to": "", "note": "Added checks enforcing column 30 for usage descriptions and ", "by": "Jon Robbins"}
 {"when": "2026-12-02T17:53:30Z", "item": "S842", "action": "status", "from": "started", "to": "done", "note": "Added checks enforcing column 30 for usage descriptions and wrapped lines without changing help output.", "by": "Jon Robbins"}
@@ -9951,3 +9968,11 @@
 {"when": "2026-12-02T19:31:38Z", "item": "S783", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S783):", "by": "Jon Robbins"}
 {"when": "2026-12-02T19:31:38Z", "item": "S783", "action": "note", "from": "", "to": "", "note": "S783 now points its Files entry at the Bash glob grants para", "by": "Jon Robbins"}
 {"when": "2026-12-02T19:31:38Z", "item": "S783", "action": "status", "from": "started", "to": "done", "note": "S783 now points its Files entry at the Bash glob grants paragraph in docs/design.md:3551-3569.", "by": "Jon Robbins"}
+{"when": "2026-12-02T18:00:40Z", "item": "S875", "action": "add", "from": "", "to": "open", "note": "do not list a cited file path under Cited decisions as an adj key with status not found"}
+{"when": "2026-12-02T18:00:40Z", "item": "S875", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T18:15:33Z", "item": "S876", "action": "add", "from": "", "to": "open", "note": "When the implementer's sandbox blocks unix sockets, say so in the brief or retry the render in a role whose sandbox allows them, so socket-dependent red/green evidence is not left blocked"}
+{"when": "2026-12-02T18:15:33Z", "item": "S876", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T18:52:15Z", "item": "S877", "action": "add", "from": "", "to": "open", "note": "flag a Files line anchor in a slice whose cited range does not overlap the diff hunks for that file"}
+{"when": "2026-12-02T18:52:15Z", "item": "S877", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T18:58:57Z", "item": "S878", "action": "add", "from": "", "to": "open", "note": "Do not list a cited token as an adj key when it is a filename or a Go field. A dotted key or an adj id is enough."}
+{"when": "2026-12-02T18:58:58Z", "item": "S878", "action": "promote", "from": "", "to": "", "note": ""}

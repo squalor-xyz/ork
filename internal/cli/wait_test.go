@@ -52,18 +52,19 @@ type waitWakeResult struct {
 // list of replies (the last one repeats), and can send a snapshot.changed
 // notice before each reply, as the daemon does when something changed.
 type waitFake struct {
-	t         *testing.T
-	notify    bool                          // send a notice before each run.show reply
-	notFound  bool                          // run.show says the run is unknown
-	projects  []string                      // registered project names; default one, "p"
-	runs      map[string][]string           // per project: "ID:state" engine runs that status lists
-	detail    map[string][]waitStatusRun    // when set, status lists these runs instead of runs
-	statusErr string                        // status returns this message and no runs
-	wakes     []waitWakeResult              // project.wake replies; the last one repeats
-	wakeFail  int                           // when set, project.wake call number wakeFail and later ones return a daemon error
-	slotWait  map[string]bool               // run ids whose resume waits for a slot
-	afterRun  func(n int)                   // after the n-th run.show reply was written (one-based)
-	perRun    map[string][]daemon.ShowReply // when set, run.show answers from the list of the run it names
+	t           *testing.T
+	notify      bool                          // send a notice before each run.show reply
+	notFound    bool                          // run.show says the run is unknown
+	projects    []string                      // registered project names; default one, "p"
+	runs        map[string][]string           // per project: "ID:state" engine runs that status lists
+	detail      map[string][]waitStatusRun    // when set, status lists these runs instead of runs
+	detailAfter map[string][]waitStatusRun    // when set, status lists these runs once run.show has replied at least once
+	statusErr   string                        // status returns this message and no runs
+	wakes       []waitWakeResult              // project.wake replies; the last one repeats
+	wakeFail    int                           // when set, project.wake call number wakeFail and later ones return a daemon error
+	slotWait    map[string]bool               // run ids whose resume waits for a slot
+	afterRun    func(n int)                   // after the n-th run.show reply was written (one-based)
+	perRun      map[string][]daemon.ShowReply // when set, run.show answers from the list of the run it names
 
 	mu        sync.Mutex
 	shows     []daemon.ShowReply
@@ -173,10 +174,14 @@ func (f *waitFake) handle(ctx context.Context, method string, raw json.RawMessag
 				names = []string{"p"}
 			}
 		}
+		detail := f.detail
+		if f.showCalls > 0 && f.detailAfter != nil {
+			detail = f.detailAfter
+		}
 		for _, name := range names {
 			ps := daemon.ProjectStatus{Name: name}
-			if f.detail != nil {
-				for _, r := range f.detail[name] {
+			if detail != nil {
+				for _, r := range detail[name] {
 					run := source.EngineRun{ID: r.ID, Item: r.Item, State: r.State, Wait: r.Wait, Key: r.Key, Dismissed: r.Dismissed, Findings: r.Findings, ResumeWaiting: f.slotWait[r.ID]}
 					if run.ResumeWaiting {
 						run.State, run.Pending = "paused", "question"
@@ -1259,7 +1264,7 @@ func TestWaitWakePrintsTheTickBeforeAndAfterTheWait(t *testing.T) {
 	f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
 	code, out, errs := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
 	tick := "wake p\npush: off\ntracking: off\nfile: off\n  r1 S1 implement\n"
-	want := tick + "r1 paused\n" + tick
+	want := tick + "\nr1 paused\n\n" + tick
 	if code != 0 || out != want || errs != "" {
 		t.Fatalf("code %d, stdout %q, stderr %q", code, out, errs)
 	}
@@ -1317,11 +1322,62 @@ func TestWaitWakeSkipsTheWaitWhenTheFirstTickFails(t *testing.T) {
 		Tracking: waitWakeStep{State: "off"},
 	}}
 	code, out, _ := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
-	if code != 1 || !strings.Contains(out, "push: git push: no remote") {
+	if code != 1 || out != "wake p\npush: no remote\ntracking: off\nfile: off\n  r1 S1 implement\n" {
 		t.Fatalf("code %d, stdout %q", code, out)
 	}
 	if n := f.calls(); n != 0 {
 		t.Fatalf("run.show was called %d times", n)
+	}
+}
+
+// Covers S820 Implement step 3 without requiring a socket.
+func TestPushTextDropsTheRepeatedPrefix(t *testing.T) {
+	for _, tc := range []struct{ message, want string }{
+		{"git push: exit 128: fatal: no remote", "push: exit 128: fatal: no remote"},
+		{"no remote", "push: no remote"},
+	} {
+		if got := pushText(daemon.WakeStep{State: "error", Error: tc.message}); got != tc.want {
+			t.Errorf("pushText(%q) = %q, want %q", tc.message, got, tc.want)
+		}
+	}
+}
+
+func TestWaitWakePushErrorDropsTheRepeatedPrefix(t *testing.T) {
+	for _, tc := range []struct {
+		name, message, want string
+		json                bool
+	}{
+		{name: "prefixed", message: "git push: exit 128: fatal: no remote", want: "push: exit 128: fatal: no remote"},
+		{name: "unprefixed", message: "no remote", want: "push: no remote"},
+		{name: "json", message: "git push: exit 128: fatal: no remote", want: "git push: exit 128: fatal: no remote", json: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f, app := newWaitFake(t, waitShow("paused"))
+			f.wakes = []waitWakeResult{{Push: waitWakeStep{State: "error", Error: tc.message}, Tracking: waitWakeStep{State: "off"}}}
+			args := []string{"--project", "p", "--wake", "--until", "paused"}
+			if tc.json {
+				args = append(args, "--json")
+			}
+			code, out, errs := runWait(t, app, args...)
+			if code != 1 || errs != "" {
+				t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+			}
+			if tc.json {
+				var got struct {
+					Before struct {
+						Push waitWakeStep `json:"push"`
+					} `json:"before"`
+				}
+				if err := json.Unmarshal([]byte(out), &got); err != nil {
+					t.Fatal(err)
+				}
+				if got.Before.Push.Error != tc.want {
+					t.Errorf("JSON push error %q, want %q", got.Before.Push.Error, tc.want)
+				}
+			} else if !slices.Contains(strings.Split(out, "\n"), tc.want) {
+				t.Errorf("stdout lacks line %q: %q", tc.want, out)
+			}
+		})
 	}
 }
 
@@ -1342,6 +1398,22 @@ func TestWaitWakeKeepsAQuestionWhenTheSecondTickFails(t *testing.T) {
 		if !strings.Contains(out, want) {
 			t.Errorf("stdout lacks %q:\n%s", want, out)
 		}
+	}
+}
+
+func TestWaitWakeJSONHasNoBlankLines(t *testing.T) {
+	f, app := newWaitFake(t, waitShow("paused"))
+	f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
+	code, out, errs := runWait(t, app, "--json", "--project", "p", "--wake", "--until", "paused")
+	if code != 0 || errs != "" {
+		t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
+	}
+	var got map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(out), &got); err != nil || got == nil {
+		t.Fatalf("stdout is not one JSON object: %v\n%s", err, out)
+	}
+	if strings.Contains(out, "\n\n") {
+		t.Fatalf("stdout contains a blank line: %q", out)
 	}
 }
 
@@ -1449,7 +1521,7 @@ func TestWaitWakeTextForEachStepState(t *testing.T) {
 		{Push: waitWakeStep{State: "off"}, Tracking: waitWakeStep{State: "nothing_to_commit"}},
 	}
 	code, out, errs := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
-	want := "wake p\npush: ok\ntracking: abc1234 Tracking edits on main: S1\nfile: off\n  r1 S1 implement\nr1 paused\n" +
+	want := "wake p\npush: ok\ntracking: abc1234 Tracking edits on main: S1\nfile: off\n  r1 S1 implement\n\nr1 paused\n\n" +
 		"wake p\npush: off\ntracking: nothing to commit\nfile: off\n  r1 S1 implement\n"
 	if code != 0 || errs != "" || out != want {
 		t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
@@ -1579,7 +1651,7 @@ func TestWaitWakeAfterWakeCallFailureKeepsTheWaitCode(t *testing.T) {
 		f.detail = map[string][]waitStatusRun{"p": {{ID: "r1", Item: "S1", State: "implement"}}}
 		f.wakeFail = 2
 		code, out, errs := runWait(t, app, "--project", "p", "--wake", "--until", "paused")
-		want := "wake p\npush: off\ntracking: off\nfile: off\n  r1 S1 implement\nr1 paused\nwake p\nerror: project p is gone\n"
+		want := "wake p\npush: off\ntracking: off\nfile: off\n  r1 S1 implement\n\nr1 paused\n\nwake p\nerror: project p is gone\n"
 		if code != 1 || errs != "" || out != want {
 			t.Fatalf("code %d, stderr %q, stdout %q", code, errs, out)
 		}

@@ -242,7 +242,8 @@ ork (TUI)  ork status --json (CLI)
   `ork wait --wake` prints a short status of one project and, when the project
   settings say so, files every open later finding (`file_later`, S809, adj 808,
   decided), then commits tracking files, then pushes, before the wait and again
-  after it.
+  after it. A blank line separates each tick from the wait's own lines in text
+  output (S822, adj 865).
 
 - **Restart.** On start, the daemon reconciles every non-final run record
   against live process groups and the slicer ledger. A role whose process is
@@ -978,7 +979,8 @@ slice.
     with none, and the slot-wait run that stops on a new question),
     `wait-lines` (several runs, one line each), `wait-stop` (the stage-end
     line, the timeout message and the nothing-active messages), `wait-wake`
-    (one tick with both settings off and one run line),
+    (one tick with both settings off and one run line, the wait's line, and a second
+    tick where the run is paused),
     `status-release-target` (`ork status` with runs that carry a release
     target and planned wave, and one run that has none),
     `summary-release-target` (`ork status --summary` with `Next` rows that
@@ -2977,6 +2979,9 @@ The reviewer is not told to run the suite.
   *Proposed (S811):* `ork api outline` and `ork api sym` are read-only. Each
   prints at most 150 lines. Every role brief names both commands. An allowed
   call is one read-log line, `outline PATH`, `sym NAME` or `sym NAME in PATH`.
+
+  S826 (adj 862): the Helpers paragraph says the api commands read the current
+  directory and take no `--root`, and that `--match` is for outline only.
 
   *Proposed (S804):* `ork api files ID` resolves the slice's Files anchors
   against the working directory: each path, its line count, and the symbol

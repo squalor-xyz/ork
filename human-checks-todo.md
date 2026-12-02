@@ -501,3 +501,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 
 - [ ] Open the slice notes with slicer show S382. They should hold five first-turn input token counts: before the change, after it, and with the user instruction file, the project instruction file and MCP servers off one at a time.
 - [ ] Run one size S slice with a Claude implementer and a UI pass. The implementer should finish without asking for a turned-off tool, and the UI pass report should name the design skills it loaded.
+
+## S822 (run ork-20261202-173531-6f24b4e6, 2026-12-02)
+
+- [ ] Open .scratch/S822/wait-wake.txt in the worktree. A blank line sits after the first tick and before the second, and the second tick lists r1 S1 paused.

@@ -761,7 +761,8 @@ the project settings say so, files every open later finding as a slice (`file_la
 off by default, S809, adj 808, decided), then commits its tracking files
 (`wake_commit`, off by default, adj 806), then pushes the main checkout (`push`,
 the existing landing switch, adj 162, `landing.in-ork`), before the wait and again
-after it. Without
+after it. A blank line separates each tick from the wait's own lines in text
+output (S822, adj 865). Without
 `--wake`, `ork wait` stays a read. The question exit code stays 3, also when the
 after tick fails; a failed `project.wake` call on that tick prints as an `error:`
 line under `wake P`, and any other wait code becomes 1. The outer
@@ -1119,7 +1120,9 @@ write only `NAME.txt` for each name. The names are the five above (without
 item on a Check finding and starts the other), `wait-block` (`ork wait` on one run: the text
 block of a question pause with its decision key, a shape pause with none, and the slot-wait
 run that stops on a new question), `wait-lines` (several runs, one line each), `wait-stop`
-(the stage-end line, the timeout message and the nothing-active messages), `wait-wake` (one tick with both settings off and one run line),
+(the stage-end line, the timeout message and the nothing-active messages), `wait-wake`
+(one tick with both settings off and one run line, the wait's line, and a second
+tick where the run is paused),
 `status-release-target` (`ork status` with runs that carry a release target and
 planned wave, and one run that has none), `summary-release-target`
 (`ork status --summary` with `Next` rows that carry a release target and wave,
