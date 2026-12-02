@@ -129,27 +129,35 @@ func checkInsertion(lines []string, ins insertion) error {
 	return nil
 }
 
-// docInsertionErrors compares docs with the branch point, including local edits.
+// docsDiff compares docs with the branch point, including local edits.
 // Missing git or main makes this optional repository check skip.
-func docInsertionErrors(root string) (errs []error, skip string) {
+func docsDiff(root string) (diff string, errs []error, skip string) {
 	if _, err := exec.LookPath("git"); err != nil {
-		return nil, "git not found"
+		return "", nil, "git not found"
 	}
 	git := func(args ...string) ([]byte, error) {
 		return exec.Command("git", append([]string{"-C", root}, args...)...).CombinedOutput()
 	}
 	if _, err := git("rev-parse", "--verify", "--quiet", "main"); err != nil {
-		return nil, "no main branch"
+		return "", nil, "no main branch"
 	}
 	base, err := git("merge-base", "main", "HEAD")
 	if err != nil {
-		return nil, "no merge base with main"
+		return "", nil, "no merge base with main"
 	}
-	diff, err := git("diff", "--unified=0", "--no-color", "--no-ext-diff", "--no-renames", "--src-prefix=a/", "--dst-prefix=b/", strings.TrimSpace(string(base)), "--", "docs")
+	data, err := git("diff", "--unified=0", "--no-color", "--no-ext-diff", "--no-renames", "--src-prefix=a/", "--dst-prefix=b/", strings.TrimSpace(string(base)), "--", "docs")
 	if err != nil {
-		return []error{fmt.Errorf("git diff: %w: %s", err, diff)}, ""
+		return "", []error{fmt.Errorf("git diff: %w: %s", err, data)}, ""
 	}
-	for _, ins := range parseInsertions(string(diff)) {
+	return string(data), nil, ""
+}
+
+func docInsertionErrors(root string) (errs []error, skip string) {
+	diff, errs, skip := docsDiff(root)
+	if skip != "" || len(errs) != 0 {
+		return errs, skip
+	}
+	for _, ins := range parseInsertions(diff) {
 		data, err := os.ReadFile(filepath.Join(root, ins.path))
 		if err != nil {
 			errs = append(errs, fmt.Errorf("%s: %w", ins.path, err))

@@ -1,0 +1,39 @@
+{
+  "id": "S869",
+  "title": "When every changed Go file is a test file, say in Base overlays which focused tests the mutation table claims, so a reviewer can rerun one quickly",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261202-151614-b6716f97, project ork, item S799:\n\nWhen every changed Go file is a test file, say in Base overlays which focused tests the mutation table claims, so a reviewer can rerun one quickly\n\nEvidence: Base overlays said \"a base overlay cannot isolate the product change\" for S799, and the only evidence was the implementer's mutation table"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
