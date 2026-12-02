@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-879 items · — 41 · done 603 · retired 235
+879 items · — 39 · done 605 · retired 235
 
 ## v1.3
 
@@ -581,7 +581,7 @@ v1.2
 | 520 | [S811](slices/S811.md) | Role helper commands (ork api) | M | 2 |  | ork status --json 2026-12-01: cloud implementer rounds hold 79.5% of 705M role tokens; S715 local attempt: 5 denied Reads on files of 220-2641 lines; git grep for definitions denied in 11 cloud runs. Decided: adj 812-816. | done |
 | 521 | [S812](slices/S812.md) | ork api changed | S | 2 |  |  | done |
 | 522 | [S813](slices/S813.md) | ork api refs | S | 2 |  |  | done |
-| 523 | [S814](slices/S814.md) | the brief's Failing tests text and the implementer's later Spec edits can differ; show the slice text as it is now after spec edits | S | 2 |  | discovered from S792 | — |
+| 523 | [S814](slices/S814.md) | the brief's Failing tests text and the implementer's later Spec edits can differ; show the slice text as it is now after spec edits | S | 2 |  | discovered from S792 | done |
 | 524 | [S815](slices/S815.md) | Treat the brief's go test -overlay -run lines as verified foreground commands in a Grok plan-mode review so a revert check does not need an approval prompt. | S | 1 |  | Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02. · discovered from S792 | retired |
 | 525 | [S816](slices/S816.md) | Add a CLI render fixture for `ork feedback` text output | S | 1 |  | discovered from S765 | — |
 | 526 | [S817](slices/S817.md) | Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so a revert check does not need an approval prompt that drops the report. | S | 1 |  | Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02. · discovered from S765 | retired |
@@ -592,7 +592,7 @@ v1.2
 | 531 | [S822](slices/S822.md) | Separate the wake blocks from the wait block in `ork wait --wake` text. | S | 1 |  | discovered from S803 | done |
 | 532 | [S823](slices/S823.md) | add a CLI render fixture for each new command group (here ork api outline and ork api sym) so the UI pass can render it | S | 1 |  | Duplicate: covered by S832 (CLI render fixture for ork api outline/sym/files output). Merged on Jon's request 2026-12-02. · discovered from S811 | retired |
 | 533 | [S824](slices/S824.md) | Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review | S | 1 |  | Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02. · discovered from S811 | retired |
-| 534 | [S825](slices/S825.md) | When the CLI render command names its own files, drop the brief's instruction to write VIEW-80x24.txt, or say which of the two rules applies | S | 1 |  | discovered from S807 | — |
+| 534 | [S825](slices/S825.md) | When the CLI render command names its own files, drop the brief's instruction to write VIEW-80x24.txt, or say which of the two rules applies | S | 1 |  | discovered from S807 | done |
 | 535 | [S826](slices/S826.md) | ork api sym should accept --root or the brief should say the flag is outline-only | S | 1 |  | discovered from S810 | done |
 | 536 | [S827](slices/S827.md) | Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so the revert check can run. | S | 1 |  | Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02. · discovered from S806 | retired |
 | 537 | [S828](slices/S828.md) | In a Grok plan-mode review, allow the brief's slicer relay-roles recommend and go test -overlay -run lines as foreground commands so the reviewer can confirm matrix row order and a revert. | S | 1 |  | adj 856: retire (cloud Grok ends 2026-12-09; adj 486 refused plan-mode allow rules) · discovered from S810 | retired |
