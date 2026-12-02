@@ -9909,3 +9909,7 @@
 {"when": "2026-12-02T15:53:28Z", "item": "S869", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-02T16:15:32Z", "item": "S669", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-02T16:15:33Z", "item": "S693", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T16:18:17Z", "item": "S870", "action": "add", "from": "", "to": "open", "note": "Do not list Go file names or field selectors from a spec as cited adj keys."}
+{"when": "2026-12-02T16:18:18Z", "item": "S870", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T16:21:51Z", "item": "S871", "action": "add", "from": "", "to": "open", "note": "do not treat a dotted filename in a spec as an adj key"}
+{"when": "2026-12-02T16:21:52Z", "item": "S871", "action": "promote", "from": "", "to": "", "note": ""}
