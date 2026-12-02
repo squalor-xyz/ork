@@ -5,7 +5,9 @@
   "depends_note": null,
   "findings_note": "",
   "size": "M",
-  "flags": [],
+  "flags": [
+    "needs-owner"
+  ],
   "trees_note": "",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
@@ -20,7 +22,7 @@
     },
     {
       "heading": "Failing tests",
-      "body": "- TestClaudeUsageLimitIsOutOfCredits: replaying testdata/vendors/claude/07-usage-limit returns ClassOutOfCredits, the exit code in the fixture's exit file, and the reason claude: the usage limit is reached, and that reason contains no URL. The same sample with the usage-limit sentence removed stays ClassUnclassified.\n- TestClassifyUnclassifiedReasonIsFirstResultLine: 06-bad-model stays ClassUnclassified and its reason is the result text There's an issue with the selected model (no-such-model-zz). It may not exist or you may not have access to it. Run --model to pick a different model.\n- TestClassifyUnclassifiedReasonUsesOnlyTheFirstLine: a non-ok result whose text is line one followed by a newline and line two stays ClassUnclassified and its reason is line one.\n- TestClaudeRunnerMapsOutOfCredits: a claude round whose class is ClassOutOfCredits becomes engine exit out_of_credits and keeps the adapter reason. The same mapping applies when the request vendor is claude-local.\n- TestUnclassifiedStopNamesTheCause: a reviewer result with exit unclassified and reason model missing stops the slice, and the run reason contains reviewer round 1 exited unclassified: model missing.\n- TestSpecCheckNamesAnUnclassifiedCause: a spec-check result with exit unclassified and reason model missing returns an error that contains exited unclassified: model missing.\n- TestSpecDraftNamesAnUnclassifiedCause: a spec-draft result with exit unclassified and reason model missing returns an error that contains exited unclassified: model missing.\n- TestCarveNamesAnUnclassifiedCause: a carve result with exit unclassified and reason model missing returns an error that contains exited unclassified: model missing."
+      "body": "- `TestClaudeUsageLimitIsOutOfCredits`: replaying testdata/vendors/claude/07-usage-limit returns ClassOutOfCredits, the exit code in the fixture's exit file, and the reason claude: the usage limit is reached, and that reason contains no URL. The same sample with the usage-limit sentence removed stays ClassUnclassified.\n- `TestClassifyUnclassifiedReasonIsFirstResultLine`: 06-bad-model stays ClassUnclassified and its reason is the result text There's an issue with the selected model (no-such-model-zz). It may not exist or you may not have access to it. Run --model to pick a different model.\n- `TestClassifyUnclassifiedReasonUsesOnlyTheFirstLine`: a non-ok result whose text is line one followed by a newline and line two stays ClassUnclassified and its reason is line one.\n- `TestClaudeRunnerMapsOutOfCredits`: a claude round whose class is ClassOutOfCredits becomes engine exit out_of_credits and keeps the adapter reason. The same mapping applies when the request vendor is claude-local.\n- `TestUnclassifiedStopNamesTheCause`: a reviewer result with exit unclassified and reason model missing stops the slice, and the run reason contains reviewer round 1 exited unclassified: model missing.\n- `TestSpecCheckNamesAnUnclassifiedCause`: a spec-check result with exit unclassified and reason model missing returns an error that contains exited unclassified: model missing.\n- `TestSpecDraftNamesAnUnclassifiedCause`: a spec-draft result with exit unclassified and reason model missing returns an error that contains exited unclassified: model missing.\n- `TestCarveNamesAnUnclassifiedCause`: a carve result with exit unclassified and reason model missing returns an error that contains exited unclassified: model missing."
     },
     {
       "heading": "Implement",
