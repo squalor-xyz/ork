@@ -52,15 +52,15 @@ func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, de
 		entries[id] = e
 	}
 	seen := map[int]bool{}
-	for _, match := range decisionNumber.FindAllStringSubmatch(text.String(), -1) {
-		id, _ := strconv.Atoi(match[1])
+	for _, num := range decisionIDs(text.String()) {
+		id, _ := strconv.Atoi(num)
 		if id <= 0 || seen[id] {
 			continue
 		}
 		seen[id] = true
 		r, err := e.d.Adj.Show(ctx, e.AdjRoot(), id)
 		if err != nil {
-			unavailable = append(unavailable, "adj "+match[1]+" could not be read")
+			unavailable = append(unavailable, "adj "+num+" could not be read")
 			continue
 		}
 		add(id, entry{r.Key, r.Status, r.Title, r.Decision, r.Rationale})
@@ -68,7 +68,7 @@ func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, de
 	seenKeys := map[string]bool{}
 	for _, match := range decisionPathKey.FindAllStringSubmatch(text.String(), -1) {
 		key := match[1]
-		if seenKeys[key] {
+		if seenKeys[key] || !adjKeyCandidate(key) {
 			continue
 		}
 		seenKeys[key] = true
@@ -310,15 +310,15 @@ func resolveSpecCites(raw []byte, check func(string) (string, *adjcli.Record, er
 	entries := map[int]SpecKey{}
 	var unreadable []string
 	seen := map[int]bool{}
-	for _, match := range decisionNumber.FindAllStringSubmatch(text, -1) {
-		id, _ := strconv.Atoi(match[1])
+	for _, num := range decisionIDs(text) {
+		id, _ := strconv.Atoi(num)
 		if id <= 0 || seen[id] {
 			continue
 		}
 		seen[id] = true
 		record, err := show(id)
 		if err != nil || record == nil {
-			unreadable = append(unreadable, "adj "+match[1]+" could not be read")
+			unreadable = append(unreadable, "adj "+num+" could not be read")
 			continue
 		}
 		if record.ID > 0 {
@@ -330,12 +330,16 @@ func resolveSpecCites(raw []byte, check func(string) (string, *adjcli.Record, er
 	seenKeys := map[string]bool{}
 	for _, match := range decisionPathKey.FindAllStringSubmatch(text, -1) {
 		key := match[1]
-		if seenKeys[key] {
+		if seenKeys[key] || !adjKeyCandidate(key) {
 			continue
 		}
 		seenKeys[key] = true
-		cited = append(cited, key)
 		state, record, err := check(key)
+		if err == nil && record == nil && IsWireMethod(key) {
+			// A wire method name adj does not find is not a missing key (adj 861).
+			continue
+		}
+		cited = append(cited, key)
 		if err != nil {
 			unreadable = append(unreadable, "adj key "+key+" could not be read")
 			continue
