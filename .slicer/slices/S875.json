@@ -1,0 +1,39 @@
+{
+  "id": "S875",
+  "title": "do not list a cited file path under Cited decisions as an adj key with status not found",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S783, project ork, item S783:\n\ndo not list a cited file path under Cited decisions as an adj key with status not found\n\nEvidence: S783 cited decisions end with \"globflags.go: not found\" and \"globflags_test.go: not found\", while internal/engine/globflags.go and internal/engine/globflags_test.go both exist; the spec cites them as files, not adj keys."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

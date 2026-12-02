@@ -4,6 +4,7 @@ package cli
 
 import (
 	"context"
+	"fmt"
 	"regexp"
 	"slices"
 	"strings"
@@ -29,6 +30,80 @@ func helpApp(t *testing.T) *App {
 }
 
 var lowerWord = regexp.MustCompile(`^[a-z][a-z-]*$`)
+
+// usageColumnProblems checks the description column independently of usageBlocks.
+func usageColumnProblems(text string) []string {
+	var problems []string
+	for n, line := range strings.Split(text, "\n") {
+		if strings.HasPrefix(line, "  ork ") {
+			for column := 6; column < len(line); {
+				if line[column] != ' ' {
+					column++
+					continue
+				}
+				start := column
+				for column < len(line) && line[column] == ' ' {
+					column++
+				}
+				if column-start < 2 || column == len(line) {
+					continue
+				}
+				if column != 30 {
+					problems = append(problems, fmt.Sprintf("line %d: description starts at column %d, want 30", n+1, column))
+				}
+				break
+			}
+		} else if rest := strings.TrimLeft(line, " "); rest != "" {
+			if indent := len(line) - len(rest); indent >= 20 && indent != 30 {
+				problems = append(problems, fmt.Sprintf("line %d: wrapped line has indent %d, want 30", n+1, indent))
+			}
+		}
+	}
+	return problems
+}
+
+func TestUsageColumnProblemsFindsAMisalignedEntry(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		text string
+		want []string
+	}{
+		{
+			name: "aligned entry and wrap",
+			text: "  ork a" + strings.Repeat(" ", 23) + "one\n" + strings.Repeat(" ", 30) + "two\n",
+		},
+		{
+			name: "description one column early",
+			text: "  ork a" + strings.Repeat(" ", 22) + "one\n" + strings.Repeat(" ", 30) + "two\n",
+			want: []string{"line 1: description starts at column 29, want 30"},
+		},
+		{
+			name: "wrap one column late",
+			text: "  ork a" + strings.Repeat(" ", 23) + "one\n" + strings.Repeat(" ", 31) + "two\n",
+			want: []string{"line 2: wrapped line has indent 31, want 30"},
+		},
+		{
+			name: "long entry without description",
+			text: "  ork ai skill [--output PATH | --install] [--force]",
+		},
+		{
+			name: "not a usage entry",
+			text: "RUN is the ork- id ...",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := usageColumnProblems(tc.text); !slices.Equal(got, tc.want) {
+				t.Errorf("usageColumnProblems() = %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestUsageDescriptionsStartAtColumn30(t *testing.T) {
+	if problems := usageColumnProblems(usageTemplate); len(problems) > 0 {
+		t.Fatal(strings.Join(problems, "\n"))
+	}
+}
 
 // usageBlock is one command's block of usageText: its first line, which starts
 // with "  ork ", and the lines after it that are indented 30 columns.
