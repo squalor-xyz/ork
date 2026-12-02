@@ -505,3 +505,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S822 (run ork-20261202-173531-6f24b4e6, 2026-12-02)
 
 - [ ] Open .scratch/S822/wait-wake.txt in the worktree. A blank line sits after the first tick and before the second, and the second tick lists r1 S1 paused.
+
+## S783 (run ork-20261202-180041-b661b44e, 2026-12-02)
+
+- [ ] On the next implementer or reviewer round whose branch adds a Bash glob grant for a command with no flag table, open that role's brief under the run's role files. The Bash glob grants section shows a Help from line naming the command and the command's short help under it, and the run did not pause for that section. The gate brief has no Bash glob grants section.
