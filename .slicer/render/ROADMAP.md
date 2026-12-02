@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-868 items · — 44 · done 589 · retired 235
+868 items · — 43 · done 590 · retired 235
 
 ## v1.3
 
@@ -567,7 +567,7 @@ v1.2
 | 506 | [S797](slices/S797.md) | when a spec-check brief and Grok plan mode disagree, state in the brief that the report is the final message and that plan mode must not require a plan file or exit_plan_mode | S | 1 |  | discovered from S715 | — |
 | 507 | [S798](slices/S798.md) | allow adj check and slicer show --json --lean in a spec-check without an approval prompt |  | - |  | Grok ends 2026-12-09; Jon chose retire all, session 8d711f67, 2026-12-01 · discovered from S715 | retired |
 | 508 | [S799](slices/S799.md) | flag docs edits that put *emphasis* markers inside a fenced code block | S | 1 |  | discovered from S764 | — |
-| 509 | [S800](slices/S800.md) | Update the human check that still names the old `drafts (file or drop)` heading. | S | 1 |  | discovered from S764 | — |
+| 509 | [S800](slices/S800.md) | Update the human check that still names the old `drafts (file or drop)` heading. | S | 1 |  | discovered from S764 | done |
 | 510 | [S801](slices/S801.md) | Allow the brief's go test -overlay -run commands in a Grok plan-mode review without an approval prompt |  | - |  | Grok ends 2026-12-09; Jon chose retire all, session 8d711f67, 2026-12-01 · discovered from S735 | retired |
 | 511 | [S802](slices/S802.md) | Session cost outside runs | S | 1 |  | Jon, 2026-12-01: skip measuring and do the optimizations directly; the usage-by-day script stays in .scratch | retired |
 | 512 | [S803](slices/S803.md) | Relay wake in one command | S | 2 |  | discovered from S802 | done |
