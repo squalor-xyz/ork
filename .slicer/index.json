@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 859,
+  "next_id": 860,
   "preamble": "",
   "passes": [
     {
@@ -43909,7 +43909,7 @@
         "group": "",
         "reason": "",
         "importance": 3,
-        "urgency": 2,
+        "urgency": 3,
         "effort": 3,
         "attempts": 0
       }
@@ -44508,6 +44508,38 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S859",
+      "title": "ork serves the relay report page live: the daemon serves the S839 report page and data on a localhost port and pushes updates when a run changes, so the dashboard needs no refresh",
+      "short_title": "Live relay report page",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [
+        "S839"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [
+          "daemon,cli"
+        ],
+        "trees_literal": false,
+        "findings": "Jon 2026-12-01: 'maybe serve an html page with live updates'. S839 writes a static page (adj 829 static-file, Jon accepted the recommendation); this slice adds the daemon-http option adj 829 listed, as a follow-up. Design calls for the spec: localhost port and bind address, push method (SSE or polling), whether it reuses S839's data file, no auth on loopback, no new dependency (net/http is stdlib), daemon-down behaviour. Also add running-now rows (active runs, needs-you, vendors out) that S839 leaves out. Check slicer does not already provide it. Needs a new adj record before specifying.",
+        "discovered_from": "S839",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": 3,
         "attempts": 0
       }
     }
