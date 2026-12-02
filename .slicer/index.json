@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 853,
+  "next_id": 855,
   "preamble": "",
   "passes": [
     {
@@ -44282,6 +44282,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-b061465f",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S854",
+      "title": "name base-overlay failure output by its first lines only, since a revert of a restart loop prints a huge Restarts slice",
+      "short_title": "name base-overlay failure output by its first lines only, since a revert of a restart loop prints a huge Restarts slice",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S841",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ee1447f3",
         "pass": "v1.2",
         "group": "",
         "reason": "",
