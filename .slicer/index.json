@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 882,
+  "next_id": 883,
   "preamble": "",
   "passes": [
     {
@@ -45840,6 +45840,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-670cfc8d",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S882",
+      "title": "build the brief's Decision changelog paths and Cited decisions sections with the slice's own decisionIDs filter once S838 lands, so a date stops showing up as an unreadable record",
+      "short_title": "build the brief's Decision changelog paths and Cited decisions sections with the slice's own decisionIDs filter once S838 lands, so a date stops showing up as an unreadable record",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S838",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-bd2be2e0",
         "pass": "v1.2",
         "group": "",
         "reason": "",

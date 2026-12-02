@@ -10006,3 +10006,5 @@
 {"when": "2026-12-02T20:33:55Z", "item": "S880", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-02T20:33:55Z", "item": "S881", "action": "add", "from": "", "to": "open", "note": "flag a spec Implement step that asks for a *Proposed* marker while citing a record the brief lists as decided"}
 {"when": "2026-12-02T20:33:55Z", "item": "S881", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T20:52:36Z", "item": "S882", "action": "add", "from": "", "to": "open", "note": "build the brief's Decision changelog paths and Cited decisions sections with the slice's own decisionIDs filter once S838 lands, so a date stops showing up as an unreadable record"}
+{"when": "2026-12-02T20:52:37Z", "item": "S882", "action": "promote", "from": "", "to": "", "note": ""}
