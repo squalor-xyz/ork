@@ -181,6 +181,7 @@ func NormalizeDraftCheck(root string, secs []SpecDraftSection, raw []byte) {
 }
 
 // normalizeCheckBody regroups one changed Check body.
+// TestNormalizeCheckBodyReadsEntriesLikeChecklistEntries keeps its entry reading equal to checklistEntries (S846).
 func normalizeCheckBody(body, worktree string, paths map[string]bool) string {
 	lines := stripBulletlessBody(strings.Split(body, "\n"), worktree, paths)
 	var prose, commands, human []string

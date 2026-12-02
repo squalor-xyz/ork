@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/specdraft_test.go:975`\n- `internal/engine/specdraft.go:183-312`\n- `internal/engine/brief.go:1600-1621` (read only; the reference parser)\n- `landed-changed/S846.md` (new)"
+      "body": "- `internal/engine/specdraft_test.go:975-1032` (TestNormalizeDraftCheckOrdersProseCommandsThenHuman; add the new test after it)\n- `internal/engine/specdraft.go:183-312`\n- `internal/engine/brief.go:1600-1622` (read only; checklistEntries, the reference parser)\n- `landed-changed/S846.md` (new)"
     },
     {
       "heading": "Failing tests",
