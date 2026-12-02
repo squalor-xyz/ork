@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-886 items · — 38 · done 612 · retired 236
+886 items · — 37 · done 613 · retired 236
 
 ## v1.3
 
@@ -583,7 +583,7 @@ v1.2
 | 522 | [S813](slices/S813.md) | ork api refs | S | 2 |  |  | done |
 | 523 | [S814](slices/S814.md) | the brief's Failing tests text and the implementer's later Spec edits can differ; show the slice text as it is now after spec edits | S | 2 |  | discovered from S792 | done |
 | 524 | [S815](slices/S815.md) | Treat the brief's go test -overlay -run lines as verified foreground commands in a Grok plan-mode review so a revert check does not need an approval prompt. | S | 1 |  | Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02. · discovered from S792 | retired |
-| 525 | [S816](slices/S816.md) | Add a CLI render fixture for `ork feedback` text output | S | 1 |  | discovered from S765 | — |
+| 525 | [S816](slices/S816.md) | Add a CLI render fixture for `ork feedback` text output | S | 1 |  | discovered from S765 | done |
 | 526 | [S817](slices/S817.md) | Treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review so a revert check does not need an approval prompt that drops the report. | S | 1 |  | Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02. · discovered from S765 | retired |
 | 527 | [S818](slices/S818.md) | Map internal/cli/feedback.go to a feedback render fixture so the card can show feedback output lines | S | 1 |  | Duplicate: covered by S816 (CLI render fixture for ork feedback output, mapped to internal/cli/feedback.go). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29). · discovered from S765 | retired |
 | 528 | [S819](slices/S819.md) | when a spec check runs under plan mode, take the report as the final message and do not require a plan file | S | 1 |  | Duplicate of S797 (plan-mode report is the final message, no plan file). Merged on Jon's request 2026-12-02. · discovered from S811 | retired |

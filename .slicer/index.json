@@ -43435,7 +43435,7 @@
       "id": "S816",
       "title": "Add a CLI render fixture for `ork feedback` text output",
       "short_title": "Add a CLI render fixture for `ork feedback` text output",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -43445,6 +43445,34 @@
           "text": "**2026-12-02** — 2026-12-02: S818 retired into this slice (map internal/cli/feedback.go to the feedback fixture).",
           "created_at": "2026-12-02T12:57:07Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "a059ce4d-40b5-4495-915a-c4435940f798",
+          "kind": "",
+          "text": "**2026-12-02** — Human checks at approval (S816):\n- later: Open .scratch/S816/feedback.txt in the worktree. Step 1 shows filed S190 in slicer, possible duplicate of S41, S42 and possibly covered by done S12, S13 on three lines; steps 2 and 3 show the already-filed and asked lines.",
+          "created_at": "2026-12-02T23:49:13Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "e68af315-d5cd-4828-ab16-75aa4cb979ad",
+          "kind": "",
+          "text": "**2026-12-02** — The feedback fixture renders filed, already-filed and asked-adj output, including duplicate and covered lines, and the UI table maps feedback.go to it; focused acceptance and mutation checks pass.",
+          "created_at": "2026-12-02T23:49:14Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -43471,7 +43499,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
