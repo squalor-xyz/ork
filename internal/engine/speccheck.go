@@ -447,6 +447,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	anchorLines := map[string][]string{}
 	absLines := map[string][]string{}
 	changedLines := map[string][]string{}
+	driftLines := map[string][]string{}
 	newLines := map[string][]string{}
 	for _, id := range cfg.Items {
 		raw, err := d.Slicer.ShowRaw(ctx, root, id)
@@ -474,6 +475,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		anchorLines[id] = anchorQuoteFindings(root, ImplementBody(string(raw)), sliceChecklistSections(string(raw))["Files"])
 		absLines[id] = absPathCommandFindings(root, string(raw))
 		changedLines[id] = filesChangedAfterSpec(ctx, d, root, id, raw)
+		driftLines[id] = fileAnchorDrift(ctx, d, root, id, sliceChecklistSections(string(raw))["Files"])
 		newLines[id] = newFilesThatExist(root, string(raw))
 	}
 	tempDir := filepath.Join(cfg.Dir, "tmp")
@@ -513,6 +515,9 @@ entries:
 			sections = append(sections, *s)
 		}
 		if s := filesChangedSection(changedLines); s != nil {
+			sections = append(sections, *s)
+		}
+		if s := fileAnchorDriftSection(driftLines); s != nil {
 			sections = append(sections, *s)
 		}
 		if s := newFilesExistSection(newLines); s != nil {

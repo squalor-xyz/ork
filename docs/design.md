@@ -3232,6 +3232,13 @@ was already red.
   the text it quotes or names, with the line where that text is now in the
   worktree (the spec check's Citation anchors rule, S867, S891).
 
+  *Proposed (S950, S954):* the spec-check brief carries a Files anchors moved
+  after the spec section, and the implementer, lead and part briefs a Files
+  anchors moved section, listing each Files anchor that commits since the
+  slice's Files section was last written (slicer log edit Files or promote)
+  moved, with its range now from git diff -U0, or changed inside, so it is
+  re-read.
+
   *Proposed (S885):* when no symbol contains a cited range, it names the symbol
   the bullet gives in backticks after the path (moved), or else each innermost
   symbol the range overlaps, at most three (overlaps), with its current range;

@@ -3912,6 +3912,46 @@ func TestFilesResolutionInWorkerBriefs(t *testing.T) {
 	}
 }
 
+func TestFilesAnchorsMovedInWorkerBriefs(t *testing.T) {
+	const line = "- `p.go:3` is now `p.go:9` (moved down 6 lines since the Files section was written)."
+	const sentence = "These Files anchors were written before later commits moved or changed their lines; the current range comes from git diff since the slice's Files section was written. Use the current range, and re-read a changed range before you edit it."
+	for _, tc := range []struct {
+		name, role               string
+		lead, carve, empty, want bool
+	}{
+		{"implementer", RoleImplementer, false, false, false, true}, {"lead", RoleImplementer, true, false, false, true}, {"part", RolePart, false, false, false, true},
+		{"reviewer", RoleReviewer, false, false, false, false}, {"gate", RoleGate, false, false, false, false}, {"spec-check", RoleSpecCheck, false, false, false, false}, {"carve", RoleSpecCheck, false, true, false, false}, {"empty", RoleImplementer, false, false, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := filesResolutionInput(t)
+			in.Role = tc.role
+			in.Lead = tc.lead
+			in.Carve = tc.carve
+			if !tc.empty {
+				in.AnchorDrift = []string{line}
+			}
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body, has := section(got, "## Files anchors moved")
+			if has != tc.want {
+				t.Fatalf("drift section present=%v; want %v", has, tc.want)
+			}
+			if tc.want {
+				if strings.Count(got, "\n## Files anchors moved\n") != 1 || strings.TrimSpace(body) != line+"\n\n"+sentence {
+					t.Fatalf("drift body = %q", body)
+				}
+				_, after, _ := strings.Cut(got, "\n## Files resolution\n")
+				_, next, _ := strings.Cut(after, "\n## ")
+				if !strings.HasPrefix(next, "Files anchors moved\n") {
+					t.Fatalf("drift section does not follow Files resolution: %s", after)
+				}
+			}
+		})
+	}
+}
+
 func TestFilesResolutionAbsentFromOtherBriefs(t *testing.T) {
 	worker := filesResolutionInput(t)
 	worker.Vendor = "claude"

@@ -218,6 +218,29 @@ func (c Client) LastSpecWrite(ctx context.Context, root, id string) (time.Time, 
 	return wrote, true, nil
 }
 
+// LastSectionWrite returns the newest write of section, including a promote
+// which writes every section (S950).
+func (c Client) LastSectionWrite(ctx context.Context, root, id, section string) (time.Time, bool, error) {
+	if err := checkID("log", id); err != nil {
+		return time.Time{}, false, err
+	}
+	var entries []LogEntry
+	if err := clirun.RunJSON(ctx, c.call("log", "--item", id, "--action", "edit", "--action", "promote", "--limit", "200", "--json", "--lean", "--root", root), &entries); err != nil {
+		return time.Time{}, false, err
+	}
+	for _, entry := range entries {
+		if entry.Action != "promote" && !(entry.Action == "edit" && strings.EqualFold(entry.Note, section)) {
+			continue
+		}
+		wrote, err := time.Parse(time.RFC3339, entry.When)
+		if err != nil {
+			return time.Time{}, false, fmt.Errorf("slicer log %s: %w", id, err)
+		}
+		return wrote, true, nil
+	}
+	return time.Time{}, false, nil
+}
+
 // RelayStats reads slicer's aggregate statistics, without caching or computing.
 func (c Client) RelayStats(ctx context.Context, root, since string) (*RelayStats, error) {
 	args := []string{"relay-run", "stats", "--json"}

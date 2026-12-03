@@ -81,6 +81,8 @@ type BriefInput struct {
 	SliceDone          bool // the slice's tracking status is done (S455, adj 645, *proposed*)
 	FixRoundSince      bool // an implementer round ran after the role's last report (S455, adj 645, *proposed*)
 
+	AnchorDrift []string // Files anchors later commits moved or changed, from git diff (S950, S954)
+
 	Orientation  string   // saved spec-check pack, shown only to a claude-local implementer
 	ProgressFile string   // exact file the local role may write outside its worktree
 	Allow        []string // resolved sandbox command forms, verbatim
@@ -264,6 +266,8 @@ func BuildBrief(in BriefInput) (string, error) {
 	// S924 adds the Implement anchors section after it: each Implement step whose
 	// line anchor does not hold the text it quotes or names, with the line where
 	// that text is now in the worktree (the spec check's Citation anchors rule).
+	// S954 puts the Files anchors moved section between them: in.AnchorDrift, the
+	// Files anchors later commits moved or changed (runRound fills it).
 	if wantsFilesResolution(in) {
 		filesBody := filesBodyFromSlice(in.SliceJSON)
 		_, text, _ := codemap.ResolveFiles(in.Worktree, in.SliceID, filesBody)
@@ -273,6 +277,13 @@ func BuildBrief(in BriefInput) (string, error) {
 			b.WriteByte('\n')
 		}
 		b.WriteByte('\n')
+		if len(in.AnchorDrift) > 0 {
+			b.WriteString("## Files anchors moved\n\n")
+			for _, line := range in.AnchorDrift {
+				b.WriteString(line + "\n")
+			}
+			b.WriteString("\nThese Files anchors were written before later commits moved or changed their lines; the current range comes from git diff since the slice's Files section was written. Use the current range, and re-read a changed range before you edit it.\n\n")
+		}
 		if findings := anchorQuoteFindings(in.Worktree, ImplementBody(in.SliceJSON), filesBody); len(findings) > 0 {
 			b.WriteString("## Implement anchors\n\n")
 			for _, f := range findings {
