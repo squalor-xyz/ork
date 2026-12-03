@@ -1,0 +1,39 @@
+{
+  "id": "S950",
+  "title": "flag Files line anchors whose range no longer contains the code the Implement step names, before a spec check runs",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S780, project ork, item S780:\n\nflag Files line anchors whose range no longer contains the code the Implement step names, before a spec check runs\n\nEvidence: S780 cites speccheck.go:579-582, specdraft.go:626-629 and design.md:3856-3864, but the cited messages are now at :605, :630 and :4161"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
