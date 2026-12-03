@@ -529,3 +529,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S859 (run ork-20261203-100016-7a18de19, 2026-12-03)
 
 - [ ] [AFTER LAND] After the daemon rebuild, run ork stats ork --serve, open the printed URL, and start or stop a run: the page reloads on its own within a few seconds. Change one character of the token in the URL: the page is not found.
+
+## S858 (run ork-20261203-081843-9b1749c8, 2026-12-03)
+
+- [ ] Open .scratch/S858/stats-score.txt in the worktree. The two tables read clearly at 80 columns, the qwen row shows a dash for cost, and the empty step says no implementer attempts recorded.
