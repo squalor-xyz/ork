@@ -2658,6 +2658,9 @@ was already red.
     `(... at N-M)` or `(line N)`, use `add after` or `add before`, or name the
     text as `the SNNN sentence` or `the adj NNN paragraph`; a Files line with
     the same stale anchor is named in the finding.
+    (S920, *proposed*): the quoted text may also be in double quotes, and the
+    first quote after the verb is the one checked, so a later backticked word
+    on the same line does not replace it.
 
     (S889, *proposed*): the spec check brief lists under
     `## Absolute paths in commands` each backticked span of two or more words

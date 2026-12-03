@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/anchorquotes.go:15-27` (`anchorVerbQuote`)\n- `internal/engine/anchorquotes.go:76-88` (`anchorQuoteFindings`)\n- `internal/engine/anchorquotes_test.go:64-83` (`TestAnchorQuoteFindingsWiderForms`)\n- `docs/design.md:2642-2651`\n- `landed-changed/S920.md` (new)"
+      "body": "- `internal/engine/anchorquotes.go:21-23` (`anchorVerbQuote`)\n- `internal/engine/anchorquotes.go:76-88` (`anchorQuoteFindings`)\n- `internal/engine/anchorquotes_test.go:64-83` (`TestAnchorQuoteFindingsWiderForms`)\n- `docs/design.md:2648-2657`\n- `landed-changed/S920.md` (new)"
     },
     {
       "heading": "Failing tests",

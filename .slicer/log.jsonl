@@ -10604,6 +10604,10 @@
 {"when": "2026-12-03T11:20:45Z", "item": "S940", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T11:30:18Z", "item": "S941", "action": "add", "from": "", "to": "open", "note": "name every commit in Files changed after the spec"}
 {"when": "2026-12-03T11:30:19Z", "item": "S941", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T11:40:01Z", "item": "S920", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T11:40:08Z", "item": "S920", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T11:58:40Z", "item": "S920", "action": "note", "from": "", "to": "", "note": "The spec-check citation anchor check now also reads a double", "by": "Jon Robbins"}
+{"when": "2026-12-03T11:58:41Z", "item": "S920", "action": "status", "from": "started", "to": "done", "note": "The spec-check citation anchor check now also reads a double-quoted text after replace, change, after or before, and takes the first quote after the verb. A later backticked word on the same line no longer stands in for the edited text. TestAnchorQuoteFindingsDoubleQuotedText covers this, and the full suite is green.", "by": "Jon Robbins"}
 {"when": "2026-12-03T11:33:57Z", "item": "S929", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-03T11:34:07Z", "item": "S929", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-03T11:46:28Z", "item": "S929", "action": "note", "from": "", "to": "", "note": "The CLI and TUI render tests are now the only test names con", "by": "Jon Robbins"}
@@ -10620,3 +10624,20 @@
 {"when": "2026-12-03T11:56:33Z", "item": "S913", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-03T12:17:51Z", "item": "S913", "action": "note", "from": "", "to": "", "note": "The spec check brief now lists, under an advisory New files ", "by": "Jon Robbins"}
 {"when": "2026-12-03T12:17:52Z", "item": "S913", "action": "status", "from": "started", "to": "done", "note": "The spec check brief now lists, under an advisory New files that already exist section, each Files path marked (new) that already exists in the project checkout (newFilesThatExist, newFilesExistSection, wired in runSpecCheckOnce); absent, unmarked, absolute and .. paths give no line.", "by": "Jon Robbins"}
+{"when": "2026-12-03T12:06:17Z", "item": "S946", "action": "add", "from": "", "to": "open", "note": "in the brief, say that a go test -run subtest pattern ending in $ is denied, as the local implementer tool rules already do"}
+{"when": "2026-12-03T12:06:17Z", "item": "S946", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T12:15:22Z", "item": "S947", "action": "add", "from": "", "to": "open", "note": "Remove the default hash in TestCloudImplementerByteBaseline that no vendor uses now"}
+{"when": "2026-12-03T12:15:22Z", "item": "S947", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T12:15:23Z", "item": "S947", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-03T12:20:23Z", "item": "S893", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T12:20:23Z", "item": "S910", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T12:20:23Z", "item": "S385", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T12:20:23Z", "item": "S859", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T12:20:23Z", "item": "S894", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T12:20:23Z", "item": "S898", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T12:20:23Z", "item": "S900", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T12:20:23Z", "item": "S395", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T12:20:23Z", "item": "S901", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T12:20:24Z", "item": "S862", "action": "set", "from": "", "to": "", "note": "pass_key v1.2→v1.3"}
+{"when": "2026-12-03T12:23:17Z", "item": "S915", "action": "decide", "from": "", "to": "", "note": "adj 896 run-records and adj 897 split-live decided by Jon 20", "by": "Jon Robbins"}
+{"when": "2026-12-03T12:23:30Z", "item": "S916", "action": "note", "from": "", "to": "", "note": "Waiting on slicer item s518 (relay-run stats by_model), file", "by": "Jon Robbins"}
