@@ -10292,3 +10292,58 @@
 {"when": "2026-12-03T03:58:10Z", "item": "S907", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S900: the owner chose one combined base-overlay slice for adj 873, 875, 876, 883, 886 (2026-12-02)."}
 {"when": "2026-12-03T03:58:10Z", "item": "S902", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S901, filed by the owner's decision on adj 872 (2026-12-02); S901 carries the spec."}
 {"when": "2026-12-03T03:58:11Z", "item": "S899", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S896: resolving names inside grouped var blocks (states.go:1039 var backticked) is S896's first half, and S899's own evidence says so."}
+{"when": "2026-12-03T04:01:59Z", "item": "S909", "action": "add", "from": "", "to": "open", "note": "the Files resolution should name the symbol the spec cites when that symbol moved (checkFilesPaths, sliceChecklistSections), not the symbol now at the old line"}
+{"when": "2026-12-03T04:01:59Z", "item": "S909", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T04:03:42Z", "item": "S910", "action": "add", "from": "", "to": "open", "note": "before blocking a landing on slicer check, run slicer check on the base branch and, when the base has the same problems, label them base-red instead of sending them to the slice implementer"}
+{"when": "2026-12-03T04:03:42Z", "item": "S910", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T04:05:03Z", "item": "S908", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T04:05:03Z", "item": "S908", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T04:05:04Z", "item": "S908", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T04:05:04Z", "item": "S908", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T04:05:04Z", "item": "S908", "action": "set", "from": "", "to": "", "note": "size -→S; pass_key v1.3→v1.2; importance 2→1; effort -→1"}
+{"when": "2026-12-03T04:05:04Z", "item": "S894", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T04:05:04Z", "item": "S894", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T04:05:04Z", "item": "S894", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T04:05:05Z", "item": "S894", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T04:05:05Z", "item": "S894", "action": "set", "from": "", "to": "", "note": "title flag a spec whose Implement lists a struct's fields or line kinds when a slice landed after the spec added a field to that struct→list in the spec-check brief the Files paths that commits changed after the spec was last written; size -→M; urgency 2→1; effort -→2; short_title flag a spec whose Implement lists a struct's fields or line kinds when a slice landed after the spec added a field to that struct→list in the spec-check brief the Files paths that commits changed after the spec was last written"}
+{"when": "2026-12-03T04:05:05Z", "item": "S893", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T04:05:05Z", "item": "S893", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T04:05:05Z", "item": "S893", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T04:05:06Z", "item": "S893", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T04:05:06Z", "item": "S893", "action": "set", "from": "", "to": "", "note": "size -→M; effort -→2"}
+{"when": "2026-12-03T04:05:06Z", "item": "S897", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S872 (retired): the only plan-mode read-only fixture list is Grok's (internal/engine/brief.go:454-459); Claude roles already allow ork api changed (internal/agent/claude/pretool.go:353); Grok leaves the lineups before 2026-12-09 (S374)."}
+{"when": "2026-12-03T04:05:12Z", "item": "S893", "action": "set", "from": "", "to": "", "note": "flags -→hold"}
+{"when": "2026-12-03T04:05:15Z", "item": "S893", "action": "note", "from": "", "to": "", "note": "Held on adj 887 (roles.spec-check-findings); spec follows th", "by": "Jon Robbins"}
+{"when": "2026-12-03T04:05:18Z", "item": "S893", "action": "set", "from": "", "to": "", "note": "flags hold→needs-owner"}
+{"when": "2026-12-03T04:06:03Z", "item": "S900", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T04:06:03Z", "item": "S900", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T04:06:03Z", "item": "S900", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T04:06:04Z", "item": "S900", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T04:06:04Z", "item": "S900", "action": "set", "from": "", "to": "", "note": "size M→L; effort 2→3; flags -→needs-owner"}
+{"when": "2026-12-03T04:06:11Z", "item": "S895", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T04:06:11Z", "item": "S895", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T04:06:11Z", "item": "S895", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T04:06:12Z", "item": "S895", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T04:06:12Z", "item": "S895", "action": "set", "from": "", "to": "", "note": "size -→S; pass_key v1.3→v1.2; effort -→1"}
+{"when": "2026-12-03T04:06:12Z", "item": "S896", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T04:06:12Z", "item": "S896", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T04:06:12Z", "item": "S896", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T04:06:13Z", "item": "S896", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T04:06:13Z", "item": "S896", "action": "set", "from": "", "to": "", "note": "size -→S; pass_key v1.3→v1.2; effort -→2"}
+{"when": "2026-12-03T04:06:13Z", "item": "S898", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T04:06:13Z", "item": "S898", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T04:06:13Z", "item": "S898", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T04:06:14Z", "item": "S898", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T04:06:14Z", "item": "S898", "action": "set", "from": "", "to": "", "note": "size -→S; depends_on -→S896; urgency 2→1; effort -→1"}
+{"when": "2026-12-03T04:06:14Z", "item": "S901", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T04:06:14Z", "item": "S901", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T04:06:14Z", "item": "S901", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T04:06:15Z", "item": "S901", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T04:06:15Z", "item": "S901", "action": "set", "from": "", "to": "", "note": "importance 2→1"}
+{"when": "2026-12-03T04:06:26Z", "item": "S909", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S896, which now prints the named symbol's current range as moved when the cited line sits in a different symbol (same checkFilesPaths / sliceChecklistSections evidence from S889)."}
+{"when": "2026-12-03T04:10:41Z", "item": "S910", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T04:10:41Z", "item": "S910", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T04:10:41Z", "item": "S910", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T04:10:41Z", "item": "S910", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T04:10:41Z", "item": "S910", "action": "set", "from": "", "to": "", "note": "size -→M; depends_on -→S865; effort -→2; flags -→needs-owner"}
+{"when": "2026-12-03T04:10:45Z", "item": "S911", "action": "add", "from": "", "to": "open", "note": "Landing tracking commit on main takes the slice-file moves of every item whose index change it commits, as S543 does for the start commit"}

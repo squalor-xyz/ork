@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 909,
+  "next_id": 912,
   "preamble": "",
   "passes": [
     {
@@ -46632,11 +46632,28 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "f7eb7b1e-cf0a-4c17-8c0d-54e5bb8a9901",
+          "kind": "",
+          "text": "**2026-12-03** — Held on adj 887 (roles.spec-check-findings); spec follows the recommended option notice. If the owner picks brief or question, re-spec.",
+          "created_at": "2026-12-03T04:05:15Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
-        "flags": [],
+        "size": "M",
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -46649,21 +46666,21 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
     {
       "id": "S894",
-      "title": "flag a spec whose Implement lists a struct's fields or line kinds when a slice landed after the spec added a field to that struct",
-      "short_title": "flag a spec whose Implement lists a struct's fields or line kinds when a slice landed after the spec added a field to that struct",
+      "title": "list in the spec-check brief the Files paths that commits changed after the spec was last written",
+      "short_title": "list in the spec-check brief the Files paths that commits changed after the spec was last written",
       "status": "open",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -46676,8 +46693,8 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "urgency": 1,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -46691,7 +46708,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -46700,12 +46717,12 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-d5dd9bb1",
-        "pass": "v1.3",
+        "pass": "v1.2",
         "group": "",
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -46719,7 +46736,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -46728,12 +46745,12 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-e06e8028",
-        "pass": "v1.3",
+        "pass": "v1.2",
         "group": "",
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -46741,7 +46758,7 @@
       "id": "S897",
       "title": "allow ork api changed on the plan-mode read-only fixture list",
       "short_title": "allow ork api changed on the plan-mode read-only fixture list",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -46758,7 +46775,7 @@
         "key": "tool-feedback-ork-874e5e8a",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate of S872 (retired): the only plan-mode read-only fixture list is Grok's (internal/engine/brief.go:454-459); Claude roles already allow ork api changed (internal/agent/claude/pretool.go:353); Grok leaves the lineups before 2026-12-09 (S374).",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -46771,11 +46788,13 @@
       "short_title": "in Files resolution, when a cited range in a markdown file sits inside a heading section far larger than the range, also print the paragraph that starts nearest to the anchor, so a stale paragraph anchor can be seen",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
+      "depends_on": [
+        "S896"
+      ],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -46788,8 +46807,8 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -46831,8 +46850,10 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "M",
-        "flags": [],
+        "size": "L",
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "Owner 2026-12-02 chose one combined slice for adj 873, 875, 876, 883, 886. S869 (landed) already lists focused -run commands when only test files change; spec this one against what S869 did not cover. Not specced yet.",
@@ -46845,7 +46866,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 1,
-        "effort": 2,
+        "effort": 3,
         "attempts": 0
       }
     },
@@ -46871,7 +46892,7 @@
         "pass": "v1.3",
         "group": "",
         "reason": "",
-        "importance": 2,
+        "importance": 1,
         "urgency": 1,
         "effort": 1,
         "attempts": 0
@@ -47055,7 +47076,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47064,12 +47085,100 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-e35db13b",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S909",
+      "title": "the Files resolution should name the symbol the spec cites when that symbol moved (checkFilesPaths, sliceChecklistSections), not the symbol now at the old line",
+      "short_title": "the Files resolution should name the symbol the spec cites when that symbol moved (checkFilesPaths, sliceChecklistSections), not the symbol now at the old line",
+      "status": "retired",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S865",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-7c57f908",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "Covered by S896, which now prints the named symbol's current range as moved when the cited line sits in a different symbol (same checkFilesPaths / sliceChecklistSections evidence from S889).",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S910",
+      "title": "before blocking a landing on slicer check, run slicer check on the base branch and, when the base has the same problems, label them base-red instead of sending them to the slice implementer",
+      "short_title": "before blocking a landing on slicer check, run slicer check on the base branch and, when the base has the same problems, label them base-red instead of sending them to the slice implementer",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S865"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [
+          "needs-owner"
+        ],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S891",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-07649839",
         "pass": "v1.3",
         "group": "",
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S911",
+      "title": "Landing tracking commit on main takes the slice-file moves of every item whose index change it commits, as S543 does for the start commit",
+      "short_title": "Landing tracking commit on main takes the slice-file moves of every item whose index change it commits, as S543 does for the start commit",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "Commit 96a3ec67 (checkMainState, internal/engine/landdirty.go:311-353) committed .slicer/index.json with S899 retired while S899.json and S902-S907.json stayed in the active folder, so main failed slicer check and S891's landing blocked. S543 (movedItems, landdirty.go:151-167) covers retire moves for the start commit only. Not specced yet.",
+        "discovered_from": "S910",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
         "attempts": 0
       }
     }
