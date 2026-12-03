@@ -82,10 +82,13 @@ func OutlineValue(root, path, match string) (any, string, int) {
 // filesLine and lineAnchor are copies of filesLine in internal/engine/specdraft.go
 // and lineAnchor in internal/engine/states.go. A Files bullet is a list item
 // whose first backtick span is the path. A trailing :N or :N-M inside that
-// span is the cited range. The text after the span may hold a (new) mark.
+// span is the cited range. The text after the span may hold a (new) mark or
+// name a symbol in backticks (S885).
 var (
-	filesLine  = regexp.MustCompile("^\\s*[-*+]\\s+`([^`]+)`(.*)$")
-	lineAnchor = regexp.MustCompile(`:\d+(-\d+)?$`)
+	filesLine        = regexp.MustCompile("^\\s*[-*+]\\s+`([^`]+)`(.*)$")
+	lineAnchor       = regexp.MustCompile(`:\d+(-\d+)?$`)
+	bulletSymbol     = regexp.MustCompile("`([^`]*)`")
+	bulletIdentifier = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
 )
 
 // ResolveFiles resolves a slice Files body against root. The text is at most
@@ -142,7 +145,12 @@ type anchorDoc struct {
 type fileBullet struct {
 	path    string
 	isNew   bool
-	anchors [][2]int
+	anchors []bulletAnchor
+}
+
+type bulletAnchor struct {
+	start, end int
+	name       string
 }
 
 func parseFileBullets(body string) []fileBullet {
@@ -165,7 +173,14 @@ func parseFileBullets(body string) []fileBullet {
 			order[i].isNew = true
 		}
 		if cited && !isNew {
-			order[i].anchors = append(order[i].anchors, [2]int{start, end})
+			var name string
+			for _, span := range bulletSymbol.FindAllStringSubmatch(m[2], -1) {
+				if bulletIdentifier.MatchString(span[1]) {
+					name = span[1]
+					break
+				}
+			}
+			order[i].anchors = append(order[i].anchors, bulletAnchor{start: start, end: end, name: name})
 		}
 	}
 	return order
@@ -228,23 +243,47 @@ func resolvePath(root string, g fileBullet) (fileDoc, []string, int) {
 	lines := []string{fmt.Sprintf("%s  %d lines", g.path, n)}
 	if ext(abs) != ".go" && ext(abs) != ".md" {
 		for _, a := range g.anchors {
-			lines = append(lines, fmt.Sprintf("  %d-%d  not a Go or Markdown file", a[0], a[1]))
-			fd.Anchors = append(fd.Anchors, anchorDoc{Start: a[0], End: a[1], Note: "not a Go or Markdown file"})
+			lines = append(lines, fmt.Sprintf("  %d-%d  not a Go or Markdown file", a.start, a.end))
+			fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "not a Go or Markdown file"})
 		}
 		return fd, lines, 0
 	}
 	items, errText := itemsOf(abs, src)
 	for _, a := range g.anchors {
-		if it, ok := tightestItem(items, a[0], a[1]); ok {
-			lines = append(lines, fmt.Sprintf("  %d-%d  %s  %s  %d-%d", a[0], a[1], it.Kind, it.Name, it.Start, it.End))
+		if it, ok := tightestItem(items, a.start, a.end); ok {
+			lines = append(lines, fmt.Sprintf("  %d-%d  %s  %s  %d-%d", a.start, a.end, it.Kind, it.Name, it.Start, it.End))
 			fd.Anchors = append(fd.Anchors, anchorDoc{
-				Start: a[0], End: a[1], Kind: it.Kind, Name: it.Name,
+				Start: a.start, End: a.end, Kind: it.Kind, Name: it.Name,
 				SymbolStart: it.Start, SymbolEnd: it.End,
 			})
 			continue
 		}
-		lines = append(lines, fmt.Sprintf("  %d-%d  no symbol", a[0], a[1]))
-		fd.Anchors = append(fd.Anchors, anchorDoc{Start: a[0], End: a[1], Note: "no symbol"})
+		if a.name != "" {
+			var matches []item
+			for _, it := range items {
+				if it.Bare == a.name {
+					matches = append(matches, it)
+				}
+			}
+			if len(matches) == 1 {
+				it := matches[0]
+				lines = append(lines, fmt.Sprintf("  %d-%d  moved  %s  %s  %d-%d", a.start, a.end, it.Kind, it.Name, it.Start, it.End))
+				fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "moved", Kind: it.Kind, Name: it.Name, SymbolStart: it.Start, SymbolEnd: it.End})
+				continue
+			}
+		}
+		if overlaps := overlappingItems(items, a.start, a.end); len(overlaps) > 0 {
+			for _, it := range overlaps[:min(3, len(overlaps))] {
+				lines = append(lines, fmt.Sprintf("  %d-%d  overlaps  %s  %s  %d-%d", a.start, a.end, it.Kind, it.Name, it.Start, it.End))
+				fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "overlaps", Kind: it.Kind, Name: it.Name, SymbolStart: it.Start, SymbolEnd: it.End})
+			}
+			if len(overlaps) > 3 {
+				lines = append(lines, fmt.Sprintf("  %d-%d  %d more overlapping symbols left out", a.start, a.end, len(overlaps)-3))
+			}
+			continue
+		}
+		lines = append(lines, fmt.Sprintf("  %d-%d  no symbol", a.start, a.end))
+		fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "no symbol"})
 	}
 	if errText == "" {
 		return fd, lines, 0
@@ -272,6 +311,29 @@ func tightestItem(items []item, start, end int) (item, bool) {
 		}
 	}
 	return best, found
+}
+
+// overlappingItems keeps only innermost overlapping items, in source order.
+func overlappingItems(items []item, start, end int) []item {
+	var result []item
+	for i, it := range items {
+		if it.Start > end || it.End < start {
+			continue
+		}
+		contains := false
+		for j, other := range items {
+			if i != j && other.Start <= end && other.End >= start &&
+				it.Start <= other.Start && it.End >= other.End &&
+				(it.Start < other.Start || it.End > other.End) {
+				contains = true
+				break
+			}
+		}
+		if !contains {
+			result = append(result, it)
+		}
+	}
+	return result
 }
 
 func capFiles(id string, files []fileDoc, chunks [][]string, code int) (filesDoc, string, int) {

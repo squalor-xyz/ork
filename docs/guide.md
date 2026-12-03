@@ -1491,6 +1491,11 @@ section, its line count, and the symbol each cited range sits in now, with
 that symbol's current range. It prints at most 150 lines and needs no daemon.
 The implementer, lead and part briefs carry the same text.
 
+*Proposed (S885):* when no symbol contains a cited range, it names the symbol
+the bullet gives in backticks after the path (moved), or else each innermost
+symbol the range overlaps, at most three (overlaps), with its current range;
+a range that overlaps nothing and names nothing stays no symbol.
+
 *Proposed (S805, adj 822):* `ork api spec ID` prints that slice's sections and
 the status of every adj key they cite. It has no 150-line cap and needs no
 daemon. The spec draft and spec check briefs carry those key lines and keep

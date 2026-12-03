@@ -279,6 +279,21 @@ func TestGatePromptNamesTheIntendedRedLine(t *testing.T) {
 	}
 }
 
+func TestGatePromptNamesAMutationProbeAsIntendedRed(t *testing.T) {
+	p := prompts(t)["gate"]
+	for _, want := range []string{
+		"a base overlay, a Mutation command from the Base overlays section, or another probe you made fail on purpose",
+		"When every test you ran was a base overlay run or another intended-red probe",
+		"The second line appears only when you ran a base overlay or another intended-red probe.",
+	} {
+		t.Run(want, func(t *testing.T) {
+			if !strings.Contains(p, want) {
+				t.Fatalf("gate prompt lacks %q", want)
+			}
+		})
+	}
+}
+
 func TestGatePromptTellsABaseOverlayOnlyGateToRelyOnRoundResults(t *testing.T) {
 	const lead = "When every test you ran was a base overlay run"
 	p := prompts(t)["gate"]
