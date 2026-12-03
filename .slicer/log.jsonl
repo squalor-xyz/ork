@@ -11118,3 +11118,7 @@
 {"when": "2026-12-03T21:02:06Z", "item": "S1025", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T21:15:31Z", "item": "S1026", "action": "add", "from": "", "to": "open", "note": "in \"Likely duplicates\", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items)"}
 {"when": "2026-12-03T21:15:32Z", "item": "S1026", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T21:37:08Z", "item": "S1027", "action": "add", "from": "", "to": "open", "note": "check each Files bullet's backticked symbol against `ork api sym` and print the symbol's current range in the brief, so anchors that drifted are flagged before the role reads them"}
+{"when": "2026-12-03T21:37:08Z", "item": "S1027", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T21:37:08Z", "item": "S1028", "action": "add", "from": "", "to": "open", "note": "flag a Failing tests entry whose named test file is not in the slice's Files section"}
+{"when": "2026-12-03T21:37:09Z", "item": "S1028", "action": "promote", "from": "", "to": "", "note": ""}
