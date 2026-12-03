@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-886 items · — 36 · done 614 · retired 236
+886 items · — 35 · done 615 · retired 236
 
 ## v1.3
 
@@ -533,7 +533,7 @@ v1.2
 | 472 | [S763](slices/S763.md) | Tell the implementer which tests belong to a slice that has no failing test names for its recording sites |  | - |  | discovered from S727 | done |
 | 473 | [S764](slices/S764.md) | Show each friction draft's adj state in `ork stats --friction`. |  | 2 |  | discovered from S727 | done |
 | 474 | [S765](slices/S765.md) | Show "possibly covered by done" items in the ork feedback output |  | 1 |  | discovered from S723 | done |
-| 475 | [S766](slices/S766.md) | Wording of entries filed from outside a run that assumes a role | S | 1 |  | discovered from S723 | — |
+| 475 | [S766](slices/S766.md) | Wording of entries filed from outside a run that assumes a role | S | 1 |  | discovered from S723 | done |
 | 476 | [S767](slices/S767.md) | Name the filed item when a near-duplicate step fails after filing | S | 1 |  | discovered from S723 | — |
 | 477 | [S768](slices/S768.md) | Add a CLI render fixture for ork stats --friction so the approval card shows the new report |  | - |  | discovered from S727 | done |
 | 478 | [S769](slices/S769.md) | When a slice records a timed event, list in the brief the function where each event opens and closes, so the reviewer can check them against the owner decision without tracing call chains |  | - |  | discovered from S727 | done |

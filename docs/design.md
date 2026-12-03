@@ -1909,6 +1909,12 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   `--run` only names an ork run in the filed text. Dedupe outside a run comes from
   slicer: `slicer add --key` returns the item that the key already names.
 
+  *Proposed* (S766): an entry filed with `ork feedback` says `NAME filed this
+  with ork feedback` in its Why. Its adj question says `Filed by: NAME` and
+  `Filed with ork feedback by NAME; code cannot judge its cost.` A slice filed
+  on that record's decision also names the filer. A slice filed from a slicer
+  feedback log decision names the log; entries from roles keep their wording.
+
   *Proposed* (S387, owner decisions of 2026-11-17: adj 410 `feedback.auto-file`,
   411 `feedback.safe-kinds`, 412 `feedback.target`, 413 `feedback.when`, 414
   `feedback.dedupe`): ork files the entries of a report as it routes the

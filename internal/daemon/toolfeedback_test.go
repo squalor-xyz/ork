@@ -97,6 +97,34 @@ func TestDecidedToolFeedbackFileIsFiledOnce(t *testing.T) {
 	}
 }
 
+func TestDecidedToolFeedbackWhyNamesItsSource(t *testing.T) {
+	for _, tc := range []struct{ name, context, sentence string }{
+		{"person", "  Filed by:   Jon Robbins  \nLog: slicer feedback log", "Filed with ork feedback by Jon Robbins"},
+		{"log", "Log: slicer feedback log", "Taken from the slicer feedback log"},
+		{"role", "Role: reviewer", "A role proposed this as tool feedback"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			d, src, p, f := toolFeedbackDaemon(t)
+			rec := feedbackRecord(20, adjFeedbackKey, "file")
+			rec.Context = "Proposal: Show the run id\n" + tc.context
+			src.put(p.Name, decidedPart(rec))
+			refreshDecided(t, d, p)
+			_, promotes := filingCalls(f)
+			if len(promotes) != 1 {
+				t.Fatalf("promotes = %q", promotes)
+			}
+			got, err := os.ReadFile(promotes[0][3])
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := "## Show the run id\n\n### Why\n\n" + tc.sentence + ", and adj #20 was decided to file it:\n\n" + rec.Context + "\n"
+			if string(got) != want {
+				t.Errorf("outline = %q, want %q", got, want)
+			}
+		})
+	}
+}
+
 func TestDecidedToolFeedbackWithoutARefIsFiledWithoutDiscoveredFrom(t *testing.T) {
 	d, src, p, f := toolFeedbackDaemon(t)
 	src.put(p.Name, decidedPart(feedbackRecord(20, adjFeedbackKey, "file")))
@@ -218,10 +246,13 @@ func TestFeedbackFileFilesFrictionInTheOwnProject(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"## some-cli: " + fbTitle, "### Why", "owner", "some-cli", "outside a run", "no item", fbTitle, "Evidence: " + fbEvidence} {
+	for _, want := range []string{"## some-cli: " + fbTitle, "### Why", "owner filed this with ork feedback", "some-cli", "outside a run", "no item", fbTitle, "Evidence: " + fbEvidence} {
 		if !strings.Contains(string(outline), want) {
 			t.Errorf("outline lacks %q:\n%s", want, outline)
 		}
+	}
+	if strings.Contains(string(outline), "The owner reported this") {
+		t.Errorf("outline uses role wording: %s", outline)
 	}
 	if want := (FeedbackFileResult{Key: key, Project: "p", Filed: "S190"}); !reflect.DeepEqual(*res, want) {
 		t.Errorf("result %+v, want %+v", *res, want)
@@ -389,8 +420,11 @@ func TestFeedbackFileFeatureIsAskedInAdj(t *testing.T) {
 		t.Errorf("recommend %q", got)
 	}
 	ctx := flagValuesOf(ask, "--context")
-	if len(ctx) != 1 || !strings.HasPrefix(ctx[0], "Proposal: "+fbTitle+"\n") || !strings.Contains(ctx[0], "Source: outside a run") || !strings.Contains(ctx[0], "Role: owner") {
+	if len(ctx) != 1 || !strings.HasPrefix(ctx[0], "Proposal: "+fbTitle+"\n") || !strings.Contains(ctx[0], "Source: outside a run") || !strings.Contains(ctx[0], "\nFiled by: owner\n") || strings.Contains(ctx[0], "\nRole: ") {
 		t.Errorf("context %q", ctx)
+	}
+	if got := flagValuesOf(ask, "--reasoning"); !reflect.DeepEqual(got, []string{"Filed with ork feedback by owner; code cannot judge its cost."}) {
+		t.Errorf("reasoning %q", got)
 	}
 	if n := len(r.slicerCalls("add")) + len(r.slicerCalls("promote")); n != 0 {
 		t.Errorf("a feature entry is asked, not filed: %d filing calls", n)
