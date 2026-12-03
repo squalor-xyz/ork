@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 918,
+  "next_id": 919,
   "preamble": "",
   "passes": [
     {
@@ -47427,6 +47427,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-41852baf",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S918",
+      "title": "the absolute-path advisory should skip Go comment markers (`//`) inside Implement text, since they are not paths or commands",
+      "short_title": "the absolute-path advisory should skip Go comment markers (`//`) inside Implement text, since they are not paths or commands",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S910",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-61dd8704",
         "pass": "v1.3",
         "group": "",
         "reason": "",
