@@ -16,11 +16,11 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/daemon/toolfeedback.go:72-106`\n- `internal/daemon/toolfeedback_test.go:451-466`\n- `internal/ipc/ipc.go:43-72`\n- `docs/design.md:152`\n- `landed-changed/S767.md` (new)"
+      "body": "- `internal/daemon/toolfeedback.go:67-106` (`feedbackFile`)\n- `internal/daemon/toolfeedback_test.go:485-499` (`TestFeedbackFileFailureNamesTheItem`; add the near-duplicate regression alongside it)\n- `internal/ipc/ipc.go:43-72`\n- `docs/design.md:152`\n- `landed-changed/S767.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestFeedbackFileNearDuplicateFailureNamesTheFiledItem`: in `internal/daemon/toolfeedback_test.go`, a feedback rig whose `slicer list` route exits 3 with stderr `slicer: broken` returns an error; `ipc.ErrorOf(err).Message` starts with `filed S190 in p, but near duplicates: slicer list in p:` and ends with `; running ork feedback again is safe`. A second rig whose `slicer list` returns one open item with the same title and whose `slicer note` route exits 3 gives a message that starts with `filed S190 in p, but near duplicates: slicer note in p:`.\n- `TestFeedbackFileFailureNamesTheItem` (update): for the promote failure, `ipc.ErrorOf(err).Message` (not only `err.Error()`) contains `S190`; the failed add case keeps the code `no_such_item`."
+      "body": "- `TestFeedbackFileNearDuplicateFailureNamesTheFiledItem`: add alongside `TestFeedbackFileFailureNamesTheItem` in `internal/daemon/toolfeedback_test.go:485-499` (before edits). A feedback rig whose `slicer list` route exits 3 with stderr `slicer: broken` returns an error; `ipc.ErrorOf(err).Message` starts with `filed S190 in p, but near duplicates: slicer list in p:` and ends with `; running ork feedback again is safe`. A second rig whose `slicer list` returns one open item with the same title and whose `slicer note` route exits 3 gives a message that starts with `filed S190 in p, but near duplicates: slicer note in p:`.\n- `TestFeedbackFileFailureNamesTheItem` (update, current range before edits `internal/daemon/toolfeedback_test.go:485-499`): for the promote failure, `ipc.ErrorOf(err).Message` (not only `err.Error()`) contains `S190`; the failed add case keeps the code `no_such_item`."
     },
     {
       "heading": "Implement",

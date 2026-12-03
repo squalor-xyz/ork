@@ -482,10 +482,33 @@ func TestFeedbackFileRefusals(t *testing.T) {
 	}
 }
 
+func TestFeedbackFileNearDuplicateFailureNamesTheFiledItem(t *testing.T) {
+	for _, verb := range []string{"list", "note"} {
+		t.Run(verb, func(t *testing.T) {
+			routes := []clitest.Route{{Tool: "slicer", Args: []string{verb}, Prefix: true, Exit: 3, Stderr: "slicer: broken"}}
+			if verb == "note" {
+				routes = append(routes, clitest.Route{Tool: "slicer", Args: []string{"list"}, Prefix: true, Stdout: `[{"id":"S41","title":"some-cli: ` + fbTitle + `","status":"open"}]`})
+			}
+			r := newFeedbackRig(t, routes...)
+			_, err := r.file(t, fbParams("some-cli", "friction"))
+			if err == nil {
+				t.Fatal("want an error after filing")
+			}
+			message := ipc.ErrorOf(err).Message
+			if want := "filed S190 in p, but near duplicates: slicer " + verb + " in p:"; !strings.HasPrefix(message, want) {
+				t.Errorf("message %q, want prefix %q", message, want)
+			}
+			if want := "; running ork feedback again is safe"; !strings.HasSuffix(message, want) {
+				t.Errorf("message %q, want suffix %q", message, want)
+			}
+		})
+	}
+}
+
 func TestFeedbackFileFailureNamesTheItem(t *testing.T) {
-	r := newFeedbackRig(t, clitest.Route{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Exit: 3, Stderr: "slicer: broken"})
+	r := newFeedbackRig(t, clitest.Route{Tool: "slicer", Args: []string{"promote"}, Prefix: true, Exit: 3, Stdout: `{"error":{"code":"broken","message":"slicer: broken"}}`, Stderr: "slicer: broken"})
 	_, err := r.file(t, fbParams("some-cli", "friction"))
-	if err == nil || !strings.Contains(err.Error(), "S190") {
+	if err == nil || !strings.Contains(ipc.ErrorOf(err).Message, "S190") {
 		t.Fatalf("error %v, want one that names the filed S190", err)
 	}
 	r = newFeedbackRig(t, clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stdout: `{"error":{"code":"no_such_item","message":"missing"}}`, Exit: 2})

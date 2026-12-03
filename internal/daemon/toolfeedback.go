@@ -13,6 +13,7 @@ import (
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/engine"
+	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/source"
@@ -96,13 +97,22 @@ func (d *Daemon) feedbackFile(ctx context.Context, p FeedbackFileParams) (*Feedb
 	deps := d.runDeps(proj)
 	w := runrec.Writer{Now: deps.Now, Sleep: deps.Sleep, Backoff: deps.Backoff}
 	res := engine.FileToolFeedback(ctx, deps, w, dir, proj, p.Item, engine.ToolFeedbackSource{RunID: p.Run, By: p.By}, []runrec.ToolFeedback{f})[0]
-	if res.Err != nil {
-		return nil, res.Err
-	}
 	target := engine.ToolFeedbackTarget(proj, p.Item, d.toolProject, f).Project
+	if res.Err != nil {
+		return nil, feedbackFileError(res, target.Name)
+	}
 	// The write is done; the refresh is only freshness.
 	_ = d.cache.Refresh(ctx, target, source.Items, source.Deps)
 	return &FeedbackFileResult{Key: res.Key, Project: target.Name, Filed: res.Filed, Existing: res.Existing, Asked: res.Asked, Near: res.Near, Covered: res.Covered}, nil
+}
+
+func feedbackFileError(res engine.ToolFeedbackResult, project string) error {
+	e := ipc.ErrorOf(res.Err)
+	message := res.Err.Error()
+	if res.Filed != "" {
+		message = "filed " + res.Filed + " in " + project + ", but " + message + "; running ork feedback again is safe"
+	}
+	return &ipc.Error{Code: e.Code, Message: message}
 }
 
 func (d *Daemon) fileToolFeedbackRecord(ctx context.Context, p registry.Project, rec adjcli.Record) error {
