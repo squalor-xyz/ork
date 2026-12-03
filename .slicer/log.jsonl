@@ -10905,3 +10905,9 @@
 {"when": "2026-12-03T16:58:17Z", "item": "S970", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-03 (adj 907): ubuntu-latest only; macOS stays in", "by": "Jon Robbins"}
 {"when": "2026-12-03T16:58:17Z", "item": "S970", "action": "set", "from": "", "to": "", "note": "depends_on -→S967,S968"}
 {"when": "2026-12-03T17:15:22Z", "item": "S927", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T17:26:46Z", "item": "S971", "action": "add", "from": "", "to": "open", "note": "let `ork api refs NAME` take a package qualifier (clitest.Main) or `--match`, since Main is a common name"}
+{"when": "2026-12-03T17:26:47Z", "item": "S971", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T17:29:08Z", "item": "S972", "action": "add", "from": "", "to": "open", "note": "make `ork api outline` accept Python files, or say in the Helpers text that it reads only .go and .md"}
+{"when": "2026-12-03T17:29:09Z", "item": "S972", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T17:29:09Z", "item": "S972", "action": "note", "from": "", "to": "", "note": "possible duplicate of S969", "by": "Jon Robbins"}
+{"when": "2026-12-03T17:29:59Z", "item": "S955", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
