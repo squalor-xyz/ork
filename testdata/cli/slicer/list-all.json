@@ -1,0 +1,691 @@
+[
+  {
+    "id": "S863",
+    "title": "Wave spec-ahead: keep a buffer of ready slices by drafting specs at low priority",
+    "short_title": "Wave spec-ahead buffer",
+    "status": "open",
+    "has_slice": false,
+    "notes": [
+      "**2026-12-02** — Owner 2026-12-02: 'maybe we should set it up so that every wave we launch a subagent to review the queue and do the above for at least the next n slices ... so the work gets spread out a bit more' and 'yes, go ahead with both'. Proposal: `ork wave ... --spec-ahead N` (or a project setting) keeps at least N slices ready (default 2x the global cap). When the ready count drops below N, ork runs its spec-draft role on the next unspecced slices by priority, at lower priority than spec checks, so a draft never delays a wave's read-only spec check (seen 2026-12-01: spec checks queued behind a 10-slice draft batch). Drafts set size/effort/importance/urgency and must be detailed enough for a lower-tier implementer. Interim: the outer session does this by hand with an opus/medium subagent (buffer 8, batches of 5). Open: owner approval of drafted sections under scope.spec-drafting (adj 391), see the adj ask filed with this slice."
+    ],
+    "note_records": [
+      {
+        "id": "a0be5ac8-f679-4c3c-9787-197de415bcea",
+        "text": "**2026-12-02** — Owner 2026-12-02: 'maybe we should set it up so that every wave we launch a subagent to review the queue and do the above for at least the next n slices ... so the work gets spread out a bit more' and 'yes, go ahead with both'. Proposal: `ork wave ... --spec-ahead N` (or a project setting) keeps at least N slices ready (default 2x the global cap). When the ready count drops below N, ork runs its spec-draft role on the next unspecced slices by priority, at lower priority than spec checks, so a draft never delays a wave's read-only spec check (seen 2026-12-01: spec checks queued behind a 10-slice draft batch). Drafts set size/effort/importance/urgency and must be detailed enough for a lower-tier implementer. Interim: the outer session does this by hand with an opus/medium subagent (buffer 8, batches of 5). Open: owner approval of drafted sections under scope.spec-drafting (adj 391), see the adj ask filed with this slice.",
+        "created_at": "2026-12-02T12:57:19Z",
+        "attempt": 0,
+        "by": "Jon Robbins",
+        "trust": "unverified"
+      }
+    ],
+    "fields": {
+      "size": "M",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "importance": 3,
+      "urgency": 2,
+      "effort": 2
+    },
+    "ready": false
+  },
+  {
+    "id": "S893",
+    "title": "give the spec-check report a place for a non-question finding under a Ready slice, because the format allows only Ready or question blocks",
+    "status": "open",
+    "has_slice": true,
+    "notes": [
+      "**2026-12-03** — Held on adj 887 (roles.spec-check-findings); spec follows the recommended option notice. If the owner picks brief or question, re-spec.",
+      "**2026-12-03** — [decision] adj 887 decided notice (Jon, 2026-12-02); the spec already follows it."
+    ],
+    "note_records": [
+      {
+        "id": "f7eb7b1e-cf0a-4c17-8c0d-54e5bb8a9901",
+        "text": "**2026-12-03** — Held on adj 887 (roles.spec-check-findings); spec follows the recommended option notice. If the owner picks brief or question, re-spec.",
+        "created_at": "2026-12-03T04:05:15Z",
+        "attempt": 0,
+        "by": "Jon Robbins",
+        "trust": "unverified"
+      },
+      {
+        "id": "c0df93e1-0c2b-48d8-a190-04178324526c",
+        "kind": "decision",
+        "text": "**2026-12-03** — adj 887 decided notice (Jon, 2026-12-02); the spec already follows it.",
+        "created_at": "2026-12-03T04:38:01Z",
+        "attempt": 0,
+        "by": "Jon Robbins",
+        "trust": "unverified"
+      }
+    ],
+    "fields": {
+      "size": "M",
+      "discovered_from": "S835",
+      "key": "tool-feedback-ork-a8b3fa22",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "importance": 2,
+      "urgency": 2,
+      "effort": 2
+    },
+    "ready": false
+  },
+  {
+    "id": "S910",
+    "title": "before blocking a landing on slicer check, run slicer check on the base branch and, when the base has the same problems, label them base-red instead of sending them to the slice implementer",
+    "status": "open",
+    "has_slice": true,
+    "depends_on": [
+      "S865"
+    ],
+    "notes": [
+      "**2026-12-03** — [decision] adj 890 decided pause (Jon, 2026-12-02); the spec already follows it."
+    ],
+    "note_records": [
+      {
+        "id": "f1e0290e-9459-427f-8e99-7a4a8e1d97d5",
+        "kind": "decision",
+        "text": "**2026-12-03** — adj 890 decided pause (Jon, 2026-12-02); the spec already follows it.",
+        "created_at": "2026-12-03T04:38:01Z",
+        "attempt": 0,
+        "by": "Jon Robbins",
+        "trust": "unverified"
+      }
+    ],
+    "fields": {
+      "size": "M",
+      "discovered_from": "S891",
+      "key": "tool-feedback-ork-07649839",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "importance": 2,
+      "urgency": 2,
+      "effort": 2
+    },
+    "ready": false
+  },
+  {
+    "id": "S911",
+    "title": "Landing tracking commit on main takes the slice-file moves of every item whose index change it commits, as S543 does for the start commit",
+    "status": "open",
+    "has_slice": false,
+    "fields": {
+      "size": "S",
+      "findings": "Commit 96a3ec67 (checkMainState, internal/engine/landdirty.go:311-353) committed .slicer/index.json with S899 retired while S899.json and S902-S907.json stayed in the active folder, so main failed slicer check and S891's landing blocked. S543 (movedItems, landdirty.go:151-167) covers retire moves for the start commit only. Not specced yet.",
+      "discovered_from": "S910",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "importance": 2,
+      "urgency": 2,
+      "effort": 1
+    },
+    "ready": false
+  },
+  {
+    "id": "S912",
+    "title": "when a slice adds fields to a runrec record type, flag a missing docs/state.md update in the brief",
+    "status": "open",
+    "has_slice": true,
+    "fields": {
+      "discovered_from": "S865",
+      "key": "tool-feedback-ork-6cd7ab2a",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "importance": 2,
+      "urgency": 2
+    },
+    "ready": false
+  },
+  {
+    "id": "S913",
+    "title": "in the spec brief, flag Files entries marked \"(new)\" whose path already exists in the tree",
+    "status": "open",
+    "has_slice": true,
+    "fields": {
+      "discovered_from": "S839",
+      "key": "tool-feedback-ork-c4cf94f8",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "importance": 2,
+      "urgency": 2
+    },
+    "ready": false
+  },
+  {
+    "id": "S914",
+    "title": "in the spec brief, flag Implement or Files text that cites a .scratch/ path, because slice worktrees do not carry git-excluded files",
+    "status": "open",
+    "has_slice": true,
+    "fields": {
+      "discovered_from": "S839",
+      "key": "tool-feedback-ork-04343cc4",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "importance": 2,
+      "urgency": 2
+    },
+    "ready": false
+  },
+  {
+    "id": "S385",
+    "title": "Docs citations by symbol, checked by a test",
+    "short_title": "Docs cite symbols, not lines",
+    "status": "open",
+    "has_slice": true,
+    "fields": {
+      "size": "M",
+      "trees": [
+        "docs"
+      ],
+      "findings": "docs/review-2026-11-12-workflow.md F6: (D) Doc accuracy is 33 of 79 reviewer fix findings; 5 of 14 sampled are moved citations. Decided: adj 409 (docs.citation-form).",
+      "key": "wfr-doc-cites",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "importance": 2,
+      "urgency": 1,
+      "effort": 2
+    },
+    "ready": false
+  },
+  {
+    "id": "S894",
+    "title": "list in the spec-check brief the Files paths that commits changed after the spec was last written",
+    "status": "open",
+    "has_slice": true,
+    "fields": {
+      "size": "M",
+      "discovered_from": "S835",
+      "key": "tool-feedback-ork-d4b95e31",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "importance": 2,
+      "urgency": 1,
+      "effort": 2
+    },
+    "ready": false
+  },
+  {
+    "id": "S900",
+    "title": "Base overlays: turn off only the new behavior for a changed signature, stub a helper the integration test uses indirectly, list revert probes for test-only fixtures, put the new test's -run revert first beyond 20 test lines, and offer a 'rewrite call disabled' overlay (adj 873, 875, 876, 883, 886)",
+    "status": "open",
+    "has_slice": true,
+    "notes": [
+      "**2026-12-03** — [decision] adj 888 decided per-file and adj 889 decided no-product-package (Jon, 2026-12-02); the spec already follows both."
+    ],
+    "note_records": [
+      {
+        "id": "684c9ebc-2b2b-4bb2-aaea-20a3d0a3b6f9",
+        "kind": "decision",
+        "text": "**2026-12-03** — adj 888 decided per-file and adj 889 decided no-product-package (Jon, 2026-12-02); the spec already follows both.",
+        "created_at": "2026-12-03T04:38:01Z",
+        "attempt": 0,
+        "by": "Jon Robbins",
+        "trust": "unverified"
+      }
+    ],
+    "fields": {
+      "size": "L",
+      "findings": "Owner 2026-12-02 chose one combined slice for adj 873, 875, 876, 883, 886. S869 (landed) already lists focused -run commands when only test files change; spec this one against what S869 did not cover. Not specced yet.",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "importance": 2,
+      "urgency": 1,
+      "effort": 3
+    },
+    "ready": false
+  },
+  {
+    "id": "S374",
+    "title": "Grok cutover before the accounts end on 2026-12-09",
+    "short_title": "Grok cutover by 2026-12-09",
+    "status": "open",
+    "has_slice": true,
+    "notes": [
+      "**2026-11-16** — Hold: owner 2026-11-16 (relay session 8d711f67, 'Hold until Dec 7'): do not start before 2026-12-07; grok stays first choice until then. Answers recorded: adj 380 (reorder and hold out), adj 381 (keep grok-local).",
+      "**2026-11-18** — 2026-11-18 owner: no need to wait on S374 for v1.2; keep it low in the queue and let it move out of v1.2 (now v1.3).",
+      "**2026-11-29** — Owner decision, 2026-11-29: keep holding S374 until 2026-12-07 (adj 380 'Hold until Dec 7'); start it on Dec 7; ork vendor out grok runs on Dec 8. Jon chose 'Keep holding until Dec 7', session 8d711f67."
+    ],
+    "note_records": [
+      {
+        "id": "ce54e442-125d-4c15-a226-57185c453373",
+        "text": "**2026-11-16** — Hold: owner 2026-11-16 (relay session 8d711f67, 'Hold until Dec 7'): do not start before 2026-12-07; grok stays first choice until then. Answers recorded: adj 380 (reorder and hold out), adj 381 (keep grok-local).",
+        "created_at": "2026-11-16T16:36:56Z",
+        "attempt": 0,
+        "by": "Jon Robbins",
+        "trust": "unverified"
+      },
+      {
+        "id": "7a798e06-7d6a-42c4-b07b-a36cd3a2a934",
+        "text": "**2026-11-18** — 2026-11-18 owner: no need to wait on S374 for v1.2; keep it low in the queue and let it move out of v1.2 (now v1.3).",
+        "created_at": "2026-11-18T15:25:28Z",
+        "attempt": 0,
+        "by": "Jon Robbins",
+        "trust": "unverified"
+      },
+      {
+        "id": "efc9f346-a664-48a7-8a63-a06ac857d4b1",
+        "text": "**2026-11-29** — Owner decision, 2026-11-29: keep holding S374 until 2026-12-07 (adj 380 'Hold until Dec 7'); start it on Dec 7; ork vendor out grok runs on Dec 8. Jon chose 'Keep holding until Dec 7', session 8d711f67.",
+        "created_at": "2026-11-29T16:53:05Z",
+        "attempt": 0,
+        "by": "Jon Robbins",
+        "trust": "unverified"
+      }
+    ],
+    "fields": {
+      "size": "S",
+      "findings": "Owner, 2026-11-16 (relay session 8d711f67, chat): \"my grok accounts will be cancelled effective December 9th. so let's ensure we maximize that account use through then\". Grok is first choice in ork's matrix for reviewer (r22), gate (r23), architect (r31), orchestrator (r21) and spec check (r24), and in slicer's matrix for reviewer (r15), gate (r16) and architect (r17) (`slicer relay-roles show`, 2026-11-16). S305 adds grok write rows.",
+      "discovered_from": "S305",
+      "key": "ork-grok-cutover",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "importance": 1,
+      "urgency": 1,
+      "effort": 1
+    },
+    "ready": false
+  },
+  {
+    "id": "S901",
+    "title": "Add a stats-usage CLI render fixture so the UI pass need not render the usage view through a go test -overlay scratch test (adj 872)",
+    "status": "open",
+    "has_slice": true,
+    "fields": {
+      "size": "S",
+      "findings": "Owner 2026-12-02 chose to file adj 872. From the S386 UI pass: no render fixture prints the new strings in internal/cli/stats.go. Not specced yet.",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "importance": 1,
+      "urgency": 1,
+      "effort": 1
+    },
+    "ready": false
+  },
+  {
+    "id": "S860",
+    "title": "when a spec check runs under Grok plan mode, treat the brief as the report contract so the check does not stop to write plan.md",
+    "status": "retired",
+    "has_slice": true,
+    "fields": {
+      "discovered_from": "S386",
+      "key": "tool-feedback-ork-e6ac6c29",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "reason": "Duplicate of S797 (Grok plan mode: the report is the final message, no plan file). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29).",
+      "importance": 2,
+      "urgency": 2
+    },
+    "ready": false
+  },
+  {
+    "id": "S861",
+    "title": "When Grok plan mode and this brief disagree, keep the spec-check report as the final message and do not require plan.md",
+    "status": "retired",
+    "has_slice": true,
+    "notes": [
+      "**2026-12-02** — possible duplicate of S797"
+    ],
+    "note_records": [
+      {
+        "id": "b6429acc-e652-4641-9d9a-301d736f8bc9",
+        "text": "**2026-12-02** — possible duplicate of S797",
+        "created_at": "2026-12-02T04:05:25Z",
+        "attempt": 0,
+        "by": "Jon Robbins",
+        "trust": "unverified"
+      }
+    ],
+    "fields": {
+      "discovered_from": "S303",
+      "key": "tool-feedback-ork-37d23224",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "reason": "Duplicate of S797 (Grok plan mode: the report is the final message, no plan file). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29).",
+      "importance": 2,
+      "urgency": 2
+    },
+    "ready": false
+  },
+  {
+    "id": "S877",
+    "title": "flag a Files line anchor in a slice whose cited range does not overlap the diff hunks for that file",
+    "status": "retired",
+    "has_slice": true,
+    "notes": [
+      "**2026-12-03** — Held for owner call adj 884 (review.files-anchor-overlap): Files anchors also cite context, so a no-overlap flag may be noise; recommend drop. Unspecced until decided."
+    ],
+    "note_records": [
+      {
+        "id": "afddc561-8a0c-401b-8764-1821a9cc0590",
+        "text": "**2026-12-03** — Held for owner call adj 884 (review.files-anchor-overlap): Files anchors also cite context, so a no-overlap flag may be noise; recommend drop. Unspecced until decided.",
+        "created_at": "2026-12-03T01:03:01Z",
+        "attempt": 0,
+        "by": "Jon Robbins",
+        "trust": "unverified"
+      }
+    ],
+    "fields": {
+      "discovered_from": "S783",
+      "key": "tool-feedback-ork-1e9ce682",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "reason": "Dropped per adj 884: Files anchors also point at code the slice only reads, so an overlap flag would be noisy; S867 and S885 catch stale anchors.",
+      "importance": 2,
+      "urgency": 2
+    },
+    "ready": false
+  },
+  {
+    "id": "S897",
+    "title": "allow ork api changed on the plan-mode read-only fixture list",
+    "status": "retired",
+    "has_slice": true,
+    "fields": {
+      "discovered_from": "S835",
+      "key": "tool-feedback-ork-874e5e8a",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "reason": "Duplicate of S872 (retired): the only plan-mode read-only fixture list is Grok's (internal/engine/brief.go:454-459); Claude roles already allow ork api changed (internal/agent/claude/pretool.go:353); Grok leaves the lineups before 2026-12-09 (S374).",
+      "importance": 2,
+      "urgency": 2
+    },
+    "ready": false
+  },
+  {
+    "id": "S899",
+    "title": "make ork api sym resolve names inside grouped var blocks",
+    "status": "retired",
+    "has_slice": true,
+    "fields": {
+      "discovered_from": "S891",
+      "key": "tool-feedback-ork-db2e46af",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "reason": "Covered by S896: resolving names inside grouped var blocks (states.go:1039 var backticked) is S896's first half, and S899's own evidence says so.",
+      "importance": 2,
+      "urgency": 2
+    },
+    "ready": false
+  },
+  {
+    "id": "S902",
+    "title": "add a stats-usage CLI render fixture so the UI pass need not render the view through a go test -overlay scratch test",
+    "status": "retired",
+    "has_slice": true,
+    "fields": {
+      "discovered_from": "S386",
+      "key": "tool-feedback-ork-b84e275f",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "reason": "Duplicate of S901, filed by the owner's decision on adj 872 (2026-12-02); S901 carries the spec.",
+      "importance": 2,
+      "urgency": 2
+    },
+    "ready": false
+  },
+  {
+    "id": "S903",
+    "title": "For a product file whose base version changes a signature, add a base overlay that turns off only the new behavior, so a revert check shows a behavior failure and not only a build failure",
+    "status": "retired",
+    "has_slice": true,
+    "fields": {
+      "discovered_from": "S781",
+      "key": "tool-feedback-ork-bb27cf2a",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "reason": "Covered by S900: the owner chose one combined base-overlay slice for adj 873, 875, 876, 883, 886 (2026-12-02).",
+      "importance": 2,
+      "urgency": 2
+    },
+    "ready": false
+  },
+  {
+    "id": "S904",
+    "title": "when a slice adds a helper that its integration test only uses indirectly, add a Base overlay that reverts the product file and stubs the new helper with the old behavior, so the integration test runs on the base without a hand-made probe",
+    "status": "retired",
+    "has_slice": true,
+    "fields": {
+      "discovered_from": "S820",
+      "key": "tool-feedback-ork-4ef05bcc",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "reason": "Covered by S900: the owner chose one combined base-overlay slice for adj 873, 875, 876, 883, 886 (2026-12-02).",
+      "importance": 2,
+      "urgency": 2
+    },
+    "ready": false
+  },
+  {
+    "id": "S905",
+    "title": "list base-overlay revert probes for fixtures added in test-only files, e.g. drop the new renderViews entry in memory",
+    "status": "retired",
+    "has_slice": true,
+    "fields": {
+      "discovered_from": "S832",
+      "key": "tool-feedback-ork-a84c250b",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "reason": "Covered by S900: the owner chose one combined base-overlay slice for adj 873, 875, 876, 883, 886 (2026-12-02).",
+      "importance": 2,
+      "urgency": 2
+    },
+    "ready": false
+  },
+  {
+    "id": "S906",
+    "title": "when the slice adds a test, put that test's -run revert command first in Base overlays, even when there are more than 20 test lines",
+    "status": "retired",
+    "has_slice": true,
+    "fields": {
+      "discovered_from": "S854",
+      "key": "tool-feedback-ork-87eb3844",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "reason": "Covered by S900: the owner chose one combined base-overlay slice for adj 873, 875, 876, 883, 886 (2026-12-02).",
+      "importance": 2,
+      "urgency": 2
+    },
+    "ready": false
+  },
+  {
+    "id": "S907",
+    "title": "Base overlays could offer a \"rewrite call disabled\" overlay for wiring checks, not only full product reverts that fail to build",
+    "status": "retired",
+    "has_slice": true,
+    "fields": {
+      "discovered_from": "S887",
+      "key": "tool-feedback-ork-2a38da24",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "reason": "Covered by S900: the owner chose one combined base-overlay slice for adj 873, 875, 876, 883, 886 (2026-12-02).",
+      "importance": 2,
+      "urgency": 2
+    },
+    "ready": false
+  },
+  {
+    "id": "S909",
+    "title": "the Files resolution should name the symbol the spec cites when that symbol moved (checkFilesPaths, sliceChecklistSections), not the symbol now at the old line",
+    "status": "retired",
+    "has_slice": true,
+    "fields": {
+      "discovered_from": "S865",
+      "key": "tool-feedback-ork-7c57f908",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "reason": "Covered by S896, which now prints the named symbol's current range as moved when the cited line sits in a different symbol (same checkFilesPaths / sliceChecklistSections evidence from S889).",
+      "importance": 2,
+      "urgency": 2
+    },
+    "ready": false
+  },
+  {
+    "id": "S859",
+    "title": "ork stats --serve: serve the S839 relay report page live on 127.0.0.1 with a URL token and Host check, reloading when a run changes (adj 859; the daemon opens no TCP port)",
+    "short_title": "Live relay report page",
+    "status": "open",
+    "has_slice": true,
+    "depends_on": [
+      "S839"
+    ],
+    "notes": [
+      "**2026-12-02** — Opus review 2026-12-01 (adj 849, medium confidence): PROJECT.md:130 lists 'A web front end' under After v1, so S859's v1.2 target needs Jon's scope call first. A TCP listener is a security regression versus the 0600 unix socket (needs 127.0.0.1 bind, Host check, URL token). The daemon idle-exits with no socket client (docs/design.md:27-31), so a browser tab needs a rule. Options besides a daemon listener: a foreground 'ork stats --serve' that subscribes to the daemon socket, or a meta-refresh on S839's static page (the daemon already rewrites it on run end). Suggest splitting running-now rows into their own slice. Questions to ask Jon: in scope for v1.2 or after v1; may the daemon open a TCP listener.",
+      "**2026-12-02** — Jon 2026-12-01: moved to v1.3. S839's static page now refreshes itself every 30 s (meta refresh), so a live server is an upgrade, not a need. adj 849 decided none for now; reopen with a new ask (scope, TCP listener, token) before specifying this slice.",
+      "**2026-12-02** — 2026-12-02: not specced; adj 859 (stats.report-live-scope) is the new ask adj 849 called for (scope, listener, token).",
+      "**2026-12-02** — 2026-12-02: retitled to the adj 859 foreground-serve design and specced (adj 857 batch review); held needs-owner on adj 880 (stats.report-live-push), adj 881 (stats.report-live-port) and adj 882 (stats.report-live-rows). The spec uses each recommendation as a candidate. Also waits on S839 (open).",
+      "**2026-12-03** — 2026-12-02: adj 880 sse, 881 random-with-addr and 882 split decided; spec aligned, needs-owner cleared. Running-now rows split out to S892. Still waits on S839 (dependency)."
+    ],
+    "note_records": [
+      {
+        "id": "d12b56f2-feeb-43f0-9b9f-f8c9f2e4ddf3",
+        "text": "**2026-12-02** — Opus review 2026-12-01 (adj 849, medium confidence): PROJECT.md:130 lists 'A web front end' under After v1, so S859's v1.2 target needs Jon's scope call first. A TCP listener is a security regression versus the 0600 unix socket (needs 127.0.0.1 bind, Host check, URL token). The daemon idle-exits with no socket client (docs/design.md:27-31), so a browser tab needs a rule. Options besides a daemon listener: a foreground 'ork stats --serve' that subscribes to the daemon socket, or a meta-refresh on S839's static page (the daemon already rewrites it on run end). Suggest splitting running-now rows into their own slice. Questions to ask Jon: in scope for v1.2 or after v1; may the daemon open a TCP listener.",
+        "created_at": "2026-12-02T03:29:19Z",
+        "attempt": 0,
+        "by": "Jon Robbins",
+        "trust": "unverified"
+      },
+      {
+        "id": "6824a73c-6586-4841-9bb0-7d48bc27cc23",
+        "text": "**2026-12-02** — Jon 2026-12-01: moved to v1.3. S839's static page now refreshes itself every 30 s (meta refresh), so a live server is an upgrade, not a need. adj 849 decided none for now; reopen with a new ask (scope, TCP listener, token) before specifying this slice.",
+        "created_at": "2026-12-02T03:33:14Z",
+        "attempt": 0,
+        "by": "Jon Robbins",
+        "trust": "unverified"
+      },
+      {
+        "id": "d7c017b6-6231-4815-8543-61c5b160891c",
+        "text": "**2026-12-02** — 2026-12-02: not specced; adj 859 (stats.report-live-scope) is the new ask adj 849 called for (scope, listener, token).",
+        "created_at": "2026-12-02T12:58:33Z",
+        "attempt": 0,
+        "by": "Jon Robbins",
+        "trust": "unverified"
+      },
+      {
+        "id": "acfd0c48-a3d0-43cf-9780-2372b7a387d1",
+        "text": "**2026-12-02** — 2026-12-02: retitled to the adj 859 foreground-serve design and specced (adj 857 batch review); held needs-owner on adj 880 (stats.report-live-push), adj 881 (stats.report-live-port) and adj 882 (stats.report-live-rows). The spec uses each recommendation as a candidate. Also waits on S839 (open).",
+        "created_at": "2026-12-02T22:41:21Z",
+        "attempt": 0,
+        "by": "Jon Robbins",
+        "trust": "unverified"
+      },
+      {
+        "id": "810d1bf1-d070-496a-8e74-3773e26e74fa",
+        "text": "**2026-12-03** — 2026-12-02: adj 880 sse, 881 random-with-addr and 882 split decided; spec aligned, needs-owner cleared. Running-now rows split out to S892. Still waits on S839 (dependency).",
+        "created_at": "2026-12-03T02:36:47Z",
+        "attempt": 0,
+        "by": "Jon Robbins",
+        "trust": "unverified"
+      }
+    ],
+    "fields": {
+      "size": "M",
+      "trees": [
+        "daemon,cli"
+      ],
+      "findings": "Jon 2026-12-01: 'maybe serve an html page with live updates'. Design decided by adj 859 (foreground-serve), 880 (sse), 881 (random-with-addr) and 882 (split: running-now rows are S892).",
+      "discovered_from": "S839",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "importance": 2,
+      "urgency": 1,
+      "effort": 2
+    },
+    "ready": false
+  },
+  {
+    "id": "S892",
+    "title": "Live report page: running-now rows (active runs, needs-you, vendors out) on the ork stats --serve page (split from S859, adj 882)",
+    "short_title": "Live report running-now rows",
+    "status": "open",
+    "has_slice": false,
+    "depends_on": [
+      "S859"
+    ],
+    "fields": {
+      "findings": "adj 882 (stats.report-live-rows) decided split on 2026-12-02: S859 serves S839's page live only; this item adds the running-now rows S839 leaves out (active runs, needs-you, vendors out). Not specced; needs a spec after S859 lands.",
+      "discovered_from": "S859",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "importance": 2,
+      "urgency": 1
+    },
+    "ready": false
+  },
+  {
+    "id": "S898",
+    "title": "in Files resolution, when a cited range in a markdown file sits inside a heading section far larger than the range, also print the paragraph that starts nearest to the anchor, so a stale paragraph anchor can be seen",
+    "status": "open",
+    "has_slice": true,
+    "depends_on": [
+      "S896"
+    ],
+    "fields": {
+      "size": "S",
+      "discovered_from": "S891",
+      "key": "tool-feedback-ork-71271d6d",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "importance": 2,
+      "urgency": 1,
+      "effort": 1
+    },
+    "ready": false
+  },
+  {
+    "id": "S915",
+    "title": "ork stats report: add the dashboard rows the hand-built page gained on 2026-12-02 (stuck runs with who they wait on, open slices of the target release by name and state, needs-you split into decisions and tool feedback, launch failures by cause, vendor outage windows and fallback share, local trial minutes to first review and stopped runs, snapshot age)",
+    "status": "open",
+    "has_slice": false,
+    "depends_on": [
+      "S839"
+    ],
+    "fields": {
+      "size": "M",
+      "findings": "Jon 2026-12-02 approved these additions for the artifact page built by .scratch/relay-snapshot.py and asked that ork's own dashboard output carry them. Row kinds and fields are documented in .scratch/DASHBOARD.md. Live rows (running, needs-you, vendors out) are S892's; decide the split with S892 when speccing. Not specced yet.",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "importance": 2,
+      "urgency": 1,
+      "effort": 2
+    },
+    "ready": false
+  },
+  {
+    "id": "S916",
+    "title": "ork stats report: add the model rows (work and effectiveness by role and model), their tests and the by_model recording once slicer relay-run stats ships by_model",
+    "status": "open",
+    "has_slice": false,
+    "depends_on": [
+      "S839"
+    ],
+    "fields": {
+      "size": "S",
+      "findings": "Split out of S839 by the owner's answer of 2026-12-02 (stats.report-model-rows: split). slicer has no by_model field and no item for one (adj 825 says slicer adds it); a slicer item still has to be filed in the slicer project. Not specced yet.",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "importance": 2,
+      "urgency": 1,
+      "effort": 2
+    },
+    "ready": false
+  },
+  {
+    "id": "S395",
+    "title": "Docs: guide keys and commands, parity and diagram cites by symbol",
+    "short_title": "Guide keys and doc cites",
+    "status": "open",
+    "has_slice": true,
+    "depends_on": [
+      "S385"
+    ],
+    "fields": {
+      "size": "S",
+      "findings": "2026-11-17: re-verified at HEAD f48a6154. docs/guide.md's key table has no `n`/`N` row and its command list has no `ork note`; the line cites in docs/orchestrator-parity.md and docs/diagrams.md point at the wrong lines (for example `internal/tui/keys.go:104` is `ExpandAll`, `internal/engine/states.go:706` is a closing brace).",
+      "discovered_from": "S227",
+      "key": "ork-s227-docs-cites",
+      "pass": "v1.3",
+      "release_target": "v1.3",
+      "importance": 1,
+      "urgency": 1,
+      "effort": 1
+    },
+    "ready": false
+  }
+]

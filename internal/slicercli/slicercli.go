@@ -231,3 +231,17 @@ func (c Client) RelayStats(ctx context.Context, root, since string) (*RelayStats
 	}
 	return &out, nil
 }
+
+// RelayStatsPerRun reads the per-run report inputs without changing RelayStats.
+func (c Client) RelayStatsPerRun(ctx context.Context, root, since string) (*RelayReportStats, error) {
+	args := []string{"relay-run", "stats", "--json"}
+	if since != "" {
+		args = append(args, "--since", since)
+	}
+	args = append(args, "--root", root)
+	var out RelayReportStats
+	if err := clirun.RunJSON(ctx, c.call(args...), &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}

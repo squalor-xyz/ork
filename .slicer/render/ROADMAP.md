@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-916 items · — 26 · done 628 · retired 262
+916 items · — 25 · done 629 · retired 262
 
 ## v1.3
 
@@ -629,7 +629,7 @@ v1.2
 | 568 | [S836](slices/S836.md) | Skip empty section bodies in ork api spec text | S | 1 |  | Duplicate: covered by S834 (SpecText skips empty section bodies and a label-only boundary). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29). · discovered from S805 | retired |
 | 569 | [S837](slices/S837.md) | add a CLI render fixture for ork api spec so the UI pass can render the new view instead of reading only the golden | S | 1 |  | Duplicate: folded into S832 (CLI render fixtures for ork api outline, sym, files and spec). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29). · discovered from S805 | retired |
 | 570 | [S838](slices/S838.md) | Do not treat a calendar year inside a date as an adj record id | S | 2 |  | discovered from S382 | done |
-| 571 | [S839](slices/S839.md) | ork stats report: write the relay progress data file (slices done, release progress, runs and fix rounds, by-model effectiveness) and render a local HTML page from it | M | 3 | cli,daemon | Jon 2026-12-01: the dashboard artifact is built by .scratch/relay-snapshot.py and a hand-kept page. Built in ork, the same data file and an HTML page would exist locally and feed the artifact. Slicer has relay stats already (S123); check it before specifying. Decide: file shape, ork stats vs ork dashboard command, page theme, daemon serving vs static file. | — |
+| 571 | [S839](slices/S839.md) | ork stats report: write the relay progress data file (slices done, release progress, runs and fix rounds, by-model effectiveness) and render a local HTML page from it | M | 3 | cli,daemon | Jon 2026-12-01: the dashboard artifact is built by .scratch/relay-snapshot.py and a hand-kept page. Built in ork, the same data file and an HTML page would exist locally and feed the artifact. Slicer has relay stats already (S123); check it before specifying. Decide: file shape, ork stats vs ork dashboard command, page theme, daemon serving vs static file. | done |
 | 572 | [S840](slices/S840.md) | When an implement step must measure a cloud Claude first-turn token count, allow one read-only claude invocation from the checkout | S | 1 |  | Duplicate: folded into S850 (a spec step that needs a vendor CLI command the implementer cannot run). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29). · discovered from S382 | retired |
 | 573 | [S841](slices/S841.md) | Cap thinking tokens for claude-local and end a round early when a restart shows an unchanged diff stat (local qwen made 0 edits in 6 attempts) | S | - |  |  | done |
 | 574 | [S842](slices/S842.md) | check that every usage entry in usageTemplate starts its description at the same column as its wrapped lines | S | 1 |  | discovered from S812 | done |

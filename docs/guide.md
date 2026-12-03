@@ -1368,6 +1368,38 @@ slicer's units; `-` means no measurement. `--json` returns slicer's aggregate
 keys with their null values and omits `per_run`. Ork computes no statistics,
 caches nothing and preserves slicer's error code and message when it fails.
 
+`ork stats [PROJECT] --report [--html] [--out DIR] [--since DATE]
+[--release KEY]` writes `relay-report.json` and prints its path. With
+`--html`, it also writes and prints `relay-report.html`. The default
+directory is `$XDG_STATE_HOME/ork/reports/<project-key>/`, falling back to
+`~/.local/state/ork/reports/<project-key>/`. The key is the SHA-256 of the
+registered project name, or of the absolute current path for an unregistered
+project. `--out DIR` writes a one-off copy there. The command needs no daemon.
+Report output is separate from `--json`, `--usage` and `--friction`.
+
+The version-1 data file has `generated_at`, `project` and `rows`.
+Progress and release scope is done plus open, with retired items separate.
+Started and other unfinished statuses count as open. The release ring
+defaults to the lowest release with open items; `--release KEY` overrides it.
+First-pass rate counts passing runs with at least one implementer round and
+zero fix rounds over passing runs with at least one implementer round. Its
+denominator is `first_pass_runs`. Rounds group by implementer round count.
+Days use UTC end dates: committed counts pass outcomes and other counts
+every other outcome. Hard rows sum runs and fix rounds per slice. The page
+shows the 10 slices with the most fix rounds; the data file keeps every slice.
+Absent per-run measurements remain zero. Live counters, reviewer runs, UI
+runs and tokens stay zero. Model rows are deferred to S916; the summary
+sets `models_unavailable`.
+
+The page is a self-contained static file with no network resources. Open
+the printed path locally. It refreshes every 30 seconds and restores scroll
+position when browser session storage is available. The daemon rewrites the
+default project report when a run lands, stops or fails, and refreshes an
+existing page too. It uses all-time data and the default release target.
+Ends during a write coalesce into one follow-up write. Failures are logged
+and do not change the run. Copies written with `--out` are updated only by
+the command.
+
 *Proposed (S727):* `ork stats [PROJECT] [--since DATE] [--friction] [--json]`
 prints, instead of slicer's statistics, the relay friction in ork's own run
 records. It asks the daemon and shows, per kind, per UTC day and per run, how

@@ -4172,6 +4172,22 @@ that run only (`lineup.override-scope`).
 
 ## CLI
 
+S839: `ork stats [PROJECT] --report [--html] [--out DIR] [--since DATE]
+[--release KEY]` reads slicer's per-run statistics and all list items.
+It writes version-1 display rows and an optional embedded-data HTML page,
+then prints the paths. Each file uses a temporary file in its destination
+directory and a rename. Plain stats text and JSON keep their aggregate shape.
+The page refreshes every 30 seconds with scroll position held in session
+storage. It has no listener or network dependencies (adj 829, 849).
+The CLI and daemon use the builder, writer and embedded template in
+`internal/relayreport` (adj 892). On landing, stop or failure, the daemon
+rewrites the default project report and its HTML page if one exists (adj 830).
+One worker per project coalesces ends during a write into one follow-up.
+Other projects write independently. A successful ledger-end write refreshes
+a stopped run again, since the engine records stopped before closing the
+slicer ledger. Errors are logged without changing runs. Shutdown closes
+admission, cancels report CLI calls and joins the workers.
+
 `cli.json`. Every command takes `--json`. Exit codes: 0 ok, 1 failure, 2
 usage error (an unknown command, flag or role, a missing or extra argument, a
 relative project path).
