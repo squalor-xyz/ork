@@ -3,6 +3,7 @@
 package engine
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -19,6 +20,294 @@ import (
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
+
+const apiBase900 = "package x\n\nimport \"fmt\"\n\nfunc Show(n int) string { return fmt.Sprint(n) }\n"
+const apiBranch900 = "package x\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nconst prefix = \"n\"\n\n// label is new.\nfunc label(n int) string { return prefix + strings.Repeat(\"!\", n) }\n\nfunc Show(n int) string { return label(n) + fmt.Sprint(n) }\n"
+const fixtureBase900 = "package x\n\nimport \"testing\"\n\nvar names = []string{\"a\"}\n\nfunc views() []string { return []string{\"a\"} }\n\nfunc TestOld(t *testing.T) {}\n"
+const fixtureBranch900 = "package x\n\nimport \"testing\"\n\nvar names = []string{\"a\", \"b\"}\n\nfunc views() []string { return []string{\"a\", \"b\"} }\n\nfunc render() string { return \"b\" }\n\nfunc TestOld(t *testing.T) { _ = render() }\n\nfunc TestNew(t *testing.T) { _ = render() }\n"
+const apiIntro900 = "A \"Base bodies, this slice's API kept\" line reverts every function body of the file to the base but keeps the declarations this slice added and the signatures it changed, so tests that call a new helper or a changed signature still build, and a test of the new behavior or of a new call should fail. Add -run NAME before the package to run one test."
+
+func TestBaseOverlayAddedTestsComeFirst(t *testing.T)                   { checkAddedFirst900(t, false) }
+func TestBaseOverlayAddedTestsKeepSourceOrderWithoutABase(t *testing.T) { checkAddedFirst900(t, true) }
+func checkAddedFirst900(t *testing.T, unreadable bool) {
+	t.Helper()
+	base := "package x\n"
+	for i := range 25 {
+		base += fmt.Sprintf("func Test%02d(t *T) {}\n", i)
+	}
+	branch := base + "func TestNew(t *T) {}\n"
+	if unreadable {
+		base = overlayBaseUnreadable
+	}
+	h := overlayBaseSourceHarness(t, map[string]string{"internal/x/a_test.go": branch}, map[string]string{"internal/x/a_test.go": base}, "internal/x/a.go\x00internal/x/a_test.go\x00", false, clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	var want []string
+	if !unreadable {
+		want = append(want, wantOverlayTestLine(h, req, "TestNew", 1))
+	}
+	for i := range 20 {
+		want = append(want, wantOverlayTestLine(h, req, fmt.Sprintf("Test%02d", i), 1))
+	}
+	if got := overlayTestLines(body); !reflect.DeepEqual(got, want) {
+		t.Errorf("added-first lines = %q, want %q", got, want)
+	}
+	left := 5
+	if unreadable {
+		left = 6
+	}
+	if !strings.Contains(body, fmt.Sprintf("%d more test lines were left out (ork lists at most 20).", left)) {
+		t.Error("missing left-out count")
+	}
+	note := "Test lines for tests this slice added come first and have their own cap of 20."
+	if strings.Contains(body, note) == unreadable {
+		t.Error("added-first intro does not match listed tests")
+	}
+}
+
+func apiHarness900(t *testing.T, replies ...clitest.Reply) *harness {
+	t.Helper()
+	return overlayBaseSourceHarness(t, map[string]string{"internal/x/a.go": apiBranch900, "internal/x/a_test.go": "package x\nfunc TestOne(t *T) {}\n"}, map[string]string{"internal/x/a.go": apiBase900}, "internal/x/a.go\x00internal/x/a_test.go\x00", false, replies...)
+}
+
+func TestBaseOverlayAPIKeptLine(t *testing.T) {
+	h := apiHarness900(t, clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	file := filepath.Join(req.TMPDir, "overlay-1-api.json")
+	command := "go -C " + ShellWord(h.W) + " test -overlay " + ShellWord(file) + " -count=1 ./internal/x"
+	want := "  - Base bodies, this slice's API kept (`prefix`, `label` from the branch; every function body from the base, so the slice's new behavior and new calls are off): `" + command + "`"
+	if !strings.Contains(body, wantOverlayTestLine(h, req, "TestOne", 1)+"\n"+want+"\n") {
+		t.Errorf("missing consecutive API sub-line: %s", body)
+	}
+	if strings.Count(body, apiIntro900) != 1 {
+		t.Error("API intro not listed once")
+	}
+	merged := filepath.Join(req.TMPDir, "api", "internal/x/a.go")
+	if got, want := baseOverlayReplace(t, file), map[string]string{filepath.Join(h.W, "internal/x/a.go"): merged}; !reflect.DeepEqual(got, want) {
+		t.Errorf("API Replace = %v, want %v", got, want)
+	}
+	got, err := os.ReadFile(merged)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The expected merge is independently specified here; the pure merge tests
+	// also compare each declaration and import.
+	wantSource := []byte("package x\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nfunc Show(n int) string { return fmt.Sprint(n) }\n\nconst prefix = \"n\"\n\n// label is new.\nfunc label(n int) string { return prefix + strings.Repeat(\"!\", n) }\n")
+	if !bytes.Equal(got, wantSource) {
+		t.Errorf("API source = %s, want %s", got, wantSource)
+	}
+	calls := baseOverlayVetCalls(h)
+	if len(calls) == 0 || calls[len(calls)-1].Args[4] != file {
+		t.Errorf("last vet did not use API overlay: %v", calls)
+	}
+	if got := len(h.calls("git", "-C", h.W, "show", "base:internal/x/a.go")); got != 3 {
+		t.Errorf("API overlay reread the product base: %d reads, want 3", got)
+	}
+	for _, call := range baseOverlayReviewerGoCalls(h) {
+		if slices.Contains(call.Args, file) && call.Args[2] != "vet" {
+			t.Errorf("API tests ran automatically: %v", call)
+		}
+	}
+}
+
+func TestBaseOverlayAPIKeptLineWhenTheEntryDoesNotBuild(t *testing.T) {
+	h := apiHarness900(t, clitest.Reply{Exit: 1, Stderr: "internal/x/c.go:1:1: undefined: helper"}, clitest.Reply{})
+	_, body, entries := overlayVetResult(t, h)
+	if len(entries) != 1 || !strings.HasPrefix(entries[0], "- `internal/x/a.go`: does not build:") || !strings.Contains(body, entries[0]+"\n  - Base bodies, this slice's API kept") {
+		t.Errorf("API line missing after failed entry: %s", body)
+	}
+	if !strings.Contains(body, "overlay-1-api.json") || strings.Count(body, apiIntro900) != 1 {
+		t.Error("failed entry lost API command or intro")
+	}
+}
+
+func TestBaseOverlayAPIKeptLineThatDoesNotBuild(t *testing.T) {
+	plain := apiHarness900(t, clitest.Reply{})
+	overlayVetResult(t, plain)
+	seq := make([]clitest.Reply, len(baseOverlayVetCalls(plain)))
+	seq[len(seq)-1] = clitest.Reply{Exit: 1, Stderr: "internal/x/a.go:3:2: undefined: gone"}
+	h := apiHarness900(t, seq...)
+	_, body, _ := overlayVetResult(t, h)
+	want := "  - Base bodies, this slice's API kept (`prefix`, `label` from the branch): does not build: internal/x/a.go:3:2: undefined: gone."
+	if !strings.Contains(body, want) {
+		t.Errorf("missing API failure: %s", body)
+	}
+	if strings.Contains(body, "overlay-1-api.json") || strings.Contains(body, apiIntro900) {
+		t.Error("failed API overlay offered command or intro")
+	}
+	if strings.Contains(body, "Sample of a real `go vet` failure") {
+		t.Error("API vet supplied the main overlay failure sample")
+	}
+}
+
+func TestBaseOverlayNoAPIKeptLineWhenOnlyBodiesChange(t *testing.T) {
+	h := overlayBaseSourceHarness(t, map[string]string{"internal/x/a.go": "package x\nfunc f() int { return 2 }\n"}, map[string]string{"internal/x/a.go": "package x\nfunc f() int { return 1 }\n"}, "internal/x/a.go\x00", false, clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	if strings.Contains(body, "Base bodies") || strings.Contains(body, apiIntro900) {
+		t.Error("body-only change got API text")
+	}
+	file := filepath.Join(req.TMPDir, "overlay-1-api.json")
+	if _, err := os.Stat(file); !os.IsNotExist(err) {
+		t.Errorf("unexpected API file: %v", err)
+	}
+	for _, call := range baseOverlayVetCalls(h) {
+		if slices.Contains(call.Args, file) {
+			t.Error("body-only API vet")
+		}
+	}
+}
+
+func TestBaseOverlayNoAPIKeptLineForANewOrMissingProductFile(t *testing.T) {
+	for _, isNew := range []bool{true, false} {
+		t.Run(fmt.Sprint(isNew), func(t *testing.T) {
+			files := map[string]string{}
+			if isNew {
+				files["internal/x/a.go"] = apiBranch900
+			}
+			h := overlayBaseSourceHarness(t, files, nil, "internal/x/a.go\x00", isNew, clitest.Reply{})
+			_, body, _ := overlayVetResult(t, h)
+			if strings.Contains(body, "Base bodies") {
+				t.Error("new or missing product got API line")
+			}
+			// Existing implementer, reviewer and gate reads; no additional API git read.
+			if got := len(h.calls("git", "-C", h.W, "show", "base:internal/x/a.go")); got != 3 {
+				t.Errorf("product git shows = %d, want 3", got)
+			}
+		})
+	}
+}
+
+func fixtureHarness900(t *testing.T, changed, file string, replies ...clitest.Reply) *harness {
+	t.Helper()
+	return overlayBaseSourceHarness(t, map[string]string{file: fixtureBranch900}, map[string]string{file: fixtureBase900}, changed, false, replies...)
+}
+
+func TestBaseOverlayFixtureRevertForATestFileWithoutAProductEntry(t *testing.T) {
+	h := fixtureHarness900(t, "internal/x/a.go\x00internal/y/y_test.go\x00", "internal/y/y_test.go", clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	file := filepath.Join(req.TMPDir, "overlay-fixture-1.json")
+	command := "go -C " + ShellWord(h.W) + " test -overlay " + ShellWord(file) + " -count=1"
+	want := "- Fixture revert `internal/y/y_test.go`: `" + command + " ./internal/y`. It reverts `names`, `views` to the base and keeps every Test function and every declaration this slice added, so a test that needs a fixture the slice changed should fail.\n  - Test `TestNew`: `" + command + " -run TestNew ./internal/y`"
+	if !strings.Contains(body, want) {
+		t.Errorf("missing fixture lines: %s", body)
+	}
+	merged := filepath.Join(req.TMPDir, "fixture", "internal/y/y_test.go")
+	if got, want := baseOverlayReplace(t, file), map[string]string{filepath.Join(h.W, "internal/y/y_test.go"): merged}; !reflect.DeepEqual(got, want) {
+		t.Errorf("fixture Replace = %v, want %v", got, want)
+	}
+	got, err := os.ReadFile(merged)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantSource, _, err := fixtureRevertSource("internal/y/y_test.go", []byte(fixtureBase900), []byte(fixtureBranch900))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(got, wantSource) {
+		t.Errorf("fixture source = %s, want %s", got, wantSource)
+	}
+	calls := baseOverlayVetCalls(h)
+	if len(calls) == 0 || calls[len(calls)-1].Args[4] != file {
+		t.Errorf("last vet did not use fixture overlay: %v", calls)
+	}
+	for _, call := range baseOverlayReviewerGoCalls(h) {
+		if slices.Contains(call.Args, file) && call.Args[2] != "vet" {
+			t.Errorf("fixture tests ran automatically: %v", call)
+		}
+	}
+}
+
+func TestBaseOverlayFixtureRevertInATestOnlyChange(t *testing.T) {
+	h := fixtureHarness900(t, "internal/y/y_test.go\x00", "internal/y/y_test.go", clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	pos := strings.Index(body, "- Fixture revert")
+	if pos < 0 || pos >= strings.Index(body, overlayTestOnlyWant) {
+		t.Errorf("fixture line missing before test-only note: %s", body)
+	}
+	want := "- Focused test `TestNew` (`internal/y/y_test.go`): `go -C " + ShellWord(h.W) + " test -count=1 -run TestNew ./internal/y`"
+	if got := focusedTestLines(body); !reflect.DeepEqual(got, []string{want}) {
+		t.Errorf("focused lines = %q", got)
+	}
+}
+
+func TestBaseOverlayNoFixtureRevertWhenThePackageHasAProductEntry(t *testing.T) {
+	h := fixtureHarness900(t, "internal/x/a.go\x00internal/x/a_test.go\x00", "internal/x/a_test.go", clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	if strings.Contains(body, "Fixture revert") {
+		t.Error("fixture overlay offered for product package")
+	}
+}
+
+func TestBaseOverlayFixtureRevertThatDoesNotBuild(t *testing.T) {
+	h := fixtureHarness900(t, "internal/y/y_test.go\x00", "internal/y/y_test.go", clitest.Reply{Exit: 1, Stderr: "internal/y/y_test.go:4:2: undefined: z"})
+	_, body, _ := overlayVetResult(t, h)
+	want := "- Fixture revert `internal/y/y_test.go`: does not build: internal/y/y_test.go:4:2: undefined: z."
+	if !strings.Contains(body, want) {
+		t.Errorf("missing fixture failure: %s", body)
+	}
+	if len(overlayTestLines(body)) != 0 || strings.Contains(body, "overlay-fixture-1.json") {
+		t.Error("failed fixture offered Test line or command")
+	}
+}
+
+func TestBaseOverlayFixtureRevertCaps(t *testing.T) {
+	for _, count := range []int{21, 22} {
+		t.Run(fmt.Sprint(count), func(t *testing.T) {
+			files, bases := map[string]string{}, map[string]string{}
+			changed := ""
+			for i := range count {
+				f := fmt.Sprintf("internal/y/f%02d_test.go", i)
+				files[f], bases[f] = fixtureBranch900, fixtureBase900
+				changed += f + "\x00"
+			}
+			h := overlayBaseSourceHarness(t, files, bases, changed, false, clitest.Reply{})
+			req, body, _ := overlayVetResult(t, h)
+			if got := strings.Count(body, "- Fixture revert `"); got != 20 {
+				t.Errorf("fixture lines = %d, want 20", got)
+			}
+			noun := "lines were"
+			if count == 21 {
+				noun = "line was"
+			}
+			if !strings.Contains(body, fmt.Sprintf("%d more fixture revert %s left out (ork lists at most 20).", count-20, noun)) {
+				t.Error("missing fixture cap notice")
+			}
+			if _, err := os.Stat(filepath.Join(req.TMPDir, "overlay-fixture-21.json")); !os.IsNotExist(err) {
+				t.Errorf("fixture beyond cap written: %v", err)
+			}
+		})
+	}
+}
+
+func TestBaseOverlayFixtureRevertTestCap(t *testing.T) {
+	for _, count := range []int{21, 22} {
+		t.Run(fmt.Sprint(count), func(t *testing.T) {
+			branch := fixtureBranch900
+			for i := 1; i < count; i++ {
+				branch += fmt.Sprintf("\nfunc Test%02d(t *testing.T) {}\n", i)
+			}
+			h := overlayBaseSourceHarness(t, map[string]string{"internal/y/y_test.go": branch}, map[string]string{"internal/y/y_test.go": fixtureBase900}, "internal/y/y_test.go\x00", false, clitest.Reply{})
+			req, body, _ := overlayVetResult(t, h)
+			var want []string
+			for i := range 20 {
+				name := fmt.Sprintf("Test%02d", i)
+				if i == 0 {
+					name = "TestNew"
+				}
+				want = append(want, "  - Test `"+name+"`: `go -C "+ShellWord(h.W)+" test -overlay "+ShellWord(filepath.Join(req.TMPDir, "overlay-fixture-1.json"))+" -count=1 -run "+name+" ./internal/y`")
+			}
+			if got := overlayTestLines(body); !reflect.DeepEqual(got, want) {
+				t.Errorf("fixture test lines = %q, want %q", got, want)
+			}
+			noun := "lines were"
+			if count == 21 {
+				noun = "line was"
+			}
+			if !strings.Contains(body, fmt.Sprintf("%d more fixture test %s left out (ork lists at most 20).", count-20, noun)) {
+				t.Error("missing fixture test cap notice")
+			}
+		})
+	}
+}
 
 const olderBinaryNote = "Note: an ork binary older than this slice's code made this list, so it may offer commands that do not build."
 
