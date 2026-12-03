@@ -4309,7 +4309,10 @@ directory and a rename. Plain stats text and JSON keep their aggregate shape.
 The page refreshes every 30 seconds with scroll position held in session
 storage. It has no listener or network dependencies (adj 829, 849).
 The CLI and daemon use the builder, writer and embedded template in
-`internal/relayreport` (adj 892). On landing, stop or failure, the daemon
+`internal/relayreport` (adj 892). S915: the builder
+(`internal/relayreport/report.go`, `Build`) also takes the project's run
+records, from the daemon store or read-only by the CLI, for the left,
+outage, fallback and trial rows (adj 896). On landing, stop or failure, the daemon
 rewrites the default project report and its HTML page if one exists (adj 830).
 One worker per project coalesces ends during a write into one follow-up.
 Other projects write independently. A successful ledger-end write refreshes

@@ -112,7 +112,21 @@ func (d *Daemon) rewriteReport(ctx context.Context, project string) error {
 	if err != nil {
 		return err
 	}
-	r := relayreport.Build(project, "", "", stats, items, d.cfg.Clock.Now())
+	stored, err := d.runs.deps.Store.List()
+	if err != nil && len(stored) == 0 {
+		return err
+	}
+	if err != nil {
+		fmt.Fprintf(d.runs.reports.log, "relay report %s run records: %v\n", project, err)
+	}
+	var runs []runrec.Record
+	for _, run := range stored {
+		rec := run.Snapshot()
+		if rec.Project == project {
+			runs = append(runs, rec)
+		}
+	}
+	r := relayreport.Build(project, "", "", stats, items, runs, d.cfg.Clock.Now())
 	dir := relayreport.Dir(d.cfg.Paths.Dir, project)
 	_, err = os.Stat(filepath.Join(dir, "relay-report.html"))
 	html := err == nil

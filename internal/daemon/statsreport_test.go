@@ -26,6 +26,58 @@ var slicerEmpty slicercli.RelayReportStats
 
 const reportList = `[{"id":"S1","title":"One","status":"done","fields":{"release_target":"v1.2"}},{"id":"S2","title":"Two","status":"open","fields":{"release_target":"v1.2"}}]`
 
+func TestDaemonReportIncludesRunRows(t *testing.T) {
+	for _, mode := range []string{"records", "partial", "broken"} {
+		t.Run(mode, func(t *testing.T) {
+			d, store, _ := reportDaemon(t)
+			var log bytes.Buffer
+			d.runs.reports.log = &log
+			if mode != "broken" {
+				for _, p := range []string{"p", "other"} {
+					if _, err := store.Create(runrec.Record{ID: p, Project: p, Roles: []runrec.RoleRecord{{Role: "implementer", Vendor: "codex", StartedAt: d.cfg.Clock.Now(), Exit: "ok"}}}); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			if mode != "records" {
+				dir := filepath.Join(store.Dir, "bad")
+				if err := os.MkdirAll(dir, 0700); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(filepath.Join(dir, "run.json"), []byte("{"), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			err := d.rewriteReport(context.Background(), "p")
+			if mode == "broken" {
+				if err == nil || !strings.Contains(err.Error(), "bad") {
+					t.Fatalf("broken store: %v", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			if (mode == "partial") != strings.Contains(log.String(), "bad") {
+				t.Fatalf("partial warning: %q", log.String())
+			}
+			r := reportFile(t, filepath.Join(relayreport.Dir(d.cfg.Paths.Dir, "p"), "relay-report.json"))
+			if got := reportField(t, r, "fallback", "rounds"); got != float64(1) {
+				t.Errorf("rounds = %v, want 1", got)
+			}
+			for _, row := range r.Rows {
+				if row["key"] == "trial:cloud" {
+					if row["runs"] != float64(1) {
+						t.Fatalf("cloud runs = %v, want 1", row["runs"])
+					}
+					return
+				}
+			}
+			t.Fatal("missing cloud trial")
+		})
+	}
+}
+
 func reportStats(round int) string {
 	return fmt.Sprintf(`{"per_run":[{"id":"r1","items":["S1"],"outcome":"pass","ended_at":"2026-12-03T12:00:00Z","implementer_rounds":%d,"fix_rounds":%d,"gate_rounds":1}]}`, round, round-1)
 }
@@ -91,7 +143,7 @@ func TestDaemonRewritesReportWhenARunEnds(t *testing.T) {
 				run := statsReportRun(t, s, "end")
 				dir := relayreport.Dir(d.cfg.Paths.Dir, "p")
 				path := filepath.Join(dir, "relay-report.json")
-				stale := relayreport.Build("stale", "", "", &slicerEmpty, nil, time.Unix(0, 0))
+				stale := relayreport.Build("stale", "", "", &slicerEmpty, nil, nil, time.Unix(0, 0))
 				// One stopped case starts with no files: run ends create reports too.
 				seed := state != "stopped" || html
 				if seed {
@@ -229,7 +281,7 @@ func TestDaemonReportFailureIsLoggedAndLeavesRunUnchanged(t *testing.T) {
 	}
 	run := statsReportRun(t, s, "failed-report")
 	dir := relayreport.Dir(d.cfg.Paths.Dir, "p")
-	if _, err := relayreport.Write(dir, relayreport.Build("stale", "", "", &slicerEmpty, nil, time.Unix(0, 0)), false); err != nil {
+	if _, err := relayreport.Write(dir, relayreport.Build("stale", "", "", &slicerEmpty, nil, nil, time.Unix(0, 0)), false); err != nil {
 		t.Fatal(err)
 	}
 	if err := run.Update(func(r *runrec.Record) { r.State = runrec.StateStopped }); err != nil {

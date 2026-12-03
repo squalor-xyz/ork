@@ -1,0 +1,39 @@
+{
+  "id": "S959",
+  "title": "Make the snapshot age tick while the live page is open",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261203-131531-719a691e for S915 (discovered from S915):\n\nMake the snapshot age tick while the live page is open\nThe age is set once, on load (`report.html:63`). Under `ork stats --serve` the page has no 30 s refresh; it reloads only on a run event. A live page left open keeps the age it showed at load, for example \"(0 min old)\", while the data behind it gets older. A `setInterval` that recomputes the age every minute in the same inline script would fix it.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

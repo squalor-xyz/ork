@@ -1,0 +1,39 @@
+{
+  "id": "S963",
+  "title": "when the spec-check brief says not to write a plan file, do not also require Grok plan mode's plan.md and exit_plan_mode",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S927, project ork, item S927:\n\nwhen the spec-check brief says not to write a plan file, do not also require Grok plan mode's plan.md and exit_plan_mode\n\nEvidence: Done when says do not write plan.md or call exit_plan_mode and that the report is the final message; the session reminder said to write /home/jon/.grok/sessions/.../plan.md and end with exit_plan_mode. The brief was followed."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
