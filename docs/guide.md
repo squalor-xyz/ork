@@ -33,7 +33,7 @@ Two programs make up ork:
 
 You never start the daemon by hand. `ork` and every command that needs it
 start it when nothing answers (`docs/design.md:24-40`,
-`cmd/ork/main.go:151-166`). It exits after 10 idle minutes by default
+`cmd/ork/main.go`, `run`). It exits after 10 idle minutes by default
 (`docs/design.md:26-29`).
 
 ## 2. Install and build
@@ -81,7 +81,7 @@ explicit `PYTHONPATH` makes this probe read the worktree instead.
     ork doctor
 
 It prints the path of the ork binary first, then one line per check
-(`internal/cli/cli.go:204-210`, `docs/design.md:2368-2495`):
+(`internal/cli/cli.go`, `usageTemplate`, `docs/design.md:2368-2495`):
 
 - the slicer and adj versions;
 - each vendor CLI (claude, codex, grok) and its version. ork runs roles on `claude`, `codex` and `grok` (`docs/design.md:207-216`); grok runs read-only roles in plan mode and write roles under `dontAsk` with allow rules (*proposed*; adj 373, S305). A missing vendor is
@@ -159,7 +159,7 @@ Add it in either way:
   selected project (`docs/dashboard.md:65-83`).
 - **On the command line.**
   `ork projects add /abs/path/to/project --name NAME`. With no path in text
-  mode it offers the current directory (`internal/cli/daemoncmds.go:234-247`,
+  mode it offers the current directory (`internal/cli/daemoncmds.go`, `projects`,
   `docs/design.md:2561-2568`).
 
 After adding a path, the CLI prints advisory `setup:` lines with fix commands
@@ -227,14 +227,14 @@ unpin clears the slicer pin only. None of these write the pin into
 ## 5. Set a project's options
 
 The registry holds optional per-project settings. Change them with
-`ork projects set` (`internal/cli/cli.go:154-167`):
+`ork projects set` (`internal/cli/cli.go`, `usageTemplate`):
 
 | Flag | What it sets |
 |---|---|
 | `--check CMD` | the check command ork runs after each implementer round. With none set, `ork run` and `ork wave start` refuse to start unless you add `--allow-no-check`, and `ork doctor` reports it (*proposed*, S265, adj 191) |
 | `--no-verify` | with `--check` or `--round-check`: store the command even when ork finds it cannot run in the project's folder. ork remembers it for the project (`no_verify_check`), so runs do not pause at setup on that command; a later `--check` or `--round-check` without `--no-verify` verifies again and clears it. Without it ork checks, without running anything but `sh -n`, that the shell parses the command, the first word of each command is found, and the plain file names the command lists (`App.slnx`, `scripts/test.sh`, not flags, globs or `./...`) exist in the folder the check runs in, and refuses a command that fails, naming the file and the folder (*proposed*, S295). A run whose check cannot run pauses before round 1 with the same line; to fix it, `ork stop ID`, `ork projects set NAME --check CMD`, then `ork retry ID` |
 | `--round-check CMD` | a faster command for the checks after implementer rounds (*proposed*, S285). Your `--check` command still runs in the landing re-check and, when it differs from the round command, after a green round check, before the review or the gate. Refused only while the project would have no `--check` command (a saved one is enough); empty clears it; refused while the project has unfinished runs |
-| `--check-minutes N` | minutes the check command may run (default 10; `internal/engine/states.go:437-440`, `docs/state.md:87-89`) |
+| `--check-minutes N` | minutes the check command may run (default 10; `internal/engine/states.go`, `runChecks`, `docs/state.md:87-89`) |
 | `--worktree-pattern P` | worktree path; must contain `{id}` or `{id_lower}` (default `.worktrees/{id}`) |
 | `--branch-pattern P` | branch name; same rule (default `{id}`) |
 | `--cap N` | how many runs of this project may be busy at once (unset means no project cap) |
@@ -413,7 +413,7 @@ For each slice ork calls `slicer relay-roles recommend ID --well-specified
 y/n --split y/n` (with yes and no unless you override them, *proposed*, adj 189;
 the spec check holds a slice that is not ready) and turns the answer into the lineup for implementer,
 reviewer, gate, and an architect when the lineup has one (the matrix gives one on size L) (`docs/design.md:189-208`, `docs/design.md:485-488`,
-`internal/slicercli/write.go:108`). A matrix row for a vendor ork has no adapter
+`internal/slicercli/write.go`, `RecommendRoles`). A matrix row for a vendor ork has no adapter
 for is skipped; ork runs `claude`, `codex` and `grok` (`docs/design.md:207-222`)
 and the local launchers `claude-local`, `codex-local` and `grok-local` when an
 executable of that name is on PATH; a missing launcher is skipped with its name
@@ -478,7 +478,7 @@ Press `e` at the
 confirmation to edit the lineup and budgets, `enter` to save and replan, or
 `esc` to discard. Replanning an edited lineup does not repeat the spec check.
 Press `y` at the confirmation to start (`docs/dashboard.md:1374-1402`,
-`internal/tui/keys.go:313-322`).
+`internal/tui/keys.go`, `newKeyMap`).
 
 **On the command line.**
 
@@ -732,8 +732,8 @@ state began, as `waiting since 00:55 (2h10m)` or `updated 02:41 (4m ago)`. A
 question with several lines prints one line per line, then ``next: `COMMAND` ``
 (the command in backticks, like the `file it:` hint).
 Every open finding that `needs you` counts has a `finding RUN N ...` line.
-Add `--json` to any command for scripts (`internal/cli/cli.go:54`,
-`internal/cli/cli.go:212`).
+Add `--json` to any command for scripts (`internal/cli/cli.go`, `usageTemplate`,
+`internal/cli/cli.go`, `ExitUsage`).
 
 *Proposed (S318):* `ork status --summary [--project P]` shows one project's
 Running, Needs you, Blocked and Next sections. Without `--project`, the current
@@ -861,7 +861,7 @@ suggested waves. For each item you want:
    held back. The Roadmap launch uses the same sitting for one slice
    (section 7); skipping closes that launch.
 4. Confirm with `y`. The status line shows `ork wave start PROJECT ID...`
-   (`docs/dashboard.md:1187-1223`, `internal/tui/keys.go:313-322`).
+   (`docs/dashboard.md:1187-1223`, `internal/tui/keys.go`, `newKeyMap`).
 
 **On the command line.**
 
@@ -945,7 +945,7 @@ with it.
 Like `ork run`, `wave start` asks the spec-check questions on standard input
 unless `--spec-check off` skips the check for this start (also for saved waves),
 and prints each plan before it asks to start (`docs/design.md:1958-1973`,
-`internal/cli/wave.go:445-449`). `ork stop` takes the `wave-` id it prints and
+`internal/cli/wave.go`, `startWave`). `ork stop` takes the `wave-` id it prints and
 stops every unfinished run in that wave, queued ones included
 (`docs/design.md:2045-2051`).
 
@@ -1032,9 +1032,9 @@ appear in the **Questions** view and under **Needs you** on the Overview.
   way, also for a stopped run (S296). RUN is the ork run id; a slicer relay
   run id gets an error that names the ork run.
 - Findings tagged owner but not blocking do not pause the run. Answer one
-  with `o` in the run pane (`internal/tui/keys.go:113`).
+  with `o` in the run pane (`internal/tui/keys.go`, `newKeyMap`).
 - A finding tagged later can become a new slice: `f` in the run pane, or
-  `ork file RUN N` (`internal/cli/cli.go:97`).
+  `ork file RUN N` (`internal/cli/cli.go`, `usageTemplate`).
 
 Spec-check questions (before a wave) are answered in the sitting that opens
 at launch. See section 9.
@@ -1227,7 +1227,7 @@ Files the slice does not change are left alone (the `ID done`
 commit after `slicer land` still commits any `.slicer` change).
 
 From the shell: `ork check RUN N [ticked|later|open]`, `ork fix RUN TEXT`,
-`ork approve RUN` (`internal/cli/cli.go:86-93`).
+`ork approve RUN` (`internal/cli/cli.go`, `usageTemplate`).
 
 *Proposed (S316):* `ork approve RUN` stops while a human check is open and
 names the open ones. `ork approve RUN --later-checks` marks every open human
@@ -1280,7 +1280,7 @@ Use this loop each day:
 
 1. Open `ork`. The sidebar lists **Running**, **Needs you** and each project.
    `0` jumps to Needs you, `1`-`9` to a project, `[` and `]` move between them
-   (`internal/tui/keys.go:121-127`).
+   (`internal/tui/keys.go`, `newKeyMap`).
 2. Clear **Needs you** from the top. Group order is Decisions, Held, Stopped,
    Questions, Paused, Approve, Findings, Errors (`docs/dashboard.md:463-464`).
 3. Open **Questions** for every open question in one list.
@@ -1288,7 +1288,7 @@ Use this loop each day:
 5. Press `r` to refresh now. `/` filters projects. `?` shows every key.
 
 ork rings the terminal bell once when an open adj or held-item count rises,
-or a run ends (`Model.apply` in `internal/tui/model.go`, S100).
+or a run ends (`internal/tui/model.go`, `apply`, S100).
 An engine run ends at `committed` or `stopped`; a ledger-only relay ends at
 `ended`. Linked engine and ledger runs ring only once. The first good
 reading is a baseline and rings nothing. The per-project registry field
@@ -1310,7 +1310,7 @@ Set it with `ork projects set NAME --bell on|off` (*proposed*, S224).
 | A run is paused after red rounds or no progress (*proposed*, S294) | Read the named failure in Needs you or `ork status`. `t` or `ork retry RUN` grants two more implementer rounds; `ork retry RUN --rounds N` grants a positive count. If still red at the granted limit, it pauses again. To change the check, `ork stop RUN`, set the check (`ork projects set P --check CMD`), then `ork retry RUN` resumes the stopped run at the checks with the new command (*proposed*, S296). Or stop the run. The pane shows the choices in words; status adds retry and stop commands in its trailing next-step hint |
 | A run is stopped | Read the reason in the pane. Fix the cause and continue, or clear it with `ork dismiss RUN`. *Proposed (S296):* `ork retry RUN [--rounds N]` resumes a stopped run that has no commit and whose worktree is intact: it grants N more implementer rounds (2 by default), reloads the project's settings, begins a new ledger run and resets the gate FAIL count. It re-enters the checks (a green check goes on to review) when the stopped run's last pause held a red check or no feedback; it starts an implementer fix round that carries the findings (the gate's, the reviewer's, the architect's or the owner's) when the pause held those (*proposed*, S349); and it starts implementer round 1 when no implementer round has run. A dismissed run can be resumed too, which clears the dismissal. `ork status` and `ork show RUN` name the command (`ork retry RUN [--rounds N] or ork dismiss RUN`), and name none for a run that a newer run of the item has superseded. `ork retry` gets past the project and global caps, like every owner action. `ork run` or `ork wave start` on the same item resumes the newest stopped run by itself when its worktree is exactly what the last implementer round left; it joins the new run's wave and keeps the stopped run's lineup, budgets and stop-after (the message says so). Otherwise it starts a new run at implementer round 1 in the same worktree and prints why. A dismissed run is not resumed that way. With no free slot the start is refused, naming the stopped run: resume it with `ork retry RUN`, or `ork dismiss RUN` to start a new run. A committed run that stopped while landing (`land blocked: ...`) is different (adj 458, adj 459): `ork retry RUN` merges the base branch again, re-runs the landing checks and lands when they are green. A red re-check gets one implementer fix round, then stops with `land blocked` again if it is still red. `ork retry RUN --rounds N` is refused, because that landing gets one fix round. A committed run that stopped in any other state, or whose worktree or branch is gone, is refused with a line that says why. `ork run` and `ork wave start` do not resume a committed run stopped in land |
 | A run is paused with a reason like `implementer round 1 hung: no output for 30m` | ork killed a role that sent nothing for 30 minutes. Time the machine slept does not count, so a wake alone does not cause this (S235, *proposed*). Read the reason in the pane, then retry with `t` or `ork retry RUN`: the same role runs again and is told that the earlier process was lost. ork does not retry for you |
-| A relay that ork did not start shows `!!` and `stale` | Open its pane and press `x`. It ends the ledger run as stopped (`internal/tui/pane.go:413-416`, `internal/tui/ledgerend.go:21`), but only when the run is stale and no unfinished ork run owns it (`internal/daemon/runs.go:2515-2531`). `ork stop RUN` does not take such a run: it names ork runs and waves, and the daemon answers `no run` for a ledger id (`internal/daemon/runs.go:1624-1635`) |
+| A relay that ork did not start shows `!!` and `stale` | Open its pane and press `x`. It ends the ledger run as stopped (`internal/tui/pane.go`, `paneKey`, `internal/tui/ledgerend.go`, `ledgerEndCommand`), but only when the run is stale and no unfinished ork run owns it (`internal/daemon/runs.go`, `endLedger`). `ork stop RUN` does not take such a run: it names ork runs and waves, and the daemon answers `no run` for a ledger id (`internal/daemon/runs.go`, `ownerRunReply`) |
 | Codex is out of credits or at a limit | Nothing is needed: ork marks it out for 60 minutes and starts new rounds on the next row of another vendor. Check with `ork vendor`. To keep it out longer, `ork vendor out codex` holds until you run `back` (it survives a daemon restart), and `ork vendor out codex --until 07:12` holds until then. `ork vendor back codex` ends the mark early, for example after you add credits. A run that waits for the one Codex slot is not stuck: it starts when the other Codex role ends. A retry keeps the row a run fell back to, so a run on Claude stays there after Codex is back; `ork retry RUN --restart-chain` (adj 706) restarts its chain at the first row instead, skipping a vendor that is still out |
 | You want to stop work | `x` on a row or `ork stop RUN`; `ork stop WAVE-ID` for a wave |
 | Status or the TUI status line says `rebuild pending: waiting for N roles` (*proposed*, S431) | The project has `ork projects set NAME --auto-rebuild on`, a landing left the daemon behind main, and the daemon is draining: it starts no new role, lets the N running roles finish and kills none, then builds and restarts itself (S721, adj 761: it does not drain when every changed file is a test, doc, decision record, tracking file or root `.md` file; any other changed file, an unreadable diff or a modified daemon build drains). A run that reaches its next role waits with `waiting for daemon rebuild`. Nothing is needed. After the restart each held run is paused as interrupted: `t` or `ork retry RUN` starts its role on the new build. While the drain runs `ork daemon stop` is refused, because the held runs still count as active work; `ork daemon stop --force` ends the drain but also cancels any role that runs |
@@ -1318,7 +1318,7 @@ Set it with `ork projects set NAME --bell on|off` (*proposed*, S224).
 | The daemon died or you stopped it | Start `ork` again. On start the daemon checks every unfinished run against live processes and marks a role with no process and no report as lost, then the slice waits for you (`docs/design.md:167-173`) |
 | Commands warn that the daemon build differs | `ork daemon restart`. It refuses while a role runs unless you add `--force` (`docs/design.md:41-48`) |
 | The self-host daemon is behind main (*proposed*, S315) | Set a build-only command once with `ork projects set ork --build 'sh ./build-only-in-home-dir.sh'`, then run `ork daemon restart --rebuild`. It refuses while a role runs, naming the run, even with `--force`. A failed build prints its last twenty output lines and `daemon not restarted`; the old daemon stays running. The script writes `~/.local/bin/ork` outside the workspace, so the owner or a session with approval runs it. ork does not rebuild on its own unless the project sets `--auto-rebuild on` (next rows). `--build ''` clears the setting; without it the behind notice keeps the plain restart hint. `build-in-home-dir.sh` remains the manual build-and-restart script |
-| A merged slice left its worktree behind | `c` on the Ready row removes the merged worktree and branch (`internal/tui/keys.go:89`) |
+| A merged slice left its worktree behind | `c` on the Ready row removes the merged worktree and branch (`internal/tui/keys.go`, `newKeyMap`) |
 
 Run `ork doctor` after you upgrade slicer or adj. The slicer contract must
 still be one ork accepts.
@@ -1333,7 +1333,7 @@ reports both counts, for example `implementer: 1 pattern added, 1 already listed
 ## 13. Keys at a glance
 
 The TUI draws the keys that work right now on its hint line, and `?` lists
-them all (`internal/tui/keys.go:82-157`).
+them all (`internal/tui/keys.go`, `newKeyMap`).
 
 | Where | Key | Action |
 |---|---|---|
@@ -1630,7 +1630,7 @@ exit 1). An unstaged edit to another file stays as it is. It prints
 modified; a render error stops it with nothing committed.
 
 Every command takes `--json`. Exit codes: 0 ok, 1 failure, 2 usage
-(`internal/cli/cli.go:212`); `ork wait` also returns 3 question pending, 4
+(`internal/cli/cli.go`, `ExitUsage`); `ork wait` also returns 3 question pending, 4
 nothing active, 5 timeout (S257, *proposed*) and 6 a stage end (S403,
 *proposed*).
 

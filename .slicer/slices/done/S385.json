@@ -18,11 +18,11 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/docscheck/cite_test.go`\n- `docs/guide.md`\n- `docs/design.md`\n- `AGENTS.md`\n- `CHANGELOG.md`"
+      "body": "- `internal/docscheck/cite_test.go`\n- `docs/guide.md`\n- `docs/design.md`\n- `AGENTS.md`\n- `CHANGELOG.md` (entry via `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestSymbolCitationParser`: `internal/cli/wave.go` followed by a backticked symbol in the same parentheses or sentence parses as one citation.\n- `TestSymbolCitationResolves`: it passes when the file contains the symbol as a whole word.\n- `TestSymbolCitationFailsWhenTheSymbolIsGone`: it fails and names the doc file and line.\n- `TestGuideAndDesignHaveNoLineCitationsOfGoFiles`: a `path.go:N` citation in either doc fails and names the line.\n- `TestGuideAndDesignSymbolCitationsResolve`: every symbol citation in the two docs resolves."
+      "body": "- `TestSymbolCitationParser`: (`internal/cli/wave.go`, `startWave`) parses as one citation, including a wrapped pair.\n- `TestSymbolCitationResolves`: a whole-word symbol resolves.\n- `TestSymbolCitationFailsWhenTheSymbolIsGone`: an absent whole-word symbol fails and names the document and line.\n- `TestGuideAndDesignHaveNoLineCitationsOfGoFiles`: reject Go line citations with document line diagnostics.\n- `TestGuideAndDesignSymbolCitationsResolve`: every uniform symbol citation in both documents resolves.\n\nWritten form (Implement step 1): (`path.go`, `Symbol`), with adjacent backtick spans separated by comma and whitespace; repeat the pair for multiple symbols. A unique string uses the same form. A path alone remains allowed when no symbol fits."
     },
     {
       "heading": "Implement",

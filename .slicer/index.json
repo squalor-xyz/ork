@@ -22605,10 +22605,25 @@
       "id": "S385",
       "title": "Docs citations by symbol, checked by a test",
       "short_title": "Docs cite symbols, not lines",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "53a028bb-5dcc-454d-869e-04d872d99e3a",
+          "kind": "",
+          "text": "**2026-12-03** — Guide and design Go citations now use checked path-and-symbol pairs; docscheck passes, while full-suite verification remains limited by sandbox socket failures.",
+          "created_at": "2026-12-03T09:24:50Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -22628,7 +22643,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
