@@ -10389,3 +10389,5 @@
 {"when": "2026-12-03T06:14:56Z", "item": "S919", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T06:27:14Z", "item": "S920", "action": "add", "from": "", "to": "open", "note": "When one Implement line has two after-backtick spans, the citation anchor check should use the span the step edits, not a later one."}
 {"when": "2026-12-03T06:27:15Z", "item": "S920", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T06:45:59Z", "item": "S921", "action": "add", "from": "", "to": "open", "note": "the earlier implementer report counts 276 full-suite failures as sandbox-limited, while the ork round check shows the suite green; the brief could say up front that the round check replaces the implementer's sandboxed full-suite count"}
+{"when": "2026-12-03T06:45:59Z", "item": "S921", "action": "promote", "from": "", "to": "", "note": ""}

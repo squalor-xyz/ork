@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 921,
+  "next_id": 922,
   "preamble": "",
   "passes": [
     {
@@ -47541,6 +47541,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-bed3693b",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S921",
+      "title": "the earlier implementer report counts 276 full-suite failures as sandbox-limited, while the ork round check shows the suite green; the brief could say up front that the round check replaces the implementer's sandboxed full-suite count",
+      "short_title": "the earlier implementer report counts 276 full-suite failures as sandbox-limited, while the ork round check shows the suite green; the brief could say up front that the round check replaces the implementer's sandboxed full-suite count",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S910",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-010f9357",
         "pass": "v1.3",
         "group": "",
         "reason": "",
