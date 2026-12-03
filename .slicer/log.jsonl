@@ -11031,3 +11031,14 @@
 {"when": "2026-12-03T18:47:13Z", "item": "S1009", "action": "add", "from": "", "to": "open", "note": "Let a spec-check run read-only Python one-liners, such as recomputing a sha256 that a spec cites"}
 {"when": "2026-12-03T18:47:14Z", "item": "S1009", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T18:55:24Z", "item": "S935", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T19:00:37Z", "item": "S1010", "action": "add", "from": "", "to": "open", "note": "in Base overlays, mark guard tests that pass against the base by design, so the reviewer need not work it out"}
+{"when": "2026-12-03T19:00:37Z", "item": "S1010", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T19:00:38Z", "item": "S1010", "action": "note", "from": "", "to": "", "note": "possible duplicate of S988", "by": "Jon Robbins"}
+{"when": "2026-12-03T19:15:33Z", "item": "S1011", "action": "add", "from": "", "to": "open", "note": "add an api-tests CLI render fixture so the diagnostic lines of ork api tests can be rendered in the UI pass"}
+{"when": "2026-12-03T19:15:33Z", "item": "S1011", "action": "note", "from": "", "to": "", "note": "From adj 909 (UI pass feedback, run ork-20261203-184114-e33a", "by": "Jon Robbins"}
+{"when": "2026-12-03T19:15:34Z", "item": "S1012", "action": "add", "from": "", "to": "open", "note": "Shorten the `ork api tests` stderr-tail explanation line to fit 80 columns"}
+{"when": "2026-12-03T19:15:34Z", "item": "S1012", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T19:15:35Z", "item": "S1012", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-03T19:15:35Z", "item": "S1013", "action": "add", "from": "", "to": "open", "note": "Use the singular in the stderr-tail line when the tail has one line"}
+{"when": "2026-12-03T19:15:35Z", "item": "S1013", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T19:15:36Z", "item": "S1013", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
