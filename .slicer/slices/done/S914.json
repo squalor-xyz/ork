@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/ignoredpaths.go` (new)\n- `internal/engine/ignoredpaths_test.go` (new)\n- `internal/engine/speccheck.go:380-452` (the per-slice findings loop and the advisory sections)\n- `internal/engine/specfilechanges.go:64-93` (`filesChangedAfterSpec`, the pattern for a git call through `clirun.Run`)\n- `internal/engine/abspathcmds.go:51-71` (`absPathCommandsSection`, the pattern for the section)\n- `internal/engine/specfilechanges_test.go:77-115` (`filesChangedSpecCheckBrief`, the pattern for the brief test)\n- `docs/design.md:2653-2658` (after the S889 paragraph)\n- `landed-changed/S914.md` (new)"
+      "body": "- `internal/engine/ignoredpaths.go` (new)\n- `internal/engine/ignoredpaths_test.go` (new)\n- `internal/engine/speccheck.go:447-525` (the per-slice findings loop and the advisory sections in `runSpecCheckOnce`)\n- `internal/engine/specfilechanges.go:71-99` (`filesChangedAfterSpec`, the pattern for a git call through `clirun.Run`)\n- `internal/engine/abspathcmds.go:52-71` (`absPathCommandsSection`, the pattern for the section)\n- `internal/engine/specfilechanges_test.go:86-132` (`filesChangedSpecCheckBrief`, the pattern for the brief test)\n- `docs/design.md:2701-2706` (after the S889 paragraph)\n- `landed-changed/S914.md` (new)"
     },
     {
       "heading": "Failing tests",

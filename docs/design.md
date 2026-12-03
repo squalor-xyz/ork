@@ -2705,6 +2705,14 @@ was already red.
     rejects such a command for every role. The list is advisory; the role says
     in its report which ones the spec expects to be runnable.
 
+    (S914, *proposed*): the spec check brief lists under
+    `## Paths a slice worktree lacks` each relative path in a slice's Files,
+    Implement, Failing tests or Check text that `git check-ignore` reports as
+    ignored in the project checkout (for example a `.scratch/` file), since a
+    slice worktree does not carry ignored files
+    (`internal/engine/ignoredpaths.go`, `ignoredPathsSection`). The list is advisory, and a failed git call omits
+    it.
+
     (S913, *proposed*): the spec check brief lists under
     `## New files that already exist` each path in a slice's Files section
     marked `(new)` that already exists in the project checkout, after its line

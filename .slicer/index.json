@@ -47711,12 +47711,27 @@
       "id": "S914",
       "title": "in the spec brief, flag Implement or Files text that cites a .scratch/ path, because slice worktrees do not carry git-excluded files",
       "short_title": "in the spec brief, flag Implement or Files text that cites a .scratch/ path, because slice worktrees do not carry git-excluded files",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S913"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ea48c114-fc9e-4ba3-b537-09b4550e762a",
+          "kind": "",
+          "text": "**2026-12-03** — The spec check brief now has an advisory `## Paths a slice worktree lacks` section listing each relative path in a slice's Files, Implement, Failing tests or Check text that `git check-ignore` reports as ignored; it is left out when git ignores none or the git call fails, and the full suite passes (6038 tests).",
+          "created_at": "2026-12-03T23:27:55Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -47734,7 +47749,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
