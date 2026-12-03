@@ -1,0 +1,39 @@
+{
+  "id": "S944",
+  "title": "the decided-record advisory should look at the sentence that holds the Proposed marker, not the whole added line",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261203-113020-b2674811, project ork, item S929:\n\nthe decided-record advisory should look at the sentence that holds the Proposed marker, not the whole added line\n\nEvidence: docs/design.md:984 flagged because adj 505 and adj 667 close the previous sentence on the same line as *Proposed (S929):*"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
