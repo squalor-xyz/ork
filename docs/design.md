@@ -994,9 +994,11 @@ slice.
     `stats-friction` (`ork stats --friction`: the report with
     its per-day, per-run and drafts tables, and the empty report),
     `status-rebuild-building` (S785, *proposed*; `ork status` while the daemon
-    builds) and `api` (`ork api outline`, `sym`, `files` and `spec` on one
-    sample file and slice) (adj 542, adj 629; S743, adj 763; S768, adj 781;
-    S832). A relative `-renders` path
+    builds), `api` (`ork api outline`, `sym`, `files` and `spec` on one
+    sample file and slice) and `feedback` (`ork feedback`: a filed entry with
+    possible-duplicate and possibly-covered lines, an entry already filed,
+    and an asked adj record) (adj 542, adj 629; S743, adj 763; S768, adj 781;
+    S832; S816). A relative `-renders` path
     is resolved against the module root (the worktree), not the package
     directory, and an absolute path is used as given (S770).
     With no flag it writes nothing.
@@ -2653,7 +2655,9 @@ The reviewer is not told to run the suite.
     cache (S620, adj 627). Failed-vet and unreadable-base entries,
     and the combined overlay, get no test run. It tells the
     reviewer to run one test per command with `-run NAME` and never to join
-    test names in one `-run` pattern (S571). Each built entry also gets indented
+    test names in one `-run` pattern (S571). It also says a failed run is
+    named by its `--- FAIL:` line and the first message line, so output cut
+    off after them still counts as red (*proposed*, S854). Each built entry also gets indented
     per-test commands for changed test files in the product file's directory,
     excluding test files reverted in that overlay. The form is
     `go -C WORKTREE test -overlay TMPDIR/overlay-N.json -count=1 -run TestName
