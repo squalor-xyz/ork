@@ -11207,3 +11207,6 @@
 {"when": "2026-12-03T23:14:40Z", "item": "S917", "action": "status", "from": "started", "to": "done", "note": "Implementer item 4 now treats a test meant to pass on the base as the one exception to the test-first rule. It tells the implementer to add a `// ork:passes-on-base` line to that test's doc comment and to name the test in report item 3. design.md has the S917 proposed sentence, and TestImplementerPromptNamesThePassesOnBaseMarker guards the prompt text.", "by": "Jon Robbins"}
 {"when": "2026-12-03T23:09:33Z", "item": "S1038", "action": "add", "from": "", "to": "open", "note": "briefWriteTargets in brief_lint_test.go should not treat a bare // (a Go comment marker) after a write cue as an absolute write path"}
 {"when": "2026-12-03T23:09:34Z", "item": "S1038", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T23:15:32Z", "item": "S1039", "action": "add", "from": "", "to": "open", "note": "Widen baseOverlayGuardNote to cover a guard against a bug only the slice's own new code could add."}
+{"when": "2026-12-03T23:15:32Z", "item": "S1039", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T23:15:33Z", "item": "S1039", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
