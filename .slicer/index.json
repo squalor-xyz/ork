@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 948,
+  "next_id": 949,
   "preamble": "",
   "passes": [
     {
@@ -41989,14 +41989,26 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "2989539b-8ad9-49cf-be9d-eab5b8f70fc7",
+          "kind": "decision",
+          "text": "**2026-12-03** — adj 900 copy-grant; candidates in .scratch/s780-candidates; respecced",
+          "created_at": "2026-12-03T12:31:11Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
         "size": "M",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -45681,6 +45693,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "2684e655-5c65-448f-a4a8-fcef1e46bddd",
+          "kind": "",
+          "text": "**2026-12-03** — 2026-12-03: r39 (grok-local) and the codex-local row (qwen3.8-27b, low; Jon's choice) are in the matrix; ork already launches both, no code needed. Trial: one size-S slice each.",
+          "created_at": "2026-12-03T12:29:22Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -46759,18 +46785,18 @@
       "title": "Live report page: running-now rows (active runs, needs-you, vendors out) on the ork stats --serve page (split from S859, adj 882)",
       "short_title": "Live report running-now rows",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
-        "S859"
+        "S915"
       ],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
-        "findings": "adj 882 (stats.report-live-rows) decided split on 2026-12-02: S859 serves S839's page live only; this item adds the running-now rows S839 leaves out (active runs, needs-you, vendors out). Not specced; needs a spec after S859 lands.",
+        "findings": "adj 882 split and adj 897 split-live (2026-12-03): stuck runs, running now, needs-you split and vendors out on the served page; launch failures dropped. Specced 2026-12-03; depends on S915 (shared report.html).",
         "discovered_from": "S859",
         "parent": "",
         "cites": [],
@@ -48268,7 +48294,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48293,11 +48319,28 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a0b1b11f-02f4-42ae-89ab-673479be8870",
+          "kind": "",
+          "text": "**2026-12-03** — Specced 2026-12-03 on the recommended option of adj 901; held needs-owner until it is decided. If decided otherwise, re-spec before running.",
+          "created_at": "2026-12-03T12:33:03Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
-        "flags": [],
+        "size": "M",
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -48321,11 +48364,28 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "5514b60b-95e1-447d-b8a2-8a532b55acb4",
+          "kind": "",
+          "text": "**2026-12-03** — Specced 2026-12-03 on the recommended option of adj 902; held needs-owner until it is decided. If decided otherwise, re-spec before running.",
+          "created_at": "2026-12-03T12:33:04Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
-        "flags": [],
+        "size": "S",
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -48352,7 +48412,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48380,7 +48440,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48408,7 +48468,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48436,7 +48496,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48492,7 +48552,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48520,7 +48580,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48548,7 +48608,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48604,7 +48664,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48703,6 +48763,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S948",
+      "title": "run the docscheck paragraph-separation test in the targeted Check line, or name it in the brief, when a slice inserts text into docs/design.md",
+      "short_title": "run the docscheck paragraph-separation test in the targeted Check line, or name it in the brief, when a slice inserts text into docs/design.md",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S924",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-96bc7235",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

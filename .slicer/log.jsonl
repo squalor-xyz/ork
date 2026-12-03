@@ -10644,3 +10644,75 @@
 {"when": "2026-12-03T12:25:46Z", "item": "S931", "action": "decide", "from": "", "to": "", "note": "adj 895 extend; specced", "by": "Jon Robbins"}
 {"when": "2026-12-03T12:26:49Z", "item": "relay-roles.r39", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
 {"when": "2026-12-03T12:27:02Z", "item": "S862", "action": "note", "from": "", "to": "", "note": "2026-12-03: Jon approved a one-slice implementer trial each ", "by": "Jon Robbins"}
+{"when": "2026-12-03T12:29:22Z", "item": "S862", "action": "note", "from": "", "to": "", "note": "2026-12-03: r39 (grok-local) and the codex-local row (qwen3.", "by": "Jon Robbins"}
+{"when": "2026-12-03T12:29:25Z", "item": "relay-roles.r40", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-03T12:29:50Z", "item": "S892", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T12:29:53Z", "item": "S892", "action": "set", "from": "", "to": "", "note": "size -→M; depends_on S859→S915"}
+{"when": "2026-12-03T12:29:57Z", "item": "S892", "action": "set", "from": "", "to": "", "note": "findings adj 882 (stats.report-live-rows) decided split on 2026-12-02: S859 serves S839's page live only; this item adds the running-now rows S839 leaves out (active runs, needs-you, vendors out). Not specced; needs a spec after S859 lands.→adj 882 split and adj 897 split-live (2026-12-03): stuck runs, running now, needs-you split and vendors out on the served page; launch failures dropped. Specced 2026-12-03; depends on S915 (shared report.html)."}
+{"when": "2026-12-03T12:31:04Z", "item": "S780", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T12:31:04Z", "item": "S780", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T12:31:05Z", "item": "S780", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T12:31:11Z", "item": "S780", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T12:31:11Z", "item": "S780", "action": "decide", "from": "", "to": "", "note": "adj 900 copy-grant; candidates in .scratch/s780-candidates; ", "by": "Jon Robbins"}
+{"when": "2026-12-03T12:31:32Z", "item": "S948", "action": "add", "from": "", "to": "open", "note": "run the docscheck paragraph-separation test in the targeted Check line, or name it in the brief, when a slice inserts text into docs/design.md"}
+{"when": "2026-12-03T12:31:32Z", "item": "S948", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T12:32:50Z", "item": "S932", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T12:32:50Z", "item": "S932", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T12:32:50Z", "item": "S932", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T12:32:50Z", "item": "S932", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T12:32:51Z", "item": "S932", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-03T12:32:51Z", "item": "S933", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T12:32:51Z", "item": "S933", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T12:32:52Z", "item": "S933", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T12:32:52Z", "item": "S933", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T12:32:52Z", "item": "S933", "action": "set", "from": "", "to": "", "note": "size -→M"}
+{"when": "2026-12-03T12:32:52Z", "item": "S934", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T12:32:53Z", "item": "S934", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T12:32:53Z", "item": "S934", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T12:32:53Z", "item": "S934", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T12:32:54Z", "item": "S934", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-03T12:32:54Z", "item": "S935", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T12:32:54Z", "item": "S935", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T12:32:55Z", "item": "S935", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T12:32:55Z", "item": "S935", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T12:32:55Z", "item": "S935", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-03T12:33:03Z", "item": "S933", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-03T12:33:03Z", "item": "S933", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-03 on the recommended option of adj 901; hel", "by": "Jon Robbins"}
+{"when": "2026-12-03T12:33:03Z", "item": "S934", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-03T12:33:04Z", "item": "S934", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-03 on the recommended option of adj 902; hel", "by": "Jon Robbins"}
+{"when": "2026-12-03T12:33:14Z", "item": "S937", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T12:33:15Z", "item": "S937", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T12:33:15Z", "item": "S937", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T12:33:15Z", "item": "S937", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T12:33:16Z", "item": "S937", "action": "set", "from": "", "to": "", "note": "size -→M"}
+{"when": "2026-12-03T12:33:16Z", "item": "S940", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T12:33:16Z", "item": "S940", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T12:33:17Z", "item": "S940", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T12:33:17Z", "item": "S940", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T12:33:17Z", "item": "S940", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-03T12:33:17Z", "item": "S941", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T12:33:18Z", "item": "S941", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T12:33:18Z", "item": "S941", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T12:33:18Z", "item": "S941", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T12:33:19Z", "item": "S941", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-03T12:33:19Z", "item": "S942", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T12:33:19Z", "item": "S942", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T12:33:20Z", "item": "S942", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T12:33:20Z", "item": "S942", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T12:33:20Z", "item": "S942", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-03T12:33:20Z", "item": "S944", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T12:33:21Z", "item": "S944", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T12:33:21Z", "item": "S944", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T12:33:21Z", "item": "S944", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T12:33:22Z", "item": "S944", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-03T12:33:22Z", "item": "S936", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T12:33:22Z", "item": "S936", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T12:33:22Z", "item": "S936", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T12:33:23Z", "item": "S936", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T12:33:23Z", "item": "S936", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-03T12:33:23Z", "item": "S938", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T12:33:23Z", "item": "S938", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T12:33:24Z", "item": "S938", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T12:33:24Z", "item": "S938", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T12:33:24Z", "item": "S938", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-03T12:33:25Z", "item": "S943", "action": "edit", "from": "", "to": "", "note": "Files"}
