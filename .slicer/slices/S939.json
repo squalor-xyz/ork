@@ -1,0 +1,39 @@
+{
+  "id": "S939",
+  "title": "in the Check list, point a -run TestReportHTMLRefreshesItself line at the package that holds the test (internal/relayreport) after a move such as adj 892",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261203-100016-7a18de19, project ork, item S859:\n\nin the Check list, point a -run TestReportHTMLRefreshesItself line at the package that holds the test (internal/relayreport) after a move such as adj 892\n\nEvidence: go test -count=1 ./internal/cli -run TestReportHTMLRefreshesItself printed \"ok ... [no tests to run]\"; the test lives in internal/relayreport/report_test.go after S839 moved it"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

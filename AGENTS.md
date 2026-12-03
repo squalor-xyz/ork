@@ -44,6 +44,7 @@ before any other dependency. Every new Go file starts with
 
 ## Editing
 
+- In `docs/guide.md` and `docs/design.md`, cite code as (`path.go`, `Symbol`), with no line number; a unique string or path alone is allowed when no symbol fits (adj 409).
 - Short plain sentences, no emoji, ASCII by default.
 - Mark anything ork itself would add as *proposed* or *candidate* until an adj
   record decides it.

@@ -60,6 +60,7 @@ var cliRenderFixtureFiles = []CLIFixtureSource{
 	{"api", []string{"internal/cli/api.go"}},
 	{"feedback", []string{"internal/cli/feedback.go"}},
 	{"stats-score", []string{"internal/cli/stats.go"}},
+	{"stats-usage", []string{"internal/cli/stats.go"}},
 }
 
 // CLIRenderFixtureFiles returns a copy of the table, so a caller cannot change

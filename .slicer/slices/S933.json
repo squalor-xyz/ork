@@ -1,0 +1,39 @@
+{
+  "id": "S933",
+  "title": "let a spec check ignore tracking and adj files that change on main while it runs, instead of failing",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "orchestrator filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project ork, no item:\n\nlet a spec check ignore tracking and adj files that change on main while it runs, instead of failing\n\nEvidence: 2026-12-02: spec check failed 'spec-check changed the tree ... decisions/0873' and 'main moved during the check' on S846, S852, S867, S869, S887, S839"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

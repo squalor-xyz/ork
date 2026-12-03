@@ -1,0 +1,378 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package cli
+
+import (
+	"context"
+	"crypto/rand"
+	"crypto/subtle"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/squalor-xyz/ork/internal/daemon"
+	"github.com/squalor-xyz/ork/internal/registry"
+	"github.com/squalor-xyz/ork/internal/relayreport"
+)
+
+// ork stats --serve (S859, adj 859 foreground-serve, adj 880 sse, adj 881
+// random-with-addr) serves the S839 report page on a loopback port until the
+// context ends. It holds one subscribed daemon connection and rebuilds the
+// page when a run of the project changes. The daemon opens no TCP port, and
+// the server writes no file.
+
+const (
+	serveDebounce  = 2 * time.Second  // how long notices settle before a rebuild
+	servePing      = 30 * time.Second // the comment line that keeps an idle stream checked
+	serveRetry     = 30 * time.Second // how often a lost daemon connection is tried again
+	serveShutdown  = 5 * time.Second  // how long open requests get after Ctrl-C
+	serveReadLimit = 10 * time.Second // ReadHeaderTimeout
+)
+
+// serveUsageError is an --addr the server refuses; the command reports it as
+// a usage error.
+type serveUsageError string
+
+func (e serveUsageError) Error() string { return string(e) }
+
+// newServeToken is the URL token: 16 random bytes as 32 hex characters.
+func newServeToken() string {
+	b := make([]byte, 16)
+	if _, err := rand.Read(b); err != nil {
+		panic(err) // crypto/rand does not fail on supported platforms
+	}
+	return hex.EncodeToString(b)
+}
+
+// newServeListener listens on 127.0.0.1. An empty addr picks a free port;
+// otherwise the host must be 127.0.0.1 or localhost, and localhost listens on
+// 127.0.0.1.
+func newServeListener(addr string) (net.Listener, error) {
+	if addr == "" {
+		addr = "127.0.0.1:0"
+	}
+	host, port, err := net.SplitHostPort(addr)
+	if err != nil {
+		return nil, serveUsageError(fmt.Sprintf("--addr %q is not HOST:PORT", addr))
+	}
+	if host != "127.0.0.1" && !strings.EqualFold(host, "localhost") {
+		return nil, serveUsageError("--serve listens on 127.0.0.1 or localhost only")
+	}
+	return net.Listen("tcp", net.JoinHostPort("127.0.0.1", port))
+}
+
+// reportServer serves the last good page and data under /TOKEN/ and pushes a
+// report event to each open stream when a rebuild succeeds.
+type reportServer struct {
+	token, port string
+	build       func(context.Context) (data, page []byte, err error)
+	debounce    time.Duration
+	ping        time.Duration
+	stderr      io.Writer
+
+	mu          sync.Mutex
+	data, page  []byte
+	generatedAt string
+	clients     map[chan string]struct{}
+}
+
+func newReportServer(token, port string, build func(context.Context) ([]byte, []byte, error), stderr io.Writer) *reportServer {
+	return &reportServer{token: token, port: port, build: build, debounce: serveDebounce, ping: servePing, stderr: stderr, clients: map[chan string]struct{}{}}
+}
+
+// rebuild builds once. On success it keeps the new bytes and signals every
+// stream; a stream whose signal is still unread keeps that one. On error the
+// old bytes stay.
+func (s *reportServer) rebuild(ctx context.Context) error {
+	data, page, err := s.build(ctx)
+	if err != nil {
+		return err
+	}
+	var head struct {
+		GeneratedAt string `json:"generated_at"`
+	}
+	_ = json.Unmarshal(data, &head)
+	s.mu.Lock()
+	s.data, s.page, s.generatedAt = data, page, head.GeneratedAt
+	for ch := range s.clients {
+		select {
+		case ch <- head.GeneratedAt:
+		default:
+		}
+	}
+	s.mu.Unlock()
+	return nil
+}
+
+// run rebuilds after notices that name a run of project, once they have
+// settled for the debounce interval, until ctx ends.
+func (s *reportServer) run(ctx context.Context, notices <-chan daemon.SnapshotChanged, project string) {
+	timer := time.NewTimer(s.debounce)
+	timer.Stop()
+	defer timer.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case n := <-notices:
+			if n.Project != project || len(n.Runs) == 0 {
+				continue
+			}
+			timer.Reset(s.debounce)
+		case <-timer.C:
+			if err := s.rebuild(ctx); err != nil && ctx.Err() == nil {
+				fmt.Fprintf(s.stderr, "stats --serve: rebuild failed: %v\n", err)
+			}
+		}
+	}
+}
+
+func (s *reportServer) subscribe() chan string {
+	ch := make(chan string, 1)
+	s.mu.Lock()
+	s.clients[ch] = struct{}{}
+	s.mu.Unlock()
+	return ch
+}
+
+func (s *reportServer) unsubscribe(ch chan string) {
+	s.mu.Lock()
+	delete(s.clients, ch)
+	s.mu.Unlock()
+}
+
+func (s *reportServer) clientCount() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return len(s.clients)
+}
+
+// ServeHTTP checks the method, then the Host header, then the token.
+func (s *reportServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	h := w.Header()
+	h.Set("Cache-Control", "no-store")
+	h.Set("X-Frame-Options", "DENY")
+	h.Set("Referrer-Policy", "no-referrer")
+	if r.Method != http.MethodGet {
+		h.Set("Allow", http.MethodGet)
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		return
+	}
+	host, port, err := net.SplitHostPort(r.Host)
+	if err != nil || (host != "127.0.0.1" && !strings.EqualFold(host, "localhost")) || port != s.port {
+		w.WriteHeader(http.StatusForbidden)
+		return
+	}
+	seg, rest, found := strings.Cut(strings.TrimPrefix(r.URL.Path, "/"), "/")
+	if !found || !strings.HasPrefix(r.URL.Path, "/") || subtle.ConstantTimeCompare([]byte(seg), []byte(s.token)) != 1 {
+		w.WriteHeader(http.StatusNotFound)
+		return
+	}
+	switch rest {
+	case "":
+		s.mu.Lock()
+		page := s.page
+		s.mu.Unlock()
+		h.Set("Content-Type", "text/html; charset=utf-8")
+		w.Write(page)
+	case "report.json":
+		s.mu.Lock()
+		data := s.data
+		s.mu.Unlock()
+		h.Set("Content-Type", "application/json")
+		w.Write(data)
+	case "events":
+		s.events(w, r)
+	default:
+		w.WriteHeader(http.StatusNotFound)
+	}
+}
+
+// events is the server-sent event stream. It ends with the request.
+func (s *reportServer) events(w http.ResponseWriter, r *http.Request) {
+	flusher, ok := w.(http.Flusher)
+	if !ok {
+		w.WriteHeader(http.StatusInternalServerError)
+		return
+	}
+	ch := s.subscribe()
+	defer s.unsubscribe(ch)
+	w.Header().Set("Content-Type", "text/event-stream")
+	w.WriteHeader(http.StatusOK)
+	flusher.Flush()
+	ping := time.NewTicker(s.ping)
+	defer ping.Stop()
+	for {
+		var err error
+		select {
+		case <-r.Context().Done():
+			return
+		case at := <-ch:
+			_, err = fmt.Fprintf(w, "event: report\ndata: %s\n\n", at)
+		case <-ping.C:
+			_, err = io.WriteString(w, ": ping\n\n")
+		}
+		if err != nil {
+			return
+		}
+		flusher.Flush()
+	}
+}
+
+// noticeSource is one subscribed daemon connection.
+type noticeSource interface {
+	Next(context.Context) (daemon.SnapshotChanged, error)
+	Close() error
+}
+
+// followDaemon forwards the notices of one subscribed connection until ctx
+// ends. When the connection cannot be made or drops, it writes one line for
+// the outage and tries again every retry interval.
+func followDaemon(ctx context.Context, connect func(context.Context) (noticeSource, error), retry time.Duration, notices chan<- daemon.SnapshotChanged, stderr io.Writer) {
+	lost := false
+	for {
+		src, err := connect(ctx)
+		if err == nil {
+			lost = false
+			err = forwardNotices(ctx, src, notices)
+			src.Close()
+		}
+		if ctx.Err() != nil {
+			return
+		}
+		if !lost {
+			fmt.Fprintln(stderr, "stats --serve: daemon connection lost; retrying")
+			lost = true
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-time.After(retry):
+		}
+	}
+}
+
+func forwardNotices(ctx context.Context, src noticeSource, notices chan<- daemon.SnapshotChanged) error {
+	for {
+		n, err := src.Next(ctx)
+		if err != nil {
+			return err
+		}
+		select {
+		case notices <- n:
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+}
+
+// liveReport is the data and the live page of one report.
+func liveReport(r relayreport.Report) (data, page []byte, err error) {
+	data, err = json.MarshalIndent(r, "", "  ")
+	if err != nil {
+		return nil, nil, err
+	}
+	page, err = relayreport.LivePage(r)
+	if err != nil {
+		return nil, nil, err
+	}
+	return append(data, '\n'), page, nil
+}
+
+// statsServe is ork stats --serve. The project is the named one, else the
+// registered project at the current directory.
+func (a *App) statsServe(ctx context.Context, o *output, project registry.Project, root, since, addr string) int {
+	if project.Name == "" {
+		path, err := registry.DefaultPath()
+		if err != nil {
+			return o.fail(ExitFailure, "registry", err.Error())
+		}
+		file, err := registry.Load(path)
+		if err != nil {
+			return o.fail(ExitFailure, "registry", err.Error())
+		}
+		for _, p := range file.Projects {
+			if p.Path == root {
+				project = p
+				break
+			}
+		}
+		if project.Name == "" {
+			return o.fail(ExitFailure, daemon.CodeNotFound, fmt.Sprintf("no registered project at %s; name one: ork stats PROJECT --serve", root))
+		}
+	}
+	ln, err := newServeListener(addr)
+	if err != nil {
+		var usage serveUsageError
+		if errors.As(err, &usage) {
+			return o.usage("stats: %v", err)
+		}
+		return o.failErr(err)
+	}
+	defer ln.Close()
+	_, port, _ := net.SplitHostPort(ln.Addr().String())
+	token := newServeToken
+	if a.ServeToken != nil {
+		token = a.ServeToken
+	}
+	tok := token()
+	s := newReportServer(tok, port, func(ctx context.Context) ([]byte, []byte, error) {
+		r, err := a.buildReport(ctx, project.Name, root, since, "")
+		if err != nil {
+			return nil, nil, err
+		}
+		return liveReport(r)
+	}, o.stderr)
+	if err := s.rebuild(ctx); err != nil {
+		return o.failErr(err)
+	}
+
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	srv := &http.Server{Handler: s, ReadHeaderTimeout: serveReadLimit, BaseContext: func(net.Listener) context.Context { return ctx }}
+	served := make(chan error, 1)
+	go func() { served <- srv.Serve(ln) }()
+	notices := make(chan daemon.SnapshotChanged, 1)
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		s.run(ctx, notices, project.Name)
+	}()
+	go func() {
+		defer wg.Done()
+		followDaemon(ctx, func(ctx context.Context) (noticeSource, error) {
+			c, err := a.connect(ctx)
+			if err != nil {
+				return nil, err
+			}
+			if err := c.Subscribe(ctx, []string{project.Name}); err != nil {
+				c.Close()
+				return nil, err
+			}
+			return c, nil
+		}, serveRetry, notices, o.stderr)
+	}()
+	fmt.Fprintf(o.stdout, "serving %s at http://127.0.0.1:%s/%s/\n", project.Name, port, tok)
+	fmt.Fprintln(o.stdout, "press Ctrl-C to stop")
+
+	code := ExitOK
+	select {
+	case <-ctx.Done():
+	case err := <-served:
+		code = o.failErr(err)
+	}
+	cancel()
+	stop, stopped := context.WithTimeout(context.WithoutCancel(ctx), serveShutdown)
+	defer stopped()
+	srv.Shutdown(stop)
+	wg.Wait()
+	return code
+}

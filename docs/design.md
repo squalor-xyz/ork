@@ -1011,11 +1011,14 @@ slice.
     its per-day, per-run and drafts tables, and the empty report),
     `status-rebuild-building` (S785, *proposed*; `ork status` while the daemon
     builds), `api` (`ork api outline`, `sym`, `files` and `spec` on one
-    sample file and slice) and `feedback` (`ork feedback`: a filed entry with
+    sample file and slice), `feedback` (`ork feedback`: a filed entry with
     possible-duplicate and possibly-covered lines, an entry already filed,
-    and an asked adj record) (adj 542, adj 629; S743, adj 763; S768, adj 781;
-    S832; S816; S858). The `stats-score` fixture (`ork stats --score`)
-    shows the scorecard tables and the empty report. A relative `-renders` path
+    and an asked adj record) and `stats-usage` (`ork stats --usage`: the per-role
+    and model table with a known and an unknown cost, exits, rounds per run,
+    fix rounds with no fix finding and findings, and the empty report)
+    (adj 542, adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858).
+    The `stats-score` fixture (`ork stats --score`) shows the scorecard
+    tables and the empty report. A relative `-renders` path
     is resolved against the module root (the worktree), not the package
     directory, and an absolute path is used as given (S770).
     With no flag it writes nothing.
@@ -1173,7 +1176,7 @@ slice.
   `[later]`. A finding is a list item or paragraph that opens with the tag;
   lines indented under it belong to it. A finding without a tag is a fix, so a
   report without tags behaves as before. `Triage` and `TriageGate`
-  (`internal/engine/kinds.go`) sort a report:
+  (`internal/engine/report.go`, `Triage`; `internal/engine/report.go`, `TriageGate`) sort a report:
   - *fix*: the only findings the fix round reads. A tagged report goes to the
     fix round as its fix findings, without the others; an untagged one goes
     whole.
@@ -1394,7 +1397,12 @@ slice.
     `.`, so staged files stay staged). *Proposed (S454):* when the commit
     includes `.slicer/index.json`, it also includes each listed item's
     untracked slice JSON and render when `has_slice` is true, using the same
-    selection as the start-time tracking commit. Unlisted untracked files
+    selection as the start-time tracking commit. *Proposed (S911):* when the
+    commit includes `.slicer/index.json`, it also includes the slice-file
+    move and the render of each item that moved between `.slicer/slices/`
+    and `retired/` or `done/` (both slice files dirty), with the same rule as
+    the start commit (S543), so the committed index never lists a retired or
+    done item whose file is still in the active folder. Unlisted untracked files
     stay untracked. A list or untracked-file read error pauses before staging.
     The base moved, so step 1 merges it in
     with slicer's merge drivers and re-checks. The commit is silent: it shows
@@ -1982,7 +1990,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     that item and promotes nothing, so the same proposal in a later run files
     nothing new. The entry gets `filed` (the item id) and `filed_at`. The
     writes are logged in `writes[]` like any other slicer write
-    (`FileToolFeedback`, `internal/engine/toolfeedback.go`).
+    (`internal/engine/toolfeedback.go`, `FileToolFeedback`).
   - **Possible duplicates** (adj 493 `feedback.near-duplicates`, alongside
     adj 414's exact-key rule). After a safe-kind entry files a new slice, ork
     lists the target project's items and adds one note on the new
@@ -2023,9 +2031,9 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     since it started, and files each in that project: `slicer add` with the
     title from the `Proposal:` line, the key `tool-feedback-SLUG-HASH` and
     `--discovered-from` the first ref when there is one, then `slicer promote`
-    with the context as the Why (`FileDecidedToolFeedback`,
-    `internal/engine/toolfeedback.go`; `fileDecidedToolFeedback`,
-    `internal/daemon/toolfeedback.go`). `drop` files nothing. A restart sees the
+    with the context as the Why (`internal/engine/toolfeedback.go`,
+    `FileDecidedToolFeedback`; `internal/daemon/toolfeedback.go`,
+    `fileDecidedToolFeedback`). `drop` files nothing. A restart sees the
     record again and files nothing new, as `--key` returns the item it filed. A
     failed filing is printed and tried again on the next fetch. The TUI and `ork
     adj answer` refresh the decided part after they decide; the relay-session
@@ -2038,7 +2046,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     `feedback.log-triage`). In the same decided-part wrapper, after the filing
     above, the daemon reads the log of the registered project that the slug
     `slicer` names, when it has adj, with `slicer feedback --json --lean`
-    (`askSlicerFeedbackLog`, `internal/daemon/feedbacklog.go`); it never reads
+    (`internal/daemon/feedbacklog.go`, `askSlicerFeedbackLog`); it never reads
     the log file, and other projects' logs are not read (slicer only). An
     entry's proposal is the first non-empty line of its text and the evidence
     is the rest; kind `bug` is `friction`, and `friction`, `feature` and
@@ -2049,7 +2057,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     the entry's time and item, and the reasoning says it came from the log; no
     `--ref`), about each entry whose ask key no record holds. An open, decided
     or closed record holds it, so a `drop` is never asked again and ork keeps no
-    state file (`engine.AskFeedbackLog`, `internal/engine/toolfeedback.go`). Two
+    state file (`internal/engine/toolfeedback.go`, `AskFeedbackLog`). Two
     entries with the same key in one pass are asked once, and a mutex makes
     overlapping fetches one pass at a time. A failed read, list or ask is
     printed and the next fetch tries again. The new question shows in Needs you
@@ -2071,7 +2079,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     `--discovered-from`). The Why section says `spec check of ITEMS`. The
     results are not stored. A failure changes no verdict and is no error of the
     check. The key is the run's key, so a repeated or retried check files
-    nothing new (`runSpecCheckOnce`, `internal/engine/speccheck.go`;
+    nothing new (`internal/engine/speccheck.go`, `runSpecCheckOnce`;
     `TestSpecCheckFilesItsToolFeedback`).
 - **Structured questions** (`ui.structured-questions`, adj #168). Roles write
   this block under `## Owner needed`, with 2 to 4 options, distinct labels,
@@ -2704,6 +2712,17 @@ was already red.
     nor automatically runs this overlay. Failed writes silently omit the line.
     No product-only overlay is written without a reverted test file or when
     the entry does not build (S643, adj 655, adj 664).
+
+    (S900, adj 873, adj 875, adj 886): for each product file that is not new,
+    ork also builds a copy that keeps every function body of the base but
+    takes from the branch each signature the slice changed and each declaration
+    it added (with the imports those need, unused ones dropped), writes
+    `TMPDIR/overlay-N-api.json`, vets it and adds an indented "Base bodies,
+    this slice's API kept" line with a `go test -overlay` command, or
+    `does not build: ERROR`. It also follows an entry that does not build.
+    A test of the new behavior or of a new call should fail with it, while
+    tests that call a new helper still build. ork does not run it.
+
     For each remaining file, the section names
     one plain `go -C WORKTREE test -overlay TMPDIR/overlay-N.json -count=1
     ./DIR` command, so a read-only reviewer can run the package's tests with
@@ -2747,8 +2766,12 @@ was already red.
     names follow source order. Only top-level Test functions with one parameter,
     no results and no lowercase letter after Test qualify; methods and TestMain
     are excluded. Unreadable or unparseable files silently add no lines. The
-    section lists at most 20 per-test lines in total, then says how many were
-    left out. A test that passes on the base by design (a guard against
+    section lists at most 20 existing-test lines in total, then says how many were
+    left out. (S900, adj 883): lines for tests this slice added to the file
+    (ones the base version lacks) come first and have their own cap of 20.
+    The intro names this priority when an added test line is listed. An
+    unreadable base leaves the tests in source order under the existing cap.
+    A test that passes on the base by design (a guard against
     over-skipping, or a test that asserts that something does not happen)
     marks itself with a `// ork:passes-on-base` line in its doc
     comment (S682, adj 732; S775, adj 801). ork reads the marker with `go/parser` and
@@ -2859,6 +2882,20 @@ was already red.
     `go -C WORKTREE test -count=1 -run NAME PKG` command, at most 20, before
     the closing paragraph, so a reviewer can rerun a test the implementer's
     mutation table names.
+
+    (S900, adj 876): for each changed test file in a package with no product
+    entry, ork writes `TMPDIR/overlay-fixture-K.json`, a copy of the test file
+    whose changed non-test declarations (fixture tables, helper functions,
+    types) have their base text again while every Test function and every new
+    declaration is kept. Receiverless init functions stay as on the branch,
+    since their names are not unique within a file. ork vets the copy and
+    lists a Fixture revert line with a
+    `go test -overlay` command and a Test sub-line for each test the slice added,
+    at most 20 of each across the section. A vet failure lists
+    `does not build: ERROR` without a command or Test sub-line. Separate
+    notices count fixture entries and Test sub-lines left out. This block
+    precedes the test-only paragraph; the Focused test lines are unchanged.
+    ork does not run these tests.
 
     The section ends with a paragraph: the overlays cover non-test Go files
     only; other changed files are not overlaid. It adds that `git
@@ -3321,7 +3358,7 @@ was already red.
   refused with code `refused`; the message names each vendor, when its mark
   ends and why, and says `ork vendor back VENDOR` ends it. When some rows
   were left out because their local launcher is not on PATH (S324,
-  `internal/daemon/speccheck.go:261-273`) and the rest because their vendor is
+  `internal/daemon/speccheck.go`, `specChain`) and the rest because their vendor is
   out, the refusal is the same, but its first line reads "every spec check row
   is on a vendor that is out or has no launcher on PATH, so the check cannot
   run:". After the vendor lines, the message adds one line for each missing
@@ -4035,7 +4072,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   335); the daemon's environment variable `ORK_LOCAL_FRESH_TOKENS` overrides
   it for a measurement only. A claude-local role's environment also sets
   `BASH_MAX_OUTPUT_LENGTH` to a character cap on one Bash result
-  (`localBashOutputCap`, `internal/daemon/runner.go`), replacing an inherited
+  (`internal/daemon/runner.go`, `localBashOutputCap`), replacing an inherited
   value. The owner measured the variable on 2026-11-12 with claude 2.1.322
   and a cloud model (the cap is client-side): unset, an 18.9 KB output
   reached the model whole; with `BASH_MAX_OUTPUT_LENGTH=2000` the same
@@ -4085,7 +4122,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   replacing any inherited or
   `vendor_env` value, so the role needs no `env TMPDIR=DIR` prefix and no
   `mkdir`; the engine makes the directory before the role starts
-  (`internal/engine/round.go`, `internal/engine/speccheck.go`). A slice-run
+  (`internal/engine/round.go`, `runRound`; `internal/engine/speccheck.go`, `runSpecCheckOnce`). A slice-run
   role's process TMPDIR is
   separate from the run asset directory. Write rounds and the cloud UI
   pass get an additional `--add-dir TMPDIR`; existing allowlist and hook
@@ -4230,6 +4267,33 @@ a stopped run again, since the engine records stopped before closing the
 slicer ledger. Errors are logged without changing runs. Shutdown closes
 admission, cancels report CLI calls and joins the workers.
 
+S859 (adj 859 foreground-serve, adj 880 sse, adj 881 random-with-addr):
+`ork stats [PROJECT] --serve [--addr HOST:PORT]` is a foreground server for
+the same page (`internal/cli/statsserve.go`, `statsServe`). The daemon opens
+no TCP port and does not change. The command builds the report once with the
+S839 builder (`internal/cli/statsreport.go`, `buildReport`) and renders the
+live page (`internal/relayreport/report.go`, `LivePage`): no meta refresh,
+and one inline `EventSource` on the relative `events` stream that reloads
+the page. It listens on 127.0.0.1 (`newServeListener`): a free port by
+default; `--addr` takes only host `127.0.0.1` or `localhost`, anything else
+is a usage error. The URL token is 16 random bytes in hex (`newServeToken`).
+It holds one daemon connection subscribed to the project (`followDaemon`),
+which also keeps the daemon from idling out. A `snapshot.changed` notice for
+the project that names at least one run starts or resets a 2-second
+debounce; when it fires, the server rebuilds, keeps the new bytes and sends
+`event: report` with the new `generated_at` to each stream. A failed rebuild
+writes one stderr line and keeps the last good bytes. A dropped connection
+writes one stderr line and is tried again every 30 seconds while the page
+stays served. `reportServer.ServeHTTP` answers a method other than GET with
+405, a Host header whose host is not `127.0.0.1` or `localhost` or whose
+port is not the server's with 403, and a path outside `/TOKEN/` with 404
+and an empty body; the token is compared in constant time. Routes under
+`/TOKEN/`: the page, `report.json` and `events` (a `: ping` comment every
+30 seconds). Every reply sets `Cache-Control: no-store`,
+`X-Frame-Options: DENY` and `Referrer-Policy: no-referrer`. Ctrl-C shuts
+the server down within 5 seconds and closes the daemon connection. The
+server writes no file.
+
 `cli.json`. Every command takes `--json`. Exit codes: 0 ok, 1 failure, 2
 usage error (an unknown command, flag or role, a missing or extra argument, a
 relative project path).
@@ -4268,6 +4332,9 @@ ork stats [PROJECT] [--since DATE] [--friction] [--usage] [--score] [--json]
                             proposed);
                             --score: the 0-100 implementer score per model
                             and slice size (S858; adj 846)
+ork stats [PROJECT] --serve [--addr HOST:PORT]
+                            serve the relay report page live on 127.0.0.1
+                            until Ctrl-C (S859)
 ork wave suggest P          slicer's suggested waves, in order, with reasons
 ork wave start P ITEM...    check the specs, then launch (asks unless --yes)
 ork wave define --project P NAME ITEM... [--replace]
@@ -5728,7 +5795,7 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   pin. An adj failure ends with run, then one backticked
   `ork projects pin NAME --adj V` per accepted adj version, joined by `or`,
   then `, or` and the backticked `ork projects unpin NAME --adj`
-  (`adjPinOrUnpin`, `internal/cli/pin.go`).
+  (`internal/cli/pin.go`, `adjPinOrUnpin`).
   Projects have one `project NAME  PATH` line each, with
   findings indented below. Every finding is stored on one line.
 

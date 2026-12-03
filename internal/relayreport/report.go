@@ -206,6 +206,18 @@ var reportHTML string
 const pageHardRows = 10
 
 func renderReportHTML(r Report) ([]byte, error) {
+	return renderPage(r, false)
+}
+
+// LivePage renders the page that ork stats --serve serves (S859, adj 859,
+// adj 880): no meta refresh, and an inline EventSource on the relative
+// "events" stream that reloads the page when the server sends a report event.
+// The static file Write produces stays the refreshing page.
+func LivePage(r Report) ([]byte, error) {
+	return renderPage(r, true)
+}
+
+func renderPage(r Report, live bool) ([]byte, error) {
 	data, err := json.Marshal(r)
 	if err != nil {
 		return nil, err
@@ -228,7 +240,8 @@ func renderReportHTML(r Report) ([]byte, error) {
 		Report Report
 		JSON   template.JS
 		Hard   []map[string]any
-	}{r, template.JS(data), hard}
+		Live   bool
+	}{r, template.JS(data), hard, live}
 	var out bytes.Buffer
 	if err := tmpl.Execute(&out, view); err != nil {
 		return nil, err

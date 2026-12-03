@@ -42,6 +42,8 @@ report hashes its absolute path instead. `ork stats --report --out DIR`
 writes an explicit copy outside the default state directory. Report files
 hold display rows from slicer CLI output, not a second relay ledger.
 
+`ork stats --serve` (S859) writes no file: it keeps the page in memory.
+
 The process temp path uses the first 16 hexadecimal characters of SHA-256
 of the run id and of `<role-or-part-label>-<round>` for its two keys. With
 the default state root on this host, it leaves room for test directories

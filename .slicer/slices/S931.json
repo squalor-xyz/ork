@@ -1,0 +1,41 @@
+{
+  "id": "S931",
+  "title": "add the role temp directory to the Claude session's allowed write directories so architect probe tests can run as the prompt allows",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [
+    "needs-owner"
+  ],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The architect reported this as tool feedback (friction) on ork in ork run ork-20261203-080136-5393099a, project ork, item S900:\n\nadd the role temp directory to the Claude session's allowed write directories so architect probe tests can run as the prompt allows\n\nEvidence: Write to /home/jon/.local/state/ork/t/47fb9fdee8b3594a/8803aa803db538bc/probe_test.go was denied with \"Path is outside allowed working directories\" although the role prompt names that directory as writable scratch."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

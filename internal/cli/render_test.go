@@ -102,6 +102,7 @@ func renderViews() []renderView {
 		}},
 		{name: "api", text: renderAPI},
 		{name: "feedback", text: renderFeedback},
+		{name: "stats-usage", text: renderStatsUsage},
 		{name: "stats-score", text: renderStatsScore},
 	}
 }
@@ -478,6 +479,15 @@ func renderStatsFriction(t *testing.T) string {
 	var gotReport, gotEmpty daemon.FrictionParams
 	report := frictionApp(t, frictionFixture(), &gotReport)
 	empty := frictionApp(t, frictionResult("p", ""), &gotEmpty)
+	return renderSteps(t, renderStep{report, args}, renderStep{empty, args})
+}
+
+// renderStatsUsage shows the usage report and its empty report (S901, adj 872).
+func renderStatsUsage(t *testing.T) string {
+	args := []string{"stats", "p", "--usage"}
+	var gotReport, gotEmpty daemon.UsageParams
+	report := usageApp(t, usageFixture(), &gotReport)
+	empty := usageApp(t, daemon.UsageResult{Project: "p"}, &gotEmpty)
 	return renderSteps(t, renderStep{report, args}, renderStep{empty, args})
 }
 
@@ -897,7 +907,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api", "feedback", "stats-score"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api", "feedback", "stats-usage", "stats-score"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every
@@ -917,6 +927,9 @@ func TestCLIRenderFixtureFilesCoverEveryFixture(t *testing.T) {
 			t.Errorf("the table lists %q twice", entry.Fixture)
 		}
 		entries[entry.Fixture] = entry.Files
+	}
+	if !reflect.DeepEqual(entries["stats-usage"], []string{"internal/cli/stats.go"}) {
+		t.Errorf("stats-usage files = %v, want [internal/cli/stats.go]", entries["stats-usage"])
 	}
 	for _, view := range renderViews() {
 		files := entries[view.name]
@@ -1451,6 +1464,22 @@ func TestRenderStatsFrictionFixture(t *testing.T) {
 		t.Errorf("empty step prints %q, want exactly no friction recorded", body)
 	}
 	requireRender(t, "empty step", empty, true, "per day", "(exit")
+}
+
+func TestRenderStatsUsageFixture(t *testing.T) {
+	steps := renderStepTexts(t, "stats-usage", 2)
+	for i, step := range steps {
+		if header, _, _ := strings.Cut(step, "\n"); header != "stats p --usage" {
+			t.Errorf("step %d header %q, want stats p --usage", i+1, header)
+		}
+	}
+	requireRender(t, "report step", steps[0], false,
+		"usage: 3 runs", "role", "$1.25", "exits", "out_of_credits",
+		"rounds per run", "fix rounds with no fix finding: 1", "findings")
+	requireRender(t, "report step", steps[0], true, "(exit", "no usage recorded")
+	if _, body, _ := strings.Cut(steps[1], "\n"); body != "no usage recorded\n" {
+		t.Errorf("empty step prints %q, want exactly no usage recorded", body)
+	}
 }
 
 // ork api outline, sym, files and spec on one sample file and slice (S832; adj

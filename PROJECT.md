@@ -127,7 +127,7 @@ only after the owner approves that section.
 - Batched landing.
 - Sandboxed agent runs (`launch.sandbox`). The agents repo's agentbox was
   deleted on 2026-11-30, so this would be new work.
-- A web front end.
+- A web front end. One read-only page, `ork stats --serve`, is in v1.3 (adj 859).
 
 ## Goals
 
