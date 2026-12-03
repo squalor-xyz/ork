@@ -48459,10 +48459,25 @@
       "id": "S932",
       "title": "make ork tracking commit give up with a message when it cannot take the main lock, instead of hanging",
       "short_title": "make ork tracking commit give up with a message when it cannot take the main lock, instead of hanging",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "5d337b2b-7f34-4146-ade0-ef2de28cc563",
+          "kind": "",
+          "text": "**2026-12-03** — ork tracking commit now waits at most 10 seconds (trackingSpecWait) for the spec lock and then refuses with code refused and a message naming the spec lock and how to retry, committing nothing; it still commits when the lock is released within the wait, and it stops with ctx.Err() when its context ends.",
+          "created_at": "2026-12-03T17:44:10Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -48480,7 +48495,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

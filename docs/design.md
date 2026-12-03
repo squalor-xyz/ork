@@ -651,7 +651,7 @@ slice.
     410-446`, built from `.slicer/slices/ID.json` and `STORE/NNNN-*.md`, with
     each run of two or more consecutive numbers (one prefix, no leading zero)
     written as a range (adj 462, *proposed*), and plain `Tracking edits on BASE`
-    when the paths hold neither.
+    when the paths hold neither. *Proposed (S932):* it waits at most 10 seconds for the spec lock; when a spec check, spec answer or spec draft still holds it, it refuses with code `refused` and commits nothing.
   - `git -C P worktree add <worktree_pattern> -b <branch_pattern>`
     (`git.worktrees`);
   - `.worktrees/` is added to `info/exclude` if it is missing;

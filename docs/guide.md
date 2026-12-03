@@ -1699,7 +1699,7 @@ default `main`), or when there is nothing to commit (code `nothing_to_commit`,
 exit 1). An unstaged edit to another file stays as it is. It prints
 `committed 3b1c2d4 Tracking edits on main: S9; adj 7 (3 files)`. It runs
 `slicer render` first, so the render it commits is current and none is left
-modified; a render error stops it with nothing committed.
+modified; a render error stops it with nothing committed. *Proposed (S932):* while a spec check, spec answer or spec draft runs on the project, it waits up to 10 seconds, then refuses with code `refused` and asks you to run it again when that ends.
 
 Every command takes `--json`. Exit codes: 0 ok, 1 failure, 2 usage
 (`internal/cli/cli.go`, `ExitUsage`); `ork wait` also returns 3 question pending, 4

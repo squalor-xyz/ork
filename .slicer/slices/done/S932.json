@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/daemon/tracking.go:19-27` (`trackingCommit`, its `specMu.Lock()`)\n- `internal/daemon/tracking_test.go:166-185` (`TestTrackingCommitMethodWaitsForTheSpecLock`)\n- `internal/daemon/wake.go:53-63` (the wake's tracking step, which reports the refusal)\n- `docs/design.md:638-654`\n- `docs/guide.md:1673-1685`\n- `landed-changed/S932.md` (new)"
+      "body": "- `internal/daemon/tracking.go:19-27` (`trackingCommit`, its `specMu.Lock()`)\n- `internal/daemon/tracking_test.go:166-185` (`TestTrackingCommitMethodWaitsForTheSpecLock`)\n- `internal/daemon/wake.go:53-63` (the tracking step of `projectWake`, which reports the refusal)\n- `docs/design.md:638-654`\n- `docs/guide.md:1689-1702` (the S405 `ork tracking commit P` paragraph)\n- `landed-changed/S932.md` (new)"
     },
     {
       "heading": "Failing tests",
