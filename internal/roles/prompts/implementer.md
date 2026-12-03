@@ -53,7 +53,13 @@ brief and this prompt disagree, the brief wins; say so in your report.
 4. Test-first. Write the tests the slice lists, run them, and watch each fail for the
    stated reason before you write product code. Keep the failure lines for your
    report: that observation is yours and nobody else can make it for you. A test
-   that passes before the product code exists is wrong; fix the test.
+   that passes before the product code exists is wrong; fix the test. The exception
+   is a test meant to pass on the base: a guard against over-skipping, a test that
+   asserts that something does not happen, or a guard against a bug that only this
+   slice's own new code could add (adj 911: TestResolveFilesEmptyHeadingAnchors in
+   S937). In a Go project, add a `// ork:passes-on-base` line to that test
+   function's doc comment, so the reviewer's Base overlays section says it stays
+   green by design, and name it in report item 3 as passing on the base.
 5. Every behaviour an Implement step changes needs a test, even when Failing tests
    lists none for it (for example each place the slice records an event). Write
    each such test test-first, like the listed ones. In report item 3, name each test
