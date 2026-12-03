@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1036 items · — 87 · done 674 · retired 275
+1036 items · — 85 · done 676 · retired 275
 
 ## v1.3
 
@@ -58,7 +58,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 4 | S862 | Local models in other harnesses | S | 2 |  | Jon 2026-12-01: maybe try the local models in the other harnesses (grok build, openai codex); grok-local is not affected by the 2026-12-09 cloud-grok end. claude-local is 0 clean exits in 7 as implementer (goal C19, adj 848). ork design already names codex-local and grok-local vendors (docs/design.md:345, 708). Ask Jon before running any local trial outside the implementer row (memory local-implementer-trial). Spec must say how the trial is scored (S858). · discovered from S855 | — |
 | 5 | S863 | Wave spec-ahead buffer | M | 2 |  |  | — |
 | 6 | [S877](slices/S877.md) | flag a Files line anchor in a slice whose cited range does not overlap the diff hunks for that file |  | - |  | Dropped per adj 884: Files anchors also point at code the slice only reads, so an overlap flag would be noisy; S867 and S885 catch stale anchors. · discovered from S783 | retired |
-| 7 | [S892](slices/S892.md) | Live report running-now rows | M | - |  | adj 882 split and adj 897 split-live (2026-12-03): stuck runs, running now, needs-you split and vendors out on the served page; launch failures dropped. Specced 2026-12-03; depends on S915 (shared report.html). · discovered from S859 | — |
+| 7 | [S892](slices/S892.md) | Live report running-now rows | M | - |  | adj 882 split and adj 897 split-live (2026-12-03): stuck runs, running now, needs-you split and vendors out on the served page; launch failures dropped. Specced 2026-12-03; depends on S915 (shared report.html). · discovered from S859 | done |
 | 8 | [S897](slices/S897.md) | allow ork api changed on the plan-mode read-only fixture list |  | - |  | Duplicate of S872 (retired): the only plan-mode read-only fixture list is Grok's (internal/engine/brief.go:454-459); Claude roles already allow ork api changed (internal/agent/claude/pretool.go:353); Grok leaves the lineups before 2026-12-09 (S374). · discovered from S835 | retired |
 | 9 | [S899](slices/S899.md) | make ork api sym resolve names inside grouped var blocks |  | - |  | Covered by S896: resolving names inside grouped var blocks (states.go:1039 var backticked) is S896's first half, and S899's own evidence says so. · discovered from S891 | retired |
 | 10 | [S902](slices/S902.md) | add a stats-usage CLI render fixture so the UI pass need not render the view through a go test -overlay scratch test |  | - |  | Duplicate of S901, filed by the owner's decision on adj 872 (2026-12-02); S901 carries the spec. · discovered from S386 | retired |
@@ -87,7 +87,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 33 | [S947](slices/S947.md) | Remove the default hash in TestCloudImplementerByteBaseline that no vendor uses now | S | 1 |  | discovered from S928 | — |
 | 34 | [S948](slices/S948.md) | run the docscheck paragraph-separation test in the targeted Check line, or name it in the brief, when a slice inserts text into docs/design.md |  | - |  | covered by S942 (in flight): its AGENTS.md Editing rule names TestDocsInsertionsKeepParagraphsApart and says a spec step 'add a sentence after X' means extend a line; go test ./... in every Check already runs the test · discovered from S924 | retired |
 | 35 | [S949](slices/S949.md) | In the brief, list which focused tests the implementer's mutation table already proved so the reviewer need not re-derive revert evidence when every changed Go file is a test file | M | - |  | discovered from S385 | — |
-| 36 | [S950](slices/S950.md) | flag Files line anchors whose range no longer contains the code the Implement step names, before a spec check runs | M | - |  | discovered from S780 | — |
+| 36 | [S950](slices/S950.md) | flag Files line anchors whose range no longer contains the code the Implement step names, before a spec check runs | M | - |  | discovered from S780 | done |
 | 37 | [S951](slices/S951.md) | leave filesystem paths such as result.json out of the Cited decisions list, since they are not adj keys |  | - |  | decided against: adj 898 (spec.cited-key-bare-names, keep) lists a not-found bare backticked name, and adj 861 keeps json out of the file-extension list (cli.json is a real key); S780 step 2 cites result.json bare in backticks · discovered from S780 | retired |
 | 38 | [S952](slices/S952.md) | compute the brief's citation-anchor line numbers from the same base commit the role reads, or print that commit |  | - |  | merged into S940 (same window-start error: 4272/1388 are window starts for 15- and 13-line anchors) · discovered from S915 | retired |
 | 39 | [S953](slices/S953.md) | when a cited range misses the named token, point at the paragraph the step describes rather than a nearby line number |  | - |  | merged into S940 (window-start error plus listing each line that names the record) · discovered from S931 | retired |
