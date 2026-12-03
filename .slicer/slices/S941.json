@@ -1,0 +1,39 @@
+{
+  "id": "S941",
+  "title": "name every commit in Files changed after the spec",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S929, project ork, item S929:\n\nname every commit in Files changed after the spec\n\nEvidence: the brief listed 22d16eef, 4343eebd, 8f2d8b09 and 1 more for docs/design.md; git log shows the other slice commit on that path is c7dbae88 S900"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

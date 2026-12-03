@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 941,
+  "next_id": 942,
   "preamble": "",
   "passes": [
     {
@@ -48403,6 +48403,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-f1f8e34a",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S941",
+      "title": "name every commit in Files changed after the spec",
+      "short_title": "name every commit in Files changed after the spec",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S929",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-827a775e",
         "pass": "v1.3",
         "group": "",
         "reason": "",
