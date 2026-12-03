@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 895,
+  "next_id": 896,
   "preamble": "",
   "passes": [
     {
@@ -46627,6 +46627,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-d4b95e31",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S895",
+      "title": "when a worktree already holds uncommitted product changes from an earlier attempt, say so in the brief Round section instead of \"the slice is not started\"",
+      "short_title": "when a worktree already holds uncommitted product changes from an earlier attempt, say so in the brief Round section instead of \"the slice is not started\"",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S835",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-d5dd9bb1",
         "pass": "v1.3",
         "group": "",
         "reason": "",

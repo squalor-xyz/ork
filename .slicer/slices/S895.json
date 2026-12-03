@@ -1,0 +1,39 @@
+{
+  "id": "S895",
+  "title": "when a worktree already holds uncommitted product changes from an earlier attempt, say so in the brief Round section instead of \"the slice is not started\"",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261203-025714-86f20c0c, project ork, item S835:\n\nwhen a worktree already holds uncommitted product changes from an earlier attempt, say so in the brief Round section instead of \"the slice is not started\"\n\nEvidence: brief said \"This is the first round. The slice is not started\" while slicer showed S835 status started and git status listed all slice files modified"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
