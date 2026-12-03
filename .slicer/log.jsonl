@@ -10622,3 +10622,6 @@
 {"when": "2026-12-03T11:49:25Z", "item": "S945", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T12:06:17Z", "item": "S946", "action": "add", "from": "", "to": "open", "note": "in the brief, say that a go test -run subtest pattern ending in $ is denied, as the local implementer tool rules already do"}
 {"when": "2026-12-03T12:06:17Z", "item": "S946", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T12:15:22Z", "item": "S947", "action": "add", "from": "", "to": "open", "note": "Remove the default hash in TestCloudImplementerByteBaseline that no vendor uses now"}
+{"when": "2026-12-03T12:15:22Z", "item": "S947", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T12:15:23Z", "item": "S947", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
