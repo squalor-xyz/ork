@@ -1,0 +1,39 @@
+{
+  "id": "S1021",
+  "title": "When a slice is relaunched after an earlier run was stopped and dismissed, bring the reused worktree branch up to main (or refuse) before the spec check and implementer; S956's relaunch reused a branch from before its spec commit, so the reviewer saw an empty spec.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "claude filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project ork, no item:\n\nWhen a slice is relaunched after an earlier run was stopped and dismissed, bring the reused worktree branch up to main (or refuse) before the spec check and implementer; S956's relaunch reused a branch from before its spec commit, so the reviewer saw an empty spec.\n\nEvidence: run ork-20261203-195449-7d4d4252 reused .worktrees/S956 at 2f939471 while main had 'Tracking edits on main: spec S956'; reviewer: 'S956 has no spec and no product diff'"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

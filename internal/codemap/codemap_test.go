@@ -740,6 +740,94 @@ func TestResolveFilesMarkdownSmallSectionNoParagraph(t *testing.T) {
 	})
 }
 
+func namedMDRoot(t *testing.T) string {
+	t.Helper()
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "named.md"), "# Guide\n\n## 9. Run a wave\n\nwave text\n\n## 13. Keys at a glance\n\n| key | does |\n\n## 14. Commands at a glance\n\n*Proposed (S668):* cp y.\nsee S852 too.\n\n*Proposed (S852):* when x.\nmore x.\n")
+	return root
+}
+
+func TestResolveFilesNamedHeadingMoved(t *testing.T) {
+	checkResolvedFiles(t, namedMDRoot(t), "- `named.md:5` (13. Keys at a glance, the table)",
+		"S1\nnamed.md  17 lines\n  5-5  h2  9. Run a wave  3-6\n  5-5  moved  h2  13. Keys at a glance  7-10\n",
+		[]anchorDoc{{Start: 5, End: 5, Kind: "h2", Name: "9. Run a wave", SymbolStart: 3, SymbolEnd: 6},
+			{Start: 5, End: 5, Note: "moved", Kind: "h2", Name: "13. Keys at a glance", SymbolStart: 7, SymbolEnd: 10}})
+}
+
+func TestResolveFilesNamedHeadingHolds(t *testing.T) {
+	for _, tc := range []struct{ line, note, want string }{
+		{"9", "13. Keys at a glance", "  9-9  h2  13. Keys at a glance  7-10\n"},
+		{"5", "Run a wave", "  5-5  h2  9. Run a wave  3-6\n"},
+		{"5", "the Guide", "  5-5  h2  9. Run a wave  3-6\n"},
+		{"40", "the Guide", "  40-40  no symbol\n"},
+		{"40", "Run a wave", "  40-40  no symbol\n"},
+	} {
+		t.Run(tc.note, func(t *testing.T) {
+			checkResolvedText(t, namedMDRoot(t), "- `named.md:"+tc.line+"` ("+tc.note+")", "S1\nnamed.md  17 lines\n"+tc.want)
+		})
+	}
+}
+
+func TestResolveFilesNamedHeadingPastTheEnd(t *testing.T) {
+	checkResolvedText(t, namedMDRoot(t), "- `named.md:40-42` (13. Keys at a glance)",
+		"S1\nnamed.md  17 lines\n  40-42  moved  h2  13. Keys at a glance  7-10\n")
+}
+
+func TestResolveFilesNamedParagraphMoved(t *testing.T) {
+	checkResolvedFiles(t, namedMDRoot(t), "- `named.md:13-14` (after the S852 paragraph)",
+		"S1\nnamed.md  17 lines\n  13-14  h2  14. Commands at a glance  11-17\n  13-14  moved  paragraph  *Proposed (S852):* when x.  16-17\n",
+		[]anchorDoc{{Start: 13, End: 14, Kind: "h2", Name: "14. Commands at a glance", SymbolStart: 11, SymbolEnd: 17},
+			{Start: 13, End: 14, Note: "moved", Kind: "paragraph", Name: "*Proposed (S852):* when x.", SymbolStart: 16, SymbolEnd: 17}})
+}
+
+func TestResolveFilesNamedParagraphHolds(t *testing.T) {
+	for _, note := range []string{"the S852 paragraph", "the adj 99 paragraph"} {
+		t.Run(note, func(t *testing.T) {
+			checkResolvedText(t, namedMDRoot(t), "- `named.md:16-17` ("+note+")",
+				"S1\nnamed.md  17 lines\n  16-17  h2  14. Commands at a glance  11-17\n")
+		})
+	}
+}
+
+// These cases cover the matching and boundary rules in Implement steps 3-5.
+func TestResolveFilesNamedMarkdownRules(t *testing.T) {
+	for _, tc := range []struct{ name, src, cite, note, want string }{
+		{"empty heading", "# Guide\n\ntext\n\n##\n\nmore\n", "3", "nothing named", "  3-3  h1  Guide  1-7\n"},
+		{"whitespace", "# Guide\n\n## Long   heading\ntext\n", "1", "Long\theading", "  1-1  h1  Guide  1-4\n  1-1  moved  h2  Long   heading  3-4\n"},
+		{"longest", "# Guide title\n\n## Guide title extended\ntext\n", "40", "Guide title extended", "  40-40  moved  h2  Guide title extended  3-4\n"},
+		{"duplicate", "# Long heading\n\n# Long heading\ntext\n", "40", "Long heading", "  40-40  no symbol\n"},
+		{"runes", "# Guide\n\n## 界界界界\ntext\n", "1", "界界界界", "  1-1  h1  Guide  1-4\n"},
+		{"fallback", "# Guide\n\nfirst line\nsee adj 99 here.\n", "40", "the adj 99 sentence", "  40-40  moved  paragraph  first line  3-4\n"},
+		{"whole word", "# Guide\n\nS8520 XS852 S852x\n\nS852 text\n", "40", "the S852 paragraph", "  40-40  moved  paragraph  S852 text  5-5\n"},
+		{"after blank", "# Guide\n\nS852 text\n\nother\n", "4", "the S852 paragraph", "  4-4  h1  Guide  1-5\n"},
+		{"after line", "# Guide\n\nS852 text\n\nother\n", "5", "the S852 paragraph", "  5-5  h1  Guide  1-5\n"},
+		{"beyond after", "# Guide\n\nS852 text\n\nother\n", "6", "the S852 paragraph", "  6-6  moved  paragraph  S852 text  3-3\n"},
+		{"both", "# Guide\n\n## Long heading\n\nS852 text\n", "40", "Long heading, the S852 paragraph", "  40-40  moved  h2  Long heading  3-5\n  40-40  moved  paragraph  S852 text  5-5\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "named.md"), tc.src)
+			checkResolvedText(t, root, "- `named.md:"+tc.cite+"` ("+tc.note+")",
+				fmt.Sprintf("S1\nnamed.md  %d lines\n%s", lineCount(tc.src), tc.want))
+		})
+	}
+}
+
+func TestResolveFilesEmptyHeadingAnchors(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "named.md"), "# Guide\n\ntext\n\n##\n\nmore\n")
+	t.Run("no note", func(t *testing.T) {
+		checkResolvedFiles(t, root, "- `named.md:3`",
+			"S1\nnamed.md  7 lines\n  3-3  h1  Guide  1-7\n",
+			[]anchorDoc{{Start: 3, End: 3, Kind: "h1", Name: "Guide", SymbolStart: 1, SymbolEnd: 7}})
+	})
+	t.Run("past end", func(t *testing.T) {
+		checkResolvedFiles(t, root, "- `named.md:40`",
+			"S1\nnamed.md  7 lines\n  40-40  no symbol\n",
+			[]anchorDoc{{Start: 40, End: 40, Note: "no symbol"}})
+	})
+}
+
 func TestResolveFilesNewMissingOutside(t *testing.T) {
 	root := t.TempDir()
 	writeFile(t, filepath.Join(root, "fresh.go"), "package p\n")

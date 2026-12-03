@@ -86,12 +86,15 @@ func OutlineValue(root, path, match string) (any, string, int) {
 // name a symbol in backticks (S885). A named symbol is also printed as moved
 // when the range now sits in a different symbol (S896). A Markdown range
 // inside a much larger section also gets the paragraph that starts nearest it
-// (S898).
+// (S898). A Markdown bullet naming a full heading or the SNNN paragraph after
+// the path also gets that target's current range when the range has moved (S937).
 var (
 	filesLine        = regexp.MustCompile("^\\s*[-*+]\\s+`([^`]+)`(.*)$")
 	lineAnchor       = regexp.MustCompile(`:\d+(-\d+)?$`)
 	bulletSymbol     = regexp.MustCompile("`([^`]*)`")
 	bulletIdentifier = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+	// bulletNamedText copies anchorNamedQuote in internal/engine/anchorquotes.go (S937).
+	bulletNamedText = regexp.MustCompile(`\bthe ((?:S|adj )[0-9]+) (?:sentence|paragraph)\b`)
 )
 
 // ResolveFiles resolves a slice Files body against root. The text is at most
@@ -154,6 +157,7 @@ type fileBullet struct {
 type bulletAnchor struct {
 	start, end int
 	name       string
+	note       string
 }
 
 func parseFileBullets(body string) []fileBullet {
@@ -183,7 +187,7 @@ func parseFileBullets(body string) []fileBullet {
 					break
 				}
 			}
-			order[i].anchors = append(order[i].anchors, bulletAnchor{start: start, end: end, name: name})
+			order[i].anchors = append(order[i].anchors, bulletAnchor{start: start, end: end, name: name, note: m[2]})
 		}
 	}
 	return order
@@ -255,6 +259,24 @@ func resolvePath(root string, g fileBullet) (fileDoc, []string, int) {
 	if ext(abs) == ".go" {
 		items = append(items, goValues(abs, src)...)
 	}
+	// Append both named Markdown targets in heading-then-paragraph order.
+	markdownMoved := func(a bulletAnchor) bool {
+		if ext(abs) != ".md" {
+			return false
+		}
+		found := false
+		if h, ok := namedHeading(items, a.note); ok && (h.Start > a.start || h.End < a.end) {
+			lines = append(lines, fmt.Sprintf("  %d-%d  moved  %s  %s  %d-%d", a.start, a.end, h.Kind, h.Name, h.Start, h.End))
+			fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "moved", Kind: h.Kind, Name: h.Name, SymbolStart: h.Start, SymbolEnd: h.End})
+			found = true
+		}
+		if b, ok := namedParagraph(splitLines(string(src)), a.note); ok && (a.end < b.start || a.start > b.end+2) {
+			lines = append(lines, fmt.Sprintf("  %d-%d  moved  paragraph  %s  %d-%d", a.start, a.end, blockText(b.first), b.start, b.end))
+			fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "moved", Kind: "paragraph", Name: blockText(b.first), SymbolStart: b.start, SymbolEnd: b.end})
+			found = true
+		}
+		return found
+	}
 	for _, a := range g.anchors {
 		if it, ok := tightestItem(items, a.start, a.end); ok {
 			lines = append(lines, fmt.Sprintf("  %d-%d  %s  %s  %d-%d", a.start, a.end, it.Kind, it.Name, it.Start, it.End))
@@ -268,12 +290,16 @@ func resolvePath(root string, g fileBullet) (fileDoc, []string, int) {
 					fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "paragraph", Name: blockText(b.first), SymbolStart: b.start, SymbolEnd: b.end})
 				}
 			}
+			markdownMoved(a)
 			if a.name != "" && it.Bare != a.name {
 				if m, ok := namedItem(items, a.name); ok && (m.Start > a.start || m.End < a.end) {
 					lines = append(lines, fmt.Sprintf("  %d-%d  moved  %s  %s  %d-%d", a.start, a.end, m.Kind, m.Name, m.Start, m.End))
 					fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "moved", Kind: m.Kind, Name: m.Name, SymbolStart: m.Start, SymbolEnd: m.End})
 				}
 			}
+			continue
+		}
+		if markdownMoved(a) {
 			continue
 		}
 		if a.name != "" {
@@ -317,6 +343,50 @@ func namedItem(items []item, name string) (item, bool) {
 		}
 	}
 	return match, found
+}
+
+// namedHeading finds the longest full heading named after a path (S937).
+func namedHeading(items []item, note string) (item, bool) {
+	note = strings.Join(strings.Fields(note), " ")
+	var name string
+	longest := 0
+	for _, it := range items {
+		if it.Kind < "h1" || it.Kind > "h6" {
+			continue
+		}
+		text := strings.Join(strings.Fields(it.Bare), " ")
+		n := len([]rune(text))
+		if n >= 8 && n > longest && strings.Contains(note, text) {
+			name, longest = it.Bare, n
+		}
+	}
+	if name == "" {
+		return item{}, false
+	}
+	return namedItem(items, name)
+}
+
+// namedParagraph prefers a token on the first line over a later mention (S937).
+func namedParagraph(lines []string, note string) (mdBlock, bool) {
+	m := bulletNamedText.FindStringSubmatch(note)
+	if m == nil {
+		return mdBlock{}, false
+	}
+	token := regexp.MustCompile(`(^|[^\pL\pN])` + regexp.QuoteMeta(m[1]) + `($|[^\pL\pN])`)
+	blocks := mdBlocks(lines, 1, len(lines))
+	for _, b := range blocks {
+		if token.MatchString(b.first) {
+			return b, true
+		}
+	}
+	for _, b := range blocks {
+		for _, line := range lines[b.start-1 : b.end] {
+			if token.MatchString(line) {
+				return b, true
+			}
+		}
+	}
+	return mdBlock{}, false
 }
 
 // tightestItem is the outline item that contains start-end with the smallest

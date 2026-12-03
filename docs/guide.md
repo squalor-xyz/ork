@@ -1620,6 +1620,11 @@ prints the paragraph (a blank-line separated block) that starts nearest the
 range's first line, with its range and its first line cut to 60 characters,
 so a stale paragraph anchor shows.
 
+*Proposed (S937):* when a Markdown bullet names a heading (its full text,
+at least 8 characters), `the SNNN paragraph` or `the adj N paragraph` after
+the path, and the cited range is not in that heading section or paragraph,
+Files resolution also prints the named target's current range (moved).
+
 *Proposed (S805, adj 822):* `ork api spec ID` prints that slice's sections and
 the status of every adj key they cite. It has no 150-line cap and needs no
 daemon. The spec draft and spec check briefs carry those key lines and keep
