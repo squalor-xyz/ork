@@ -10822,3 +10822,4 @@
 {"when": "2026-12-03T14:06:05Z", "item": "S957", "action": "add", "from": "", "to": "open", "note": "in Base overlays, note that a template-field change makes every HTML test fail under the base-bodies overlay, so the reviewer can tell expected collateral reds from real ones"}
 {"when": "2026-12-03T14:06:05Z", "item": "S957", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T14:15:25Z", "item": "S931", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T14:35:33Z", "item": "S780", "action": "set", "from": "", "to": "", "note": "pass_key"}
