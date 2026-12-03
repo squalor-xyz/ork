@@ -10800,3 +10800,4 @@
 {"when": "2026-12-03T13:45:00Z", "item": "S670", "action": "decide", "from": "", "to": "", "note": "Probe 13 saved (testdata/vendors/codex/13-ui-renders-root*).", "by": "Jon Robbins"}
 {"when": "2026-12-03T13:45:18Z", "item": "S670", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-03T13:57:22Z", "item": "S670", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T13:59:00Z", "item": "S955", "action": "note", "from": "", "to": "", "note": "Cause found 2026-12-03: CheckReport (internal/engine/report.", "by": "Jon Robbins"}
