@@ -10795,3 +10795,5 @@
 {"when": "2026-12-03T13:40:18Z", "item": "S955", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T13:43:16Z", "item": "relay-roles.r33", "action": "relay-roles", "from": "", "to": "model,note", "note": "set"}
 {"when": "2026-12-03T13:43:16Z", "item": "relay-roles.r40", "action": "relay-roles", "from": "", "to": "model,note", "note": "set"}
+{"when": "2026-12-03T13:43:26Z", "item": "relay-roles.r35", "action": "relay-roles", "from": "", "to": "model", "note": "set"}
+{"when": "2026-12-03T13:43:26Z", "item": "relay-roles.r36", "action": "relay-roles", "from": "", "to": "model", "note": "set"}

@@ -565,7 +565,7 @@
       },
       "agent": "claude-local",
       "vendor": "Local",
-      "model": "qwen3.8-27b",
+      "model": "qwen3.6-35b-a3b",
       "reasoning": "medium",
       "note": "Spec check row, local; S304 trial only (adj 296)"
     },
@@ -583,7 +583,7 @@
       },
       "agent": "claude-local",
       "vendor": "Local",
-      "model": "qwen3.8-27b",
+      "model": "qwen3.6-35b-a3b",
       "reasoning": "medium",
       "note": "UI pass row, local; S304 trial only (adj 296)"
     },
