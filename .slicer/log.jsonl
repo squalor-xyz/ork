@@ -10602,3 +10602,5 @@
 {"when": "2026-12-03T11:26:33Z", "item": "S919", "action": "status", "from": "started", "to": "done", "note": "The docs blank-line check now treats adjacent Markdown table rows outside code blocks as one block, so an inserted table row passes while prose against a table row is still flagged; docscheck and full suite green.", "by": "Jon Robbins"}
 {"when": "2026-12-03T11:20:45Z", "item": "S940", "action": "add", "from": "", "to": "open", "note": "the citation anchor finding should give the line that actually holds the quoted text, or the window as a range, not the first line of a window as wide as the cited range"}
 {"when": "2026-12-03T11:20:45Z", "item": "S940", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T11:30:18Z", "item": "S941", "action": "add", "from": "", "to": "open", "note": "name every commit in Files changed after the spec"}
+{"when": "2026-12-03T11:30:19Z", "item": "S941", "action": "promote", "from": "", "to": "", "note": ""}
