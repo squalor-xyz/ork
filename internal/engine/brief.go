@@ -304,7 +304,16 @@ func BuildBrief(in BriefInput) (string, error) {
 				b.WriteString("## CLI text renders\n\nFor ork CLI views, run this from the worktree with the test flag:\n\n")
 				fmt.Fprintf(&b, "`go test ./internal/cli -run TestRenderCLIViews -renders %s`\n\n", ShellWord(renders))
 			}
-			b.WriteString("This writes status.txt, status-summary.txt, status-summary-long.txt, show.txt and help.txt into the renders directory, exactly as printed, without changing the tree. To write other views, add `-render-fixture NAME[,NAME...]` after `-renders`; it writes only NAME.txt for each name. The names are the five above (without .txt) and projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, api, feedback, stats-usage and stats-score. ork's approval card lists every `.txt` file in the renders directory. Keep at most 24 files in the renders directory in all, counting the TUI renders; the card drops the rest, so pick fixtures that keep the total at 24 or fewer.\n\n")
+			// The worktree's own renderFixtureNames, else ork's built-in list (S936).
+			names := worktreeRenderFixtureNames(in.Worktree)
+			if len(names) == 0 {
+				names = defaultRenderFixtureNames
+			}
+			namesText := names[len(names)-1]
+			if n := len(names); n > 1 {
+				namesText = strings.Join(names[:n-1], ", ") + " and " + names[n-1]
+			}
+			b.WriteString("This writes status.txt, status-summary.txt, status-summary-long.txt, show.txt and help.txt into the renders directory, exactly as printed, without changing the tree. To write other views, add `-render-fixture NAME[,NAME...]` after `-renders`; it writes only NAME.txt for each name. The names are the five above (without .txt) and " + namesText + ". ork's approval card lists every `.txt` file in the renders directory. Keep at most 24 files in the renders directory in all, counting the TUI renders; the card drops the rest, so pick fixtures that keep the total at 24 or fewer.\n\n")
 		}
 		if in.RenderTUI {
 			if codexRenders {

@@ -2342,6 +2342,76 @@ func TestUIPassBriefNamesRenderFixtures(t *testing.T) {
 	}
 }
 
+// writeCLIRenderTest writes text as internal/cli/render_test.go under a new
+// temp worktree and returns the worktree (S936).
+func writeCLIRenderTest(t *testing.T, text string) string {
+	t.Helper()
+	wt := t.TempDir()
+	dir := filepath.Join(wt, "internal", "cli")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "render_test.go"), []byte(text), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return wt
+}
+
+// cliTextRendersSection returns the brief's `## CLI text renders` section, up
+// to the next heading (S936).
+func cliTextRendersSection(t *testing.T, brief string) string {
+	t.Helper()
+	_, rest, ok := strings.Cut(brief, "## CLI text renders\n")
+	if !ok {
+		t.Fatalf("brief has no CLI text renders section:\n%s", brief)
+	}
+	section, _, _ := strings.Cut(rest, "\n## ")
+	return section
+}
+
+// uiCLIBrief builds the UI brief for a Claude UI pass with CLI renders in wt.
+func uiCLIBrief(t *testing.T, wt string) string {
+	t.Helper()
+	in := baseBrief()
+	in.Role = RoleUI
+	in.Vendor = "claude"
+	in.RenderCLI = true
+	in.Worktree = wt
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return got
+}
+
+// The UI brief names the extra CLI render fixtures from the worktree's own
+// renderFixtureNames, not the list built into ork (S936).
+func TestUIPassBriefNamesWorktreeRenderFixtures(t *testing.T) {
+	wt := writeCLIRenderTest(t, "// renderFixtureNames are the fixtures that -render-fixture adds beside the five\n// default files (adj 542, owner 2026-11-25).\nvar renderFixtureNames = []string{\"projects-set\", \"api\", \"only-here\"}\n")
+	section := cliTextRendersSection(t, uiCLIBrief(t, wt))
+	if want := "The names are the five above (without .txt) and projects-set, api and only-here."; !strings.Contains(section, want) {
+		t.Errorf("CLI text renders section lacks %q:\n%s", want, section)
+	}
+	if strings.Contains(section, "stats-usage") {
+		t.Errorf("CLI text renders section names stats-usage, which the worktree does not have:\n%s", section)
+	}
+}
+
+// With no readable renderFixtureNames in the worktree, the UI brief keeps the
+// list built into ork (S936).
+func TestUIPassBriefFallsBackToBuiltInFixtureNames(t *testing.T) {
+	const builtIn = "The names are the five above (without .txt) and projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, api, feedback, stats-usage and stats-score."
+	for name, wt := range map[string]string{
+		"no file": t.TempDir(),
+		"no line": writeCLIRenderTest(t, "package cli\n\nvar otherNames = []string{\"only-here\"}\n"),
+	} {
+		section := cliTextRendersSection(t, uiCLIBrief(t, wt))
+		if !strings.Contains(section, builtIn) {
+			t.Errorf("%s: CLI text renders section lacks the built-in list:\n%s", name, section)
+		}
+	}
+}
+
 // The UI pass brief says a go test -run pattern holds no pipe and gives the
 // one-test-per-command form; no other role's brief has the section (S565).
 func TestUIPassBriefNamesRunPatternRule(t *testing.T) {

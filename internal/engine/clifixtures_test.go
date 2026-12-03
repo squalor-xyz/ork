@@ -3,6 +3,8 @@
 package engine
 
 import (
+	"os"
+	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
@@ -278,5 +280,39 @@ func TestCLIRenderFixtureFilesReturnsACopy(t *testing.T) {
 	second := CLIRenderFixtureFiles()
 	if second[0].Fixture == "changed" || second[0].Files[0] == "internal/cli/changed.go" {
 		t.Fatalf("a caller changed the table: %+v", second[0])
+	}
+}
+
+// worktreeRenderFixtureNames reads the quoted names of the worktree's
+// renderFixtureNames line in file order, and nil when it cannot (S936).
+func TestWorktreeRenderFixtureNames(t *testing.T) {
+	write := func(text string) string {
+		wt := t.TempDir()
+		dir := filepath.Join(wt, "internal", "cli")
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "render_test.go"), []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		return wt
+	}
+	wt := write("// renderFixtureNames are the fixtures that -render-fixture adds beside the five\n// default files (adj 542, owner 2026-11-25).\nvar renderFixtureNames = []string{\"projects-set\", \"api\", \"only-here\"}\n")
+	if got, want := worktreeRenderFixtureNames(wt), []string{"projects-set", "api", "only-here"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("names = %q, want %q", got, want)
+	}
+	// Only double-quoted strings are names; a raw string is not.
+	raw := write("var renderFixtureNames = []string{\"api\", `raw`}\n")
+	if got, want := worktreeRenderFixtureNames(raw), []string{"api"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("names with a raw string = %q, want %q", got, want)
+	}
+	for name, wt := range map[string]string{
+		"missing file":   t.TempDir(),
+		"no such line":   write("package cli\n\nvar otherNames = []string{\"only-here\"}\n"),
+		"no quoted name": write("package cli\n\nvar renderFixtureNames = []string{}\n"),
+	} {
+		if got := worktreeRenderFixtureNames(wt); got != nil {
+			t.Errorf("%s: names = %q, want nil", name, got)
+		}
 	}
 }

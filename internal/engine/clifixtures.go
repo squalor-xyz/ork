@@ -76,6 +76,44 @@ func CLIRenderFixtureFiles() []CLIFixtureSource {
 // cliRenderTestPath is the file whose renderViews hold the CLI fixtures.
 const cliRenderTestPath = "internal/cli/render_test.go"
 
+// defaultRenderFixtureNames is the UI brief's list of -render-fixture names
+// when the worktree's renderFixtureNames cannot be read (S936, *proposed*).
+var defaultRenderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wave-start-finding", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api", "feedback", "stats-usage", "stats-score"}
+
+// renderFixtureNamesLine starts the line in cliRenderTestPath that lists the
+// fixtures -render-fixture accepts beside the five default files.
+const renderFixtureNamesLine = "var renderFixtureNames = []string{"
+
+// worktreeRenderFixtureNames returns the quoted names on the first line of the
+// worktree's cliRenderTestPath that starts with renderFixtureNamesLine, in
+// order, so the UI brief names the fixtures -render-fixture accepts there
+// (S936, *proposed*). It returns nil when the file cannot be read, the line is
+// missing or the line holds no names.
+func worktreeRenderFixtureNames(worktree string) []string {
+	b, err := clirun.ReadRegularFile(filepath.Join(worktree, filepath.FromSlash(cliRenderTestPath)))
+	if err != nil {
+		return nil
+	}
+	for _, line := range strings.Split(string(b), "\n") {
+		if !strings.HasPrefix(line, renderFixtureNamesLine) {
+			continue
+		}
+		var names []string
+		for _, lit := range goStringLiteral.FindAllString(line, -1) {
+			if !strings.HasPrefix(lit, `"`) {
+				continue
+			}
+			name, err := strconv.Unquote(lit)
+			if err != nil {
+				continue
+			}
+			names = append(names, name)
+		}
+		return names
+	}
+	return nil
+}
+
 // cliChange is what the slice's diff adds to internal/cli (S737, *proposed*):
 // the output fragments added to each changed CLI source path, the fixture names
 // the slice adds to renderViews, and whether it changes render_test.go at all.

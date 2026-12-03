@@ -1030,7 +1030,7 @@ slice.
     card lists every `.txt` file there. The UI brief and prompt tell the role
     to keep at most 24 files in `renders/`, counting the CLI and TUI files
     together, because the card keeps 24 (`maxRenders`). `VIEW-` names are for
-    views the brief's render sections do not cover.
+    views the brief's render sections do not cover. *Proposed (S936):* the brief takes the extra fixture names from `renderFixtureNames` in the worktree's `internal/cli/render_test.go`, so they match what `-render-fixture` accepts there, and falls back to ork's built-in list when that line cannot be read.
     `TestRenderFixtureDocsListEveryFixture` checks that this document and the
     guide include every additional render fixture by its exact name in their
     `-render-fixture` lists, ignoring mentions elsewhere in the documents.
