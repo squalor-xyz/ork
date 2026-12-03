@@ -10637,3 +10637,7 @@
 {"when": "2026-12-03T12:20:24Z", "item": "S862", "action": "set", "from": "", "to": "", "note": "pass_key v1.2→v1.3"}
 {"when": "2026-12-03T12:23:17Z", "item": "S915", "action": "decide", "from": "", "to": "", "note": "adj 896 run-records and adj 897 split-live decided by Jon 20", "by": "Jon Robbins"}
 {"when": "2026-12-03T12:23:30Z", "item": "S916", "action": "note", "from": "", "to": "", "note": "Waiting on slicer item s518 (relay-run stats by_model), file", "by": "Jon Robbins"}
+{"when": "2026-12-03T12:24:48Z", "item": "S924", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T12:25:41Z", "item": "S924", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T13:02:46Z", "item": "S924", "action": "note", "from": "", "to": "", "note": "Implementer, lead and part briefs now carry a `## Implement ", "by": "Jon Robbins"}
+{"when": "2026-12-03T13:02:46Z", "item": "S924", "action": "status", "from": "started", "to": "done", "note": "Implementer, lead and part briefs now carry a `## Implement anchors` section right after `## Files resolution`. It lists each Implement step whose line anchor does not hold the text the step quotes or names, with the line where that text is now in the worktree (`anchorQuoteFindings`). Read-only roles and briefs with no stale anchor get no such section.", "by": "Jon Robbins"}

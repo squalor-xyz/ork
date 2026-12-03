@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-947 items · — 36 · done 646 · retired 265
+947 items · — 35 · done 647 · retired 265
 
 ## v1.3
 
@@ -78,7 +78,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 24 | [S921](slices/S921.md) | the earlier implementer report counts 276 full-suite failures as sandbox-limited, while the ork round check shows the suite green; the brief could say up front that the round check replaces the implementer's sandboxed full-suite count | S | 1 |  | discovered from S910 | — |
 | 25 | [S922](slices/S922.md) | in Files resolution, resolve a markdown anchor to its paragraph, not the enclosing h2 range |  | - |  | Fixed by S898 (845388ba): internal/codemap/codemap.go:265-269 prints the paragraph nearest the anchor inside a large heading section. The S893 run that filed it (06:27 UTC) predates the S898 landing (07:33 UTC). · discovered from S893 | retired |
 | 26 | [S923](slices/S923.md) | in Files resolution, a range that covers a doc comment plus its declaration could resolve to the declaration with its doc comment instead of printing moved | S | 1 |  | discovered from S898 | — |
-| 27 | [S924](slices/S924.md) | in the Files resolution, also re-anchor design.md ranges that sit inside a large h2 by the quoted text the Implement step cites, since a 120-line h2 range does not say where the target sentence moved | S | 2 |  | discovered from S894 | — |
+| 27 | [S924](slices/S924.md) | in the Files resolution, also re-anchor design.md ranges that sit inside a large h2 by the quoted text the Implement step cites, since a 120-line h2 range does not say where the target sentence moved | S | 2 |  | discovered from S894 | done |
 | 28 | [S925](slices/S925.md) | when the brief cites an adj record that the worktree's decisions copy lacks, say so in the brief so the gate does not have to probe adj check by hand | S | 1 |  | discovered from S839 | — |
 | 29 | [S926](slices/S926.md) | in the brief, mark Implement-step anchors the implementer did not re-anchor after a Files re-anchor | S | 2 |  | discovered from S894 | — |
 | 30 | [S927](slices/S927.md) | do not list a Go field, a new overlay filename, or an adj number that appears only inside an insertion-point quote as a cited decision key | S | 1 |  | discovered from S900 | — |

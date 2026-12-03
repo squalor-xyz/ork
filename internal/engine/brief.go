@@ -252,14 +252,25 @@ func BuildBrief(in BriefInput) (string, error) {
 	// The implementer, lead, part and finish briefs carry the resolved Files
 	// list (S804). A parse error still inserts the text. Other roles, including
 	// a carve brief, get no section. The command stays out of the Helpers paragraph.
+	// S924 adds the Implement anchors section after it: each Implement step whose
+	// line anchor does not hold the text it quotes or names, with the line where
+	// that text is now in the worktree (the spec check's Citation anchors rule).
 	if wantsFilesResolution(in) {
-		_, text, _ := codemap.ResolveFiles(in.Worktree, in.SliceID, filesBodyFromSlice(in.SliceJSON))
+		filesBody := filesBodyFromSlice(in.SliceJSON)
+		_, text, _ := codemap.ResolveFiles(in.Worktree, in.SliceID, filesBody)
 		b.WriteString("## Files resolution\n\n")
 		b.WriteString(text)
 		if !strings.HasSuffix(text, "\n") {
 			b.WriteByte('\n')
 		}
 		b.WriteByte('\n')
+		if findings := anchorQuoteFindings(in.Worktree, ImplementBody(in.SliceJSON), filesBody); len(findings) > 0 {
+			b.WriteString("## Implement anchors\n\n")
+			for _, f := range findings {
+				b.WriteString(f + "\n")
+			}
+			b.WriteString("\nThese Implement steps cite a line anchor whose lines do not hold the text the step quotes or names; the line where the text is now is given. Re-anchor each of these steps from the line given before you edit.\n\n")
+		}
 	}
 	if len(in.EnvLines) > 0 {
 		b.WriteString("## Environment\n\n")

@@ -3703,6 +3703,121 @@ func TestFilesResolutionAbsentFromOtherBriefs(t *testing.T) {
 	}
 }
 
+// implementAnchorsInput is filesResolutionInput with an Implement section
+// added to the slice JSON (S924).
+func implementAnchorsInput(t *testing.T, implement string) BriefInput {
+	t.Helper()
+	in := filesResolutionInput(t)
+	raw, err := json.Marshal(map[string]any{
+		"id": "S1",
+		"slice": map[string]any{
+			"sections": []map[string]string{
+				{"heading": "Files", "body": "- `p.go:4-5`\n"},
+				{"heading": "Implement", "body": implement},
+			},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	in.SliceJSON = string(raw)
+	return in
+}
+
+const staleImplement = "1. In `p.go:7`, replace `func F() {` with `func F(x int) {`.\n"
+
+func TestImplementAnchorsInWorkerBriefs(t *testing.T) {
+	cases := []struct {
+		name string
+		set  func(*BriefInput)
+	}{
+		{"cloud implementer", func(in *BriefInput) { in.Vendor = "claude" }},
+		{"part", func(in *BriefInput) { in.Role = RolePart; in.Vendor = "claude" }},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			in := implementAnchorsInput(t, staleImplement)
+			tc.set(&in)
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if n := strings.Count(got, "\n## Implement anchors\n"); n != 1 {
+				t.Fatalf("## Implement anchors count = %d", n)
+			}
+			// The heading after Files resolution, read line by line.
+			next, seen := "", false
+			for _, line := range strings.Split(got, "\n") {
+				if line == "## Files resolution" {
+					seen = true
+				} else if seen && strings.HasPrefix(line, "## ") {
+					next = line
+					break
+				}
+			}
+			if !seen {
+				t.Fatal("no Files resolution section")
+			}
+			if next != "## Implement anchors" {
+				t.Fatalf("heading after Files resolution = %q", next)
+			}
+			body, _ := section(got, "## Implement anchors")
+			if !strings.Contains(body, "- `p.go:7` does not hold `func F() {`; it is at line 4.") {
+				t.Fatalf("body has no finding\n%s", body)
+			}
+			if !strings.Contains(body, "Re-anchor each of these steps from the line given before you edit.") {
+				t.Fatalf("body has no instruction\n%s", body)
+			}
+		})
+	}
+}
+
+func TestImplementAnchorsAbsentWhenAnchorsHold(t *testing.T) {
+	in := implementAnchorsInput(t, "1. In `p.go:4`, replace `func F() {` with `x`.\n")
+	in.Vendor = "claude"
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := section(got, "## Files resolution"); !ok {
+		t.Fatal("no Files resolution section")
+	}
+	if _, ok := section(got, "## Implement anchors"); ok {
+		t.Fatal("Implement anchors section is present")
+	}
+}
+
+func TestImplementAnchorsAbsentFromReadOnlyBriefs(t *testing.T) {
+	cases := []struct {
+		name  string
+		role  string
+		carve bool
+	}{
+		{"reviewer", RoleReviewer, false},
+		{"gate", RoleGate, false},
+		{"architect", RoleArchitect, false},
+		{"ui", RoleUI, false},
+		{"spec-check", RoleSpecCheck, false},
+		{"carve", RoleSpecCheck, true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			in := implementAnchorsInput(t, staleImplement)
+			in.Role = tc.role
+			in.Vendor = "claude"
+			in.ReadOnly = true
+			in.Carve = tc.carve
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, ok := section(got, "## Implement anchors"); ok {
+				t.Fatal("Implement anchors section is present")
+			}
+		})
+	}
+}
+
 func TestFilesResolutionKeepsParseError(t *testing.T) {
 	root := t.TempDir()
 	const src = "package p\n\nfunc Ok() {}\n\nfunc Bad( {\n}\n"

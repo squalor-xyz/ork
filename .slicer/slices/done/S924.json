@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/brief.go:252-263` (the Files resolution block in `BuildBrief`)\n- `internal/engine/brief.go:1640-1665` (`wantsFilesResolution`, `filesBodyFromSlice`)\n- `internal/engine/anchorquotes.go:29-33` (`anchorQuoteFindings`)\n- `internal/engine/decisionkeys.go:181-183` (`ImplementBody`)\n- `internal/engine/brief_test.go:3589-3620` (`resolveGoFixture`, `filesResolutionInput`)\n- `docs/design.md:3140-3145`\n- `landed-changed/S924.md` (new)"
+      "body": "- `internal/engine/brief.go:252-263` (the Files resolution block in `BuildBrief`)\n- `internal/engine/brief.go:1640-1665` (`wantsFilesResolution`, `filesBodyFromSlice`)\n- `internal/engine/anchorquotes.go:31-112` (`anchorQuoteFindings`)\n- `internal/engine/decisionkeys.go:181-183` (`ImplementBody`)\n- `internal/engine/brief_test.go:3589-3620` (`resolveGoFixture`, `filesResolutionInput`)\n- `docs/design.md:3182-3186` (the S804 paragraph)\n- `landed-changed/S924.md` (new)"
     },
     {
       "heading": "Failing tests",

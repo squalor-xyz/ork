@@ -3185,6 +3185,11 @@ was already red.
   daemon. The implementer, lead and part briefs carry a `## Files resolution`
   section with the same text. An allowed call is one read-log line, `files ID`.
 
+  *Proposed (S924):* the implementer, lead and part briefs also carry a
+  `## Implement anchors` section when an Implement step's anchor does not hold
+  the text it quotes or names, with the line where that text is now in the
+  worktree (the spec check's Citation anchors rule, S867, S891).
+
   *Proposed (S885):* when no symbol contains a cited range, it names the symbol
   the bullet gives in backticks after the path (moved), or else each innermost
   symbol the range overlaps, at most three (overlaps), with its current range;

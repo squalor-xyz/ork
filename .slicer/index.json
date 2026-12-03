@@ -47947,10 +47947,25 @@
       "id": "S924",
       "title": "in the Files resolution, also re-anchor design.md ranges that sit inside a large h2 by the quoted text the Implement step cites, since a 120-line h2 range does not say where the target sentence moved",
       "short_title": "in the Files resolution, also re-anchor design.md ranges that sit inside a large h2 by the quoted text the Implement step cites, since a 120-line h2 range does not say where the target sentence moved",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "611cf9a6-55a1-4e08-8085-ed9cf6fa70c9",
+          "kind": "",
+          "text": "**2026-12-03** — Implementer, lead and part briefs now carry a `## Implement anchors` section right after `## Files resolution`. It lists each Implement step whose line anchor does not hold the text the step quotes or names, with the line where that text is now in the worktree (`anchorQuoteFindings`). Read-only roles and briefs with no stale anchor get no such section.",
+          "created_at": "2026-12-03T13:02:45Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -47968,7 +47983,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
