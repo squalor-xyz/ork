@@ -2388,7 +2388,7 @@ func TestUIPassBriefNamesRenderFixtures(t *testing.T) {
 		"This writes status.txt, status-summary.txt, status-summary-long.txt, show.txt and help.txt into the renders directory",
 		"`-render-fixture NAME[,NAME...]`",
 		"writes only NAME.txt for each name",
-		"projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, api, feedback, stats-usage and stats-score",
+		"projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, api, api-tests, feedback, stats-usage and stats-score",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("UI brief lacks %q", want)
@@ -2465,7 +2465,7 @@ func TestUIPassBriefNamesWorktreeRenderFixtures(t *testing.T) {
 // With no readable renderFixtureNames in the worktree, the UI brief keeps the
 // list built into ork (S936).
 func TestUIPassBriefFallsBackToBuiltInFixtureNames(t *testing.T) {
-	const builtIn = "The names are the five above (without .txt) and projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, api, feedback, stats-usage and stats-score."
+	const builtIn = "The names are the five above (without .txt) and projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, api, api-tests, feedback, stats-usage and stats-score."
 	for name, wt := range map[string]string{
 		"no file": t.TempDir(),
 		"no line": writeCLIRenderTest(t, "package cli\n\nvar otherNames = []string{\"only-here\"}\n"),

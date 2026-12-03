@@ -1018,12 +1018,16 @@ slice.
     its per-day, per-run and drafts tables, and the empty report),
     `status-rebuild-building` (S785, *proposed*; `ork status` while the daemon
     builds), `api` (`ork api outline`, `sym`, `files` and `spec` on one
-    sample file and slice), `feedback` (`ork feedback`: a filed entry with
+    sample file and slice), `api-tests` (S1011, *proposed*; `ork api tests`
+    passing with a skipped count, with a failed test and a failed package,
+    exiting with no failure with and without a stderr tail, and the JSON
+    form), `feedback` (`ork feedback`: a filed entry with
     possible-duplicate and possibly-covered lines, an entry already filed,
     and an asked adj record) and `stats-usage` (`ork stats --usage`: the per-role
     and model table with a known and an unknown cost, exits, rounds per run,
     fix rounds with no fix finding and findings, and the empty report)
-    (adj 542, adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858).
+    (adj 542, adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858;
+    S1011).
     The `stats-score` fixture (`ork stats --score`) shows the scorecard
     tables and the empty report. A relative `-renders` path
     is resolved against the module root (the worktree), not the package
@@ -2704,6 +2708,14 @@ was already red.
     absolute path outside the project checkout, since `checkCommandRunnable`
     rejects such a command for every role. The list is advisory; the role says
     in its report which ones the spec expects to be runnable.
+
+    (S914, *proposed*): the spec check brief lists under
+    `## Paths a slice worktree lacks` each relative path in a slice's Files,
+    Implement, Failing tests or Check text that `git check-ignore` reports as
+    ignored in the project checkout (for example a `.scratch/` file), since a
+    slice worktree does not carry ignored files
+    (`internal/engine/ignoredpaths.go`, `ignoredPathsSection`). The list is advisory, and a failed git call omits
+    it.
 
     (S913, *proposed*): the spec check brief lists under
     `## New files that already exist` each path in a slice's Files section

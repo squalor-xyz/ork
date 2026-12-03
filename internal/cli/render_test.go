@@ -101,6 +101,7 @@ func renderViews() []renderView {
 			return renderOK(t, renderStatusApp(t, renderStatusRebuildBuildingReply), "status")
 		}},
 		{name: "api", text: renderAPI},
+		{name: "api-tests", text: renderAPITests},
 		{name: "feedback", text: renderFeedback},
 		{name: "stats-usage", text: renderStatsUsage},
 		{name: "stats-score", text: renderStatsScore},
@@ -561,6 +562,26 @@ func renderAPI(t *testing.T) string {
 	)
 }
 
+// renderAPITests is ork api tests (S1011, adj 909) against the fake go of
+// apitests_test.go: passing with a skipped count, a failed test and a failed
+// package, an exit with no failure with a stderr tail and with no stderr, and
+// the JSON form with stderr_tail. Each step has its own app and fake go.
+func renderAPITests(t *testing.T) string {
+	withGo := func(stdout string, exit int, stderr ...string) *App {
+		app := apiFixture(t)
+		app.Tools.Go, _ = fakeGo(t, stdout, exit, stderr...)
+		return app
+	}
+	stderr := "go: downloading example.com/m v1.0.0\ngo: pattern ./nosuch: directory not found\n"
+	return renderSteps(t,
+		renderStep{withGo(passingTestJSONStream+`{"Action":"skip","Package":"pkg1","Test":"TestC"}`+"\n", 0), []string{"api", "tests", "./internal/a"}},
+		renderStep{withGo(testJSONStream+`{"Action":"fail","Package":"pkg3","Elapsed":0.1}`+"\n", 1), []string{"api", "tests"}},
+		renderStep{withGo(passingTestJSONStream, 1, stderr), []string{"api", "tests", "./nosuch"}},
+		renderStep{withGo(passingTestJSONStream, 2), []string{"api", "tests", "./internal/b"}},
+		renderStep{withGo(passingTestJSONStream, 1, stderr), []string{"api", "tests", "./nosuch", "--json"}},
+	)
+}
+
 // renderProjectsSetRefusals shows the texts a projects set refusal and a run
 // error print on stderr: the command's own usage errors, the daemon's refusals,
 // the role refusal that starts with its permissions key, and the no-check
@@ -907,7 +928,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api", "feedback", "stats-usage", "stats-score"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api", "api-tests", "feedback", "stats-usage", "stats-score"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every
@@ -1509,6 +1530,41 @@ func TestRenderAPIFixture(t *testing.T) {
 		"## Why", "## Files", "## Cited decisions",
 		"- adj 12 (key changelog.correct-entry, decided): Corrections edit the entry")
 	requireRender(t, "spec step", bodies[3], true, "## Git", "Not in this slice")
+}
+
+// ork api tests passing with a skipped count, with a failed test and a failed
+// package, exiting with no failure with and without a stderr tail, and the JSON
+// form with stderr_tail (S1011, adj 909).
+func TestRenderAPITestsFixture(t *testing.T) {
+	steps := renderStepTexts(t, "api-tests", 5)
+	want := []struct{ header, body string }{
+		{"api tests ./internal/a", "Tests: 2 passed, 0 failed\nSkipped: 1\n"},
+		{"api tests (exit 1)", "Tests: 2 passed, 1 failed\nSkipped: 1\nFailed: pkg1 TestB\nPackage failed: pkg3 (no test failed; run go test on it for the output)\n"},
+		{"api tests ./nosuch (exit 1)", "Tests: 2 passed, 0 failed\ngo test exited 1 with no failed test or package; the last 2 lines of its stderr:\ngo: downloading example.com/m v1.0.0\ngo: pattern ./nosuch: directory not found\n"},
+		{"api tests ./internal/b (exit 1)", "Tests: 2 passed, 0 failed\ngo test exited 2 with no failed test or package and no stderr output.\n"},
+	}
+	for i, w := range want {
+		header, body, _ := strings.Cut(steps[i], "\n")
+		if header != w.header {
+			t.Errorf("step %d header %q, want %q", i+1, header, w.header)
+		}
+		if body != w.body {
+			t.Errorf("step %d body %q, want %q", i+1, body, w.body)
+		}
+	}
+	header, body, _ := strings.Cut(steps[4], "\n")
+	if header != "api tests ./nosuch --json (exit 1)" {
+		t.Errorf("step 5 header %q, want %q", header, "api tests ./nosuch --json (exit 1)")
+	}
+	var got struct {
+		Passed     int      `json:"passed"`
+		StderrTail []string `json:"stderr_tail"`
+	}
+	mustJSON(t, body, &got)
+	wantTail := []string{"go: downloading example.com/m v1.0.0", "go: pattern ./nosuch: directory not found"}
+	if got.Passed != 2 || !reflect.DeepEqual(got.StderrTail, wantTail) {
+		t.Errorf("step 5 passed %d, stderr_tail %#v; want 2 and %#v", got.Passed, got.StderrTail, wantTail)
+	}
 }
 
 // The confirmation line of a projects setup step that ran.
