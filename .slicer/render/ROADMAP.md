@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-888 items · — 17 · done 619 · retired 252
+888 items · — 16 · done 620 · retired 252
 
 ## v1.3
 
@@ -648,7 +648,7 @@ v1.2
 | 587 | [S882](slices/S882.md) | build the brief's Decision changelog paths and Cited decisions sections with the slice's own decisionIDs filter once S838 lands, so a date stops showing up as an unreadable record |  | - |  | Covered by S838 (landed 2026-12-02 21:15 UTC, after the S838 run that filed it): decisionIDs skips a date, and Decision changelog paths and Cited decisions use it. · discovered from S838 | retired |
 | 588 | [S883](slices/S883.md) | leave backticked file names and fixture test data such as sample.go, api.txt and api_test.go out of the Cited decisions key lookup in the spec-check brief |  | - |  | Covered by S838 (landed 2026-12-02): sample.go, api.txt and api_test.go are skipped by adjKeyCandidate. A real adj id used as fake test data (adj 12) cannot be told apart by shape and stays listed. · discovered from S832 | retired |
 | 589 | [S884](slices/S884.md) | give roles a way to count a full go test run before ork api tests ships in the installed build, for example a note in the brief when the slice adds the counting helper itself |  | - |  | Covered by S851 (landed; the daemon build now has ork api tests) and S852 (brief names an ork api subcommand the branch adds and the installed build lacks). · discovered from S851 | retired |
-| 590 | [S885](slices/S885.md) | give the brief's Files resolution the current range of the cited symbol even when the spec's range no longer starts inside it (it said no symbol for ranges that had drifted by 4-54 lines) | S | 2 |  | discovered from S847 | — |
+| 590 | [S885](slices/S885.md) | give the brief's Files resolution the current range of the cited symbol even when the spec's range no longer starts inside it (it said no symbol for ranges that had drifted by 4-54 lines) | S | 2 |  | discovered from S847 | done |
 | 591 | [S886](slices/S886.md) | in base overlays, print only the first lines of each failing test's output, since a usage-dump failure repeats the full api usage per subtest |  | - |  | Covered by S854 (landed 2026-12-02 after this report): the Base overlays intro says a failed run is named by its first lines and need not be rerun. Pipes are denied, so ork cannot cut the role command output itself. · discovered from S851 | retired |
 | 592 | [S887](slices/S887.md) | give the brief's render Check line a temp-dir renders path for read-only roles, since .scratch/S864 in the worktree would write to the tree | S | 1 |  | discovered from S864 | — |
 | 593 | [S888](slices/S888.md) | when a spec gives a regex and a slicing recipe, have the spec check flag unguarded ranges parsed from user text, such as an M < N anchor |  | - |  | Not a deterministic check: judging a regex and slicing recipe for missing bounds guards is code review, which the spec check is told not to do (spec-check.md step 6). The reviewer probe caught the S867 panic as designed. · discovered from S867 | retired |

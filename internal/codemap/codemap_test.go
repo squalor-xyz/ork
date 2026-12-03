@@ -10,6 +10,7 @@ import (
 	"go/token"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -436,6 +437,95 @@ func TestResolveFilesNoSymbol(t *testing.T) {
 	if code != 0 || got != want {
 		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
 	}
+}
+
+func checkResolvedFiles(t *testing.T, root, body, want string, anchors []anchorDoc) {
+	t.Helper()
+	v, got, code := ResolveFiles(root, "S1", body)
+	t.Run("text", func(t *testing.T) {
+		if code != 0 || got != want {
+			t.Fatalf("code %d, text %q; want %q", code, got, want)
+		}
+	})
+	t.Run("anchors", func(t *testing.T) {
+		got := v.(filesDoc).Files[0].Anchors
+		if !reflect.DeepEqual(got, anchors) {
+			t.Fatalf("anchors %#v; want %#v", got, anchors)
+		}
+	})
+}
+
+func TestResolveFilesOverlapsWhenRangeDrifted(t *testing.T) {
+	checkResolvedFiles(t, resolveGoRoot(t), "- `p.go:4-7`\n",
+		"S1\np.go  8 lines\n  4-7  overlaps  func  F  3-5\n  4-7  overlaps  func  G  7-8\n",
+		[]anchorDoc{{Start: 4, End: 7, Note: "overlaps", Kind: "func", Name: "F", SymbolStart: 3, SymbolEnd: 5},
+			{Start: 4, End: 7, Note: "overlaps", Kind: "func", Name: "G", SymbolStart: 7, SymbolEnd: 8}})
+}
+
+func TestResolveFilesNamedSymbolWhenRangeDrifted(t *testing.T) {
+	checkResolvedFiles(t, resolveGoRoot(t), "- `p.go:20-25` (`G`)\n",
+		"S1\np.go  8 lines\n  20-25  moved  func  G  7-8\n",
+		[]anchorDoc{{Start: 20, End: 25, Note: "moved", Kind: "func", Name: "G", SymbolStart: 7, SymbolEnd: 8}})
+}
+
+func TestResolveFilesNamedSymbolBeatsOverlap(t *testing.T) {
+	checkResolvedFiles(t, resolveGoRoot(t), "- `p.go:4-7` (`G`)\n",
+		"S1\np.go  8 lines\n  4-7  moved  func  G  7-8\n",
+		[]anchorDoc{{Start: 4, End: 7, Note: "moved", Kind: "func", Name: "G", SymbolStart: 7, SymbolEnd: 8}})
+}
+
+func TestResolveFilesNamedSymbolUnknownFallsBack(t *testing.T) {
+	root := resolveGoRoot(t)
+	t.Run("no overlap", func(t *testing.T) {
+		checkResolvedFiles(t, root, "- `p.go:20-25` (`Nope`)\n",
+			"S1\np.go  8 lines\n  20-25  no symbol\n",
+			[]anchorDoc{{Start: 20, End: 25, Note: "no symbol"}})
+	})
+	t.Run("overlap", func(t *testing.T) {
+		checkResolvedFiles(t, root, "- `p.go:4-7` (`Nope`)\n",
+			"S1\np.go  8 lines\n  4-7  overlaps  func  F  3-5\n  4-7  overlaps  func  G  7-8\n",
+			[]anchorDoc{{Start: 4, End: 7, Note: "overlaps", Kind: "func", Name: "F", SymbolStart: 3, SymbolEnd: 5},
+				{Start: 4, End: 7, Note: "overlaps", Kind: "func", Name: "G", SymbolStart: 7, SymbolEnd: 8}})
+	})
+}
+
+func TestResolveFilesContainedRangeIgnoresName(t *testing.T) {
+	checkResolvedFiles(t, resolveGoRoot(t), "- `p.go:4-5` (`G`)\n",
+		"S1\np.go  8 lines\n  4-5  func  F  3-5\n",
+		[]anchorDoc{{Start: 4, End: 5, Kind: "func", Name: "F", SymbolStart: 3, SymbolEnd: 5}})
+}
+
+func TestResolveFilesOverlapsCappedAtThree(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "q.go"), "package p\n\nfunc A() {}\n\nfunc B() {}\n\nfunc C() {}\n\nfunc D() {}\n\nfunc E() {}\n")
+	checkResolvedFiles(t, root, "- `q.go:2-12`\n",
+		"S1\nq.go  11 lines\n  2-12  overlaps  func  A  3-3\n  2-12  overlaps  func  B  5-5\n  2-12  overlaps  func  C  7-7\n  2-12  2 more overlapping symbols left out\n",
+		[]anchorDoc{{Start: 2, End: 12, Note: "overlaps", Kind: "func", Name: "A", SymbolStart: 3, SymbolEnd: 3},
+			{Start: 2, End: 12, Note: "overlaps", Kind: "func", Name: "B", SymbolStart: 5, SymbolEnd: 5},
+			{Start: 2, End: 12, Note: "overlaps", Kind: "func", Name: "C", SymbolStart: 7, SymbolEnd: 7}})
+}
+
+func TestResolveFilesNamedSymbolFirstIdentifier(t *testing.T) {
+	checkResolvedFiles(t, resolveGoRoot(t), "- `p.go:20-25` (`bad-name`, `G`, `F`)\n",
+		"S1\np.go  8 lines\n  20-25  moved  func  G  7-8\n",
+		[]anchorDoc{{Start: 20, End: 25, Note: "moved", Kind: "func", Name: "G", SymbolStart: 7, SymbolEnd: 8}})
+}
+
+func TestResolveFilesOverlapsInnermost(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "doc.md"), "# Parent\n## Child\ntext\n")
+	checkResolvedFiles(t, root, "- `doc.md:1-4`\n",
+		"S1\ndoc.md  3 lines\n  1-4  overlaps  h2  Child  2-3\n",
+		[]anchorDoc{{Start: 1, End: 4, Note: "overlaps", Kind: "h2", Name: "Child", SymbolStart: 2, SymbolEnd: 3}})
+}
+
+func TestResolveFilesNamedSymbolAmbiguousFallsBack(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "doc.md"), "# Same\ntext\n# Same\n")
+	checkResolvedFiles(t, root, "- `doc.md:2-4` (`Same`)\n",
+		"S1\ndoc.md  3 lines\n  2-4  overlaps  h1  Same  1-2\n  2-4  overlaps  h1  Same  3-3\n",
+		[]anchorDoc{{Start: 2, End: 4, Note: "overlaps", Kind: "h1", Name: "Same", SymbolStart: 1, SymbolEnd: 2},
+			{Start: 2, End: 4, Note: "overlaps", Kind: "h1", Name: "Same", SymbolStart: 3, SymbolEnd: 3}})
 }
 
 func TestResolveFilesNoAnchor(t *testing.T) {

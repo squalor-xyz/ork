@@ -3066,6 +3066,11 @@ The reviewer is not told to run the suite.
   daemon. The implementer, lead and part briefs carry a `## Files resolution`
   section with the same text. An allowed call is one read-log line, `files ID`.
 
+  *Proposed (S885):* when no symbol contains a cited range, it names the symbol
+  the bullet gives in backticks after the path (moved), or else each innermost
+  symbol the range overlaps, at most three (overlaps), with its current range;
+  a range that overlaps nothing and names nothing stays no symbol.
+
   *Proposed (S805, adj 822, `roles.spec-view-brief`):* `ork api spec ID` is
   read-only and does not dial the daemon. It prints one slice's sections and
   the status of every adj key they cite, with no 150-line cap. The spec draft
