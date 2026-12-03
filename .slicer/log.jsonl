@@ -10251,3 +10251,5 @@
 {"when": "2026-12-03T03:03:08Z", "item": "S895", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T03:13:19Z", "item": "S896", "action": "add", "from": "", "to": "open", "note": "Files resolution should resolve package-level var declarations such as backticked and should report the named symbol current range when a cited line moved to a different symbol"}
 {"when": "2026-12-03T03:13:19Z", "item": "S896", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T03:22:57Z", "item": "S897", "action": "add", "from": "", "to": "open", "note": "allow ork api changed on the plan-mode read-only fixture list"}
+{"when": "2026-12-03T03:22:58Z", "item": "S897", "action": "promote", "from": "", "to": "", "note": ""}

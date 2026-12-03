@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 897,
+  "next_id": 898,
   "preamble": "",
   "passes": [
     {
@@ -46698,6 +46698,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-e06e8028",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S897",
+      "title": "allow ork api changed on the plan-mode read-only fixture list",
+      "short_title": "allow ork api changed on the plan-mode read-only fixture list",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S835",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-874e5e8a",
         "pass": "v1.3",
         "group": "",
         "reason": "",
