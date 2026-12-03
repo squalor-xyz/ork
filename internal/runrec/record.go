@@ -84,6 +84,8 @@ type RoleRecord struct {
 	StartedAt  time.Time        `json:"started_at"`
 	EndedAt    time.Time        `json:"ended_at,omitzero"`
 	Exit       string           `json:"exit,omitempty"`
+	// Reason is the one-line cause of an exit other than ok (S864, *proposed*).
+	Reason string `json:"reason,omitempty"`
 	// Tokens and CostUSD are this round's own usage. Where a vendor reports a
 	// running total for a resumed session (Claude's cost, Codex's tokens), the
 	// round holds the total minus the session's last total (S380, *proposed*).

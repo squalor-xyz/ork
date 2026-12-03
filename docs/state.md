@@ -19,7 +19,7 @@ The files ork owns. Everything else is read live from slicer, adj and git
 | A role's run assets (S04), including the local system prompt and Codex Go cache | `~/.local/state/ork/runs/<run>/tmp/<role>-<round>/` |
 | A slice-run role's process `TMPDIR` (S437, adj 491), mode 0700, removed when retention removes the run | `~/.local/state/ork/t/<run-key>/<round-key>/` |
 | A claude-local role's progress note (S361, adj 347) | `~/.local/state/ork/runs/<run>/tmp/progress-<role>.md` |
-| A claude-local role's read log (S371, *proposed*): one line per allowed Read (`path:start-end`) or Grep (`pattern in path`), appended by the approval point | `~/.local/state/ork/runs/<run>/tmp/readlog-<role>-<round>.txt` |
+| A claude-local role's read log (S371, S864, *proposed*): one line per allowed Read (`path:start-end`) or Grep (`pattern in path`), appended by the approval point; a retry keeps earlier logs | `~/.local/state/ork/runs/<run>/tmp/readlog-<role>-<round>.txt` for attempt 1; `readlog-<role>-<round>-attempt-<n>.txt` after |
 | The UI pass's renders (S121, *proposed*): `VIEW-80x24.txt`, `VIEW-120x40.txt`, `VIEW-ascii.txt` | `~/.local/state/ork/runs/<run>/tmp/ui-<round>/renders/` |
 | A spec check's identity, report and temp directory, plus owner answers tied to the spec fingerprint until run start or a spec change (S143); role verdicts live in daemon memory | `~/.local/state/ork/spec-checks/<project-key>/<item-key>/` |
 | Fixture candidates: raw output of every non-ok vendor round or round with denials, mode 0600 | `~/.local/state/ork/fixtures/<vendor>/` |
@@ -933,6 +933,10 @@ that limit, and time the machine slept is not counted in it. `commit` is
 role's `model`, `effort` and `denials`, a check's `log`, and a write's
 `error` are *proposed* (S04).
 
+*Proposed (S864):* a role record has `reason`, omitted when empty: the
+one-line cause of an exit other than ok. It stays with that attempt when a
+later attempt runs. `ork show` prints it as a `cause:` line under the attempt.
+
 *Proposed (S380, adj `usage.session-total-fields`):* a role's `tokens` and
 `cost_usd` are that round's own usage. A resumed Claude session reports its
 running `total_cost_usd`, and a resumed Codex thread reports its running token
@@ -963,7 +967,9 @@ exact-file Edit/Write exception for this note and no other file.
 The note stays in the run's state directory; ork creates no project
 `.scratch/` directory for it.
 
-*Proposed (S371):* the role's read log is `RUNDIR/tmp/readlog-ROLE-ROUND.txt`,
+*Proposed (S371, S864):* the role's read log is
+`RUNDIR/tmp/readlog-<role>-<round>.txt` for attempt 1 and
+`RUNDIR/tmp/readlog-<role>-<round>-attempt-<n>.txt` for later attempts,
 outside the run record, mode 0600, one line per allowed Read (`path:start-end`)
 or Grep (`pattern in path`), appended in call order. *Proposed (S811):* an
 allowed `ork api outline` is `outline PATH`, and an allowed `ork api sym` is
@@ -974,7 +980,8 @@ roles.changed-base):* an allowed `ork api changed` read-log line is
 `changed`. *Proposed (S813):* an allowed `ork api refs` read-log line is
 `refs NAME` or `refs NAME in PATH`. A fresh session's brief
 holds it merged (a repeated line shows once, newest last, at most 80 lines)
-under `## Already read`. A new attempt of the round removes it. A cloud role
+under `## Already read`. A retry starts its own log and no longer removes an
+earlier attempt's log (S864, *proposed*). A cloud role
 has none.
 
 *Proposed (S255):* `chain_from` is an index into `roles[]` (omitted when 0).

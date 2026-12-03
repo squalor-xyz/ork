@@ -17,6 +17,28 @@ import (
 
 var showLongReason = "report shape: " + strings.Repeat("the finding has no Options line; ", 20) + "end"
 
+func TestShowPrintsTheCauseOfAFailedAttempt(t *testing.T) {
+	for _, cause := range []string{"local role exceeded 90m: context canceled", "local role exceeded 90m: context\x1b[31m canceled"} {
+		t.Run(cause, func(t *testing.T) {
+			show := daemon.ShowReply{ID: "r1", Roles: []daemon.ShowRole{
+				{Role: "implementer", Round: 1, Attempt: 1, Exit: "error", Reason: cause},
+				{Role: "implementer", Round: 1, Attempt: 2, Exit: "ok", Report: "implementer-1-attempt-2.md"},
+			}}
+			code, out, errs := runCLI(&App{Call: showDouble(show, nil).call}, "show", "r1")
+			if code != ExitOK || errs != "" {
+				t.Fatalf("code %d, stderr %q", code, errs)
+			}
+			want := "  implementer round 1 attempt 1  exit error\n    cause: local role exceeded 90m: context canceled\n  implementer round 1 attempt 2  exit ok  report implementer-1-attempt-2.md\n"
+			if !strings.Contains(out, want) {
+				t.Errorf("missing role causes: %q", out)
+			}
+			if strings.Count(out, "cause:") != 1 {
+				t.Errorf("unexpected cause lines: %q", out)
+			}
+		})
+	}
+}
+
 // showDouble answers run.show with show and run.report from texts, by name.
 func showDouble(show daemon.ShowReply, texts map[string]string) *callLog {
 	return &callLog{reply: func(method string, params any) (string, error) {
