@@ -10852,3 +10852,7 @@
 {"when": "2026-12-03T15:28:09Z", "item": "S962", "action": "add", "from": "", "to": "open", "note": "relay report page: move the What's left for RELEASE section after Slices by release, so Progress and Slices by release share the top row (S915 gate owner finding, recommended option accepted 2026-12-03)"}
 {"when": "2026-12-03T15:28:09Z", "item": "S962", "action": "note", "from": "", "to": "", "note": "S915 run ork-20261203-131531-719a691e owner finding 1, answe", "by": "Jon Robbins"}
 {"when": "2026-12-03T15:28:16Z", "item": "S915", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T15:35:34Z", "item": "S963", "action": "add", "from": "", "to": "open", "note": "when the spec-check brief says not to write a plan file, do not also require Grok plan mode's plan.md and exit_plan_mode"}
+{"when": "2026-12-03T15:35:34Z", "item": "S963", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T15:39:22Z", "item": "S964", "action": "add", "from": "", "to": "open", "note": "when a runner changes a role's starting directory away from the worktree, flag brief sentences that say the current directory is the worktree"}
+{"when": "2026-12-03T15:39:23Z", "item": "S964", "action": "promote", "from": "", "to": "", "note": ""}

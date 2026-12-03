@@ -1,0 +1,39 @@
+{
+  "id": "S964",
+  "title": "when a runner changes a role's starting directory away from the worktree, flag brief sentences that say the current directory is the worktree",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261203-150753-c561dcc0, project ork, item S670:\n\nwhen a runner changes a role's starting directory away from the worktree, flag brief sentences that say the current directory is the worktree\n\nEvidence: brief.go:249 says the current directory is the worktree, but runner.go:250 now starts the codex UI pass in TempDir/renders"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
