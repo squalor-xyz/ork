@@ -551,6 +551,9 @@ func TestLandStopsOnRedRecheck(t *testing.T) {
 	env.setCheckOutputs(red, red, CheckOutput{OK: true, Output: "ok\n"}, red, red)
 
 	env.approve()
+	if indexOf(env.gitCalls(), "W: worktree add --detach") >= 0 {
+		t.Error("base checkout for green slicer check")
+	}
 	// A red re-check gets one implementer fix round, the check, the gate, and
 	// back to awaiting approval. Nothing reached main.
 	rec := requireState(t, env.e, runrec.StateAwaitingApproval)

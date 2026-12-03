@@ -1,0 +1,39 @@
+{
+  "id": "S921",
+  "title": "the earlier implementer report counts 276 full-suite failures as sandbox-limited, while the ork round check shows the suite green; the brief could say up front that the round check replaces the implementer's sandboxed full-suite count",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261203-053853-02b3fd34, project ork, item S910:\n\nthe earlier implementer report counts 276 full-suite failures as sandbox-limited, while the ork round check shows the suite green; the brief could say up front that the round check replaces the implementer's sandboxed full-suite count\n\nEvidence: implementer-1 \"Tests: 5513 passed, 276 failed\" vs Ork round check result Exit status: 0"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

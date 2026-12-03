@@ -1,0 +1,39 @@
+{
+  "id": "S923",
+  "title": "in Files resolution, a range that covers a doc comment plus its declaration could resolve to the declaration with its doc comment instead of printing moved",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261203-063044-2dd04f87, project ork, item S898:\n\nin Files resolution, a range that covers a doc comment plus its declaration could resolve to the declaration with its doc comment instead of printing moved\n\nEvidence: brief printed \"82-92  moved  var  filesLine  89-89\" for the filesLine comment plus var block, which had not moved"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

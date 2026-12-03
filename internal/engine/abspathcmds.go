@@ -14,6 +14,7 @@ import (
 // path outside root (S889, S890). It walks the words as checkCommandRunnable
 // does, which rejects such a command for every role, so a spec that expects
 // one to be runnable contradicts the code.
+// A word starting with // begins a Go line comment; words from there on are not checked (S908).
 func absPathCommandFindings(root, raw string) []string {
 	sections := sliceChecklistSections(raw)
 	var findings []string
@@ -26,6 +27,9 @@ func absPathCommandFindings(root, raw string) []string {
 				continue
 			}
 			for _, word := range words {
+				if strings.HasPrefix(word, "//") {
+					break
+				}
 				word = strings.Trim(word, "\"'")
 				if _, value, ok := strings.Cut(word, "="); ok {
 					word = strings.Trim(value, "\"'")

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 917,
+  "next_id": 926,
   "preamble": "",
   "passes": [
     {
@@ -46772,10 +46772,25 @@
       "id": "S895",
       "title": "when a worktree already holds uncommitted product changes from an earlier attempt, say so in the brief Round section instead of \"the slice is not started\"",
       "short_title": "when a worktree already holds uncommitted product changes from an earlier attempt, say so in the brief Round section instead of \"the slice is not started\"",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ecdbda02-9dc6-444b-83db-2bea2d4fe4e7",
+          "kind": "",
+          "text": "**2026-12-03** — First-round implementer briefs list leftover product paths and give status-aware start instructions, while clean and tracking-only trees retain the original text.",
+          "created_at": "2026-12-03T05:22:05Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -46793,17 +46808,32 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S896",
       "title": "Files resolution should resolve package-level var declarations such as backticked and should report the named symbol current range when a cited line moved to a different symbol",
       "short_title": "Files resolution should resolve package-level var declarations such as backticked and should report the named symbol current range when a cited line moved to a different symbol",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "216ac303-942f-4141-bc98-2acbeb37a823",
+          "kind": "",
+          "text": "**2026-12-03** — Files resolution and ork api sym resolve package-level var and const names, including grouped entries, and Files resolution reports the named symbol as moved after a different containing symbol; focused tests pass.",
+          "created_at": "2026-12-03T05:40:57Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -46821,7 +46851,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -47153,10 +47183,25 @@
       "id": "S908",
       "title": "do not flag a Go line comment as an absolute path outside the worktree",
       "short_title": "do not flag a Go line comment as an absolute path outside the worktree",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b5260a53-b951-46ca-bf58-8fd2b1a4a785",
+          "kind": "",
+          "text": "**2026-12-03** — Go line comments no longer produce absolute-path findings, while paths before comments remain findings; all 1,729 engine tests pass.",
+          "created_at": "2026-12-03T05:41:04Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -47174,7 +47219,7 @@
         "importance": 1,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -47209,7 +47254,7 @@
       "id": "S910",
       "title": "before blocking a landing on slicer check, run slicer check on the base branch and, when the base has the same problems, label them base-red instead of sending them to the slice implementer",
       "short_title": "before blocking a landing on slicer check, run slicer check on the base branch and, when the base has the same problems, label them base-red instead of sending them to the slice implementer",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S865"
@@ -47221,6 +47266,20 @@
           "text": "**2026-12-03** — adj 890 decided pause (Jon, 2026-12-02); the spec already follows it.",
           "created_at": "2026-12-03T04:38:01Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "79c47795-ec38-4553-a196-74eed3b1fc58",
+          "kind": "",
+          "text": "**2026-12-03** — S910 acceptance tests verify base-red landing pauses without a fix round, recorded problems and base commit, checkout removal, mixed/error fallback briefs, and successful retry after the base is fixed; full-suite verification remains sandbox-limited.",
+          "created_at": "2026-12-03T06:56:49Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -47247,7 +47306,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -47419,6 +47478,258 @@
         "importance": 2,
         "urgency": 1,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S917",
+      "title": "in Base overlays, flag tests that only check that behavior is kept (they pass against the base too) so a reviewer does not expect them to go red",
+      "short_title": "in Base overlays, flag tests that only check that behavior is kept (they pass against the base too) so a reviewer does not expect them to go red",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S895",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-41852baf",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S918",
+      "title": "the absolute-path advisory should skip Go comment markers (`//`) inside Implement text, since they are not paths or commands",
+      "short_title": "the absolute-path advisory should skip Go comment markers (`//`) inside Implement text, since they are not paths or commands",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S910",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-61dd8704",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S919",
+      "title": "Make the docs paragraph-insertion check recognize Markdown table rows",
+      "short_title": "Make the docs paragraph-insertion check recognize Markdown table rows",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S839",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-476b87e3",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S920",
+      "title": "When one Implement line has two after-backtick spans, the citation anchor check should use the span the step edits, not a later one.",
+      "short_title": "When one Implement line has two after-backtick spans, the citation anchor check should use the span the step edits, not a later one.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S893",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-bed3693b",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S921",
+      "title": "the earlier implementer report counts 276 full-suite failures as sandbox-limited, while the ork round check shows the suite green; the brief could say up front that the round check replaces the implementer's sandboxed full-suite count",
+      "short_title": "the earlier implementer report counts 276 full-suite failures as sandbox-limited, while the ork round check shows the suite green; the brief could say up front that the round check replaces the implementer's sandboxed full-suite count",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S910",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-010f9357",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S922",
+      "title": "in Files resolution, resolve a markdown anchor to its paragraph, not the enclosing h2 range",
+      "short_title": "in Files resolution, resolve a markdown anchor to its paragraph, not the enclosing h2 range",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S893",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-a3817b86",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S923",
+      "title": "in Files resolution, a range that covers a doc comment plus its declaration could resolve to the declaration with its doc comment instead of printing moved",
+      "short_title": "in Files resolution, a range that covers a doc comment plus its declaration could resolve to the declaration with its doc comment instead of printing moved",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S898",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-69df970a",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S924",
+      "title": "in the Files resolution, also re-anchor design.md ranges that sit inside a large h2 by the quoted text the Implement step cites, since a 120-line h2 range does not say where the target sentence moved",
+      "short_title": "in the Files resolution, also re-anchor design.md ranges that sit inside a large h2 by the quoted text the Implement step cites, since a 120-line h2 range does not say where the target sentence moved",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S894",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-978bc09d",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S925",
+      "title": "when the brief cites an adj record that the worktree's decisions copy lacks, say so in the brief so the gate does not have to probe adj check by hand",
+      "short_title": "when the brief cites an adj record that the worktree's decisions copy lacks, say so in the brief so the gate does not have to probe adj check by hand",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S839",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-37b937f1",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

@@ -1429,7 +1429,16 @@ slice.
      green re-check (or by the hand-off to the fix round). A retry with it set
      merges the base if it is not in yet (a crash between marker and merge),
      then renders and re-checks, and never fast-forwards a tree that was not
-     checked. *Proposed (S332, adj 403):* the changelog resolver that follows
+     checked. S910 (adj 890): when the re-check has slicer check problems,
+     with no stale or orphan renders or stale sync, ork runs slicer check
+     once more in a throwaway detached checkout of the merged base commit
+     (under the run directory's `tmp/`, removed after). Problems slicer
+     reports there too are base-red: ork logs them and records them in
+     `checks[].base_red_problems` and `base_red_commit`. When nothing else
+     is red, ork pauses with `land paused: base-red:` instead of the fix
+     round. ork does not edit tracking files; the owner fixes the base and
+     runs `ork retry`. A base check that cannot run changes nothing.
+     *Proposed (S332, adj 403):* the changelog resolver that follows
      is the fallback for a project whose slicer config has `changelog_path`
      empty; a project that keeps entries in `landed-changed/` has no shared
      bullet list to conflict on. *Proposed (S180):* if the root `CHANGELOG.md` conflicts (even
@@ -1569,7 +1578,9 @@ slice.
   file write or stage-add makes a best-effort attempt to restore the conflict
   markers. A red re-check after the merge (for example goldens another slice
   changed on the base branch) goes to one implementer fix round
-  (`feedback.kind` `land`) with the red output as the brief. For a red project
+  (`feedback.kind` `land`) with the red output as the brief. S910 (adj 890):
+  problems that are base-red are named first in that brief as not the slice's.
+  For a red project
   check, the brief (and `land-N.md`) first names the files the slice changes
   against the merge base, up to 30 and then a count of the rest, and says what
   to do with a failing test in a package those files do not reach, directly or
@@ -2491,6 +2502,15 @@ was already red.
     Done when, but keeps re-reading every cited file (adj 490).
     Missing fingerprints in older records and changed contents keep the
     original instructions. The implementer's existing tree hash is unchanged;
+
+  - *Proposed (S895):* the implementer's first-round `## Round` section says
+    the slice is not started and to run `slicer start`, unless the worktree
+    already holds uncommitted changes outside `.slicer/`. Ork reads `git status`
+    before the round and lists those paths (at most 20). It says the slice is
+    already started when slicer's status is `started`, not started when it is
+    `open`, or to check `slicer show` otherwise. It asks the implementer to read
+    the diff and finish the slice;
+
   - for the implementer, the project check command (when configured) and
     `slicer check`, which ork runs after the round (not the finish step)
     outside the role's sandbox;
@@ -3125,6 +3145,12 @@ was already red.
   the bullet gives in backticks after the path (moved), or else each innermost
   symbol the range overlaps, at most three (overlaps), with its current range;
   a range that overlaps nothing and names nothing stays no symbol.
+
+  *Proposed (S896):* Files resolution and `ork api sym` also find package-level
+  var and const names, including entries of a grouped `var ( ... )` block.
+  When a cited range sits in a symbol other than the one the bullet names,
+  Files resolution prints the containing symbol and then the named symbol's
+  current range (moved). Outline, refs and changed are unchanged.
 
   *Proposed (S805, adj 822, `roles.spec-view-brief`):* `ork api spec ID` is
   read-only and does not dial the daemon. It prints one slice's sections and

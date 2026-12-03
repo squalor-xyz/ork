@@ -38,6 +38,23 @@ func TestAbsPathCommandFindings(t *testing.T) {
 		want []string
 	}{
 		{
+			name: "spdx line",
+			raw:  implementSliceJSON(t, "S1", "1. Start the file with `// SPDX-License-Identifier: GPL-3.0-or-later`."),
+		},
+		{
+			name: "go comment",
+			raw:  sectionsSliceJSON(t, "S1", [2]string{"Failing tests", "- the file holds `// func TestA(` after the edit."}),
+		},
+		{
+			name: "trailing comment",
+			raw:  implementSliceJSON(t, "S1", "1. Add `x := 1 // see /etc/x`."),
+		},
+		{
+			name: "before comment",
+			raw:  implementSliceJSON(t, "S1", "1. Run `go test -renders /r/x ./... // why`."),
+			want: []string{"- `go test -renders /r/x ./... // why` holds the absolute path `/r/x`, outside the worktree."},
+		},
+		{
 			name: "implement",
 			raw:  implementSliceJSON(t, "S1", "3. The list holds `- go test ./internal/cli -run X -renders /state/runs/r1/tmp/reviewer-1/renders -render-fixture show`."),
 			want: []string{"- `- go test ./internal/cli -run X -renders /state/runs/r1/tmp/reviewer-1/renders -render-fixture show` holds the absolute path `/state/runs/r1/tmp/reviewer-1/renders`, outside the worktree."},
