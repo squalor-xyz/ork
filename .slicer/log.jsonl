@@ -11196,3 +11196,4 @@
 {"when": "2026-12-03T22:36:21Z", "item": "S1036", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T22:55:24Z", "item": "S1037", "action": "add", "from": "", "to": "open", "note": "add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file"}
 {"when": "2026-12-03T22:55:24Z", "item": "S1037", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:55:34Z", "item": "S1037", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1033 (adj 913)"}
