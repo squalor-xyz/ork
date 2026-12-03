@@ -994,9 +994,11 @@ slice.
     `stats-friction` (`ork stats --friction`: the report with
     its per-day, per-run and drafts tables, and the empty report),
     `status-rebuild-building` (S785, *proposed*; `ork status` while the daemon
-    builds) and `api` (`ork api outline`, `sym`, `files` and `spec` on one
-    sample file and slice) (adj 542, adj 629; S743, adj 763; S768, adj 781;
-    S832). A relative `-renders` path
+    builds), `api` (`ork api outline`, `sym`, `files` and `spec` on one
+    sample file and slice) and `feedback` (`ork feedback`: a filed entry with
+    possible-duplicate and possibly-covered lines, an entry already filed,
+    and an asked adj record) (adj 542, adj 629; S743, adj 763; S768, adj 781;
+    S832; S816). A relative `-renders` path
     is resolved against the module root (the worktree), not the package
     directory, and an absolute path is used as given (S770).
     With no flag it writes nothing.
@@ -1467,6 +1469,20 @@ slice.
      holds no markers, so no `git rm` is needed. A path both sides modified
      (stages 1, 2 and 3) is no deletion; any other absent unmerged path stays
      unmerged.
+
+     S716 (adj 853): on a fresh landing merge, before pausing, ork runs
+     `git merge-file --diff3` on the three index stages of each unmerged file
+     with all three stages, except `CHANGELOG.md` and files under the
+     project's `.slicer/` or `decisions/`. When every conflict hunk has an
+     empty merge-base section (both sides only inserted), ork writes the
+     branch's lines then the base branch's lines in each hunk, stages the
+     file and records its path in the run record (`kept_insertions`). The
+     merge commit message adds `ork kept both insertions (branch first) in
+     FILES`. Any hunk that changes a base line leaves the whole file to the
+     owner as above. A retry after the owner worked on the tree does not
+     run this resolver. The post-merge render and checks catch a result
+     that does not build.
+
      When a conflicted path is under `.slicer/`
      and a slicer driver named in `.slicer/.gitattributes` is missing from git
      config,
@@ -1906,6 +1922,12 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   outside a run" and no run record is written; `--item` is the entry's item and
   `--run` only names an ork run in the filed text. Dedupe outside a run comes from
   slicer: `slicer add --key` returns the item that the key already names.
+
+  *Proposed* (S766): an entry filed with `ork feedback` says `NAME filed this
+  with ork feedback` in its Why. Its adj question says `Filed by: NAME` and
+  `Filed with ork feedback by NAME; code cannot judge its cost.` A slice filed
+  on that record's decision also names the filer. A slice filed from a slicer
+  feedback log decision names the log; entries from roles keep their wording.
 
   *Proposed* (S387, owner decisions of 2026-11-17: adj 410 `feedback.auto-file`,
   411 `feedback.safe-kinds`, 412 `feedback.target`, 413 `feedback.when`, 414
@@ -2639,7 +2661,9 @@ The reviewer is not told to run the suite.
     cache (S620, adj 627). Failed-vet and unreadable-base entries,
     and the combined overlay, get no test run. It tells the
     reviewer to run one test per command with `-run NAME` and never to join
-    test names in one `-run` pattern (S571). Each built entry also gets indented
+    test names in one `-run` pattern (S571). It also says a failed run is
+    named by its `--- FAIL:` line and the first message line, so output cut
+    off after them still counts as red (*proposed*, S854). Each built entry also gets indented
     per-test commands for changed test files in the product file's directory,
     excluding test files reverted in that overlay. The form is
     `go -C WORKTREE test -overlay TMPDIR/overlay-N.json -count=1 -run TestName

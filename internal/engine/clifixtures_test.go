@@ -88,6 +88,21 @@ func TestCLIFixturesForStatsFriction(t *testing.T) {
 	}
 }
 
+func TestCLIFixturesForFeedback(t *testing.T) {
+	path := "internal/cli/feedback.go"
+	want := []string{"feedback"}
+	if got := cliFixturesFor(path); !reflect.DeepEqual(got, want) {
+		t.Errorf("cliFixturesFor(%s) = %v, want %v", path, got, want)
+	}
+	body := cliFixturesSection([]string{path}, cliChange{}).Body
+	if !slices.Contains(strings.Split(body, "\n"), "- `"+path+"`: feedback") {
+		t.Errorf("the section has no line naming feedback for %s:\n%s", path, body)
+	}
+	if strings.Contains(body, "No fixture prints this file's output") {
+		t.Errorf("the section says no fixture prints %s:\n%s", path, body)
+	}
+}
+
 // api.go is printed by the api fixture, so a change to it points the UI pass at
 // it instead of none (S832, adj 823, adj 824).
 func TestCLIFixturesForAPI(t *testing.T) {

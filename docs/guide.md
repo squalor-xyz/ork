@@ -1135,9 +1135,11 @@ the applied lines and `S1: ready`, two slices with one held, and a question;
 S847), `stats-friction`
 (`ork stats --friction`: the report with its per-day, per-run and drafts
 tables, and the empty report), `status-rebuild-building` (S785, *proposed*;
-`ork status` while the daemon builds) and `api` (`ork api outline`, `sym`,
-`files` and `spec` on one sample file and slice) (adj 629; S743, adj 763; S768,
-adj 781; S832). A view of several commands puts a `$ ork ARGS` line, with the
+`ork status` while the daemon builds), `api` (`ork api outline`, `sym`,
+`files` and `spec` on one sample file and slice) and `feedback` (`ork feedback`:
+a filed entry with possible-duplicate and possibly-covered lines, an entry
+already filed, and an asked adj record) (adj 629; S743, adj 763; S768,
+adj 781; S832; S816). A view of several commands puts a `$ ork ARGS` line, with the
 arguments quoted for a shell, above each command's output. The files contain
 plain text as printed, without imposing a terminal width. Without `-renders`
 the render test writes nothing. The command writes straight into `renders/`;
@@ -1249,8 +1251,14 @@ id. For a single run use `a` or `ork approve RUN` as before.
 
 *Proposed (S238):* if the merge has a conflict, ork merges the `CHANGELOG.md`
 entries itself and pauses the run on any other file, with a one-line message
-that names the files and the worktree. Resolve them in the worktree (no need
-to `git add`; a file you resolve by deleting it needs `git rm FILE`), then run
+that names the files and the worktree. S716 (adj 853): a conflict where both
+sides only inserted lines at the same spot (for example two new fixture rows)
+does not pause: ork keeps both, the branch's first, and names the files in the
+merge commit message. This applies on a fresh landing merge to files with
+all three index stages outside the project's `.slicer/` and `decisions/`;
+`CHANGELOG.md` keeps its existing resolver. Resolve remaining conflicts in the
+worktree (no need to `git add`; a file you resolve by deleting it needs
+`git rm FILE`), then run
 `ork retry RUN` (the message says "then retry"; `ork status` shows ``next: `ork
 retry RUN` `` once, and `t` in the TUI retries): ork stages the files, commits the
 merge, renders, re-checks and lands. No role takes part. If the re-check is

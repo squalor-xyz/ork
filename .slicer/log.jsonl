@@ -10052,6 +10052,10 @@
 {"when": "2026-12-02T22:11:13Z", "item": "S886", "action": "add", "from": "", "to": "open", "note": "in base overlays, print only the first lines of each failing test's output, since a usage-dump failure repeats the full api usage per subtest"}
 {"when": "2026-12-02T22:11:14Z", "item": "S886", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-02T22:15:20Z", "item": "S854", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T22:26:56Z", "item": "S854", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-02T22:27:37Z", "item": "S854", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T23:25:11Z", "item": "S854", "action": "note", "from": "", "to": "", "note": "The Base overlays intro now tells the reviewer that a failed", "by": "Jon Robbins"}
+{"when": "2026-12-02T23:25:11Z", "item": "S854", "action": "status", "from": "started", "to": "done", "note": "The Base overlays intro now tells the reviewer that a failed overlay run is named by its --- FAIL: line and first message line, so cut-off output still counts as red; commands and run behaviour are unchanged.", "by": "Jon Robbins"}
 {"when": "2026-12-02T22:35:32Z", "item": "S766", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-02T22:35:33Z", "item": "S816", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-02T22:38:45Z", "item": "S716", "action": "edit", "from": "", "to": "", "note": "Why"}
@@ -10086,3 +10090,48 @@
 {"when": "2026-12-02T23:56:52Z", "item": "S864", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-03T01:01:05Z", "item": "S864", "action": "note", "from": "", "to": "", "note": "Failed role attempts retain and display their causes, retrie", "by": "Jon Robbins"}
 {"when": "2026-12-03T01:01:05Z", "item": "S864", "action": "status", "from": "started", "to": "done", "note": "Failed role attempts retain and display their causes, retries preserve earlier read logs, and the design description of ork show now documents the recorded cause line.", "by": "Jon Robbins"}
+{"when": "2026-12-02T23:33:03Z", "item": "S716", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-02T23:33:23Z", "item": "S716", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T00:17:04Z", "item": "S716", "action": "note", "from": "", "to": "", "note": "Fresh landing merges keep both insertions in branch-first or", "by": "Jon Robbins"}
+{"when": "2026-12-03T00:17:04Z", "item": "S716", "action": "status", "from": "started", "to": "done", "note": "Fresh landing merges keep both insertions in branch-first order, record and name resolved files, and preserve owner pauses for base-line edits, protected files, and retries.", "by": "Jon Robbins"}
+{"when": "2026-12-02T23:16:27Z", "item": "S816", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-02T23:17:12Z", "item": "S816", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T23:17:25Z", "item": "S816", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T23:49:13Z", "item": "S816", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S816):", "by": "Jon Robbins"}
+{"when": "2026-12-02T23:49:14Z", "item": "S816", "action": "note", "from": "", "to": "", "note": "The feedback fixture renders filed, already-filed and asked-", "by": "Jon Robbins"}
+{"when": "2026-12-02T23:49:14Z", "item": "S816", "action": "status", "from": "started", "to": "done", "note": "The feedback fixture renders filed, already-filed and asked-adj output, including duplicate and covered lines, and the UI table maps feedback.go to it; focused acceptance and mutation checks pass.", "by": "Jon Robbins"}
+{"when": "2026-12-03T00:21:26Z", "item": "S766", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T00:22:20Z", "item": "S766", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T00:22:20Z", "item": "S766", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T00:33:16Z", "item": "S766", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T00:45:35Z", "item": "S766", "action": "note", "from": "", "to": "", "note": "Feedback filed with ork feedback names its filer in slice Wh", "by": "Jon Robbins"}
+{"when": "2026-12-03T00:45:35Z", "item": "S766", "action": "status", "from": "started", "to": "done", "note": "Feedback filed with ork feedback names its filer in slice Why text and adj questions; decided feedback names its filer or log source, while role wording remains covered by regression tests.", "by": "Jon Robbins"}
+{"when": "2026-12-03T00:17:17Z", "item": "S887", "action": "add", "from": "", "to": "open", "note": "give the brief's render Check line a temp-dir renders path for read-only roles, since .scratch/S864 in the worktree would write to the tree"}
+{"when": "2026-12-03T00:17:17Z", "item": "S887", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T00:42:26Z", "item": "S888", "action": "add", "from": "", "to": "open", "note": "when a spec gives a regex and a slicing recipe, have the spec check flag unguarded ranges parsed from user text, such as an M < N anchor"}
+{"when": "2026-12-03T00:42:26Z", "item": "S888", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T00:55:28Z", "item": "S767", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T00:56:29Z", "item": "S871", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S838 (landed 2026-12-02): adjKeyCandidate skips a dotted name ending in a file extension such as zed.txt (internal/engine/citekeys.go)."}
+{"when": "2026-12-03T00:56:29Z", "item": "S874", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S838 (landed 2026-12-02): wait_test.go (go extension) and o.stdout, o.json, f.mu (one-letter first part) are no longer checked as adj keys (internal/engine/citekeys.go)."}
+{"when": "2026-12-03T00:56:30Z", "item": "S875", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S838 (landed 2026-12-02): globflags.go and globflags_test.go end in the go extension, which adjKeyCandidate skips (internal/engine/citekeys.go)."}
+{"when": "2026-12-03T00:56:30Z", "item": "S878", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S838 (landed 2026-12-02): citeddecisions_test.go (go extension) and r.role (one-letter first part) are skipped by adjKeyCandidate (internal/engine/citekeys.go)."}
+{"when": "2026-12-03T00:56:30Z", "item": "S883", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S838 (landed 2026-12-02): sample.go, api.txt and api_test.go are skipped by adjKeyCandidate. A real adj id used as fake test data (adj 12) cannot be told apart by shape and stays listed."}
+{"when": "2026-12-03T00:56:30Z", "item": "S870", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S838 (landed 2026-12-02): a.go and b.go are skipped by adjKeyCandidate. entry.file has the area.topic shape of a real key, so adj 861 keeps checking it."}
+{"when": "2026-12-03T00:56:30Z", "item": "S882", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S838 (landed 2026-12-02 21:15 UTC, after the S838 run that filed it): decisionIDs skips a date, and Decision changelog paths and Cited decisions use it."}
+{"when": "2026-12-03T00:56:31Z", "item": "S873", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S851 (landed 2026-12-02): ork api tests prints the Tests pass and fail counts from go test -json."}
+{"when": "2026-12-03T00:56:31Z", "item": "S880", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S851 (landed 2026-12-02): ork api tests gives the pass and fail counts of go test, allowed under Bash(ork api *)."}
+{"when": "2026-12-03T00:56:31Z", "item": "S879", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S851 (landed 2026-12-02): ork api tests prints exact counts and the failed tests and packages within 150 lines, so no full JSON capture is needed."}
+{"when": "2026-12-03T00:56:31Z", "item": "S884", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S851 (landed; the daemon build now has ork api tests) and S852 (brief names an ork api subcommand the branch adds and the installed build lacks)."}
+{"when": "2026-12-03T00:56:31Z", "item": "S886", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S854 (landed 2026-12-02 after this report): the Base overlays intro says a failed run is named by its first lines and need not be rerun. Pipes are denied, so ork cannot cut the role command output itself."}
+{"when": "2026-12-03T01:00:25Z", "item": "S868", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T01:00:25Z", "item": "S868", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T01:00:26Z", "item": "S868", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T01:00:26Z", "item": "S868", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T01:00:26Z", "item": "S868", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T01:00:26Z", "item": "S868", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-03T01:01:00Z", "item": "S869", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T01:01:00Z", "item": "S869", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T01:01:00Z", "item": "S869", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T01:01:00Z", "item": "S869", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T01:01:00Z", "item": "S869", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T01:01:01Z", "item": "S869", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}

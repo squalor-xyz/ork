@@ -101,6 +101,7 @@ func renderViews() []renderView {
 			return renderOK(t, renderStatusApp(t, renderStatusRebuildBuildingReply), "status")
 		}},
 		{name: "api", text: renderAPI},
+		{name: "feedback", text: renderFeedback},
 	}
 }
 
@@ -452,6 +453,20 @@ func renderSpecDraftApply(t *testing.T) string {
 		renderStep{heldApp, twoIDs},
 		renderStep{questionApp, twoIDs},
 	)
+}
+
+func renderFeedback(t *testing.T) string {
+	args := []string{"feedback", "ork", "--tool", "slicer", "--kind", "friction", "--proposal", "Print the id", "--evidence", "ran it twice", "--by", "Jon"}
+	replies := []string{
+		`{"key":"k","project":"slicer","filed":"S190","near":["S41","S42"],"covered":["S12","S13"]}`,
+		`{"key":"k","project":"slicer","filed":"S190","existing":true}`,
+		`{"key":"k","project":"slicer","asked":12}`,
+	}
+	var steps []renderStep
+	for _, reply := range replies {
+		steps = append(steps, renderStep{fakeReplyApp(map[string]string{daemon.MethodFeedbackFile: reply}, nil), args})
+	}
+	return renderSteps(t, steps...)
 }
 
 // renderStatsFriction is ork stats --friction (S768, adj 781): the report of the
@@ -860,7 +875,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api", "feedback"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every
@@ -1370,6 +1385,27 @@ func TestRenderSpecDraftApplyFixture(t *testing.T) {
 		"S1 QUESTION:\n  Question: Which store?\n\nSpec draft of S2:", "S2: ready")
 	for i, step := range steps {
 		requireRender(t, fmt.Sprintf("step %d", i+1), step, true, "Apply Why? [y/N]")
+	}
+}
+
+func TestRenderFeedbackFixture(t *testing.T) {
+	steps := renderStepTexts(t, "feedback", 3)
+	want := []string{
+		"filed S190 in slicer\npossible duplicate of S41, S42\npossibly covered by done S12, S13\n",
+		"S190 in slicer is already filed\n",
+		"asked adj #12 in slicer\n",
+	}
+	for i, step := range steps {
+		header, body, _ := strings.Cut(step, "\n")
+		if !strings.HasPrefix(header, "feedback ork --tool slicer --kind friction") {
+			t.Errorf("step %d header %q lacks feedback command", i+1, header)
+		}
+		if strings.Contains(header, "(exit") {
+			t.Errorf("step %d header carries an exit: %s", i+1, header)
+		}
+		if body != want[i] {
+			t.Errorf("step %d body = %q, want %q", i+1, body, want[i])
+		}
 	}
 }
 

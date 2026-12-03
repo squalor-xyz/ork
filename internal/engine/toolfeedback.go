@@ -130,8 +130,9 @@ const ToolFeedbackAskKind = "feature"
 // toolFeedbackAskPrefix starts the adj key of a tool feedback question; the
 // filing key's own prefix is the same with "-" for ".".
 const (
-	toolFeedbackAskPrefix  = "tool-feedback."
-	toolFeedbackFilePrefix = "tool-feedback-"
+	toolFeedbackAskPrefix     = "tool-feedback."
+	toolFeedbackFilePrefix    = "tool-feedback-"
+	toolFeedbackFiledByPrefix = "Filed by: "
 )
 
 // ToolFeedbackAskKey is the adj key of the question about an entry: its filing
@@ -153,17 +154,24 @@ func toolFeedbackAskSpec(t FeedbackTarget, f ToolFeedback, own registry.Project,
 	if len(title) > toolFeedbackAskTitleMax {
 		title = title[:toolFeedbackAskTitleMax]
 	}
+	who := "Role: " + f.Role
+	if src.By != "" {
+		who = toolFeedbackFiledByPrefix + src.By
+	}
 	spec := adjcli.AskSpec{
 		Title: string(title),
 		Key:   ToolFeedbackAskKey(key),
-		Context: fmt.Sprintf("%s%s\nRole: %s\n%s\nProject: %s\nItem: %s\nEvidence: %s",
-			toolFeedbackProposalPrefix, f.Proposal, f.Role, src.contextLine(), own.Name, item, f.Evidence),
+		Context: fmt.Sprintf("%s%s\n%s\n%s\nProject: %s\nItem: %s\nEvidence: %s",
+			toolFeedbackProposalPrefix, f.Proposal, who, src.contextLine(), own.Name, item, f.Evidence),
 		Options: []adjcli.AskOption{
 			{Label: "file", Summary: "ork files it as a slice in " + t.Project.Name},
 			{Label: "drop", Summary: "not acted on"},
 		},
 		Recommend: "file",
 		Reasoning: "A role proposed it; code cannot judge its cost.",
+	}
+	if src.By != "" {
+		spec.Reasoning = "Filed with ork feedback by " + src.By + "; code cannot judge its cost."
 	}
 	if src.Log != "" {
 		spec.Reasoning = "Taken from the slicer feedback log; code cannot judge its cost." // S726, *proposed*
@@ -180,6 +188,9 @@ func toolFeedbackAskSpec(t FeedbackTarget, f ToolFeedback, own registry.Project,
 // tool's feedback log instead (S726, *proposed*), for example `slicer feedback
 // log, entry at AT`; it wins over the other two.
 type ToolFeedbackSource struct {
+	// By is the name given to ork feedback --by; when set, a person or an
+	// orchestrator filed the entry with ork feedback, not a role in a run (S766).
+	By        string
 	RunID     string
 	SpecItems []string
 	Log       string
@@ -370,7 +381,18 @@ func FileDecidedToolFeedback(ctx context.Context, d Deps, w runrec.Writer, dir s
 	}
 	if !(added.Existing && added.HasSlice) {
 		path := filepath.Join(dir, key+".md")
-		why := fmt.Sprintf("## %s\n\n### Why\n\nA role proposed this as tool feedback, and adj #%d was decided to file it:\n\n%s\n", title, rec.ID, rec.Context)
+		source := "A role proposed this as tool feedback"
+		for _, line := range strings.Split(rec.Context, "\n") {
+			line = strings.TrimSpace(line)
+			if name, ok := strings.CutPrefix(line, toolFeedbackFiledByPrefix); ok {
+				source = "Filed with ork feedback by " + strings.TrimSpace(name)
+				break
+			}
+			if strings.HasPrefix(line, "Log: ") {
+				source = "Taken from the slicer feedback log"
+			}
+		}
+		why := fmt.Sprintf("## %s\n\n### Why\n\n%s, and adj #%d was decided to file it:\n\n%s\n", title, source, rec.ID, rec.Context)
 		if err := os.WriteFile(path, []byte(why), 0o600); err != nil {
 			return "", fmt.Errorf("outline: %w", err)
 		}
@@ -389,8 +411,12 @@ func toolFeedbackWhy(t FeedbackTarget, f ToolFeedback, own registry.Project, ite
 	if src.outsideRun() && item == "" {
 		itemText = "no item" // S723, *proposed*
 	}
-	return fmt.Sprintf("## %s\n\n### Why\n\nThe %s reported this as tool feedback (%s) on %s in %s, project %s, %s:\n\n%s\n\nEvidence: %s\n",
-		t.Title, f.Role, f.Kind, f.Tool, src.where(), own.Name, itemText, f.Proposal, f.Evidence)
+	who := "The " + f.Role + " reported this"
+	if src.By != "" {
+		who = src.By + " filed this with ork feedback"
+	}
+	return fmt.Sprintf("## %s\n\n### Why\n\n%s as tool feedback (%s) on %s in %s, project %s, %s:\n\n%s\n\nEvidence: %s\n",
+		t.Title, who, f.Kind, f.Tool, src.where(), own.Name, itemText, f.Proposal, f.Evidence)
 }
 
 // FileToolFeedback files each entry of a safe kind as an unscored slice and
