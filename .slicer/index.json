@@ -36449,7 +36449,7 @@
       "id": "S670",
       "title": "UI pass for codex: probe a read-only worktree with the renders directory as the one writable root, then grant it",
       "short_title": "UI pass for codex: probe a read-only worktree with the renders directory as the one writable root, then grant it",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -36522,6 +36522,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "399b8a35-8a74-45ae-9a29-18bdf907f942",
+          "kind": "",
+          "text": "**2026-12-03** — Codex and codex-local UI passes now use the renders workspace and go -C render commands; targeted tests and mutation checks pass.",
+          "created_at": "2026-12-03T15:46:39Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -36541,7 +36555,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

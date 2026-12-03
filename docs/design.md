@@ -1159,12 +1159,18 @@ slice.
     the run temp directory as `--add-dir`, and adds the same rule to
     `--allowedTools` and to the approval hook's allowlist, but not a TMPDIR
     rule, so the command line grants no more than the hook, which decides
-    there. Only those two vendors' briefs say the renders
-    directory is an exception to the workspace limit. *Proposed:* `codex` and
-    `codex-local` get the same after a probe finds a setting that keeps the
-    worktree read-only with the renders directory as the one writable root
-    (adj 685); a follow-up slice does the probe (adj 689), and until then their
-    UI pass cannot write it. `grok` and `grok-local` are deferred and do not
+    there. Their briefs say the renders directory is an exception to the
+    workspace limit. A `codex` or `codex-local` UI pass runs with
+    `-s workspace-write -C TempDir/renders --add-dir TempDir`
+    (S670; adj 685, 851, 852; `internal/daemon/runner.go`, `Run`).
+    Probe 13 saved a clean worktree status and a successful `go -C WORKTREE test`
+    command writing renders. The separate B run reports the worktree write
+    refused with `Read-only file system`; Codex emits no command event for it
+    (`testdata/vendors/codex/13-ui-renders-root-B.stdout`). Its UI brief offers
+    the renders exception and names the render commands with `go -C WORKTREE`
+    (`internal/engine/brief.go`, `BuildBrief`). A resumed Codex UI pass uses
+    the same fields for writable roots; that shape is *unverified* (no probe).
+    `grok` and `grok-local` are deferred and do not
     get it (adj 686).
 
 - **architect:** one read-only review with the fingerprint applied. The report

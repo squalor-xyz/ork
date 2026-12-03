@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-958 items · — 33 · done 653 · retired 272
+958 items · — 32 · done 654 · retired 272
 
 ## v1.3
 
@@ -486,7 +486,7 @@ v1.2
 | 425 | [S667](slices/S667.md) | UI pass: give every vendor's UI role write access to the renders directory, so S660's render commands work for codex, grok and claude-local | S | - |  |  | done |
 | 426 | [S668](slices/S668.md) | allow cp from the worktree into the reviewer temp dir so a reviewer can overlay a product file for a revert probe |  | - |  | discovered from S489 | done |
 | 427 | [S669](slices/S669.md) | Cover pipeline timeouts and a later stage that cannot start in `runSliceChecks` | S | 1 |  | discovered from S524 | done |
-| 428 | [S670](slices/S670.md) | UI pass for codex: probe a read-only worktree with the renders directory as the one writable root, then grant it | S | 2 |  |  | — |
+| 428 | [S670](slices/S670.md) | UI pass for codex: probe a read-only worktree with the renders directory as the one writable root, then grant it | S | 2 |  |  | done |
 | 429 | [S671](slices/S671.md) | Allow the implementer sandbox to run the vendor CLI when the slice's step is a probe of that CLI, or have the spec check flag a probe step the role cannot run. |  | - |  | Folded into S670 (its implementer gets codex command forms for the probe); Jon chose 'Board lines; fold S671 into S670', session 8d711f67, 2026-11-29. · discovered from S667 | retired |
 | 430 | [S672](slices/S672.md) | for claude-local runs, check that every Edit or Write rule in the --allowedTools argv also appears in the approval hook allowlist |  | - |  | discovered from S667 | done |
 | 431 | [S673](slices/S673.md) | Add CLI render fixtures whose items carry a release target and planned wave. |  | - |  | discovered from S286 | done |

@@ -289,21 +289,31 @@ func BuildBrief(in BriefInput) (string, error) {
 		b.WriteString("\n")
 	}
 	if in.Role == RoleUI {
-		// Only a vendor whose runner grants the write shows it: claude and
-		// claude-local (S667). codex waits for a follow-up slice's probe (adj
-		// 685, 689); grok is deferred (adj 686).
-		if in.Vendor == "claude" || in.Vendor == "claude-local" {
+		// Only vendors whose runners grant the write show it: Claude (S667)
+		// and Codex (S670, probe 13; adj 685, 851, 852). Grok is deferred (adj 686).
+		codexRenders := in.Vendor == "codex" || in.Vendor == "codex-local"
+		if in.Vendor == "claude" || in.Vendor == "claude-local" || codexRenders {
 			fmt.Fprintf(&b, "The UI renders directory `%s` is also an exception to the workspace limit. Keep renders there, separately from TMPDIR.\n\n", filepath.Join(in.TempDir, "renders"))
 		}
 		renders := filepath.Join(in.TempDir, "renders")
 		if in.RenderCLI {
-			b.WriteString("## CLI text renders\n\nFor ork CLI views, run this from the worktree with the test flag:\n\n")
-			fmt.Fprintf(&b, "`go test ./internal/cli -run TestRenderCLIViews -renders %s`\n\n", ShellWord(renders))
+			if codexRenders {
+				b.WriteString("## CLI text renders\n\nFor ork CLI views, run this command; it names the worktree with go -C:\n\n")
+				fmt.Fprintf(&b, "`go -C %s test ./internal/cli -run TestRenderCLIViews -renders %s`\n\n", ShellWord(in.Worktree), ShellWord(renders))
+			} else {
+				b.WriteString("## CLI text renders\n\nFor ork CLI views, run this from the worktree with the test flag:\n\n")
+				fmt.Fprintf(&b, "`go test ./internal/cli -run TestRenderCLIViews -renders %s`\n\n", ShellWord(renders))
+			}
 			b.WriteString("This writes status.txt, status-summary.txt, status-summary-long.txt, show.txt and help.txt into the renders directory, exactly as printed, without changing the tree. To write other views, add `-render-fixture NAME[,NAME...]` after `-renders`; it writes only NAME.txt for each name. The names are the five above (without .txt) and projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, api, feedback, stats-usage and stats-score. ork's approval card lists every `.txt` file in the renders directory. Keep at most 24 files in the renders directory in all, counting the TUI renders; the card drops the rest, so pick fixtures that keep the total at 24 or fewer.\n\n")
 		}
 		if in.RenderTUI {
-			b.WriteString("## TUI renders\n\nFor ork TUI views, run this from the worktree with the test flag:\n\n")
-			fmt.Fprintf(&b, "`go test ./internal/tui -run TestRenderTUIViews -renders %s`\n\n", ShellWord(renders))
+			if codexRenders {
+				b.WriteString("## TUI renders\n\nFor ork TUI views, run this command; it names the worktree with go -C:\n\n")
+				fmt.Fprintf(&b, "`go -C %s test ./internal/tui -run TestRenderTUIViews -renders %s`\n\n", ShellWord(in.Worktree), ShellWord(renders))
+			} else {
+				b.WriteString("## TUI renders\n\nFor ork TUI views, run this from the worktree with the test flag:\n\n")
+				fmt.Fprintf(&b, "`go test ./internal/tui -run TestRenderTUIViews -renders %s`\n\n", ShellWord(renders))
+			}
 			b.WriteString("This writes NAME-80x24.txt, NAME-120x40.txt and NAME-ascii.txt for each default fixture into the renders directory, as plain text, without changing the tree. The default fixtures are overview, roadmap, launch-confirm, approval-card and approval-render. To write others, add `-render-fixture NAME[,NAME...]`; it writes only those fixtures. To write another size, add `-render-size WxH[,WxH...]`; it writes one more NAME-WxH.txt for each size. To read a view without writing a file, add `-render-print` and `-v`; it prints each text to stdout under a `## NAME-SIZE` line. A TUI view with no fixture is not rendered: say so in your report. The default fixtures write 15 files. Keep at most 24 files in the renders directory in all, counting the CLI renders; the card drops the rest, so pick fixtures and sizes that keep the total at 24 or fewer.\n\n")
 		}
 		if !in.RenderCLI || !in.RenderTUI {
