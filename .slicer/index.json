@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 979,
+  "next_id": 980,
   "preamble": "",
   "passes": [
     {
@@ -50025,6 +50025,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S979",
+      "title": "allow the brief's listed implementer-runnable Check commands in the reviewer allowlist, since the brief tells the reviewer to run them",
+      "short_title": "allow the brief's listed implementer-runnable Check commands in the reviewer allowlist, since the brief tells the reviewer to run them",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-eaa7733d",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

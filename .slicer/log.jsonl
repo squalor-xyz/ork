@@ -10928,3 +10928,5 @@
 {"when": "2026-12-03T17:35:35Z", "item": "S978", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T17:35:36Z", "item": "S978", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
 {"when": "2026-12-03T17:35:38Z", "item": "S976", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2026-12-03T17:36:28Z", "item": "S979", "action": "add", "from": "", "to": "open", "note": "allow the brief's listed implementer-runnable Check commands in the reviewer allowlist, since the brief tells the reviewer to run them"}
+{"when": "2026-12-03T17:36:29Z", "item": "S979", "action": "promote", "from": "", "to": "", "note": ""}
