@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 899,
+  "next_id": 900,
   "preamble": "",
   "passes": [
     {
@@ -46769,6 +46769,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-71271d6d",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S899",
+      "title": "make ork api sym resolve names inside grouped var blocks",
+      "short_title": "make ork api sym resolve names inside grouped var blocks",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S891",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-db2e46af",
         "pass": "v1.3",
         "group": "",
         "reason": "",

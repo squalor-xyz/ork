@@ -10260,3 +10260,5 @@
 {"when": "2026-12-03T03:22:58Z", "item": "S897", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T03:25:05Z", "item": "S898", "action": "add", "from": "", "to": "open", "note": "in Files resolution, when a cited range in a markdown file sits inside a heading section far larger than the range, also print the paragraph that starts nearest to the anchor, so a stale paragraph anchor can be seen"}
 {"when": "2026-12-03T03:25:05Z", "item": "S898", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T03:28:16Z", "item": "S899", "action": "add", "from": "", "to": "open", "note": "make ork api sym resolve names inside grouped var blocks"}
+{"when": "2026-12-03T03:28:16Z", "item": "S899", "action": "promote", "from": "", "to": "", "note": ""}
