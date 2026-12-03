@@ -48035,10 +48035,25 @@
       "id": "S928",
       "title": "report-writer: allow the report path explicitly supplied in the role brief",
       "short_title": "report-writer: allow the report path explicitly supplied in the role brief",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "f3eba4ce-b8bd-4a24-b400-756c4e906768",
+          "kind": "",
+          "text": "**2026-12-03** — Codex and codex-local write-role briefs now carry the final-message report rule and the read-only report-path line (finalMessageReport in internal/engine/brief.go); Claude write roles keep the write-report rule, read-only briefs are unchanged, design.md documents it, and the full suite passes.",
+          "created_at": "2026-12-03T12:21:54Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -48056,7 +48071,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

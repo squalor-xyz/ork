@@ -2487,7 +2487,11 @@ was already red.
     prompt's write-report sentence with the final-message rule. Its Report
     section carries that one report rule and names the saved report path
     once. A missing sentence fails brief construction with the role's name.
-    Write roles keep the prompt's write-report rule;
+    Write roles keep the prompt's write-report rule,
+    *proposed (S928):* except a Codex write role (codex or codex-local): its
+    workspace-write sandbox has no writable root for the run directory, so
+    its brief carries the same final-message rule and report-path line as a
+    read-only role (adj 27 fallback);
   - *proposed (S256):* for a resumed round, a `## Resumed session` section
     right after `## Your files`. It says that ork resumed the earlier
     session, that the worktree may have changed, and to run `git status` and

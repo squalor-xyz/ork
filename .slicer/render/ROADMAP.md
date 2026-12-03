@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-945 items · — 35 · done 645 · retired 265
+945 items · — 34 · done 646 · retired 265
 
 ## v1.3
 
@@ -707,7 +707,7 @@ v1.2
 | 646 | [S911](slices/S911.md) | Landing tracking commit on main takes the slice-file moves of every item whose index change it commits, as S543 does for the start commit | S | 1 |  | Commit 96a3ec67 (checkMainState) committed .slicer/index.json with S899 retired while the slice-file moves stayed uncommitted, so main failed slicer check and S891's landing blocked. S543 covers moves for the start commit only. Specced 2026-12-03. · discovered from S910 | done |
 | 647 | [S919](slices/S919.md) | Make the docs paragraph-insertion check recognize Markdown table rows | S | 1 |  | discovered from S839 | done |
 | 648 | [S920](slices/S920.md) | When one Implement line has two after-backtick spans, the citation anchor check should use the span the step edits, not a later one. | S | 1 |  | discovered from S893 | — |
-| 649 | [S928](slices/S928.md) | report-writer: allow the report path explicitly supplied in the role brief | S | 1 |  | discovered from S900 | — |
+| 649 | [S928](slices/S928.md) | report-writer: allow the report path explicitly supplied in the role brief | S | 1 |  | discovered from S900 | done |
 | 650 | [S929](slices/S929.md) | have the brief's CLI render command use an anchored or exact test name so it does not also run TestRenderCLIViewsWritesFiles | S | 1 |  | discovered from S901 | done |
 
 ---
