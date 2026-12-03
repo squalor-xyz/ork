@@ -10862,3 +10862,5 @@
 {"when": "2026-12-03T15:35:34Z", "item": "S963", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T15:39:22Z", "item": "S964", "action": "add", "from": "", "to": "open", "note": "when a runner changes a role's starting directory away from the worktree, flag brief sentences that say the current directory is the worktree"}
 {"when": "2026-12-03T15:39:23Z", "item": "S964", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T16:09:45Z", "item": "S965", "action": "add", "from": "", "to": "open", "note": "in Base overlays, flag a new test case whose input makes the function take an early return before the branch it is named for"}
+{"when": "2026-12-03T16:09:45Z", "item": "S965", "action": "promote", "from": "", "to": "", "note": ""}

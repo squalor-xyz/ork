@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 965,
+  "next_id": 966,
   "preamble": "",
   "passes": [
     {
@@ -49537,6 +49537,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-7536ba1f",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S965",
+      "title": "in Base overlays, flag a new test case whose input makes the function take an early return before the branch it is named for",
+      "short_title": "in Base overlays, flag a new test case whose input makes the function take an early return before the branch it is named for",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S955",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-68ea732c",
         "pass": "v1.3",
         "group": "",
         "reason": "",
