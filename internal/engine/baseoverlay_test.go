@@ -666,8 +666,182 @@ func TestBaseOverlayTestOnlyChangeSaysOverlayCannotIsolate(t *testing.T) {
 	if strings.Count(body, overlayTestOnlyWant) != 1 || !strings.Contains(body, overlayTestOnlyWant+"\n\nThe overlays cover non-test Go files only") {
 		t.Errorf("missing single test-only paragraph before closing guidance: %s", body)
 	}
+	if len(focusedTestLines(body)) != 0 || strings.Contains(body, focusedIntroWant) {
+		t.Errorf("missing test file lists focused tests: %s", body)
+	}
 	if calls := h.fake.CallsTo("go"); len(calls) != 0 {
 		t.Errorf("unexpected Go calls: %v", calls)
+	}
+}
+
+const focusedIntroWant = "Each Focused test line runs one test function this slice added to a changed test file, on the worktree as it is, so a test the implementer's mutation table names can be rerun in one plain command. A command changes nothing in the tree."
+
+func focusedTestLines(body string) []string {
+	var lines []string
+	for _, line := range strings.Split(body, "\n") {
+		if strings.HasPrefix(line, "- Focused test ") {
+			lines = append(lines, line)
+		}
+	}
+	return lines
+}
+
+func TestBaseOverlayTestOnlyListsFocusedTestsTheSliceAdded(t *testing.T) {
+	const file = "internal/x/x_test.go"
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{baseOverlayShow(W, file, "package x\n\nimport \"testing\"\n\nfunc TestOld(t *testing.T) {}\n")}
+		}
+	})
+	ucsWrite(t, h, map[string]string{file: "package x\n\nimport \"testing\"\n\nfunc TestOld(t *testing.T) {}\n\nfunc TestNewA(t *testing.T) {}\n\nfunc TestNewB(t *testing.T) {}\n\nfunc helper() {}\n"})
+	_, body := mutationSection(t, h, "", file)
+	want := []string{
+		"- Focused test `TestNewA` (`internal/x/x_test.go`): `go -C " + ShellWord(h.W) + " test -count=1 -run TestNewA ./internal/x`",
+		"- Focused test `TestNewB` (`internal/x/x_test.go`): `go -C " + ShellWord(h.W) + " test -count=1 -run TestNewB ./internal/x`",
+	}
+	if got := focusedTestLines(body); !reflect.DeepEqual(got, want) {
+		t.Errorf("focused lines = %q, want %q", got, want)
+	}
+	if strings.Count(body, focusedIntroWant) != 1 || strings.Index(body, focusedIntroWant) > strings.Index(body, want[0]) {
+		t.Errorf("missing single focused intro before lines: %s", body)
+	}
+	if strings.Count(body, overlayTestOnlyWant) != 1 || strings.Index(body, overlayTestOnlyWant) < strings.Index(body, want[1]) {
+		t.Errorf("missing single test-only note after focused lines: %s", body)
+	}
+}
+
+func TestBaseOverlayTestOnlyFocusedTestsForANewTestFile(t *testing.T) {
+	const file = "internal/y/y_test.go"
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route { return []clitest.Route{baseOverlayNotInBase(W, file)} }
+	})
+	ucsWrite(t, h, map[string]string{file: "package y\nimport \"testing\"\nfunc TestOne(t *testing.T) {}\nfunc TestTwo(t *testing.T) {}\n"})
+	_, body := mutationSection(t, h, "", file)
+	want := []string{
+		"- Focused test `TestOne` (`internal/y/y_test.go`): `go -C " + ShellWord(h.W) + " test -count=1 -run TestOne ./internal/y`",
+		"- Focused test `TestTwo` (`internal/y/y_test.go`): `go -C " + ShellWord(h.W) + " test -count=1 -run TestTwo ./internal/y`",
+	}
+	if got := focusedTestLines(body); !reflect.DeepEqual(got, want) {
+		t.Errorf("new-file focused lines = %q, want %q", got, want)
+	}
+}
+
+func TestBaseOverlayTestOnlyFocusedTestsCapped(t *testing.T) {
+	for _, count := range []int{21, 22} {
+		t.Run(fmt.Sprint(count), func(t *testing.T) {
+			var source strings.Builder
+			source.WriteString("package x\nimport \"testing\"\n")
+			for i := 0; i < count; i++ {
+				fmt.Fprintf(&source, "func Test%02d(t *testing.T) {}\n", i)
+			}
+			const file = "internal/x/x_test.go"
+			h := newHarness(t, func(o *harnessOpts) {
+				o.routesFor = func(P, W string) []clitest.Route { return []clitest.Route{baseOverlayNotInBase(W, file)} }
+			})
+			ucsWrite(t, h, map[string]string{file: source.String()})
+			_, body := mutationSection(t, h, "", file)
+			var want []string
+			for i := 0; i < 20; i++ {
+				want = append(want, fmt.Sprintf("- Focused test `Test%02d` (`%s`): `go -C %s test -count=1 -run Test%02d ./internal/x`", i, file, ShellWord(h.W), i))
+			}
+			if got := focusedTestLines(body); !reflect.DeepEqual(got, want) {
+				t.Errorf("capped focused lines = %q, want %q", got, want)
+			}
+			noun := "lines were"
+			if count == 21 {
+				noun = "line was"
+			}
+			if !strings.Contains(body, fmt.Sprintf("%d more focused test %s left out (ork lists at most 20).", count-20, noun)) {
+				t.Errorf("missing focused overflow count: %s", body)
+			}
+		})
+	}
+}
+
+func TestBaseOverlayFocusedTestsOnlyWhenTestOnly(t *testing.T) {
+	const file = "internal/x/x_test.go"
+	h := mutationHarness(t, map[string]string{file: "package x\nimport \"testing\"\nfunc TestOne(t *testing.T) {}\n", "internal/x/x.go": "package x\n"}, 0, file, "internal/x/x.go")
+	_, only := mutationSection(t, h, "", file)
+	if len(focusedTestLines(only)) != 1 || !strings.Contains(only, focusedIntroWant) {
+		t.Errorf("test-only positive control lacks focused test: %s", only)
+	}
+	_, mixed := mutationSection(t, h, "", file, "internal/x/x.go")
+	if len(focusedTestLines(mixed)) != 0 || strings.Contains(mixed, focusedIntroWant) {
+		t.Errorf("mixed change lists focused tests: %s", mixed)
+	}
+}
+
+func TestBaseOverlayTestOnlyFocusedTestDiscovery(t *testing.T) {
+	const file = "internal/z/z_test.go"
+	const source = "package z\nimport \"testing\"\nfunc TestOne(t *testing.T) {}\n"
+	for _, tc := range []struct {
+		name, path, source, base string
+		baseError, wantTest      bool
+	}{
+		{name: "valid", path: file, source: source, base: "package z\n", wantTest: true},
+		{name: "missing", path: file, base: "package z\n"},
+		{name: "invalid-worktree", path: file, source: "package", base: "package z\n"},
+		{name: "invalid-base", path: file, source: source, base: "package", wantTest: true},
+		{name: "unreadable-base", path: file, source: source, baseError: true},
+		{name: "unchanged-test", path: file, source: source, base: source},
+		{name: "nonlocal", path: "../z_test.go", source: source, base: "package z\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			const control = "internal/a/a_test.go"
+			h := newHarness(t, func(o *harnessOpts) {
+				o.routesFor = func(P, W string) []clitest.Route {
+					route := baseOverlayShow(W, tc.path, tc.base)
+					if tc.baseError {
+						route.Exit, route.Stderr = 1, "base read failed"
+					}
+					return []clitest.Route{route, baseOverlayShow(W, control, "package a\n")}
+				}
+			})
+			files := map[string]string{control: "package a\nimport \"testing\"\nfunc TestControl(t *testing.T) {}\n"}
+			if tc.source != "" {
+				files[tc.path] = tc.source
+			}
+			ucsWrite(t, h, files)
+			// Reverse path order also checks that the section sorts files.
+			_, body := mutationSection(t, h, "", tc.path, control)
+			want := []string{"- Focused test `TestControl` (`internal/a/a_test.go`): `go -C " + ShellWord(h.W) + " test -count=1 -run TestControl ./internal/a`"}
+			if tc.wantTest {
+				want = append(want, "- Focused test `TestOne` (`internal/z/z_test.go`): `go -C "+ShellWord(h.W)+" test -count=1 -run TestOne ./internal/z`")
+			}
+			if got := focusedTestLines(body); !reflect.DeepEqual(got, want) {
+				t.Errorf("discovered focused lines = %q, want %q", got, want)
+			}
+			if !tc.wantTest && strings.Count(body, focusedIntroWant) != 1 {
+				t.Errorf("missing single control intro: %s", body)
+			}
+		})
+	}
+}
+
+func TestBaseOverlayTestOnlyFocusedTestNameRules(t *testing.T) {
+	const file = "internal/x/x_test.go"
+	source := `package x
+import "testing"
+type X struct{}
+func Test(t *testing.T) {}
+func TestGood(t *testing.T) {}
+func Testlower(t *testing.T) {}
+func TestMain(t *testing.M) {}
+func (x X) TestMethod(t *testing.T) {}
+func TestResult(t *testing.T) int { return 0 }
+func TestNoParams() {}
+func TestTwoParams(t *testing.T, n int) {}
+func helper(t *testing.T) {}
+func Helper(t *testing.T) {}
+`
+	h := mutationHarness(t, map[string]string{file: source}, 0, file)
+	_, body := mutationSection(t, h, "", file)
+	want := []string{
+		"- Focused test `Test` (`internal/x/x_test.go`): `go -C " + ShellWord(h.W) + " test -count=1 -run Test ./internal/x`",
+		"- Focused test `TestGood` (`internal/x/x_test.go`): `go -C " + ShellWord(h.W) + " test -count=1 -run TestGood ./internal/x`",
+	}
+	if got := focusedTestLines(body); !reflect.DeepEqual(got, want) {
+		t.Errorf("run-test focused lines = %q, want %q", got, want)
 	}
 }
 

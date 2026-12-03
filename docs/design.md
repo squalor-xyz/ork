@@ -2791,6 +2791,12 @@ The reviewer is not told to run the suite.
     it first. It does not run the tests. A range the file does not hold, an
     unreadable file or a vet failure gives an entry with no command (S697,
     adj 743).
+    *Proposed (S869):* in the test-only case the section also lists a Focused
+    test line for each Test function the slice added to a changed test file
+    (one the base version lacks), with a ready
+    `go -C WORKTREE test -count=1 -run NAME PKG` command, at most 20, before
+    the closing paragraph, so a reviewer can rerun a test the implementer's
+    mutation table names.
 
     The section ends with a paragraph: the overlays cover non-test Go files
     only; other changed files are not overlaid. It adds that `git

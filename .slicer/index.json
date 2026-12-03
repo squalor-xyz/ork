@@ -45813,10 +45813,25 @@
       "id": "S869",
       "title": "When every changed Go file is a test file, say in Base overlays which focused tests the mutation table claims, so a reviewer can rerun one quickly",
       "short_title": "When every changed Go file is a test file, say in Base overlays which focused tests the mutation table claims, so a reviewer can rerun one quickly",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "676aed37-a98e-4613-aeba-b29b877dd1c6",
+          "kind": "",
+          "text": "**2026-12-03** — Test-only Base overlays list ready commands for newly added test functions, exclude existing tests and mixed Go changes, and cap the list at 20 with an overflow count.",
+          "created_at": "2026-12-03T02:54:15Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -45834,7 +45849,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -10192,3 +10192,8 @@
 {"when": "2026-12-03T02:17:44Z", "item": "S891", "action": "add", "from": "", "to": "open", "note": "flag a Files line anchor whose cited sentence has moved, by checking the anchored range for the text the Implement step quotes"}
 {"when": "2026-12-03T02:17:44Z", "item": "S891", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T02:17:51Z", "item": "S887", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:22:11Z", "item": "S869", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:22:25Z", "item": "S869", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T02:23:26Z", "item": "S869", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T02:54:15Z", "item": "S869", "action": "note", "from": "", "to": "", "note": "Test-only Base overlays list ready commands for newly added ", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:54:16Z", "item": "S869", "action": "status", "from": "started", "to": "done", "note": "Test-only Base overlays list ready commands for newly added test functions, exclude existing tests and mixed Go changes, and cap the list at 20 with an overflow count.", "by": "Jon Robbins"}
