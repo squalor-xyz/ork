@@ -10192,3 +10192,44 @@
 {"when": "2026-12-03T02:17:44Z", "item": "S891", "action": "add", "from": "", "to": "open", "note": "flag a Files line anchor whose cited sentence has moved, by checking the anchored range for the text the Implement step quotes"}
 {"when": "2026-12-03T02:17:44Z", "item": "S891", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T02:17:51Z", "item": "S887", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:36:28Z", "item": "S858", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:36:28Z", "item": "S858", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:36:28Z", "item": "S858", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T02:36:28Z", "item": "S858", "action": "set", "from": "", "to": "", "note": "depends_on S386→S386,S839; flags needs-owner→-"}
+{"when": "2026-12-03T02:36:28Z", "item": "S858", "action": "note", "from": "", "to": "", "note": "2026-12-02: adj 879 decided draft-rules; spec aligned (Why c", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:36:38Z", "item": "S892", "action": "add", "from": "", "to": "open", "note": "Live report page: running-now rows (active runs, needs-you, vendors out) on the ork stats --serve page (split from S859, adj 882)"}
+{"when": "2026-12-03T02:36:46Z", "item": "S859", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:36:46Z", "item": "S859", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:36:47Z", "item": "S859", "action": "set", "from": "", "to": "", "note": "findings Jon 2026-12-01: 'maybe serve an html page with live updates'. S839 writes a static page (adj 829 static-file, Jon accepted the recommendation); this slice adds the daemon-http option adj 829 listed, as a follow-up. Design calls for the spec: localhost port and bind address, push method (SSE or polling), whether it reuses S839's data file, no auth on loopback, no new dependency (net/http is stdlib), daemon-down behaviour. Also add running-now rows (active runs, needs-you, vendors out) that S839 leaves out. Check slicer does not already provide it. Needs a new adj record before specifying.→Jon 2026-12-01: 'maybe serve an html page with live updates'. Design decided by adj 859 (foreground-serve), 880 (sse), 881 (random-with-addr) and 882 (split: running-now rows are S892).; flags needs-owner→-"}
+{"when": "2026-12-03T02:36:47Z", "item": "S859", "action": "note", "from": "", "to": "", "note": "2026-12-02: adj 880 sse, 881 random-with-addr and 882 split ", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:36:47Z", "item": "S858", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:36:47Z", "item": "S858", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T02:36:47Z", "item": "S859", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:39:38Z", "item": "S865", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:39:38Z", "item": "S865", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T02:39:39Z", "item": "S865", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T02:39:39Z", "item": "S865", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:39:39Z", "item": "S865", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T02:39:39Z", "item": "S865", "action": "set", "from": "", "to": "", "note": "size -→M; effort -→2; flags needs-owner→-"}
+{"when": "2026-12-03T02:39:39Z", "item": "S865", "action": "note", "from": "", "to": "", "note": "2026-12-02: specced on adj 878 (base-rerun): advisory focuse", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:39:48Z", "item": "S865", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T02:41:30Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:41:30Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T02:41:30Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T02:41:30Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:41:31Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T02:41:31Z", "item": "S889", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-03T02:41:31Z", "item": "S890", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S889: both ask the spec check to apply checkCommandRunnable's absolute-path rule to commands a spec quotes (same S887 spec check); S889's spec covers it."}
+{"when": "2026-12-03T02:42:01Z", "item": "S891", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:42:01Z", "item": "S891", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T02:42:02Z", "item": "S891", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T02:42:02Z", "item": "S891", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:42:02Z", "item": "S891", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T02:42:02Z", "item": "S891", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-03T02:42:17Z", "item": "S891", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:42:17Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:42:18Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T02:42:37Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:42:42Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T02:42:42Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:42:43Z", "item": "S891", "action": "edit", "from": "", "to": "", "note": "Files"}
