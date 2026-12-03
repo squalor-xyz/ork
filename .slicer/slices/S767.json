@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: when `ork feedback` files an item and the near-duplicate list or note step then fails, the error names the filed item and project and says a second run is safe; a promote failure's message still names the item after it passes through the IPC layer; a failed add keeps slicer's error code; the run record path is unchanged.\n\n- `go -C DIR test -run TestFeedbackFileNearDuplicateFailureNamesTheFiledItem ./internal/daemon`\n- `go -C DIR test -run TestFeedbackFileFailureNamesTheItem ./internal/daemon`\n- `go -C DIR test -run 'TestToolFeedbackListFailureStillFiles|TestToolFeedbackNearDuplicateNoteFailureStillFiles' ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
+      "body": "- Acceptance: when ork feedback files an item and the near-duplicate list or note step then fails, the error names the filed item and project and says a second run is safe; a promote failure's message still names the item after it passes through the IPC layer; a failed add keeps slicer's error code; the run record path is unchanged.\n\n- `go -C DIR test -run TestFeedbackFileNearDuplicateFailureNamesTheFiledItem ./internal/daemon`\n- `go -C DIR test -run TestFeedbackFileFailureNamesTheItem ./internal/daemon`\n- `go -C DIR test -run 'TestToolFeedbackListFailureStillFiles|TestToolFeedbackNearDuplicateNoteFailureStillFiles' ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
     },
     {
       "heading": "Git",
