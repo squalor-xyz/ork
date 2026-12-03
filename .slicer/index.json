@@ -48701,7 +48701,7 @@
       "id": "S937",
       "title": "in Files resolution, flag a range whose current section heading does not match the content the spec names, instead of reporting the drifted section as the anchor",
       "short_title": "in Files resolution, flag a range whose current section heading does not match the content the spec names, instead of reporting the drifted section as the anchor",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -48711,6 +48711,20 @@
           "text": "**2026-12-03** — 2026-12-03: S945 merged into this slice (same change: a Markdown Files bullet whose named heading or SNNN paragraph lies outside the cited range).",
           "created_at": "2026-12-03T12:33:55Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "11f83178-58a5-4c39-ba10-bbbfa162cc68",
+          "kind": "",
+          "text": "**2026-12-03** — Unnamed empty Markdown headings no longer produce spurious moved lines or JSON anchors.",
+          "created_at": "2026-12-03T20:09:40Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -48737,7 +48751,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

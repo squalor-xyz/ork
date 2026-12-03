@@ -10999,3 +10999,14 @@
 {"when": "2026-12-03T18:35:32Z", "item": "S956", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-03T18:35:37Z", "item": "S956", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-03T18:35:37Z", "item": "S956", "action": "set", "from": "", "to": "", "note": "size S→M"}
+{"when": "2026-12-03T18:57:15Z", "item": "S937", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T18:57:47Z", "item": "S937", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T18:58:21Z", "item": "S937", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T19:01:21Z", "item": "S937", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T19:01:21Z", "item": "S937", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T19:03:04Z", "item": "S937", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T19:54:45Z", "item": "S937", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T19:54:45Z", "item": "S937", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T19:54:45Z", "item": "S937", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T20:09:40Z", "item": "S937", "action": "note", "from": "", "to": "", "note": "Unnamed empty Markdown headings no longer produce spurious m", "by": "Jon Robbins"}
+{"when": "2026-12-03T20:09:41Z", "item": "S937", "action": "status", "from": "started", "to": "done", "note": "Unnamed empty Markdown headings no longer produce spurious moved lines or JSON anchors.", "by": "Jon Robbins"}
