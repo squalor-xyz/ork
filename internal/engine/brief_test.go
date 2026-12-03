@@ -463,7 +463,7 @@ func TestFirstRowBriefIsUnchanged(t *testing.T) {
 	requireState(t, h.start(), runrec.StateAwaitingApproval)
 	req := h.runner.requests()[0]
 	want, err := BuildBrief(BriefInput{
-		Role: req.Role, SliceID: item, Worktree: req.Worktree,
+		Role: req.Role, Vendor: req.Vendor, SliceID: item, Worktree: req.Worktree,
 		TempDir: req.TempDir, TMPDir: req.TMPDir, ReportPath: req.ReportPath,
 		SliceJSON: sliceJSON(), EnvLines: h.proj.EnvironmentLines,
 		CheckCommand: h.proj.CheckCommand,
@@ -648,6 +648,9 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			switch vendor {
 			case "claude":
 				want = "0ddccd17f3ac2d579fe98c780d6002f54d77d51daeb8f0868fc593bfb72b4fb1"
+			case "codex":
+				// S928: a Codex write role gets the final-message report rule.
+				want = "1ccc5d360caef2e800d23fc98a62ab72f5dc8c519a85b2d22bf02941d6dd6b66"
 			case "grok":
 				// S305: a grok implementer's checklist names dontAsk mode.
 				want = "923f3262f4e6221cf7d2a4348f266d6a40a1e20ca6c526f4070f05428a1a3d3f"
@@ -2569,6 +2572,51 @@ func TestReadOnlyBriefSaysTheReportIsTheFinalMessage(t *testing.T) {
 	}
 	if section := yourFilesSection(t, got); strings.Contains(section, "you cannot write it") || strings.Contains(section, "code fence") || !strings.Contains(section, "Your report path: /state/runs/r1/implementer-1.md\n") {
 		t.Errorf("an implementer brief changed:\n%s", section)
+	}
+}
+
+// A Codex write role's sandbox has no writable root for the run directory,
+// so its brief carries the read-only report rule (S928, adj 27 fallback).
+func TestCodexWriteRoleBriefSaysTheReportIsTheFinalMessage(t *testing.T) {
+	const pathLine = "Your report path: /state/runs/r1/implementer-1.md (ork saves your final message there; you cannot write it)\n"
+	const finalLine = "Give your whole report as your final message, as plain text. Do not wrap it or any part of it in a code fence.\n"
+	for _, vendor := range []string{"codex", "codex-local"} {
+		t.Run(vendor, func(t *testing.T) {
+			in := baseBrief()
+			in.Vendor = vendor
+			requireOneReadOnlyReportRule(t, in)
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			section := yourFilesSection(t, got)
+			if !strings.Contains(section, pathLine) || !strings.Contains(section, finalLine) {
+				t.Errorf("Your files section:\n%s", section)
+			}
+		})
+	}
+}
+
+func TestClaudeWriteRoleBriefKeepsTheReportPathRule(t *testing.T) {
+	for _, vendor := range []string{"claude", "claude-local", ""} {
+		t.Run("vendor="+vendor, func(t *testing.T) {
+			in := baseBrief()
+			in.Vendor = vendor
+			if vendor == "claude-local" {
+				in.ProgressFile = "/state/runs/r1/tmp/progress-implementer.md"
+			}
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(got, "write your final report to /state/runs/r1/implementer-1.md") {
+				t.Error("write-role brief lost its report-path rule")
+			}
+			section := yourFilesSection(t, got)
+			if strings.Contains(section, "you cannot write it") || !strings.Contains(section, "Your report path: /state/runs/r1/implementer-1.md\n") {
+				t.Errorf("Your files section:\n%s", section)
+			}
+		})
 	}
 }
 

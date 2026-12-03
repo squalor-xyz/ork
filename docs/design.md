@@ -2487,7 +2487,11 @@ was already red.
     prompt's write-report sentence with the final-message rule. Its Report
     section carries that one report rule and names the saved report path
     once. A missing sentence fails brief construction with the role's name.
-    Write roles keep the prompt's write-report rule;
+    Write roles keep the prompt's write-report rule,
+    *proposed (S928):* except a Codex write role (codex or codex-local): its
+    workspace-write sandbox has no writable root for the run directory, so
+    its brief carries the same final-message rule and report-path line as a
+    read-only role (adj 27 fallback);
   - *proposed (S256):* for a resumed round, a `## Resumed session` section
     right after `## Your files`. It says that ork resumed the earlier
     session, that the worktree may have changed, and to run `git status` and
@@ -2668,6 +2672,12 @@ was already red.
     absolute path outside the project checkout, since `checkCommandRunnable`
     rejects such a command for every role. The list is advisory; the role says
     in its report which ones the spec expects to be runnable.
+
+    (S913, *proposed*): the spec check brief lists under
+    `## New files that already exist` each path in a slice's Files section
+    marked `(new)` that already exists in the project checkout, after its line
+    anchor is stripped; an absolute path or a path that leaves the checkout is
+    skipped. The list is advisory (`internal/engine/newfilesexist.go`, `newFilesThatExist`).
 
   - (S814, adj 869, `brief.spec-edits-section`): reviewer, gate, architect
     and UI briefs get a `## Spec edited on this branch` section naming each
@@ -3828,6 +3838,14 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   file and in the merge base by parsing the Go source. The section is
   advisory and never pauses the run; a failed read, or a base with no
   `apiSubcommands` variable, omits it.
+
+  *Proposed (S912):* when the branch changes `internal/runrec/record.go`, the
+  reviewer brief gets a `## Run record fields missing from docs/state.md`
+  section. It names each JSON field name the branch adds to a struct there
+  that `docs/state.md` in the worktree does not name as a whole word, with
+  the struct's type name. ork parses the worktree file and the merge-base copy
+  with `go/parser` (`internal/engine/statedocs.go`, `runrecJSONFields`). The section is
+  advisory and never pauses the run; a failed read omits it.
 
   It allows no other edits, broad Bash or tracking-write commands. The cloud
   UI pass keeps its scoped render-directory write grant and Skill (adj 372).

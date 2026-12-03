@@ -1,0 +1,39 @@
+{
+  "id": "S951",
+  "title": "leave filesystem paths such as result.json out of the Cited decisions list, since they are not adj keys",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S780, project ork, item S780:\n\nleave filesystem paths such as result.json out of the Cited decisions list, since they are not adj keys\n\nEvidence: Cited decisions lists \"result.json: not found\" for S780; the name comes from the cp command in Implement step 0"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

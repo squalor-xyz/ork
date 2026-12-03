@@ -1,0 +1,39 @@
+{
+  "id": "S949",
+  "title": "In the brief, list which focused tests the implementer's mutation table already proved so the reviewer need not re-derive revert evidence when every changed Go file is a test file",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #894 was decided to file it:\n\nProposal: In the brief, list which focused tests the implementer's mutation table already proved so the reviewer need not re-derive revert evidence when every changed Go file is a test file\nRole: reviewer\nRun: ork-20261203-083649-2ec928cb\nProject: ork\nItem: S385\nEvidence: Base overlays said \"Every changed Go file is a test file, so a base overlay cannot isolate the product change\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

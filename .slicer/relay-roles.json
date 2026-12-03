@@ -586,6 +586,46 @@
       "model": "qwen3.8-27b",
       "reasoning": "medium",
       "note": "UI pass row, local; S304 trial only (adj 296)"
+    },
+    {
+      "id": "r39",
+      "role": "implementer",
+      "when": {
+        "size": [
+          "S"
+        ],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": true,
+        "split": null,
+        "sliver": null
+      },
+      "agent": "grok-local",
+      "vendor": "Local",
+      "model": "latest",
+      "reasoning": "low",
+      "note": "One-slice trial (owner 2026-12-03, S862): fallback only, after cloud rows; run as --implementer grok-local:latest:low --implementer claude:sonnet:high (sonnet is the fallback). Cloud Grok stays no implementer; latest = the grok-local launcher default (no -m)."
+    },
+    {
+      "id": "r40",
+      "role": "implementer",
+      "when": {
+        "size": [
+          "S"
+        ],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": true,
+        "split": null,
+        "sliver": null
+      },
+      "agent": "codex-local",
+      "vendor": "Local",
+      "model": "qwen3.8-27b",
+      "reasoning": "low",
+      "note": "One-slice trial (owner 2026-12-03, S862, session 1783f04d: 'qwen3.8-27b, low'): fallback only, after cloud rows; run as --implementer codex-local:qwen3.8-27b:low --implementer claude:sonnet:high (sonnet is the fallback)."
     }
   ],
   "rules": [
@@ -634,6 +674,6 @@
       "text": "Local spec check row (r35) and Local UI pass row (r36) are S304 trial rows (adj 296, 341, 342). They never enter reviewer or gate chains. Only project spec_check_rows and ui_pass_rows select them; normal runs keep the cloud rows."
     }
   ],
-  "next_row": 39,
+  "next_row": 41,
   "next_rule": 13
 }

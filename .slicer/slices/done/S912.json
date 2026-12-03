@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/statedocs.go` (new)\n- `internal/engine/statedocs_test.go` (new)\n- `internal/engine/round.go:689-731` (reviewer sections; next to `newAPISubcommandsSection`)\n- `internal/engine/apisubcommands.go:66-104` (pattern to follow, no change)\n- `internal/engine/apisubcommands_test.go:31-110` (helpers to reuse, no change)\n- `internal/engine/globflags_test.go:298-307` (`globGrantHarness`, no change)\n- `internal/runrec/record.go` (reference only)\n- `docs/design.md:3776-3784` (after the S852 paragraph)\n- `docs/state.md:428-1097` (reference only: the run.json section)\n- `landed-changed/S912.md` (new)"
+      "body": "- `internal/engine/statedocs.go` (new)\n- `internal/engine/statedocs_test.go` (new)\n- `internal/engine/round.go:689-731` (reviewer sections; next to `newAPISubcommandsSection`)\n- `internal/engine/apisubcommands.go:66-104` (pattern to follow, no change)\n- `internal/engine/apisubcommands_test.go:31-110` (helpers to reuse, no change)\n- `internal/engine/globflags_test.go:296-307` (`globGrantHarness`, no change)\n- `internal/runrec/record.go` (reference only)\n- `docs/design.md:3811-3819` (after the S852 paragraph)\n- `docs/state.md:428-1097` (reference only: the run.json section)\n- `landed-changed/S912.md` (new)"
     },
     {
       "heading": "Failing tests",

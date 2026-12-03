@@ -37,6 +37,8 @@
 | r33 | Implementer | well specified, size S | claude-local | Local | qwen3.8-27b | low | Fallback only, after cloud rows; explicit local use until S304 measures role suitability (owner 2026-11-09). low reasoning bounds thinking (adj 854) |
 | r35 | Reviewer | every slice | claude-local | Local | qwen3.8-27b | medium | Spec check row, local; S304 trial only (adj 296) |
 | r36 | Reviewer | every slice | claude-local | Local | qwen3.8-27b | medium | UI pass row, local; S304 trial only (adj 296) |
+| r39 | Implementer | well specified, size S | grok-local | Local | latest | low | One-slice trial (owner 2026-12-03, S862): fallback only, after cloud rows; run as --implementer grok-local:latest:low --implementer claude:sonnet:high (sonnet is the fallback). Cloud Grok stays no implementer; latest = the grok-local launcher default (no -m). |
+| r40 | Implementer | well specified, size S | codex-local | Local | qwen3.8-27b | low | One-slice trial (owner 2026-12-03, S862, session 1783f04d: 'qwen3.8-27b, low'): fallback only, after cloud rows; run as --implementer codex-local:qwen3.8-27b:low --implementer claude:sonnet:high (sonnet is the fallback). |
 
 ## Rules
 
