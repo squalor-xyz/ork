@@ -255,10 +255,10 @@ func TestArchitectWaitsForGreenChecksAndDoesNotRepeatAfterGateFail(t *testing.T)
 func TestArchitectOwnerQuestionResumesAfterReload(t *testing.T) {
 	h := architectHarness(t)
 	arch := h.runner.script
-	asked := false
+	asked := 0
 	h.runner.script = func(req Request, n int) (Result, error) {
-		if req.Role == "architect" && !asked {
-			asked = true
+		if req.Role == "architect" && asked < 2 {
+			asked++
 			return Result{Exit: ExitOK, Session: "architect-question", Report: "No blockers.\n\n## Owner needed\n" + question + "\n"}, nil
 		}
 		return arch(req, n)
@@ -276,7 +276,7 @@ func TestArchitectOwnerQuestionResumesAfterReload(t *testing.T) {
 		t.Fatal(err)
 	}
 	requireState(t, e, runrec.StateAwaitingApproval)
-	req := h.runner.requests()[3]
+	req := h.runner.requests()[4]
 	if req.Role != "architect" || req.Resume != "architect-question" || !req.ReadOnly || !strings.Contains(req.Brief, question) || !strings.Contains(req.Brief, "\n4\n") {
 		t.Fatal("architect retry lost its session, permission, question or answer")
 	}

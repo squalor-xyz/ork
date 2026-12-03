@@ -1946,9 +1946,14 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   `nothing`, `n/a`, `no owner decision needed` and the like, with list markers,
   emphasis, backticks or a closing period, or `none` then a dash or colon and
   text with no `?`) counts as none. The non-none sections are joined, so no
-  question is dropped. An unstructured body that is still not none stays a
-  free-text question; S955 does not implement adj 905 (`report.owner-free-text`,
-  decided: retry-first).
+  question is dropped. S956 (adj 905, `report.owner-free-text`, decided:
+  retry-first): an unstructured body that is still not none (no `Question:`,
+  `Options:` or `Recommend:` line) is a shape error on the first attempt of a
+  role and round, and the automatic retry's brief asks for a `Question:` block
+  or none (`internal/engine/round.go`, `judgeReport`). The automatic retry,
+  or any attempt after a shape pause, may still give free text: ork then pauses
+  with it as a free-text owner question. `--accept-shape` and `CheckReport`
+  keep free text as a question.
 - **Decision keys.** An Owner needed section may include one line
   `Decision key: area.topic` anywhere in the section. The key must be lowercase
   and dotted; a malformed or repeated key is a `role.report-shape` error.
@@ -2141,9 +2146,10 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
 
   The decision key is optional. Title, labels, summaries and reasoning must
   be non-empty and each fits on one line. A malformed structured block is a
-  report shape error. Legacy free text still pauses for an answer. The raw
-  section stays in `Question`; the parsed `Ask` accompanies it in pending
-  state and question history. Adj uses the structured title when filing.
+  report shape error. Free text still pauses for an answer after one shape
+  retry (S956). The raw section stays in `Question`; the parsed `Ask`
+  accompanies it in pending state and question history. Adj uses the structured
+  title when filing.
 - **Owner questions.** A non-empty `## Owner needed` pauses the slice (kind
   `question`) and is recorded in `questions[]`. `Answer` resumes the same
   role with the question and the answer. The pending answer stays in the
@@ -2690,7 +2696,7 @@ was already red.
     the same stale anchor is named in the finding.
     (S920, *proposed*): the quoted text may also be in double quotes, and the
     first quote after the verb is the one checked, so a later backticked word
-    on the same line does not replace it.
+    on the same line does not replace it. (S940, *proposed*): the finding names the line that holds the text, or the lines when the text runs over more than one; for a named record (the S510 paragraph) it lists each line that names the record as a whole word, at most five.
 
     (S889, *proposed*): the spec check brief lists under
     `## Absolute paths in commands` each backticked span of two or more words

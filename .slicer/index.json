@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1025,
+  "next_id": 1027,
   "preamble": "",
   "passes": [
     {
@@ -48858,10 +48858,25 @@
       "id": "S940",
       "title": "the citation anchor finding should give the line that actually holds the quoted text, or the window as a range, not the first line of a window as wide as the cited range",
       "short_title": "the citation anchor finding should give the line that actually holds the quoted text, or the window as a range, not the first line of a window as wide as the cited range",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a96658a1-d8c9-4c15-9f65-afcaf3fdad0c",
+          "kind": "",
+          "text": "**2026-12-03** — Citation findings report the exact matching line or range and list whole-word named-record mentions, capped at five; all 1,819 engine tests pass.",
+          "created_at": "2026-12-03T20:41:09Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -48873,13 +48888,13 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-f1f8e34a",
-        "pass": "v1.3",
+        "pass": "v1.2",
         "group": "",
         "reason": "",
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -49425,7 +49440,7 @@
       "id": "S956",
       "title": "apply adj 905 retry-first: an Owner needed body that is not none and has no Question: block is a shape error on the first attempt, and a free-text owner question only if the retry is still unstructured",
       "short_title": "apply adj 905 retry-first: an Owner needed body that is not none and has no Question: block is a shape error on the first attempt, and a free-text owner question only if the retry is still unstructured",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S955"
@@ -49437,6 +49452,20 @@
           "text": "**2026-12-03** — Follow-up to S955 (adj 905 decided retry-first 2026-12-03). S955 left free-text owner questions as they are (adj 163, 168).",
           "created_at": "2026-12-03T14:04:00Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b6ac06e8-12ea-4e89-831f-8eab3f15def1",
+          "kind": "",
+          "text": "**2026-12-03** — S956 retries unstructured Owner needed prose once per role round, then preserves a remaining free-text question for the owner; all 1,823 engine tests pass.",
+          "created_at": "2026-12-03T21:06:14Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -49463,7 +49492,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -51557,6 +51586,62 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-54ec24e7",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1025",
+      "title": "in Base overlays, the overlay-1-api line for report.go keeps round.go on the branch, so the round tests pass under it; say that the line covers report.go bodies only",
+      "short_title": "in Base overlays, the overlay-1-api line for report.go keeps round.go on the branch, so the round tests pass under it; say that the line covers report.go bodies only",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S956",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-566c803c",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1026",
+      "title": "in \"Likely duplicates\", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items)",
+      "short_title": "in \"Likely duplicates\", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S941",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-aed681d3",
         "pass": "v1.3",
         "group": "",
         "reason": "",
