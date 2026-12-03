@@ -66,6 +66,6 @@ func absPathCommandsSection(findings map[string][]string) *BriefSection {
 			b.WriteString("- " + id + ": " + strings.TrimPrefix(finding, "- ") + "\n")
 		}
 	}
-	b.WriteString("\nork's runnable-command rule (checkCommandRunnable) rejects every command with an absolute path outside the worktree, so no role brief lists such a command as runnable. For each line above that the spec expects to be runnable, or expects a brief to list as runnable, name it in the slice's section of your report with a fix: a path inside the worktree, or an expectation that the command is not listed. This list is advisory: an absolute path alone does not make a slice not ready.")
+	b.WriteString("\nork's runnable-command rule (checkCommandRunnable) rejects every command with an absolute path outside the worktree, so no role brief lists such a command as runnable. For each line above that the spec expects to be runnable, or expects a brief to list as runnable, write a `Finding:` line after the slice's `Ready` with a fix: a path inside the worktree, or an expectation that the command is not listed. This list is advisory: an absolute path alone does not make a slice not ready.")
 	return &BriefSection{Title: "Absolute paths in commands", Body: b.String()}
 }

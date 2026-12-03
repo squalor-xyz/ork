@@ -46658,7 +46658,7 @@
       "id": "S893",
       "title": "give the spec-check report a place for a non-question finding under a Ready slice, because the format allows only Ready or question blocks",
       "short_title": "give the spec-check report a place for a non-question finding under a Ready slice, because the format allows only Ready or question blocks",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -46689,6 +46689,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "7203fee5-a568-415b-a9dd-a29ff50ff240",
+          "kind": "",
+          "text": "**2026-12-03** — A spec-check report may now follow a slice's Ready with Finding: lines. ParseSpecCheck keeps the slice ready and returns the findings on SpecVerdict.Findings. The daemon turns each finding into an `ID spec check finding: TEXT` notice, which ork wave prints above the spec check ready line. Any other line after Ready is still a shape error. The prompt, both nudges and both advisory brief sections tell the role to write Finding: lines.",
+          "created_at": "2026-12-03T07:52:32Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -46708,7 +46722,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

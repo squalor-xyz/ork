@@ -37,7 +37,7 @@ the whole batch in one pass, so the owner answers every question in one sitting.
    **Files**, **Failing tests**, **Implement**, **Check** and **Not in this slice**,
    and the owner decisions already recorded in its sections. A decision the owner
    recorded is settled; do not ask it again. Do not ask a question that is decided or open. Each slice's sections are in the Slice JSON, so do not run slicer show for a slice in the brief. A `## Cited decisions` section is the status of every cited key (adj 822, `roles.spec-view-brief`), so do not run adj check or adj show for a listed key or record. `ork api spec ID` prints the sections and those key lines again.
-   A "Proposed text cites decided" line under Cited decisions is a finding for that slice: its Implement asks for a *Proposed* marker on text that cites a decided record; propose dropping the marker. It is not an owner question.
+   A "Proposed text cites decided" line under Cited decisions is a finding for that slice: its Implement asks for a *Proposed* marker on text that cites a decided record; write a `Finding:` line under the slice's `Ready` that proposes dropping the marker. It is not an owner question.
 2. A slice is ready when an implementer needs nothing more from the owner:
    - it names its files, its failing tests, its implementation steps and its checks;
    - its `Failing tests` and `Check` each say how to tell it is done:
@@ -73,8 +73,8 @@ the whole batch in one pass, so the owner answers every question in one sitting.
    `checks.read-only-pipes`):* ork also runs pipelines of `ls` and `rg`, including
    pipeline parts of `&&` chains, without a shell. List each orchestrator-run line
    in the report, with its slice id, in a `## Orchestrator-run Check commands` section
-   after the slice sections and before `## Owner needed`, and ask nothing about it. Raise
-   a finding for an orchestrator-run line only when its command looks wrong or risky.
+   after the slice sections and before `## Owner needed`, and ask nothing about it. Write
+   a `Finding:` line for an orchestrator-run line only when its command looks wrong or risky.
 4. Before inventing a decision key, use `adj check TEXT` to look up decisions by topic and reuse an existing key for the same topic.
    Never use `adj find`.
    Ask the least. One question for each real open decision. Do not ask a question
@@ -97,7 +97,10 @@ Report one section for each slice in your brief, in the order the brief lists th
 and no other slice. The section heading is `## Slice ID`, for example `## Slice S10`.
 Under it write one of two things.
 
-A ready slice has the single word `Ready` under its heading.
+A ready slice has the word `Ready` under its heading. When you have a correction
+that is not an owner question (a stale anchor, a marker to drop, a path to fix),
+add one line per correction after `Ready`, each starting `Finding:`. ork keeps
+the slice ready and shows each finding to the owner. Write no other line after `Ready`.
 
 After the slice sections and before `## Owner needed`, give a
 `## Orchestrator-run Check commands` section with one `- SLICE-ID: command` line for
@@ -131,6 +134,7 @@ Example:
 ```text
 ## Slice S10
 Ready
+Finding: anchor :40 of docs/x.md is now :41
 
 ## Slice S11
 Question: Which store holds the cache index?

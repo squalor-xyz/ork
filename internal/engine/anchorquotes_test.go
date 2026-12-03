@@ -136,6 +136,9 @@ func TestCitationAnchorsSection(t *testing.T) {
 		if !strings.Contains(s.Body, "This list is advisory") {
 			t.Errorf("missing advice: %q", s.Body)
 		}
+		if !strings.Contains(s.Body, "Finding:") {
+			t.Errorf("missing Finding: %q", s.Body)
+		}
 		if !strings.Contains(s.Body, "do not hold the text the step quotes or names") {
 			t.Errorf("closing text (S891): %q", s.Body)
 		}

@@ -117,6 +117,9 @@ func TestAbsPathCommandsSection(t *testing.T) {
 		if !strings.Contains(s.Body, "This list is advisory") {
 			t.Errorf("missing advice: %q", s.Body)
 		}
+		if !strings.Contains(s.Body, "Finding:") {
+			t.Errorf("missing Finding: %q", s.Body)
+		}
 	})
 	t.Run("empty map", func(t *testing.T) {
 		if s := absPathCommandsSection(map[string][]string{}); s != nil {

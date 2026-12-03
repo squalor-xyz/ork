@@ -156,6 +156,6 @@ func citationAnchorsSection(findings map[string][]string) *BriefSection {
 			b.WriteString("- " + id + ": " + strings.TrimPrefix(finding, "- ") + "\n")
 		}
 	}
-	b.WriteString("\nThese Implement steps cite a line anchor whose lines do not hold the text the step quotes or names, or that is past the end of the file. In the slice's section of your report, name the corrected anchor for each, so the spec is fixed before the implementer copies it. This list is advisory: a stale anchor alone does not make a slice not ready.")
+	b.WriteString("\nThese Implement steps cite a line anchor whose lines do not hold the text the step quotes or names, or that is past the end of the file. After the slice's `Ready`, write a `Finding:` line with the corrected anchor for each, so the spec is fixed before the implementer copies it. This list is advisory: a stale anchor alone does not make a slice not ready.")
 	return &BriefSection{Title: "Citation anchors", Body: b.String()}
 }

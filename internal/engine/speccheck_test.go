@@ -844,6 +844,72 @@ func TestSpecCheckShapeErrorsAreReported(t *testing.T) {
 	}
 }
 
+func TestParseSpecCheckKeepsFindingsUnderReady(t *testing.T) {
+	cases := []struct {
+		name, body, problem string
+		findings            []string
+	}{
+		{name: "findings", body: "Ready\nFinding: drop the *Proposed* marker in step 6; adj 863 is decided\n- Finding: anchor :40 is now :41", findings: []string{"drop the *Proposed* marker in step 6; adj 863 is decided", "anchor :40 is now :41"}},
+		{name: "dot", body: "Ready.\nFinding: x", findings: []string{"x"}},
+		{name: "blank lines", body: "Ready\n\nFinding: x\n\n* Finding:  y  ", findings: []string{"x", "y"}},
+		{name: "plain ready", body: "Ready"},
+		{name: "case", body: "rEaDy\nFinding: x", findings: []string{"x"}},
+		{name: "prose", body: "Ready\nthe anchor is stale\nother prose", problem: "S1: write Ready, then only lines that start with Finding:"},
+		{name: "empty finding", body: "Ready\nFinding:  ", problem: "S1: write Ready, then only lines that start with Finding:"},
+		{name: "missing ready", body: "Finding: x", problem: "S1: write Ready, or question blocks that start with Question:"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			report := "## Slice S1\n" + c.body + "\n\n## Slice S2\nReady\n\n## Owner needed\n\nnone\n"
+			got, err := ParseSpecCheck(report, []string{"S1", "S2"})
+			if c.problem != "" {
+				var shape *ShapeError
+				if !errors.As(err, &shape) || !reflect.DeepEqual(shape.Problems, []string{c.problem}) {
+					t.Fatalf("error %v, want one shape problem %q", err, c.problem)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			// Compare the serialized verdict too: findings must cross the engine boundary.
+			wantVerdicts := []SpecVerdict{{Item: "S1", Ready: true, Findings: c.findings}, {Item: "S2", Ready: true}}
+			if !reflect.DeepEqual(got, wantVerdicts) {
+				t.Fatalf("verdicts %+v, want %+v", got, wantVerdicts)
+			}
+			data, err := json.Marshal(got)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var actual []map[string]any
+			if err := json.Unmarshal(data, &actual); err != nil {
+				t.Fatal(err)
+			}
+			want := []map[string]any{{"item": "S1", "ready": true}, {"item": "S2", "ready": true}}
+			if c.findings != nil {
+				values := make([]any, len(c.findings))
+				for i, f := range c.findings {
+					values[i] = f
+				}
+				want[0]["findings"] = values
+			}
+			if !reflect.DeepEqual(actual, want) {
+				t.Fatalf("verdicts %s, want %+v", data, want)
+			}
+		})
+	}
+}
+
+func TestSpecShapeNudgeNamesFindingLines(t *testing.T) {
+	for name, body := range map[string]string{"shape": specShapeNudge(errors.New("x"), []string{"S1"}), "denial": specDenialNudge(nil, []string{"S1"})} {
+		t.Run(name, func(t *testing.T) {
+			if !strings.Contains(body, "Finding:") {
+				t.Fatalf("nudge lacks Finding: %s", body)
+			}
+		})
+	}
+}
+
 func TestParseSpecCheckMatchesAnIdIgnoringCase(t *testing.T) {
 	report := "## Slice S374\nReady\n\n## Slice s375\nReady\n\n## Owner needed\n\nnone\n"
 	verdicts, err := ParseSpecCheck(report, []string{"s374", "S375"})

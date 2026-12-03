@@ -539,9 +539,17 @@ func (d *Daemon) runSpecCheck(ctx context.Context, deps engine.Deps, proj regist
 	d.runs.mu.Lock()
 	defer d.runs.mu.Unlock()
 	for _, v := range res.Verdicts {
-		d.runs.specs[specKey(proj.Name, v.Item)] = specEntry{fingerprint: res.Specs[v.Item], ready: v.Ready, questions: v.Questions, ownerNeeded: res.OwnerNeeded}
+		d.runs.specs[specKey(proj.Name, v.Item)] = specEntry{fingerprint: res.Specs[v.Item], ready: v.Ready, questions: v.Questions, ownerNeeded: res.OwnerNeeded, notices: specFindingNotices(v.Item, v.Findings)}
 	}
 	return nil
+}
+
+func specFindingNotices(item string, findings []string) []string {
+	var notices []string
+	for _, f := range findings {
+		notices = append(notices, item+" spec check finding: "+f)
+	}
+	return notices
 }
 
 // beginSpecJob counts a read-only role job as active work, so the daemon does

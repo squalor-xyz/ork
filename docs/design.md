@@ -3273,7 +3273,11 @@ was already red.
   not say "spec check", because the CLI prefixes `spec check failed: `.
   This replaces the S143 rule that denials are never retried (2026-10-28).
   Its report has one `## Slice
-  ID` section per slice, holding `Ready` or one or more question blocks; the
+  ID` section per slice, holding `Ready` or one or more question blocks;
+  *Proposed (S893):* a `Ready` may be followed by `Finding:` lines, corrections
+  that are not owner questions; the slice stays ready and ork shows each as a
+  notice (`ID spec check finding: TEXT`), and any other line after `Ready` is a
+  shape error. The
   multi-block parse (`ParseOwnerQuestions`) reads every `Question:` block of a
   section, each block read as an `## Owner needed` block is (list markers
   and context lines allowed, S288, *proposed*; the block's structure is still

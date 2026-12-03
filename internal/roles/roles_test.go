@@ -1138,7 +1138,7 @@ func TestSpecCheckPromptAsksOnlyAboutOrchestratorLines(t *testing.T) {
 		"List each orchestrator-run line in the report",
 		"`## Orchestrator-run Check commands` section",
 		"and ask nothing about it",
-		"Raise a finding for an orchestrator-run line only when its command looks wrong or risky",
+		"Write a `Finding:` line for an orchestrator-run line only when its command looks wrong or risky",
 	} {
 		t.Run(want, func(t *testing.T) {
 			if !has(p, want) {
@@ -1150,6 +1150,25 @@ func TestSpecCheckPromptAsksOnlyAboutOrchestratorLines(t *testing.T) {
 		if has(p, bad) {
 			t.Errorf("spec-check still says %q", bad)
 		}
+	}
+}
+
+// S893: a correction that is not an owner question is a Finding: line under
+// the slice's Ready.
+func TestSpecCheckPromptNamesFindingLines(t *testing.T) {
+	p := prompts(t)["spec-check"]
+	for _, want := range []string{
+		"write a `Finding:` line under the slice's `Ready` that proposes dropping the marker",
+		"add one line per correction after `Ready`, each starting `Finding:`",
+		"Write no other line after `Ready`.",
+		"Ready Finding: anchor :40 of docs/x.md is now :41",
+	} {
+		if !has(p, want) {
+			t.Errorf("spec-check does not say %q", want)
+		}
+	}
+	if has(p, "the single word `Ready`") {
+		t.Errorf("spec-check still asks for the single word Ready")
 	}
 }
 

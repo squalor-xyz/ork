@@ -693,6 +693,21 @@ func TestSpecCheckRunsTheSpecCheckRowReadOnly(t *testing.T) {
 	}
 }
 
+func TestSpecCheckShowsAReadyFindingAsANotice(t *testing.T) {
+	rig := newSpecRig(t, rulesJSON(u11))
+	rig.report = "## Slice S1\nReady\nFinding: anchor :40 is now :41\n\n## Owner needed\n\nnone\n"
+	for i := 0; i < 2; i++ {
+		res := rig.check(t, "S1")
+		item := rig.item(res, "S1")
+		if !item.Ready || !reflect.DeepEqual(item.Notices, []string{"S1 spec check finding: anchor :40 is now :41"}) || len(item.Findings) != 0 {
+			t.Fatalf("check %d: %+v", i, item)
+		}
+		if n := len(rig.requests()); n != 1 {
+			t.Fatalf("check %d: %d role rounds, want 1", i, n)
+		}
+	}
+}
+
 func TestSpecCheckAsksAgainOnlyForAChangedSpec(t *testing.T) {
 	rig := newSpecRig(t, rulesJSON(u11))
 	rig.check(t, "S1", "S2")
