@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-908 items · — 29 · done 626 · retired 253
+908 items · — 28 · done 627 · retired 253
 
 ## v1.3
 
@@ -646,7 +646,7 @@ v1.2
 | 585 | [S858](slices/S858.md) | ork stats: implementer scorecard and 0-100 composite per attempt, per model and per slice size, from recorded data only: landed, first pass, fix rounds, fix findings, landing fixes, error or lost exits, shape retries, minutes, cost (adj 846, 847; no reviewer verdicts, adj 826) | M | 2 |  |  | — |
 | 586 | S862 | Local models in other harnesses | S | 2 |  | Jon 2026-12-01: maybe try the local models in the other harnesses (grok build, openai codex); grok-local is not affected by the 2026-12-09 cloud-grok end. claude-local is 0 clean exits in 7 as implementer (goal C19, adj 848). ork design already names codex-local and grok-local vendors (docs/design.md:345, 708). Ask Jon before running any local trial outside the implementer row (memory local-implementer-trial). Spec must say how the trial is scored (S858). · discovered from S855 | — |
 | 587 | [S864](slices/S864.md) | Keep a failed role attempt's log and name the cause of an exit error, so a retried attempt does not hide attempt 1 | S | 2 |  | discovered from S780 | done |
-| 588 | [S865](slices/S865.md) | when the base already fails a test the slice later fixes, say so in the brief so reviewers need not trace history to judge an out-of-Files change | M | 2 |  | discovered from S834 | — |
+| 588 | [S865](slices/S865.md) | when the base already fails a test the slice later fixes, say so in the brief so reviewers need not trace history to judge an out-of-Files change | M | 2 |  | discovered from S834 | done |
 | 589 | [S866](slices/S866.md) | make TestFixBriefKeepsTheAssertionWhenTheOutputIsLong environment-stable, e.g. budget the size on the path-normalized brief or compute the budget from the harness path lengths, since a long TMPDIR adds about 1KB of embedded paths |  | - |  | Covered by S831 (landed 2026-12-02): the cap test now measures growth over a baseline and passes with a long TMPDIR. · discovered from S830 | retired |
 | 590 | [S867](slices/S867.md) | check that a line-anchored citation in a spec's Implement text points at the sentence it quotes, so a stale range is caught before the implementer copies it | S | 2 |  | discovered from S830 | done |
 | 591 | [S868](slices/S868.md) | tell the gate where to report a mutation probe that failed by design and was not a base overlay | S | 1 |  | discovered from S831 | done |

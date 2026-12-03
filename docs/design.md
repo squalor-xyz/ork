@@ -879,10 +879,26 @@ slice.
   round is red as before and the fix-round brief reads the second full run, not
   the focused or package one. When no failing package is reached by the diff, no
   package run happens. ork does not run the failing tests on main to compare
-  (adj 786). A timeout is not run again, and a focused or package run that
+  (adj 786) for the flake rerun; S865 runs a narrower base check. A timeout is
+  not run again, and a focused or package run that
   cannot run pauses like the first run. The landing re-check follows the same
   rule: a pass alone lets the landing go on, with its row in `checks[]` marked
   the same way.
+
+  *Decided (S865, adj 878):* when a round check is still red after the S701 run
+  with plain test failures, ork finds each failing test's `_test.go` file: the
+  package directory is the import path minus the module path that `go.mod` in
+  the check directory names, and the file is the first `_test.go` file there
+  with a line that starts with `func NAME(`. Tests whose file is outside the
+  slice Files list run once alone, with the focused command, in a detached
+  checkout of the merge base (`RUNDIR/tmp/base-rerun-ROUND`, removed after).
+  Their output goes to `base-rerun-ROUND.log` in the run directory, not to the
+  check log, so the fix-round brief does not change. `checks[]` records
+  `base_red` (each test that failed on the base too, as `NAME in PKG`),
+  `base_commit` (the merge base) and `base_log` (set whenever a base run
+  happened). No `go.mod`, no declaring file, a test in Files or a timeout runs
+  no base checkout. A checkout or read that fails records nothing and never
+  pauses the run. The replay check and the landing re-check do not run it.
 
   *Proposed (S655, adj 718):* a red round check whose whole log is byte-identical
   to the previous round's, with the worktree changed, is run once more
@@ -2412,6 +2428,13 @@ The reviewer receives the same `Ork round check result` section as the gate
 (S629, adj 646): round, command, log name, success status and captured log,
 including failing lines. It uses the same report reader and 64 KiB truncation.
 The reviewer is not told to run the suite.
+
+*Decided (S865, adj 878):* the reviewer and the gate also get a
+`Base already red` section after the round check result when the latest round
+check passed and an earlier check row of the run recorded `base_red`. It lists
+each such test once, with the round, the merge base (9 characters) and the base
+log, and says a change outside Files that makes them pass repairs a base that
+was already red.
 
 - **Prompts.** Embedded in ork and canonical (`roles.prompts`). They are
   seeded from slicer's v11 contract and now written against v13, with anything

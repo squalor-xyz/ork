@@ -45679,7 +45679,7 @@
       "id": "S865",
       "title": "when the base already fails a test the slice later fixes, say so in the brief so reviewers need not trace history to judge an out-of-Files change",
       "short_title": "when the base already fails a test the slice later fixes, say so in the brief so reviewers need not trace history to judge an out-of-Files change",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -45710,6 +45710,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "75edda08-185d-4582-806d-08a8c7a33501",
+          "kind": "",
+          "text": "**2026-12-03** — A round check still red on a plain go test failure, after the S239 rerun and the S701 alone run, now runs each failing test whose test file is outside the slice Files list once in a detached checkout of the merge base. It records base_red, base_commit and base_log on the check row, writes base-rerun-ROUND.log, and gives the reviewer and gate a Base already red section once the latest round check passes. Tests in Files, no go.mod, a timeout, the replay check and the landing re-check run no base checkout. A failed checkout records nothing and does not pause the run.",
+          "created_at": "2026-12-03T04:21:37Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -45729,7 +45743,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

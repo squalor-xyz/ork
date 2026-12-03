@@ -10282,3 +10282,7 @@
 {"when": "2026-12-03T03:34:24Z", "item": "S907", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T03:43:28Z", "item": "S908", "action": "add", "from": "", "to": "open", "note": "do not flag a Go line comment as an absolute path outside the worktree"}
 {"when": "2026-12-03T03:43:28Z", "item": "S908", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T03:52:28Z", "item": "S865", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T03:52:34Z", "item": "S865", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T04:21:37Z", "item": "S865", "action": "note", "from": "", "to": "", "note": "A round check still red on a plain go test failure, after th", "by": "Jon Robbins"}
+{"when": "2026-12-03T04:21:38Z", "item": "S865", "action": "status", "from": "started", "to": "done", "note": "A round check still red on a plain go test failure, after the S239 rerun and the S701 alone run, now runs each failing test whose test file is outside the slice Files list once in a detached checkout of the merge base. It records base_red, base_commit and base_log on the check row, writes base-rerun-ROUND.log, and gives the reviewer and gate a Base already red section once the latest round check passes. Tests in Files, no go.mod, a timeout, the replay check and the landing re-check run no base checkout. A failed checkout records nothing and does not pause the run.", "by": "Jon Robbins"}
