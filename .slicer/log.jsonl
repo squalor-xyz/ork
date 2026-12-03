@@ -11176,3 +11176,5 @@
 {"when": "2026-12-03T22:35:27Z", "item": "S1035", "action": "add", "from": "", "to": "open", "note": "Cut titles and stuck reasons show no cut cue."}
 {"when": "2026-12-03T22:35:28Z", "item": "S1035", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T22:35:28Z", "item": "S1035", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-03T22:36:21Z", "item": "S1036", "action": "add", "from": "", "to": "open", "note": "the citation-anchor check should not flag an anchor because the anchored lines lack the file's own name; match the step's quoted text or the named symbols instead"}
+{"when": "2026-12-03T22:36:21Z", "item": "S1036", "action": "promote", "from": "", "to": "", "note": ""}
