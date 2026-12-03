@@ -3818,6 +3818,14 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   advisory and never pauses the run; a failed read, or a base with no
   `apiSubcommands` variable, omits it.
 
+  *Proposed (S912):* when the branch changes `internal/runrec/record.go`, the
+  reviewer brief gets a `## Run record fields missing from docs/state.md`
+  section. It names each JSON field name the branch adds to a struct there
+  that `docs/state.md` in the worktree does not name as a whole word, with
+  the struct's type name. ork parses the worktree file and the merge-base copy
+  with `go/parser` (`internal/engine/statedocs.go`, `runrecJSONFields`). The section is
+  advisory and never pauses the run; a failed read omits it.
+
   It allows no other edits, broad Bash or tracking-write commands. The cloud
   UI pass keeps its scoped render-directory write grant and Skill (adj 372).
   Local Claude roles use manual permission mode (adj 328-331). ork installs

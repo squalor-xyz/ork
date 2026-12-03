@@ -10604,3 +10604,7 @@
 {"when": "2026-12-03T11:20:45Z", "item": "S940", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T11:30:18Z", "item": "S941", "action": "add", "from": "", "to": "open", "note": "name every commit in Files changed after the spec"}
 {"when": "2026-12-03T11:30:19Z", "item": "S941", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T11:43:49Z", "item": "S912", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T11:44:47Z", "item": "S912", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T12:03:48Z", "item": "S912", "action": "note", "from": "", "to": "", "note": "The reviewer brief now gets an advisory `## Run record field", "by": "Jon Robbins"}
+{"when": "2026-12-03T12:03:48Z", "item": "S912", "action": "status", "from": "started", "to": "done", "note": "The reviewer brief now gets an advisory `## Run record fields missing from docs/state.md` section that names each JSON field a branch adds to a struct in internal/runrec/record.go and docs/state.md does not name as a whole word. A failed read, no new field or a documented field gives no section, and the run never pauses.", "by": "Jon Robbins"}

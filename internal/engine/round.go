@@ -716,6 +716,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		if section := e.newAPISubcommandsSection(ctx, rec, change); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
+		if section := e.stateDocsSection(ctx, rec, change); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
 		section, err := roundCheckSection(e.run.Dir(), rec.Checks)
 		if err != nil {
 			return fail("reviewer check evidence", err)
