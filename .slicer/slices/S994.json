@@ -1,0 +1,39 @@
+{
+  "id": "S994",
+  "title": "allow the ork api helpers named in the brief Helpers section in the implementer allowlist, or drop them from the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261203-181030-018c124d, project slicer, item s473:\n\nallow the ork api helpers named in the brief Helpers section in the implementer allowlist, or drop them from the brief\n\nEvidence: the brief recommends `ork api outline PATH`, but the Done-when allowlist does not include it and the call was denied"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
