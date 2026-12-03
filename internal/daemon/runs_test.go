@@ -4438,7 +4438,7 @@ func TestPlanWarnsOnANonCommandCheckEntry(t *testing.T) {
 		name, body string
 		want       []string
 	}{
-		{"prose path", "- UI pass: `internal/cli` output changes.", []string{`Check entry "internal/cli": first word "internal/cli" is not a runnable command`}},
+		{"prose path", "- UI pass: `internal/cli` output changes.", []string{`Check entry "internal/cli": first word "internal/cli" is not a runnable command; this line is prose (it starts "UI pass:"), and ork reads every backticked span in a Check line as a command, so write the prose without backticks`}},
 		{"Files path", "- `scripts/new-check.sh --x`", nil},
 		{"quoted output", "- `slicer ai relay` prints `Contract: relay v13`.", []string{`Check entry "Contract: relay v13": first word "Contract:" is not a runnable command`}},
 		{"go", "- `go test ./...`", nil},

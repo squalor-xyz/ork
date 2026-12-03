@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-999 items · — 65 · done 662 · retired 272
+999 items · — 64 · done 663 · retired 272
 
 ## v1.3
 
@@ -80,7 +80,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 26 | [S932](slices/S932.md) | make ork tracking commit give up with a message when it cannot take the main lock, instead of hanging | S | - |  |  | done |
 | 27 | [S933](slices/S933.md) | let a spec check ignore tracking and adj files that change on main while it runs, instead of failing | M | - |  |  | done |
 | 28 | [S934](slices/S934.md) | time out a spec-check role that produces no output and fall back to the next vendor | S | - |  |  | — |
-| 29 | [S935](slices/S935.md) | reject at spec time a Check line whose prose has backticked words ork would parse as commands, and say so in slicer edit | S | - |  |  | — |
+| 29 | [S935](slices/S935.md) | reject at spec time a Check line whose prose has backticked words ork would parse as commands, and say so in slicer edit | S | - |  |  | done |
 | 30 | [S936](slices/S936.md) | build the brief's CLI fixture name list from the worktree's renderFixtureNames, not the main checkout | S | - |  | discovered from S858 | done |
 | 31 | [S937](slices/S937.md) | in Files resolution, flag a range whose current section heading does not match the content the spec names, instead of reporting the drifted section as the anchor | M | - |  | discovered from S395 | — |
 | 32 | [S938](slices/S938.md) | have ork api tests print the failing package names when go test exits non-zero for a reason other than a failed test | S | - |  | discovered from S859 | — |
