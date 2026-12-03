@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 926,
+  "next_id": 927,
   "preamble": "",
   "passes": [
     {
@@ -47724,6 +47724,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-37b937f1",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S926",
+      "title": "in the brief, mark Implement-step anchors the implementer did not re-anchor after a Files re-anchor",
+      "short_title": "in the brief, mark Implement-step anchors the implementer did not re-anchor after a Files re-anchor",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S894",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-7551c7c9",
         "pass": "v1.3",
         "group": "",
         "reason": "",

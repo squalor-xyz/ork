@@ -10418,3 +10418,5 @@
 {"when": "2026-12-03T07:26:54Z", "item": "S924", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T07:31:57Z", "item": "S925", "action": "add", "from": "", "to": "open", "note": "when the brief cites an adj record that the worktree's decisions copy lacks, say so in the brief so the gate does not have to probe adj check by hand"}
 {"when": "2026-12-03T07:31:57Z", "item": "S925", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T07:34:14Z", "item": "S926", "action": "add", "from": "", "to": "open", "note": "in the brief, mark Implement-step anchors the implementer did not re-anchor after a Files re-anchor"}
+{"when": "2026-12-03T07:34:14Z", "item": "S926", "action": "promote", "from": "", "to": "", "note": ""}
