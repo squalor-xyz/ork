@@ -1,0 +1,39 @@
+{
+  "id": "S888",
+  "title": "when a spec gives a regex and a slicing recipe, have the spec check flag unguarded ranges parsed from user text, such as an M < N anchor",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261202-233614-541f9551, project ork, item S867:\n\nwhen a spec gives a regex and a slicing recipe, have the spec check flag unguarded ranges parsed from user text, such as an M < N anchor\n\nEvidence: S867 Implement step 2 says \"clamp M to len(lines)\" with no M >= N guard; my probe panicked at anchorquotes.go:46 with slice bounds out of range [4:3]"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

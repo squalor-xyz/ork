@@ -1,0 +1,39 @@
+{
+  "id": "S887",
+  "title": "give the brief's render Check line a temp-dir renders path for read-only roles, since .scratch/S864 in the worktree would write to the tree",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261202-232406-7944c99d, project ork, item S864:\n\ngive the brief's render Check line a temp-dir renders path for read-only roles, since .scratch/S864 in the worktree would write to the tree\n\nEvidence: Check line `go test ./internal/cli -run TestRenderCLIViews -renders .scratch/S864 -render-fixture show` writes under the worktree; I used my temp dir instead."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
