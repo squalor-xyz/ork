@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 920,
+  "next_id": 921,
   "preamble": "",
   "passes": [
     {
@@ -47513,6 +47513,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-476b87e3",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S920",
+      "title": "When one Implement line has two after-backtick spans, the citation anchor check should use the span the step edits, not a later one.",
+      "short_title": "When one Implement line has two after-backtick spans, the citation anchor check should use the span the step edits, not a later one.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S893",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-bed3693b",
         "pass": "v1.3",
         "group": "",
         "reason": "",

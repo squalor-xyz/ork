@@ -10387,3 +10387,5 @@
 {"when": "2026-12-03T05:38:52Z", "item": "S918", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T06:14:56Z", "item": "S919", "action": "add", "from": "", "to": "open", "note": "Make the docs paragraph-insertion check recognize Markdown table rows"}
 {"when": "2026-12-03T06:14:56Z", "item": "S919", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T06:27:14Z", "item": "S920", "action": "add", "from": "", "to": "open", "note": "When one Implement line has two after-backtick spans, the citation anchor check should use the span the step edits, not a later one."}
+{"when": "2026-12-03T06:27:15Z", "item": "S920", "action": "promote", "from": "", "to": "", "note": ""}
