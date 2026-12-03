@@ -118,12 +118,12 @@ func TestAReadOnlyRoleOnADirtyButUnchangedTreeIsFine(t *testing.T) {
 	requireState(t, e, runrec.StateAwaitingApproval)
 	var status int
 	for _, c := range h.fake.CallsTo("git") {
-		if len(c.Args) > 2 && c.Args[1] == h.W && c.Args[2] == "status" {
+		if len(c.Args) > 3 && c.Args[1] == h.W && c.Args[2] == "status" && c.Args[3] == "--porcelain" {
 			status++
 		}
 	}
 	if status != 4 {
-		t.Errorf("%d git status calls, want 2 per read-only role and none for the implementer", status)
+		t.Errorf("%d git status --porcelain calls, want 2 per read-only role", status)
 	}
 }
 

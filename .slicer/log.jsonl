@@ -10370,3 +10370,18 @@
 {"when": "2026-12-03T05:09:56Z", "item": "S908", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-03T05:41:04Z", "item": "S908", "action": "note", "from": "", "to": "", "note": "Go line comments no longer produce absolute-path findings, w", "by": "Jon Robbins"}
 {"when": "2026-12-03T05:41:04Z", "item": "S908", "action": "status", "from": "started", "to": "done", "note": "Go line comments no longer produce absolute-path findings, while paths before comments remain findings; all 1,729 engine tests pass.", "by": "Jon Robbins"}
+{"when": "2026-12-03T05:21:30Z", "item": "S896", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T05:22:21Z", "item": "S896", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T05:22:22Z", "item": "S896", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T05:40:57Z", "item": "S896", "action": "note", "from": "", "to": "", "note": "Files resolution and ork api sym resolve package-level var a", "by": "Jon Robbins"}
+{"when": "2026-12-03T05:40:57Z", "item": "S896", "action": "status", "from": "started", "to": "done", "note": "Files resolution and ork api sym resolve package-level var and const names, including grouped entries, and Files resolution reports the named symbol as moved after a different containing symbol; focused tests pass.", "by": "Jon Robbins"}
+{"when": "2026-12-03T04:45:54Z", "item": "S895", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T04:46:12Z", "item": "S895", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T04:48:22Z", "item": "S895", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T05:22:05Z", "item": "S895", "action": "note", "from": "", "to": "", "note": "First-round implementer briefs list leftover product paths a", "by": "Jon Robbins"}
+{"when": "2026-12-03T05:22:05Z", "item": "S895", "action": "status", "from": "started", "to": "done", "note": "First-round implementer briefs list leftover product paths and give status-aware start instructions, while clean and tracking-only trees retain the original text.", "by": "Jon Robbins"}
+{"when": "2026-12-03T04:57:10Z", "item": "S839", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T05:16:26Z", "item": "S917", "action": "add", "from": "", "to": "open", "note": "in Base overlays, flag tests that only check that behavior is kept (they pass against the base too) so a reviewer does not expect them to go red"}
+{"when": "2026-12-03T05:16:26Z", "item": "S917", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T05:38:51Z", "item": "S918", "action": "add", "from": "", "to": "open", "note": "the absolute-path advisory should skip Go comment markers (`//`) inside Implement text, since they are not paths or commands"}
+{"when": "2026-12-03T05:38:52Z", "item": "S918", "action": "promote", "from": "", "to": "", "note": ""}

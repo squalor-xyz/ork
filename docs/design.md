@@ -2491,6 +2491,15 @@ was already red.
     Done when, but keeps re-reading every cited file (adj 490).
     Missing fingerprints in older records and changed contents keep the
     original instructions. The implementer's existing tree hash is unchanged;
+
+  - *Proposed (S895):* the implementer's first-round `## Round` section says
+    the slice is not started and to run `slicer start`, unless the worktree
+    already holds uncommitted changes outside `.slicer/`. Ork reads `git status`
+    before the round and lists those paths (at most 20). It says the slice is
+    already started when slicer's status is `started`, not started when it is
+    `open`, or to check `slicer show` otherwise. It asks the implementer to read
+    the diff and finish the slice;
+
   - for the implementer, the project check command (when configured) and
     `slicer check`, which ork runs after the round (not the finish step)
     outside the role's sandbox;
@@ -3125,6 +3134,12 @@ was already red.
   the bullet gives in backticks after the path (moved), or else each innermost
   symbol the range overlaps, at most three (overlaps), with its current range;
   a range that overlaps nothing and names nothing stays no symbol.
+
+  *Proposed (S896):* Files resolution and `ork api sym` also find package-level
+  var and const names, including entries of a grouped `var ( ... )` block.
+  When a cited range sits in a symbol other than the one the bullet names,
+  Files resolution prints the containing symbol and then the named symbol's
+  current range (moved). Outline, refs and changed are unchanged.
 
   *Proposed (S805, adj 822, `roles.spec-view-brief`):* `ork api spec ID` is
   read-only and does not dial the daemon. It prints one slice's sections and

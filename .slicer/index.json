@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 917,
+  "next_id": 919,
   "preamble": "",
   "passes": [
     {
@@ -46743,10 +46743,25 @@
       "id": "S895",
       "title": "when a worktree already holds uncommitted product changes from an earlier attempt, say so in the brief Round section instead of \"the slice is not started\"",
       "short_title": "when a worktree already holds uncommitted product changes from an earlier attempt, say so in the brief Round section instead of \"the slice is not started\"",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ecdbda02-9dc6-444b-83db-2bea2d4fe4e7",
+          "kind": "",
+          "text": "**2026-12-03** — First-round implementer briefs list leftover product paths and give status-aware start instructions, while clean and tracking-only trees retain the original text.",
+          "created_at": "2026-12-03T05:22:05Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -46764,17 +46779,32 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S896",
       "title": "Files resolution should resolve package-level var declarations such as backticked and should report the named symbol current range when a cited line moved to a different symbol",
       "short_title": "Files resolution should resolve package-level var declarations such as backticked and should report the named symbol current range when a cited line moved to a different symbol",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "216ac303-942f-4141-bc98-2acbeb37a823",
+          "kind": "",
+          "text": "**2026-12-03** — Files resolution and ork api sym resolve package-level var and const names, including grouped entries, and Files resolution reports the named symbol as moved after a different containing symbol; focused tests pass.",
+          "created_at": "2026-12-03T05:40:57Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -46792,7 +46822,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -47405,6 +47435,62 @@
         "importance": 2,
         "urgency": 1,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S917",
+      "title": "in Base overlays, flag tests that only check that behavior is kept (they pass against the base too) so a reviewer does not expect them to go red",
+      "short_title": "in Base overlays, flag tests that only check that behavior is kept (they pass against the base too) so a reviewer does not expect them to go red",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S895",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-41852baf",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S918",
+      "title": "the absolute-path advisory should skip Go comment markers (`//`) inside Implement text, since they are not paths or commands",
+      "short_title": "the absolute-path advisory should skip Go comment markers (`//`) inside Implement text, since they are not paths or commands",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S910",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-61dd8704",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

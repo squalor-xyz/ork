@@ -83,7 +83,8 @@ func OutlineValue(root, path, match string) (any, string, int) {
 // and lineAnchor in internal/engine/states.go. A Files bullet is a list item
 // whose first backtick span is the path. A trailing :N or :N-M inside that
 // span is the cited range. The text after the span may hold a (new) mark or
-// name a symbol in backticks (S885).
+// name a symbol in backticks (S885). A named symbol is also printed as moved
+// when the range now sits in a different symbol (S896).
 var (
 	filesLine        = regexp.MustCompile("^\\s*[-*+]\\s+`([^`]+)`(.*)$")
 	lineAnchor       = regexp.MustCompile(`:\d+(-\d+)?$`)
@@ -249,6 +250,9 @@ func resolvePath(root string, g fileBullet) (fileDoc, []string, int) {
 		return fd, lines, 0
 	}
 	items, errText := itemsOf(abs, src)
+	if ext(abs) == ".go" {
+		items = append(items, goValues(abs, src)...)
+	}
 	for _, a := range g.anchors {
 		if it, ok := tightestItem(items, a.start, a.end); ok {
 			lines = append(lines, fmt.Sprintf("  %d-%d  %s  %s  %d-%d", a.start, a.end, it.Kind, it.Name, it.Start, it.End))
@@ -256,17 +260,16 @@ func resolvePath(root string, g fileBullet) (fileDoc, []string, int) {
 				Start: a.start, End: a.end, Kind: it.Kind, Name: it.Name,
 				SymbolStart: it.Start, SymbolEnd: it.End,
 			})
+			if a.name != "" && it.Bare != a.name {
+				if m, ok := namedItem(items, a.name); ok && (m.Start > a.start || m.End < a.end) {
+					lines = append(lines, fmt.Sprintf("  %d-%d  moved  %s  %s  %d-%d", a.start, a.end, m.Kind, m.Name, m.Start, m.End))
+					fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "moved", Kind: m.Kind, Name: m.Name, SymbolStart: m.Start, SymbolEnd: m.End})
+				}
+			}
 			continue
 		}
 		if a.name != "" {
-			var matches []item
-			for _, it := range items {
-				if it.Bare == a.name {
-					matches = append(matches, it)
-				}
-			}
-			if len(matches) == 1 {
-				it := matches[0]
+			if it, ok := namedItem(items, a.name); ok {
 				lines = append(lines, fmt.Sprintf("  %d-%d  moved  %s  %s  %d-%d", a.start, a.end, it.Kind, it.Name, it.Start, it.End))
 				fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "moved", Kind: it.Kind, Name: it.Name, SymbolStart: it.Start, SymbolEnd: it.End})
 				continue
@@ -291,6 +294,21 @@ func resolvePath(root string, g fileBullet) (fileDoc, []string, int) {
 	fd.Error = strings.TrimRight(errText, "\n")
 	lines = append(lines, fd.Error)
 	return fd, lines, 1
+}
+
+// namedItem finds a unique bare name (S896).
+func namedItem(items []item, name string) (item, bool) {
+	var match item
+	found := false
+	for _, it := range items {
+		if it.Bare == name {
+			if found {
+				return item{}, false
+			}
+			match, found = it, true
+		}
+	}
+	return match, found
 }
 
 // tightestItem is the outline item that contains start-end with the smallest
@@ -412,8 +430,9 @@ func trimFile(fd fileDoc, shown int) fileDoc {
 
 // Sym returns where name is defined and an exit code. With no paths it walks
 // root, skipping hidden and vendor trees. paths, when set, are the only files
-// or directories read. A bare name matches a type, function or method. T.Name
-// matches a method whose receiver type's last identifier is T.
+// or directories read. A bare name matches a type, function or method, or a
+// package-level var or const (S896). T.Name matches a method whose receiver
+// type's last identifier is T.
 func Sym(root, name string, paths []string) (string, int) {
 	_, text, code := SymValue(root, name, paths)
 	return text, code
@@ -572,6 +591,7 @@ func SymValue(root, name string, paths []string) (any, string, int) {
 			return nil, err.Error() + "\n", 1
 		}
 		items, _ := goDecls(f.abs, src)
+		items = append(items, goValues(f.abs, src)...)
 		lines := splitLines(string(src))
 		for _, it := range items {
 			if !q.matches(it) {
@@ -874,6 +894,55 @@ func goDecls(filename string, src []byte) ([]item, string) {
 		}
 	}
 	return items, errText
+}
+
+// goValues finds package-level var and const names without changing outlines
+// used by Outline, Refs and Changed (S896).
+func goValues(filename string, src []byte) []item {
+	fset := token.NewFileSet()
+	file, err := parser.ParseFile(fset, filename, src, parser.ParseComments|parser.SkipObjectResolution)
+	errAt := 0
+	if err != nil {
+		var list scanner.ErrorList
+		if errorsAsList(err, &list) && len(list) > 0 {
+			errAt = list[0].Pos.Line
+		} else {
+			errAt = 1
+		}
+	}
+	if file == nil {
+		return nil
+	}
+	var items []item
+	for _, decl := range file.Decls {
+		d, ok := decl.(*ast.GenDecl)
+		if !ok || (d.Tok != token.VAR && d.Tok != token.CONST) {
+			continue
+		}
+		for _, s := range d.Specs {
+			spec, ok := s.(*ast.ValueSpec)
+			if !ok {
+				continue
+			}
+			start, end, doc := spec.Pos(), spec.End(), spec.Doc
+			if !d.Lparen.IsValid() {
+				start, end, doc = d.Pos(), d.End(), d.Doc
+			}
+			if doc != nil {
+				start = doc.Pos()
+			}
+			first := lineAt(fset, start)
+			if errAt != 0 && first >= errAt {
+				continue
+			}
+			for _, name := range spec.Names {
+				if name.Name != "_" {
+					items = append(items, item{Kind: d.Tok.String(), Name: name.Name, Bare: name.Name, Start: first, End: lineAt(fset, end)})
+				}
+			}
+		}
+	}
+	return items
 }
 
 func errorsAsList(err error, list *scanner.ErrorList) bool {
