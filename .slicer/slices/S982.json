@@ -1,0 +1,39 @@
+{
+  "id": "S982",
+  "title": "flag an Implement paragraph that says a slice is held on an adj key when the brief's Cited decisions lists that key as decided",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S933, project ork, item S933:\n\nflag an Implement paragraph that says a slice is held on an adj key when the brief's Cited decisions lists that key as decided\n\nEvidence: S933 Implement opens \"Held: this slice waits on ... specs.readonly-adj-and-head-change\" while Cited decisions shows adj 901 decided"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
