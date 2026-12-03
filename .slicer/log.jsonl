@@ -10911,3 +10911,4 @@
 {"when": "2026-12-03T17:29:09Z", "item": "S972", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T17:29:09Z", "item": "S972", "action": "note", "from": "", "to": "", "note": "possible duplicate of S969", "by": "Jon Robbins"}
 {"when": "2026-12-03T17:29:59Z", "item": "S955", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T17:30:13Z", "item": "S956", "action": "promote", "from": "", "to": "", "note": ""}
