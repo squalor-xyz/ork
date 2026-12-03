@@ -1,0 +1,39 @@
+{
+  "id": "S1020",
+  "title": "compute \"Spec edited on this branch\" from section bodies that actually changed, not from any tracking diff",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261203-195449-7d4d4252, project ork, item S956:\n\ncompute \"Spec edited on this branch\" from section bodies that actually changed, not from any tracking diff\n\nEvidence: the brief says Why, Files, Failing tests, Implement and Check were edited, but slicer show S956 shows them empty except Implement"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

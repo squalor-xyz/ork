@@ -11062,3 +11062,11 @@
 {"when": "2026-12-03T19:55:00Z", "item": "S1016", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T19:55:25Z", "item": "S1010", "action": "note", "from": "", "to": "", "note": "adj 910 (reviewer feedback, run ork-20261203-184120-8fb56a25", "by": "Jon Robbins"}
 {"when": "2026-12-03T19:55:25Z", "item": "S938", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T19:55:30Z", "item": "S1017", "action": "add", "from": "", "to": "open", "note": "In the Base overlays section, mark which new tests are expected to pass on the base (preserve-behavior tests) so the reviewer can skip re-running them"}
+{"when": "2026-12-03T19:55:31Z", "item": "S1017", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T19:56:50Z", "item": "S1018", "action": "add", "from": "", "to": "open", "note": "skip citation-anchor checks on the Why line that starts an Implement section, or on text quoted as past evidence, since those anchors are not places to edit"}
+{"when": "2026-12-03T19:56:50Z", "item": "S1018", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T20:08:37Z", "item": "S1019", "action": "add", "from": "", "to": "open", "note": "refuse to start an implementer or reviewer on a slice whose slicer show unspecified list is not empty, and route it to the spec author instead"}
+{"when": "2026-12-03T20:08:38Z", "item": "S1019", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T20:08:38Z", "item": "S1020", "action": "add", "from": "", "to": "open", "note": "compute \"Spec edited on this branch\" from section bodies that actually changed, not from any tracking diff"}
+{"when": "2026-12-03T20:08:39Z", "item": "S1020", "action": "promote", "from": "", "to": "", "note": ""}
