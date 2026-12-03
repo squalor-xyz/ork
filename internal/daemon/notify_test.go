@@ -15,6 +15,7 @@ import (
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/runrec"
+	"github.com/squalor-xyz/ork/internal/slicercli"
 	"github.com/squalor-xyz/ork/internal/source"
 )
 
@@ -157,7 +158,7 @@ func TestNotifyDeduplicatesAcrossRestart(t *testing.T) {
 				t.Fatalf("notification repeated for same-occurrence polls: %q", got)
 			}
 			d.closeRuns()
-			deps := engine.Deps{Store: store}
+			deps := engine.Deps{Store: store, Slicer: slicercli.Client{Bin: lastFake.Bin("slicer")}}
 			restarted := New(Config{Paths: d.cfg.Paths, RegistryPath: d.registryPath(), Engine: &deps, Source: &stubSource{}})
 			t.Cleanup(restarted.cache.Close)
 			t.Cleanup(restarted.closeRuns)

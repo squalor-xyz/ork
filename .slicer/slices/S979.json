@@ -1,0 +1,39 @@
+{
+  "id": "S979",
+  "title": "allow the brief's listed implementer-runnable Check commands in the reviewer allowlist, since the brief tells the reviewer to run them",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261203-172910-2cd6a582, project slicer, item s518:\n\nallow the brief's listed implementer-runnable Check commands in the reviewer allowlist, since the brief tells the reviewer to run them\n\nEvidence: python3 -m unittest discover -s tests -t tests -k '*RelayRunStats*' was denied for lack of an approval surface"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

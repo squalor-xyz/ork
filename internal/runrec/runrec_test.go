@@ -21,7 +21,7 @@ import (
 
 func TestMain(m *testing.M) {
 	clitest.Main()
-	os.Exit(m.Run())
+	os.Exit(clitest.Run(m))
 }
 
 var t0 = time.Date(2026, 10, 19, 16, 12, 0, 0, time.UTC)

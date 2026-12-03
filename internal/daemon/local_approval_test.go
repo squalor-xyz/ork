@@ -204,6 +204,7 @@ func TestApprovalImplementerReadCapIsSmaller(t *testing.T) {
 }
 
 func TestApprovalFakeClaudeDenialContinues(t *testing.T) {
+	stubCommandsOnPATH(t, "claude-local")
 	d, store, project := runDaemon(t, nil)
 	runner := claudeRunner{approval: d.prepareApproval, round: func(ctx context.Context, s claude.Spec) (claude.Round, error) {
 		path := filepath.Join(s.Dir, "long.go")

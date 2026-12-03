@@ -285,6 +285,7 @@ func runDaemonIn(t *testing.T, root string, runner roundRunner, routes ...clites
 		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "symbolic-ref", "--short", "HEAD"}, Stdout: "main\n"},
 		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "merge-base", "--is-ancestor", "S1", "main"}, Exit: 1},
 		clitest.Route{Tool: "slicer", Args: []string{"land"}, Prefix: true, Stdout: `{}`},
+		clitest.Route{Tool: "slicer", Args: []string{"relay-run", "stats"}, Prefix: true, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-run-stats-empty.json")},
 		clitest.Route{Tool: "git", Prefix: true},
 	}...)...)
 	lastFake = fake
@@ -4432,6 +4433,7 @@ func editProject(t *testing.T, d *Daemon, change func(*registry.Project)) {
 }
 
 func TestPlanWarnsOnANonCommandCheckEntry(t *testing.T) {
+	stubCommandsOnPATH(t, "slicer")
 	for _, tc := range []struct {
 		name, body string
 		want       []string

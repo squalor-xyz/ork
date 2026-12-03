@@ -48,6 +48,7 @@ func overrideSpecRig(t *testing.T) *specRig {
 }
 
 func TestSpecCheckUsesRunLineupOverride(t *testing.T) {
+	stubCommandsOnPATH(t, "claude-local")
 	rig := overrideSpecRig(t)
 	request(t, rig.d, MethodSpecCheck, overrideCheck)
 	if !strings.Contains(rig.requests()[0].Brief, "Write `## Orientation S1`") {
@@ -72,6 +73,7 @@ func TestPollerSpecCheckUsesMatrixLineup(t *testing.T) {
 }
 
 func TestLocalRunCopiesPackFromOverrideCheck(t *testing.T) {
+	stubCommandsOnPATH(t, "claude-local")
 	rig := overrideSpecRig(t)
 	request(t, rig.d, MethodSpecCheck, overrideCheck)
 	rec, err := rig.d.startRun(context.Background(), RunParams{Project: "p", Item: "S1", Lineup: map[string][]runrec.LineupEntry{engine.RoleImplementer: {{Vendor: "claude-local", Model: "qwen3.8-27b", Effort: "low"}}}})
@@ -86,6 +88,7 @@ func TestLocalRunCopiesPackFromOverrideCheck(t *testing.T) {
 }
 
 func TestLocalOverrideRechecksCachedVerdictWithoutPack(t *testing.T) {
+	stubCommandsOnPATH(t, "claude-local")
 	rig := overrideSpecRig(t)
 	rig.check(t, "S1")
 	request(t, rig.d, MethodSpecCheck, overrideCheck)
@@ -96,6 +99,7 @@ func TestLocalOverrideRechecksCachedVerdictWithoutPack(t *testing.T) {
 }
 
 func TestLocalRunWithoutPackAfterSkippedOrFailedCheck(t *testing.T) {
+	stubCommandsOnPATH(t, "claude-local")
 	for _, failed := range []bool{false, true} {
 		t.Run(fmt.Sprint(failed), func(t *testing.T) {
 			rig := newSpecRig(t, rulesJSON(u11))
@@ -128,6 +132,7 @@ func TestLocalRunWithoutPackAfterSkippedOrFailedCheck(t *testing.T) {
 }
 
 func TestOrientationSpecToRun(t *testing.T) {
+	stubCommandsOnPATH(t, "claude-local")
 	for _, local := range []bool{false, true} {
 		t.Run(fmt.Sprint(local), func(t *testing.T) {
 			agent := "Claude Code"
@@ -1838,6 +1843,20 @@ func claudeLocalOnPATH(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", dir)
+}
+
+// stubCommandsOnPATH writes a stub executable for each name into a temp dir
+// and puts that dir before the rest of PATH, so a test does not need the real
+// launcher or tool on the machine (S967).
+func stubCommandsOnPATH(t *testing.T, names ...string) {
+	t.Helper()
+	dir := t.TempDir()
+	for _, name := range names {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("#!/bin/sh\nexit 0\n"), 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
 }
 
 // localFirstSpecRig is a project whose spec check rows are r35 (claude-local)

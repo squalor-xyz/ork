@@ -248,7 +248,7 @@ func TestMain(m *testing.M) {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	code := m.Run()
+	code := clitest.Run(m)
 	os.RemoveAll(dir)
 	os.Exit(code)
 }

@@ -24,7 +24,7 @@ import (
 
 func TestMain(m *testing.M) {
 	clitest.Main()
-	os.Exit(m.Run())
+	os.Exit(clitest.Run(m))
 }
 
 const root = "/projects/ork"
