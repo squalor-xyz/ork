@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 973,
+  "next_id": 974,
   "preamble": "",
   "passes": [
     {
@@ -49836,6 +49836,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-7314b511",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S973",
+      "title": "name every post-spec commit in the Files changed list instead of \"and N more\", so each diff can be read",
+      "short_title": "name every post-spec commit in the Files changed list instead of \"and N more\", so each diff can be read",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S932",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-27179fa3",
         "pass": "v1.3",
         "group": "",
         "reason": "",
