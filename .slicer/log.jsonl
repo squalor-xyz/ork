@@ -10629,3 +10629,13 @@
 {"when": "2026-12-03T12:15:22Z", "item": "S947", "action": "add", "from": "", "to": "open", "note": "Remove the default hash in TestCloudImplementerByteBaseline that no vendor uses now"}
 {"when": "2026-12-03T12:15:22Z", "item": "S947", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T12:15:23Z", "item": "S947", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-03T12:20:23Z", "item": "S893", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T12:20:23Z", "item": "S910", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T12:20:23Z", "item": "S385", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T12:20:23Z", "item": "S859", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T12:20:23Z", "item": "S894", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T12:20:23Z", "item": "S898", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T12:20:23Z", "item": "S900", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T12:20:23Z", "item": "S395", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T12:20:23Z", "item": "S901", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T12:20:24Z", "item": "S862", "action": "set", "from": "", "to": "", "note": "pass_key v1.2→v1.3"}
