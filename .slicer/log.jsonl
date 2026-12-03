@@ -10801,3 +10801,11 @@
 {"when": "2026-12-03T13:45:18Z", "item": "S670", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-03T13:57:22Z", "item": "S670", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-03T13:59:00Z", "item": "S955", "action": "note", "from": "", "to": "", "note": "Cause found 2026-12-03: CheckReport (internal/engine/report.", "by": "Jon Robbins"}
+{"when": "2026-12-03T14:03:22Z", "item": "S955", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T14:03:22Z", "item": "S955", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T14:03:22Z", "item": "S955", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T14:03:23Z", "item": "S955", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T14:03:23Z", "item": "S955", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T14:03:28Z", "item": "S955", "action": "set", "from": "", "to": "", "note": "size -→M; importance 2→3; urgency 2→3"}
+{"when": "2026-12-03T14:04:00Z", "item": "S956", "action": "add", "from": "", "to": "open", "note": "apply adj 905 retry-first: an Owner needed body that is not none and has no Question: block is a shape error on the first attempt, and a free-text owner question only if the retry is still unstructured"}
+{"when": "2026-12-03T14:04:00Z", "item": "S956", "action": "note", "from": "", "to": "", "note": "Follow-up to S955 (adj 905 decided retry-first 2026-12-03). ", "by": "Jon Robbins"}
