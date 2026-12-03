@@ -324,7 +324,7 @@ func (a *App) statsServe(ctx context.Context, o *output, project registry.Projec
 	}
 	tok := token()
 	s := newReportServer(tok, port, func(ctx context.Context) ([]byte, []byte, error) {
-		r, err := a.buildReport(ctx, project.Name, root, since, "")
+		r, err := a.buildReport(ctx, project.Name, root, since, "", o.stderr)
 		if err != nil {
 			return nil, nil, err
 		}

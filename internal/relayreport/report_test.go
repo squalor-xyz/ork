@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 	"io"
 	"os"
@@ -22,6 +23,55 @@ func recordedSlicer(name string) string {
 }
 
 var reportClock = time.Date(2026, 12, 3, 12, 0, 0, 0, time.UTC)
+
+func TestReportHTMLWithoutTargetOmitsLeftSection(t *testing.T) {
+	r := Build("p", "", "", &slicercli.RelayReportStats{}, []slicercli.Item{reportItem("S2", "open", "")}, nil, reportClock)
+	b, err := renderReportHTML(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(b), "What's left for") {
+		t.Fatal("page shows left section without target")
+	}
+}
+
+func TestReportHTMLShowsEmptyRunSections(t *testing.T) {
+	for _, want := range []string{"No failure windows in the last 24 hours.", "No fallbacks."} {
+		t.Run(want, func(t *testing.T) {
+			b, err := renderReportHTML(runReport(nil, nil))
+			if err != nil {
+				t.Fatal(err)
+			}
+			page, _, _ := strings.Cut(string(b), `<script id="report-data"`)
+			if !strings.Contains(page, want) {
+				t.Fatalf("visible page missing %q", want)
+			}
+		})
+	}
+}
+
+func TestReportHTMLShowsRunSections(t *testing.T) {
+	credit := ended("out_of_credits", -20)
+	credit.Vendor = "credit-vendor"
+	r := runReport([]slicercli.Item{reportItem("S1", "open", "v1.2")}, []runrec.Record{{ID: "html", Roles: []runrec.RoleRecord{attempt("codex", "gpt-x", "error", 1, -60, 5), attempt("claude", "opus-y", "ok", 1, -50, 10), credit}}})
+	b, err := renderReportHTML(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, _, _ := strings.Cut(string(b), `<script id="report-data"`)
+	for _, want := range []string{"Title S1", "out_of_credits", "codex/gpt-x -&gt; claude/opus-y: 1", "1 rounds; 1 first failed; 1 fell back (100.0%)", "<th>cloud</th>"} {
+		if !strings.Contains(page, want) {
+			t.Errorf("visible page missing %q", want)
+		}
+	}
+	page = string(b)
+	for _, want := range []string{"What's left for v1.2", "Vendor availability", "Fallback", "Local trial", `id="snapshot-age" data-generated="` + r.GeneratedAt + `"`, "Date.now()", "#f5b14c", "min old)", "if(minutes>30)"} {
+		if !strings.Contains(page, want) {
+			t.Errorf("page missing %q", want)
+		}
+	}
+	TestReportHTMLIsSelfContained(t)
+}
 
 func reportInputs(t *testing.T) (slicercli.RelayReportStats, []slicercli.Item) {
 	t.Helper()
@@ -52,7 +102,7 @@ func reportRowOf(t *testing.T, r Report, kind string) map[string]any {
 
 func TestReportRowsFromRecordedOutput(t *testing.T) {
 	stats, items := reportInputs(t)
-	r := Build("p", "2026-12-03", "", &stats, items, reportClock)
+	r := Build("p", "2026-12-03", "", &stats, items, nil, reportClock)
 	if r.Version != 1 || r.Project != "p" || r.GeneratedAt != "2026-12-03T12:00:00Z" {
 		t.Errorf("envelope: %+v", r)
 	}
@@ -60,7 +110,7 @@ func TestReportRowsFromRecordedOutput(t *testing.T) {
 	for _, row := range r.Rows {
 		kinds[row["kind"].(string)]++
 	}
-	if !reflect.DeepEqual(kinds, map[string]int{"summary": 1, "progress": 1, "release": 1, "effort": 1, "rounds": 3, "day": 1, "hard": 16}) {
+	if !reflect.DeepEqual(kinds, map[string]int{"summary": 1, "progress": 1, "release": 1, "effort": 1, "rounds": 3, "day": 1, "hard": 16, "left": 18, "outage_axis": 1, "fallback": 1, "trial": 2}) {
 		t.Errorf("row kinds: %v", kinds)
 	}
 	wantSummary := map[string]any{"kind": "summary", "key": "summary", "generated_at": "2026-12-03T12:00:00Z", "generated_iso": "2026-12-03T12:00:00Z", "active_runs": 0, "needs_you": 0, "behind_main": 0, "roles_running": 0, "queue_open": 0, "models_unavailable": true}
@@ -89,7 +139,7 @@ func reportItem(id, status, release string) slicercli.Item {
 
 func TestReportReleaseProgressExcludesRetired(t *testing.T) {
 	items := []slicercli.Item{reportItem("S1", "done", "v1.2"), reportItem("S2", "open", "v1.2"), reportItem("S3", "retired", "v1.2"), reportItem("S4", "done", "v1.10"), reportItem("S5", "started", "v1.10")}
-	r := Build("p", "", "", &slicercli.RelayReportStats{}, items, reportClock)
+	r := Build("p", "", "", &slicercli.RelayReportStats{}, items, nil, reportClock)
 	if p := reportRowOf(t, r, "progress"); p["done"] != 2 || p["open"] != 2 || p["retired"] != 1 || p["scope"] != 4 || p["percent"] != float64(50) {
 		t.Errorf("progress: %v", p)
 	}
@@ -97,7 +147,7 @@ func TestReportReleaseProgressExcludesRetired(t *testing.T) {
 	if rel["release"] != "v1.2" || rel["done"] != 1 || rel["open"] != 1 || rel["retired"] != 1 || rel["scope"] != 2 || rel["percent"] != float64(50) || rel["target"] != true {
 		t.Errorf("release: %v", rel)
 	}
-	r = Build("p", "", "v1.10", &slicercli.RelayReportStats{}, items, reportClock)
+	r = Build("p", "", "v1.10", &slicercli.RelayReportStats{}, items, nil, reportClock)
 	for _, row := range r.Rows {
 		if row["kind"] == "release" && row["target"] != (row["release"] == "v1.10") {
 			t.Errorf("explicit target: %v", row)
@@ -109,7 +159,7 @@ func TestReportFirstPassCountsPassRunsOnly(t *testing.T) {
 	base := []slicercli.RelayRunStats{{ID: "r1", Outcome: "pass", ImplementerRounds: 1}, {ID: "r2", Outcome: "pass", ImplementerRounds: 2, FixRounds: 1}}
 	for _, extra := range []slicercli.RelayRunStats{{Outcome: "stopped", ImplementerRounds: 1}, {Outcome: "fail", ImplementerRounds: 1}, {Outcome: "pass"}} {
 		stats := &slicercli.RelayReportStats{PerRun: append(append([]slicercli.RelayRunStats{}, base...), extra)}
-		r := Build("p", "", "", stats, nil, reportClock)
+		r := Build("p", "", "", stats, nil, nil, reportClock)
 		e := reportRowOf(t, r, "effort")
 		if e["first_pass"] != 1 || e["first_pass_runs"] != 2 || e["first_pass_pct"] != float64(50) {
 			t.Errorf("%+v: %v", extra, e)
@@ -118,7 +168,7 @@ func TestReportFirstPassCountsPassRunsOnly(t *testing.T) {
 }
 
 func TestReportWithoutByModelOmitsModelRows(t *testing.T) {
-	r := Build("p", "", "", &slicercli.RelayReportStats{}, nil, reportClock)
+	r := Build("p", "", "", &slicercli.RelayReportStats{}, nil, nil, reportClock)
 	if reportRowOf(t, r, "summary")["models_unavailable"] != true {
 		t.Error("models_unavailable is not true")
 	}
@@ -134,7 +184,7 @@ func TestReportDayUsesUTCEndAndHardRowsSumBySlice(t *testing.T) {
 		{ID: "r1", Items: []string{"S1"}, Outcome: "pass", EndedAt: "2026-12-02T23:30:00-02:00", ImplementerRounds: 3, FixRounds: 2},
 		{ID: "r2", Items: []string{"S1"}, Outcome: "fail", EndedAt: "2026-12-03T02:00:00Z", ImplementerRounds: 2, FixRounds: 1},
 	}}
-	r := Build("p", "", "", stats, []slicercli.Item{reportItem("S1", "done", "v1.2")}, reportClock)
+	r := Build("p", "", "", stats, []slicercli.Item{reportItem("S1", "done", "v1.2")}, nil, reportClock)
 	if d := reportRowOf(t, r, "day"); d["day"] != "2026-12-03" || d["committed"] != 1 || d["other"] != 1 {
 		t.Errorf("UTC day: %v", d)
 	}
@@ -154,7 +204,7 @@ func TestReportDayUsesUTCEndAndHardRowsSumBySlice(t *testing.T) {
 
 func TestReportHTMLIsSelfContained(t *testing.T) {
 	stats, items := reportInputs(t)
-	r := Build("</script><img src=x>", "", "", &stats, items, reportClock)
+	r := Build("</script><img src=x>", "", "", &stats, items, nil, reportClock)
 	dir := t.TempDir()
 	if _, err := Write(dir, r, true); err != nil {
 		t.Fatal(err)
@@ -200,7 +250,7 @@ func TestReportHTMLIsSelfContained(t *testing.T) {
 }
 
 func TestReportHTMLRefreshesItself(t *testing.T) {
-	r := Build("p", "", "", &slicercli.RelayReportStats{}, nil, reportClock)
+	r := Build("p", "", "", &slicercli.RelayReportStats{}, nil, nil, reportClock)
 	b, err := renderReportHTML(r)
 	if err != nil {
 		t.Fatal(err)
@@ -213,7 +263,7 @@ func TestReportHTMLRefreshesItself(t *testing.T) {
 }
 
 func TestReportReleaseRingShowsProgress(t *testing.T) {
-	r := Build("p", "", "", &slicercli.RelayReportStats{}, []slicercli.Item{reportItem("S1", "done", "v1.2"), reportItem("S2", "open", "v1.2")}, reportClock)
+	r := Build("p", "", "", &slicercli.RelayReportStats{}, []slicercli.Item{reportItem("S1", "done", "v1.2"), reportItem("S2", "open", "v1.2")}, nil, reportClock)
 	b, err := renderReportHTML(r)
 	if err != nil {
 		t.Fatal(err)
@@ -236,7 +286,7 @@ func TestReportHTMLRoundsMeanToOneDecimal(t *testing.T) {
 		{ID: "r2", Items: []string{"S2"}, Outcome: "pass", ImplementerRounds: 2},
 		{ID: "r3", Items: []string{"S2"}, Outcome: "pass", ImplementerRounds: 2},
 	}}
-	b, err := renderReportHTML(Build("p", "", "", stats, nil, reportClock))
+	b, err := renderReportHTML(Build("p", "", "", stats, nil, nil, reportClock))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -253,7 +303,7 @@ func TestReportHTMLShowsTopTenHardRows(t *testing.T) {
 		id := fmt.Sprintf("S%02d", i)
 		stats.PerRun = append(stats.PerRun, slicercli.RelayRunStats{ID: "r" + id, Items: []string{id}, Outcome: "pass", ImplementerRounds: i, FixRounds: i - 1})
 	}
-	r := Build("p", "", "", stats, nil, reportClock)
+	r := Build("p", "", "", stats, nil, nil, reportClock)
 	hard := 0
 	for _, row := range r.Rows {
 		if row["kind"] == "hard" {

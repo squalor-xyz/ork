@@ -8,7 +8,10 @@ import (
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/relayreport"
+	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
+	"io"
+	"path/filepath"
 	"time"
 )
 
@@ -35,7 +38,7 @@ func (a *App) statsReport(ctx context.Context, o *output, project registry.Proje
 			identity = root
 		}
 	}
-	r, err := a.buildReport(ctx, identity, root, since, release)
+	r, err := a.buildReport(ctx, identity, root, since, release, o.stderr)
 	if err != nil {
 		return o.failErr(err)
 	}
@@ -59,7 +62,7 @@ func (a *App) statsReport(ctx context.Context, o *output, project registry.Proje
 // buildReport reads slicer's per-run statistics and every item and lays out
 // the report rows. ork stats --report writes them; ork stats --serve (S859)
 // serves them.
-func (a *App) buildReport(ctx context.Context, identity, root, since, release string) (relayreport.Report, error) {
+func (a *App) buildReport(ctx context.Context, identity, root, since, release string, warnings io.Writer) (relayreport.Report, error) {
 	client := slicercli.Client{Bin: a.Tools.Slicer}
 	stats, err := client.RelayStatsPerRun(ctx, root, since)
 	if err != nil {
@@ -73,5 +76,24 @@ func (a *App) buildReport(ctx context.Context, identity, root, since, release st
 	if a.Now != nil {
 		now = a.Now()
 	}
-	return relayreport.Build(identity, since, release, stats, items, now), nil
+	paths, err := daemon.DefaultPaths()
+	if err != nil {
+		return relayreport.Report{}, err
+	}
+	store := runrec.Store{Dir: filepath.Join(paths.Dir, "runs")}
+	stored, err := store.List()
+	if err != nil && len(stored) == 0 {
+		return relayreport.Report{}, err
+	}
+	if err != nil {
+		fmt.Fprintf(warnings, "relay report run records: %v\n", err)
+	}
+	var runs []runrec.Record
+	for _, run := range stored {
+		rec := run.Snapshot()
+		if rec.Project == identity {
+			runs = append(runs, rec)
+		}
+	}
+	return relayreport.Build(identity, since, release, stats, items, runs, now), nil
 }
