@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1040,
+  "next_id": 1041,
   "preamble": "",
   "passes": [
     {
@@ -52132,6 +52132,34 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1040",
+      "title": "allow read-only git check-ignore in the reviewer allowlist when the slice under review calls it",
+      "short_title": "allow read-only git check-ignore in the reviewer allowlist when the slice under review calls it",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S914",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-5db2b3f3",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

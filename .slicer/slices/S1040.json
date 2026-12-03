@@ -1,0 +1,39 @@
+{
+  "id": "S1040",
+  "title": "allow read-only git check-ignore in the reviewer allowlist when the slice under review calls it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261203-230134-bf0d25ca, project ork, item S914:\n\nallow read-only git check-ignore in the reviewer allowlist when the slice under review calls it\n\nEvidence: git -C WORKTREE check-ignore -- .scratch/relay-snapshot.py was denied, so I could not check real git output for S914 end to end"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
