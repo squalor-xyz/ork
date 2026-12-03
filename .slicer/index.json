@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 947,
+  "next_id": 948,
   "preamble": "",
   "passes": [
     {
@@ -48637,6 +48637,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S947",
+      "title": "Remove the default hash in TestCloudImplementerByteBaseline that no vendor uses now",
+      "short_title": "Remove the default hash in TestCloudImplementerByteBaseline that no vendor uses now",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S928",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261203-115534-a647803f-later-1",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
