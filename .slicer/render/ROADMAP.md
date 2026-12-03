@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-895 items · — 18 · done 624 · retired 253
+895 items · — 17 · done 625 · retired 253
 
 ## v1.3
 
@@ -656,7 +656,7 @@ v1.2
 | 595 | [S886](slices/S886.md) | in base overlays, print only the first lines of each failing test's output, since a usage-dump failure repeats the full api usage per subtest |  | - |  | Covered by S854 (landed 2026-12-02 after this report): the Base overlays intro says a failed run is named by its first lines and need not be rerun. Pipes are denied, so ork cannot cut the role command output itself. · discovered from S851 | retired |
 | 596 | [S887](slices/S887.md) | give the brief's render Check line a temp-dir renders path for read-only roles, since .scratch/S864 in the worktree would write to the tree | S | 1 |  | discovered from S864 | done |
 | 597 | [S888](slices/S888.md) | when a spec gives a regex and a slicing recipe, have the spec check flag unguarded ranges parsed from user text, such as an M < N anchor |  | - |  | Not a deterministic check: judging a regex and slicing recipe for missing bounds guards is code review, which the spec check is told not to do (spec-check.md step 6). The reviewer probe caught the S867 panic as designed. · discovered from S867 | retired |
-| 598 | [S889](slices/S889.md) | when a spec says a Check command is rewritten to an absolute path, lint it against checkCommandRunnable's rule that rejects absolute paths outside the worktree | S | 1 |  | discovered from S887 | — |
+| 598 | [S889](slices/S889.md) | when a spec says a Check command is rewritten to an absolute path, lint it against checkCommandRunnable's rule that rejects absolute paths outside the worktree | S | 1 |  | discovered from S887 | done |
 | 599 | [S890](slices/S890.md) | a spec check helper that runs checkCommandRunnable on a slice's proposed rewritten Check text, so a test expectation that breaks the allowlist rule shows up before launch |  | - |  | Duplicate of S889: both ask the spec check to apply checkCommandRunnable's absolute-path rule to commands a spec quotes (same S887 spec check); S889's spec covers it. · discovered from S887 | retired |
 | 600 | [S891](slices/S891.md) | flag a Files line anchor whose cited sentence has moved, by checking the anchored range for the text the Implement step quotes | S | 1 |  | discovered from S869 | — |
 

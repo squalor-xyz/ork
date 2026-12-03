@@ -46485,10 +46485,25 @@
       "id": "S889",
       "title": "when a spec says a Check command is rewritten to an absolute path, lint it against checkCommandRunnable's rule that rejects absolute paths outside the worktree",
       "short_title": "when a spec says a Check command is rewritten to an absolute path, lint it against checkCommandRunnable's rule that rejects absolute paths outside the worktree",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "110ac5c0-0f4f-435b-932b-e76444ca43fb",
+          "kind": "",
+          "text": "**2026-12-03** — The spec check brief now carries an advisory `## Absolute paths in commands` section, built by `absPathCommandFindings` and `absPathCommandsSection` in `internal/engine/abspathcmds.go` and wired after Citation anchors in `runSpecCheckOnce`. It lists each backticked span of two or more words in a slice's Implement, Failing tests or Check section that holds an absolute path outside the project checkout, using the same word rule as `checkCommandRunnable`.",
+          "created_at": "2026-12-03T03:25:20Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -46506,7 +46521,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
