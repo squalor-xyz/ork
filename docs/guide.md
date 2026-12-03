@@ -1501,6 +1501,12 @@ the bullet gives in backticks after the path (moved), or else each innermost
 symbol the range overlaps, at most three (overlaps), with its current range;
 a range that overlaps nothing and names nothing stays no symbol.
 
+*Proposed (S896):* Files resolution and `ork api sym` also find package-level
+var and const names, including entries of a grouped `var ( ... )` block.
+When a cited range sits in a symbol other than the one the bullet names,
+Files resolution prints the containing symbol and then the named symbol's
+current range (moved). Outline, refs and changed are unchanged.
+
 *Proposed (S805, adj 822):* `ork api spec ID` prints that slice's sections and
 the status of every adj key they cite. It has no 150-line cap and needs no
 daemon. The spec draft and spec check briefs carry those key lines and keep

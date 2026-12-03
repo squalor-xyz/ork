@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-916 items · — 26 · done 628 · retired 262
+916 items · — 25 · done 629 · retired 262
 
 ## v1.3
 
@@ -678,7 +678,7 @@ v1.2
 | 617 | [S890](slices/S890.md) | a spec check helper that runs checkCommandRunnable on a slice's proposed rewritten Check text, so a test expectation that breaks the allowlist rule shows up before launch |  | - |  | Duplicate of S889: both ask the spec check to apply checkCommandRunnable's absolute-path rule to commands a spec quotes (same S887 spec check); S889's spec covers it. · discovered from S887 | retired |
 | 618 | [S891](slices/S891.md) | flag a Files line anchor whose cited sentence has moved, by checking the anchored range for the text the Implement step quotes | S | 1 |  | discovered from S869 | done |
 | 619 | [S895](slices/S895.md) | when a worktree already holds uncommitted product changes from an earlier attempt, say so in the brief Round section instead of "the slice is not started" | S | 1 |  | discovered from S835 | — |
-| 620 | [S896](slices/S896.md) | Files resolution should resolve package-level var declarations such as backticked and should report the named symbol current range when a cited line moved to a different symbol | S | 2 |  | discovered from S889 | — |
+| 620 | [S896](slices/S896.md) | Files resolution should resolve package-level var declarations such as backticked and should report the named symbol current range when a cited line moved to a different symbol | S | 2 |  | discovered from S889 | done |
 | 621 | [S908](slices/S908.md) | do not flag a Go line comment as an absolute path outside the worktree | S | 1 |  | discovered from S865 | — |
 
 ---
