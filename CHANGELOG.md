@@ -4,6 +4,11 @@
 
 ## v1.2.0 (2026-12-03)
 
+- A citation anchor finding names the line that holds the quoted text, or its lines when it spans more than one, and lists each line that names a cited record, instead of the start of a window.
+- ork api tests prints the exit code and the last 20 lines of go test stderr when go test fails with no failed test or package.
+- Files resolution names the heading or paragraph a Markdown bullet names when the cited range has drifted away from it.
+- The Check lint now says when a flagged backticked word sits in a prose line and tells you to drop the backticks.
+- A cloud spec-check role that stays silent for 30 minutes is ended and the next lineup row runs the check.
 - Test fakes for slicer, adj, git and go now run a small binary built without the race detector, so go test -race finishes on CI.
 - Tests no longer need claude-local, slicer or rg on PATH, so go test passes on a CI runner.
 - A role report whose Owner needed section says none no longer pauses the run when a Tests line, a fence, tool feedback or a second Owner needed heading sits in it, and common ways of writing none count.
