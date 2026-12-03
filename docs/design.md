@@ -1396,7 +1396,12 @@ slice.
     `.`, so staged files stay staged). *Proposed (S454):* when the commit
     includes `.slicer/index.json`, it also includes each listed item's
     untracked slice JSON and render when `has_slice` is true, using the same
-    selection as the start-time tracking commit. Unlisted untracked files
+    selection as the start-time tracking commit. *Proposed (S911):* when the
+    commit includes `.slicer/index.json`, it also includes the slice-file
+    move and the render of each item that moved between `.slicer/slices/`
+    and `retired/` or `done/` (both slice files dirty), with the same rule as
+    the start commit (S543), so the committed index never lists a retired or
+    done item whose file is still in the active folder. Unlisted untracked files
     stay untracked. A list or untracked-file read error pauses before staging.
     The base moved, so step 1 merges it in
     with slicer's merge drivers and re-checks. The commit is silent: it shows

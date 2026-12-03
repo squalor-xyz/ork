@@ -326,6 +326,53 @@ func TestLandingTrackingCommitLeavesUnlistedUntrackedFiles(t *testing.T) {
 	}
 }
 
+func TestLandingTrackingCommitTakesRetireMoves(t *testing.T) {
+	env := landingTrackingIndex(t)
+	writeFile(t, filepath.Join(env.P, ".slicer/slices/S899.json"), "{}\n")
+	writeFile(t, filepath.Join(env.P, ".slicer/render/slices/S899.md"), "# S899\n")
+	gitRun(t, env.P, "add", "--", ".slicer/slices/S899.json", ".slicer/render/slices/S899.md")
+	gitRun(t, env.P, "commit", "-qm", "S899", "--", ".slicer/slices/S899.json", ".slicer/render/slices/S899.md")
+	if err := os.MkdirAll(filepath.Join(env.P, ".slicer/slices/retired"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(filepath.Join(env.P, ".slicer/slices/S899.json"), filepath.Join(env.P, ".slicer/slices/retired/S899.json")); err != nil {
+		t.Fatal(err)
+	}
+	writeFile(t, filepath.Join(env.P, ".slicer/render/slices/S899.md"), "# S899 retired\n")
+	committed, reason := env.e.checkMain(context.Background(), env.P, "main", item, item, true)
+	if !committed || reason != "" {
+		t.Errorf("landing committed %v, reason %q", committed, reason)
+	}
+	want := ".slicer/index.json\n.slicer/render/slices/S899.md\n.slicer/render/slices/S900.md\n.slicer/slices/S899.json\n.slicer/slices/S900.json\n.slicer/slices/retired/S899.json"
+	if got := gitRun(t, env.P, "diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD"); got != want {
+		t.Errorf("committed paths %q, want %q", got, want)
+	}
+	if got := gitRun(t, env.P, "status", "--porcelain", "--untracked-files=all"); got != "" {
+		t.Errorf("remaining status %q, want clean", got)
+	}
+}
+
+func TestLandingTrackingCommitLeavesInPlaceDoneEdit(t *testing.T) {
+	env := landingTrackingIndex(t)
+	writeFile(t, filepath.Join(env.P, ".slicer/slices/done/S100.json"), "{}\n")
+	writeFile(t, filepath.Join(env.P, ".slicer/render/slices/S100.md"), "# S100\n")
+	gitRun(t, env.P, "add", "--", ".slicer/slices/done/S100.json", ".slicer/render/slices/S100.md")
+	gitRun(t, env.P, "commit", "-qm", "S100", "--", ".slicer/slices/done/S100.json", ".slicer/render/slices/S100.md")
+	writeFile(t, filepath.Join(env.P, ".slicer/slices/done/S100.json"), "{\"note\":1}\n")
+	writeFile(t, filepath.Join(env.P, ".slicer/render/slices/S100.md"), "# S100 note\n")
+	committed, reason := env.e.checkMain(context.Background(), env.P, "main", item, item, true)
+	if !committed || reason != "" {
+		t.Errorf("landing committed %v, reason %q", committed, reason)
+	}
+	want := ".slicer/index.json\n.slicer/render/slices/S900.md\n.slicer/slices/S900.json"
+	if got := gitRun(t, env.P, "diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD"); got != want {
+		t.Errorf("committed paths %q, want %q", got, want)
+	}
+	if got, want := gitRun(t, env.P, "status", "--porcelain"), "M .slicer/render/slices/S100.md\n M .slicer/slices/done/S100.json"; got != want {
+		t.Errorf("owner status %q, want %q", got, want)
+	}
+}
+
 // S254: the landing looks at the main checkout before it merges, and again
 // before the fast-forward. These tests run real git in temp repos (newLandEnv).
 

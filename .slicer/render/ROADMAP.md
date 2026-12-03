@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-935 items · — 32 · done 638 · retired 265
+935 items · — 31 · done 639 · retired 265
 
 ## v1.3
 
@@ -694,7 +694,7 @@ v1.2
 | 633 | [S895](slices/S895.md) | when a worktree already holds uncommitted product changes from an earlier attempt, say so in the brief Round section instead of "the slice is not started" | S | 1 |  | discovered from S835 | done |
 | 634 | [S896](slices/S896.md) | Files resolution should resolve package-level var declarations such as backticked and should report the named symbol current range when a cited line moved to a different symbol | S | 2 |  | discovered from S889 | done |
 | 635 | [S908](slices/S908.md) | do not flag a Go line comment as an absolute path outside the worktree | S | 1 |  | discovered from S865 | done |
-| 636 | [S911](slices/S911.md) | Landing tracking commit on main takes the slice-file moves of every item whose index change it commits, as S543 does for the start commit | S | 1 |  | Commit 96a3ec67 (checkMainState) committed .slicer/index.json with S899 retired while the slice-file moves stayed uncommitted, so main failed slicer check and S891's landing blocked. S543 covers moves for the start commit only. Specced 2026-12-03. · discovered from S910 | — |
+| 636 | [S911](slices/S911.md) | Landing tracking commit on main takes the slice-file moves of every item whose index change it commits, as S543 does for the start commit | S | 1 |  | Commit 96a3ec67 (checkMainState) committed .slicer/index.json with S899 retired while the slice-file moves stayed uncommitted, so main failed slicer check and S891's landing blocked. S543 covers moves for the start commit only. Specced 2026-12-03. · discovered from S910 | done |
 | 637 | [S919](slices/S919.md) | Make the docs paragraph-insertion check recognize Markdown table rows | S | 1 |  | discovered from S839 | — |
 | 638 | [S920](slices/S920.md) | When one Implement line has two after-backtick spans, the citation anchor check should use the span the step edits, not a later one. | S | 1 |  | discovered from S893 | — |
 | 639 | [S928](slices/S928.md) | report-writer: allow the report path explicitly supplied in the role brief | S | 1 |  | discovered from S900 | — |
