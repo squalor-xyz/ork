@@ -94,8 +94,8 @@ type Report struct {
 	HasTests        bool
 	RelianceOnRound bool
 	// IntendedRed is the count of the gate's "Intended red: N failed" lines:
-	// evidence of a base-overlay revert run that fails by design. It is never
-	// added to Passed or Failed.
+	// evidence of a run that fails by design (a base-overlay revert, a Mutation
+	// command or another gate probe). It is never added to Passed or Failed.
 	IntendedRed int
 	Key         string // optional adj decision key
 	Question    string // the Owner needed section; empty for none
@@ -190,9 +190,10 @@ func splitToolFeedback(role, text string) (string, []ToolFeedback) {
 // a final Owner needed section from every role. finish is the implementer's
 // finish step, which needs no Tests line. The architect needs only the shared
 // Owner needed section; its whole report is findings context (adj 150).
-// The gate alone may add an "Intended red: N failed" line for a base-overlay
-// revert run that fails by design (adj 658); it is read into Report.IntendedRed,
-// adds nothing to the Tests counts and never refuses a PASS.
+// The gate alone may add an "Intended red: N failed" line for a run that fails
+// by design (a base-overlay revert, a Mutation command or another gate probe;
+// adj 658). It is read into Report.IntendedRed, adds nothing to the Tests counts
+// and never refuses a PASS.
 // Tool feedback lines are read out of the report first (splitToolFeedback) and
 // never count toward the shape. A shape error is a *ShapeError.
 // needsOutcome, when true, requires one non-empty Outcome line from a plain
