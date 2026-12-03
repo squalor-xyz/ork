@@ -1,0 +1,39 @@
+{
+  "id": "S900",
+  "title": "Base overlays: turn off only the new behavior for a changed signature, stub a helper the integration test uses indirectly, list revert probes for test-only fixtures, put the new test's -run revert first beyond 20 test lines, and offer a 'rewrite call disabled' overlay (adj 873, 875, 876, 883, 886)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "Owner 2026-12-02 chose one combined slice for adj 873, 875, 876, 883, 886. S869 (landed) already lists focused -run commands when only test files change; spec this one against what S869 did not cover. Not specced yet.",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

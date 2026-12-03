@@ -1,0 +1,39 @@
+{
+  "id": "S901",
+  "title": "Add a stats-usage CLI render fixture so the UI pass need not render the usage view through a go test -overlay scratch test (adj 872)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "Owner 2026-12-02 chose to file adj 872. From the S386 UI pass: no render fixture prints the new strings in internal/cli/stats.go. Not specced yet.",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": ""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
