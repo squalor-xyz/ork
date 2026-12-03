@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/brief.go:1074-1080` (`sliceCheckCommand`)\n- `internal/engine/brief.go:1159-1180` (`checkCommandWarnings`)\n- `internal/engine/brief.go:1245-1269` (`checkBodyCommands`)\n- `internal/engine/brief_test.go:189-245` (`TestSliceCheckCommandWarningsAllowsProseOutsideTheBackticks`, `TestSliceCheckCommandWarningsFlagsAnExistingFilesPathThatDoesNotRun`)\n- `docs/design.md:4769-4788`\n- `landed-changed/S935.md` (new)"
+      "body": "- `internal/engine/brief.go:1118-1124` (`sliceCheckCommand`)\n- `internal/engine/brief.go:1203-1224` (`checkCommandWarnings`)\n- `internal/engine/brief.go:1289-1313` (`checkBodyCommands`)\n- `internal/engine/brief_test.go:204-260` (`TestSliceCheckCommandWarningsAllowsProseOutsideTheBackticks`, `TestSliceCheckCommandWarningsFlagsAnExistingFilesPathThatDoesNotRun`)\n- `internal/daemon/runs_test.go:4435-4499` (`TestPlanWarnsOnANonCommandCheckEntry`, its prose path case now expects the prose clause)\n- `docs/design.md:4835-4853`\n- `landed-changed/S935.md` (new)"
     },
     {
       "heading": "Failing tests",

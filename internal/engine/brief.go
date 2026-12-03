@@ -1121,6 +1121,23 @@ type sliceCheckCommand struct {
 	// outside is the entry's text outside the backticks. It is set on the first
 	// command of an entry only, so an entry warns once about a second command.
 	outside string
+	// lead is the entry's text before its first backtick, without spaces or a
+	// leading "- " or "* " bullet. It is set on the first command only (S935).
+	lead string
+}
+
+// proseStart is how a prose warning quotes a lead: its first two words, or up
+// to and including the first word that ends in ":" (S935).
+func proseStart(lead string) string {
+	words := strings.Fields(lead)
+	n := 0
+	for n < len(words) && n < 2 {
+		n++
+		if strings.HasSuffix(words[n-1], ":") {
+			break
+		}
+	}
+	return strings.Join(words[:n], " ")
 }
 
 // SliceCheckCommandWarnings flags unrunnable commands and missing path arguments.
@@ -1213,7 +1230,11 @@ func checkCommandWarnings(entries []sliceCheckCommand, files, worktree string) [
 		// Leading NAME=value words are environment, as plainCheckRow reads them.
 		word := leadingCommandWord(entry.command)
 		if !checkWordRunnable(word, worktree, paths) {
-			warnings = append(warnings, fmt.Sprintf("Check entry %q: first word %q is not a runnable command", entry.command, word))
+			warning := fmt.Sprintf("Check entry %q: first word %q is not a runnable command", entry.command, word)
+			if entry.lead != "" {
+				warning += fmt.Sprintf("; this line is prose (it starts %q), and ork reads every backticked span in a Check line as a command, so write the prose without backticks", proseStart(entry.lead))
+			}
+			warnings = append(warnings, warning)
 			continue
 		}
 		for _, path := range missingPathArguments(entry.command, paths, worktree) {
@@ -1298,14 +1319,21 @@ func checkBodyCommands(body string) []sliceCheckCommand {
 			outside = append(outside, parts[i])
 		}
 		text := strings.Join(outside, " ")
+		lead := strings.TrimSpace(parts[0])
+		for _, bullet := range []string{"- ", "* "} {
+			if strings.HasPrefix(lead, bullet) {
+				lead = strings.TrimSpace(strings.TrimPrefix(lead, bullet))
+				break
+			}
+		}
 		for i := 1; i+1 < len(parts); i += 2 {
 			if command := strings.TrimSpace(parts[i]); command != "" {
 				// These wordings share the empty-output rule (S419, S525, adj 468).
 				lower := strings.ToLower(entry)
 				empty := strings.Contains(lower, "prints nothing") || strings.Contains(lower, "must print nothing") ||
 					strings.Contains(lower, "finds nothing") || strings.Contains(lower, "matches nothing") || strings.Contains(lower, "returns nothing")
-				commands = append(commands, sliceCheckCommand{command: command, empty: empty, outside: text})
-				text = ""
+				commands = append(commands, sliceCheckCommand{command: command, empty: empty, outside: text, lead: lead})
+				text, lead = "", ""
 			}
 		}
 	}
