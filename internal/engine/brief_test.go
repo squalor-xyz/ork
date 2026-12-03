@@ -225,6 +225,29 @@ func TestSliceCheckCommandWarningsAllowsProseOutsideTheBackticks(t *testing.T) {
 	}
 }
 
+func TestSliceCheckCommandWarningsNamesAProseLine(t *testing.T) {
+	prose := func(word, start string) string {
+		return fmt.Sprintf("Check entry %q: first word %q is not a runnable command; this line is prose (it starts %q), and ork reads every backticked span in a Check line as a command, so write the prose without backticks", word, word, start)
+	}
+	for _, tc := range []struct {
+		name, body string
+		want       []string
+	}{
+		{"acceptance", "- Acceptance: the `Runner` field is set and `go test ./...` passes", []string{prose("Runner", "Acceptance:")}},
+		{"ui pass", "- UI pass: render `overview` at 80x24", []string{prose("overview", "UI pass:")}},
+		{"one word", "* Note `overview`", []string{prose("overview", "Note")}},
+		{"later command", "- Run `go test ./...` and `overview`", []string{`Check entry "overview": first word "overview" is not a runnable command`}},
+		{"no prose", "- `internal/cli`", []string{`Check entry "internal/cli": first word "internal/cli" is not a runnable command`}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := checkBodyWarnings(t, tc.body)
+			if strings.Join(got, "\n") != strings.Join(tc.want, "\n") {
+				t.Fatalf("warnings %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestSliceCheckCommandWarningsFlagsAnExistingFilesPathThatDoesNotRun(t *testing.T) {
 	tree := t.TempDir()
 	for path, mode := range map[string]os.FileMode{"internal/plain.go": 0o644, "scripts/run.sh": 0o755} {

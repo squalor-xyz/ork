@@ -1,0 +1,39 @@
+{
+  "id": "S1013",
+  "title": "Use the singular in the stderr-tail line when the tail has one line",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261203-184114-e33a279e for S938 (discovered from S938):\n\nUse the singular in the stderr-tail line when the tail has one line\nWith one non-empty stderr line, the text reads \"the last 1 lines of its stderr:\" (`apitests.go:114` formats `len(c.StderrTail)` into a fixed plural). PLAUSIBLE: I traced it in the code; no test covers one line.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
