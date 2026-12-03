@@ -10028,6 +10028,12 @@
 {"when": "2026-12-02T21:28:41Z", "item": "S832", "action": "status", "from": "started", "to": "done", "note": "A new api CLI render fixture runs ork api outline, sym, files and spec on one sample file and slice. The outline, sym and files steps match their goldens, and the spec step shows the S834 text: no empty Git heading and no dangling Not in this slice label. The engine table maps internal/cli/api.go to api, and the UI brief, guide and design doc name the fixture.", "by": "Jon Robbins"}
 {"when": "2026-12-02T21:35:29Z", "item": "S843", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-02T21:35:29Z", "item": "S851", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T21:50:06Z", "item": "S851", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-02T21:50:46Z", "item": "S851", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T21:53:34Z", "item": "S851", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T21:59:03Z", "item": "S851", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T22:22:37Z", "item": "S851", "action": "note", "from": "", "to": "", "note": "New ork api tests runs go test -json in the current director", "by": "Jon Robbins"}
+{"when": "2026-12-02T22:22:38Z", "item": "S851", "action": "status", "from": "started", "to": "done", "note": "New ork api tests runs go test -json in the current directory and prints Tests: N passed, M failed for top-level tests, the skipped count and the failed tests and packages, at most 150 lines, exiting 1 when go test fails; its usage entry now says skipped count, not skipped names; the implementer, lead, part and gate briefs name it, and the read log records it.", "by": "Jon Robbins"}
 {"when": "2026-12-02T21:38:33Z", "item": "S843", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-02T21:43:42Z", "item": "S843", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-02T21:51:23Z", "item": "S843", "action": "note", "from": "", "to": "", "note": "TUI render fixtures settings and settings-end, built from th", "by": "Jon Robbins"}
@@ -10038,3 +10044,216 @@
 {"when": "2026-12-03T03:02:36Z", "item": "S835", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-03T03:22:59Z", "item": "S835", "action": "note", "from": "", "to": "", "note": "ork api spec now opens its Cited decisions lines with its ow", "by": "Jon Robbins"}
 {"when": "2026-12-03T03:22:59Z", "item": "S835", "action": "status", "from": "started", "to": "done", "note": "ork api spec now opens its Cited decisions lines with its own intro (adj 863) and prints no Slice JSON wording and no advisory line; check-incomplete lines stay, the spec draft and spec check briefs keep their intro and advisory line, and --json is unchanged.", "by": "Jon Robbins"}
+{"when": "2026-12-02T21:57:48Z", "item": "S847", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-02T21:58:05Z", "item": "S847", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T22:14:45Z", "item": "S847", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S847):", "by": "Jon Robbins"}
+{"when": "2026-12-02T22:14:46Z", "item": "S847", "action": "note", "from": "", "to": "", "note": "ork spec draft --apply --check now puts one blank line betwe", "by": "Jon Robbins"}
+{"when": "2026-12-02T22:14:46Z", "item": "S847", "action": "status", "from": "started", "to": "done", "note": "ork spec draft --apply --check now puts one blank line between each id's block and indents a question two spaces under ID QUESTION: (adj 866); one-id output is unchanged; the spec-draft-apply render fixture gains a held step and a question step (seven steps).", "by": "Jon Robbins"}
+{"when": "2026-12-02T22:02:08Z", "item": "S884", "action": "add", "from": "", "to": "open", "note": "give roles a way to count a full go test run before ork api tests ships in the installed build, for example a note in the brief when the slice adds the counting helper itself"}
+{"when": "2026-12-02T22:02:08Z", "item": "S884", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T22:04:39Z", "item": "S885", "action": "add", "from": "", "to": "open", "note": "give the brief's Files resolution the current range of the cited symbol even when the spec's range no longer starts inside it (it said no symbol for ranges that had drifted by 4-54 lines)"}
+{"when": "2026-12-02T22:04:39Z", "item": "S885", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T22:11:13Z", "item": "S886", "action": "add", "from": "", "to": "open", "note": "in base overlays, print only the first lines of each failing test's output, since a usage-dump failure repeats the full api usage per subtest"}
+{"when": "2026-12-02T22:11:14Z", "item": "S886", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T22:15:20Z", "item": "S854", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T22:26:56Z", "item": "S854", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-02T22:27:37Z", "item": "S854", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T23:25:11Z", "item": "S854", "action": "note", "from": "", "to": "", "note": "The Base overlays intro now tells the reviewer that a failed", "by": "Jon Robbins"}
+{"when": "2026-12-02T23:25:11Z", "item": "S854", "action": "status", "from": "started", "to": "done", "note": "The Base overlays intro now tells the reviewer that a failed overlay run is named by its --- FAIL: line and first message line, so cut-off output still counts as red; commands and run behaviour are unchanged.", "by": "Jon Robbins"}
+{"when": "2026-12-02T22:35:32Z", "item": "S766", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T22:35:33Z", "item": "S816", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T22:38:45Z", "item": "S716", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T22:38:45Z", "item": "S716", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T22:38:45Z", "item": "S716", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T22:38:45Z", "item": "S716", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T22:38:45Z", "item": "S716", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T22:38:46Z", "item": "S867", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-02T22:38:46Z", "item": "S867", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T22:38:46Z", "item": "S867", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T22:38:46Z", "item": "S867", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-02T22:38:46Z", "item": "S867", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-02T22:38:47Z", "item": "S716", "action": "set", "from": "", "to": "", "note": "effort,importance,size,urgency"}
+{"when": "2026-12-02T22:38:47Z", "item": "S867", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-02T22:40:43Z", "item": "S864", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T22:40:47Z", "item": "S864", "action": "set", "from": "", "to": "", "note": "importance 1→2; urgency 1→2"}
+{"when": "2026-12-02T22:41:12Z", "item": "S859", "action": "set", "from": "", "to": "", "note": "title ork serves the relay report page live: the daemon serves the S839 report page and data on a localhost port and pushes updates when a run changes, so the dashboard needs no refresh→ork stats --serve: serve the S839 relay report page live on 127.0.0.1 with a URL token and Host check, reloading when a run changes (adj 859; the daemon opens no TCP port)"}
+{"when": "2026-12-02T22:41:12Z", "item": "S858", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T22:41:12Z", "item": "S859", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-02T22:41:13Z", "item": "S858", "action": "set", "from": "", "to": "", "note": "size S→M; flags -→needs-owner"}
+{"when": "2026-12-02T22:41:13Z", "item": "S859", "action": "set", "from": "", "to": "", "note": "importance 3→2; urgency 2→1; effort 3→2; flags -→needs-owner"}
+{"when": "2026-12-02T22:41:21Z", "item": "S858", "action": "note", "from": "", "to": "", "note": "2026-12-02: specced (spec-ahead, adj 857 batch review); held", "by": "Jon Robbins"}
+{"when": "2026-12-02T22:41:21Z", "item": "S859", "action": "note", "from": "", "to": "", "note": "2026-12-02: retitled to the adj 859 foreground-serve design ", "by": "Jon Robbins"}
+{"when": "2026-12-02T22:41:21Z", "item": "S865", "action": "note", "from": "", "to": "", "note": "2026-12-02: not specced; adj 878 (brief.base-red-tests) asks", "by": "Jon Robbins"}
+{"when": "2026-12-02T22:41:21Z", "item": "S865", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-02T22:41:22Z", "item": "S866", "action": "note", "from": "", "to": "", "note": "2026-12-02: likely already fixed by S831 (landed 2026-12-02 ", "by": "Jon Robbins"}
+{"when": "2026-12-02T22:41:55Z", "item": "S866", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S831 (landed 2026-12-02): the cap test now measures growth over a baseline and passes with a long TMPDIR."}
+{"when": "2026-12-03T00:07:54Z", "item": "S867", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T00:08:43Z", "item": "S867", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T00:11:44Z", "item": "S867", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T01:21:52Z", "item": "S867", "action": "note", "from": "", "to": "", "note": "S867 handles reversed citation ranges without panicking, che", "by": "Jon Robbins"}
+{"when": "2026-12-03T01:21:52Z", "item": "S867", "action": "status", "from": "started", "to": "done", "note": "S867 handles reversed citation ranges without panicking, checks them as their starting line, and passes all 1682 engine tests.", "by": "Jon Robbins"}
+{"when": "2026-12-02T23:49:19Z", "item": "S864", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-02T23:51:11Z", "item": "S864", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T23:51:23Z", "item": "S864", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T23:54:55Z", "item": "S864", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T23:56:52Z", "item": "S864", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T01:01:05Z", "item": "S864", "action": "note", "from": "", "to": "", "note": "Failed role attempts retain and display their causes, retrie", "by": "Jon Robbins"}
+{"when": "2026-12-03T01:01:05Z", "item": "S864", "action": "status", "from": "started", "to": "done", "note": "Failed role attempts retain and display their causes, retries preserve earlier read logs, and the design description of ork show now documents the recorded cause line.", "by": "Jon Robbins"}
+{"when": "2026-12-02T23:33:03Z", "item": "S716", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-02T23:33:23Z", "item": "S716", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T00:17:04Z", "item": "S716", "action": "note", "from": "", "to": "", "note": "Fresh landing merges keep both insertions in branch-first or", "by": "Jon Robbins"}
+{"when": "2026-12-03T00:17:04Z", "item": "S716", "action": "status", "from": "started", "to": "done", "note": "Fresh landing merges keep both insertions in branch-first order, record and name resolved files, and preserve owner pauses for base-line edits, protected files, and retries.", "by": "Jon Robbins"}
+{"when": "2026-12-02T23:16:27Z", "item": "S816", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-02T23:17:12Z", "item": "S816", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-02T23:17:25Z", "item": "S816", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-02T23:49:13Z", "item": "S816", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S816):", "by": "Jon Robbins"}
+{"when": "2026-12-02T23:49:14Z", "item": "S816", "action": "note", "from": "", "to": "", "note": "The feedback fixture renders filed, already-filed and asked-", "by": "Jon Robbins"}
+{"when": "2026-12-02T23:49:14Z", "item": "S816", "action": "status", "from": "started", "to": "done", "note": "The feedback fixture renders filed, already-filed and asked-adj output, including duplicate and covered lines, and the UI table maps feedback.go to it; focused acceptance and mutation checks pass.", "by": "Jon Robbins"}
+{"when": "2026-12-03T00:21:26Z", "item": "S766", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T00:22:20Z", "item": "S766", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T00:22:20Z", "item": "S766", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T00:33:16Z", "item": "S766", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T00:45:35Z", "item": "S766", "action": "note", "from": "", "to": "", "note": "Feedback filed with ork feedback names its filer in slice Wh", "by": "Jon Robbins"}
+{"when": "2026-12-03T00:45:35Z", "item": "S766", "action": "status", "from": "started", "to": "done", "note": "Feedback filed with ork feedback names its filer in slice Why text and adj questions; decided feedback names its filer or log source, while role wording remains covered by regression tests.", "by": "Jon Robbins"}
+{"when": "2026-12-03T00:17:17Z", "item": "S887", "action": "add", "from": "", "to": "open", "note": "give the brief's render Check line a temp-dir renders path for read-only roles, since .scratch/S864 in the worktree would write to the tree"}
+{"when": "2026-12-03T00:17:17Z", "item": "S887", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T00:42:26Z", "item": "S888", "action": "add", "from": "", "to": "open", "note": "when a spec gives a regex and a slicing recipe, have the spec check flag unguarded ranges parsed from user text, such as an M < N anchor"}
+{"when": "2026-12-03T00:42:26Z", "item": "S888", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T00:55:28Z", "item": "S767", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T01:04:30Z", "item": "S767", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T01:04:42Z", "item": "S767", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T01:05:18Z", "item": "S767", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T01:26:44Z", "item": "S767", "action": "note", "from": "", "to": "", "note": "Feedback errors name the filed item and project after near-d", "by": "Jon Robbins"}
+{"when": "2026-12-03T01:26:44Z", "item": "S767", "action": "status", "from": "started", "to": "done", "note": "Feedback errors name the filed item and project after near-duplicate failures, explain that retrying is safe, and preserve wrapped context and tool error codes across IPC.", "by": "Jon Robbins"}
+{"when": "2026-12-03T00:56:29Z", "item": "S871", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S838 (landed 2026-12-02): adjKeyCandidate skips a dotted name ending in a file extension such as zed.txt (internal/engine/citekeys.go)."}
+{"when": "2026-12-03T00:56:29Z", "item": "S874", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S838 (landed 2026-12-02): wait_test.go (go extension) and o.stdout, o.json, f.mu (one-letter first part) are no longer checked as adj keys (internal/engine/citekeys.go)."}
+{"when": "2026-12-03T00:56:30Z", "item": "S875", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S838 (landed 2026-12-02): globflags.go and globflags_test.go end in the go extension, which adjKeyCandidate skips (internal/engine/citekeys.go)."}
+{"when": "2026-12-03T00:56:30Z", "item": "S878", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S838 (landed 2026-12-02): citeddecisions_test.go (go extension) and r.role (one-letter first part) are skipped by adjKeyCandidate (internal/engine/citekeys.go)."}
+{"when": "2026-12-03T00:56:30Z", "item": "S883", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S838 (landed 2026-12-02): sample.go, api.txt and api_test.go are skipped by adjKeyCandidate. A real adj id used as fake test data (adj 12) cannot be told apart by shape and stays listed."}
+{"when": "2026-12-03T00:56:30Z", "item": "S870", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S838 (landed 2026-12-02): a.go and b.go are skipped by adjKeyCandidate. entry.file has the area.topic shape of a real key, so adj 861 keeps checking it."}
+{"when": "2026-12-03T00:56:30Z", "item": "S882", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S838 (landed 2026-12-02 21:15 UTC, after the S838 run that filed it): decisionIDs skips a date, and Decision changelog paths and Cited decisions use it."}
+{"when": "2026-12-03T00:56:31Z", "item": "S873", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S851 (landed 2026-12-02): ork api tests prints the Tests pass and fail counts from go test -json."}
+{"when": "2026-12-03T00:56:31Z", "item": "S880", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S851 (landed 2026-12-02): ork api tests gives the pass and fail counts of go test, allowed under Bash(ork api *)."}
+{"when": "2026-12-03T00:56:31Z", "item": "S879", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S851 (landed 2026-12-02): ork api tests prints exact counts and the failed tests and packages within 150 lines, so no full JSON capture is needed."}
+{"when": "2026-12-03T00:56:31Z", "item": "S884", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S851 (landed; the daemon build now has ork api tests) and S852 (brief names an ork api subcommand the branch adds and the installed build lacks)."}
+{"when": "2026-12-03T00:56:31Z", "item": "S886", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S854 (landed 2026-12-02 after this report): the Base overlays intro says a failed run is named by its first lines and need not be rerun. Pipes are denied, so ork cannot cut the role command output itself."}
+{"when": "2026-12-03T01:00:25Z", "item": "S868", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T01:00:25Z", "item": "S868", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T01:00:26Z", "item": "S868", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T01:00:26Z", "item": "S868", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T01:00:26Z", "item": "S868", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T01:00:26Z", "item": "S868", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-03T01:01:00Z", "item": "S869", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T01:01:00Z", "item": "S869", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T01:01:00Z", "item": "S869", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T01:01:00Z", "item": "S869", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T01:01:00Z", "item": "S869", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T01:01:01Z", "item": "S869", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-03T01:01:35Z", "item": "S881", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T01:01:35Z", "item": "S881", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T01:01:35Z", "item": "S881", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T01:01:36Z", "item": "S881", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T01:01:36Z", "item": "S881", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T01:01:36Z", "item": "S881", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-03T01:02:12Z", "item": "S885", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T01:02:12Z", "item": "S885", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T01:02:12Z", "item": "S885", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T01:02:13Z", "item": "S885", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T01:02:13Z", "item": "S885", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T01:02:13Z", "item": "S885", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-03T01:02:40Z", "item": "S887", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T01:02:40Z", "item": "S887", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T01:02:40Z", "item": "S887", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T01:02:40Z", "item": "S887", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T01:02:41Z", "item": "S887", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T01:02:41Z", "item": "S887", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-03T01:02:45Z", "item": "S887", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T01:03:01Z", "item": "S877", "action": "note", "from": "", "to": "", "note": "Held for owner call adj 884 (review.files-anchor-overlap): F", "by": "Jon Robbins"}
+{"when": "2026-12-03T01:03:01Z", "item": "S877", "action": "set", "from": "", "to": "", "note": "pass_key v1.2→v1.3"}
+{"when": "2026-12-03T01:03:01Z", "item": "S872", "action": "retire", "from": "open", "to": "retired", "note": "Grok plan-mode fixture list only: Grok leaves the lineups before 2026-12-09 (S374), and adding ork api changed there would need a new plan-mode probe for a vendor being removed."}
+{"when": "2026-12-03T01:03:01Z", "item": "S876", "action": "retire", "from": "open", "to": "retired", "note": "Covered: the implementer brief already says socket-bound tests may fail in the sandbox and ork round check is the evidence (internal/engine/brief.go:495); the UI pass reran them green as designed."}
+{"when": "2026-12-03T01:03:02Z", "item": "S888", "action": "retire", "from": "open", "to": "retired", "note": "Not a deterministic check: judging a regex and slicing recipe for missing bounds guards is code review, which the spec check is told not to do (spec-check.md step 6). The reviewer probe caught the S867 panic as designed."}
+{"when": "2026-12-03T01:03:33Z", "item": "S877", "action": "retire", "from": "open", "to": "retired", "note": "Dropped per adj 884: Files anchors also point at code the slice only reads, so an overlap flag would be noisy; S867 and S885 catch stale anchors."}
+{"when": "2026-12-03T01:53:33Z", "item": "S881", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T01:54:41Z", "item": "S881", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T01:55:20Z", "item": "S881", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T02:14:49Z", "item": "S881", "action": "note", "from": "", "to": "", "note": "S881 flags Implement lines that mark decided citations propo", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:14:49Z", "item": "S881", "action": "status", "from": "started", "to": "done", "note": "S881 flags Implement lines that mark decided citations proposed in spec briefs and API views; focused tests and mutation checks pass.", "by": "Jon Robbins"}
+{"when": "2026-12-03T01:37:01Z", "item": "S885", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T01:37:53Z", "item": "S885", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T01:41:48Z", "item": "S885", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T01:56:12Z", "item": "S885", "action": "note", "from": "", "to": "", "note": "Files resolution preserves containing-symbol results and res", "by": "Jon Robbins"}
+{"when": "2026-12-03T01:56:12Z", "item": "S885", "action": "status", "from": "started", "to": "done", "note": "Files resolution preserves containing-symbol results and resolves drifted ranges through a unique named symbol or up to three innermost overlapping symbols, with matching text and JSON anchors.", "by": "Jon Robbins"}
+{"when": "2026-12-03T01:20:13Z", "item": "S868", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T01:20:13Z", "item": "S868", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T01:20:13Z", "item": "S868", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T01:43:08Z", "item": "S868", "action": "note", "from": "", "to": "", "note": "S868 tells the gate to report deliberate mutation and overla", "by": "Jon Robbins"}
+{"when": "2026-12-03T01:43:08Z", "item": "S868", "action": "status", "from": "started", "to": "done", "note": "S868 tells the gate to report deliberate mutation and overlay probes on the Intended red line; all three new assertions pass and independently detect removed wording, with parser code unchanged.", "by": "Jon Robbins"}
+{"when": "2026-12-03T01:56:06Z", "item": "S889", "action": "add", "from": "", "to": "open", "note": "when a spec says a Check command is rewritten to an absolute path, lint it against checkCommandRunnable's rule that rejects absolute paths outside the worktree"}
+{"when": "2026-12-03T01:56:06Z", "item": "S889", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T02:16:45Z", "item": "S890", "action": "add", "from": "", "to": "open", "note": "a spec check helper that runs checkCommandRunnable on a slice's proposed rewritten Check text, so a test expectation that breaks the allowlist rule shows up before launch"}
+{"when": "2026-12-03T02:16:45Z", "item": "S890", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T02:17:44Z", "item": "S891", "action": "add", "from": "", "to": "open", "note": "flag a Files line anchor whose cited sentence has moved, by checking the anchored range for the text the Implement step quotes"}
+{"when": "2026-12-03T02:17:44Z", "item": "S891", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T02:17:51Z", "item": "S887", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:43:53Z", "item": "S887", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:43:53Z", "item": "S887", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:44:39Z", "item": "S887", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T02:55:51Z", "item": "S887", "action": "note", "from": "", "to": "", "note": "Reviewer and gate briefs now list a Check command's relative", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:55:51Z", "item": "S887", "action": "status", "from": "started", "to": "done", "note": "Reviewer and gate briefs now list a Check command's relative -renders directory as the role's process temp directory (TMPDir, else TempDir) plus /renders, classified on the stored form, with one explanation line per rewritten slice; the Slice JSON, implementer brief and spec check classification keep the stored text.", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:22:11Z", "item": "S869", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:22:25Z", "item": "S869", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T02:23:26Z", "item": "S869", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T02:54:15Z", "item": "S869", "action": "note", "from": "", "to": "", "note": "Test-only Base overlays list ready commands for newly added ", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:54:16Z", "item": "S869", "action": "status", "from": "started", "to": "done", "note": "Test-only Base overlays list ready commands for newly added test functions, exclude existing tests and mixed Go changes, and cap the list at 20 with an overflow count.", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:36:28Z", "item": "S858", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:36:28Z", "item": "S858", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:36:28Z", "item": "S858", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T02:36:28Z", "item": "S858", "action": "set", "from": "", "to": "", "note": "depends_on S386→S386,S839; flags needs-owner→-"}
+{"when": "2026-12-03T02:36:28Z", "item": "S858", "action": "note", "from": "", "to": "", "note": "2026-12-02: adj 879 decided draft-rules; spec aligned (Why c", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:36:38Z", "item": "S892", "action": "add", "from": "", "to": "open", "note": "Live report page: running-now rows (active runs, needs-you, vendors out) on the ork stats --serve page (split from S859, adj 882)"}
+{"when": "2026-12-03T02:36:46Z", "item": "S859", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:36:46Z", "item": "S859", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:36:47Z", "item": "S859", "action": "set", "from": "", "to": "", "note": "findings Jon 2026-12-01: 'maybe serve an html page with live updates'. S839 writes a static page (adj 829 static-file, Jon accepted the recommendation); this slice adds the daemon-http option adj 829 listed, as a follow-up. Design calls for the spec: localhost port and bind address, push method (SSE or polling), whether it reuses S839's data file, no auth on loopback, no new dependency (net/http is stdlib), daemon-down behaviour. Also add running-now rows (active runs, needs-you, vendors out) that S839 leaves out. Check slicer does not already provide it. Needs a new adj record before specifying.→Jon 2026-12-01: 'maybe serve an html page with live updates'. Design decided by adj 859 (foreground-serve), 880 (sse), 881 (random-with-addr) and 882 (split: running-now rows are S892).; flags needs-owner→-"}
+{"when": "2026-12-03T02:36:47Z", "item": "S859", "action": "note", "from": "", "to": "", "note": "2026-12-02: adj 880 sse, 881 random-with-addr and 882 split ", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:36:47Z", "item": "S858", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:36:47Z", "item": "S858", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T02:36:47Z", "item": "S859", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:39:38Z", "item": "S865", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:39:38Z", "item": "S865", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T02:39:39Z", "item": "S865", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T02:39:39Z", "item": "S865", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:39:39Z", "item": "S865", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T02:39:39Z", "item": "S865", "action": "set", "from": "", "to": "", "note": "size -→M; effort -→2; flags needs-owner→-"}
+{"when": "2026-12-03T02:39:39Z", "item": "S865", "action": "note", "from": "", "to": "", "note": "2026-12-02: specced on adj 878 (base-rerun): advisory focuse", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:39:48Z", "item": "S865", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T02:41:30Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:41:30Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T02:41:30Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T02:41:30Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:41:31Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T02:41:31Z", "item": "S889", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-03T02:41:31Z", "item": "S890", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S889: both ask the spec check to apply checkCommandRunnable's absolute-path rule to commands a spec quotes (same S887 spec check); S889's spec covers it."}
+{"when": "2026-12-03T02:42:01Z", "item": "S891", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:42:01Z", "item": "S891", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T02:42:02Z", "item": "S891", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T02:42:02Z", "item": "S891", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:42:02Z", "item": "S891", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T02:42:02Z", "item": "S891", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-03T02:42:17Z", "item": "S891", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:42:17Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:42:18Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T02:42:37Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:42:42Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T02:42:42Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:42:43Z", "item": "S891", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T02:57:11Z", "item": "S893", "action": "add", "from": "", "to": "open", "note": "give the spec-check report a place for a non-question finding under a Ready slice, because the format allows only Ready or question blocks"}
+{"when": "2026-12-03T02:57:12Z", "item": "S893", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T02:57:12Z", "item": "S894", "action": "add", "from": "", "to": "open", "note": "flag a spec whose Implement lists a struct's fields or line kinds when a slice landed after the spec added a field to that struct"}
+{"when": "2026-12-03T02:57:12Z", "item": "S894", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T03:03:08Z", "item": "S895", "action": "add", "from": "", "to": "open", "note": "when a worktree already holds uncommitted product changes from an earlier attempt, say so in the brief Round section instead of \"the slice is not started\""}
+{"when": "2026-12-03T03:03:08Z", "item": "S895", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T03:13:19Z", "item": "S896", "action": "add", "from": "", "to": "open", "note": "Files resolution should resolve package-level var declarations such as backticked and should report the named symbol current range when a cited line moved to a different symbol"}
+{"when": "2026-12-03T03:13:19Z", "item": "S896", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T03:22:57Z", "item": "S897", "action": "add", "from": "", "to": "open", "note": "allow ork api changed on the plan-mode read-only fixture list"}
+{"when": "2026-12-03T03:22:58Z", "item": "S897", "action": "promote", "from": "", "to": "", "note": ""}

@@ -84,6 +84,8 @@ type RoleRecord struct {
 	StartedAt  time.Time        `json:"started_at"`
 	EndedAt    time.Time        `json:"ended_at,omitzero"`
 	Exit       string           `json:"exit,omitempty"`
+	// Reason is the one-line cause of an exit other than ok (S864, *proposed*).
+	Reason string `json:"reason,omitempty"`
 	// Tokens and CostUSD are this round's own usage. Where a vendor reports a
 	// running total for a resumed session (Claude's cost, Codex's tokens), the
 	// round holds the total minus the session's last total (S380, *proposed*).
@@ -528,12 +530,13 @@ type Record struct {
 	Notified         []string                 `json:"notified,omitempty"` // S311: occurrence keys claimed before notification delivery
 	Round            int                      `json:"round"`
 	Fails            int                      `json:"fails,omitempty"`
-	LandFixes        int                      `json:"land_fixes,omitempty"`     // fix rounds that a blocked landing has had (S119)
-	LandedAt         time.Time                `json:"landed_at,omitzero"`       // when ork landed the slice on the base branch (S119)
-	RecheckSlice     bool                     `json:"recheck_slice,omitempty"`  // proposed (S545, adj checks.red-evidence-retry): ork retry set it; the next slice check reruns a red batch of unchanged product, then clears it
-	LandRecheck      bool                     `json:"land_recheck,omitempty"`   // the base branch is merged into the slice branch and no green re-check has followed (S119)
-	CleanedAt        time.Time                `json:"cleaned_at,omitzero"`      // when the worktree and branch were removed (S95)
-	CleanedReason    string                   `json:"cleaned_reason,omitempty"` // why the daemon marked a run cleaned that ork did not clean up: its branch is gone and not merged (S263)
+	LandFixes        int                      `json:"land_fixes,omitempty"`      // fix rounds that a blocked landing has had (S119)
+	LandedAt         time.Time                `json:"landed_at,omitzero"`        // when ork landed the slice on the base branch (S119)
+	RecheckSlice     bool                     `json:"recheck_slice,omitempty"`   // proposed (S545, adj checks.red-evidence-retry): ork retry set it; the next slice check reruns a red batch of unchanged product, then clears it
+	LandRecheck      bool                     `json:"land_recheck,omitempty"`    // the base branch is merged into the slice branch and no green re-check has followed (S119)
+	KeptInsertions   []string                 `json:"kept_insertions,omitempty"` // files the landing merge resolved by keeping both insertions, branch first (S716, adj 853)
+	CleanedAt        time.Time                `json:"cleaned_at,omitzero"`       // when the worktree and branch were removed (S95)
+	CleanedReason    string                   `json:"cleaned_reason,omitempty"`  // why the daemon marked a run cleaned that ork did not clean up: its branch is gone and not merged (S263)
 	Reason           string                   `json:"reason,omitempty"`
 	Pending          *Pending                 `json:"pending,omitempty"`
 	Resume           *ResumeRequest           `json:"resume,omitempty"`           // an answer or retry that waits for a slot (S274, proposed)

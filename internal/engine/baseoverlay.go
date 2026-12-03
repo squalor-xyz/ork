@@ -44,6 +44,10 @@ const baseOverlayGuardMarker = "ork:passes-on-base"
 const baseOverlayGuardNote = "Passes on the base by design: it guards against over-skipping or asserts that something does not happen, so green with the file reverted is expected."
 const baseOverlayGuardIntro = "A `Test` line that ends with the guard note is meant to stay green with the file reverted."
 
+// baseOverlayFirstLinesNote tells the reviewer a failed overlay run is named by
+// its first lines, so output cut off after them still counts as red (S854).
+const baseOverlayFirstLinesNote = "A failed run is named by its first lines: the --- FAIL: line with the test name and the file:line of the first message. Output cut off after them still shows the run is red; do not run it again to see the rest."
+
 // baseOverlayImporterPointer follows the pass note when importer lines are listed
 // for the file (S659, adj 723); baseOverlayImporterFailFormat names each listed
 // importer whose vet failed.
@@ -60,6 +64,9 @@ const baseOverlayDiskReadEntryNote = "A test reads this file from disk with os.R
 const baseOverlayDiskReadIntro = "When a test reads the reverted file from disk with `os.ReadFile`, it is unaffected by the overlay, and the entry does not say the package passes in full."
 
 const baseOverlayTestOnlyNote = "Every changed Go file is a test file, so a base overlay cannot isolate the product change: the tests are part of the change. Read each file's base version with `git show` instead."
+
+// baseOverlayFocusedIntro introduces added test commands in test-only changes (S869).
+const baseOverlayFocusedIntro = "Each Focused test line runs one test function this slice added to a changed test file, on the worktree as it is, so a test the implementer's mutation table names can be rerun in one plain command. A command changes nothing in the tree."
 
 // baseOverlayOlderBinaryNote opens the section when the running ork binary is
 // behind main (S598, *proposed*; adj 591): that binary may have no vet step, or
@@ -419,7 +426,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 				break
 			}
 		}
-		body.WriteString("Each command runs one package's tests with that file reverted to the base version (the merge base with the main checkout's branch). ork wrote the base copies and the overlay files under your temp directory. A test this slice added for that file should fail with the file reverted. " + guardIntro + "An entry marked \"(with ... reverted too)\" reverts more than one file: the listed file and each file named after \"with\", all together in one overlay. To run one test, add `-run NAME` before the package in a command. Run one test per command and never join test names in one `-run` pattern: a pipe makes the command compound and it is denied as multiple operations. A command changes nothing in the tree. A Helper line names a function this slice added to a changed test file of the package (name, path:line, signature); a probe test in the same package may call it. A test that lists the package directory itself, for example with `os.ReadDir(\".\")`, reads the real disk, not the overlay, so it does not see a file an overlay adds or reverts: a probe for such a test must swap the source the test parses, in memory, instead of overlaying a file.\n\n")
+		body.WriteString("Each command runs one package's tests with that file reverted to the base version (the merge base with the main checkout's branch). ork wrote the base copies and the overlay files under your temp directory. A test this slice added for that file should fail with the file reverted. " + guardIntro + "An entry marked \"(with ... reverted too)\" reverts more than one file: the listed file and each file named after \"with\", all together in one overlay. To run one test, add `-run NAME` before the package in a command. Run one test per command and never join test names in one `-run` pattern: a pipe makes the command compound and it is denied as multiple operations. " + baseOverlayFirstLinesNote + " A command changes nothing in the tree. A Helper line names a function this slice added to a changed test file of the package (name, path:line, signature); a probe test in the same package may call it. A test that lists the package directory itself, for example with `os.ReadDir(\".\")`, reads the real disk, not the overlay, so it does not see a file an overlay adds or reverts: a probe for such a test must swap the source the test parses, in memory, instead of overlaying a file.\n\n")
 	}
 	if len(entries) > 0 {
 		body.WriteString(strings.Join(entries, "\n"))
@@ -490,6 +497,34 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		// mutation is offered instead (S697, adj 743).
 		if deletions := checkLineDeletions(checkBody); len(deletions) > 0 {
 			body.WriteString("\n" + mutationIntro + "\n\n" + strings.Join(e.mutationEntries(ctx, rec, tmpDir, deletions), "\n") + "\n")
+		}
+		var focused []string
+		focusedLeftOut := 0
+		for _, f := range testFiles {
+			if !filepath.IsLocal(f) {
+				continue
+			}
+			source, err := baseRead(f)
+			if err != nil && !notInBase(err) {
+				continue
+			}
+			for _, name := range addedTestNames(rec.Worktree, f, source, err == nil) {
+				if len(focused) >= baseOverlayLimit {
+					focusedLeftOut++
+					continue
+				}
+				focused = append(focused, fmt.Sprintf("- Focused test `%s` (`%s`): `go -C %s test -count=1 -run %s %s`", name, f, ShellWord(rec.Worktree), ShellWord(perTestRunPattern(name)), ShellWord(packageArg(f))))
+			}
+		}
+		if len(focused) > 0 {
+			body.WriteString("\n" + baseOverlayFocusedIntro + "\n\n" + strings.Join(focused, "\n") + "\n")
+			if focusedLeftOut > 0 {
+				noun := "lines were"
+				if focusedLeftOut == 1 {
+					noun = "line was"
+				}
+				fmt.Fprintf(&body, "\n%d more focused test %s left out (ork lists at most %d).\n", focusedLeftOut, noun, baseOverlayLimit)
+			}
 		}
 		body.WriteString("\n" + baseOverlayTestOnlyNote + "\n")
 	}
@@ -577,16 +612,54 @@ func testNames(worktree, file, base string) []overlayTest {
 	var names []overlayTest
 	for _, decl := range parsed.Decls {
 		fn, ok := decl.(*ast.FuncDecl)
-		if !ok || fn.Recv != nil || fn.Type.Results.NumFields() != 0 || fn.Type.Params.NumFields() != 1 {
+		if !ok || !isRunTest(fn) {
 			continue
 		}
-		name := fn.Name.Name
-		if !strings.HasPrefix(name, "Test") || name == "TestMain" {
-			continue
+		names = append(names, overlayTest{name: fn.Name.Name, guard: guardMarked(fn.Doc), readsFile: readsFileWithOsReadFile(fn.Body, base)})
+	}
+	return names
+}
+
+func isRunTest(fn *ast.FuncDecl) bool {
+	if fn.Recv != nil || fn.Type.Results.NumFields() != 0 || fn.Type.Params.NumFields() != 1 {
+		return false
+	}
+	name := fn.Name.Name
+	if !strings.HasPrefix(name, "Test") || name == "TestMain" {
+		return false
+	}
+	r, _ := utf8.DecodeRuneInString(strings.TrimPrefix(name, "Test"))
+	return !unicode.IsLower(r)
+}
+
+// addedTestNames lists run tests in source order that the base does not declare.
+// Unreadable or invalid worktree source is advisory; invalid base source has no tests.
+func addedTestNames(worktree, file, baseSource string, baseKnown bool) []string {
+	if !filepath.IsLocal(file) {
+		return nil
+	}
+	source, err := os.ReadFile(filepath.Join(worktree, filepath.FromSlash(file)))
+	if err != nil {
+		return nil
+	}
+	parsed, err := parser.ParseFile(token.NewFileSet(), file, source, 0)
+	if err != nil {
+		return nil
+	}
+	baseNames := make(map[string]bool)
+	if baseKnown {
+		if base, err := parser.ParseFile(token.NewFileSet(), file, baseSource, 0); err == nil {
+			for _, decl := range base.Decls {
+				if fn, ok := decl.(*ast.FuncDecl); ok && isRunTest(fn) {
+					baseNames[fn.Name.Name] = true
+				}
+			}
 		}
-		r, _ := utf8.DecodeRuneInString(strings.TrimPrefix(name, "Test"))
-		if !unicode.IsLower(r) {
-			names = append(names, overlayTest{name: name, guard: guardMarked(fn.Doc), readsFile: readsFileWithOsReadFile(fn.Body, base)})
+	}
+	var names []string
+	for _, decl := range parsed.Decls {
+		if fn, ok := decl.(*ast.FuncDecl); ok && isRunTest(fn) && !baseNames[fn.Name.Name] {
+			names = append(names, fn.Name.Name)
 		}
 	}
 	return names

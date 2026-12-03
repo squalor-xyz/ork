@@ -1,0 +1,39 @@
+{
+  "id": "S868",
+  "title": "tell the gate where to report a mutation probe that failed by design and was not a base overlay",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate of S831 (run ork-20261202-144217-69331163) reported this as tool feedback. Its attempt-2 report was refused with \"PASS reports failed tests\" (`CheckReport`, `internal/engine/report.go:249-251`) because it put an intended-red mutation probe on the Tests line. The gate prompt (`internal/roles/prompts/gate.md:177-210`) tells the gate to put a run that fails by design on the `Intended red: N failed` line only when the run is a base overlay, so a gate that ran a `Mutation` command from the Base overlays section (S697, `internal/engine/mutationoverlay.go:27`) or its own overlay probe had no place to report it.\n\nadj 658 (`gate.intended-red-line`, decided evidence-line) chose the separate `Intended red: N failed` line, which `CheckReport` reads into `Report.IntendedRed` and never adds to the Tests counts. The line's parser does not care which kind of run it reports. This slice widens only the prompt and docs wording: any run the gate made fail on purpose to show a test catches a break (a base overlay, a `Mutation` command, or its own overlay probe in its temp directory) goes on that line. No code path changes."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/roles/prompts/gate.md:167-231` (Report section; edit lines 175-210)\n- `internal/roles/roles_test.go:264-310`\n- `internal/engine/report.go:87-104` (Report)\n- `internal/engine/report.go:188-286` (CheckReport; comments only)\n- `docs/design.md:1582-2231` (Engine (S04); edit lines 1812-1824)\n- `docs/design.md:2264-3320` (Roles; edit lines 2970-2981)\n- `landed-changed/S868.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestGatePromptNamesAMutationProbeAsIntendedRed` (`internal/roles/roles_test.go`, new, after `TestGatePromptNamesTheIntendedRedLine`): the gate prompt (`prompts(t)[\"gate\"]`) contains each exact string: `a base overlay, a Mutation command from the Base overlays section, or another probe you made fail on purpose`, `When every test you ran was a base overlay run or another intended-red probe`, `The second line appears only when you ran a base overlay or another intended-red probe.` Fails now: the prompt names only base overlays.\n- `TestGatePromptNamesTheIntendedRedLine` and `TestGatePromptTellsABaseOverlayOnlyGateToRelyOnRoundResults` (existing, `internal/roles/roles_test.go:264-310`) still pass: the existing lead remains a prefix, and `base overlay` and `not on the Tests line` stay in the prompt.\n- `TestCheckReportGateReadsIntendedRedLine` and `TestCheckReportIntendedRedDoesNotRescueFailedTests` (existing, `internal/engine/report_test.go`) still pass unchanged: `CheckReport` does not change."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write `TestGatePromptNamesAMutationProbeAsIntendedRed` in `internal/roles/roles_test.go` right after `TestGatePromptNamesTheIntendedRedLine` (line 264), using `prompts(t)[\"gate\"]` and `strings.Contains` for each string in Failing tests (one `t.Run` per string, as the neighbouring tests do). Run `go test ./internal/roles -run TestGatePromptNamesAMutationProbeAsIntendedRed` and see it fail.\n\n2. In `internal/roles/prompts/gate.md`, change only these lines:\n   - Line 177: replace `when you ran a base overlay to show that a test fails without the product change,` with `when you ran a base overlay, a Mutation command from the Base overlays section, or another probe you made fail on purpose (for example your own overlay in your temp directory) to show that a test catches a break,`. Keep the rest of the line as it is.\n   - Line 179: replace `When every test you ran was a base overlay run, those runs are not tests that count.` with `When every test you ran was a base overlay run or another intended-red probe, those runs are not tests that count.`\n   - Line 181: replace `An overlay run is not counted on the Tests line.` with `An overlay or probe run is not counted on the Tests line.`\n   - Line 195: replace `failures of a base overlay run on the` with `failures of a base overlay run or another intended-red probe on the`.\n   - Line 210: replace `The second line appears only when you ran a base overlay.` with `The second line appears only when you ran a base overlay or another intended-red probe.`\n\n3. In `internal/engine/report.go`, update the two comments only: at lines 96-98 say the line is evidence of a run that fails by design (a base-overlay revert, a Mutation command or another gate probe); at lines 194-196 say the same. No code change.\n\n4. `docs/design.md`: at 1817 replace `for a base-overlay revert run that fails by design.` with `for a run that fails by design: a base-overlay revert, a Mutation command or another probe the gate ran on purpose (S868).`; at 2974-2975 make the same change to `for a base-overlay revert run that fails by design;`. Keep the adj 658 citations.\n\n5. Run `go test ./internal/roles` and `go test ./internal/engine -run TestCheckReport`.\n\n6. Write the changelog entry: `slicer changelog add S868 --text 'The gate prompt now puts any run it made fail on purpose, such as a Mutation command or its own overlay probe, on the Intended red line, so a PASS is not refused for it.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the gate prompt tells the gate to report a Mutation command or its own probe that failed by design on the Intended red line, not on the Tests line; the report parser is unchanged.\n\n- `go test ./internal/roles -run TestGatePromptNamesAMutationProbeAsIntendedRed`\n- `go test ./internal/roles -run \"TestGatePromptNamesTheIntendedRedLine|TestGatePromptTellsABaseOverlayOnlyGateToRelyOnRoundResults\"`\n- `go test ./internal/engine -run TestCheckReport`\n- `rg -n \"S868\" docs/design.md`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

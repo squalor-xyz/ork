@@ -1,0 +1,39 @@
+{
+  "id": "S886",
+  "title": "in base overlays, print only the first lines of each failing test's output, since a usage-dump failure repeats the full api usage per subtest",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261202-214957-37a1e8b8, project ork, item S851:\n\nin base overlays, print only the first lines of each failing test's output, since a usage-dump failure repeats the full api usage per subtest\n\nEvidence: overlay-2 run of TestAPITests printed the whole api usage five times"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -30,6 +30,34 @@ func showShow(t *testing.T, d *Daemon, run string) ShowReply {
 	return got
 }
 
+func TestShowCarriesTheRoleCause(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	const cause = "local role exceeded 90m: context canceled"
+	_, err := store.Create(runrec.Record{
+		ID: "r1", Project: p.Name, Item: "S1", State: runrec.StateStopped,
+		Roles: []runrec.RoleRecord{
+			{Role: "implementer", Round: 1, Exit: "error", Reason: cause},
+			{Role: "implementer", Round: 1, Exit: "ok", Report: "implementer-1-attempt-2.md"},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := showShow(t, d, "r1")
+	if len(got.Roles) != 2 {
+		t.Fatalf("roles = %+v", got.Roles)
+	}
+	if got.Roles[0].Reason != cause {
+		t.Errorf("first cause = %q", got.Roles[0].Reason)
+	}
+	if got.Roles[0].Attempt != 1 {
+		t.Errorf("first attempt = %d", got.Roles[0].Attempt)
+	}
+	if got.Roles[1].Reason != "" {
+		t.Errorf("second cause = %q", got.Roles[1].Reason)
+	}
+}
+
 func TestRunShowReturnsThePauseInFull(t *testing.T) {
 	d, store, p := runDaemon(t, nil)
 	if len(showReasonText) < 600 {

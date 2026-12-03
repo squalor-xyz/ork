@@ -37,6 +37,7 @@ the whole batch in one pass, so the owner answers every question in one sitting.
    **Files**, **Failing tests**, **Implement**, **Check** and **Not in this slice**,
    and the owner decisions already recorded in its sections. A decision the owner
    recorded is settled; do not ask it again. Do not ask a question that is decided or open. Each slice's sections are in the Slice JSON, so do not run slicer show for a slice in the brief. A `## Cited decisions` section is the status of every cited key (adj 822, `roles.spec-view-brief`), so do not run adj check or adj show for a listed key or record. `ork api spec ID` prints the sections and those key lines again.
+   A "Proposed text cites decided" line under Cited decisions is a finding for that slice: its Implement asks for a *Proposed* marker on text that cites a decided record; propose dropping the marker. It is not an owner question.
 2. A slice is ready when an implementer needs nothing more from the owner:
    - it names its files, its failing tests, its implementation steps and its checks;
    - its `Failing tests` and `Check` each say how to tell it is done:

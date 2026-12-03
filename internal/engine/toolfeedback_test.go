@@ -1110,6 +1110,55 @@ func TestToolFeedbackSourceWithoutARunOrSpecCheckNamesNoRun(t *testing.T) {
 	}
 }
 
+func TestToolFeedbackWhyFiledByAPerson(t *testing.T) {
+	own := registry.Project{Name: "ork"}
+	f := ToolFeedback{Role: "Jon Robbins", Tool: "ork", Kind: "friction", Proposal: "P", Evidence: "E"}
+	for _, tc := range []struct {
+		name, item, role, sentence string
+		src                        ToolFeedbackSource
+	}{
+		{"outside", "", "Jon Robbins", "Jon Robbins filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project ork, no item:", ToolFeedbackSource{By: "Jon Robbins"}},
+		{"run", "S5", "Jon Robbins", "Jon Robbins filed this with ork feedback as tool feedback (friction) on ork in ork run run-7, project ork, item S5:", ToolFeedbackSource{By: "Jon Robbins", RunID: "run-7"}},
+		{"role", "S5", "reviewer", "The reviewer reported this as tool feedback (friction) on ork in ork run run-7, project ork, item S5:", ToolFeedbackSource{RunID: "run-7"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f.Role = tc.role
+			got := toolFeedbackWhy(FeedbackTarget{Title: "Title"}, f, own, tc.item, tc.src)
+			want := "## Title\n\n### Why\n\n" + tc.sentence + "\n\nP\n\nEvidence: E\n"
+			if got != want {
+				t.Errorf("Why = %q, want %q", got, want)
+			}
+		})
+	}
+}
+
+func TestToolFeedbackAskSpecFiledByAPerson(t *testing.T) {
+	own := registry.Project{Name: "ork"}
+	f := ToolFeedback{Role: "reviewer", Tool: "ork", Kind: "feature", Proposal: "P", Evidence: "E"}
+	for _, tc := range []struct {
+		name, by, log, who, reasoning string
+	}{
+		{"person", "Jon Robbins", "", "Filed by: Jon Robbins", "Filed with ork feedback by Jon Robbins; code cannot judge its cost."},
+		{"role", "", "", "Role: reviewer", "A role proposed it; code cannot judge its cost."},
+		{"log", "Jon Robbins", "slicer feedback log", "Filed by: Jon Robbins", "Taken from the slicer feedback log; code cannot judge its cost."},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			src := ToolFeedbackSource{By: tc.by, Log: tc.log}
+			if tc.name == "role" {
+				src.RunID = "run-7"
+			}
+			got := toolFeedbackAskSpec(FeedbackTarget{Project: own}, f, own, "S5", src, "key")
+			if got.Reasoning != tc.reasoning {
+				t.Errorf("Reasoning = %q, want %q", got.Reasoning, tc.reasoning)
+			}
+			want := "Proposal: P\n" + tc.who + "\n" + src.contextLine() + "\nProject: ork\nItem: S5\nEvidence: E"
+			if got.Context != want {
+				t.Errorf("Context = %q, want %q", got.Context, want)
+			}
+		})
+	}
+}
+
 // The proposal of a feedback log entry is the first non-empty line of its text
 // and the evidence is the rest (S726, *proposed*; adj 780).
 func TestFeedbackLogProposalIsTheFirstLine(t *testing.T) {

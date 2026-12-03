@@ -404,6 +404,15 @@ func runWith(t *testing.T, args []string) (int, string, string, *callLog) {
 // checkErr fail that item's call. A spec.check reply is the JSON for that item.
 func draftManyCLI(t *testing.T, drafts, checks map[string]string, applyErr, checkErr map[string]error, args ...string) (int, string, string, *callLog) {
 	t.Helper()
+	app, log := draftManyApp(t, drafts, checks, applyErr, checkErr)
+	code, out, errs := runCLI(app, append([]string{"spec", "draft"}, args...)...)
+	return code, out, errs, log
+}
+
+// draftManyApp is the App of draftManyCLI, with no terminal, and its call log:
+// one spec.draft and one spec.check reply per item (S847).
+func draftManyApp(t *testing.T, drafts, checks map[string]string, applyErr, checkErr map[string]error) (*App, *callLog) {
+	t.Helper()
 	log := &callLog{reply: func(method string, params any) (string, error) {
 		switch method {
 		case daemon.MethodSpecDraft:
@@ -444,9 +453,7 @@ func draftManyCLI(t *testing.T, drafts, checks map[string]string, applyErr, chec
 		t.Errorf("unexpected call %s", method)
 		return `{}`, nil
 	}}
-	app := &App{Call: log.call, Terminal: func() bool { return false }}
-	code, out, errs := runCLI(app, append([]string{"spec", "draft"}, args...)...)
-	return code, out, errs, log
+	return &App{Call: log.call, Terminal: func() bool { return false }}, log
 }
 
 func TestSpecDraftCLICheckRunsEachSlice(t *testing.T) {
@@ -600,6 +607,61 @@ func TestSpecDraftCLICheckHoldsAnOpenQuestion(t *testing.T) {
 	}
 	if strings.Contains(out, "S2: ready") == false {
 		t.Errorf("the next id did not finish:\n%s", out)
+	}
+}
+
+// One blank line separates each id's block of --apply --check, and the output
+// does not end in a blank line (S847, adj 866).
+func TestSpecDraftCLICheckSeparatesSlices(t *testing.T) {
+	draftS1 := strings.Replace(draftThreeSections, ",\n\"owner_needed\":\"Question: Which store?\"", "", 1)
+	const draftS2 = `{"item":"S2","sections":[
+{"name":"Why","current":"Old.","text":"New.","command":"slicer edit S2 --section Why --text 'New.' --render"}]}`
+	code, out, errs, _ := draftManyCLI(t,
+		map[string]string{"S1": draftS1, "S2": draftS2},
+		map[string]string{
+			"S1": `{"items":[{"item":"S1","ready":true,"notices":["filed in adj: cache.store (adj 42)"]}]}`,
+			"S2": `{"items":[{"item":"S2","ready":false,"findings":["the Check section names no command"]}]}`,
+		},
+		nil, nil, "p", "S1", "S2", "--apply", "--check")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+	if !strings.Contains(out, "S1: ready\n\nSpec draft of S2:") {
+		t.Errorf("one blank line does not separate S1 and S2:\n%q", out)
+	}
+	if strings.HasSuffix(out, "\n\n") {
+		t.Errorf("the output ends in a blank line:\n%q", out)
+	}
+	if strings.HasPrefix(out, "\n") {
+		t.Errorf("the output starts with a blank line:\n%q", out)
+	}
+}
+
+// A question prints its text indented two spaces under ID QUESTION:, each
+// line of it, and a blank line follows before the next id (S847, adj 866).
+func TestSpecDraftCLICheckIndentsTheQuestion(t *testing.T) {
+	const draftS2 = `{"item":"S2","sections":[
+{"name":"Why","current":"Old.","text":"New.","command":"slicer edit S2 --section Why --text 'New.' --render"}]}`
+	checks := map[string]string{"S2": `{"items":[{"item":"S2","ready":true}]}`}
+	code, out, errs, _ := draftManyCLI(t,
+		map[string]string{"S1": draftThreeSections, "S2": draftS2},
+		checks, nil, nil, "p", "S1", "S2", "--apply", "--check")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+	if !strings.Contains(out, "S1 QUESTION:\n  Question: Which store?\n\nSpec draft of S2:") {
+		t.Errorf("the question is not indented under S1 QUESTION: with a blank line after it:\n%q", out)
+	}
+
+	twoLines := strings.Replace(draftThreeSections, `"Question: Which store?"`, `"Question: Which store?\nOptions: memory or disk"`, 1)
+	code, out, errs, _ = draftManyCLI(t,
+		map[string]string{"S1": twoLines, "S2": draftS2},
+		checks, nil, nil, "p", "S1", "S2", "--apply", "--check")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+	if !strings.Contains(out, "S1 QUESTION:\n  Question: Which store?\n  Options: memory or disk\n\nSpec draft of S2:") {
+		t.Errorf("both lines of the question are not indented two spaces:\n%q", out)
 	}
 }
 

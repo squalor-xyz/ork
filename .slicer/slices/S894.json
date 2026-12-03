@@ -1,0 +1,39 @@
+{
+  "id": "S894",
+  "title": "flag a spec whose Implement lists a struct's fields or line kinds when a slice landed after the spec added a field to that struct",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S835, project ork, item S835:\n\nflag a spec whose Implement lists a struct's fields or line kinds when a slice landed after the spec added a field to that struct\n\nEvidence: S835 step 2 lists three line kinds for specResolved.lines(), but S881 (done) added proposedDecided (internal/engine/citeddecisions.go:149). section() prints those lines last and counts them in its empty check (:242, :256-258). Per S881's acceptance and docs/design.md:2571, lines() should return them last and specTextCited should count them in its empty check, so ork api spec keeps listing them under the new intro."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

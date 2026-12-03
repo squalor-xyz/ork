@@ -404,15 +404,31 @@ func TestRestartBriefCarriesTheReadLog(t *testing.T) {
 // A new attempt of the round starts a new log: its fresh session has not read
 // what the earlier attempt read.
 func TestNewAttemptStartsANewReadLog(t *testing.T) {
-	e, _, requests, _ := freshSessionRoundWith(t, "claude-local", 70001, func(req Request) { appendReadLog(t, req, "a.go:1-500") })
+	e, h, requests, _ := freshSessionRoundWith(t, "claude-local", 70001, func(req Request) { appendReadLog(t, req, "a.go:1-500") })
+	var secondPath string
+	h.deps.Runner.(*hangRunner).script = func(ctx context.Context, req Request) (Result, error) {
+		secondPath = req.ReadLog
+		appendReadLog(t, req, "b.go:1-20")
+		return defaultResult(req), nil
+	}
 	if got, _ := ReadReadLog(requests[0].ReadLog); len(got) != 1 {
 		t.Fatalf("first attempt log = %q", got)
 	}
 	if _, err := e.runRound(context.Background(), round{role: RoleImplementer, n: 1, state: runrec.StateImplement, resumeFrom: []string{RoleImplementer}}, nil); err != nil {
 		t.Fatal(err)
 	}
-	if got, _ := ReadReadLog(requests[0].ReadLog); len(got) != 0 {
-		t.Fatalf("second attempt kept the first attempt's log: %q", got)
+	firstPath := requests[0].ReadLog
+	if secondPath == firstPath || filepath.Base(secondPath) != "readlog-implementer-1-attempt-2.txt" {
+		t.Errorf("second path = %q, first = %q", secondPath, firstPath)
+	}
+	if filepath.Base(firstPath) != "readlog-implementer-1.txt" {
+		t.Errorf("first log = %q", firstPath)
+	}
+	if got, err := ReadReadLog(firstPath); err != nil || !reflect.DeepEqual(got, []string{"a.go:1-500"}) {
+		t.Errorf("preserved first log = %q, %v", got, err)
+	}
+	if got, err := ReadReadLog(secondPath); err != nil || !reflect.DeepEqual(got, []string{"b.go:1-20"}) {
+		t.Errorf("second log = %q, %v", got, err)
 	}
 }
 

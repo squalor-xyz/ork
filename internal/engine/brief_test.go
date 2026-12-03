@@ -642,14 +642,15 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			// S804 adds the Files resolution section and the re-anchor sentence.
 			// S813 adds the refs sentence to that Helpers section.
 			// S826 adds the no --root sentence to the Helpers section.
+			// S851 adds the ork api tests sentence to the Helpers section.
 			got = strings.Replace(got, "Role: implementer. Contract: relay v13\n", "Role: implementer. Contract: relay v12\n", 1)
-			want := "c01289f02840accc8e2fc0980270918361538903a49e50fa3c1e22de193df0ea"
+			want := "be70399872143df51c371baa34ae625e7034a179d20c15a978568e8e0ada9a2e"
 			switch vendor {
 			case "claude":
-				want = "60763f459f2f053ea5ddcb8e86976a2ba88ca2a27f87a78ce811dcd1239088de"
+				want = "0ddccd17f3ac2d579fe98c780d6002f54d77d51daeb8f0868fc593bfb72b4fb1"
 			case "grok":
 				// S305: a grok implementer's checklist names dontAsk mode.
-				want = "5c956e542cb9a1cfd702381ff8185359fec63134d1ed4be62eef78f780f95260"
+				want = "923f3262f4e6221cf7d2a4348f266d6a40a1e20ca6c526f4070f05428a1a3d3f"
 			}
 			if fmt.Sprintf("%x", sha256.Sum256([]byte(got))) != want {
 				t.Fatalf("%s cloud brief changed %x", vendor, sha256.Sum256([]byte(got)))
@@ -1448,6 +1449,124 @@ func TestGateBriefQuotesARunPatternWithAPipe(t *testing.T) {
 	}
 }
 
+func TestReviewerBriefMovesARendersDirToTheTempDir(t *testing.T) {
+	testBriefRendersDir(t, RoleReviewer)
+}
+
+func TestGateBriefMovesARendersDirToTheTempDir(t *testing.T) {
+	testBriefRendersDir(t, RoleGate)
+}
+
+const rendersTempNote = "A -renders directory in these commands is your temp directory, so the render writes nothing in the tree."
+
+func testBriefRendersDir(t *testing.T, role string) {
+	t.Helper()
+	for _, processTemp := range []string{"", "/process/tmp"} {
+		t.Run(processTemp, func(t *testing.T) {
+			in := rendersBriefInput(role)
+			in.TMPDir = processTemp
+			wantTemp := in.TempDir
+			if processTemp != "" {
+				wantTemp = processTemp
+			}
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := "## Implementer-runnable Check commands\n\n- go test ./internal/cli -run TestRenderCLIViews -renders " + wantTemp + "/renders -render-fixture show\n"
+			if !strings.Contains(got, want) {
+				t.Errorf("runnable list lacks rewritten command: want %q", want)
+			}
+			_, lists, _ := strings.Cut(got, "## Implementer-runnable Check commands\n\n")
+			lists, _, _ = strings.Cut(lists, "## Done when")
+			if strings.Contains(lists, ".scratch/S864") {
+				t.Error("command lists retain stored renders path")
+			}
+			if !strings.Contains(got, "-renders .scratch/S864") {
+				t.Error("Slice JSON lost stored renders path")
+			}
+			if strings.Count(got, rendersTempNote) != 1 {
+				t.Error("want one temp render explanation per slice")
+			}
+		})
+	}
+}
+
+func rendersBriefInput(role string) BriefInput {
+	in := baseBrief()
+	in.Role = role
+	in.Allow = DefaultImplementerAllowlist("")
+	in.TempDir = "/state/runs/r1/tmp/reviewer-1"
+	raw, _ := json.Marshal(map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": "- `go test ./internal/cli -run TestRenderCLIViews -renders .scratch/S864 -render-fixture show`"}}}})
+	in.SliceJSON = string(raw)
+	return in
+}
+
+func TestSpecCheckBriefKeepsTheStoredRendersDir(t *testing.T) {
+	for _, role := range []string{RoleSpecCheck, RoleImplementer} {
+		in := rendersBriefInput(role)
+		got, err := BuildBrief(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if role == RoleSpecCheck && !strings.Contains(got, "## Implementer-runnable Check commands\n\n- go test ./internal/cli -run TestRenderCLIViews -renders .scratch/S864 -render-fixture show\n") {
+			t.Error("spec check classification lost stored command")
+		}
+		if !strings.Contains(got, "-renders .scratch/S864") {
+			t.Error("stored renders path missing")
+		}
+		if strings.Contains(got, rendersTempNote) {
+			t.Error("unchanged command has temp render explanation")
+		}
+	}
+}
+
+func TestRendersBriefExplanationPerSlice(t *testing.T) {
+	in := rendersBriefInput(RoleGate)
+	in.SliceJSON = "[" + in.SliceJSON + "," + in.SliceJSON + "]"
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Count(got, rendersTempNote) != 2 {
+		t.Error("want two explanations for two rewritten slices")
+	}
+	in = baseBrief()
+	in.Role = RoleGate
+	got, err = BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(got, rendersTempNote) {
+		t.Error("no rewrite should have no explanation")
+	}
+}
+
+func TestRendersInTempDir(t *testing.T) {
+	for _, tc := range []struct{ name, command, temp, want string }{
+		{"relative", "go test ./internal/tui -run TestRenderTUIViews -renders .scratch/S1", "/t", "go test ./internal/tui -run TestRenderTUIViews -renders /t/renders"},
+		{"equals", "go test -renders=.scratch/S1", "/t", "go test -renders=/t/renders"},
+		{"absolute", "go test -renders /abs/dir", "/t", "go test -renders /abs/dir"},
+		{"abs-equals", "go test -renders=/abs/dir", "/t", "go test -renders=/abs/dir"},
+		{"no-flag", "go test ./...", "/t", "go test ./..."},
+		{"quoted", "go test -renders '.scratch/a b'", "/t", "go test -renders '.scratch/a b'"},
+		{"double-quoted", "go test -renders=\".scratch/a b\"", "/t", "go test -renders=\".scratch/a b\""},
+		{"dollar", "go test -renders $DIR", "/t", "go test -renders $DIR"},
+		{"backtick", "go test -renders `dir`", "/t", "go test -renders `dir`"},
+		{"empty-temp", "go test -renders .scratch/S1", "", "go test -renders .scratch/S1"},
+		{"space-temp", "go test -renders .scratch/S1", "/t space", "go test -renders '/t space/renders'"},
+		{"whitespace", "go\ttest  -renders\t.scratch/S1  -v", "/t", "go\ttest  -renders\t/t/renders  -v"},
+		{"not-flag", "echo x-renders .scratch/S1", "/t", "echo x-renders .scratch/S1"},
+		{"flag-as-path", "go test -renders -renders x", "/t", "go test -renders /t/renders x"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := rendersInTempDir(tc.command, tc.temp); got != tc.want {
+				t.Errorf("got %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
 // ork runs the stored text, so a quoted line that is not implementer-runnable is
 // grouped as the stored line is: with an unquoted | ork does not run it, so it
 // is orchestrator-run, never "Check commands ork runs".
@@ -2089,7 +2208,7 @@ func TestUIPassBriefNamesRenderFixtures(t *testing.T) {
 		"This writes status.txt, status-summary.txt, status-summary-long.txt, show.txt and help.txt into the renders directory",
 		"`-render-fixture NAME[,NAME...]`",
 		"writes only NAME.txt for each name",
-		"projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building and api",
+		"projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, api and feedback",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("UI brief lacks %q", want)
@@ -3289,6 +3408,36 @@ func TestReviewerDoneWhenOldAllowlistNoteIsReviewerOnly(t *testing.T) {
 			in.Vendor = tc.vendor
 			if strings.Contains(checklist(t, in), "Your permission allowlist comes from") {
 				t.Error("old-allowlist item present outside a Claude reviewer brief")
+			}
+		})
+	}
+}
+
+func TestBriefNamesAPITestsForCountingRoles(t *testing.T) {
+	const phrase = "ork api tests"
+	for _, tc := range []struct {
+		name, role     string
+		lead, readOnly bool
+		want           bool
+	}{
+		{"implementer", RoleImplementer, false, false, true},
+		{"lead", RoleImplementer, true, false, true},
+		{"part", RolePart, false, false, true},
+		{"gate", RoleGate, false, true, true},
+		{"reviewer", RoleReviewer, false, true, false},
+		{"architect", RoleArchitect, false, true, false},
+		{"spec check", RoleSpecCheck, false, true, false},
+		{"spec draft", RoleSpecDraft, false, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.Vendor, in.Lead, in.ReadOnly = tc.role, "claude", tc.lead, tc.readOnly
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Contains(got, phrase) != tc.want {
+				t.Fatalf("%s brief names %q = %v, want %v", tc.name, phrase, !tc.want, tc.want)
 			}
 		})
 	}

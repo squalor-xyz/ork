@@ -1131,12 +1131,15 @@ each section and the typed answers echoed after each prompt, with `--answer`
 notices, and without a terminal),
 `spec-draft-apply` (`ork spec draft --apply`: applied, nothing to apply, a
 daemon refusal and the `--json` usage error; `ork spec draft --apply --check`:
-the applied lines and `S1: ready`), `stats-friction`
+the applied lines and `S1: ready`, two slices with one held, and a question;
+S847), `stats-friction`
 (`ork stats --friction`: the report with its per-day, per-run and drafts
 tables, and the empty report), `status-rebuild-building` (S785, *proposed*;
-`ork status` while the daemon builds) and `api` (`ork api outline`, `sym`,
-`files` and `spec` on one sample file and slice) (adj 629; S743, adj 763; S768,
-adj 781; S832). A view of several commands puts a `$ ork ARGS` line, with the
+`ork status` while the daemon builds), `api` (`ork api outline`, `sym`,
+`files` and `spec` on one sample file and slice) and `feedback` (`ork feedback`:
+a filed entry with possible-duplicate and possibly-covered lines, an entry
+already filed, and an asked adj record) (adj 629; S743, adj 763; S768,
+adj 781; S832; S816). A view of several commands puts a `$ ork ARGS` line, with the
 arguments quoted for a shell, above each command's output. The files contain
 plain text as printed, without imposing a terminal width. Without `-renders`
 the render test writes nothing. The command writes straight into `renders/`;
@@ -1248,8 +1251,14 @@ id. For a single run use `a` or `ork approve RUN` as before.
 
 *Proposed (S238):* if the merge has a conflict, ork merges the `CHANGELOG.md`
 entries itself and pauses the run on any other file, with a one-line message
-that names the files and the worktree. Resolve them in the worktree (no need
-to `git add`; a file you resolve by deleting it needs `git rm FILE`), then run
+that names the files and the worktree. S716 (adj 853): a conflict where both
+sides only inserted lines at the same spot (for example two new fixture rows)
+does not pause: ork keeps both, the branch's first, and names the files in the
+merge commit message. This applies on a fresh landing merge to files with
+all three index stages outside the project's `.slicer/` and `decisions/`;
+`CHANGELOG.md` keeps its existing resolver. Resolve remaining conflicts in the
+worktree (no need to `git add`; a file you resolve by deleting it needs
+`git rm FILE`), then run
 `ork retry RUN` (the message says "then retry"; `ork status` shows ``next: `ork
 retry RUN` `` once, and `t` in the TUI retries): ork stages the files, commits the
 merge, renders, re-checks and lands. No role takes part. If the re-check is
@@ -1288,7 +1297,7 @@ Set it with `ork projects set NAME --bell on|off` (*proposed*, S224).
 |---|---|
 | A run is paused with no question (shape, error, lost, interrupted) | `t` on the row, or `ork retry RUN` (`docs/design.md:2070-2077`). *Proposed (S256):* `ork retry RUN "TEXT"` also sends a note, for example after you fixed the tree: the rerun brief shows it as an owner note. A resumed role is told to read `git status` and the diff again; the `t` key sends no note. `ork answer` and `ork fix` do not work on such a pause |
 | A run is paused on report shape twice in a row for one role and round (*proposed*, S298) | The reason names what is wrong (for an owner finding: the missing or misnumbered part, with the offending line), the refused report file and `ork show RUN`. A plain `ork retry RUN` (and `t`) is refused. Read the report with `ork show RUN`, then choose: `ork retry RUN --accept-shape` keeps each owner finding that has no options as an open owner finding (an `[owner blocker]` becomes a question you answer in words) and runs no role; it refuses any other shape problem. `ork retry RUN --again` runs the role once more; if that fails too the pause is capped again. Or `ork stop RUN`. The first shape pause is not capped: `ork retry RUN` works as before, and its brief now carries the exact error and the finding's lines |
-| You need to know why a run is paused, or read the report that was refused | `ork show RUN` (*proposed*, S297) prints the whole pause reason (and the question with its options), the roles with their report names, the check results with their log names, the owner and later findings, and the paused role's newest report (or the run's last report when that role has none). `ork show RUN NAME` prints one report (`reviewer-1-attempt-3.md`) or one check log (`checks-2.log`). Both take `--json`. It reads only reports and check logs, so you need not open `~/.local/state/ork` |
+| You need to know why a run is paused, or read the report that was refused | `ork show RUN` (*proposed*, S297) prints the whole pause reason (and the question with its options), the roles with their report names, the check results with their log names, the owner and later findings, and the paused role's newest report (or the run's last report when that role has none). A failed attempt has a `cause:` line under its role row when its cause was recorded, even after a later retry (S864, *proposed*). `ork show RUN NAME` prints one report (`reviewer-1-attempt-3.md`) or one check log (`checks-2.log`). Both take `--json`. It reads only reports and check logs, so you need not open `~/.local/state/ork` |
 | A run is paused at a budget limit | `t` or `ork retry RUN` grants one more role round (`docs/design.md:1860-1869`) |
 | A run is paused after red rounds or no progress (*proposed*, S294) | Read the named failure in Needs you or `ork status`. `t` or `ork retry RUN` grants two more implementer rounds; `ork retry RUN --rounds N` grants a positive count. If still red at the granted limit, it pauses again. To change the check, `ork stop RUN`, set the check (`ork projects set P --check CMD`), then `ork retry RUN` resumes the stopped run at the checks with the new command (*proposed*, S296). Or stop the run. The pane shows the choices in words; status adds retry and stop commands in its trailing next-step hint |
 | A run is stopped | Read the reason in the pane. Fix the cause and continue, or clear it with `ork dismiss RUN`. *Proposed (S296):* `ork retry RUN [--rounds N]` resumes a stopped run that has no commit and whose worktree is intact: it grants N more implementer rounds (2 by default), reloads the project's settings, begins a new ledger run and resets the gate FAIL count. It re-enters the checks (a green check goes on to review) when the stopped run's last pause held a red check or no feedback; it starts an implementer fix round that carries the findings (the gate's, the reviewer's, the architect's or the owner's) when the pause held those (*proposed*, S349); and it starts implementer round 1 when no implementer round has run. A dismissed run can be resumed too, which clears the dismissal. `ork status` and `ork show RUN` name the command (`ork retry RUN [--rounds N] or ork dismiss RUN`), and name none for a run that a newer run of the item has superseded. `ork retry` gets past the project and global caps, like every owner action. `ork run` or `ork wave start` on the same item resumes the newest stopped run by itself when its worktree is exactly what the last implementer round left; it joins the new run's wave and keeps the stopped run's lineup, budgets and stop-after (the message says so). Otherwise it starts a new run at implementer round 1 in the same worktree and prints why. A dismissed run is not resumed that way. With no free slot the start is refused, naming the stopped run: resume it with `ork retry RUN`, or `ork dismiss RUN` to start a new run. A committed run that stopped while landing (`land blocked: ...`) is different (adj 458, adj 459): `ork retry RUN` merges the base branch again, re-runs the landing checks and lands when they are green. A red re-check gets one implementer fix round, then stops with `land blocked` again if it is still red. `ork retry RUN --rounds N` is refused, because that landing gets one fix round. A committed run that stopped in any other state, or whose worktree or branch is gone, is refused with a line that says why. `ork run` and `ork wave start` do not resume a committed run stopped in land |
@@ -1467,6 +1476,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork api files ID [--json]
     ork api spec ID [--json]
     ork api changed [--json]
+    ork api tests [-run RE] [-count N] [PKG...] [--json]
 
 *Proposed (S811):* `ork api outline` prints the outline of one Go or Markdown
 file, and `ork api sym` prints one definition or the places a name is defined.
@@ -1480,6 +1490,11 @@ needs no daemon. Every role brief names it.
 section, its line count, and the symbol each cited range sits in now, with
 that symbol's current range. It prints at most 150 lines and needs no daemon.
 The implementer, lead and part briefs carry the same text.
+
+*Proposed (S885):* when no symbol contains a cited range, it names the symbol
+the bullet gives in backticks after the path (moved), or else each innermost
+symbol the range overlaps, at most three (overlaps), with its current range;
+a range that overlaps nothing and names nothing stays no symbol.
 
 *Proposed (S805, adj 822):* `ork api spec ID` prints that slice's sections and
 the status of every adj key they cite. It has no 150-line cap and needs no
@@ -1496,6 +1511,14 @@ branch's changed files and the functions and tests each diff hunk overlaps,
 by name and line range. It prints at most 150 lines and needs no daemon. The
 reviewer, gate and architect briefs name it. The base is the main checkout's
 branch.
+
+*Proposed (S851):* `ork api tests [PKG...]` runs `go test -json` in the
+current directory (adj 867, decided) and prints `Tests: N passed, M failed`
+for the top-level tests, then the skipped count and the failed tests and
+packages by name, at most 150 lines. It exits 1 when go test fails. `-run RE`
+and `-count N` pass through to go test; with no PKG it tests `./...`. It needs
+no daemon. Unlike the other `ork api` commands it runs a command. The
+implementer, lead, part and gate briefs name it.
 
 *Proposed (S233):* `ork ai instructions` prints a short guide for an agent that
 drives ork from the command line, and `ork ai skill` prints a `SKILL.md` built

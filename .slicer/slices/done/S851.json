@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/cli/api.go:20-80`\n- `internal/cli/apitests.go` (new)\n- `internal/cli/apitests_test.go` (new)\n- `internal/cli/cli.go:372-395`\n- `internal/cli/cli.go:404-406`\n- `internal/engine/brief.go:237-246`\n- `internal/engine/brief_test.go:3266-3290`\n- `internal/agent/claude/pretool.go:348-405`\n- `internal/agent/claude/pretool_test.go:205-225`\n- `docs/design.md:2966-2995`\n- `docs/guide.md:1424-1460`\n- `landed-changed/S851.md` (new)"
+      "body": "- `internal/cli/api.go:20-95`\n- `internal/cli/apitests.go` (new)\n- `internal/cli/apitests_test.go` (new)\n- `internal/cli/cli.go:376-403`\n- `internal/cli/cli.go:411-416`\n- `internal/engine/brief.go:237-251`\n- `internal/engine/brief_test.go:623-660`\n- `internal/engine/brief_test.go:3267-3326`\n- `internal/agent/claude/pretool.go:348-415`\n- `internal/agent/claude/pretool_test.go:205-243`\n- `docs/design.md:3040-3068`\n- `docs/guide.md:1462-1501`\n- `landed-changed/S851.md` (new)"
     },
     {
       "heading": "Failing tests",

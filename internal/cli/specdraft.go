@@ -220,13 +220,18 @@ func (a *App) applyDraft(ctx context.Context, o *output, project, item string, d
 
 // specDraftApplyCheck is ork spec draft PROJECT ID... --apply --check (S808,
 // adj 836, adj 837, adj 839). For each id it drafts, and when the draft still
-// needs an owner answer it prints ID QUESTION: and that text and writes
-// nothing. Otherwise it applies as --apply does, runs spec.check for that one
+// needs an owner answer it prints ID QUESTION: and that text, indented two
+// spaces, and writes nothing. One blank line separates each id's block (S847,
+// adj 866). Otherwise it applies as --apply does, runs spec.check for that one
 // id with no lineup override, and prints ID: ready or ID: held. It asks
 // nothing. A daemon error stops the command, so a later id is not drafted.
 func (a *App) specDraftApplyCheck(ctx context.Context, o *output, project string, ids, answers []string) int {
 	w := o.stdout
-	for _, item := range ids {
+	for i, item := range ids {
+		if i > 0 {
+			// One blank line between each id's block (S847, adj 866).
+			fmt.Fprintln(w)
+		}
 		params := daemon.SpecDraftParams{Project: project, Item: item}
 		if len(answers) > 0 {
 			params.Answers, params.By = answers, os.Getenv("ADJ_DECIDED_BY")
@@ -236,7 +241,7 @@ func (a *App) specDraftApplyCheck(ctx context.Context, o *output, project string
 			return code
 		}
 		if text := strings.TrimSpace(draft.OwnerNeeded); text != "" {
-			fmt.Fprintf(w, "%s QUESTION:\n%s\n", plainLine(item), text)
+			fmt.Fprintf(w, "%s QUESTION:\n%s\n", plainLine(item), indent(text, "  "))
 			continue
 		}
 		if code := a.applyDraft(ctx, o, project, item, draft); code != ExitOK {

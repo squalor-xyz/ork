@@ -149,7 +149,7 @@ ork (TUI)  ork status --json (CLI)
   | `item.unpark` (proposed wire, S67) | `{"project","item"}` | `{"item"}`; slicer unpark at the registered root, then refresh Items and Deps; runs do not block unpark; an item id that starts with `-` is `bad_params` |
   | `item.move` (proposed wire, S67) | `{"project","item","other","position"}` | `{"item","changed"}`; position is `before` or `after`; compare the item's index in slicer list before and after the write, then refresh Items and Deps; blank fields or an invalid position are `bad_params`; an item or other id that starts with `-` is `bad_params`; slicer errors keep code and message |
   | `item.note` (proposed wire, S171) | `{"project","item","text"}` | `{"item"}`; slicer note at the registered project root, then refresh Items; a failed refresh after the write is not an error; blank item or text is `bad_params`; an item id that starts with `-` is `bad_params`; slicer errors keep their code and message |
-  | `feedback.file` (proposed wire, S723) | `{"project","tool","kind","proposal","evidence","by","item","run"}` (item and run optional) | `{"key","project","filed","existing","asked","near","covered"}`; files one tool feedback entry from outside a run through `engine.FileToolFeedback` (key, dedupe by `slicer add --key`, target routing, near-duplicate notes; a `feature` entry is asked in adj); `project` is where it was filed or asked; a refresh of the target's Items and Deps follows and a failed refresh is not an error; a blank or bad field, a kind other than the three, a blank `by` or an item that starts with `-` is `bad_params`; an unknown project is `not_found`; slicer errors keep their code; writes no run record |
+  | `feedback.file` (proposed wire, S723) | `{"project","tool","kind","proposal","evidence","by","item","run"}` (item and run optional) | `{"key","project","filed","existing","asked","near","covered"}`; files one tool feedback entry from outside a run through `engine.FileToolFeedback` (key, dedupe by `slicer add --key`, target routing, near-duplicate notes; a `feature` entry is asked in adj); `project` is where it was filed or asked; a refresh of the target's Items and Deps follows and a failed refresh is not an error; a blank or bad field, a kind other than the three, a blank `by` or an item that starts with `-` is `bad_params`; an unknown project is `not_found`; slicer errors keep their code; *proposed (S767):* a failure after the item was filed has a message starting with `filed ID in PROJECT, but` and says running `ork feedback` again is safe; the error keeps the code of the failed tool call; writes no run record |
   | `item.show` (proposed wire) | `{"project","id"}` | `{"detail"}`; slicer show for the registered project; an id that starts with `-` is `bad_params` |
   | `wave.start` (`run.launch-wire`; proposed shape) | `{"items":[RunParams...]}`; each item has `project`, `item`, `well_specified`, `split`, optional `lineup`, `budgets`, `expected` and, from S265 (*proposed*, adj 191), `allow_no_check` as in `run.start` | `{"wave","items":[{"item","run"?,"error"?}]}`; one wave id, one project, admission errors kept per item; a project with no check command refuses the whole wave with `refused`, before any member is admitted, unless every item has `allow_no_check`; *proposed (S215):* an optional `"name"` starts a saved wave: the project must have a wave of that name (else `not_found`) and every item must be one of its members (else `bad_params`), both checked before any read of slicer or admission; the name is stamped on each run record as `wave_name` and returned as `"name"`, and the wave id is still a fresh one |
   | `wave.define` (proposed wire, S215) | `{"project","name","items":[ID...],"replace"?}` | the saved wave `{"project","name","items","created_at","updated_at"}`; the project must be registered (`not_found`, with the registry guide text); the name and items follow the rules in docs/state.md (`bad_params`) and every item must be listed by `slicer list --all` (`bad_params` names the unknown one); a name the project already has is `duplicate_name` unless `replace` is true; written to `waves.json` under a lock of its own |
@@ -990,12 +990,15 @@ slice.
     terminal), `spec-draft-apply` (`ork spec draft
     --apply`: applied, nothing to apply, a daemon refusal and the `--json`
     usage error; `ork spec draft --apply --check`: the applied lines and
-    `S1: ready`), `stats-friction` (`ork stats --friction`: the report with
+    `S1: ready`, two slices with one held, and a question; S847),
+    `stats-friction` (`ork stats --friction`: the report with
     its per-day, per-run and drafts tables, and the empty report),
     `status-rebuild-building` (S785, *proposed*; `ork status` while the daemon
-    builds) and `api` (`ork api outline`, `sym`, `files` and `spec` on one
-    sample file and slice) (adj 542, adj 629; S743, adj 763; S768, adj 781;
-    S832). A relative `-renders` path
+    builds), `api` (`ork api outline`, `sym`, `files` and `spec` on one
+    sample file and slice) and `feedback` (`ork feedback`: a filed entry with
+    possible-duplicate and possibly-covered lines, an entry already filed,
+    and an asked adj record) (adj 542, adj 629; S743, adj 763; S768, adj 781;
+    S832; S816). A relative `-renders` path
     is resolved against the module root (the worktree), not the package
     directory, and an absolute path is used as given (S770).
     With no flag it writes nothing.
@@ -1466,6 +1469,20 @@ slice.
      holds no markers, so no `git rm` is needed. A path both sides modified
      (stages 1, 2 and 3) is no deletion; any other absent unmerged path stays
      unmerged.
+
+     S716 (adj 853): on a fresh landing merge, before pausing, ork runs
+     `git merge-file --diff3` on the three index stages of each unmerged file
+     with all three stages, except `CHANGELOG.md` and files under the
+     project's `.slicer/` or `decisions/`. When every conflict hunk has an
+     empty merge-base section (both sides only inserted), ork writes the
+     branch's lines then the base branch's lines in each hunk, stages the
+     file and records its path in the run record (`kept_insertions`). The
+     merge commit message adds `ork kept both insertions (branch first) in
+     FILES`. Any hunk that changes a base line leaves the whole file to the
+     owner as above. A retry after the owner worked on the tree does not
+     run this resolver. The post-merge render and checks catch a result
+     that does not build.
+
      When a conflicted path is under `.slicer/`
      and a slicer driver named in `.slicer/.gitattributes` is missing from git
      config,
@@ -1797,7 +1814,8 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   ork's round check (adj 635, 638). Any report with no `## Owner needed`
   section is refused. All problems are listed. A gate PASS with a nonzero
   failed-test count is also refused. The gate alone may add a line
-  `Intended red: N failed` for a base-overlay revert run that fails by design.
+  `Intended red: N failed` for a run that fails by design: a base-overlay revert,
+  a Mutation command or another probe the gate ran on purpose (S868).
   `CheckReport` reads it into `Report.IntendedRed`, adds nothing to the Tests
   counts so a PASS is not refused for it, and ignores the line in any other
   role's report (adj 658).
@@ -1905,6 +1923,12 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   outside a run" and no run record is written; `--item` is the entry's item and
   `--run` only names an ork run in the filed text. Dedupe outside a run comes from
   slicer: `slicer add --key` returns the item that the key already names.
+
+  *Proposed* (S766): an entry filed with `ork feedback` says `NAME filed this
+  with ork feedback` in its Why. Its adj question says `Filed by: NAME` and
+  `Filed with ork feedback by NAME; code cannot judge its cost.` A slice filed
+  on that record's decision also names the filer. A slice filed from a slicer
+  feedback log decision names the log; entries from roles keep their wording.
 
   *Proposed* (S387, owner decisions of 2026-11-17: adj 410 `feedback.auto-file`,
   411 `feedback.safe-kinds`, 412 `feedback.target`, 413 `feedback.when`, 414
@@ -2357,6 +2381,13 @@ forms permit and to leave "Check commands ork runs" and "Orchestrator-run
 Check commands" to ork's rows; a denial of such a line is not a finding. The
 gate prompt already says this.
 
+*Proposed (S887):* in the reviewer and gate briefs, a relative -renders DIR in
+a listed Check command is replaced by the role's process temp directory plus
+/renders (`TMPDir` when set, otherwise `TempDir`), so a read-only role's render
+writes nothing in the tree. Classification uses the stored command. The Slice
+JSON, the implementer's brief and the spec check classification keep the stored
+text.
+
 *Proposed (S718):* the spec-draft prompt also tells the role to write each
 **Check** entry in the shape the Check lint accepts: one plain-prose acceptance
 line, one runnable command in backticks per entry, worktree-relative paths and
@@ -2543,6 +2574,12 @@ The reviewer is not told to run the suite.
     decision or the rationale. The worktree section above still includes both
     for a decided record. Carve does not get the new section.
 
+    *Proposed (S881):* the spec draft and spec check Cited decisions section,
+    and ork api spec, also list each Implement line that says proposed and
+    cites a record the section lists as decided, as Proposed text cites
+    decided adj N (key K) in ID Implement: LINE. ork reads no record for it
+    beyond those already listed.
+
     (S838, adj 861, `spec.cited-key-shape`): a number after `adj` or
     `decision` that is followed by a hyphen and a digit is a date, not a
     record; a dotted name whose first part is one letter or whose last part is
@@ -2555,6 +2592,13 @@ The reviewer is not told to run the suite.
     command under `## Vendor CLI steps`; the role marks the slice not ready
     when a step must run one, and the orchestrator runs it outside the role
     and saves the output (adj 851). The implementer allowlist is unchanged.
+
+    (S867, *proposed*): the spec check brief lists under `## Citation anchors`
+    each Implement step that replaces or changes a backticked text at a
+    backticked `path:N` or `path:N-M` anchor whose lines do not hold that text,
+    with the line where the text is, or whose anchor is past the end of the
+    file. The list is advisory; the role names the corrected anchor in its report.
+    A reversed range is checked as its starting line.
 
   - (S814, adj 869, `brief.spec-edits-section`): reviewer, gate, architect
     and UI briefs get a `## Spec edited on this branch` section naming each
@@ -2638,7 +2682,9 @@ The reviewer is not told to run the suite.
     cache (S620, adj 627). Failed-vet and unreadable-base entries,
     and the combined overlay, get no test run. It tells the
     reviewer to run one test per command with `-run NAME` and never to join
-    test names in one `-run` pattern (S571). Each built entry also gets indented
+    test names in one `-run` pattern (S571). It also says a failed run is
+    named by its `--- FAIL:` line and the first message line, so output cut
+    off after them still counts as red (*proposed*, S854). Each built entry also gets indented
     per-test commands for changed test files in the product file's directory,
     excluding test files reverted in that overlay. The form is
     `go -C WORKTREE test -overlay TMPDIR/overlay-N.json -count=1 -run TestName
@@ -2752,6 +2798,12 @@ The reviewer is not told to run the suite.
     it first. It does not run the tests. A range the file does not hold, an
     unreadable file or a vet failure gives an entry with no command (S697,
     adj 743).
+    *Proposed (S869):* in the test-only case the section also lists a Focused
+    test line for each Test function the slice added to a changed test file
+    (one the base version lacks), with a ready
+    `go -C WORKTREE test -count=1 -run NAME PKG` command, at most 20, before
+    the closing paragraph, so a reviewer can rerun a test the implementer's
+    mutation table names.
 
     The section ends with a paragraph: the overlays cover non-test Go files
     only; other changed files are not overlaid. It adds that `git
@@ -2946,8 +2998,9 @@ The reviewer is not told to run the suite.
   instead report `Tests: relied on ork round results` when it ran no tests and
   relied on ork's round check; the approval card prints that line in place of
   counts (adj 635, 638). Either Tests form may start with a list marker (adj 636).
-  The gate alone may add one more line, `Intended red: N failed`, for a
-  base-overlay revert run that fails by design; it may also start with a list
+  The gate alone may add one more line, `Intended red: N failed`, for a run that
+  fails by design: a base-overlay revert, a Mutation command or another probe
+  the gate ran on purpose (S868); it may also start with a list
   marker, `CheckReport` reads it into `Report.IntendedRed`, and it is never
   added to the Tests counts, so it does not stop a PASS. Any other role's
   report ignores the line (adj 658). A gate whose only test runs are
@@ -3003,13 +3056,16 @@ The reviewer is not told to run the suite.
   `roles.local-read-log-reuse`, 2026-11-16):* ork keeps the read log of a
   claude-local role, because a local model does not keep the note's anchor log
   (S304 trials 3 and 5). The approval point already sees every call; each
-  allowed Read or Grep is appended to `RUNDIR/tmp/readlog-ROLE-ROUND.txt`, from
+  allowed Read or Grep is appended to `RUNDIR/tmp/readlog-<role>-<round>.txt`
+  for attempt 1, or `RUNDIR/tmp/readlog-<role>-<round>-attempt-<n>.txt` for a
+  later attempt (S864, *proposed*), from
   the call alone. A Read is one line `path:start-end` (a Read without a limit
   is the whole file from its offset, at most the role's Read cap: 150 lines
   for the implementer and 500 for a read-only role); a Grep is one line
   `pattern in path`, with no hit count, since the hook does not see results.
   A path in the worktree shows relative to it. A denied call is not recorded.
-  A new attempt of the round removes the old log. The restart brief adds a
+  A retry starts its own log and no longer removes an earlier attempt's log
+  (S864, *proposed*). The restart brief adds a
   `## Already read` section after the progress note and before the diff stat:
   "You already read these; do not read them again unless you are about to edit
   that range.", then the entries merged. An entry that repeats shows once, at
@@ -3030,6 +3086,11 @@ The reviewer is not told to run the suite.
   each cited range sits in now. It prints at most 150 lines and needs no
   daemon. The implementer, lead and part briefs carry a `## Files resolution`
   section with the same text. An allowed call is one read-log line, `files ID`.
+
+  *Proposed (S885):* when no symbol contains a cited range, it names the symbol
+  the bullet gives in backticks after the path (moved), or else each innermost
+  symbol the range overlaps, at most three (overlaps), with its current range;
+  a range that overlaps nothing and names nothing stays no symbol.
 
   *Proposed (S805, adj 822, `roles.spec-view-brief`):* `ork api spec ID` is
   read-only and does not dial the daemon. It prints one slice's sections and
@@ -3052,6 +3113,23 @@ The reviewer is not told to run the suite.
   daemon. It prints each use of a Go identifier as path:line with the
   enclosing function, at most 150 lines. Every role brief names it. An allowed
   call is one read-log line, `refs NAME` or `refs NAME in PATH`.
+
+  *Proposed (S851):* adj 867 (`roles.test-count-helper`, decided) chose
+  `ork api tests [-run RE] [-count N] [PKG...]`. It runs
+  `go test -json`, then `-run RE` and `-count N` when given, then the packages
+  or `./...`, in the current directory, with a 30-minute timeout. It does not
+  dial the daemon. It does not print go test's output. It prints
+  `Tests: N passed, M failed`, then `Skipped: N` when any test was skipped,
+  one `Failed: PACKAGE TEST` line per failed test, and one
+  `Package failed: PACKAGE` line per package that failed with no failed test,
+  at most 150 lines (adj 815). It counts top-level tests only; a subtest is
+  not counted. `--json` prints the same counts and names. It exits 1 when
+  go test does, and when go test cannot start. It is the one `ork api`
+  subcommand that runs a command; the others are read-only.
+  `Bash(ork api *)` already allows it, so it needs no new permission. The
+  implementer, lead, part and gate briefs name it. The reviewer, architect,
+  UI, spec draft and spec check briefs do not. An allowed call is one
+  read-log line, `tests` or `tests PKG...`.
 
   *Proposed (S363):* the claude-local implementer gets a shorter Work variant
   of the shared role prompt. Its resolved tool rules come immediately after the
@@ -4705,7 +4783,9 @@ command `ork show RUN [NAME] [--json]` calls it and `run.report`: with no NAME
 it prints the header (`ID ITEM STATE`), the pause (kind, role and round) with
 its whole reason, the question with its numbered options and `Recommend`
 when the kind is `question`, the next command, each role attempt with its
-report name and, when it had denials, `denied N:` and the first three, the
+report name, a `cause:` line when the attempt ended in an exit other than ok
+and its cause was recorded (S864, *proposed*), and, when it had denials,
+`denied N:` and the first three, the
 checks with their log names, the findings with their text and, for a paused
 run, `latest_report` (the pending role and round's newest report when it has
 one, else the last report of the run) under a `-- NAME --` rule, followed by

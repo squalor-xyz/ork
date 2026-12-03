@@ -56,7 +56,11 @@ func renderViews() []renderView {
 			return renderOK(t, summaryApp(t, summaryLongFixture(), `{"next":{"id":"S7","title":"Review the complete summary display and its detailed information before starting the next item in the current project"}}`, `[]`), "status", "--summary")
 		}},
 		{name: "show", general: true, text: func(t *testing.T) string {
-			show := showDouble(pausedShow(), map[string]string{"reviewer-3-attempt-3.md": "PENDING REPORT BODY\nline two"})
+			reply := pausedShow()
+			reply.Roles[0].Attempt = 2
+			reply.Roles[0].Report = "implementer-1-attempt-2.md"
+			reply.Roles = append([]daemon.ShowRole{{Role: "implementer", Round: 1, Attempt: 1, Exit: "error", Reason: "local role exceeded 90m: context canceled"}}, reply.Roles...)
+			show := showDouble(reply, map[string]string{"reviewer-3-attempt-3.md": "PENDING REPORT BODY\nline two"})
 			return renderOK(t, &App{Call: show.call}, "show", "r1")
 		}},
 		{name: "help", general: true, text: func(t *testing.T) string {
@@ -97,6 +101,7 @@ func renderViews() []renderView {
 			return renderOK(t, renderStatusApp(t, renderStatusRebuildBuildingReply), "status")
 		}},
 		{name: "api", text: renderAPI},
+		{name: "feedback", text: renderFeedback},
 	}
 }
 
@@ -404,10 +409,11 @@ func renderSpecDraft(t *testing.T) string {
 }
 
 // renderSpecDraftApply is ork spec draft --apply (S743, adj 763): the caller's
-// flag is the approval, so no step asks. Five steps: the sections applied, a
-// draft with nothing to apply, a daemon refusal, the --json usage error and
-// --apply --check (S808). The nothing-to-apply step has no apply reply, so an
-// apply call fails the step.
+// flag is the approval, so no step asks. Seven steps: the sections applied, a
+// draft with nothing to apply, a daemon refusal, the --json usage error,
+// --apply --check (S808), and --apply --check for two ids, first with S2 held
+// on a finding, then with a question on S1 (S847). The nothing-to-apply step
+// has no apply reply, so an apply call fails the step.
 func renderSpecDraftApply(t *testing.T) string {
 	noTerminal := func(replies map[string]string, errs map[string]error) *App {
 		app := fakeReplyApp(replies, errs)
@@ -418,6 +424,18 @@ func renderSpecDraftApply(t *testing.T) string {
 {"name":"Files","current":"- a.go","text":"- b.go","problems":["b.go is not in the checkout"]},
 {"name":"Failing tests","unchanged":true,"current":"- TestA: a."}]}`
 	args := []string{"spec", "draft", "ork", "S1", "--apply"}
+	const whyS2 = `{"item":"S2","sections":[
+{"name":"Why","current":"Old.","text":"New.","command":"slicer edit S2 --section Why --text 'New.' --render"}]}`
+	twoIDs := []string{"spec", "draft", "ork", "S1", "S2", "--apply", "--check"}
+	heldApp, _ := draftManyApp(t,
+		map[string]string{"S1": strings.Replace(draftThreeSections, ",\n\"owner_needed\":\"Question: Which store?\"", "", 1), "S2": whyS2},
+		map[string]string{
+			"S1": `{"items":[{"item":"S1","ready":true}]}`,
+			"S2": `{"items":[{"item":"S2","ready":false,"findings":["the Check section names no command"]}]}`,
+		}, nil, nil)
+	questionApp, _ := draftManyApp(t,
+		map[string]string{"S1": draftThreeSections, "S2": whyS2},
+		map[string]string{"S2": `{"items":[{"item":"S2","ready":true}]}`}, nil, nil)
 	return renderSteps(t,
 		renderStep{noTerminal(map[string]string{
 			daemon.MethodSpecDraft:      draftThreeSections,
@@ -432,7 +450,23 @@ func renderSpecDraftApply(t *testing.T) string {
 			daemon.MethodSpecDraftApply: `{"item":"S1","applied":["Why","Implement","Check"]}`,
 			daemon.MethodSpecCheck:      `{"items":[{"item":"S1","ready":true}]}`,
 		}, nil), []string{"spec", "draft", "ork", "S1", "--apply", "--check"}},
+		renderStep{heldApp, twoIDs},
+		renderStep{questionApp, twoIDs},
 	)
+}
+
+func renderFeedback(t *testing.T) string {
+	args := []string{"feedback", "ork", "--tool", "slicer", "--kind", "friction", "--proposal", "Print the id", "--evidence", "ran it twice", "--by", "Jon"}
+	replies := []string{
+		`{"key":"k","project":"slicer","filed":"S190","near":["S41","S42"],"covered":["S12","S13"]}`,
+		`{"key":"k","project":"slicer","filed":"S190","existing":true}`,
+		`{"key":"k","project":"slicer","asked":12}`,
+	}
+	var steps []renderStep
+	for _, reply := range replies {
+		steps = append(steps, renderStep{fakeReplyApp(map[string]string{daemon.MethodFeedbackFile: reply}, nil), args})
+	}
+	return renderSteps(t, steps...)
 }
 
 // renderStatsFriction is ork stats --friction (S768, adj 781): the report of the
@@ -841,7 +875,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api", "feedback"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every
@@ -1309,9 +1343,10 @@ func TestRenderSpecDraftFixtureEchoesAnswers(t *testing.T) {
 }
 
 // ork spec draft --apply: the sections applied, nothing to apply, a daemon
-// refusal and the --json usage error (S743, adj 763).
+// refusal and the --json usage error (S743, adj 763), then --apply --check for
+// one id (S808), two ids with one held and two ids with a question (S847).
 func TestRenderSpecDraftApplyFixture(t *testing.T) {
-	steps := renderStepTexts(t, "spec-draft-apply", 5)
+	steps := renderStepTexts(t, "spec-draft-apply", 7)
 	applied, nothing, refused, usage := steps[0], steps[1], steps[2], steps[3]
 	requireRender(t, "applied step", applied, false,
 		"Spec draft of S1:", "Failing tests: unchanged",
@@ -1337,8 +1372,40 @@ func TestRenderSpecDraftApplyFixture(t *testing.T) {
 		"Applied Why (uncommitted)", "Applied Implement (uncommitted)", "Applied Check (uncommitted)",
 		"3 of 5 sections applied", "S1: ready")
 	requireRender(t, "check step", checked, true, "Apply Why? [y/N]")
+	held, question := steps[5], steps[6]
+	for label, step := range map[string]string{"held step": held, "question step": question} {
+		if header, _, _ := strings.Cut(step, "\n"); header != "spec draft ork S1 S2 --apply --check" {
+			t.Errorf("%s header %q", label, header)
+		}
+	}
+	requireRender(t, "held step", held, false,
+		"S1: ready", "held: S2: the Check section names no command", "S2: held",
+		"S1: ready\n\nSpec draft of S2:")
+	requireRender(t, "question step", question, false,
+		"S1 QUESTION:\n  Question: Which store?\n\nSpec draft of S2:", "S2: ready")
 	for i, step := range steps {
 		requireRender(t, fmt.Sprintf("step %d", i+1), step, true, "Apply Why? [y/N]")
+	}
+}
+
+func TestRenderFeedbackFixture(t *testing.T) {
+	steps := renderStepTexts(t, "feedback", 3)
+	want := []string{
+		"filed S190 in slicer\npossible duplicate of S41, S42\npossibly covered by done S12, S13\n",
+		"S190 in slicer is already filed\n",
+		"asked adj #12 in slicer\n",
+	}
+	for i, step := range steps {
+		header, body, _ := strings.Cut(step, "\n")
+		if !strings.HasPrefix(header, "feedback ork --tool slicer --kind friction") {
+			t.Errorf("step %d header %q lacks feedback command", i+1, header)
+		}
+		if strings.Contains(header, "(exit") {
+			t.Errorf("step %d header carries an exit: %s", i+1, header)
+		}
+		if body != want[i] {
+			t.Errorf("step %d body = %q, want %q", i+1, body, want[i])
+		}
 	}
 }
 

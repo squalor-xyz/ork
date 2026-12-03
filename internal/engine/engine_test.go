@@ -2035,6 +2035,58 @@ func TestRunnerErrorIsAnExitOfClassError(t *testing.T) {
 	if !strings.Contains(rec.Reason, "claude: not found") || rec.Roles[0].Exit != "error" || rec.Roles[0].Running() {
 		t.Fatalf("reason %q, role %+v", rec.Reason, rec.Roles[0])
 	}
+	if !strings.Contains(rec.Roles[0].Reason, "claude: not found") {
+		t.Fatalf("role cause = %q", rec.Roles[0].Reason)
+	}
+}
+
+func TestFailedRoleKeepsItsCause(t *testing.T) {
+	for _, class := range []ExitClass{ExitError, ExitOK} {
+		t.Run(string(class), func(t *testing.T) {
+			h := newHarness(t)
+			h.runner.script = func(req Request, n int) (Result, error) {
+				if req.Role == RoleImplementer {
+					return Result{Exit: class, Reason: "local role exceeded 90m", Report: implReport}, nil
+				}
+				return defaultResult(req), nil
+			}
+			e := h.start()
+			rec := e.Snapshot()
+			if class == ExitError {
+				rec = requireState(t, e, runrec.StateStopped)
+			}
+			if got := rec.Roles[0].Exit; got != string(class) {
+				t.Errorf("exit = %q, want %q", got, class)
+			}
+			want := ""
+			if class != ExitOK {
+				want = "local role exceeded 90m"
+			}
+			if got := rec.Roles[0].Reason; got != want {
+				t.Errorf("role cause = %q, want %q", got, want)
+			}
+		})
+	}
+}
+
+func TestFailReasonText(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		class  ExitClass
+		reason string
+		err    error
+		want   string
+	}{
+		{"error", ExitError, "", errors.New("a\n  b"), "error: a b"},
+		{"reason", ExitError, "local role exceeded 90m", nil, "local role exceeded 90m"},
+		{"class", ExitRateLimited, "", nil, "rate_limited"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := failReason(tc.class, tc.reason, tc.err); got != tc.want {
+				t.Errorf("cause = %q, want %q", got, tc.want)
+			}
+		})
+	}
 }
 
 func TestChecksLogIsWrittenAt0600EvenOverAnExistingFile(t *testing.T) {

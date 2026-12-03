@@ -1,0 +1,39 @@
+{
+  "id": "S887",
+  "title": "give the brief's render Check line a temp-dir renders path for read-only roles, since .scratch/S864 in the worktree would write to the tree",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer of S864 (run ork-20261202-232406-7944c99d) reported this as tool feedback. S864's Check has `go test ./internal/cli -run TestRenderCLIViews -renders .scratch/S864 -render-fixture show`. The reviewer brief lists it under \"Implementer-runnable Check commands\" (`checkCommandSections`, `internal/engine/brief.go:856-899`) as written, but run from the worktree it writes `.scratch/S864` into the tree, and the reviewer and gate are read-only. The reviewer ran it with its temp directory by hand.\n\nRender Check lines name a relative `-renders` directory because the implementer runs them in its worktree. For the reviewer and gate, ork can rewrite that one argument deterministically: a relative `-renders DIR` in a listed command becomes `-renders TEMPDIR/renders`, the role's own temp directory (`BriefInput.TempDir`), which every read-only role may write. The Slice JSON, the implementer's brief, the spec check's classification and the commands ork itself runs keep the stored text."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief.go:146-373` (`BuildBrief`)\n- `internal/engine/brief.go:856-901` (`checkCommandSections`)\n- `internal/engine/brief_test.go:1429-1450` (`TestGateBriefQuotesARunPatternWithAPipe`)\n- `docs/design.md:2370-2381` (Roles)\n- `landed-changed/S887.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "All new tests go in `internal/engine/brief_test.go` after `TestGateBriefQuotesARunPatternWithAPipe` (line 1429) and are built the same way: `baseBrief()`, `in.Allow = DefaultImplementerAllowlist(\"\")`, `in.TempDir = \"/state/runs/r1/tmp/reviewer-1\"`, a Slice JSON whose Check body is `- `go test ./internal/cli -run TestRenderCLIViews -renders .scratch/S864 -render-fixture show``, then `BuildBrief(in)`.\n\n- `TestReviewerBriefMovesARendersDirToTheTempDir`: with `in.Role = RoleReviewer`, the `## Implementer-runnable Check commands` list holds `- go test ./internal/cli -run TestRenderCLIViews -renders /state/runs/r1/tmp/reviewer-1/renders -render-fixture show` and no command line in the three lists contains `.scratch/S864`. The Slice JSON in the brief still holds `-renders .scratch/S864`. Fails now: the list holds the stored path.\n- `TestGateBriefMovesARendersDirToTheTempDir`: same with `in.Role = RoleGate`.\n- `TestRendersInTempDir` (table test of the pure function `rendersInTempDir(command, tempDir string) string`):\n  - `go test ./internal/tui -run TestRenderTUIViews -renders .scratch/S1` gives `... -renders /t/renders` with tempDir `/t`;\n  - `-renders=.scratch/S1` gives `-renders=/t/renders`;\n  - an absolute `-renders /abs/dir` is unchanged;\n  - a command with no `-renders` is unchanged;\n  - a quoted path (`-renders '.scratch/a b'`) is unchanged;\n  - an empty tempDir leaves the command unchanged;\n  - a tempDir with a space gives the `ShellWord` quoted form.\n- `TestSpecCheckBriefKeepsTheStoredRendersDir`: with `in.Role = RoleSpecCheck`, the classification lists `-renders .scratch/S864` as stored.\n- `TestGateBriefQuotesARunPatternWithAPipe` and the other existing brief tests still pass."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the tests in Failing tests first and see the new ones fail (`TestRendersInTempDir` fails to compile until step 2).\n\n2. In `internal/engine/brief.go`, add next to `quoteRunPipe` a pure function `rendersInTempDir(command, tempDir string) string` with a comment naming S887. When `tempDir` is empty it returns the command unchanged. Otherwise it finds the word `-renders` followed by whitespace and a path word, or a word starting `-renders=`; when the path word is not absolute (`filepath.IsAbs`) and holds no quote, `$` or backtick, it replaces only that path word with `ShellWord(filepath.Join(tempDir, \"renders\"))`. Every other byte stays as it was. Scan words by whitespace as `quoteRunPipe` does; a regexp over the command is fine too.\n\n3. In `checkCommandSections`, classify with `checkCommandRunnable` on `quoteRunPipe(entry.command)` as today. For reviewer and gate output, rewrite the displayed command with `rendersInTempDir`, using `in.TMPDir` when set, else `in.TempDir` (the process temp directory). Keep `checkRunByOrk` judging `entry.command`. Classification stays the same for every role; the spec check path does not change.\n\n4. When at least one command of a slice was rewritten, write after the three lists of that slice one line: `A -renders directory in these commands is your temp directory, so the render writes nothing in the tree.` (once per slice).\n\n5. `docs/design.md`, after the S754 paragraph that ends \"The gate prompt already says this.\" (about line 2381), add: `*Proposed (S887):* in the reviewer and gate briefs, a relative -renders DIR in a listed Check command is replaced by the role's temp directory plus /renders, so a read-only role's render writes nothing in the tree; the Slice JSON, the implementer's brief and the spec check classification keep the stored text.`\n\n6. Run `go test ./internal/engine -run \"Renders|CheckCommand|GateBrief|ReviewerBrief\"`.\n\n7. Write the changelog entry: `slicer changelog add S887 --text 'Reviewer and gate briefs point a Check render command at the role temp directory, so a read-only role does not write renders into the worktree.'` Do not edit `CHANGELOG.md`.\n\nOwner decisions (2026-12-03):\nImplement step 3 contradicts the two new brief tests. Which list should a rewritten render command go in? -> judge stored form: decide the list with `checkCommandRunnable` on the `quoteRunPipe` form of the stored text, as today, and print the rewritten command in that list. Classification stays the same for every role..\nWhich temp directory should the rewritten `-renders` path use? -> process temp: use `TMPDir` when it is set, else `TempDir`. That is the same `processTemp` the brief prints as \"Your temp directory\" (`brief.go:188-191`, `brief.go:316`), and it is the directory a Claude reviewer is allowed to write.."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the reviewer and gate briefs list a Check render command with its relative renders directory replaced by the role's temp directory, so running it writes nothing in the worktree; the Slice JSON, the implementer brief and the spec check classification keep the stored command.\n\n- `go test ./internal/engine -run TestRendersInTempDir`\n- `go test ./internal/engine -run \"TestReviewerBriefMovesARendersDirToTheTempDir|TestGateBriefMovesARendersDirToTheTempDir|TestSpecCheckBriefKeepsTheStoredRendersDir\"`\n- `go test ./internal/engine -run \"TestGateBrief|TestSliceCheckCommandWarnings\"`\n- `rg -n \"S887\" docs/design.md`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

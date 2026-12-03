@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package cli
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/squalor-xyz/ork/internal/clirun"
+)
+
+// apiTestsCap is the most lines `ork api tests` prints (adj 815).
+const apiTestsCap = 150
+
+// apiTestsTimeout bounds one `ork api tests` run of go test.
+const apiTestsTimeout = 30 * time.Minute
+
+// testCounts is what `ork api tests` reads from a go test -json stream: the
+// top-level tests that passed, failed and were skipped, the failed tests by
+// name, and the packages that failed with no failed test (S851, adj 867).
+type testCounts struct {
+	Passed         int          `json:"passed"`
+	Failed         int          `json:"failed"`
+	Skipped        int          `json:"skipped"`
+	FailedTests    []failedTest `json:"failed_tests"`
+	FailedPackages []string     `json:"failed_packages"`
+}
+
+// failedTest is one failed top-level test.
+type failedTest struct {
+	Package string `json:"package"`
+	Test    string `json:"test"`
+}
+
+// countTestEvents counts the pass, fail and skip events of top-level tests in
+// a go test -json stream. A subtest (a Test with a slash) is not counted. A
+// package-level fail event with no failed test in that package is listed in
+// FailedPackages, for example a build failure or a panic outside a test. A
+// line that is not a JSON event is ignored. Both lists keep first-seen order.
+func countTestEvents(r io.Reader) testCounts {
+	c := testCounts{FailedTests: []failedTest{}, FailedPackages: []string{}}
+	var failedPkgs []string
+	seen := map[string]bool{}
+	sc := bufio.NewScanner(r)
+	sc.Buffer(make([]byte, 0, 64*1024), 4<<20)
+	for sc.Scan() {
+		var ev struct{ Action, Package, Test string }
+		if json.Unmarshal(sc.Bytes(), &ev) != nil {
+			continue
+		}
+		if ev.Test == "" {
+			if ev.Action == "fail" && !seen[ev.Package] {
+				seen[ev.Package] = true
+				failedPkgs = append(failedPkgs, ev.Package)
+			}
+			continue
+		}
+		if strings.Contains(ev.Test, "/") {
+			continue
+		}
+		switch ev.Action {
+		case "pass":
+			c.Passed++
+		case "fail":
+			c.Failed++
+			c.FailedTests = append(c.FailedTests, failedTest{Package: ev.Package, Test: ev.Test})
+		case "skip":
+			c.Skipped++
+		}
+	}
+	for _, pkg := range failedPkgs {
+		hasTest := false
+		for _, ft := range c.FailedTests {
+			if ft.Package == pkg {
+				hasTest = true
+				break
+			}
+		}
+		if !hasTest {
+			c.FailedPackages = append(c.FailedPackages, pkg)
+		}
+	}
+	return c
+}
+
+// apiTestsText is the text of `ork api tests`: the Tests line, the skipped
+// count, then the failed tests and the failed packages, cut at apiTestsCap
+// lines.
+func apiTestsText(c testCounts) string {
+	lines := []string{fmt.Sprintf("Tests: %d passed, %d failed", c.Passed, c.Failed)}
+	if c.Skipped > 0 {
+		lines = append(lines, fmt.Sprintf("Skipped: %d", c.Skipped))
+	}
+	for _, ft := range c.FailedTests {
+		lines = append(lines, "Failed: "+ft.Package+" "+ft.Test)
+	}
+	for _, pkg := range c.FailedPackages {
+		lines = append(lines, "Package failed: "+pkg+" (no test failed; run go test on it for the output)")
+	}
+	if len(lines) > apiTestsCap {
+		lines = append(lines[:apiTestsCap-1], fmt.Sprintf("Output cut after %d lines.", apiTestsCap))
+	}
+	return strings.Join(lines, "\n") + "\n"
+}
+
+// apiTests is `ork api tests`. It runs go test -json in root and prints the
+// counts of the top-level tests, not go test's output. It exits 1 when go test
+// does. It does not dial the daemon (S851, adj 867).
+func (a *App) apiTests(ctx context.Context, o *output, root, run string, count int, pkgs []string) int {
+	goBin := a.Tools.Go
+	if goBin == "" {
+		goBin = "go"
+	}
+	args := []string{"test", "-json"}
+	if run != "" {
+		args = append(args, "-run", run)
+	}
+	if count > 0 {
+		args = append(args, "-count", strconv.Itoa(count))
+	}
+	if len(pkgs) == 0 {
+		pkgs = []string{"./..."}
+	}
+	args = append(args, pkgs...)
+	res, err := clirun.Run(ctx, clirun.Call{Bin: goBin, Args: args, Dir: root, Timeout: apiTestsTimeout})
+	if err != nil && res.ExitCode < 0 {
+		fmt.Fprintf(o.stdout, "go test: %s\n", err)
+		return ExitFailure
+	}
+	c := countTestEvents(bytes.NewReader(res.Stdout))
+	code := ExitOK
+	if err != nil {
+		code = ExitFailure
+	}
+	if o.json {
+		if jc := o.printJSON(c); jc != ExitOK {
+			return jc
+		}
+		return code
+	}
+	fmt.Fprint(o.stdout, apiTestsText(c))
+	return code
+}

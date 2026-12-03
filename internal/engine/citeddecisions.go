@@ -136,14 +136,17 @@ type SpecView struct {
 	Keys       []SpecKey           `json:"keys"`
 	Missing    []string            `json:"missing,omitempty"`
 	Unreadable []string            `json:"unreadable,omitempty"`
+	// ProposedDecided lists Implement lines contradicting cited decided records (S881).
+	ProposedDecided []string `json:"proposed_decided,omitempty"`
 }
 
 // specResolved is the citation scan shared by the brief section and the spec view.
 type specResolved struct {
-	plural     bool
-	keys       []SpecKey
-	missing    []string
-	unreadable []string
+	plural          bool
+	keys            []SpecKey
+	missing         []string
+	unreadable      []string
+	proposedDecided []string // S881: advisory Implement-line findings.
 }
 
 // SpecCitedDecisions is the key-status section for a spec draft or spec check
@@ -180,6 +183,7 @@ func SpecViewOf(raw []byte, check func(string) (string, *adjcli.Record, error), 
 		ID: detail.Slice.ID, Title: detail.Slice.Title,
 		Sections: sections, Boundary: detail.Slice.Boundary,
 		Keys: keys, Missing: resolved.missing, Unreadable: resolved.unreadable,
+		ProposedDecided: resolved.proposedDecided,
 	}, nil
 }
 
@@ -280,10 +284,13 @@ func (r specResolved) lines() []string {
 }
 
 func (r specResolved) section() *BriefSection {
-	if len(r.keys) == 0 && len(r.missing) == 0 && len(r.unreadable) == 0 {
+	if len(r.keys) == 0 && len(r.missing) == 0 && len(r.unreadable) == 0 && len(r.proposedDecided) == 0 {
 		return nil
 	}
 	hits := append([]string{specCiteIntro(r.plural)}, r.lines()...)
+	for _, line := range r.proposedDecided {
+		hits = append(hits, "- "+line)
+	}
 	return decisionKeysSection("Cited decisions", hits, r.unreadable)
 }
 
@@ -427,5 +434,50 @@ func resolveSpecCites(raw []byte, check func(string) (string, *adjcli.Record, er
 	for _, id := range ids {
 		keys = append(keys, entries[id])
 	}
-	return specResolved{plural: len(details) > 1, keys: keys, missing: missing, unreadable: unreadable}, details, nil
+	var lines []decisionLine
+	for _, detail := range details {
+		if detail.Slice == nil {
+			continue
+		}
+		for _, section := range detail.Slice.Sections {
+			if section.Heading != "Implement" {
+				continue
+			}
+			for _, line := range strings.Split(section.Body, "\n") {
+				if text := strings.TrimSpace(line); text != "" {
+					lines = append(lines, decisionLine{path: detail.Slice.ID + " Implement", text: text})
+				}
+			}
+		}
+	}
+	var proposedDecided []string
+	for _, cite := range proposedCitedLines(lines) {
+		seen := map[int]bool{}
+		flag := func(entry SpecKey) {
+			if entry.Status != "decided" || seen[entry.ID] {
+				return
+			}
+			seen[entry.ID] = true
+			label := "no key"
+			if entry.Key != "" {
+				label = "key " + entry.Key
+			}
+			text := cite.text
+			if runes := []rune(text); len(runes) > 200 {
+				text = string(runes[:200]) + "..."
+			}
+			proposedDecided = append(proposedDecided, fmt.Sprintf("Proposed text cites decided adj %d (%s) in %s: %s", entry.ID, label, cite.path, text))
+		}
+		for _, id := range cite.ids {
+			flag(entries[id])
+		}
+		for _, key := range cite.keys {
+			for _, entry := range keys {
+				if entry.Key == key {
+					flag(entry)
+				}
+			}
+		}
+	}
+	return specResolved{plural: len(details) > 1, keys: keys, missing: missing, unreadable: unreadable, proposedDecided: proposedDecided}, details, nil
 }
