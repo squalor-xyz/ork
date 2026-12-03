@@ -1073,7 +1073,10 @@ fails, an owner finding is open, the check is red, the project opted out, the
 run was started with `--stop-after commit`, the card could not read the
 slice's human checks, or ork could not record the approval (the reason shows on
 the run). A landing that pauses (a merge conflict, a red re-check, a failed
-push) pauses as before, and `ork retry` carries on with the landing. A landing
+push) pauses as before, and `ork retry` carries on with the landing.
+S910 (adj 890): a re-check that is red only on tracking problems the base
+branch already has pauses with `land paused: base-red: ...`; fix them on the
+base branch, then `ork retry RUN`. A landing
 that already used its one fix round stops with `land blocked: ...; ork retry RUN re-lands with one more fix round`. `ork retry RUN` on that run merges the base branch again and lands when the re-check is green (adj 458, adj 459). A landing
 you approve by hand adds the checks you marked *later* to the same file.
 
@@ -1367,6 +1370,38 @@ The text shows runs and outcomes, measured wall time, fix rounds, gates
 slicer's units; `-` means no measurement. `--json` returns slicer's aggregate
 keys with their null values and omits `per_run`. Ork computes no statistics,
 caches nothing and preserves slicer's error code and message when it fails.
+
+`ork stats [PROJECT] --report [--html] [--out DIR] [--since DATE]
+[--release KEY]` writes `relay-report.json` and prints its path. With
+`--html`, it also writes and prints `relay-report.html`. The default
+directory is `$XDG_STATE_HOME/ork/reports/<project-key>/`, falling back to
+`~/.local/state/ork/reports/<project-key>/`. The key is the SHA-256 of the
+registered project name, or of the absolute current path for an unregistered
+project. `--out DIR` writes a one-off copy there. The command needs no daemon.
+Report output is separate from `--json`, `--usage` and `--friction`.
+
+The version-1 data file has `generated_at`, `project` and `rows`.
+Progress and release scope is done plus open, with retired items separate.
+Started and other unfinished statuses count as open. The release ring
+defaults to the lowest release with open items; `--release KEY` overrides it.
+First-pass rate counts passing runs with at least one implementer round and
+zero fix rounds over passing runs with at least one implementer round. Its
+denominator is `first_pass_runs`. Rounds group by implementer round count.
+Days use UTC end dates: committed counts pass outcomes and other counts
+every other outcome. Hard rows sum runs and fix rounds per slice. The page
+shows the 10 slices with the most fix rounds; the data file keeps every slice.
+Absent per-run measurements remain zero. Live counters, reviewer runs, UI
+runs and tokens stay zero. Model rows are deferred to S916; the summary
+sets `models_unavailable`.
+
+The page is a self-contained static file with no network resources. Open
+the printed path locally. It refreshes every 30 seconds and restores scroll
+position when browser session storage is available. The daemon rewrites the
+default project report when a run lands, stops or fails, and refreshes an
+existing page too. It uses all-time data and the default release target.
+Ends during a write coalesce into one follow-up write. Failures are logged
+and do not change the run. Copies written with `--out` are updated only by
+the command.
 
 *Proposed (S727):* `ork stats [PROJECT] [--since DATE] [--friction] [--json]`
 prints, instead of slicer's statistics, the relay friction in ork's own run

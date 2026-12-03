@@ -1429,7 +1429,16 @@ slice.
      green re-check (or by the hand-off to the fix round). A retry with it set
      merges the base if it is not in yet (a crash between marker and merge),
      then renders and re-checks, and never fast-forwards a tree that was not
-     checked. *Proposed (S332, adj 403):* the changelog resolver that follows
+     checked. S910 (adj 890): when the re-check has slicer check problems,
+     with no stale or orphan renders or stale sync, ork runs slicer check
+     once more in a throwaway detached checkout of the merged base commit
+     (under the run directory's `tmp/`, removed after). Problems slicer
+     reports there too are base-red: ork logs them and records them in
+     `checks[].base_red_problems` and `base_red_commit`. When nothing else
+     is red, ork pauses with `land paused: base-red:` instead of the fix
+     round. ork does not edit tracking files; the owner fixes the base and
+     runs `ork retry`. A base check that cannot run changes nothing.
+     *Proposed (S332, adj 403):* the changelog resolver that follows
      is the fallback for a project whose slicer config has `changelog_path`
      empty; a project that keeps entries in `landed-changed/` has no shared
      bullet list to conflict on. *Proposed (S180):* if the root `CHANGELOG.md` conflicts (even
@@ -1569,7 +1578,9 @@ slice.
   file write or stage-add makes a best-effort attempt to restore the conflict
   markers. A red re-check after the merge (for example goldens another slice
   changed on the base branch) goes to one implementer fix round
-  (`feedback.kind` `land`) with the red output as the brief. For a red project
+  (`feedback.kind` `land`) with the red output as the brief. S910 (adj 890):
+  problems that are base-red are named first in that brief as not the slice's.
+  For a red project
   check, the brief (and `land-N.md`) first names the files the slice changes
   against the merge base, up to 30 and then a count of the rest, and says what
   to do with a failing test in a package those files do not reach, directly or
@@ -4192,6 +4203,22 @@ budgets, and `run.json` records them (`run.launch-wire`). They apply to
 that run only (`lineup.override-scope`).
 
 ## CLI
+
+S839: `ork stats [PROJECT] --report [--html] [--out DIR] [--since DATE]
+[--release KEY]` reads slicer's per-run statistics and all list items.
+It writes version-1 display rows and an optional embedded-data HTML page,
+then prints the paths. Each file uses a temporary file in its destination
+directory and a rename. Plain stats text and JSON keep their aggregate shape.
+The page refreshes every 30 seconds with scroll position held in session
+storage. It has no listener or network dependencies (adj 829, 849).
+The CLI and daemon use the builder, writer and embedded template in
+`internal/relayreport` (adj 892). On landing, stop or failure, the daemon
+rewrites the default project report and its HTML page if one exists (adj 830).
+One worker per project coalesces ends during a write into one follow-up.
+Other projects write independently. A successful ledger-end write refreshes
+a stopped run again, since the engine records stopped before closing the
+slicer ledger. Errors are logged without changing runs. Shutdown closes
+admission, cancels report CLI calls and joins the workers.
 
 `cli.json`. Every command takes `--json`. Exit codes: 0 ok, 1 failure, 2
 usage error (an unknown command, flag or role, a missing or extra argument, a

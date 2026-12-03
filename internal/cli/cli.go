@@ -212,6 +212,7 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               keeps owner findings that have no options,
                               --again runs the role once more
   ork stats [PROJECT] [--since DATE] [--friction] [--usage]
+                              [--report [--html] [--out DIR] [--release KEY]]
                               show slicer's relay-run statistics; all-time
                               by default, current directory without PROJECT;
                               --friction shows ork's own count and cost of
@@ -222,7 +223,12 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               steps, tokens, cost and role time per role,
                               vendor and model, non-ok exits, rounds per run,
                               fix rounds that followed no fix finding, and
-                              finding kinds per role (proposed)
+                              finding kinds per role (proposed);
+                              --report writes relay-report.json; --html also
+                              writes the local page; --out DIR overrides the
+                              state directory; --release KEY picks the ring
+                              target. Report flags require --report, which
+                              excludes --json, --friction and --usage.
   ork status [--project P] [--summary]
                               projects, needs-you counts, runs in progress
                               and active relays; a run row starts with its
