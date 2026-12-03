@@ -2557,6 +2557,13 @@ The reviewer is not told to run the suite.
     when a step must run one, and the orchestrator runs it outside the role
     and saves the output (adj 851). The implementer allowlist is unchanged.
 
+    (S867, *proposed*): the spec check brief lists under `## Citation anchors`
+    each Implement step that replaces or changes a backticked text at a
+    backticked `path:N` or `path:N-M` anchor whose lines do not hold that text,
+    with the line where the text is, or whose anchor is past the end of the
+    file. The list is advisory; the role names the corrected anchor in its report.
+    A reversed range is checked as its starting line.
+
   - (S814, adj 869, `brief.spec-edits-section`): reviewer, gate, architect
     and UI briefs get a `## Spec edited on this branch` section naming each
     slice section (and Lead or Boundary) whose text in the worktree differs

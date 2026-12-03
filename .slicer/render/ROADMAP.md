@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-886 items · — 37 · done 613 · retired 236
+886 items · — 36 · done 614 · retired 236
 
 ## v1.3
 
@@ -630,7 +630,7 @@ v1.2
 | 569 | [S864](slices/S864.md) | Keep a failed role attempt's log and name the cause of an exit error, so a retried attempt does not hide attempt 1 | S | 2 |  | discovered from S780 | — |
 | 570 | [S865](slices/S865.md) | when the base already fails a test the slice later fixes, say so in the brief so reviewers need not trace history to judge an out-of-Files change | `[needs-owner]` | - |  | discovered from S834 | — |
 | 571 | [S866](slices/S866.md) | make TestFixBriefKeepsTheAssertionWhenTheOutputIsLong environment-stable, e.g. budget the size on the path-normalized brief or compute the budget from the harness path lengths, since a long TMPDIR adds about 1KB of embedded paths |  | - |  | Covered by S831 (landed 2026-12-02): the cap test now measures growth over a baseline and passes with a long TMPDIR. · discovered from S830 | retired |
-| 572 | [S867](slices/S867.md) | check that a line-anchored citation in a spec's Implement text points at the sentence it quotes, so a stale range is caught before the implementer copies it | S | 2 |  | discovered from S830 | — |
+| 572 | [S867](slices/S867.md) | check that a line-anchored citation in a spec's Implement text points at the sentence it quotes, so a stale range is caught before the implementer copies it | S | 2 |  | discovered from S830 | done |
 | 573 | [S868](slices/S868.md) | tell the gate where to report a mutation probe that failed by design and was not a base overlay |  | - |  | discovered from S831 | — |
 | 574 | [S869](slices/S869.md) | When every changed Go file is a test file, say in Base overlays which focused tests the mutation table claims, so a reviewer can rerun one quickly |  | - |  | discovered from S799 | — |
 | 575 | [S870](slices/S870.md) | Do not list Go file names or field selectors from a spec as cited adj keys. |  | - |  | discovered from S693 | — |

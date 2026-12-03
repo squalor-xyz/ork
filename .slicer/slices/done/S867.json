@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/anchorquotes.go` (new)\n- `internal/engine/anchorquotes_test.go` (new)\n- `internal/engine/vendorsteps.go:11-50` (pattern to copy; not changed)\n- `internal/engine/vendorsteps_test.go:63-100` (helpers `implementSliceJSON` and `vendorSpecCheckBrief` to copy; not changed)\n- `internal/engine/speccheck.go:380-436`\n- `internal/engine/decisionkeys.go:180-183` (`ImplementBody`; not changed)\n- `docs/design.md:2554-2558`\n- `landed-changed/S867.md` (new)"
+      "body": "- `internal/engine/anchorquotes.go` (new)\n- `internal/engine/anchorquotes_test.go` (new)\n- `internal/engine/vendorsteps.go:11-50` (pattern to copy; not changed)\n- `internal/engine/vendorsteps_test.go:63-100` (helpers `implementSliceJSON` and `vendorSpecCheckBrief` to copy; not changed)\n- `internal/engine/speccheck.go:348-633` (`runSpecCheckOnce`)\n- `internal/engine/decisionkeys.go:180-183` (`ImplementBody`; not changed)\n- `docs/design.md:2554-2558`\n- `landed-changed/S867.md` (new)"
     },
     {
       "heading": "Failing tests",
