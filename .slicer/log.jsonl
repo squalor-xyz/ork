@@ -11200,3 +11200,4 @@
 {"when": "2026-12-03T22:52:23Z", "item": "S970", "action": "status", "from": "started", "to": "done", "note": "New .github/workflows/ci.yml runs go test -race -timeout 20m, go vet and the gofmt check on ubuntu-latest on push to main and on pull requests, with release.yml's checkout and setup-go pins. TestCIWorkflow guards it, and TestCIGuardsStillFailOnRealChanges mutation-checks each guard. release.yml is unchanged.", "by": "Jon Robbins"}
 {"when": "2026-12-03T22:55:24Z", "item": "S1037", "action": "add", "from": "", "to": "open", "note": "add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file"}
 {"when": "2026-12-03T22:55:24Z", "item": "S1037", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:55:34Z", "item": "S1037", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1033 (adj 913)"}
