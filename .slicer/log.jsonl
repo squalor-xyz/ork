@@ -10809,3 +10809,5 @@
 {"when": "2026-12-03T14:03:28Z", "item": "S955", "action": "set", "from": "", "to": "", "note": "size -→M; importance 2→3; urgency 2→3"}
 {"when": "2026-12-03T14:04:00Z", "item": "S956", "action": "add", "from": "", "to": "open", "note": "apply adj 905 retry-first: an Owner needed body that is not none and has no Question: block is a shape error on the first attempt, and a free-text owner question only if the retry is still unstructured"}
 {"when": "2026-12-03T14:04:00Z", "item": "S956", "action": "note", "from": "", "to": "", "note": "Follow-up to S955 (adj 905 decided retry-first 2026-12-03). ", "by": "Jon Robbins"}
+{"when": "2026-12-03T14:06:05Z", "item": "S957", "action": "add", "from": "", "to": "open", "note": "in Base overlays, note that a template-field change makes every HTML test fail under the base-bodies overlay, so the reviewer can tell expected collateral reds from real ones"}
+{"when": "2026-12-03T14:06:05Z", "item": "S957", "action": "promote", "from": "", "to": "", "note": ""}

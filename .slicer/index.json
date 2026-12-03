@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 957,
+  "next_id": 958,
   "preamble": "",
   "passes": [
     {
@@ -49231,6 +49231,34 @@
         "group": "",
         "reason": "",
         "importance": 3,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S957",
+      "title": "in Base overlays, note that a template-field change makes every HTML test fail under the base-bodies overlay, so the reviewer can tell expected collateral reds from real ones",
+      "short_title": "in Base overlays, note that a template-field change makes every HTML test fail under the base-bodies overlay, so the reviewer can tell expected collateral reds from real ones",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S915",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-87d8f44f",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
         "urgency": 2,
         "effort": null,
         "attempts": 0
