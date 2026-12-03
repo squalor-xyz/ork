@@ -46838,12 +46838,27 @@
       "id": "S892",
       "title": "Live report page: running-now rows (active runs, needs-you, vendors out) on the ork stats --serve page (split from S859, adj 882)",
       "short_title": "Live report running-now rows",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S915"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "88b37fc0-3171-43c6-883c-8c8604804281",
+          "kind": "",
+          "text": "**2026-12-03** — ork stats --serve shows stuck runs (who they wait on), what is running now, what needs you (decisions, flagged slices, tool feedback count) and the vendors out, from one daemon snapshot per rebuild. When the daemon or a part cannot be read, the page shows a live_error line, and each affected section says \"Not known: PART could not be read.\" instead of its empty state. The static report file carries none of these rows.",
+          "created_at": "2026-12-03T22:42:09Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -46861,7 +46876,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -49288,10 +49303,25 @@
       "id": "S950",
       "title": "flag Files line anchors whose range no longer contains the code the Implement step names, before a spec check runs",
       "short_title": "flag Files line anchors whose range no longer contains the code the Implement step names, before a spec check runs",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "91e47cb6-8c6c-48d7-a7f8-f85d9b0edf96",
+          "kind": "",
+          "text": "**2026-12-03** — The spec-check brief now lists each Files anchor that later commits moved (with its current range from git diff -U0 since the Files section was last written) or changed, and the implementer, lead and part briefs carry a Files anchors moved section; git or slicer failures add nothing.",
+          "created_at": "2026-12-03T22:41:53Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -49309,7 +49339,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

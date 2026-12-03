@@ -232,6 +232,98 @@ type reportRunRow struct {
 	FirstReviewN                          int     `json:"first_review_n"`
 }
 
+// liveRow is the typed template view of the flat rows AddLive adds (S892).
+type liveRow struct {
+	Kind, Key, Slice, Title, Run, State string
+	Round                               int
+	UpMin                               int `json:"up_min"`
+	Roles                               string
+	WaitsOn                             string `json:"waits_on"`
+	Reason, Next                        string
+	WaitMin                             int `json:"wait_min"`
+	Group, Recommend, Refs              string
+	Vendor, Since, Until                string
+	Part, Error                         string
+
+	ID       string     `json:"-"` // the key after its colon
+	RoleList []liveRole `json:"-"` // Roles decoded, so the page needs no script
+}
+
+// liveRows are the live sections of the served page. RunsErr, NeedsErr and
+// VendorsErr name the parts a section could not read, so the section says
+// "Not known" instead of its empty state; FeedbackUnknown drops the count line.
+type liveRows struct {
+	Stuck, Active, Decisions, Slices, VendorsOut, Errors []liveRow
+	Feedback                                             int
+	RunsErr, NeedsErr, VendorsErr                        string
+	FeedbackUnknown                                      bool
+}
+
+// liveView decodes the live rows of r, if it has any.
+func liveView(r Report) (liveRows, error) {
+	var picked []map[string]any
+	for _, row := range r.Rows {
+		switch row["kind"] {
+		case "stuck", "active", "question", "vendor_out", "live_error":
+			picked = append(picked, row)
+		}
+	}
+	var v liveRows
+	if len(picked) == 0 {
+		return v, nil
+	}
+	data, err := json.Marshal(picked)
+	if err != nil {
+		return v, err
+	}
+	var rows []liveRow
+	if err := json.Unmarshal(data, &rows); err != nil {
+		return v, err
+	}
+	for _, row := range rows {
+		_, row.ID, _ = strings.Cut(row.Key, ":")
+		switch row.Kind {
+		case "stuck":
+			v.Stuck = append(v.Stuck, row)
+		case "active":
+			if err := json.Unmarshal([]byte(row.Roles), &row.RoleList); err != nil {
+				return v, err
+			}
+			v.Active = append(v.Active, row)
+		case "question":
+			switch row.Group {
+			case "slice":
+				v.Slices = append(v.Slices, row)
+			case "feedback":
+				v.Feedback++
+			default:
+				v.Decisions = append(v.Decisions, row)
+			}
+		case "vendor_out":
+			v.VendorsOut = append(v.VendorsOut, row)
+		case "live_error":
+			v.Errors = append(v.Errors, row)
+		}
+	}
+	var runs, needs, vendors []string
+	for _, e := range v.Errors {
+		switch e.Part {
+		case "daemon":
+			runs, needs, vendors = append(runs, e.Part), append(needs, e.Part), append(vendors, e.Part)
+			v.FeedbackUnknown = true
+		case "runs":
+			runs = append(runs, e.Part)
+		case "open":
+			needs = append(needs, e.Part)
+			v.FeedbackUnknown = true
+		case "items":
+			needs = append(needs, e.Part)
+		}
+	}
+	v.RunsErr, v.NeedsErr, v.VendorsErr = strings.Join(runs, ", "), strings.Join(needs, ", "), strings.Join(vendors, ", ")
+	return v, nil
+}
+
 func renderReportHTML(r Report) ([]byte, error) {
 	return renderPage(r, false)
 }
@@ -294,6 +386,10 @@ func renderPage(r Report, live bool) ([]byte, error) {
 			}
 		}
 	}
+	lv, err := liveView(r)
+	if err != nil {
+		return nil, err
+	}
 	// json.Marshal escapes HTML metacharacters, including script terminators.
 	view := struct {
 		Report              Report
@@ -305,7 +401,8 @@ func renderPage(r Report, live bool) ([]byte, error) {
 		Paths               []fallbackPath
 		Vendors             []string
 		Target              string
-	}{r, template.JS(data), hard, live, left, outage, trial, axis, fallback, paths, vendors, target}
+		LiveRows            liveRows
+	}{r, template.JS(data), hard, live, left, outage, trial, axis, fallback, paths, vendors, target, lv}
 	var out bytes.Buffer
 	if err := tmpl.Execute(&out, view); err != nil {
 		return nil, err

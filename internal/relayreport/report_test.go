@@ -7,8 +7,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
+	"github.com/squalor-xyz/ork/internal/source"
 	"io"
 	"os"
 	"path/filepath"
@@ -218,12 +220,24 @@ func TestReportHTMLIsSelfContained(t *testing.T) {
 		t.Fatal(err)
 	}
 	html := string(page)
+	for _, want := range []string{"10 / 12 pass runs with an implementer round", "Models unavailable"} {
+		if !strings.Contains(html, want) {
+			t.Errorf("page missing %q", want)
+		}
+	}
+	checkSelfContained(t, html, data)
+}
+
+// checkSelfContained checks that a page loads nothing from outside, escapes
+// its data and embeds the same rows as data.
+func checkSelfContained(t *testing.T, html string, data []byte) {
+	t.Helper()
 	for _, bad := range []string{"<script src", "<link", "http://", "https://", "</script><img src=x>"} {
 		if strings.Contains(html, bad) {
 			t.Errorf("external or unsafe content %q", bad)
 		}
 	}
-	for _, want := range []string{"#0f1419", "#18242d", "#6ee7d2", "width=device-width", "min-width:0", "10 / 12 pass runs with an implementer round", "Models unavailable"} {
+	for _, want := range []string{"#0f1419", "#18242d", "#6ee7d2", "width=device-width", "min-width:0"} {
 		if !strings.Contains(html, want) {
 			t.Errorf("page missing %q", want)
 		}
@@ -246,6 +260,157 @@ func TestReportHTMLIsSelfContained(t *testing.T) {
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Error("HTML data differs from JSON file")
+	}
+}
+
+func TestLivePageShowsLiveSections(t *testing.T) {
+	r := liveFixture()
+	r.Project = "</script><img src=x>"
+	b, err := LivePage(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := json.Marshal(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	html := string(b)
+	checkSelfContained(t, html, data)
+	page, _, _ := strings.Cut(html, `<script id="report-data"`)
+	for _, want := range []string{
+		"<h2>Stuck</h2>", "<td>S2</td><td>owner</td><td>Which option?</td><td>15</td>",
+		"<h2>Running now</h2>", "S1 Running slice: implement, round 1, up 40 min; implementer claude/opus 39 min",
+		"<h2>Needs you</h2>", "adj 7 Which stat? (recommend: keep)", "S4 Flagged slice", "1 tool feedback question open.",
+		"<h2>Vendors out</h2>", "grok since 2026-12-03T11:40:00Z until back: rate limit",
+		"Rows as of " + r.GeneratedAt, "ork stats --serve",
+		"reloads when a run, an open decision or a slice of this project changes.",
+		".warn{color:#f5b14c;overflow-wrap:anywhere}",
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("live page missing %q", want)
+		}
+	}
+	for _, bad := range []string{"Nothing running.", "No vendor is out."} {
+		if strings.Contains(page, bad) {
+			t.Errorf("live page with rows shows the empty state %q", bad)
+		}
+	}
+	if i, j := strings.Index(page, "<h2>Stuck</h2>"), strings.Index(page, "<h2>Progress</h2>"); i < 0 || i > j {
+		t.Error("live sections do not come before Progress")
+	}
+
+	b, err = renderReportHTML(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	static := string(b)
+	for _, bad := range []string{"<h2>Stuck</h2>", "<h2>Running now</h2>", "<h2>Needs you</h2>", "<h2>Vendors out</h2>"} {
+		if strings.Contains(static, bad) {
+			t.Errorf("static page holds the live heading %q", bad)
+		}
+	}
+	if !strings.Contains(static, "Live rows (stuck runs, running now, needs you, vendors out) are on the served page (ork stats --serve) and stay zero in the report file.") {
+		t.Error("static page lost its closing note")
+	}
+
+	empty := liveReport()
+	AddLive(&empty, source.Snapshot{}, reportClock)
+	b, err = LivePage(empty)
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, _, _ = strings.Cut(string(b), `<script id="report-data"`)
+	for _, want := range []string{"Nothing running.", "No vendor is out.", "Nothing needs you."} {
+		if !strings.Contains(page, want) {
+			t.Errorf("empty live page missing %q", want)
+		}
+	}
+	if strings.Contains(page, "<h2>Stuck</h2>") {
+		t.Error("empty live page shows a Stuck section")
+	}
+
+	errs := liveReport()
+	AddLive(&errs, source.Snapshot{EngineRunsError: "run store: bad record"}, reportClock)
+	b, err = LivePage(errs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(b), "Live data incomplete: runs: run store: bad record") {
+		t.Error("live page does not show the live_error row")
+	}
+}
+
+// liveSection is the text of the live page section under heading, empty when
+// the page has no such section.
+func liveSection(page, heading string) string {
+	_, rest, ok := strings.Cut(page, "<h2>"+heading+"</h2>")
+	if !ok {
+		return ""
+	}
+	section, _, _ := strings.Cut(rest, "</section>")
+	return section
+}
+
+func TestLivePageSaysWhatIsNotKnown(t *testing.T) {
+	const (
+		running = "Nothing running."
+		needs   = "Nothing needs you."
+		vendors = "No vendor is out."
+		count   = "tool feedback question"
+	)
+	for _, tc := range []struct {
+		name string
+		add  func(r *Report)
+		// want maps a heading to the text its section holds; bad to text it must not hold.
+		want, bad map[string][]string
+	}{
+		{"daemon", func(r *Report) { AddLiveError(r, "daemon", errors.New("no daemon answers")) },
+			map[string][]string{"Stuck": {"Not known: daemon could not be read."}, "Running now": {"Not known: daemon could not be read."}, "Needs you": {"Not known: daemon could not be read."}, "Vendors out": {"Not known: daemon could not be read."}},
+			map[string][]string{"Running now": {running}, "Needs you": {needs, count}, "Vendors out": {vendors}}},
+		{"runs", func(r *Report) { AddLive(r, source.Snapshot{EngineRunsError: "run store: bad record"}, reportClock) },
+			map[string][]string{"Stuck": {"Not known: runs could not be read."}, "Running now": {"Not known: runs could not be read."}, "Needs you": {needs, "0 tool feedback questions open."}, "Vendors out": {vendors}},
+			map[string][]string{"Running now": {running}}},
+		{"open", func(r *Report) {
+			AddLive(r, source.Snapshot{Open: source.Result[[]adjcli.Record]{Err: errors.New("adj went away")}}, reportClock)
+		},
+			map[string][]string{"Running now": {running}, "Needs you": {"Not known: open could not be read."}, "Vendors out": {vendors}},
+			map[string][]string{"Needs you": {needs, count}}},
+		{"items", func(r *Report) {
+			AddLive(r, source.Snapshot{Items: source.Result[[]slicercli.Item]{Err: errors.New("slicer went away")}}, reportClock)
+		},
+			map[string][]string{"Needs you": {"Not known: items could not be read.", "0 tool feedback questions open."}},
+			map[string][]string{"Needs you": {needs}}},
+		{"partial runs", func(r *Report) {
+			AddLive(r, source.Snapshot{EngineRuns: []source.EngineRun{{ID: "r1", Item: "S1", State: runrec.StateImplement, CreatedAt: reportClock}}, EngineRunsError: "run store: bad record"}, reportClock)
+		},
+			map[string][]string{"Running now": {"S1: implement", "Not known: runs could not be read."}},
+			map[string][]string{"Running now": {running}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			r := liveReport()
+			tc.add(&r)
+			b, err := LivePage(r)
+			if err != nil {
+				t.Fatal(err)
+			}
+			page, _, _ := strings.Cut(string(b), `<script id="report-data"`)
+			for heading, texts := range tc.want {
+				section := liveSection(page, heading)
+				for _, text := range texts {
+					if !strings.Contains(section, text) {
+						t.Errorf("%s section missing %q: %q", heading, text, section)
+					}
+				}
+			}
+			for heading, texts := range tc.bad {
+				section := liveSection(page, heading)
+				for _, text := range texts {
+					if strings.Contains(section, text) {
+						t.Errorf("%s section holds %q: %q", heading, text, section)
+					}
+				}
+			}
+		})
 	}
 }
 
