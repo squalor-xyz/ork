@@ -359,6 +359,7 @@ func newHarness(t *testing.T, opts ...func(*harnessOpts)) *harness {
 		// subfolder routes its own prefix first.
 		g("-C", P, "rev-parse", "--show-prefix"),
 		g("-C", W, "status", "--porcelain"),
+		g("-C", W, "status", "--untracked-files=normal", "--porcelain=v1", "-z"),
 		g("-C", W, "diff", "HEAD", "--binary", "--no-ext-diff"),
 		// A claude-local implementer reads the stat when its session starts (S841);
 		// withDiff routes ahead of this one and wins.

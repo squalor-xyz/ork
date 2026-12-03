@@ -34,6 +34,17 @@ func sliceStatusDone(raw []byte) bool {
 
 const localFreshTokens = 70000
 
+// sliceStatus reads the top-level tracking status, or an empty string on error.
+func sliceStatus(raw []byte) string {
+	var s struct {
+		Status string `json:"status"`
+	}
+	if json.Unmarshal(raw, &s) != nil {
+		return ""
+	}
+	return s.Status
+}
+
 // localFreshLimit is the context size above which a claude-local session ends
 // and restarts fresh (adj 335). ORK_LOCAL_FRESH_TOKENS overrides it so a
 // measurement can try another size (S364, *proposed*); it is not a setting, and
