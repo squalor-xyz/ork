@@ -3483,7 +3483,11 @@ was already red.
   fallback rules try the next lineup row. It marks no vendor out. An allowlist
   denial or a read-only tree change still prevents fallback. A round whose
   denials all came from ork's approval point may fall back. Cloud roles
-  retain the 30-minute silence limit and the `hung` owner-retry path.
+  retain the 30-minute silence limit and the `hung` owner-retry path. *Proposed
+  (S934):* a cloud spec-check round has the same 30-minute silence limit; when
+  it fires, the round ends as an `error` exit with the reason
+  `spec-check hung: no output for 30m`, the next lineup row runs, and no
+  vendor is marked out, because a spec check has no pause to retry from.
   The wait for a vendor slot is not counted
   as silence. Time the machine slept is not counted as silence either
   (S235, *proposed*), so a wake alone never kills a healthy role. One shared

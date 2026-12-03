@@ -829,6 +829,136 @@ func TestSpecCheckFallsBackOnRateLimit(t *testing.T) {
 	}
 }
 
+// silentSpecHarness is a spec-check harness on the real clock with the hung
+// limit testHungAfter, whose grok round sends nothing and blocks until its
+// context ends (S934). Every other round answers with specReport.
+func silentSpecHarness(t *testing.T, grok func(context.Context, Request) (Result, error)) (*harness, *hangRunner) {
+	t.Helper()
+	h := specHarness(t)
+	hr := &hangRunner{silent: func(Request) bool { return true }, script: func(ctx context.Context, req Request) (Result, error) {
+		if req.Vendor == "grok" {
+			return grok(ctx, req)
+		}
+		return Result{Exit: ExitOK, Report: specReport}, nil
+	}}
+	h.deps.Now, h.deps.HungAfter, h.deps.Runner = time.Now, testHungAfter, hr
+	h.deps.Vendors = NewVendors(nil)
+	return h, hr
+}
+
+// specVendors lists the vendor of each request, in order.
+func specVendors(reqs []Request) []string {
+	var vendors []string
+	for _, req := range reqs {
+		vendors = append(vendors, req.Vendor)
+	}
+	return vendors
+}
+
+func TestSpecCheckSilentCloudRoleFallsBack(t *testing.T) {
+	ended := make(chan struct{})
+	h, hr := silentSpecHarness(t, blockUntilKilled(ended))
+	cfg := specConfig(h, t)
+	cfg.Lineup = append([]runrec.LineupEntry{{Vendor: "grok", Model: "grok-4.7", Effort: "medium"}}, cfg.Lineup...)
+	begin := time.Now()
+	res, err := RunSpecCheck(context.Background(), h.deps, cfg)
+	if took := time.Since(begin); took >= safetyStop {
+		t.Errorf("the check took %s; the watchdog did not end the silent round", took)
+	}
+	if err != nil || res == nil || len(res.Verdicts) != 2 {
+		t.Fatalf("%v %+v", err, res)
+	}
+	select {
+	case <-ended:
+	default:
+		t.Error("the silent grok round's context did not end")
+	}
+	reqs := hr.requests()
+	if len(reqs) != 2 || reqs[0].Vendor != "grok" || reqs[1].Vendor != "claude" {
+		t.Fatalf("rounds: %v", specVendors(reqs))
+	}
+	var failed []string
+	for _, args := range h.calls("slicer", "relay-run", "step") {
+		if call := join(args); strings.Contains(call, "--phase fail") {
+			failed = append(failed, call)
+		}
+	}
+	if len(failed) != 1 || !strings.Contains(failed[0], "--reason spec-check hung: no output for 250ms") {
+		t.Errorf("failed steps: %q", failed)
+	}
+	if h.deps.Vendors.IsOut("grok") {
+		t.Error("a hung spec check marked grok out")
+	}
+}
+
+func TestSpecCheckLivelyCloudRoleIsNotKilled(t *testing.T) {
+	var cancelled bool
+	h, hr := silentSpecHarness(t, func(ctx context.Context, req Request) (Result, error) {
+		if req.OnEvent == nil {
+			return Result{}, errors.New("the cloud spec-check round has no event hook")
+		}
+		deadline := time.Now().Add(600 * time.Millisecond)
+		for time.Now().Before(deadline) {
+			select {
+			case <-ctx.Done():
+				cancelled = true
+				return Result{}, ctx.Err()
+			case <-time.After(testEventEvery):
+			}
+			req.OnEvent()
+		}
+		return Result{Exit: ExitOK, Report: specReport}, nil
+	})
+	cfg := specConfig(h, t)
+	cfg.Lineup = []runrec.LineupEntry{{Vendor: "grok", Model: "grok-4.7", Effort: "medium"}, cfg.Lineup[0]}
+	res, err := RunSpecCheck(context.Background(), h.deps, cfg)
+	if err != nil || res == nil || len(res.Verdicts) != 2 {
+		t.Fatalf("%v %+v", err, res)
+	}
+	if cancelled {
+		t.Error("a spec-check round that sends events was cancelled")
+	}
+	if reqs := hr.requests(); len(reqs) != 1 || reqs[0].Vendor != "grok" {
+		t.Errorf("rounds: %v", specVendors(reqs))
+	}
+}
+
+func TestSpecCheckSilentLastRowFails(t *testing.T) {
+	h, hr := silentSpecHarness(t, blockUntilKilled(make(chan struct{})))
+	cfg := specConfig(h, t)
+	cfg.Lineup = []runrec.LineupEntry{{Vendor: "grok", Model: "grok-4.7", Effort: "medium"}}
+	_, err := RunSpecCheck(context.Background(), h.deps, cfg)
+	if err == nil || !strings.Contains(err.Error(), "spec-check (grok") || !strings.Contains(err.Error(), "hung: no output for 250ms") {
+		t.Fatalf("error: %v", err)
+	}
+	if h.deps.Vendors.IsOut("grok") {
+		t.Error("a hung spec check marked grok out")
+	}
+	if n := len(hr.requests()); n != 1 {
+		t.Errorf("%d rounds, want 1", n)
+	}
+}
+
+// The watchdog wraps the event hooks a caller set on a cloud spec-check
+// request; it does not replace them (S934).
+func TestSpecRoleKeepsTheCallersEventHooks(t *testing.T) {
+	h := specHarness(t)
+	h.deps.Now, h.deps.HungAfter = time.Now, testHungAfter
+	h.deps.Runner = contextRunner{run: func(ctx context.Context, req Request) (Result, error) {
+		req.OnEvent()
+		req.OnLive(Live{Text: "thinking"})
+		return Result{Exit: ExitOK}, nil
+	}}
+	var events, lives int
+	req := Request{Role: RoleSpecCheck, Vendor: "grok", OnEvent: func() { events++ }, OnLive: func(Live) { lives++ }}
+	if _, err := h.deps.runSpecRole(context.Background(), req); err != nil {
+		t.Fatal(err)
+	}
+	if events != 1 || lives != 1 {
+		t.Errorf("caller hooks: %d events, %d live, want 1 each", events, lives)
+	}
+}
+
 func TestSpecCheckBriefNamesTheRowsVendorLimits(t *testing.T) {
 	h := specHarness(t)
 	h.runner.script = func(req Request, n int) (Result, error) {
