@@ -19,18 +19,23 @@ import (
 // apiTestsCap is the most lines `ork api tests` prints (adj 815).
 const apiTestsCap = 150
 
+const apiTestsStderrLines = 20
+
 // apiTestsTimeout bounds one `ork api tests` run of go test.
 const apiTestsTimeout = 30 * time.Minute
 
 // testCounts is what `ork api tests` reads from a go test -json stream: the
 // top-level tests that passed, failed and were skipped, the failed tests by
 // name, and the packages that failed with no failed test (S851, adj 867).
+// StderrTail explains a non-zero exit with no failed test or package (S938).
 type testCounts struct {
 	Passed         int          `json:"passed"`
 	Failed         int          `json:"failed"`
 	Skipped        int          `json:"skipped"`
 	FailedTests    []failedTest `json:"failed_tests"`
 	FailedPackages []string     `json:"failed_packages"`
+	StderrTail     []string     `json:"stderr_tail,omitempty"`
+	ExitCode       int          `json:"-"`
 }
 
 // failedTest is one failed top-level test.
@@ -91,8 +96,8 @@ func countTestEvents(r io.Reader) testCounts {
 }
 
 // apiTestsText is the text of `ork api tests`: the Tests line, the skipped
-// count, then the failed tests and the failed packages, cut at apiTestsCap
-// lines.
+// count, then the failed tests and the failed packages or an unexplained exit
+// and its stderr tail, cut at apiTestsCap lines.
 func apiTestsText(c testCounts) string {
 	lines := []string{fmt.Sprintf("Tests: %d passed, %d failed", c.Passed, c.Failed)}
 	if c.Skipped > 0 {
@@ -103,6 +108,14 @@ func apiTestsText(c testCounts) string {
 	}
 	for _, pkg := range c.FailedPackages {
 		lines = append(lines, "Package failed: "+pkg+" (no test failed; run go test on it for the output)")
+	}
+	if c.ExitCode != 0 && len(c.FailedTests) == 0 && len(c.FailedPackages) == 0 {
+		if len(c.StderrTail) > 0 {
+			lines = append(lines, fmt.Sprintf("go test exited %d with no failed test or package; the last %d lines of its stderr:", c.ExitCode, len(c.StderrTail)))
+			lines = append(lines, c.StderrTail...)
+		} else {
+			lines = append(lines, fmt.Sprintf("go test exited %d with no failed test or package and no stderr output.", c.ExitCode))
+		}
 	}
 	if len(lines) > apiTestsCap {
 		lines = append(lines[:apiTestsCap-1], fmt.Sprintf("Output cut after %d lines.", apiTestsCap))
@@ -138,6 +151,17 @@ func (a *App) apiTests(ctx context.Context, o *output, root, run string, count i
 	code := ExitOK
 	if err != nil {
 		code = ExitFailure
+		c.ExitCode = res.ExitCode
+		if len(c.FailedTests) == 0 && len(c.FailedPackages) == 0 {
+			for _, line := range strings.Split(string(res.Stderr), "\n") {
+				if line != "" {
+					c.StderrTail = append(c.StderrTail, line)
+				}
+			}
+			if len(c.StderrTail) > apiTestsStderrLines {
+				c.StderrTail = c.StderrTail[len(c.StderrTail)-apiTestsStderrLines:]
+			}
+		}
 	}
 	if o.json {
 		if jc := o.printJSON(c); jc != ExitOK {

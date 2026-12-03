@@ -3243,6 +3243,11 @@ was already red.
   range's first line, with its range and its first line cut to 60 characters,
   so a stale paragraph anchor shows.
 
+  *Proposed (S937):* when a Markdown bullet names a heading (its full text,
+  at least 8 characters), `the SNNN paragraph` or `the adj N paragraph` after
+  the path, and the cited range is not in that heading section or paragraph,
+  Files resolution also prints the named target's current range (moved).
+
   *Proposed (S805, adj 822, `roles.spec-view-brief`):* `ork api spec ID` is
   read-only and does not dial the daemon. It prints one slice's sections and
   the status of every adj key they cite, with no 150-line cap. The spec draft
@@ -3280,7 +3285,7 @@ was already red.
   `Bash(ork api *)` already allows it, so it needs no new permission. The
   implementer, lead, part and gate briefs name it. The reviewer, architect,
   UI, spec draft and spec check briefs do not. An allowed call is one
-  read-log line, `tests` or `tests PKG...`.
+  read-log line, `tests` or `tests PKG...`. *Proposed (S938):* when go test exits non-zero with no failed test and no failed package, it adds a `go test exited N` line and the last 20 lines of go test's stderr (`stderr_tail` in `--json`).
 
   *Proposed (S363):* the claude-local implementer gets a shorter Work variant
   of the shared role prompt. Its resolved tool rules come immediately after the
@@ -3483,7 +3488,11 @@ was already red.
   fallback rules try the next lineup row. It marks no vendor out. An allowlist
   denial or a read-only tree change still prevents fallback. A round whose
   denials all came from ork's approval point may fall back. Cloud roles
-  retain the 30-minute silence limit and the `hung` owner-retry path.
+  retain the 30-minute silence limit and the `hung` owner-retry path. *Proposed
+  (S934):* a cloud spec-check round has the same 30-minute silence limit; when
+  it fires, the round ends as an `error` exit with the reason
+  `spec-check hung: no output for 30m`, the next lineup row runs, and no
+  vendor is marked out, because a spec check has no pause to retry from.
   The wait for a vendor slot is not counted
   as silence. Time the machine slept is not counted as silence either
   (S235, *proposed*), so a wake alone never kills a healthy role. One shared

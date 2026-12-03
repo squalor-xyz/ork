@@ -1,0 +1,39 @@
+{
+  "id": "S1018",
+  "title": "skip citation-anchor checks on the Why line that starts an Implement section, or on text quoted as past evidence, since those anchors are not places to edit",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S940, project ork, item S940:\n\nskip citation-anchor checks on the Why line that starts an Implement section, or on text quoted as past evidence, since those anchors are not places to edit\n\nEvidence: S940's Implement opens with \"Why: ... (S920: `docs/design.md:2648-2651` reported `S891` ...) ... (`the S510 paragraph`)\" and the brief flagged `docs/design.md:2648-2651` as not holding `S510`"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -112,21 +112,118 @@ func TestAPITestsText(t *testing.T) {
 }
 
 // fakeGo writes a go script that logs its directory and arguments, prints
-// stdout and exits with exit. It returns the script and the log path.
-func fakeGo(t *testing.T, stdout string, exit int) (bin, log string) {
+// stdout and optional stderr and exits with exit. It returns the script and
+// the log path.
+func fakeGo(t *testing.T, stdout string, exit int, stderr ...string) (bin, log string) {
 	t.Helper()
 	dir := t.TempDir()
 	out := filepath.Join(dir, "stdout")
 	if err := os.WriteFile(out, []byte(stdout), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	errout := filepath.Join(dir, "stderr")
+	if err := os.WriteFile(errout, []byte(strings.Join(stderr, "")), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	log = filepath.Join(dir, "calls")
 	bin = filepath.Join(dir, "go")
-	script := fmt.Sprintf("#!/bin/sh\npwd -P > '%s'\nfor a in \"$@\"; do printf '%%s\\n' \"$a\" >> '%s'; done\ncat '%s'\nexit %d\n", log, log, out, exit)
+	script := fmt.Sprintf("#!/bin/sh\npwd -P > '%s'\nfor a in \"$@\"; do printf '%%s\\n' \"$a\" >> '%s'; done\ncat '%s'\ncat '%s' >&2\nexit %d\n", log, log, out, errout, exit)
 	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	return bin, log
+}
+
+const passingTestJSONStream = `{"Action":"pass","Package":"pkg1","Test":"TestA"}
+{"Action":"pass","Package":"pkg1","Test":"TestB"}
+`
+
+func apiTestsStderrFixture() (stderr string, tail []string) {
+	for i := 1; i <= 30; i++ {
+		line := fmt.Sprintf("line %d", i)
+		if i == 30 {
+			line += " go: pattern ./nosuch: directory not found"
+		}
+		stderr += line + "\n"
+		if i > 10 {
+			tail = append(tail, line)
+		}
+	}
+	return stderr, tail
+}
+
+func TestAPITestsExplainsAnExitWithNoFailure(t *testing.T) {
+	stderr, tail := apiTestsStderrFixture()
+	app := apiFixture(t)
+	app.Tools.Go, _ = fakeGo(t, passingTestJSONStream, 1, stderr)
+	code, stdout, _ := run(t, app, "api", "tests", "./nosuch")
+	want := "Tests: 2 passed, 0 failed\ngo test exited 1 with no failed test or package; the last 20 lines of its stderr:\n" + strings.Join(tail, "\n") + "\n"
+	if code != ExitFailure || stdout != want {
+		t.Fatalf("exit %d, stdout %q; want exit 1, stdout %q", code, stdout, want)
+	}
+}
+
+func TestAPITestsJSONCarriesStderrTail(t *testing.T) {
+	stderr, tail := apiTestsStderrFixture()
+	app := apiFixture(t)
+	app.Tools.Go, _ = fakeGo(t, passingTestJSONStream, 1, stderr)
+	code, stdout, _ := run(t, app, "api", "tests", "./nosuch", "--json")
+	var got struct {
+		StderrTail []string `json:"stderr_tail"`
+	}
+	mustJSON(t, stdout, &got)
+	if code != ExitFailure || !reflect.DeepEqual(got.StderrTail, tail) {
+		t.Fatalf("exit %d, stderr_tail = %#v, want exit 1 and %#v", code, got.StderrTail, tail)
+	}
+}
+
+func TestAPITestsNoTailWhenSomethingFailed(t *testing.T) {
+	for _, tc := range []struct {
+		name, stream string
+		exit         int
+	}{
+		{"test failed", testJSONStream, 1},
+		{"package failed", passingTestJSONStream + "{\"Action\":\"fail\",\"Package\":\"pkg2\"}\n", 1},
+		{"passed", passingTestJSONStream, 0},
+	} {
+		for _, jsonOutput := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/json=%v", tc.name, jsonOutput), func(t *testing.T) {
+				app := apiFixture(t)
+				app.Tools.Go, _ = fakeGo(t, tc.stream, tc.exit, "stderr message\n")
+				args := []string{"api", "tests"}
+				if jsonOutput {
+					args = append(args, "--json")
+				}
+				_, stdout, _ := run(t, app, args...)
+				if jsonOutput {
+					var got map[string]json.RawMessage
+					mustJSON(t, stdout, &got)
+					if _, ok := got["stderr_tail"]; ok {
+						t.Fatalf("unexpected stderr_tail: %s", stdout)
+					}
+				} else if strings.Contains(stdout, "go test exited") || strings.Contains(stdout, "stderr message") {
+					t.Fatalf("unexpected diagnostic: %s", stdout)
+				}
+			})
+		}
+	}
+}
+
+func TestAPITestsShortOrEmptyStderr(t *testing.T) {
+	for _, tc := range []struct{ name, stderr, diagnostic string }{
+		{"short", " first \n\nlast\n\n", "go test exited 7 with no failed test or package; the last 2 lines of its stderr:\n first \nlast\n"},
+		{"empty", "", "go test exited 7 with no failed test or package and no stderr output.\n"},
+		{"blank", "\n\n", "go test exited 7 with no failed test or package and no stderr output.\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			app := apiFixture(t)
+			app.Tools.Go, _ = fakeGo(t, passingTestJSONStream, 7, tc.stderr)
+			_, stdout, _ := run(t, app, "api", "tests")
+			if want := "Tests: 2 passed, 0 failed\n" + tc.diagnostic; stdout != want {
+				t.Fatalf("stdout %q, want %q", stdout, want)
+			}
+		})
+	}
 }
 
 // fakeGoCall is the directory and arguments the fake go was run with.

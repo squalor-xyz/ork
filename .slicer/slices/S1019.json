@@ -1,0 +1,39 @@
+{
+  "id": "S1019",
+  "title": "refuse to start an implementer or reviewer on a slice whose slicer show unspecified list is not empty, and route it to the spec author instead",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261203-195449-7d4d4252, project ork, item S956:\n\nrefuse to start an implementer or reviewer on a slice whose slicer show unspecified list is not empty, and route it to the spec author instead\n\nEvidence: S956 started with unspecified [\"Check\"] and empty Why, Files and Failing tests; the implementer and the reviewer both ran on a tracking-only diff"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

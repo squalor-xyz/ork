@@ -764,15 +764,17 @@ func SpecOwnerText(body string) string {
 }
 
 // runSpecRole applies the shared pool and elapsed limit to a local spec
-// check, which has no Engine run. Cloud spec checks retain their existing
-// behavior. Cancellation is joined before the slot is released.
+// check, which has no Engine run. Cancellation is joined before the slot is
+// released. A cloud spec check runs under the hung-role watchdog (S934): a
+// round silent for the hung limit is ended as an error exit, so the next
+// lineup row runs the check and no vendor is marked out.
 func (d Deps) runSpecRole(ctx context.Context, req Request) (Result, error) {
 	// A daemon that drains for a rebuild holds every new role start (S431).
 	if err := d.Hold.WaitSpec(ctx); err != nil {
 		return Result{}, err
 	}
 	if !IsLocalVendor(req.Vendor) {
-		return d.Runner.Run(ctx, req)
+		return d.runCloudSpecRole(ctx, req)
 	}
 	release, _, err := d.Vendors.Acquire(ctx, req.Vendor)
 	if err != nil {
@@ -790,6 +792,39 @@ func (d Deps) runSpecRole(ctx context.Context, req Request) (Result, error) {
 	stop()
 	if ctx.Err() == nil && expired() && runErr != nil {
 		res.Reason = "local role exceeded " + formatLimit(LocalRoleAfter)
+		runErr = fmt.Errorf("%s: %w", res.Reason, runErr)
+	}
+	return res, runErr
+}
+
+// runCloudSpecRole runs a cloud spec check under the watchdog. The event hooks
+// a caller set still run. A runner without an error finished by itself; its
+// result stands even when it returned in the tick the watchdog fired.
+func (d Deps) runCloudSpecRole(ctx context.Context, req Request) (Result, error) {
+	runCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	e := Engine{d: d}
+	watch, stop, expired := e.watchRole(runCtx, cancel, req.Vendor)
+	defer stop()
+	onEvent, onLive := req.OnEvent, req.OnLive
+	req.OnEvent = func() {
+		watch.touch()
+		if onEvent != nil {
+			onEvent()
+		}
+	}
+	req.OnLive = func(l Live) {
+		watch.touch()
+		if onLive != nil {
+			onLive(l)
+		}
+	}
+	res, runErr := d.Runner.Run(runCtx, req)
+	stop()
+	if ctx.Err() == nil && expired() && runErr != nil {
+		limit, _ := d.hungLimit()
+		res.Exit = ExitError
+		res.Reason = "spec-check hung: no output for " + formatLimit(limit)
 		runErr = fmt.Errorf("%s: %w", res.Reason, runErr)
 	}
 	return res, runErr
