@@ -24,7 +24,7 @@
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "Owner decisions (2026-12-03):\nS956 has empty Why, Files, Failing tests, Implement and Check sections. How should it get a spec before an implementer starts? -> spec first: have the orchestrator's spec author write the sections from adj 905 (retry-first), then run the spec check again."
     },
     {
       "heading": "Check",

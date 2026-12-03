@@ -10919,3 +10919,12 @@
 {"when": "2026-12-03T17:34:02Z", "item": "S975", "action": "add", "from": "", "to": "open", "note": "allow `ork api outline` in the implementer allowlist, since the brief tells the role to use it"}
 {"when": "2026-12-03T17:34:02Z", "item": "S975", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T17:34:11Z", "item": "S956", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T17:35:33Z", "item": "S976", "action": "add", "from": "", "to": "open", "note": "give implementers an allowed way to run a test package under a Check line's CI-like PATH (for example an ork api command), so red shows without temporary init files"}
+{"when": "2026-12-03T17:35:34Z", "item": "S976", "action": "note", "from": "", "to": "", "note": "From adj 908 (implementer feedback, run ork-20261203-170508-", "by": "Jon Robbins"}
+{"when": "2026-12-03T17:35:34Z", "item": "S977", "action": "add", "from": "", "to": "open", "note": "help.txt render is over ork's 24 KiB card limit"}
+{"when": "2026-12-03T17:35:34Z", "item": "S977", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T17:35:35Z", "item": "S977", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-03T17:35:35Z", "item": "S978", "action": "add", "from": "", "to": "open", "note": "Add a clitest route for `slicer list --all --json --lean` so daemon tests stop logging `no route` for it"}
+{"when": "2026-12-03T17:35:35Z", "item": "S978", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T17:35:36Z", "item": "S978", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-03T17:35:38Z", "item": "S976", "action": "set", "from": "", "to": "", "note": "effort -→2"}
