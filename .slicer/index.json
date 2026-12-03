@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 940,
+  "next_id": 941,
   "preamble": "",
   "passes": [
     {
@@ -48375,6 +48375,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-508eb9cb",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S940",
+      "title": "the citation anchor finding should give the line that actually holds the quoted text, or the window as a range, not the first line of a window as wide as the cited range",
+      "short_title": "the citation anchor finding should give the line that actually holds the quoted text, or the window as a range, not the first line of a window as wide as the cited range",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S920",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-f1f8e34a",
         "pass": "v1.3",
         "group": "",
         "reason": "",
