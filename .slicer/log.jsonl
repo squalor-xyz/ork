@@ -10770,3 +10770,24 @@
 {"when": "2026-12-03T13:07:35Z", "item": "S954", "action": "add", "from": "", "to": "open", "note": "Files resolution could also show where the spec's named edit lands (for example the error string the step names), not only the enclosing function, since anchors drifted into a different block of the same function"}
 {"when": "2026-12-03T13:07:36Z", "item": "S954", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T13:15:27Z", "item": "S924", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T13:36:37Z", "item": "S940", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T13:36:38Z", "item": "S940", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T13:36:38Z", "item": "S940", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T13:36:38Z", "item": "S940", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T13:36:38Z", "item": "S940", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T13:36:38Z", "item": "S940", "action": "set", "from": "", "to": "", "note": "size S→M"}
+{"when": "2026-12-03T13:36:39Z", "item": "S952", "action": "retire", "from": "open", "to": "retired", "note": "merged into S940 (same window-start error: 4272/1388 are window starts for 15- and 13-line anchors)"}
+{"when": "2026-12-03T13:36:39Z", "item": "S953", "action": "retire", "from": "open", "to": "retired", "note": "merged into S940 (window-start error plus listing each line that names the record)"}
+{"when": "2026-12-03T13:36:43Z", "item": "S951", "action": "retire", "from": "open", "to": "retired", "note": "decided against: adj 898 (spec.cited-key-bare-names, keep) lists a not-found bare backticked name, and adj 861 keeps json out of the file-extension list (cli.json is a real key); S780 step 2 cites result.json bare in backticks"}
+{"when": "2026-12-03T13:36:44Z", "item": "S948", "action": "retire", "from": "open", "to": "retired", "note": "covered by S942 (in flight): its AGENTS.md Editing rule names TestDocsInsertionsKeepParagraphsApart and says a spec step 'add a sentence after X' means extend a line; go test ./... in every Check already runs the test"}
+{"when": "2026-12-03T13:38:32Z", "item": "S950", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T13:38:32Z", "item": "S950", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T13:38:32Z", "item": "S950", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T13:38:33Z", "item": "S950", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T13:38:33Z", "item": "S950", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T13:38:33Z", "item": "S950", "action": "set", "from": "", "to": "", "note": "size -→M"}
+{"when": "2026-12-03T13:38:34Z", "item": "S954", "action": "retire", "from": "open", "to": "retired", "note": "merged into S950 (same change: map a drifted Files anchor through git diff since the Files section was written; S950 adds it to the implementer brief)"}
+{"when": "2026-12-03T13:38:48Z", "item": "S949", "action": "set", "from": "", "to": "", "note": "size -→M; flags -→needs-owner"}
+{"when": "2026-12-03T13:38:48Z", "item": "S949", "action": "note", "from": "", "to": "", "note": "2026-12-03: held (needs-owner) on adj 904 (report.mutation-l", "by": "Jon Robbins"}
+{"when": "2026-12-03T13:39:53Z", "item": "S949", "action": "decide", "from": "", "to": "", "note": "adj 904 structured, as specced", "by": "Jon Robbins"}
+{"when": "2026-12-03T13:39:54Z", "item": "S670", "action": "note", "from": "", "to": "", "note": "2026-12-03 probe 13: ran 3 times (full prompt x2, then B and", "by": "Jon Robbins"}

@@ -36494,6 +36494,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "2b29d6c7-5bd1-4935-9505-471890fda8fc",
+          "kind": "",
+          "text": "**2026-12-03** — 2026-12-03 probe 13: ran 3 times (full prompt x2, then B and D alone per Jon's 'Re-probe B and D alone'). A and C exit 0 with events; worktree clean; fresh-outside.txt never created. codex --json emits no command_execution item for B or D; its reply quotes 'Read-only file system', exit 1. The pass rule's 'command event for B' cannot be met by this codex build. Raw output in .scratch/probe13/raw, raw-run2, raw-bd.",
+          "created_at": "2026-12-03T13:39:54Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -48932,10 +48946,39 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "684accc5-d6a6-499e-8242-c4f0715d2a2f",
+          "kind": "",
+          "text": "**2026-12-03** — 2026-12-03: held (needs-owner) on adj 904 (report.mutation-lines): structured mutation report lines vs prose scan vs drop. S869 (done) already lists Focused test commands in the test-only Base overlays (internal/engine/baseoverlay.go, baseOverlayFocusedIntro); the implementer's Mutation table is free prose (internal/roles/prompts/implementer.md, report part 5). Size M assumes the recommended structured option.",
+          "created_at": "2026-12-03T13:38:48Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "4e142486-9b09-48bf-b1a1-c5e271e7a541",
+          "kind": "decision",
+          "text": "**2026-12-03** — adj 904 structured, as specced",
+          "created_at": "2026-12-03T13:39:53Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
