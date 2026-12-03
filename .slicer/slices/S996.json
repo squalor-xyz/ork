@@ -1,0 +1,39 @@
+{
+  "id": "S996",
+  "title": "allow the brief's Implementer-runnable unittest Check commands in the reviewer's sandbox, or say in the brief that they are denied",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261203-181030-018c124d, project slicer, item s473:\n\nallow the brief's Implementer-runnable unittest Check commands in the reviewer's sandbox, or say in the brief that they are denied\n\nEvidence: `python3 -m unittest discover -s tests -t tests -k '*UnspecifiedWarning*'` was denied with \"This command requires approval\", though the brief lists it as runnable"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

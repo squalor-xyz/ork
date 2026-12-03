@@ -10974,3 +10974,7 @@
 {"when": "2026-12-03T18:17:36Z", "item": "S994", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T18:17:51Z", "item": "S995", "action": "add", "from": "", "to": "open", "note": "have the spec check flag a Files or Implement line anchor for docs/design.md when the quoted sentence an Implement step cites is not in the anchored range"}
 {"when": "2026-12-03T18:17:51Z", "item": "S995", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:19:50Z", "item": "S996", "action": "add", "from": "", "to": "open", "note": "allow the brief's Implementer-runnable unittest Check commands in the reviewer's sandbox, or say in the brief that they are denied"}
+{"when": "2026-12-03T18:19:50Z", "item": "S996", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:19:50Z", "item": "S997", "action": "add", "from": "", "to": "open", "note": "run the round check's slicer check against the worktree code (PYTHONPATH=src python3 -m slicer) so a diff that changes check output is actually exercised"}
+{"when": "2026-12-03T18:19:51Z", "item": "S997", "action": "promote", "from": "", "to": "", "note": ""}
