@@ -1,0 +1,39 @@
+{
+  "id": "S955",
+  "title": "Treat a report whose Owner needed section says none (even when a second, empty Owner needed heading follows) as no question, instead of pausing the run for an owner answer",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "claude filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project ork, no item:\n\nTreat a report whose Owner needed section says none (even when a second, empty Owner needed heading follows) as no question, instead of pausing the run for an owner answer\n\nEvidence: S942 grok-local trial run ork-20261203-125846-add62953 paused twice (08:12, 08:38 ET) with wait none; the report had '## Owner needed / none' then a repeated empty '## Owner needed'"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
