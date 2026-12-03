@@ -3280,7 +3280,7 @@ was already red.
   `Bash(ork api *)` already allows it, so it needs no new permission. The
   implementer, lead, part and gate briefs name it. The reviewer, architect,
   UI, spec draft and spec check briefs do not. An allowed call is one
-  read-log line, `tests` or `tests PKG...`.
+  read-log line, `tests` or `tests PKG...`. *Proposed (S938):* when go test exits non-zero with no failed test and no failed package, it adds a `go test exited N` line and the last 20 lines of go test's stderr (`stderr_tail` in `--json`).
 
   *Proposed (S363):* the claude-local implementer gets a shorter Work variant
   of the shared role prompt. Its resolved tool rules come immediately after the
