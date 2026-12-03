@@ -49,6 +49,20 @@ func TestAnExitNotClassifiedOkStopsTheSliceWithTheReason(t *testing.T) {
 	}
 }
 
+func TestUnclassifiedStopNamesTheCause(t *testing.T) {
+	h := newHarness(t)
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleReviewer {
+			return Result{Exit: ExitUnclassified, Reason: "model missing\nsecond line", Session: "s", Report: cleanReview}, nil
+		}
+		return Result{}, nil
+	}
+	rec := requireState(t, h.start(), runrec.StateStopped)
+	if !strings.Contains(rec.Reason, "reviewer round 1 exited unclassified: model missing") || strings.Contains(rec.Reason, "second line") {
+		t.Errorf("reason %q", rec.Reason)
+	}
+}
+
 func TestAnUnsuccessfulPermissionDenialStopsTheSlice(t *testing.T) {
 	h := newHarness(t)
 	h.runner.script = func(req Request, n int) (Result, error) {

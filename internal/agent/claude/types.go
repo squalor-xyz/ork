@@ -23,6 +23,10 @@ const (
 	ClassDenied Class = "denied"
 	// ClassConnection is the sampled connection_failed result (adj 291).
 	ClassConnection Class = "connection"
+	// ClassOutOfCredits is the sampled vendor usage limit: a result text with
+	// "You've hit your 5-hour limit" (testdata/vendors/claude/07-usage-limit,
+	// S780). It falls back to the next lineup row, as grok's class does.
+	ClassOutOfCredits Class = "out_of_credits"
 	// ClassRateLimited is reserved for fallback (vendor.fallback). No real
 	// sample exists, so nothing returns it yet (vendor.ratelimit-detection,
 	// vendor.unsampled-classes). Auth failures and bad models have no class

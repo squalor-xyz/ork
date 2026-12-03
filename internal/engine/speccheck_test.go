@@ -1884,6 +1884,16 @@ func TestSpecCheckDoesNotResumeAnExitThatIsNotAnAnswer(t *testing.T) {
 	}
 }
 
+func TestSpecCheckNamesAnUnclassifiedCause(t *testing.T) {
+	h := specHarness(t)
+	h.runner.script = func(Request, int) (Result, error) {
+		return Result{Exit: ExitUnclassified, Reason: "model missing"}, nil
+	}
+	if _, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t)); err == nil || !strings.Contains(err.Error(), "exited unclassified: model missing") {
+		t.Fatalf("error %v", err)
+	}
+}
+
 // The HEAD guard: a role whose round saw main move is not resumed against the
 // stale specs. A malformed report starts the check over (and main moving again
 // fails it); a denial still stops at once, as TestMovingMainDoesNotRetryAPermissionDenial

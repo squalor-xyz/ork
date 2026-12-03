@@ -1140,9 +1140,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		if len(res.Denials) > 0 {
 			stopReason += ": permission denied: " + denialTexts(res.Denials)
 		}
-		if runErr != nil {
-			stopReason += ": " + runErr.Error()
-		}
+		stopReason = withExitCause(stopReason, class, res.Reason, runErr)
 		if fallback {
 			stopReason += "; " + fallbackReasons(e.run.Snapshot(), r.role)
 		}
@@ -1451,6 +1449,22 @@ func fallbackSection(rec runrec.Record, role string, earlier []runrec.LineupEntr
 		Title: "Earlier lineup rows",
 		Body:  reasons + ". The worktree may hold partial work. Check `git status` before continuing.",
 	}
+}
+
+// withExitCause appends the cause of a failed round to msg. A runner error is
+// appended as before. An unclassified exit without a runner error appends the
+// first line of the result reason, so the stop names its cause (adj 794).
+func withExitCause(msg string, class ExitClass, reason string, runErr error) string {
+	if runErr != nil {
+		return msg + ": " + runErr.Error()
+	}
+	if class == ExitUnclassified {
+		line, _, _ := strings.Cut(strings.TrimSpace(reason), "\n")
+		if line = strings.TrimSpace(line); line != "" {
+			return msg + ": " + line
+		}
+	}
+	return msg
 }
 
 // fallbackReasons preserves the exit and row identity of each failed attempt.
