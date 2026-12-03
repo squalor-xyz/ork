@@ -4,6 +4,7 @@ package engine
 
 import (
 	"context"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -42,9 +43,82 @@ func TestAnchorQuoteFindings(t *testing.T) {
 		"- `docs/a.md:40` is past the end of the file, which has 10 lines.",
 		"- `docs/a.md:5-3` does not hold `line 9`; it is at line 9.",
 	}
-	if got := anchorQuoteFindings(root, body); !reflect.DeepEqual(got, want) {
+	if got := anchorQuoteFindings(root, body, ""); !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %q\nwant %q", got, want)
 	}
+}
+
+// writeAnchorFixtureB writes docs/b.md for the S891 tests.
+func writeAnchorFixtureB(t *testing.T, root string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Join(root, "docs"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "docs/b.md"), []byte("p1\np2\np3\np4\np5\nThe S697 rule says x.\np7\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+}
+
+const anchorParagraphCase = "3. `docs/b.md` (the rule paragraph at 2-3): add after the S697 sentence: `z`."
+
+func TestAnchorQuoteFindingsWiderForms(t *testing.T) {
+	root := t.TempDir()
+	writeAnchorFixtureB(t, root)
+	body := "1. In `docs/b.md:3`, add after `The S697 rule says x.` the line `y`.\n" +
+		"2. In `docs/b.md:6`, add before `The S697 rule says x.` a line.\n" +
+		anchorParagraphCase + "\n" +
+		"4. `docs/b.md` (the rule paragraph at 5-7): add after the S697 sentence.\n" +
+		"5. `docs/b.md` (adj 878): add after the S697 sentence.\n" +
+		"6. `docs/b.md` (line 2): replace `p7` with `q`.\n" +
+		"7. In `docs/b.md:4`, change the adj 878 paragraph.\n"
+	want := []string{
+		"- `docs/b.md:3` does not hold `The S697 rule says x.`; it is at line 6.",
+		"- `docs/b.md:2-3` does not hold `S697`; it is at line 5.",
+		"- `docs/b.md:2` does not hold `p7`; it is at line 7.",
+		"- `docs/b.md:4` does not hold `adj 878`; it is not in the file.",
+	}
+	if got := anchorQuoteFindings(root, body, ""); !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %q\nwant %q", got, want)
+	}
+}
+
+func TestAnchorQuoteFindingsParenRangesAndSegments(t *testing.T) {
+	root := t.TempDir()
+	writeAnchorFixtureB(t, root)
+	body := "1. `docs/b.md` (2-3): replace `p7` with `q`.\n" +
+		"2. `docs/b.md` (lines 1-2): replace `p5` with `q`.\n" +
+		"3. `docs/b.md:1` stays; in `docs/b.md:2`, replace `p7` with `q`.\n" +
+		"4. `docs/b.md` (lines 1): replace `p5` with `q`.\n" +
+		"5. `docs/b.md` (the line at 3): replace `p5` with `q`.\n" +
+		"6. `docs/b.md:1`b.md` (at 2): replace `p7` with `q`.\n"
+	want := []string{
+		"- `docs/b.md:2-3` does not hold `p7`; it is at line 6.",
+		"- `docs/b.md:1-2` does not hold `p5`; it is at line 4.",
+		"- `docs/b.md:2` does not hold `p7`; it is at line 7.",
+		"- `docs/b.md:1` does not hold `p5`; it is at line 5.",
+		"- `docs/b.md:3` does not hold `p5`; it is at line 5.",
+		"- `docs/b.md:1` does not hold `p7`; it is at line 7.",
+	}
+	if got := anchorQuoteFindings(root, body, ""); !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %q\nwant %q", got, want)
+	}
+}
+
+func TestAnchorQuoteFindingsNamesTheFilesLine(t *testing.T) {
+	root := t.TempDir()
+	writeAnchorFixtureB(t, root)
+	t.Run("same anchor", func(t *testing.T) {
+		want := []string{"- `docs/b.md:2-3` does not hold `S697`; it is at line 5. The Files line `docs/b.md:2-3` has the same anchor."}
+		if got := anchorQuoteFindings(root, anchorParagraphCase, "- `docs/b.md:2-3`\n- `docs/a.md:5`"); !reflect.DeepEqual(got, want) {
+			t.Fatalf("got %q\nwant %q", got, want)
+		}
+	})
+	t.Run("other anchor", func(t *testing.T) {
+		want := []string{"- `docs/b.md:2-3` does not hold `S697`; it is at line 5."}
+		if got := anchorQuoteFindings(root, anchorParagraphCase, "- `docs/b.md:1-9`"); !reflect.DeepEqual(got, want) {
+			t.Fatalf("got %q\nwant %q", got, want)
+		}
+	})
 }
 
 func TestCitationAnchorsSection(t *testing.T) {
@@ -62,6 +136,9 @@ func TestCitationAnchorsSection(t *testing.T) {
 		if !strings.Contains(s.Body, "This list is advisory") {
 			t.Errorf("missing advice: %q", s.Body)
 		}
+		if !strings.Contains(s.Body, "do not hold the text the step quotes or names") {
+			t.Errorf("closing text (S891): %q", s.Body)
+		}
 	})
 	t.Run("empty map", func(t *testing.T) {
 		if s := citationAnchorsSection(map[string][]string{}); s != nil {
@@ -77,13 +154,19 @@ func TestCitationAnchorsSection(t *testing.T) {
 
 func anchorSpecCheckBrief(t *testing.T, implement string) string {
 	t.Helper()
+	return anchorSpecCheckBriefJSON(t, implementSliceJSON(t, "S10", implement))
+}
+
+// anchorSpecCheckBriefJSON runs the spec check with s10 as slicer show S10.
+func anchorSpecCheckBriefJSON(t *testing.T, s10 string) string {
+	t.Helper()
 	h := newHarness(t, func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route {
 			return []clitest.Route{
 				{Tool: "git", Args: []string{"-C", P, "rev-parse", "HEAD"}, Stdout: "abc"},
 				{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}},
 				{Tool: "git", Args: []string{"-C", P, "status", "--porcelain"}, Prefix: true},
-				{Tool: "slicer", Args: []string{"show", "S10"}, Prefix: true, Stdout: implementSliceJSON(t, "S10", implement)},
+				{Tool: "slicer", Args: []string{"show", "S10"}, Prefix: true, Stdout: s10},
 				{Tool: "slicer", Args: []string{"show", "S11"}, Prefix: true, Stdout: specSliceJSON("S11", "eleven")},
 			}
 		}
@@ -110,6 +193,37 @@ func TestSpecCheckBriefListsStaleCitationAnchors(t *testing.T) {
 		body, _, _ = strings.Cut(body, "\n## ")
 		if !strings.Contains(body, "- S10: `docs/a.md:3` does not hold `The gate uses the reviewer's lineup.`; it is at line 5.") {
 			t.Errorf("missing finding: %s", body)
+		}
+	})
+	t.Run("paragraph form", func(t *testing.T) {
+		brief := anchorSpecCheckBrief(t, "1. `docs/a.md` (the gate paragraph at 1-2): add after `The gate uses the reviewer's lineup.` the line `x`.")
+		_, body, found := strings.Cut(brief, "\n## Citation anchors\n")
+		if !found {
+			t.Fatalf("no Citation anchors section:\n%s", brief)
+		}
+		body, _, _ = strings.Cut(body, "\n## ")
+		if !strings.Contains(body, "- S10: `docs/a.md:1-2` does not hold `The gate uses the reviewer's lineup.`; it is at line 4.") {
+			t.Errorf("missing finding: %s", body)
+		}
+	})
+	t.Run("files line", func(t *testing.T) {
+		raw, err := json.Marshal(map[string]any{
+			"id": "S10", "title": "TS10", "status": "ready",
+			"slice": map[string]any{
+				"id": "S10", "title": "TS10", "size": "M",
+				"sections": []map[string]string{
+					{"heading": "Why", "body": "why"},
+					{"heading": "Files", "body": "- `docs/a.md:3`"},
+					{"heading": "Implement", "body": "1. In `docs/a.md:3`, replace `The gate uses the reviewer's lineup.` with `New.`"},
+				},
+			},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		brief := anchorSpecCheckBriefJSON(t, string(raw))
+		if !strings.Contains(brief, "- S10: `docs/a.md:3` does not hold `The gate uses the reviewer's lineup.`; it is at line 5. The Files line `docs/a.md:3` has the same anchor.") {
+			t.Errorf("missing Files sentence:\n%s", brief)
 		}
 	})
 	t.Run("current", func(t *testing.T) {

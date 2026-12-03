@@ -2599,6 +2599,10 @@ The reviewer is not told to run the suite.
     with the line where the text is, or whose anchor is past the end of the
     file. The list is advisory; the role names the corrected anchor in its report.
     A reversed range is checked as its starting line.
+    (S891, *proposed*): the step may also write the anchor after the path as
+    `(... at N-M)` or `(line N)`, use `add after` or `add before`, or name the
+    text as `the SNNN sentence` or `the adj NNN paragraph`; a Files line with
+    the same stale anchor is named in the finding.
 
   - (S814, adj 869, `brief.spec-edits-section`): reviewer, gate, architect
     and UI briefs get a `## Spec edited on this branch` section naming each

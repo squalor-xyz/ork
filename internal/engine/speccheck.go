@@ -403,7 +403,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		}
 		raws = append(raws, strings.TrimSpace(string(raw)))
 		vendorLines[id] = vendorCommandLines(ImplementBody(string(raw)))
-		anchorLines[id] = anchorQuoteFindings(root, ImplementBody(string(raw)))
+		anchorLines[id] = anchorQuoteFindings(root, ImplementBody(string(raw)), sliceChecklistSections(string(raw))["Files"])
 	}
 	tempDir := filepath.Join(cfg.Dir, "tmp")
 	if err := os.MkdirAll(tempDir, 0o700); err != nil {
