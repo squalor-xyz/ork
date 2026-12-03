@@ -1,0 +1,39 @@
+{
+  "id": "S946",
+  "title": "in the brief, say that a go test -run subtest pattern ending in $ is denied, as the local implementer tool rules already do",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261203-115534-a647803f, project ork, item S928:\n\nin the brief, say that a go test -run subtest pattern ending in $ is denied, as the local implementer tool rules already do\n\nEvidence: go test -run TestClaudeWriteRoleBriefKeepsTheReportPathRule/vendor=claude$ was denied with \"This command can't be checked before it runs\"; the cloud implementer brief does not carry deniedCommandForms."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
