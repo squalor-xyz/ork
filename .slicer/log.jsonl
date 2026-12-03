@@ -10884,3 +10884,6 @@
 {"when": "2026-12-03T16:54:31Z", "item": "S968", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-03T16:54:32Z", "item": "S968", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-03T16:54:36Z", "item": "S968", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T16:58:12Z", "item": "S970", "action": "add", "from": "", "to": "open", "note": "add a ci.yml workflow on push to main and on PRs: go test -race -timeout 20m ./..., go vet and gofmt -l on ubuntu-latest"}
+{"when": "2026-12-03T16:58:17Z", "item": "S970", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-03 (adj 907): ubuntu-latest only; macOS stays in", "by": "Jon Robbins"}
+{"when": "2026-12-03T16:58:17Z", "item": "S970", "action": "set", "from": "", "to": "", "note": "depends_on -→S967,S968"}
