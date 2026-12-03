@@ -2491,6 +2491,15 @@ was already red.
     Done when, but keeps re-reading every cited file (adj 490).
     Missing fingerprints in older records and changed contents keep the
     original instructions. The implementer's existing tree hash is unchanged;
+
+  - *Proposed (S895):* the implementer's first-round `## Round` section says
+    the slice is not started and to run `slicer start`, unless the worktree
+    already holds uncommitted changes outside `.slicer/`. Ork reads `git status`
+    before the round and lists those paths (at most 20). It says the slice is
+    already started when slicer's status is `started`, not started when it is
+    `open`, or to check `slicer show` otherwise. It asks the implementer to read
+    the diff and finish the slice;
+
   - for the implementer, the project check command (when configured) and
     `slicer check`, which ork runs after the round (not the finish step)
     outside the role's sandbox;

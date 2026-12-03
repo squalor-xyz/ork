@@ -307,7 +307,8 @@ func (e *Engine) implement(ctx context.Context) error {
 	}
 	r := round{role: RoleImplementer, lead: rec.Split, n: rec.Round, state: runrec.StateImplement, task: rec.Item + " " + who, resumeFrom: []string{RoleImplementer}}
 	if rec.Feedback == nil {
-		r.sections = []BriefSection{{Title: "Round", Body: "This is the first round. The slice is not started: run `slicer start " + rec.Item + " --render --strict` first."}}
+		status, leftover := e.leftoverChanges(ctx, rec)
+		r.sections = []BriefSection{{Title: "Round", Body: firstRoundBody(rec.Item, status, leftover)}}
 	} else {
 		r.task = fmt.Sprintf("%s %s fix round %d", rec.Item, who, rec.Round-1)
 		r.sections = []BriefSection{
