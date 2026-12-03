@@ -311,6 +311,9 @@ func TestSilentRoleIsKilledAfterTheLimitAndTheRunPausesAsLost(t *testing.T) {
 		t.Fatalf("roles: %+v", rec.Roles)
 	}
 	role := rec.Roles[0]
+	if role.Reason != p.Reason {
+		t.Errorf("hung role cause = %q, want %q", role.Reason, p.Reason)
+	}
 	if role.Exit != "hung" || role.Running() || role.EndedAt.IsZero() || role.PGID != 4000 {
 		t.Errorf("role record: %+v", role)
 	}
@@ -483,9 +486,11 @@ func TestOwnerStopDuringARoleIsCancelledNotHung(t *testing.T) {
 		limit time.Duration
 		// waitForKill makes the owner's stop arrive after the watchdog fired.
 		waitForKill bool
+		reason      string
 	}{
-		{"before the limit", time.Hour, false},
-		{"as the watchdog fires", 30 * time.Millisecond, true},
+		{"before the limit", time.Hour, false, ""},
+		{"with cause", time.Hour, false, "owner\n  cancelled"},
+		{"as the watchdog fires", 30 * time.Millisecond, true, ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var e *Engine
@@ -504,7 +509,7 @@ func TestOwnerStopDuringARoleIsCancelledNotHung(t *testing.T) {
 					t.Error(err)
 				}
 				cancel()
-				return Result{}, ctx.Err()
+				return Result{Reason: tc.reason}, ctx.Err()
 			}
 			h := hungHarness(t, tc.limit, hr)
 			var err error
@@ -522,6 +527,9 @@ func TestOwnerStopDuringARoleIsCancelledNotHung(t *testing.T) {
 			}
 			if len(rec.Roles) != 1 || rec.Roles[0].Exit != "cancelled" || rec.Roles[0].Running() {
 				t.Errorf("role record: %+v", rec.Roles)
+			}
+			if got, want := rec.Roles[0].Reason, strings.Join(strings.Fields(tc.reason), " "); got != want {
+				t.Errorf("cancelled role cause = %q, want %q", got, want)
 			}
 		})
 	}

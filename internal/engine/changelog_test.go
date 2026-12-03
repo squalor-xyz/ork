@@ -110,7 +110,7 @@ func pauseOnConflict(t *testing.T, env *landEnv, files string, markers bool) str
 }
 
 func TestLandChangelogResolverIgnoresOtherChangelogNames(t *testing.T) {
-	env := changelogConflict(t, "docs/CHANGELOG.md", true)
+	env := insertionConflict(t, "docs/CHANGELOG.md", "a\nbranch\nc\n", "a\nbase\nc\n")
 	pauseOnConflict(t, env, "docs/CHANGELOG.md", false)
 	if indexOf(env.gitCalls(), "W: add -- CHANGELOG.md") >= 0 {
 		t.Error("attempted resolution of nested changelog")

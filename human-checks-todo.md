@@ -517,3 +517,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S847 (run ork-20261202-215745-433fbd19, 2026-12-02)
 
 - [ ] Open .scratch/S847/spec-draft-apply.txt in the worktree. Steps 6 and 7 show the two slices as separate blocks, with the question indented under S1 QUESTION:.
+
+## S816 (run ork-20261202-231614-281e387f, 2026-12-02)
+
+- [ ] Open .scratch/S816/feedback.txt in the worktree. Step 1 shows filed S190 in slicer, possible duplicate of S41, S42 and possibly covered by done S12, S13 on three lines; steps 2 and 3 show the already-filed and asked lines.

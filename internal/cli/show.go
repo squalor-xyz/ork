@@ -193,6 +193,9 @@ func writeShow(o *output, r daemon.ShowReply) {
 			denied = fmt.Sprintf("    denied %d: %s", role.Denied, strings.Join(names, ", "))
 		}
 		fmt.Fprintln(w, line)
+		if role.Reason != "" {
+			fmt.Fprintln(w, labeled("    ", "cause: ", role.Reason))
+		}
 		if denied != "" {
 			fmt.Fprintln(w, denied)
 		}

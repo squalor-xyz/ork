@@ -95,7 +95,7 @@ func (d *Daemon) feedbackFile(ctx context.Context, p FeedbackFileParams) (*Feedb
 	}
 	deps := d.runDeps(proj)
 	w := runrec.Writer{Now: deps.Now, Sleep: deps.Sleep, Backoff: deps.Backoff}
-	res := engine.FileToolFeedback(ctx, deps, w, dir, proj, p.Item, engine.ToolFeedbackSource{RunID: p.Run}, []runrec.ToolFeedback{f})[0]
+	res := engine.FileToolFeedback(ctx, deps, w, dir, proj, p.Item, engine.ToolFeedbackSource{RunID: p.Run, By: p.By}, []runrec.ToolFeedback{f})[0]
 	if res.Err != nil {
 		return nil, res.Err
 	}

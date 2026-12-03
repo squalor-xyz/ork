@@ -994,9 +994,11 @@ slice.
     `stats-friction` (`ork stats --friction`: the report with
     its per-day, per-run and drafts tables, and the empty report),
     `status-rebuild-building` (S785, *proposed*; `ork status` while the daemon
-    builds) and `api` (`ork api outline`, `sym`, `files` and `spec` on one
-    sample file and slice) (adj 542, adj 629; S743, adj 763; S768, adj 781;
-    S832). A relative `-renders` path
+    builds), `api` (`ork api outline`, `sym`, `files` and `spec` on one
+    sample file and slice) and `feedback` (`ork feedback`: a filed entry with
+    possible-duplicate and possibly-covered lines, an entry already filed,
+    and an asked adj record) (adj 542, adj 629; S743, adj 763; S768, adj 781;
+    S832; S816). A relative `-renders` path
     is resolved against the module root (the worktree), not the package
     directory, and an absolute path is used as given (S770).
     With no flag it writes nothing.
@@ -1467,6 +1469,20 @@ slice.
      holds no markers, so no `git rm` is needed. A path both sides modified
      (stages 1, 2 and 3) is no deletion; any other absent unmerged path stays
      unmerged.
+
+     S716 (adj 853): on a fresh landing merge, before pausing, ork runs
+     `git merge-file --diff3` on the three index stages of each unmerged file
+     with all three stages, except `CHANGELOG.md` and files under the
+     project's `.slicer/` or `decisions/`. When every conflict hunk has an
+     empty merge-base section (both sides only inserted), ork writes the
+     branch's lines then the base branch's lines in each hunk, stages the
+     file and records its path in the run record (`kept_insertions`). The
+     merge commit message adds `ork kept both insertions (branch first) in
+     FILES`. Any hunk that changes a base line leaves the whole file to the
+     owner as above. A retry after the owner worked on the tree does not
+     run this resolver. The post-merge render and checks catch a result
+     that does not build.
+
      When a conflicted path is under `.slicer/`
      and a slicer driver named in `.slicer/.gitattributes` is missing from git
      config,
@@ -1906,6 +1922,12 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   outside a run" and no run record is written; `--item` is the entry's item and
   `--run` only names an ork run in the filed text. Dedupe outside a run comes from
   slicer: `slicer add --key` returns the item that the key already names.
+
+  *Proposed* (S766): an entry filed with `ork feedback` says `NAME filed this
+  with ork feedback` in its Why. Its adj question says `Filed by: NAME` and
+  `Filed with ork feedback by NAME; code cannot judge its cost.` A slice filed
+  on that record's decision also names the filer. A slice filed from a slicer
+  feedback log decision names the log; entries from roles keep their wording.
 
   *Proposed* (S387, owner decisions of 2026-11-17: adj 410 `feedback.auto-file`,
   411 `feedback.safe-kinds`, 412 `feedback.target`, 413 `feedback.when`, 414
@@ -3013,13 +3035,16 @@ The reviewer is not told to run the suite.
   `roles.local-read-log-reuse`, 2026-11-16):* ork keeps the read log of a
   claude-local role, because a local model does not keep the note's anchor log
   (S304 trials 3 and 5). The approval point already sees every call; each
-  allowed Read or Grep is appended to `RUNDIR/tmp/readlog-ROLE-ROUND.txt`, from
+  allowed Read or Grep is appended to `RUNDIR/tmp/readlog-<role>-<round>.txt`
+  for attempt 1, or `RUNDIR/tmp/readlog-<role>-<round>-attempt-<n>.txt` for a
+  later attempt (S864, *proposed*), from
   the call alone. A Read is one line `path:start-end` (a Read without a limit
   is the whole file from its offset, at most the role's Read cap: 150 lines
   for the implementer and 500 for a read-only role); a Grep is one line
   `pattern in path`, with no hit count, since the hook does not see results.
   A path in the worktree shows relative to it. A denied call is not recorded.
-  A new attempt of the round removes the old log. The restart brief adds a
+  A retry starts its own log and no longer removes an earlier attempt's log
+  (S864, *proposed*). The restart brief adds a
   `## Already read` section after the progress note and before the diff stat:
   "You already read these; do not read them again unless you are about to edit
   that range.", then the entries merged. An entry that repeats shows once, at
@@ -4730,7 +4755,9 @@ command `ork show RUN [NAME] [--json]` calls it and `run.report`: with no NAME
 it prints the header (`ID ITEM STATE`), the pause (kind, role and round) with
 its whole reason, the question with its numbered options and `Recommend`
 when the kind is `question`, the next command, each role attempt with its
-report name and, when it had denials, `denied N:` and the first three, the
+report name, a `cause:` line when the attempt ended in an exit other than ok
+and its cause was recorded (S864, *proposed*), and, when it had denials,
+`denied N:` and the first three, the
 checks with their log names, the findings with their text and, for a paused
 run, `latest_report` (the pending role and round's newest report when it has
 one, else the last report of the run) under a `-- NAME --` rule, followed by

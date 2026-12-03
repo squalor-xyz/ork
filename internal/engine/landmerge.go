@@ -8,16 +8,18 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
 // The landing merge (S238, *proposed*): ork resolves what it can of a merge
-// conflict (the CHANGELOG.md entries), stages the files the owner resolved,
+// conflict (the CHANGELOG.md entries and insert-only conflicts, S716, adj 853),
+// stages the files the owner resolved,
 // commits the merge itself and pauses on the rest. No role is asked to
 // commit: roles cannot (DefaultImplementerAllowlist has no git add or git
-// commit; adj 34, git.commit). Conflicts other than CHANGELOG.md are the
+// commit; adj 34, git.commit). Remaining conflicts are the
 // owner's, as the relay contract says (`slicer ai relay`, Land).
 
 // maxConflictNames is how many files a conflict pause names before "+N more".
@@ -74,6 +76,8 @@ func (e *Engine) unmergedFiles(ctx context.Context, dir string) ([]string, error
 // It never stages with -A or a pathspec of ".", so a stray file stays out of
 // the merge commit. done is true when the merge is committed; otherwise the
 // run is paused and err is the result to return.
+// On a fresh merge it also keeps both insertions, branch first, for insert-only
+// conflicts outside tracking and decisions files (S716, adj 853).
 //
 // A marker-free file counts as resolved only when afterOwner is true: ork
 // ran this after the owner worked on the tree (a retry). Right after
@@ -108,10 +112,44 @@ func (e *Engine) settleMerge(ctx context.Context, rec runrec.Record, base string
 	if err != nil {
 		return pauseWith("git diff: " + err.Error())
 	}
+	prefix, perr := projectPrefix(ctx, e.proj.Path)
+	if !afterOwner {
+		var kept []string
+		for _, f := range files {
+			protected := strings.HasPrefix(f, prefix+".slicer/") || strings.HasPrefix(f, prefix+"decisions/")
+			if perr != nil {
+				protected = strings.HasPrefix(f, ".slicer/") || strings.HasPrefix(f, "decisions/") || strings.Contains(f, "/.slicer/") || strings.Contains(f, "/decisions/")
+			}
+			if f == "CHANGELOG.md" || protected {
+				continue
+			}
+			ok, err := e.keepBothFile(ctx, rec, base, f)
+			if err != nil {
+				return pauseWith("keep both insertions in " + f + ": " + err.Error())
+			}
+			if ok {
+				kept = append(kept, f)
+			}
+		}
+		if len(kept) > 0 {
+			if err := e.run.Update(func(r *runrec.Record) {
+				for _, f := range kept {
+					if !slices.Contains(r.KeptInsertions, f) {
+						r.KeptInsertions = append(r.KeptInsertions, f)
+					}
+				}
+			}); err != nil {
+				return false, err
+			}
+			files, err = e.unmergedFiles(ctx, W)
+			if err != nil {
+				return pauseWith("git diff: " + err.Error())
+			}
+		}
+	}
 	// The item's own slice JSON, moved to done/ by the branch while the base
 	// edited the old path (S334, adj 303): ork merges the base's change into the
 	// done/ copy. A clean merge needs no owner; a conflict leaves markers there.
-	prefix, perr := projectPrefix(ctx, e.proj.Path)
 	oldJSON := prefix + ".slicer/slices/" + rec.Item + ".json"
 	doneJSON := prefix + ".slicer/slices/done/" + rec.Item + ".json"
 	if perr == nil && !afterOwner && len(files) == 1 && files[0] == oldJSON && e.deletedByUs(ctx, W, oldJSON) {
@@ -187,7 +225,11 @@ func (e *Engine) settleMerge(ctx context.Context, rec runrec.Record, base string
 		}
 		return false, e.pauseFriction(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateLand, Reason: oneLine(reason + note)}, FrictionMergeConflict)
 	}
-	if _, cerr := e.gitWrite(ctx, W, "commit", "-m", "Merge "+base+" into "+rec.Branch); cerr != nil {
+	args := []string{"commit", "-m", "Merge " + base + " into " + rec.Branch}
+	if kept := e.run.Snapshot().KeptInsertions; len(kept) > 0 {
+		args = append(args, "-m", "ork kept both insertions (branch first) in "+strings.Join(kept, ", ")+" (S716, adj 853)")
+	}
+	if _, cerr := e.gitWrite(ctx, W, args...); cerr != nil {
 		return pauseWith("git commit: " + cerr.Error())
 	}
 	return true, nil
