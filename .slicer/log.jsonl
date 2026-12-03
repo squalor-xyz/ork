@@ -11208,3 +11208,6 @@
 {"when": "2026-12-03T23:15:33Z", "item": "S1039", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
 {"when": "2026-12-03T23:21:28Z", "item": "S1040", "action": "add", "from": "", "to": "open", "note": "allow read-only git check-ignore in the reviewer allowlist when the slice under review calls it"}
 {"when": "2026-12-03T23:21:29Z", "item": "S1040", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T23:27:54Z", "item": "S1041", "action": "add", "from": "", "to": "open", "note": "allow read-only git check-ignore in the reviewer and gate allowlists when the slice under review calls it, so real git output can be checked end to end"}
+{"when": "2026-12-03T23:27:54Z", "item": "S1041", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T23:27:54Z", "item": "S1041", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1040", "by": "Jon Robbins"}
