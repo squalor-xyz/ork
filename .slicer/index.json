@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 966,
+  "next_id": 967,
   "preamble": "",
   "passes": [
     {
@@ -49565,6 +49565,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-68ea732c",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S966",
+      "title": "add the gate's temp directory to the session's working directories so the brief's cp-to-temp recipe works",
+      "short_title": "add the gate's temp directory to the session's working directories so the brief's cp-to-temp recipe works",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S955",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-8e47c3da",
         "pass": "v1.3",
         "group": "",
         "reason": "",
