@@ -10247,3 +10247,5 @@
 {"when": "2026-12-03T02:57:12Z", "item": "S893", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T02:57:12Z", "item": "S894", "action": "add", "from": "", "to": "open", "note": "flag a spec whose Implement lists a struct's fields or line kinds when a slice landed after the spec added a field to that struct"}
 {"when": "2026-12-03T02:57:12Z", "item": "S894", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T03:03:08Z", "item": "S895", "action": "add", "from": "", "to": "open", "note": "when a worktree already holds uncommitted product changes from an earlier attempt, say so in the brief Round section instead of \"the slice is not started\""}
+{"when": "2026-12-03T03:03:08Z", "item": "S895", "action": "promote", "from": "", "to": "", "note": ""}
