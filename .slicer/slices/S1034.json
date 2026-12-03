@@ -1,0 +1,39 @@
+{
+  "id": "S1034",
+  "title": "The Stuck table has equal-width columns, so on a phone the Reason column is narrow and long reasons run very tall.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261203-221721-243cd25d for S892 (discovered from S892):\n\nThe Stuck table has equal-width columns, so on a phone the Reason column is narrow and long reasons run very tall.\n`table-layout:fixed` with 4 columns (`report.html:17`, `report.html:26`) gives each about 75 px at 390 px. \"orchestrator\" breaks mid-word, and a 140-rune reason wraps to about 15 lines. Nothing scrolls sideways. A `<colgroup>` (Slice 18%, Waits on 22%, Minutes 14%, Reason the rest) would fix it. The existing Vendor availability table has the same pattern.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

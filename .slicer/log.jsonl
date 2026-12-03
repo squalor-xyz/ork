@@ -11173,3 +11173,13 @@
 {"when": "2026-12-03T22:21:49Z", "item": "S988", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S917"}
 {"when": "2026-12-03T22:27:25Z", "item": "S1032", "action": "add", "from": "", "to": "open", "note": "in Files resolution, resolve a Markdown anchor by the text the Implement step quotes (here \"tries again every 30 seconds.\") instead of the nearest paragraph"}
 {"when": "2026-12-03T22:27:26Z", "item": "S1032", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:35:25Z", "item": "S1033", "action": "add", "from": "", "to": "open", "note": "add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file"}
+{"when": "2026-12-03T22:35:26Z", "item": "S1033", "action": "note", "from": "", "to": "", "note": "From adj 913 (UI pass feedback, run ork-20261203-221721-243c", "by": "Jon Robbins"}
+{"when": "2026-12-03T22:35:26Z", "item": "S1034", "action": "add", "from": "", "to": "open", "note": "The Stuck table has equal-width columns, so on a phone the Reason column is narrow and long reasons run very tall."}
+{"when": "2026-12-03T22:35:27Z", "item": "S1034", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:35:27Z", "item": "S1034", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-03T22:35:27Z", "item": "S1035", "action": "add", "from": "", "to": "open", "note": "Cut titles and stuck reasons show no cut cue."}
+{"when": "2026-12-03T22:35:28Z", "item": "S1035", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:35:28Z", "item": "S1035", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-03T22:36:21Z", "item": "S1036", "action": "add", "from": "", "to": "open", "note": "the citation-anchor check should not flag an anchor because the anchored lines lack the file's own name; match the step's quoted text or the named symbols instead"}
+{"when": "2026-12-03T22:36:21Z", "item": "S1036", "action": "promote", "from": "", "to": "", "note": ""}
