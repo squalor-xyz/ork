@@ -1,0 +1,39 @@
+{
+  "id": "S954",
+  "title": "Files resolution could also show where the spec's named edit lands (for example the error string the step names), not only the enclosing function, since anchors drifted into a different block of the same function",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261203-125704-d2831abe, project ork, item S780:\n\nFiles resolution could also show where the spec's named edit lands (for example the error string the step names), not only the enclosing function, since anchors drifted into a different block of the same function\n\nEvidence: S780 cited speccheck.go:579-582 (MarkOut block) while the spec-check error is at 605-606, and round.go:1081-1090 (role.Reason) while the stop text is at 1132-1142; both resolved to the correct enclosing function only"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
