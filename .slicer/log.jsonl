@@ -10610,3 +10610,5 @@
 {"when": "2026-12-03T11:40:53Z", "item": "S943", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T11:43:25Z", "item": "S944", "action": "add", "from": "", "to": "open", "note": "the decided-record advisory should look at the sentence that holds the Proposed marker, not the whole added line"}
 {"when": "2026-12-03T11:43:25Z", "item": "S944", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T11:49:25Z", "item": "S945", "action": "add", "from": "", "to": "open", "note": "the Files resolution should flag a docs anchor whose named paragraph (here \"the S852 paragraph\") does not overlap the cited range"}
+{"when": "2026-12-03T11:49:25Z", "item": "S945", "action": "promote", "from": "", "to": "", "note": ""}
