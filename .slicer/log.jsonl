@@ -11228,3 +11228,7 @@
 {"when": "2026-12-03T23:27:54Z", "item": "S1041", "action": "add", "from": "", "to": "open", "note": "allow read-only git check-ignore in the reviewer and gate allowlists when the slice under review calls it, so real git output can be checked end to end"}
 {"when": "2026-12-03T23:27:54Z", "item": "S1041", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T23:27:54Z", "item": "S1041", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1040", "by": "Jon Robbins"}
+{"when": "2026-12-03T23:46:25Z", "item": "S1042", "action": "add", "from": "", "to": "open", "note": "when a Files anchor moved, also check that the range still covers the whole named symbol or paragraph, not just the old one shifted by a fixed offset"}
+{"when": "2026-12-03T23:46:26Z", "item": "S1042", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T23:46:26Z", "item": "S1043", "action": "add", "from": "", "to": "open", "note": "for a \"Proposed text cites decided\" line, say whether the cited record decides the proposed form or only files the need, so the role does not suggest dropping a marker the record does not support"}
+{"when": "2026-12-03T23:46:26Z", "item": "S1043", "action": "promote", "from": "", "to": "", "note": ""}
