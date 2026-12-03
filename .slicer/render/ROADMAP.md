@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-948 items · — 36 · done 647 · retired 265
+948 items · — 34 · done 647 · retired 267
 
 ## v1.3
 
@@ -85,21 +85,21 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 31 | [S930](slices/S930.md) | report-writer: allow the report path supplied in the role brief |  | - |  | Duplicate of S928: same run (ork-20261203-080136-5393099a), same Codex report-path denial, for implementer-2. · discovered from S900 | retired |
 | 32 | [S931](slices/S931.md) | add the role temp directory to the Claude session's allowed write directories so architect probe tests can run as the prompt allows | S | 1 |  | discovered from S900 | — |
 | 33 | [S932](slices/S932.md) | make ork tracking commit give up with a message when it cannot take the main lock, instead of hanging | S | - |  |  | — |
-| 34 | [S933](slices/S933.md) | let a spec check ignore tracking and adj files that change on main while it runs, instead of failing | M `[needs-owner]` | - |  |  | — |
-| 35 | [S934](slices/S934.md) | time out a spec-check role that produces no output and fall back to the next vendor | S `[needs-owner]` | - |  |  | — |
+| 34 | [S933](slices/S933.md) | let a spec check ignore tracking and adj files that change on main while it runs, instead of failing | M | - |  |  | — |
+| 35 | [S934](slices/S934.md) | time out a spec-check role that produces no output and fall back to the next vendor | S | - |  |  | — |
 | 36 | [S935](slices/S935.md) | reject at spec time a Check line whose prose has backticked words ork would parse as commands, and say so in slicer edit | S | - |  |  | — |
 | 37 | [S936](slices/S936.md) | build the brief's CLI fixture name list from the worktree's renderFixtureNames, not the main checkout | S | - |  | discovered from S858 | — |
 | 38 | [S937](slices/S937.md) | in Files resolution, flag a range whose current section heading does not match the content the spec names, instead of reporting the drifted section as the anchor | M | - |  | discovered from S395 | — |
 | 39 | [S938](slices/S938.md) | have ork api tests print the failing package names when go test exits non-zero for a reason other than a failed test | S | - |  | discovered from S859 | — |
-| 40 | [S939](slices/S939.md) | in the Check list, point a -run TestReportHTMLRefreshesItself line at the package that holds the test (internal/relayreport) after a move such as adj 892 |  | - |  | discovered from S859 | — |
+| 40 | [S939](slices/S939.md) | in the Check list, point a -run TestReportHTMLRefreshesItself line at the package that holds the test (internal/relayreport) after a move such as adj 892 |  | - |  | on slicer's roadmap: slicer s488 (open) checks that each go test -run NAME Check line names a test that exists, which catches the S859 line (the test moved to internal/relayreport, so ./internal/cli printed no tests to run); AGENTS.md says not to specify an ork capability slicer has on its roadmap. The package hint (name where the test now lives) can be added to s488 as slicer feedback. · discovered from S859 | retired |
 | 41 | [S940](slices/S940.md) | the citation anchor finding should give the line that actually holds the quoted text, or the window as a range, not the first line of a window as wide as the cited range | S | - |  | discovered from S920 | — |
 | 42 | [S941](slices/S941.md) | name every commit in Files changed after the spec | S | - |  | discovered from S929 | — |
 | 43 | [S942](slices/S942.md) | the brief's docs step could warn that a pure line insertion into a docs paragraph fails TestDocsInsertionsKeepParagraphsApart, so specs that say add a sentence after X should say to extend the line | S | - |  | discovered from S929 | — |
-| 44 | [S943](slices/S943.md) | give the reviewer an allowed way to copy a base-version file into the temp directory (for example ork api base PATH TMPDIR) so revert probes of test-only diffs need no redirect |  | - |  | discovered from S929 | — |
+| 44 | [S943](slices/S943.md) | give the reviewer an allowed way to copy a base-version file into the temp directory (for example ork api base PATH TMPDIR) so revert probes of test-only diffs need no redirect | M | - |  | discovered from S929 | — |
 | 45 | [S944](slices/S944.md) | the decided-record advisory should look at the sentence that holds the Proposed marker, not the whole added line | S | - |  | discovered from S929 | — |
-| 46 | [S945](slices/S945.md) | the Files resolution should flag a docs anchor whose named paragraph (here "the S852 paragraph") does not overlap the cited range |  | - |  | discovered from S912 | — |
-| 47 | [S946](slices/S946.md) | in the brief, say that a go test -run subtest pattern ending in $ is denied, as the local implementer tool rules already do |  | - |  | discovered from S928 | — |
-| 48 | [S947](slices/S947.md) | Remove the default hash in TestCloudImplementerByteBaseline that no vendor uses now |  | 1 |  | discovered from S928 | — |
+| 46 | [S945](slices/S945.md) | the Files resolution should flag a docs anchor whose named paragraph (here "the S852 paragraph") does not overlap the cited range |  | - |  | merged into S937 · discovered from S912 | retired |
+| 47 | [S946](slices/S946.md) | in the brief, say that a go test -run subtest pattern ending in $ is denied, as the local implementer tool rules already do | S | - |  | discovered from S928 | — |
+| 48 | [S947](slices/S947.md) | Remove the default hash in TestCloudImplementerByteBaseline that no vendor uses now | S | 1 |  | discovered from S928 | — |
 | 49 | [S948](slices/S948.md) | run the docscheck paragraph-separation test in the targeted Check line, or name it in the brief, when a slice inserts text into docs/design.md |  | - |  | discovered from S924 | — |
 
 ---
