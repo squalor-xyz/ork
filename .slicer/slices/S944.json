@@ -4,7 +4,7 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/engine/proposeddecided.go:16-64` (`proposedWord`, `proposedCitedLines`)\n- `internal/engine/proposeddecided_test.go:15-55` (`TestProposedCitedLines`)\n- `internal/engine/citeddecisions.go:453-475` (caller, no change)\n- `docs/design.md:3055-3069` (the S738 item)\n- `landed-changed/S944.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "- `TestProposedCitedLines` (`internal/engine/proposeddecided_test.go`), new cases:\n  - `citation closes the sentence before the marker`: `rule (adj 505, adj 667). *Proposed (S929):* the brief says x.` gives no cite. Fails now: ids 505 and 667 are flagged (S929 evidence, `docs/design.md:984`).\n  - `citation in the marker sentence`: `Old rule (adj 505). *Proposed (S929, adj 12):* x.` gives ids `[12]`.\n  - `citation after the marker sentence`: `*Proposed (S1):* x cites adj 12. Then adj 13 decided it.` gives ids `[12]`.\n  - `two marker sentences`: `*Proposed* (adj 3). Plain adj 4. *proposed* (adj b.key).` gives ids `[3]` and keys `[b.key]`.\n  - `key before the marker`: `See adj a.key. *Proposed (S1):* x.` gives no cite.\n- Every existing case of `TestProposedCitedLines`, `TestProposedCitedLinesSkipDates` and the `TestProposedDecidedSection*` and `TestCitedDecisions*` tests stays green unchanged (in each, the citation sits in the sentence that says proposed). The cite's `text` stays the whole line."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "Why: the `## Proposed text cites a decided record` advisory (S738) and the spec check's Proposed-cites-decided line (S881) read every citation on a line that says proposed. In S929, `docs/design.md:984` was flagged because adj 505 and adj 667 close the sentence before `*Proposed (S929):*` on the same line, although the new proposed sentence cites neither.\n\n1. Write the new cases under Failing tests first; see the first, third, fourth and fifth fail.\n\n2. In `internal/engine/proposeddecided.go`, add `func proposedSentences(text string) []string`: split `text` into sentences at each `.`, `!` or `?` followed by white space (the mark stays with the sentence before it), and keep each sentence in which `proposedWord` matches `withoutCitedKeys(sentence)`, in order. Comment it with S944.\n\n3. In `proposedCitedLines` (`internal/engine/proposeddecided.go:41-64`), replace the whole-line test with `proposedSentences(line.text)`: skip the line when it returns none; collect `ids` (`decisionIDs`) and `keys` (`decisionCitation`) from those sentences only, deduplicated and sorted as now. `path` and `text` stay the whole line. Update the function comment to say the citations are read from the sentences that say proposed (S944).\n\n4. `docs/design.md`, the S738 item: in the line `    inside a key do not count) and cite a record. A citation is `adj N` or` (`docs/design.md:3062`), replace `and cite a record.` with `and cite a record in a sentence that says it (S944, *proposed*: a citation in another sentence on the same line does not count).` Change that line only; insert no new line.\n\n5. Run `go test ./internal/engine -run \"TestProposedCitedLines|TestProposedDecided|TestCitedDecisions\"`, then the full checks.\n\n6. Write the changelog entry with `slicer changelog add S944 --text 'The Proposed-cites-decided check reads only the citations in the sentence that says proposed, not the whole line.'` Do not edit `CHANGELOG.md`."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a line that says proposed is flagged for a decided record only when that record is cited in a sentence that says proposed, so a citation that closes an earlier sentence on the same line is no longer flagged, and existing flags still fire.\n\n- `go test -run \"TestProposedCitedLines\" ./internal/engine`\n- `go test -run \"TestProposedDecided|TestCitedDecisions\" ./internal/engine`\n- `rg -n \"S944\" docs/design.md`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
