@@ -10769,3 +10769,4 @@
 {"when": "2026-12-03T13:07:28Z", "item": "S953", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T13:07:35Z", "item": "S954", "action": "add", "from": "", "to": "open", "note": "Files resolution could also show where the spec's named edit lands (for example the error string the step names), not only the enclosing function, since anchors drifted into a different block of the same function"}
 {"when": "2026-12-03T13:07:36Z", "item": "S954", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T13:15:27Z", "item": "S924", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
