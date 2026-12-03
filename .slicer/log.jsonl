@@ -10372,3 +10372,6 @@
 {"when": "2026-12-03T04:48:22Z", "item": "S895", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-03T05:22:05Z", "item": "S895", "action": "note", "from": "", "to": "", "note": "First-round implementer briefs list leftover product paths a", "by": "Jon Robbins"}
 {"when": "2026-12-03T05:22:05Z", "item": "S895", "action": "status", "from": "started", "to": "done", "note": "First-round implementer briefs list leftover product paths and give status-aware start instructions, while clean and tracking-only trees retain the original text.", "by": "Jon Robbins"}
+{"when": "2026-12-03T04:57:10Z", "item": "S839", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T05:16:26Z", "item": "S917", "action": "add", "from": "", "to": "open", "note": "in Base overlays, flag tests that only check that behavior is kept (they pass against the base too) so a reviewer does not expect them to go red"}
+{"when": "2026-12-03T05:16:26Z", "item": "S917", "action": "promote", "from": "", "to": "", "note": ""}
