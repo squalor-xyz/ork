@@ -10941,3 +10941,25 @@
 {"when": "2026-12-03T17:35:38Z", "item": "S976", "action": "set", "from": "", "to": "", "note": "effort -→2"}
 {"when": "2026-12-03T17:36:28Z", "item": "S979", "action": "add", "from": "", "to": "open", "note": "allow the brief's listed implementer-runnable Check commands in the reviewer allowlist, since the brief tells the reviewer to run them"}
 {"when": "2026-12-03T17:36:29Z", "item": "S979", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T17:56:53Z", "item": "S980", "action": "add", "from": "", "to": "open", "note": "refuse to start an implementer when the slice has empty Failing tests and Implement sections, or when an owner decision says spec first and the spec is still empty"}
+{"when": "2026-12-03T17:56:53Z", "item": "S980", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T17:58:29Z", "item": "S981", "action": "add", "from": "", "to": "open", "note": "skip the absolute-path scan inside Go expressions in Implement text (for example inside backticks with + or quotes) so code fragments are not flagged as commands"}
+{"when": "2026-12-03T17:58:29Z", "item": "S981", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T17:58:30Z", "item": "S982", "action": "add", "from": "", "to": "open", "note": "flag an Implement paragraph that says a slice is held on an adj key when the brief's Cited decisions lists that key as decided"}
+{"when": "2026-12-03T17:58:30Z", "item": "S982", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:01:09Z", "item": "S983", "action": "add", "from": "", "to": "open", "note": "let spec-check run read-only `slicer config KEY` against the worktree so a check can confirm that a cited config value such as changelog_categories is valid"}
+{"when": "2026-12-03T18:01:09Z", "item": "S983", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:01:10Z", "item": "S984", "action": "add", "from": "", "to": "open", "note": "make `ork api sym` find Python module-level functions"}
+{"when": "2026-12-03T18:01:10Z", "item": "S984", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:01:20Z", "item": "S985", "action": "add", "from": "", "to": "open", "note": "give implementers an allowed way to run a test package under the CI-like PATH of a Check line (for example an ork api command), so red can be seen without temporary init files"}
+{"when": "2026-12-03T18:01:21Z", "item": "S985", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:02:46Z", "item": "S986", "action": "add", "from": "", "to": "open", "note": "tell the implementer prompt to pass slicer edit bodies that hold backticks in single quotes, as it already does for changelog add"}
+{"when": "2026-12-03T18:02:47Z", "item": "S986", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:05:08Z", "item": "S987", "action": "add", "from": "", "to": "open", "note": "tag a slice that changes only brief or prompt text in internal/engine as not touching the UI, or say in the brief that no screen changes, so the UI pass is not started for a diff with no view"}
+{"when": "2026-12-03T18:05:09Z", "item": "S987", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:09:05Z", "item": "S988", "action": "add", "from": "", "to": "open", "note": "The Base overlays section could mark tests that pass against the base by design (fallback guards), so the reviewer does not need to work out why a new test stays green"}
+{"when": "2026-12-03T18:09:05Z", "item": "S988", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:10:28Z", "item": "S989", "action": "add", "from": "", "to": "open", "note": "leave message-format strings out of the \"Absolute paths in commands\" list when they are not on a Check line, because a \" / \" separator inside a backticked warning template is not a path"}
+{"when": "2026-12-03T18:10:29Z", "item": "S989", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:11:23Z", "item": "S990", "action": "add", "from": "", "to": "open", "note": "drop the \"Base bodies, this slice's API kept\" overlay line when it does not build, or say plainly that the plain revert overlay is the one to use"}
+{"when": "2026-12-03T18:11:23Z", "item": "S990", "action": "promote", "from": "", "to": "", "note": ""}
