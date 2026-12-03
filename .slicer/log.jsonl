@@ -10648,6 +10648,10 @@
 {"when": "2026-12-03T12:20:24Z", "item": "S862", "action": "set", "from": "", "to": "", "note": "pass_key v1.2→v1.3"}
 {"when": "2026-12-03T12:23:17Z", "item": "S915", "action": "decide", "from": "", "to": "", "note": "adj 896 run-records and adj 897 split-live decided by Jon 20", "by": "Jon Robbins"}
 {"when": "2026-12-03T12:23:30Z", "item": "S916", "action": "note", "from": "", "to": "", "note": "Waiting on slicer item s518 (relay-run stats by_model), file", "by": "Jon Robbins"}
+{"when": "2026-12-03T12:24:48Z", "item": "S924", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T12:25:41Z", "item": "S924", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T13:02:46Z", "item": "S924", "action": "note", "from": "", "to": "", "note": "Implementer, lead and part briefs now carry a `## Implement ", "by": "Jon Robbins"}
+{"when": "2026-12-03T13:02:46Z", "item": "S924", "action": "status", "from": "started", "to": "done", "note": "Implementer, lead and part briefs now carry a `## Implement anchors` section right after `## Files resolution`. It lists each Implement step whose line anchor does not hold the text the step quotes or names, with the line where that text is now in the worktree (`anchorQuoteFindings`). Read-only roles and briefs with no stale anchor get no such section.", "by": "Jon Robbins"}
 {"when": "2026-12-03T12:25:45Z", "item": "S931", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-03T12:25:46Z", "item": "S931", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-03T12:25:46Z", "item": "S931", "action": "edit", "from": "", "to": "", "note": "Implement"}
@@ -10759,3 +10763,61 @@
 {"when": "2026-12-03T13:06:52Z", "item": "S780", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-03T14:08:17Z", "item": "S780", "action": "note", "from": "", "to": "", "note": "A Claude usage-limit exit (07-usage-limit sample, result tex", "by": "Jon Robbins"}
 {"when": "2026-12-03T14:08:17Z", "item": "S780", "action": "status", "from": "started", "to": "done", "note": "A Claude usage-limit exit (07-usage-limit sample, result text with the 5-hour-limit sentence) now classifies as out_of_credits with the fixed reason \"claude: the usage limit is reached\" and maps to engine out_of_credits for claude and claude-local, so it falls back. Any other unclassified Claude exit keeps stopping, and its reason (plus the role stop text and the spec-check, spec-draft and carve errors) names the first line of the result text.", "by": "Jon Robbins"}
+{"when": "2026-12-03T12:57:01Z", "item": "S950", "action": "add", "from": "", "to": "open", "note": "flag Files line anchors whose range no longer contains the code the Implement step names, before a spec check runs"}
+{"when": "2026-12-03T12:57:01Z", "item": "S950", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T12:57:02Z", "item": "S951", "action": "add", "from": "", "to": "open", "note": "leave filesystem paths such as result.json out of the Cited decisions list, since they are not adj keys"}
+{"when": "2026-12-03T12:57:02Z", "item": "S951", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T13:04:24Z", "item": "S952", "action": "add", "from": "", "to": "open", "note": "compute the brief's citation-anchor line numbers from the same base commit the role reads, or print that commit"}
+{"when": "2026-12-03T13:04:24Z", "item": "S952", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T13:07:27Z", "item": "S953", "action": "add", "from": "", "to": "open", "note": "when a cited range misses the named token, point at the paragraph the step describes rather than a nearby line number"}
+{"when": "2026-12-03T13:07:28Z", "item": "S953", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T13:07:35Z", "item": "S954", "action": "add", "from": "", "to": "open", "note": "Files resolution could also show where the spec's named edit lands (for example the error string the step names), not only the enclosing function, since anchors drifted into a different block of the same function"}
+{"when": "2026-12-03T13:07:36Z", "item": "S954", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T13:12:25Z", "item": "S931", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T13:13:18Z", "item": "S931", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T13:13:18Z", "item": "S931", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T13:26:17Z", "item": "S931", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T13:53:27Z", "item": "S931", "action": "note", "from": "", "to": "", "note": "Read-only Claude and claude-local architects receive scoped ", "by": "Jon Robbins"}
+{"when": "2026-12-03T13:53:27Z", "item": "S931", "action": "status", "from": "started", "to": "done", "note": "Read-only Claude and claude-local architects receive scoped temp-directory write grants and matching briefs, while copy and temp slicer grants remain reviewer-only.", "by": "Jon Robbins"}
+{"when": "2026-12-03T13:15:27Z", "item": "S924", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T13:36:37Z", "item": "S940", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T13:36:38Z", "item": "S940", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T13:36:38Z", "item": "S940", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T13:36:38Z", "item": "S940", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T13:36:38Z", "item": "S940", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T13:36:38Z", "item": "S940", "action": "set", "from": "", "to": "", "note": "size S→M"}
+{"when": "2026-12-03T13:36:39Z", "item": "S952", "action": "retire", "from": "open", "to": "retired", "note": "merged into S940 (same window-start error: 4272/1388 are window starts for 15- and 13-line anchors)"}
+{"when": "2026-12-03T13:36:39Z", "item": "S953", "action": "retire", "from": "open", "to": "retired", "note": "merged into S940 (window-start error plus listing each line that names the record)"}
+{"when": "2026-12-03T13:36:43Z", "item": "S951", "action": "retire", "from": "open", "to": "retired", "note": "decided against: adj 898 (spec.cited-key-bare-names, keep) lists a not-found bare backticked name, and adj 861 keeps json out of the file-extension list (cli.json is a real key); S780 step 2 cites result.json bare in backticks"}
+{"when": "2026-12-03T13:36:44Z", "item": "S948", "action": "retire", "from": "open", "to": "retired", "note": "covered by S942 (in flight): its AGENTS.md Editing rule names TestDocsInsertionsKeepParagraphsApart and says a spec step 'add a sentence after X' means extend a line; go test ./... in every Check already runs the test"}
+{"when": "2026-12-03T13:38:32Z", "item": "S950", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T13:38:32Z", "item": "S950", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T13:38:32Z", "item": "S950", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T13:38:33Z", "item": "S950", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T13:38:33Z", "item": "S950", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T13:38:33Z", "item": "S950", "action": "set", "from": "", "to": "", "note": "size -→M"}
+{"when": "2026-12-03T13:38:34Z", "item": "S954", "action": "retire", "from": "open", "to": "retired", "note": "merged into S950 (same change: map a drifted Files anchor through git diff since the Files section was written; S950 adds it to the implementer brief)"}
+{"when": "2026-12-03T13:38:48Z", "item": "S949", "action": "set", "from": "", "to": "", "note": "size -→M; flags -→needs-owner"}
+{"when": "2026-12-03T13:38:48Z", "item": "S949", "action": "note", "from": "", "to": "", "note": "2026-12-03: held (needs-owner) on adj 904 (report.mutation-l", "by": "Jon Robbins"}
+{"when": "2026-12-03T13:39:53Z", "item": "S949", "action": "decide", "from": "", "to": "", "note": "adj 904 structured, as specced", "by": "Jon Robbins"}
+{"when": "2026-12-03T13:39:54Z", "item": "S670", "action": "note", "from": "", "to": "", "note": "2026-12-03 probe 13: ran 3 times (full prompt x2, then B and", "by": "Jon Robbins"}
+{"when": "2026-12-03T13:40:18Z", "item": "S955", "action": "add", "from": "", "to": "open", "note": "Treat a report whose Owner needed section says none (even when a second, empty Owner needed heading follows) as no question, instead of pausing the run for an owner answer"}
+{"when": "2026-12-03T13:40:18Z", "item": "S955", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T13:43:16Z", "item": "relay-roles.r33", "action": "relay-roles", "from": "", "to": "model,note", "note": "set"}
+{"when": "2026-12-03T13:43:16Z", "item": "relay-roles.r40", "action": "relay-roles", "from": "", "to": "model,note", "note": "set"}
+{"when": "2026-12-03T13:43:26Z", "item": "relay-roles.r35", "action": "relay-roles", "from": "", "to": "model", "note": "set"}
+{"when": "2026-12-03T13:43:26Z", "item": "relay-roles.r36", "action": "relay-roles", "from": "", "to": "model", "note": "set"}
+{"when": "2026-12-03T13:45:00Z", "item": "S670", "action": "decide", "from": "", "to": "", "note": "Probe 13 saved (testdata/vendors/codex/13-ui-renders-root*).", "by": "Jon Robbins"}
+{"when": "2026-12-03T13:45:18Z", "item": "S670", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T13:57:22Z", "item": "S670", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T13:59:00Z", "item": "S955", "action": "note", "from": "", "to": "", "note": "Cause found 2026-12-03: CheckReport (internal/engine/report.", "by": "Jon Robbins"}
+{"when": "2026-12-03T14:03:22Z", "item": "S955", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T14:03:22Z", "item": "S955", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T14:03:22Z", "item": "S955", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T14:03:23Z", "item": "S955", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T14:03:23Z", "item": "S955", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T14:03:28Z", "item": "S955", "action": "set", "from": "", "to": "", "note": "size -→M; importance 2→3; urgency 2→3"}
+{"when": "2026-12-03T14:04:00Z", "item": "S956", "action": "add", "from": "", "to": "open", "note": "apply adj 905 retry-first: an Owner needed body that is not none and has no Question: block is a shape error on the first attempt, and a free-text owner question only if the retry is still unstructured"}
+{"when": "2026-12-03T14:04:00Z", "item": "S956", "action": "note", "from": "", "to": "", "note": "Follow-up to S955 (adj 905 decided retry-first 2026-12-03). ", "by": "Jon Robbins"}
+{"when": "2026-12-03T14:06:05Z", "item": "S957", "action": "add", "from": "", "to": "open", "note": "in Base overlays, note that a template-field change makes every HTML test fail under the base-bodies overlay, so the reviewer can tell expected collateral reds from real ones"}
+{"when": "2026-12-03T14:06:05Z", "item": "S957", "action": "promote", "from": "", "to": "", "note": ""}

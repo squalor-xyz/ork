@@ -549,9 +549,9 @@ func TestClaudeLocalArgvEditRulesAreInTheApprovalHook(t *testing.T) {
 	}
 }
 
-// Only a reviewer may write its process temp dir (S510). On claude-local the
+// A reviewer or architect may write its process temp dir (S510, S931). On claude-local the
 // approval hook gets the same rules, because the hook decides there.
-func TestClaudeRunnerGivesOnlyTheReviewerATMPDirWriteGrant(t *testing.T) {
+func TestClaudeRunnerGivesTheReviewerAndArchitectATMPDirWriteGrant(t *testing.T) {
 	const tmp = "/state/t/run/role-1"
 	rules := claude.EditRules(tmp)
 	for _, tc := range []struct {
@@ -562,8 +562,11 @@ func TestClaudeRunnerGivesOnlyTheReviewerATMPDirWriteGrant(t *testing.T) {
 		{"local reviewer", "claude-local", engine.RoleReviewer, tmp, true, true},
 		{"reviewer without a process temp dir", "claude", engine.RoleReviewer, "", true, false},
 		{"gate", "claude", engine.RoleGate, tmp, true, false},
-		{"architect", "claude-local", engine.RoleArchitect, tmp, true, false},
+		{"cloud architect", "claude", engine.RoleArchitect, tmp, true, true},
+		{"local architect", "claude-local", engine.RoleArchitect, tmp, true, true},
+		{"architect without a process temp dir", "claude", engine.RoleArchitect, "", true, false},
 		{"spec check", "claude", engine.RoleSpecCheck, tmp, true, false},
+		{"spec draft", "claude", engine.RoleSpecDraft, tmp, true, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var spec claude.Spec

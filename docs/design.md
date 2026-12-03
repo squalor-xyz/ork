@@ -3195,6 +3195,11 @@ was already red.
   daemon. The implementer, lead and part briefs carry a `## Files resolution`
   section with the same text. An allowed call is one read-log line, `files ID`.
 
+  *Proposed (S924):* the implementer, lead and part briefs also carry a
+  `## Implement anchors` section when an Implement step's anchor does not hold
+  the text it quotes or names, with the line where that text is now in the
+  worktree (the spec check's Citation anchors rule, S867, S891).
+
   *Proposed (S885):* when no symbol contains a cited range, it names the symbol
   the bullet gives in backticks after the path (moved), or else each innermost
   symbol the range overlaps, at most three (overlaps), with its current range;
@@ -3896,17 +3901,20 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   redirects and other argument forms retain the role allowlist rules.
   Reads of another run's directory remain denied by the hard path boundary,
   even when a Bash allowlist entry matches the command.
-  *Proposed (S510, `roles.read-only-temp-write`):* a reviewer on cloud
-  Claude or claude-local, and only a reviewer, may write its own process
-  TMPDIR (the temp directory its brief names). A Codex or Grok reviewer gets
-  no such grant. On cloud Claude the arguments add `--add-dir TMPDIR` and
+  A reviewer (S510, adj 541) or architect (S931, adj 895) on cloud
+  Claude or claude-local may write its own process TMPDIR (the temp directory
+  its brief names). A Codex or Grok reviewer or architect gets no such grant.
+  On cloud Claude the arguments add `--add-dir TMPDIR` and
   `Edit(//TMPDIR/**)` and `Write(//TMPDIR/**)` rules; on claude-local the
   `--tools` list keeps Edit and Write and the approval hook gets the same
   rules, and allows an Edit or Write whose path, symlinks resolved, is under
   that directory. A path outside the permitted directories is still denied.
-  The brief of a claude or claude-local reviewer tells it that it may write
-  there, and nowhere else; the brief of a Codex or Grok reviewer does not. Gate,
-  architect, spec check and spec draft get no such grant. The reviewer prompt
+  The brief of a claude or claude-local reviewer or architect tells it that
+  it may write there, and nowhere else; the brief of a Codex or Grok reviewer
+  or architect does not.
+  The copy grant and temp slicer writes stay reviewer-only
+  (`internal/daemon/runner.go`, `Run`).
+  Gate, spec check and spec draft get no such grant. The reviewer prompt
   carries a `## Probe tests` recipe for the write (S554, adj 560): a probe test
   file in the temp directory, an overlay JSON that maps a new test file name in
   the package directory to it, and one `go -C WORKTREE test -overlay` command;

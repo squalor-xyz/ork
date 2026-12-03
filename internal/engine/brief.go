@@ -209,11 +209,11 @@ func BuildBrief(in BriefInput) (string, error) {
 		return "", fmt.Errorf("brief for %s: prompt keeps a placeholder near %q", in.Role, prompt[i:min(len(prompt), i+24)])
 	}
 
-	// A reviewer may write its own process temp dir (S510,
-	// roles.read-only-temp-write, *proposed*); the daemon's claude runner
-	// grants it under the same condition. Codex and Grok reviewers get no
+	// A reviewer or architect may write its own process temp dir (S510, S931,
+	// adj 541 and 895); the daemon's claude runner
+	// grants it under the same condition. Codex and Grok roles get no
 	// write grant, so their brief must not say they may write.
-	reviewerWritesTMP := in.ReadOnly && in.Role == RoleReviewer && in.TMPDir != "" && (in.Vendor == "claude" || in.Vendor == "claude-local")
+	writesTMP := in.ReadOnly && (in.Role == RoleReviewer || in.Role == RoleArchitect) && in.TMPDir != "" && (in.Vendor == "claude" || in.Vendor == "claude-local")
 
 	var b strings.Builder
 	b.WriteString(strings.TrimRight(prompt, "\n"))
@@ -231,7 +231,7 @@ func BuildBrief(in BriefInput) (string, error) {
 	}
 	if in.ProgressFile != "" && in.Vendor == "claude-local" && !localImplementer {
 		exception, only := "The sole exception", "this note is the only file it may change"
-		if reviewerWritesTMP {
+		if writesTMP {
 			exception, only = "Besides your temp directory, the sole exception", "this note and the files in its temp directory are the only files it may change"
 		}
 		fmt.Fprintf(&b, "## Local progress note\n\n%s to the read-only and workspace rules above is `%s`. After each step, replace this short note with what is done, what is next, and any open problems. Update the note with Edit or Write. For a read-only role, %s. ork may end this session when its context passes 70,000 tokens and start a fresh session with the same brief and this note. Keep the note current.\n\n", exception, in.ProgressFile, only)
@@ -261,14 +261,25 @@ func BuildBrief(in BriefInput) (string, error) {
 	// The implementer, lead, part and finish briefs carry the resolved Files
 	// list (S804). A parse error still inserts the text. Other roles, including
 	// a carve brief, get no section. The command stays out of the Helpers paragraph.
+	// S924 adds the Implement anchors section after it: each Implement step whose
+	// line anchor does not hold the text it quotes or names, with the line where
+	// that text is now in the worktree (the spec check's Citation anchors rule).
 	if wantsFilesResolution(in) {
-		_, text, _ := codemap.ResolveFiles(in.Worktree, in.SliceID, filesBodyFromSlice(in.SliceJSON))
+		filesBody := filesBodyFromSlice(in.SliceJSON)
+		_, text, _ := codemap.ResolveFiles(in.Worktree, in.SliceID, filesBody)
 		b.WriteString("## Files resolution\n\n")
 		b.WriteString(text)
 		if !strings.HasSuffix(text, "\n") {
 			b.WriteByte('\n')
 		}
 		b.WriteByte('\n')
+		if findings := anchorQuoteFindings(in.Worktree, ImplementBody(in.SliceJSON), filesBody); len(findings) > 0 {
+			b.WriteString("## Implement anchors\n\n")
+			for _, f := range findings {
+				b.WriteString(f + "\n")
+			}
+			b.WriteString("\nThese Implement steps cite a line anchor whose lines do not hold the text the step quotes or names; the line where the text is now is given. Re-anchor each of these steps from the line given before you edit.\n\n")
+		}
 	}
 	if len(in.EnvLines) > 0 {
 		b.WriteString("## Environment\n\n")
@@ -324,8 +335,12 @@ func BuildBrief(in BriefInput) (string, error) {
 		// report path; ork saves its final message there (adj 27,
 		// role.report-io; S256, *proposed*).
 		fmt.Fprintf(&b, "## Your files\n\nYour temp directory: %s\nYour report path: %s (ork saves your final message there; you cannot write it)\nGive your whole report as your final message, as plain text. Do not wrap it or any part of it in a code fence.\n\n", processTemp, in.ReportPath)
-		if reviewerWritesTMP {
-			b.WriteString("You may create and change files under your temp directory with Edit or Write (for example a probe test). That is the only place you may write; the tree stays unchanged. You may copy a file from the worktree into your temp directory with `cp WORKTREE/PATH TMPDIR`, then change the copy there, for example to overlay a product file for a revert probe. The destination must be exactly the temp directory path printed under \"Your temp directory\", with no trailing slash, no sub-directory and no file name; more than one worktree file may come before it, for example `cp WORKTREE/PATH1 WORKTREE/PATH2 TMPDIR`.\n\n")
+		if writesTMP {
+			b.WriteString("You may create and change files under your temp directory with Edit or Write (for example a probe test). That is the only place you may write; the tree stays unchanged.")
+			if in.Role == RoleReviewer {
+				b.WriteString(" You may copy a file from the worktree into your temp directory with `cp WORKTREE/PATH TMPDIR`, then change the copy there, for example to overlay a product file for a revert probe. The destination must be exactly the temp directory path printed under \"Your temp directory\", with no trailing slash, no sub-directory and no file name; more than one worktree file may come before it, for example `cp WORKTREE/PATH1 WORKTREE/PATH2 TMPDIR`.")
+			}
+			b.WriteString("\n\n")
 		}
 	} else {
 		fmt.Fprintf(&b, "## Your files\n\nYour temp directory: %s\nYour report path: %s\n\n", processTemp, in.ReportPath)
