@@ -1877,7 +1877,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   *Proposed (S275, S287):* a shape error automatically
   retries the same reporting role once in the same round and session. Its brief
   names the shape problems. When the refused report also asks the owner (an
-  `## Owner needed` body that is not blank, `none` or `none.`, or a line that
+  `## Owner needed` body that does not say none, as S955 reads it, or a line that
   opens an `[owner]` or `[owner blocker]` finding), the brief adds
   one sentence: keep the owner question as it was and fix only the shape. The
   owner then sees one well-formed question after the retry, or a shape pause
@@ -1932,7 +1932,19 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   at most one word such as `text`) are ignored before the strict question
   check, because the role prompt shows its example in a fence.
   Any other extra line inside the question block is still refused, and a
-  fence around a whole report is not unwrapped.
+  fence around a whole report is not unwrapped. *Proposed (S955):* every
+  `## Owner needed` section is read, to the next `## ` heading, and a trailing
+  colon or trailing spaces on the heading are allowed (`internal/engine/report.go`, `ownerBody`).
+  From each body ork drops Tests, reliance, Intended red and Outcome lines
+  (still read from the whole report), fence-only lines and tool feedback lines,
+  including a numbered continuation such as `2. implementer | tool: ...` right
+  after a tool feedback line. A body that is then one line saying none (`none`,
+  `nothing`, `n/a`, `no owner decision needed` and the like, with list markers,
+  emphasis, backticks or a closing period, or `none` then a dash or colon and
+  text with no `?`) counts as none. The non-none sections are joined, so no
+  question is dropped. An unstructured body that is still not none stays a
+  free-text question; S955 does not implement adj 905 (`report.owner-free-text`,
+  decided: retry-first).
 - **Decision keys.** An Owner needed section may include one line
   `Decision key: area.topic` anywhere in the section. The key must be lowercase
   and dotted; a malformed or repeated key is a `role.report-shape` error.

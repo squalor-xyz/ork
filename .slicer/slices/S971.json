@@ -1,0 +1,39 @@
+{
+  "id": "S971",
+  "title": "let `ork api refs NAME` take a package qualifier (clitest.Main) or `--match`, since Main is a common name",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261203-170501-8c573ff8, project ork, item S968:\n\nlet `ork api refs NAME` take a package qualifier (clitest.Main) or `--match`, since Main is a common name\n\nEvidence: `ork api refs Main --match clitest` -> `flag provided but not defined: -match`"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
