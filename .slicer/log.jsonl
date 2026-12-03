@@ -10832,3 +10832,12 @@
 {"when": "2026-12-03T14:55:32Z", "item": "S958", "action": "add", "from": "", "to": "open", "note": "add a render fixture for the HTML relay report page (for example the page with scripts and styles removed, as plain text) so the UI pass can check a page view without a browser"}
 {"when": "2026-12-03T14:55:32Z", "item": "S958", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T15:03:38Z", "item": "S925", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T15:15:30Z", "item": "S959", "action": "add", "from": "", "to": "open", "note": "Make the snapshot age tick while the live page is open"}
+{"when": "2026-12-03T15:15:30Z", "item": "S959", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T15:15:31Z", "item": "S959", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-03T15:15:31Z", "item": "S960", "action": "add", "from": "", "to": "open", "note": "Give the Vendor availability table readable column widths on narrow screens"}
+{"when": "2026-12-03T15:15:31Z", "item": "S960", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T15:15:32Z", "item": "S960", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-03T15:15:32Z", "item": "S961", "action": "add", "from": "", "to": "open", "note": "Decode only the run-derived rows into `reportRunRow`, not every report row"}
+{"when": "2026-12-03T15:15:32Z", "item": "S961", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T15:15:33Z", "item": "S961", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}

@@ -1,0 +1,39 @@
+{
+  "id": "S961",
+  "title": "Decode only the run-derived rows into `reportRunRow`, not every report row",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261203-131531-719a691e for S915 (discovered from S915):\n\nDecode only the run-derived rows into `reportRunRow`, not every report row\n`renderPage` (`internal/relayreport/report.go:273-276`) decodes every row into `reportRunRow` by case-insensitive field name. A future row kind with a key such as `runs`, `rounds` or `state` of a different JSON type, for example S916's model rows, would make `json.Unmarshal` fail and break the whole page. A fix is to filter on `kind` before decoding.\nImportance: 2\nUrgency: 1\nEffort: 1\n\nAlso reported by the gate in round 2."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
