@@ -1,0 +1,39 @@
+{
+  "id": "S942",
+  "title": "the brief's docs step could warn that a pure line insertion into a docs paragraph fails TestDocsInsertionsKeepParagraphsApart, so specs that say add a sentence after X should say to extend the line",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261203-113020-b2674811, project ork, item S929:\n\nthe brief's docs step could warn that a pure line insertion into a docs paragraph fails TestDocsInsertionsKeepParagraphsApart, so specs that say add a sentence after X should say to extend the line\n\nEvidence: docs/design.md:985-988: inserted lines touch unchanged line 984; put a blank line between paragraphs"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

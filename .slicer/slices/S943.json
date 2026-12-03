@@ -1,0 +1,39 @@
+{
+  "id": "S943",
+  "title": "give the reviewer an allowed way to copy a base-version file into the temp directory (for example ork api base PATH TMPDIR) so revert probes of test-only diffs need no redirect",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261203-113020-b2674811, project ork, item S929:\n\ngive the reviewer an allowed way to copy a base-version file into the temp directory (for example ork api base PATH TMPDIR) so revert probes of test-only diffs need no redirect\n\nEvidence: Base overlays says to read base versions with git show, but git show output cannot be written to the temp directory without a redirect, so an overlay revert probe of internal/cli/render_test.go was not possible"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

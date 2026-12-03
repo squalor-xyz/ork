@@ -1011,7 +1011,7 @@ func TestRenderFixtureDocsListEveryFixture(t *testing.T) {
 	}
 }
 
-func TestRenderCLIViewsWritesFiles(t *testing.T) {
+func TestCLIRenderFlagWritesFiles(t *testing.T) {
 	if flag.Lookup("renders") == nil {
 		t.Fatal("missing -renders test flag")
 	}
@@ -1093,7 +1093,7 @@ func TestRenderCLIViewsWritesFiles(t *testing.T) {
 }
 
 // A -renders path that does not exist is created, with its parents (S700, adj 742).
-func TestRenderCLIViewsCreatesRendersDir(t *testing.T) {
+func TestCLIRenderFlagCreatesRendersDir(t *testing.T) {
 	work := t.TempDir()
 	path := filepath.Join(work, "missing", "r")
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -1125,7 +1125,7 @@ func TestRenderCLIViewsCreatesRendersDir(t *testing.T) {
 
 // A relative -renders path resolves against the module root, not the package
 // directory the test binary runs in (S770, S771, S772).
-func TestRenderCLIViewsResolvesRelativeRendersDir(t *testing.T) {
+func TestCLIRenderFlagResolvesRelativeRendersDir(t *testing.T) {
 	root := t.TempDir()
 	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module x\n"), 0o600); err != nil {
 		t.Fatal(err)
