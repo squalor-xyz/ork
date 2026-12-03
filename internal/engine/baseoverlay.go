@@ -68,6 +68,14 @@ const baseOverlayTestOnlyNote = "Every changed Go file is a test file, so a base
 // baseOverlayFocusedIntro introduces added test commands in test-only changes (S869).
 const baseOverlayFocusedIntro = "Each Focused test line runs one test function this slice added to a changed test file, on the worktree as it is, so a test the implementer's mutation table names can be rerun in one plain command. A command changes nothing in the tree."
 
+// S900, adj 883: added tests have priority and a separate cap.
+const baseOverlayAddedFirstNote = "Test lines for tests this slice added come first and have their own cap of 20."
+
+// S900, adj 873, 875, 886: keep the branch API while disabling its new calls.
+const baseOverlayAPIKeptIntro = "A \"Base bodies, this slice's API kept\" line reverts every function body of the file to the base but keeps the declarations this slice added and the signatures it changed, so tests that call a new helper or a changed signature still build, and a test of the new behavior or of a new call should fail. Add -run NAME before the package to run one test."
+const baseOverlayAPIKeptLineFormat = "\n  - Base bodies, this slice's API kept (%s from the branch; every function body from the base, so the slice's new behavior and new calls are off): `%s`"
+const baseOverlayAPIKeptFailFormat = "\n  - Base bodies, this slice's API kept (%s from the branch): does not build: %s."
+
 // baseOverlayOlderBinaryNote opens the section when the running ork binary is
 // behind main (S598, *proposed*; adj 591): that binary may have no vet step, or
 // an older one, so the list may offer commands that do not build.
@@ -139,6 +147,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 
 	var entries, unread []string
 	testLines, testLeftOut := 0, 0
+	addedTestLines := 0
 	guardListed := false
 	helperLines, helperLeftOut := 0, 0
 	// baseRead reads a changed file's base version once, for the helper lines and
@@ -173,6 +182,24 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		}
 		helperCache[f] = helpers
 		return helpers
+	}
+	addedCache := make(map[string]map[string]bool)
+	addedOf := func(f string) map[string]bool {
+		if added, ok := addedCache[f]; ok {
+			return added
+		}
+		var added map[string]bool
+		if filepath.IsLocal(f) {
+			source, err := baseRead(f)
+			if err == nil || notInBase(err) {
+				added = make(map[string]bool)
+				for _, name := range addedTestNames(rec.Worktree, f, source, err == nil) {
+					added[name] = true
+				}
+			}
+		}
+		addedCache[f] = added
+		return added
 	}
 	var sample string
 	vetNoted := false
@@ -209,6 +236,11 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		passed, diskRead          bool
 	}
 	var built []builtOverlay
+	type apiCandidate struct {
+		file, base string
+		n, index   int
+	}
+	var apiCandidates []apiCandidate
 	for _, p := range goFiles {
 		isNew, key, replacement, err := e.writeBaseOverlay(ctx, rec, tmpDir, mergeBase, p, len(entries)+1)
 		if err != nil {
@@ -271,6 +303,9 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 			}
 		}
 		hasRevertedTests = hasRevertedTests || len(revertedTests) > 0
+		if !isNew {
+			apiCandidates = append(apiCandidates, apiCandidate{file: p, n: n, index: len(entries), base: replacement})
+		}
 		if failed {
 			entries = append(entries, line+": does not build: "+vetMessage(output)+". Trace its base version with `git -C "+ShellWord(rec.Worktree)+" show "+ShellWord(mergeBase+":"+p)+"` instead.")
 			continue
@@ -285,31 +320,52 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		}
 		var entry string
 		diskRead := false
+		type rankedTest struct {
+			overlayTest
+			added bool
+		}
+		var tests []rankedTest
 		for _, f := range testFiles {
 			if path.Dir(f) != path.Dir(p) || slices.Contains(revertedTests, f) {
 				continue
 			}
 			for _, test := range testNames(rec.Worktree, f, path.Base(p)) {
-				// A test the cap leaves out still decides the entry's sentence.
-				diskRead = diskRead || test.readsFile
-				if testLines >= baseOverlayLimit {
-					testLeftOut++
-					continue
-				}
-				entry += fmt.Sprintf("\n  - Test `%s`: `go -C %s test -overlay %s -count=1 -run %s %s`", test.name, ShellWord(rec.Worktree), ShellWord(overlayFile), ShellWord(perTestRunPattern(test.name)), ShellWord(packageArg(p)))
-				// Both notes end in a period, so the guard note follows the disk-read
-				// note after a space.
-				guardSep := ". "
-				if test.readsFile {
-					entry += ". " + baseOverlayDiskReadLineNote
-					guardSep = " "
-				}
-				if test.guard {
-					entry += guardSep + baseOverlayGuardNote
-					guardListed = true
-				}
-				testLines++
+				tests = append(tests, rankedTest{test, addedOf(f)[test.name]})
 			}
+		}
+		slices.SortStableFunc(tests, func(a, b rankedTest) int {
+			if a.added == b.added {
+				return 0
+			}
+			if a.added {
+				return -1
+			}
+			return 1
+		})
+		for _, test := range tests {
+			// A test the cap leaves out still decides the entry's sentence.
+			diskRead = diskRead || test.readsFile
+			counter := &testLines
+			if test.added {
+				counter = &addedTestLines
+			}
+			if *counter >= baseOverlayLimit {
+				testLeftOut++
+				continue
+			}
+			entry += fmt.Sprintf("\n  - Test `%s`: `go -C %s test -overlay %s -count=1 -run %s %s`", test.name, ShellWord(rec.Worktree), ShellWord(overlayFile), ShellWord(perTestRunPattern(test.name)), ShellWord(packageArg(p)))
+			// Both notes end in a period, so the guard note follows the disk-read
+			// note after a space.
+			guardSep := ". "
+			if test.readsFile {
+				entry += ". " + baseOverlayDiskReadLineNote
+				guardSep = " "
+			}
+			if test.guard {
+				entry += guardSep + baseOverlayGuardNote
+				guardListed = true
+			}
+			*counter++
 		}
 		// Helpers the slice added to the changed test files of this package, which
 		// a probe in the package may call (S675, adj 727: per entry).
@@ -408,6 +464,39 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		}
 	}
 
+	apiListed := false
+	for _, candidate := range apiCandidates {
+		key := filepath.Join(rec.Worktree, filepath.FromSlash(candidate.file))
+		branch, err := os.ReadFile(key)
+		if err != nil {
+			continue
+		}
+		base, err := os.ReadFile(candidate.base)
+		if err != nil {
+			continue
+		}
+		source, names, err := apiKeptSource(candidate.file, base, branch)
+		if err != nil || len(names) == 0 {
+			continue
+		}
+		merged := filepath.Join(tmpDir, "api", filepath.FromSlash(candidate.file))
+		if os.MkdirAll(filepath.Dir(merged), 0o700) != nil || os.WriteFile(merged, source, 0o600) != nil {
+			continue
+		}
+		overlayFile := filepath.Join(tmpDir, fmt.Sprintf("overlay-%d-api.json", candidate.n))
+		if writeOverlayJSON(overlayFile, map[string]string{key: merged}) != nil {
+			continue
+		}
+		quoted := "`" + strings.Join(names, "`, `") + "`"
+		if output, failed := e.overlayVetOutput(ctx, rec, overlayFile, packageArg(candidate.file)); failed {
+			entries[candidate.index] += fmt.Sprintf(baseOverlayAPIKeptFailFormat, quoted, vetMessage(output))
+		} else {
+			command := fmt.Sprintf("go -C %s test -overlay %s -count=1 %s", ShellWord(rec.Worktree), ShellWord(overlayFile), ShellWord(packageArg(candidate.file)))
+			entries[candidate.index] += fmt.Sprintf(baseOverlayAPIKeptLineFormat, quoted, command)
+			apiListed = true
+		}
+	}
+
 	var body strings.Builder
 	if len(goFiles) > 0 && e.d.behind(ctx, e.proj) {
 		body.WriteString(baseOverlayOlderBinaryNote + "\n\n")
@@ -417,6 +506,10 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 	}
 	if commands > 0 {
 		guardIntro := ""
+		addedIntro := ""
+		if addedTestLines > 0 {
+			addedIntro = baseOverlayAddedFirstNote + " "
+		}
 		if guardListed {
 			guardIntro = baseOverlayGuardIntro + " "
 		}
@@ -426,7 +519,10 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 				break
 			}
 		}
-		body.WriteString("Each command runs one package's tests with that file reverted to the base version (the merge base with the main checkout's branch). ork wrote the base copies and the overlay files under your temp directory. A test this slice added for that file should fail with the file reverted. " + guardIntro + "An entry marked \"(with ... reverted too)\" reverts more than one file: the listed file and each file named after \"with\", all together in one overlay. To run one test, add `-run NAME` before the package in a command. Run one test per command and never join test names in one `-run` pattern: a pipe makes the command compound and it is denied as multiple operations. " + baseOverlayFirstLinesNote + " A command changes nothing in the tree. A Helper line names a function this slice added to a changed test file of the package (name, path:line, signature); a probe test in the same package may call it. A test that lists the package directory itself, for example with `os.ReadDir(\".\")`, reads the real disk, not the overlay, so it does not see a file an overlay adds or reverts: a probe for such a test must swap the source the test parses, in memory, instead of overlaying a file.\n\n")
+		body.WriteString("Each command runs one package's tests with that file reverted to the base version (the merge base with the main checkout's branch). ork wrote the base copies and the overlay files under your temp directory. A test this slice added for that file should fail with the file reverted. " + guardIntro + "An entry marked \"(with ... reverted too)\" reverts more than one file: the listed file and each file named after \"with\", all together in one overlay. To run one test, add `-run NAME` before the package in a command. Run one test per command and never join test names in one `-run` pattern: a pipe makes the command compound and it is denied as multiple operations. " + baseOverlayFirstLinesNote + " " + addedIntro + "A command changes nothing in the tree. A Helper line names a function this slice added to a changed test file of the package (name, path:line, signature); a probe test in the same package may call it. A test that lists the package directory itself, for example with `os.ReadDir(\".\")`, reads the real disk, not the overlay, so it does not see a file an overlay adds or reverts: a probe for such a test must swap the source the test parses, in memory, instead of overlaying a file.\n\n")
+	}
+	if apiListed {
+		body.WriteString(baseOverlayAPIKeptIntro + "\n\n")
 	}
 	if len(entries) > 0 {
 		body.WriteString(strings.Join(entries, "\n"))
@@ -491,6 +587,68 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 	}
 	if importerIncomplete {
 		body.WriteString("\nCheck incomplete: the packages that import the reverted files could not be listed, so only each file's own package is offered.\n")
+	}
+	var fixtureLines []string
+	fixtureCount, fixtureLeftOut, fixtureTests, fixtureTestsLeftOut := 0, 0, 0, 0
+	for _, f := range testFiles {
+		if !filepath.IsLocal(f) || slices.ContainsFunc(goFiles, func(p string) bool { return path.Dir(p) == path.Dir(f) }) {
+			continue
+		}
+		base, err := baseRead(f)
+		if err != nil {
+			continue
+		}
+		key := filepath.Join(rec.Worktree, filepath.FromSlash(f))
+		branch, err := os.ReadFile(key)
+		if err != nil {
+			continue
+		}
+		source, names, err := fixtureRevertSource(f, []byte(base), branch)
+		if err != nil || len(names) == 0 {
+			continue
+		}
+		if fixtureCount >= baseOverlayLimit {
+			fixtureLeftOut++
+			continue
+		}
+		merged := filepath.Join(tmpDir, "fixture", filepath.FromSlash(f))
+		if os.MkdirAll(filepath.Dir(merged), 0o700) != nil || os.WriteFile(merged, source, 0o600) != nil {
+			continue
+		}
+		overlayFile := filepath.Join(tmpDir, fmt.Sprintf("overlay-fixture-%d.json", fixtureCount+1))
+		if writeOverlayJSON(overlayFile, map[string]string{key: merged}) != nil {
+			continue
+		}
+		fixtureCount++
+		if output, failed := e.overlayVetOutput(ctx, rec, overlayFile, packageArg(f)); failed {
+			fixtureLines = append(fixtureLines, fmt.Sprintf("- Fixture revert `%s`: does not build: %s.", f, vetMessage(output)))
+			continue
+		}
+		command := fmt.Sprintf("go -C %s test -overlay %s -count=1", ShellWord(rec.Worktree), ShellWord(overlayFile))
+		fixtureLines = append(fixtureLines, fmt.Sprintf("- Fixture revert `%s`: `%s %s`. It reverts `%s` to the base and keeps every Test function and every declaration this slice added, so a test that needs a fixture the slice changed should fail.", f, command, ShellWord(packageArg(f)), strings.Join(names, "`, `")))
+		for _, name := range addedTestNames(rec.Worktree, f, base, true) {
+			if fixtureTests >= baseOverlayLimit {
+				fixtureTestsLeftOut++
+				continue
+			}
+			fixtureLines = append(fixtureLines, fmt.Sprintf("  - Test `%s`: `%s -run %s %s`", name, command, ShellWord(perTestRunPattern(name)), ShellWord(packageArg(f))))
+			fixtureTests++
+		}
+	}
+	if len(fixtureLines) > 0 {
+		body.WriteString("\n" + strings.Join(fixtureLines, "\n") + "\n")
+	}
+	for _, cap := range []struct {
+		name  string
+		count int
+	}{{"fixture revert", fixtureLeftOut}, {"fixture test", fixtureTestsLeftOut}} {
+		if cap.count > 0 {
+			noun := "lines were"
+			if cap.count == 1 {
+				noun = "line was"
+			}
+			fmt.Fprintf(&body, "\n%d more %s %s left out (ork lists at most %d).\n", cap.count, cap.name, noun, baseOverlayLimit)
+		}
 	}
 	if testOnly {
 		// A test-only change has no product change to revert, so the Check's own
@@ -693,15 +851,7 @@ func helperFuncs(file string, source []byte) ([]testHelper, bool) {
 		if name == "init" {
 			continue
 		}
-		runs := false
-		for _, prefix := range []string{"Test", "Benchmark", "Fuzz", "Example"} {
-			if rest, found := strings.CutPrefix(name, prefix); found {
-				r, _ := utf8.DecodeRuneInString(rest)
-				runs = !unicode.IsLower(r)
-				break
-			}
-		}
-		if runs {
+		if runsUnderGoTest(name) {
 			continue
 		}
 		end := fn.End()

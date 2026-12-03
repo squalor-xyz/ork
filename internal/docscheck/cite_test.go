@@ -94,6 +94,34 @@ func TestGuideAndDesignSymbolCitationsResolve(t *testing.T) {
 	}
 }
 
+func TestParityAndDiagramsHaveNoLineCitationsOfGoFiles(t *testing.T) {
+	for _, doc := range []string{"docs/orchestrator-parity.md", "docs/diagrams.md"} {
+		data, err := os.ReadFile(filepath.Join("..", "..", doc))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, err := range checkGoLineCitations(doc, string(data)) {
+			t.Error(err)
+		}
+	}
+}
+
+func TestParityAndDiagramsSymbolCitationsResolve(t *testing.T) {
+	root := filepath.Join("..", "..")
+	for _, doc := range []string{"docs/orchestrator-parity.md", "docs/diagrams.md"} {
+		data, err := os.ReadFile(filepath.Join(root, doc))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(parseSymbolCitations(string(data))) == 0 {
+			t.Errorf("no symbol citations in %s", doc)
+		}
+		for _, err := range checkSymbolCitations(root, doc, string(data)) {
+			t.Error(err)
+		}
+	}
+}
+
 func TestSymbolCitationMissingFile(t *testing.T) {
 	errs := checkSymbolCitations(t.TempDir(), "docs/design.md", "\n(`missing.go`, `startWave`)")
 	if len(errs) != 1 || !strings.Contains(errs[0].Error(), "docs/design.md:2") || !strings.Contains(errs[0].Error(), "missing.go") {

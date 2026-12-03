@@ -18,7 +18,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `docs/guide.md:881-897`\n- `docs/guide.md:916-948`\n- `docs/orchestrator-parity.md`\n- `docs/diagrams.md:46`\n- `docs/diagrams.md:148-149`\n- `docs/diagrams.md:172-173`\n- `internal/docscheck/cite_test.go` (add the two files to S385's symbol tests)\n- `CHANGELOG.md`"
+      "body": "- `docs/guide.md:1341-1360` (13. Keys at a glance, the table)\n- `docs/guide.md:1475-1523` (14. Commands at a glance, Command list)\n- `docs/orchestrator-parity.md`\n- `docs/diagrams.md:46`\n- `docs/diagrams.md:148-149`\n- `docs/diagrams.md:172-173`\n- `internal/docscheck/cite_test.go` (add the two files to the S385 symbol tests)\n- `CHANGELOG.md`"
     },
     {
       "heading": "Failing tests",

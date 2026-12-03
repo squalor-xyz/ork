@@ -1353,7 +1353,7 @@ them all (`internal/tui/keys.go`, `newKeyMap`).
 | Run pane | `1`-`9`, `F`, `v`, `f`, `o` | mark check, fix note, renders, file slice, answer owner finding |
 | Question | `1`-`4` then `y`; `t` then `enter`; `ctrl+a` | load an option and send it; type a free answer and send it; turn adj filing off or on for this pane |
 | Running entry | `space`, `E` | expand a run, expand all |
-| Roadmap | `l`, `m` | launch a ready slice, show the role matrix (read-only; `esc` closes) |
+| Roadmap | `l`, `m`, `n`, `N` | launch a ready slice, show the role matrix (read-only; `esc` closes), file a new slice, add a note to the item (as `ork note` does) |
 | Waves | `space`, `e`, `l`, `A` | tick, edit lineup, launch, show all waves |
 | Waves (*proposed*, S216) | `w`, `L` | save the ticked items under a name, list and load saved waves |
 | Decisions | `A` | all projects / one project |
@@ -1514,6 +1514,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork stop RUN|WAVE
     ork dismiss RUN
     ork file RUN N               file a later finding as a slice
+    ork note P ITEM [--] TEXT    add a slice note
     ork finding RUN N (accept | TEXT)
                                  answer an owner finding
     ork tracking commit P [--base BRANCH] [--leave PATH]...

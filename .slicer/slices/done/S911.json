@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/landdirty.go:145-167` (`movedItems`)\n- `internal/engine/landdirty.go:199-237` (`commitLaunchTracking`)\n- `internal/engine/landdirty.go:311-354` (`checkMainState`)\n- `internal/engine/landdirty_test.go:287-327` (`landingTrackingIndex` and its two tests)\n- `docs/design.md:1392-1400`\n- `landed-changed/S911.md` (new)"
+      "body": "- `internal/engine/landdirty.go:145-167` (`movedItems`)\n- `internal/engine/landdirty.go:194-237` (`commitLaunchTracking`)\n- `internal/engine/landdirty.go:308-354` (`checkMainState`)\n- `internal/engine/landdirty_test.go:287-305` (`landingTrackingIndex`); landing tests follow at lines 307-327\n- `docs/design.md:1392-1400` (landing tracking commit paragraph in Slice state machine, paragraph range 1306-1499)\n- `landed-changed/S911.md` (new)"
     },
     {
       "heading": "Failing tests",

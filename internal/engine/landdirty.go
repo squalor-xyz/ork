@@ -166,6 +166,20 @@ func movedItems(tracking []string) map[string]bool {
 	return moved
 }
 
+// movedFiles returns, in input order, each path in tracking that belongs to a
+// moved item (movedItems): its slice files and its render. The start commit
+// (S543) and the landing tracking commit (S911) add them with the index.
+func movedFiles(tracking []string) []string {
+	moved := movedItems(tracking)
+	var files []string
+	for _, rel := range tracking {
+		if moved[sliceFileItem(rel)] {
+			files = append(files, rel)
+		}
+	}
+	return files
+}
+
 // launchTracking serializes the run-start commit with repository landings.
 // An outside writer moving HEAD earns one retry; other failures pause at once.
 func (e *Engine) launchTracking(ctx context.Context, item string) (string, error) {
@@ -218,15 +232,16 @@ func (e *Engine) commitLaunchTracking(ctx context.Context, item string) string {
 	for _, rel := range listed {
 		include[rel] = true
 	}
-	var moved map[string]bool
 	for _, rel := range tracking {
 		if rel == ".slicer/index.json" {
-			moved = movedItems(tracking)
+			for _, m := range movedFiles(tracking) {
+				include[m] = true
+			}
 		}
 	}
 	var own []string
 	for _, rel := range tracking {
-		if include[rel] || rel == ".slicer/index.json" || rel == ".slicer/slices/"+item+".json" || rel == ".slicer/render/slices/"+item+".md" || moved[sliceFileItem(rel)] {
+		if include[rel] || rel == ".slicer/index.json" || rel == ".slicer/slices/"+item+".json" || rel == ".slicer/render/slices/"+item+".md" {
 			own = append(own, rel)
 		}
 	}
@@ -284,6 +299,9 @@ const (
 // ork commits them on the base branch by name, so the merge-in takes them into
 // the slice branch with slicer's merge drivers, and returns committed true:
 // the base moved. Any other overlap stops the landing and ork commits nothing.
+// When that commit includes the index, it also takes the slice-file moves and
+// renders of items that moved on main (S911, as S543 for the start commit);
+// an in-place edit of another item's file stays with the owner (adj 483).
 func (e *Engine) checkMain(ctx context.Context, P, base, B, item string, commit bool) (committed bool, reason string) {
 	committed, reason, _ = e.checkMainState(ctx, P, base, B, item, commit)
 	return committed, reason
@@ -320,7 +338,8 @@ func (e *Engine) checkMainState(ctx context.Context, P, base, B, item string, co
 	if err != nil {
 		return false, oneLine("git rev-parse: " + err.Error()), false
 	}
-	tracking, other := splitTracking(strings.TrimSpace(out), files)
+	prefix := strings.TrimSpace(out)
+	tracking, other := splitTracking(prefix, files)
 	if len(other) > 0 {
 		return false, dirtyReason(P, other), false
 	}
@@ -346,7 +365,21 @@ func (e *Engine) checkMainState(ctx context.Context, P, base, B, item string, co
 	}
 	for _, rel := range listed {
 		if !seen[rel] {
+			seen[rel] = true
 			tracking = append(tracking, rel)
+		}
+	}
+	if seen[".slicer/index.json"] {
+		dirty, err := e.changedPaths(ctx, P)
+		if err != nil {
+			return false, oneLine("git status: " + err.Error()), false
+		}
+		dirtyTracking, _ := splitTracking(prefix, dirty)
+		for _, rel := range movedFiles(dirtyTracking) {
+			if !seen[rel] {
+				seen[rel] = true
+				tracking = append(tracking, rel)
+			}
 		}
 	}
 	reason = e.commitTracking(ctx, P, tracking, "Tracking edits on main before landing "+item)
