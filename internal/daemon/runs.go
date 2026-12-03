@@ -3310,6 +3310,7 @@ type ShowRole struct {
 	Round       int       `json:"round"`
 	Attempt     int       `json:"attempt"`
 	Exit        string    `json:"exit,omitempty"`
+	Reason      string    `json:"reason,omitempty"`
 	EndedAt     time.Time `json:"ended_at,omitzero"` // zero while the round runs (S403, *proposed*)
 	Report      string    `json:"report,omitempty"`
 	Denied      int       `json:"denied,omitempty"`
@@ -3440,7 +3441,7 @@ func (d *Daemon) runShow(p RunAction) (ShowReply, error) {
 	for _, role := range rec.Roles {
 		key := fmt.Sprintf("%s\x00%d", role.Role, role.Round)
 		attempts[key]++
-		row := ShowRole{Role: role.Role, Round: role.Round, Attempt: attempts[key], Exit: role.Exit, EndedAt: role.EndedAt, Report: role.Report}
+		row := ShowRole{Role: role.Role, Round: role.Round, Attempt: attempts[key], Exit: role.Exit, Reason: role.Reason, EndedAt: role.EndedAt, Report: role.Report}
 		denials := roleDenials(role)
 		row.Denied = len(denials)
 		row.DeniedFirst = denials[:min(len(denials), maxShownDenials)]

@@ -56,7 +56,11 @@ func renderViews() []renderView {
 			return renderOK(t, summaryApp(t, summaryLongFixture(), `{"next":{"id":"S7","title":"Review the complete summary display and its detailed information before starting the next item in the current project"}}`, `[]`), "status", "--summary")
 		}},
 		{name: "show", general: true, text: func(t *testing.T) string {
-			show := showDouble(pausedShow(), map[string]string{"reviewer-3-attempt-3.md": "PENDING REPORT BODY\nline two"})
+			reply := pausedShow()
+			reply.Roles[0].Attempt = 2
+			reply.Roles[0].Report = "implementer-1-attempt-2.md"
+			reply.Roles = append([]daemon.ShowRole{{Role: "implementer", Round: 1, Attempt: 1, Exit: "error", Reason: "local role exceeded 90m: context canceled"}}, reply.Roles...)
+			show := showDouble(reply, map[string]string{"reviewer-3-attempt-3.md": "PENDING REPORT BODY\nline two"})
 			return renderOK(t, &App{Call: show.call}, "show", "r1")
 		}},
 		{name: "help", general: true, text: func(t *testing.T) string {

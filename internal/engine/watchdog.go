@@ -191,6 +191,7 @@ func (e *Engine) endHungRound(ctx context.Context, rec runrec.Record, r round, i
 		pgid = role.PGID
 		role.EndedAt = e.d.now()
 		role.Exit = "hung"
+		role.Reason = failReason("hung", hungReason(r, limit, pgid), nil)
 		role.Session = res.Session
 		role.Tokens = res.Tokens
 		role.CostUSD = res.CostUSD

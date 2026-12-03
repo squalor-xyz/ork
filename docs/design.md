@@ -2579,6 +2579,13 @@ The reviewer is not told to run the suite.
     when a step must run one, and the orchestrator runs it outside the role
     and saves the output (adj 851). The implementer allowlist is unchanged.
 
+    (S867, *proposed*): the spec check brief lists under `## Citation anchors`
+    each Implement step that replaces or changes a backticked text at a
+    backticked `path:N` or `path:N-M` anchor whose lines do not hold that text,
+    with the line where the text is, or whose anchor is past the end of the
+    file. The list is advisory; the role names the corrected anchor in its report.
+    A reversed range is checked as its starting line.
+
   - (S814, adj 869, `brief.spec-edits-section`): reviewer, gate, architect
     and UI briefs get a `## Spec edited on this branch` section naming each
     slice section (and Lead or Boundary) whose text in the worktree differs
@@ -3028,13 +3035,16 @@ The reviewer is not told to run the suite.
   `roles.local-read-log-reuse`, 2026-11-16):* ork keeps the read log of a
   claude-local role, because a local model does not keep the note's anchor log
   (S304 trials 3 and 5). The approval point already sees every call; each
-  allowed Read or Grep is appended to `RUNDIR/tmp/readlog-ROLE-ROUND.txt`, from
+  allowed Read or Grep is appended to `RUNDIR/tmp/readlog-<role>-<round>.txt`
+  for attempt 1, or `RUNDIR/tmp/readlog-<role>-<round>-attempt-<n>.txt` for a
+  later attempt (S864, *proposed*), from
   the call alone. A Read is one line `path:start-end` (a Read without a limit
   is the whole file from its offset, at most the role's Read cap: 150 lines
   for the implementer and 500 for a read-only role); a Grep is one line
   `pattern in path`, with no hit count, since the hook does not see results.
   A path in the worktree shows relative to it. A denied call is not recorded.
-  A new attempt of the round removes the old log. The restart brief adds a
+  A retry starts its own log and no longer removes an earlier attempt's log
+  (S864, *proposed*). The restart brief adds a
   `## Already read` section after the progress note and before the diff stat:
   "You already read these; do not read them again unless you are about to edit
   that range.", then the entries merged. An entry that repeats shows once, at
@@ -4745,7 +4755,9 @@ command `ork show RUN [NAME] [--json]` calls it and `run.report`: with no NAME
 it prints the header (`ID ITEM STATE`), the pause (kind, role and round) with
 its whole reason, the question with its numbered options and `Recommend`
 when the kind is `question`, the next command, each role attempt with its
-report name and, when it had denials, `denied N:` and the first three, the
+report name, a `cause:` line when the attempt ended in an exit other than ok
+and its cause was recorded (S864, *proposed*), and, when it had denials,
+`denied N:` and the first three, the
 checks with their log names, the findings with their text and, for a paused
 run, `latest_report` (the pending role and round's newest report when it has
 one, else the last report of the run) under a `-- NAME --` rule, followed by

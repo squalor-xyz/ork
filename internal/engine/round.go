@@ -726,6 +726,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		// ork keeps the log of what this local role reads (S371). Each attempt
 		// starts a new one; a fresh session of the attempt keeps adding to it.
 		readLog = filepath.Join(e.run.Dir(), "tmp", fmt.Sprintf("readlog-%s-%d.txt", r.label(), r.n))
+		if attempt > 1 {
+			readLog = filepath.Join(e.run.Dir(), "tmp", fmt.Sprintf("readlog-%s-%d-attempt-%d.txt", r.label(), r.n, attempt))
+		}
 		if err := os.Remove(readLog); err != nil && !errors.Is(err, os.ErrNotExist) {
 			return fail("old read log", err)
 		}
@@ -974,6 +977,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 				role := &rr.Roles[idx]
 				role.EndedAt = e.d.now()
 				role.Exit = "cancelled"
+				if res.Reason != "" {
+					role.Reason = failReason("cancelled", res.Reason, nil)
+				}
 				role.Session = res.Session
 				role.Tokens = res.Tokens
 				role.CostUSD = res.CostUSD
@@ -1051,6 +1057,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		role := &rr.Roles[idx]
 		role.EndedAt = e.d.now()
 		role.Exit = string(class)
+		if class != ExitOK {
+			role.Reason = failReason(class, res.Reason, runErr)
+		}
 		if class == ExitUnclassified {
 			// The round's own run time is what the exit cost (S727).
 			rr.AddFriction(FrictionUnclassifiedExit, role.EndedAt, int(role.EndedAt.Sub(role.StartedAt).Seconds()))

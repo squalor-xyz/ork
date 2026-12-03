@@ -45582,7 +45582,7 @@
       "id": "S864",
       "title": "Keep a failed role attempt's log and name the cause of an exit error, so a retried attempt does not hide attempt 1",
       "short_title": "Keep a failed role attempt's log and name the cause of an exit error, so a retried attempt does not hide attempt 1",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -45592,6 +45592,20 @@
           "text": "**2026-12-02** — Split from S780's 2026-12-01 evidence note: ork run ork-20261201-025153-d3b61e5b (S715, claude-local:qwen3.8-27b) implementer round 1 attempt 1 shows 'exit error' in ork show with no cause, no report and no log (only implementer-1-attempt-2.md is listed); attempt 1 ran about 90 min and 4.78M tokens with 5 denied Reads over the 150-line cap. Needs a spec.",
           "created_at": "2026-12-02T13:04:28Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "1381bfab-f59c-4fae-91c0-c9677a9156b4",
+          "kind": "",
+          "text": "**2026-12-03** — Failed role attempts retain and display their causes, retries preserve earlier read logs, and the design description of ork show now documents the recorded cause line.",
+          "created_at": "2026-12-03T01:01:05Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -45618,7 +45632,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -45713,10 +45727,25 @@
       "id": "S867",
       "title": "check that a line-anchored citation in a spec's Implement text points at the sentence it quotes, so a stale range is caught before the implementer copies it",
       "short_title": "check that a line-anchored citation in a spec's Implement text points at the sentence it quotes, so a stale range is caught before the implementer copies it",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "4b7cf497-3bc0-4cb7-940b-66421f21939d",
+          "kind": "",
+          "text": "**2026-12-03** — S867 handles reversed citation ranges without panicking, checks them as their starting line, and passes all 1682 engine tests.",
+          "created_at": "2026-12-03T01:21:52Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -45734,7 +45763,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -45747,7 +45776,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -45761,7 +45790,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -45775,7 +45804,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -45789,7 +45818,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -45853,7 +45882,7 @@
       "id": "S872",
       "title": "allow ork api changed in the plan-mode read-only fixture list, since the brief requires it before git diff",
       "short_title": "allow ork api changed in the plan-mode read-only fixture list, since the brief requires it before git diff",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -45870,7 +45899,7 @@
         "key": "tool-feedback-ork-6cbd3635",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "Grok plan-mode fixture list only: Grok leaves the lineups before 2026-12-09 (S374), and adding ork api changed there would need a new plan-mode probe for a vendor being removed.",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -45965,7 +45994,7 @@
       "id": "S876",
       "title": "When the implementer's sandbox blocks unix sockets, say so in the brief or retry the render in a role whose sandbox allows them, so socket-dependent red/green evidence is not left blocked",
       "short_title": "When the implementer's sandbox blocks unix sockets, say so in the brief or retry the render in a role whose sandbox allows them, so socket-dependent red/green evidence is not left blocked",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -45982,7 +46011,7 @@
         "key": "tool-feedback-ork-46fb01e3",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "Covered: the implementer brief already says socket-bound tests may fail in the sandbox and ork round check is the evidence (internal/engine/brief.go:495); the UI pass reran them green as designed.",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -45993,10 +46022,25 @@
       "id": "S877",
       "title": "flag a Files line anchor in a slice whose cited range does not overlap the diff hunks for that file",
       "short_title": "flag a Files line anchor in a slice whose cited range does not overlap the diff hunks for that file",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "afddc561-8a0c-401b-8764-1821a9cc0590",
+          "kind": "",
+          "text": "**2026-12-03** — Held for owner call adj 884 (review.files-anchor-overlap): Files anchors also cite context, so a no-overlap flag may be noise; recommend drop. Unspecced until decided.",
+          "created_at": "2026-12-03T01:03:01Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -46008,9 +46052,9 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-1e9ce682",
-        "pass": "v1.2",
+        "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "Dropped per adj 884: Files anchors also point at code the slice only reads, so an overlap flag would be noisy; S867 and S885 catch stale anchors.",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -46111,7 +46155,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -46125,7 +46169,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -46223,7 +46267,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -46237,7 +46281,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -46279,7 +46323,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -46293,7 +46337,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -46301,7 +46345,7 @@
       "id": "S888",
       "title": "when a spec gives a regex and a slicing recipe, have the spec check flag unguarded ranges parsed from user text, such as an M < N anchor",
       "short_title": "when a spec gives a regex and a slicing recipe, have the spec check flag unguarded ranges parsed from user text, such as an M < N anchor",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -46318,7 +46362,7 @@
         "key": "tool-feedback-ork-8512936c",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "Not a deterministic check: judging a regex and slicing recipe for missing bounds guards is code review, which the spec check is told not to do (spec-check.md step 6). The reviewer probe caught the S867 panic as designed.",
         "importance": 2,
         "urgency": 2,
         "effort": null,
