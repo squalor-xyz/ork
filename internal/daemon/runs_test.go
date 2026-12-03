@@ -3017,12 +3017,51 @@ func TestQueuedRunCountsAsBusy(t *testing.T) {
 	}
 }
 
+func TestWithoutRelayReportReads(t *testing.T) {
+	keep := []clitest.Call{
+		{Tool: "adj", Args: []string{"relay-run", "stats"}},
+		{Tool: "slicer"},
+		{Tool: "slicer", Args: []string{"relay-run"}},
+		{Tool: "slicer", Args: []string{"other", "stats"}},
+		{Tool: "slicer", Args: []string{"relay-run", "begin"}},
+		{Tool: "adj", Args: []string{"list", "--all", "--json", "--lean"}},
+		{Tool: "slicer", Args: []string{"list"}},
+		{Tool: "slicer", Args: []string{"other", "--all", "--json", "--lean"}},
+		{Tool: "slicer", Args: []string{"list", "--json", "--lean"}},
+		{Tool: "slicer", Args: []string{"list", "--all", "--lean"}},
+		{Tool: "slicer", Args: []string{"list", "--all", "--json"}},
+	}
+	calls := append([]clitest.Call{{Tool: "slicer", Args: []string{"relay-run", "stats"}}}, keep...)
+	calls = append(calls, clitest.Call{Tool: "slicer", Args: []string{"relay-run", "stats", "--json", "--root", "project"}})
+	calls = append(calls,
+		clitest.Call{Tool: "slicer", Args: []string{"list", "--all", "--json", "--lean"}},
+		clitest.Call{Tool: "slicer", Args: []string{"list", "--all", "--json", "--lean", "--root", "project"}},
+	)
+	if got := withoutRelayReportReads(calls); !reflect.DeepEqual(got, keep) {
+		t.Errorf("withoutRelayReportReads = %v, want %v", got, keep)
+	}
+}
+
+func withoutRelayReportReads(calls []clitest.Call) []clitest.Call {
+	var kept []clitest.Call
+	for _, call := range calls {
+		if call.Tool == "slicer" && len(call.Args) >= 2 && call.Args[0] == "relay-run" && call.Args[1] == "stats" {
+			continue
+		}
+		if call.Tool == "slicer" && len(call.Args) >= 4 && slices.Equal(call.Args[:4], []string{"list", "--all", "--json", "--lean"}) {
+			continue
+		}
+		kept = append(kept, call)
+	}
+	return kept
+}
+
 func TestStopQueuedRunMakesNoWrites(t *testing.T) {
 	w := newWaveRig(t, 1, 0)
 	w.start(t, "S1")
 	queued := w.start(t, "S2")
 	w.expectStart(t, "S1")
-	before := len(w.fake.Calls())
+	before := len(withoutRelayReportReads(w.fake.Calls()))
 	rec, err := w.d.ownerRun(context.Background(), MethodRunStop, RunAction{Run: queued.ID})
 	if err != nil {
 		t.Fatal(err)
@@ -3030,7 +3069,7 @@ func TestStopQueuedRunMakesNoWrites(t *testing.T) {
 	if rec.State != runrec.StateStopped || len(rec.Writes) != 0 {
 		t.Errorf("stopped queued run: state %q writes %+v", rec.State, rec.Writes)
 	}
-	if got := w.fake.Calls(); len(got) != before {
+	if got := withoutRelayReportReads(w.fake.Calls()); len(got) != before {
 		t.Errorf("queued stop called tools: %v", got[before:])
 	}
 }
