@@ -175,6 +175,13 @@ type CheckRecord struct {
 	// FlakyTests names the tests that failed in both project runs and passed
 	// when run alone (S701). Flaky is true then too.
 	FlakyTests []string `json:"flaky_tests,omitempty"`
+	// BaseRed names each test, as NAME in PKG, that stayed red after the S701
+	// alone run, has its test file outside the slice Files list, and failed when
+	// run alone on the merge base BaseCommit too. BaseLog is that base run's log,
+	// set whenever a base run happened, red or green (S865, adj 878).
+	BaseRed    []string `json:"base_red,omitempty"`
+	BaseCommit string   `json:"base_commit,omitempty"`
+	BaseLog    string   `json:"base_log,omitempty"`
 }
 
 // Approval is an owner approval.

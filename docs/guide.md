@@ -612,8 +612,13 @@ The roles run in this order (`docs/design.md:391-631`):
    ork also runs each failing package as a whole, alone, once, after the tests
    passed alone. The round goes on only when both pass, and the check log shows
    the package run too. If the package fails, or the branch changes `go.mod`,
-   `go.sum` or `go.work`, the round goes back as before. ork does not run the
-   tests on main to compare.
+   `go.sum` or `go.work`, the round goes back as before. For this rerun, ork
+   does not run the tests on main to compare.
+
+   *Decided (S865, adj 878):* when a test is still red and its test file is
+   outside the slice Files list, ork runs it once alone on the merge base. If it
+   fails there too, the reviewer's and the gate's briefs say the base was
+   already red, once the round check passes.
 
    *Proposed (S655):* when a red check prints exactly the same log as the
    previous round's although the code changed, ork runs the check once more

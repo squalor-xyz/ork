@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 909,
+  "next_id": 917,
   "preamble": "",
   "passes": [
     {
@@ -45679,7 +45679,7 @@
       "id": "S865",
       "title": "when the base already fails a test the slice later fixes, say so in the brief so reviewers need not trace history to judge an out-of-Files change",
       "short_title": "when the base already fails a test the slice later fixes, say so in the brief so reviewers need not trace history to judge an out-of-Files change",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -45710,6 +45710,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "75edda08-185d-4582-806d-08a8c7a33501",
+          "kind": "",
+          "text": "**2026-12-03** — A round check still red on a plain go test failure, after the S239 rerun and the S701 alone run, now runs each failing test whose test file is outside the slice Files list once in a detached checkout of the merge base. It records base_red, base_commit and base_log on the check row, writes base-rerun-ROUND.log, and gives the reviewer and gate a Base already red section once the latest round check passes. Tests in Files, no go.mod, a timeout, the replay check and the landing re-check run no base checkout. A failed checkout records nothing and does not pause the run.",
+          "created_at": "2026-12-03T04:21:37Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -45729,7 +45743,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -46647,10 +46661,39 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "f7eb7b1e-cf0a-4c17-8c0d-54e5bb8a9901",
+          "kind": "",
+          "text": "**2026-12-03** — Held on adj 887 (roles.spec-check-findings); spec follows the recommended option notice. If the owner picks brief or question, re-spec.",
+          "created_at": "2026-12-03T04:05:15Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "c0df93e1-0c2b-48d8-a190-04178324526c",
+          "kind": "decision",
+          "text": "**2026-12-03** — adj 887 decided notice (Jon, 2026-12-02); the spec already follows it.",
+          "created_at": "2026-12-03T04:38:01Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -46664,21 +46707,21 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
     {
       "id": "S894",
-      "title": "flag a spec whose Implement lists a struct's fields or line kinds when a slice landed after the spec added a field to that struct",
-      "short_title": "flag a spec whose Implement lists a struct's fields or line kinds when a slice landed after the spec added a field to that struct",
+      "title": "list in the spec-check brief the Files paths that commits changed after the spec was last written",
+      "short_title": "list in the spec-check brief the Files paths that commits changed after the spec was last written",
       "status": "open",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -46691,8 +46734,8 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "urgency": 1,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -46706,7 +46749,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -46715,12 +46758,12 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-d5dd9bb1",
-        "pass": "v1.3",
+        "pass": "v1.2",
         "group": "",
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -46734,7 +46777,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -46743,12 +46786,12 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-e06e8028",
-        "pass": "v1.3",
+        "pass": "v1.2",
         "group": "",
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -46756,7 +46799,7 @@
       "id": "S897",
       "title": "allow ork api changed on the plan-mode read-only fixture list",
       "short_title": "allow ork api changed on the plan-mode read-only fixture list",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -46773,7 +46816,7 @@
         "key": "tool-feedback-ork-874e5e8a",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate of S872 (retired): the only plan-mode read-only fixture list is Grok's (internal/engine/brief.go:454-459); Claude roles already allow ork api changed (internal/agent/claude/pretool.go:353); Grok leaves the lineups before 2026-12-09 (S374).",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -46786,11 +46829,13 @@
       "short_title": "in Files resolution, when a cited range in a markdown file sits inside a heading section far larger than the range, also print the paragraph that starts nearest to the anchor, so a stale paragraph anchor can be seen",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
+      "depends_on": [
+        "S896"
+      ],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -46803,8 +46848,8 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -46843,10 +46888,25 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "684c9ebc-2b2b-4bb2-aaea-20a3d0a3b6f9",
+          "kind": "decision",
+          "text": "**2026-12-03** — adj 888 decided per-file and adj 889 decided no-product-package (Jon, 2026-12-02); the spec already follows both.",
+          "created_at": "2026-12-03T04:38:01Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "M",
+        "size": "L",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -46860,7 +46920,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 1,
-        "effort": 2,
+        "effort": 3,
         "attempts": 0
       }
     },
@@ -46886,7 +46946,7 @@
         "pass": "v1.3",
         "group": "",
         "reason": "",
-        "importance": 2,
+        "importance": 1,
         "urgency": 1,
         "effort": 1,
         "attempts": 0
@@ -47070,7 +47130,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47079,12 +47139,257 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-e35db13b",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S909",
+      "title": "the Files resolution should name the symbol the spec cites when that symbol moved (checkFilesPaths, sliceChecklistSections), not the symbol now at the old line",
+      "short_title": "the Files resolution should name the symbol the spec cites when that symbol moved (checkFilesPaths, sliceChecklistSections), not the symbol now at the old line",
+      "status": "retired",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S865",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-7c57f908",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "Covered by S896, which now prints the named symbol's current range as moved when the cited line sits in a different symbol (same checkFilesPaths / sliceChecklistSections evidence from S889).",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S910",
+      "title": "before blocking a landing on slicer check, run slicer check on the base branch and, when the base has the same problems, label them base-red instead of sending them to the slice implementer",
+      "short_title": "before blocking a landing on slicer check, run slicer check on the base branch and, when the base has the same problems, label them base-red instead of sending them to the slice implementer",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S865"
+      ],
+      "note_records": [
+        {
+          "id": "f1e0290e-9459-427f-8e99-7a4a8e1d97d5",
+          "kind": "decision",
+          "text": "**2026-12-03** — adj 890 decided pause (Jon, 2026-12-02); the spec already follows it.",
+          "created_at": "2026-12-03T04:38:01Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S891",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-07649839",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S911",
+      "title": "Landing tracking commit on main takes the slice-file moves of every item whose index change it commits, as S543 does for the start commit",
+      "short_title": "Landing tracking commit on main takes the slice-file moves of every item whose index change it commits, as S543 does for the start commit",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "Commit 96a3ec67 (checkMainState, internal/engine/landdirty.go:311-353) committed .slicer/index.json with S899 retired while S899.json and S902-S907.json stayed in the active folder, so main failed slicer check and S891's landing blocked. S543 (movedItems, landdirty.go:151-167) covers retire moves for the start commit only. Not specced yet.",
+        "discovered_from": "S910",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S912",
+      "title": "when a slice adds fields to a runrec record type, flag a missing docs/state.md update in the brief",
+      "short_title": "when a slice adds fields to a runrec record type, flag a missing docs/state.md update in the brief",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S865",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-6cd7ab2a",
         "pass": "v1.3",
         "group": "",
         "reason": "",
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S913",
+      "title": "in the spec brief, flag Files entries marked \"(new)\" whose path already exists in the tree",
+      "short_title": "in the spec brief, flag Files entries marked \"(new)\" whose path already exists in the tree",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S839",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-c4cf94f8",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S914",
+      "title": "in the spec brief, flag Implement or Files text that cites a .scratch/ path, because slice worktrees do not carry git-excluded files",
+      "short_title": "in the spec brief, flag Implement or Files text that cites a .scratch/ path, because slice worktrees do not carry git-excluded files",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S839",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-04343cc4",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S915",
+      "title": "ork stats report: add the dashboard rows the hand-built page gained on 2026-12-02 (stuck runs with who they wait on, open slices of the target release by name and state, needs-you split into decisions and tool feedback, launch failures by cause, vendor outage windows and fallback share, local trial minutes to first review and stopped runs, snapshot age)",
+      "short_title": "ork stats report: add the dashboard rows the hand-built page gained on 2026-12-02 (stuck runs with who they wait on, open slices of the target release by name and state, needs-you split into decisions and tool feedback, launch failures by cause, vendor outage windows and fallback share, local trial minutes to first review and stopped runs, snapshot age)",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [
+        "S839"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "Jon 2026-12-02 approved these additions for the artifact page built by .scratch/relay-snapshot.py and asked that ork's own dashboard output carry them. Row kinds and fields are documented in .scratch/DASHBOARD.md. Live rows (running, needs-you, vendors out) are S892's; decide the split with S892 when speccing. Not specced yet.",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S916",
+      "title": "ork stats report: add the model rows (work and effectiveness by role and model), their tests and the by_model recording once slicer relay-run stats ships by_model",
+      "short_title": "ork stats report: add the model rows (work and effectiveness by role and model), their tests and the by_model recording once slicer relay-run stats ships by_model",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [
+        "S839"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "Split out of S839 by the owner's answer of 2026-12-02 (stats.report-model-rows: split). slicer has no by_model field and no item for one (adj 825 says slicer adds it); a slicer item still has to be filed in the slicer project. Not specced yet.",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 2,
         "attempts": 0
       }
     }

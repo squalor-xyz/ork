@@ -710,6 +710,10 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			return fail("reviewer check evidence", err)
 		}
 		in.Sections = append(in.Sections, section)
+		// S865 (adj 878): tests the merge base already failed.
+		if s := baseRedSection(rec.Checks); s != nil {
+			in.Sections = append(in.Sections, *s)
+		}
 	}
 	if r.role == RoleImplementer && entry.Vendor == "claude-local" {
 		pack, err := os.ReadFile(filepath.Join(e.run.Dir(), "orientation.md"))
@@ -755,6 +759,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			return fail("gate check evidence", err)
 		}
 		in.Sections = append(in.Sections, section)
+		if s := baseRedSection(rec.Checks); s != nil {
+			in.Sections = append(in.Sections, *s)
+		}
 	}
 	if entryIndex > 0 {
 		if section := fallbackSection(rec, r.role, entries[:entryIndex]); section.Body != "" {

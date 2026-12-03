@@ -567,6 +567,8 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 	failure := ""
 	attempts, flaky := 0, false
 	var flakyTests []string
+	var baseRed []string
+	var baseCommit, baseLog string
 	var log strings.Builder
 	if cmd != "" {
 		// S293: the command runs in the project's own folder of the worktree.
@@ -612,6 +614,12 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 		if !res.OK {
 			failure = checkFailureLine(res.Output)
 		}
+		// S865 (adj 878): a round check still red on tests whose files are
+		// outside the slice Files list runs them once on the merge base. The
+		// replay check and the landing re-check do not.
+		if !res.OK && !res.TimedOut && ctx.Err() == nil && state == runrec.StateChecks && prefix != replayPrefix {
+			baseRed, baseCommit, baseLog = e.baseRerun(ctx, rec, check, dir, cmd, timeout, res.Output)
+		}
 	}
 	sres, err := e.d.Slicer.Check(ctx, rec.Worktree)
 	if err != nil {
@@ -653,7 +661,7 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 	err = e.run.Update(func(r *runrec.Record) {
 		r.Pending = nil
 		seconds := int(e.d.now().Sub(start).Seconds())
-		r.Checks = append(r.Checks, runrec.CheckRecord{Round: rec.Round, Command: command, OK: ok, Seconds: seconds, Log: logName, LogSHA256: fmt.Sprintf("%x", sha256.Sum256([]byte(log.String()))), Deferred: deferred, Attempts: attempts, Flaky: flaky, FlakyTests: flakyTests})
+		r.Checks = append(r.Checks, runrec.CheckRecord{Round: rec.Round, Command: command, OK: ok, Seconds: seconds, Log: logName, LogSHA256: fmt.Sprintf("%x", sha256.Sum256([]byte(log.String()))), Deferred: deferred, Attempts: attempts, Flaky: flaky, FlakyTests: flakyTests, BaseRed: baseRed, BaseCommit: baseCommit, BaseLog: baseLog})
 		if flaky {
 			// The check's whole run time, retry included, is what the flake cost (S727).
 			r.AddFriction(FrictionFlakyRetry, e.d.now(), seconds)
