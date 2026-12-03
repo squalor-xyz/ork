@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 919,
+  "next_id": 920,
   "preamble": "",
   "passes": [
     {
@@ -47485,6 +47485,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-61dd8704",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S919",
+      "title": "Make the docs paragraph-insertion check recognize Markdown table rows",
+      "short_title": "Make the docs paragraph-insertion check recognize Markdown table rows",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S839",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-476b87e3",
         "pass": "v1.3",
         "group": "",
         "reason": "",
