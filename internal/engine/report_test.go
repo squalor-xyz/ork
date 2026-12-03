@@ -14,6 +14,186 @@ import (
 
 const ownerNone = "\n## Owner needed\n\nnone\n"
 
+const s942Feedback = "tool feedback: 1. implementer | tool: slicer| kind: friction | proposal: list just `slicer check` in the allowlist | evidence: `slicer check S942` → unrecognized arguments: S942\n2. implementer | tool: slicer| kind: deterministic-check | proposal: say that slicer check takes no slice argument | evidence: exit code 2, unrecognized arguments: S942\n"
+const s942Report = "Outcome: Added the docs/ paragraph insertion rule to AGENTS.md.\n\nTests: 0 passed, 0 failed\n\n## Owner needed\nnone\nTests: 0 passed, 0 failed\n## Owner needed\n"
+
+func TestCheckReportReadsTheS942Report(t *testing.T) {
+	for _, feedback := range []string{s942Feedback, ""} {
+		t.Run(feedback, func(t *testing.T) {
+			r, err := CheckReport(RoleImplementer, false, s942Report+feedback, true)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if r.Question != "" {
+				t.Errorf("question = %q", r.Question)
+			}
+			if r.Ask != nil {
+				t.Errorf("ask = %+v", r.Ask)
+			}
+			if !r.HasTests || r.Failed != 0 {
+				t.Errorf("tests = %+v", r)
+			}
+			if r.Outcome != "Added the docs/ paragraph insertion rule to AGENTS.md." {
+				t.Errorf("outcome = %q", r.Outcome)
+			}
+			want := 0
+			if feedback != "" {
+				want = 2
+			}
+			if len(r.ToolFeedback) != want {
+				t.Fatalf("feedback = %+v", r.ToolFeedback)
+			}
+			for i, kind := range []string{"friction", "deterministic-check"} {
+				if want > 0 && (r.ToolFeedback[i].Tool != "slicer" || r.ToolFeedback[i].Kind != kind) {
+					t.Errorf("feedback[%d] = %+v", i, r.ToolFeedback[i])
+				}
+			}
+		})
+	}
+}
+
+func TestCheckReportOwnerNeededFormatVariants(t *testing.T) {
+	bodies := []string{
+		"none\nTests: 1 passed, 0 failed\n",
+		"none\nOutcome: done\n",
+		"None.\n- Tests: 1 passed, 0 failed\n",
+		"none\ntool feedback: none\n",
+		"```\nnone\n```\n",
+		"none\n ``` \n",
+		"- none\n", "* None\n", "1. none\n",
+		"**none**\n", "_None_\n", "`none`\n", "(none)\n",
+		"N/A\n", "n/a.\n", "Nothing\n", "nothing.\n",
+		"None needed.\n", "No owner decision needed.\n",
+		"No owner input needed\n", "No questions.\n",
+		"none - the spec settled every choice\n",
+		"None — the spec settled every choice.\n",
+		"none: all answered in the spec\n",
+		"none\r\nTests: 1 passed, 0 failed\r\n",
+	}
+	for _, body := range bodies {
+		t.Run(body, func(t *testing.T) {
+			needsOutcome := strings.Contains(body, "Outcome:")
+			r, err := CheckReport(RoleImplementer, false, "Tests: 1 passed, 0 failed\n\n## Owner needed\n"+body, needsOutcome)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if r.Question != "" {
+				t.Errorf("question = %q", r.Question)
+			}
+			if needsOutcome && r.Outcome != "done" {
+				t.Errorf("outcome = %q", r.Outcome)
+			}
+		})
+	}
+	for _, heading := range []string{"## Owner needed:", "## Owner needed  "} {
+		t.Run(heading, func(t *testing.T) {
+			r, err := CheckReport(RoleImplementer, false, "Tests: 1 passed, 0 failed\n"+heading+"\nnone")
+			if err != nil || r.Question != "" {
+				t.Fatalf("report = %+v, %v", r, err)
+			}
+		})
+	}
+	t.Run("gate", func(t *testing.T) {
+		r, err := CheckReport(RoleGate, false, "VERDICT: PASS\n\n## Owner needed\nnone\nTests: relied on ork round results\nIntended red: 2 failed\n")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if r.Question != "" || !r.RelianceOnRound || r.IntendedRed != 2 {
+			t.Errorf("report = %+v", r)
+		}
+	})
+}
+
+func TestCheckReportOwnerNeededStillAsks(t *testing.T) {
+	for _, tc := range []struct {
+		body, want string
+		structured bool
+	}{
+		{"none of the options fit\n", "none of the options fit", false},
+		{"None - but should the cap be 4 or 8?\n", "None - but should the cap be 4 or 8?", false},
+		{"none\nShould we also cover X?\n", "none\nShould we also cover X?", false},
+		{"Should the cap be 4 or 8?\nTests: 1 passed, 0 failed\n", "Should the cap be 4 or 8?", false},
+		{"none\n## Owner needed\n" + structuredQuestion, structuredQuestion, true},
+		{structuredQuestion + "\n## Owner needed\n", structuredQuestion, true},
+		{"Pick A or B?\n## Owner needed\nAlso C or D?", "Pick A or B?\n\nAlso C or D?", false},
+	} {
+		t.Run(tc.body, func(t *testing.T) {
+			r, err := CheckReport(RoleImplementer, false, "Tests: 1 passed, 0 failed\n## Owner needed\n"+tc.body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if r.Question != tc.want {
+				t.Errorf("question = %q, want %q", r.Question, tc.want)
+			}
+			if tc.structured && (r.Ask == nil || r.Ask.Title != "Which storage?" || r.Key != "storage.engine") {
+				t.Errorf("structured report = %+v", r)
+			}
+		})
+	}
+}
+
+func TestReportAsksOwnerMatchesCheckReport(t *testing.T) {
+	for _, tc := range []struct {
+		text string
+		want bool
+	}{
+		{s942Report + s942Feedback, false},
+		{s942Report, false},
+		{"## Owner needed\n- none", false},
+		{"## Owner needed\nnone - the spec settled every choice", false},
+		{"## Owner needed\nnone of the options fit", true},
+		{ownerNone + "## Owner needed\n" + structuredQuestion, true},
+	} {
+		t.Run(tc.text, func(t *testing.T) {
+			if got := reportAsksOwner(tc.text); got != tc.want {
+				t.Errorf("asks = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestSplitToolFeedbackReadsANumberedContinuation(t *testing.T) {
+	text, entries := splitToolFeedback("implementer", s942Feedback)
+	if strings.TrimSpace(text) != "" {
+		t.Errorf("remaining text = %q", text)
+	}
+	if len(entries) != 2 {
+		t.Errorf("entries = %+v", entries)
+	}
+	orphan := "2. implementer | tool: x | kind: friction | proposal: p | evidence: e"
+	text, entries = splitToolFeedback("implementer", orphan)
+	if text != orphan || len(entries) != 0 {
+		t.Errorf("orphan = %q, %+v", text, entries)
+	}
+	t.Run("prose interrupts feedback", func(t *testing.T) {
+		prefixed := "tool feedback: 1. implementer | tool: x | kind: friction | proposal: p | evidence: e"
+		want := "Some prose\n" + orphan
+		text, entries := splitToolFeedback("implementer", prefixed+"\n"+want)
+		if text != want {
+			t.Errorf("text after prose = %q, want %q", text, want)
+		}
+		if len(entries) != 1 {
+			t.Errorf("feedback entries after prose = %d, want 1", len(entries))
+		}
+	})
+}
+
+// Implement step 8: owner headings must also shield tagged text from gate triage.
+func TestTriageGateOwnerHeadingVariants(t *testing.T) {
+	for _, heading := range []string{"## Owner needed:", "## Owner needed  "} {
+		t.Run(heading, func(t *testing.T) {
+			text := "VERDICT: PASS\n" + heading + "\n[owner] Keep this question here\n"
+			got, err := TriageGate(text)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got.Fix != text || len(got.Owner) != 0 {
+				t.Errorf("triage = %+v", got)
+			}
+		})
+	}
+}
+
 func TestCheckReportTestsLineAcceptsListMarker(t *testing.T) {
 	for _, role := range []string{RoleImplementer, RoleGate} {
 		for _, marker := range []string{"- ", "* ", "+ ", "1. ", "1) ", "12.\t"} {

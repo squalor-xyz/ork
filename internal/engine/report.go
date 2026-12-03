@@ -139,7 +139,9 @@ const toolFeedbackPrefix = "tool feedback:"
 // toolFeedbackLine is one well-formed tool feedback line, in the run report's
 // shape: the number and the role come first, every value but evidence holds no
 // "|", and evidence is last and takes the rest of the line.
-var toolFeedbackLine = regexp.MustCompile(`^tool feedback: \d+\. [a-z][a-z-]* \| tool: ([^|]+) \| kind: (friction|feature|deterministic-check) \| proposal: ([^|]+) \| evidence: (.+)$`)
+var toolFeedbackLine = regexp.MustCompile(`^tool feedback: \d+\. [a-z][a-z-]*\s*\|\s*tool: ([^|]+)\s*\|\s*kind: (friction|feature|deterministic-check)\s*\|\s*proposal: ([^|]+)\s*\|\s*evidence: (.+)$`)
+
+var toolFeedbackContinuation = regexp.MustCompile(`^\d+\.\s+[a-z][a-z-]*\s*\|\s*tool:`)
 
 // listMarker is a bullet or a number that starts a list item.
 var listMarker = regexp.MustCompile(`^(?:[-*+]|\d+[.)])\s+`)
@@ -161,18 +163,28 @@ func undressToolFeedback(line string) string {
 // feedback is advisory: it is not a finding and no check reads it, so a
 // malformed line, a surplus line and "tool feedback: none" are dropped without
 // a shape error.
+// A numbered continuation after a feedback line is read as prefixed feedback;
+// blank lines do not interrupt that sequence (S955).
 func splitToolFeedback(role, text string) (string, []ToolFeedback) {
 	if !strings.Contains(text, toolFeedbackPrefix) {
 		return text, nil
 	}
 	var kept []string
 	var found []ToolFeedback
+	previousFeedback := false
 	for _, line := range strings.Split(text, "\n") {
 		trimmed := undressToolFeedback(line)
+		if previousFeedback && toolFeedbackContinuation.MatchString(strings.TrimSpace(line)) {
+			trimmed = toolFeedbackPrefix + " " + strings.TrimSpace(line)
+		}
 		if !strings.HasPrefix(trimmed, toolFeedbackPrefix) {
 			kept = append(kept, line)
+			if strings.TrimSpace(line) != "" {
+				previousFeedback = false
+			}
 			continue
 		}
+		previousFeedback = true
 		m := toolFeedbackLine.FindStringSubmatch(runrec.PlainText(trimmed))
 		if m == nil || len(found) >= runrec.MaxToolFeedback {
 			continue
@@ -196,6 +208,8 @@ func splitToolFeedback(role, text string) (string, []ToolFeedback) {
 // and never refuses a PASS.
 // Tool feedback lines are read out of the report first (splitToolFeedback) and
 // never count toward the shape. A shape error is a *ShapeError.
+// S955 reads every Owner needed section, removes known report and fence lines,
+// and recognizes common single-line ways of saying none before parsing questions.
 // needsOutcome, when true, requires one non-empty Outcome line from a plain
 // v13 implementer. Older contracts, split leads and slivers do not require it.
 func CheckReport(role string, finish bool, text string, needsOutcome ...bool) (*Report, error) {
@@ -251,9 +265,9 @@ func CheckReport(role string, finish bool, text string, needsOutcome ...bool) (*
 	if role == RoleGate && rep.Verdict == "PASS" && rep.Failed > 0 {
 		problems = append(problems, "PASS reports failed tests")
 	}
-	if body, ok := section(text, ownerHeading); !ok {
+	if body, ok := ownerBody(text); !ok {
 		problems = append(problems, fmt.Sprintf("no %q section", ownerHeading))
-	} else if !isNone(body) {
+	} else if body != "" {
 		rep.Question = strings.TrimSpace(body)
 		ask, leading, context, err := parseOwnerBlock(body)
 		if err != nil {
@@ -477,6 +491,85 @@ func section(text, heading string) (string, bool) {
 	return "", false
 }
 
+func isOwnerHeading(line string) bool {
+	return strings.TrimSuffix(strings.TrimRight(strings.TrimSuffix(line, "\r"), " \t"), ":") == ownerHeading
+}
+
+func ownerSections(text string) (bodies []string, found bool) {
+	active := false
+	var lines []string
+	for _, line := range strings.Split(text, "\n") {
+		line = strings.TrimSuffix(line, "\r")
+		if strings.HasPrefix(line, "## ") {
+			if active {
+				bodies = append(bodies, strings.Join(lines, "\n"))
+			}
+			lines = nil
+			active = isOwnerHeading(line)
+			found = found || active
+			continue
+		}
+		if active {
+			lines = append(lines, line)
+		}
+	}
+	if active {
+		bodies = append(bodies, strings.Join(lines, "\n"))
+	}
+	return bodies, found
+}
+
+func ownerBody(text string) (body string, found bool) {
+	text, _ = splitToolFeedback("", text)
+	bodies, found := ownerSections(text)
+	var kept []string
+	for _, sectionBody := range bodies {
+		var lines []string
+		for _, line := range strings.Split(sectionBody, "\n") {
+			if testsLine.MatchString(line) || relianceLine.MatchString(line) || intendedRedLine.MatchString(line) || outcomeLine.MatchString(line) || fenceLine.MatchString(strings.TrimSpace(line)) {
+				continue
+			}
+			lines = append(lines, line)
+		}
+		cleaned := strings.TrimSpace(strings.Join(lines, "\n"))
+		if !ownerSaysNone(cleaned) {
+			kept = append(kept, cleaned)
+		}
+	}
+	return strings.TrimSpace(strings.Join(kept, "\n\n")), found
+}
+
+func ownerSaysNone(body string) bool {
+	s := strings.TrimSpace(body)
+	if s == "" {
+		return true
+	}
+	var lines []string
+	for _, line := range strings.Split(s, "\n") {
+		if strings.TrimSpace(line) != "" {
+			lines = append(lines, strings.TrimSpace(line))
+		}
+	}
+	if len(lines) != 1 {
+		return false
+	}
+	s = strings.TrimSpace(listMarker.ReplaceAllString(lines[0], ""))
+	s = strings.ToLower(strings.Trim(s, "*_`()"))
+	s = strings.TrimSuffix(s, ".")
+	switch s {
+	case "none", "nothing", "n/a", "none needed", "nothing needed", "no owner decision needed", "no owner input needed", "no questions":
+		return true
+	}
+	for _, word := range []string{"none", "nothing"} {
+		for _, separator := range []string{" - ", " – ", " — ", ": ", ". ", ", "} {
+			if rest, ok := strings.CutPrefix(s, word+separator); ok && !strings.Contains(rest, "?") {
+				return true
+			}
+		}
+	}
+	return false
+}
+
 // isNone reports whether an Owner needed body says there is no question.
 func isNone(body string) bool {
 	s := strings.ToLower(strings.TrimSpace(body))
@@ -648,7 +741,7 @@ func triageGate(text string, lenient bool) (*Triaged, error) {
 		trimmed := strings.TrimSuffix(line, "\r")
 		if strings.HasPrefix(trimmed, "## ") {
 			flush()
-			skip = trimmed == ownerHeading
+			skip = isOwnerHeading(trimmed)
 			if skip {
 				segs = append(segs, segment{lines: []string{line}})
 				continue

@@ -49195,7 +49195,7 @@
       "id": "S955",
       "title": "Treat a report whose Owner needed section says none (even when a second, empty Owner needed heading follows) as no question, instead of pausing the run for an owner answer",
       "short_title": "Treat a report whose Owner needed section says none (even when a second, empty Owner needed heading follows) as no question, instead of pausing the run for an owner answer",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -49205,6 +49205,20 @@
           "text": "**2026-12-03** — Cause found 2026-12-03: CheckReport (internal/engine/report.go) reads the first '## Owner needed' section up to the next '## ' heading; grok-local put 'Tests: 0 passed, 0 failed' on the line after 'none', so the body was 'none\\nTests: ...', isNone (report.go:481) returned false, and ork paused for an owner question. Each ork answer resumed the session and grok repeated the same layout. Fix candidates: read a Tests line (or other known report line) out of the Owner needed body before isNone, or treat a body that starts with 'none' plus non-question lines as a shape error with a fix prompt instead of an owner pause.",
           "created_at": "2026-12-03T13:59:00Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "435a77fb-1d38-4cc5-a63a-65d83493603c",
+          "kind": "",
+          "text": "**2026-12-03** — The feedback test now detects bypassing the previousFeedback guard and verifies that prose interrupts numbered feedback continuation.",
+          "created_at": "2026-12-03T16:40:08Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -49231,7 +49245,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
