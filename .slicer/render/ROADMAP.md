@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1026 items · — 84 · done 669 · retired 273
+1026 items · — 83 · done 670 · retired 273
 
 ## v1.3
 
@@ -83,7 +83,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 29 | [S943](slices/S943.md) | give the reviewer an allowed way to copy a base-version file into the temp directory (for example ork api base PATH TMPDIR) so revert probes of test-only diffs need no redirect | M | - |  | discovered from S929 | — |
 | 30 | [S944](slices/S944.md) | the decided-record advisory should look at the sentence that holds the Proposed marker, not the whole added line | S | - |  | discovered from S929 | — |
 | 31 | [S945](slices/S945.md) | the Files resolution should flag a docs anchor whose named paragraph (here "the S852 paragraph") does not overlap the cited range |  | - |  | merged into S937 · discovered from S912 | retired |
-| 32 | [S946](slices/S946.md) | in the brief, say that a go test -run subtest pattern ending in $ is denied, as the local implementer tool rules already do | S | - |  | discovered from S928 | — |
+| 32 | [S946](slices/S946.md) | in the brief, say that a go test -run subtest pattern ending in $ is denied, as the local implementer tool rules already do | S | - |  | discovered from S928 | done |
 | 33 | [S947](slices/S947.md) | Remove the default hash in TestCloudImplementerByteBaseline that no vendor uses now | S | 1 |  | discovered from S928 | — |
 | 34 | [S948](slices/S948.md) | run the docscheck paragraph-separation test in the targeted Check line, or name it in the brief, when a slice inserts text into docs/design.md |  | - |  | covered by S942 (in flight): its AGENTS.md Editing rule names TestDocsInsertionsKeepParagraphsApart and says a spec step 'add a sentence after X' means extend a line; go test ./... in every Check already runs the test · discovered from S924 | retired |
 | 35 | [S949](slices/S949.md) | In the brief, list which focused tests the implementer's mutation table already proved so the reviewer need not re-derive revert evidence when every changed Go file is a test file | M | - |  | discovered from S385 | — |

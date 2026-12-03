@@ -3821,7 +3821,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   (S610, from tool feedback). The line also says a `-run` pattern must not
   join test names with `|`, because that command is denied as multiple
   operations, and that each test runs in its own command (S745, from tool
-  feedback). These additions grant no shell variables, chains, env prefixes or `git init`.
+  feedback). These additions grant no shell variables, chains, env prefixes or `git init`. *Proposed (S946):* the Done-when list of a Claude write role (cloud implementer, part, lead) carries the same `-run` sentences, from tool feedback.
   Implementer briefs say socket-bound tests may fail inside their sandbox,
   report those as sandbox-limited, and use ork's round check outside the
   sandbox as the evidence (adj 519).

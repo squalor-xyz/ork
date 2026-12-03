@@ -49070,10 +49070,25 @@
       "id": "S946",
       "title": "in the brief, say that a go test -run subtest pattern ending in $ is denied, as the local implementer tool rules already do",
       "short_title": "in the brief, say that a go test -run subtest pattern ending in $ is denied, as the local implementer tool rules already do",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "d9ed3e45-5a15-4b44-bbdf-37cbba45e2c6",
+          "kind": "",
+          "text": "**2026-12-03** — Claude write-role briefs include the shared anchor and pipe restrictions; Codex/Grok byte baselines and read-only denied-forms text remain unchanged.",
+          "created_at": "2026-12-03T22:25:58Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -49091,7 +49106,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
