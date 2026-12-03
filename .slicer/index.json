@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 892,
+  "next_id": 893,
   "preamble": "",
   "passes": [
     {
@@ -45284,7 +45284,8 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [
-        "S386"
+        "S386",
+        "S839"
       ],
       "note_records": [
         {
@@ -45314,14 +45315,26 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "0ee44665-58da-434f-b8f2-6405743081db",
+          "kind": "",
+          "text": "**2026-12-03** — 2026-12-02: adj 879 decided draft-rules; spec aligned (Why cites it, preflight checks it), needs-owner cleared. Now depends on S839 (shared stats.go flags, help and docs lines); Check commands use plain go test.",
+          "created_at": "2026-12-03T02:36:28Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
         "size": "M",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -45405,19 +45418,31 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "810d1bf1-d070-496a-8e74-3773e26e74fa",
+          "kind": "",
+          "text": "**2026-12-03** — 2026-12-02: adj 880 sse, 881 random-with-addr and 882 split decided; spec aligned, needs-owner cleared. Running-now rows split out to S892. Still waits on S839 (dependency).",
+          "created_at": "2026-12-03T02:36:47Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
         "size": "M",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [
           "daemon,cli"
         ],
         "trees_literal": false,
-        "findings": "Jon 2026-12-01: 'maybe serve an html page with live updates'. S839 writes a static page (adj 829 static-file, Jon accepted the recommendation); this slice adds the daemon-http option adj 829 listed, as a follow-up. Design calls for the spec: localhost port and bind address, push method (SSE or polling), whether it reuses S839's data file, no auth on loopback, no new dependency (net/http is stdlib), daemon-down behaviour. Also add running-now rows (active runs, needs-you, vendors out) that S839 leaves out. Check slicer does not already provide it. Needs a new adj record before specifying.",
+        "findings": "Jon 2026-12-01: 'maybe serve an html page with live updates'. Design decided by adj 859 (foreground-serve), 880 (sse), 881 (random-with-addr) and 882 (split: running-now rows are S892).",
         "discovered_from": "S839",
         "parent": "",
         "cites": [],
@@ -45656,14 +45681,26 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "31032762-d250-45c8-960e-64a60a989f4f",
+          "kind": "",
+          "text": "**2026-12-03** — 2026-12-02: specced on adj 878 (base-rerun): advisory focused rerun on a detached merge-base checkout for still-red tests whose file is outside Files; Base already red section in reviewer and gate briefs. needs-owner cleared.",
+          "created_at": "2026-12-03T02:39:39Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
-        "size": "",
-        "flags": [
-          "needs-owner"
-        ],
+        "size": "M",
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -45676,7 +45713,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -46439,7 +46476,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -46453,7 +46490,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -46461,7 +46498,7 @@
       "id": "S890",
       "title": "a spec check helper that runs checkCommandRunnable on a slice's proposed rewritten Check text, so a test expectation that breaks the allowlist rule shows up before launch",
       "short_title": "a spec check helper that runs checkCommandRunnable on a slice's proposed rewritten Check text, so a test expectation that breaks the allowlist rule shows up before launch",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -46478,7 +46515,7 @@
         "key": "tool-feedback-ork-3161a27f",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate of S889: both ask the spec check to apply checkCommandRunnable's absolute-path rule to commands a spec quotes (same S887 spec check); S889's spec covers it.",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -46495,7 +46532,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -46509,6 +46546,36 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S892",
+      "title": "Live report page: running-now rows (active runs, needs-you, vendors out) on the ork stats --serve page (split from S859, adj 882)",
+      "short_title": "Live report running-now rows",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [
+        "S859"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "adj 882 (stats.report-live-rows) decided split on 2026-12-02: S859 serves S839's page live only; this item adds the running-now rows S839 leaves out (active runs, needs-you, vendors out). Not specced; needs a spec after S859 lands.",
+        "discovered_from": "S859",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
         "effort": null,
         "attempts": 0
       }
