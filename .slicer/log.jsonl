@@ -10894,3 +10894,7 @@
 {"when": "2026-12-03T16:58:12Z", "item": "S970", "action": "add", "from": "", "to": "open", "note": "add a ci.yml workflow on push to main and on PRs: go test -race -timeout 20m ./..., go vet and gofmt -l on ubuntu-latest"}
 {"when": "2026-12-03T16:58:17Z", "item": "S970", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-03 (adj 907): ubuntu-latest only; macOS stays in", "by": "Jon Robbins"}
 {"when": "2026-12-03T16:58:17Z", "item": "S970", "action": "set", "from": "", "to": "", "note": "depends_on -→S967,S968"}
+{"when": "2026-12-03T17:05:40Z", "item": "S967", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T17:25:29Z", "item": "S967", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T17:34:58Z", "item": "S967", "action": "note", "from": "", "to": "", "note": "go test passes for internal/daemon and internal/engine with ", "by": "Jon Robbins"}
+{"when": "2026-12-03T17:34:58Z", "item": "S967", "action": "status", "from": "started", "to": "done", "note": "go test passes for internal/daemon and internal/engine with a CI-like PATH (no claude-local, slicer or rg). Launchers and tools are stubbed on a test PATH dir, slicer relay-run stats is routed through clitest, and the output has no executable-not-found or missing stats route line. Production code is unchanged.", "by": "Jon Robbins"}

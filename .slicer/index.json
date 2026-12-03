@@ -49620,10 +49620,25 @@
       "id": "S967",
       "title": "make go test ./... pass with a CI PATH: no test may need claude-local, claude, codex, grok, slicer or rg on PATH; stub launchers on a test PATH dir and route every slicer call through clitest",
       "short_title": "make go test ./... pass with a CI PATH: no test may need claude-local, claude, codex, grok, slicer or rg on PATH; stub launchers on a test PATH dir and route every slicer call through clitest",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ea7a6b6a-9758-4440-a60d-9a687090c55c",
+          "kind": "",
+          "text": "**2026-12-03** — go test passes for internal/daemon and internal/engine with a CI-like PATH (no claude-local, slicer or rg). Launchers and tools are stubbed on a test PATH dir, slicer relay-run stats is routed through clitest, and the output has no executable-not-found or missing stats route line. Production code is unchanged.",
+          "created_at": "2026-12-03T17:34:58Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -49641,7 +49656,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
