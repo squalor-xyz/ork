@@ -1409,7 +1409,8 @@ later tried another vendor or model. Failure windows end at the last
 failure, not recovery. Local runs have a `claude-local` implementer attempt;
 attempt metrics use each attempt's vendor, including cloud attempts in a
 local run. Trial durations and time to first review are medians in minutes.
-Running, stuck and needs-you live rows belong to S892 (adj 897).
+Running, stuck and needs-you live rows are on the served page only
+(adj 897); in the file their counters stay zero.
 When there is no named target release, the page omits the What's left section.
 Empty vendor and fallback sections say that there are no failure windows or
 fallbacks. Partial run-store read errors go to the command's stderr in both
@@ -1434,7 +1435,14 @@ token or path is not found. The page has no 30-second refresh. It reloads
 itself a few seconds after a run of that project changes, and not for other
 projects. The command keeps one connection to the daemon (starting it when
 none answers); when that connection drops it keeps serving the last page and
-tries again every 30 seconds. Nothing is written to disk, and the daemon
+tries again every 30 seconds. *Proposed (S892):* the served page also shows
+the stuck runs and who they wait on, what is running now, what needs you
+(decisions, slices, tool feedback) and the vendors out, as of the last
+rebuild; the file `ork stats --report` writes does not. It also rebuilds when
+the open adj records or the items of the project change. When the daemon
+cannot be read, the page shows a "Live data incomplete" line, keeps the
+other rows, and each section it could not fill says "Not known" instead of
+"Nothing running." or "No vendor is out.". Nothing is written to disk, and the daemon
 opens no TCP port. `--serve` excludes `--json`, `--friction`, `--usage`
 and `--report`.
 

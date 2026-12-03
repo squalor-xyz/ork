@@ -11128,3 +11128,8 @@
 {"when": "2026-12-03T21:37:08Z", "item": "S1027", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T21:37:08Z", "item": "S1028", "action": "add", "from": "", "to": "open", "note": "flag a Failing tests entry whose named test file is not in the slice's Files section"}
 {"when": "2026-12-03T21:37:09Z", "item": "S1028", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:18:25Z", "item": "S892", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T22:18:29Z", "item": "S892", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T22:18:31Z", "item": "S892", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T22:42:09Z", "item": "S892", "action": "note", "from": "", "to": "", "note": "ork stats --serve shows stuck runs (who they wait on), what ", "by": "Jon Robbins"}
+{"when": "2026-12-03T22:42:09Z", "item": "S892", "action": "status", "from": "started", "to": "done", "note": "ork stats --serve shows stuck runs (who they wait on), what is running now, what needs you (decisions, flagged slices, tool feedback count) and the vendors out, from one daemon snapshot per rebuild. When the daemon or a part cannot be read, the page shows a live_error line, and each affected section says \"Not known: PART could not be read.\" instead of its empty state. The static report file carries none of these rows.", "by": "Jon Robbins"}

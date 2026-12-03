@@ -6,6 +6,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net"
@@ -13,16 +14,20 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/daemon"
+	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/relayreport"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
+	"github.com/squalor-xyz/ork/internal/source"
 )
 
 const serveTestToken = "tok0123456789abcdef0123456789abcd"
@@ -364,7 +369,8 @@ func TestReportServerIgnoresOtherNotices(t *testing.T) {
 	notices := make(chan daemon.SnapshotChanged, 8)
 	runServer(t, s, notices)
 	notices <- daemon.SnapshotChanged{Project: "q", Runs: []string{"r1"}}
-	notices <- daemon.SnapshotChanged{Project: "p", Parts: []string{"items"}}
+	notices <- daemon.SnapshotChanged{Project: "q", Parts: []string{"open"}}
+	notices <- daemon.SnapshotChanged{Project: "p", Parts: []string{"goals"}}
 	select {
 	case at := <-ch:
 		t.Fatalf("event %q for a notice that changes no run of p", at)
@@ -382,6 +388,156 @@ func TestReportServerIgnoresOtherNotices(t *testing.T) {
 	}
 	if n := fb.count(); n != 2 {
 		t.Errorf("builds %d after the control notice, want 2", n)
+	}
+}
+
+func TestReportServerRebuildsOnOpenAndItemsNotices(t *testing.T) {
+	for _, part := range []string{"open", "items"} {
+		t.Run(part, func(t *testing.T) {
+			fb := &fakeBuild{}
+			s := newTestReportServer(t, "8080", fb.build, &lockedBuffer{})
+			ch := s.subscribe()
+			defer s.unsubscribe(ch)
+			notices := make(chan daemon.SnapshotChanged, 8)
+			runServer(t, s, notices)
+			notices <- daemon.SnapshotChanged{Project: "p", Parts: []string{"goals"}}
+			select {
+			case at := <-ch:
+				t.Fatalf("event %q for a goals notice", at)
+			case <-time.After(200 * time.Millisecond):
+			}
+			notices <- daemon.SnapshotChanged{Project: "p", Parts: []string{"goals", part}}
+			select {
+			case <-ch:
+			case <-time.After(2 * time.Second):
+				t.Fatalf("no event for a %s notice of p", part)
+			}
+			if n := fb.count(); n != 2 {
+				t.Errorf("builds %d, want 2", n)
+			}
+		})
+	}
+}
+
+func liveTestReport(context.Context) (relayreport.Report, error) {
+	return relayreport.Build("p", "", "", &slicercli.RelayReportStats{}, nil, nil, reportClock), nil
+}
+
+func serveRows(t *testing.T, data []byte, kind string) []map[string]any {
+	t.Helper()
+	var r relayreport.Report
+	if err := json.Unmarshal(data, &r); err != nil {
+		t.Fatal(err)
+	}
+	var rows []map[string]any
+	for _, row := range r.Rows {
+		if row["kind"] == kind {
+			rows = append(rows, row)
+		}
+	}
+	return rows
+}
+
+func TestServeBuildAddsLiveRows(t *testing.T) {
+	calls := 0
+	snapshot := func(context.Context) (source.Snapshot, error) {
+		calls++
+		return source.Snapshot{EngineRuns: []source.EngineRun{{ID: "r1", Item: "S1", State: runrec.StateImplement, CreatedAt: reportClock.Add(-time.Hour)}}}, nil
+	}
+	data, page, err := serveBuild(context.Background(), liveTestReport, snapshot, reportClock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if calls != 1 {
+		t.Errorf("snapshot calls %d, want 1", calls)
+	}
+	if !strings.Contains(string(page), "<h2>Running now</h2>") {
+		t.Error("page has no Running now section")
+	}
+	if rows := serveRows(t, data, "active"); len(rows) != 1 || rows[0]["run"] != "r1" {
+		t.Errorf("active rows %v, want r1", rows)
+	}
+	if rows := serveRows(t, data, "live_error"); len(rows) != 0 {
+		t.Errorf("live_error rows %v without an error", rows)
+	}
+
+	failed := func(context.Context) (source.Snapshot, error) {
+		return source.Snapshot{}, errors.New("no daemon answers")
+	}
+	data, page, err = serveBuild(context.Background(), liveTestReport, failed, reportClock)
+	if err != nil {
+		t.Fatalf("build failed with the snapshot: %v", err)
+	}
+	if !strings.Contains(string(page), "Live data incomplete: daemon: no daemon answers") {
+		t.Error("page does not show the daemon error")
+	}
+	for _, bad := range []string{"Nothing running.", "No vendor is out.", "Nothing needs you."} {
+		if strings.Contains(string(page), bad) {
+			t.Errorf("page after a failed snapshot says %q", bad)
+		}
+	}
+	if rows := serveRows(t, data, "active"); len(rows) != 0 {
+		t.Errorf("active rows %v after a failed snapshot", rows)
+	}
+	if got, want := serveRows(t, data, "live_error"), []map[string]any{{"kind": "live_error", "key": "live_error:daemon", "part": "daemon", "error": "no daemon answers"}}; !reflect.DeepEqual(got, want) {
+		t.Errorf("live_error rows %v, want %v", got, want)
+	}
+
+	broken := func(context.Context) (relayreport.Report, error) {
+		return relayreport.Report{}, errors.New("slicer went away")
+	}
+	if _, _, err := serveBuild(context.Background(), broken, snapshot, reportClock); err == nil || err.Error() != "slicer went away" {
+		t.Errorf("report error %v, want slicer went away", err)
+	}
+}
+
+// fakeSnapshotClient answers Snapshot with a fixed snapshot and counts Close.
+type fakeSnapshotClient struct {
+	snap   source.Snapshot
+	closed int
+}
+
+func (f *fakeSnapshotClient) Snapshot(context.Context, registry.Project) source.Snapshot {
+	return f.snap
+}
+
+func (f *fakeSnapshotClient) Close() error { f.closed++; return nil }
+
+func TestServeSnapshotReportsAFailedCall(t *testing.T) {
+	callErr := errors.New("daemon call timed out")
+	failed := source.Snapshot{
+		Items:   source.Result[[]slicercli.Item]{Err: callErr},
+		Goals:   source.Result[*slicercli.Goals]{Err: callErr},
+		Decided: source.Result[[]adjcli.Record]{Err: callErr},
+		Open:    source.Result[[]adjcli.Record]{Err: callErr},
+	}
+	itemsOnly := source.Snapshot{Items: source.Result[[]slicercli.Item]{Err: errors.New("slicer went away")}, VendorsOut: []source.VendorOut{{Vendor: "grok"}}}
+	for _, tc := range []struct {
+		name    string
+		snap    source.Snapshot
+		wantErr string
+	}{
+		{"call failed", failed, "daemon call timed out"},
+		{"one part failed", itemsOnly, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			client := &fakeSnapshotClient{snap: tc.snap}
+			snap, err := serveSnapshot(context.Background(), func(context.Context) (snapshotClient, error) { return client, nil }, registry.Project{Name: "p"})
+			if tc.wantErr != "" {
+				if err == nil || err.Error() != tc.wantErr {
+					t.Fatalf("error %v, want %q", err, tc.wantErr)
+				}
+			} else if err != nil || !reflect.DeepEqual(snap.VendorsOut, tc.snap.VendorsOut) {
+				t.Fatalf("snapshot %+v, error %v; want the snapshot as read", snap, err)
+			}
+			if client.closed != 1 {
+				t.Errorf("client closed %d times, want 1", client.closed)
+			}
+		})
+	}
+	_, err := serveSnapshot(context.Background(), func(context.Context) (snapshotClient, error) { return nil, errors.New("no daemon answers") }, registry.Project{Name: "p"})
+	if err == nil || err.Error() != "no daemon answers" {
+		t.Errorf("connect error %v, want no daemon answers", err)
 	}
 }
 
@@ -594,6 +750,45 @@ func TestStatsServePrintsTheURL(t *testing.T) {
 	}
 	if lines[1] != "press Ctrl-C to stop" {
 		t.Errorf("line 2 %q", lines[1])
+	}
+}
+
+func TestStatsServePageShowsTheDaemonError(t *testing.T) {
+	app := reportApp(t, "")
+	app.Socket = filepath.Join(t.TempDir(), "none.sock")
+	stdout := &lineSignal{first: make(chan struct{})}
+	stderr := &lockedBuffer{}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	var page string
+	var getErr error
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		defer cancel()
+		select {
+		case <-stdout.first:
+		case <-ctx.Done():
+			return
+		}
+		line, _, _ := strings.Cut(stdout.String(), "\n")
+		resp, err := http.Get(strings.TrimPrefix(line, "serving p at "))
+		if err != nil {
+			getErr = err
+			return
+		}
+		defer resp.Body.Close()
+		var b bytes.Buffer
+		b.ReadFrom(resp.Body)
+		page = b.String()
+	}()
+	code := app.Run(ctx, []string{"stats", "p", "--serve"}, stdout, stderr)
+	<-done
+	if code != ExitOK || getErr != nil {
+		t.Fatalf("exit %d, get %v, stderr %q", code, getErr, stderr.String())
+	}
+	if !strings.Contains(page, "Live data incomplete: daemon: ") || !strings.Contains(page, "<h2>Running now</h2>") {
+		t.Errorf("served page has no live rows or daemon error:\n%s", page)
 	}
 }
 

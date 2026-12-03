@@ -4381,6 +4381,27 @@ and an empty body; the token is compared in constant time. Routes under
 the server down within 5 seconds and closes the daemon connection. The
 server writes no file.
 
+S892 adds the live rows, as adj 882 (split) and adj 897 (split-live)
+decided. *Proposed (S892):* each rebuild of the served page makes
+one `Snapshot` call on a new daemon connection
+(`internal/cli/statsserve.go`, `serveBuild`) and folds it into the report
+(`internal/relayreport/live.go`, `AddLive`). The rows are flat: `stuck` (an
+unfinished run with a wait; who it waits on: `owner` for an approval or a
+question, `daemon` for a rebuild or daemon wait, else `orchestrator`),
+`active` (each unfinished, not dismissed run with its running roles as a
+JSON string), `question` (group `decision`, `slice` for a `needs-owner`
+item, or `feedback` for a `tool-feedback.` key) and `vendor_out`. The
+summary row gets `active_runs`, `needs_you` (decisions plus slices),
+`roles_running` and `behind_main` (1 or 0) and `live` true. A part that
+failed (open, items, runs) adds a `live_error` row. A failed connect, or a
+`Snapshot` call that failed as a whole (items, goals and decided all carry
+an error; `internal/cli/statsserve.go`, `serveSnapshot`), adds one with part `daemon`, and the page still
+builds. A section whose part could not be read says "Not known: PART could
+not be read." instead of its empty state, and Needs you then drops the tool
+feedback count when the open records are not known. `reportServer.run` also
+rebuilds on a notice of the project whose parts name `open` or `items`. The
+static file and its page carry none of these rows (adj 830).
+
 `cli.json`. Every command takes `--json`. Exit codes: 0 ok, 1 failure, 2
 usage error (an unknown command, flag or role, a missing or extra argument, a
 relative project path).

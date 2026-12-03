@@ -17,10 +17,19 @@ progress{width:100%;height:12px;accent-color:#6ee7d2}
 .ring .number{font-size:26px}table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:10px 4px;border-bottom:1px solid #31434e;overflow-wrap:anywhere}th{color:#6ee7d2}
 .label{color:#6ee7d2;letter-spacing:.1em;text-transform:uppercase;font-size:12px}.wide{grid-column:1/-1}
+ul{margin:0;padding-left:20px}li{line-height:1.6;margin:4px 0}.warn{color:#f5b14c;overflow-wrap:anywhere}
 </style></head><body><main>
 <header><div class="label">Squalor / Relay progress</div><h1>{{.Report.Project}}</h1>
-<p>Generated {{.Report.GeneratedAt}}<span id="snapshot-age" data-generated="{{.Report.GeneratedAt}}"></span>. UTC dates. {{if .Live}}Served live by ork stats --serve; reloads when a run of this project changes.{{else}}Refreshes every 30 seconds. The daemon updates the default report at run end; rerun the command to update an exported copy.{{end}}</p></header>
+<p>Generated {{.Report.GeneratedAt}}<span id="snapshot-age" data-generated="{{.Report.GeneratedAt}}"></span>. UTC dates. {{if .Live}}Served live by ork stats --serve; reloads when a run, an open decision or a slice of this project changes.{{else}}Refreshes every 30 seconds. The daemon updates the default report at run end; rerun the command to update an exported copy.{{end}}</p>
+{{if .Live}}{{range .LiveRows.Errors}}<p class="warn">Live data incomplete: {{.Part}}: {{.Error}}</p>{{end}}{{end}}</header>
 <div class="grid">
+{{if .Live}}{{with .LiveRows}}{{if or .Stuck .RunsErr}}<section class="wide"><h2>Stuck</h2><p>Unfinished runs that wait, and who they wait on. Rows as of {{$.Report.GeneratedAt}}.</p>{{if .Stuck}}<table><thead><tr><th>Slice</th><th>Waits on</th><th>Reason</th><th>Minutes</th></tr></thead><tbody>
+{{range .Stuck}}<tr><td>{{.Slice}}</td><td>{{.WaitsOn}}</td><td>{{.Reason}}{{with .Next}}; next: {{.}}{{end}}</td><td>{{.WaitMin}}</td></tr>{{end}}</tbody></table>{{end}}{{with .RunsErr}}<p class="warn">Not known: {{.}} could not be read.</p>{{end}}</section>{{end}}
+<section class="wide"><h2>Running now</h2><p>Unfinished runs of this project with their running roles. Rows as of {{$.Report.GeneratedAt}}.</p>{{if .Active}}<ul>
+{{range .Active}}<li>{{.Slice}}{{with .Title}} {{.}}{{end}}: {{.State}}, round {{.Round}}, up {{.UpMin}} min{{range $i, $r := .RoleList}}{{if $i}}, {{else}}; {{end}}{{$r.Role}} {{$r.Vendor}}{{with $r.Model}}/{{.}}{{end}} {{$r.Min}} min{{end}}</li>{{end}}</ul>{{end}}{{if .RunsErr}}<p class="warn">Not known: {{.RunsErr}} could not be read.</p>{{else if not .Active}}<p>Nothing running.</p>{{end}}</section>
+<section><h2>Needs you</h2><p>Open decisions, then flagged slices, then tool feedback. Rows as of {{$.Report.GeneratedAt}}.</p>{{if or .Decisions .Slices}}<ul>
+{{range .Decisions}}<li>adj {{.ID}} {{.Title}}{{with .Recommend}} (recommend: {{.}}){{end}}{{with .Refs}}; refs {{.}}{{end}}</li>{{end}}{{range .Slices}}<li>{{.ID}} {{.Title}}</li>{{end}}</ul>{{end}}{{if .NeedsErr}}<p class="warn">Not known: {{.NeedsErr}} could not be read.</p>{{else if not (or .Decisions .Slices)}}<p>Nothing needs you.</p>{{end}}
+{{if not .FeedbackUnknown}}<p>{{.Feedback}} tool feedback question{{if ne .Feedback 1}}s{{end}} open.</p>{{end}}</section>{{end}}{{end}}
 <section><h2>Progress</h2>{{range .Report.Rows}}{{if eq .kind "progress"}}
 <div class="number">{{.done}} / {{.scope}}</div><progress max="100" value="{{.percent}}"></progress>
 <p>{{percent .percent}}% done. {{.open}} open; {{.retired}} retired.</p><small>Done divided by done plus open. Retired slices are shown separately.</small>{{end}}
@@ -56,7 +65,9 @@ th,td{text-align:left;padding:10px 4px;border-bottom:1px solid #31434e;overflow-
 <tr><th>Landed</th>{{range .Trial}}<td>{{.Landed}}</td>{{end}}</tr>
 <tr><th>First review min</th>{{range .Trial}}<td>{{percent .FirstReviewMin}} (n={{.FirstReviewN}})</td>{{end}}</tr>
 </tbody></table></section>
-</div><p>Models unavailable: model rows are deferred to S916 until slicer provides by_model. Live counters stay zero; running, stuck and needs-you rows are S892's.</p>
+{{if .Live}}<section><h2>Vendors out</h2><p>Vendors the daemon holds as out, for every project. Rows as of {{.Report.GeneratedAt}}.</p>{{if .LiveRows.VendorsOut}}<ul>
+{{range .LiveRows.VendorsOut}}<li>{{.Vendor}} since {{.Since}} until {{if .Until}}{{.Until}}{{else}}back{{end}}{{with .Reason}}: {{.}}{{end}}</li>{{end}}</ul>{{end}}{{if .LiveRows.VendorsErr}}<p class="warn">Not known: {{.LiveRows.VendorsErr}} could not be read.</p>{{else if not .LiveRows.VendorsOut}}<p>No vendor is out.</p>{{end}}</section>{{end}}
+</div><p>Models unavailable: model rows are deferred to S916 until slicer provides by_model. Live rows (stuck runs, running now, needs you, vendors out) are on the served page (ork stats --serve) and stay zero in the report file.</p>
 <script id="report-data" type="application/json">{{.JSON}}</script>
 <script>
 addEventListener('beforeunload',function(){try{sessionStorage.setItem('ork-report-scroll:'+location.pathname,String(scrollY))}catch(e){}});
