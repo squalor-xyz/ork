@@ -1972,6 +1972,18 @@ func TestRoundCheckSectionCarriesFailingLines(t *testing.T) {
 			t.Errorf("failure evidence = %q, want %q", section.Body, want)
 		}
 	})
+	t.Run("green replaces sandbox counts", func(t *testing.T) {
+		green := check
+		green.OK = true
+		section, err := roundCheckSection(dir, []runrec.CheckRecord{green})
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := "Round: 1\nCommand: go test ./...\nCheck log: checks-1.log\nExit status: 0\n\nork ran this check itself, outside every role's sandbox. When an earlier report counts full-suite failures as sandbox-limited, this result replaces that count: those failures are not open findings.\n\n```\n--- FAIL: TestX\nFAIL    example/pkg\n```"
+		if section.Body != want {
+			t.Errorf("green evidence = %q, want %q", section.Body, want)
+		}
+	})
 	t.Run("no records", func(t *testing.T) {
 		section, err := roundCheckSection(dir, nil)
 		if err != nil {

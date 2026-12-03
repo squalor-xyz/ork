@@ -2478,7 +2478,9 @@ separately.
 The reviewer receives the same `Ork round check result` section as the gate
 (S629, adj 646): round, command, log name, success status and captured log,
 including failing lines. It uses the same report reader and 64 KiB truncation.
-The reviewer is not told to run the suite.
+The reviewer is not told to run the suite. *Proposed (S921):* when the check
+passed, the section also says that ork ran it outside every role's sandbox and
+that it replaces an earlier report's count of sandbox-limited failures.
 
 *Decided (S865, adj 878):* the reviewer and the gate also get a
 `Base already red` section after the round check result when the latest round

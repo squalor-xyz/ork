@@ -48032,10 +48032,25 @@
       "id": "S921",
       "title": "the earlier implementer report counts 276 full-suite failures as sandbox-limited, while the ork round check shows the suite green; the brief could say up front that the round check replaces the implementer's sandboxed full-suite count",
       "short_title": "the earlier implementer report counts 276 full-suite failures as sandbox-limited, while the ork round check shows the suite green; the brief could say up front that the round check replaces the implementer's sandboxed full-suite count",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "4c910b07-18ac-42a1-8bb7-e8da2efbeaa2",
+          "kind": "",
+          "text": "**2026-12-03** — A green ork round check section in the reviewer and gate briefs now says ork ran it outside every role sandbox and that it replaces an earlier report count of sandbox-limited failures. A red check section is unchanged, and the full suite is green (6035 passed).",
+          "created_at": "2026-12-03T23:37:14Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -48053,7 +48068,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

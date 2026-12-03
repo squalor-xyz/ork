@@ -16,11 +16,11 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/round.go:473-494` (`roundCheckSection`)\n- `internal/engine/brief_test.go:1811-1854` (`TestRoundCheckSectionCarriesFailingLines`)\n- `internal/engine/brief_test.go:1757-1790` (`TestGateReceivesRoundCheckEvidence`, `TestReviewerReceivesRoundCheckEvidence`; must stay green)\n- `docs/design.md:2441-2444` (the reviewer's `Ork round check result` paragraph)\n- `landed-changed/S921.md` (new)"
+      "body": "- `internal/engine/round.go:473-495` (`roundCheckSection`)\n- `internal/engine/brief_test.go:1955-1999` (`TestRoundCheckSectionCarriesFailingLines`)\n- `internal/engine/brief_test.go:1901-1953` (`TestGateReceivesRoundCheckEvidence`, `TestReviewerReceivesRoundCheckEvidence`; must stay green)\n- `docs/design.md:2478-2481` (the reviewer paragraph on the `Ork round check result` section)\n- `landed-changed/S921.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestRoundCheckSectionCarriesFailingLines` (`internal/engine/brief_test.go:1811`), new subtest `green replaces sandbox counts`: a record with `OK: true` gives a body that holds \"Exit status: 0\", then the sentence \"ork ran this check itself, outside every role's sandbox. When an earlier report counts full-suite failures as sandbox-limited, this result replaces that count: those failures are not open findings.\", before the fenced log. The existing `failure` subtest stays byte-for-byte equal (a red check gets no such sentence)."
+      "body": "- `TestRoundCheckSectionCarriesFailingLines` (`internal/engine/brief_test.go:1955`), new subtest `green replaces sandbox counts`: a record with `OK: true` gives a body that holds \"Exit status: 0\", then the sentence \"ork ran this check itself, outside every role's sandbox. When an earlier report counts full-suite failures as sandbox-limited, this result replaces that count: those failures are not open findings.\", before the fenced log. The existing `failure` subtest stays byte-for-byte equal (a red check gets no such sentence)."
     },
     {
       "heading": "Implement",

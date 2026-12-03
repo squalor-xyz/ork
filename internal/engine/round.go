@@ -485,11 +485,15 @@ func roundCheckSection(runDir string, checks []runrec.CheckRecord) (BriefSection
 			return BriefSection{}, fmt.Errorf("round check evidence: %w", err)
 		}
 		status := "nonzero (failed; see log for exit code or timeout)"
+		note := ""
 		if check.OK {
 			status = "0"
+			// S921: a green round check replaces an earlier report's count
+			// of sandbox-limited full-suite failures.
+			note = "ork ran this check itself, outside every role's sandbox. When an earlier report counts full-suite failures as sandbox-limited, this result replaces that count: those failures are not open findings.\n\n"
 		}
 		fence := fenceFor(log)
-		body = fmt.Sprintf("Round: %d\nCommand: %s\nCheck log: %s\nExit status: %s\n\n%s\n%s\n%s", check.Round, check.Command, check.Log, status, fence, log, fence)
+		body = fmt.Sprintf("Round: %d\nCommand: %s\nCheck log: %s\nExit status: %s\n\n%s%s\n%s\n%s", check.Round, check.Command, check.Log, status, note, fence, log, fence)
 	}
 	return BriefSection{Title: "Ork round check result", Body: body}, nil
 }

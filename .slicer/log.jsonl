@@ -11206,3 +11206,8 @@
 {"when": "2026-12-03T23:15:32Z", "item": "S1039", "action": "add", "from": "", "to": "open", "note": "Widen baseOverlayGuardNote to cover a guard against a bug only the slice's own new code could add."}
 {"when": "2026-12-03T23:15:32Z", "item": "S1039", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T23:15:33Z", "item": "S1039", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-03T23:22:00Z", "item": "S921", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T23:22:44Z", "item": "S921", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T23:22:45Z", "item": "S921", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T23:37:14Z", "item": "S921", "action": "note", "from": "", "to": "", "note": "A green ork round check section in the reviewer and gate bri", "by": "Jon Robbins"}
+{"when": "2026-12-03T23:37:14Z", "item": "S921", "action": "status", "from": "started", "to": "done", "note": "A green ork round check section in the reviewer and gate briefs now says ork ran it outside every role sandbox and that it replaces an earlier report count of sandbox-limited failures. A red check section is unchanged, and the full suite is green (6035 passed).", "by": "Jon Robbins"}
