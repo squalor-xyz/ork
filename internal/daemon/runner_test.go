@@ -1433,6 +1433,20 @@ func TestRunDepsWiresBothVendorEnvironments(t *testing.T) {
 	}
 }
 
+func TestClaudeRunnerMapsOutOfCredits(t *testing.T) {
+	for _, vendor := range []string{"claude", "claude-local"} {
+		t.Run(vendor, func(t *testing.T) {
+			r := claudeRunner{round: func(context.Context, claude.Spec) (claude.Round, error) {
+				return claude.Round{Class: claude.ClassOutOfCredits, Reason: "claude: the usage limit is reached"}, nil
+			}}
+			got, err := r.Run(context.Background(), engine.Request{Vendor: vendor, TempDir: t.TempDir()})
+			if err != nil || got.Exit != engine.ExitOutOfCredits || got.Reason != "claude: the usage limit is reached" {
+				t.Fatalf("exit %q reason %q, want out_of_credits with the adapter reason; err = %v", got.Exit, got.Reason, err)
+			}
+		})
+	}
+}
+
 func TestClaudeAndCodexRunnersMapUnclassifiedToTheUnclassifiedClass(t *testing.T) {
 	for _, vendor := range []string{"claude", "codex"} {
 		t.Run(vendor, func(t *testing.T) {

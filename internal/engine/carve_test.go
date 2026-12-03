@@ -151,6 +151,16 @@ func TestRunCarveFallsBackToTheNextRowWhenCreditsRunOut(t *testing.T) {
 	}
 }
 
+func TestCarveNamesAnUnclassifiedCause(t *testing.T) {
+	h := specHarnessStatusReads(t, nil, "")
+	h.runner.script = func(Request, int) (Result, error) {
+		return Result{Exit: ExitUnclassified, Reason: "model missing"}, nil
+	}
+	if _, err := RunCarve(context.Background(), h.deps, carveConfig(h, t)); err == nil || !strings.Contains(err.Error(), "exited unclassified: model missing") {
+		t.Fatalf("error %v", err)
+	}
+}
+
 // FileSliver files one carved sliver under its parent at size S and effort 1
 // (rule u6), then gives it the Files, Failing tests and Check sections.
 func TestFileSliverAddsItUnderTheParentAtSizeSEffortOne(t *testing.T) {

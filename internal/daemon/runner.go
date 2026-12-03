@@ -167,6 +167,8 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 		class = engine.ExitUnclassified
 	case claude.ClassRateLimited:
 		class = engine.ExitRateLimited
+	case claude.ClassOutOfCredits:
+		class = engine.ExitOutOfCredits
 	case claude.ClassConnection:
 		class = engine.ExitConnection
 	}

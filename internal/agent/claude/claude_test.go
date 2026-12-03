@@ -550,6 +550,101 @@ func TestClassifyOtherFailuresAreUnclassified(t *testing.T) {
 	}
 }
 
+const sampleLimitText = "You've hit your 5-hour limit"
+
+func TestClaudeUsageLimitIsOutOfCredits(t *testing.T) {
+	s := fakeSpec(t, replayPlanExit(t, "07-usage-limit"))
+	round, err := Run(context.Background(), s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if round.Class != ClassOutOfCredits {
+		t.Errorf("class %q (%s), want out of credits", round.Class, round.Reason)
+	}
+	if want := fixtureExit(t, "07-usage-limit"); round.ExitCode != want {
+		t.Errorf("exit %d, want %d", round.ExitCode, want)
+	}
+	if round.Reason != "claude: the usage limit is reached" {
+		t.Errorf("reason %q", round.Reason)
+	}
+	for _, bad := range []string{"http", "resets", "12:30"} {
+		if strings.Contains(round.Reason, bad) {
+			t.Errorf("reason %q holds %q", round.Reason, bad)
+		}
+	}
+
+	r := resultOf(t, "07-usage-limit")
+	if !strings.Contains(r.Text, sampleLimitText) {
+		t.Fatalf("the sample's result text lacks the usage-limit sentence: %q", r.Text)
+	}
+	r.Text = strings.Replace(r.Text, sampleLimitText, "", 1)
+	if got, reason := Classify(fixtureExit(t, "07-usage-limit"), r); got != ClassUnclassified {
+		t.Errorf("without the sentence: class %q (%s), want unclassified", got, reason)
+	}
+}
+
+func TestClassifyUnclassifiedReasonIsFirstResultLine(t *testing.T) {
+	got, reason := Classify(fixtureExit(t, "06-bad-model"), resultOf(t, "06-bad-model"))
+	if got != ClassUnclassified {
+		t.Errorf("class %q, want unclassified", got)
+	}
+	want := "There's an issue with the selected model (no-such-model-zz). It may not exist or you may not have access to it. Run --model to pick a different model."
+	if reason != want {
+		t.Errorf("reason %q, want %q", reason, want)
+	}
+}
+
+func TestClassifyUnclassifiedReasonUsesOnlyTheFirstLine(t *testing.T) {
+	r := resultOf(t, "06-bad-model")
+	r.Text = "line one\r\nline two"
+	got, reason := Classify(1, r)
+	if got != ClassUnclassified || reason != "line one" {
+		t.Errorf("class %q reason %q, want unclassified and line one", got, reason)
+	}
+}
+
+func TestRunUsageLimitOnStderrIsOutOfCredits(t *testing.T) {
+	dir := t.TempDir()
+	stdout := filepath.Join(dir, "stdout")
+	stderr := filepath.Join(dir, "stderr")
+	if err := os.WriteFile(stdout, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(stderr, []byte(sampleLimitText+" · resets 12:30pm\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	round, err := Run(context.Background(), fakeSpec(t, plan{Mode: "replay", Stdout: stdout, Stderr: stderr, Exit: 1}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if round.Class != ClassOutOfCredits || round.Reason != "claude: the usage limit is reached" {
+		t.Errorf("class %q reason %q, want out of credits", round.Class, round.Reason)
+	}
+}
+
+func TestRunUsageLimitOnStderrKeepsOkAndDenied(t *testing.T) {
+	for name, want := range map[string]Class{"02-stream-json": ClassOK, "04-allowlist-denies-write": ClassDenied} {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			stderr := filepath.Join(dir, "stderr")
+			if err := os.WriteFile(stderr, []byte(sampleLimitText+"\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			exit := 0
+			if want == ClassDenied {
+				exit = 1
+			}
+			round, err := Run(context.Background(), fakeSpec(t, plan{Mode: "replay", Stdout: fixture(name, "stdout"), Stderr: stderr, Exit: exit}))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if round.Class != want {
+				t.Errorf("class %q (%s), want %q", round.Class, round.Reason, want)
+			}
+		})
+	}
+}
+
 // ---- report
 
 func TestReportFileThenResultText(t *testing.T) {

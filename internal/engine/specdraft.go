@@ -628,10 +628,7 @@ entries:
 				continue entries
 			}
 			msg := fmt.Sprintf("spec-draft (%s %s %s) exited %s", entry.Vendor, entry.Model, entry.Effort, class)
-			if runErr != nil {
-				msg += ": " + runErr.Error()
-			}
-			return nil, errors.New(msg)
+			return nil, errors.New(withExitCause(msg, class, res.Reason, runErr))
 		}
 	}
 	draft, err := ParseSpecDraft(text)

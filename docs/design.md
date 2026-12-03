@@ -4162,11 +4162,22 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   - ok: exit 0, `subtype` `success`, `is_error` false, including denials.
   - denied: not ok and `permission_denials` is non-empty.
   - connection: `api_error` is `connection_failed` (S329, adj 291).
-  - unclassified: everything else. That includes the bad-model run (exit 1,
-    status 404; `testdata/vendors/claude/06-bad-model.stdout`), any 401, 429
-    or 503, and a `rejected` `rate_limit_event`. No auth failure, bad model
-    or rate limit has a real sample yet, so none has a class of its own
-    (`vendor.unsampled-classes`). The rate-limited class is never returned.
+  - out of credits: the result text (or, for a round that would be
+    unclassified, stderr) contains `You've hit your 5-hour limit`
+    (`testdata/vendors/claude/07-usage-limit.stdout`, S780, adj 900). The
+    reason is the fixed text `claude: the usage limit is reached`, with no
+    reset time. The round falls back to the next lineup row, as a grok or
+    codex out-of-credits exit does.
+  - unclassified: every other result, including the bad-model run (exit 1,
+    status 404; `testdata/vendors/claude/06-bad-model.stdout`), any other
+    401, 429 or 503, and a `rejected` `rate_limit_event`. No auth failure,
+    bad model or rate limit has a real sample yet, so none has a class of
+    its own (`vendor.unsampled-classes`). The rate-limited class is never
+    returned. The reason is the first line of the result text when that
+    line is non-empty, else the exit and the result's fields (adj 794). The
+    slice still stops (adj 23), and the stop reason, or the spec-check,
+    spec-draft or carve error, ends with that first line
+    (`internal/engine/round.go`, `withExitCause`).
   - Every round that is not ok or has denials saves its command, exit
     code, raw stdout, stderr and the result JSON under
     `$XDG_STATE_HOME/ork/fixtures/claude/` (else
