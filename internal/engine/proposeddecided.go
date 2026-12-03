@@ -15,6 +15,17 @@ import (
 
 var proposedWord = regexp.MustCompile(`(?i)\bproposed\b`)
 
+// The backticked text a step replaces or adds after or before is the old text,
+// so a record it cites is not cited by the new text (S927).
+var insertionQuote = regexp.MustCompile("(?i)\\b(?:replace|change|after|before)\\s+`[^`]*`")
+
+func withoutInsertionQuotes(text string) string {
+	return insertionQuote.ReplaceAllStringFunc(text, func(match string) string {
+		before, _, _ := strings.Cut(match, "`")
+		return before
+	})
+}
+
 // proposedCite is an added line that says proposed and cites adj records, by
 // id (adj N, decision N) or by key (adj KEY).
 type proposedCite struct {
@@ -41,17 +52,18 @@ func withoutCitedKeys(text string) string {
 func proposedCitedLines(lines []decisionLine) []proposedCite {
 	var out []proposedCite
 	for _, line := range lines {
-		if !proposedWord.MatchString(withoutCitedKeys(line.text)) {
+		text := withoutInsertionQuotes(line.text)
+		if !proposedWord.MatchString(withoutCitedKeys(text)) {
 			continue
 		}
 		cite := proposedCite{path: line.path, text: line.text}
-		for _, num := range decisionIDs(line.text) {
+		for _, num := range decisionIDs(text) {
 			id, err := strconv.Atoi(num)
 			if err == nil && id > 0 && !slices.Contains(cite.ids, id) {
 				cite.ids = append(cite.ids, id)
 			}
 		}
-		for _, m := range decisionCitation.FindAllStringSubmatch(line.text, -1) {
+		for _, m := range decisionCitation.FindAllStringSubmatch(text, -1) {
 			cite.keys = append(cite.keys, m[1])
 		}
 		slices.Sort(cite.keys)

@@ -2645,7 +2645,10 @@ was already red.
     record; a dotted name whose first part is one letter or whose last part is
     a file extension (go, md, txt, sh, py, html, yml, yaml, toml, mod, sum,
     jsonl) is not a key; a daemon wire method name that adj does not find is
-    not listed as not found.
+    not listed as not found. (S927, *proposed*): a dotted name in square
+    brackets right after a name or a closing bracket is a Go index, not a
+    key; and the proposed-text check ignores a record cited only inside the
+    backticked text a step replaces or adds after or before.
 
     (S850, adj 871, `spec.vendor-command-step`): the spec check and spec
     draft briefs list each Implement line that names a backticked vendor CLI

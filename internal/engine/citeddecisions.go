@@ -68,7 +68,7 @@ func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, de
 		add(id, entry{r.Key, r.Status, r.Title, r.Decision, r.Rationale})
 	}
 	seenKeys := map[string]bool{}
-	for _, match := range decisionPathKey.FindAllStringSubmatch(text.String(), -1) {
+	for _, match := range pathKeyMatches(text.String()) {
 		key := match[1]
 		if seenKeys[key] || !adjKeyCandidate(key) {
 			continue
@@ -372,7 +372,7 @@ func resolveSpecCites(raw []byte, check func(string) (string, *adjcli.Record, er
 	}
 	var cited []string
 	seenKeys := map[string]bool{}
-	for _, match := range decisionPathKey.FindAllStringSubmatch(text, -1) {
+	for _, match := range pathKeyMatches(text) {
 		key := match[1]
 		if seenKeys[key] || !adjKeyCandidate(key) {
 			continue

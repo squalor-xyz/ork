@@ -48188,7 +48188,7 @@
       "id": "S927",
       "title": "do not list a Go field, a new overlay filename, or an adj number that appears only inside an insertion-point quote as a cited decision key",
       "short_title": "do not list a Go field, a new overlay filename, or an adj number that appears only inside an insertion-point quote as a cited decision key",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -48198,6 +48198,20 @@
           "text": "**2026-12-03** — Specced 2026-12-03 for the quoted insertion-point and Go index cases only. Bare backticked names not found by adj stay listed (adj 861); whether to skip them is open as adj 898 and is not part of this slice.",
           "created_at": "2026-12-03T09:42:58Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "d20bbadf-d5cc-4267-bc17-f574e4d95f88",
+          "kind": "",
+          "text": "**2026-12-03** — Go indexes are excluded across all five citation extractors, and proposed-text checks ignore old insertion quotes while preserving the original displayed line.",
+          "created_at": "2026-12-03T16:52:54Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -48224,7 +48238,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

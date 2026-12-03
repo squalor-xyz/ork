@@ -20,6 +20,22 @@ var (
 	decisionPathKey   = regexp.MustCompile("[\\[`]([a-z][a-z0-9_-]*(?:\\.[a-z][a-z0-9_-]*)+)[\\]`,]")
 )
 
+// pathKeyMatches excludes Go index expressions from bracketed key citations
+// (S927), while keeping bracketed keys elsewhere and backticked keys.
+func pathKeyMatches(text string) [][]string {
+	var out [][]string
+	for _, m := range decisionPathKey.FindAllStringSubmatchIndex(text, -1) {
+		if m[0] > 0 && text[m[0]] == '[' {
+			prev := text[m[0]-1]
+			if prev >= 'a' && prev <= 'z' || prev >= 'A' && prev <= 'Z' || prev >= '0' && prev <= '9' || prev == '_' || prev == ')' || prev == ']' {
+				continue
+			}
+		}
+		out = append(out, []string{text[m[0]:m[1]], text[m[2]:m[3]]})
+	}
+	return out
+}
+
 // ownerAnswerText keeps, for each line of an owner decision text, what follows
 // the first "->" (the answer, not the question's title). A line without "->"
 // is kept whole.
@@ -73,7 +89,7 @@ func (e *Engine) decisionPathsSection(ctx context.Context, rec runrec.Record, ra
 				}
 			}
 			seenKeys := map[string]bool{}
-			for _, match := range decisionPathKey.FindAllStringSubmatch(citationText.String(), -1) {
+			for _, match := range pathKeyMatches(citationText.String()) {
 				key := match[1]
 				if seenKeys[key] || !adjKeyCandidate(key) {
 					continue

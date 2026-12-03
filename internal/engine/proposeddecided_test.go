@@ -18,6 +18,11 @@ func TestProposedCitedLines(t *testing.T) {
 		ids        []int
 		keys       []string
 	}{
+		{"insertion quote", "After `old text (adj 655).` add: `*Proposed (S1, adj 873):* new.`", []int{873}, nil},
+		{"lower-case before quote", "add before `x, adj 7` the line `*proposed* (adj 8)`", []int{8}, nil},
+		{"replace quote", "replace `adj a.old-key` with `*Proposed* (adj b.new-key)`", nil, []string{"b.new-key"}},
+		{"only in quote", "*Proposed:* add after `adj 9 said so`.", nil, nil},
+		{"proposed only in old quote", "change `proposed adj 7` to `adj 8`", nil, nil},
 		{"star proposed with adj id", "(*proposed*, S733, adj 752)", []int{752}, nil},
 		{"capital proposed with semicolon", "*Proposed* (S731; adj 760)", []int{760}, nil},
 		{"decision id", "proposed, decision 12", []int{12}, nil},
