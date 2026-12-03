@@ -1,0 +1,39 @@
+{
+  "id": "S903",
+  "title": "For a product file whose base version changes a signature, add a base overlay that turns off only the new behavior, so a revert check shows a behavior failure and not only a build failure",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #873 was decided to file it:\n\nProposal: For a product file whose base version changes a signature, add a base overlay that turns off only the new behavior, so a revert check shows a behavior failure and not only a build failure\nRole: reviewer\nRun: ork-20261202-151931-5f77dba4\nProject: ork\nItem: S781\nEvidence: overlay-1-product.json only failed to build (round.go:750:88 too many arguments); a hand-made `&& false` probe was needed to see the assertions fail"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

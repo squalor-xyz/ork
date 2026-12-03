@@ -10266,3 +10266,17 @@
 {"when": "2026-12-03T03:25:05Z", "item": "S898", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T03:28:16Z", "item": "S899", "action": "add", "from": "", "to": "open", "note": "make ork api sym resolve names inside grouped var blocks"}
 {"when": "2026-12-03T03:28:16Z", "item": "S899", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T03:34:09Z", "item": "S900", "action": "add", "from": "", "to": "open", "note": "Base overlays: turn off only the new behavior for a changed signature, stub a helper the integration test uses indirectly, list revert probes for test-only fixtures, put the new test's -run revert first beyond 20 test lines, and offer a 'rewrite call disabled' overlay (adj 873, 875, 876, 883, 886)"}
+{"when": "2026-12-03T03:34:10Z", "item": "S901", "action": "add", "from": "", "to": "open", "note": "Add a stats-usage CLI render fixture so the UI pass need not render the usage view through a go test -overlay scratch test (adj 872)"}
+{"when": "2026-12-03T03:34:20Z", "item": "S902", "action": "add", "from": "", "to": "open", "note": "add a stats-usage CLI render fixture so the UI pass need not render the view through a go test -overlay scratch test"}
+{"when": "2026-12-03T03:34:21Z", "item": "S902", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T03:34:21Z", "item": "S903", "action": "add", "from": "", "to": "open", "note": "For a product file whose base version changes a signature, add a base overlay that turns off only the new behavior, so a revert check shows a behavior failure and not only a build failure"}
+{"when": "2026-12-03T03:34:21Z", "item": "S903", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T03:34:22Z", "item": "S904", "action": "add", "from": "", "to": "open", "note": "when a slice adds a helper that its integration test only uses indirectly, add a Base overlay that reverts the product file and stubs the new helper with the old behavior, so the integration test runs on the base without a hand-made probe"}
+{"when": "2026-12-03T03:34:22Z", "item": "S904", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T03:34:22Z", "item": "S905", "action": "add", "from": "", "to": "open", "note": "list base-overlay revert probes for fixtures added in test-only files, e.g. drop the new renderViews entry in memory"}
+{"when": "2026-12-03T03:34:23Z", "item": "S905", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T03:34:23Z", "item": "S906", "action": "add", "from": "", "to": "open", "note": "when the slice adds a test, put that test's -run revert command first in Base overlays, even when there are more than 20 test lines"}
+{"when": "2026-12-03T03:34:23Z", "item": "S906", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T03:34:23Z", "item": "S907", "action": "add", "from": "", "to": "open", "note": "Base overlays could offer a \"rewrite call disabled\" overlay for wiring checks, not only full product reverts that fail to build"}
+{"when": "2026-12-03T03:34:24Z", "item": "S907", "action": "promote", "from": "", "to": "", "note": ""}
