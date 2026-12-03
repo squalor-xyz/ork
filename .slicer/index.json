@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1005,
+  "next_id": 1007,
   "preamble": "",
   "passes": [
     {
@@ -50842,6 +50842,62 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1005",
+      "title": "in Base overlays, mark a new test that fails against the base only because a hook is nil (not for its named behavior)",
+      "short_title": "in Base overlays, mark a new test that fails against the base only because a hook is nil (not for its named behavior)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S934",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-6b82ebc8",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1006",
+      "title": "fix the TestStopQueuedRunMakesNoWrites race: ignore the asynchronous read-only slicer relay-run stats call that S967 routed through the fake",
+      "short_title": "fix the TestStopQueuedRunMakesNoWrites race: ignore the asynchronous read-only slicer relay-run stats call that S967 routed through the fake",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S967",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": 1,
         "attempts": 0
       }
     }

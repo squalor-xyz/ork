@@ -10999,3 +10999,23 @@
 {"when": "2026-12-03T18:35:32Z", "item": "S956", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-03T18:35:37Z", "item": "S956", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-03T18:35:37Z", "item": "S956", "action": "set", "from": "", "to": "", "note": "size S→M"}
+{"when": "2026-12-03T18:37:13Z", "item": "S1000", "action": "add", "from": "", "to": "open", "note": "Files resolution should locate a docs anchor by the quoted text the spec names, not by the old line range"}
+{"when": "2026-12-03T18:37:14Z", "item": "S1000", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:37:48Z", "item": "S1001", "action": "add", "from": "", "to": "open", "note": "have the brief show Files resolution ranges for the cited lines (for example class at 564-567, the fallback at 659-677) and not the whole 300-line enclosing function when two anchors fall in the same long function"}
+{"when": "2026-12-03T18:37:48Z", "item": "S1001", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:40:40Z", "item": "S1002", "action": "add", "from": "", "to": "open", "note": "skip a Why-section anchor that quotes a past brief (the \"S912's brief mapped ...\" form) when flagging stale citation anchors, or label it as history"}
+{"when": "2026-12-03T18:40:40Z", "item": "S1002", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:40:40Z", "item": "S1003", "action": "add", "from": "", "to": "open", "note": "compute the citation-anchor line from the same checkout the role reads, so the anchor the brief reports matches the file"}
+{"when": "2026-12-03T18:40:41Z", "item": "S1003", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:41:21Z", "item": "S1004", "action": "add", "from": "", "to": "open", "note": "allow the reviewer to run the slice's own Implementer-runnable Check commands (the unittest -k subsets and tests/affected.py --run), or say in the brief that they are denied"}
+{"when": "2026-12-03T18:41:21Z", "item": "S1004", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:41:22Z", "item": "S1004", "action": "note", "from": "", "to": "", "note": "possible duplicate of S996", "by": "Jon Robbins"}
+{"when": "2026-12-03T18:44:21Z", "item": "S1005", "action": "add", "from": "", "to": "open", "note": "in Base overlays, mark a new test that fails against the base only because a hook is nil (not for its named behavior)"}
+{"when": "2026-12-03T18:44:22Z", "item": "S1005", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:44:51Z", "item": "S1006", "action": "add", "from": "", "to": "open", "note": "fix the TestStopQueuedRunMakesNoWrites race: ignore the asynchronous read-only slicer relay-run stats call that S967 routed through the fake"}
+{"when": "2026-12-03T18:44:57Z", "item": "S1006", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:44:57Z", "item": "S1006", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T18:44:58Z", "item": "S1006", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T18:44:58Z", "item": "S1006", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T18:44:59Z", "item": "S1006", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T18:44:59Z", "item": "S1006", "action": "edit", "from": "", "to": "", "note": "Check"}
