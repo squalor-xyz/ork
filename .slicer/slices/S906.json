@@ -1,0 +1,39 @@
+{
+  "id": "S906",
+  "title": "when the slice adds a test, put that test's -run revert command first in Base overlays, even when there are more than 20 test lines",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #883 was decided to file it:\n\nProposal: when the slice adds a test, put that test's -run revert command first in Base overlays, even when there are more than 20 test lines\nRole: reviewer\nRun: ork-20261202-221633-da785f13\nProject: ork\nItem: S854\nEvidence: the new test TestBaseOverlayIntroNamesAFailureByItsFirstLines was not among the 20 listed Test lines (91 left out), so I had to build its command from the package line"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
