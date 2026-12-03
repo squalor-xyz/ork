@@ -10437,3 +10437,5 @@
 {"when": "2026-12-03T07:34:14Z", "item": "S926", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T08:01:35Z", "item": "S927", "action": "add", "from": "", "to": "open", "note": "do not list a Go field, a new overlay filename, or an adj number that appears only inside an insertion-point quote as a cited decision key"}
 {"when": "2026-12-03T08:01:35Z", "item": "S927", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T08:30:37Z", "item": "S928", "action": "add", "from": "", "to": "open", "note": "report-writer: allow the report path explicitly supplied in the role brief"}
+{"when": "2026-12-03T08:30:37Z", "item": "S928", "action": "promote", "from": "", "to": "", "note": ""}

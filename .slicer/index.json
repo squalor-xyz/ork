@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 928,
+  "next_id": 929,
   "preamble": "",
   "passes": [
     {
@@ -47824,6 +47824,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-22471b20",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S928",
+      "title": "report-writer: allow the report path explicitly supplied in the role brief",
+      "short_title": "report-writer: allow the report path explicitly supplied in the role brief",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S900",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-report-writer-a3f6d994",
         "pass": "v1.3",
         "group": "",
         "reason": "",
