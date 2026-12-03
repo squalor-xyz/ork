@@ -1,0 +1,39 @@
+{
+  "id": "S913",
+  "title": "in the spec brief, flag Files entries marked \"(new)\" whose path already exists in the tree",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S839, project ork, item S839:\n\nin the spec brief, flag Files entries marked \"(new)\" whose path already exists in the tree\n\nEvidence: S839 Files lists internal/daemon/report.go and internal/daemon/report_test.go as \"(new)\", but report_test.go:33 already defines TestRunReportReturnsTheTextOfOneReport"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
