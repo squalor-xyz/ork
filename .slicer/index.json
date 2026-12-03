@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 980,
+  "next_id": 981,
   "preamble": "",
   "passes": [
     {
@@ -50092,6 +50092,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-eaa7733d",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S980",
+      "title": "refuse to start an implementer when the slice has empty Failing tests and Implement sections, or when an owner decision says spec first and the spec is still empty",
+      "short_title": "refuse to start an implementer when the slice has empty Failing tests and Implement sections, or when an owner decision says spec first and the spec is still empty",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S956",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-92e729e4",
         "pass": "v1.3",
         "group": "",
         "reason": "",
