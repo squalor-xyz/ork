@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-945 items · — 35 · done 645 · retired 265
+945 items · — 34 · done 646 · retired 265
 
 ## v1.3
 
@@ -77,7 +77,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 23 | [S909](slices/S909.md) | the Files resolution should name the symbol the spec cites when that symbol moved (checkFilesPaths, sliceChecklistSections), not the symbol now at the old line |  | - |  | Covered by S896, which now prints the named symbol's current range as moved when the cited line sits in a different symbol (same checkFilesPaths / sliceChecklistSections evidence from S889). · discovered from S865 | retired |
 | 24 | [S910](slices/S910.md) | before blocking a landing on slicer check, run slicer check on the base branch and, when the base has the same problems, label them base-red instead of sending them to the slice implementer | M | 2 |  | discovered from S891 | done |
 | 25 | [S912](slices/S912.md) | when a slice adds fields to a runrec record type, flag a missing docs/state.md update in the brief | S | 2 |  | discovered from S865 | — |
-| 26 | [S913](slices/S913.md) | in the spec brief, flag Files entries marked "(new)" whose path already exists in the tree | S | 1 |  | discovered from S839 | — |
+| 26 | [S913](slices/S913.md) | in the spec brief, flag Files entries marked "(new)" whose path already exists in the tree | S | 1 |  | discovered from S839 | done |
 | 27 | [S914](slices/S914.md) | in the spec brief, flag Implement or Files text that cites a .scratch/ path, because slice worktrees do not carry git-excluded files | S | 2 |  | discovered from S839 | — |
 | 28 | [S915](slices/S915.md) | ork stats report: add the dashboard rows the hand-built page gained on 2026-12-02 (stuck runs with who they wait on, open slices of the target release by name and state, needs-you split into decisions and tool feedback, launch failures by cause, vendor outage windows and fallback share, local trial minutes to first review and stopped runs, snapshot age) | M `[needs-owner]` | 2 |  | Jon 2026-12-02 approved these additions for the artifact page built by .scratch/relay-snapshot.py and asked that ork's own dashboard output carry them. Row kinds and fields are documented in .scratch/DASHBOARD.md. Live rows (running, needs-you, vendors out) are S892's; decide the split with S892 when speccing. Not specced yet. | — |
 | 29 | S916 | ork stats report: add the model rows (work and effectiveness by role and model), their tests and the by_model recording once slicer relay-run stats ships by_model | S `[needs-owner]` | 2 |  | Split out of S839 by the owner's answer of 2026-12-02 (stats.report-model-rows: split). slicer has no by_model field and no item for one (adj 825 says slicer adds it); a slicer item still has to be filed in the slicer project. Not specced yet. | — |

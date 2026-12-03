@@ -47543,10 +47543,25 @@
       "id": "S913",
       "title": "in the spec brief, flag Files entries marked \"(new)\" whose path already exists in the tree",
       "short_title": "in the spec brief, flag Files entries marked \"(new)\" whose path already exists in the tree",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ef74d9d7-f03a-468b-8670-3945d6fbb336",
+          "kind": "",
+          "text": "**2026-12-03** — The spec check brief now lists, under an advisory New files that already exist section, each Files path marked (new) that already exists in the project checkout (newFilesThatExist, newFilesExistSection, wired in runSpecCheckOnce); absent, unmarked, absolute and .. paths give no line.",
+          "created_at": "2026-12-03T12:17:51Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -47564,7 +47579,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -2666,6 +2666,12 @@ was already red.
     rejects such a command for every role. The list is advisory; the role says
     in its report which ones the spec expects to be runnable.
 
+    (S913, *proposed*): the spec check brief lists under
+    `## New files that already exist` each path in a slice's Files section
+    marked `(new)` that already exists in the project checkout, after its line
+    anchor is stripped; an absolute path or a path that leaves the checkout is
+    skipped. The list is advisory (`internal/engine/newfilesexist.go`, `newFilesThatExist`).
+
   - (S814, adj 869, `brief.spec-edits-section`): reviewer, gate, architect
     and UI briefs get a `## Spec edited on this branch` section naming each
     slice section (and Lead or Boundary) whose text in the worktree differs
