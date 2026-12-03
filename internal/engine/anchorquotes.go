@@ -81,6 +81,7 @@ func anchorQuoteFindings(root, implement, files string) []string {
 				rest = line[c.end:cites[i+1].start]
 			}
 			var quote string
+			var named bool
 			if q := anchorVerbQuote.FindStringSubmatch(rest); q != nil {
 				quote = q[1]
 				if quote == "" {
@@ -88,6 +89,7 @@ func anchorQuoteFindings(root, implement, files string) []string {
 				}
 			} else if q := anchorNamedQuote.FindStringSubmatch(rest); q != nil {
 				quote = q[1]
+				named = true
 			} else {
 				continue
 			}
@@ -98,7 +100,7 @@ func anchorQuoteFindings(root, implement, files string) []string {
 				m, _ = strconv.Atoi(c.m)
 				anchor += "-" + c.m
 			}
-			finding, ok := anchorFinding(root, c.path, n, m, anchor, quote)
+			finding, ok := anchorFinding(root, c.path, n, m, anchor, quote, named)
 			if !ok {
 				continue
 			}
@@ -112,9 +114,10 @@ func anchorQuoteFindings(root, implement, files string) []string {
 }
 
 // anchorFinding reads path under root and says whether lines n to m hold
-// quote, in S867's text. It reports false when the anchor holds the quote or
-// the file cannot be read.
-func anchorFinding(root, path string, n, m int, anchor, quote string) (string, bool) {
+// quote, in S867's text. S940 narrows the matching window to the lines that
+// hold the quote. It reports false when the anchor holds the quote or the
+// file cannot be read.
+func anchorFinding(root, path string, n, m int, anchor, quote string, named bool) (string, bool) {
 	if filepath.IsAbs(path) || strings.HasPrefix(filepath.Clean(path), "..") {
 		return "", false
 	}
@@ -135,9 +138,43 @@ func anchorFinding(root, path string, n, m int, anchor, quote string) (string, b
 		return "", false
 	}
 	location := "it is not in the file."
+	// S953 lists every whole-word mention of a named record, up to five,
+	// because the first mention may not be the paragraph the step means.
+	if named {
+		word := regexp.MustCompile(`(^|[^\p{L}\p{N}])` + regexp.QuoteMeta(quote) + `([^\p{L}\p{N}]|$)`)
+		var mentions []string
+		for i, line := range lines {
+			if word.MatchString(line) {
+				mentions = append(mentions, strconv.Itoa(i+1))
+			}
+		}
+		if len(mentions) > 0 {
+			switch {
+			case len(mentions) == 1:
+				location = fmt.Sprintf("it is at line %s.", mentions[0])
+			case len(mentions) <= 5:
+				location = fmt.Sprintf("it is on lines %s and %s.", strings.Join(mentions[:len(mentions)-1], ", "), mentions[len(mentions)-1])
+			default:
+				location = fmt.Sprintf("it is on lines %s and %d more.", strings.Join(mentions[:5], ", "), len(mentions)-5)
+			}
+			return fmt.Sprintf("- `%s` does not hold `%s`; %s", anchor, quote, location), true
+		}
+	}
 	for k := 1; k <= len(lines); k++ {
 		if strings.Contains(collapse(strings.Join(lines[k-1:min(k-1+(m-n+1), len(lines))], " ")), collapse(quote)) {
-			location = fmt.Sprintf("it is at line %d.", k)
+			e := k
+			for !strings.Contains(collapse(strings.Join(lines[k-1:e], " ")), collapse(quote)) {
+				e++
+			}
+			s := k
+			for s < e && strings.Contains(collapse(strings.Join(lines[s:e], " ")), collapse(quote)) {
+				s++
+			}
+			if s == e {
+				location = fmt.Sprintf("it is at line %d.", s)
+			} else {
+				location = fmt.Sprintf("it is at lines %d-%d.", s, e)
+			}
 			break
 		}
 	}
