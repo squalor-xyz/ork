@@ -1,0 +1,39 @@
+{
+  "id": "S977",
+  "title": "help.txt render is over ork's 24 KiB card limit",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261203-170501-8c573ff8 for S968 (discovered from S968):\n\nhelp.txt render is over ork's 24 KiB card limit\nThe `help.txt` that `TestRenderCLIViews` wrote is 24584 bytes (`ls -la` of the renders directory). ork's card keeps files of up to 24 KiB (24576 bytes), so the card may drop or cut `help.txt`. This was already the case before this slice and is not caused by it. CONFIRMED by file size only; I did not see what the card does with it.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

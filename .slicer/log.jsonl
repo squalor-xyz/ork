@@ -10840,6 +10840,13 @@
 {"when": "2026-12-03T14:55:32Z", "item": "S958", "action": "add", "from": "", "to": "open", "note": "add a render fixture for the HTML relay report page (for example the page with scripts and styles removed, as plain text) so the UI pass can check a page view without a browser"}
 {"when": "2026-12-03T14:55:32Z", "item": "S958", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T15:03:38Z", "item": "S925", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T15:32:11Z", "item": "S955", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T15:33:12Z", "item": "S955", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T15:35:34Z", "item": "S955", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T16:15:33Z", "item": "S955", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T16:15:33Z", "item": "S955", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T16:40:08Z", "item": "S955", "action": "note", "from": "", "to": "", "note": "The feedback test now detects bypassing the previousFeedback", "by": "Jon Robbins"}
+{"when": "2026-12-03T16:40:09Z", "item": "S955", "action": "status", "from": "started", "to": "done", "note": "The feedback test now detects bypassing the previousFeedback guard and verifies that prose interrupts numbered feedback continuation.", "by": "Jon Robbins"}
 {"when": "2026-12-03T15:08:23Z", "item": "S670", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-03T15:08:36Z", "item": "S670", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-03T15:13:31Z", "item": "S670", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
@@ -10873,6 +10880,9 @@
 {"when": "2026-12-03T16:09:45Z", "item": "S965", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T16:40:07Z", "item": "S966", "action": "add", "from": "", "to": "open", "note": "add the gate's temp directory to the session's working directories so the brief's cp-to-temp recipe works"}
 {"when": "2026-12-03T16:40:07Z", "item": "S966", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T16:48:28Z", "item": "S955", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T16:48:28Z", "item": "S955", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T17:07:36Z", "item": "S955", "action": "note", "from": "", "to": "", "note": "The main-lock cancellation test waits for landing before can", "by": "Jon Robbins"}
 {"when": "2026-12-03T16:45:06Z", "item": "S967", "action": "add", "from": "", "to": "open", "note": "make go test ./... pass with a CI PATH: no test may need claude-local, claude, codex, grok, slicer or rg on PATH; stub launchers on a test PATH dir and route every slicer call through clitest"}
 {"when": "2026-12-03T16:45:06Z", "item": "S968", "action": "add", "from": "", "to": "open", "note": "make internal/engine finish under go test -race on CI: clitest fakes run a small non-race binary instead of re-executing the race-built test binary, and the release workflow test timeout covers the measured time"}
 {"when": "2026-12-03T16:45:52Z", "item": "S967", "action": "promote", "from": "", "to": "", "note": ""}
@@ -10897,3 +10907,33 @@
 {"when": "2026-12-03T17:05:31Z", "item": "S968", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-03T17:36:55Z", "item": "S968", "action": "note", "from": "", "to": "", "note": "clitest fakes now symlink to a fakecli binary built once per", "by": "Jon Robbins"}
 {"when": "2026-12-03T17:36:55Z", "item": "S968", "action": "status", "from": "started", "to": "done", "note": "clitest fakes now symlink to a fakecli binary built once per test process without -race (with a fallback to the test binary), and the release workflow runs go test -race -timeout 20m. go test -race -count=1 ./internal/engine took 393.7s here, against a 9m timeout before the change.", "by": "Jon Robbins"}
+{"when": "2026-12-03T17:05:40Z", "item": "S967", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T17:25:29Z", "item": "S967", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T17:34:58Z", "item": "S967", "action": "note", "from": "", "to": "", "note": "go test passes for internal/daemon and internal/engine with ", "by": "Jon Robbins"}
+{"when": "2026-12-03T17:34:58Z", "item": "S967", "action": "status", "from": "started", "to": "done", "note": "go test passes for internal/daemon and internal/engine with a CI-like PATH (no claude-local, slicer or rg). Launchers and tools are stubbed on a test PATH dir, slicer relay-run stats is routed through clitest, and the output has no executable-not-found or missing stats route line. Production code is unchanged.", "by": "Jon Robbins"}
+{"when": "2026-12-03T17:15:22Z", "item": "S927", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T17:26:46Z", "item": "S971", "action": "add", "from": "", "to": "open", "note": "let `ork api refs NAME` take a package qualifier (clitest.Main) or `--match`, since Main is a common name"}
+{"when": "2026-12-03T17:26:47Z", "item": "S971", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T17:29:08Z", "item": "S972", "action": "add", "from": "", "to": "open", "note": "make `ork api outline` accept Python files, or say in the Helpers text that it reads only .go and .md"}
+{"when": "2026-12-03T17:29:09Z", "item": "S972", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T17:29:09Z", "item": "S972", "action": "note", "from": "", "to": "", "note": "possible duplicate of S969", "by": "Jon Robbins"}
+{"when": "2026-12-03T17:29:59Z", "item": "S955", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T17:30:13Z", "item": "S956", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T17:33:23Z", "item": "S973", "action": "add", "from": "", "to": "open", "note": "name every post-spec commit in the Files changed list instead of \"and N more\", so each diff can be read"}
+{"when": "2026-12-03T17:33:23Z", "item": "S973", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T17:33:55Z", "item": "S974", "action": "add", "from": "", "to": "open", "note": "make ork api spec say that a slice's sections are empty instead of printing nothing, and refuse to start a spec check for a slice with an empty Check"}
+{"when": "2026-12-03T17:33:56Z", "item": "S974", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T17:34:02Z", "item": "S975", "action": "add", "from": "", "to": "open", "note": "allow `ork api outline` in the implementer allowlist, since the brief tells the role to use it"}
+{"when": "2026-12-03T17:34:02Z", "item": "S975", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T17:34:11Z", "item": "S956", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T17:35:33Z", "item": "S976", "action": "add", "from": "", "to": "open", "note": "give implementers an allowed way to run a test package under a Check line's CI-like PATH (for example an ork api command), so red shows without temporary init files"}
+{"when": "2026-12-03T17:35:34Z", "item": "S976", "action": "note", "from": "", "to": "", "note": "From adj 908 (implementer feedback, run ork-20261203-170508-", "by": "Jon Robbins"}
+{"when": "2026-12-03T17:35:34Z", "item": "S977", "action": "add", "from": "", "to": "open", "note": "help.txt render is over ork's 24 KiB card limit"}
+{"when": "2026-12-03T17:35:34Z", "item": "S977", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T17:35:35Z", "item": "S977", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-03T17:35:35Z", "item": "S978", "action": "add", "from": "", "to": "open", "note": "Add a clitest route for `slicer list --all --json --lean` so daemon tests stop logging `no route` for it"}
+{"when": "2026-12-03T17:35:35Z", "item": "S978", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T17:35:36Z", "item": "S978", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-03T17:35:38Z", "item": "S976", "action": "set", "from": "", "to": "", "note": "effort -→2"}
+{"when": "2026-12-03T17:36:28Z", "item": "S979", "action": "add", "from": "", "to": "open", "note": "allow the brief's listed implementer-runnable Check commands in the reviewer allowlist, since the brief tells the reviewer to run them"}
+{"when": "2026-12-03T17:36:29Z", "item": "S979", "action": "promote", "from": "", "to": "", "note": ""}

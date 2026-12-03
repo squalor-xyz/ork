@@ -297,7 +297,7 @@ func pendingSection(p *runrec.Pending) []BriefSection {
 // section is not none, or a line opens an [owner] finding. It reads the text
 // as it is, so it also answers for a report that failed its shape checks.
 func reportAsksOwner(text string) bool {
-	if body, _ := section(text, ownerHeading); !isNone(body) {
+	if body, _ := ownerBody(text); body != "" {
 		return true
 	}
 	for _, line := range strings.Split(text, "\n") {

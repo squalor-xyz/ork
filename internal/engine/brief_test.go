@@ -92,7 +92,22 @@ func TestSliceCheckCommandWarningsAllowsAMissingRendersPath(t *testing.T) {
 	})
 }
 
+// stubCommandsOnPATH writes a stub executable for each name into a temp dir
+// and puts that dir before the rest of PATH, so a test does not need the real
+// tool on the machine (S967).
+func stubCommandsOnPATH(t *testing.T, names ...string) {
+	t.Helper()
+	dir := t.TempDir()
+	for _, name := range names {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("#!/bin/sh\nexit 0\n"), 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+}
+
 func TestSliceCheckCommandWarningsSkipsWordsThatAreNotPaths(t *testing.T) {
+	stubCommandsOnPATH(t, "rg", "slicer", "curl")
 	for _, command := range []string{
 		"go test -run TestX ./...", "gofmt -l .", "curl https://example.com/a/b",
 		"rg 'a/b' -n", `rg "a/b"`, "ls /nonexistent/abs", "rg --glob=src/x",

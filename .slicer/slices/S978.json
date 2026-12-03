@@ -1,0 +1,39 @@
+{
+  "id": "S978",
+  "title": "Add a clitest route for `slicer list --all --json --lean` so daemon tests stop logging `no route` for it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261203-170508-1777d4f6 for S967 (discovered from S967):\n\nAdd a clitest route for `slicer list --all --json --lean` so daemon tests stop logging `no route` for it\nCONFIRMED. The `-v` run of `TestNotifyDeduplicatesAcrossRestart` still logs `clitest: no route for slicer list --all --json --lean` from the relay report, in the `stopped` and `landed` subtests. The slice title says \"route every slicer call through clitest\", but the Check grep only covers relay-run stats. The implementer named this as out of scope.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

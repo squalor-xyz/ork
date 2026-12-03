@@ -540,6 +540,7 @@ func TestFormatMatrixOrkFirstPutsTheOrkSectionAboveSlicersText(t *testing.T) {
 // Every row that the project's setting names, and the row of the rule, is a
 // spec check row; a row nothing names is not.
 func TestMatrixLabelsLocalCheckRows(t *testing.T) {
+	stubCommandsOnPATH(t, "claude-local")
 	body := `{"rows":[{"id":"r35","role":"reviewer","agent":"claude-local"},{"id":"r36","role":"reviewer","agent":"claude-local"}],"rules":[{"id":"u12","text":"` + localCheckRule + `"}]}`
 	d := readDaemon(t, matrixRoute(body))
 	var got RolesMatrixResult

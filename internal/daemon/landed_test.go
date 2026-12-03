@@ -45,7 +45,9 @@ func landingDaemon(t *testing.T, exit int, branchError string) (*Daemon, *runrec
 		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "rev-parse", "HEAD"}, Seq: []clitest.Reply{{Stdout: "h1"}, {Stdout: "h1"}, {Stdout: "h2"}, {Stdout: "h2"}}},
 		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "merge-base", "--is-ancestor", "s63", "HEAD"}, Exit: exit},
 		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "worktree", "remove", p.Path + "/.worktrees/s63"}},
-		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "branch", "-d", "s63"}, Exit: map[bool]int{true: 1}[branchError != ""], Stderr: branchError})
+		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "branch", "-d", "s63"}, Exit: map[bool]int{true: 1}[branchError != ""], Stderr: branchError},
+		// The relay report after a landing reads the stats from the fake (S967).
+		clitest.Route{Tool: "slicer", Args: []string{"relay-run", "stats"}, Prefix: true, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-run-stats-empty.json")})
 	cfg := old.cfg
 	deps := *cfg.Engine
 	deps.GitBin = fake.Bin("git")
