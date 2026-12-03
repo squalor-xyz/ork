@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 929,
+  "next_id": 930,
   "preamble": "",
   "passes": [
     {
@@ -47852,6 +47852,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-report-writer-a3f6d994",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S929",
+      "title": "have the brief's CLI render command use an anchored or exact test name so it does not also run TestRenderCLIViewsWritesFiles",
+      "short_title": "have the brief's CLI render command use an anchored or exact test name so it does not also run TestRenderCLIViewsWritesFiles",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S901",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ff0a59f0",
         "pass": "v1.3",
         "group": "",
         "reason": "",

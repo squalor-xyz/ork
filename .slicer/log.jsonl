@@ -10439,3 +10439,5 @@
 {"when": "2026-12-03T08:01:35Z", "item": "S927", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T08:30:37Z", "item": "S928", "action": "add", "from": "", "to": "open", "note": "report-writer: allow the report path explicitly supplied in the role brief"}
 {"when": "2026-12-03T08:30:37Z", "item": "S928", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T09:05:08Z", "item": "S929", "action": "add", "from": "", "to": "open", "note": "have the brief's CLI render command use an anchored or exact test name so it does not also run TestRenderCLIViewsWritesFiles"}
+{"when": "2026-12-03T09:05:08Z", "item": "S929", "action": "promote", "from": "", "to": "", "note": ""}
