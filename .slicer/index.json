@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 936,
+  "next_id": 940,
   "preamble": "",
   "passes": [
     {
@@ -23153,12 +23153,27 @@
       "id": "S395",
       "title": "Docs: guide keys and commands, parity and diagram cites by symbol",
       "short_title": "Guide keys and doc cites",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S385"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "886f09af-4963-4cfa-95e9-d3224eb6cec7",
+          "kind": "",
+          "text": "**2026-12-03** — The guide lists the Roadmap n and N keys and ork note. docs/orchestrator-parity.md and docs/diagrams.md now cite code by file and symbol, with no path.go:N cite left. Two new docscheck tests check them: one finds no line cites, and one confirms that each cited symbol is still in its file.",
+          "created_at": "2026-12-03T10:53:15Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -23176,7 +23191,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -47003,7 +47018,7 @@
       "id": "S900",
       "title": "Base overlays: turn off only the new behavior for a changed signature, stub a helper the integration test uses indirectly, list revert probes for test-only fixtures, put the new test's -run revert first beyond 20 test lines, and offer a 'rewrite call disabled' overlay (adj 873, 875, 876, 883, 886)",
       "short_title": "Base overlays: turn off only the new behavior for a changed signature, stub a helper the integration test uses indirectly, list revert probes for test-only fixtures, put the new test's -run revert first beyond 20 test lines, and offer a 'rewrite call disabled' overlay (adj 873, 875, 876, 883, 886)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -47013,6 +47028,20 @@
           "text": "**2026-12-03** — adj 888 decided per-file and adj 889 decided no-product-package (Jon, 2026-12-02); the spec already follows both.",
           "created_at": "2026-12-03T04:38:01Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "cbf7dd96-c6a3-4bcc-b0fa-00f4c20705db",
+          "kind": "",
+          "text": "**2026-12-03** — S900 retains added-test priority and vetted API-kept and fixture-revert overlays, with receiverless init functions excluded from fixture matching.",
+          "created_at": "2026-12-03T10:29:18Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -47039,7 +47068,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -48178,6 +48207,118 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-06f8f7ec",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S936",
+      "title": "build the brief's CLI fixture name list from the worktree's renderFixtureNames, not the main checkout",
+      "short_title": "build the brief's CLI fixture name list from the worktree's renderFixtureNames, not the main checkout",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S858",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-e42deb95",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S937",
+      "title": "in Files resolution, flag a range whose current section heading does not match the content the spec names, instead of reporting the drifted section as the anchor",
+      "short_title": "in Files resolution, flag a range whose current section heading does not match the content the spec names, instead of reporting the drifted section as the anchor",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S395",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-7de48b7d",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S938",
+      "title": "have ork api tests print the failing package names when go test exits non-zero for a reason other than a failed test",
+      "short_title": "have ork api tests print the failing package names when go test exits non-zero for a reason other than a failed test",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S859",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-08c6a07a",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S939",
+      "title": "in the Check list, point a -run TestReportHTMLRefreshesItself line at the package that holds the test (internal/relayreport) after a move such as adj 892",
+      "short_title": "in the Check list, point a -run TestReportHTMLRefreshesItself line at the package that holds the test (internal/relayreport) after a move such as adj 892",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S859",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-508eb9cb",
         "pass": "v1.3",
         "group": "",
         "reason": "",

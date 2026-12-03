@@ -2711,6 +2711,17 @@ was already red.
     nor automatically runs this overlay. Failed writes silently omit the line.
     No product-only overlay is written without a reverted test file or when
     the entry does not build (S643, adj 655, adj 664).
+
+    (S900, adj 873, adj 875, adj 886): for each product file that is not new,
+    ork also builds a copy that keeps every function body of the base but
+    takes from the branch each signature the slice changed and each declaration
+    it added (with the imports those need, unused ones dropped), writes
+    `TMPDIR/overlay-N-api.json`, vets it and adds an indented "Base bodies,
+    this slice's API kept" line with a `go test -overlay` command, or
+    `does not build: ERROR`. It also follows an entry that does not build.
+    A test of the new behavior or of a new call should fail with it, while
+    tests that call a new helper still build. ork does not run it.
+
     For each remaining file, the section names
     one plain `go -C WORKTREE test -overlay TMPDIR/overlay-N.json -count=1
     ./DIR` command, so a read-only reviewer can run the package's tests with
@@ -2754,8 +2765,12 @@ was already red.
     names follow source order. Only top-level Test functions with one parameter,
     no results and no lowercase letter after Test qualify; methods and TestMain
     are excluded. Unreadable or unparseable files silently add no lines. The
-    section lists at most 20 per-test lines in total, then says how many were
-    left out. A test that passes on the base by design (a guard against
+    section lists at most 20 existing-test lines in total, then says how many were
+    left out. (S900, adj 883): lines for tests this slice added to the file
+    (ones the base version lacks) come first and have their own cap of 20.
+    The intro names this priority when an added test line is listed. An
+    unreadable base leaves the tests in source order under the existing cap.
+    A test that passes on the base by design (a guard against
     over-skipping, or a test that asserts that something does not happen)
     marks itself with a `// ork:passes-on-base` line in its doc
     comment (S682, adj 732; S775, adj 801). ork reads the marker with `go/parser` and
@@ -2866,6 +2881,20 @@ was already red.
     `go -C WORKTREE test -count=1 -run NAME PKG` command, at most 20, before
     the closing paragraph, so a reviewer can rerun a test the implementer's
     mutation table names.
+
+    (S900, adj 876): for each changed test file in a package with no product
+    entry, ork writes `TMPDIR/overlay-fixture-K.json`, a copy of the test file
+    whose changed non-test declarations (fixture tables, helper functions,
+    types) have their base text again while every Test function and every new
+    declaration is kept. Receiverless init functions stay as on the branch,
+    since their names are not unique within a file. ork vets the copy and
+    lists a Fixture revert line with a
+    `go test -overlay` command and a Test sub-line for each test the slice added,
+    at most 20 of each across the section. A vet failure lists
+    `does not build: ERROR` without a command or Test sub-line. Separate
+    notices count fixture entries and Test sub-lines left out. This block
+    precedes the test-only paragraph; the Focused test lines are unchanged.
+    ork does not run these tests.
 
     The section ends with a paragraph: the overlays cover non-test Go files
     only; other changed files are not overlaid. It adds that `git
