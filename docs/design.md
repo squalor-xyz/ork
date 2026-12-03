@@ -981,7 +981,10 @@ slice.
     the pass says so in its report. For ork CLI views, the brief names
     `go test ./internal/cli -run TestRenderCLIViews -renders DIR`, with
     the role's renders directory (`TempDir/renders`) as DIR
-    (adj 505, superseding adj 487; adj 667, superseding adj 508).
+    (adj 505, superseding adj 487; adj 667, superseding adj 508). *Proposed (S929):*
+    no other test in either package has a name that contains
+    `TestRenderCLIViews` or `TestRenderTUIViews`, so the unanchored `-run`
+    pattern runs the render test alone; a test in each package checks this.
     The test flag writes `status.txt`, `status-summary.txt`,
     `status-summary-long.txt`, `show.txt` and `help.txt` using existing
     CLI fixtures, without editing the tree. `-render-fixture NAME[,NAME...]`
@@ -2655,6 +2658,9 @@ was already red.
     `(... at N-M)` or `(line N)`, use `add after` or `add before`, or name the
     text as `the SNNN sentence` or `the adj NNN paragraph`; a Files line with
     the same stale anchor is named in the finding.
+    (S920, *proposed*): the quoted text may also be in double quotes, and the
+    first quote after the verb is the one checked, so a later backticked word
+    on the same line does not replace it.
 
     (S889, *proposed*): the spec check brief lists under
     `## Absolute paths in commands` each backticked span of two or more words
