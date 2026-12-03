@@ -10608,3 +10608,9 @@
 {"when": "2026-12-03T11:34:07Z", "item": "S929", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-03T11:46:28Z", "item": "S929", "action": "note", "from": "", "to": "", "note": "The CLI and TUI render tests are now the only test names con", "by": "Jon Robbins"}
 {"when": "2026-12-03T11:46:29Z", "item": "S929", "action": "status", "from": "started", "to": "done", "note": "The CLI and TUI render tests are now the only test names containing TestRenderCLIViews and TestRenderTUIViews (nine other render tests renamed to TestCLIRenderFlag*/TestTUIRenderFlag*), so the UI brief's unanchored -run command runs only the render test; a go/parser test in each package enforces this.", "by": "Jon Robbins"}
+{"when": "2026-12-03T11:38:01Z", "item": "S942", "action": "add", "from": "", "to": "open", "note": "the brief's docs step could warn that a pure line insertion into a docs paragraph fails TestDocsInsertionsKeepParagraphsApart, so specs that say add a sentence after X should say to extend the line"}
+{"when": "2026-12-03T11:38:01Z", "item": "S942", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T11:40:52Z", "item": "S943", "action": "add", "from": "", "to": "open", "note": "give the reviewer an allowed way to copy a base-version file into the temp directory (for example ork api base PATH TMPDIR) so revert probes of test-only diffs need no redirect"}
+{"when": "2026-12-03T11:40:53Z", "item": "S943", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T11:43:25Z", "item": "S944", "action": "add", "from": "", "to": "open", "note": "the decided-record advisory should look at the sentence that holds the Proposed marker, not the whole added line"}
+{"when": "2026-12-03T11:43:25Z", "item": "S944", "action": "promote", "from": "", "to": "", "note": ""}
