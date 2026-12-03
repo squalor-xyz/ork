@@ -10249,3 +10249,5 @@
 {"when": "2026-12-03T02:57:12Z", "item": "S894", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T03:03:08Z", "item": "S895", "action": "add", "from": "", "to": "open", "note": "when a worktree already holds uncommitted product changes from an earlier attempt, say so in the brief Round section instead of \"the slice is not started\""}
 {"when": "2026-12-03T03:03:08Z", "item": "S895", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T03:13:19Z", "item": "S896", "action": "add", "from": "", "to": "open", "note": "Files resolution should resolve package-level var declarations such as backticked and should report the named symbol current range when a cited line moved to a different symbol"}
+{"when": "2026-12-03T03:13:19Z", "item": "S896", "action": "promote", "from": "", "to": "", "note": ""}
