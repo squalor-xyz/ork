@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 913,
+  "next_id": 916,
   "preamble": "",
   "passes": [
     {
@@ -47207,6 +47207,92 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S913",
+      "title": "in the spec brief, flag Files entries marked \"(new)\" whose path already exists in the tree",
+      "short_title": "in the spec brief, flag Files entries marked \"(new)\" whose path already exists in the tree",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S839",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-c4cf94f8",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S914",
+      "title": "in the spec brief, flag Implement or Files text that cites a .scratch/ path, because slice worktrees do not carry git-excluded files",
+      "short_title": "in the spec brief, flag Implement or Files text that cites a .scratch/ path, because slice worktrees do not carry git-excluded files",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S839",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-04343cc4",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S915",
+      "title": "ork stats report: add the dashboard rows the hand-built page gained on 2026-12-02 (stuck runs with who they wait on, open slices of the target release by name and state, needs-you split into decisions and tool feedback, launch failures by cause, vendor outage windows and fallback share, local trial minutes to first review and stopped runs, snapshot age)",
+      "short_title": "ork stats report: add the dashboard rows the hand-built page gained on 2026-12-02 (stuck runs with who they wait on, open slices of the target release by name and state, needs-you split into decisions and tool feedback, launch failures by cause, vendor outage windows and fallback share, local trial minutes to first review and stopped runs, snapshot age)",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [
+        "S839"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "Jon 2026-12-02 approved these additions for the artifact page built by .scratch/relay-snapshot.py and asked that ork's own dashboard output carry them. Row kinds and fields are documented in .scratch/DASHBOARD.md. Live rows (running, needs-you, vendors out) are S892's; decide the split with S892 when speccing. Not specced yet.",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 2,
         "attempts": 0
       }
     }

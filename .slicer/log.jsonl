@@ -10349,3 +10349,8 @@
 {"when": "2026-12-03T04:10:45Z", "item": "S911", "action": "add", "from": "", "to": "open", "note": "Landing tracking commit on main takes the slice-file moves of every item whose index change it commits, as S543 does for the start commit"}
 {"when": "2026-12-03T04:12:55Z", "item": "S912", "action": "add", "from": "", "to": "open", "note": "when a slice adds fields to a runrec record type, flag a missing docs/state.md update in the brief"}
 {"when": "2026-12-03T04:12:55Z", "item": "S912", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T04:17:54Z", "item": "S913", "action": "add", "from": "", "to": "open", "note": "in the spec brief, flag Files entries marked \"(new)\" whose path already exists in the tree"}
+{"when": "2026-12-03T04:17:54Z", "item": "S913", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T04:17:54Z", "item": "S914", "action": "add", "from": "", "to": "open", "note": "in the spec brief, flag Implement or Files text that cites a .scratch/ path, because slice worktrees do not carry git-excluded files"}
+{"when": "2026-12-03T04:17:55Z", "item": "S914", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T04:21:06Z", "item": "S915", "action": "add", "from": "", "to": "open", "note": "ork stats report: add the dashboard rows the hand-built page gained on 2026-12-02 (stuck runs with who they wait on, open slices of the target release by name and state, needs-you split into decisions and tool feedback, launch failures by cause, vendor outage windows and fallback share, local trial minutes to first review and stopped runs, snapshot age)"}
