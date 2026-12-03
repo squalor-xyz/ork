@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="refresh" content="30">
-<title>{{.Report.Project}} · Relay progress</title>
+{{if not .Live}}<meta http-equiv="refresh" content="30">
+{{end}}<title>{{.Report.Project}} · Relay progress</title>
 <style>
 :root{color-scheme:dark;background:#0f1419;color:#fff;font-family:system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;padding:clamp(12px,4vw,48px)}
@@ -19,7 +19,7 @@ th,td{text-align:left;padding:10px 4px;border-bottom:1px solid #31434e;overflow-
 .label{color:#6ee7d2;letter-spacing:.1em;text-transform:uppercase;font-size:12px}.wide{grid-column:1/-1}
 </style></head><body><main>
 <header><div class="label">Squalor / Relay progress</div><h1>{{.Report.Project}}</h1>
-<p>Generated {{.Report.GeneratedAt}}. UTC dates. Refreshes every 30 seconds. The daemon updates the default report at run end; rerun the command to update an exported copy.</p></header>
+<p>Generated {{.Report.GeneratedAt}}. UTC dates. {{if .Live}}Served live by ork stats --serve; reloads when a run of this project changes.{{else}}Refreshes every 30 seconds. The daemon updates the default report at run end; rerun the command to update an exported copy.{{end}}</p></header>
 <div class="grid">
 <section><h2>Progress</h2>{{range .Report.Rows}}{{if eq .kind "progress"}}
 <div class="number">{{.done}} / {{.scope}}</div><progress max="100" value="{{.percent}}"></progress>
@@ -44,4 +44,5 @@ th,td{text-align:left;padding:10px 4px;border-bottom:1px solid #31434e;overflow-
 <script>
 addEventListener('beforeunload',function(){try{sessionStorage.setItem('ork-report-scroll:'+location.pathname,String(scrollY))}catch(e){}});
 addEventListener('load',function(){try{scrollTo(0,Number(sessionStorage.getItem('ork-report-scroll:'+location.pathname)||0))}catch(e){}});
-</script></main></body></html>
+{{if .Live}}new EventSource("events").addEventListener("report", function(){ location.reload(); });
+{{end}}</script></main></body></html>

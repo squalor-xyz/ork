@@ -26,12 +26,26 @@ func (a *App) stats(ctx context.Context, o *output, args []string) int {
 	html := fs.Bool("html", false, "also write the local report page")
 	out := fs.String("out", "", "report output directory")
 	release := fs.String("release", "", "report target release")
+	serve := fs.Bool("serve", false, "serve the report page live on 127.0.0.1 until Ctrl-C")
+	addr := fs.String("addr", "", "the loopback HOST:PORT for --serve")
 	pos, err := parse(fs, args)
 	if err != nil {
 		return o.usage("stats: %v", err)
 	}
 	if len(pos) > 1 {
 		return o.usage("stats takes at most one PROJECT, got %d arguments", len(pos))
+	}
+	if *serve {
+		for _, other := range []struct {
+			set  bool
+			name string
+		}{{o.json, "--json"}, {*friction, "--friction"}, {*usage, "--usage"}, {*report, "--report"}} {
+			if other.set {
+				return o.usage("stats: --serve cannot be combined with %s", other.name)
+			}
+		}
+	} else if *addr != "" {
+		return o.usage("stats: --addr requires --serve")
 	}
 	if *friction && *usage {
 		return o.usage("stats: --usage and --friction are separate reads")
@@ -59,6 +73,9 @@ func (a *App) stats(ctx context.Context, o *output, args []string) int {
 		if err != nil {
 			return o.failErr(err)
 		}
+	}
+	if *serve {
+		return a.statsServe(ctx, o, project, root, *since, *addr)
 	}
 	if *report {
 		return a.statsReport(ctx, o, project, root, *since, *release, *out, *html)

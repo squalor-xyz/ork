@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-935 items · — 32 · done 638 · retired 265
+935 items · — 31 · done 639 · retired 265
 
 ## v1.3
 
@@ -55,7 +55,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 1 | [S374](slices/S374.md) | Grok cutover by 2026-12-09 | S | 1 |  | Owner, 2026-11-16 (relay session 8d711f67, chat): "my grok accounts will be cancelled effective December 9th. so let's ensure we maximize that account use through then". Grok is first choice in ork's matrix for reviewer (r22), gate (r23), architect (r31), orchestrator (r21) and spec check (r24), and in slicer's matrix for reviewer (r15), gate (r16) and architect (r17) (`slicer relay-roles show`, 2026-11-16). S305 adds grok write rows. · discovered from S305 | — |
 | 2 | [S385](slices/S385.md) | Docs cite symbols, not lines | M | 2 | docs | docs/review-2026-11-12-workflow.md F6: (D) Doc accuracy is 33 of 79 reviewer fix findings; 5 of 14 sampled are moved citations. Decided: adj 409 (docs.citation-form). | done |
 | 3 | [S395](slices/S395.md) | Guide keys and doc cites | S | 1 |  | 2026-11-17: re-verified at HEAD f48a6154. docs/guide.md's key table has no `n`/`N` row and its command list has no `ork note`; the line cites in docs/orchestrator-parity.md and docs/diagrams.md point at the wrong lines (for example `internal/tui/keys.go:104` is `ExpandAll`, `internal/engine/states.go:706` is a closing brace). · discovered from S227 | — |
-| 4 | [S859](slices/S859.md) | Live relay report page | M | 2 | daemon,cli | Jon 2026-12-01: 'maybe serve an html page with live updates'. Design decided by adj 859 (foreground-serve), 880 (sse), 881 (random-with-addr) and 882 (split: running-now rows are S892). · discovered from S839 | — |
+| 4 | [S859](slices/S859.md) | Live relay report page | M | 2 | daemon,cli | Jon 2026-12-01: 'maybe serve an html page with live updates'. Design decided by adj 859 (foreground-serve), 880 (sse), 881 (random-with-addr) and 882 (split: running-now rows are S892). · discovered from S839 | done |
 | 5 | [S860](slices/S860.md) | when a spec check runs under Grok plan mode, treat the brief as the report contract so the check does not stop to write plan.md |  | - |  | Duplicate of S797 (Grok plan mode: the report is the final message, no plan file). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29). · discovered from S386 | retired |
 | 6 | [S861](slices/S861.md) | When Grok plan mode and this brief disagree, keep the spec-check report as the final message and do not require plan.md |  | - |  | Duplicate of S797 (Grok plan mode: the report is the final message, no plan file). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29). · discovered from S303 | retired |
 | 7 | S863 | Wave spec-ahead buffer | M | 2 |  |  | — |

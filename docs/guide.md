@@ -1406,6 +1406,20 @@ Ends during a write coalesce into one follow-up write. Failures are logged
 and do not change the run. Copies written with `--out` are updated only by
 the command.
 
+`ork stats [PROJECT] --serve [--addr HOST:PORT] [--since DATE]` (S859;
+adj 859, 880, 881) serves the same page live in the foreground until you
+press Ctrl-C. It listens on 127.0.0.1 only: a random free port by default,
+or the port `--addr` names, whose host must be `127.0.0.1` or `localhost`.
+It prints `serving PROJECT at http://127.0.0.1:PORT/TOKEN/` and
+`press Ctrl-C to stop`. The URL holds a random 32-character token; a wrong
+token or path is not found. The page has no 30-second refresh. It reloads
+itself a few seconds after a run of that project changes, and not for other
+projects. The command keeps one connection to the daemon (starting it when
+none answers); when that connection drops it keeps serving the last page and
+tries again every 30 seconds. Nothing is written to disk, and the daemon
+opens no TCP port. `--serve` excludes `--json`, `--friction`, `--usage`
+and `--report`.
+
 *Proposed (S727):* `ork stats [PROJECT] [--since DATE] [--friction] [--json]`
 prints, instead of slicer's statistics, the relay friction in ork's own run
 records. It asks the daemon and shows, per kind, per UTC day and per run, how
@@ -1476,6 +1490,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork --version
     ork status [--project P] [--summary]
     ork stats [PROJECT] [--since DATE] [--usage | --friction] [--json]
+    ork stats [PROJECT] --serve [--addr HOST:PORT] [--since DATE]
     ork show RUN [NAME]
     ork wait [RUN...] [--until STATE,...] [--timeout D] [--project P] [--stage] [--wake]
     ork projects list | add [PATH] [--name N] | rm NAME | set NAME [flags]

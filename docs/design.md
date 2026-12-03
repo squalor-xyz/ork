@@ -4232,6 +4232,33 @@ a stopped run again, since the engine records stopped before closing the
 slicer ledger. Errors are logged without changing runs. Shutdown closes
 admission, cancels report CLI calls and joins the workers.
 
+S859 (adj 859 foreground-serve, adj 880 sse, adj 881 random-with-addr):
+`ork stats [PROJECT] --serve [--addr HOST:PORT]` is a foreground server for
+the same page (`internal/cli/statsserve.go`, `statsServe`). The daemon opens
+no TCP port and does not change. The command builds the report once with the
+S839 builder (`internal/cli/statsreport.go`, `buildReport`) and renders the
+live page (`internal/relayreport/report.go`, `LivePage`): no meta refresh,
+and one inline `EventSource` on the relative `events` stream that reloads
+the page. It listens on 127.0.0.1 (`newServeListener`): a free port by
+default; `--addr` takes only host `127.0.0.1` or `localhost`, anything else
+is a usage error. The URL token is 16 random bytes in hex (`newServeToken`).
+It holds one daemon connection subscribed to the project (`followDaemon`),
+which also keeps the daemon from idling out. A `snapshot.changed` notice for
+the project that names at least one run starts or resets a 2-second
+debounce; when it fires, the server rebuilds, keeps the new bytes and sends
+`event: report` with the new `generated_at` to each stream. A failed rebuild
+writes one stderr line and keeps the last good bytes. A dropped connection
+writes one stderr line and is tried again every 30 seconds while the page
+stays served. `reportServer.ServeHTTP` answers a method other than GET with
+405, a Host header whose host is not `127.0.0.1` or `localhost` or whose
+port is not the server's with 403, and a path outside `/TOKEN/` with 404
+and an empty body; the token is compared in constant time. Routes under
+`/TOKEN/`: the page, `report.json` and `events` (a `: ping` comment every
+30 seconds). Every reply sets `Cache-Control: no-store`,
+`X-Frame-Options: DENY` and `Referrer-Policy: no-referrer`. Ctrl-C shuts
+the server down within 5 seconds and closes the daemon connection. The
+server writes no file.
+
 `cli.json`. Every command takes `--json`. Exit codes: 0 ok, 1 failure, 2
 usage error (an unknown command, flag or role, a missing or extra argument, a
 relative project path).
@@ -4268,6 +4295,9 @@ ork stats [PROJECT] [--since DATE] [--friction] [--usage] [--json]
                             run, fix rounds that followed no fix finding, and
                             finding kinds, from the run records (S386,
                             proposed)
+ork stats [PROJECT] --serve [--addr HOST:PORT]
+                            serve the relay report page live on 127.0.0.1
+                            until Ctrl-C (S859)
 ork wave suggest P          slicer's suggested waves, in order, with reasons
 ork wave start P ITEM...    check the specs, then launch (asks unless --yes)
 ork wave define --project P NAME ITEM... [--replace]

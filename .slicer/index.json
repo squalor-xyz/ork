@@ -45416,7 +45416,7 @@
       "id": "S859",
       "title": "ork stats --serve: serve the S839 relay report page live on 127.0.0.1 with a URL token and Host check, reloading when a run changes (adj 859; the daemon opens no TCP port)",
       "short_title": "Live relay report page",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S839"
@@ -45491,6 +45491,34 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "4a588774-693a-40cc-8ad1-1593bee90416",
+          "kind": "",
+          "text": "**2026-12-03** — Human checks at approval (S859):\n- later: deferred to land: After the daemon rebuild, run ork stats ork --serve, open the printed URL, and start or stop a run: the page reloads on its own within a few seconds. Change one character of the token in the URL: the page is not found.",
+          "created_at": "2026-12-03T10:58:59Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "f73feb93-430b-441f-bf38-a0005379998f",
+          "kind": "",
+          "text": "**2026-12-03** — ork stats PROJECT --serve serves the S839 relay report page live on 127.0.0.1 with a random 32-character URL token, refuses a wrong token or path (404), a foreign Host (403) and a non-GET (405), reloads the page by server-sent events after a run change of that project (2 s debounce), keeps serving through rebuild failures and daemon drops, writes no file, and leaves plain ork stats and the static report page unchanged.",
+          "created_at": "2026-12-03T10:59:00Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -45512,7 +45540,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

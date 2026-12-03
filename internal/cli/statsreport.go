@@ -35,20 +35,10 @@ func (a *App) statsReport(ctx context.Context, o *output, project registry.Proje
 			identity = root
 		}
 	}
-	client := slicercli.Client{Bin: a.Tools.Slicer}
-	stats, err := client.RelayStatsPerRun(ctx, root, since)
+	r, err := a.buildReport(ctx, identity, root, since, release)
 	if err != nil {
 		return o.failErr(err)
 	}
-	items, err := client.ListAll(ctx, root)
-	if err != nil {
-		return o.failErr(err)
-	}
-	now := time.Now()
-	if a.Now != nil {
-		now = a.Now()
-	}
-	r := relayreport.Build(identity, since, release, stats, items, now)
 	if out == "" {
 		paths, err := daemon.DefaultPaths()
 		if err != nil {
@@ -64,4 +54,24 @@ func (a *App) statsReport(ctx context.Context, o *output, project registry.Proje
 		fmt.Fprintln(o.stdout, path)
 	}
 	return ExitOK
+}
+
+// buildReport reads slicer's per-run statistics and every item and lays out
+// the report rows. ork stats --report writes them; ork stats --serve (S859)
+// serves them.
+func (a *App) buildReport(ctx context.Context, identity, root, since, release string) (relayreport.Report, error) {
+	client := slicercli.Client{Bin: a.Tools.Slicer}
+	stats, err := client.RelayStatsPerRun(ctx, root, since)
+	if err != nil {
+		return relayreport.Report{}, err
+	}
+	items, err := client.ListAll(ctx, root)
+	if err != nil {
+		return relayreport.Report{}, err
+	}
+	now := time.Now()
+	if a.Now != nil {
+		now = a.Now()
+	}
+	return relayreport.Build(identity, since, release, stats, items, now), nil
 }

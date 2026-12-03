@@ -213,6 +213,7 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               --again runs the role once more
   ork stats [PROJECT] [--since DATE] [--friction] [--usage]
                               [--report [--html] [--out DIR] [--release KEY]]
+                              [--serve [--addr HOST:PORT]]
                               show slicer's relay-run statistics; all-time
                               by default, current directory without PROJECT;
                               --friction shows ork's own count and cost of
@@ -229,6 +230,10 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               state directory; --release KEY picks the ring
                               target. Report flags require --report, which
                               excludes --json, --friction and --usage.
+                              --serve serves the report page live on
+                              127.0.0.1 until Ctrl-C; --addr picks HOST:PORT
+                              (127.0.0.1 or localhost only); it excludes the
+                              other modes.
   ork status [--project P] [--summary]
                               projects, needs-you counts, runs in progress
                               and active relays; a run row starts with its
@@ -429,6 +434,10 @@ type App struct {
 	Input   io.Reader                                     // confirmation input; nil uses os.Stdin
 	Call    func(context.Context, string, any, any) error // nil uses the daemon socket
 	Now     func() time.Time                              // the clock for working times in status (S235); nil uses time.Now
+
+	// ServeToken makes the URL token of ork stats --serve (S859); nil uses
+	// newServeToken.
+	ServeToken func() string
 
 	WaitPoll time.Duration // how often ork wait reads the run when no notice comes (S257); zero means 30s
 	Terminal func() bool   // whether an owner is at a terminal to approve each section of ork spec draft (S179); nil tests the standard input
