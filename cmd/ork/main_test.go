@@ -27,7 +27,7 @@ import (
 
 func TestMain(m *testing.M) {
 	clitest.Main()
-	os.Exit(m.Run())
+	os.Exit(clitest.Run(m))
 }
 
 // sandbox points the state and config directories at a temporary

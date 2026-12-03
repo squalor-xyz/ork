@@ -10894,3 +10894,6 @@
 {"when": "2026-12-03T16:58:12Z", "item": "S970", "action": "add", "from": "", "to": "open", "note": "add a ci.yml workflow on push to main and on PRs: go test -race -timeout 20m ./..., go vet and gofmt -l on ubuntu-latest"}
 {"when": "2026-12-03T16:58:17Z", "item": "S970", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-03 (adj 907): ubuntu-latest only; macOS stays in", "by": "Jon Robbins"}
 {"when": "2026-12-03T16:58:17Z", "item": "S970", "action": "set", "from": "", "to": "", "note": "depends_on -→S967,S968"}
+{"when": "2026-12-03T17:05:31Z", "item": "S968", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T17:36:55Z", "item": "S968", "action": "note", "from": "", "to": "", "note": "clitest fakes now symlink to a fakecli binary built once per", "by": "Jon Robbins"}
+{"when": "2026-12-03T17:36:55Z", "item": "S968", "action": "status", "from": "started", "to": "done", "note": "clitest fakes now symlink to a fakecli binary built once per test process without -race (with a fallback to the test binary), and the release workflow runs go test -race -timeout 20m. go test -race -count=1 ./internal/engine took 393.7s here, against a 9m timeout before the change.", "by": "Jon Robbins"}

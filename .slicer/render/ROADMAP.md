@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-970 items · — 42 · done 656 · retired 272
+970 items · — 41 · done 657 · retired 272
 
 ## v1.3
 
@@ -732,7 +732,7 @@ v1.2
 | 671 | [S929](slices/S929.md) | have the brief's CLI render command use an anchored or exact test name so it does not also run TestRenderCLIViewsWritesFiles | S | 1 |  | discovered from S901 | done |
 | 672 | [S931](slices/S931.md) | add the role temp directory to the Claude session's allowed write directories so architect probe tests can run as the prompt allows | S | 1 |  | discovered from S900 | done |
 | 673 | [S967](slices/S967.md) | make go test ./... pass with a CI PATH: no test may need claude-local, claude, codex, grok, slicer or rg on PATH; stub launchers on a test PATH dir and route every slicer call through clitest | S | - |  |  | — |
-| 674 | [S968](slices/S968.md) | make internal/engine finish under go test -race on CI: clitest fakes run a small non-race binary instead of re-executing the race-built test binary, and the release workflow test timeout covers the measured time | M | - |  |  | — |
+| 674 | [S968](slices/S968.md) | make internal/engine finish under go test -race on CI: clitest fakes run a small non-race binary instead of re-executing the race-built test binary, and the release workflow test timeout covers the measured time | M | - |  |  | done |
 | 675 | [S969](slices/S969.md) | make `ork api outline` accept .py files, or have the brief say it reads only .go and .md |  | - |  |  | — |
 
 ---
