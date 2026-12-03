@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-888 items · — 17 · done 619 · retired 252
+888 items · — 16 · done 620 · retired 252
 
 ## v1.3
 
@@ -644,7 +644,7 @@ v1.2
 | 583 | [S878](slices/S878.md) | Do not list a cited token as an adj key when it is a filename or a Go field. A dotted key or an adj id is enough. |  | - |  | Covered by S838 (landed 2026-12-02): citeddecisions_test.go (go extension) and r.role (one-letter first part) are skipped by adjKeyCandidate (internal/engine/citekeys.go). · discovered from S814 | retired |
 | 584 | [S879](slices/S879.md) | exec-command: Preserve complete structured test output as an artifact and expose exact counts without console truncation |  | - |  | Covered by S851 (landed 2026-12-02): ork api tests prints exact counts and the failed tests and packages within 150 lines, so no full JSON capture is needed. · discovered from S814 | retired |
 | 585 | [S880](slices/S880.md) | give implementers an allowed way to get the pass and fail counts of go test ./... (for example go test -json summarised by an ork api command) |  | - |  | Covered by S851 (landed 2026-12-02): ork api tests gives the pass and fail counts of go test, allowed under Bash(ork api *). · discovered from S838 | retired |
-| 586 | [S881](slices/S881.md) | flag a spec Implement step that asks for a *Proposed* marker while citing a record the brief lists as decided | S | 2 |  | discovered from S838 | — |
+| 586 | [S881](slices/S881.md) | flag a spec Implement step that asks for a *Proposed* marker while citing a record the brief lists as decided | S | 2 |  | discovered from S838 | done |
 | 587 | [S882](slices/S882.md) | build the brief's Decision changelog paths and Cited decisions sections with the slice's own decisionIDs filter once S838 lands, so a date stops showing up as an unreadable record |  | - |  | Covered by S838 (landed 2026-12-02 21:15 UTC, after the S838 run that filed it): decisionIDs skips a date, and Decision changelog paths and Cited decisions use it. · discovered from S838 | retired |
 | 588 | [S883](slices/S883.md) | leave backticked file names and fixture test data such as sample.go, api.txt and api_test.go out of the Cited decisions key lookup in the spec-check brief |  | - |  | Covered by S838 (landed 2026-12-02): sample.go, api.txt and api_test.go are skipped by adjKeyCandidate. A real adj id used as fake test data (adj 12) cannot be told apart by shape and stays listed. · discovered from S832 | retired |
 | 589 | [S884](slices/S884.md) | give roles a way to count a full go test run before ork api tests ships in the installed build, for example a note in the brief when the slice adds the counting helper itself |  | - |  | Covered by S851 (landed; the daemon build now has ork api tests) and S852 (brief names an ork api subcommand the branch adds and the installed build lacks). · discovered from S851 | retired |

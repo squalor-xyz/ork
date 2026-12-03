@@ -2566,6 +2566,12 @@ The reviewer is not told to run the suite.
     decision or the rationale. The worktree section above still includes both
     for a decided record. Carve does not get the new section.
 
+    *Proposed (S881):* the spec draft and spec check Cited decisions section,
+    and ork api spec, also list each Implement line that says proposed and
+    cites a record the section lists as decided, as Proposed text cites
+    decided adj N (key K) in ID Implement: LINE. ork reads no record for it
+    beyond those already listed.
+
     (S838, adj 861, `spec.cited-key-shape`): a number after `adj` or
     `decision` that is followed by a hyphen and a digit is a date, not a
     record; a dotted name whose first part is one letter or whose last part is

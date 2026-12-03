@@ -64,15 +64,138 @@ func TestIsWireMethod(t *testing.T) {
 
 // citeKeysSlice is one slice's JSON whose Why section is why.
 func citeKeysSlice(t *testing.T, why string) []byte {
+	return citeKeysSliceWith(t, slicercli.Section{Heading: "Why", Body: why})
+}
+
+func citeKeysSliceWith(t *testing.T, sections ...slicercli.Section) []byte {
 	t.Helper()
 	raw, err := json.Marshal(slicercli.Detail{
 		Item:  slicercli.Item{ID: "S1", Title: "One"},
-		Slice: &slicercli.Spec{ID: "S1", Title: "One", Sections: []slicercli.Section{{Heading: "Why", Body: why}}},
+		Slice: &slicercli.Spec{ID: "S1", Title: "One", Sections: sections},
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	return raw
+}
+
+const citeKeysProposed = "5. In docs/design.md add a paragraph starting *Proposed (S1, adj 12):* that says X."
+const citeKeysProposedFlag = "Proposed text cites decided adj 12 (key changelog.correct-entry) in S1 Implement: " + citeKeysProposed
+
+func TestSpecCitedDecisionsProposedLineFormatting(t *testing.T) {
+	for _, tc := range []struct {
+		name, key, line, want string
+	}{
+		{"deduplicate", "changelog.correct-entry", "Proposed adj 12 and adj changelog.correct-entry.", "Proposed adj 12 and adj changelog.correct-entry."},
+		{"no-key", "", "Proposed adj 12.", "Proposed adj 12."},
+		{"runes", "changelog.correct-entry", "Proposed adj 12 " + strings.Repeat("界", 190), "Proposed adj 12 " + strings.Repeat("界", 184) + "..."},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			check, show, _, _ := citeKeysFakes(nil)
+			keyShow := func(id int) (*adjcli.Record, error) {
+				r, err := show(id)
+				if r != nil {
+					r.Key = tc.key
+				}
+				return r, err
+			}
+			raw := citeKeysSliceWith(t, slicercli.Section{Heading: "Implement", Body: "  " + tc.line + "  \n\nProposed adj 12 again."})
+			view, err := SpecViewOf(raw, check, keyShow)
+			label := "key " + tc.key
+			if tc.key == "" {
+				label = "no key"
+			}
+			prefix := "Proposed text cites decided adj 12 (" + label + ") in S1 Implement: "
+			want := []string{prefix + tc.want, prefix + "Proposed adj 12 again."}
+			if err != nil || !slices.Equal(view.ProposedDecided, want) {
+				t.Fatalf("flags = %q, want %q; error %v", view.ProposedDecided, want, err)
+			}
+		})
+	}
+}
+
+func TestSpecCitedDecisionsProposedOnlySection(t *testing.T) {
+	sec := (specResolved{proposedDecided: []string{citeKeysProposedFlag}}).section()
+	if sec == nil || !strings.Contains(sec.Body, "- "+citeKeysProposedFlag) {
+		t.Fatalf("proposed-only section lost: %+v", sec)
+	}
+}
+
+func TestSpecCitedDecisionsFlagsProposedForADecidedRecord(t *testing.T) {
+	raw := citeKeysSliceWith(t, slicercli.Section{Heading: "Implement", Body: "1. Write the test.\n" + citeKeysProposed})
+	check, show, _, shown := citeKeysFakes(nil)
+	sec := SpecCitedDecisions(raw, check, show)
+	if sec == nil || strings.Count(sec.Body, "- "+citeKeysProposedFlag) != 1 {
+		t.Fatalf("missing unique proposed flag: %+v", sec)
+	}
+	if !slices.Equal(*shown, []int{12}) {
+		t.Fatalf("show called with %v, want [12]", *shown)
+	}
+	check, show, _, shown = citeKeysFakes(nil)
+	view, err := SpecViewOf(raw, check, show)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Inspect the wire field so this test also checks the API JSON name.
+	b, err := json.Marshal(view)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var wire map[string]json.RawMessage
+	if err := json.Unmarshal(b, &wire); err != nil {
+		t.Fatal(err)
+	}
+	var flags []string
+	if err := json.Unmarshal(wire["proposed_decided"], &flags); err != nil || !slices.Equal(flags, []string{citeKeysProposedFlag}) {
+		t.Fatalf("proposed_decided = %s, error %v", wire["proposed_decided"], err)
+	}
+	if !slices.Equal(*shown, []int{12}) {
+		t.Fatalf("view show called with %v, want [12]", *shown)
+	}
+}
+
+func TestSpecCitedDecisionsFlagsProposedForADecidedKey(t *testing.T) {
+	line := "Mark it *proposed* (adj changelog.correct-entry)."
+	check, show, _, _ := citeKeysFakes(map[string]*adjcli.Record{"changelog.correct-entry": citeKeysEntry})
+	sec := SpecCitedDecisions(citeKeysSliceWith(t,
+		slicercli.Section{Heading: "Why", Body: "See `changelog.correct-entry`."},
+		slicercli.Section{Heading: "Implement", Body: line}), check, show)
+	want := "- Proposed text cites decided adj 12 (key changelog.correct-entry) in S1 Implement: " + line
+	if sec == nil || !strings.Contains(sec.Body, want) {
+		t.Fatalf("missing key proposed flag: %+v", sec)
+	}
+}
+
+func TestSpecCitedDecisionsNoProposedFlagForAnOpenRecord(t *testing.T) {
+	raw := citeKeysSliceWith(t, slicercli.Section{Heading: "Implement", Body: citeKeysProposed})
+	check, show, _, _ := citeKeysFakes(nil)
+	sec := SpecCitedDecisions(raw, check, show)
+	if sec == nil || !strings.Contains(sec.Body, citeKeysProposedFlag) {
+		t.Fatalf("decided control lacks flag: %+v", sec)
+	}
+	openShow := func(id int) (*adjcli.Record, error) {
+		r, err := show(id)
+		if r != nil {
+			r.Status = "open"
+		}
+		return r, err
+	}
+	sec = SpecCitedDecisions(raw, check, openShow)
+	if sec == nil || strings.Contains(sec.Body, "Proposed text cites decided") {
+		t.Fatalf("open record flagged: %+v", sec)
+	}
+}
+
+func TestSpecCitedDecisionsProposedFlagOnlyInImplement(t *testing.T) {
+	check, show, _, _ := citeKeysFakes(nil)
+	sec := SpecCitedDecisions(citeKeysSliceWith(t, slicercli.Section{Heading: "Implement", Body: citeKeysProposed}), check, show)
+	if sec == nil || !strings.Contains(sec.Body, citeKeysProposedFlag) {
+		t.Fatalf("Implement control lacks flag: %+v", sec)
+	}
+	sec = SpecCitedDecisions(citeKeysSliceWith(t, slicercli.Section{Heading: "Why", Body: citeKeysProposed}), check, show)
+	if sec == nil || strings.Contains(sec.Body, "Proposed text cites decided") {
+		t.Fatalf("Why section flagged: %+v", sec)
+	}
 }
 
 // citeKeysFakes returns check and show closures that record their arguments.

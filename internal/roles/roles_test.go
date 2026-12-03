@@ -1587,6 +1587,12 @@ func TestSpecCheckPromptUsesCitedDecisions(t *testing.T) {
 	}
 }
 
+func TestSpecCheckPromptNamesProposedDecidedLines(t *testing.T) {
+	if !strings.Contains(prompts(t)["spec-check"], `A "Proposed text cites decided" line under Cited decisions is a finding for that slice`) {
+		t.Fatal("spec-check lacks proposed-decided finding instruction")
+	}
+}
+
 func TestCheckContractLineRefusesV11(t *testing.T) {
 	v, err := CheckContractLine("Contract: relay v11")
 	if v != 11 || err == nil || !strings.Contains(err.Error(), "v12 or v13") {
