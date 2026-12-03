@@ -48,6 +48,70 @@ func TestAnchorQuoteFindings(t *testing.T) {
 	}
 }
 
+func TestAnchorFindingNamesTheLineThatHoldsTheText(t *testing.T) {
+	root := t.TempDir()
+	writeAnchorFixture(t, root)
+	if err := os.WriteFile(filepath.Join(root, "docs/d.md"), []byte("p1\np2\np3\np4\np5\nThe S891 rule.\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"- `docs/d.md:1-4` does not hold `S891`; it is at line 6."}
+	if got := anchorQuoteFindings(root, "1. In `docs/d.md:1-4`, change the S891 paragraph.\n", ""); !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %q\nwant %q", got, want)
+	}
+}
+
+func TestAnchorFindingGivesARangeForTextOverTwoLines(t *testing.T) {
+	root := t.TempDir()
+	writeAnchorFixture(t, root)
+	want := []string{"- `docs/a.md:1-3` does not hold `A rule that wraps two lines.`; it is at lines 7-8."}
+	if got := anchorQuoteFindings(root, "1. In `docs/a.md:1-3`, replace `A rule that wraps two lines.` with `x`.\n", ""); !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %q\nwant %q", got, want)
+	}
+}
+
+func TestAnchorFindingListsEachLineOfANamedRecord(t *testing.T) {
+	cases := []struct {
+		name, path, text, body, want string
+	}{
+		{"two lines", "docs/n.md", "p1\np2\nsee S510 here.\np4\np5\n*Proposed (S510):* rule.\np7\n",
+			"1. In `docs/n.md:1-2`, change the S510 paragraph.\n",
+			"- `docs/n.md:1-2` does not hold `S510`; it is on lines 3 and 6."},
+		{"whole word", "docs/w.md", "a\nS510 x\nS51 y\n",
+			"1. In `docs/w.md:1`, change the S51 paragraph.\n",
+			"- `docs/w.md:1` does not hold `S51`; it is at line 3."},
+		{"capped", "docs/m.md", "x\nS7\nS7\nS7\nS7\nS7\nS7\nS7\n",
+			"1. In `docs/m.md:1`, change the S7 paragraph.\n",
+			"- `docs/m.md:1` does not hold `S7`; it is on lines 2, 3, 4, 5, 6 and 2 more."},
+		{"three lines", "docs/n.md", "x\nS7\nS7\nS7\n",
+			"1. In `docs/n.md:1`, change the S7 paragraph.\n",
+			"- `docs/n.md:1` does not hold `S7`; it is on lines 2, 3 and 4."},
+		{"five lines", "docs/n.md", "x\nS7\nS7\nS7\nS7\nS7\n",
+			"1. In `docs/n.md:1`, change the S7 paragraph.\n",
+			"- `docs/n.md:1` does not hold `S7`; it is on lines 2, 3, 4, 5 and 6."},
+		{"letter and digit boundaries", "docs/n.md", "x\nAS51\nS51x\néS51\nS51٢\n(S51)\n",
+			"1. In `docs/n.md:1`, change the S51 paragraph.\n",
+			"- `docs/n.md:1` does not hold `S51`; it is at line 6."},
+		{"fallback", "docs/n.md", "x\ny\nS510\n",
+			"1. In `docs/n.md:1-2`, change the S51 paragraph.\n",
+			"- `docs/n.md:1-2` does not hold `S51`; it is at line 3."},
+		{"quoted token", "docs/n.md", "x\ny\nS510\nS51\n",
+			"1. In `docs/n.md:1-2`, replace `S51` with `x`.\n",
+			"- `docs/n.md:1-2` does not hold `S51`; it is at line 3."},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			writeAnchorFixture(t, root)
+			if err := os.WriteFile(filepath.Join(root, tc.path), []byte(tc.text), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			if got := anchorQuoteFindings(root, tc.body, ""); !reflect.DeepEqual(got, []string{tc.want}) {
+				t.Fatalf("got %q\nwant %q", got, tc.want)
+			}
+		})
+	}
+}
+
 // writeAnchorFixtureB writes docs/b.md for the S891 tests.
 func writeAnchorFixtureB(t *testing.T, root string) {
 	t.Helper()
@@ -73,7 +137,7 @@ func TestAnchorQuoteFindingsWiderForms(t *testing.T) {
 		"7. In `docs/b.md:4`, change the adj 878 paragraph.\n"
 	want := []string{
 		"- `docs/b.md:3` does not hold `The S697 rule says x.`; it is at line 6.",
-		"- `docs/b.md:2-3` does not hold `S697`; it is at line 5.",
+		"- `docs/b.md:2-3` does not hold `S697`; it is at line 6.",
 		"- `docs/b.md:2` does not hold `p7`; it is at line 7.",
 		"- `docs/b.md:4` does not hold `adj 878`; it is not in the file.",
 	}
@@ -122,8 +186,8 @@ func TestAnchorQuoteFindingsParenRangesAndSegments(t *testing.T) {
 		"5. `docs/b.md` (the line at 3): replace `p5` with `q`.\n" +
 		"6. `docs/b.md:1`b.md` (at 2): replace `p7` with `q`.\n"
 	want := []string{
-		"- `docs/b.md:2-3` does not hold `p7`; it is at line 6.",
-		"- `docs/b.md:1-2` does not hold `p5`; it is at line 4.",
+		"- `docs/b.md:2-3` does not hold `p7`; it is at line 7.",
+		"- `docs/b.md:1-2` does not hold `p5`; it is at line 5.",
 		"- `docs/b.md:2` does not hold `p7`; it is at line 7.",
 		"- `docs/b.md:1` does not hold `p5`; it is at line 5.",
 		"- `docs/b.md:3` does not hold `p5`; it is at line 5.",
@@ -138,13 +202,13 @@ func TestAnchorQuoteFindingsNamesTheFilesLine(t *testing.T) {
 	root := t.TempDir()
 	writeAnchorFixtureB(t, root)
 	t.Run("same anchor", func(t *testing.T) {
-		want := []string{"- `docs/b.md:2-3` does not hold `S697`; it is at line 5. The Files line `docs/b.md:2-3` has the same anchor."}
+		want := []string{"- `docs/b.md:2-3` does not hold `S697`; it is at line 6. The Files line `docs/b.md:2-3` has the same anchor."}
 		if got := anchorQuoteFindings(root, anchorParagraphCase, "- `docs/b.md:2-3`\n- `docs/a.md:5`"); !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %q\nwant %q", got, want)
 		}
 	})
 	t.Run("other anchor", func(t *testing.T) {
-		want := []string{"- `docs/b.md:2-3` does not hold `S697`; it is at line 5."}
+		want := []string{"- `docs/b.md:2-3` does not hold `S697`; it is at line 6."}
 		if got := anchorQuoteFindings(root, anchorParagraphCase, "- `docs/b.md:1-9`"); !reflect.DeepEqual(got, want) {
 			t.Fatalf("got %q\nwant %q", got, want)
 		}
@@ -235,7 +299,7 @@ func TestSpecCheckBriefListsStaleCitationAnchors(t *testing.T) {
 			t.Fatalf("no Citation anchors section:\n%s", brief)
 		}
 		body, _, _ = strings.Cut(body, "\n## ")
-		if !strings.Contains(body, "- S10: `docs/a.md:1-2` does not hold `The gate uses the reviewer's lineup.`; it is at line 4.") {
+		if !strings.Contains(body, "- S10: `docs/a.md:1-2` does not hold `The gate uses the reviewer's lineup.`; it is at line 5.") {
 			t.Errorf("missing finding: %s", body)
 		}
 	})

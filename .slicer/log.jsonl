@@ -11053,6 +11053,9 @@
 {"when": "2026-12-03T18:47:13Z", "item": "S1009", "action": "add", "from": "", "to": "open", "note": "Let a spec-check run read-only Python one-liners, such as recomputing a sha256 that a spec cites"}
 {"when": "2026-12-03T18:47:14Z", "item": "S1009", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T18:55:24Z", "item": "S935", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T19:14:26Z", "item": "S1006", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T20:35:41Z", "item": "S1006", "action": "note", "from": "", "to": "", "note": "Added the gate-required changelog entry; the queued-stop reg", "by": "Jon Robbins"}
+{"when": "2026-12-03T20:35:41Z", "item": "S1006", "action": "status", "from": "started", "to": "done", "note": "Added the gate-required changelog entry; the queued-stop regression test still passes all 30 race iterations.", "by": "Jon Robbins"}
 {"when": "2026-12-03T19:00:37Z", "item": "S1010", "action": "add", "from": "", "to": "open", "note": "in Base overlays, mark guard tests that pass against the base by design, so the reviewer need not work it out"}
 {"when": "2026-12-03T19:00:37Z", "item": "S1010", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T19:00:38Z", "item": "S1010", "action": "note", "from": "", "to": "", "note": "possible duplicate of S988", "by": "Jon Robbins"}
@@ -11073,6 +11076,12 @@
 {"when": "2026-12-03T19:55:00Z", "item": "S1016", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T19:55:25Z", "item": "S1010", "action": "note", "from": "", "to": "", "note": "adj 910 (reviewer feedback, run ork-20261203-184120-8fb56a25", "by": "Jon Robbins"}
 {"when": "2026-12-03T19:55:25Z", "item": "S938", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T20:16:14Z", "item": "S940", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T20:16:14Z", "item": "S940", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T20:20:54Z", "item": "S940", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T20:21:14Z", "item": "S940", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T20:41:09Z", "item": "S940", "action": "note", "from": "", "to": "", "note": "Citation findings report the exact matching line or range an", "by": "Jon Robbins"}
+{"when": "2026-12-03T20:41:09Z", "item": "S940", "action": "status", "from": "started", "to": "done", "note": "Citation findings report the exact matching line or range and list whole-word named-record mentions, capped at five; all 1,819 engine tests pass.", "by": "Jon Robbins"}
 {"when": "2026-12-03T19:55:30Z", "item": "S1017", "action": "add", "from": "", "to": "open", "note": "In the Base overlays section, mark which new tests are expected to pass on the base (preserve-behavior tests) so the reviewer can skip re-running them"}
 {"when": "2026-12-03T19:55:31Z", "item": "S1017", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T19:56:50Z", "item": "S1018", "action": "add", "from": "", "to": "open", "note": "skip citation-anchor checks on the Why line that starts an Implement section, or on text quoted as past evidence, since those anchors are not places to edit"}
@@ -11086,3 +11095,18 @@
 {"when": "2026-12-03T20:34:50Z", "item": "S956", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-03T21:06:14Z", "item": "S956", "action": "note", "from": "", "to": "", "note": "S956 retries unstructured Owner needed prose once per role r", "by": "Jon Robbins"}
 {"when": "2026-12-03T21:06:14Z", "item": "S956", "action": "status", "from": "started", "to": "done", "note": "S956 retries unstructured Owner needed prose once per role round, then preserves a remaining free-text question for the owner; all 1,823 engine tests pass.", "by": "Jon Robbins"}
+{"when": "2026-12-03T20:15:39Z", "item": "S1021", "action": "add", "from": "", "to": "open", "note": "When a slice is relaunched after an earlier run was stopped and dismissed, bring the reused worktree branch up to main (or refuse) before the spec check and implementer; S956's relaunch reused a branch from before its spec commit, so the reviewer saw an empty spec."}
+{"when": "2026-12-03T20:15:39Z", "item": "S1021", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T20:15:49Z", "item": "S1010", "action": "note", "from": "", "to": "", "note": "adj 911 (gate feedback, run ork-20261203-184120-8fb56a25, S9", "by": "Jon Robbins"}
+{"when": "2026-12-03T20:15:49Z", "item": "S937", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T20:16:03Z", "item": "S1022", "action": "add", "from": "", "to": "open", "note": "In Base overlays, mark tests that guard against a regression the slice itself could add, since they pass with the base bodies by design"}
+{"when": "2026-12-03T20:16:04Z", "item": "S1022", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T20:31:31Z", "item": "S1023", "action": "add", "from": "", "to": "open", "note": "list the earlier gate findings and owner answers in a resumed gate brief"}
+{"when": "2026-12-03T20:31:32Z", "item": "S1023", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T20:33:55Z", "item": "S1024", "action": "add", "from": "", "to": "open", "note": "name every commit in Files changed after the spec instead of ending the list with \"and 1 more\""}
+{"when": "2026-12-03T20:33:55Z", "item": "S1024", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T20:33:55Z", "item": "S1024", "action": "note", "from": "", "to": "", "note": "possible duplicate of S941, S973", "by": "Jon Robbins"}
+{"when": "2026-12-03T20:35:31Z", "item": "S1022", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1010 (adj 911 folded there)"}
+{"when": "2026-12-03T20:55:38Z", "item": "S940", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T21:02:06Z", "item": "S1025", "action": "add", "from": "", "to": "open", "note": "in Base overlays, the overlay-1-api line for report.go keeps round.go on the branch, so the round tests pass under it; say that the line covers report.go bodies only"}
+{"when": "2026-12-03T21:02:06Z", "item": "S1025", "action": "promote", "from": "", "to": "", "note": ""}
