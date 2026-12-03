@@ -65,10 +65,11 @@ func TestCLIFixturesForSpecDraft(t *testing.T) {
 	}
 }
 
-// stats.go is printed by both stats fixtures (S768, adj 781; S901, adj 872).
+// stats.go is printed by the friction, score and usage fixtures (S768, adj 781;
+// S858; S901, adj 872).
 func TestCLIFixturesForStats(t *testing.T) {
 	path := "internal/cli/stats.go"
-	want := []string{"stats-friction", "stats-usage"}
+	want := []string{"stats-friction", "stats-score", "stats-usage"}
 	if got := cliFixturesFor(path); !reflect.DeepEqual(got, want) {
 		t.Errorf("cliFixturesFor(%s) = %v, want %v", path, got, want)
 	}
@@ -79,8 +80,8 @@ func TestCLIFixturesForStats(t *testing.T) {
 			line = l
 		}
 	}
-	if line != "- `"+path+"`: stats-friction,stats-usage" {
-		t.Errorf("the line for %s is %q, want it to name stats-friction,stats-usage", path, line)
+	if line != "- `"+path+"`: stats-friction,stats-score,stats-usage" {
+		t.Errorf("the line for %s is %q, want it to name stats-friction,stats-score,stats-usage", path, line)
 	}
 	if strings.Contains(body, "No fixture prints this file's output") {
 		t.Errorf("the section says no fixture prints %s:\n%s", path, body)

@@ -1149,7 +1149,9 @@ a filed entry with possible-duplicate and possibly-covered lines, an entry
 already filed, and an asked adj record) and `stats-usage` (`ork stats --usage`:
 the per-role and model table with a known and an unknown cost, exits, rounds per
 run, fix rounds with no fix finding and findings, and the empty report)
-(adj 629; S743, adj 763; S768, adj 781; S832; S816; S901).
+(adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858). The
+`stats-score` fixture (`ork stats --score`) shows the scorecard tables and the
+empty report.
 A view of several commands puts a `$ ork ARGS` line, with the
 arguments quoted for a shell, above each command's output. The files contain
 plain text as printed, without imposing a terminal width. Without `-renders`
@@ -1381,7 +1383,7 @@ directory is `$XDG_STATE_HOME/ork/reports/<project-key>/`, falling back to
 `~/.local/state/ork/reports/<project-key>/`. The key is the SHA-256 of the
 registered project name, or of the absolute current path for an unregistered
 project. `--out DIR` writes a one-off copy there. The command needs no daemon.
-Report output is separate from `--json`, `--usage` and `--friction`.
+Report output is separate from `--json`, `--usage`, `--friction` and `--score`.
 
 The version-1 data file has `generated_at`, `project` and `rows`.
 Progress and release scope is done plus open, with retired items separate.
@@ -1481,6 +1483,41 @@ lines and indented paragraph evidence stay with their list item. Counting
 uses the original paragraph boundaries before triage combines the fix text.
 Gate fix counts use tagged findings.
 
+S858: `ork stats [PROJECT] --score [--since DATE] [--json]` shows a 0-100
+implementer score and two scorecard tables per vendor, model and slice size,
+plus an all-sizes row per model (adj 846, 847). It uses only retained run
+records, with no reviewer verdicts (adj 826). An attempt is a committed or
+stopped run with an implementer record, attributed to its first implementer
+record's vendor and model. Paused, running and queued runs are excluded.
+Without PROJECT it uses the registered project at the current directory.
+`--since` excludes runs created before that UTC date. `--json` lists every
+attempt and group without report text. Unknown size is `-`; unknown cost is
+`-` in text and null in JSON. With no attempts, text says
+`no implementer attempts recorded`. Score, usage, friction and report are
+separate reads.
+
+The fixed weights are landed 30, first pass 25, fewer fix rounds 15, fewer
+fix findings 10, no landing fixes 5, no error or lost exits 5, no shape
+retries 5, and time and cost 5 (adj 858). Fix rounds are
+`max(0, Round - 1 - LandFixes - len(Fixes))`; first pass means landed with
+zero fix rounds. Fix findings sum the accepted-report fix counts over every
+role. Error/lost exits, shape retries, minutes and own cost count implementer
+records only. Cost is unknown when none has non-zero own or session cost.
+The fix-round value is `1 - min(rounds, 3)/3`; the findings value is
+`1 - min(findings, 5)/5`. The other quality values are 1 when their stated
+condition holds, else 0 (adj 879).
+
+Time and cost are normalised within each slice size across all models in
+the selected attempts. Let Mt be median minutes and Mc median known cost;
+an even median averages its two middle values. Time value is 1 at zero or
+at most Mt, else Mt/minutes. Cost value is 1 at most Mc or when Mc is zero,
+else Mc/cost. Their mean is the time-and-cost value; unknown cost uses time
+alone. Round the weighted sum to the nearest integer for each attempt;
+each group score rounds the mean of those integer scores. Group rounds,
+findings and minutes are means; cost averages known costs only. Landed and
+first pass are counts; landing fixes, error/lost exits and shape retries
+are sums. Text columns are shortened to fit 80 columns; JSON keeps names.
+
 ### Command list
 
 *Proposed (S103):* `ork --version` prints the mark only on a terminal;
@@ -1489,7 +1526,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork                          open the TUI
     ork --version
     ork status [--project P] [--summary]
-    ork stats [PROJECT] [--since DATE] [--usage | --friction] [--json]
+    ork stats [PROJECT] [--since DATE] [--usage | --friction | --score] [--json]
     ork stats [PROJECT] --serve [--addr HOST:PORT] [--since DATE]
     ork show RUN [NAME]
     ork wait [RUN...] [--until STATE,...] [--timeout D] [--project P] [--stage] [--wake]

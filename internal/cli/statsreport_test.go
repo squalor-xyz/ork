@@ -102,9 +102,9 @@ func TestReportHelpNamesOptions(t *testing.T) {
 		}
 	}
 	for _, want := range []string{
-		"ork stats [PROJECT] [--since DATE] [--friction] [--usage]\n                              [--report [--html] [--out DIR] [--release KEY]]\n",
+		"ork stats [PROJECT] [--since DATE] [--friction] [--usage] [--score]\n                              [--report [--html] [--out DIR] [--release KEY]]\n",
 		"finding kinds per role (proposed);\n",
-		"excludes --json, --friction and --usage.",
+		"excludes --json, --friction, --usage and --score.",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("help missing %q", want)
