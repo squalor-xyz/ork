@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1037 items · — 86 · done 676 · retired 275
+1037 items · — 85 · done 676 · retired 276
 
 ## v1.3
 
@@ -165,7 +165,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 111 | [S1034](slices/S1034.md) | The Stuck table has equal-width columns, so on a phone the Reason column is narrow and long reasons run very tall. |  | 1 |  | discovered from S892 | — |
 | 112 | [S1035](slices/S1035.md) | Cut titles and stuck reasons show no cut cue. |  | 1 |  | discovered from S892 | — |
 | 113 | [S1036](slices/S1036.md) | the citation-anchor check should not flag an anchor because the anchored lines lack the file's own name; match the step's quoted text or the named symbols instead |  | - |  | discovered from S970 | — |
-| 114 | [S1037](slices/S1037.md) | add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file |  | - |  | discovered from S892 | — |
+| 114 | [S1037](slices/S1037.md) | add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file |  | - |  | duplicate of S1033 (adj 913) · discovered from S892 | retired |
 
 ---
 
