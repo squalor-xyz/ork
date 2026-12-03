@@ -10135,3 +10135,28 @@
 {"when": "2026-12-03T01:01:00Z", "item": "S869", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-03T01:01:00Z", "item": "S869", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-03T01:01:01Z", "item": "S869", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-03T01:01:35Z", "item": "S881", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T01:01:35Z", "item": "S881", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T01:01:35Z", "item": "S881", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T01:01:36Z", "item": "S881", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T01:01:36Z", "item": "S881", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T01:01:36Z", "item": "S881", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-03T01:02:12Z", "item": "S885", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T01:02:12Z", "item": "S885", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T01:02:12Z", "item": "S885", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T01:02:13Z", "item": "S885", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T01:02:13Z", "item": "S885", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T01:02:13Z", "item": "S885", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-03T01:02:40Z", "item": "S887", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T01:02:40Z", "item": "S887", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T01:02:40Z", "item": "S887", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T01:02:40Z", "item": "S887", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T01:02:41Z", "item": "S887", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T01:02:41Z", "item": "S887", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-03T01:02:45Z", "item": "S887", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T01:03:01Z", "item": "S877", "action": "note", "from": "", "to": "", "note": "Held for owner call adj 884 (review.files-anchor-overlap): F", "by": "Jon Robbins"}
+{"when": "2026-12-03T01:03:01Z", "item": "S877", "action": "set", "from": "", "to": "", "note": "pass_key v1.2→v1.3"}
+{"when": "2026-12-03T01:03:01Z", "item": "S872", "action": "retire", "from": "open", "to": "retired", "note": "Grok plan-mode fixture list only: Grok leaves the lineups before 2026-12-09 (S374), and adding ork api changed there would need a new plan-mode probe for a vendor being removed."}
+{"when": "2026-12-03T01:03:01Z", "item": "S876", "action": "retire", "from": "open", "to": "retired", "note": "Covered: the implementer brief already says socket-bound tests may fail in the sandbox and ork round check is the evidence (internal/engine/brief.go:495); the UI pass reran them green as designed."}
+{"when": "2026-12-03T01:03:02Z", "item": "S888", "action": "retire", "from": "open", "to": "retired", "note": "Not a deterministic check: judging a regex and slicing recipe for missing bounds guards is code review, which the spec check is told not to do (spec-check.md step 6). The reviewer probe caught the S867 panic as designed."}
+{"when": "2026-12-03T01:03:33Z", "item": "S877", "action": "retire", "from": "open", "to": "retired", "note": "Dropped per adj 884: Files anchors also point at code the slice only reads, so an overlap flag would be noisy; S867 and S885 catch stale anchors."}
