@@ -49169,7 +49169,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "e38caf43-0787-448c-95c5-5c341058ab0a",
+          "kind": "",
+          "text": "**2026-12-03** — Cause found 2026-12-03: CheckReport (internal/engine/report.go) reads the first '## Owner needed' section up to the next '## ' heading; grok-local put 'Tests: 0 passed, 0 failed' on the line after 'none', so the body was 'none\\nTests: ...', isNone (report.go:481) returned false, and ork paused for an owner question. Each ork answer resumed the session and grok repeated the same layout. Fix candidates: read a Tests line (or other known report line) out of the Owner needed body before isNone, or treat a body that starts with 'none' plus non-question lines as a shape error with a fix prompt instead of an owner pause.",
+          "created_at": "2026-12-03T13:59:00Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
