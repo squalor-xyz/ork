@@ -10912,3 +10912,10 @@
 {"when": "2026-12-03T17:29:09Z", "item": "S972", "action": "note", "from": "", "to": "", "note": "possible duplicate of S969", "by": "Jon Robbins"}
 {"when": "2026-12-03T17:29:59Z", "item": "S955", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
 {"when": "2026-12-03T17:30:13Z", "item": "S956", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T17:33:23Z", "item": "S973", "action": "add", "from": "", "to": "open", "note": "name every post-spec commit in the Files changed list instead of \"and N more\", so each diff can be read"}
+{"when": "2026-12-03T17:33:23Z", "item": "S973", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T17:33:55Z", "item": "S974", "action": "add", "from": "", "to": "open", "note": "make ork api spec say that a slice's sections are empty instead of printing nothing, and refuse to start a spec check for a slice with an empty Check"}
+{"when": "2026-12-03T17:33:56Z", "item": "S974", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T17:34:02Z", "item": "S975", "action": "add", "from": "", "to": "open", "note": "allow `ork api outline` in the implementer allowlist, since the brief tells the role to use it"}
+{"when": "2026-12-03T17:34:02Z", "item": "S975", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T17:34:11Z", "item": "S956", "action": "edit", "from": "", "to": "", "note": "Implement"}
