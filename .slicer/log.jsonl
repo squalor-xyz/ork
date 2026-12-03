@@ -11203,3 +11203,6 @@
 {"when": "2026-12-03T22:55:34Z", "item": "S1037", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1033 (adj 913)"}
 {"when": "2026-12-03T23:09:33Z", "item": "S1038", "action": "add", "from": "", "to": "open", "note": "briefWriteTargets in brief_lint_test.go should not treat a bare // (a Go comment marker) after a write cue as an absolute write path"}
 {"when": "2026-12-03T23:09:34Z", "item": "S1038", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T23:15:32Z", "item": "S1039", "action": "add", "from": "", "to": "open", "note": "Widen baseOverlayGuardNote to cover a guard against a bug only the slice's own new code could add."}
+{"when": "2026-12-03T23:15:32Z", "item": "S1039", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T23:15:33Z", "item": "S1039", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
