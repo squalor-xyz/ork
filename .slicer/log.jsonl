@@ -10457,3 +10457,20 @@
 {"when": "2026-12-03T09:30:00Z", "item": "S930", "action": "note", "from": "", "to": "", "note": "possible duplicate of S928", "by": "Jon Robbins"}
 {"when": "2026-12-03T09:34:49Z", "item": "S931", "action": "add", "from": "", "to": "open", "note": "add the role temp directory to the Claude session's allowed write directories so architect probe tests can run as the prompt allows"}
 {"when": "2026-12-03T09:34:49Z", "item": "S931", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T09:38:11Z", "item": "S911", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T09:38:12Z", "item": "S911", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T09:38:12Z", "item": "S911", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T09:38:12Z", "item": "S911", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T09:38:12Z", "item": "S911", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T09:38:12Z", "item": "S911", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T09:38:12Z", "item": "S911", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2; importance 2→3; urgency 2→3"}
+{"when": "2026-12-03T09:38:15Z", "item": "S911", "action": "set", "from": "", "to": "", "note": "findings Commit 96a3ec67 (checkMainState, internal/engine/landdirty.go:311-353) committed .slicer/index.json with S899 retired while S899.json and S902-S907.json stayed in the active folder, so main failed slicer check and S891's landing blocked. S543 (movedItems, landdirty.go:151-167) covers retire moves for the start commit only. Not specced yet.→Commit 96a3ec67 (checkMainState) committed .slicer/index.json with S899 retired while the slice-file moves stayed uncommitted, so main failed slicer check and S891's landing blocked. S543 covers moves for the start commit only. Specced 2026-12-03."}
+{"when": "2026-12-03T09:39:16Z", "item": "S928", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T09:39:16Z", "item": "S928", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T09:39:16Z", "item": "S928", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T09:39:16Z", "item": "S928", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T09:39:16Z", "item": "S928", "action": "set", "from": "", "to": "", "note": "size -→S; pass_key v1.3→v1.2; effort -→1"}
+{"when": "2026-12-03T09:39:17Z", "item": "S930", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S928: same run (ork-20261203-080136-5393099a), same Codex report-path denial, for implementer-2."}
+{"when": "2026-12-03T09:39:22Z", "item": "S931", "action": "note", "from": "", "to": "", "note": "Held 2026-12-03 for adj 895 (roles.architect-temp-write): ad", "by": "Jon Robbins"}
+{"when": "2026-12-03T09:39:22Z", "item": "S931", "action": "set", "from": "", "to": "", "note": "size -→S; urgency 2→1; effort -→1"}
+{"when": "2026-12-03T09:39:29Z", "item": "S931", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}

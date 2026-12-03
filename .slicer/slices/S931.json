@@ -4,8 +4,10 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
-  "flags": [],
+  "size": "S",
+  "flags": [
+    "needs-owner"
+  ],
   "trees_note": "",
   "trees_plural": false,
   "boundary": "**Not in this slice:**",
