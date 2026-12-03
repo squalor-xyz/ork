@@ -3095,7 +3095,7 @@ was already red.
     `## Decision keys not found`: the added diff lines plus the full lines
     of untracked new files, with the same path skips. The line must say
     `proposed` as a word outside any cited key (`reproposed` and a word
-    inside a key do not count) and cite a record. A citation is `adj N` or
+    inside a key do not count) and cite a record in a sentence that says it (S944, *proposed*: a citation in another sentence on the same line does not count). A citation is `adj N` or
     `decision N`, read with `adj show`, or `adj KEY`, read with `adj check`.
     Only a record that adj reports `decided` is listed; open and closed
     records are not. Each record is read once per role round, and the
