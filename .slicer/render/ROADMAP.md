@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-888 items · — 18 · done 618 · retired 252
+888 items · — 16 · done 620 · retired 252
 
 ## v1.3
 
@@ -535,7 +535,7 @@ v1.2
 | 474 | [S764](slices/S764.md) | Show each friction draft's adj state in `ork stats --friction`. |  | 2 |  | discovered from S727 | done |
 | 475 | [S765](slices/S765.md) | Show "possibly covered by done" items in the ork feedback output |  | 1 |  | discovered from S723 | done |
 | 476 | [S766](slices/S766.md) | Wording of entries filed from outside a run that assumes a role | S | 1 |  | discovered from S723 | done |
-| 477 | [S767](slices/S767.md) | Name the filed item when a near-duplicate step fails after filing | S | 1 |  | discovered from S723 | — |
+| 477 | [S767](slices/S767.md) | Name the filed item when a near-duplicate step fails after filing | S | 1 |  | discovered from S723 | done |
 | 478 | [S768](slices/S768.md) | Add a CLI render fixture for ork stats --friction so the approval card shows the new report |  | - |  | discovered from S727 | done |
 | 479 | [S769](slices/S769.md) | When a slice records a timed event, list in the brief the function where each event opens and closes, so the reviewer can check them against the owner decision without tracing call chains |  | - |  | discovered from S727 | done |
 | 480 | [S770](slices/S770.md) | give Check lines with -renders an absolute path in the slice, or resolve the path against the worktree, so the run leaves no internal/cli/.scratch directory |  | - |  | discovered from S756 | done |
@@ -631,7 +631,7 @@ v1.2
 | 570 | [S864](slices/S864.md) | Keep a failed role attempt's log and name the cause of an exit error, so a retried attempt does not hide attempt 1 | S | 2 |  | discovered from S780 | done |
 | 571 | [S865](slices/S865.md) | when the base already fails a test the slice later fixes, say so in the brief so reviewers need not trace history to judge an out-of-Files change | `[needs-owner]` | - |  | discovered from S834 | — |
 | 572 | [S866](slices/S866.md) | make TestFixBriefKeepsTheAssertionWhenTheOutputIsLong environment-stable, e.g. budget the size on the path-normalized brief or compute the budget from the harness path lengths, since a long TMPDIR adds about 1KB of embedded paths |  | - |  | Covered by S831 (landed 2026-12-02): the cap test now measures growth over a baseline and passes with a long TMPDIR. · discovered from S830 | retired |
-| 573 | [S867](slices/S867.md) | check that a line-anchored citation in a spec's Implement text points at the sentence it quotes, so a stale range is caught before the implementer copies it | S | 2 |  | discovered from S830 | — |
+| 573 | [S867](slices/S867.md) | check that a line-anchored citation in a spec's Implement text points at the sentence it quotes, so a stale range is caught before the implementer copies it | S | 2 |  | discovered from S830 | done |
 | 574 | [S868](slices/S868.md) | tell the gate where to report a mutation probe that failed by design and was not a base overlay | S | 1 |  | discovered from S831 | done |
 | 575 | [S869](slices/S869.md) | When every changed Go file is a test file, say in Base overlays which focused tests the mutation table claims, so a reviewer can rerun one quickly | S | 2 |  | discovered from S799 | — |
 | 576 | [S870](slices/S870.md) | Do not list Go file names or field selectors from a spec as cited adj keys. |  | - |  | Covered by S838 (landed 2026-12-02): a.go and b.go are skipped by adjKeyCandidate. entry.file has the area.topic shape of a real key, so adj 861 keeps checking it. · discovered from S693 | retired |
