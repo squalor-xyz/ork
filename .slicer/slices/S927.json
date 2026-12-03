@@ -1,0 +1,39 @@
+{
+  "id": "S927",
+  "title": "do not list a Go field, a new overlay filename, or an adj number that appears only inside an insertion-point quote as a cited decision key",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S900, project ork, item S900:\n\ndo not list a Go field, a new overlay filename, or an adj number that appears only inside an insertion-point quote as a cited decision key\n\nEvidence: Cited decisions reports overlay-1-api.json, test.name and candidate.base as not found, and flags adj 655 and adj 664 on the Implement line whose new *Proposed* text cites only adj 873, adj 875 and adj 886"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
