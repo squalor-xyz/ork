@@ -10396,3 +10396,11 @@
 {"when": "2026-12-03T06:27:15Z", "item": "S920", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T06:45:59Z", "item": "S921", "action": "add", "from": "", "to": "open", "note": "the earlier implementer report counts 276 full-suite failures as sandbox-limited, while the ork round check shows the suite green; the brief could say up front that the round check replaces the implementer's sandboxed full-suite count"}
 {"when": "2026-12-03T06:45:59Z", "item": "S921", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T07:26:29Z", "item": "S922", "action": "add", "from": "", "to": "open", "note": "in Files resolution, resolve a markdown anchor to its paragraph, not the enclosing h2 range"}
+{"when": "2026-12-03T07:26:30Z", "item": "S922", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T07:26:53Z", "item": "S923", "action": "add", "from": "", "to": "open", "note": "in Files resolution, a range that covers a doc comment plus its declaration could resolve to the declaration with its doc comment instead of printing moved"}
+{"when": "2026-12-03T07:26:53Z", "item": "S923", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T07:26:54Z", "item": "S924", "action": "add", "from": "", "to": "open", "note": "in the Files resolution, also re-anchor design.md ranges that sit inside a large h2 by the quoted text the Implement step cites, since a 120-line h2 range does not say where the target sentence moved"}
+{"when": "2026-12-03T07:26:54Z", "item": "S924", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T07:31:57Z", "item": "S925", "action": "add", "from": "", "to": "open", "note": "when the brief cites an adj record that the worktree's decisions copy lacks, say so in the brief so the gate does not have to probe adj check by hand"}
+{"when": "2026-12-03T07:31:57Z", "item": "S925", "action": "promote", "from": "", "to": "", "note": ""}
