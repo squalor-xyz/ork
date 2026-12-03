@@ -1,0 +1,39 @@
+{
+  "id": "S1026",
+  "title": "in \"Likely duplicates\", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261203-203944-8a5b8042, project ork, item S941:\n\nin \"Likely duplicates\", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items)\n\nEvidence: S973 \"name every post-spec commit in the Files changed list instead of \"and N more\"\" is listed under Other open items, while only S1024 appears under Likely duplicates"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

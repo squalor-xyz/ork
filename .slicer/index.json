@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1026,
+  "next_id": 1027,
   "preamble": "",
   "passes": [
     {
@@ -51599,6 +51599,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-566c803c",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1026",
+      "title": "in \"Likely duplicates\", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items)",
+      "short_title": "in \"Likely duplicates\", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S941",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-aed681d3",
         "pass": "v1.3",
         "group": "",
         "reason": "",
