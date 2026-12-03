@@ -1011,10 +1011,13 @@ slice.
     its per-day, per-run and drafts tables, and the empty report),
     `status-rebuild-building` (S785, *proposed*; `ork status` while the daemon
     builds), `api` (`ork api outline`, `sym`, `files` and `spec` on one
-    sample file and slice) and `feedback` (`ork feedback`: a filed entry with
+    sample file and slice), `feedback` (`ork feedback`: a filed entry with
     possible-duplicate and possibly-covered lines, an entry already filed,
-    and an asked adj record) (adj 542, adj 629; S743, adj 763; S768, adj 781;
-    S832; S816). A relative `-renders` path
+    and an asked adj record) and `stats-usage` (`ork stats --usage`: the per-role
+    and model table with a known and an unknown cost, exits, rounds per run,
+    fix rounds with no fix finding and findings, and the empty report)
+    (adj 542, adj 629; S743, adj 763; S768, adj 781; S832; S816; S901).
+    A relative `-renders` path
     is resolved against the module root (the worktree), not the package
     directory, and an absolute path is used as given (S770).
     With no flag it writes nothing.

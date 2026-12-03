@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-927 items · — 29 · done 636 · retired 262
+927 items · — 28 · done 637 · retired 262
 
 ## v1.3
 
@@ -67,7 +67,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 13 | [S898](slices/S898.md) | in Files resolution, when a cited range in a markdown file sits inside a heading section far larger than the range, also print the paragraph that starts nearest to the anchor, so a stale paragraph anchor can be seen | S | 1 |  | discovered from S891 | done |
 | 14 | [S899](slices/S899.md) | make ork api sym resolve names inside grouped var blocks |  | - |  | Covered by S896: resolving names inside grouped var blocks (states.go:1039 var backticked) is S896's first half, and S899's own evidence says so. · discovered from S891 | retired |
 | 15 | [S900](slices/S900.md) | Base overlays: turn off only the new behavior for a changed signature, stub a helper the integration test uses indirectly, list revert probes for test-only fixtures, put the new test's -run revert first beyond 20 test lines, and offer a 'rewrite call disabled' overlay (adj 873, 875, 876, 883, 886) | L | 3 |  | Owner 2026-12-02 chose one combined slice for adj 873, 875, 876, 883, 886. S869 (landed) already lists focused -run commands when only test files change; spec this one against what S869 did not cover. Not specced yet. | — |
-| 16 | [S901](slices/S901.md) | Add a stats-usage CLI render fixture so the UI pass need not render the usage view through a go test -overlay scratch test (adj 872) | S | 1 |  | Owner 2026-12-02 chose to file adj 872. From the S386 UI pass: no render fixture prints the new strings in internal/cli/stats.go. Not specced yet. | — |
+| 16 | [S901](slices/S901.md) | Add a stats-usage CLI render fixture so the UI pass need not render the usage view through a go test -overlay scratch test (adj 872) | S | 1 |  | Owner 2026-12-02 chose to file adj 872. From the S386 UI pass: no render fixture prints the new strings in internal/cli/stats.go. Not specced yet. | done |
 | 17 | [S902](slices/S902.md) | add a stats-usage CLI render fixture so the UI pass need not render the view through a go test -overlay scratch test |  | - |  | Duplicate of S901, filed by the owner's decision on adj 872 (2026-12-02); S901 carries the spec. · discovered from S386 | retired |
 | 18 | [S903](slices/S903.md) | For a product file whose base version changes a signature, add a base overlay that turns off only the new behavior, so a revert check shows a behavior failure and not only a build failure |  | - |  | Covered by S900: the owner chose one combined base-overlay slice for adj 873, 875, 876, 883, 886 (2026-12-02). · discovered from S781 | retired |
 | 19 | [S904](slices/S904.md) | when a slice adds a helper that its integration test only uses indirectly, add a Base overlay that reverts the product file and stubs the new helper with the old behavior, so the integration test runs on the base without a hand-made probe |  | - |  | Covered by S900: the owner chose one combined base-overlay slice for adj 873, 875, 876, 883, 886 (2026-12-02). · discovered from S820 | retired |

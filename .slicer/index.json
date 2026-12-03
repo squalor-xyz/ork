@@ -47031,10 +47031,25 @@
       "id": "S901",
       "title": "Add a stats-usage CLI render fixture so the UI pass need not render the usage view through a go test -overlay scratch test (adj 872)",
       "short_title": "Add a stats-usage CLI render fixture so the UI pass need not render the usage view through a go test -overlay scratch test (adj 872)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "96102d3c-7603-4709-a124-132fe494dfa2",
+          "kind": "",
+          "text": "**2026-12-03** — Added and mutation-verified the stats-usage CLI fixture, populated and empty reports, UI mapping, brief, documentation and changelog; focused checks pass.",
+          "created_at": "2026-12-03T09:21:57Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -47052,7 +47067,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
