@@ -10840,6 +10840,12 @@
 {"when": "2026-12-03T14:55:32Z", "item": "S958", "action": "add", "from": "", "to": "open", "note": "add a render fixture for the HTML relay report page (for example the page with scripts and styles removed, as plain text) so the UI pass can check a page view without a browser"}
 {"when": "2026-12-03T14:55:32Z", "item": "S958", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T15:03:38Z", "item": "S925", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T15:08:23Z", "item": "S670", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T15:08:36Z", "item": "S670", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T15:13:31Z", "item": "S670", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T15:16:19Z", "item": "S670", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T15:46:39Z", "item": "S670", "action": "note", "from": "", "to": "", "note": "Codex and codex-local UI passes now use the renders workspac", "by": "Jon Robbins"}
+{"when": "2026-12-03T15:46:39Z", "item": "S670", "action": "status", "from": "started", "to": "done", "note": "Codex and codex-local UI passes now use the renders workspace and go -C render commands; targeted tests and mutation checks pass.", "by": "Jon Robbins"}
 {"when": "2026-12-03T15:15:30Z", "item": "S959", "action": "add", "from": "", "to": "open", "note": "Make the snapshot age tick while the live page is open"}
 {"when": "2026-12-03T15:15:30Z", "item": "S959", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T15:15:31Z", "item": "S959", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
@@ -10859,3 +10865,22 @@
 {"when": "2026-12-03T16:03:32Z", "item": "S927", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-03T16:52:54Z", "item": "S927", "action": "note", "from": "", "to": "", "note": "Go indexes are excluded across all five citation extractors,", "by": "Jon Robbins"}
 {"when": "2026-12-03T16:52:54Z", "item": "S927", "action": "status", "from": "started", "to": "done", "note": "Go indexes are excluded across all five citation extractors, and proposed-text checks ignore old insertion quotes while preserving the original displayed line.", "by": "Jon Robbins"}
+{"when": "2026-12-03T15:35:34Z", "item": "S963", "action": "add", "from": "", "to": "open", "note": "when the spec-check brief says not to write a plan file, do not also require Grok plan mode's plan.md and exit_plan_mode"}
+{"when": "2026-12-03T15:35:34Z", "item": "S963", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T15:39:22Z", "item": "S964", "action": "add", "from": "", "to": "open", "note": "when a runner changes a role's starting directory away from the worktree, flag brief sentences that say the current directory is the worktree"}
+{"when": "2026-12-03T15:39:23Z", "item": "S964", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T16:09:45Z", "item": "S965", "action": "add", "from": "", "to": "open", "note": "in Base overlays, flag a new test case whose input makes the function take an early return before the branch it is named for"}
+{"when": "2026-12-03T16:09:45Z", "item": "S965", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T16:40:07Z", "item": "S966", "action": "add", "from": "", "to": "open", "note": "add the gate's temp directory to the session's working directories so the brief's cp-to-temp recipe works"}
+{"when": "2026-12-03T16:40:07Z", "item": "S966", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T16:45:06Z", "item": "S967", "action": "add", "from": "", "to": "open", "note": "make go test ./... pass with a CI PATH: no test may need claude-local, claude, codex, grok, slicer or rg on PATH; stub launchers on a test PATH dir and route every slicer call through clitest"}
+{"when": "2026-12-03T16:45:06Z", "item": "S968", "action": "add", "from": "", "to": "open", "note": "make internal/engine finish under go test -race on CI: clitest fakes run a small non-race binary instead of re-executing the race-built test binary, and the release workflow test timeout covers the measured time"}
+{"when": "2026-12-03T16:45:52Z", "item": "S967", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T16:45:52Z", "item": "S968", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T16:45:52Z", "item": "S967", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T16:45:53Z", "item": "S967", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T16:45:53Z", "item": "S967", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T16:45:53Z", "item": "S967", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T16:45:53Z", "item": "S967", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T16:52:32Z", "item": "S969", "action": "add", "from": "", "to": "open", "note": "make `ork api outline` accept .py files, or have the brief say it reads only .go and .md"}
+{"when": "2026-12-03T16:52:32Z", "item": "S969", "action": "promote", "from": "", "to": "", "note": ""}

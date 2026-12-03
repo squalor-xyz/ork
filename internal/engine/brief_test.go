@@ -2168,6 +2168,41 @@ func TestUIPassBriefPointsRenderFlagAtRendersDir(t *testing.T) {
 	}
 }
 
+func TestUIPassBriefCodexRendersUseGoDashC(t *testing.T) {
+	for _, vendor := range []string{"codex", "codex-local", "claude", "claude-local", "grok"} {
+		t.Run(vendor, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.Vendor = RoleUI, vendor
+			in.Worktree, in.TempDir = "/work tree/owner's", "/role scratch/owner's"
+			in.RenderCLI, in.RenderTUI = true, true
+			body, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := strings.Contains(body, "The UI renders directory"); got != (vendor != "grok") {
+				t.Errorf("renders exception %v for %s", got, vendor)
+			}
+			codex := vendor == "codex" || vendor == "codex-local"
+			if got := strings.Contains(body, "run this from the worktree"); got != !codex {
+				t.Errorf("worktree instruction %v", got)
+			}
+			for _, pkg := range []string{"cli", "tui"} {
+				command := "go "
+				if codex {
+					command += "-C " + ShellWord(in.Worktree) + " "
+				}
+				command += "test ./internal/" + pkg + " -run TestRender" + strings.ToUpper(pkg) + "Views -renders " + ShellWord(filepath.Join(in.TempDir, "renders"))
+				if !strings.Contains(body, command) {
+					t.Errorf("brief lacks %q", command)
+				}
+				if codex && !strings.Contains(body, "For ork "+strings.ToUpper(pkg)+" views, run this command; it names the worktree with go -C:") {
+					t.Errorf("missing %s go -C instruction", pkg)
+				}
+			}
+		})
+	}
+}
+
 func TestUIPassBriefNamesTheRenderCommand(t *testing.T) {
 	for _, tc := range []struct {
 		name, tmpDir, want string
