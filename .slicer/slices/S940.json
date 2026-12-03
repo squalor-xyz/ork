@@ -1,0 +1,39 @@
+{
+  "id": "S940",
+  "title": "the citation anchor finding should give the line that actually holds the quoted text, or the window as a range, not the first line of a window as wide as the cited range",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S920, project ork, item S920:\n\nthe citation anchor finding should give the line that actually holds the quoted text, or the window as a range, not the first line of a window as wide as the cited range\n\nEvidence: the brief says `docs/design.md:2648-2651` does not hold `S891` and that \"it is at line 2650\", but S891 is on line 2653. 2650 is only where the first 4-line window holding it starts (anchorFinding in internal/engine/anchorquotes.go)."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

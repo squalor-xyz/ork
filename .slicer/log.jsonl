@@ -10588,3 +10588,5 @@
 {"when": "2026-12-03T10:47:31Z", "item": "S938", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T10:52:26Z", "item": "S939", "action": "add", "from": "", "to": "open", "note": "in the Check list, point a -run TestReportHTMLRefreshesItself line at the package that holds the test (internal/relayreport) after a move such as adj 892"}
 {"when": "2026-12-03T10:52:27Z", "item": "S939", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T11:20:45Z", "item": "S940", "action": "add", "from": "", "to": "open", "note": "the citation anchor finding should give the line that actually holds the quoted text, or the window as a range, not the first line of a window as wide as the cited range"}
+{"when": "2026-12-03T11:20:45Z", "item": "S940", "action": "promote", "from": "", "to": "", "note": ""}
