@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1020 items · — 82 · done 666 · retired 272
+1020 items · — 81 · done 667 · retired 272
 
 ## v1.3
 
@@ -94,7 +94,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 40 | [S952](slices/S952.md) | compute the brief's citation-anchor line numbers from the same base commit the role reads, or print that commit |  | - |  | merged into S940 (same window-start error: 4272/1388 are window starts for 15- and 13-line anchors) · discovered from S915 | retired |
 | 41 | [S953](slices/S953.md) | when a cited range misses the named token, point at the paragraph the step describes rather than a nearby line number |  | - |  | merged into S940 (window-start error plus listing each line that names the record) · discovered from S931 | retired |
 | 42 | [S954](slices/S954.md) | Files resolution could also show where the spec's named edit lands (for example the error string the step names), not only the enclosing function, since anchors drifted into a different block of the same function |  | - |  | merged into S950 (same change: map a drifted Files anchor through git diff since the Files section was written; S950 adds it to the implementer brief) · discovered from S780 | retired |
-| 43 | [S956](slices/S956.md) | apply adj 905 retry-first: an Owner needed body that is not none and has no Question: block is a shape error on the first attempt, and a free-text owner question only if the retry is still unstructured | M | - |  |  | — |
+| 43 | [S956](slices/S956.md) | apply adj 905 retry-first: an Owner needed body that is not none and has no Question: block is a shape error on the first attempt, and a free-text owner question only if the retry is still unstructured | M | - |  |  | done |
 | 44 | [S957](slices/S957.md) | in Base overlays, note that a template-field change makes every HTML test fail under the base-bodies overlay, so the reviewer can tell expected collateral reds from real ones |  | - |  | discovered from S915 | — |
 | 45 | [S958](slices/S958.md) | add a render fixture for the HTML relay report page (for example the page with scripts and styles removed, as plain text) so the UI pass can check a page view without a browser |  | - |  | discovered from S915 | — |
 | 46 | [S959](slices/S959.md) | Make the snapshot age tick while the live page is open |  | 1 |  | discovered from S915 | — |

@@ -11081,3 +11081,8 @@
 {"when": "2026-12-03T20:08:38Z", "item": "S1019", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T20:08:38Z", "item": "S1020", "action": "add", "from": "", "to": "open", "note": "compute \"Spec edited on this branch\" from section bodies that actually changed, not from any tracking diff"}
 {"when": "2026-12-03T20:08:39Z", "item": "S1020", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T20:34:13Z", "item": "S956", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T20:34:50Z", "item": "S956", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T20:34:50Z", "item": "S956", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T21:06:14Z", "item": "S956", "action": "note", "from": "", "to": "", "note": "S956 retries unstructured Owner needed prose once per role r", "by": "Jon Robbins"}
+{"when": "2026-12-03T21:06:14Z", "item": "S956", "action": "status", "from": "started", "to": "done", "note": "S956 retries unstructured Owner needed prose once per role round, then preserves a remaining free-text question for the owner; all 1,823 engine tests pass.", "by": "Jon Robbins"}

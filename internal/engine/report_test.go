@@ -1016,6 +1016,31 @@ func TestStructuredQuestionInsideAFenceIsAccepted(t *testing.T) {
 	}
 }
 
+func TestOwnerFreeText(t *testing.T) {
+	for name, tc := range map[string]struct {
+		text string
+		want bool
+	}{
+		"plain":      {"## Owner needed\nShould the cap be 4 or 8?\n", true},
+		"legacy":     {"## Owner needed\n" + question, true},
+		"bullets":    {"## Owner needed\nTwo ways to go.\n- Recommend: wait for the owner\n- Reason: the API is not final\n", true},
+		"none":       {ownerNone, false},
+		"s942":       {s942Report, false},
+		"feedback":   {s942Report + s942Feedback, false},
+		"structured": {"## Owner needed\n" + structuredQuestion, false},
+		"retry":      {"## Owner needed\n" + retryQuestion, false},
+		"malformed":  {"## Owner needed\nQuestion: Which?\nOptions:\n1. a: x\n", false},
+		"absent":     {"Done.\n", false},
+		"finding":    {"[owner] Which scope?\n", false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if got := ownerFreeText(tc.text); got != tc.want {
+				t.Fatalf("ownerFreeText = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
 // S288: context after the block, even inside a copied fence, is kept as
 // context; it no longer refuses the block (it did under S256).
 func TestFenceDoesNotHideContextInsideTheBlock(t *testing.T) {
