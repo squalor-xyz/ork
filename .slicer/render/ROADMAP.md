@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1037 items · — 85 · done 676 · retired 276
+1037 items · — 84 · done 677 · retired 276
 
 ## v1.3
 
@@ -139,7 +139,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 85 | [S1003](slices/S1003.md) | compute the citation-anchor line from the same checkout the role reads, so the anchor the brief reports matches the file |  | - |  | discovered from S937 | — |
 | 86 | [S1004](slices/S1004.md) | allow the reviewer to run the slice's own Implementer-runnable Check commands (the unittest -k subsets and tests/affected.py --run), or say in the brief that they are denied |  | - |  |  | — |
 | 87 | [S1005](slices/S1005.md) | in Base overlays, mark a new test that fails against the base only because a hook is nil (not for its named behavior) |  | - |  | discovered from S934 | — |
-| 88 | [S1011](slices/S1011.md) | add an api-tests CLI render fixture so the diagnostic lines of ork api tests can be rendered in the UI pass | S | 1 |  | discovered from S938 | — |
+| 88 | [S1011](slices/S1011.md) | add an api-tests CLI render fixture so the diagnostic lines of ork api tests can be rendered in the UI pass | S | 1 |  | discovered from S938 | done |
 | 89 | [S1012](slices/S1012.md) | Shorten the `ork api tests` stderr-tail explanation line to fit 80 columns |  | 1 |  | discovered from S938 | — |
 | 90 | [S1013](slices/S1013.md) | Use the singular in the stderr-tail line when the tail has one line |  | 1 |  | discovered from S938 | — |
 | 91 | [S1014](slices/S1014.md) | add an `api-tests` CLI render fixture so diagnostic lines of ork api tests can be rendered rather than written by hand from test expectations |  | - |  | discovered from S938 | — |
