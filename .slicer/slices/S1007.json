@@ -1,0 +1,39 @@
+{
+  "id": "S1007",
+  "title": "classify Check command lines that have no backticks too, or flag that a Commands list was not classified",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1006, project ork, item S1006:\n\nclassify Check command lines that have no backticks too, or flag that a Commands list was not classified\n\nEvidence: S1006 Check has a \"Commands:\" list of four lines (go test -race -count=30 ..., go test -race ./internal/daemon, go vet ./..., test -z \"$(gofmt -l .)\"), but the brief listed none under implementer-runnable, ork runs or orchestrator-run."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

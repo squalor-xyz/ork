@@ -1,0 +1,39 @@
+{
+  "id": "S1012",
+  "title": "Shorten the `ork api tests` stderr-tail explanation line to fit 80 columns",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261203-184114-e33a279e for S938 (discovered from S938):\n\nShorten the `ork api tests` stderr-tail explanation line to fit 80 columns\nThe explanation line is exactly 81 columns with a one-digit exit code (\"go test exited 1 with no failed test or package; the last 20 lines of its stderr:\"; `apitests.go:114`; I counted the characters, CONFIRMED). With a two-digit code or a tail count it is 82, so it soft-wraps in an 80-column terminal. The spec and `TestAPITestsExplainsAnExitWithNoFailure` fix this exact text, so changing it in this slice would break the spec. A shorter text, for example \"go test exited N, no failed test or package; last 20 stderr lines:\", would fit. The doc and the test would need to change with it.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

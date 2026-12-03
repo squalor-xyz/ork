@@ -1,0 +1,39 @@
+{
+  "id": "S1008",
+  "title": "When sorting Check commands, do not treat backticked words inside a Check line's expected output as separate commands",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of s493, project slicer, item s493:\n\nWhen sorting Check commands, do not treat backticked words inside a Check line's expected output as separate commands\n\nEvidence: s493's Check line \"`PYTHONPATH=src python3 -m slicer ai instructions` prints a Local feedback section that names `--proposal` and `deterministic-check`\" came out as an orchestrator-run command `--proposal` and an ork-run command `deterministic-check`"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

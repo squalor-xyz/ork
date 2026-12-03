@@ -10989,6 +10989,15 @@
 {"when": "2026-12-03T18:22:52Z", "item": "S998", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T18:22:52Z", "item": "S999", "action": "add", "from": "", "to": "open", "note": "allow read-only `python3 -I -c` and `awk` one-liners in spec-check, or document that they are denied"}
 {"when": "2026-12-03T18:22:53Z", "item": "S999", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:31:31Z", "item": "S934", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T18:37:11Z", "item": "S934", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T18:50:31Z", "item": "S934", "action": "note", "from": "", "to": "", "note": "A cloud spec-check round now runs under the hung-role watchd", "by": "Jon Robbins"}
+{"when": "2026-12-03T18:50:31Z", "item": "S934", "action": "status", "from": "started", "to": "done", "note": "A cloud spec-check round now runs under the hung-role watchdog. A round silent for the hung limit is ended as an error exit with the reason `spec-check hung: no output for LIMIT`, the next lineup row runs, a silent last row fails with that reason, and no vendor is marked out.", "by": "Jon Robbins"}
+{"when": "2026-12-03T18:31:31Z", "item": "S935", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T18:31:50Z", "item": "S935", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T18:34:53Z", "item": "S935", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T18:50:25Z", "item": "S935", "action": "note", "from": "", "to": "", "note": "The Check lint now adds \"this line is prose (it starts X), a", "by": "Jon Robbins"}
+{"when": "2026-12-03T18:50:25Z", "item": "S935", "action": "status", "from": "started", "to": "done", "note": "The Check lint now adds \"this line is prose (it starts X), and ork reads every backticked span in a Check line as a command, so write the prose without backticks\" to a first-word warning when the entry has prose before its first backtick; entries with no prose before the backtick keep the old text.", "by": "Jon Robbins"}
 {"when": "2026-12-03T18:35:21Z", "item": "S932", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
 {"when": "2026-12-03T18:35:21Z", "item": "S933", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
 {"when": "2026-12-03T18:35:21Z", "item": "S936", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
@@ -11010,3 +11019,65 @@
 {"when": "2026-12-03T19:54:45Z", "item": "S937", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-03T20:09:40Z", "item": "S937", "action": "note", "from": "", "to": "", "note": "Unnamed empty Markdown headings no longer produce spurious m", "by": "Jon Robbins"}
 {"when": "2026-12-03T20:09:41Z", "item": "S937", "action": "status", "from": "started", "to": "done", "note": "Unnamed empty Markdown headings no longer produce spurious moved lines or JSON anchors.", "by": "Jon Robbins"}
+{"when": "2026-12-03T18:41:28Z", "item": "S938", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T18:41:41Z", "item": "S938", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T18:45:44Z", "item": "S938", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T18:45:45Z", "item": "S938", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T18:46:02Z", "item": "S938", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T19:33:39Z", "item": "S938", "action": "note", "from": "", "to": "", "note": "ork api tests now explains nonzero go test exits without fai", "by": "Jon Robbins"}
+{"when": "2026-12-03T19:33:40Z", "item": "S938", "action": "status", "from": "started", "to": "done", "note": "ork api tests now explains nonzero go test exits without failed tests or packages, showing the exit code and up to 20 non-empty stderr lines; focused tests and mutation checks pass.", "by": "Jon Robbins"}
+{"when": "2026-12-03T18:37:13Z", "item": "S1000", "action": "add", "from": "", "to": "open", "note": "Files resolution should locate a docs anchor by the quoted text the spec names, not by the old line range"}
+{"when": "2026-12-03T18:37:14Z", "item": "S1000", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:37:48Z", "item": "S1001", "action": "add", "from": "", "to": "open", "note": "have the brief show Files resolution ranges for the cited lines (for example class at 564-567, the fallback at 659-677) and not the whole 300-line enclosing function when two anchors fall in the same long function"}
+{"when": "2026-12-03T18:37:48Z", "item": "S1001", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:40:40Z", "item": "S1002", "action": "add", "from": "", "to": "open", "note": "skip a Why-section anchor that quotes a past brief (the \"S912's brief mapped ...\" form) when flagging stale citation anchors, or label it as history"}
+{"when": "2026-12-03T18:40:40Z", "item": "S1002", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:40:40Z", "item": "S1003", "action": "add", "from": "", "to": "open", "note": "compute the citation-anchor line from the same checkout the role reads, so the anchor the brief reports matches the file"}
+{"when": "2026-12-03T18:40:41Z", "item": "S1003", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:41:21Z", "item": "S1004", "action": "add", "from": "", "to": "open", "note": "allow the reviewer to run the slice's own Implementer-runnable Check commands (the unittest -k subsets and tests/affected.py --run), or say in the brief that they are denied"}
+{"when": "2026-12-03T18:41:21Z", "item": "S1004", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:41:22Z", "item": "S1004", "action": "note", "from": "", "to": "", "note": "possible duplicate of S996", "by": "Jon Robbins"}
+{"when": "2026-12-03T18:44:21Z", "item": "S1005", "action": "add", "from": "", "to": "open", "note": "in Base overlays, mark a new test that fails against the base only because a hook is nil (not for its named behavior)"}
+{"when": "2026-12-03T18:44:22Z", "item": "S1005", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:44:51Z", "item": "S1006", "action": "add", "from": "", "to": "open", "note": "fix the TestStopQueuedRunMakesNoWrites race: ignore the asynchronous read-only slicer relay-run stats call that S967 routed through the fake"}
+{"when": "2026-12-03T18:44:57Z", "item": "S1006", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:44:57Z", "item": "S1006", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T18:44:58Z", "item": "S1006", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T18:44:58Z", "item": "S1006", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T18:44:59Z", "item": "S1006", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T18:44:59Z", "item": "S1006", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T18:45:52Z", "item": "S1007", "action": "add", "from": "", "to": "open", "note": "classify Check command lines that have no backticks too, or flag that a Commands list was not classified"}
+{"when": "2026-12-03T18:45:52Z", "item": "S1007", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:47:12Z", "item": "S1008", "action": "add", "from": "", "to": "open", "note": "When sorting Check commands, do not treat backticked words inside a Check line's expected output as separate commands"}
+{"when": "2026-12-03T18:47:13Z", "item": "S1008", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:47:13Z", "item": "S1009", "action": "add", "from": "", "to": "open", "note": "Let a spec-check run read-only Python one-liners, such as recomputing a sha256 that a spec cites"}
+{"when": "2026-12-03T18:47:14Z", "item": "S1009", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:55:24Z", "item": "S935", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T19:00:37Z", "item": "S1010", "action": "add", "from": "", "to": "open", "note": "in Base overlays, mark guard tests that pass against the base by design, so the reviewer need not work it out"}
+{"when": "2026-12-03T19:00:37Z", "item": "S1010", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T19:00:38Z", "item": "S1010", "action": "note", "from": "", "to": "", "note": "possible duplicate of S988", "by": "Jon Robbins"}
+{"when": "2026-12-03T19:15:33Z", "item": "S1011", "action": "add", "from": "", "to": "open", "note": "add an api-tests CLI render fixture so the diagnostic lines of ork api tests can be rendered in the UI pass"}
+{"when": "2026-12-03T19:15:33Z", "item": "S1011", "action": "note", "from": "", "to": "", "note": "From adj 909 (UI pass feedback, run ork-20261203-184114-e33a", "by": "Jon Robbins"}
+{"when": "2026-12-03T19:15:34Z", "item": "S1012", "action": "add", "from": "", "to": "open", "note": "Shorten the `ork api tests` stderr-tail explanation line to fit 80 columns"}
+{"when": "2026-12-03T19:15:34Z", "item": "S1012", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T19:15:35Z", "item": "S1012", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-03T19:15:35Z", "item": "S1013", "action": "add", "from": "", "to": "open", "note": "Use the singular in the stderr-tail line when the tail has one line"}
+{"when": "2026-12-03T19:15:35Z", "item": "S1013", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T19:15:36Z", "item": "S1013", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-03T19:30:46Z", "item": "S1014", "action": "add", "from": "", "to": "open", "note": "add an `api-tests` CLI render fixture so diagnostic lines of ork api tests can be rendered rather than written by hand from test expectations"}
+{"when": "2026-12-03T19:30:47Z", "item": "S1014", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T19:35:32Z", "item": "S934", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T19:41:43Z", "item": "S1015", "action": "add", "from": "", "to": "open", "note": "allow the brief's own Implementer-runnable unittest -k commands for the reviewer role, or print the exact allowed form"}
+{"when": "2026-12-03T19:41:44Z", "item": "S1015", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T19:54:59Z", "item": "S1016", "action": "add", "from": "", "to": "open", "note": "carry an owner answer from an earlier round into the next round's brief, or file it as a slice note, so the reviewer can check a scope expansion"}
+{"when": "2026-12-03T19:55:00Z", "item": "S1016", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T19:55:25Z", "item": "S1010", "action": "note", "from": "", "to": "", "note": "adj 910 (reviewer feedback, run ork-20261203-184120-8fb56a25", "by": "Jon Robbins"}
+{"when": "2026-12-03T19:55:25Z", "item": "S938", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T19:55:30Z", "item": "S1017", "action": "add", "from": "", "to": "open", "note": "In the Base overlays section, mark which new tests are expected to pass on the base (preserve-behavior tests) so the reviewer can skip re-running them"}
+{"when": "2026-12-03T19:55:31Z", "item": "S1017", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T19:56:50Z", "item": "S1018", "action": "add", "from": "", "to": "open", "note": "skip citation-anchor checks on the Why line that starts an Implement section, or on text quoted as past evidence, since those anchors are not places to edit"}
+{"when": "2026-12-03T19:56:50Z", "item": "S1018", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T20:08:37Z", "item": "S1019", "action": "add", "from": "", "to": "open", "note": "refuse to start an implementer or reviewer on a slice whose slicer show unspecified list is not empty, and route it to the spec author instead"}
+{"when": "2026-12-03T20:08:38Z", "item": "S1019", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T20:08:38Z", "item": "S1020", "action": "add", "from": "", "to": "open", "note": "compute \"Spec edited on this branch\" from section bodies that actually changed, not from any tracking diff"}
+{"when": "2026-12-03T20:08:39Z", "item": "S1020", "action": "promote", "from": "", "to": "", "note": ""}

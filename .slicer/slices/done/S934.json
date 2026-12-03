@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/speccheck.go:693-723` (`runSpecRole`)\n- `internal/engine/speccheck.go:492-497` (the round's `class` from `runSpecRole`)\n- `internal/engine/speccheck.go:583-603` (the next row and `fallbackExit`)\n- `internal/engine/watchdog.go:21-43` (`DefaultHungAfter`, `hungLimit`)\n- `internal/engine/watchdog.go:101-162` (`watchRole`)\n- `internal/engine/watchdog_test.go:18-32` (`hangRunner` constants)\n- `internal/engine/speccheck_test.go:661-679` (`TestSpecCheckFallsBackOnRateLimit`)\n- `docs/design.md:3437-3445`\n- `landed-changed/S934.md` (new)"
+      "body": "- `internal/engine/speccheck.go:766-796` (`runSpecRole`)\n- `internal/engine/speccheck.go:407-717` (the round class from `runSpecRole`, in `runSpecCheckOnce`)\n- `internal/engine/speccheck.go:407-717` (the next row and `fallbackExit`, in `runSpecCheckOnce`)\n- `internal/engine/watchdog.go:21-24` (`DefaultHungAfter`; `hungLimit` follows it)\n- `internal/engine/watchdog.go:102-162` (`watchRole`)\n- `internal/engine/watchdog_test.go:157-165` (`hangRunner`)\n- `internal/engine/speccheck_test.go:812-830` (`TestSpecCheckFallsBackOnRateLimit`)\n- `docs/design.md:3285-3514`\n- `landed-changed/S934.md` (new)"
     },
     {
       "heading": "Failing tests",
