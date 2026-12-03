@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1010,
+  "next_id": 1014,
   "preamble": "",
   "passes": [
     {
@@ -51011,6 +51011,148 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1010",
+      "title": "in Base overlays, mark guard tests that pass against the base by design, so the reviewer need not work it out",
+      "short_title": "in Base overlays, mark guard tests that pass against the base by design, so the reviewer need not work it out",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "983f2616-81e8-404a-a8b9-be863fd0ac5c",
+          "kind": "",
+          "text": "**2026-12-03** — possible duplicate of S988",
+          "created_at": "2026-12-03T19:00:38Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S938",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-f2c73d05",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1011",
+      "title": "add an api-tests CLI render fixture so the diagnostic lines of ork api tests can be rendered in the UI pass",
+      "short_title": "add an api-tests CLI render fixture so the diagnostic lines of ork api tests can be rendered in the UI pass",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "987bcff1-a392-4970-9a49-e0fb647f9ff8",
+          "kind": "",
+          "text": "**2026-12-03** — From adj 909 (UI pass feedback, run ork-20261203-184114-e33a279e): S938's brief said no fixture prints its four new strings; the api fixture render (api.txt) shows only outline, sym, files and spec.",
+          "created_at": "2026-12-03T19:15:33Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S938",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1012",
+      "title": "Shorten the `ork api tests` stderr-tail explanation line to fit 80 columns",
+      "short_title": "Shorten the `ork api tests` stderr-tail explanation line to fit 80 columns",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S938",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261203-184114-e33a279e-later-1",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1013",
+      "title": "Use the singular in the stderr-tail line when the tail has one line",
+      "short_title": "Use the singular in the stderr-tail line when the tail has one line",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S938",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261203-184114-e33a279e-later-2",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
