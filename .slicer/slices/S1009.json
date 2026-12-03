@@ -1,0 +1,39 @@
+{
+  "id": "S1009",
+  "title": "Let a spec-check run read-only Python one-liners, such as recomputing a sha256 that a spec cites",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of s493, project slicer, item s493:\n\nLet a spec-check run read-only Python one-liners, such as recomputing a sha256 that a spec cites\n\nEvidence: `python3 -c \"import hashlib;print(hashlib.sha256(b'slicer\\x00friction\\x00show prints no date for a note').hexdigest()[:8])\"` was denied: \"This command requires approval\". So the example key `tool-feedback-slicer-26996c1a` was not recomputed in this check; `test_EntryKey_DocExample_MatchesOrk` pins it. `slicer changelog --help` was also denied; Grep showed `changelog add` takes `--category` and `--text` at `src/slicer/cli_parser.py:787-790`."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
