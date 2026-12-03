@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 922,
+  "next_id": 927,
   "preamble": "",
   "passes": [
     {
@@ -44509,10 +44509,39 @@
       "id": "S839",
       "title": "ork stats report: write the relay progress data file (slices done, release progress, runs and fix rounds, by-model effectiveness) and render a local HTML page from it",
       "short_title": "ork stats report: write the relay progress data file (slices done, release progress, runs and fix rounds, by-model effectiveness) and render a local HTML page from it",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "804e0ff6-1336-436d-901d-87d45d1dab73",
+          "kind": "",
+          "text": "**2026-12-03** — Human checks at approval (S839):\n- later: deferred to land: After the daemon rebuild, run ork stats ork --report --html and open the printed page: done count, v1.2 ring and first-pass rate match slicer list --all and slicer relay-run stats.",
+          "created_at": "2026-12-03T07:31:58Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "3e30ae0c-cf64-48be-9aa0-c2e031abc2b0",
+          "kind": "",
+          "text": "**2026-12-03** — ork stats --report writes the relay report JSON and a self-contained, self-refreshing HTML page, and the daemon rewrites it at run end. The page shows mean rounds to one decimal, a readable release ring and only the 10 slices with the most fix rounds, and the stats help lists and constrains the report flags.",
+          "created_at": "2026-12-03T07:31:58Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -44532,7 +44561,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -46872,12 +46901,27 @@
       "id": "S898",
       "title": "in Files resolution, when a cited range in a markdown file sits inside a heading section far larger than the range, also print the paragraph that starts nearest to the anchor, so a stale paragraph anchor can be seen",
       "short_title": "in Files resolution, when a cited range in a markdown file sits inside a heading section far larger than the range, also print the paragraph that starts nearest to the anchor, so a stale paragraph anchor can be seen",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S896"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "f568f6ae-b18e-418e-aa4c-3f3016f3ce3f",
+          "kind": "",
+          "text": "**2026-12-03** — Files resolution now prints the paragraph that starts nearest a Markdown range when the range sits in a heading section at least 30 lines long and more than three times the range; smaller sections and Go files print as before.",
+          "created_at": "2026-12-03T07:33:17Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -46895,7 +46939,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -47598,6 +47642,146 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-010f9357",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S922",
+      "title": "in Files resolution, resolve a markdown anchor to its paragraph, not the enclosing h2 range",
+      "short_title": "in Files resolution, resolve a markdown anchor to its paragraph, not the enclosing h2 range",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S893",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-a3817b86",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S923",
+      "title": "in Files resolution, a range that covers a doc comment plus its declaration could resolve to the declaration with its doc comment instead of printing moved",
+      "short_title": "in Files resolution, a range that covers a doc comment plus its declaration could resolve to the declaration with its doc comment instead of printing moved",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S898",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-69df970a",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S924",
+      "title": "in the Files resolution, also re-anchor design.md ranges that sit inside a large h2 by the quoted text the Implement step cites, since a 120-line h2 range does not say where the target sentence moved",
+      "short_title": "in the Files resolution, also re-anchor design.md ranges that sit inside a large h2 by the quoted text the Implement step cites, since a 120-line h2 range does not say where the target sentence moved",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S894",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-978bc09d",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S925",
+      "title": "when the brief cites an adj record that the worktree's decisions copy lacks, say so in the brief so the gate does not have to probe adj check by hand",
+      "short_title": "when the brief cites an adj record that the worktree's decisions copy lacks, say so in the brief so the gate does not have to probe adj check by hand",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S839",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-37b937f1",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S926",
+      "title": "in the brief, mark Implement-step anchors the implementer did not re-anchor after a Files re-anchor",
+      "short_title": "in the brief, mark Implement-step anchors the implementer did not re-anchor after a Files re-anchor",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S894",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-7551c7c9",
         "pass": "v1.3",
         "group": "",
         "reason": "",

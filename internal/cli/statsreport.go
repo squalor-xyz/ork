@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package cli
+
+import (
+	"context"
+	"fmt"
+	"github.com/squalor-xyz/ork/internal/daemon"
+	"github.com/squalor-xyz/ork/internal/registry"
+	"github.com/squalor-xyz/ork/internal/relayreport"
+	"github.com/squalor-xyz/ork/internal/slicercli"
+	"time"
+)
+
+func (a *App) statsReport(ctx context.Context, o *output, project registry.Project, root, since, release, out string, html bool) int {
+	// The registry name is the identity used by the daemon; unregistered cwd
+	// reports use the absolute path, so unrelated checkouts cannot collide.
+	identity := project.Name
+	if identity == "" {
+		path, err := registry.DefaultPath()
+		if err != nil {
+			return o.failErr(err)
+		}
+		file, err := registry.Load(path)
+		if err != nil {
+			return o.failErr(err)
+		}
+		for _, p := range file.Projects {
+			if p.Path == root {
+				identity = p.Name
+				break
+			}
+		}
+		if identity == "" {
+			identity = root
+		}
+	}
+	client := slicercli.Client{Bin: a.Tools.Slicer}
+	stats, err := client.RelayStatsPerRun(ctx, root, since)
+	if err != nil {
+		return o.failErr(err)
+	}
+	items, err := client.ListAll(ctx, root)
+	if err != nil {
+		return o.failErr(err)
+	}
+	now := time.Now()
+	if a.Now != nil {
+		now = a.Now()
+	}
+	r := relayreport.Build(identity, since, release, stats, items, now)
+	if out == "" {
+		paths, err := daemon.DefaultPaths()
+		if err != nil {
+			return o.failErr(err)
+		}
+		out = relayreport.Dir(paths.Dir, identity)
+	}
+	files, err := relayreport.Write(out, r, html)
+	if err != nil {
+		return o.failErr(err)
+	}
+	for _, path := range files {
+		fmt.Fprintln(o.stdout, path)
+	}
+	return ExitOK
+}

@@ -3152,6 +3152,12 @@ was already red.
   Files resolution prints the containing symbol and then the named symbol's
   current range (moved). Outline, refs and changed are unchanged.
 
+  *Proposed (S898):* when a Markdown range sits in a heading section at least
+  30 lines long and more than three times the range, Files resolution also
+  prints the paragraph (a blank-line separated block) that starts nearest the
+  range's first line, with its range and its first line cut to 60 characters,
+  so a stale paragraph anchor shows.
+
   *Proposed (S805, adj 822, `roles.spec-view-brief`):* `ork api spec ID` is
   read-only and does not dial the daemon. It prints one slice's sections and
   the status of every adj key they cite, with no 150-line cap. The spec draft
@@ -4202,6 +4208,22 @@ budgets, and `run.json` records them (`run.launch-wire`). They apply to
 that run only (`lineup.override-scope`).
 
 ## CLI
+
+S839: `ork stats [PROJECT] --report [--html] [--out DIR] [--since DATE]
+[--release KEY]` reads slicer's per-run statistics and all list items.
+It writes version-1 display rows and an optional embedded-data HTML page,
+then prints the paths. Each file uses a temporary file in its destination
+directory and a rename. Plain stats text and JSON keep their aggregate shape.
+The page refreshes every 30 seconds with scroll position held in session
+storage. It has no listener or network dependencies (adj 829, 849).
+The CLI and daemon use the builder, writer and embedded template in
+`internal/relayreport` (adj 892). On landing, stop or failure, the daemon
+rewrites the default project report and its HTML page if one exists (adj 830).
+One worker per project coalesces ends during a write into one follow-up.
+Other projects write independently. A successful ledger-end write refreshes
+a stopped run again, since the engine records stopped before closing the
+slicer ledger. Errors are logged without changing runs. Shutdown closes
+admission, cancels report CLI calls and joins the workers.
 
 `cli.json`. Every command takes `--json`. Exit codes: 0 ok, 1 failure, 2
 usage error (an unknown command, flag or role, a missing or extra argument, a

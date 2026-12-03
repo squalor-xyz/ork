@@ -1,0 +1,296 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// Package relayreport lays out slicer data as local JSON and HTML reports.
+package relayreport
+
+import (
+	"bytes"
+	"crypto/sha256"
+	_ "embed"
+	"encoding/json"
+	"fmt"
+	"html/template"
+	"io"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/squalor-xyz/ork/internal/slicercli"
+)
+
+type Report struct {
+	Version     int              `json:"version"`
+	GeneratedAt string           `json:"generated_at"`
+	Project     string           `json:"project"`
+	Rows        []map[string]any `json:"rows"`
+}
+
+type reportProgress struct{ done, open, retired int }
+
+func (p reportProgress) row(kind, key string) map[string]any {
+	scope := p.done + p.open
+	return map[string]any{"kind": kind, "key": key, "done": p.done, "open": p.open, "retired": p.retired, "scope": scope, "percent": reportPercent(p.done, scope)}
+}
+
+func reportPercent(n, d int) float64 {
+	if d == 0 {
+		return 0
+	}
+	return 100 * float64(n) / float64(d)
+}
+
+// Build lays out slicer's rows. It never reads the ledger or run records.
+func Build(project, since, release string, stats *slicercli.RelayReportStats, items []slicercli.Item, now time.Time) Report {
+	at := now.UTC().Format(time.RFC3339)
+	r := Report{Version: 1, GeneratedAt: at, Project: project, Rows: []map[string]any{
+		{"kind": "summary", "key": "summary", "generated_at": at, "generated_iso": at, "active_runs": 0, "needs_you": 0, "behind_main": 0, "roles_running": 0, "queue_open": 0, "models_unavailable": true},
+	}}
+	var total reportProgress
+	releases := map[string]reportProgress{}
+	titles := map[string]string{}
+	for _, item := range items {
+		titles[item.ID] = item.Title
+		p := releases[item.Fields.Target()]
+		switch item.Status {
+		case "done":
+			total.done++
+			p.done++
+		case "retired":
+			total.retired++
+			p.retired++
+		default:
+			total.open++
+			p.open++
+		}
+		releases[item.Fields.Target()] = p
+	}
+	r.Rows = append(r.Rows, total.row("progress", "progress"))
+	keys := make([]string, 0, len(releases))
+	for key := range releases {
+		keys = append(keys, key)
+	}
+	slices.SortFunc(keys, compareReportRelease)
+	target := release
+	if target == "" {
+		for _, key := range keys {
+			if key != "" && releases[key].open > 0 {
+				target = key
+				break
+			}
+		}
+	}
+	for _, key := range keys {
+		row := releases[key].row("release", "release:"+key)
+		row["release"] = key
+		row["target"] = key != "" && key == target
+		r.Rows = append(r.Rows, row)
+	}
+	distinct := map[string]bool{}
+	hard := map[string]map[string]any{}
+	rounds := map[int]int{}
+	days := map[string]map[string]any{}
+	var first, eligible, fix, sum, maxRounds, gates int
+	for _, run := range stats.PerRun {
+		rounds[run.ImplementerRounds]++
+		sum += run.ImplementerRounds
+		fix += run.FixRounds
+		if run.ImplementerRounds > maxRounds {
+			maxRounds = run.ImplementerRounds
+		}
+		if run.GateRounds > 0 {
+			gates++
+		}
+		if run.Outcome == "pass" && run.ImplementerRounds >= 1 {
+			eligible++
+			if run.FixRounds == 0 {
+				first++
+			}
+		}
+		for _, id := range run.Items {
+			distinct[id] = true
+			h := hard[id]
+			if h == nil {
+				h = map[string]any{"kind": "hard", "key": "hard:" + id, "slice": id, "title": titles[id], "runs": 0, "fix_rounds": 0}
+				hard[id] = h
+			}
+			h["runs"] = h["runs"].(int) + 1
+			h["fix_rounds"] = h["fix_rounds"].(int) + run.FixRounds
+		}
+		if ended, err := time.Parse(time.RFC3339, run.EndedAt); err == nil {
+			day := ended.UTC().Format("2006-01-02")
+			d := days[day]
+			if d == nil {
+				d = map[string]any{"kind": "day", "key": "day:" + day, "day": day, "committed": 0, "other": 0}
+				days[day] = d
+			}
+			field := "other"
+			if run.Outcome == "pass" {
+				field = "committed"
+			}
+			d[field] = d[field].(int) + 1
+		}
+	}
+	avg := float64(0)
+	if len(stats.PerRun) > 0 {
+		avg = float64(sum) / float64(len(stats.PerRun))
+	}
+	r.Rows = append(r.Rows, map[string]any{"kind": "effort", "key": "effort", "runs": len(stats.PerRun), "slices": len(distinct), "first_pass": first, "first_pass_runs": eligible, "first_pass_pct": reportPercent(first, eligible), "fix_rounds": fix, "avg_rounds": avg, "max_rounds": maxRounds, "reviewer_runs": 0, "gate_runs": gates, "ui_runs": 0, "tokens_m": 0, "since": since})
+	roundKeys := make([]int, 0, len(rounds))
+	for n := range rounds {
+		roundKeys = append(roundKeys, n)
+	}
+	slices.Sort(roundKeys)
+	for _, n := range roundKeys {
+		r.Rows = append(r.Rows, map[string]any{"kind": "rounds", "key": fmt.Sprintf("rounds:%d", n), "rounds": n, "label": fmt.Sprintf("%d rounds", n), "runs": rounds[n]})
+	}
+	dayKeys := make([]string, 0, len(days))
+	for key := range days {
+		dayKeys = append(dayKeys, key)
+	}
+	slices.Sort(dayKeys)
+	for _, key := range dayKeys {
+		r.Rows = append(r.Rows, days[key])
+	}
+	hardKeys := make([]string, 0, len(hard))
+	for key := range hard {
+		hardKeys = append(hardKeys, key)
+	}
+	slices.SortFunc(hardKeys, func(a, b string) int {
+		if delta := hard[b]["fix_rounds"].(int) - hard[a]["fix_rounds"].(int); delta != 0 {
+			return delta
+		}
+		return strings.Compare(a, b)
+	})
+	for _, key := range hardKeys {
+		r.Rows = append(r.Rows, hard[key])
+	}
+	return r
+}
+
+// Compare digit groups numerically so v1.2 precedes v1.10.
+func compareReportRelease(a, b string) int {
+	for a != "" && b != "" {
+		if a[0] >= '0' && a[0] <= '9' && b[0] >= '0' && b[0] <= '9' {
+			i, j := 0, 0
+			for i < len(a) && a[i] >= '0' && a[i] <= '9' {
+				i++
+			}
+			for j < len(b) && b[j] >= '0' && b[j] <= '9' {
+				j++
+			}
+			x, y := strings.TrimLeft(a[:i], "0"), strings.TrimLeft(b[:j], "0")
+			if len(x) != len(y) {
+				return len(x) - len(y)
+			}
+			if c := strings.Compare(x, y); c != 0 {
+				return c
+			}
+			a, b = a[i:], b[j:]
+		} else {
+			if a[0] != b[0] {
+				return int(a[0]) - int(b[0])
+			}
+			a, b = a[1:], b[1:]
+		}
+	}
+	return strings.Compare(a, b)
+}
+
+//go:embed report.html
+var reportHTML string
+
+// pageHardRows is how many hard rows the page shows (adj 893).
+const pageHardRows = 10
+
+func renderReportHTML(r Report) ([]byte, error) {
+	data, err := json.Marshal(r)
+	if err != nil {
+		return nil, err
+	}
+	tmpl, err := template.New("report").Funcs(template.FuncMap{
+		"percent": func(v any) string { return strconv.FormatFloat(v.(float64), 'f', 1, 64) },
+	}).Parse(reportHTML)
+	if err != nil {
+		return nil, err
+	}
+	// The page shows the hardest slices; the data file keeps every hard row.
+	var hard []map[string]any
+	for _, row := range r.Rows {
+		if row["kind"] == "hard" && len(hard) < pageHardRows {
+			hard = append(hard, row)
+		}
+	}
+	// json.Marshal escapes HTML metacharacters, including script terminators.
+	view := struct {
+		Report Report
+		JSON   template.JS
+		Hard   []map[string]any
+	}{r, template.JS(data), hard}
+	var out bytes.Buffer
+	if err := tmpl.Execute(&out, view); err != nil {
+		return nil, err
+	}
+	return out.Bytes(), nil
+}
+
+func atomicReportWrite(path string, write func(io.Writer) error) error {
+	f, err := os.CreateTemp(filepath.Dir(path), ".relay-report-*")
+	if err != nil {
+		return err
+	}
+	name := f.Name()
+	defer os.Remove(name)
+	defer f.Close()
+	if err := write(f); err != nil {
+		return err
+	}
+	if err := f.Sync(); err != nil {
+		return err
+	}
+	if err := f.Close(); err != nil {
+		return err
+	}
+	return os.Rename(name, path)
+}
+
+func Write(dir string, r Report, html bool) ([]string, error) {
+	data, err := json.MarshalIndent(r, "", "  ")
+	if err != nil {
+		return nil, err
+	}
+	data = append(data, '\n')
+	var page []byte
+	if html {
+		page, err = renderReportHTML(r)
+		if err != nil {
+			return nil, err
+		}
+	}
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		return nil, err
+	}
+	paths := []string{}
+	for _, file := range []struct {
+		name string
+		data []byte
+	}{{"relay-report.json", data}, {"relay-report.html", page}} {
+		if file.data == nil {
+			continue
+		}
+		path := filepath.Join(dir, file.name)
+		if err := atomicReportWrite(path, func(w io.Writer) error { _, err := w.Write(file.data); return err }); err != nil {
+			return paths, err
+		}
+		paths = append(paths, path)
+	}
+	return paths, nil
+}
+
+// Dir hashes project identities so names never become path components.
+func Dir(stateDir, project string) string {
+	key := sha256.Sum256([]byte(project))
+	return filepath.Join(stateDir, "reports", fmt.Sprintf("%x", key))
+}

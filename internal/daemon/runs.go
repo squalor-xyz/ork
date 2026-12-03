@@ -191,6 +191,7 @@ func (c *stopCall) abandon(err error) {
 // runManager serializes admission and owner actions; the engine serializes
 // each run's state transitions. Background jobs use the daemon's lifetime.
 type runManager struct {
+	reports         *reportQueue
 	notifications   *notifier
 	approvals       map[string]*approvalSession // live local attempts, guarded by mu
 	permissionSeq   uint64                      // monotonically orders live permission questions
@@ -266,7 +267,11 @@ func (d *Daemon) initRunManager() {
 	}
 	d.runs = runManager{recordLocks: map[string]*sync.Mutex{}, cleaning: map[string]bool{}, heads: map[string]string{}, merged: map[string]*bool{}, mergeLogged: map[string]string{}, ctx: context.Background(), deps: deps, runs: map[string]*managedRun{}, waveStops: map[string]int{}, specs: map[string]specEntry{}, specCancels: map[int]context.CancelFunc{}}
 	d.runs.notifications = newNotifier(d)
+	d.runs.reports = newReportQueue(d.rewriteReport, os.Stderr)
 	deps.Store.OnChange = func(run *runrec.Run, before, after runrec.Record) {
+		if reportEnd(before, after) {
+			d.runs.reports.request(after.Project)
+		}
 		d.runs.notifications.changed(run, before, after)
 		if runNoticeDue(before, after) {
 			d.changedRuns(after.Project, source.Runs, []string{after.ID})
@@ -576,6 +581,7 @@ func (d *Daemon) closeRuns() {
 	}
 	d.runs.mu.Unlock()
 	d.runs.notifications.close()
+	d.runs.reports.close()
 	d.runs.wg.Wait()
 	d.runs.mu.Lock()
 	defer d.runs.mu.Unlock()

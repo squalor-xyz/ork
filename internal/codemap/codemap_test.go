@@ -5,6 +5,7 @@ package codemap
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"go/parser"
 	"go/scanner"
 	"go/token"
@@ -634,6 +635,109 @@ func TestResolveFilesTightestHeading(t *testing.T) {
 	if code != 0 || got != want {
 		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
 	}
+}
+
+// mdParas is paragraphs from to to, 3 lines each, one blank line between them
+// (S898).
+func mdParas(from, to int) string {
+	var parts []string
+	for k := from; k <= to; k++ {
+		parts = append(parts, fmt.Sprintf("Para %d first line.\nsecond line\nthird line\n", k))
+	}
+	return strings.Join(parts, "\n")
+}
+
+// bigMDRoot holds big.md: an h1 on line 1, a blank line, then 12 paragraphs.
+// Paragraph k starts on line 3+4*(k-1); the file is 49 lines (S898).
+func bigMDRoot(t *testing.T) string {
+	t.Helper()
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "big.md"), "# Big\n\n"+mdParas(1, 12))
+	return root
+}
+
+func checkResolvedText(t *testing.T, root, body, want string) {
+	t.Helper()
+	_, got, code := ResolveFiles(root, "S1", body)
+	if code != 0 || got != want {
+		t.Fatalf("code %d\n--- got\n%s\n--- want\n%s", code, got, want)
+	}
+}
+
+func TestResolveFilesMarkdownParagraph(t *testing.T) {
+	checkResolvedFiles(t, bigMDRoot(t), "- `big.md:23-25`\n",
+		"S1\nbig.md  49 lines\n  23-25  h1  Big  1-49\n  23-25  paragraph  23-25  Para 6 first line.\n",
+		[]anchorDoc{{Start: 23, End: 25, Kind: "h1", Name: "Big", SymbolStart: 1, SymbolEnd: 49},
+			{Start: 23, End: 25, Note: "paragraph", Name: "Para 6 first line.", SymbolStart: 23, SymbolEnd: 25}})
+}
+
+func TestResolveFilesMarkdownParagraphNearestStart(t *testing.T) {
+	root := bigMDRoot(t)
+	for _, tc := range []struct{ name, bullet, want string }{
+		{"blank before", "22-25", "  22-25  h1  Big  1-49\n  22-25  paragraph  23-25  Para 6 first line.\n"},
+		{"inside", "20", "  20-20  h1  Big  1-49\n  20-20  paragraph  19-21  Para 5 first line.\n"},
+		{"tie", "21-22", "  21-22  h1  Big  1-49\n  21-22  paragraph  23-25  Para 6 first line.\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			checkResolvedText(t, root, "- `big.md:"+tc.bullet+"`\n", "S1\nbig.md  49 lines\n"+tc.want)
+		})
+	}
+}
+
+func TestResolveFilesMarkdownParagraphLongFirstLine(t *testing.T) {
+	long := strings.Repeat("abcdefghij", 10)
+	exact := strings.Repeat("0123456789", 6)
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "long.md"), "# Big\n\n"+
+		long+"\nsecond\n\n"+
+		"  - Indented item.\n  more\n\n"+
+		exact+"\n\n"+
+		mdParas(1, 6))
+	for _, tc := range []struct{ name, line, want string }{
+		{"long", "3", "  3-3  paragraph  3-4  " + long[:60] + "...\n"},
+		{"indented", "6", "  6-6  paragraph  6-7  - Indented item.\n"},
+		{"exactly 60", "9", "  9-9  paragraph  9-9  " + exact + "\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			checkResolvedText(t, root, "- `long.md:"+tc.line+"`\n",
+				"S1\nlong.md  33 lines\n  "+tc.line+"-"+tc.line+"  h1  Big  1-33\n"+tc.want)
+		})
+	}
+}
+
+func TestResolveFilesMarkdownParagraphSkipsFences(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "fence.md"), "# Big\n\n"+
+		mdParas(1, 3)+"\n"+
+		"```go\n# not a heading\n\nmore\n```\n\n"+
+		mdParas(4, 5)+
+		"## Sub\nsub text\n\n"+
+		mdParas(6, 7))
+	t.Run("fence", func(t *testing.T) {
+		checkResolvedText(t, root, "- `fence.md:17`\n",
+			"S1\nfence.md  37 lines\n  17-17  h1  Big  1-37\n  17-17  paragraph  15-19  ```go\n")
+	})
+	t.Run("heading", func(t *testing.T) {
+		checkResolvedText(t, root, "- `fence.md:27`\n",
+			"S1\nfence.md  37 lines\n  27-27  h1  Big  1-37\n  27-27  paragraph  28-28  ## Sub\n")
+	})
+}
+
+func TestResolveFilesMarkdownSmallSectionNoParagraph(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "small.md"), "# Small\n\n"+mdParas(1, 7))
+	writeFile(t, filepath.Join(root, "edge.md"), "# Edge\n\n"+mdParas(1, 7)+"tail\n")
+	writeFile(t, filepath.Join(root, "big.go"), "package p\n\nfunc F() {\n"+strings.Repeat("\t_ = 0\n", 40)+"}\n")
+	t.Run("under 30 lines", func(t *testing.T) {
+		checkResolvedText(t, root, "- `small.md:23`\n", "S1\nsmall.md  29 lines\n  23-23  h1  Small  1-29\n")
+	})
+	t.Run("not more than 3 times the range", func(t *testing.T) {
+		checkResolvedText(t, root, "- `edge.md:3-12`\n- `edge.md:3-11`\n",
+			"S1\nedge.md  30 lines\n  3-12  h1  Edge  1-30\n  3-11  h1  Edge  1-30\n  3-11  paragraph  3-5  Para 1 first line.\n")
+	})
+	t.Run("go file", func(t *testing.T) {
+		checkResolvedText(t, root, "- `big.go:20`\n", "S1\nbig.go  44 lines\n  20-20  func  F  3-44\n")
+	})
 }
 
 func TestResolveFilesNewMissingOutside(t *testing.T) {
