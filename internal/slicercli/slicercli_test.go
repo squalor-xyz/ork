@@ -54,6 +54,33 @@ func TestLastSpecWriteReadsTheNewestEditOrPromote(t *testing.T) {
 	}
 }
 
+func TestLastSectionWrite(t *testing.T) {
+	for _, tc := range []struct {
+		name, body, want string
+		exit             int
+	}{
+		{"Files", `[{"action":"edit","note":"Implement","when":"2026-11-26T03:00:00Z"},{"action":"edit","note":"fIlEs","when":"2026-11-26T02:00:00Z"},{"action":"promote","when":"2026-11-26T01:00:00Z"}]`, "2026-11-26T02:00:00Z", 0},
+		{"promote", `[{"action":"edit","note":"Why","when":"2026-11-26T03:00:00Z"},{"action":"promote","when":"2026-11-26T01:00:00Z"}]`, "2026-11-26T01:00:00Z", 0},
+		{"absent", `[{"action":"edit","note":"Why","when":"2026-11-26T03:00:00Z"}]`, "", 0},
+		{"error", `{"error":{"code":"not_found","message":"missing"}}`, "", 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c, _ := client(t, clitest.Route{Tool: "slicer", Args: []string{"log", "--item", "S10", "--action", "edit", "--action", "promote", "--limit", "200", "--json", "--lean", "--root", root}, Stdout: tc.body, Exit: tc.exit})
+			got, found, err := c.LastSectionWrite(context.Background(), root, "S10", "Files")
+			if tc.exit != 0 {
+				var tool *clirun.ToolError
+				if !errors.As(err, &tool) || tool.Code != "not_found" {
+					t.Fatalf("error = %v", err)
+				}
+				return
+			}
+			if err != nil || found != (tc.want != "") || (found && got.Format(time.RFC3339) != tc.want) {
+				t.Fatalf("write = %v, %v, %v; want %s", got, found, err, tc.want)
+			}
+		})
+	}
+}
+
 func recorded(name string) string {
 	return filepath.Join("..", "..", "testdata", "cli", "slicer", name)
 }

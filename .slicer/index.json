@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1031,
+  "next_id": 1037,
   "preamble": "",
   "passes": [
     {
@@ -47878,7 +47878,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "41821cbb-d1a7-4962-aca8-b9fa6bcfddbf",
+          "kind": "",
+          "text": "**2026-12-03** — Also covers S1010 and S988 (retired as duplicates) and the feedback in adj 910 and adj 911 (S937 runs). Implement step 2 was widened 2026-12-03 to name guards against a bug only the slice's own new code could add.",
+          "created_at": "2026-12-03T22:21:49Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -48987,7 +49002,7 @@
       "id": "S943",
       "title": "give the reviewer an allowed way to copy a base-version file into the temp directory (for example ork api base PATH TMPDIR) so revert probes of test-only diffs need no redirect",
       "short_title": "give the reviewer an allowed way to copy a base-version file into the temp directory (for example ork api base PATH TMPDIR) so revert probes of test-only diffs need no redirect",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -49018,6 +49033,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "1aadcf96-c62e-4f79-bbce-613fdddc780c",
+          "kind": "",
+          "text": "**2026-12-03** — In a test-only change, Base overlays now lists a vetted Test file revert command for each changed test file that is in the base and whose package gains a Test function in another changed test file. ork writes the byte-for-byte base copy and the overlay under the role temp directory and adds Test sub-lines for the added tests. Revert lines and sub-lines are each capped at 20, with left-out notices.",
+          "created_at": "2026-12-03T22:26:24Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -49037,7 +49066,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -49115,10 +49144,25 @@
       "id": "S946",
       "title": "in the brief, say that a go test -run subtest pattern ending in $ is denied, as the local implementer tool rules already do",
       "short_title": "in the brief, say that a go test -run subtest pattern ending in $ is denied, as the local implementer tool rules already do",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "d9ed3e45-5a15-4b44-bbdf-37cbba45e2c6",
+          "kind": "",
+          "text": "**2026-12-03** — Claude write-role briefs include the shared anchor and pipe restrictions; Codex/Grok byte baselines and read-only denied-forms text remain unchanged.",
+          "created_at": "2026-12-03T22:25:58Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -49136,7 +49180,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -49259,10 +49303,25 @@
       "id": "S950",
       "title": "flag Files line anchors whose range no longer contains the code the Implement step names, before a spec check runs",
       "short_title": "flag Files line anchors whose range no longer contains the code the Implement step names, before a spec check runs",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "91e47cb6-8c6c-48d7-a7f8-f85d9b0edf96",
+          "kind": "",
+          "text": "**2026-12-03** — The spec-check brief now lists each Files anchor that later commits moved (with its current range from git diff -U0 since the Files section was last written) or changed, and the implementer, lead and part briefs carry a Files anchors moved section; git or slicer failures add nothing.",
+          "created_at": "2026-12-03T22:41:53Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -49280,7 +49339,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -49939,7 +49998,7 @@
       "title": "add a ci.yml workflow on push to main and on PRs: go test -race -timeout 20m ./..., go vet and gofmt -l on ubuntu-latest",
       "short_title": "add a ci.yml workflow on push to main and on PRs: go test -race -timeout 20m ./..., go vet and gofmt -l on ubuntu-latest",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S967",
         "S968"
@@ -50140,8 +50199,10 @@
       "title": "give implementers an allowed way to run a test package under a Check line's CI-like PATH (for example an ork api command), so red shows without temporary init files",
       "short_title": "give implementers an allowed way to run a test package under a Check line's CI-like PATH (for example an ork api command), so red shows without temporary init files",
       "status": "open",
-      "has_slice": false,
-      "depends_on": [],
+      "has_slice": true,
+      "depends_on": [
+        "S1011"
+      ],
       "note_records": [
         {
           "id": "d1d7787b-bd75-41bc-a2d9-f226aef530bb",
@@ -50160,7 +50221,7 @@
       ],
       "claim": null,
       "fields": {
-        "size": "S",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -50490,7 +50551,7 @@
       "id": "S988",
       "title": "The Base overlays section could mark tests that pass against the base by design (fallback guards), so the reviewer does not need to work out why a new test stays green",
       "short_title": "The Base overlays section could mark tests that pass against the base by design (fallback guards), so the reviewer does not need to work out why a new test stays green",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -50507,7 +50568,7 @@
         "key": "tool-feedback-ork-e356abdf",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S917",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -51136,7 +51197,7 @@
       "id": "S1010",
       "title": "in Base overlays, mark guard tests that pass against the base by design, so the reviewer need not work it out",
       "short_title": "in Base overlays, mark guard tests that pass against the base by design, so the reviewer need not work it out",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -51196,7 +51257,7 @@
         "key": "tool-feedback-ork-f2c73d05",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S917 (adj 910, 911 folded there)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -51208,7 +51269,7 @@
       "title": "add an api-tests CLI render fixture so the diagnostic lines of ork api tests can be rendered in the UI pass",
       "short_title": "add an api-tests CLI render fixture so the diagnostic lines of ork api tests can be rendered in the UI pass",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -51784,6 +51845,189 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-f3951e8c",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1031",
+      "title": "Files resolution could flag when a moved range is caused only by the worktree's own uncommitted edits, so the implementer does not re-anchor to a range that its own diff shifted",
+      "short_title": "Files resolution could flag when a moved range is caused only by the worktree's own uncommitted edits, so the implementer does not re-anchor to a range that its own diff shifted",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S950",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-71007fc8",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1032",
+      "title": "in Files resolution, resolve a Markdown anchor by the text the Implement step quotes (here \"tries again every 30 seconds.\") instead of the nearest paragraph",
+      "short_title": "in Files resolution, resolve a Markdown anchor by the text the Implement step quotes (here \"tries again every 30 seconds.\") instead of the nearest paragraph",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S892",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-41726352",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1033",
+      "title": "add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file",
+      "short_title": "add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "64f6863a-b3d5-4983-bbf5-d8cd521ef2df",
+          "kind": "",
+          "text": "**2026-12-03** — From adj 913 (UI pass feedback, run ork-20261203-221721-243cd25d): S892's UI pass could not render report.html; no test or flag writes LivePage output to a directory.",
+          "created_at": "2026-12-03T22:35:26Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S892",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1034",
+      "title": "The Stuck table has equal-width columns, so on a phone the Reason column is narrow and long reasons run very tall.",
+      "short_title": "The Stuck table has equal-width columns, so on a phone the Reason column is narrow and long reasons run very tall.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S892",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261203-221721-243cd25d-later-1",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1035",
+      "title": "Cut titles and stuck reasons show no cut cue.",
+      "short_title": "Cut titles and stuck reasons show no cut cue.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S892",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261203-221721-243cd25d-later-2",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1036",
+      "title": "the citation-anchor check should not flag an anchor because the anchored lines lack the file's own name; match the step's quoted text or the named symbols instead",
+      "short_title": "the citation-anchor check should not flag an anchor because the anchored lines lack the file's own name; match the step's quoted text or the named symbols instead",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S970",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-c37418e2",
         "pass": "v1.3",
         "group": "",
         "reason": "",

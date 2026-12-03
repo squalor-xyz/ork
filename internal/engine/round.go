@@ -850,6 +850,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			}
 		}
 	}
+	if wantsFilesResolution(in) {
+		in.AnchorDrift = fileAnchorDrift(ctx, e.d, rec.Worktree, rec.Item, filesBodyFromSlice(in.SliceJSON))
+	}
 	brief, err := BuildBrief(in)
 	if err != nil {
 		return fail("brief", err)

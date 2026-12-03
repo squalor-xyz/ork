@@ -309,6 +309,138 @@ func TestBaseOverlayFixtureRevertTestCap(t *testing.T) {
 	}
 }
 
+const testFileBase943 = "package x\nimport \"testing\"\nfunc TestOld(t *testing.T) {}\n"
+const testFileBranch943 = "package x\nimport \"testing\"\nfunc TestRenamed(t *testing.T) {}\n"
+const testFileGuard943 = "package x\nimport \"testing\"\nfunc TestGuard(t *testing.T) {}\n"
+
+func testFileHarness943(t *testing.T, reply clitest.Reply) *harness {
+	t.Helper()
+	return overlayBaseSourceHarness(t, map[string]string{"internal/x/a_test.go": testFileBranch943, "internal/x/guard_test.go": testFileGuard943}, map[string]string{"internal/x/a_test.go": testFileBase943, "internal/x/guard_test.go": overlayBaseAbsent}, "internal/x/a_test.go\x00internal/x/guard_test.go\x00", false, reply)
+}
+
+func testFileLines943(body string) []string {
+	var lines []string
+	for _, line := range strings.Split(body, "\n") {
+		if strings.HasPrefix(line, "- Test file revert `") {
+			lines = append(lines, line)
+		}
+	}
+	return lines
+}
+
+func TestBaseOverlayTestFileRevertForAGuardInAnotherFile(t *testing.T) {
+	h := testFileHarness943(t, clitest.Reply{})
+	req, body, _ := overlayVetResult(t, h)
+	file := filepath.Join(req.TMPDir, "overlay-testfile-1.json")
+	command := "go -C " + ShellWord(h.W) + " test -overlay " + ShellWord(file) + " -count=1"
+	want := "- Test file revert `internal/x/a_test.go`: `" + command + " ./internal/x`. It puts the base version of `internal/x/a_test.go` back while every other file stays as on the branch, so a test this slice added elsewhere in the package that guards `internal/x/a_test.go` should fail."
+	if got := testFileLines943(body); !reflect.DeepEqual(got, []string{want}) {
+		t.Fatalf("test file revert lines = %q, want %q", got, want)
+	}
+	if !strings.Contains(body, want+"\n  - Test `TestGuard`: `"+command+" -run TestGuard ./internal/x`") {
+		t.Error("missing guard sub-line")
+	}
+	copy := filepath.Join(req.TMPDir, "testfile", "internal/x/a_test.go")
+	if got := baseOverlayReplace(t, file); !reflect.DeepEqual(got, map[string]string{filepath.Join(h.W, "internal/x/a_test.go"): copy}) {
+		t.Errorf("test file Replace = %v", got)
+	}
+	if got, err := os.ReadFile(copy); err != nil || string(got) != testFileBase943 {
+		t.Errorf("base copy = %q, %v", got, err)
+	}
+	if strings.Index(body, want) > strings.Index(body, overlayTestOnlyWant) {
+		t.Error("test file revert follows closing test-only note")
+	}
+	for _, call := range baseOverlayReviewerGoCalls(h) {
+		if !reflect.DeepEqual(call.Args, []string{"-C", h.W, "vet", "-overlay", file, "./internal/x"}) {
+			t.Errorf("unexpected Go call: %v", call.Args)
+		}
+	}
+	if len(baseOverlayVetCalls(h)) != 1 {
+		t.Error("missing single test file vet")
+	}
+}
+
+func TestBaseOverlayTestFileRevertNeedsAnAddedTestElsewhere(t *testing.T) {
+	for _, tc := range []struct{ name, other, base, aBase, changed string }{
+		{"qualifying", testFileGuard943, overlayBaseAbsent, testFileBase943, "internal/x/a_test.go\x00internal/x/guard_test.go\x00"},
+		{"unchanged tests", testFileGuard943, testFileGuard943, testFileBase943, "internal/x/a_test.go\x00internal/x/guard_test.go\x00"},
+		{"other package", testFileGuard943, overlayBaseAbsent, testFileBase943, "internal/x/a_test.go\x00internal/y/guard_test.go\x00"},
+		{"product change", testFileGuard943, overlayBaseAbsent, testFileBase943, "internal/x/a_test.go\x00internal/x/guard_test.go\x00internal/z/a.go\x00"},
+		{"not in base", testFileGuard943, overlayBaseAbsent, overlayBaseAbsent, "internal/x/a_test.go\x00internal/x/guard_test.go\x00"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			other := "internal/x/guard_test.go"
+			if tc.name == "other package" {
+				other = "internal/y/guard_test.go"
+			}
+			h := overlayBaseSourceHarness(t, map[string]string{"internal/x/a_test.go": testFileBase943, other: tc.other}, map[string]string{"internal/x/a_test.go": tc.aBase, other: tc.base}, tc.changed, false, clitest.Reply{})
+			_, body, _ := overlayVetResult(t, h)
+			want := 0
+			if tc.name == "qualifying" {
+				want = 1
+			}
+			if got := len(testFileLines943(body)); got != want {
+				t.Errorf("test file revert count = %d, want %d", got, want)
+			}
+		})
+	}
+}
+
+func TestBaseOverlayTestFileRevertVetFailure(t *testing.T) {
+	h := testFileHarness943(t, clitest.Reply{Exit: 1, Stderr: "undefined: old"})
+	_, body, _ := overlayVetResult(t, h)
+	if got := testFileLines943(body); !reflect.DeepEqual(got, []string{"- Test file revert `internal/x/a_test.go`: does not build: undefined: old."}) {
+		t.Fatalf("test file failure lines = %q", got)
+	}
+	if strings.Contains(body, "overlay-testfile-1.json") || len(overlayTestLines(body)) != 0 {
+		t.Error("failed test file overlay offered command or sub-line")
+	}
+}
+
+func TestBaseOverlayTestFileRevertCapped(t *testing.T) {
+	for _, count := range []int{21, 22} {
+		t.Run(fmt.Sprint(count), func(t *testing.T) {
+			files, bases := map[string]string{}, map[string]string{}
+			changed := "internal/x/guard_test.go\x00"
+			guard := "package x\nimport \"testing\"\n"
+			for i := range count {
+				guard += fmt.Sprintf("func TestGuard%02d(t *testing.T) {}\n", i)
+			}
+			files["internal/x/guard_test.go"], bases["internal/x/guard_test.go"] = guard, overlayBaseAbsent
+			for i := range count {
+				f := fmt.Sprintf("internal/x/f%02d_test.go", i)
+				files[f], bases[f] = testFileBase943, testFileBase943
+				changed += f + "\x00"
+			}
+			h := overlayBaseSourceHarness(t, files, bases, changed, false, clitest.Reply{})
+			req, body, _ := overlayVetResult(t, h)
+			if got := len(testFileLines943(body)); got != 20 {
+				t.Fatalf("test file revert lines = %d, want 20", got)
+			}
+			noun := "lines were"
+			if count == 21 {
+				noun = "line was"
+			}
+			if !strings.Contains(body, fmt.Sprintf("%d more test file revert %s left out (ork lists at most 20).", count-20, noun)) {
+				t.Error("missing revert cap notice")
+			}
+			var want []string
+			for i := range 20 {
+				want = append(want, fmt.Sprintf("  - Test `TestGuard%02d`: `go -C %s test -overlay %s -count=1 -run TestGuard%02d ./internal/x`", i, ShellWord(h.W), ShellWord(filepath.Join(req.TMPDir, "overlay-testfile-1.json")), i))
+			}
+			if got := overlayTestLines(body); !reflect.DeepEqual(got, want) {
+				t.Errorf("test file sub-lines = %q, want %q", got, want)
+			}
+			if !strings.Contains(body, fmt.Sprintf("%d more test file test lines were left out (ork lists at most 20).", 20*count-20)) {
+				t.Error("missing test cap notice")
+			}
+			if _, err := os.Stat(filepath.Join(req.TMPDir, "overlay-testfile-21.json")); !os.IsNotExist(err) {
+				t.Errorf("overlay beyond cap written: %v", err)
+			}
+		})
+	}
+}
+
 const olderBinaryNote = "Note: an ork binary older than this slice's code made this list, so it may offer commands that do not build."
 
 func behindFunc(v bool) func(context.Context, registry.Project) bool {

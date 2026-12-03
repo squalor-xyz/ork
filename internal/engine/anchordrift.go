@@ -1,0 +1,171 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package engine
+
+// S950 and S954 map Files anchors through later commits for spec-check and
+// worker briefs. All history lookups are advisory.
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/squalor-xyz/ork/internal/clirun"
+)
+
+type diffHunk struct{ oldStart, oldCount, newStart, newCount int }
+
+var zeroContextHeader = regexp.MustCompile(`^@@ -([0-9]+)(?:,([0-9]+))? \+([0-9]+)(?:,([0-9]+))? @@`)
+var anchorListMarker = regexp.MustCompile(`^\s*[-*+]\s+`)
+
+func parseZeroContextHunks(diff string) []diffHunk {
+	var out []diffHunk
+	for _, line := range strings.Split(diff, "\n") {
+		m := zeroContextHeader.FindStringSubmatch(line)
+		if m == nil {
+			continue
+		}
+		values := [4]int{}
+		for i, s := range m[1:] {
+			if s == "" {
+				values[i] = 1
+			} else {
+				values[i], _ = strconv.Atoi(s)
+			}
+		}
+		out = append(out, diffHunk{values[0], values[1], values[2], values[3]})
+	}
+	return out
+}
+
+func shiftRange(hunks []diffHunk, start, end int) (newStart, newEnd int, changed bool) {
+	delta := 0
+	for _, h := range hunks {
+		if h.oldCount > 0 {
+			last := h.oldStart + h.oldCount - 1
+			if h.oldStart <= end && last >= start {
+				return start, end, true
+			}
+			if last < start {
+				delta += h.newCount - h.oldCount
+			}
+		} else {
+			if start <= h.oldStart && h.oldStart < end {
+				return start, end, true
+			}
+			if h.oldStart < start {
+				delta += h.newCount
+			}
+		}
+	}
+	return start + delta, end + delta, false
+}
+
+func anchorDriftFindings(files string, diffs map[string]string) []string {
+	var out []string
+	for _, line := range strings.Split(files, "\n") {
+		if !anchorListMarker.MatchString(line) {
+			continue
+		}
+		m := anchorSpan.FindStringSubmatch(line)
+		if m == nil || diffs[m[1]] == "" {
+			continue
+		}
+		start, _ := strconv.Atoi(m[2])
+		end := start
+		if m[3] != "" {
+			end, _ = strconv.Atoi(m[3])
+		}
+		a, b, changed := shiftRange(parseZeroContextHunks(diffs[m[1]]), start, end)
+		if changed {
+			out = append(out, "- "+m[0]+": commits since the Files section was written changed lines in this range; read it again.")
+			continue
+		}
+		delta := a - start
+		if delta == 0 {
+			continue
+		}
+		direction := "down"
+		if delta < 0 {
+			direction = "up"
+			delta = -delta
+		}
+		current := fmt.Sprintf("%s:%d", m[1], a)
+		if m[3] != "" {
+			current += fmt.Sprintf("-%d", b)
+		}
+		out = append(out, fmt.Sprintf("- %s is now `%s` (moved %s %d lines since the Files section was written).", m[0], current, direction, delta))
+	}
+	return out
+}
+
+func fileAnchorDrift(ctx context.Context, d Deps, root, id, files string) []string {
+	paths := map[string]bool{}
+	for _, line := range strings.Split(files, "\n") {
+		if !anchorListMarker.MatchString(line) {
+			continue
+		}
+		m := anchorSpan.FindStringSubmatch(line)
+		if m == nil || !filepath.IsLocal(m[1]) {
+			continue
+		}
+		if _, err := os.Stat(filepath.Join(root, m[1])); err == nil {
+			paths[m[1]] = true
+		}
+	}
+	if len(paths) == 0 {
+		return nil
+	}
+	wrote, found, err := d.Slicer.LastSectionWrite(ctx, root, id, "Files")
+	if err != nil || !found {
+		return nil
+	}
+	res, err := clirun.Run(ctx, clirun.Call{Bin: d.gitBin(), Args: []string{"-C", root, "rev-list", "-1", "--before=" + wrote.UTC().Format(time.RFC3339), "HEAD"}, Timeout: 30 * time.Second})
+	if err != nil {
+		return nil
+	}
+	base := strings.TrimSpace(string(res.Stdout))
+	if base == "" {
+		return nil
+	}
+	ordered := make([]string, 0, len(paths))
+	for p := range paths {
+		ordered = append(ordered, p)
+	}
+	slices.Sort(ordered)
+	diffs := map[string]string{}
+	for _, p := range ordered {
+		res, err := clirun.Run(ctx, clirun.Call{Bin: d.gitBin(), Args: []string{"-C", root, "diff", "-U0", base, "HEAD", "--", p}, Timeout: 30 * time.Second})
+		if err == nil {
+			diffs[p] = string(res.Stdout)
+		}
+	}
+	return anchorDriftFindings(files, diffs)
+}
+
+func fileAnchorDriftSection(findings map[string][]string) *BriefSection {
+	var ids []string
+	for id, list := range findings {
+		if len(list) > 0 {
+			ids = append(ids, id)
+		}
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	slices.Sort(ids)
+	var b strings.Builder
+	for _, id := range ids {
+		for _, line := range findings[id] {
+			b.WriteString("- " + id + ": " + strings.TrimPrefix(line, "- ") + "\n")
+		}
+	}
+	b.WriteString("\nThese Files anchors were written before later commits on the base moved or changed their lines; the current range comes from git diff since the slice's Files section was last written. After the slice's `Ready`, write a `Finding:` line with the corrected anchor for each, so the spec is fixed before the implementer copies it. This list is advisory: a moved anchor alone does not make a slice not ready.")
+	return &BriefSection{Title: "Files anchors moved after the spec", Body: b.String()}
+}

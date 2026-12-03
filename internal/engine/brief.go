@@ -81,6 +81,8 @@ type BriefInput struct {
 	SliceDone          bool // the slice's tracking status is done (S455, adj 645, *proposed*)
 	FixRoundSince      bool // an implementer round ran after the role's last report (S455, adj 645, *proposed*)
 
+	AnchorDrift []string // Files anchors later commits moved or changed, from git diff (S950, S954)
+
 	Orientation  string   // saved spec-check pack, shown only to a claude-local implementer
 	ProgressFile string   // exact file the local role may write outside its worktree
 	Allow        []string // resolved sandbox command forms, verbatim
@@ -140,7 +142,9 @@ func finalMessageReport(in BriefInput) bool {
 	return in.ReadOnly || in.Vendor == "codex" || in.Vendor == "codex-local"
 }
 
-const deniedCommandForms = "Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. Do not join test names in one `-run` pattern with `|`: that command is denied as multiple operations, so run one test per command."
+const goTestRunForms = "Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. Do not join test names in one `-run` pattern with `|`: that command is denied as multiple operations, so run one test per command."
+
+const deniedCommandForms = "Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C." + " " + goTestRunForms
 
 // grepToolLine tells a read-only Claude role how to search (S650, S662, S677).
 // adj 594 (roles.reviewer-git-grep) decided no allowlist change: `git grep -O`
@@ -264,6 +268,8 @@ func BuildBrief(in BriefInput) (string, error) {
 	// S924 adds the Implement anchors section after it: each Implement step whose
 	// line anchor does not hold the text it quotes or names, with the line where
 	// that text is now in the worktree (the spec check's Citation anchors rule).
+	// S954 puts the Files anchors moved section between them: in.AnchorDrift, the
+	// Files anchors later commits moved or changed (runRound fills it).
 	if wantsFilesResolution(in) {
 		filesBody := filesBodyFromSlice(in.SliceJSON)
 		_, text, _ := codemap.ResolveFiles(in.Worktree, in.SliceID, filesBody)
@@ -273,6 +279,13 @@ func BuildBrief(in BriefInput) (string, error) {
 			b.WriteByte('\n')
 		}
 		b.WriteByte('\n')
+		if len(in.AnchorDrift) > 0 {
+			b.WriteString("## Files anchors moved\n\n")
+			for _, line := range in.AnchorDrift {
+				b.WriteString(line + "\n")
+			}
+			b.WriteString("\nThese Files anchors were written before later commits moved or changed their lines; the current range comes from git diff since the slice's Files section was written. Use the current range, and re-read a changed range before you edit it.\n\n")
+		}
 		if findings := anchorQuoteFindings(in.Worktree, ImplementBody(in.SliceJSON), filesBody); len(findings) > 0 {
 			b.WriteString("## Implement anchors\n\n")
 			for _, f := range findings {
@@ -503,6 +516,10 @@ func doneWhen(in BriefInput) string {
 		}
 	} else if !(in.Role == RoleImplementer && !in.Lead && in.Vendor == "claude-local") {
 		items = append(items, "Allowed forms, verbatim: "+strings.Join(in.Allow, "; ")+"; any other command is denied; no pipes, no cd, no env prefix unless an entry allows it.")
+		// S946: Claude write roles need the same -run guidance as read-only roles.
+		if in.Vendor == "claude" || in.Vendor == "claude-local" {
+			add(goTestRunForms)
+		}
 		if isGrok {
 			// S305, adj 373: dontAsk mode with allow rules. A compound command is
 			// denied (probe p2, 2026-11-07) and a denied command may end the run.

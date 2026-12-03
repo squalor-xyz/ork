@@ -11114,6 +11114,11 @@
 {"when": "2026-12-03T21:20:49Z", "item": "S941", "action": "note", "from": "", "to": "", "note": "Files changed after the spec now names every commit, retaini", "by": "Jon Robbins"}
 {"when": "2026-12-03T21:20:50Z", "item": "S941", "action": "status", "from": "started", "to": "done", "note": "Files changed after the spec now names every commit, retaining subjects for the first three and short hashes thereafter; all 1816 engine tests pass.", "by": "Jon Robbins"}
 {"when": "2026-12-03T20:55:38Z", "item": "S940", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T21:12:01Z", "item": "S943", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T21:12:17Z", "item": "S943", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T21:14:25Z", "item": "S943", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T22:26:24Z", "item": "S943", "action": "note", "from": "", "to": "", "note": "In a test-only change, Base overlays now lists a vetted Test", "by": "Jon Robbins"}
+{"when": "2026-12-03T22:26:24Z", "item": "S943", "action": "status", "from": "started", "to": "done", "note": "In a test-only change, Base overlays now lists a vetted Test file revert command for each changed test file that is in the base and whose package gains a Test function in another changed test file. ork writes the byte-for-byte base copy and the overlay under the role temp directory and adds Test sub-lines for the added tests. Revert lines and sub-lines are each capped at 20, with left-out notices.", "by": "Jon Robbins"}
 {"when": "2026-12-03T21:34:42Z", "item": "S944", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-03T21:35:00Z", "item": "S944", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-03T21:35:01Z", "item": "S944", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
@@ -11124,6 +11129,17 @@
 {"when": "2026-12-03T21:02:06Z", "item": "S1025", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T21:15:31Z", "item": "S1026", "action": "add", "from": "", "to": "open", "note": "in \"Likely duplicates\", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items)"}
 {"when": "2026-12-03T21:15:32Z", "item": "S1026", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:00:19Z", "item": "S950", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T22:00:42Z", "item": "S950", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T22:08:47Z", "item": "S950", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T22:20:17Z", "item": "S950", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T22:41:53Z", "item": "S950", "action": "note", "from": "", "to": "", "note": "The spec-check brief now lists each Files anchor that later ", "by": "Jon Robbins"}
+{"when": "2026-12-03T22:41:53Z", "item": "S950", "action": "status", "from": "started", "to": "done", "note": "The spec-check brief now lists each Files anchor that later commits moved (with its current range from git diff -U0 since the Files section was last written) or changed, and the implementer, lead and part briefs carry a Files anchors moved section; git or slicer failures add nothing.", "by": "Jon Robbins"}
+{"when": "2026-12-03T21:47:35Z", "item": "S946", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T21:47:50Z", "item": "S946", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T21:47:50Z", "item": "S946", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T22:25:58Z", "item": "S946", "action": "note", "from": "", "to": "", "note": "Claude write-role briefs include the shared anchor and pipe ", "by": "Jon Robbins"}
+{"when": "2026-12-03T22:25:58Z", "item": "S946", "action": "status", "from": "started", "to": "done", "note": "Claude write-role briefs include the shared anchor and pipe restrictions; Codex/Grok byte baselines and read-only denied-forms text remain unchanged.", "by": "Jon Robbins"}
 {"when": "2026-12-03T21:37:08Z", "item": "S1027", "action": "add", "from": "", "to": "open", "note": "check each Files bullet's backticked symbol against `ork api sym` and print the symbol's current range in the brief, so anchors that drifted are flagged before the role reads them"}
 {"when": "2026-12-03T21:37:08Z", "item": "S1027", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T21:37:08Z", "item": "S1028", "action": "add", "from": "", "to": "open", "note": "flag a Failing tests entry whose named test file is not in the slice's Files section"}
@@ -11133,3 +11149,48 @@
 {"when": "2026-12-03T22:18:31Z", "item": "S892", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-03T22:42:09Z", "item": "S892", "action": "note", "from": "", "to": "", "note": "ork stats --serve shows stuck runs (who they wait on), what ", "by": "Jon Robbins"}
 {"when": "2026-12-03T22:42:09Z", "item": "S892", "action": "status", "from": "started", "to": "done", "note": "ork stats --serve shows stuck runs (who they wait on), what is running now, what needs you (decisions, flagged slices, tool feedback count) and the vendors out, from one daemon snapshot per rebuild. When the daemon or a part cannot be read, the page shows a live_error line, and each affected section says \"Not known: PART could not be read.\" instead of its empty state. The static report file carries none of these rows.", "by": "Jon Robbins"}
+{"when": "2026-12-03T22:17:08Z", "item": "S1029", "action": "add", "from": "", "to": "open", "note": "when a Files path holds a Go struct used as a row or wire source, flag spec field names that the struct lacks"}
+{"when": "2026-12-03T22:17:09Z", "item": "S1029", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:17:09Z", "item": "S1030", "action": "add", "from": "", "to": "open", "note": "when a slice changes which notices or inputs a function accepts, flag existing tests in Files that assert the old rejection"}
+{"when": "2026-12-03T22:17:10Z", "item": "S1030", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:17:20Z", "item": "S892", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T22:18:08Z", "item": "S970", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:18:08Z", "item": "S976", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:18:09Z", "item": "S1011", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:18:52Z", "item": "S970", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T22:18:52Z", "item": "S970", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T22:18:52Z", "item": "S970", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T22:18:53Z", "item": "S970", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T22:18:53Z", "item": "S970", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T22:18:53Z", "item": "S970", "action": "set", "from": "", "to": "", "note": "size"}
+{"when": "2026-12-03T22:19:49Z", "item": "S1011", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T22:19:49Z", "item": "S1011", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T22:19:49Z", "item": "S1011", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T22:19:49Z", "item": "S1011", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T22:19:50Z", "item": "S1011", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T22:19:50Z", "item": "S1011", "action": "set", "from": "", "to": "", "note": "size"}
+{"when": "2026-12-03T22:20:56Z", "item": "S1031", "action": "add", "from": "", "to": "open", "note": "Files resolution could flag when a moved range is caused only by the worktree's own uncommitted edits, so the implementer does not re-anchor to a range that its own diff shifted"}
+{"when": "2026-12-03T22:20:56Z", "item": "S1031", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:21:06Z", "item": "S976", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T22:21:06Z", "item": "S976", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T22:21:07Z", "item": "S976", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T22:21:07Z", "item": "S976", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T22:21:07Z", "item": "S976", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T22:21:09Z", "item": "S976", "action": "set", "from": "", "to": "", "note": "size S→M; depends_on -→S1011"}
+{"when": "2026-12-03T22:21:13Z", "item": "S1011", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T22:21:43Z", "item": "S917", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T22:21:49Z", "item": "S917", "action": "note", "from": "", "to": "", "note": "Also covers S1010 and S988 (retired as duplicates) and the f", "by": "Jon Robbins"}
+{"when": "2026-12-03T22:21:49Z", "item": "S1010", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S917 (adj 910, 911 folded there)"}
+{"when": "2026-12-03T22:21:49Z", "item": "S988", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S917"}
+{"when": "2026-12-03T22:27:25Z", "item": "S1032", "action": "add", "from": "", "to": "open", "note": "in Files resolution, resolve a Markdown anchor by the text the Implement step quotes (here \"tries again every 30 seconds.\") instead of the nearest paragraph"}
+{"when": "2026-12-03T22:27:26Z", "item": "S1032", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:35:25Z", "item": "S1033", "action": "add", "from": "", "to": "open", "note": "add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file"}
+{"when": "2026-12-03T22:35:26Z", "item": "S1033", "action": "note", "from": "", "to": "", "note": "From adj 913 (UI pass feedback, run ork-20261203-221721-243c", "by": "Jon Robbins"}
+{"when": "2026-12-03T22:35:26Z", "item": "S1034", "action": "add", "from": "", "to": "open", "note": "The Stuck table has equal-width columns, so on a phone the Reason column is narrow and long reasons run very tall."}
+{"when": "2026-12-03T22:35:27Z", "item": "S1034", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:35:27Z", "item": "S1034", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-03T22:35:27Z", "item": "S1035", "action": "add", "from": "", "to": "open", "note": "Cut titles and stuck reasons show no cut cue."}
+{"when": "2026-12-03T22:35:28Z", "item": "S1035", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:35:28Z", "item": "S1035", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-03T22:36:21Z", "item": "S1036", "action": "add", "from": "", "to": "open", "note": "the citation-anchor check should not flag an anchor because the anchored lines lack the file's own name; match the step's quoted text or the named symbols instead"}
+{"when": "2026-12-03T22:36:21Z", "item": "S1036", "action": "promote", "from": "", "to": "", "note": ""}
