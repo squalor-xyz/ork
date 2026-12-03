@@ -10989,3 +10989,6 @@
 {"when": "2026-12-03T18:22:52Z", "item": "S998", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T18:22:52Z", "item": "S999", "action": "add", "from": "", "to": "open", "note": "allow read-only `python3 -I -c` and `awk` one-liners in spec-check, or document that they are denied"}
 {"when": "2026-12-03T18:22:53Z", "item": "S999", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:35:21Z", "item": "S932", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T18:35:21Z", "item": "S933", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T18:35:21Z", "item": "S936", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
