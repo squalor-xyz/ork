@@ -84,7 +84,9 @@ func OutlineValue(root, path, match string) (any, string, int) {
 // whose first backtick span is the path. A trailing :N or :N-M inside that
 // span is the cited range. The text after the span may hold a (new) mark or
 // name a symbol in backticks (S885). A named symbol is also printed as moved
-// when the range now sits in a different symbol (S896).
+// when the range now sits in a different symbol (S896). A Markdown range
+// inside a much larger section also gets the paragraph that starts nearest it
+// (S898).
 var (
 	filesLine        = regexp.MustCompile("^\\s*[-*+]\\s+`([^`]+)`(.*)$")
 	lineAnchor       = regexp.MustCompile(`:\d+(-\d+)?$`)
@@ -260,6 +262,12 @@ func resolvePath(root string, g fileBullet) (fileDoc, []string, int) {
 				Start: a.start, End: a.end, Kind: it.Kind, Name: it.Name,
 				SymbolStart: it.Start, SymbolEnd: it.End,
 			})
+			if ext(abs) == ".md" && it.End-it.Start+1 >= paragraphSectionMin && it.End-it.Start+1 > paragraphSectionRatio*(a.end-a.start+1) {
+				if b, ok := nearestBlock(mdBlocks(splitLines(string(src)), it.Start, it.End), a.start); ok {
+					lines = append(lines, fmt.Sprintf("  %d-%d  paragraph  %d-%d  %s", a.start, a.end, b.start, b.end, blockText(b.first)))
+					fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "paragraph", Name: blockText(b.first), SymbolStart: b.start, SymbolEnd: b.end})
+				}
+			}
 			if a.name != "" && it.Bare != a.name {
 				if m, ok := namedItem(items, a.name); ok && (m.Start > a.start || m.End < a.end) {
 					lines = append(lines, fmt.Sprintf("  %d-%d  moved  %s  %s  %d-%d", a.start, a.end, m.Kind, m.Name, m.Start, m.End))
@@ -1076,6 +1084,94 @@ func mdItems(src string) []item {
 		items = append(items, item{Kind: fmt.Sprintf("h%d", h.level), Name: h.text, Bare: h.text, Start: h.line, End: end})
 	}
 	return items
+}
+
+// A Markdown range whose containing section is at least paragraphSectionMin
+// lines and more than paragraphSectionRatio times the range also gets the
+// paragraph that starts nearest it (S898).
+const (
+	paragraphSectionMin   = 30
+	paragraphSectionRatio = 3
+)
+
+// mdBlock is a blank-line separated block of Markdown lines (S898).
+type mdBlock struct {
+	start, end int
+	first      string
+}
+
+// mdBlocks splits lines from to to (1-based, inclusive) into blocks. A blank
+// line ends a block, a heading is a block of its own, and a fenced block runs
+// to its closing fence, blank lines included (S898).
+func mdBlocks(lines []string, from, to int) []mdBlock {
+	var blocks []mdBlock
+	open := false
+	var fence byte
+	fenceLen := 0
+	add := func(n int, line string) {
+		if !open {
+			blocks = append(blocks, mdBlock{start: n, end: n, first: strings.TrimLeft(line, " \t")})
+			open = true
+			return
+		}
+		blocks[len(blocks)-1].end = n
+	}
+	for n := max(from, 1); n <= to && n <= len(lines); n++ {
+		line := lines[n-1]
+		if fence != 0 {
+			add(n, line)
+			if c, ch, rest, ok := fenceMark(line); ok && ch == fence && c >= fenceLen && rest == "" {
+				fence = 0
+				fenceLen = 0
+			}
+			continue
+		}
+		if strings.TrimLeft(line, " \t") == "" {
+			open = false
+			continue
+		}
+		if c, ch, _, ok := fenceMark(line); ok {
+			fence = ch
+			fenceLen = c
+			add(n, line)
+			continue
+		}
+		if _, _, ok := atx(line); ok {
+			open = false
+			add(n, line)
+			open = false
+			continue
+		}
+		add(n, line)
+	}
+	return blocks
+}
+
+// nearestBlock is the block whose start is closest to start. A tie keeps the
+// block that starts at or after start (S898).
+func nearestBlock(blocks []mdBlock, start int) (mdBlock, bool) {
+	var best mdBlock
+	found := false
+	bestDist := 0
+	for _, b := range blocks {
+		d := b.start - start
+		if d < 0 {
+			d = -d
+		}
+		if !found || d < bestDist || (d == bestDist && b.start >= start) {
+			best, bestDist, found = b, d, true
+		}
+	}
+	return best, found
+}
+
+// blockText cuts s to its first 60 runes, plus ... when it is longer (S898).
+func blockText(s string) string {
+	r := []rune(s)
+	if len(r) <= 60 {
+		return s
+	}
+	return string(r[:60]) + "..."
 }
 
 func fenceMark(line string) (n int, ch byte, rest string, ok bool) {

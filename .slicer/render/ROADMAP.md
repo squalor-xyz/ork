@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-920 items · — 27 · done 631 · retired 262
+920 items · — 26 · done 632 · retired 262
 
 ## v1.3
 
@@ -64,7 +64,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 10 | [S893](slices/S893.md) | give the spec-check report a place for a non-question finding under a Ready slice, because the format allows only Ready or question blocks | M | 2 |  | discovered from S835 | — |
 | 11 | [S894](slices/S894.md) | list in the spec-check brief the Files paths that commits changed after the spec was last written | M | 2 |  | discovered from S835 | — |
 | 12 | [S897](slices/S897.md) | allow ork api changed on the plan-mode read-only fixture list |  | - |  | Duplicate of S872 (retired): the only plan-mode read-only fixture list is Grok's (internal/engine/brief.go:454-459); Claude roles already allow ork api changed (internal/agent/claude/pretool.go:353); Grok leaves the lineups before 2026-12-09 (S374). · discovered from S835 | retired |
-| 13 | [S898](slices/S898.md) | in Files resolution, when a cited range in a markdown file sits inside a heading section far larger than the range, also print the paragraph that starts nearest to the anchor, so a stale paragraph anchor can be seen | S | 1 |  | discovered from S891 | — |
+| 13 | [S898](slices/S898.md) | in Files resolution, when a cited range in a markdown file sits inside a heading section far larger than the range, also print the paragraph that starts nearest to the anchor, so a stale paragraph anchor can be seen | S | 1 |  | discovered from S891 | done |
 | 14 | [S899](slices/S899.md) | make ork api sym resolve names inside grouped var blocks |  | - |  | Covered by S896: resolving names inside grouped var blocks (states.go:1039 var backticked) is S896's first half, and S899's own evidence says so. · discovered from S891 | retired |
 | 15 | [S900](slices/S900.md) | Base overlays: turn off only the new behavior for a changed signature, stub a helper the integration test uses indirectly, list revert probes for test-only fixtures, put the new test's -run revert first beyond 20 test lines, and offer a 'rewrite call disabled' overlay (adj 873, 875, 876, 883, 886) | L | 3 |  | Owner 2026-12-02 chose one combined slice for adj 873, 875, 876, 883, 886. S869 (landed) already lists focused -run commands when only test files change; spec this one against what S869 did not cover. Not specced yet. | — |
 | 16 | [S901](slices/S901.md) | Add a stats-usage CLI render fixture so the UI pass need not render the usage view through a go test -overlay scratch test (adj 872) | S | 1 |  | Owner 2026-12-02 chose to file adj 872. From the S386 UI pass: no render fixture prints the new strings in internal/cli/stats.go. Not specced yet. | — |

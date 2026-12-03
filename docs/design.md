@@ -3141,6 +3141,12 @@ was already red.
   Files resolution prints the containing symbol and then the named symbol's
   current range (moved). Outline, refs and changed are unchanged.
 
+  *Proposed (S898):* when a Markdown range sits in a heading section at least
+  30 lines long and more than three times the range, Files resolution also
+  prints the paragraph (a blank-line separated block) that starts nearest the
+  range's first line, with its range and its first line cut to 60 characters,
+  so a stale paragraph anchor shows.
+
   *Proposed (S805, adj 822, `roles.spec-view-brief`):* `ork api spec ID` is
   read-only and does not dial the daemon. It prints one slice's sections and
   the status of every adj key they cite, with no 150-line cap. The spec draft
