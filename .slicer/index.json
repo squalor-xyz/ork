@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 908,
+  "next_id": 909,
   "preamble": "",
   "passes": [
     {
@@ -47021,6 +47021,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-2a38da24",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S908",
+      "title": "do not flag a Go line comment as an absolute path outside the worktree",
+      "short_title": "do not flag a Go line comment as an absolute path outside the worktree",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S865",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-e35db13b",
         "pass": "v1.3",
         "group": "",
         "reason": "",
