@@ -1399,6 +1399,22 @@ Absent per-run measurements remain zero. Live counters, reviewer runs, UI
 runs and tokens stay zero. Model rows are deferred to S916; the summary
 sets `models_unavailable`.
 
+S915: the file also has `left` rows (open slices of the target release by
+state), `outage` and `outage_axis` rows (vendor failure windows in the last
+24 hours), one `fallback` row and two `trial` rows. These use only the run
+records ork still keeps (adj 896). The page shows the snapshot age, amber
+when it exceeds 30 minutes. Fallback share is the percentage of implementer
+rounds started in the last 24 hours whose first attempt failed and that
+later tried another vendor or model. Failure windows end at the last
+failure, not recovery. Local runs have a `claude-local` implementer attempt;
+attempt metrics use each attempt's vendor, including cloud attempts in a
+local run. Trial durations and time to first review are medians in minutes.
+Running, stuck and needs-you live rows belong to S892 (adj 897).
+When there is no named target release, the page omits the What's left section.
+Empty vendor and fallback sections say that there are no failure windows or
+fallbacks. Partial run-store read errors go to the command's stderr in both
+report and serve modes; readable records still appear in the report.
+
 The page is a self-contained static file with no network resources. Open
 the printed path locally. It refreshes every 30 seconds and restores scroll
 position when browser session storage is available. The daemon rewrites the

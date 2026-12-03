@@ -1,0 +1,39 @@
+{
+  "id": "S966",
+  "title": "add the gate's temp directory to the session's working directories so the brief's cp-to-temp recipe works",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261203-151149-f04bd889, project ork, item S955:\n\nadd the gate's temp directory to the session's working directories so the brief's cp-to-temp recipe works\n\nEvidence: cp of report.go into the gate temp dir was denied as outside the working directories, though the brief names that dir as writable"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

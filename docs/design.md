@@ -1159,12 +1159,18 @@ slice.
     the run temp directory as `--add-dir`, and adds the same rule to
     `--allowedTools` and to the approval hook's allowlist, but not a TMPDIR
     rule, so the command line grants no more than the hook, which decides
-    there. Only those two vendors' briefs say the renders
-    directory is an exception to the workspace limit. *Proposed:* `codex` and
-    `codex-local` get the same after a probe finds a setting that keeps the
-    worktree read-only with the renders directory as the one writable root
-    (adj 685); a follow-up slice does the probe (adj 689), and until then their
-    UI pass cannot write it. `grok` and `grok-local` are deferred and do not
+    there. Their briefs say the renders directory is an exception to the
+    workspace limit. A `codex` or `codex-local` UI pass runs with
+    `-s workspace-write -C TempDir/renders --add-dir TempDir`
+    (S670; adj 685, 851, 852; `internal/daemon/runner.go`, `Run`).
+    Probe 13 saved a clean worktree status and a successful `go -C WORKTREE test`
+    command writing renders. The separate B run reports the worktree write
+    refused with `Read-only file system`; Codex emits no command event for it
+    (`testdata/vendors/codex/13-ui-renders-root-B.stdout`). Its UI brief offers
+    the renders exception and names the render commands with `go -C WORKTREE`
+    (`internal/engine/brief.go`, `BuildBrief`). A resumed Codex UI pass uses
+    the same fields for writable roots; that shape is *unverified* (no probe).
+    `grok` and `grok-local` are deferred and do not
     get it (adj 686).
 
 - **architect:** one read-only review with the fingerprint applied. The report
@@ -4315,7 +4321,10 @@ directory and a rename. Plain stats text and JSON keep their aggregate shape.
 The page refreshes every 30 seconds with scroll position held in session
 storage. It has no listener or network dependencies (adj 829, 849).
 The CLI and daemon use the builder, writer and embedded template in
-`internal/relayreport` (adj 892). On landing, stop or failure, the daemon
+`internal/relayreport` (adj 892). S915: the builder
+(`internal/relayreport/report.go`, `Build`) also takes the project's run
+records, from the daemon store or read-only by the CLI, for the left,
+outage, fallback and trial rows (adj 896). On landing, stop or failure, the daemon
 rewrites the default project report and its HTML page if one exists (adj 830).
 One worker per project coalesces ends during a write into one follow-up.
 Other projects write independently. A successful ledger-end write refreshes

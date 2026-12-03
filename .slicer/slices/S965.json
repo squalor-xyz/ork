@@ -1,0 +1,39 @@
+{
+  "id": "S965",
+  "title": "in Base overlays, flag a new test case whose input makes the function take an early return before the branch it is named for",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261203-151149-f04bd889, project ork, item S955:\n\nin Base overlays, flag a new test case whose input makes the function take an early return before the branch it is named for\n\nEvidence: the orphan case in TestSplitToolFeedbackReadsANumberedContinuation returns at report.go:169 before reaching the previousFeedback guard, and the guard mutant passed the whole engine package"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -21,10 +21,49 @@ import (
 
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/relayreport"
+	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
 const serveTestToken = "tok0123456789abcdef0123456789abcd"
+
+func TestStatsServeWritesRunStoreWarningToCommandStderr(t *testing.T) {
+	state := t.TempDir()
+	t.Setenv("XDG_STATE_HOME", state)
+	app := reportApp(t, "")
+	app.Socket = filepath.Join(t.TempDir(), "none.sock")
+	store := runrec.Store{Dir: filepath.Join(state, "ork", "runs")}
+	if _, err := store.Create(runrec.Record{ID: "good", Project: "p"}); err != nil {
+		t.Fatal(err)
+	}
+	bad := filepath.Join(store.Dir, "bad")
+	if err := os.MkdirAll(bad, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(bad, "run.json"), []byte("{"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	stdout := &lineSignal{first: make(chan struct{})}
+	stderr := &lockedBuffer{}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		select {
+		case <-stdout.first:
+		case <-ctx.Done():
+		}
+		cancel()
+	}()
+	defer func() { cancel(); <-done }()
+	code := app.Run(ctx, []string{"stats", "p", "--serve"}, stdout, stderr)
+	if code != ExitOK {
+		t.Fatalf("serve exit %d: %s", code, stderr.String())
+	}
+	if got := stderr.String(); !strings.Contains(got, "relay report run records:") || !strings.Contains(got, filepath.Join(bad, "run.json")) {
+		t.Fatalf("command stderr missing partial run-store warning: %q", got)
+	}
+}
 
 // lockedBuffer is a bytes.Buffer safe for the server's goroutines.
 type lockedBuffer struct {
@@ -487,7 +526,7 @@ func TestReportServerReportsAFailedConnectOnce(t *testing.T) {
 
 func TestServedPageListensAndDoesNotRefresh(t *testing.T) {
 	build := func(context.Context) ([]byte, []byte, error) {
-		return liveReport(relayreport.Build("p", "", "", &slicercli.RelayReportStats{}, nil, reportClock))
+		return liveReport(relayreport.Build("p", "", "", &slicercli.RelayReportStats{}, nil, nil, reportClock))
 	}
 	s := newTestReportServer(t, "8080", build, &lockedBuffer{})
 	rec := serveGet(s, "GET", "/"+serveTestToken+"/", "127.0.0.1:8080")
@@ -506,7 +545,7 @@ func TestServedPageListensAndDoesNotRefresh(t *testing.T) {
 	}
 	// The static page S839 writes still refreshes itself and does not listen.
 	dir := t.TempDir()
-	if _, err := relayreport.Write(dir, relayreport.Build("p", "", "", &slicercli.RelayReportStats{}, nil, reportClock), true); err != nil {
+	if _, err := relayreport.Write(dir, relayreport.Build("p", "", "", &slicercli.RelayReportStats{}, nil, nil, reportClock), true); err != nil {
 		t.Fatal(err)
 	}
 	b, err := os.ReadFile(filepath.Join(dir, "relay-report.html"))

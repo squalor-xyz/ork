@@ -241,6 +241,18 @@ type codexRunner struct {
 }
 
 func (r codexRunner) Run(ctx context.Context, req engine.Request) (engine.Result, error) {
+	dir, readOnly := req.Worktree, req.ReadOnly
+	// S670, adj 685, 851 and 852: probe 13 uses renders as -C so the
+	// worktree stays read-only. Resume uses the same fields, so its writable
+	// roots are TempDir, TMPDIR and renders, not the worktree. That resume
+	// shape is unverified (no probe).
+	if req.ReadOnly && req.Role == engine.RoleUI && req.TempDir != "" {
+		dir = filepath.Join(req.TempDir, "renders")
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			return engine.Result{}, err
+		}
+		readOnly = false
+	}
 	call := r.round
 	if call == nil {
 		call = codex.Run
@@ -250,7 +262,7 @@ func (r codexRunner) Run(ctx context.Context, req engine.Request) (engine.Result
 	if req.TMPDir != "" {
 		env = roleEnv(env, map[string]string{"TMPDIR": req.TMPDir})
 	}
-	round, err := call(ctx, codex.Spec{Bin: req.Vendor, Dir: req.Worktree, AddDir: req.TempDir, TMPDir: req.TMPDir, Env: env, Prompt: req.Brief, Model: req.Model, Effort: req.Effort, ReadOnly: req.ReadOnly, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev codex.Event) {
+	round, err := call(ctx, codex.Spec{Bin: req.Vendor, Dir: dir, AddDir: req.TempDir, TMPDir: req.TMPDir, Env: env, Prompt: req.Brief, Model: req.Model, Effort: req.Effort, ReadOnly: readOnly, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev codex.Event) {
 		if ev.Type == "item.completed" && ev.Item != nil && ev.Item.Type == "agent_message" {
 			live.send(ev.Item.Text+"\n", 0, false)
 		}

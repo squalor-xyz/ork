@@ -1396,6 +1396,68 @@ func TestRunPlanAcceptsCodexOverride(t *testing.T) {
 	}
 }
 
+func TestCodexRunnerGivesTheUIPassTheRendersRoot(t *testing.T) {
+	for _, vendor := range []string{"codex", "codex-local"} {
+		for _, variant := range []string{"ui", "reviewer", "empty-temp", "write", "resume"} {
+			t.Run(vendor+"/"+variant, func(t *testing.T) {
+				tmp := t.TempDir()
+				req := engine.Request{Vendor: vendor, Role: engine.RoleUI, ReadOnly: true, Worktree: "/work", TempDir: tmp}
+				switch variant {
+				case "reviewer":
+					req.Role = engine.RoleReviewer
+				case "empty-temp":
+					req.TempDir = ""
+				case "write":
+					req.ReadOnly = false
+				case "resume":
+					req.Resume = "thread"
+				}
+				var spec codex.Spec
+				r := codexRunner{round: func(_ context.Context, s codex.Spec) (codex.Round, error) {
+					spec = s
+					return codex.Round{Exit: codex.ExitOK}, nil
+				}}
+				if _, err := r.Run(context.Background(), req); err != nil {
+					t.Fatal(err)
+				}
+				wantDir, wantRO := req.Worktree, req.ReadOnly
+				if variant == "ui" || variant == "resume" {
+					wantDir, wantRO = filepath.Join(tmp, "renders"), false
+					info, err := os.Stat(wantDir)
+					if err != nil {
+						t.Error(err)
+					} else if !info.IsDir() || info.Mode().Perm() != 0o700 {
+						t.Errorf("renders mode %v", info.Mode())
+					}
+				}
+				if spec.Dir != wantDir {
+					t.Errorf("Dir %q, want %q", spec.Dir, wantDir)
+				}
+				if spec.ReadOnly != wantRO {
+					t.Errorf("ReadOnly %v, want %v", spec.ReadOnly, wantRO)
+				}
+				if spec.AddDir != req.TempDir {
+					t.Errorf("AddDir %q, want %q", spec.AddDir, req.TempDir)
+				}
+			})
+		}
+	}
+}
+
+func TestCodexUIRendersDirectoryError(t *testing.T) {
+	tmp := t.TempDir()
+	if err := os.WriteFile(filepath.Join(tmp, "renders"), []byte("block"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	r := codexRunner{round: func(context.Context, codex.Spec) (codex.Round, error) {
+		t.Fatal("round called after mkdir failure")
+		return codex.Round{}, nil
+	}}
+	if _, err := r.Run(context.Background(), engine.Request{Vendor: "codex", Role: engine.RoleUI, ReadOnly: true, TempDir: tmp}); err == nil {
+		t.Error("missing renders mkdir error")
+	}
+}
+
 func TestCodexRunnerForwardsRequestAndClasses(t *testing.T) {
 	for _, class := range []codex.Exit{codex.ExitOK, codex.ExitRateLimited, codex.ExitError} {
 		started := 0

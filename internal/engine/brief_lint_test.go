@@ -36,10 +36,10 @@ var briefGrantPairs = []briefGrantPair{
 	},
 	{
 		name: "UI renders directory", sentence: "The UI renders directory",
-		roles: []string{RoleUI}, grantSite: "internal/daemon/runner.go:51-54,86-88",
-		// codex and codex-local wait for a follow-up slice's probe (adj 685,
-		// 689); grok and grok-local are deferred (adj 686).
-		vendors: []string{"claude", "claude-local"},
+		roles: []string{RoleUI}, grantSite: "internal/daemon/runner.go:51-54,86-88,249-255",
+		// Codex uses the renders workspace after probe 13 (S670; adj 685,
+		// 851, 852); grok and grok-local are deferred (adj 686).
+		vendors: []string{"claude", "claude-local", "codex", "codex-local"},
 		input: func(role, vendor string) BriefInput {
 			in := baseBrief()
 			in.Role, in.Vendor, in.ReadOnly = role, vendor, true
@@ -73,6 +73,8 @@ func briefGrantViolations(pair briefGrantPair, build func(BriefInput) (string, e
 
 func TestBriefGrantLintFlagsASentenceGatedOnRoleOnly(t *testing.T) {
 	pair := briefGrantPairs[1]
+	// Keep this synthetic lint case at two granted vendors.
+	pair.vendors = []string{"claude", "claude-local"}
 	violations := briefGrantViolations(pair, func(in BriefInput) (string, error) {
 		if slices.Contains(pair.roles, in.Role) {
 			return pair.sentence, nil
