@@ -11085,3 +11085,11 @@
 {"when": "2026-12-03T20:15:39Z", "item": "S1021", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T20:15:49Z", "item": "S1010", "action": "note", "from": "", "to": "", "note": "adj 911 (gate feedback, run ork-20261203-184120-8fb56a25, S9", "by": "Jon Robbins"}
 {"when": "2026-12-03T20:15:49Z", "item": "S937", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T20:16:03Z", "item": "S1022", "action": "add", "from": "", "to": "open", "note": "In Base overlays, mark tests that guard against a regression the slice itself could add, since they pass with the base bodies by design"}
+{"when": "2026-12-03T20:16:04Z", "item": "S1022", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T20:31:31Z", "item": "S1023", "action": "add", "from": "", "to": "open", "note": "list the earlier gate findings and owner answers in a resumed gate brief"}
+{"when": "2026-12-03T20:31:32Z", "item": "S1023", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T20:33:55Z", "item": "S1024", "action": "add", "from": "", "to": "open", "note": "name every commit in Files changed after the spec instead of ending the list with \"and 1 more\""}
+{"when": "2026-12-03T20:33:55Z", "item": "S1024", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T20:33:55Z", "item": "S1024", "action": "note", "from": "", "to": "", "note": "possible duplicate of S941, S973", "by": "Jon Robbins"}
+{"when": "2026-12-03T20:35:31Z", "item": "S1022", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1010 (adj 911 folded there)"}
