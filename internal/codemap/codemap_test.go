@@ -489,10 +489,86 @@ func TestResolveFilesNamedSymbolUnknownFallsBack(t *testing.T) {
 	})
 }
 
-func TestResolveFilesContainedRangeIgnoresName(t *testing.T) {
+func TestResolveFilesNamedSymbolMovedFromContainingItem(t *testing.T) {
 	checkResolvedFiles(t, resolveGoRoot(t), "- `p.go:4-5` (`G`)\n",
-		"S1\np.go  8 lines\n  4-5  func  F  3-5\n",
-		[]anchorDoc{{Start: 4, End: 5, Kind: "func", Name: "F", SymbolStart: 3, SymbolEnd: 5}})
+		"S1\np.go  8 lines\n  4-5  func  F  3-5\n  4-5  moved  func  G  7-8\n",
+		[]anchorDoc{{Start: 4, End: 5, Kind: "func", Name: "F", SymbolStart: 3, SymbolEnd: 5},
+			{Start: 4, End: 5, Note: "moved", Kind: "func", Name: "G", SymbolStart: 7, SymbolEnd: 8}})
+}
+
+const valueGoSrc = "package p\n\nconst one = 1\n\nvar (\n\t// a is first.\n\ta = 1\n\tb = 2\n)\n\n// C is a constant.\nconst C = 3\n\nfunc F() {}\n"
+
+func TestResolveFilesGroupedVar(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "v.go"), valueGoSrc)
+	checkResolvedFiles(t, root, "- `v.go:8`\n", "S1\nv.go  14 lines\n  8-8  var  b  8-8\n",
+		[]anchorDoc{{Start: 8, End: 8, Kind: "var", Name: "b", SymbolStart: 8, SymbolEnd: 8}})
+}
+
+func TestResolveFilesVarDocAndConst(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "v.go"), valueGoSrc)
+	for _, tc := range []struct {
+		line, kind, name, span string
+		at, start, end         int
+	}{
+		{"7", "var", "a", "6-7", 7, 6, 7},
+		{"12", "const", "C", "11-12", 12, 11, 12},
+		{"3", "const", "one", "3-3", 3, 3, 3},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			checkResolvedFiles(t, root, "- `v.go:"+tc.line+"`\n",
+				"S1\nv.go  14 lines\n  "+tc.line+"-"+tc.line+"  "+tc.kind+"  "+tc.name+"  "+tc.span+"\n",
+				[]anchorDoc{{Start: tc.at, End: tc.at, Kind: tc.kind, Name: tc.name, SymbolStart: tc.start, SymbolEnd: tc.end}})
+		})
+	}
+}
+
+func TestResolveFilesNamedVarMoved(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "v.go"), valueGoSrc)
+	checkResolvedFiles(t, root, "- `v.go:40-41` (`b`)\n", "S1\nv.go  14 lines\n  40-41  moved  var  b  8-8\n",
+		[]anchorDoc{{Start: 40, End: 41, Note: "moved", Kind: "var", Name: "b", SymbolStart: 8, SymbolEnd: 8}})
+}
+
+func TestResolveFilesNamedSymbolThatContainsTheRange(t *testing.T) {
+	t.Run("same", func(t *testing.T) {
+		checkResolvedFiles(t, resolveGoRoot(t), "- `p.go:4-5` (`F`)\n", "S1\np.go  8 lines\n  4-5  func  F  3-5\n",
+			[]anchorDoc{{Start: 4, End: 5, Kind: "func", Name: "F", SymbolStart: 3, SymbolEnd: 5}})
+	})
+	t.Run("parent", func(t *testing.T) {
+		root := t.TempDir()
+		writeFile(t, filepath.Join(root, "doc.md"), "# Parent\n## Child\ntext\n")
+		checkResolvedFiles(t, root, "- `doc.md:3` (`Parent`)\n", "S1\ndoc.md  3 lines\n  3-3  h2  Child  2-3\n",
+			[]anchorDoc{{Start: 3, End: 3, Kind: "h2", Name: "Child", SymbolStart: 2, SymbolEnd: 3}})
+	})
+}
+
+func TestSymGroupedVar(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "v.go"), valueGoSrc)
+	writeFile(t, filepath.Join(root, "m.go"), "package p\n\nvar x, y = 4, 5\n")
+	for _, tc := range []struct{ name, want string }{
+		{"b", "v.go:8-8  var  b\n8\t\tb = 2\n"},
+		{"C", "v.go:11-12  const  C\n11\t// C is a constant.\n12\tconst C = 3\n"},
+		{"y", "m.go:3-3  var  y\n3\tvar x, y = 4, 5\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, code := Sym(root, tc.name, nil)
+			if code != 0 || got != tc.want {
+				t.Fatalf("code %d, text %q; want %q", code, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestOutlineLeavesOutValues(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "v.go"), valueGoSrc)
+	got, code := Outline(root, "v.go", "")
+	if code != 0 || got != "v.go  14 lines\n14-14  func  F\n" {
+		t.Fatalf("code %d, text %q", code, got)
+	}
 }
 
 func TestResolveFilesOverlapsCappedAtThree(t *testing.T) {

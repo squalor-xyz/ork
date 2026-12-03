@@ -1,0 +1,39 @@
+{
+  "id": "S919",
+  "title": "Make the docs paragraph-insertion check recognize Markdown table rows",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261203-045711-02833c06, project ork, item S839:\n\nMake the docs paragraph-insertion check recognize Markdown table rows\n\nEvidence: TestDocsInsertionsKeepParagraphsApart rejected the inserted state-file table row; a separate valid table passed without changing the checker."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

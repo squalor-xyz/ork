@@ -1,0 +1,39 @@
+{
+  "id": "S920",
+  "title": "When one Implement line has two after-backtick spans, the citation anchor check should use the span the step edits, not a later one.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S893, project ork, item S893:\n\nWhen one Implement line has two after-backtick spans, the citation anchor check should use the span the step edits, not a later one.\n\nEvidence: S893 cites docs/design.md:3233-3240. The brief says that range does not hold Ready and that it is at line 284. The sentence the step edits, holding Ready or one or more question blocks, is only at docs/design.md:3275-3276. Line 284 is the start of the first 8-line window that contains the word Ready, from after Ready later on that same Implement line. internal/engine/anchorquotes.go:79 (Files 62-81) is the cite-keeping loop; citationAnchorsSection's sentence is at line 159. internal/engine/abspathcmds.go:65 is the finding loop; the sentence to replace is at line 69. Each step quotes that unique string. The current report shape accepts only Ready under a slice, so these corrected anchors are in this line."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
