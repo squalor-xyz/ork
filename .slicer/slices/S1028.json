@@ -1,0 +1,39 @@
+{
+  "id": "S1028",
+  "title": "flag a Failing tests entry whose named test file is not in the slice's Files section",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S950, project ork, item S950:\n\nflag a Failing tests entry whose named test file is not in the slice's Files section\n\nEvidence: S950's TestFilesAnchorsMovedInWorkerBriefs is in internal/engine/brief_test.go, which is not listed under Files."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
