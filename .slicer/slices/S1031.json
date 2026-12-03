@@ -1,0 +1,39 @@
+{
+  "id": "S1031",
+  "title": "Files resolution could flag when a moved range is caused only by the worktree's own uncommitted edits, so the implementer does not re-anchor to a range that its own diff shifted",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261203-213711-cbcc1179, project ork, item S950:\n\nFiles resolution could flag when a moved range is caused only by the worktree's own uncommitted edits, so the implementer does not re-anchor to a range that its own diff shifted\n\nEvidence: brief listed slicercli_test.go 27-55 as moved to 54-82 only because attempt 1 inserted a test above the pattern"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -3101,7 +3101,7 @@ was already red.
     `## Decision keys not found`: the added diff lines plus the full lines
     of untracked new files, with the same path skips. The line must say
     `proposed` as a word outside any cited key (`reproposed` and a word
-    inside a key do not count) and cite a record. A citation is `adj N` or
+    inside a key do not count) and cite a record in a sentence that says it (S944, *proposed*: a citation in another sentence on the same line does not count). A citation is `adj N` or
     `decision N`, read with `adj show`, or `adj KEY`, read with `adj check`.
     Only a record that adj reports `decided` is listed; open and closed
     records are not. Each record is read once per role round, and the
@@ -3401,7 +3401,7 @@ was already red.
   base changed after the spec's last write (`slicer log` edit or promote,
   then `git log --since`), as an advisory `Files changed after the spec`
   section, so a spec that enumerates a struct's fields or line kinds is
-  checked against a field a later slice added. Its lineup row is the
+  checked against a field a later slice added; each path names its first three commits with their subjects and every later one by its short hash (S941, *proposed*). Its lineup row is the
   matrix rows that the project's `spec_check_rows` list gives, in order (S258,
   *proposed*; the first row with an adapter runs and the next is its
   fallback), else every row that a rule naming "Spec check row (rNN)" gives,

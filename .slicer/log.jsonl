@@ -11107,7 +11107,19 @@
 {"when": "2026-12-03T20:33:55Z", "item": "S1024", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T20:33:55Z", "item": "S1024", "action": "note", "from": "", "to": "", "note": "possible duplicate of S941, S973", "by": "Jon Robbins"}
 {"when": "2026-12-03T20:35:31Z", "item": "S1022", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1010 (adj 911 folded there)"}
+{"when": "2026-12-03T20:58:43Z", "item": "S941", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T20:59:05Z", "item": "S941", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T20:59:05Z", "item": "S941", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T21:00:33Z", "item": "S941", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T21:20:49Z", "item": "S941", "action": "note", "from": "", "to": "", "note": "Files changed after the spec now names every commit, retaini", "by": "Jon Robbins"}
+{"when": "2026-12-03T21:20:50Z", "item": "S941", "action": "status", "from": "started", "to": "done", "note": "Files changed after the spec now names every commit, retaining subjects for the first three and short hashes thereafter; all 1816 engine tests pass.", "by": "Jon Robbins"}
 {"when": "2026-12-03T20:55:38Z", "item": "S940", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T21:34:42Z", "item": "S944", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T21:35:00Z", "item": "S944", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T21:35:01Z", "item": "S944", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T21:37:51Z", "item": "S944", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T21:58:06Z", "item": "S944", "action": "note", "from": "", "to": "", "note": "Proposed-cites-decided now reads citations only from sentenc", "by": "Jon Robbins"}
+{"when": "2026-12-03T21:58:06Z", "item": "S944", "action": "status", "from": "started", "to": "done", "note": "Proposed-cites-decided now reads citations only from sentences containing Proposed, preserving whole-line reporting; the complete engine suite passes.", "by": "Jon Robbins"}
 {"when": "2026-12-03T21:02:06Z", "item": "S1025", "action": "add", "from": "", "to": "open", "note": "in Base overlays, the overlay-1-api line for report.go keeps round.go on the branch, so the round tests pass under it; say that the line covers report.go bodies only"}
 {"when": "2026-12-03T21:02:06Z", "item": "S1025", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T21:15:31Z", "item": "S1026", "action": "add", "from": "", "to": "open", "note": "in \"Likely duplicates\", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items)"}
@@ -11117,3 +11129,40 @@
 {"when": "2026-12-03T21:47:50Z", "item": "S946", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-03T22:25:58Z", "item": "S946", "action": "note", "from": "", "to": "", "note": "Claude write-role briefs include the shared anchor and pipe ", "by": "Jon Robbins"}
 {"when": "2026-12-03T22:25:58Z", "item": "S946", "action": "status", "from": "started", "to": "done", "note": "Claude write-role briefs include the shared anchor and pipe restrictions; Codex/Grok byte baselines and read-only denied-forms text remain unchanged.", "by": "Jon Robbins"}
+{"when": "2026-12-03T21:37:08Z", "item": "S1027", "action": "add", "from": "", "to": "open", "note": "check each Files bullet's backticked symbol against `ork api sym` and print the symbol's current range in the brief, so anchors that drifted are flagged before the role reads them"}
+{"when": "2026-12-03T21:37:08Z", "item": "S1027", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T21:37:08Z", "item": "S1028", "action": "add", "from": "", "to": "open", "note": "flag a Failing tests entry whose named test file is not in the slice's Files section"}
+{"when": "2026-12-03T21:37:09Z", "item": "S1028", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:17:08Z", "item": "S1029", "action": "add", "from": "", "to": "open", "note": "when a Files path holds a Go struct used as a row or wire source, flag spec field names that the struct lacks"}
+{"when": "2026-12-03T22:17:09Z", "item": "S1029", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:17:09Z", "item": "S1030", "action": "add", "from": "", "to": "open", "note": "when a slice changes which notices or inputs a function accepts, flag existing tests in Files that assert the old rejection"}
+{"when": "2026-12-03T22:17:10Z", "item": "S1030", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:17:20Z", "item": "S892", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T22:18:08Z", "item": "S970", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:18:08Z", "item": "S976", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:18:09Z", "item": "S1011", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:18:52Z", "item": "S970", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T22:18:52Z", "item": "S970", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T22:18:52Z", "item": "S970", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T22:18:53Z", "item": "S970", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T22:18:53Z", "item": "S970", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T22:18:53Z", "item": "S970", "action": "set", "from": "", "to": "", "note": "size"}
+{"when": "2026-12-03T22:19:49Z", "item": "S1011", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T22:19:49Z", "item": "S1011", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T22:19:49Z", "item": "S1011", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T22:19:49Z", "item": "S1011", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T22:19:50Z", "item": "S1011", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T22:19:50Z", "item": "S1011", "action": "set", "from": "", "to": "", "note": "size"}
+{"when": "2026-12-03T22:20:56Z", "item": "S1031", "action": "add", "from": "", "to": "open", "note": "Files resolution could flag when a moved range is caused only by the worktree's own uncommitted edits, so the implementer does not re-anchor to a range that its own diff shifted"}
+{"when": "2026-12-03T22:20:56Z", "item": "S1031", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:21:06Z", "item": "S976", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T22:21:06Z", "item": "S976", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T22:21:07Z", "item": "S976", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T22:21:07Z", "item": "S976", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T22:21:07Z", "item": "S976", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T22:21:09Z", "item": "S976", "action": "set", "from": "", "to": "", "note": "size S→M; depends_on -→S1011"}
+{"when": "2026-12-03T22:21:13Z", "item": "S1011", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T22:21:43Z", "item": "S917", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T22:21:49Z", "item": "S917", "action": "note", "from": "", "to": "", "note": "Also covers S1010 and S988 (retired as duplicates) and the f", "by": "Jon Robbins"}
+{"when": "2026-12-03T22:21:49Z", "item": "S1010", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S917 (adj 910, 911 folded there)"}
+{"when": "2026-12-03T22:21:49Z", "item": "S988", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S917"}
