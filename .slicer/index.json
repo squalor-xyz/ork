@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1026,
+  "next_id": 1029,
   "preamble": "",
   "passes": [
     {
@@ -48901,10 +48901,25 @@
       "id": "S941",
       "title": "name every commit in Files changed after the spec",
       "short_title": "name every commit in Files changed after the spec",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "58249372-9e8d-4a41-9fa2-3b1b722ac9ed",
+          "kind": "",
+          "text": "**2026-12-03** — Files changed after the spec now names every commit, retaining subjects for the first three and short hashes thereafter; all 1816 engine tests pass.",
+          "created_at": "2026-12-03T21:20:49Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -48922,7 +48937,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -49440,7 +49455,7 @@
       "id": "S956",
       "title": "apply adj 905 retry-first: an Owner needed body that is not none and has no Question: block is a shape error on the first attempt, and a free-text owner question only if the retry is still unstructured",
       "short_title": "apply adj 905 retry-first: an Owner needed body that is not none and has no Question: block is a shape error on the first attempt, and a free-text owner question only if the retry is still unstructured",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S955"
@@ -49452,6 +49467,20 @@
           "text": "**2026-12-03** — Follow-up to S955 (adj 905 decided retry-first 2026-12-03). S955 left free-text owner questions as they are (adj 163, 168).",
           "created_at": "2026-12-03T14:04:00Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b6ac06e8-12ea-4e89-831f-8eab3f15def1",
+          "kind": "",
+          "text": "**2026-12-03** — S956 retries unstructured Owner needed prose once per role round, then preserves a remaining free-text question for the owner; all 1,823 engine tests pass.",
+          "created_at": "2026-12-03T21:06:14Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -49478,7 +49507,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -51600,6 +51629,90 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-566c803c",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1026",
+      "title": "in \"Likely duplicates\", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items)",
+      "short_title": "in \"Likely duplicates\", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S941",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-aed681d3",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1027",
+      "title": "check each Files bullet's backticked symbol against `ork api sym` and print the symbol's current range in the brief, so anchors that drifted are flagged before the role reads them",
+      "short_title": "check each Files bullet's backticked symbol against `ork api sym` and print the symbol's current range in the brief, so anchors that drifted are flagged before the role reads them",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S950",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-eb5b3ae2",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1028",
+      "title": "flag a Failing tests entry whose named test file is not in the slice's Files section",
+      "short_title": "flag a Failing tests entry whose named test file is not in the slice's Files section",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S950",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-72b4923d",
         "pass": "v1.3",
         "group": "",
         "reason": "",

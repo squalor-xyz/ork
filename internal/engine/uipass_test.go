@@ -752,7 +752,7 @@ func TestSiblingOwnerQuestionKept(t *testing.T) {
 						}
 					}
 				}
-				return Result{Exit: ExitOK, Session: "sess-" + req.Role, Report: strings.Replace(cleanReview, "none", "question-"+req.Role, 1)}, nil
+				return Result{Exit: ExitOK, Session: "sess-" + req.Role, Report: strings.Replace(cleanReview, "none", queuedQuestion("question-"+req.Role), 1)}, nil
 			}
 			if err := e.Run(context.Background()); err != nil {
 				t.Fatal(err)

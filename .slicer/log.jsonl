@@ -11090,6 +11090,11 @@
 {"when": "2026-12-03T20:08:38Z", "item": "S1019", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T20:08:38Z", "item": "S1020", "action": "add", "from": "", "to": "open", "note": "compute \"Spec edited on this branch\" from section bodies that actually changed, not from any tracking diff"}
 {"when": "2026-12-03T20:08:39Z", "item": "S1020", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T20:34:13Z", "item": "S956", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T20:34:50Z", "item": "S956", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T20:34:50Z", "item": "S956", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T21:06:14Z", "item": "S956", "action": "note", "from": "", "to": "", "note": "S956 retries unstructured Owner needed prose once per role r", "by": "Jon Robbins"}
+{"when": "2026-12-03T21:06:14Z", "item": "S956", "action": "status", "from": "started", "to": "done", "note": "S956 retries unstructured Owner needed prose once per role round, then preserves a remaining free-text question for the owner; all 1,823 engine tests pass.", "by": "Jon Robbins"}
 {"when": "2026-12-03T20:15:39Z", "item": "S1021", "action": "add", "from": "", "to": "open", "note": "When a slice is relaunched after an earlier run was stopped and dismissed, bring the reused worktree branch up to main (or refuse) before the spec check and implementer; S956's relaunch reused a branch from before its spec commit, so the reviewer saw an empty spec."}
 {"when": "2026-12-03T20:15:39Z", "item": "S1021", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T20:15:49Z", "item": "S1010", "action": "note", "from": "", "to": "", "note": "adj 911 (gate feedback, run ork-20261203-184120-8fb56a25, S9", "by": "Jon Robbins"}
@@ -11102,6 +11107,12 @@
 {"when": "2026-12-03T20:33:55Z", "item": "S1024", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T20:33:55Z", "item": "S1024", "action": "note", "from": "", "to": "", "note": "possible duplicate of S941, S973", "by": "Jon Robbins"}
 {"when": "2026-12-03T20:35:31Z", "item": "S1022", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1010 (adj 911 folded there)"}
+{"when": "2026-12-03T20:58:43Z", "item": "S941", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T20:59:05Z", "item": "S941", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T20:59:05Z", "item": "S941", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T21:00:33Z", "item": "S941", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T21:20:49Z", "item": "S941", "action": "note", "from": "", "to": "", "note": "Files changed after the spec now names every commit, retaini", "by": "Jon Robbins"}
+{"when": "2026-12-03T21:20:50Z", "item": "S941", "action": "status", "from": "started", "to": "done", "note": "Files changed after the spec now names every commit, retaining subjects for the first three and short hashes thereafter; all 1816 engine tests pass.", "by": "Jon Robbins"}
 {"when": "2026-12-03T20:55:38Z", "item": "S940", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
 {"when": "2026-12-03T21:34:42Z", "item": "S944", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-03T21:35:00Z", "item": "S944", "action": "edit", "from": "", "to": "", "note": "Files"}
@@ -11109,3 +11120,11 @@
 {"when": "2026-12-03T21:37:51Z", "item": "S944", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-03T21:58:06Z", "item": "S944", "action": "note", "from": "", "to": "", "note": "Proposed-cites-decided now reads citations only from sentenc", "by": "Jon Robbins"}
 {"when": "2026-12-03T21:58:06Z", "item": "S944", "action": "status", "from": "started", "to": "done", "note": "Proposed-cites-decided now reads citations only from sentences containing Proposed, preserving whole-line reporting; the complete engine suite passes.", "by": "Jon Robbins"}
+{"when": "2026-12-03T21:02:06Z", "item": "S1025", "action": "add", "from": "", "to": "open", "note": "in Base overlays, the overlay-1-api line for report.go keeps round.go on the branch, so the round tests pass under it; say that the line covers report.go bodies only"}
+{"when": "2026-12-03T21:02:06Z", "item": "S1025", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T21:15:31Z", "item": "S1026", "action": "add", "from": "", "to": "open", "note": "in \"Likely duplicates\", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items)"}
+{"when": "2026-12-03T21:15:32Z", "item": "S1026", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T21:37:08Z", "item": "S1027", "action": "add", "from": "", "to": "open", "note": "check each Files bullet's backticked symbol against `ork api sym` and print the symbol's current range in the brief, so anchors that drifted are flagged before the role reads them"}
+{"when": "2026-12-03T21:37:08Z", "item": "S1027", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T21:37:08Z", "item": "S1028", "action": "add", "from": "", "to": "open", "note": "flag a Failing tests entry whose named test file is not in the slice's Files section"}
+{"when": "2026-12-03T21:37:09Z", "item": "S1028", "action": "promote", "from": "", "to": "", "note": ""}

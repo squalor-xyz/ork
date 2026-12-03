@@ -1450,6 +1450,182 @@ func TestAcceptedGateReportClosesANewLedgerStepWithItsVerdict(t *testing.T) {
 // retryQuestion is a well-formed Owner needed block.
 const retryQuestion = "Question: Which format?\nOptions:\n1. json: machine readable\n2. text: human readable\nRecommend: 1 - tools read it\n"
 
+const freeTextProblemWant = `the "## Owner needed" section is free text with no Question: block: if the owner must decide something, write it as a Question:, Options: and Recommend: block as the prompt shows; if not, write none`
+
+func TestFreeTextOwnerNeededRetriesFirst(t *testing.T) {
+	h := newHarness(t)
+	h.runner.script = func(req Request, n int) (Result, error) {
+		res := defaultResult(req)
+		if req.Role == RoleImplementer && n == 0 {
+			res.Report = withQuestion(implReport)
+		}
+		return res, nil
+	}
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	reqs := shapeRequests(h, RoleImplementer)
+	if len(reqs) != 2 {
+		t.Fatalf("implementer calls = %d, want 2", len(reqs))
+	}
+	if reqs[0].Round != 1 || reqs[1].Round != 1 || reqs[1].Resume != "sess-implementer" {
+		t.Fatalf("retry rounds = %d/%d, resume = %q", reqs[0].Round, reqs[1].Round, reqs[1].Resume)
+	}
+	for _, want := range []string{"## Report shape", freeTextProblemWant, "Keep your owner question"} {
+		if !strings.Contains(reqs[1].Brief, want) {
+			t.Errorf("retry brief missing %q", want)
+		}
+	}
+	if len(rec.Questions) != 0 {
+		t.Fatalf("unexpected questions: %+v", rec.Questions)
+	}
+}
+
+func TestFreeTextOwnerNeededPausesAfterTheRetry(t *testing.T) {
+	h := newHarness(t)
+	h.runner.script = func(req Request, n int) (Result, error) {
+		res := defaultResult(req)
+		if req.Role == RoleImplementer && n < 2 {
+			res.Report = withQuestion(implReport)
+		}
+		return res, nil
+	}
+	e := h.start()
+	rec := requireState(t, e, runrec.StatePaused)
+	if got := len(shapeRequests(h, RoleImplementer)); got != 2 {
+		t.Fatalf("implementer calls = %d, want 2", got)
+	}
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingQuestion || rec.Pending.Question != question || rec.Pending.Ask != nil {
+		t.Fatalf("free-text pending: %+v", rec.Pending)
+	}
+	if len(rec.Questions) != 1 {
+		t.Fatalf("questions = %+v", rec.Questions)
+	}
+	if err := e.Answer(context.Background(), "8"); err != nil {
+		t.Fatal(err)
+	}
+	requireState(t, e, runrec.StateAwaitingApproval)
+	reqs := shapeRequests(h, RoleImplementer)
+	if len(reqs) != 3 || reqs[2].Resume != "sess-implementer" || !strings.Contains(reqs[2].Brief, question) || !strings.Contains(reqs[2].Brief, "\n8\n") {
+		t.Fatalf("answer resume lost its attempt, session, question or answer")
+	}
+}
+
+func TestFreeTextOwnerNeededRetryMayAskStructured(t *testing.T) {
+	h := newHarness(t)
+	h.runner.script = func(req Request, n int) (Result, error) {
+		res := defaultResult(req)
+		if req.Role == RoleImplementer {
+			res.Report = withQuestion(implReport)
+			if n > 0 {
+				res.Report = strings.Replace(implReport, "none", retryQuestion, 1)
+			}
+		}
+		return res, nil
+	}
+	rec := requireState(t, h.start(), runrec.StatePaused)
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingQuestion || rec.Pending.Ask == nil || rec.Pending.Ask.Title != "Which format?" {
+		t.Fatalf("structured pending: %+v", rec.Pending)
+	}
+	if len(rec.Questions) != 1 {
+		t.Fatalf("questions = %+v", rec.Questions)
+	}
+}
+
+func TestFreeTextOwnerNeededWithAnotherShapeProblem(t *testing.T) {
+	h := newHarness(t)
+	h.runner.script = func(req Request, n int) (Result, error) {
+		res := defaultResult(req)
+		if req.Role == RoleImplementer {
+			res.Report = withQuestion(implReport)
+			if n == 0 {
+				res.Report = "Done.\n\n## Owner needed\n" + question
+			}
+		}
+		return res, nil
+	}
+	rec := requireState(t, h.start(), runrec.StatePaused)
+	reqs := shapeRequests(h, RoleImplementer)
+	if len(reqs) != 2 {
+		t.Fatalf("calls = %d", len(reqs))
+	}
+	for _, want := range []string{freeTextProblemWant, `no "Tests: N passed, M failed" line`} {
+		if !strings.Contains(reqs[1].Brief, want) {
+			t.Errorf("retry brief missing %q", want)
+		}
+	}
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingQuestion || rec.Pending.Question != question || rec.Pending.Ask != nil {
+		t.Fatalf("pending: %+v", rec.Pending)
+	}
+}
+
+func TestFreeTextOwnerNeededAfterAShapePauseIsAccepted(t *testing.T) {
+	h := newHarness(t)
+	h.runner.script = func(req Request, n int) (Result, error) {
+		res := defaultResult(req)
+		if req.Role == RoleImplementer {
+			res.Report = withQuestion(implReport)
+			if n < 2 {
+				res.Report = "Done.\n\n## Owner needed\n" + question
+			}
+		}
+		return res, nil
+	}
+	e := h.start()
+	rec := requireState(t, e, runrec.StatePaused)
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingShape {
+		t.Fatalf("shape pending: %+v", rec.Pending)
+	}
+	reqs := shapeRequests(h, RoleImplementer)
+	if len(reqs) != 2 || !strings.Contains(reqs[1].Brief, freeTextProblemWant) {
+		t.Errorf("shape retry brief missing free-text problem")
+	}
+	if err := e.Retry(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	rec = requireState(t, e, runrec.StatePaused)
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingQuestion || rec.Pending.Question != question {
+		t.Fatalf("pending after retry: %+v", rec.Pending)
+	}
+	if got := len(shapeRequests(h, RoleImplementer)); got != 3 {
+		t.Fatalf("calls = %d, want 3", got)
+	}
+}
+
+func TestFreeTextOwnerNeededRetriesForEveryReportingRole(t *testing.T) {
+	for _, role := range []string{RoleReviewer, RoleGate, RoleUI, RoleArchitect} {
+		t.Run(role, func(t *testing.T) {
+			h := newHarness(t)
+			if role == RoleUI {
+				h = uiHarness(t, tuiFiles)
+			}
+			if role == RoleArchitect {
+				h.cfg.Lineup[role] = h.cfg.Lineup[RoleReviewer]
+			}
+			calls := 0
+			h.runner.script = func(req Request, n int) (Result, error) {
+				res := defaultResult(req)
+				if req.Role == RoleArchitect {
+					res.Report = architectReport
+				}
+				if req.Role == role {
+					calls++
+					if calls == 1 {
+						res.Report = strings.Replace(res.Report, "none\n", question+"\n", 1)
+					}
+				}
+				return res, nil
+			}
+			rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+			reqs := shapeRequests(h, role)
+			if len(reqs) != 2 {
+				t.Fatalf("%s calls = %d, want 2", role, len(reqs))
+			}
+			if len(rec.Questions) != 0 {
+				t.Fatalf("questions: %+v", rec.Questions)
+			}
+		})
+	}
+}
+
 func TestShapeProblemWithAQuestionRetriesOnce(t *testing.T) {
 	h := newHarness(t)
 	h.runner.script = func(req Request, n int) (Result, error) {
