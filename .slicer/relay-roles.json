@@ -547,9 +547,9 @@
       },
       "agent": "claude-local",
       "vendor": "Local",
-      "model": "qwen3.8-27b",
+      "model": "qwen3.6-35b-a3b",
       "reasoning": "low",
-      "note": "Fallback only, after cloud rows; explicit local use until S304 measures role suitability (owner 2026-11-09). low reasoning bounds thinking (adj 854)"
+      "note": "Fallback only, after cloud rows; explicit local use until S304 measures role suitability (owner 2026-11-09). low reasoning bounds thinking (adj 854). Model qwen3.6-35b-a3b, the launcher default since 2026-12-03 (Jon: faster than the 27B; LLMNODE_MODEL=qwen3.8-27b overrides)."
     },
     {
       "id": "r35",
@@ -623,9 +623,9 @@
       },
       "agent": "codex-local",
       "vendor": "Local",
-      "model": "qwen3.8-27b",
+      "model": "qwen3.6-35b-a3b",
       "reasoning": "low",
-      "note": "One-slice trial (owner 2026-12-03, S862, session 1783f04d: 'qwen3.8-27b, low'): fallback only, after cloud rows; run as --implementer codex-local:qwen3.8-27b:low --implementer claude:sonnet:high (sonnet is the fallback)."
+      "note": "One-slice trial (owner 2026-12-03, S862): fallback only, after cloud rows; run as --implementer codex-local:qwen3.6-35b-a3b:low --implementer claude:sonnet:high (sonnet is the fallback). qwen3.6-35b-a3b is the launcher default (Jon 2026-12-03)."
     }
   ],
   "rules": [

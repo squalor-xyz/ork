@@ -10791,3 +10791,7 @@
 {"when": "2026-12-03T13:38:48Z", "item": "S949", "action": "note", "from": "", "to": "", "note": "2026-12-03: held (needs-owner) on adj 904 (report.mutation-l", "by": "Jon Robbins"}
 {"when": "2026-12-03T13:39:53Z", "item": "S949", "action": "decide", "from": "", "to": "", "note": "adj 904 structured, as specced", "by": "Jon Robbins"}
 {"when": "2026-12-03T13:39:54Z", "item": "S670", "action": "note", "from": "", "to": "", "note": "2026-12-03 probe 13: ran 3 times (full prompt x2, then B and", "by": "Jon Robbins"}
+{"when": "2026-12-03T13:40:18Z", "item": "S955", "action": "add", "from": "", "to": "open", "note": "Treat a report whose Owner needed section says none (even when a second, empty Owner needed heading follows) as no question, instead of pausing the run for an owner answer"}
+{"when": "2026-12-03T13:40:18Z", "item": "S955", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T13:43:16Z", "item": "relay-roles.r33", "action": "relay-roles", "from": "", "to": "model,note", "note": "set"}
+{"when": "2026-12-03T13:43:16Z", "item": "relay-roles.r40", "action": "relay-roles", "from": "", "to": "model,note", "note": "set"}

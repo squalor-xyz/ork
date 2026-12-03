@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 955,
+  "next_id": 956,
   "preamble": "",
   "passes": [
     {
@@ -49130,6 +49130,34 @@
         "pass": "v1.3",
         "group": "",
         "reason": "merged into S950 (same change: map a drifted Files anchor through git diff since the Files section was written; S950 adds it to the implementer brief)",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S955",
+      "title": "Treat a report whose Owner needed section says none (even when a second, empty Owner needed heading follows) as no question, instead of pausing the run for an owner answer",
+      "short_title": "Treat a report whose Owner needed section says none (even when a second, empty Owner needed heading follows) as no question, instead of pausing the run for an owner answer",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-8e3e1a14",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
         "importance": 2,
         "urgency": 2,
         "effort": null,
