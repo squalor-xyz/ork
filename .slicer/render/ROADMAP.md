@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-886 items · — 38 · done 612 · retired 236
+886 items · — 37 · done 613 · retired 236
 
 ## v1.3
 
@@ -483,7 +483,7 @@ v1.2
 | 422 | [S713](slices/S713.md) | Help does not say that `--merge-main` takes no TEXT at a rounds pause |  | 1 |  | discovered from S695 | done |
 | 423 | [S714](slices/S714.md) | allow cp from the worktree into the role temp dir, as the brief already says it may (S711/S712) |  | - |  | discovered from S697 | done |
 | 424 | [S715](slices/S715.md) | in Base overlays, mark a test that reads its own source with os.ReadFile as unaffected by overlays, instead of saying the package passes in full with the file reverted | S | - |  | discovered from S699 | done |
-| 425 | [S716](slices/S716.md) | Avoid recurring merge conflicts when parallel slices add fixtures or doc list entries to the same file | S | 2 |  |  | — |
+| 425 | [S716](slices/S716.md) | Avoid recurring merge conflicts when parallel slices add fixtures or doc list entries to the same file | S | 2 |  |  | done |
 | 426 | [S717](slices/S717.md) | Before landing, commit or regenerate stray tracking render files on main instead of stopping the landing | S | - |  |  | done |
 | 427 | [S718](slices/S718.md) | Spec draft: write Check sections in the runnable shape the slice checks need | S | - |  |  | done |
 | 428 | [S719](slices/S719.md) | Classify a role exit caused by a vendor usage limit as out of credits, not unclassified | S | - |  | merged into S780 (2026-11-30) | retired |

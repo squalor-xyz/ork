@@ -1467,6 +1467,20 @@ slice.
      holds no markers, so no `git rm` is needed. A path both sides modified
      (stages 1, 2 and 3) is no deletion; any other absent unmerged path stays
      unmerged.
+
+     S716 (adj 853): on a fresh landing merge, before pausing, ork runs
+     `git merge-file --diff3` on the three index stages of each unmerged file
+     with all three stages, except `CHANGELOG.md` and files under the
+     project's `.slicer/` or `decisions/`. When every conflict hunk has an
+     empty merge-base section (both sides only inserted), ork writes the
+     branch's lines then the base branch's lines in each hunk, stages the
+     file and records its path in the run record (`kept_insertions`). The
+     merge commit message adds `ork kept both insertions (branch first) in
+     FILES`. Any hunk that changes a base line leaves the whole file to the
+     owner as above. A retry after the owner worked on the tree does not
+     run this resolver. The post-merge render and checks catch a result
+     that does not build.
+
      When a conflicted path is under `.slicer/`
      and a slicer driver named in `.slicer/.gitattributes` is missing from git
      config,

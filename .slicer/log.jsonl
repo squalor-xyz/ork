@@ -10079,3 +10079,7 @@
 {"when": "2026-12-02T22:41:21Z", "item": "S865", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
 {"when": "2026-12-02T22:41:22Z", "item": "S866", "action": "note", "from": "", "to": "", "note": "2026-12-02: likely already fixed by S831 (landed 2026-12-02 ", "by": "Jon Robbins"}
 {"when": "2026-12-02T22:41:55Z", "item": "S866", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S831 (landed 2026-12-02): the cap test now measures growth over a baseline and passes with a long TMPDIR."}
+{"when": "2026-12-02T23:33:03Z", "item": "S716", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-02T23:33:23Z", "item": "S716", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T00:17:04Z", "item": "S716", "action": "note", "from": "", "to": "", "note": "Fresh landing merges keep both insertions in branch-first or", "by": "Jon Robbins"}
+{"when": "2026-12-03T00:17:04Z", "item": "S716", "action": "status", "from": "started", "to": "done", "note": "Fresh landing merges keep both insertions in branch-first order, record and name resolved files, and preserve owner pauses for base-line edits, protected files, and retries.", "by": "Jon Robbins"}
