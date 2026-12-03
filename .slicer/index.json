@@ -49967,7 +49967,7 @@
       "id": "S970",
       "title": "add a ci.yml workflow on push to main and on PRs: go test -race -timeout 20m ./..., go vet and gofmt -l on ubuntu-latest",
       "short_title": "add a ci.yml workflow on push to main and on PRs: go test -race -timeout 20m ./..., go vet and gofmt -l on ubuntu-latest",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S967",
@@ -49980,6 +49980,20 @@
           "text": "**2026-12-03** — Jon 2026-12-03 (adj 907): ubuntu-latest only; macOS stays in release.yml. Steps: go test -race -timeout 20m ./..., go vet ./..., gofmt -l . must print nothing. Lands after S967 and S968 so CI starts green.",
           "created_at": "2026-12-03T16:58:17Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "f3c6f504-9b4b-4aac-9221-641852c731c8",
+          "kind": "",
+          "text": "**2026-12-03** — New .github/workflows/ci.yml runs go test -race -timeout 20m, go vet and the gofmt check on ubuntu-latest on push to main and on pull requests, with release.yml's checkout and setup-go pins. TestCIWorkflow guards it, and TestCIGuardsStillFailOnRealChanges mutation-checks each guard. release.yml is unchanged.",
+          "created_at": "2026-12-03T22:52:23Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -50006,7 +50020,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

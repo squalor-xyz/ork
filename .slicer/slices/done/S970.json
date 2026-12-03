@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `.github/workflows/ci.yml` (new)\n- `.github/workflows/release.yml:12-38` (the `test` job: pins, setup-go and the gofmt step to copy; read only)\n- `internal/release/ci_workflow_test.go` (new)\n- `internal/release/workflow_test.go:210-260` (`TestWorkflow`, `readWorkflow`, `require`, `job`, `step`: reuse, no change)\n- `internal/release/workflow_normalize_test.go` (`normalize`: reuse, no change)\n- `docs/release.md:16-22` (the paragraph on what the workflow tests)\n- `landed-changed/S970.md` (new)"
+      "body": "- `.github/workflows/ci.yml` (new)\n- `.github/workflows/release.yml:12-38` (the `test` job: pins, setup-go and the gofmt step to copy; read only)\n- `internal/release/ci_workflow_test.go` (new)\n- `internal/release/workflow_test.go:210-260` (`TestWorkflow`, `readWorkflow`, `require`, `job`, `step`: reuse, no change)\n- `internal/release/workflow_normalize_test.go` (`normalize`: reuse, no change)\n- `docs/release.md:16-23` (the paragraph on what the workflow tests)\n- `landed-changed/S970.md` (new)"
     },
     {
       "heading": "Failing tests",
