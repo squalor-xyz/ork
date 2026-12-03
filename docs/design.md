@@ -1946,9 +1946,14 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   `nothing`, `n/a`, `no owner decision needed` and the like, with list markers,
   emphasis, backticks or a closing period, or `none` then a dash or colon and
   text with no `?`) counts as none. The non-none sections are joined, so no
-  question is dropped. An unstructured body that is still not none stays a
-  free-text question; S955 does not implement adj 905 (`report.owner-free-text`,
-  decided: retry-first).
+  question is dropped. S956 (adj 905, `report.owner-free-text`, decided:
+  retry-first): an unstructured body that is still not none (no `Question:`,
+  `Options:` or `Recommend:` line) is a shape error on the first attempt of a
+  role and round, and the automatic retry's brief asks for a `Question:` block
+  or none (`internal/engine/round.go`, `judgeReport`). The automatic retry,
+  or any attempt after a shape pause, may still give free text: ork then pauses
+  with it as a free-text owner question. `--accept-shape` and `CheckReport`
+  keep free text as a question.
 - **Decision keys.** An Owner needed section may include one line
   `Decision key: area.topic` anywhere in the section. The key must be lowercase
   and dotted; a malformed or repeated key is a `role.report-shape` error.
@@ -2141,9 +2146,10 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
 
   The decision key is optional. Title, labels, summaries and reasoning must
   be non-empty and each fits on one line. A malformed structured block is a
-  report shape error. Legacy free text still pauses for an answer. The raw
-  section stays in `Question`; the parsed `Ask` accompanies it in pending
-  state and question history. Adj uses the structured title when filing.
+  report shape error. Free text still pauses for an answer after one shape
+  retry (S956). The raw section stays in `Question`; the parsed `Ask`
+  accompanies it in pending state and question history. Adj uses the structured
+  title when filing.
 - **Owner questions.** A non-empty `## Owner needed` pauses the slice (kind
   `question`) and is recorded in `questions[]`. `Answer` resumes the same
   role with the question and the answer. The pending answer stays in the
@@ -3095,7 +3101,7 @@ was already red.
     `## Decision keys not found`: the added diff lines plus the full lines
     of untracked new files, with the same path skips. The line must say
     `proposed` as a word outside any cited key (`reproposed` and a word
-    inside a key do not count) and cite a record. A citation is `adj N` or
+    inside a key do not count) and cite a record in a sentence that says it (S944, *proposed*: a citation in another sentence on the same line does not count). A citation is `adj N` or
     `decision N`, read with `adj show`, or `adj KEY`, read with `adj check`.
     Only a record that adj reports `decided` is listed; open and closed
     records are not. Each record is read once per role round, and the
@@ -3395,7 +3401,7 @@ was already red.
   base changed after the spec's last write (`slicer log` edit or promote,
   then `git log --since`), as an advisory `Files changed after the spec`
   section, so a spec that enumerates a struct's fields or line kinds is
-  checked against a field a later slice added. Its lineup row is the
+  checked against a field a later slice added; each path names its first three commits with their subjects and every later one by its short hash (S941, *proposed*). Its lineup row is the
   matrix rows that the project's `spec_check_rows` list gives, in order (S258,
   *proposed*; the first row with an adapter runs and the next is its
   fallback), else every row that a rule naming "Spec check row (rNN)" gives,
@@ -3815,7 +3821,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   (S610, from tool feedback). The line also says a `-run` pattern must not
   join test names with `|`, because that command is denied as multiple
   operations, and that each test runs in its own command (S745, from tool
-  feedback). These additions grant no shell variables, chains, env prefixes or `git init`.
+  feedback). These additions grant no shell variables, chains, env prefixes or `git init`. *Proposed (S946):* the Done-when list of a Claude write role (cloud implementer, part, lead) carries the same `-run` sentences, from tool feedback.
   Implementer briefs say socket-bound tests may fail inside their sandbox,
   report those as sandbox-limited, and use ork's round check outside the
   sandbox as the evidence (adj 519).

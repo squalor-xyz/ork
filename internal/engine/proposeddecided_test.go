@@ -18,6 +18,13 @@ func TestProposedCitedLines(t *testing.T) {
 		ids        []int
 		keys       []string
 	}{
+		{"citation closes the sentence before the marker", "rule (adj 505, adj 667). *Proposed (S929):* the brief says x.", nil, nil},
+		{"citation in the marker sentence", "Old rule (adj 505). *Proposed (S929, adj 12):* x.", []int{12}, nil},
+		{"citation after the marker sentence", "*Proposed (S1):* x cites adj 12. Then adj 13 decided it.", []int{12}, nil},
+		{"two marker sentences", "*Proposed* (adj 3). Plain adj 4. *proposed* (adj b.key).", []int{3}, []string{"b.key"}},
+		{"key before the marker", "See adj a.key. *Proposed (S1):* x.", nil, nil},
+		{"exclamation before the marker", "Old rule (adj 505)!\t*Proposed:* x.", nil, nil},
+		{"question after the marker", "*Proposed:* x cites adj 12?\nThen adj 13 decided it.", []int{12}, nil},
 		{"insertion quote", "After `old text (adj 655).` add: `*Proposed (S1, adj 873):* new.`", []int{873}, nil},
 		{"lower-case before quote", "add before `x, adj 7` the line `*proposed* (adj 8)`", []int{8}, nil},
 		{"replace quote", "replace `adj a.old-key` with `*Proposed* (adj b.new-key)`", nil, []string{"b.new-key"}},

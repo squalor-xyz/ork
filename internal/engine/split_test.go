@@ -681,7 +681,7 @@ func TestFinishedPartStaysFinishedWhenASiblingPauses(t *testing.T) {
 		mu.Lock()
 		defer mu.Unlock()
 		tries[id]++
-		if id == "P2" && tries[id] == 1 {
+		if id == "P2" && tries[id] <= 2 {
 			return askReport
 		}
 		return implReport
@@ -697,8 +697,8 @@ func TestFinishedPartStaysFinishedWhenASiblingPauses(t *testing.T) {
 	requireState(t, e, runrec.StateAwaitingApproval)
 	mu.Lock()
 	defer mu.Unlock()
-	if tries["P1"] != 1 || tries["P2"] != 2 {
-		t.Fatalf("runs %v, want P1 once and P2 twice", tries)
+	if tries["P1"] != 1 || tries["P2"] != 3 {
+		t.Fatalf("runs %v, want P1 once and P2 three times", tries)
 	}
 }
 

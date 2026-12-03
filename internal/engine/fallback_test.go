@@ -343,10 +343,10 @@ func TestFallbackDuplicateRowsTerminate(t *testing.T) {
 func TestFallbackKeepsTheOwnerAnswer(t *testing.T) {
 	h := fallbackHarness(t, RoleImplementer)
 	h.runner.script = func(req Request, n int) (Result, error) {
-		if n == 0 {
+		if n < 2 {
 			return Result{Exit: ExitOK, Session: "question-session", Report: withQuestion(implReport)}, nil
 		}
-		if n == 1 {
+		if n == 2 {
 			return Result{Exit: ExitRateLimited}, nil
 		}
 		return Result{}, nil
@@ -359,7 +359,7 @@ func TestFallbackKeepsTheOwnerAnswer(t *testing.T) {
 	}
 	rec := requireState(t, e, runrec.StateAwaitingApproval)
 	reqs := h.runner.requests()
-	if len(reqs) != 5 || reqs[2].Role != RoleImplementer || reqs[2].Vendor != "claude" || !strings.Contains(reqs[2].Brief, answer) || !strings.Contains(reqs[2].Brief, question) {
+	if len(reqs) != 6 || reqs[3].Role != RoleImplementer || reqs[3].Vendor != "claude" || !strings.Contains(reqs[3].Brief, answer) || !strings.Contains(reqs[3].Brief, question) {
 		t.Fatal("fallback brief lost owner answer")
 	}
 	if rec.Pending != nil {

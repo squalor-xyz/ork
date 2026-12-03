@@ -45,7 +45,8 @@ func parseChangedLog(out string) map[string][]string {
 }
 
 // filesChangedFindings is one line per path, in the order of paths, that
-// names the path and its first three commits.
+// names the path and its first three commits with subjects, and every later
+// commit by its short hash (S941).
 func filesChangedFindings(paths []string, byPath map[string][]string) []string {
 	var out []string
 	for _, p := range paths {
@@ -55,7 +56,12 @@ func filesChangedFindings(paths []string, byPath map[string][]string) []string {
 		}
 		line := "- `" + p + "`: " + strings.Join(labels[:min(3, len(labels))], "; ")
 		if len(labels) > 3 {
-			line += fmt.Sprintf("; and %d more", len(labels)-3)
+			var hashes []string
+			for _, label := range labels[3:] {
+				hash, _, _ := strings.Cut(label, " ")
+				hashes = append(hashes, hash)
+			}
+			line += fmt.Sprintf("; and %d more: %s", len(labels)-3, strings.Join(hashes, ", "))
 		}
 		out = append(out, line)
 	}

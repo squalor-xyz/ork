@@ -208,6 +208,8 @@ func splitToolFeedback(role, text string) (string, []ToolFeedback) {
 // and never refuses a PASS.
 // Tool feedback lines are read out of the report first (splitToolFeedback) and
 // never count toward the shape. A shape error is a *ShapeError.
+// An unstructured body stays a free-text Question here; the role round refuses
+// it on the first attempt (adj 905, S956).
 // S955 reads every Owner needed section, removes known report and fence lines,
 // and recognizes common single-line ways of saying none before parsing questions.
 // needsOutcome, when true, requires one non-empty Outcome line from a plain
@@ -537,6 +539,17 @@ func ownerBody(text string) (body string, found bool) {
 		}
 	}
 	return strings.TrimSpace(strings.Join(kept, "\n\n")), found
+}
+
+const ownerFreeTextProblem = `the "## Owner needed" section is free text with no Question: block: if the owner must decide something, write it as a Question:, Options: and Recommend: block as the prompt shows; if not, write none`
+
+func ownerFreeText(text string) bool {
+	body, _ := ownerBody(text)
+	if body == "" {
+		return false
+	}
+	q, _, _, err := parseOwnerBlock(body)
+	return q == nil && err == nil
 }
 
 func ownerSaysNone(body string) bool {

@@ -1182,7 +1182,8 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	}
 
 	// The report.
-	rep, tri, findings, bad, err := judgeReport(r, text, false)
+	retried := pend != nil && pend.Kind == runrec.PendingShape && pend.Role == r.role && pend.Round == r.n && pend.Part == r.part
+	rep, tri, findings, bad, err := judgeReport(r, text, false, !retried)
 	if err != nil {
 		return outcome{}, err
 	}
@@ -1201,7 +1202,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		// A report that also asks the owner is retried too (S287, *proposed*):
 		// the retry brief tells the role to keep its question. Only the one
 		// automatic retry per role and round runs.
-		if !(pend != nil && pend.Kind == runrec.PendingShape && pend.Role == r.role && pend.Round == r.n && pend.Part == r.part) {
+		if !retried {
 			p.AutomaticShapeRetry = true
 			return outcome{}, e.run.Update(func(rr *runrec.Record) {
 				rr.Roles[idx].ShapeRetry = &p
@@ -1231,7 +1232,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 // back as bad, with every problem and the lines of each finding that failed.
 // With lenient set (the owner accepted the report, S298, *proposed*) an owner
 // finding whose options are not right is kept as a plain finding.
-func judgeReport(r round, text string, lenient bool) (rep *Report, tri *Triaged, findings string, bad *ShapeError, err error) {
+func judgeReport(r round, text string, lenient, firstAttempt bool) (rep *Report, tri *Triaged, findings string, bad *ShapeError, err error) {
 	rep, err = CheckReport(r.role, r.finish, text, r.needsOutcome)
 	var problems, shown []string
 	var se *ShapeError
@@ -1239,6 +1240,9 @@ func judgeReport(r round, text string, lenient bool) (rep *Report, tri *Triaged,
 		problems = se.Problems
 	} else if err != nil {
 		return nil, nil, "", nil, err
+	}
+	if firstAttempt && ownerFreeText(text) {
+		problems = append(problems, ownerFreeTextProblem)
 	}
 	if r.role == RoleReviewer || r.role == RoleUI || r.role == RoleGate {
 		var ferr error
@@ -1340,7 +1344,7 @@ func (e *Engine) acceptShape(ctx context.Context, r round) (outcome, error) {
 	if err != nil {
 		return outcome{}, e.pauseError(r, "accept-shape: "+err.Error())
 	}
-	rep, tri, findings, bad, err := judgeReport(r, text, true)
+	rep, tri, findings, bad, err := judgeReport(r, text, true, false)
 	if err == nil && bad != nil {
 		err = bad
 	}
@@ -1416,7 +1420,7 @@ func (e *Engine) acceptShapeCheck(rec runrec.Record) error {
 	if err != nil {
 		return refusef("%s: %v", only, err)
 	}
-	_, _, _, bad, err := judgeReport(round{role: p.Role, n: p.Round}, text, true)
+	_, _, _, bad, err := judgeReport(round{role: p.Role, n: p.Round}, text, true, false)
 	if err != nil {
 		return refusef("%s: %v", only, err)
 	}

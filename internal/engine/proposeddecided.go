@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
 )
@@ -47,24 +48,46 @@ func withoutCitedKeys(text string) string {
 	return decisionPathKey.ReplaceAllString(b.String(), "")
 }
 
-// proposedCitedLines keeps the lines that say proposed and cite at least one
-// record id or key.
+// proposedSentences keeps sentences that say proposed outside cited keys (S944).
+// A sentence ends at '.', '!' or '?' followed by whitespace; keep the mark.
+func proposedSentences(text string) []string {
+	var out []string
+	keep := func(sentence string) {
+		if proposedWord.MatchString(withoutCitedKeys(sentence)) {
+			out = append(out, sentence)
+		}
+	}
+	start := 0
+	for i, r := range text {
+		if i > start && unicode.IsSpace(r) && strings.ContainsRune(".!?", rune(text[i-1])) {
+			keep(text[start:i])
+			start = i
+		}
+	}
+	keep(text[start:])
+	return out
+}
+
+// proposedCitedLines reads citations only from sentences that say proposed
+// (S944), keeping whole lines that cite at least one record id or key.
 func proposedCitedLines(lines []decisionLine) []proposedCite {
 	var out []proposedCite
 	for _, line := range lines {
-		text := withoutInsertionQuotes(line.text)
-		if !proposedWord.MatchString(withoutCitedKeys(text)) {
+		sentences := proposedSentences(withoutInsertionQuotes(line.text))
+		if len(sentences) == 0 {
 			continue
 		}
 		cite := proposedCite{path: line.path, text: line.text}
-		for _, num := range decisionIDs(text) {
-			id, err := strconv.Atoi(num)
-			if err == nil && id > 0 && !slices.Contains(cite.ids, id) {
-				cite.ids = append(cite.ids, id)
+		for _, sentence := range sentences {
+			for _, num := range decisionIDs(sentence) {
+				id, err := strconv.Atoi(num)
+				if err == nil && id > 0 && !slices.Contains(cite.ids, id) {
+					cite.ids = append(cite.ids, id)
+				}
 			}
-		}
-		for _, m := range decisionCitation.FindAllStringSubmatch(text, -1) {
-			cite.keys = append(cite.keys, m[1])
+			for _, m := range decisionCitation.FindAllStringSubmatch(sentence, -1) {
+				cite.keys = append(cite.keys, m[1])
+			}
 		}
 		slices.Sort(cite.keys)
 		cite.keys = slices.Compact(cite.keys)
