@@ -110,13 +110,25 @@ func codeBlocks(lines []string) []int {
 	return ids
 }
 
+// tableRow reports whether line is a Markdown table row. Two adjacent rows are
+// one block, like two lines of one code block (S919).
+func tableRow(line string) bool {
+	return strings.HasPrefix(strings.TrimSpace(line), "|")
+}
+
 // checkInsertion checks the two boundaries of a pure insertion, not its interior.
 // Two lines of the same code block, indented or fenced, never count as touching
-// paragraphs. Each boundary is checked on its own.
+// paragraphs, and neither do two adjacent table rows outside a code block (S919).
+// A prose line next to a table row still counts. Each boundary is checked on its own.
 func checkInsertion(lines []string, ins insertion) error {
 	blank := func(n int) bool { return strings.TrimSpace(lines[n-1]) == "" }
 	ids := codeBlocks(lines)
-	sameBlock := func(a, b int) bool { return ids[a-1] != 0 && ids[a-1] == ids[b-1] }
+	sameBlock := func(a, b int) bool {
+		if ids[a-1] != 0 && ids[a-1] == ids[b-1] {
+			return true
+		}
+		return ids[a-1] == 0 && ids[b-1] == 0 && tableRow(lines[a-1]) && tableRow(lines[b-1])
+	}
 	touched := 0
 	if ins.first > 1 && !blank(ins.first) && !blank(ins.first-1) && !sameBlock(ins.first, ins.first-1) {
 		touched = ins.first - 1
@@ -292,6 +304,46 @@ func TestInsertionCodeBoundaryDoesNotHideProseBoundary(t *testing.T) {
 	}
 }
 
+func TestInsertionInsideTableKeepsRowsTogether(t *testing.T) {
+	for _, tt := range []struct {
+		name        string
+		lines       []string
+		first, last int
+	}{
+		{"between", []string{"intro", "", "| a | b |", "| --- | --- |", "| x | 1 |", "| new | 2 |", "| y | 3 |", "", "next"}, 6, 6},
+		{"end", []string{"intro", "", "| a | b |", "| --- | --- |", "| x | 1 |", "| y | 3 |", "| new | 2 |", "", "next"}, 7, 7},
+		{"afterSeparator", []string{"intro", "", "| a | b |", "| --- | --- |", "| new | 2 |", "| x | 1 |", "", "next"}, 5, 5},
+		{"inListItem", []string{"- item", "", "  | a | b |", "  | --- | --- |", "  | x | 1 |", "  | new | 2 |", "  | y | 3 |", "", "next"}, 6, 6},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			if err := checkInsertion(tt.lines, insertion{"docs/a.md", tt.first, tt.last}); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func TestInsertionTouchingTableFromProseStillFlagged(t *testing.T) {
+	for _, tt := range []struct {
+		name        string
+		lines       []string
+		first, last int
+		touched     int
+	}{
+		{"proseAfterRow", []string{"| a |", "| - |", "| x |", "new prose", "", "next"}, 4, 4, 3},
+		{"rowAfterProse", []string{"para", "| new |", "", "x"}, 2, 2, 1},
+		{"rowAfterIndentedCode", []string{"intro", "", "    | old |", "| new |", "", "x"}, 4, 4, 3},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			err := checkInsertion(tt.lines, insertion{"docs/a.md", tt.first, tt.last})
+			want := fmt.Sprintf("docs/a.md:%d-%d: inserted lines touch unchanged line %d; put a blank line between paragraphs", tt.first, tt.last, tt.touched)
+			if err == nil || err.Error() != want {
+				t.Fatalf("error = %v; want %q", err, want)
+			}
+		})
+	}
+}
+
 func blanklineGit(t *testing.T, root string, args ...string) {
 	t.Helper()
 	if _, err := exec.LookPath("git"); err != nil {
@@ -368,6 +420,30 @@ func TestDocInsertionCheckAllowsALineInsideACommandList(t *testing.T) {
 				t.Fatalf("errors = %v; want none", errs)
 			}
 		})
+	}
+}
+
+func TestDocInsertionCheckAllowsARowInsideATable(t *testing.T) {
+	root := t.TempDir()
+	blanklineGit(t, root, "init", "-b", "main")
+	if err := os.Mkdir(filepath.Join(root, "docs"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(root, "docs", "a.md")
+	if err := os.WriteFile(path, []byte("intro\n\n| a | b |\n| --- | --- |\n| x | 1 |\n\nnext\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	blanklineGit(t, root, "add", "docs/a.md")
+	blanklineGit(t, root, "commit", "-m", "base")
+	if err := os.WriteFile(path, []byte("intro\n\n| a | b |\n| --- | --- |\n| x | 1 |\n| new | 2 |\n\nnext\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	errs, skip := docInsertionErrors(root)
+	if skip != "" {
+		t.Fatalf("unexpected skip: %s", skip)
+	}
+	if len(errs) != 0 {
+		t.Fatalf("errors = %v; want none", errs)
 	}
 }
 
