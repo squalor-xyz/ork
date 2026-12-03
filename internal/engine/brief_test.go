@@ -376,6 +376,46 @@ func TestReadOnlyBriefsNameTheRunAnchorRule(t *testing.T) {
 	}
 }
 
+func TestClaudeWriteBriefsNameTheRunAnchorRule(t *testing.T) {
+	anchoredExample := regexp.MustCompile("`[^`\n]*-run[ \\t]+[^`\n]*\\$`")
+	for _, vendor := range []string{"claude", "claude-local"} {
+		for _, role := range []string{RoleImplementer, RolePart} {
+			t.Run(vendor+"/"+role, func(t *testing.T) {
+				in := baseBrief()
+				in.Role, in.Vendor, in.ReadOnly, in.Lead = role, vendor, false, true
+				got, err := BuildBrief(in)
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, want := range []string{"Do not end a `go test -run` pattern with `$`", "`-run NAME`", "no anchor", "Do not join test names in one `-run` pattern with `|`"} {
+					if !strings.Contains(got, want) {
+						t.Errorf("brief lacks %q", want)
+					}
+				}
+				if example := anchoredExample.FindString(got); example != "" {
+					t.Errorf("brief gives an end-anchored -run example: %s", example)
+				}
+			})
+		}
+	}
+}
+
+func TestCodexGrokWriteBriefsKeepTheirRules(t *testing.T) {
+	for _, vendor := range []string{"codex", "grok"} {
+		t.Run(vendor, func(t *testing.T) {
+			in := baseBrief()
+			in.Vendor, in.Role, in.ReadOnly = vendor, RoleImplementer, false
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Contains(got, "Do not end a `go test -run` pattern with `$`") {
+				t.Error("brief incorrectly includes the Claude -run anchor rule")
+			}
+		})
+	}
+}
+
 // S745: a -run pattern joined with a pipe is denied as multiple operations.
 func TestReadOnlyBriefsNameTheRunPipeRule(t *testing.T) {
 	const want = "Do not join test names in one `-run` pattern with `|`: that command is denied as multiple operations, so run one test per command."
@@ -681,11 +721,12 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			// S813 adds the refs sentence to that Helpers section.
 			// S826 adds the no --root sentence to the Helpers section.
 			// S851 adds the ork api tests sentence to the Helpers section.
+			// S946 adds the go test -run anchor and pipe rule to the Done-when list.
 			got = strings.Replace(got, "Role: implementer. Contract: relay v13\n", "Role: implementer. Contract: relay v12\n", 1)
 			want := "be70399872143df51c371baa34ae625e7034a179d20c15a978568e8e0ada9a2e"
 			switch vendor {
 			case "claude":
-				want = "0ddccd17f3ac2d579fe98c780d6002f54d77d51daeb8f0868fc593bfb72b4fb1"
+				want = "8526603383d6b7cbdd47f7ebbcb218f24fe45bcdf5442329a1729d03bd4fac41"
 			case "codex":
 				// S928: a Codex write role gets the final-message report rule.
 				want = "1ccc5d360caef2e800d23fc98a62ab72f5dc8c519a85b2d22bf02941d6dd6b66"

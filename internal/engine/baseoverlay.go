@@ -651,6 +651,68 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		}
 	}
 	if testOnly {
+		revertCount, revertLeftOut, testCount, testsLeftOut := 0, 0, 0, 0
+		for _, f := range testFiles {
+			if !filepath.IsLocal(f) {
+				continue
+			}
+			base, err := baseRead(f)
+			if err != nil {
+				continue
+			}
+			var names []string
+			for _, other := range testFiles {
+				if other == f || !filepath.IsLocal(other) || path.Dir(other) != path.Dir(f) {
+					continue
+				}
+				source, err := baseRead(other)
+				if err == nil || notInBase(err) {
+					names = append(names, addedTestNames(rec.Worktree, other, source, err == nil)...)
+				}
+			}
+			if len(names) == 0 {
+				continue
+			}
+			if revertCount >= baseOverlayLimit {
+				revertLeftOut++
+				continue
+			}
+			copy := filepath.Join(tmpDir, "testfile", filepath.FromSlash(f))
+			if os.MkdirAll(filepath.Dir(copy), 0o700) != nil || os.WriteFile(copy, []byte(base), 0o600) != nil {
+				continue
+			}
+			overlayFile := filepath.Join(tmpDir, fmt.Sprintf("overlay-testfile-%d.json", revertCount+1))
+			if writeOverlayJSON(overlayFile, map[string]string{filepath.Join(rec.Worktree, filepath.FromSlash(f)): copy}) != nil {
+				continue
+			}
+			revertCount++
+			if output, failed := e.overlayVetOutput(ctx, rec, overlayFile, packageArg(f)); failed {
+				fmt.Fprintf(&body, "\n- Test file revert `%s`: does not build: %s.\n", f, vetMessage(output))
+				continue
+			}
+			command := fmt.Sprintf("go -C %s test -overlay %s -count=1", ShellWord(rec.Worktree), ShellWord(overlayFile))
+			fmt.Fprintf(&body, "\n- Test file revert `%s`: `%s %s`. It puts the base version of `%s` back while every other file stays as on the branch, so a test this slice added elsewhere in the package that guards `%s` should fail.\n", f, command, ShellWord(packageArg(f)), f, f)
+			for _, name := range names {
+				if testCount >= baseOverlayLimit {
+					testsLeftOut++
+					continue
+				}
+				fmt.Fprintf(&body, "  - Test `%s`: `%s -run %s %s`\n", name, command, ShellWord(perTestRunPattern(name)), ShellWord(packageArg(f)))
+				testCount++
+			}
+		}
+		for _, cap := range []struct {
+			name  string
+			count int
+		}{{"test file revert", revertLeftOut}, {"test file test", testsLeftOut}} {
+			if cap.count > 0 {
+				noun := "lines were"
+				if cap.count == 1 {
+					noun = "line was"
+				}
+				fmt.Fprintf(&body, "\n%d more %s %s left out (ork lists at most %d).\n", cap.count, cap.name, noun, baseOverlayLimit)
+			}
+		}
 		// A test-only change has no product change to revert, so the Check's own
 		// mutation is offered instead (S697, adj 743).
 		if deletions := checkLineDeletions(checkBody); len(deletions) > 0 {
