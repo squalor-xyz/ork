@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1014,
+  "next_id": 1015,
   "preamble": "",
   "passes": [
     {
@@ -51153,6 +51153,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1014",
+      "title": "add an `api-tests` CLI render fixture so diagnostic lines of ork api tests can be rendered rather than written by hand from test expectations",
+      "short_title": "add an `api-tests` CLI render fixture so diagnostic lines of ork api tests can be rendered rather than written by hand from test expectations",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S938",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-8c3ed46c",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

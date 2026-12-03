@@ -11046,3 +11046,5 @@
 {"when": "2026-12-03T19:15:35Z", "item": "S1013", "action": "add", "from": "", "to": "open", "note": "Use the singular in the stderr-tail line when the tail has one line"}
 {"when": "2026-12-03T19:15:35Z", "item": "S1013", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T19:15:36Z", "item": "S1013", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-03T19:30:46Z", "item": "S1014", "action": "add", "from": "", "to": "open", "note": "add an `api-tests` CLI render fixture so diagnostic lines of ork api tests can be rendered rather than written by hand from test expectations"}
+{"when": "2026-12-03T19:30:47Z", "item": "S1014", "action": "promote", "from": "", "to": "", "note": ""}
