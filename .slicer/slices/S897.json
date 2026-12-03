@@ -1,0 +1,39 @@
+{
+  "id": "S897",
+  "title": "allow ork api changed on the plan-mode read-only fixture list",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261203-025714-86f20c0c, project ork, item S835:\n\nallow ork api changed on the plan-mode read-only fixture list\n\nEvidence: the gate brief requires ork api changed before git diff; the earlier call was cancelled, so this round used git status and git diff only"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -2604,6 +2604,13 @@ The reviewer is not told to run the suite.
     text as `the SNNN sentence` or `the adj NNN paragraph`; a Files line with
     the same stale anchor is named in the finding.
 
+    (S889, *proposed*): the spec check brief lists under
+    `## Absolute paths in commands` each backticked span of two or more words
+    in a slice's Implement, Failing tests or Check section that holds an
+    absolute path outside the project checkout, since `checkCommandRunnable`
+    rejects such a command for every role. The list is advisory; the role says
+    in its report which ones the spec expects to be runnable.
+
   - (S814, adj 869, `brief.spec-edits-section`): reviewer, gate, architect
     and UI briefs get a `## Spec edited on this branch` section naming each
     slice section (and Lead or Boundary) whose text in the worktree differs
