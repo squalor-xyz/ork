@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 958,
+  "next_id": 959,
   "preamble": "",
   "passes": [
     {
@@ -49283,6 +49283,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-87d8f44f",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S958",
+      "title": "add a render fixture for the HTML relay report page (for example the page with scripts and styles removed, as plain text) so the UI pass can check a page view without a browser",
+      "short_title": "add a render fixture for the HTML relay report page (for example the page with scripts and styles removed, as plain text) so the UI pass can check a page view without a browser",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S915",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-3358f00f",
         "pass": "v1.3",
         "group": "",
         "reason": "",

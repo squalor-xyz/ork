@@ -10823,3 +10823,5 @@
 {"when": "2026-12-03T14:06:05Z", "item": "S957", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T14:15:25Z", "item": "S931", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
 {"when": "2026-12-03T14:35:33Z", "item": "S780", "action": "set", "from": "", "to": "", "note": "pass_key"}
+{"when": "2026-12-03T14:55:32Z", "item": "S958", "action": "add", "from": "", "to": "open", "note": "add a render fixture for the HTML relay report page (for example the page with scripts and styles removed, as plain text) so the UI pass can check a page view without a browser"}
+{"when": "2026-12-03T14:55:32Z", "item": "S958", "action": "promote", "from": "", "to": "", "note": ""}
