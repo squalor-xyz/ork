@@ -2937,7 +2937,7 @@ was already red.
     `does not build: ERROR` without a command or Test sub-line. Separate
     notices count fixture entries and Test sub-lines left out. This block
     precedes the test-only paragraph; the Focused test lines are unchanged.
-    ork does not run these tests.
+    ork does not run these tests. (S943, adj 903): in a test-only change, a changed test file that is in the base and whose package gains a Test function in another changed test file also gets a Test file revert line: ork writes the whole base file and an overlay under the temp directory, vets it, and lists the command with a Test sub-line per added test, so a reviewer can run a guard test against the base file with no redirect.
 
     The section ends with a paragraph: the overlays cover non-test Go files
     only; other changed files are not overlaid. It adds that `git

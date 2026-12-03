@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1024 items · — 83 · done 668 · retired 273
+1024 items · — 82 · done 669 · retired 273
 
 ## v1.3
 
@@ -80,7 +80,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 26 | [S939](slices/S939.md) | in the Check list, point a -run TestReportHTMLRefreshesItself line at the package that holds the test (internal/relayreport) after a move such as adj 892 |  | - |  | on slicer's roadmap: slicer s488 (open) checks that each go test -run NAME Check line names a test that exists, which catches the S859 line (the test moved to internal/relayreport, so ./internal/cli printed no tests to run); AGENTS.md says not to specify an ork capability slicer has on its roadmap. The package hint (name where the test now lives) can be added to s488 as slicer feedback. · discovered from S859 | retired |
 | 27 | [S941](slices/S941.md) | name every commit in Files changed after the spec | S | - |  | discovered from S929 | — |
 | 28 | [S942](slices/S942.md) | the brief's docs step could warn that a pure line insertion into a docs paragraph fails TestDocsInsertionsKeepParagraphsApart, so specs that say add a sentence after X should say to extend the line | S | - |  | discovered from S929 | — |
-| 29 | [S943](slices/S943.md) | give the reviewer an allowed way to copy a base-version file into the temp directory (for example ork api base PATH TMPDIR) so revert probes of test-only diffs need no redirect | M | - |  | discovered from S929 | — |
+| 29 | [S943](slices/S943.md) | give the reviewer an allowed way to copy a base-version file into the temp directory (for example ork api base PATH TMPDIR) so revert probes of test-only diffs need no redirect | M | - |  | discovered from S929 | done |
 | 30 | [S944](slices/S944.md) | the decided-record advisory should look at the sentence that holds the Proposed marker, not the whole added line | S | - |  | discovered from S929 | — |
 | 31 | [S945](slices/S945.md) | the Files resolution should flag a docs anchor whose named paragraph (here "the S852 paragraph") does not overlap the cited range |  | - |  | merged into S937 · discovered from S912 | retired |
 | 32 | [S946](slices/S946.md) | in the brief, say that a go test -run subtest pattern ending in $ is denied, as the local implementer tool rules already do | S | - |  | discovered from S928 | — |
