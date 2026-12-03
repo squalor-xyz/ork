@@ -1,0 +1,39 @@
+{
+  "id": "S930",
+  "title": "report-writer: allow the report path supplied in the role brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on report writer in ork run ork-20261203-080136-5393099a, project ork, item S900:\n\nallow the report path supplied in the role brief\n\nEvidence: Automatic approval review rejected writing /home/jon/.local/state/ork/runs/ork-20261203-080136-5393099a/implementer-2.md because writing outside of the project was rejected by user approval settings; the complete report is provided above."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

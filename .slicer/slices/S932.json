@@ -1,0 +1,39 @@
+{
+  "id": "S932",
+  "title": "make ork tracking commit give up with a message when it cannot take the main lock, instead of hanging",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "orchestrator filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project ork, no item:\n\nmake ork tracking commit give up with a message when it cannot take the main lock, instead of hanging\n\nEvidence: 2026-12-02 and 12-03: ork tracking commit ork hung over 2 minutes three times while .git/ork-main.lock was held; killed and committed with git"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

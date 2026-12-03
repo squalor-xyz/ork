@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 928,
+  "next_id": 937,
   "preamble": "",
   "passes": [
     {
@@ -22605,10 +22605,25 @@
       "id": "S385",
       "title": "Docs citations by symbol, checked by a test",
       "short_title": "Docs cite symbols, not lines",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "53a028bb-5dcc-454d-869e-04d872d99e3a",
+          "kind": "",
+          "text": "**2026-12-03** — Guide and design Go citations now use checked path-and-symbol pairs; docscheck passes, while full-suite verification remains limited by sandbox socket failures.",
+          "created_at": "2026-12-03T09:24:50Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -22628,7 +22643,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -47045,10 +47060,25 @@
       "id": "S901",
       "title": "Add a stats-usage CLI render fixture so the UI pass need not render the usage view through a go test -overlay scratch test (adj 872)",
       "short_title": "Add a stats-usage CLI render fixture so the UI pass need not render the usage view through a go test -overlay scratch test (adj 872)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "96102d3c-7603-4709-a124-132fe494dfa2",
+          "kind": "",
+          "text": "**2026-12-03** — Added and mutation-verified the stats-usage CLI fixture, populated and empty reports, UI mapping, brief, documentation and changelog; focused checks pass.",
+          "created_at": "2026-12-03T09:21:57Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -47066,7 +47096,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -47372,7 +47402,7 @@
       "title": "Landing tracking commit on main takes the slice-file moves of every item whose index change it commits, as S543 does for the start commit",
       "short_title": "Landing tracking commit on main takes the slice-file moves of every item whose index change it commits, as S543 does for the start commit",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
@@ -47381,16 +47411,16 @@
         "flags": [],
         "trees": [],
         "trees_literal": false,
-        "findings": "Commit 96a3ec67 (checkMainState, internal/engine/landdirty.go:311-353) committed .slicer/index.json with S899 retired while S899.json and S902-S907.json stayed in the active folder, so main failed slicer check and S891's landing blocked. S543 (movedItems, landdirty.go:151-167) covers retire moves for the start commit only. Not specced yet.",
+        "findings": "Commit 96a3ec67 (checkMainState) committed .slicer/index.json with S899 retired while the slice-file moves stayed uncommitted, so main failed slicer check and S891's landing blocked. S543 covers moves for the start commit only. Specced 2026-12-03.",
         "discovered_from": "S910",
         "parent": "",
         "cites": [],
         "key": "",
-        "pass": "v1.3",
+        "pass": "v1.2",
         "group": "",
         "reason": "",
-        "importance": 2,
-        "urgency": 2,
+        "importance": 3,
+        "urgency": 3,
         "effort": 1,
         "attempts": 0
       }
@@ -47405,7 +47435,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47419,7 +47449,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -47433,7 +47463,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47446,8 +47476,8 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -47457,11 +47487,13 @@
       "short_title": "in the spec brief, flag Implement or Files text that cites a .scratch/ path, because slice worktrees do not carry git-excluded files",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
+      "depends_on": [
+        "S913"
+      ],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47474,8 +47506,8 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "urgency": 1,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -47484,15 +47516,32 @@
       "title": "ork stats report: add the dashboard rows the hand-built page gained on 2026-12-02 (stuck runs with who they wait on, open slices of the target release by name and state, needs-you split into decisions and tool feedback, launch failures by cause, vendor outage windows and fallback share, local trial minutes to first review and stopped runs, snapshot age)",
       "short_title": "ork stats report: add the dashboard rows the hand-built page gained on 2026-12-02 (stuck runs with who they wait on, open slices of the target release by name and state, needs-you split into decisions and tool feedback, launch failures by cause, vendor outage windows and fallback share, local trial minutes to first review and stopped runs, snapshot age)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S839"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1a8dca7b-c775-452c-9ff0-583a754d7011",
+          "kind": "",
+          "text": "**2026-12-03** — Specced 2026-12-03 on the recommended options of adj 896 (stats.report-run-rows) and adj 897 (stats.report-s915-scope); held until both are decided. If either is decided otherwise, re-spec before running.",
+          "created_at": "2026-12-03T09:40:28Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
-        "flags": [],
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "Jon 2026-12-02 approved these additions for the artifact page built by .scratch/relay-snapshot.py and asked that ork's own dashboard output carry them. Row kinds and fields are documented in .scratch/DASHBOARD.md. Live rows (running, needs-you, vendors out) are S892's; decide the split with S892 when speccing. Not specced yet.",
@@ -47518,11 +47567,28 @@
       "depends_on": [
         "S839"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "6cb6cc41-9328-46c2-a364-3bfa5c4fe898",
+          "kind": "",
+          "text": "**2026-12-03** — Held 2026-12-03: slicer has no by_model yet (rg in ../slicer and slicer find find none; adj 825 says slicer adds it). A slicer item must be filed in the slicer project first (draft in .scratch/specs-1203/S916-hold.md; needs the owner's OK to write ../slicer).",
+          "created_at": "2026-12-03T09:40:28Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
-        "flags": [],
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "Split out of S839 by the owner's answer of 2026-12-02 (stats.report-model-rows: split). slicer has no by_model field and no item for one (adj 825 says slicer adds it); a slicer item still has to be filed in the slicer project. Not specced yet.",
@@ -47549,7 +47615,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47562,8 +47628,8 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -47571,7 +47637,7 @@
       "id": "S918",
       "title": "the absolute-path advisory should skip Go comment markers (`//`) inside Implement text, since they are not paths or commands",
       "short_title": "the absolute-path advisory should skip Go comment markers (`//`) inside Implement text, since they are not paths or commands",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -47588,7 +47654,7 @@
         "key": "tool-feedback-ork-61dd8704",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "Fixed by S908 (5e02509c): internal/engine/abspathcmds.go:30 stops checking words at //. The S910 spec check that filed it ran before S908 landed.",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -47605,7 +47671,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47614,12 +47680,12 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-476b87e3",
-        "pass": "v1.3",
+        "pass": "v1.2",
         "group": "",
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -47633,7 +47699,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47642,12 +47708,12 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-bed3693b",
-        "pass": "v1.3",
+        "pass": "v1.2",
         "group": "",
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -47661,7 +47727,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47674,8 +47740,8 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -47683,7 +47749,7 @@
       "id": "S922",
       "title": "in Files resolution, resolve a markdown anchor to its paragraph, not the enclosing h2 range",
       "short_title": "in Files resolution, resolve a markdown anchor to its paragraph, not the enclosing h2 range",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -47700,7 +47766,7 @@
         "key": "tool-feedback-ork-a3817b86",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "Fixed by S898 (845388ba): internal/codemap/codemap.go:265-269 prints the paragraph nearest the anchor inside a large heading section. The S893 run that filed it (06:27 UTC) predates the S898 landing (07:33 UTC).",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -47717,7 +47783,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47730,8 +47796,8 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -47745,7 +47811,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47759,7 +47825,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -47773,7 +47839,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47787,7 +47853,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -47797,11 +47863,13 @@
       "short_title": "in the brief, mark Implement-step anchors the implementer did not re-anchor after a Files re-anchor",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
+      "depends_on": [
+        "S924"
+      ],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47814,8 +47882,8 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "urgency": 1,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -47823,6 +47891,193 @@
       "id": "S927",
       "title": "do not list a Go field, a new overlay filename, or an adj number that appears only inside an insertion-point quote as a cited decision key",
       "short_title": "do not list a Go field, a new overlay filename, or an adj number that appears only inside an insertion-point quote as a cited decision key",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "fc3ec900-e78c-49f3-a8b3-52bff124c262",
+          "kind": "",
+          "text": "**2026-12-03** — Specced 2026-12-03 for the quoted insertion-point and Go index cases only. Bare backticked names not found by adj stay listed (adj 861); whether to skip them is open as adj 898 and is not part of this slice.",
+          "created_at": "2026-12-03T09:42:58Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S900",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-22471b20",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S928",
+      "title": "report-writer: allow the report path explicitly supplied in the role brief",
+      "short_title": "report-writer: allow the report path explicitly supplied in the role brief",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S900",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-report-writer-a3f6d994",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S929",
+      "title": "have the brief's CLI render command use an anchored or exact test name so it does not also run TestRenderCLIViewsWritesFiles",
+      "short_title": "have the brief's CLI render command use an anchored or exact test name so it does not also run TestRenderCLIViewsWritesFiles",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S901",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ff0a59f0",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S930",
+      "title": "report-writer: allow the report path supplied in the role brief",
+      "short_title": "report-writer: allow the report path supplied in the role brief",
+      "status": "retired",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "aeacd7ba-0d4c-4b53-878a-cddddc84cfa1",
+          "kind": "",
+          "text": "**2026-12-03** — possible duplicate of S928",
+          "created_at": "2026-12-03T09:30:00Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S900",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-report-writer-ae662617",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "Duplicate of S928: same run (ork-20261203-080136-5393099a), same Codex report-path denial, for implementer-2.",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S931",
+      "title": "add the role temp directory to the Claude session's allowed write directories so architect probe tests can run as the prompt allows",
+      "short_title": "add the role temp directory to the Claude session's allowed write directories so architect probe tests can run as the prompt allows",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "753b52e7-68a8-471b-9103-ddeadd38bc1b",
+          "kind": "",
+          "text": "**2026-12-03** — Held 2026-12-03 for adj 895 (roles.architect-temp-write): adj 541 grants temp-dir writes to the reviewer only, while the architect prompt promises scratch files. Spec after the owner decides; size S, v1.3.",
+          "created_at": "2026-12-03T09:39:22Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [
+          "needs-owner"
+        ],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S900",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-c0d483d6",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S932",
+      "title": "make ork tracking commit give up with a message when it cannot take the main lock, instead of hanging",
+      "short_title": "make ork tracking commit give up with a message when it cannot take the main lock, instead of hanging",
       "status": "open",
       "has_slice": true,
       "depends_on": [],
@@ -47834,10 +48089,122 @@
         "trees": [],
         "trees_literal": false,
         "findings": "",
-        "discovered_from": "S900",
+        "discovered_from": "",
         "parent": "",
         "cites": [],
-        "key": "tool-feedback-ork-22471b20",
+        "key": "tool-feedback-ork-0c5b93e9",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S933",
+      "title": "let a spec check ignore tracking and adj files that change on main while it runs, instead of failing",
+      "short_title": "let a spec check ignore tracking and adj files that change on main while it runs, instead of failing",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-08f2da7d",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S934",
+      "title": "time out a spec-check role that produces no output and fall back to the next vendor",
+      "short_title": "time out a spec-check role that produces no output and fall back to the next vendor",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-423ab575",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S935",
+      "title": "reject at spec time a Check line whose prose has backticked words ork would parse as commands, and say so in slicer edit",
+      "short_title": "reject at spec time a Check line whose prose has backticked words ork would parse as commands, and say so in slicer edit",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-06f8f7ec",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S936",
+      "title": "build the brief's CLI fixture name list from the worktree's renderFixtureNames, not the main checkout",
+      "short_title": "build the brief's CLI fixture name list from the worktree's renderFixtureNames, not the main checkout",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S858",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-e42deb95",
         "pass": "v1.3",
         "group": "",
         "reason": "",

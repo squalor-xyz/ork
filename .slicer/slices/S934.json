@@ -1,0 +1,39 @@
+{
+  "id": "S934",
+  "title": "time out a spec-check role that produces no output and fall back to the next vendor",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "orchestrator filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project ork, no item:\n\ntime out a spec-check role that produces no output and fall back to the next vendor\n\nEvidence: 2026-12-02: grok spec-check for S799, S766 and S839 ran 20 to 40 minutes with no result; relay shown as stale"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

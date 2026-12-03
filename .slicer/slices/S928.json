@@ -1,0 +1,39 @@
+{
+  "id": "S928",
+  "title": "report-writer: allow the report path explicitly supplied in the role brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on report writer in ork run ork-20261203-080136-5393099a, project ork, item S900:\n\nallow the report path explicitly supplied in the role brief\n\nEvidence: Automatic approval review rejected writing /home/jon/.local/state/ork/runs/ork-20261203-080136-5393099a/implementer-1.md because writing outside of the project was rejected by user approval settings; the complete report is provided in this response."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief.go:125-132` (`originalReportSentence`, `readOnlyReportPrompt`)\n- `internal/engine/brief.go:182-187` (the read-only prompt swap in `BuildBrief`)\n- `internal/engine/brief.go:313-322` (the `## Your files` section)\n- `internal/engine/brief_test.go:2480-2573` (`requireOneReadOnlyReportRule` to `TestReadOnlyBriefSaysTheReportIsTheFinalMessage`)\n- `docs/design.md:2464-2482` (the report path bullet, S256 and S423)\n- `landed-changed/S928.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestCodexWriteRoleBriefSaysTheReportIsTheFinalMessage` (`internal/engine/brief_test.go`, new): for each vendor in `codex` and `codex-local`, `baseBrief()` with `Vendor` set (an implementer, `ReadOnly` false). Call `requireOneReadOnlyReportRule(t, in)`, and check that `yourFilesSection` holds the two lines `TestReadOnlyBriefSaysTheReportIsTheFinalMessage` checks (`pathLine` and `finalLine`). Fails now: a Codex implementer brief still says `write your final report to`.\n- `TestClaudeWriteRoleBriefKeepsTheReportPathRule` (`internal/engine/brief_test.go`, new): `baseBrief()` with `Vendor` `claude`, then `claude-local` with `ProgressFile` set as other local implementer tests do, then empty: the brief still holds `write your final report to /state/runs/r1/implementer-1.md` and the `## Your files` section holds `Your report path: /state/runs/r1/implementer-1.md\\n` without `you cannot write it`. Passes before and after (guards the rule).\n- Existing `TestReadOnlyBriefHasOneReportRule`, `TestWriteRoleBriefKeepsTheReportPathRule` and `TestReadOnlyBriefSaysTheReportIsTheFinalMessage` stay green."
+    },
+    {
+      "heading": "Implement",
+      "body": "Cause (read from the code, 2026-12-03): a Codex write role runs with `-s workspace-write` and `--add-dir` for its run temp dir and its process TMPDIR only (`internal/agent/codex/codex.go:86-97`, `internal/daemon/runner.go:251`). The report path is `RUN/implementer-N.md` (`internal/engine/round.go:608-618`), in the run directory itself, which is not a writable root. So every Codex implementer is told to write a file its sandbox refuses; on the S900 run Codex's approval review rejected the write twice and the role fell back to its final message, which ork already saves (`internal/agent/codex/codex.go:190-193`, `:290-293`). adj 27 (`role.report-io`) decided \"role writes its report to a path in ork state and exits; fallback to the vendor JSON result\"; S256 already uses the fallback as the only route for read-only roles. This slice does the same for Codex write roles. It does not widen the Codex sandbox to the run directory (that would let the role write `run.json` and other roles' reports). S930 was the same report from the same run (implementer-2) and was retired into this slice.\n\n1. Write the tests named under Failing tests first and see `TestCodexWriteRoleBriefSaysTheReportIsTheFinalMessage` fail.\n\n2. In `internal/engine/brief.go`, add next to `readOnlyReportPrompt` (`:125-132`): `func finalMessageReport(in BriefInput) bool { return in.ReadOnly || in.Vendor == \"codex\" || in.Vendor == \"codex-local\" }` with a comment: a read-only role cannot write the report path (S256), and a Codex write role's sandbox has no writable root for the run directory (S928), so ork saves the final message there (adj 27 fallback).\n\n3. In `BuildBrief`, change `if in.ReadOnly {` at `:182` (the `readOnlyReportPrompt` call) to `if finalMessageReport(in) {`.\n\n4. In the `## Your files` block (`:313-322`), change the outer `if in.ReadOnly {` to `if finalMessageReport(in) {`. Keep the inner `if reviewerWritesTMP {` as is (it already requires `in.ReadOnly`). Update the comment above it to name S928.\n\n5. `docs/design.md`, the report path bullet (`:2464-2482`): after \"Write roles keep the prompt's write-report rule\", add: `*Proposed (S928):* except a Codex write role (codex or codex-local): its workspace-write sandbox has no writable root for the run directory, so its brief carries the same final-message rule and report-path line as a read-only role (adj 27 fallback).` Keep the existing text.\n\n6. Run `go test ./internal/engine -run \"Report|YourFiles\"`, then the full checks.\n\n7. Write the changelog entry with `slicer changelog add S928 --text 'A Codex implementer brief now asks for the report as the final message, which ork saves, instead of a report file its sandbox cannot write.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a Codex or codex-local write-role brief tells the role to give its whole report as its final message and says the role cannot write the report path, while Claude write-role briefs keep the write-report rule and read-only briefs are unchanged.\n- `go test -run TestCodexWriteRoleBriefSaysTheReportIsTheFinalMessage ./internal/engine`\n- `go test -run TestClaudeWriteRoleBriefKeepsTheReportPathRule ./internal/engine`\n- `go test -run \"TestReadOnlyBriefHasOneReportRule|TestWriteRoleBriefKeepsTheReportPathRule|TestReadOnlyBriefSaysTheReportIsTheFinalMessage\" ./internal/engine`\n- `rg -n \"S928\" docs/design.md internal/engine/brief.go`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

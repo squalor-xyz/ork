@@ -376,6 +376,19 @@ func usageApp(t *testing.T, res daemon.UsageResult, got *daemon.UsageParams) *Ap
 	}
 }
 
+func usageFixture() daemon.UsageResult {
+	return daemon.UsageResult{
+		Project: "p", Runs: 3, EmptyFixRounds: 1,
+		Rows: []daemon.UsageRow{
+			{Role: "implementer", Vendor: "claude", Model: "sonnet", Steps: 2, Tokens: 150, CostUSD: usd(1.25), Seconds: 90},
+			{Role: "reviewer", Vendor: "codex", Model: "gpt-5", Steps: 1, Tokens: 80, Seconds: 90},
+		},
+		Exits:    []daemon.UsageExit{{Role: "implementer", Vendor: "codex", Class: "out_of_credits", Count: 2}},
+		Rounds:   []daemon.UsageRounds{{Rounds: 1, Runs: 2}, {Rounds: 2, Runs: 1}},
+		Findings: []daemon.UsageFinding{{Role: "reviewer", Fix: 2, Owner: 1, Later: 0}},
+	}
+}
+
 func usageWidths(rows [][]string) []int {
 	widths := make([]int, len(rows[0]))
 	for _, row := range rows {

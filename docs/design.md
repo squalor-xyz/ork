@@ -1011,10 +1011,13 @@ slice.
     its per-day, per-run and drafts tables, and the empty report),
     `status-rebuild-building` (S785, *proposed*; `ork status` while the daemon
     builds), `api` (`ork api outline`, `sym`, `files` and `spec` on one
-    sample file and slice) and `feedback` (`ork feedback`: a filed entry with
+    sample file and slice), `feedback` (`ork feedback`: a filed entry with
     possible-duplicate and possibly-covered lines, an entry already filed,
-    and an asked adj record) (adj 542, adj 629; S743, adj 763; S768, adj 781;
-    S832; S816). A relative `-renders` path
+    and an asked adj record) and `stats-usage` (`ork stats --usage`: the per-role
+    and model table with a known and an unknown cost, exits, rounds per run,
+    fix rounds with no fix finding and findings, and the empty report)
+    (adj 542, adj 629; S743, adj 763; S768, adj 781; S832; S816; S901).
+    A relative `-renders` path
     is resolved against the module root (the worktree), not the package
     directory, and an absolute path is used as given (S770).
     With no flag it writes nothing.
@@ -1172,7 +1175,7 @@ slice.
   `[later]`. A finding is a list item or paragraph that opens with the tag;
   lines indented under it belong to it. A finding without a tag is a fix, so a
   report without tags behaves as before. `Triage` and `TriageGate`
-  (`internal/engine/kinds.go`) sort a report:
+  (`internal/engine/report.go`, `Triage`; `internal/engine/report.go`, `TriageGate`) sort a report:
   - *fix*: the only findings the fix round reads. A tagged report goes to the
     fix round as its fix findings, without the others; an untagged one goes
     whole.
@@ -1981,7 +1984,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     that item and promotes nothing, so the same proposal in a later run files
     nothing new. The entry gets `filed` (the item id) and `filed_at`. The
     writes are logged in `writes[]` like any other slicer write
-    (`FileToolFeedback`, `internal/engine/toolfeedback.go`).
+    (`internal/engine/toolfeedback.go`, `FileToolFeedback`).
   - **Possible duplicates** (adj 493 `feedback.near-duplicates`, alongside
     adj 414's exact-key rule). After a safe-kind entry files a new slice, ork
     lists the target project's items and adds one note on the new
@@ -2022,9 +2025,9 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     since it started, and files each in that project: `slicer add` with the
     title from the `Proposal:` line, the key `tool-feedback-SLUG-HASH` and
     `--discovered-from` the first ref when there is one, then `slicer promote`
-    with the context as the Why (`FileDecidedToolFeedback`,
-    `internal/engine/toolfeedback.go`; `fileDecidedToolFeedback`,
-    `internal/daemon/toolfeedback.go`). `drop` files nothing. A restart sees the
+    with the context as the Why (`internal/engine/toolfeedback.go`,
+    `FileDecidedToolFeedback`; `internal/daemon/toolfeedback.go`,
+    `fileDecidedToolFeedback`). `drop` files nothing. A restart sees the
     record again and files nothing new, as `--key` returns the item it filed. A
     failed filing is printed and tried again on the next fetch. The TUI and `ork
     adj answer` refresh the decided part after they decide; the relay-session
@@ -2037,7 +2040,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     `feedback.log-triage`). In the same decided-part wrapper, after the filing
     above, the daemon reads the log of the registered project that the slug
     `slicer` names, when it has adj, with `slicer feedback --json --lean`
-    (`askSlicerFeedbackLog`, `internal/daemon/feedbacklog.go`); it never reads
+    (`internal/daemon/feedbacklog.go`, `askSlicerFeedbackLog`); it never reads
     the log file, and other projects' logs are not read (slicer only). An
     entry's proposal is the first non-empty line of its text and the evidence
     is the rest; kind `bug` is `friction`, and `friction`, `feature` and
@@ -2048,7 +2051,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     the entry's time and item, and the reasoning says it came from the log; no
     `--ref`), about each entry whose ask key no record holds. An open, decided
     or closed record holds it, so a `drop` is never asked again and ork keeps no
-    state file (`engine.AskFeedbackLog`, `internal/engine/toolfeedback.go`). Two
+    state file (`internal/engine/toolfeedback.go`, `AskFeedbackLog`). Two
     entries with the same key in one pass are asked once, and a mutex makes
     overlapping fetches one pass at a time. A failed read, list or ask is
     printed and the next fetch tries again. The new question shows in Needs you
@@ -2070,7 +2073,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     `--discovered-from`). The Why section says `spec check of ITEMS`. The
     results are not stored. A failure changes no verdict and is no error of the
     check. The key is the run's key, so a repeated or retried check files
-    nothing new (`runSpecCheckOnce`, `internal/engine/speccheck.go`;
+    nothing new (`internal/engine/speccheck.go`, `runSpecCheckOnce`;
     `TestSpecCheckFilesItsToolFeedback`).
 - **Structured questions** (`ui.structured-questions`, adj #168). Roles write
   this block under `## Owner needed`, with 2 to 4 options, distinct labels,
@@ -3349,7 +3352,7 @@ was already red.
   refused with code `refused`; the message names each vendor, when its mark
   ends and why, and says `ork vendor back VENDOR` ends it. When some rows
   were left out because their local launcher is not on PATH (S324,
-  `internal/daemon/speccheck.go:261-273`) and the rest because their vendor is
+  `internal/daemon/speccheck.go`, `specChain`) and the rest because their vendor is
   out, the refusal is the same, but its first line reads "every spec check row
   is on a vendor that is out or has no launcher on PATH, so the check cannot
   run:". After the vendor lines, the message adds one line for each missing
@@ -4063,7 +4066,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   335); the daemon's environment variable `ORK_LOCAL_FRESH_TOKENS` overrides
   it for a measurement only. A claude-local role's environment also sets
   `BASH_MAX_OUTPUT_LENGTH` to a character cap on one Bash result
-  (`localBashOutputCap`, `internal/daemon/runner.go`), replacing an inherited
+  (`internal/daemon/runner.go`, `localBashOutputCap`), replacing an inherited
   value. The owner measured the variable on 2026-11-12 with claude 2.1.322
   and a cloud model (the cap is client-side): unset, an 18.9 KB output
   reached the model whole; with `BASH_MAX_OUTPUT_LENGTH=2000` the same
@@ -4113,7 +4116,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   replacing any inherited or
   `vendor_env` value, so the role needs no `env TMPDIR=DIR` prefix and no
   `mkdir`; the engine makes the directory before the role starts
-  (`internal/engine/round.go`, `internal/engine/speccheck.go`). A slice-run
+  (`internal/engine/round.go`, `runRound`; `internal/engine/speccheck.go`, `runSpecCheckOnce`). A slice-run
   role's process TMPDIR is
   separate from the run asset directory. Write rounds and the cloud UI
   pass get an additional `--add-dir TMPDIR`; existing allowlist and hook
@@ -5716,7 +5719,7 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   pin. An adj failure ends with run, then one backticked
   `ork projects pin NAME --adj V` per accepted adj version, joined by `or`,
   then `, or` and the backticked `ork projects unpin NAME --adj`
-  (`adjPinOrUnpin`, `internal/cli/pin.go`).
+  (`internal/cli/pin.go`, `adjPinOrUnpin`).
   Projects have one `project NAME  PATH` line each, with
   findings indented below. Every finding is stored on one line.
 
