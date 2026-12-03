@@ -13,18 +13,18 @@ import (
 )
 
 type briefGrantPair struct {
-	name, sentence, role, grantSite string
-	vendors                         []string
-	input                           func(role, vendor string) BriefInput
+	name, sentence, grantSite string
+	roles, vendors            []string
+	input                     func(role, vendor string) BriefInput
 }
 
 // Add a row for each BuildBrief permission sentence whose runner grant applies
 // only to some vendors. Cite the runner site that grants the permission.
 var briefGrantPairs = []briefGrantPair{
 	{
-		name:     "Reviewer temp-write",
+		name:     "Reviewer and architect temp-write",
 		sentence: "You may create and change files under your temp directory with Edit or Write",
-		role:     RoleReviewer, grantSite: "internal/daemon/runner.go:57",
+		roles:    []string{RoleReviewer, RoleArchitect}, grantSite: "internal/daemon/runner.go:59",
 		vendors: []string{"claude", "claude-local"},
 		input: func(role, vendor string) BriefInput {
 			in := baseBrief()
@@ -36,7 +36,7 @@ var briefGrantPairs = []briefGrantPair{
 	},
 	{
 		name: "UI renders directory", sentence: "The UI renders directory",
-		role: RoleUI, grantSite: "internal/daemon/runner.go:51-54,86-88",
+		roles: []string{RoleUI}, grantSite: "internal/daemon/runner.go:51-54,86-88",
 		// codex and codex-local wait for a follow-up slice's probe (adj 685,
 		// 689); grok and grok-local are deferred (adj 686).
 		vendors: []string{"claude", "claude-local"},
@@ -57,7 +57,7 @@ func briefGrantViolations(pair briefGrantPair, build func(BriefInput) (string, e
 				violations = append(violations, fmt.Errorf("sentence %q role %s vendor %s grant %s: %w", pair.sentence, role, vendor, pair.grantSite, err))
 				continue
 			}
-			want := role == pair.role && slices.Contains(pair.vendors, vendor)
+			want := slices.Contains(pair.roles, role) && slices.Contains(pair.vendors, vendor)
 			present := strings.Contains(brief, pair.sentence)
 			if present != want {
 				state := "missing"
@@ -74,7 +74,7 @@ func briefGrantViolations(pair briefGrantPair, build func(BriefInput) (string, e
 func TestBriefGrantLintFlagsASentenceGatedOnRoleOnly(t *testing.T) {
 	pair := briefGrantPairs[1]
 	violations := briefGrantViolations(pair, func(in BriefInput) (string, error) {
-		if in.Role == pair.role {
+		if slices.Contains(pair.roles, in.Role) {
 			return pair.sentence, nil
 		}
 		return "", nil
@@ -83,7 +83,7 @@ func TestBriefGrantLintFlagsASentenceGatedOnRoleOnly(t *testing.T) {
 		t.Fatalf("got %d violations, want 4: %v", len(violations), violations)
 	}
 	for i, vendor := range []string{"codex", "codex-local", "grok", "grok-local"} {
-		for _, detail := range []string{pair.sentence, pair.role, vendor, pair.grantSite, "present"} {
+		for _, detail := range []string{pair.sentence, pair.roles[0], vendor, pair.grantSite, "present"} {
 			if !strings.Contains(violations[i].Error(), detail) {
 				t.Errorf("violation %q missing %q", violations[i], detail)
 			}
@@ -94,7 +94,7 @@ func TestBriefGrantLintFlagsASentenceGatedOnRoleOnly(t *testing.T) {
 func TestBriefGrantLintPassesAVendorGatedSentence(t *testing.T) {
 	pair := briefGrantPairs[1]
 	build := func(in BriefInput) (string, error) {
-		if in.Role == pair.role && slices.Contains(pair.vendors, in.Vendor) {
+		if slices.Contains(pair.roles, in.Role) && slices.Contains(pair.vendors, in.Vendor) {
 			return pair.sentence, nil
 		}
 		return "", nil
@@ -107,7 +107,7 @@ func TestBriefGrantLintPassesAVendorGatedSentence(t *testing.T) {
 		t.Fatalf("missing sentence: got %d violations, want %d: %v", len(violations), len(pair.vendors), violations)
 	}
 	for i, vendor := range pair.vendors {
-		for _, detail := range []string{pair.sentence, pair.role, vendor, pair.grantSite, "missing"} {
+		for _, detail := range []string{pair.sentence, pair.roles[0], vendor, pair.grantSite, "missing"} {
 			if !strings.Contains(violations[i].Error(), detail) {
 				t.Errorf("violation %q missing %q", violations[i], detail)
 			}

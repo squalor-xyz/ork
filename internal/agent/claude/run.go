@@ -100,6 +100,11 @@ func Run(ctx context.Context, s Spec) (Round, error) {
 	}
 
 	round.Class, round.Reason = Classify(round.ExitCode, round.Result)
+	// The usage-limit sentence on stderr is the same signal. It never turns an
+	// ok or denied round into out of credits.
+	if round.Class == ClassUnclassified && bytes.Contains(round.Stderr, []byte(usageLimitText)) {
+		round.Class, round.Reason = ClassOutOfCredits, usageLimitReason
+	}
 	round.Report, round.ReportSource = ReadReport(s.ReportFile, round.Result)
 	if round.Class != ClassOK || len(round.Denials) > 0 {
 		round.Candidate, round.CandidateErr = saveCandidate(s.FixtureDir, round)

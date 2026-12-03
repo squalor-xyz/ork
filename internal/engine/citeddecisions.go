@@ -17,12 +17,13 @@ import (
 
 const proposedReminderLine = "When you write text that cites a record listed here as decided, do not mark it proposed; it is decided."
 
-// citedDecisionsSection puts the adj records that the slice or the owner
-// decisions cite into the brief (S684, adj 777). A role runs adj in its
-// worktree, whose own decisions copy lacks a record decided on main after the
-// branch was cut. ork reads the records in the project's main checkout instead.
+// citedDecisionsSection puts the adj records that the slice, the owner
+// decisions or earlier role reports cite into the brief (S684, adj 777; S925).
+// A role runs adj in its worktree, whose own decisions copy lacks a record
+// decided on main after the branch was cut. ork reads the records in the
+// project's main checkout instead.
 // Unavailable evidence is advisory and never pauses a run.
-func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, decisions string, check func(string) decisionKeyResult, remindProposed bool) *BriefSection {
+func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, decisions string, reports string, check func(string) decisionKeyResult, remindProposed bool) *BriefSection {
 	if !e.proj.Adj {
 		return nil
 	}
@@ -39,6 +40,7 @@ func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, de
 		}
 	}
 	text.WriteString("\n" + decisions)
+	text.WriteString("\n" + reports)
 
 	type entry struct{ key, status, title, decision, rationale string }
 	entries := map[int]entry{}
@@ -88,7 +90,7 @@ func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, de
 		ids = append(ids, id)
 	}
 	slices.Sort(ids)
-	hits := []string{"These records are cited in the slice or the owner decisions. ork read them in the project's main checkout; the worktree's own copy may not hold them.\n"}
+	hits := []string{"These records are cited in the slice, the owner decisions or an earlier role report. ork read them in the project's main checkout; the worktree's own copy may not hold them, so adj check in the worktree can say not found for them.\n"}
 	for _, id := range ids {
 		en := entries[id]
 		label := en.status

@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/citeddecisions.go:20-114` (`citedDecisionsSection`; the intro line at 91)\n- `internal/engine/round.go:786-807` (the `citedDecisionsSection` call and `in.Earlier = e.earlierReports(rec)`)\n- `internal/engine/round.go:228` (`earlierReports`, reuse, no change)\n- `internal/engine/citeddecisions_test.go:20-80` (`citedHarness`, `citedRoutes`, `citedBodies`, reuse)\n- `internal/engine/harness_test.go:52-58,133-147` (`implReport`, `defaultResult`, reuse)\n- `docs/design.md:2598-2609` (the S684 Cited decisions paragraph)\n- `landed-changed/S925.md` (new)"
+      "body": "- `internal/engine/citeddecisions.go:20-113` (`citedDecisionsSection`)\n- `internal/engine/round.go:497-1225` (`runRound`; the `citedDecisionsSection` call and `in.Earlier = e.earlierReports(rec)`)\n- `internal/engine/round.go:227-241` (`earlierReports`, reuse, no change)\n- `internal/engine/citeddecisions_test.go:22-42` (`citedHarness`; `citedRoutes` and `citedBodies`, reuse)\n- `internal/engine/harness_test.go` (`implReport`, `defaultResult`, reuse; combined anchor unresolved in brief)\n- `docs/design.md:2611-2622` (the S684 Cited decisions paragraph)\n- `landed-changed/S925.md` (new)"
     },
     {
       "heading": "Failing tests",

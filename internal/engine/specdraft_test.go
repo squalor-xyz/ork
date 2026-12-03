@@ -118,6 +118,17 @@ func TestSpecDraftTreeChangeNamesThePaths(t *testing.T) {
 	}
 }
 
+func TestSpecDraftNamesAnUnclassifiedCause(t *testing.T) {
+	h := specHarness(t)
+	h.runner.script = func(Request, int) (Result, error) {
+		return Result{Exit: ExitUnclassified, Reason: "model missing"}, nil
+	}
+	cfg := SpecDraftConfig{Project: h.proj, Item: "S10", Dir: t.TempDir(), Lineup: []runrec.LineupEntry{{Vendor: "claude", Model: "sonnet", Effort: "high"}}}
+	if _, err := RunSpecDraft(context.Background(), h.deps, cfg); err == nil || !strings.Contains(err.Error(), "exited unclassified: model missing") {
+		t.Fatalf("error %v", err)
+	}
+}
+
 func TestSpecDraftShapeFailureKeepsTheReport(t *testing.T) {
 	h := specHarness(t)
 	malformed := strings.ReplaceAll(draftReport, "## Section ", "## ")

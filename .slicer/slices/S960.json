@@ -1,0 +1,39 @@
+{
+  "id": "S960",
+  "title": "Give the Vendor availability table readable column widths on narrow screens",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261203-131531-719a691e for S915 (discovered from S915):\n\nGive the Vendor availability table readable column widths on narrow screens\nAt 390 px the six equal columns wrap the start and end times over several lines. Showing times as `HH:MM` with the date in the axis line, or a `colgroup` that widens Start and End, would fix it.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

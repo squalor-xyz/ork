@@ -2614,7 +2614,8 @@ was already red.
     worktree, whose own `decisions/` copy lacks a record decided on main after
     the branch was cut, so ork reads the records for it. Ork scans the slice's
     lead, boundary and section bodies and the run's owner decision text, whole
-    (not only the text after `->`), for records cited by number (`adj N` or
+    (not only the text after `->`), and (*proposed*, S925) the earlier role
+    reports that ork gives the role, for records cited by number (`adj N` or
     `decision N`) or by a key in brackets or backticks. It reads each record
     once through the CLI in the project's main checkout, lists each record id
     once in id order as `adj N (key KEY, STATUS): TITLE`, and adds the
@@ -3901,17 +3902,20 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   redirects and other argument forms retain the role allowlist rules.
   Reads of another run's directory remain denied by the hard path boundary,
   even when a Bash allowlist entry matches the command.
-  *Proposed (S510, `roles.read-only-temp-write`):* a reviewer on cloud
-  Claude or claude-local, and only a reviewer, may write its own process
-  TMPDIR (the temp directory its brief names). A Codex or Grok reviewer gets
-  no such grant. On cloud Claude the arguments add `--add-dir TMPDIR` and
+  A reviewer (S510, adj 541) or architect (S931, adj 895) on cloud
+  Claude or claude-local may write its own process TMPDIR (the temp directory
+  its brief names). A Codex or Grok reviewer or architect gets no such grant.
+  On cloud Claude the arguments add `--add-dir TMPDIR` and
   `Edit(//TMPDIR/**)` and `Write(//TMPDIR/**)` rules; on claude-local the
   `--tools` list keeps Edit and Write and the approval hook gets the same
   rules, and allows an Edit or Write whose path, symlinks resolved, is under
   that directory. A path outside the permitted directories is still denied.
-  The brief of a claude or claude-local reviewer tells it that it may write
-  there, and nowhere else; the brief of a Codex or Grok reviewer does not. Gate,
-  architect, spec check and spec draft get no such grant. The reviewer prompt
+  The brief of a claude or claude-local reviewer or architect tells it that
+  it may write there, and nowhere else; the brief of a Codex or Grok reviewer
+  or architect does not.
+  The copy grant and temp slicer writes stay reviewer-only
+  (`internal/daemon/runner.go`, `Run`).
+  Gate, spec check and spec draft get no such grant. The reviewer prompt
   carries a `## Probe tests` recipe for the write (S554, adj 560): a probe test
   file in the temp directory, an overlay JSON that maps a new test file name in
   the package directory to it, and one `go -C WORKTREE test -overlay` command;
@@ -4167,11 +4171,22 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   - ok: exit 0, `subtype` `success`, `is_error` false, including denials.
   - denied: not ok and `permission_denials` is non-empty.
   - connection: `api_error` is `connection_failed` (S329, adj 291).
-  - unclassified: everything else. That includes the bad-model run (exit 1,
-    status 404; `testdata/vendors/claude/06-bad-model.stdout`), any 401, 429
-    or 503, and a `rejected` `rate_limit_event`. No auth failure, bad model
-    or rate limit has a real sample yet, so none has a class of its own
-    (`vendor.unsampled-classes`). The rate-limited class is never returned.
+  - out of credits: the result text (or, for a round that would be
+    unclassified, stderr) contains `You've hit your 5-hour limit`
+    (`testdata/vendors/claude/07-usage-limit.stdout`, S780, adj 900). The
+    reason is the fixed text `claude: the usage limit is reached`, with no
+    reset time. The round falls back to the next lineup row, as a grok or
+    codex out-of-credits exit does.
+  - unclassified: every other result, including the bad-model run (exit 1,
+    status 404; `testdata/vendors/claude/06-bad-model.stdout`), any other
+    401, 429 or 503, and a `rejected` `rate_limit_event`. No auth failure,
+    bad model or rate limit has a real sample yet, so none has a class of
+    its own (`vendor.unsampled-classes`). The rate-limited class is never
+    returned. The reason is the first line of the result text when that
+    line is non-empty, else the exit and the result's fields (adj 794). The
+    slice still stops (adj 23), and the stop reason, or the spec-check,
+    spec-draft or carve error, ends with that first line
+    (`internal/engine/round.go`, `withExitCause`).
   - Every round that is not ok or has denials saves its command, exit
     code, raw stdout, stderr and the result JSON under
     `$XDG_STATE_HOME/ork/fixtures/claude/` (else
