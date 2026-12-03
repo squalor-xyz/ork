@@ -10093,3 +10093,5 @@
 {"when": "2026-12-02T23:49:13Z", "item": "S816", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S816):", "by": "Jon Robbins"}
 {"when": "2026-12-02T23:49:14Z", "item": "S816", "action": "note", "from": "", "to": "", "note": "The feedback fixture renders filed, already-filed and asked-", "by": "Jon Robbins"}
 {"when": "2026-12-02T23:49:14Z", "item": "S816", "action": "status", "from": "started", "to": "done", "note": "The feedback fixture renders filed, already-filed and asked-adj output, including duplicate and covered lines, and the UI table maps feedback.go to it; focused acceptance and mutation checks pass.", "by": "Jon Robbins"}
+{"when": "2026-12-03T00:17:17Z", "item": "S887", "action": "add", "from": "", "to": "open", "note": "give the brief's render Check line a temp-dir renders path for read-only roles, since .scratch/S864 in the worktree would write to the tree"}
+{"when": "2026-12-03T00:17:17Z", "item": "S887", "action": "promote", "from": "", "to": "", "note": ""}
