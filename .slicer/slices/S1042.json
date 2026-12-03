@@ -1,0 +1,39 @@
+{
+  "id": "S1042",
+  "title": "when a Files anchor moved, also check that the range still covers the whole named symbol or paragraph, not just the old one shifted by a fixed offset",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S976, project ork, item S976:\n\nwhen a Files anchor moved, also check that the range still covers the whole named symbol or paragraph, not just the old one shifted by a fixed offset\n\nEvidence: the brief said docs/design.md:3279-3293 is now 3301-3315, but the S851 paragraph now ends at 3316 with the S938 sentence; it also listed brief_test.go:661-698 without a new range, though TestCloudImplementerByteBaseline is now 701-743"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1043",
+  "title": "for a \"Proposed text cites decided\" line, say whether the cited record decides the proposed form or only files the need, so the role does not suggest dropping a marker the record does not support",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S976, project ork, item S976:\n\nfor a \"Proposed text cites decided\" line, say whether the cited record decides the proposed form or only files the need, so the role does not suggest dropping a marker the record does not support\n\nEvidence: adj 908 (tool-feedback.ork-c4af6e5c) decided \"file\", while S976's Why says the --ci-path form is the spec writer's proposal"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
