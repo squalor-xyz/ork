@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1038,
+  "next_id": 1039,
   "preamble": "",
   "passes": [
     {
@@ -52073,6 +52073,34 @@
         "pass": "v1.3",
         "group": "",
         "reason": "duplicate of S1033 (adj 913)",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1038",
+      "title": "briefWriteTargets in brief_lint_test.go should not treat a bare // (a Go comment marker) after a write cue as an absolute write path",
+      "short_title": "briefWriteTargets in brief_lint_test.go should not treat a bare // (a Go comment marker) after a write cue as an absolute write path",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S917",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-2ffce290",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
         "importance": 2,
         "urgency": 2,
         "effort": null,
