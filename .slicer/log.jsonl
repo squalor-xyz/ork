@@ -11166,3 +11166,5 @@
 {"when": "2026-12-03T22:21:49Z", "item": "S917", "action": "note", "from": "", "to": "", "note": "Also covers S1010 and S988 (retired as duplicates) and the f", "by": "Jon Robbins"}
 {"when": "2026-12-03T22:21:49Z", "item": "S1010", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S917 (adj 910, 911 folded there)"}
 {"when": "2026-12-03T22:21:49Z", "item": "S988", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S917"}
+{"when": "2026-12-03T22:27:25Z", "item": "S1032", "action": "add", "from": "", "to": "open", "note": "in Files resolution, resolve a Markdown anchor by the text the Implement step quotes (here \"tries again every 30 seconds.\") instead of the nearest paragraph"}
+{"when": "2026-12-03T22:27:26Z", "item": "S1032", "action": "promote", "from": "", "to": "", "note": ""}
