@@ -11056,3 +11056,9 @@
 {"when": "2026-12-03T19:30:46Z", "item": "S1014", "action": "add", "from": "", "to": "open", "note": "add an `api-tests` CLI render fixture so diagnostic lines of ork api tests can be rendered rather than written by hand from test expectations"}
 {"when": "2026-12-03T19:30:47Z", "item": "S1014", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T19:35:32Z", "item": "S934", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T19:41:43Z", "item": "S1015", "action": "add", "from": "", "to": "open", "note": "allow the brief's own Implementer-runnable unittest -k commands for the reviewer role, or print the exact allowed form"}
+{"when": "2026-12-03T19:41:44Z", "item": "S1015", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T19:54:59Z", "item": "S1016", "action": "add", "from": "", "to": "open", "note": "carry an owner answer from an earlier round into the next round's brief, or file it as a slice note, so the reviewer can check a scope expansion"}
+{"when": "2026-12-03T19:55:00Z", "item": "S1016", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T19:55:25Z", "item": "S1010", "action": "note", "from": "", "to": "", "note": "adj 910 (reviewer feedback, run ork-20261203-184120-8fb56a25", "by": "Jon Robbins"}
+{"when": "2026-12-03T19:55:25Z", "item": "S938", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
