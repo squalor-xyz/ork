@@ -3109,7 +3109,9 @@ The reviewer is not told to run the suite.
   and spec check briefs name the command and carry those key lines. Carve does
   not. An allowed call is one read-log line, `spec ID`. *Proposed (S834):* the
   text view leaves out a section with no body and a boundary that holds only
-  the label, and `--json` keeps both.
+  the label, and `--json` keeps both. *Decided (S835, adj 863, `api.spec-intro`):*
+  the key lines open with the command's own intro and carry no advisory line;
+  the spec draft and spec check briefs keep theirs.
 
   *Proposed (S812, adj 838, roles.changed-base):* `ork api changed` is
   read-only and does not dial the daemon. It prints the branch's changed files

@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/citeddecisions.go:176-230`\n- `internal/engine/citeddecisions_test.go`\n- `internal/cli/api_test.go:462-529`\n- `internal/cli/api_test.go:592-624`\n- `testdata/golden/cli-api-spec.txt:210-218`\n- `docs/guide.md:1445-1448`\n- `docs/design.md:2980-2984`\n- `landed-changed/S835.md` (new)"
+      "body": "- `internal/engine/citeddecisions.go:186-288`\n- `internal/engine/citeddecisions_test.go:365-379`\n- `internal/cli/api_test.go:462-566`\n- `internal/cli/api_test.go:816-854`\n- `testdata/golden/cli-api-spec.txt:210-215`\n- `docs/guide.md:1490-1493`\n- `docs/design.md:3040-3042`\n- `landed-changed/S835.md` (new)"
     },
     {
       "heading": "Failing tests",

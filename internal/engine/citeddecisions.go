@@ -212,13 +212,41 @@ func SpecText(raw []byte, check func(string) (string, *adjcli.Record, error), sh
 		b.WriteString(strings.TrimSpace(detail.Slice.Boundary))
 		b.WriteByte('\n')
 	}
-	if sec := SpecCitedDecisions(raw, check, show); sec != nil {
+	if cited := specTextCited(raw, check, show); cited != "" {
 		if b.Len() > 0 {
 			b.WriteByte('\n')
 		}
-		fmt.Fprintf(&b, "## %s\n\n%s\n", sec.Title, strings.TrimSpace(sec.Body))
+		b.WriteString(cited)
 	}
 	return b.String(), nil
+}
+
+// specTextIntro is the ork api spec command's own one-line intro (S835,
+// adj 863, api.spec-intro), in place of the brief's specCiteIntro.
+const specTextIntro = "Each line is an adj key or record this slice cites and its status when this command ran.\n"
+
+// specTextCited is the Cited decisions section of the ork api spec text view
+// (S835, adj 863). It opens with specTextIntro and never writes the advisory
+// sentence; check-incomplete lines stay. It returns "" when the slice cites
+// nothing and every read worked.
+func specTextCited(raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error)) string {
+	resolved, _, err := resolveSpecCites(raw, check, show)
+	if err != nil {
+		return "## Cited decisions\n\n" + specTextIntro + "\nCheck incomplete: slice text could not be read.\n"
+	}
+	if len(resolved.keys) == 0 && len(resolved.missing) == 0 && len(resolved.unreadable) == 0 {
+		return ""
+	}
+	var b strings.Builder
+	b.WriteString("## Cited decisions\n\n")
+	b.WriteString(specTextIntro)
+	for _, line := range resolved.lines() {
+		b.WriteString(line + "\n")
+	}
+	for _, item := range resolved.unreadable {
+		b.WriteString("\nCheck incomplete: " + item + ".\n")
+	}
+	return b.String()
 }
 
 // specBoundaryText returns boundary with a leading "**Not in this slice:**"
@@ -238,21 +266,28 @@ func specCiteIntro(plural bool) string {
 	return "These lines are the status of every adj key " + subject + ". The section text is in the Slice JSON above. The role does not run slicer show for a listed slice or adj check or adj show for a listed key or record.\n"
 }
 
+// lines returns the one line per resolved key and per missing key, in order,
+// with no intro and no advisory.
+func (r specResolved) lines() []string {
+	var out []string
+	for _, key := range r.keys {
+		if key.Key != "" {
+			out = append(out, fmt.Sprintf("- adj %d (key %s, %s): %s", key.ID, key.Key, key.Status, key.Title))
+			continue
+		}
+		out = append(out, fmt.Sprintf("- adj %d (%s): %s", key.ID, key.Status, key.Title))
+	}
+	for _, key := range r.missing {
+		out = append(out, "- "+key+": not found")
+	}
+	return out
+}
+
 func (r specResolved) section() *BriefSection {
 	if len(r.keys) == 0 && len(r.missing) == 0 && len(r.unreadable) == 0 && len(r.proposedDecided) == 0 {
 		return nil
 	}
-	hits := []string{specCiteIntro(r.plural)}
-	for _, key := range r.keys {
-		if key.Key != "" {
-			hits = append(hits, fmt.Sprintf("- adj %d (key %s, %s): %s", key.ID, key.Key, key.Status, key.Title))
-			continue
-		}
-		hits = append(hits, fmt.Sprintf("- adj %d (%s): %s", key.ID, key.Status, key.Title))
-	}
-	for _, key := range r.missing {
-		hits = append(hits, "- "+key+": not found")
-	}
+	hits := append([]string{specCiteIntro(r.plural)}, r.lines()...)
 	for _, line := range r.proposedDecided {
 		hits = append(hits, "- "+line)
 	}

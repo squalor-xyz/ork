@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 908,
+  "next_id": 909,
   "preamble": "",
   "passes": [
     {
@@ -44351,12 +44351,27 @@
       "id": "S835",
       "title": "Give ork api spec its own intro",
       "short_title": "Give ork api spec its own intro",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S834"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1bd16e45-90de-4274-8c1f-347284062ca4",
+          "kind": "",
+          "text": "**2026-12-03** — ork api spec now opens its Cited decisions lines with its own intro (adj 863) and prints no Slice JSON wording and no advisory line; check-incomplete lines stay, the spec draft and spec check briefs keep their intro and advisory line, and --json is unchanged.",
+          "created_at": "2026-12-03T03:22:59Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -44374,7 +44389,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -47036,6 +47051,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-2a38da24",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S908",
+      "title": "do not flag a Go line comment as an absolute path outside the worktree",
+      "short_title": "do not flag a Go line comment as an absolute path outside the worktree",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S865",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-e35db13b",
         "pass": "v1.3",
         "group": "",
         "reason": "",

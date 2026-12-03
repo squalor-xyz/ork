@@ -209,10 +209,7 @@ Boundary cites `storage.missing-key`.
 
 ## Cited decisions
 
-These lines are the status of every adj key this slice cites. The section text is in the Slice JSON above. The role does not run slicer show for a listed slice or adj check or adj show for a listed key or record.
-
+Each line is an adj key or record this slice cites and its status when this command ran.
 - adj 7 (open): Open record
 - adj 12 (key changelog.correct-entry, decided): Corrections edit the entry
 - storage.missing-key: not found
-
-This check is advisory and does not block the run.
