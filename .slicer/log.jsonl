@@ -11103,3 +11103,5 @@
 {"when": "2026-12-03T20:33:55Z", "item": "S1024", "action": "note", "from": "", "to": "", "note": "possible duplicate of S941, S973", "by": "Jon Robbins"}
 {"when": "2026-12-03T20:35:31Z", "item": "S1022", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1010 (adj 911 folded there)"}
 {"when": "2026-12-03T20:55:38Z", "item": "S940", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T21:02:06Z", "item": "S1025", "action": "add", "from": "", "to": "open", "note": "in Base overlays, the overlay-1-api line for report.go keeps round.go on the branch, so the round tests pass under it; say that the line covers report.go bodies only"}
+{"when": "2026-12-03T21:02:06Z", "item": "S1025", "action": "promote", "from": "", "to": "", "note": ""}
