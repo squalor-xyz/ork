@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 898,
+  "next_id": 899,
   "preamble": "",
   "passes": [
     {
@@ -46726,6 +46726,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-874e5e8a",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S898",
+      "title": "in Files resolution, when a cited range in a markdown file sits inside a heading section far larger than the range, also print the paragraph that starts nearest to the anchor, so a stale paragraph anchor can be seen",
+      "short_title": "in Files resolution, when a cited range in a markdown file sits inside a heading section far larger than the range, also print the paragraph that starts nearest to the anchor, so a stale paragraph anchor can be seen",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S891",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-71271d6d",
         "pass": "v1.3",
         "group": "",
         "reason": "",
