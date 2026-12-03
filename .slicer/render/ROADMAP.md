@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-888 items · — 19 · done 617 · retired 252
+888 items · — 18 · done 618 · retired 252
 
 ## v1.3
 
@@ -632,7 +632,7 @@ v1.2
 | 571 | [S865](slices/S865.md) | when the base already fails a test the slice later fixes, say so in the brief so reviewers need not trace history to judge an out-of-Files change | `[needs-owner]` | - |  | discovered from S834 | — |
 | 572 | [S866](slices/S866.md) | make TestFixBriefKeepsTheAssertionWhenTheOutputIsLong environment-stable, e.g. budget the size on the path-normalized brief or compute the budget from the harness path lengths, since a long TMPDIR adds about 1KB of embedded paths |  | - |  | Covered by S831 (landed 2026-12-02): the cap test now measures growth over a baseline and passes with a long TMPDIR. · discovered from S830 | retired |
 | 573 | [S867](slices/S867.md) | check that a line-anchored citation in a spec's Implement text points at the sentence it quotes, so a stale range is caught before the implementer copies it | S | 2 |  | discovered from S830 | — |
-| 574 | [S868](slices/S868.md) | tell the gate where to report a mutation probe that failed by design and was not a base overlay | S | 1 |  | discovered from S831 | — |
+| 574 | [S868](slices/S868.md) | tell the gate where to report a mutation probe that failed by design and was not a base overlay | S | 1 |  | discovered from S831 | done |
 | 575 | [S869](slices/S869.md) | When every changed Go file is a test file, say in Base overlays which focused tests the mutation table claims, so a reviewer can rerun one quickly | S | 2 |  | discovered from S799 | — |
 | 576 | [S870](slices/S870.md) | Do not list Go file names or field selectors from a spec as cited adj keys. |  | - |  | Covered by S838 (landed 2026-12-02): a.go and b.go are skipped by adjKeyCandidate. entry.file has the area.topic shape of a real key, so adj 861 keeps checking it. · discovered from S693 | retired |
 | 577 | [S871](slices/S871.md) | do not treat a dotted filename in a spec as an adj key |  | - |  | Covered by S838 (landed 2026-12-02): adjKeyCandidate skips a dotted name ending in a file extension such as zed.txt (internal/engine/citekeys.go). · discovered from S669 | retired |
