@@ -10604,3 +10604,9 @@
 {"when": "2026-12-03T11:20:45Z", "item": "S940", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T11:30:18Z", "item": "S941", "action": "add", "from": "", "to": "open", "note": "name every commit in Files changed after the spec"}
 {"when": "2026-12-03T11:30:19Z", "item": "S941", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T11:38:01Z", "item": "S942", "action": "add", "from": "", "to": "open", "note": "the brief's docs step could warn that a pure line insertion into a docs paragraph fails TestDocsInsertionsKeepParagraphsApart, so specs that say add a sentence after X should say to extend the line"}
+{"when": "2026-12-03T11:38:01Z", "item": "S942", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T11:40:52Z", "item": "S943", "action": "add", "from": "", "to": "open", "note": "give the reviewer an allowed way to copy a base-version file into the temp directory (for example ork api base PATH TMPDIR) so revert probes of test-only diffs need no redirect"}
+{"when": "2026-12-03T11:40:53Z", "item": "S943", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T11:43:25Z", "item": "S944", "action": "add", "from": "", "to": "open", "note": "the decided-record advisory should look at the sentence that holds the Proposed marker, not the whole added line"}
+{"when": "2026-12-03T11:43:25Z", "item": "S944", "action": "promote", "from": "", "to": "", "note": ""}
