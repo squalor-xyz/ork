@@ -1,0 +1,39 @@
+{
+  "id": "S899",
+  "title": "make ork api sym resolve names inside grouped var blocks",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261203-031831-4aad6f85, project ork, item S891:\n\nmake ork api sym resolve names inside grouped var blocks\n\nEvidence: `ork api sym backticked` printed \"no definition of backticked\"; the definition is at internal/engine/states.go:1039 inside a var ( ... ) group (S896 covers this)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
