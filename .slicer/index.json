@@ -49254,6 +49254,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "74273929-4ec2-4e9c-aff7-34fbf84799e5",
+          "kind": "",
+          "text": "**2026-12-03** — The main-lock cancellation test waits for landing before canceling, passes 20 repeated runs and 10 race-detector runs, and the complete engine suite passes.",
+          "created_at": "2026-12-03T17:07:36Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
