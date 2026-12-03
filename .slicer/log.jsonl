@@ -10755,3 +10755,7 @@
 {"when": "2026-12-03T12:55:23Z", "item": "S949", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T12:55:31Z", "item": "S912", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
 {"when": "2026-12-03T12:55:31Z", "item": "S913", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T12:57:01Z", "item": "S950", "action": "add", "from": "", "to": "open", "note": "flag Files line anchors whose range no longer contains the code the Implement step names, before a spec check runs"}
+{"when": "2026-12-03T12:57:01Z", "item": "S950", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T12:57:02Z", "item": "S951", "action": "add", "from": "", "to": "open", "note": "leave filesystem paths such as result.json out of the Cited decisions list, since they are not adj keys"}
+{"when": "2026-12-03T12:57:02Z", "item": "S951", "action": "promote", "from": "", "to": "", "note": ""}
