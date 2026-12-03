@@ -10474,3 +10474,81 @@
 {"when": "2026-12-03T09:39:22Z", "item": "S931", "action": "note", "from": "", "to": "", "note": "Held 2026-12-03 for adj 895 (roles.architect-temp-write): ad", "by": "Jon Robbins"}
 {"when": "2026-12-03T09:39:22Z", "item": "S931", "action": "set", "from": "", "to": "", "note": "size -→S; urgency 2→1; effort -→1"}
 {"when": "2026-12-03T09:39:29Z", "item": "S931", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-03T09:40:27Z", "item": "S915", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T09:40:27Z", "item": "S915", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T09:40:27Z", "item": "S915", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T09:40:27Z", "item": "S915", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T09:40:27Z", "item": "S915", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T09:40:28Z", "item": "S915", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-03T09:40:28Z", "item": "S915", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-03 on the recommended options of adj 896 (st", "by": "Jon Robbins"}
+{"when": "2026-12-03T09:40:28Z", "item": "S916", "action": "note", "from": "", "to": "", "note": "Held 2026-12-03: slicer has no by_model yet (rg in ../slicer", "by": "Jon Robbins"}
+{"when": "2026-12-03T09:40:28Z", "item": "S916", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-03T09:40:36Z", "item": "S915", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T09:42:43Z", "item": "S919", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T09:42:43Z", "item": "S919", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T09:42:43Z", "item": "S919", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T09:42:43Z", "item": "S919", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T09:42:43Z", "item": "S919", "action": "set", "from": "", "to": "", "note": "size -→S; pass_key v1.3→v1.2; effort -→1"}
+{"when": "2026-12-03T09:42:44Z", "item": "S920", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T09:42:44Z", "item": "S920", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T09:42:44Z", "item": "S920", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T09:42:44Z", "item": "S920", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T09:42:45Z", "item": "S920", "action": "set", "from": "", "to": "", "note": "size -→S; pass_key v1.3→v1.2; effort -→1"}
+{"when": "2026-12-03T09:42:45Z", "item": "S923", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T09:42:45Z", "item": "S923", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T09:42:45Z", "item": "S923", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T09:42:46Z", "item": "S923", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T09:42:46Z", "item": "S923", "action": "set", "from": "", "to": "", "note": "size -→S; urgency 2→1; effort -→1"}
+{"when": "2026-12-03T09:42:46Z", "item": "S924", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T09:42:47Z", "item": "S924", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T09:42:47Z", "item": "S924", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T09:42:47Z", "item": "S924", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T09:42:47Z", "item": "S924", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-03T09:42:48Z", "item": "S926", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T09:42:48Z", "item": "S926", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T09:42:48Z", "item": "S926", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T09:42:48Z", "item": "S926", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T09:42:48Z", "item": "S926", "action": "set", "from": "", "to": "", "note": "size -→S; depends_on -→S924; urgency 2→1; effort -→2"}
+{"when": "2026-12-03T09:42:49Z", "item": "S927", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T09:42:49Z", "item": "S927", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T09:42:49Z", "item": "S927", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T09:42:49Z", "item": "S927", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T09:42:50Z", "item": "S927", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-03T09:42:50Z", "item": "S918", "action": "retire", "from": "open", "to": "retired", "note": "Fixed by S908 (5e02509c): internal/engine/abspathcmds.go:30 stops checking words at //. The S910 spec check that filed it ran before S908 landed."}
+{"when": "2026-12-03T09:42:50Z", "item": "S922", "action": "retire", "from": "open", "to": "retired", "note": "Fixed by S898 (845388ba): internal/codemap/codemap.go:265-269 prints the paragraph nearest the anchor inside a large heading section. The S893 run that filed it (06:27 UTC) predates the S898 landing (07:33 UTC)."}
+{"when": "2026-12-03T09:42:58Z", "item": "S927", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-03 for the quoted insertion-point and Go ind", "by": "Jon Robbins"}
+{"when": "2026-12-03T09:43:12Z", "item": "S912", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T09:43:13Z", "item": "S912", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T09:43:13Z", "item": "S912", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T09:43:13Z", "item": "S912", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T09:43:13Z", "item": "S912", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-03T09:43:14Z", "item": "S913", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T09:43:14Z", "item": "S913", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T09:43:14Z", "item": "S913", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T09:43:14Z", "item": "S913", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T09:43:14Z", "item": "S913", "action": "set", "from": "", "to": "", "note": "size -→S; urgency 2→1; effort -→1"}
+{"when": "2026-12-03T09:43:15Z", "item": "S914", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T09:43:15Z", "item": "S914", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T09:43:15Z", "item": "S914", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T09:43:15Z", "item": "S914", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T09:43:16Z", "item": "S914", "action": "set", "from": "", "to": "", "note": "size -→S; depends_on -→S913; urgency 2→1; effort -→2"}
+{"when": "2026-12-03T09:43:16Z", "item": "S917", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T09:43:16Z", "item": "S917", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T09:43:17Z", "item": "S917", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T09:43:17Z", "item": "S917", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T09:43:17Z", "item": "S917", "action": "set", "from": "", "to": "", "note": "size -→S; urgency 2→1; effort -→1"}
+{"when": "2026-12-03T09:43:17Z", "item": "S921", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T09:43:18Z", "item": "S921", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T09:43:18Z", "item": "S921", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T09:43:18Z", "item": "S921", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T09:43:18Z", "item": "S921", "action": "set", "from": "", "to": "", "note": "size -→S; urgency 2→1; effort -→1"}
+{"when": "2026-12-03T09:43:19Z", "item": "S925", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T09:43:19Z", "item": "S925", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T09:43:19Z", "item": "S925", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T09:43:19Z", "item": "S925", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T09:43:20Z", "item": "S925", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-03T09:43:20Z", "item": "S929", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T09:43:20Z", "item": "S929", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T09:43:20Z", "item": "S929", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T09:43:20Z", "item": "S929", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T09:43:21Z", "item": "S929", "action": "set", "from": "", "to": "", "note": "size -→S; pass_key v1.3→v1.2; effort -→1"}

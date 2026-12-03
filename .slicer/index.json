@@ -47421,7 +47421,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47435,7 +47435,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -47449,7 +47449,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47462,8 +47462,8 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -47473,11 +47473,13 @@
       "short_title": "in the spec brief, flag Implement or Files text that cites a .scratch/ path, because slice worktrees do not carry git-excluded files",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
+      "depends_on": [
+        "S913"
+      ],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47490,8 +47492,8 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "urgency": 1,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -47500,15 +47502,32 @@
       "title": "ork stats report: add the dashboard rows the hand-built page gained on 2026-12-02 (stuck runs with who they wait on, open slices of the target release by name and state, needs-you split into decisions and tool feedback, launch failures by cause, vendor outage windows and fallback share, local trial minutes to first review and stopped runs, snapshot age)",
       "short_title": "ork stats report: add the dashboard rows the hand-built page gained on 2026-12-02 (stuck runs with who they wait on, open slices of the target release by name and state, needs-you split into decisions and tool feedback, launch failures by cause, vendor outage windows and fallback share, local trial minutes to first review and stopped runs, snapshot age)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S839"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1a8dca7b-c775-452c-9ff0-583a754d7011",
+          "kind": "",
+          "text": "**2026-12-03** — Specced 2026-12-03 on the recommended options of adj 896 (stats.report-run-rows) and adj 897 (stats.report-s915-scope); held until both are decided. If either is decided otherwise, re-spec before running.",
+          "created_at": "2026-12-03T09:40:28Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
-        "flags": [],
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "Jon 2026-12-02 approved these additions for the artifact page built by .scratch/relay-snapshot.py and asked that ork's own dashboard output carry them. Row kinds and fields are documented in .scratch/DASHBOARD.md. Live rows (running, needs-you, vendors out) are S892's; decide the split with S892 when speccing. Not specced yet.",
@@ -47534,11 +47553,28 @@
       "depends_on": [
         "S839"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "6cb6cc41-9328-46c2-a364-3bfa5c4fe898",
+          "kind": "",
+          "text": "**2026-12-03** — Held 2026-12-03: slicer has no by_model yet (rg in ../slicer and slicer find find none; adj 825 says slicer adds it). A slicer item must be filed in the slicer project first (draft in .scratch/specs-1203/S916-hold.md; needs the owner's OK to write ../slicer).",
+          "created_at": "2026-12-03T09:40:28Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
-        "flags": [],
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "Split out of S839 by the owner's answer of 2026-12-02 (stats.report-model-rows: split). slicer has no by_model field and no item for one (adj 825 says slicer adds it); a slicer item still has to be filed in the slicer project. Not specced yet.",
@@ -47565,7 +47601,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47578,8 +47614,8 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -47587,7 +47623,7 @@
       "id": "S918",
       "title": "the absolute-path advisory should skip Go comment markers (`//`) inside Implement text, since they are not paths or commands",
       "short_title": "the absolute-path advisory should skip Go comment markers (`//`) inside Implement text, since they are not paths or commands",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -47604,7 +47640,7 @@
         "key": "tool-feedback-ork-61dd8704",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "Fixed by S908 (5e02509c): internal/engine/abspathcmds.go:30 stops checking words at //. The S910 spec check that filed it ran before S908 landed.",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -47621,7 +47657,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47630,12 +47666,12 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-476b87e3",
-        "pass": "v1.3",
+        "pass": "v1.2",
         "group": "",
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -47649,7 +47685,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47658,12 +47694,12 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-bed3693b",
-        "pass": "v1.3",
+        "pass": "v1.2",
         "group": "",
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -47677,7 +47713,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47690,8 +47726,8 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -47699,7 +47735,7 @@
       "id": "S922",
       "title": "in Files resolution, resolve a markdown anchor to its paragraph, not the enclosing h2 range",
       "short_title": "in Files resolution, resolve a markdown anchor to its paragraph, not the enclosing h2 range",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -47716,7 +47752,7 @@
         "key": "tool-feedback-ork-a3817b86",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "Fixed by S898 (845388ba): internal/codemap/codemap.go:265-269 prints the paragraph nearest the anchor inside a large heading section. The S893 run that filed it (06:27 UTC) predates the S898 landing (07:33 UTC).",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -47733,7 +47769,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47746,8 +47782,8 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -47761,7 +47797,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47775,7 +47811,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -47789,7 +47825,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47803,7 +47839,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -47813,11 +47849,13 @@
       "short_title": "in the brief, mark Implement-step anchors the implementer did not re-anchor after a Files re-anchor",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
+      "depends_on": [
+        "S924"
+      ],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47830,8 +47868,8 @@
         "group": "",
         "reason": "",
         "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "urgency": 1,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -47842,10 +47880,25 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "fc3ec900-e78c-49f3-a8b3-52bff124c262",
+          "kind": "",
+          "text": "**2026-12-03** — Specced 2026-12-03 for the quoted insertion-point and Go index cases only. Bare backticked names not found by adj stay listed (adj 861); whether to skip them is open as adj 898 and is not part of this slice.",
+          "created_at": "2026-12-03T09:42:58Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47859,7 +47912,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -47901,7 +47954,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -47910,12 +47963,12 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-ff0a59f0",
-        "pass": "v1.3",
+        "pass": "v1.2",
         "group": "",
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
