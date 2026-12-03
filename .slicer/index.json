@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 888,
+  "next_id": 889,
   "preamble": "",
   "passes": [
     {
@@ -46258,6 +46258,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-caf13e31",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S888",
+      "title": "when a spec gives a regex and a slicing recipe, have the spec check flag unguarded ranges parsed from user text, such as an M < N anchor",
+      "short_title": "when a spec gives a regex and a slicing recipe, have the spec check flag unguarded ranges parsed from user text, such as an M < N anchor",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S867",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-8512936c",
         "pass": "v1.2",
         "group": "",
         "reason": "",
