@@ -2,9 +2,12 @@
 {
   "id": 897,
   "title": "Which of S915's dashboard additions stay in S915?",
-  "status": "open",
+  "status": "decided",
   "key": "stats.report-s915-scope",
+  "decided_by": "Jon",
+  "recorded_by": "claude",
   "created": "2026-12-03",
+  "decided_at": "2026-12-03",
   "context": "S915's title lists seven row kinds; some overlap S892's live rows.",
   "options": [
     {
@@ -24,6 +27,8 @@
     "label": "split-live",
     "reasoning": "adj 882 gave S892 the running-now rows (active runs, needs-you, vendors out); stuck is a wait state of an active run. ork has no launch-failure record today (no match for launch_fail in internal/), so that row needs a new component."
   },
+  "decision": "split-live",
+  "rationale": "Jon answered an interactive question, session 1783f04d, 2026-12-03: chose 'Split, live to S892 (Recommended)'",
   "refs": [
     "S915",
     "S892"
@@ -32,6 +37,10 @@
     {
       "date": "2026-12-03",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-03",
+      "event": "decide"
     }
   ]
 }
