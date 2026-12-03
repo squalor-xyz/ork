@@ -1,0 +1,39 @@
+{
+  "id": "S1004",
+  "title": "allow the reviewer to run the slice's own Implementer-runnable Check commands (the unittest -k subsets and tests/affected.py --run), or say in the brief that they are denied",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261203-182253-9c64ceca, project slicer, item s479:\n\nallow the reviewer to run the slice's own Implementer-runnable Check commands (the unittest -k subsets and tests/affected.py --run), or say in the brief that they are denied\n\nEvidence: all four listed Check commands and a python3 probe in the reviewer temp dir were auto-denied with \"This command requires approval\"; only git diff --check ran"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

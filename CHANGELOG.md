@@ -4,6 +4,13 @@
 
 ## v1.2.0 (2026-12-03)
 
+- Test fakes for slicer, adj, git and go now run a small binary built without the race detector, so go test -race finishes on CI.
+- Tests no longer need claude-local, slicer or rg on PATH, so go test passes on a CI runner.
+- A role report whose Owner needed section says none no longer pauses the run when a Tests line, a fence, tool feedback or a second Owner needed heading sits in it, and common ways of writing none count.
+- The UI brief lists the CLI render fixtures the worktree has, read from its renderFixtureNames, instead of the list built into ork.
+- A spec check no longer fails when an adj record is written or a tracking-only commit lands on main while it runs.
+- ork tracking commit no longer hangs behind a running spec check: it waits up to 10 seconds for the spec lock, then refuses with a message.
+- Cited decisions no longer reads a Go index expression as an adj key, and the proposed-text check ignores records cited only in the old text a step replaces or inserts next to.
 - A Claude architect may now write scratch files, such as a probe test, in its own temp directory, as the reviewer already could.
 - The UI brief render commands run only the render test: the other render tests were renamed so the unanchored -run name matches one test.
 - A Codex implementer brief now asks for the report as the final message, which ork saves, instead of a report file its sandbox cannot write.

@@ -1,0 +1,39 @@
+{
+  "id": "S1002",
+  "title": "skip a Why-section anchor that quotes a past brief (the \"S912's brief mapped ...\" form) when flagging stale citation anchors, or label it as history",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S937, project ork, item S937:\n\nskip a Why-section anchor that quotes a past brief (the \"S912's brief mapped ...\" form) when flagging stale citation anchors, or label it as history\n\nEvidence: Citation anchors flagged docs/design.md:3776-3784 for S937, which Implement's Why gives as what S912's brief mapped, not an edit target"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
