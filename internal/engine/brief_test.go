@@ -2208,7 +2208,7 @@ func TestUIPassBriefNamesRenderFixtures(t *testing.T) {
 		"This writes status.txt, status-summary.txt, status-summary-long.txt, show.txt and help.txt into the renders directory",
 		"`-render-fixture NAME[,NAME...]`",
 		"writes only NAME.txt for each name",
-		"projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, api and feedback",
+		"projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, api, feedback and stats-score",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("UI brief lacks %q", want)

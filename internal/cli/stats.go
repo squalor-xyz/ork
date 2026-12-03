@@ -22,6 +22,7 @@ func (a *App) stats(ctx context.Context, o *output, args []string) int {
 	since := fs.String("since", "", "pass the date through to slicer")
 	friction := fs.Bool("friction", false, "show ork's relay friction instead of slicer's statistics")
 	usage := fs.Bool("usage", false, "show tokens, cost, exits and findings from run records")
+	score := fs.Bool("score", false, "show the 0-100 implementer score per model and slice size")
 	report := fs.Bool("report", false, "write the relay report")
 	html := fs.Bool("html", false, "also write the local report page")
 	out := fs.String("out", "", "report output directory")
@@ -33,8 +34,17 @@ func (a *App) stats(ctx context.Context, o *output, args []string) int {
 	if len(pos) > 1 {
 		return o.usage("stats takes at most one PROJECT, got %d arguments", len(pos))
 	}
-	if *friction && *usage {
-		return o.usage("stats: --usage and --friction are separate reads")
+	reads := 0
+	for _, set := range []bool{*friction, *usage, *score} {
+		if set {
+			reads++
+		}
+	}
+	if reads > 1 {
+		return o.usage("stats: --friction, --usage and --score are separate reads")
+	}
+	if *score && *report {
+		return o.usage("stats: --score and --report are separate reads")
 	}
 	if !*report && (*html || *out != "" || *release != "") {
 		return o.usage("stats: --html, --out and --release require --report")
@@ -68,6 +78,9 @@ func (a *App) stats(ctx context.Context, o *output, args []string) int {
 	}
 	if *usage {
 		return a.statsUsage(ctx, o, project, root, *since)
+	}
+	if *score {
+		return a.statsScore(ctx, o, project, root, *since)
 	}
 	stats, err := (slicercli.Client{Bin: a.Tools.Slicer}).RelayStats(ctx, root, *since)
 	if err != nil {
@@ -147,6 +160,38 @@ func (a *App) statsUsage(ctx context.Context, o *output, project registry.Projec
 		return o.printJSON(res)
 	}
 	printUsage(o, res)
+	return ExitOK
+}
+
+// statsScore prints the finished implementer scorecards (S858; adj 846, 858).
+func (a *App) statsScore(ctx context.Context, o *output, project registry.Project, root, since string) int {
+	if project.Name == "" {
+		path, err := registry.DefaultPath()
+		if err != nil {
+			return o.fail(ExitFailure, "registry", err.Error())
+		}
+		file, err := registry.Load(path)
+		if err != nil {
+			return o.fail(ExitFailure, "registry", err.Error())
+		}
+		for _, p := range file.Projects {
+			if p.Path == root {
+				project = p
+				break
+			}
+		}
+		if project.Name == "" {
+			return o.fail(ExitFailure, daemon.CodeNotFound, fmt.Sprintf("no registered project at %s; name one: ork stats PROJECT --score", root))
+		}
+	}
+	var res daemon.ScoreResult
+	if code := a.call(ctx, o, daemon.MethodStatsScore, daemon.ScoreParams{Project: project.Name, Since: since}, &res); code != ExitOK {
+		return code
+	}
+	if o.json {
+		return o.printJSON(res)
+	}
+	printScore(o, res)
 	return ExitOK
 }
 
@@ -254,6 +299,28 @@ func printUsage(o *output, res daemon.UsageResult) {
 		rows = append(rows, []string{f.Role, fmt.Sprint(f.Fix), fmt.Sprint(f.Owner), fmt.Sprint(f.Later)})
 	}
 	frictionTable(o, fitUsage(rows, 0), 1, 2, 3)
+}
+
+func printScore(o *output, res daemon.ScoreResult) {
+	if len(res.Attempts) == 0 {
+		fmt.Fprintln(o.stdout, "no implementer attempts recorded")
+		return
+	}
+	fmt.Fprintf(o.stdout, "implementer score: %d %s\n", len(res.Attempts), plural(len(res.Attempts), "attempt"))
+	fmt.Fprintln(o.stdout, "weights: landed 30, first pass 25, fix rounds 15, fix findings 10,")
+	fmt.Fprintln(o.stdout, "landing fixes 5, error or lost exits 5, shape retries 5, time and cost 5")
+	fmt.Fprintln(o.stdout)
+	rows := [][]string{{"vendor", "model", "size", "tries", "landed", "first", "rounds", "finds", "score"}}
+	for _, g := range res.Groups {
+		rows = append(rows, []string{g.Vendor, g.Model, g.Size, fmt.Sprint(g.Attempts), fmt.Sprint(g.Landed), fmt.Sprint(g.FirstPass), fmt.Sprintf("%.1f", g.FixRounds), fmt.Sprintf("%.1f", g.FixFindings), fmt.Sprint(g.Score)})
+	}
+	frictionTable(o, fitUsage(rows, 1, 0), 3, 4, 5, 6, 7, 8)
+	fmt.Fprintln(o.stdout)
+	rows = [][]string{{"vendor", "model", "size", "landfix", "errors", "shape", "minutes", "cost"}}
+	for _, g := range res.Groups {
+		rows = append(rows, []string{g.Vendor, g.Model, g.Size, fmt.Sprint(g.LandFixes), fmt.Sprint(g.ErrorExits), fmt.Sprint(g.ShapeRetries), fmt.Sprintf("%.1f", g.Minutes), usageCostText(g.CostUSD)})
+	}
+	frictionTable(o, fitUsage(rows, 1, 0), 3, 4, 5, 6, 7)
 }
 
 // frictionTable prints rows (the first is the header) with the columns in

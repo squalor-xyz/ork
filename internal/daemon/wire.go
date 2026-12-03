@@ -57,6 +57,7 @@ const (
 	MethodVendorsSet     = "vendors.set"     // proposed (S169); params SetVendorParams, result VendorsResult
 	MethodStatsFriction  = "stats.friction"  // proposed (S727); params FrictionParams, result FrictionResult
 	MethodStatsUsage     = "stats.usage"     // proposed (S386); params UsageParams, result UsageResult
+	MethodStatsScore     = "stats.score"     // proposed (S858); params ScoreParams, result ScoreResult
 	MethodSubscribe      = "subscribe"       // params SubscribeParams, no result
 	MethodRefresh        = "refresh"         // params RefreshParams, no result
 )
@@ -164,6 +165,57 @@ type UsageFinding struct {
 	Fix   int    `json:"fix"`
 	Owner int    `json:"owner"`
 	Later int    `json:"later"`
+}
+
+// ScoreParams selects a project's finished implementer attempts (S858; adj 846, 858).
+type ScoreParams struct {
+	Project string `json:"project,omitempty"`
+	Since   string `json:"since,omitempty"`
+}
+
+// ScoreResult holds scorecards without record or report text (S858; adj 846, 858).
+type ScoreResult struct {
+	Project  string         `json:"project"`
+	Since    string         `json:"since,omitempty"`
+	Attempts []ScoreAttempt `json:"attempts"`
+	Groups   []ScoreGroup   `json:"groups"`
+}
+
+// ScoreAttempt scores one finished run (S858; adj 846, 858).
+type ScoreAttempt struct {
+	Run          string   `json:"run"`
+	Item         string   `json:"item"`
+	Size         string   `json:"size"`
+	Vendor       string   `json:"vendor"`
+	Model        string   `json:"model"`
+	Landed       bool     `json:"landed"`
+	FirstPass    bool     `json:"first_pass"`
+	FixRounds    int      `json:"fix_rounds"`
+	FixFindings  int      `json:"fix_findings"`
+	LandFixes    int      `json:"land_fixes"`
+	ErrorExits   int      `json:"error_exits"`
+	ShapeRetries int      `json:"shape_retries"`
+	Minutes      float64  `json:"minutes"`
+	CostUSD      *float64 `json:"cost_usd"`
+	Score        int      `json:"score"`
+}
+
+// ScoreGroup folds one vendor, model and size (S858; adj 846, 858).
+type ScoreGroup struct {
+	Vendor       string   `json:"vendor"`
+	Model        string   `json:"model"`
+	Size         string   `json:"size"`
+	Attempts     int      `json:"attempts"`
+	Landed       int      `json:"landed"`
+	FirstPass    int      `json:"first_pass"`
+	FixRounds    float64  `json:"fix_rounds"`
+	FixFindings  float64  `json:"fix_findings"`
+	LandFixes    int      `json:"land_fixes"`
+	ErrorExits   int      `json:"error_exits"`
+	ShapeRetries int      `json:"shape_retries"`
+	Minutes      float64  `json:"minutes"`
+	CostUSD      *float64 `json:"cost_usd"`
+	Score        int      `json:"score"`
 }
 
 // StatusParams selects the projects of a status call. An empty Project means

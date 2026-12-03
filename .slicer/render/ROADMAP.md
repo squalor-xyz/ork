@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-927 items · — 29 · done 636 · retired 262
+927 items · — 28 · done 637 · retired 262
 
 ## v1.3
 
@@ -659,7 +659,7 @@ v1.2
 | 598 | [S855](slices/S855.md) | Cap thinking tokens for claude-local (follow-up to S841): claude-local --help documents no thinking-token variable (only --effort and --autocompact, adj 845), so find a supported way to bound thinking, such as --effort, and set it for local implementer runs | S | 2 |  | discovered from S841 | done |
 | 599 | S856 | Add a CLI render fixture for the ork api subcommands' text output so the UI pass can show refs and sym lines on the card (adj 844, evidence: S813 brief says no fixture prints internal/cli/api.go output) | S | 1 |  | Duplicate: covered by S832 (CLI render fixture for ork api outline/sym/files output). Merged on Jon's request 2026-12-02. · discovered from S813 | retired |
 | 600 | [S857](slices/S857.md) | add a CLI render fixture for the ork api subcommands' text output so the UI pass can show refs and sym lines on the card | S | 1 |  | Duplicate: covered by S832 (CLI render fixture for ork api outline/sym/files output). Merged on Jon's request 2026-12-02. · discovered from S813 | retired |
-| 601 | [S858](slices/S858.md) | ork stats: implementer scorecard and 0-100 composite per attempt, per model and per slice size, from recorded data only: landed, first pass, fix rounds, fix findings, landing fixes, error or lost exits, shape retries, minutes, cost (adj 846, 847; no reviewer verdicts, adj 826) | M | 2 |  |  | — |
+| 601 | [S858](slices/S858.md) | ork stats: implementer scorecard and 0-100 composite per attempt, per model and per slice size, from recorded data only: landed, first pass, fix rounds, fix findings, landing fixes, error or lost exits, shape retries, minutes, cost (adj 846, 847; no reviewer verdicts, adj 826) | M | 2 |  |  | done |
 | 602 | S862 | Local models in other harnesses | S | 2 |  | Jon 2026-12-01: maybe try the local models in the other harnesses (grok build, openai codex); grok-local is not affected by the 2026-12-09 cloud-grok end. claude-local is 0 clean exits in 7 as implementer (goal C19, adj 848). ork design already names codex-local and grok-local vendors (docs/design.md:345, 708). Ask Jon before running any local trial outside the implementer row (memory local-implementer-trial). Spec must say how the trial is scored (S858). · discovered from S855 | — |
 | 603 | [S864](slices/S864.md) | Keep a failed role attempt's log and name the cause of an exit error, so a retried attempt does not hide attempt 1 | S | 2 |  | discovered from S780 | done |
 | 604 | [S865](slices/S865.md) | when the base already fails a test the slice later fixes, say so in the brief so reviewers need not trace history to judge an out-of-Files change | M | 2 |  | discovered from S834 | done |

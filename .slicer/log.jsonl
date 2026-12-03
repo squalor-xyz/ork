@@ -10437,3 +10437,12 @@
 {"when": "2026-12-03T07:34:14Z", "item": "S926", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T08:01:35Z", "item": "S927", "action": "add", "from": "", "to": "open", "note": "do not list a Go field, a new overlay filename, or an adj number that appears only inside an insertion-point quote as a cited decision key"}
 {"when": "2026-12-03T08:01:35Z", "item": "S927", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T08:30:50Z", "item": "S858", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T08:31:26Z", "item": "S858", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T08:32:32Z", "item": "S858", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T09:32:39Z", "item": "S858", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T09:32:40Z", "item": "S858", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T09:58:18Z", "item": "S858", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T10:59:00Z", "item": "S858", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S858):", "by": "Jon Robbins"}
+{"when": "2026-12-03T10:59:00Z", "item": "S858", "action": "note", "from": "", "to": "", "note": "ork stats --score computes and displays the decided 0-100 im", "by": "Jon Robbins"}
+{"when": "2026-12-03T10:59:01Z", "item": "S858", "action": "status", "from": "started", "to": "done", "note": "ork stats --score computes and displays the decided 0-100 implementer scorecard per vendor, model and size, with per-attempt JSON, recorded data only, corrected worked examples and a render fixture.", "by": "Jon Robbins"}

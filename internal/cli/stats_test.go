@@ -353,6 +353,137 @@ func TestStatsEmptyLedgerText(t *testing.T) {
 
 func usd(v float64) *float64 { return &v }
 
+func scoreApp(t *testing.T, res daemon.ScoreResult, got *daemon.ScoreParams) *App {
+	t.Helper()
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	path, err := registry.DefaultPath()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Save(path, &registry.File{Version: registry.Version, Projects: []registry.Project{{Name: "p", Path: "/projects/stats"}}}); err != nil {
+		t.Fatal(err)
+	}
+	return &App{Getwd: func() (string, error) { return "/projects/stats", nil }, Call: func(_ context.Context, method string, params, result any) error {
+		if method != daemon.MethodStatsScore {
+			t.Fatalf("method %s", method)
+		}
+		*got = params.(daemon.ScoreParams)
+		b, _ := json.Marshal(res)
+		return json.Unmarshal(b, result)
+	}}
+}
+
+func scoreFixture() daemon.ScoreResult {
+	return daemon.ScoreResult{Project: "p", Attempts: []daemon.ScoreAttempt{{Run: "r1", Score: 100}, {Run: "r2", Score: 54}, {Run: "r3", Score: 45}}, Groups: []daemon.ScoreGroup{
+		{Vendor: "claude", Model: "sonnet", Size: "all", Attempts: 2, Landed: 1, FirstPass: 1, Minutes: 7.5, CostUSD: usd(.75), Score: 73},
+		{Vendor: "claude-local", Model: "qwen3.8-27b", Size: "S", Attempts: 1, Landed: 1, FixRounds: 1, FixFindings: 2, ErrorExits: 1, ShapeRetries: 1, Minutes: 30, Score: 54},
+	}}
+}
+
+func TestStatsScoreText(t *testing.T) {
+	var got daemon.ScoreParams
+	code, out, stderr := run(t, scoreApp(t, scoreFixture(), &got), "stats", "p", "--score")
+	want := "implementer score: 3 attempts\nweights: landed 30, first pass 25, fix rounds 15, fix findings 10,\nlanding fixes 5, error or lost exits 5, shape retries 5, time and cost 5\n\n" + usageAligned([][]string{
+		{"vendor", "model", "size", "tries", "landed", "first", "rounds", "finds", "score"},
+		{"claude", "sonnet", "all", "2", "1", "1", "0.0", "0.0", "73"},
+		{"claude-local", "qwen3.8-27b", "S", "1", "1", "0", "1.0", "2.0", "54"},
+	}, 3, 4, 5, 6, 7, 8) + "\n" + usageAligned([][]string{
+		{"vendor", "model", "size", "landfix", "errors", "shape", "minutes", "cost"},
+		{"claude", "sonnet", "all", "0", "0", "0", "7.5", "$0.75"},
+		{"claude-local", "qwen3.8-27b", "S", "0", "1", "1", "30.0", "-"},
+	}, 3, 4, 5, 6, 7)
+	if code != 0 || stderr != "" || out != want {
+		t.Fatalf("score text exit %d stderr %q\ngot:\n%swant:\n%s", code, stderr, out, want)
+	}
+	if got.Project != "p" {
+		t.Fatalf("params %+v", got)
+	}
+	assertUsageWidth(t, out)
+}
+
+func TestStatsScoreJSON(t *testing.T) {
+	var params daemon.ScoreParams
+	res := scoreFixture()
+	code, out, stderr := run(t, scoreApp(t, res, &params), "stats", "p", "--score", "--json")
+	var got daemon.ScoreResult
+	if err := json.Unmarshal([]byte(out), &got); err != nil {
+		t.Fatal(err)
+	}
+	if code != 0 || stderr != "" || !reflect.DeepEqual(got, res) {
+		t.Fatalf("JSON: exit %d stderr %q result %+v", code, stderr, got)
+	}
+}
+
+func TestStatsScoreEmpty(t *testing.T) {
+	var got daemon.ScoreParams
+	code, out, stderr := run(t, scoreApp(t, daemon.ScoreResult{}, &got), "stats", "p", "--score")
+	if code != 0 || stderr != "" || out != "no implementer attempts recorded\n" {
+		t.Fatalf("empty: %d %q %q", code, out, stderr)
+	}
+}
+
+func TestStatsScoreSeparateReads(t *testing.T) {
+	for _, other := range []string{"--usage", "--friction", "--report"} {
+		t.Run(other, func(t *testing.T) {
+			code, out, stderr := run(t, &App{}, "stats", "--score", other)
+			if code != 2 || out != "" || !strings.Contains(stderr, "separate reads") {
+				t.Fatalf("separate reads: %d %q %q", code, out, stderr)
+			}
+		})
+	}
+}
+
+func TestStatsScoreHelpNamesTheFlag(t *testing.T) {
+	for _, args := range [][]string{{"stats", "--help"}, {"help", "stats"}} {
+		t.Run(strings.Join(args, "/"), func(t *testing.T) {
+			code, out, _ := run(t, &App{}, args...)
+			if code != 0 || !strings.Contains(out, "[--score]") || !strings.Contains(out, "0-100 implementer score") {
+				t.Fatalf("help %v: %d %q", args, code, out)
+			}
+		})
+	}
+}
+
+func TestStatsScoreCurrentProjectAndSince(t *testing.T) {
+	var got daemon.ScoreParams
+	code, _, stderr := run(t, scoreApp(t, scoreFixture(), &got), "stats", "--score", "--since", "2026-11-21")
+	if code != 0 || stderr != "" || got.Project != "p" || got.Since != "2026-11-21" {
+		t.Fatalf("params: %d %q %+v", code, stderr, got)
+	}
+}
+
+func TestStatsScoreUnregisteredHint(t *testing.T) {
+	var got daemon.ScoreParams
+	app := scoreApp(t, scoreFixture(), &got)
+	app.Getwd = func() (string, error) { return "/unregistered", nil }
+	code, out, stderr := run(t, app, "stats", "--score")
+	if code != 1 || out != "" || !strings.Contains(stderr, "name one: ork stats PROJECT --score") {
+		t.Fatalf("hint: %d %q %q", code, out, stderr)
+	}
+}
+
+func TestStatsScoreLongNames(t *testing.T) {
+	for _, column := range []string{"vendor", "model"} {
+		t.Run(column, func(t *testing.T) {
+			var got daemon.ScoreParams
+			res := scoreFixture()
+			if column == "vendor" {
+				res.Groups[0].Vendor = strings.Repeat("v", 80)
+			} else {
+				res.Groups[0].Model = strings.Repeat("m", 80) + "-suffix"
+			}
+			code, out, stderr := run(t, scoreApp(t, res, &got), "stats", "p", "--score")
+			if code != 0 || stderr != "" || !strings.Contains(out, "~") {
+				t.Fatalf("long names: %d %q %q", code, out, stderr)
+			}
+			if column == "model" && !strings.Contains(out, "-suffix") {
+				t.Fatalf("model suffix lost: %q", out)
+			}
+			assertUsageWidth(t, out)
+		})
+	}
+}
+
 func usageApp(t *testing.T, res daemon.UsageResult, got *daemon.UsageParams) *App {
 	t.Helper()
 	t.Setenv("XDG_CONFIG_HOME", t.TempDir())

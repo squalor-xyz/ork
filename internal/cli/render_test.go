@@ -102,6 +102,7 @@ func renderViews() []renderView {
 		}},
 		{name: "api", text: renderAPI},
 		{name: "feedback", text: renderFeedback},
+		{name: "stats-score", text: renderStatsScore},
 	}
 }
 
@@ -478,6 +479,27 @@ func renderStatsFriction(t *testing.T) string {
 	report := frictionApp(t, frictionFixture(), &gotReport)
 	empty := frictionApp(t, frictionResult("p", ""), &gotEmpty)
 	return renderSteps(t, renderStep{report, args}, renderStep{empty, args})
+}
+
+func renderStatsScore(t *testing.T) string {
+	args := []string{"stats", "p", "--score"}
+	var reportParams, emptyParams daemon.ScoreParams
+	report := scoreApp(t, scoreFixture(), &reportParams)
+	empty := scoreApp(t, daemon.ScoreResult{Project: "p"}, &emptyParams)
+	return renderSteps(t, renderStep{report, args}, renderStep{empty, args})
+}
+
+func TestRenderStatsScoreFixture(t *testing.T) {
+	steps := renderStepTexts(t, "stats-score", 2)
+	for _, step := range steps {
+		if header, _, _ := strings.Cut(step, "\n"); header != "stats p --score" {
+			t.Fatalf("step header %q", header)
+		}
+	}
+	requireRender(t, "report", steps[0], false, "implementer score: 3 attempts", "claude-local")
+	if _, body, _ := strings.Cut(steps[1], "\n"); body != "no implementer attempts recorded\n" {
+		t.Fatalf("empty step %q", body)
+	}
 }
 
 // renderAPI is ork api outline, sym, files and spec (S832; adj 823, adj 824) on
@@ -875,7 +897,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api", "feedback"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api", "feedback", "stats-score"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every

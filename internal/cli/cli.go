@@ -211,7 +211,7 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               row a plain retry is refused: --accept-shape
                               keeps owner findings that have no options,
                               --again runs the role once more
-  ork stats [PROJECT] [--since DATE] [--friction] [--usage]
+  ork stats [PROJECT] [--since DATE] [--friction] [--usage] [--score]
                               [--report [--html] [--out DIR] [--release KEY]]
                               show slicer's relay-run statistics; all-time
                               by default, current directory without PROJECT;
@@ -224,11 +224,13 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               vendor and model, non-ok exits, rounds per run,
                               fix rounds that followed no fix finding, and
                               finding kinds per role (proposed);
+                              --score shows the 0-100 implementer score per
+                              model and slice size, with its scorecard;
                               --report writes relay-report.json; --html also
                               writes the local page; --out DIR overrides the
                               state directory; --release KEY picks the ring
                               target. Report flags require --report, which
-                              excludes --json, --friction and --usage.
+                              excludes --json, --friction, --usage and --score.
   ork status [--project P] [--summary]
                               projects, needs-you counts, runs in progress
                               and active relays; a run row starts with its

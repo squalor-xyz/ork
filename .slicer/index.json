@@ -45325,7 +45325,7 @@
       "id": "S858",
       "title": "ork stats: implementer scorecard and 0-100 composite per attempt, per model and per slice size, from recorded data only: landed, first pass, fix rounds, fix findings, landing fixes, error or lost exits, shape retries, minutes, cost (adj 846, 847; no reviewer verdicts, adj 826)",
       "short_title": "ork stats: implementer scorecard and 0-100 composite per attempt, per model and per slice size, from recorded data only: landed, first pass, fix rounds, fix findings, landing fixes, error or lost exits, shape retries, minutes, cost (adj 846, 847; no reviewer verdicts, adj 826)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S386",
@@ -45373,6 +45373,34 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "8da7b20e-03e4-4cde-940b-37f6b1c2d676",
+          "kind": "",
+          "text": "**2026-12-03** — Human checks at approval (S858):\n- later: Open .scratch/S858/stats-score.txt in the worktree. The two tables read clearly at 80 columns, the qwen row shows a dash for cost, and the empty step says no implementer attempts recorded.",
+          "created_at": "2026-12-03T10:59:00Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "80aee60e-403a-4981-aa8f-de418231f9ad",
+          "kind": "",
+          "text": "**2026-12-03** — ork stats --score computes and displays the decided 0-100 implementer scorecard per vendor, model and size, with per-attempt JSON, recorded data only, corrected worked examples and a render fixture.",
+          "created_at": "2026-12-03T10:59:00Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -45394,7 +45422,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -1014,7 +1014,8 @@ slice.
     sample file and slice) and `feedback` (`ork feedback`: a filed entry with
     possible-duplicate and possibly-covered lines, an entry already filed,
     and an asked adj record) (adj 542, adj 629; S743, adj 763; S768, adj 781;
-    S832; S816). A relative `-renders` path
+    S832; S816; S858). The `stats-score` fixture (`ork stats --score`)
+    shows the scorecard tables and the empty report. A relative `-renders` path
     is resolved against the module root (the worktree), not the package
     directory, and an absolute path is used as given (S770).
     With no flag it writes nothing.
@@ -4254,7 +4255,7 @@ ork status [--project P] [--summary]
                             (S240, proposed: each run row starts with the
                             RUN id and shows when its state began);
                             --summary shows one project
-ork stats [PROJECT] [--since DATE] [--friction] [--usage] [--json]
+ork stats [PROJECT] [--since DATE] [--friction] [--usage] [--score] [--json]
                             slicer's relay-run statistics (S123, proposed);
                             --friction: ork's own count and cost of relay
                             friction from the run records, and drafts of
@@ -4264,7 +4265,9 @@ ork stats [PROJECT] [--since DATE] [--friction] [--usage] [--json]
                             role, vendor and model, non-ok exits, rounds per
                             run, fix rounds that followed no fix finding, and
                             finding kinds, from the run records (S386,
-                            proposed)
+                            proposed);
+                            --score: the 0-100 implementer score per model
+                            and slice size (S858; adj 846)
 ork wave suggest P          slicer's suggested waves, in order, with reasons
 ork wave start P ITEM...    check the specs, then launch (asks unless --yes)
 ork wave define --project P NAME ITEM... [--replace]
@@ -4346,6 +4349,44 @@ computes `FixCount` before combining segments into fix text, preserving the
 original paragraph boundaries. Gate fix counts use tagged findings.
 Slicer's relay-run statistics are unchanged, and `ork stats`
 without `--usage` still prints only those.
+
+S858: `stats.score` reads the registered project's retained run records and
+slice sizes from `slicer list --all` (adj 846, 847). It includes only committed
+or stopped runs with an implementer record, ordered by creation time then
+run ID. Vendor and model come from the first implementer record. Since is a
+YYYY-MM-DD UTC creation-date filter. Missing sizes are `-`. The reply has
+attempts and groups, including empty arrays, and no record or report text.
+No reviewer verdict is used (adj 826).
+
+The scorecard defines landed as committed; fix rounds as
+`max(0, Round - 1 - LandFixes - len(Fixes))`; first pass as landed with zero
+fix rounds; fix findings as the accepted-report fix counts over every role;
+and landing fixes as LandFixes. Error/lost exits, non-nil shape retries,
+minutes from usageSeconds and the sum of own CostUSD count implementer
+records only. Cost is known when any implementer record has non-zero own or
+session cost, including known zero own cost; session totals are never added.
+
+With L and F the landed and first-pass indicators, R the fix rounds, N the
+fix findings, A the no-landing-fixes indicator, E the no-error/lost-exits
+indicator, H the no-shape-retries indicator and T the time-and-cost value,
+the composite is
+`math.Round(30*L + 25*F + 15*(1-min(R,3)/3) + 10*(1-min(N,5)/5) + 5*A + 5*E + 5*H + 5*T)`
+(adj 858, 879). It ranges from 0 to 100. Within each size, across all models,
+Mt is median minutes and Mc median known cost, averaging the two middle
+values for even counts. Time value is 1 for zero minutes or minutes at most
+Mt, else Mt/minutes. Cost value is 1 for cost at most Mc or Mc zero, else
+Mc/cost. T averages time and cost values, or uses time alone for unknown
+cost or no known costs. The median helper sorts a copy and returns zero for
+an empty input.
+
+Groups are per vendor/model/size plus an all-sizes row per vendor/model.
+Rounds, findings and minutes are means; cost averages known costs only;
+landed and first pass are counts, with landing fixes, exits and shape retries
+summed. Group scores round the mean of integer attempt scores. Groups sort
+by vendor, model, then S, M, L, other sizes alphabetically, -, all. The CLI
+prints two tables at 80 columns, shortening model and vendor names as needed;
+JSON retains every attempt, group and full name. Score, usage and friction
+are separate reads; score also excludes report output.
 
 S03 ships `status`, `projects`, `roles print` and `doctor`
 (`cli.s03-commands`) in `internal/cli`; the binary wires them in S13

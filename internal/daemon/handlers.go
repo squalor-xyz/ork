@@ -332,6 +332,12 @@ func (d *Daemon) handle(ctx context.Context, method string, params json.RawMessa
 			return nil, err
 		}
 		return d.statsUsage(p)
+	case MethodStatsScore:
+		var p ScoreParams
+		if err := decode(params, &p); err != nil {
+			return nil, err
+		}
+		return d.statsScore(ctx, p)
 	case MethodVendorsList:
 		return d.listVendors()
 	case MethodVendorsSet:
