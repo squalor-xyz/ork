@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 963,
+  "next_id": 964,
   "preamble": "",
   "passes": [
     {
@@ -49472,6 +49472,34 @@
         "reason": "",
         "importance": 1,
         "urgency": 1,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S963",
+      "title": "when the spec-check brief says not to write a plan file, do not also require Grok plan mode's plan.md and exit_plan_mode",
+      "short_title": "when the spec-check brief says not to write a plan file, do not also require Grok plan mode's plan.md and exit_plan_mode",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S927",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-dbe695d8",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
         "effort": null,
         "attempts": 0
       }
