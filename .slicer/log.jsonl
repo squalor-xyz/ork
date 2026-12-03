@@ -10968,3 +10968,9 @@
 {"when": "2026-12-03T18:15:27Z", "item": "S991", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
 {"when": "2026-12-03T18:15:27Z", "item": "S992", "action": "add", "from": "", "to": "open", "note": "When the spec check's 'spec first' answer is taken for a slice with empty sections, run the spec author before the implementer starts; S956 went straight to an implementer with an empty spec and paused asking the same question."}
 {"when": "2026-12-03T18:15:28Z", "item": "S992", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:16:56Z", "item": "S993", "action": "add", "from": "", "to": "open", "note": "Do not list code identifiers such as watch.touch as cited adj keys in the Cited decisions section"}
+{"when": "2026-12-03T18:16:56Z", "item": "S993", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:17:35Z", "item": "S994", "action": "add", "from": "", "to": "open", "note": "allow the ork api helpers named in the brief Helpers section in the implementer allowlist, or drop them from the brief"}
+{"when": "2026-12-03T18:17:36Z", "item": "S994", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:17:51Z", "item": "S995", "action": "add", "from": "", "to": "open", "note": "have the spec check flag a Files or Implement line anchor for docs/design.md when the quoted sentence an Implement step cites is not in the anchored range"}
+{"when": "2026-12-03T18:17:51Z", "item": "S995", "action": "promote", "from": "", "to": "", "note": ""}
