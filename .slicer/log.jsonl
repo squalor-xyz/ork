@@ -10851,3 +10851,4 @@
 {"when": "2026-12-03T15:15:33Z", "item": "S961", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
 {"when": "2026-12-03T15:28:09Z", "item": "S962", "action": "add", "from": "", "to": "open", "note": "relay report page: move the What's left for RELEASE section after Slices by release, so Progress and Slices by release share the top row (S915 gate owner finding, recommended option accepted 2026-12-03)"}
 {"when": "2026-12-03T15:28:09Z", "item": "S962", "action": "note", "from": "", "to": "", "note": "S915 run ork-20261203-131531-719a691e owner finding 1, answe", "by": "Jon Robbins"}
+{"when": "2026-12-03T15:28:16Z", "item": "S915", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
