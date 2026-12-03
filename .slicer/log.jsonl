@@ -11194,3 +11194,5 @@
 {"when": "2026-12-03T22:35:28Z", "item": "S1035", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
 {"when": "2026-12-03T22:36:21Z", "item": "S1036", "action": "add", "from": "", "to": "open", "note": "the citation-anchor check should not flag an anchor because the anchored lines lack the file's own name; match the step's quoted text or the named symbols instead"}
 {"when": "2026-12-03T22:36:21Z", "item": "S1036", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:55:24Z", "item": "S1037", "action": "add", "from": "", "to": "open", "note": "add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file"}
+{"when": "2026-12-03T22:55:24Z", "item": "S1037", "action": "promote", "from": "", "to": "", "note": ""}

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1037,
+  "next_id": 1038,
   "preamble": "",
   "passes": [
     {
@@ -52028,6 +52028,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-c37418e2",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1037",
+      "title": "add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file",
+      "short_title": "add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S892",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-18b76efe",
         "pass": "v1.3",
         "group": "",
         "reason": "",
