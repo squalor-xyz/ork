@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/newfilesexist.go` (new)\n- `internal/engine/newfilesexist_test.go` (new)\n- `internal/engine/speccheck.go:380-452` (the per-slice findings loop and the advisory sections)\n- `internal/engine/specdraft.go:120-123` (`filesLine`, reuse, no change)\n- `internal/engine/states.go:1061-1065` (`lineAnchor`, reuse, no change)\n- `internal/engine/specfilechanges_test.go:77-115` (`filesChangedSpecCheckBrief`, the pattern for the brief test)\n- `internal/engine/abspathcmds.go:51-71` (`absPathCommandsSection`, the pattern for the section)\n- `docs/design.md:2653-2658` (after the S889 paragraph)\n- `landed-changed/S913.md` (new)"
+      "body": "- `internal/engine/newfilesexist.go` (new)\n- `internal/engine/newfilesexist_test.go` (new)\n- `internal/engine/speccheck.go:380-452` (the per-slice findings loop and the advisory sections, in `runSpecCheckOnce`)\n- `internal/engine/specdraft.go:121-123` (`filesLine`, reuse, no change)\n- `internal/engine/states.go:1063` (`lineAnchor`, reuse, no change)\n- `internal/engine/specfilechanges_test.go:74-120` (`filesChangedSpecCheckBrief`, the pattern for the brief test)\n- `internal/engine/abspathcmds.go:52-71` (`absPathCommandsSection`, the pattern for the section)\n- `docs/design.md:2662-2667` (the S889 paragraph; add after it)\n- `landed-changed/S913.md` (new)"
     },
     {
       "heading": "Failing tests",

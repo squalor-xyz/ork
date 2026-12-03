@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 948,
+  "next_id": 949,
   "preamble": "",
   "passes": [
     {
@@ -41989,14 +41989,26 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "2989539b-8ad9-49cf-be9d-eab5b8f70fc7",
+          "kind": "decision",
+          "text": "**2026-12-03** — adj 900 copy-grant; candidates in .scratch/s780-candidates; respecced",
+          "created_at": "2026-12-03T12:31:11Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
         "size": "M",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -45667,7 +45679,36 @@
         "S855",
         "S858"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ef520514-5f5e-4f05-af30-1b69cf03f2ca",
+          "kind": "",
+          "text": "**2026-12-03** — 2026-12-03: Jon approved a one-slice implementer trial each for grok-local and codex-local (Add implementer rows, size S, sonnet fallback). ork already launches both as implementer: matrixAdapters maps the agents (internal/daemon/runs.go:642), vendorRunner dispatches them (internal/daemon/runner.go:216-232), grok write mode is S305/adj 373, launchers are on PATH. Added r39 (grok-local, latest, low). codex-local row waits on its model name. No code needed; candidate to close once both rows exist.",
+          "created_at": "2026-12-03T12:27:02Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "2684e655-5c65-448f-a4a8-fcef1e46bddd",
+          "kind": "",
+          "text": "**2026-12-03** — 2026-12-03: r39 (grok-local) and the codex-local row (qwen3.8-27b, low; Jon's choice) are in the matrix; ork already launches both, no code needed. Trial: one size-S slice each.",
+          "created_at": "2026-12-03T12:29:22Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -46744,18 +46785,18 @@
       "title": "Live report page: running-now rows (active runs, needs-you, vendors out) on the ork stats --serve page (split from S859, adj 882)",
       "short_title": "Live report running-now rows",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
-        "S859"
+        "S915"
       ],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
-        "findings": "adj 882 (stats.report-live-rows) decided split on 2026-12-02: S859 serves S839's page live only; this item adds the running-now rows S839 leaves out (active runs, needs-you, vendors out). Not specced; needs a spec after S859 lands.",
+        "findings": "adj 882 split and adj 897 split-live (2026-12-03): stuck runs, running now, needs-you split and vendors out on the served page; launch failures dropped. Specced 2026-12-03; depends on S915 (shared report.html).",
         "discovered_from": "S859",
         "parent": "",
         "cites": [],
@@ -47558,10 +47599,25 @@
       "id": "S913",
       "title": "in the spec brief, flag Files entries marked \"(new)\" whose path already exists in the tree",
       "short_title": "in the spec brief, flag Files entries marked \"(new)\" whose path already exists in the tree",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ef74d9d7-f03a-468b-8670-3945d6fbb336",
+          "kind": "",
+          "text": "**2026-12-03** — The spec check brief now lists, under an advisory New files that already exist section, each Files path marked (new) that already exists in the project checkout (newFilesThatExist, newFilesExistSection, wired in runSpecCheckOnce); absent, unmarked, absolute and .. paths give no line.",
+          "created_at": "2026-12-03T12:17:51Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -47579,7 +47635,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -47635,14 +47691,26 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "278a4a7f-91e4-453c-86cb-d8ca8ac335f7",
+          "kind": "decision",
+          "text": "**2026-12-03** — adj 896 run-records and adj 897 split-live decided by Jon 2026-12-03, as specced",
+          "created_at": "2026-12-03T12:23:17Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
         "size": "M",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "Jon 2026-12-02 approved these additions for the artifact page built by .scratch/relay-snapshot.py and asked that ork's own dashboard output carry them. Row kinds and fields are documented in .scratch/DASHBOARD.md. Live rows (running, needs-you, vendors out) are S892's; decide the split with S892 when speccing. Not specced yet.",
@@ -47674,6 +47742,20 @@
           "kind": "",
           "text": "**2026-12-03** — Held 2026-12-03: slicer has no by_model yet (rg in ../slicer and slicer find find none; adj 825 says slicer adds it). A slicer item must be filed in the slicer project first (draft in .scratch/specs-1203/S916-hold.md; needs the owner's OK to write ../slicer).",
           "created_at": "2026-12-03T09:40:28Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "3e9e16bd-ab82-41de-b8e0-c6e0cdb554d2",
+          "kind": "",
+          "text": "**2026-12-03** — Waiting on slicer item s518 (relay-run stats by_model), filed 2026-12-03 with Jon's OK (session 1783f04d: 'I may file it'). Spec S916 once s518 is done.",
+          "created_at": "2026-12-03T12:23:30Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
@@ -48065,10 +48147,25 @@
       "id": "S928",
       "title": "report-writer: allow the report path explicitly supplied in the role brief",
       "short_title": "report-writer: allow the report path explicitly supplied in the role brief",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "f3eba4ce-b8bd-4a24-b400-756c4e906768",
+          "kind": "",
+          "text": "**2026-12-03** — Codex and codex-local write-role briefs now carry the final-message report rule and the read-only report-path line (finalMessageReport in internal/engine/brief.go); Claude write roles keep the write-report rule, read-only briefs are unchanged, design.md documents it, and the full suite passes.",
+          "created_at": "2026-12-03T12:21:54Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -48086,7 +48183,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -48196,14 +48293,26 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "4792910f-381a-4fb5-9e2f-01b4a7a56985",
+          "kind": "decision",
+          "text": "**2026-12-03** — adj 895 extend; specced",
+          "created_at": "2026-12-03T12:25:46Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
         "size": "S",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -48230,7 +48339,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48255,10 +48364,39 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a0b1b11f-02f4-42ae-89ab-673479be8870",
+          "kind": "",
+          "text": "**2026-12-03** — Specced 2026-12-03 on the recommended option of adj 901; held needs-owner until it is decided. If decided otherwise, re-spec before running.",
+          "created_at": "2026-12-03T12:33:03Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "bf08fac0-b01f-43b6-9327-4f22ea345c70",
+          "kind": "decision",
+          "text": "**2026-12-03** — adj 901 both, as specced",
+          "created_at": "2026-12-03T12:34:24Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48283,10 +48421,39 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "5514b60b-95e1-447d-b8a2-8a532b55acb4",
+          "kind": "",
+          "text": "**2026-12-03** — Specced 2026-12-03 on the recommended option of adj 902; held needs-owner until it is decided. If decided otherwise, re-spec before running.",
+          "created_at": "2026-12-03T12:33:04Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "eda00a16-bb39-44e3-9edb-f0519ed22bf3",
+          "kind": "decision",
+          "text": "**2026-12-03** — adj 902 watch-30-fallback, as specced",
+          "created_at": "2026-12-03T12:34:24Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48314,7 +48481,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48342,7 +48509,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48367,10 +48534,25 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "212c5b2d-abd8-49d1-9f96-1ccc493dfd13",
+          "kind": "",
+          "text": "**2026-12-03** — 2026-12-03: S945 merged into this slice (same change: a Markdown Files bullet whose named heading or SNNN paragraph lies outside the cited range).",
+          "created_at": "2026-12-03T12:33:55Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48398,7 +48580,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48420,7 +48602,7 @@
       "id": "S939",
       "title": "in the Check list, point a -run TestReportHTMLRefreshesItself line at the package that holds the test (internal/relayreport) after a move such as adj 892",
       "short_title": "in the Check list, point a -run TestReportHTMLRefreshesItself line at the package that holds the test (internal/relayreport) after a move such as adj 892",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -48437,7 +48619,7 @@
         "key": "tool-feedback-ork-508eb9cb",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "on slicer's roadmap: slicer s488 (open) checks that each go test -run NAME Check line names a test that exists, which catches the S859 line (the test moved to internal/relayreport, so ./internal/cli printed no tests to run); AGENTS.md says not to specify an ork capability slicer has on its roadmap. The package hint (name where the test now lives) can be added to s488 as slicer feedback.",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -48454,7 +48636,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48482,7 +48664,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48510,7 +48692,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48535,10 +48717,39 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "93d16448-47a8-4ec4-8e22-6ab62cf09938",
+          "kind": "",
+          "text": "**2026-12-03** — Specced 2026-12-03 on the recommended option of adj 903 (ork-writes-base); held needs-owner until it is decided. If decided otherwise, re-spec before running.",
+          "created_at": "2026-12-03T12:33:32Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "bb2bc7c0-25a0-49fb-aef2-148dcc7a517a",
+          "kind": "decision",
+          "text": "**2026-12-03** — adj 903 ork-writes-base, as specced",
+          "created_at": "2026-12-03T12:34:24Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48566,7 +48777,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48588,7 +48799,7 @@
       "id": "S945",
       "title": "the Files resolution should flag a docs anchor whose named paragraph (here \"the S852 paragraph\") does not overlap the cited range",
       "short_title": "the Files resolution should flag a docs anchor whose named paragraph (here \"the S852 paragraph\") does not overlap the cited range",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -48605,7 +48816,7 @@
         "key": "tool-feedback-ork-50eb6f5b",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "merged into S937",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -48622,7 +48833,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48646,11 +48857,14 @@
       "short_title": "Remove the default hash in TestCloudImplementerByteBaseline that no vendor uses now",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
+      "depends_on": [
+        "S928",
+        "S946"
+      ],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48665,6 +48879,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S948",
+      "title": "run the docscheck paragraph-separation test in the targeted Check line, or name it in the brief, when a slice inserts text into docs/design.md",
+      "short_title": "run the docscheck paragraph-separation test in the targeted Check line, or name it in the brief, when a slice inserts text into docs/design.md",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S924",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-96bc7235",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
