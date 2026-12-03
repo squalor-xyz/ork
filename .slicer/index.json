@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 893,
+  "next_id": 895,
   "preamble": "",
   "passes": [
     {
@@ -46576,6 +46576,62 @@
         "reason": "",
         "importance": 2,
         "urgency": 1,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S893",
+      "title": "give the spec-check report a place for a non-question finding under a Ready slice, because the format allows only Ready or question blocks",
+      "short_title": "give the spec-check report a place for a non-question finding under a Ready slice, because the format allows only Ready or question blocks",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S835",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-a8b3fa22",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S894",
+      "title": "flag a spec whose Implement lists a struct's fields or line kinds when a slice landed after the spec added a field to that struct",
+      "short_title": "flag a spec whose Implement lists a struct's fields or line kinds when a slice landed after the spec added a field to that struct",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S835",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-d4b95e31",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
         "effort": null,
         "attempts": 0
       }
