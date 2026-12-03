@@ -1,0 +1,39 @@
+{
+  "id": "S936",
+  "title": "build the brief's CLI fixture name list from the worktree's renderFixtureNames, not the main checkout",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261203-081843-9b1749c8, project ork, item S858:\n\nbuild the brief's CLI fixture name list from the worktree's renderFixtureNames, not the main checkout\n\nEvidence: the brief lists stats-usage, but -render-fixture stats-usage in the S858 worktree fails with: no render fixture \"stats-usage\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 936,
+  "next_id": 937,
   "preamble": "",
   "passes": [
     {
@@ -48163,6 +48163,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-06f8f7ec",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S936",
+      "title": "build the brief's CLI fixture name list from the worktree's renderFixtureNames, not the main checkout",
+      "short_title": "build the brief's CLI fixture name list from the worktree's renderFixtureNames, not the main checkout",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S858",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-e42deb95",
         "pass": "v1.3",
         "group": "",
         "reason": "",

@@ -10560,3 +10560,5 @@
 {"when": "2026-12-03T09:43:50Z", "item": "S934", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T09:43:51Z", "item": "S935", "action": "add", "from": "", "to": "open", "note": "reject at spec time a Check line whose prose has backticked words ork would parse as commands, and say so in slicer edit"}
 {"when": "2026-12-03T09:43:51Z", "item": "S935", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T10:14:17Z", "item": "S936", "action": "add", "from": "", "to": "open", "note": "build the brief's CLI fixture name list from the worktree's renderFixtureNames, not the main checkout"}
+{"when": "2026-12-03T10:14:18Z", "item": "S936", "action": "promote", "from": "", "to": "", "note": ""}
