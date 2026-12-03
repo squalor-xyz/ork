@@ -10982,3 +10982,7 @@
 {"when": "2026-12-03T18:19:50Z", "item": "S996", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T18:19:50Z", "item": "S997", "action": "add", "from": "", "to": "open", "note": "run the round check's slicer check against the worktree code (PYTHONPATH=src python3 -m slicer) so a diff that changes check output is actually exercised"}
 {"when": "2026-12-03T18:19:51Z", "item": "S997", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:22:51Z", "item": "S998", "action": "add", "from": "", "to": "open", "note": "stop flagging a lone `/` in quoted prose or in warning-text templates as an absolute path outside the worktree"}
+{"when": "2026-12-03T18:22:52Z", "item": "S998", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:22:52Z", "item": "S999", "action": "add", "from": "", "to": "open", "note": "allow read-only `python3 -I -c` and `awk` one-liners in spec-check, or document that they are denied"}
+{"when": "2026-12-03T18:22:53Z", "item": "S999", "action": "promote", "from": "", "to": "", "note": ""}
