@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 946,
+  "next_id": 949,
   "preamble": "",
   "passes": [
     {
@@ -22637,7 +22637,7 @@
         "parent": "",
         "cites": [],
         "key": "wfr-doc-cites",
-        "pass": "v1.3",
+        "pass": "v1.2",
         "group": "",
         "reason": "",
         "importance": 2,
@@ -23185,7 +23185,7 @@
         "parent": "",
         "cites": [],
         "key": "ork-s227-docs-cites",
-        "pass": "v1.3",
+        "pass": "v1.2",
         "group": "",
         "reason": "",
         "importance": 1,
@@ -41989,14 +41989,26 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "2989539b-8ad9-49cf-be9d-eab5b8f70fc7",
+          "kind": "decision",
+          "text": "**2026-12-03** — adj 900 copy-grant; candidates in .scratch/s780-candidates; respecced",
+          "created_at": "2026-12-03T12:31:11Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
         "size": "M",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -45577,7 +45589,7 @@
         "parent": "",
         "cites": [],
         "key": "",
-        "pass": "v1.3",
+        "pass": "v1.2",
         "group": "",
         "reason": "",
         "importance": 2,
@@ -45667,7 +45679,36 @@
         "S855",
         "S858"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ef520514-5f5e-4f05-af30-1b69cf03f2ca",
+          "kind": "",
+          "text": "**2026-12-03** — 2026-12-03: Jon approved a one-slice implementer trial each for grok-local and codex-local (Add implementer rows, size S, sonnet fallback). ork already launches both as implementer: matrixAdapters maps the agents (internal/daemon/runs.go:642), vendorRunner dispatches them (internal/daemon/runner.go:216-232), grok write mode is S305/adj 373, launchers are on PATH. Added r39 (grok-local, latest, low). codex-local row waits on its model name. No code needed; candidate to close once both rows exist.",
+          "created_at": "2026-12-03T12:27:02Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "2684e655-5c65-448f-a4a8-fcef1e46bddd",
+          "kind": "",
+          "text": "**2026-12-03** — 2026-12-03: r39 (grok-local) and the codex-local row (qwen3.8-27b, low; Jon's choice) are in the matrix; ork already launches both, no code needed. Trial: one size-S slice each.",
+          "created_at": "2026-12-03T12:29:22Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -45681,7 +45722,7 @@
           "C19"
         ],
         "key": "",
-        "pass": "v1.2",
+        "pass": "v1.3",
         "group": "",
         "reason": "",
         "importance": 3,
@@ -46744,18 +46785,18 @@
       "title": "Live report page: running-now rows (active runs, needs-you, vendors out) on the ork stats --serve page (split from S859, adj 882)",
       "short_title": "Live report running-now rows",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
-        "S859"
+        "S915"
       ],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
-        "findings": "adj 882 (stats.report-live-rows) decided split on 2026-12-02: S859 serves S839's page live only; this item adds the running-now rows S839 leaves out (active runs, needs-you, vendors out). Not specced; needs a spec after S859 lands.",
+        "findings": "adj 882 split and adj 897 split-live (2026-12-03): stuck runs, running now, needs-you split and vendors out on the served page; launch failures dropped. Specced 2026-12-03; depends on S915 (shared report.html).",
         "discovered_from": "S859",
         "parent": "",
         "cites": [],
@@ -46831,7 +46872,7 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-a8b3fa22",
-        "pass": "v1.3",
+        "pass": "v1.2",
         "group": "",
         "reason": "",
         "importance": 2,
@@ -46874,7 +46915,7 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-d4b95e31",
-        "pass": "v1.3",
+        "pass": "v1.2",
         "group": "",
         "reason": "",
         "importance": 2,
@@ -47033,7 +47074,7 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-71271d6d",
-        "pass": "v1.3",
+        "pass": "v1.2",
         "group": "",
         "reason": "",
         "importance": 2,
@@ -47118,7 +47159,7 @@
         "parent": "",
         "cites": [],
         "key": "",
-        "pass": "v1.3",
+        "pass": "v1.2",
         "group": "",
         "reason": "",
         "importance": 2,
@@ -47161,7 +47202,7 @@
         "parent": "",
         "cites": [],
         "key": "",
-        "pass": "v1.3",
+        "pass": "v1.2",
         "group": "",
         "reason": "",
         "importance": 1,
@@ -47459,7 +47500,7 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-07649839",
-        "pass": "v1.3",
+        "pass": "v1.2",
         "group": "",
         "reason": "",
         "importance": 2,
@@ -47620,14 +47661,26 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "278a4a7f-91e4-453c-86cb-d8ca8ac335f7",
+          "kind": "decision",
+          "text": "**2026-12-03** — adj 896 run-records and adj 897 split-live decided by Jon 2026-12-03, as specced",
+          "created_at": "2026-12-03T12:23:17Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
         "size": "M",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "Jon 2026-12-02 approved these additions for the artifact page built by .scratch/relay-snapshot.py and asked that ork's own dashboard output carry them. Row kinds and fields are documented in .scratch/DASHBOARD.md. Live rows (running, needs-you, vendors out) are S892's; decide the split with S892 when speccing. Not specced yet.",
@@ -47659,6 +47712,20 @@
           "kind": "",
           "text": "**2026-12-03** — Held 2026-12-03: slicer has no by_model yet (rg in ../slicer and slicer find find none; adj 825 says slicer adds it). A slicer item must be filed in the slicer project first (draft in .scratch/specs-1203/S916-hold.md; needs the owner's OK to write ../slicer).",
           "created_at": "2026-12-03T09:40:28Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "3e9e16bd-ab82-41de-b8e0-c6e0cdb554d2",
+          "kind": "",
+          "text": "**2026-12-03** — Waiting on slicer item s518 (relay-run stats by_model), filed 2026-12-03 with Jon's OK (session 1783f04d: 'I may file it'). Spec S916 once s518 is done.",
+          "created_at": "2026-12-03T12:23:30Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
@@ -47794,10 +47861,25 @@
       "id": "S920",
       "title": "When one Implement line has two after-backtick spans, the citation anchor check should use the span the step edits, not a later one.",
       "short_title": "When one Implement line has two after-backtick spans, the citation anchor check should use the span the step edits, not a later one.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "064303ac-ef4e-43f0-b736-ac0c0fa8d357",
+          "kind": "",
+          "text": "**2026-12-03** — The spec-check citation anchor check now also reads a double-quoted text after replace, change, after or before, and takes the first quote after the verb. A later backticked word on the same line no longer stands in for the edited text. TestAnchorQuoteFindingsDoubleQuotedText covers this, and the full suite is green.",
+          "created_at": "2026-12-03T11:58:40Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -47815,7 +47897,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -48181,14 +48263,26 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "4792910f-381a-4fb5-9e2f-01b4a7a56985",
+          "kind": "decision",
+          "text": "**2026-12-03** — adj 895 extend; specced",
+          "created_at": "2026-12-03T12:25:46Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
         "size": "S",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -48215,7 +48309,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48240,11 +48334,28 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a0b1b11f-02f4-42ae-89ab-673479be8870",
+          "kind": "",
+          "text": "**2026-12-03** — Specced 2026-12-03 on the recommended option of adj 901; held needs-owner until it is decided. If decided otherwise, re-spec before running.",
+          "created_at": "2026-12-03T12:33:03Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
-        "flags": [],
+        "size": "M",
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -48268,11 +48379,28 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "5514b60b-95e1-447d-b8a2-8a532b55acb4",
+          "kind": "",
+          "text": "**2026-12-03** — Specced 2026-12-03 on the recommended option of adj 902; held needs-owner until it is decided. If decided otherwise, re-spec before running.",
+          "created_at": "2026-12-03T12:33:04Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
-        "flags": [],
+        "size": "S",
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -48299,7 +48427,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48327,7 +48455,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48355,7 +48483,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48383,7 +48511,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48439,7 +48567,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48467,7 +48595,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48495,7 +48623,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48551,7 +48679,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48588,6 +48716,90 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-50eb6f5b",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S946",
+      "title": "in the brief, say that a go test -run subtest pattern ending in $ is denied, as the local implementer tool rules already do",
+      "short_title": "in the brief, say that a go test -run subtest pattern ending in $ is denied, as the local implementer tool rules already do",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S928",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-017638e6",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S947",
+      "title": "Remove the default hash in TestCloudImplementerByteBaseline that no vendor uses now",
+      "short_title": "Remove the default hash in TestCloudImplementerByteBaseline that no vendor uses now",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S928",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261203-115534-a647803f-later-1",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S948",
+      "title": "run the docscheck paragraph-separation test in the targeted Check line, or name it in the brief, when a slice inserts text into docs/design.md",
+      "short_title": "run the docscheck paragraph-separation test in the targeted Check line, or name it in the brief, when a slice inserts text into docs/design.md",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S924",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-96bc7235",
         "pass": "v1.3",
         "group": "",
         "reason": "",

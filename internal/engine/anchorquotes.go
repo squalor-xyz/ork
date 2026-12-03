@@ -18,9 +18,11 @@ var (
 	// anchorParen (S891) is an anchor written after the backticked path, as
 	// in (the paragraph at N-M) or (line N).
 	anchorParen = regexp.MustCompile("`([A-Za-z0-9_./-]+)`\\s*\\([^)]*?(?:\\b(?:at|lines?)\\s+([0-9]+)(?:-([0-9]+))?|\\b([0-9]+)-([0-9]+))\\)")
-	// anchorVerbQuote (S891) is the backticked text a step replaces,
-	// changes, or adds after or before.
-	anchorVerbQuote = regexp.MustCompile("\\b(?:replace|change|after|before)\\s+`([^`]+)`")
+	// anchorVerbQuote is the backticked or double-quoted text a step
+	// replaces, changes, or adds after or before (S891, S920). The leftmost
+	// match on the segment wins, so the text right after the verb is used,
+	// not a later span.
+	anchorVerbQuote = regexp.MustCompile("\\b(?:replace|change|after|before)\\s+(?:`([^`]+)`|\"([^\"]+)\")")
 	// anchorNamedQuote (S891) is a text the step names, as in the S697
 	// sentence or the adj 878 paragraph.
 	anchorNamedQuote = regexp.MustCompile(`\bthe ((?:S|adj )[0-9]+) (?:sentence|paragraph)\b`)
@@ -81,6 +83,9 @@ func anchorQuoteFindings(root, implement, files string) []string {
 			var quote string
 			if q := anchorVerbQuote.FindStringSubmatch(rest); q != nil {
 				quote = q[1]
+				if quote == "" {
+					quote = q[2]
+				}
 			} else if q := anchorNamedQuote.FindStringSubmatch(rest); q != nil {
 				quote = q[1]
 			} else {

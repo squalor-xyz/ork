@@ -1,0 +1,39 @@
+{
+  "id": "S947",
+  "title": "Remove the default hash in TestCloudImplementerByteBaseline that no vendor uses now",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261203-115534-a647803f for S928 (discovered from S928):\n\nRemove the default hash in TestCloudImplementerByteBaseline that no vendor uses now\nThe default `want` at `brief_test.go:647` is now reached by no vendor in the list at `brief_test.go:624`, so it is dead. CONFIRMED.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

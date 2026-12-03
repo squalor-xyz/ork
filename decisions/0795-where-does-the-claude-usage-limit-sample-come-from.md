@@ -2,7 +2,7 @@
 {
   "id": 795,
   "title": "Where does the Claude usage-limit sample come from?",
-  "status": "decided",
+  "status": "superseded",
   "key": "vendor.claude-usage-limit",
   "asked_by": "Jon",
   "decided_by": "Jon Robbins",
@@ -30,6 +30,7 @@
   },
   "decision": "promote-candidate",
   "rationale": "Jon answered an interactive question, session 8d711f67, 2026-12-01: chose 'promote-candidate (Recommended)'.",
+  "superseded_by": 899,
   "refs": [
     "S780"
   ],
@@ -41,6 +42,11 @@
     {
       "date": "2026-11-30",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-03",
+      "event": "supersede",
+      "note": "by 899"
     }
   ]
 }
