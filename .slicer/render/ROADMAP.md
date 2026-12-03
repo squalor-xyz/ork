@@ -83,7 +83,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 29 | [S926](slices/S926.md) | in the brief, mark Implement-step anchors the implementer did not re-anchor after a Files re-anchor | S | 2 |  | discovered from S894 | — |
 | 30 | [S927](slices/S927.md) | do not list a Go field, a new overlay filename, or an adj number that appears only inside an insertion-point quote as a cited decision key | S | 1 |  | discovered from S900 | — |
 | 31 | [S930](slices/S930.md) | report-writer: allow the report path supplied in the role brief |  | - |  | Duplicate of S928: same run (ork-20261203-080136-5393099a), same Codex report-path denial, for implementer-2. · discovered from S900 | retired |
-| 32 | [S931](slices/S931.md) | add the role temp directory to the Claude session's allowed write directories so architect probe tests can run as the prompt allows | S `[needs-owner]` | 1 |  | discovered from S900 | — |
+| 32 | [S931](slices/S931.md) | add the role temp directory to the Claude session's allowed write directories so architect probe tests can run as the prompt allows | S | 1 |  | discovered from S900 | — |
 | 33 | [S932](slices/S932.md) | make ork tracking commit give up with a message when it cannot take the main lock, instead of hanging |  | - |  |  | — |
 | 34 | [S933](slices/S933.md) | let a spec check ignore tracking and adj files that change on main while it runs, instead of failing |  | - |  |  | — |
 | 35 | [S934](slices/S934.md) | time out a spec-check role that produces no output and fall back to the next vendor |  | - |  |  | — |
