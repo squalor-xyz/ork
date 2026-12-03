@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/codemap/codemap.go:82-92` (`filesLine` comment)\n- `internal/codemap/codemap.go:215-294` (`resolvePath`)\n- `internal/codemap/codemap.go:962-1010` (`mdItems`)\n- `internal/codemap/codemap.go:1012-1037` (`fenceMark`)\n- `internal/codemap/codemap.go:1039-1066` (`atx`)\n- `internal/codemap/codemap_test.go:441-456` (`checkResolvedFiles`)\n- `internal/codemap/codemap_test.go:541-561` (`TestResolveFilesTightestHeading`)\n- `docs/design.md:3097-3100`\n- `docs/guide.md:1494-1497`\n- `landed-changed/S898.md` (new)"
+      "body": "- `internal/codemap/codemap.go:82-93` (`filesLine` comment)\n- `internal/codemap/codemap.go:216-297` (`resolvePath`)\n- `internal/codemap/codemap.go:1031-1079` (`mdItems`)\n- `internal/codemap/codemap.go:1081-1106` (`fenceMark`)\n- `internal/codemap/codemap.go:1108-1135` (`atx`)\n- `internal/codemap/codemap_test.go:442-456` (`checkResolvedFiles`)\n- `internal/codemap/codemap_test.go:617-637` (`TestResolveFilesTightestHeading`)\n- `docs/design.md:3133-3142`\n- `docs/guide.md:1499-1508`\n- `landed-changed/S898.md` (new)"
     },
     {
       "heading": "Failing tests",

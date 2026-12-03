@@ -185,6 +185,7 @@ type Goals struct {
 
 // Step is one role or subagent step of a relay run.
 type Step struct {
+	Verdict   string          `json:"verdict,omitempty"`
 	WaitingOn string          `json:"waiting_on"`
 	Reason    string          `json:"reason"`
 	Question  *LedgerQuestion `json:"question"`
@@ -296,6 +297,29 @@ type RelayStats struct {
 	Gates       GateStats           `json:"gates"`
 	Roles       map[string]RoleTime `json:"roles"`
 	OwnerWait   OwnerWait           `json:"owner_wait"`
+}
+
+// RelayReportStats keeps the per-run rows separately from the stable stats API.
+type RelayReportStats struct {
+	RelayStats
+	PerRun []RelayRunStats `json:"per_run"`
+}
+
+// RelayRunStats is one ended run in slicer relay-run stats.
+type RelayRunStats struct {
+	ID                string         `json:"id"`
+	Items             []string       `json:"items"`
+	Worktree          string         `json:"worktree"`
+	Outcome           string         `json:"outcome"`
+	BeganAt           string         `json:"begun_at"`
+	EndedAt           string         `json:"ended_at"`
+	WallSeconds       int            `json:"wall_seconds"`
+	ImplementerRounds int            `json:"implementer_rounds"`
+	FixRounds         int            `json:"fix_rounds"`
+	GateRounds        int            `json:"gate_rounds"`
+	GateFails         int            `json:"gate_fails"`
+	WaitSeconds       int            `json:"wait_seconds"`
+	RoleSeconds       map[string]int `json:"role_seconds"`
 }
 
 type RunOutcomes struct {

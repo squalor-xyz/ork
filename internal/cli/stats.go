@@ -22,6 +22,10 @@ func (a *App) stats(ctx context.Context, o *output, args []string) int {
 	since := fs.String("since", "", "pass the date through to slicer")
 	friction := fs.Bool("friction", false, "show ork's relay friction instead of slicer's statistics")
 	usage := fs.Bool("usage", false, "show tokens, cost, exits and findings from run records")
+	report := fs.Bool("report", false, "write the relay report")
+	html := fs.Bool("html", false, "also write the local report page")
+	out := fs.String("out", "", "report output directory")
+	release := fs.String("release", "", "report target release")
 	pos, err := parse(fs, args)
 	if err != nil {
 		return o.usage("stats: %v", err)
@@ -31,6 +35,12 @@ func (a *App) stats(ctx context.Context, o *output, args []string) int {
 	}
 	if *friction && *usage {
 		return o.usage("stats: --usage and --friction are separate reads")
+	}
+	if !*report && (*html || *out != "" || *release != "") {
+		return o.usage("stats: --html, --out and --release require --report")
+	}
+	if *report && (*friction || *usage || o.json) {
+		return o.usage("stats: --report is separate from --friction, --usage and --json")
 	}
 	var root string
 	var project registry.Project
@@ -49,6 +59,9 @@ func (a *App) stats(ctx context.Context, o *output, args []string) int {
 		if err != nil {
 			return o.failErr(err)
 		}
+	}
+	if *report {
+		return a.statsReport(ctx, o, project, root, *since, *release, *out, *html)
 	}
 	if *friction {
 		return a.statsFriction(ctx, o, project, root, *since)

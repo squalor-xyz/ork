@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="30">
+<title>{{.Report.Project}} · Relay progress</title>
+<style>
+:root{color-scheme:dark;background:#0f1419;color:#fff;font-family:system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;padding:clamp(12px,4vw,48px)}
+main{max-width:1200px;margin:auto;min-width:0}header{margin-bottom:24px}
+h1{font-size:clamp(24px,4vw,40px);margin:8px 0}h2{font-size:20px;margin-top:0}
+p{line-height:1.6;color:#bbcad4}small{color:#bbcad4;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px}
+section{background:#18242d;border:1px solid #31434e;border-radius:16px;padding:22px;min-width:0;overflow-wrap:anywhere}
+.number{font-size:36px;color:#6ee7d2;font-variant-numeric:tabular-nums}
+progress{width:100%;height:12px;accent-color:#6ee7d2}
+.ring{width:140px;height:140px;border-radius:50%;display:grid;place-items:center;margin:16px auto;background:#0f1419}
+.ring span{width:100px;height:100px;border-radius:50%;background:#18242d;display:grid;place-items:center}
+.ring .number{font-size:26px}table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 4px;border-bottom:1px solid #31434e;overflow-wrap:anywhere}th{color:#6ee7d2}
+.label{color:#6ee7d2;letter-spacing:.1em;text-transform:uppercase;font-size:12px}.wide{grid-column:1/-1}
+</style></head><body><main>
+<header><div class="label">Squalor / Relay progress</div><h1>{{.Report.Project}}</h1>
+<p>Generated {{.Report.GeneratedAt}}. UTC dates. Refreshes every 30 seconds. The daemon updates the default report at run end; rerun the command to update an exported copy.</p></header>
+<div class="grid">
+<section><h2>Progress</h2>{{range .Report.Rows}}{{if eq .kind "progress"}}
+<div class="number">{{.done}} / {{.scope}}</div><progress max="100" value="{{.percent}}"></progress>
+<p>{{percent .percent}}% done. {{.open}} open; {{.retired}} retired.</p><small>Done divided by done plus open. Retired slices are shown separately.</small>{{end}}
+{{if and (eq .kind "release") .target}}<div class="ring" style="background:conic-gradient(#6ee7d2 {{.percent}}%,#31434e 0)"><span class="number">{{percent .percent}}%</span></div><p>Target {{.release}}: {{.done}} of {{.scope}} done.</p><small>Target release done divided by done plus open.</small>{{end}}{{end}}</section>
+<section><h2>Slices by release</h2><table><thead><tr><th>Release</th><th>Done / scope</th><th>Retired</th></tr></thead><tbody>
+{{range .Report.Rows}}{{if eq .kind "release"}}<tr><td>{{if .release}}{{.release}}{{else}}Unassigned{{end}}{{if .target}} (target){{end}}</td><td>{{.done}} / {{.scope}}<br>{{percent .percent}}%</td><td>{{.retired}}</td></tr>{{end}}{{end}}
+</tbody></table><p>Scope is done plus open. Retired slices do not enter the percentage.</p></section>
+<section class="wide"><h2>Implementer effort</h2>{{range .Report.Rows}}{{if eq .kind "effort"}}
+<div class="number">{{percent .first_pass_pct}}% first pass</div><p>{{.first_pass}} / {{.first_pass_runs}} pass runs with an implementer round.</p>
+<small>First pass: outcome pass, at least one implementer round and zero fix rounds. Denominator: pass runs with an implementer round. Stopped, failed and spec-check-only runs are excluded.</small>
+<p>{{.runs}} runs · {{.slices}} distinct slices · {{.fix_rounds}} fix rounds · {{percent .avg_rounds}} mean rounds · {{.max_rounds}} maximum rounds · {{.gate_runs}} runs with a gate.</p>
+<small>Fix round: an implementer round after the first. Mean and maximum use all ended runs. Reviewer runs, UI runs and tokens are unavailable and remain zero. {{if .since}}Since {{.since}}.{{else}}All time.{{end}}</small>{{end}}{{end}}</section>
+<section><h2>Rounds per run</h2><table><thead><tr><th>Implementer rounds</th><th>Runs</th></tr></thead><tbody>
+{{range .Report.Rows}}{{if eq .kind "rounds"}}<tr><td>{{.rounds}}</td><td>{{.runs}}</td></tr>{{end}}{{end}}</tbody></table><p>Ended runs grouped by implementer round count, including zero.</p></section>
+<section><h2>Runs per day</h2><table><thead><tr><th>UTC end day</th><th>Committed</th><th>Other</th></tr></thead><tbody>
+{{range .Report.Rows}}{{if eq .kind "day"}}<tr><td>{{.day}}</td><td>{{.committed}}</td><td>{{.other}}</td></tr>{{end}}{{end}}</tbody></table><p>Committed counts outcome pass; other counts every other outcome. Uses the UTC end time. Runs without an end time have no day bucket.</p></section>
+<section class="wide"><h2>Most fix rounds</h2><table><thead><tr><th>Slice</th><th>Title</th><th>Runs</th><th>Fix rounds</th></tr></thead><tbody>
+{{range .Hard}}<tr><td>{{.slice}}</td><td>{{.title}}</td><td>{{.runs}}</td><td>{{.fix_rounds}}</td></tr>{{end}}</tbody></table><p>The 10 slices with the most fix rounds, summed across their ended runs. The data file holds every slice.</p></section>
+</div><p>Models unavailable: model rows are deferred to S916 until slicer provides by_model. Live counters stay zero; this report contains ended-run progress.</p>
+<script id="report-data" type="application/json">{{.JSON}}</script>
+<script>
+addEventListener('beforeunload',function(){try{sessionStorage.setItem('ork-report-scroll:'+location.pathname,String(scrollY))}catch(e){}});
+addEventListener('load',function(){try{scrollTo(0,Number(sessionStorage.getItem('ork-report-scroll:'+location.pathname)||0))}catch(e){}});
+</script></main></body></html>

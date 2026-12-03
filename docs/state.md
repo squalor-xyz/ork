@@ -1,8 +1,8 @@
 # State
 
 The files ork owns. Everything else is read live from slicer, adj and git
-(`state.files`). File names and fields are *proposed*. Every file is JSON
-(`state.format`). ork keeps the latest 100 finished runs
+(`state.files`). File names and fields are *proposed*. State records are JSON
+(`state.format`); the optional relay report page is HTML. ork keeps the latest 100 finished runs
 (`state.runs-retention`).
 
 ## What ork owns
@@ -25,12 +25,22 @@ The files ork owns. Everything else is read live from slicer, adj and git
 | Fixture candidates: raw output of every non-ok vendor round or round with denials, mode 0600 | `~/.local/state/ork/fixtures/<vendor>/` |
 | The owner's vendor marks (S299, *proposed*), mode 0600 | `~/.local/state/ork/vendors-out.json` |
 
+| Relay report display files | File |
+|---|---|
+| Relay report data and optional self-contained HTML page (S839; adj 827-831), mode 0600, each replaced through a temporary file and rename | `~/.local/state/ork/reports/<project-key>/relay-report.json`, `relay-report.html` |
+
 ork honors `XDG_CONFIG_HOME` and `XDG_STATE_HOME`. Nothing is written
 inside a project except what git and slicer write for a slice: the
 worktree, the branch, the commit, and the ledger and notes through slicer
 commands. *Proposed (S254):* the one other git write is the landing's commit
 of the project's uncommitted tracking files on the base branch (see
 `docs/boundaries.md`).
+
+The report key is SHA-256 of the registered project name, using the same
+identity hashing as spec-check files. An unregistered current-directory
+report hashes its absolute path instead. `ork stats --report --out DIR`
+writes an explicit copy outside the default state directory. Report files
+hold display rows from slicer CLI output, not a second relay ledger.
 
 The process temp path uses the first 16 hexadecimal characters of SHA-256
 of the run id and of `<role-or-part-label>-<round>` for its two keys. With

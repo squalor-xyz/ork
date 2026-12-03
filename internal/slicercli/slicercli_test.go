@@ -57,6 +57,47 @@ func TestLastSpecWriteReadsTheNewestEditOrPromote(t *testing.T) {
 func recorded(name string) string {
 	return filepath.Join("..", "..", "testdata", "cli", "slicer", name)
 }
+func TestRelayPerRunDecodesTheRecordedOutput(t *testing.T) {
+	c, _ := client(t, route("relay-run-stats-per-run.json", "relay-run", "stats", "--json", "--since", "2026-12-03", "--root", root))
+	got, err := c.RelayStatsPerRun(context.Background(), root, "2026-12-03")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(recorded("relay-run-stats-per-run.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var want struct {
+		PerRun []map[string]any `json:"per_run"`
+	}
+	if err := json.Unmarshal(raw, &want); err != nil {
+		t.Fatal(err)
+	}
+	data, err := json.Marshal(got.PerRun)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var actual []map[string]any
+	if err := json.Unmarshal(data, &actual); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(actual, want.PerRun) {
+		t.Fatalf("per_run fields differ: got %s", data)
+	}
+}
+
+func TestRelayRunStepDecodesVerdict(t *testing.T) {
+	var run RelayRun
+	if err := json.Unmarshal([]byte(`{"steps":[{"role":"gate","verdict":"PASS"},{"role":"reviewer"}]}`), &run); err != nil {
+		t.Fatal(err)
+	}
+	if run.Steps[0].Verdict != "PASS" {
+		t.Fatalf("gate verdict = %q", run.Steps[0].Verdict)
+	}
+	if run.Steps[1].Verdict != "" {
+		t.Fatalf("reviewer verdict = %q", run.Steps[1].Verdict)
+	}
+}
 
 func client(t *testing.T, routes ...clitest.Route) (Client, *clitest.Fake) {
 	t.Helper()

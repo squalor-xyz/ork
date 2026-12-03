@@ -1,0 +1,39 @@
+{
+  "id": "S924",
+  "title": "in the Files resolution, also re-anchor design.md ranges that sit inside a large h2 by the quoted text the Implement step cites, since a 120-line h2 range does not say where the target sentence moved",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261203-071942-4c6b7f48, project ork, item S894:\n\nin the Files resolution, also re-anchor design.md ranges that sit inside a large h2 by the quoted text the Implement step cites, since a 120-line h2 range does not say where the target sentence moved\n\nEvidence: docs/design.md:3233-3240 resolved to h2 Roles 2292-3415, while the sentence the step quotes was at 3293"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
