@@ -10192,3 +10192,8 @@
 {"when": "2026-12-03T02:17:44Z", "item": "S891", "action": "add", "from": "", "to": "open", "note": "flag a Files line anchor whose cited sentence has moved, by checking the anchored range for the text the Implement step quotes"}
 {"when": "2026-12-03T02:17:44Z", "item": "S891", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T02:17:51Z", "item": "S887", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:43:53Z", "item": "S887", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:43:53Z", "item": "S887", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:44:39Z", "item": "S887", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T02:55:51Z", "item": "S887", "action": "note", "from": "", "to": "", "note": "Reviewer and gate briefs now list a Check command's relative", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:55:51Z", "item": "S887", "action": "status", "from": "started", "to": "done", "note": "Reviewer and gate briefs now list a Check command's relative -renders directory as the role's process temp directory (TMPDir, else TempDir) plus /renders, classified on the stored form, with one explanation line per rewritten slice; the Slice JSON, implementer brief and spec check classification keep the stored text.", "by": "Jon Robbins"}

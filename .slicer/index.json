@@ -46362,10 +46362,25 @@
       "id": "S887",
       "title": "give the brief's render Check line a temp-dir renders path for read-only roles, since .scratch/S864 in the worktree would write to the tree",
       "short_title": "give the brief's render Check line a temp-dir renders path for read-only roles, since .scratch/S864 in the worktree would write to the tree",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "e0e83a53-8d3a-447d-a175-e35103c6237c",
+          "kind": "",
+          "text": "**2026-12-03** — Reviewer and gate briefs now list a Check command's relative -renders directory as the role's process temp directory (TMPDir, else TempDir) plus /renders, classified on the stored form, with one explanation line per rewritten slice; the Slice JSON, implementer brief and spec check classification keep the stored text.",
+          "created_at": "2026-12-03T02:55:51Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -46383,7 +46398,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -2381,6 +2381,13 @@ forms permit and to leave "Check commands ork runs" and "Orchestrator-run
 Check commands" to ork's rows; a denial of such a line is not a finding. The
 gate prompt already says this.
 
+*Proposed (S887):* in the reviewer and gate briefs, a relative -renders DIR in
+a listed Check command is replaced by the role's process temp directory plus
+/renders (`TMPDir` when set, otherwise `TempDir`), so a read-only role's render
+writes nothing in the tree. Classification uses the stored command. The Slice
+JSON, the implementer's brief and the spec check classification keep the stored
+text.
+
 *Proposed (S718):* the spec-draft prompt also tells the role to write each
 **Check** entry in the shape the Check lint accepts: one plain-prose acceptance
 line, one runnable command in backticks per entry, worktree-relative paths and

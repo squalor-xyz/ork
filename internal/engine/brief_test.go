@@ -1449,6 +1449,124 @@ func TestGateBriefQuotesARunPatternWithAPipe(t *testing.T) {
 	}
 }
 
+func TestReviewerBriefMovesARendersDirToTheTempDir(t *testing.T) {
+	testBriefRendersDir(t, RoleReviewer)
+}
+
+func TestGateBriefMovesARendersDirToTheTempDir(t *testing.T) {
+	testBriefRendersDir(t, RoleGate)
+}
+
+const rendersTempNote = "A -renders directory in these commands is your temp directory, so the render writes nothing in the tree."
+
+func testBriefRendersDir(t *testing.T, role string) {
+	t.Helper()
+	for _, processTemp := range []string{"", "/process/tmp"} {
+		t.Run(processTemp, func(t *testing.T) {
+			in := rendersBriefInput(role)
+			in.TMPDir = processTemp
+			wantTemp := in.TempDir
+			if processTemp != "" {
+				wantTemp = processTemp
+			}
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := "## Implementer-runnable Check commands\n\n- go test ./internal/cli -run TestRenderCLIViews -renders " + wantTemp + "/renders -render-fixture show\n"
+			if !strings.Contains(got, want) {
+				t.Errorf("runnable list lacks rewritten command: want %q", want)
+			}
+			_, lists, _ := strings.Cut(got, "## Implementer-runnable Check commands\n\n")
+			lists, _, _ = strings.Cut(lists, "## Done when")
+			if strings.Contains(lists, ".scratch/S864") {
+				t.Error("command lists retain stored renders path")
+			}
+			if !strings.Contains(got, "-renders .scratch/S864") {
+				t.Error("Slice JSON lost stored renders path")
+			}
+			if strings.Count(got, rendersTempNote) != 1 {
+				t.Error("want one temp render explanation per slice")
+			}
+		})
+	}
+}
+
+func rendersBriefInput(role string) BriefInput {
+	in := baseBrief()
+	in.Role = role
+	in.Allow = DefaultImplementerAllowlist("")
+	in.TempDir = "/state/runs/r1/tmp/reviewer-1"
+	raw, _ := json.Marshal(map[string]any{"id": "S04", "slice": map[string]any{"sections": []map[string]string{{"heading": "Check", "body": "- `go test ./internal/cli -run TestRenderCLIViews -renders .scratch/S864 -render-fixture show`"}}}})
+	in.SliceJSON = string(raw)
+	return in
+}
+
+func TestSpecCheckBriefKeepsTheStoredRendersDir(t *testing.T) {
+	for _, role := range []string{RoleSpecCheck, RoleImplementer} {
+		in := rendersBriefInput(role)
+		got, err := BuildBrief(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if role == RoleSpecCheck && !strings.Contains(got, "## Implementer-runnable Check commands\n\n- go test ./internal/cli -run TestRenderCLIViews -renders .scratch/S864 -render-fixture show\n") {
+			t.Error("spec check classification lost stored command")
+		}
+		if !strings.Contains(got, "-renders .scratch/S864") {
+			t.Error("stored renders path missing")
+		}
+		if strings.Contains(got, rendersTempNote) {
+			t.Error("unchanged command has temp render explanation")
+		}
+	}
+}
+
+func TestRendersBriefExplanationPerSlice(t *testing.T) {
+	in := rendersBriefInput(RoleGate)
+	in.SliceJSON = "[" + in.SliceJSON + "," + in.SliceJSON + "]"
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Count(got, rendersTempNote) != 2 {
+		t.Error("want two explanations for two rewritten slices")
+	}
+	in = baseBrief()
+	in.Role = RoleGate
+	got, err = BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(got, rendersTempNote) {
+		t.Error("no rewrite should have no explanation")
+	}
+}
+
+func TestRendersInTempDir(t *testing.T) {
+	for _, tc := range []struct{ name, command, temp, want string }{
+		{"relative", "go test ./internal/tui -run TestRenderTUIViews -renders .scratch/S1", "/t", "go test ./internal/tui -run TestRenderTUIViews -renders /t/renders"},
+		{"equals", "go test -renders=.scratch/S1", "/t", "go test -renders=/t/renders"},
+		{"absolute", "go test -renders /abs/dir", "/t", "go test -renders /abs/dir"},
+		{"abs-equals", "go test -renders=/abs/dir", "/t", "go test -renders=/abs/dir"},
+		{"no-flag", "go test ./...", "/t", "go test ./..."},
+		{"quoted", "go test -renders '.scratch/a b'", "/t", "go test -renders '.scratch/a b'"},
+		{"double-quoted", "go test -renders=\".scratch/a b\"", "/t", "go test -renders=\".scratch/a b\""},
+		{"dollar", "go test -renders $DIR", "/t", "go test -renders $DIR"},
+		{"backtick", "go test -renders `dir`", "/t", "go test -renders `dir`"},
+		{"empty-temp", "go test -renders .scratch/S1", "", "go test -renders .scratch/S1"},
+		{"space-temp", "go test -renders .scratch/S1", "/t space", "go test -renders '/t space/renders'"},
+		{"whitespace", "go\ttest  -renders\t.scratch/S1  -v", "/t", "go\ttest  -renders\t/t/renders  -v"},
+		{"not-flag", "echo x-renders .scratch/S1", "/t", "echo x-renders .scratch/S1"},
+		{"flag-as-path", "go test -renders -renders x", "/t", "go test -renders /t/renders x"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := rendersInTempDir(tc.command, tc.temp); got != tc.want {
+				t.Errorf("got %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
 // ork runs the stored text, so a quoted line that is not implementer-runnable is
 // grouped as the stored line is: with an unquoted | ork does not run it, so it
 // is orchestrator-run, never "Check commands ork runs".

@@ -866,13 +866,24 @@ func checkCommandSections(in BriefInput) string {
 		// The first group that fits: the implementer's allowlist, a line ork
 		// runs itself outside the sandbox, else the orchestrator (S406, adj 454).
 		var runnable, byOrk, orchestrator []string
+		rewritten := false
 		for _, entry := range sliceCheckCommands(string(raw)) {
 			// List a -run pattern with | in single quotes, and judge the allowlist
 			// on that form (S526, adj 659). ork runs the stored text, so the "ork
 			// runs" group is judged on it too.
 			command := quoteRunPipe(entry.command)
+			isRunnable := checkCommandRunnable(command, in.Worktree, in.Allow)
+			if in.Role == RoleReviewer || in.Role == RoleGate {
+				processTemp := in.TMPDir
+				if processTemp == "" {
+					processTemp = in.TempDir
+				}
+				display := rendersInTempDir(command, processTemp)
+				rewritten = rewritten || display != command
+				command = display
+			}
 			switch {
-			case checkCommandRunnable(command, in.Worktree, in.Allow):
+			case isRunnable:
 				runnable = append(runnable, command)
 			case checkRunByOrk(entry.command, in.Worktree):
 				byOrk = append(byOrk, command)
@@ -895,6 +906,9 @@ func checkCommandSections(in BriefInput) string {
 				fmt.Fprintf(&b, "- %s\n", command)
 			}
 			b.WriteString("\n")
+		}
+		if rewritten {
+			b.WriteString("A -renders directory in these commands is your temp directory, so the render writes nothing in the tree.\n\n")
 		}
 	}
 	return b.String()
@@ -975,6 +989,66 @@ func quoteRunPipe(command string) string {
 		case strings.HasPrefix(text, "-run="):
 			wrap(w.start+len("-run="), w.end)
 		}
+	}
+	b.WriteString(command[last:])
+	return b.String()
+}
+
+// rendersInTempDir moves a relative -renders path to the role's process temp
+// directory (S887). Only an unquoted, literal path word is replaced; every
+// other byte, including whitespace, stays as written.
+func rendersInTempDir(command, tempDir string) string {
+	if tempDir == "" {
+		return command
+	}
+	type word struct{ start, end int }
+	var words []word
+	var quote byte
+	start := -1
+	for i := 0; i < len(command); i++ {
+		c := command[i]
+		if quote == 0 && strings.ContainsRune(" \t\n\r", rune(c)) {
+			if start >= 0 {
+				words = append(words, word{start, i})
+				start = -1
+			}
+			continue
+		}
+		if start < 0 {
+			start = i
+		}
+		switch {
+		case quote == 0 && (c == '\'' || c == '"'):
+			quote = c
+		case c == quote:
+			quote = 0
+		}
+	}
+	if start >= 0 {
+		words = append(words, word{start, len(command)})
+	}
+	var b strings.Builder
+	last := 0
+	for i, w := range words {
+		if w.start < last {
+			continue // already replaced as the path of the word before
+		}
+		text := command[w.start:w.end]
+		switch {
+		case text == "-renders" && i+1 < len(words):
+			w = words[i+1]
+		case strings.HasPrefix(text, "-renders="):
+			w.start += len("-renders=")
+		default:
+			continue
+		}
+		path := command[w.start:w.end]
+		if path == "" || filepath.IsAbs(path) || strings.ContainsAny(path, "'\"$`") {
+			continue
+		}
+		b.WriteString(command[last:w.start])
+		b.WriteString(ShellWord(filepath.Join(tempDir, "renders")))
+		last = w.end
 	}
 	b.WriteString(command[last:])
 	return b.String()
