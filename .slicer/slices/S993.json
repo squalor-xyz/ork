@@ -1,0 +1,39 @@
+{
+  "id": "S993",
+  "title": "Do not list code identifiers such as watch.touch as cited adj keys in the Cited decisions section",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S934, project ork, item S934:\n\nDo not list code identifiers such as watch.touch as cited adj keys in the Cited decisions section\n\nEvidence: the S934 brief lists \"watch.touch: not found\" under Cited decisions, but it is the Go method (*roleWatch).touch in internal/engine/watchdog.go"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
