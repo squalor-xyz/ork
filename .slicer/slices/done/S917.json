@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/roles/prompts/implementer.md:53-56` (item 4, Test-first)\n- `internal/roles/roles_test.go:22-35` (pattern: `TestImplementerPromptNamesOrkShowForRunReports`)\n- `internal/engine/baseoverlay.go:37-45` (`baseOverlayGuardMarker`, reference only, no change)\n- `docs/design.md:2753-2768` (the S682 guard-marker paragraph)\n- `landed-changed/S917.md` (new)"
+      "body": "- `internal/roles/prompts/implementer.md:53-56` (item 4, Test-first)\n- `internal/roles/roles_test.go:22-35` (pattern: `TestImplementerPromptNamesOrkShowForRunReports`)\n- `internal/engine/baseoverlay.go:37-43` (`baseOverlayGuardMarker`, reference only, no change)\n- `docs/design.md:2822-2837` (the S682 guard-marker paragraph)\n- `landed-changed/S917.md` (new)"
     },
     {
       "heading": "Failing tests",

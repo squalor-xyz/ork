@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1037 items · — 85 · done 676 · retired 276
+1037 items · — 84 · done 677 · retired 276
 
 ## v1.3
 
@@ -70,7 +70,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 16 | [S909](slices/S909.md) | the Files resolution should name the symbol the spec cites when that symbol moved (checkFilesPaths, sliceChecklistSections), not the symbol now at the old line |  | - |  | Covered by S896, which now prints the named symbol's current range as moved when the cited line sits in a different symbol (same checkFilesPaths / sliceChecklistSections evidence from S889). · discovered from S865 | retired |
 | 17 | [S914](slices/S914.md) | in the spec brief, flag Implement or Files text that cites a .scratch/ path, because slice worktrees do not carry git-excluded files | S | 2 |  | discovered from S839 | — |
 | 18 | S916 | ork stats report: add the model rows (work and effectiveness by role and model), their tests and the by_model recording once slicer relay-run stats ships by_model | S `[needs-owner]` | 2 |  | Split out of S839 by the owner's answer of 2026-12-02 (stats.report-model-rows: split). slicer has no by_model field and no item for one (adj 825 says slicer adds it); a slicer item still has to be filed in the slicer project. Not specced yet. | — |
-| 19 | [S917](slices/S917.md) | in Base overlays, flag tests that only check that behavior is kept (they pass against the base too) so a reviewer does not expect them to go red | S | 1 |  | discovered from S895 | — |
+| 19 | [S917](slices/S917.md) | in Base overlays, flag tests that only check that behavior is kept (they pass against the base too) so a reviewer does not expect them to go red | S | 1 |  | discovered from S895 | done |
 | 20 | [S918](slices/S918.md) | the absolute-path advisory should skip Go comment markers (`//`) inside Implement text, since they are not paths or commands |  | - |  | Fixed by S908 (5e02509c): internal/engine/abspathcmds.go:30 stops checking words at //. The S910 spec check that filed it ran before S908 landed. · discovered from S910 | retired |
 | 21 | [S921](slices/S921.md) | the earlier implementer report counts 276 full-suite failures as sandbox-limited, while the ork round check shows the suite green; the brief could say up front that the round check replaces the implementer's sandboxed full-suite count | S | 1 |  | discovered from S910 | — |
 | 22 | [S922](slices/S922.md) | in Files resolution, resolve a markdown anchor to its paragraph, not the enclosing h2 range |  | - |  | Fixed by S898 (845388ba): internal/codemap/codemap.go:265-269 prints the paragraph nearest the anchor inside a large heading section. The S893 run that filed it (06:27 UTC) predates the S898 landing (07:33 UTC). · discovered from S893 | retired |

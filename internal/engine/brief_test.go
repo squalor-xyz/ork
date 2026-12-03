@@ -722,17 +722,18 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			// S826 adds the no --root sentence to the Helpers section.
 			// S851 adds the ork api tests sentence to the Helpers section.
 			// S946 adds the go test -run anchor and pipe rule to the Done-when list.
+			// S917 adds the passes-on-base marker exception to item 4.
 			got = strings.Replace(got, "Role: implementer. Contract: relay v13\n", "Role: implementer. Contract: relay v12\n", 1)
 			want := "be70399872143df51c371baa34ae625e7034a179d20c15a978568e8e0ada9a2e"
 			switch vendor {
 			case "claude":
-				want = "8526603383d6b7cbdd47f7ebbcb218f24fe45bcdf5442329a1729d03bd4fac41"
+				want = "e818d6969e8119ee506c25caf4b8d562c1b38e38c31c3c6de024d1687c4ff0e3"
 			case "codex":
 				// S928: a Codex write role gets the final-message report rule.
-				want = "1ccc5d360caef2e800d23fc98a62ab72f5dc8c519a85b2d22bf02941d6dd6b66"
+				want = "28b4f02d82b82adbfb67c34884a81706ecf3dc32565fccfee6828d75f720725a"
 			case "grok":
 				// S305: a grok implementer's checklist names dontAsk mode.
-				want = "923f3262f4e6221cf7d2a4348f266d6a40a1e20ca6c526f4070f05428a1a3d3f"
+				want = "dd4b1a17f18073c699f69fdfd984871b050e9e75fef0e98bf8a39a8b57cbc143"
 			}
 			if fmt.Sprintf("%x", sha256.Sum256([]byte(got))) != want {
 				t.Fatalf("%s cloud brief changed %x", vendor, sha256.Sum256([]byte(got)))

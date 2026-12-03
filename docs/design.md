@@ -2834,7 +2834,8 @@ was already red.
     green with the file reverted; with no listed marked line the intro is
     unchanged. A marked test in a reverted test file, or left out by the cap,
     is not listed and adds neither note nor sentence. ork does not run the
-    marked test.
+    marked test. *Proposed (S917):* the implementer prompt tells the
+    implementer to write the marker on such a test.
     A test that reads the reverted file from disk is unaffected by an overlay,
     which replaces a file for the compiler only (S715). ork finds it with
     `go/ast` on a qualifying test function's body only, without typechecking:

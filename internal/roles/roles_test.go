@@ -34,6 +34,27 @@ func TestImplementerPromptNamesOrkShowForRunReports(t *testing.T) {
 	}
 }
 
+// TestImplementerPromptNamesThePassesOnBaseMarker checks that implementer
+// item 4 names the passes-on-base marker as the one exception to the
+// test-first rule (S917). The marker text must equal the engine's
+// baseOverlayGuardMarker, which this package cannot import.
+func TestImplementerPromptNamesThePassesOnBaseMarker(t *testing.T) {
+	const engineMarker = "ork:passes-on-base" // engine.baseOverlayGuardMarker
+	p := prompts(t)["implementer"]
+	for _, want := range []string{
+		"`// " + engineMarker + "`",
+		"doc comment",
+		"A test that passes before the product code exists is wrong; fix the test. The exception is a test meant to pass on the base",
+		"name it in report item 3 as passing on the base",
+	} {
+		t.Run(want, func(t *testing.T) {
+			if !has(p, want) {
+				t.Errorf("implementer prompt lacks %q", want)
+			}
+		})
+	}
+}
+
 func TestImplementerPromptSaysHowToRename(t *testing.T) {
 	p := prompts(t)["implementer"]
 	for _, want := range []string{
