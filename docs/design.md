@@ -981,7 +981,10 @@ slice.
     the pass says so in its report. For ork CLI views, the brief names
     `go test ./internal/cli -run TestRenderCLIViews -renders DIR`, with
     the role's renders directory (`TempDir/renders`) as DIR
-    (adj 505, superseding adj 487; adj 667, superseding adj 508).
+    (adj 505, superseding adj 487; adj 667, superseding adj 508). *Proposed (S929):*
+    no other test in either package has a name that contains
+    `TestRenderCLIViews` or `TestRenderTUIViews`, so the unanchored `-run`
+    pattern runs the render test alone; a test in each package checks this.
     The test flag writes `status.txt`, `status-summary.txt`,
     `status-summary-long.txt`, `show.txt` and `help.txt` using existing
     CLI fixtures, without editing the tree. `-render-fixture NAME[,NAME...]`

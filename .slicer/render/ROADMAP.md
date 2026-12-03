@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-941 items · — 32 · done 644 · retired 265
+941 items · — 31 · done 645 · retired 265
 
 ## v1.3
 
@@ -704,7 +704,7 @@ v1.2
 | 643 | [S919](slices/S919.md) | Make the docs paragraph-insertion check recognize Markdown table rows | S | 1 |  | discovered from S839 | done |
 | 644 | [S920](slices/S920.md) | When one Implement line has two after-backtick spans, the citation anchor check should use the span the step edits, not a later one. | S | 1 |  | discovered from S893 | — |
 | 645 | [S928](slices/S928.md) | report-writer: allow the report path explicitly supplied in the role brief | S | 1 |  | discovered from S900 | — |
-| 646 | [S929](slices/S929.md) | have the brief's CLI render command use an anchored or exact test name so it does not also run TestRenderCLIViewsWritesFiles | S | 1 |  | discovered from S901 | — |
+| 646 | [S929](slices/S929.md) | have the brief's CLI render command use an anchored or exact test name so it does not also run TestRenderCLIViewsWritesFiles | S | 1 |  | discovered from S901 | done |
 
 ---
 

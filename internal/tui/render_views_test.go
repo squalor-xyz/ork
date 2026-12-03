@@ -443,7 +443,7 @@ func allRenderFixtures() []string {
 	return names
 }
 
-func TestRenderTUIViewsWritesFiles(t *testing.T) {
+func TestTUIRenderFlagWritesFiles(t *testing.T) {
 	for _, name := range []string{"renders", "render-fixture", "render-print", "render-size"} {
 		if flag.Lookup(name) == nil {
 			t.Fatalf("missing -%s test flag", name)
@@ -521,7 +521,7 @@ func renderRunArgs(t *testing.T, cwd string, flags ...string) (string, error) {
 }
 
 // A -renders path that does not exist is created, with its parents (S700, adj 742).
-func TestRenderTUIViewsCreatesRendersDir(t *testing.T) {
+func TestTUIRenderFlagCreatesRendersDir(t *testing.T) {
 	work := t.TempDir()
 	path := filepath.Join(work, "missing", "r")
 	out, err := renderRunArgs(t, work, "-renders", path, "-render-fixture", "overview")
@@ -546,7 +546,7 @@ func TestRenderTUIViewsCreatesRendersDir(t *testing.T) {
 
 // A relative -renders path resolves against the module root, not the package
 // directory the test binary runs in (S770, S771, S772).
-func TestRenderTUIViewsResolvesRelativeRendersDir(t *testing.T) {
+func TestTUIRenderFlagResolvesRelativeRendersDir(t *testing.T) {
 	root := t.TempDir()
 	if err := os.WriteFile(filepath.Join(root, "go.mod"), []byte("module x\n"), 0o600); err != nil {
 		t.Fatal(err)
@@ -579,7 +579,7 @@ func TestRenderTUIViewsResolvesRelativeRendersDir(t *testing.T) {
 }
 
 // -render-print without -renders prints and creates nothing (S700).
-func TestRenderTUIViewsPrintCreatesNoDir(t *testing.T) {
+func TestTUIRenderFlagPrintCreatesNoDir(t *testing.T) {
 	work := t.TempDir()
 	out, err := renderRunArgs(t, work, "-test.v", "-render-print", "-render-fixture", "overview")
 	if err != nil {
@@ -593,7 +593,7 @@ func TestRenderTUIViewsPrintCreatesNoDir(t *testing.T) {
 	}
 }
 
-func TestRenderTUIViewsFitTheirSize(t *testing.T) {
+func TestTUIRenderFlagViewsFitTheirSize(t *testing.T) {
 	for _, name := range allRenderFixtures() {
 		t.Run(name, func(t *testing.T) {
 			files := renderViewTexts(name, renderViewByName(t, name).build(t))
@@ -888,7 +888,7 @@ func TestRenderLandingConflictPaneFixtureShowsReason(t *testing.T) {
 	}
 }
 
-func TestRenderTUIViewsPrintsText(t *testing.T) {
+func TestTUIRenderFlagPrintsText(t *testing.T) {
 	const name = "overview"
 	want := renderViewTexts(name, renderViewByName(t, name).build(t), renderDims{100, 30})
 	t.Run("print", func(t *testing.T) {

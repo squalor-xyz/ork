@@ -48063,10 +48063,25 @@
       "id": "S929",
       "title": "have the brief's CLI render command use an anchored or exact test name so it does not also run TestRenderCLIViewsWritesFiles",
       "short_title": "have the brief's CLI render command use an anchored or exact test name so it does not also run TestRenderCLIViewsWritesFiles",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "222bb529-7ac8-48b9-8e3b-5a77374b17c9",
+          "kind": "",
+          "text": "**2026-12-03** — The CLI and TUI render tests are now the only test names containing TestRenderCLIViews and TestRenderTUIViews (nine other render tests renamed to TestCLIRenderFlag*/TestTUIRenderFlag*), so the UI brief's unanchored -run command runs only the render test; a go/parser test in each package enforces this.",
+          "created_at": "2026-12-03T11:46:28Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -48084,7 +48099,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

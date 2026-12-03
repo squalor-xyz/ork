@@ -10604,3 +10604,7 @@
 {"when": "2026-12-03T11:20:45Z", "item": "S940", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T11:30:18Z", "item": "S941", "action": "add", "from": "", "to": "open", "note": "name every commit in Files changed after the spec"}
 {"when": "2026-12-03T11:30:19Z", "item": "S941", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T11:33:57Z", "item": "S929", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T11:34:07Z", "item": "S929", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T11:46:28Z", "item": "S929", "action": "note", "from": "", "to": "", "note": "The CLI and TUI render tests are now the only test names con", "by": "Jon Robbins"}
+{"when": "2026-12-03T11:46:29Z", "item": "S929", "action": "status", "from": "started", "to": "done", "note": "The CLI and TUI render tests are now the only test names containing TestRenderCLIViews and TestRenderTUIViews (nine other render tests renamed to TestCLIRenderFlag*/TestTUIRenderFlag*), so the UI brief's unanchored -run command runs only the render test; a go/parser test in each package enforces this.", "by": "Jon Robbins"}
