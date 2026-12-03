@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 970,
+  "next_id": 971,
   "preamble": "",
   "passes": [
     {
@@ -49695,6 +49695,52 @@
         "group": "",
         "reason": "",
         "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S970",
+      "title": "add a ci.yml workflow on push to main and on PRs: go test -race -timeout 20m ./..., go vet and gofmt -l on ubuntu-latest",
+      "short_title": "add a ci.yml workflow on push to main and on PRs: go test -race -timeout 20m ./..., go vet and gofmt -l on ubuntu-latest",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [
+        "S967",
+        "S968"
+      ],
+      "note_records": [
+        {
+          "id": "6bf679f4-2d4a-48d6-a90d-654978d02cf6",
+          "kind": "",
+          "text": "**2026-12-03** — Jon 2026-12-03 (adj 907): ubuntu-latest only; macOS stays in release.yml. Steps: go test -race -timeout 20m ./..., go vet ./..., gofmt -l . must print nothing. Lands after S967 and S968 so CI starts green.",
+          "created_at": "2026-12-03T16:58:17Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S967",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 3,
         "urgency": 2,
         "effort": null,
         "attempts": 0
