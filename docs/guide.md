@@ -1073,7 +1073,10 @@ fails, an owner finding is open, the check is red, the project opted out, the
 run was started with `--stop-after commit`, the card could not read the
 slice's human checks, or ork could not record the approval (the reason shows on
 the run). A landing that pauses (a merge conflict, a red re-check, a failed
-push) pauses as before, and `ork retry` carries on with the landing. A landing
+push) pauses as before, and `ork retry` carries on with the landing.
+S910 (adj 890): a re-check that is red only on tracking problems the base
+branch already has pauses with `land paused: base-red: ...`; fix them on the
+base branch, then `ork retry RUN`. A landing
 that already used its one fix round stops with `land blocked: ...; ork retry RUN re-lands with one more fix round`. `ork retry RUN` on that run merges the base branch again and lands when the re-check is green (adj 458, adj 459). A landing
 you approve by hand adds the checks you marked *later* to the same file.
 

@@ -4,6 +4,7 @@ package engine
 
 import (
 	"context"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"os"
@@ -349,6 +350,55 @@ func (e *Engine) mergeBaseIn(ctx context.Context, rec runrec.Record, base string
 		return false, err
 	}
 	if !run.ok {
+		note := ""
+		if len(run.problems) > 0 {
+			commit, baseProblems, berr := e.baseSlicerProblems(ctx, e.run.Snapshot(), base)
+			var extra strings.Builder
+			var baseRed, own []string
+			if berr != nil {
+				fmt.Fprintf(&extra, "\nbase check failed: %v\n", berr)
+			} else {
+				baseRed, own = splitBaseRed(run.problems, baseProblems)
+				for _, p := range baseRed {
+					fmt.Fprintf(&extra, "base-red (also on %s at %.8s): %s\n", base, commit, p)
+				}
+			}
+			if extra.Len() > 0 {
+				path := filepath.Join(e.run.Dir(), run.log)
+				f, err := os.OpenFile(path, os.O_APPEND|os.O_WRONLY, 0)
+				if err != nil {
+					return pauseWith("check log: " + err.Error())
+				}
+				_, werr := f.WriteString(extra.String())
+				cerr := f.Close()
+				if werr != nil {
+					return pauseWith("check log: " + werr.Error())
+				}
+				if cerr != nil {
+					return pauseWith("check log: " + cerr.Error())
+				}
+				text, err := os.ReadFile(path)
+				if err != nil {
+					return pauseWith("check log: " + err.Error())
+				}
+				if err := e.run.Update(func(r *runrec.Record) {
+					row := &r.Checks[len(r.Checks)-1]
+					row.LogSHA256 = fmt.Sprintf("%x", sha256.Sum256(text))
+					if len(baseRed) > 0 {
+						row.BaseRedProblems = baseRed
+						row.BaseRedCommit = commit
+					}
+				}); err != nil {
+					return false, err
+				}
+			}
+			if len(baseRed) > 0 {
+				if len(own) == 0 && run.cmdOK {
+					return pauseWith(baseRedReason(base, commit, baseRed, rec.ID))
+				}
+				note = baseRedNote(base, commit, baseRed)
+			}
+		}
 		b, _ := os.ReadFile(filepath.Join(e.run.Dir(), run.log))
 		detail := fmt.Sprintf("The checks are red after `git merge %s` and `slicer render`:\n\n%s", base, checkFailureBody(string(b), e.proj.CheckCommand, run.attempts))
 		// An unreadable diff leaves the detail as it was: no note, no pause (S778).
@@ -356,6 +406,9 @@ func (e *Engine) mergeBaseIn(ctx context.Context, rec runrec.Record, base string
 			if note := changedFilesNote(paths); note != "" {
 				detail = note + "\n\n" + detail
 			}
+		}
+		if note != "" {
+			detail = note + "\n\n" + detail
 		}
 		return false, e.landBlocked(ctx, "checks red after merging "+base, detail)
 	}

@@ -428,9 +428,11 @@ func (e *Engine) checks(ctx context.Context) error {
 // checkRun is the outcome of one run of the project's checks.
 type checkRun struct {
 	ok       bool
-	attempts int    // 2 when the project command was run again (S239)
-	log      string // the log's file name in the run directory
-	failure  string // last meaningful output line from the first failed check
+	cmdOK    bool     // the project command passed or did not run
+	problems []string // slicer check problems as strings, set only when they are the whole slicer red (S910)
+	attempts int      // 2 when the project command was run again (S239)
+	log      string   // the log's file name in the run directory
+	failure  string   // last meaningful output line from the first failed check
 }
 
 // checkAttempts is how many times the project command ran for the check log
@@ -622,6 +624,8 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 			baseRed, baseCommit, baseLog = e.baseRerun(ctx, rec, check, dir, cmd, timeout, res.Output)
 		}
 	}
+	cmdOK := ok
+	var problems []string
 	sres, err := e.d.Slicer.Check(ctx, rec.Worktree)
 	if err != nil {
 		return pauseWith("slicer check: " + err.Error())
@@ -629,6 +633,16 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 	var base string
 	var deferred []string
 	if !sres.OK {
+		if state == runrec.StateLand && len(sres.Problems) > 0 && len(sres.StaleRender) == 0 && len(sres.StaleSync) == 0 && len(sres.OrphanRender) == 0 {
+			for _, raw := range sres.Problems {
+				var p string
+				if json.Unmarshal(raw, &p) != nil || strings.TrimSpace(string(raw)) == "null" {
+					problems = nil
+					break
+				}
+				problems = append(problems, p)
+			}
+		}
 		// Only a round check defers: the landing re-check, which runs after
 		// the merge, decides these problems.
 		if state == runrec.StateChecks {
@@ -668,7 +682,7 @@ func (e *Engine) runChecks(ctx context.Context, rec runrec.Record, state, prefix
 			r.AddFriction(FrictionFlakyRetry, e.d.now(), seconds)
 		}
 	})
-	return checkRun{ok: ok, attempts: attempts, log: logName, failure: failure}, false, err
+	return checkRun{ok: ok, cmdOK: cmdOK, problems: problems, attempts: attempts, log: logName, failure: failure}, false, err
 }
 
 // rerunAlone is the focused rerun of S701 and S746. output is the second full
