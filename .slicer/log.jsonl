@@ -11081,3 +11081,7 @@
 {"when": "2026-12-03T20:08:38Z", "item": "S1019", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T20:08:38Z", "item": "S1020", "action": "add", "from": "", "to": "open", "note": "compute \"Spec edited on this branch\" from section bodies that actually changed, not from any tracking diff"}
 {"when": "2026-12-03T20:08:39Z", "item": "S1020", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T20:15:39Z", "item": "S1021", "action": "add", "from": "", "to": "open", "note": "When a slice is relaunched after an earlier run was stopped and dismissed, bring the reused worktree branch up to main (or refuse) before the spec check and implementer; S956's relaunch reused a branch from before its spec commit, so the reviewer saw an empty spec."}
+{"when": "2026-12-03T20:15:39Z", "item": "S1021", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T20:15:49Z", "item": "S1010", "action": "note", "from": "", "to": "", "note": "adj 911 (gate feedback, run ork-20261203-184120-8fb56a25, S9", "by": "Jon Robbins"}
+{"when": "2026-12-03T20:15:49Z", "item": "S937", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
