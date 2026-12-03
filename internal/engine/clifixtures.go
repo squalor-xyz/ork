@@ -58,6 +58,7 @@ var cliRenderFixtureFiles = []CLIFixtureSource{
 	{"stats-friction", []string{"internal/cli/stats.go", "internal/cli/wave.go"}},
 	{"status-rebuild-building", []string{"internal/cli/daemoncmds.go", "internal/cli/statusfmt.go"}},
 	{"api", []string{"internal/cli/api.go"}},
+	{"api-tests", []string{"internal/cli/apitests.go"}},
 	{"feedback", []string{"internal/cli/feedback.go"}},
 	{"stats-score", []string{"internal/cli/stats.go"}},
 	{"stats-usage", []string{"internal/cli/stats.go"}},
@@ -78,7 +79,7 @@ const cliRenderTestPath = "internal/cli/render_test.go"
 
 // defaultRenderFixtureNames is the UI brief's list of -render-fixture names
 // when the worktree's renderFixtureNames cannot be read (S936, *proposed*).
-var defaultRenderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wave-start-finding", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api", "feedback", "stats-usage", "stats-score"}
+var defaultRenderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wave-start-finding", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api", "api-tests", "feedback", "stats-usage", "stats-score"}
 
 // renderFixtureNamesLine starts the line in cliRenderTestPath that lists the
 // fixtures -render-fixture accepts beside the five default files.
