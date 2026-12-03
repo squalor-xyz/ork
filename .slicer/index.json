@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 889,
+  "next_id": 890,
   "preamble": "",
   "passes": [
     {
@@ -46378,6 +46378,34 @@
         "pass": "v1.2",
         "group": "",
         "reason": "Not a deterministic check: judging a regex and slicing recipe for missing bounds guards is code review, which the spec check is told not to do (spec-check.md step 6). The reviewer probe caught the S867 panic as designed.",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S889",
+      "title": "when a spec says a Check command is rewritten to an absolute path, lint it against checkCommandRunnable's rule that rejects absolute paths outside the worktree",
+      "short_title": "when a spec says a Check command is rewritten to an absolute path, lint it against checkCommandRunnable's rule that rejects absolute paths outside the worktree",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S887",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-d7031ab8",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
         "importance": 2,
         "urgency": 2,
         "effort": null,
