@@ -10739,3 +10739,4 @@
 {"when": "2026-12-03T12:34:24Z", "item": "S933", "action": "decide", "from": "", "to": "", "note": "adj 901 both, as specced", "by": "Jon Robbins"}
 {"when": "2026-12-03T12:34:24Z", "item": "S934", "action": "decide", "from": "", "to": "", "note": "adj 902 watch-30-fallback, as specced", "by": "Jon Robbins"}
 {"when": "2026-12-03T12:34:24Z", "item": "S943", "action": "decide", "from": "", "to": "", "note": "adj 903 ork-writes-base, as specced", "by": "Jon Robbins"}
+{"when": "2026-12-03T12:37:45Z", "item": "S942", "action": "edit", "from": "", "to": "", "note": "Implement"}
