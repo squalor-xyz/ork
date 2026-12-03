@@ -82,6 +82,36 @@ func TestAnchorQuoteFindingsWiderForms(t *testing.T) {
 	}
 }
 
+// TestAnchorQuoteFindingsDoubleQuotedText (S920): a step that names its
+// edited text in double quotes is checked against that text, not a later
+// backticked word on the same line.
+func TestAnchorQuoteFindingsDoubleQuotedText(t *testing.T) {
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "docs"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "docs/c.md"), []byte("p1\np2\nholding `Ready` or one question;\np4\nthe word `Ready` again\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		name, body string
+		want       []string
+	}{
+		{"held", "1. `docs/c.md:3`: after \"holding `Ready` or one question;\" add \"x\".", nil},
+		{"later span", "2. `docs/c.md:1`: after \"holding `Ready` or one question;\" add \"x\", then see after `Ready` later.",
+			[]string{"- `docs/c.md:1` does not hold `holding `Ready` or one question;`; it is at line 3."}},
+		{"replace double", "3. `docs/c.md:1`: replace \"p4\" with \"q\".",
+			[]string{"- `docs/c.md:1` does not hold `p4`; it is at line 4."}},
+		{"replace backtick", "4. `docs/c.md:1`: replace `p2` with \"q\".",
+			[]string{"- `docs/c.md:1` does not hold `p2`; it is at line 2."}},
+	}
+	for _, tc := range cases {
+		if got := anchorQuoteFindings(root, tc.body, ""); !reflect.DeepEqual(got, tc.want) {
+			t.Errorf("%s: got %q\nwant %q", tc.name, got, tc.want)
+		}
+	}
+}
+
 func TestAnchorQuoteFindingsParenRangesAndSegments(t *testing.T) {
 	root := t.TempDir()
 	writeAnchorFixtureB(t, root)
