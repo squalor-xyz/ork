@@ -1,0 +1,39 @@
+{
+  "id": "S891",
+  "title": "flag a Files line anchor whose cited sentence has moved, by checking the anchored range for the text the Implement step quotes",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S869, project ork, item S869:\n\nflag a Files line anchor whose cited sentence has moved, by checking the anchored range for the text the Implement step quotes\n\nEvidence: S869 cites `docs/design.md:2766-2780` for \"the S697 sentence\", but `rg S697` finds it at docs/design.md:2786, and the test-only paragraph runs 2773-2787"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
