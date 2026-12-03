@@ -10641,3 +10641,10 @@
 {"when": "2026-12-03T12:20:24Z", "item": "S862", "action": "set", "from": "", "to": "", "note": "pass_key v1.2→v1.3"}
 {"when": "2026-12-03T12:23:17Z", "item": "S915", "action": "decide", "from": "", "to": "", "note": "adj 896 run-records and adj 897 split-live decided by Jon 20", "by": "Jon Robbins"}
 {"when": "2026-12-03T12:23:30Z", "item": "S916", "action": "note", "from": "", "to": "", "note": "Waiting on slicer item s518 (relay-run stats by_model), file", "by": "Jon Robbins"}
+{"when": "2026-12-03T12:25:45Z", "item": "S931", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T12:25:46Z", "item": "S931", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T12:25:46Z", "item": "S931", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T12:25:46Z", "item": "S931", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T12:25:46Z", "item": "S931", "action": "decide", "from": "", "to": "", "note": "adj 895 extend; specced", "by": "Jon Robbins"}
+{"when": "2026-12-03T12:26:49Z", "item": "relay-roles.r39", "action": "relay-roles", "from": "", "to": "implementer", "note": "add"}
+{"when": "2026-12-03T12:27:02Z", "item": "S862", "action": "note", "from": "", "to": "", "note": "2026-12-03: Jon approved a one-slice implementer trial each ", "by": "Jon Robbins"}

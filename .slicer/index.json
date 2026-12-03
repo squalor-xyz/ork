@@ -45667,7 +45667,22 @@
         "S855",
         "S858"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ef520514-5f5e-4f05-af30-1b69cf03f2ca",
+          "kind": "",
+          "text": "**2026-12-03** — 2026-12-03: Jon approved a one-slice implementer trial each for grok-local and codex-local (Add implementer rows, size S, sonnet fallback). ork already launches both as implementer: matrixAdapters maps the agents (internal/daemon/runs.go:642), vendorRunner dispatches them (internal/daemon/runner.go:216-232), grok write mode is S305/adj 373, launchers are on PATH. Added r39 (grok-local, latest, low). codex-local row waits on its model name. No code needed; candidate to close once both rows exist.",
+          "created_at": "2026-12-03T12:27:02Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -48222,14 +48237,26 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "4792910f-381a-4fb5-9e2f-01b4a7a56985",
+          "kind": "decision",
+          "text": "**2026-12-03** — adj 895 extend; specced",
+          "created_at": "2026-12-03T12:25:46Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
         "size": "S",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "",
