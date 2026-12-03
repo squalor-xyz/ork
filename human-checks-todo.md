@@ -525,3 +525,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S839 (run ork-20261203-045711-02833c06, 2026-12-03)
 
 - [ ] [AFTER LAND] After the daemon rebuild, run ork stats ork --report --html and open the printed page: done count, v1.2 ring and first-pass rate match slicer list --all and slicer relay-run stats.
+
+## S859 (run ork-20261203-100016-7a18de19, 2026-12-03)
+
+- [ ] [AFTER LAND] After the daemon rebuild, run ork stats ork --serve, open the printed URL, and start or stop a run: the page reloads on its own within a few seconds. Change one character of the token in the URL: the page is not found.
