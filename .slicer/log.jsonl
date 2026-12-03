@@ -10569,3 +10569,9 @@
 {"when": "2026-12-03T09:43:51Z", "item": "S935", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T10:14:17Z", "item": "S936", "action": "add", "from": "", "to": "open", "note": "build the brief's CLI fixture name list from the worktree's renderFixtureNames, not the main checkout"}
 {"when": "2026-12-03T10:14:18Z", "item": "S936", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T10:42:31Z", "item": "S937", "action": "add", "from": "", "to": "open", "note": "in Files resolution, flag a range whose current section heading does not match the content the spec names, instead of reporting the drifted section as the anchor"}
+{"when": "2026-12-03T10:42:31Z", "item": "S937", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T10:47:31Z", "item": "S938", "action": "add", "from": "", "to": "open", "note": "have ork api tests print the failing package names when go test exits non-zero for a reason other than a failed test"}
+{"when": "2026-12-03T10:47:31Z", "item": "S938", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T10:52:26Z", "item": "S939", "action": "add", "from": "", "to": "open", "note": "in the Check list, point a -run TestReportHTMLRefreshesItself line at the package that holds the test (internal/relayreport) after a move such as adj 892"}
+{"when": "2026-12-03T10:52:27Z", "item": "S939", "action": "promote", "from": "", "to": "", "note": ""}

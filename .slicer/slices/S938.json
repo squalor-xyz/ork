@@ -1,0 +1,39 @@
+{
+  "id": "S938",
+  "title": "have ork api tests print the failing package names when go test exits non-zero for a reason other than a failed test",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261203-100016-7a18de19, project ork, item S859:\n\nhave ork api tests print the failing package names when go test exits non-zero for a reason other than a failed test\n\nEvidence: first go test ./... exited 1 with output truncated by daemon log noise; ork api tests ./... then said 5857 passed, 0 failed, so the cause of the exit 1 could not be identified"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
