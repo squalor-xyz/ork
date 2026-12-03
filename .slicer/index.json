@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1032,
+  "next_id": 1033,
   "preamble": "",
   "passes": [
     {
@@ -51814,6 +51814,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-71007fc8",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1032",
+      "title": "in Files resolution, resolve a Markdown anchor by the text the Implement step quotes (here \"tries again every 30 seconds.\") instead of the nearest paragraph",
+      "short_title": "in Files resolution, resolve a Markdown anchor by the text the Implement step quotes (here \"tries again every 30 seconds.\") instead of the nearest paragraph",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S892",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-41726352",
         "pass": "v1.3",
         "group": "",
         "reason": "",
