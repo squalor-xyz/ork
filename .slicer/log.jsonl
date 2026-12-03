@@ -10197,3 +10197,53 @@
 {"when": "2026-12-03T02:44:39Z", "item": "S887", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-03T02:55:51Z", "item": "S887", "action": "note", "from": "", "to": "", "note": "Reviewer and gate briefs now list a Check command's relative", "by": "Jon Robbins"}
 {"when": "2026-12-03T02:55:51Z", "item": "S887", "action": "status", "from": "started", "to": "done", "note": "Reviewer and gate briefs now list a Check command's relative -renders directory as the role's process temp directory (TMPDir, else TempDir) plus /renders, classified on the stored form, with one explanation line per rewritten slice; the Slice JSON, implementer brief and spec check classification keep the stored text.", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:22:11Z", "item": "S869", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:22:25Z", "item": "S869", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T02:23:26Z", "item": "S869", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T02:54:15Z", "item": "S869", "action": "note", "from": "", "to": "", "note": "Test-only Base overlays list ready commands for newly added ", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:54:16Z", "item": "S869", "action": "status", "from": "started", "to": "done", "note": "Test-only Base overlays list ready commands for newly added test functions, exclude existing tests and mixed Go changes, and cap the list at 20 with an overflow count.", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:36:28Z", "item": "S858", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:36:28Z", "item": "S858", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:36:28Z", "item": "S858", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T02:36:28Z", "item": "S858", "action": "set", "from": "", "to": "", "note": "depends_on S386→S386,S839; flags needs-owner→-"}
+{"when": "2026-12-03T02:36:28Z", "item": "S858", "action": "note", "from": "", "to": "", "note": "2026-12-02: adj 879 decided draft-rules; spec aligned (Why c", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:36:38Z", "item": "S892", "action": "add", "from": "", "to": "open", "note": "Live report page: running-now rows (active runs, needs-you, vendors out) on the ork stats --serve page (split from S859, adj 882)"}
+{"when": "2026-12-03T02:36:46Z", "item": "S859", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:36:46Z", "item": "S859", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:36:47Z", "item": "S859", "action": "set", "from": "", "to": "", "note": "findings Jon 2026-12-01: 'maybe serve an html page with live updates'. S839 writes a static page (adj 829 static-file, Jon accepted the recommendation); this slice adds the daemon-http option adj 829 listed, as a follow-up. Design calls for the spec: localhost port and bind address, push method (SSE or polling), whether it reuses S839's data file, no auth on loopback, no new dependency (net/http is stdlib), daemon-down behaviour. Also add running-now rows (active runs, needs-you, vendors out) that S839 leaves out. Check slicer does not already provide it. Needs a new adj record before specifying.→Jon 2026-12-01: 'maybe serve an html page with live updates'. Design decided by adj 859 (foreground-serve), 880 (sse), 881 (random-with-addr) and 882 (split: running-now rows are S892).; flags needs-owner→-"}
+{"when": "2026-12-03T02:36:47Z", "item": "S859", "action": "note", "from": "", "to": "", "note": "2026-12-02: adj 880 sse, 881 random-with-addr and 882 split ", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:36:47Z", "item": "S858", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:36:47Z", "item": "S858", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T02:36:47Z", "item": "S859", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:39:38Z", "item": "S865", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:39:38Z", "item": "S865", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T02:39:39Z", "item": "S865", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T02:39:39Z", "item": "S865", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:39:39Z", "item": "S865", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T02:39:39Z", "item": "S865", "action": "set", "from": "", "to": "", "note": "size -→M; effort -→2; flags needs-owner→-"}
+{"when": "2026-12-03T02:39:39Z", "item": "S865", "action": "note", "from": "", "to": "", "note": "2026-12-02: specced on adj 878 (base-rerun): advisory focuse", "by": "Jon Robbins"}
+{"when": "2026-12-03T02:39:48Z", "item": "S865", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T02:41:30Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:41:30Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T02:41:30Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T02:41:30Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:41:31Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T02:41:31Z", "item": "S889", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-03T02:41:31Z", "item": "S890", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S889: both ask the spec check to apply checkCommandRunnable's absolute-path rule to commands a spec quotes (same S887 spec check); S889's spec covers it."}
+{"when": "2026-12-03T02:42:01Z", "item": "S891", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:42:01Z", "item": "S891", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T02:42:02Z", "item": "S891", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T02:42:02Z", "item": "S891", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:42:02Z", "item": "S891", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T02:42:02Z", "item": "S891", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-03T02:42:17Z", "item": "S891", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:42:17Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T02:42:18Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T02:42:37Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:42:42Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T02:42:42Z", "item": "S889", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T02:42:43Z", "item": "S891", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T02:57:11Z", "item": "S893", "action": "add", "from": "", "to": "open", "note": "give the spec-check report a place for a non-question finding under a Ready slice, because the format allows only Ready or question blocks"}
+{"when": "2026-12-03T02:57:12Z", "item": "S893", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T02:57:12Z", "item": "S894", "action": "add", "from": "", "to": "open", "note": "flag a spec whose Implement lists a struct's fields or line kinds when a slice landed after the spec added a field to that struct"}
+{"when": "2026-12-03T02:57:12Z", "item": "S894", "action": "promote", "from": "", "to": "", "note": ""}

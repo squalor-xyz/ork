@@ -65,6 +65,9 @@ const baseOverlayDiskReadIntro = "When a test reads the reverted file from disk 
 
 const baseOverlayTestOnlyNote = "Every changed Go file is a test file, so a base overlay cannot isolate the product change: the tests are part of the change. Read each file's base version with `git show` instead."
 
+// baseOverlayFocusedIntro introduces added test commands in test-only changes (S869).
+const baseOverlayFocusedIntro = "Each Focused test line runs one test function this slice added to a changed test file, on the worktree as it is, so a test the implementer's mutation table names can be rerun in one plain command. A command changes nothing in the tree."
+
 // baseOverlayOlderBinaryNote opens the section when the running ork binary is
 // behind main (S598, *proposed*; adj 591): that binary may have no vet step, or
 // an older one, so the list may offer commands that do not build.
@@ -495,6 +498,34 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		if deletions := checkLineDeletions(checkBody); len(deletions) > 0 {
 			body.WriteString("\n" + mutationIntro + "\n\n" + strings.Join(e.mutationEntries(ctx, rec, tmpDir, deletions), "\n") + "\n")
 		}
+		var focused []string
+		focusedLeftOut := 0
+		for _, f := range testFiles {
+			if !filepath.IsLocal(f) {
+				continue
+			}
+			source, err := baseRead(f)
+			if err != nil && !notInBase(err) {
+				continue
+			}
+			for _, name := range addedTestNames(rec.Worktree, f, source, err == nil) {
+				if len(focused) >= baseOverlayLimit {
+					focusedLeftOut++
+					continue
+				}
+				focused = append(focused, fmt.Sprintf("- Focused test `%s` (`%s`): `go -C %s test -count=1 -run %s %s`", name, f, ShellWord(rec.Worktree), ShellWord(perTestRunPattern(name)), ShellWord(packageArg(f))))
+			}
+		}
+		if len(focused) > 0 {
+			body.WriteString("\n" + baseOverlayFocusedIntro + "\n\n" + strings.Join(focused, "\n") + "\n")
+			if focusedLeftOut > 0 {
+				noun := "lines were"
+				if focusedLeftOut == 1 {
+					noun = "line was"
+				}
+				fmt.Fprintf(&body, "\n%d more focused test %s left out (ork lists at most %d).\n", focusedLeftOut, noun, baseOverlayLimit)
+			}
+		}
 		body.WriteString("\n" + baseOverlayTestOnlyNote + "\n")
 	}
 	if len(otherFiles) > 0 {
@@ -581,16 +612,54 @@ func testNames(worktree, file, base string) []overlayTest {
 	var names []overlayTest
 	for _, decl := range parsed.Decls {
 		fn, ok := decl.(*ast.FuncDecl)
-		if !ok || fn.Recv != nil || fn.Type.Results.NumFields() != 0 || fn.Type.Params.NumFields() != 1 {
+		if !ok || !isRunTest(fn) {
 			continue
 		}
-		name := fn.Name.Name
-		if !strings.HasPrefix(name, "Test") || name == "TestMain" {
-			continue
+		names = append(names, overlayTest{name: fn.Name.Name, guard: guardMarked(fn.Doc), readsFile: readsFileWithOsReadFile(fn.Body, base)})
+	}
+	return names
+}
+
+func isRunTest(fn *ast.FuncDecl) bool {
+	if fn.Recv != nil || fn.Type.Results.NumFields() != 0 || fn.Type.Params.NumFields() != 1 {
+		return false
+	}
+	name := fn.Name.Name
+	if !strings.HasPrefix(name, "Test") || name == "TestMain" {
+		return false
+	}
+	r, _ := utf8.DecodeRuneInString(strings.TrimPrefix(name, "Test"))
+	return !unicode.IsLower(r)
+}
+
+// addedTestNames lists run tests in source order that the base does not declare.
+// Unreadable or invalid worktree source is advisory; invalid base source has no tests.
+func addedTestNames(worktree, file, baseSource string, baseKnown bool) []string {
+	if !filepath.IsLocal(file) {
+		return nil
+	}
+	source, err := os.ReadFile(filepath.Join(worktree, filepath.FromSlash(file)))
+	if err != nil {
+		return nil
+	}
+	parsed, err := parser.ParseFile(token.NewFileSet(), file, source, 0)
+	if err != nil {
+		return nil
+	}
+	baseNames := make(map[string]bool)
+	if baseKnown {
+		if base, err := parser.ParseFile(token.NewFileSet(), file, baseSource, 0); err == nil {
+			for _, decl := range base.Decls {
+				if fn, ok := decl.(*ast.FuncDecl); ok && isRunTest(fn) {
+					baseNames[fn.Name.Name] = true
+				}
+			}
 		}
-		r, _ := utf8.DecodeRuneInString(strings.TrimPrefix(name, "Test"))
-		if !unicode.IsLower(r) {
-			names = append(names, overlayTest{name: name, guard: guardMarked(fn.Doc), readsFile: readsFileWithOsReadFile(fn.Body, base)})
+	}
+	var names []string
+	for _, decl := range parsed.Decls {
+		if fn, ok := decl.(*ast.FuncDecl); ok && isRunTest(fn) && !baseNames[fn.Name.Name] {
+			names = append(names, fn.Name.Name)
 		}
 	}
 	return names
