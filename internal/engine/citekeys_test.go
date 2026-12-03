@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
+	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
@@ -246,6 +247,65 @@ func TestSpecCitedDecisionsSkipsCodeNames(t *testing.T) {
 		if slices.Contains(*checked, bad) {
 			t.Errorf("check called with %q: %v", bad, *checked)
 		}
+	}
+}
+
+func TestSpecCitedDecisionsSkipsGoIndex(t *testing.T) {
+	check, show, checked, _ := citeKeysFakes(nil)
+	sec := SpecCitedDecisions(citeKeysSlice(t, "take `added := addedOf(f)[test.name]` and `m[cfg.key]`, but cite [storage.missing-key]."), check, show)
+	if sec == nil {
+		t.Fatal("no section")
+	}
+	if !strings.Contains(sec.Body, "- storage.missing-key: not found") {
+		t.Errorf("body lacks missing key: %s", sec.Body)
+	}
+	for _, bad := range []string{"test.name", "cfg.key"} {
+		if strings.Contains(sec.Body, bad) {
+			t.Errorf("body holds %q: %s", bad, sec.Body)
+		}
+		if slices.Contains(*checked, bad) {
+			t.Errorf("check called with %q: %v", bad, *checked)
+		}
+	}
+}
+
+func TestDecisionGoIndexConsumers(t *testing.T) {
+	t.Run("open lines", func(t *testing.T) {
+		if got := specOpenLines("open m[cfg.key] and [storage.missing-key]"); !slices.Equal(got, []string{"storage.missing-key"}) {
+			t.Errorf("open keys = %v, want [storage.missing-key]", got)
+		}
+	})
+	t.Run("proposed until decided", func(t *testing.T) {
+		got := proposedUntilDecidedLines("proposed until decided m[cfg.key] and [storage.missing-key]")
+		if len(got) != 1 || !slices.Equal(got[0].keys, []string{"storage.missing-key"}) {
+			t.Errorf("proposed until keys = %+v, want [storage.missing-key]", got)
+		}
+	})
+}
+
+func TestDecisionBriefsSkipGoIndex(t *testing.T) {
+	h, _ := citedHarness(t, "Use m[test.name].", true, citedRoutes)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, req := range h.runner.requests() {
+		for _, title := range []string{"Cited decisions", "Decision changelog paths"} {
+			_, body, _ := strings.Cut(req.Brief, "## "+title+"\n\n")
+			body, _, _ = strings.Cut(body, "\n## ")
+			if strings.Contains(body, "test.name") {
+				t.Errorf("%s %s reads Go index: %s", req.Role, title, body)
+			}
+		}
+	}
+}
+
+func TestSpecCitedDecisionsIndexPrefixes(t *testing.T) {
+	for _, prefix := range []string{"a", "Z", "0", "_", ")", "]"} {
+		t.Run(prefix, func(t *testing.T) {
+			check, show, _, _ := citeKeysFakes(nil)
+			sec := SpecCitedDecisions(citeKeysSlice(t, prefix+"[cfg.key] and [storage.missing-key]"), check, show)
+			if sec == nil || strings.Contains(sec.Body, "cfg.key") || !strings.Contains(sec.Body, "- storage.missing-key: not found") {
+				t.Errorf("index prefix %q: %+v", prefix, sec)
+			}
+		})
 	}
 }
 

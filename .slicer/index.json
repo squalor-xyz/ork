@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 967,
+  "next_id": 971,
   "preamble": "",
   "passes": [
     {
@@ -48202,7 +48202,7 @@
       "id": "S927",
       "title": "do not list a Go field, a new overlay filename, or an adj number that appears only inside an insertion-point quote as a cited decision key",
       "short_title": "do not list a Go field, a new overlay filename, or an adj number that appears only inside an insertion-point quote as a cited decision key",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -48212,6 +48212,20 @@
           "text": "**2026-12-03** — Specced 2026-12-03 for the quoted insertion-point and Go index cases only. Bare backticked names not found by adj stay listed (adj 861); whether to skip them is open as adj 898 and is not part of this slice.",
           "created_at": "2026-12-03T09:42:58Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "d20bbadf-d5cc-4267-bc17-f574e4d95f88",
+          "kind": "",
+          "text": "**2026-12-03** — Go indexes are excluded across all five citation extractors, and proposed-text checks ignore old insertion quotes while preserving the original displayed line.",
+          "created_at": "2026-12-03T16:52:54Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -48238,7 +48252,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -49625,6 +49639,136 @@
         "group": "",
         "reason": "",
         "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S967",
+      "title": "make go test ./... pass with a CI PATH: no test may need claude-local, claude, codex, grok, slicer or rg on PATH; stub launchers on a test PATH dir and route every slicer call through clitest",
+      "short_title": "make go test ./... pass with a CI PATH: no test may need claude-local, claude, codex, grok, slicer or rg on PATH; stub launchers on a test PATH dir and route every slicer call through clitest",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S968",
+      "title": "make internal/engine finish under go test -race on CI: clitest fakes run a small non-race binary instead of re-executing the race-built test binary, and the release workflow test timeout covers the measured time",
+      "short_title": "make internal/engine finish under go test -race on CI: clitest fakes run a small non-race binary instead of re-executing the race-built test binary, and the release workflow test timeout covers the measured time",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S969",
+      "title": "make `ork api outline` accept .py files, or have the brief say it reads only .go and .md",
+      "short_title": "make `ork api outline` accept .py files, or have the brief say it reads only .go and .md",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-82fd4f36",
+        "pass": "v1.2",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S970",
+      "title": "add a ci.yml workflow on push to main and on PRs: go test -race -timeout 20m ./..., go vet and gofmt -l on ubuntu-latest",
+      "short_title": "add a ci.yml workflow on push to main and on PRs: go test -race -timeout 20m ./..., go vet and gofmt -l on ubuntu-latest",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [
+        "S967",
+        "S968"
+      ],
+      "note_records": [
+        {
+          "id": "6bf679f4-2d4a-48d6-a90d-654978d02cf6",
+          "kind": "",
+          "text": "**2026-12-03** — Jon 2026-12-03 (adj 907): ubuntu-latest only; macOS stays in release.yml. Steps: go test -race -timeout 20m ./..., go vet ./..., gofmt -l . must print nothing. Lands after S967 and S968 so CI starts green.",
+          "created_at": "2026-12-03T16:58:17Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S967",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 3,
         "urgency": 2,
         "effort": null,
         "attempts": 0

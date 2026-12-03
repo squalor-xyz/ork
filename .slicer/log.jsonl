@@ -10865,6 +10865,13 @@
 {"when": "2026-12-03T15:28:09Z", "item": "S962", "action": "add", "from": "", "to": "open", "note": "relay report page: move the What's left for RELEASE section after Slices by release, so Progress and Slices by release share the top row (S915 gate owner finding, recommended option accepted 2026-12-03)"}
 {"when": "2026-12-03T15:28:09Z", "item": "S962", "action": "note", "from": "", "to": "", "note": "S915 run ork-20261203-131531-719a691e owner finding 1, answe", "by": "Jon Robbins"}
 {"when": "2026-12-03T15:28:16Z", "item": "S915", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
+{"when": "2026-12-03T15:59:12Z", "item": "S927", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T15:59:42Z", "item": "S927", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T15:59:42Z", "item": "S927", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T16:03:16Z", "item": "S927", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T16:03:32Z", "item": "S927", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T16:52:54Z", "item": "S927", "action": "note", "from": "", "to": "", "note": "Go indexes are excluded across all five citation extractors,", "by": "Jon Robbins"}
+{"when": "2026-12-03T16:52:54Z", "item": "S927", "action": "status", "from": "started", "to": "done", "note": "Go indexes are excluded across all five citation extractors, and proposed-text checks ignore old insertion quotes while preserving the original displayed line.", "by": "Jon Robbins"}
 {"when": "2026-12-03T15:35:34Z", "item": "S963", "action": "add", "from": "", "to": "open", "note": "when the spec-check brief says not to write a plan file, do not also require Grok plan mode's plan.md and exit_plan_mode"}
 {"when": "2026-12-03T15:35:34Z", "item": "S963", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T15:39:22Z", "item": "S964", "action": "add", "from": "", "to": "open", "note": "when a runner changes a role's starting directory away from the worktree, flag brief sentences that say the current directory is the worktree"}
@@ -10876,3 +10883,24 @@
 {"when": "2026-12-03T16:48:28Z", "item": "S955", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-03T16:48:28Z", "item": "S955", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-03T17:07:36Z", "item": "S955", "action": "note", "from": "", "to": "", "note": "The main-lock cancellation test waits for landing before can", "by": "Jon Robbins"}
+{"when": "2026-12-03T16:45:06Z", "item": "S967", "action": "add", "from": "", "to": "open", "note": "make go test ./... pass with a CI PATH: no test may need claude-local, claude, codex, grok, slicer or rg on PATH; stub launchers on a test PATH dir and route every slicer call through clitest"}
+{"when": "2026-12-03T16:45:06Z", "item": "S968", "action": "add", "from": "", "to": "open", "note": "make internal/engine finish under go test -race on CI: clitest fakes run a small non-race binary instead of re-executing the race-built test binary, and the release workflow test timeout covers the measured time"}
+{"when": "2026-12-03T16:45:52Z", "item": "S967", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T16:45:52Z", "item": "S968", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T16:45:52Z", "item": "S967", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T16:45:53Z", "item": "S967", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T16:45:53Z", "item": "S967", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T16:45:53Z", "item": "S967", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T16:45:53Z", "item": "S967", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T16:52:32Z", "item": "S969", "action": "add", "from": "", "to": "open", "note": "make `ork api outline` accept .py files, or have the brief say it reads only .go and .md"}
+{"when": "2026-12-03T16:52:32Z", "item": "S969", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T16:53:31Z", "item": "S967", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T16:54:31Z", "item": "S968", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T16:54:31Z", "item": "S968", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T16:54:31Z", "item": "S968", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T16:54:31Z", "item": "S968", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T16:54:32Z", "item": "S968", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T16:54:36Z", "item": "S968", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T16:58:12Z", "item": "S970", "action": "add", "from": "", "to": "open", "note": "add a ci.yml workflow on push to main and on PRs: go test -race -timeout 20m ./..., go vet and gofmt -l on ubuntu-latest"}
+{"when": "2026-12-03T16:58:17Z", "item": "S970", "action": "note", "from": "", "to": "", "note": "Jon 2026-12-03 (adj 907): ubuntu-latest only; macOS stays in", "by": "Jon Robbins"}
+{"when": "2026-12-03T16:58:17Z", "item": "S970", "action": "set", "from": "", "to": "", "note": "depends_on -→S967,S968"}
