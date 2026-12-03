@@ -2614,7 +2614,8 @@ was already red.
     worktree, whose own `decisions/` copy lacks a record decided on main after
     the branch was cut, so ork reads the records for it. Ork scans the slice's
     lead, boundary and section bodies and the run's owner decision text, whole
-    (not only the text after `->`), for records cited by number (`adj N` or
+    (not only the text after `->`), and (*proposed*, S925) the earlier role
+    reports that ork gives the role, for records cited by number (`adj N` or
     `decision N`) or by a key in brackets or backticks. It reads each record
     once through the CLI in the project's main checkout, lists each record id
     once in id order as `adj N (key KEY, STATUS): TITLE`, and adds the

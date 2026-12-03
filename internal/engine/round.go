@@ -787,7 +787,11 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			in.Sections = append(in.Sections, BriefSection{Title: "Owner answer", Body: q.Text + "\n\nOwner answered: " + q.Answer})
 		}
 	}
-	if section := e.citedDecisionsSection(ctx, sliceJSON, rec.Decisions, decisionChecker, r.role == RoleImplementer || r.role == RolePart); section != nil {
+	var reports []string
+	for _, report := range e.earlierReports(rec) {
+		reports = append(reports, report.Text)
+	}
+	if section := e.citedDecisionsSection(ctx, sliceJSON, rec.Decisions, strings.Join(reports, "\n"), decisionChecker, r.role == RoleImplementer || r.role == RolePart); section != nil {
 		// A worktree's adj copy lacks records decided on main since the
 		// branch was cut (S684, adj 777).
 		in.Sections = append(in.Sections, *section)

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-954 items · — 37 · done 650 · retired 267
+954 items · — 31 · done 651 · retired 272
 
 ## v1.3
 
@@ -76,7 +76,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 22 | [S921](slices/S921.md) | the earlier implementer report counts 276 full-suite failures as sandbox-limited, while the ork round check shows the suite green; the brief could say up front that the round check replaces the implementer's sandboxed full-suite count | S | 1 |  | discovered from S910 | — |
 | 23 | [S922](slices/S922.md) | in Files resolution, resolve a markdown anchor to its paragraph, not the enclosing h2 range |  | - |  | Fixed by S898 (845388ba): internal/codemap/codemap.go:265-269 prints the paragraph nearest the anchor inside a large heading section. The S893 run that filed it (06:27 UTC) predates the S898 landing (07:33 UTC). · discovered from S893 | retired |
 | 24 | [S923](slices/S923.md) | in Files resolution, a range that covers a doc comment plus its declaration could resolve to the declaration with its doc comment instead of printing moved | S | 1 |  | discovered from S898 | — |
-| 25 | [S925](slices/S925.md) | when the brief cites an adj record that the worktree's decisions copy lacks, say so in the brief so the gate does not have to probe adj check by hand | S | 1 |  | discovered from S839 | — |
+| 25 | [S925](slices/S925.md) | when the brief cites an adj record that the worktree's decisions copy lacks, say so in the brief so the gate does not have to probe adj check by hand | S | 1 |  | discovered from S839 | done |
 | 26 | [S926](slices/S926.md) | in the brief, mark Implement-step anchors the implementer did not re-anchor after a Files re-anchor | S | 2 |  | discovered from S894 | — |
 | 27 | [S927](slices/S927.md) | do not list a Go field, a new overlay filename, or an adj number that appears only inside an insertion-point quote as a cited decision key | S | 1 |  | discovered from S900 | — |
 | 28 | [S930](slices/S930.md) | report-writer: allow the report path supplied in the role brief |  | - |  | Duplicate of S928: same run (ork-20261203-080136-5393099a), same Codex report-path denial, for implementer-2. · discovered from S900 | retired |
@@ -89,7 +89,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 35 | [S937](slices/S937.md) | in Files resolution, flag a range whose current section heading does not match the content the spec names, instead of reporting the drifted section as the anchor | M | - |  | discovered from S395 | — |
 | 36 | [S938](slices/S938.md) | have ork api tests print the failing package names when go test exits non-zero for a reason other than a failed test | S | - |  | discovered from S859 | — |
 | 37 | [S939](slices/S939.md) | in the Check list, point a -run TestReportHTMLRefreshesItself line at the package that holds the test (internal/relayreport) after a move such as adj 892 |  | - |  | on slicer's roadmap: slicer s488 (open) checks that each go test -run NAME Check line names a test that exists, which catches the S859 line (the test moved to internal/relayreport, so ./internal/cli printed no tests to run); AGENTS.md says not to specify an ork capability slicer has on its roadmap. The package hint (name where the test now lives) can be added to s488 as slicer feedback. · discovered from S859 | retired |
-| 38 | [S940](slices/S940.md) | the citation anchor finding should give the line that actually holds the quoted text, or the window as a range, not the first line of a window as wide as the cited range | S | - |  | discovered from S920 | — |
+| 38 | [S940](slices/S940.md) | the citation anchor finding should give the line that actually holds the quoted text, or the window as a range, not the first line of a window as wide as the cited range | M | - |  | discovered from S920 | — |
 | 39 | [S941](slices/S941.md) | name every commit in Files changed after the spec | S | - |  | discovered from S929 | — |
 | 40 | [S942](slices/S942.md) | the brief's docs step could warn that a pure line insertion into a docs paragraph fails TestDocsInsertionsKeepParagraphsApart, so specs that say add a sentence after X should say to extend the line | S | - |  | discovered from S929 | — |
 | 41 | [S943](slices/S943.md) | give the reviewer an allowed way to copy a base-version file into the temp directory (for example ork api base PATH TMPDIR) so revert probes of test-only diffs need no redirect | M | - |  | discovered from S929 | — |
@@ -97,13 +97,13 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 43 | [S945](slices/S945.md) | the Files resolution should flag a docs anchor whose named paragraph (here "the S852 paragraph") does not overlap the cited range |  | - |  | merged into S937 · discovered from S912 | retired |
 | 44 | [S946](slices/S946.md) | in the brief, say that a go test -run subtest pattern ending in $ is denied, as the local implementer tool rules already do | S | - |  | discovered from S928 | — |
 | 45 | [S947](slices/S947.md) | Remove the default hash in TestCloudImplementerByteBaseline that no vendor uses now | S | 1 |  | discovered from S928 | — |
-| 46 | [S948](slices/S948.md) | run the docscheck paragraph-separation test in the targeted Check line, or name it in the brief, when a slice inserts text into docs/design.md |  | - |  | discovered from S924 | — |
+| 46 | [S948](slices/S948.md) | run the docscheck paragraph-separation test in the targeted Check line, or name it in the brief, when a slice inserts text into docs/design.md |  | - |  | covered by S942 (in flight): its AGENTS.md Editing rule names TestDocsInsertionsKeepParagraphsApart and says a spec step 'add a sentence after X' means extend a line; go test ./... in every Check already runs the test · discovered from S924 | retired |
 | 47 | [S949](slices/S949.md) | In the brief, list which focused tests the implementer's mutation table already proved so the reviewer need not re-derive revert evidence when every changed Go file is a test file |  | - |  | discovered from S385 | — |
-| 48 | [S950](slices/S950.md) | flag Files line anchors whose range no longer contains the code the Implement step names, before a spec check runs |  | - |  | discovered from S780 | — |
-| 49 | [S951](slices/S951.md) | leave filesystem paths such as result.json out of the Cited decisions list, since they are not adj keys |  | - |  | discovered from S780 | — |
-| 50 | [S952](slices/S952.md) | compute the brief's citation-anchor line numbers from the same base commit the role reads, or print that commit |  | - |  | discovered from S915 | — |
-| 51 | [S953](slices/S953.md) | when a cited range misses the named token, point at the paragraph the step describes rather than a nearby line number |  | - |  | discovered from S931 | — |
-| 52 | [S954](slices/S954.md) | Files resolution could also show where the spec's named edit lands (for example the error string the step names), not only the enclosing function, since anchors drifted into a different block of the same function |  | - |  | discovered from S780 | — |
+| 48 | [S950](slices/S950.md) | flag Files line anchors whose range no longer contains the code the Implement step names, before a spec check runs | M | - |  | discovered from S780 | — |
+| 49 | [S951](slices/S951.md) | leave filesystem paths such as result.json out of the Cited decisions list, since they are not adj keys |  | - |  | decided against: adj 898 (spec.cited-key-bare-names, keep) lists a not-found bare backticked name, and adj 861 keeps json out of the file-extension list (cli.json is a real key); S780 step 2 cites result.json bare in backticks · discovered from S780 | retired |
+| 50 | [S952](slices/S952.md) | compute the brief's citation-anchor line numbers from the same base commit the role reads, or print that commit |  | - |  | merged into S940 (same window-start error: 4272/1388 are window starts for 15- and 13-line anchors) · discovered from S915 | retired |
+| 51 | [S953](slices/S953.md) | when a cited range misses the named token, point at the paragraph the step describes rather than a nearby line number |  | - |  | merged into S940 (window-start error plus listing each line that names the record) · discovered from S931 | retired |
+| 52 | [S954](slices/S954.md) | Files resolution could also show where the spec's named edit lands (for example the error string the step names), not only the enclosing function, since anchors drifted into a different block of the same function |  | - |  | merged into S950 (same change: map a drifted Files anchor through git diff since the Files section was written; S950 adds it to the implementer brief) · discovered from S780 | retired |
 
 ---
 

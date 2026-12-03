@@ -48061,10 +48061,25 @@
       "id": "S925",
       "title": "when the brief cites an adj record that the worktree's decisions copy lacks, say so in the brief so the gate does not have to probe adj check by hand",
       "short_title": "when the brief cites an adj record that the worktree's decisions copy lacks, say so in the brief so the gate does not have to probe adj check by hand",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "4f6b470d-7a5c-48da-8863-5fdccc9c851f",
+          "kind": "",
+          "text": "**2026-12-03** — Later role briefs include decisions cited only in earlier role reports, read from the main checkout, with an explicit warning about missing worktree copies.",
+          "created_at": "2026-12-03T14:59:04Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -48082,7 +48097,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
