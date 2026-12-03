@@ -10552,3 +10552,11 @@
 {"when": "2026-12-03T09:43:20Z", "item": "S929", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-03T09:43:20Z", "item": "S929", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-03T09:43:21Z", "item": "S929", "action": "set", "from": "", "to": "", "note": "size -→S; pass_key v1.3→v1.2; effort -→1"}
+{"when": "2026-12-03T09:43:48Z", "item": "S932", "action": "add", "from": "", "to": "open", "note": "make ork tracking commit give up with a message when it cannot take the main lock, instead of hanging"}
+{"when": "2026-12-03T09:43:48Z", "item": "S932", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T09:43:49Z", "item": "S933", "action": "add", "from": "", "to": "open", "note": "let a spec check ignore tracking and adj files that change on main while it runs, instead of failing"}
+{"when": "2026-12-03T09:43:49Z", "item": "S933", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T09:43:50Z", "item": "S934", "action": "add", "from": "", "to": "open", "note": "time out a spec-check role that produces no output and fall back to the next vendor"}
+{"when": "2026-12-03T09:43:50Z", "item": "S934", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T09:43:51Z", "item": "S935", "action": "add", "from": "", "to": "open", "note": "reject at spec time a Check line whose prose has backticked words ork would parse as commands, and say so in slicer edit"}
+{"when": "2026-12-03T09:43:51Z", "item": "S935", "action": "promote", "from": "", "to": "", "note": ""}

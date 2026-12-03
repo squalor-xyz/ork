@@ -1,0 +1,39 @@
+{
+  "id": "S935",
+  "title": "reject at spec time a Check line whose prose has backticked words ork would parse as commands, and say so in slicer edit",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "orchestrator filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project ork, no item:\n\nreject at spec time a Check line whose prose has backticked words ork would parse as commands, and say so in slicer edit\n\nEvidence: 2026-12-02: ork run held S830, S800, S831, S846, S669, S842, S820, S822 with 'first word X is not a runnable command' for Acceptance and UI pass lines"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
