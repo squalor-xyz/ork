@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 917,
+  "next_id": 918,
   "preamble": "",
   "passes": [
     {
@@ -47390,6 +47390,34 @@
         "importance": 2,
         "urgency": 1,
         "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S917",
+      "title": "in Base overlays, flag tests that only check that behavior is kept (they pass against the base too) so a reviewer does not expect them to go red",
+      "short_title": "in Base overlays, flag tests that only check that behavior is kept (they pass against the base too) so a reviewer does not expect them to go red",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S895",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-41852baf",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
