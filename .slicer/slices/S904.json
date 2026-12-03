@@ -1,0 +1,39 @@
+{
+  "id": "S904",
+  "title": "when a slice adds a helper that its integration test only uses indirectly, add a Base overlay that reverts the product file and stubs the new helper with the old behavior, so the integration test runs on the base without a hand-made probe",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #875 was decided to file it:\n\nProposal: when a slice adds a helper that its integration test only uses indirectly, add a Base overlay that reverts the product file and stubs the new helper with the old behavior, so the integration test runs on the base without a hand-made probe\nRole: reviewer\nRun: ork-20261202-173530-65c7e7f8\nProject: ork\nItem: S820\nEvidence: overlay-2-product fails to build (undefined: pushErrorText), so TestProjectWakePushErrorHasNoCallText needed a hand-written stub overlay before it could show red"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
