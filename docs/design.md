@@ -3290,7 +3290,12 @@ was already red.
   and context lines allowed, S288, *proposed*; the block's structure is still
   strict). The extra lines stay in the block's raw text (`SpecQuestion.Text`)
   and are filed with the adj record when the block has a decision key; the
-  TUI and CLI show only the title, options and reasoning. Its lineup row is the
+  TUI and CLI show only the title, options and reasoning. *Proposed (S894):*
+  the spec-check brief lists, per slice, the Files paths that commits on the
+  base changed after the spec's last write (`slicer log` edit or promote,
+  then `git log --since`), as an advisory `Files changed after the spec`
+  section, so a spec that enumerates a struct's fields or line kinds is
+  checked against a field a later slice added. Its lineup row is the
   matrix rows that the project's `spec_check_rows` list gives, in order (S258,
   *proposed*; the first row with an adapter runs and the next is its
   fallback), else every row that a rule naming "Spec check row (rNN)" gives,

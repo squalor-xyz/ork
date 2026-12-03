@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/specfilechanges.go` (new)\n- `internal/engine/specfilechanges_test.go` (new)\n- `internal/engine/speccheck.go:379-409` (`runSpecCheckOnce`, the per-slice loop)\n- `internal/engine/speccheck.go:440-445` (`runSpecCheckOnce`, the advisory sections)\n- `internal/engine/specnotes.go:61-75` (`SpecNotesAfterWrite`, the `LastSpecWrite` use to copy)\n- `internal/engine/brief.go:1182-1191` (`checkFilesPaths`)\n- `internal/engine/brief.go:1647-1665` (`filesBodyFromSlice`)\n- `internal/engine/abspathcmds_test.go:116-158` (`absPathSpecCheckBrief`, the harness pattern to copy)\n- `internal/slicercli/slicercli.go:202-219` (`LastSpecWrite`)\n- `docs/design.md:3233-3240`\n- `landed-changed/S894.md` (new)"
+      "body": "- `internal/engine/specfilechanges.go` (new)\n- `internal/engine/specfilechanges_test.go` (new)\n- `internal/engine/speccheck.go:379-409` (`runSpecCheckOnce`, the per-slice loop)\n- `internal/engine/speccheck.go:440-445` (`runSpecCheckOnce`, the advisory sections)\n- `internal/engine/specnotes.go:61-75` (`SpecNotesAfterWrite`, the `LastSpecWrite` use to copy)\n- `internal/engine/brief.go:1182-1191` (`checkFilesPaths`)\n- `internal/engine/brief.go:1647-1665` (`filesBodyFromSlice`)\n- `internal/engine/abspathcmds_test.go:133-155` (`absPathSpecCheckBrief`, the harness pattern to copy)\n- `internal/slicercli/slicercli.go:202-219` (`LastSpecWrite`)\n- `docs/design.md:3233-3240`\n- `landed-changed/S894.md` (new)"
     },
     {
       "heading": "Failing tests",

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-921 items · — 27 · done 632 · retired 262
+921 items · — 26 · done 633 · retired 262
 
 ## v1.3
 
@@ -62,7 +62,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 8 | [S877](slices/S877.md) | flag a Files line anchor in a slice whose cited range does not overlap the diff hunks for that file |  | - |  | Dropped per adj 884: Files anchors also point at code the slice only reads, so an overlap flag would be noisy; S867 and S885 catch stale anchors. · discovered from S783 | retired |
 | 9 | S892 | Live report running-now rows |  | - |  | adj 882 (stats.report-live-rows) decided split on 2026-12-02: S859 serves S839's page live only; this item adds the running-now rows S839 leaves out (active runs, needs-you, vendors out). Not specced; needs a spec after S859 lands. · discovered from S859 | — |
 | 10 | [S893](slices/S893.md) | give the spec-check report a place for a non-question finding under a Ready slice, because the format allows only Ready or question blocks | M | 2 |  | discovered from S835 | — |
-| 11 | [S894](slices/S894.md) | list in the spec-check brief the Files paths that commits changed after the spec was last written | M | 2 |  | discovered from S835 | — |
+| 11 | [S894](slices/S894.md) | list in the spec-check brief the Files paths that commits changed after the spec was last written | M | 2 |  | discovered from S835 | done |
 | 12 | [S897](slices/S897.md) | allow ork api changed on the plan-mode read-only fixture list |  | - |  | Duplicate of S872 (retired): the only plan-mode read-only fixture list is Grok's (internal/engine/brief.go:454-459); Claude roles already allow ork api changed (internal/agent/claude/pretool.go:353); Grok leaves the lineups before 2026-12-09 (S374). · discovered from S835 | retired |
 | 13 | [S898](slices/S898.md) | in Files resolution, when a cited range in a markdown file sits inside a heading section far larger than the range, also print the paragraph that starts nearest to the anchor, so a stale paragraph anchor can be seen | S | 1 |  | discovered from S891 | — |
 | 14 | [S899](slices/S899.md) | make ork api sym resolve names inside grouped var blocks |  | - |  | Covered by S896: resolving names inside grouped var blocks (states.go:1039 var backticked) is S896's first half, and S899's own evidence says so. · discovered from S891 | retired |

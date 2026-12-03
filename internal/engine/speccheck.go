@@ -382,6 +382,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	vendorLines := map[string][]string{}
 	anchorLines := map[string][]string{}
 	absLines := map[string][]string{}
+	changedLines := map[string][]string{}
 	for _, id := range cfg.Items {
 		raw, err := d.Slicer.ShowRaw(ctx, root, id)
 		if err != nil {
@@ -406,6 +407,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		vendorLines[id] = vendorCommandLines(ImplementBody(string(raw)))
 		anchorLines[id] = anchorQuoteFindings(root, ImplementBody(string(raw)), sliceChecklistSections(string(raw))["Files"])
 		absLines[id] = absPathCommandFindings(root, string(raw))
+		changedLines[id] = filesChangedAfterSpec(ctx, d, root, id, raw)
 	}
 	tempDir := filepath.Join(cfg.Dir, "tmp")
 	if err := os.MkdirAll(tempDir, 0o700); err != nil {
@@ -441,6 +443,9 @@ entries:
 			sections = append(sections, *s)
 		}
 		if s := absPathCommandsSection(absLines); s != nil {
+			sections = append(sections, *s)
+		}
+		if s := filesChangedSection(changedLines); s != nil {
 			sections = append(sections, *s)
 		}
 		sliceJSON := "[" + strings.Join(raws, ",") + "]"
