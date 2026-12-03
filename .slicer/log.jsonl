@@ -10716,3 +10716,26 @@
 {"when": "2026-12-03T12:33:24Z", "item": "S938", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-03T12:33:24Z", "item": "S938", "action": "set", "from": "", "to": "", "note": "size -→S"}
 {"when": "2026-12-03T12:33:25Z", "item": "S943", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T12:33:25Z", "item": "S943", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T12:33:25Z", "item": "S943", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T12:33:25Z", "item": "S943", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T12:33:26Z", "item": "S943", "action": "set", "from": "", "to": "", "note": "size -→M"}
+{"when": "2026-12-03T12:33:26Z", "item": "S946", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T12:33:26Z", "item": "S946", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T12:33:27Z", "item": "S946", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T12:33:27Z", "item": "S946", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T12:33:27Z", "item": "S946", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-03T12:33:28Z", "item": "S947", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T12:33:28Z", "item": "S947", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T12:33:29Z", "item": "S947", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T12:33:30Z", "item": "S947", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T12:33:30Z", "item": "S947", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-03T12:33:31Z", "item": "S943", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-03T12:33:32Z", "item": "S943", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-03 on the recommended option of adj 903 (ork", "by": "Jon Robbins"}
+{"when": "2026-12-03T12:33:32Z", "item": "S947", "action": "set", "from": "", "to": "", "note": "depends_on -→S928,S946"}
+{"when": "2026-12-03T12:33:33Z", "item": "S945", "action": "retire", "from": "open", "to": "retired", "note": "merged into S937"}
+{"when": "2026-12-03T12:33:33Z", "item": "S939", "action": "retire", "from": "open", "to": "retired", "note": "on slicer's roadmap: slicer s488 (open) checks that each go test -run NAME Check line names a test that exists, which catches the S859 line (the test moved to internal/relayreport, so ./internal/cli printed no tests to run); AGENTS.md says not to specify an ork capability slicer has on its roadmap. The package hint (name where the test now lives) can be added to s488 as slicer feedback."}
+{"when": "2026-12-03T12:33:55Z", "item": "S937", "action": "note", "from": "", "to": "", "note": "2026-12-03: S945 merged into this slice (same change: a Mark", "by": "Jon Robbins"}
+{"when": "2026-12-03T12:34:24Z", "item": "S933", "action": "decide", "from": "", "to": "", "note": "adj 901 both, as specced", "by": "Jon Robbins"}
+{"when": "2026-12-03T12:34:24Z", "item": "S934", "action": "decide", "from": "", "to": "", "note": "adj 902 watch-30-fallback, as specced", "by": "Jon Robbins"}
+{"when": "2026-12-03T12:34:24Z", "item": "S943", "action": "decide", "from": "", "to": "", "note": "adj 903 ork-writes-base, as specced", "by": "Jon Robbins"}

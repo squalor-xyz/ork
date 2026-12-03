@@ -48333,14 +48333,26 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "bf08fac0-b01f-43b6-9327-4f22ea345c70",
+          "kind": "decision",
+          "text": "**2026-12-03** — adj 901 both, as specced",
+          "created_at": "2026-12-03T12:34:24Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
         "size": "M",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -48378,14 +48390,26 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "eda00a16-bb39-44e3-9edb-f0519ed22bf3",
+          "kind": "decision",
+          "text": "**2026-12-03** — adj 902 watch-30-fallback, as specced",
+          "created_at": "2026-12-03T12:34:24Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
         "size": "S",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -48465,7 +48489,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "212c5b2d-abd8-49d1-9f96-1ccc493dfd13",
+          "kind": "",
+          "text": "**2026-12-03** — 2026-12-03: S945 merged into this slice (same change: a Markdown Files bullet whose named heading or SNNN paragraph lies outside the cited range).",
+          "created_at": "2026-12-03T12:33:55Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -48518,7 +48557,7 @@
       "id": "S939",
       "title": "in the Check list, point a -run TestReportHTMLRefreshesItself line at the package that holds the test (internal/relayreport) after a move such as adj 892",
       "short_title": "in the Check list, point a -run TestReportHTMLRefreshesItself line at the package that holds the test (internal/relayreport) after a move such as adj 892",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -48535,7 +48574,7 @@
         "key": "tool-feedback-ork-508eb9cb",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "on slicer's roadmap: slicer s488 (open) checks that each go test -run NAME Check line names a test that exists, which catches the S859 line (the test moved to internal/relayreport, so ./internal/cli printed no tests to run); AGENTS.md says not to specify an ork capability slicer has on its roadmap. The package hint (name where the test now lives) can be added to s488 as slicer feedback.",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -48633,10 +48672,39 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "93d16448-47a8-4ec4-8e22-6ab62cf09938",
+          "kind": "",
+          "text": "**2026-12-03** — Specced 2026-12-03 on the recommended option of adj 903 (ork-writes-base); held needs-owner until it is decided. If decided otherwise, re-spec before running.",
+          "created_at": "2026-12-03T12:33:32Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "bb2bc7c0-25a0-49fb-aef2-148dcc7a517a",
+          "kind": "decision",
+          "text": "**2026-12-03** — adj 903 ork-writes-base, as specced",
+          "created_at": "2026-12-03T12:34:24Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48686,7 +48754,7 @@
       "id": "S945",
       "title": "the Files resolution should flag a docs anchor whose named paragraph (here \"the S852 paragraph\") does not overlap the cited range",
       "short_title": "the Files resolution should flag a docs anchor whose named paragraph (here \"the S852 paragraph\") does not overlap the cited range",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -48703,7 +48771,7 @@
         "key": "tool-feedback-ork-50eb6f5b",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "merged into S937",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -48720,7 +48788,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -48744,11 +48812,14 @@
       "short_title": "Remove the default hash in TestCloudImplementerByteBaseline that no vendor uses now",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
+      "depends_on": [
+        "S928",
+        "S946"
+      ],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,

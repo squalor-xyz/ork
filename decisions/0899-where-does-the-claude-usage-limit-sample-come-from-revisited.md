@@ -2,7 +2,7 @@
 {
   "id": 899,
   "title": "Where does the Claude usage-limit sample come from? (revisited)",
-  "status": "decided",
+  "status": "superseded",
   "key": "vendor.claude-usage-limit",
   "asked_by": "claude",
   "decided_by": "Jon",
@@ -29,6 +29,7 @@
   "supersedes": [
     795
   ],
+  "superseded_by": 900,
   "refs": [
     "S780"
   ],
@@ -45,6 +46,11 @@
       "date": "2026-12-03",
       "event": "supersede",
       "note": "supersedes 795"
+    },
+    {
+      "date": "2026-12-03",
+      "event": "supersede",
+      "note": "by 900"
     }
   ]
 }
