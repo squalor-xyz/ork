@@ -10759,3 +10759,9 @@
 {"when": "2026-12-03T12:57:01Z", "item": "S950", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T12:57:02Z", "item": "S951", "action": "add", "from": "", "to": "open", "note": "leave filesystem paths such as result.json out of the Cited decisions list, since they are not adj keys"}
 {"when": "2026-12-03T12:57:02Z", "item": "S951", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T13:04:24Z", "item": "S952", "action": "add", "from": "", "to": "open", "note": "compute the brief's citation-anchor line numbers from the same base commit the role reads, or print that commit"}
+{"when": "2026-12-03T13:04:24Z", "item": "S952", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T13:07:27Z", "item": "S953", "action": "add", "from": "", "to": "open", "note": "when a cited range misses the named token, point at the paragraph the step describes rather than a nearby line number"}
+{"when": "2026-12-03T13:07:28Z", "item": "S953", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T13:07:35Z", "item": "S954", "action": "add", "from": "", "to": "open", "note": "Files resolution could also show where the spec's named edit lands (for example the error string the step names), not only the enclosing function, since anchors drifted into a different block of the same function"}
+{"when": "2026-12-03T13:07:36Z", "item": "S954", "action": "promote", "from": "", "to": "", "note": ""}
