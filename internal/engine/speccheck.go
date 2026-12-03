@@ -101,25 +101,83 @@ func gitStatusAt(ctx context.Context, d Deps, dir string) (string, error) {
 
 // specStatusAt is the spec check's fingerprint: gitStatusAt without the
 // project's own .slicer/ (adj 476, specs.readonly-tracking-change = ignore,
-// which narrows adj 28). Another session may file or edit a slice in the
-// project while the role runs, and the role is not to blame for that. A
-// .slicer/ elsewhere in the tree stays in. prefix is the project directory
-// relative to the repository root (projectPrefix), because porcelain paths
-// are relative to the repository root.
-func specStatusAt(ctx context.Context, d Deps, dir, prefix string) (string, error) {
+// which narrows adj 28) and without the project's adj store folder (S933,
+// adj 901, specs.readonly-adj-and-head-change = both). Another session may
+// file or edit a slice, or record a decision, in the project while the role
+// runs, and the role is not to blame for that. A .slicer/ elsewhere in the
+// tree stays in. tracking holds those folders relative to the repository
+// root (trackingPrefixes), because porcelain paths are relative to it.
+func specStatusAt(ctx context.Context, d Deps, dir string, tracking []string) (string, error) {
 	status, err := gitStatusAt(ctx, d, dir)
 	if err != nil {
 		return "", err
 	}
-	tracking := prefix + ".slicer/"
 	var kept strings.Builder
 	for _, line := range strings.SplitAfter(status, "\n") {
-		if len(line) > 3 && strings.HasPrefix(line[3:], tracking) {
+		if len(line) > 3 && hasAnyPrefix(line[3:], tracking) {
 			continue
 		}
 		kept.WriteString(line)
 	}
 	return kept.String(), nil
+}
+
+// trackingPrefixes is the project's tracking folders relative to the
+// repository root: prefix (projectPrefix) + ".slicer/", and the adj store
+// folder that P's .adjudicate.json names, when it names one.
+func trackingPrefixes(P, prefix string) ([]string, error) {
+	prefixes := []string{prefix + ".slicer/"}
+	store, err := adjStore(P)
+	if err != nil {
+		return nil, err
+	}
+	if store != "" {
+		prefixes = append(prefixes, prefix+store+"/")
+	}
+	return prefixes, nil
+}
+
+func hasAnyPrefix(s string, prefixes []string) bool {
+	return slices.ContainsFunc(prefixes, func(p string) bool { return strings.HasPrefix(s, p) })
+}
+
+// trackingOnlyMove reports whether every path the commits from..to changed
+// starts with one of prefixes (trackingPrefixes). Both are relative to the
+// repository root. --no-renames lists both sides of a rename, so a file moved
+// into a tracking folder still counts its old path.
+func trackingOnlyMove(ctx context.Context, d Deps, root string, prefixes []string, from, to string) (bool, error) {
+	res, err := clirun.Run(ctx, clirun.Call{Bin: d.gitBin(), Args: []string{"-C", root, "diff", "--name-only", "--no-renames", from, to}, Timeout: 30 * time.Second})
+	if err != nil {
+		return false, fmt.Errorf("git diff: %w", err)
+	}
+	for _, p := range strings.Split(string(res.Stdout), "\n") {
+		if p = strings.TrimSpace(p); p != "" && !hasAnyPrefix(p, prefixes) {
+			return false, nil
+		}
+	}
+	return true, nil
+}
+
+// specHeadMoveIgnored reports whether a spec check may go on after HEAD moved
+// from head to afterHead (S933, adj 901): the new commits touch only the
+// project's tracking files, and no checked item's spec differs from the one
+// it was checked against (fps, from SpecFingerprint). Any error says no.
+func specHeadMoveIgnored(ctx context.Context, d Deps, root string, prefixes []string, head, afterHead string, items []string, fps map[string]string) bool {
+	only, err := trackingOnlyMove(ctx, d, root, prefixes, head, afterHead)
+	if err != nil || !only {
+		return false
+	}
+	for _, id := range items {
+		raw, err := d.Slicer.ShowRaw(ctx, root, id)
+		if err != nil {
+			return false
+		}
+		fp, err := SpecFingerprint(raw)
+		if err != nil || fp != fps[id] {
+			return false
+		}
+	}
+	return true
 }
 
 // statusChangedPaths lists the path of every porcelain line that is in one of
@@ -373,11 +431,16 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	if err != nil {
 		return nil, fmt.Errorf("read-only fingerprint: %w", err)
 	}
-	baseline, err := specStatusAt(ctx, d, root, prefix)
+	tracking, err := trackingPrefixes(root, prefix)
+	if err != nil {
+		return nil, fmt.Errorf("read-only fingerprint: %w", err)
+	}
+	baseline, err := specStatusAt(ctx, d, root, tracking)
 	if err != nil {
 		return nil, fmt.Errorf("read-only fingerprint: %w", err)
 	}
 	specs := map[string]string{}
+	specFPs := map[string]string{} // the spec part of specs, for a tracking-only HEAD move (S933)
 	var noteBody strings.Builder
 	var raws []string
 	vendorLines := map[string][]string{}
@@ -399,6 +462,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 			return nil, fmt.Errorf("%s: %w", id, err)
 		}
 		specs[id] = specFingerprintNotes(fp, notes)
+		specFPs[id] = fp
 		if len(notes) > 0 {
 			fmt.Fprintf(&noteBody, "%s:\n", id)
 			for _, n := range notes {
@@ -417,7 +481,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		return nil, fmt.Errorf("temp directory: %w", err)
 	}
 	reportPath := filepath.Join(cfg.Dir, "spec-check.md")
-	before, err := specStatusAt(ctx, d, root, prefix)
+	before, err := specStatusAt(ctx, d, root, tracking)
 	if err != nil {
 		return nil, fmt.Errorf("read-only fingerprint: %w", err)
 	}
@@ -543,13 +607,20 @@ entries:
 			if err := ctx.Err(); err != nil {
 				return nil, err
 			}
-			after, statusErr := specStatusAt(ctx, d, root, prefix)
+			after, statusErr := specStatusAt(ctx, d, root, tracking)
 			if statusErr != nil {
 				return nil, fmt.Errorf("read-only fingerprint: %w", statusErr)
 			}
 			afterHead, err := specHeadAt(ctx, d, root)
 			if err != nil {
 				return nil, err
+			}
+			// A move whose commits touch only the project's tracking files, with
+			// every checked spec unchanged, is not main moving (S933, adj 901):
+			// the resume guard and the HEAD check below, and any later round,
+			// compare against the new HEAD.
+			if afterHead != head && specHeadMoveIgnored(ctx, d, root, tracking, head, afterHead, cfg.Items, specFPs) {
+				head = afterHead
 			}
 			resumable := class == ExitOK || class == ExitError
 			if problem != nil && resumable && !cfg.ledger.resumed && res.Session != "" && afterHead == head && after == before {

@@ -10944,6 +10944,10 @@
 {"when": "2026-12-03T17:57:05Z", "item": "S936", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-03T18:14:25Z", "item": "S936", "action": "note", "from": "", "to": "", "note": "The UI brief's CLI text renders section now names the extra ", "by": "Jon Robbins"}
 {"when": "2026-12-03T18:14:26Z", "item": "S936", "action": "status", "from": "started", "to": "done", "note": "The UI brief's CLI text renders section now names the extra -render-fixture names from the worktree's own renderFixtureNames in internal/cli/render_test.go, and falls back to ork's built-in list when that line cannot be read.", "by": "Jon Robbins"}
+{"when": "2026-12-03T17:58:40Z", "item": "S933", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T17:59:17Z", "item": "S933", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T18:19:42Z", "item": "S933", "action": "note", "from": "", "to": "", "note": "A spec check now ignores writes to the project's adj store f", "by": "Jon Robbins"}
+{"when": "2026-12-03T18:19:43Z", "item": "S933", "action": "status", "from": "started", "to": "done", "note": "A spec check now ignores writes to the project's adj store folder, and treats a commit on main that touches only the project's `.slicer/` and adj store files as no main move unless a checked spec changed with it. The resume guard follows the same rule. Any other commit still retries once and then fails.", "by": "Jon Robbins"}
 {"when": "2026-12-03T17:56:53Z", "item": "S980", "action": "add", "from": "", "to": "open", "note": "refuse to start an implementer when the slice has empty Failing tests and Implement sections, or when an owner decision says spec first and the spec is still empty"}
 {"when": "2026-12-03T17:56:53Z", "item": "S980", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T17:58:29Z", "item": "S981", "action": "add", "from": "", "to": "open", "note": "skip the absolute-path scan inside Go expressions in Implement text (for example inside backticks with + or quotes) so code fragments are not flagged as commands"}
@@ -10977,3 +10981,11 @@
 {"when": "2026-12-03T18:17:36Z", "item": "S994", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T18:17:51Z", "item": "S995", "action": "add", "from": "", "to": "open", "note": "have the spec check flag a Files or Implement line anchor for docs/design.md when the quoted sentence an Implement step cites is not in the anchored range"}
 {"when": "2026-12-03T18:17:51Z", "item": "S995", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:19:50Z", "item": "S996", "action": "add", "from": "", "to": "open", "note": "allow the brief's Implementer-runnable unittest Check commands in the reviewer's sandbox, or say in the brief that they are denied"}
+{"when": "2026-12-03T18:19:50Z", "item": "S996", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:19:50Z", "item": "S997", "action": "add", "from": "", "to": "open", "note": "run the round check's slicer check against the worktree code (PYTHONPATH=src python3 -m slicer) so a diff that changes check output is actually exercised"}
+{"when": "2026-12-03T18:19:51Z", "item": "S997", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:22:51Z", "item": "S998", "action": "add", "from": "", "to": "open", "note": "stop flagging a lone `/` in quoted prose or in warning-text templates as an absolute path outside the worktree"}
+{"when": "2026-12-03T18:22:52Z", "item": "S998", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:22:52Z", "item": "S999", "action": "add", "from": "", "to": "open", "note": "allow read-only `python3 -I -c` and `awk` one-liners in spec-check, or document that they are denied"}
+{"when": "2026-12-03T18:22:53Z", "item": "S999", "action": "promote", "from": "", "to": "", "note": ""}
