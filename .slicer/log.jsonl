@@ -10347,3 +10347,5 @@
 {"when": "2026-12-03T04:10:41Z", "item": "S910", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-03T04:10:41Z", "item": "S910", "action": "set", "from": "", "to": "", "note": "size -→M; depends_on -→S865; effort -→2; flags -→needs-owner"}
 {"when": "2026-12-03T04:10:45Z", "item": "S911", "action": "add", "from": "", "to": "open", "note": "Landing tracking commit on main takes the slice-file moves of every item whose index change it commits, as S543 does for the start commit"}
+{"when": "2026-12-03T04:12:55Z", "item": "S912", "action": "add", "from": "", "to": "open", "note": "when a slice adds fields to a runrec record type, flag a missing docs/state.md update in the brief"}
+{"when": "2026-12-03T04:12:55Z", "item": "S912", "action": "promote", "from": "", "to": "", "note": ""}

@@ -1,0 +1,39 @@
+{
+  "id": "S912",
+  "title": "when a slice adds fields to a runrec record type, flag a missing docs/state.md update in the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261203-034329-2327bfe1, project ork, item S865:\n\nwhen a slice adds fields to a runrec record type, flag a missing docs/state.md update in the brief\n\nEvidence: S865 adds base_red, base_commit and base_log to CheckRecord (internal/runrec/record.go:178-184), but docs/state.md:680-696, which documents checks[] fields, was not in Files and was not updated"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
