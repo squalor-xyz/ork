@@ -11128,3 +11128,36 @@
 {"when": "2026-12-03T21:37:08Z", "item": "S1027", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T21:37:08Z", "item": "S1028", "action": "add", "from": "", "to": "open", "note": "flag a Failing tests entry whose named test file is not in the slice's Files section"}
 {"when": "2026-12-03T21:37:09Z", "item": "S1028", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:17:08Z", "item": "S1029", "action": "add", "from": "", "to": "open", "note": "when a Files path holds a Go struct used as a row or wire source, flag spec field names that the struct lacks"}
+{"when": "2026-12-03T22:17:09Z", "item": "S1029", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:17:09Z", "item": "S1030", "action": "add", "from": "", "to": "open", "note": "when a slice changes which notices or inputs a function accepts, flag existing tests in Files that assert the old rejection"}
+{"when": "2026-12-03T22:17:10Z", "item": "S1030", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:17:20Z", "item": "S892", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T22:18:08Z", "item": "S970", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:18:08Z", "item": "S976", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:18:09Z", "item": "S1011", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:18:52Z", "item": "S970", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T22:18:52Z", "item": "S970", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T22:18:52Z", "item": "S970", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T22:18:53Z", "item": "S970", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T22:18:53Z", "item": "S970", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T22:18:53Z", "item": "S970", "action": "set", "from": "", "to": "", "note": "size"}
+{"when": "2026-12-03T22:19:49Z", "item": "S1011", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T22:19:49Z", "item": "S1011", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T22:19:49Z", "item": "S1011", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T22:19:49Z", "item": "S1011", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T22:19:50Z", "item": "S1011", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T22:19:50Z", "item": "S1011", "action": "set", "from": "", "to": "", "note": "size"}
+{"when": "2026-12-03T22:20:56Z", "item": "S1031", "action": "add", "from": "", "to": "open", "note": "Files resolution could flag when a moved range is caused only by the worktree's own uncommitted edits, so the implementer does not re-anchor to a range that its own diff shifted"}
+{"when": "2026-12-03T22:20:56Z", "item": "S1031", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T22:21:06Z", "item": "S976", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-03T22:21:06Z", "item": "S976", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T22:21:07Z", "item": "S976", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-03T22:21:07Z", "item": "S976", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T22:21:07Z", "item": "S976", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T22:21:09Z", "item": "S976", "action": "set", "from": "", "to": "", "note": "size S→M; depends_on -→S1011"}
+{"when": "2026-12-03T22:21:13Z", "item": "S1011", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T22:21:43Z", "item": "S917", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-03T22:21:49Z", "item": "S917", "action": "note", "from": "", "to": "", "note": "Also covers S1010 and S988 (retired as duplicates) and the f", "by": "Jon Robbins"}
+{"when": "2026-12-03T22:21:49Z", "item": "S1010", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S917 (adj 910, 911 folded there)"}
+{"when": "2026-12-03T22:21:49Z", "item": "S988", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S917"}

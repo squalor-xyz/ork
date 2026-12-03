@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1031,
+  "next_id": 1032,
   "preamble": "",
   "passes": [
     {
@@ -47863,7 +47863,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "41821cbb-d1a7-4962-aca8-b9fa6bcfddbf",
+          "kind": "",
+          "text": "**2026-12-03** — Also covers S1010 and S988 (retired as duplicates) and the feedback in adj 910 and adj 911 (S937 runs). Implement step 2 was widened 2026-12-03 to name guards against a bug only the slice's own new code could add.",
+          "created_at": "2026-12-03T22:21:49Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -49924,7 +49939,7 @@
       "title": "add a ci.yml workflow on push to main and on PRs: go test -race -timeout 20m ./..., go vet and gofmt -l on ubuntu-latest",
       "short_title": "add a ci.yml workflow on push to main and on PRs: go test -race -timeout 20m ./..., go vet and gofmt -l on ubuntu-latest",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S967",
         "S968"
@@ -50125,8 +50140,10 @@
       "title": "give implementers an allowed way to run a test package under a Check line's CI-like PATH (for example an ork api command), so red shows without temporary init files",
       "short_title": "give implementers an allowed way to run a test package under a Check line's CI-like PATH (for example an ork api command), so red shows without temporary init files",
       "status": "open",
-      "has_slice": false,
-      "depends_on": [],
+      "has_slice": true,
+      "depends_on": [
+        "S1011"
+      ],
       "note_records": [
         {
           "id": "d1d7787b-bd75-41bc-a2d9-f226aef530bb",
@@ -50145,7 +50162,7 @@
       ],
       "claim": null,
       "fields": {
-        "size": "S",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -50475,7 +50492,7 @@
       "id": "S988",
       "title": "The Base overlays section could mark tests that pass against the base by design (fallback guards), so the reviewer does not need to work out why a new test stays green",
       "short_title": "The Base overlays section could mark tests that pass against the base by design (fallback guards), so the reviewer does not need to work out why a new test stays green",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -50492,7 +50509,7 @@
         "key": "tool-feedback-ork-e356abdf",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S917",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -51121,7 +51138,7 @@
       "id": "S1010",
       "title": "in Base overlays, mark guard tests that pass against the base by design, so the reviewer need not work it out",
       "short_title": "in Base overlays, mark guard tests that pass against the base by design, so the reviewer need not work it out",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -51181,7 +51198,7 @@
         "key": "tool-feedback-ork-f2c73d05",
         "pass": "v1.2",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S917 (adj 910, 911 folded there)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -51193,7 +51210,7 @@
       "title": "add an api-tests CLI render fixture so the diagnostic lines of ork api tests can be rendered in the UI pass",
       "short_title": "add an api-tests CLI render fixture so the diagnostic lines of ork api tests can be rendered in the UI pass",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -51769,6 +51786,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-f3951e8c",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1031",
+      "title": "Files resolution could flag when a moved range is caused only by the worktree's own uncommitted edits, so the implementer does not re-anchor to a range that its own diff shifted",
+      "short_title": "Files resolution could flag when a moved range is caused only by the worktree's own uncommitted edits, so the implementer does not re-anchor to a range that its own diff shifted",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S950",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-71007fc8",
         "pass": "v1.3",
         "group": "",
         "reason": "",
