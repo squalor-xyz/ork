@@ -528,6 +528,43 @@ func TestAPISpecPrintsSectionsAndKeyLines(t *testing.T) {
 	golden(t, "cli-api-spec.txt", stdout)
 }
 
+func TestAPISpecHasItsOwnIntro(t *testing.T) {
+	root := t.TempDir()
+	raw := apiSpecRaw(t)
+	routes := append([]clitest.Route{{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", root}, Stdout: raw}}, apiSpecRoutes(root)...)
+	fake := clitest.Install(t, routes...)
+	app := &App{
+		Getwd: func() (string, error) { return root, nil },
+		Tools: Tools{Slicer: fake.Bin("slicer"), Adj: fake.Bin("adj")},
+		Call: func(_ context.Context, method string, _, _ any) error {
+			t.Fatalf("daemon Call %s", method)
+			return nil
+		},
+		Start: func(context.Context) error {
+			t.Fatal("daemon Start")
+			return nil
+		},
+	}
+	code, stdout, stderr := run(t, app, "api", "spec", "S10")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q", code, stderr)
+	}
+	intro := "Each line is an adj key or record this slice cites and its status when this command ran."
+	if !strings.Contains(stdout, "## Cited decisions\n\n"+intro) {
+		t.Fatalf("the Cited decisions section does not open with the command's own intro:\n%s", stdout)
+	}
+	for _, briefWording := range []string{"Slice JSON above", "The role does not run slicer show", "This check is advisory and does not block the run."} {
+		if strings.Contains(stdout, briefWording) {
+			t.Fatalf("output holds brief wording %q:\n%s", briefWording, stdout)
+		}
+	}
+	for _, line := range []string{"- adj 7 (open): Open record", "- adj 12 (key changelog.correct-entry, decided): Corrections edit the entry", "- storage.missing-key: not found"} {
+		if !strings.Contains(stdout, line) {
+			t.Fatalf("output lacks %q:\n%s", line, stdout)
+		}
+	}
+}
+
 // apiSpecRealSliceRaw is one slice shaped like `slicer show S811 --json --lean`:
 // Why and Files have bodies, Git has an empty body, and the boundary is the
 // caller's text.
@@ -807,6 +844,12 @@ func TestAPISpecKeepsSectionsWhenAKeyCannotBeRead(t *testing.T) {
 	}
 	if !strings.Contains(stdout, "## Why\n\nSee `storage.broken-key`.") || !strings.Contains(stdout, "Check incomplete: adj key storage.broken-key could not be read.") {
 		t.Fatalf("output:\n%s", stdout)
+	}
+	if strings.Contains(stdout, "advisory") {
+		t.Fatalf("output holds an advisory line:\n%s", stdout)
+	}
+	if !strings.Contains(stdout, "## Cited decisions\n\nEach line is an adj key or record this slice cites and its status when this command ran.\n\nCheck incomplete: adj key storage.broken-key could not be read.\n") {
+		t.Fatalf("the intro and the check-incomplete line are not one blank line apart:\n%q", stdout)
 	}
 }
 

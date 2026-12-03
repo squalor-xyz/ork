@@ -361,3 +361,19 @@ func TestCitedDecisionsBriefNoCitations(t *testing.T) {
 		t.Fatalf("adj reads without citations: %v", reads)
 	}
 }
+
+// TestSpecCitedDecisionsKeepsTheBriefIntro pins the brief output S835 leaves
+// unchanged: the brief section keeps specCiteIntro and the advisory line.
+func TestSpecCitedDecisionsKeepsTheBriefIntro(t *testing.T) {
+	check, show, _, _ := citeKeysFakes(map[string]*adjcli.Record{"changelog.correct-entry": citeKeysEntry})
+	sec := SpecCitedDecisions(citeKeysSlice(t, "See `changelog.correct-entry` (adj 12)."), check, show)
+	if sec == nil {
+		t.Fatal("no section")
+	}
+	if !strings.HasPrefix(sec.Body, "These lines are the status of every adj key this slice cites. The section text is in the Slice JSON above.") {
+		t.Fatalf("body does not open with the brief intro:\n%s", sec.Body)
+	}
+	if !strings.HasSuffix(sec.Body, "This check is advisory and does not block the run.") {
+		t.Fatalf("body does not end with the advisory line:\n%s", sec.Body)
+	}
+}

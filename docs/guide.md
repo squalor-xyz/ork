@@ -1487,6 +1487,10 @@ daemon. The spec draft and spec check briefs carry those key lines and keep
 the Slice JSON. *Proposed (S834):* the text view leaves out a section with no
 body and a boundary that holds only the label, and `--json` keeps both.
 
+*Decided (S835, adj 863, `api.spec-intro`):* the key lines open with the
+command's own intro and carry no advisory line; the spec draft and spec check
+briefs keep theirs.
+
 *Proposed (S812, adj 838, roles.changed-base):* `ork api changed` prints the
 branch's changed files and the functions and tests each diff hunk overlaps,
 by name and line range. It prints at most 150 lines and needs no daemon. The

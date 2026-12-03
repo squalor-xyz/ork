@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-883 items · — 38 · done 610 · retired 235
+883 items · — 37 · done 611 · retired 235
 
 ## v1.3
 
@@ -602,7 +602,7 @@ v1.2
 | 541 | [S832](slices/S832.md) | add a CLI render fixture for ork api outline/sym/files output so the UI pass can render the api views | S | 1 |  | discovered from S804 | done |
 | 542 | [S833](slices/S833.md) | Say in the Grok plan-mode review whether the brief's go test -overlay revert commands are allowed or denied, so the reviewer can run them or skip them on purpose. | S | 1 |  | Duplicate: covered by S828 (treat the brief's go test -overlay -run lines as allowed foreground commands in a Grok plan-mode review). Merged on Jon's request 2026-12-02. · discovered from S805 | retired |
 | 543 | [S834](slices/S834.md) | ork api spec prints a dangling "Not in this slice" label after an empty Git heading for real slices | S | 1 |  | discovered from S805 | done |
-| 544 | [S835](slices/S835.md) | Give ork api spec its own intro | S | 1 |  | discovered from S805 | — |
+| 544 | [S835](slices/S835.md) | Give ork api spec its own intro | S | 1 |  | discovered from S805 | done |
 | 545 | [S836](slices/S836.md) | Skip empty section bodies in ork api spec text | S | 1 |  | Duplicate: covered by S834 (SpecText skips empty section bodies and a label-only boundary). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29). · discovered from S805 | retired |
 | 546 | [S837](slices/S837.md) | add a CLI render fixture for ork api spec so the UI pass can render the new view instead of reading only the golden | S | 1 |  | Duplicate: folded into S832 (CLI render fixtures for ork api outline, sym, files and spec). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29). · discovered from S805 | retired |
 | 547 | [S838](slices/S838.md) | Do not treat a calendar year inside a date as an adj record id | S | 2 |  | discovered from S382 | done |
