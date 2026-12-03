@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/speccheck.go:101-123` (`specStatusAt`)\n- `internal/engine/speccheck.go:349-424` (`runSpecCheckOnce`: head, baseline, `specs`)\n- `internal/engine/speccheck.go:541-566` (the HEAD and fingerprint checks after a round)\n- `internal/engine/tracking.go:63-91` (`adjStore`, `commitPath`)\n- `internal/engine/speccheck_test.go:366-389` (`specRepoHarness`)\n- `internal/engine/speccheck_test.go:597-645` (the adj 476 tests)\n- `docs/design.md:383-398`\n- `landed-changed/S933.md` (new)"
+      "body": "- `internal/engine/speccheck.go:102-123` (`specStatusAt`)\n- `internal/engine/speccheck.go:349-646` (`runSpecCheckOnce`: head, baseline, `specs`, and the HEAD and fingerprint checks after a round)\n- `internal/engine/tracking.go:63-85` (`adjStore`)\n- `internal/engine/tracking.go:87-91` (`commitPath`)\n- `internal/engine/speccheck_test.go:366-389` (`specRepoHarness`)\n- `internal/engine/speccheck_test.go:597-643` (the adj 476 tests)\n- `docs/design.md:383-398`\n- `landed-changed/S933.md` (new)"
     },
     {
       "heading": "Failing tests",

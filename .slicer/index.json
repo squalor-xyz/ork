@@ -48502,7 +48502,7 @@
       "id": "S933",
       "title": "let a spec check ignore tracking and adj files that change on main while it runs, instead of failing",
       "short_title": "let a spec check ignore tracking and adj files that change on main while it runs, instead of failing",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -48533,6 +48533,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "f8cea973-a5e7-4ca0-b965-add6e47f2df2",
+          "kind": "",
+          "text": "**2026-12-03** — A spec check now ignores writes to the project's adj store folder, and treats a commit on main that touches only the project's `.slicer/` and adj store files as no main move unless a checked spec changed with it. The resume guard follows the same rule. Any other commit still retries once and then fails.",
+          "created_at": "2026-12-03T18:19:42Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -48552,7 +48566,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
