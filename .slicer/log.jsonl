@@ -10283,3 +10283,12 @@
 {"when": "2026-12-03T03:43:28Z", "item": "S908", "action": "add", "from": "", "to": "open", "note": "do not flag a Go line comment as an absolute path outside the worktree"}
 {"when": "2026-12-03T03:43:28Z", "item": "S908", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T03:55:42Z", "item": "S839", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-03T03:58:08Z", "item": "S900", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T03:58:08Z", "item": "S901", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T03:58:09Z", "item": "S903", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S900: the owner chose one combined base-overlay slice for adj 873, 875, 876, 883, 886 (2026-12-02)."}
+{"when": "2026-12-03T03:58:09Z", "item": "S904", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S900: the owner chose one combined base-overlay slice for adj 873, 875, 876, 883, 886 (2026-12-02)."}
+{"when": "2026-12-03T03:58:09Z", "item": "S905", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S900: the owner chose one combined base-overlay slice for adj 873, 875, 876, 883, 886 (2026-12-02)."}
+{"when": "2026-12-03T03:58:10Z", "item": "S906", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S900: the owner chose one combined base-overlay slice for adj 873, 875, 876, 883, 886 (2026-12-02)."}
+{"when": "2026-12-03T03:58:10Z", "item": "S907", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S900: the owner chose one combined base-overlay slice for adj 873, 875, 876, 883, 886 (2026-12-02)."}
+{"when": "2026-12-03T03:58:10Z", "item": "S902", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S901, filed by the owner's decision on adj 872 (2026-12-02); S901 carries the spec."}
+{"when": "2026-12-03T03:58:11Z", "item": "S899", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S896: resolving names inside grouped var blocks (states.go:1039 var backticked) is S896's first half, and S899's own evidence says so."}
