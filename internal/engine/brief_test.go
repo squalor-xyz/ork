@@ -792,7 +792,7 @@ func TestReadOnlyProgressBriefException(t *testing.T) {
 	}
 }
 
-// Only a reviewer with a process temp dir is told it may write there (S510);
+// A Claude reviewer with a process temp dir is told it may write there (S510);
 // the runner grants the write under the same condition.
 func TestReviewerBriefSaysItMayWriteItsTempDir(t *testing.T) {
 	const grant = "You may create and change files under your temp directory with Edit or Write"
@@ -808,7 +808,6 @@ func TestReviewerBriefSaysItMayWriteItsTempDir(t *testing.T) {
 		{"codex-local reviewer", "codex-local", RoleReviewer, "/state/t/r1/reviewer-1", false},
 		{"grok-local reviewer", "grok-local", RoleReviewer, "/state/t/r1/reviewer-1", false},
 		{"gate", "claude", RoleGate, "/state/t/r1/gate-1", false},
-		{"architect", "claude", RoleArchitect, "/state/t/r1/architect-1", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			in := baseBrief()
@@ -828,8 +827,71 @@ func TestReviewerBriefSaysItMayWriteItsTempDir(t *testing.T) {
 	}
 }
 
-// The copy sentence (S668, adj 726) is shown under the same condition as the
-// temp-dir write sentence, and names the form the grant allows.
+func TestArchitectBriefSaysItMayWriteItsTempDir(t *testing.T) {
+	for _, tc := range []struct {
+		name, vendor, role, tmp string
+		want                    bool
+	}{
+		{"cloud architect", "claude", RoleArchitect, "/state/t/r1/architect-1", true},
+		{"local architect", "claude-local", RoleArchitect, "/state/t/r1/architect-1", true},
+		{"without TMPDir", "claude", RoleArchitect, "", false},
+		{"local without TMPDir", "claude-local", RoleArchitect, "", false},
+		{"codex architect", "codex", RoleArchitect, "/state/t/r1/architect-1", false},
+		{"grok architect", "grok", RoleArchitect, "/state/t/r1/architect-1", false},
+		{"codex-local architect", "codex-local", RoleArchitect, "/state/t/r1/architect-1", false},
+		{"grok-local architect", "grok-local", RoleArchitect, "/state/t/r1/architect-1", false},
+		{"gate", "claude", RoleGate, "/state/t/r1/architect-1", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Vendor, in.Role, in.ReadOnly, in.TMPDir = tc.vendor, tc.role, true, tc.tmp
+			in.ProgressFile = "/state/runs/r1/tmp/progress-architect.md"
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, sentence := range []string{
+				"You may create and change files under your temp directory with Edit or Write",
+				"That is the only place you may write; the tree stays unchanged.",
+				"this note and the files in its temp directory are the only files it may change",
+			} {
+				want := tc.want
+				if strings.HasPrefix(sentence, "this note") {
+					want = want && tc.vendor == "claude-local"
+				}
+				if present := strings.Contains(got, sentence); present != want {
+					t.Errorf("sentence %q present = %v, want %v", sentence, present, want)
+				}
+			}
+		})
+	}
+}
+
+func TestArchitectBriefHasNoCopySentence(t *testing.T) {
+	for _, vendor := range []string{"claude", "claude-local"} {
+		t.Run(vendor, func(t *testing.T) {
+			in := baseBrief()
+			in.Vendor, in.Role, in.ReadOnly, in.TMPDir = vendor, RoleArchitect, true, "/state/t/r1/architect-1"
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(got, "You may create and change files under your temp directory with Edit or Write") {
+				t.Error("architect write sentence is missing")
+			}
+			for _, sentence := range []string{
+				"You may copy a file from the worktree into your temp directory",
+				"The destination must be exactly the temp directory path printed under \"Your temp directory\"",
+			} {
+				if strings.Contains(got, sentence) {
+					t.Errorf("architect has reviewer copy sentence %q", sentence)
+				}
+			}
+		})
+	}
+}
+
+// The reviewer-only copy sentence (S668, adj 726) names the form the grant allows.
 func TestReviewerBriefSaysItMayCopyIntoItsTempDir(t *testing.T) {
 	const copySentence = "You may copy a file from the worktree into your temp directory with `cp WORKTREE/PATH TMPDIR`, then change the copy there, for example to overlay a product file for a revert probe."
 	for _, tc := range []struct {

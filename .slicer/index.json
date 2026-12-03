@@ -48291,7 +48291,7 @@
       "id": "S931",
       "title": "add the role temp directory to the Claude session's allowed write directories so architect probe tests can run as the prompt allows",
       "short_title": "add the role temp directory to the Claude session's allowed write directories so architect probe tests can run as the prompt allows",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -48322,6 +48322,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "06fa11ab-c591-4f63-ad89-c9b541188f58",
+          "kind": "",
+          "text": "**2026-12-03** — Read-only Claude and claude-local architects receive scoped temp-directory write grants and matching briefs, while copy and temp slicer grants remain reviewer-only.",
+          "created_at": "2026-12-03T13:53:27Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -48341,7 +48355,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

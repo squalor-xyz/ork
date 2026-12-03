@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-954 items · — 37 · done 650 · retired 267
+954 items · — 36 · done 651 · retired 267
 
 ## v1.3
 
@@ -81,7 +81,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 27 | [S926](slices/S926.md) | in the brief, mark Implement-step anchors the implementer did not re-anchor after a Files re-anchor | S | 2 |  | discovered from S894 | — |
 | 28 | [S927](slices/S927.md) | do not list a Go field, a new overlay filename, or an adj number that appears only inside an insertion-point quote as a cited decision key | S | 1 |  | discovered from S900 | — |
 | 29 | [S930](slices/S930.md) | report-writer: allow the report path supplied in the role brief |  | - |  | Duplicate of S928: same run (ork-20261203-080136-5393099a), same Codex report-path denial, for implementer-2. · discovered from S900 | retired |
-| 30 | [S931](slices/S931.md) | add the role temp directory to the Claude session's allowed write directories so architect probe tests can run as the prompt allows | S | 1 |  | discovered from S900 | — |
+| 30 | [S931](slices/S931.md) | add the role temp directory to the Claude session's allowed write directories so architect probe tests can run as the prompt allows | S | 1 |  | discovered from S900 | done |
 | 31 | [S932](slices/S932.md) | make ork tracking commit give up with a message when it cannot take the main lock, instead of hanging | S | - |  |  | — |
 | 32 | [S933](slices/S933.md) | let a spec check ignore tracking and adj files that change on main while it runs, instead of failing | M | - |  |  | — |
 | 33 | [S934](slices/S934.md) | time out a spec-check role that produces no output and fall back to the next vendor | S | - |  |  | — |
