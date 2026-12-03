@@ -11034,3 +11034,4 @@
 {"when": "2026-12-03T18:47:13Z", "item": "S1008", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T18:47:13Z", "item": "S1009", "action": "add", "from": "", "to": "open", "note": "Let a spec-check run read-only Python one-liners, such as recomputing a sha256 that a spec cites"}
 {"when": "2026-12-03T18:47:14Z", "item": "S1009", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T18:55:24Z", "item": "S935", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.2"}
