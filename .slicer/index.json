@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1196,
+  "next_id": 1197,
   "preamble": "",
   "passes": [
     {
@@ -57836,6 +57836,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-f2d89378",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1196",
+      "title": "in the brief's \"Files changed after the spec\", flag a spec sentence that names a behavior of a dependency slice (\"the landings S1101 reads\") when an adj record decided on that dependency since the spec was written contradicts it",
+      "short_title": "in the brief's \"Files changed after the spec\", flag a spec sentence that names a behavior of a dependency slice (\"the landings S1101 reads\") when an adj record decided on that dependency since the spec was written contradicts it",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1102",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-7071f5f6",
         "pass": "v1.4",
         "group": "",
         "reason": "",
