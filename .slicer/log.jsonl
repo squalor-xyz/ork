@@ -11610,3 +11610,5 @@
 {"when": "2026-12-04T06:12:46Z", "item": "S1069", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T06:16:15Z", "item": "S1070", "action": "add", "from": "", "to": "open", "note": "compute the moved-anchor range from every commit since the spec, or from the named symbol or paragraph, not from one commit's offset"}
 {"when": "2026-12-04T06:16:16Z", "item": "S1070", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T06:57:52Z", "item": "S1071", "action": "add", "from": "", "to": "open", "note": "the spec-check Done-when says a `go test -run` pattern that joins names with a pipe is denied, yet the brief lists such lines as implementer-runnable; if the implementer has the same deny rule, flag them, otherwise say the rule applies only to the spec-check role"}
+{"when": "2026-12-04T06:57:53Z", "item": "S1071", "action": "promote", "from": "", "to": "", "note": ""}
