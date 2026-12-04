@@ -499,6 +499,38 @@ func TestResolveFilesNamedSymbolMovedFromContainingItem(t *testing.T) {
 
 const valueGoSrc = "package p\n\nconst one = 1\n\nvar (\n\t// a is first.\n\ta = 1\n\tb = 2\n)\n\n// C is a constant.\nconst C = 3\n\nfunc F() {}\n"
 
+func TestResolveFilesNamedSymbolInsideTheRange(t *testing.T) {
+	t.Run("var block", func(t *testing.T) {
+		root := t.TempDir()
+		writeFile(t, filepath.Join(root, "v.go"), valueGoSrc)
+		checkResolvedFiles(t, root, "- `v.go:5-9` (`a`)\n",
+			"S1\nv.go  14 lines\n  5-9  holds  var  a  6-7\n",
+			[]anchorDoc{{Start: 5, End: 9, Note: "holds", Kind: "var", Name: "a", SymbolStart: 6, SymbolEnd: 7}})
+	})
+	t.Run("comment and block", func(t *testing.T) {
+		root := t.TempDir()
+		writeFile(t, filepath.Join(root, "v.go"), valueGoSrc)
+		checkResolvedFiles(t, root, "- `v.go:4-9` (`b`)\n",
+			"S1\nv.go  14 lines\n  4-9  holds  var  b  8-8\n",
+			[]anchorDoc{{Start: 4, End: 9, Note: "holds", Kind: "var", Name: "b", SymbolStart: 8, SymbolEnd: 8}})
+	})
+	t.Run("markdown child", func(t *testing.T) {
+		root := t.TempDir()
+		writeFile(t, filepath.Join(root, "doc.md"), "# Parent\n## Child\ntext\n")
+		checkResolvedFiles(t, root, "- `doc.md:1-3` (`Child`)\n",
+			"S1\ndoc.md  3 lines\n  1-3  h1  Parent  1-3\n",
+			[]anchorDoc{{Start: 1, End: 3, Kind: "h1", Name: "Parent", SymbolStart: 1, SymbolEnd: 3}})
+	})
+}
+
+func TestResolveFilesNamedFullHeadingInsideTheRange(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "doc.md"), "# Parent\n## Child heading\ntext\n")
+	checkResolvedFiles(t, root, "- `doc.md:1-3` (`Child heading`)\n",
+		"S1\ndoc.md  3 lines\n  1-3  h1  Parent  1-3\n",
+		[]anchorDoc{{Start: 1, End: 3, Kind: "h1", Name: "Parent", SymbolStart: 1, SymbolEnd: 3}})
+}
+
 func TestResolveFilesGroupedVar(t *testing.T) {
 	root := t.TempDir()
 	writeFile(t, filepath.Join(root, "v.go"), valueGoSrc)

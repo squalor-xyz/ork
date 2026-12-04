@@ -14,6 +14,42 @@ import (
 	"github.com/squalor-xyz/ork/internal/clitest"
 )
 
+// TestImplementAnchorsBehindFiles covers S926, including parser guards.
+func TestImplementAnchorsBehindFiles(t *testing.T) {
+	const files = "- `a/x.go:133-155` (`absBrief`, the pattern)\n- `a/y.go:10-20` (`other`)"
+	const stale = "1. Reuse `absBrief` (`a/x.go:116-138`)."
+	const finding = "- Implement cites `a/x.go:116-138` for `absBrief`; the Files line has `a/x.go:133-155`."
+	cases := []struct {
+		name, implement, files string
+		want                   []string
+	}{
+		{"stale", stale, files, []string{finding}},
+		{"contained", "1. In `absBrief` (`a/x.go:140-150`), add a case.", files, nil},
+		{"equal", "1. In `absBrief` (`a/x.go:133-155`), add a case.", files, nil},
+		{"no name", "1. In `a/x.go:116-138`, add a case.", files, nil},
+		{"other path", "1. Copy `other` (`a/x.go:1-5`).", files, nil},
+		{"no anchor", stale, "- `a/x.go` (`absBrief`)", nil},
+		{"no symbol", stale, "- `a/x.go:133-155`", nil},
+		{"not bullet", stale, "See `a/x.go:133-155` (`absBrief`)", nil},
+		{"not first span", stale, "- `note` `a/x.go:133-155` (`absBrief`)", nil},
+		{"leading text", stale, "- a sufficiently long prefix before `a/x.go:133-155` (`absBrief`)", nil},
+		{"ambiguous", stale, files + "\n- `a/x.go:1-5` (`absBrief`)\n" + files, nil},
+		{"same duplicate", stale, files + "\n" + files, []string{finding}},
+		{"later identifier", stale, " * `a/x.go:133-155` (`not a name`, `absBrief`)", []string{finding}},
+		{"one per anchor", "`absBrief` `alias` `a/x.go:116-138`", files + "\n+ `a/x.go:133-155` (`alias`)", []string{finding}},
+		{"ordered anchors", stale + "\n`absBrief` `a/x.go:1`", files, []string{finding, "- Implement cites `a/x.go:1` for `absBrief`; the Files line has `a/x.go:133-155`."}},
+		{"single line", "`absBrief` `a/x.go:1`", "- `a/x.go:2` (`absBrief`)", []string{"- Implement cites `a/x.go:1` for `absBrief`; the Files line has `a/x.go:2`."}},
+		{"end outside", "`absBrief` `a/x.go:140-160`", files, []string{"- Implement cites `a/x.go:140-160` for `absBrief`; the Files line has `a/x.go:133-155`."}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := implementFilesMismatches(tc.implement, tc.files); !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("got %q; want %q", got, tc.want)
+			}
+		})
+	}
+}
+
 func writeAnchorFixture(t *testing.T, root string) {
 	t.Helper()
 	if err := os.MkdirAll(filepath.Join(root, "docs"), 0o700); err != nil {

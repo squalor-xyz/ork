@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/anchorquotes.go:15-27`\n- `internal/engine/anchorquotes.go:29-107` (`anchorQuoteFindings`)\n- `internal/engine/anchorquotes_test.go`\n- `internal/engine/brief.go:252-263` (the Files resolution and S924 Implement anchors block in `BuildBrief`)\n- `internal/engine/brief.go:1640-1645` (`wantsFilesResolution`)\n- `internal/engine/brief_test.go:3589-3620` (`resolveGoFixture`, `filesResolutionInput`)\n- `docs/design.md:3140-3145`\n- `landed-changed/S926.md` (new)"
+      "body": "- `internal/engine/anchorquotes.go:15-28` (anchor regexes)\n- `internal/engine/anchorquotes.go:31-114` (`anchorQuoteFindings`)\n- `internal/engine/anchorquotes_test.go`\n- `internal/engine/brief.go:159-430` (`BuildBrief`, Files resolution and Implement anchors block)\n- `internal/engine/brief.go:1727-1734` (`wantsFilesResolution`)\n- `internal/engine/brief_test.go:3896-3927` (`resolveGoFixture`, `filesResolutionInput`)\n- `docs/design.md:3238-3247` (S804 and S924 paragraphs)\n- `landed-changed/S926.md` (new)"
     },
     {
       "heading": "Failing tests",

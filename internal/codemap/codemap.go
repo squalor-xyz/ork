@@ -88,6 +88,7 @@ func OutlineValue(root, path, match string) (any, string, int) {
 // inside a much larger section also gets the paragraph that starts nearest it
 // (S898). A Markdown bullet naming a full heading or the SNNN paragraph after
 // the path also gets that target's current range when the range has moved (S937).
+// A named symbol wholly inside the cited range is printed as holds, not moved (S923).
 var (
 	filesLine        = regexp.MustCompile("^\\s*[-*+]\\s+`([^`]+)`(.*)$")
 	lineAnchor       = regexp.MustCompile(`:\d+(-\d+)?$`)
@@ -265,7 +266,7 @@ func resolvePath(root string, g fileBullet) (fileDoc, []string, int) {
 			return false
 		}
 		found := false
-		if h, ok := namedHeading(items, a.note); ok && (h.Start > a.start || h.End < a.end) {
+		if h, ok := namedHeading(items, a.note); ok && (h.Start > a.start || h.End < a.end) && !within(h, a.start, a.end) {
 			lines = append(lines, fmt.Sprintf("  %d-%d  moved  %s  %s  %d-%d", a.start, a.end, h.Kind, h.Name, h.Start, h.End))
 			fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "moved", Kind: h.Kind, Name: h.Name, SymbolStart: h.Start, SymbolEnd: h.End})
 			found = true
@@ -292,7 +293,7 @@ func resolvePath(root string, g fileBullet) (fileDoc, []string, int) {
 			}
 			markdownMoved(a)
 			if a.name != "" && it.Bare != a.name {
-				if m, ok := namedItem(items, a.name); ok && (m.Start > a.start || m.End < a.end) {
+				if m, ok := namedItem(items, a.name); ok && (m.Start > a.start || m.End < a.end) && !within(m, a.start, a.end) {
 					lines = append(lines, fmt.Sprintf("  %d-%d  moved  %s  %s  %d-%d", a.start, a.end, m.Kind, m.Name, m.Start, m.End))
 					fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "moved", Kind: m.Kind, Name: m.Name, SymbolStart: m.Start, SymbolEnd: m.End})
 				}
@@ -304,6 +305,11 @@ func resolvePath(root string, g fileBullet) (fileDoc, []string, int) {
 		}
 		if a.name != "" {
 			if it, ok := namedItem(items, a.name); ok {
+				if within(it, a.start, a.end) {
+					lines = append(lines, fmt.Sprintf("  %d-%d  holds  %s  %s  %d-%d", a.start, a.end, it.Kind, it.Name, it.Start, it.End))
+					fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "holds", Kind: it.Kind, Name: it.Name, SymbolStart: it.Start, SymbolEnd: it.End})
+					continue
+				}
 				lines = append(lines, fmt.Sprintf("  %d-%d  moved  %s  %s  %d-%d", a.start, a.end, it.Kind, it.Name, it.Start, it.End))
 				fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "moved", Kind: it.Kind, Name: it.Name, SymbolStart: it.Start, SymbolEnd: it.End})
 				continue
@@ -343,6 +349,12 @@ func namedItem(items []item, name string) (item, bool) {
 		}
 	}
 	return match, found
+}
+
+// within reports whether the named symbol lies wholly inside the cited range,
+// so it has not moved (S923).
+func within(it item, start, end int) bool {
+	return it.Start >= start && it.End <= end
 }
 
 // namedHeading finds the longest full heading named after a path (S937).
