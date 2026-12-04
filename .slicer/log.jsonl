@@ -12189,3 +12189,5 @@
 {"when": "2026-12-04T17:11:50Z", "item": "S1135", "action": "add", "from": "", "to": "open", "note": "let `ork api outline` read the read-only reference checkout the brief and the slice cite"}
 {"when": "2026-12-04T17:11:51Z", "item": "S1135", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T17:11:51Z", "item": "S1135", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1111", "by": "Jon Robbins"}
+{"when": "2026-12-04T17:18:38Z", "item": "S1136", "action": "add", "from": "", "to": "open", "note": "Include symbol ranges in the brief's Files resolution, or say there are none, so the re-anchor step is not ambiguous when only line counts are given"}
+{"when": "2026-12-04T17:18:39Z", "item": "S1136", "action": "promote", "from": "", "to": "", "note": ""}
