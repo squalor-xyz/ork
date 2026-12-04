@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1070 items · — 62 · done 704 · retired 304
+1070 items · — 61 · done 705 · retired 304
 
 ## v1.3
 
@@ -107,7 +107,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 53 | [S971](slices/S971.md) | let `ork api refs NAME` take a package qualifier (clitest.Main) or `--match`, since Main is a common name | S | 1 |  | discovered from S968 | done |
 | 54 | [S972](slices/S972.md) | make `ork api outline` accept Python files, or say in the Helpers text that it reads only .go and .md |  | - |  | duplicate of S969 | retired |
 | 55 | [S973](slices/S973.md) | name every post-spec commit in the Files changed list instead of "and N more", so each diff can be read |  | - |  | done by S941 (75be4229) · discovered from S932 | retired |
-| 56 | [S974](slices/S974.md) | make ork api spec say that a slice's sections are empty instead of printing nothing, and refuse to start a spec check for a slice with an empty Check | S | 1 |  | discovered from S956 | — |
+| 56 | [S974](slices/S974.md) | make ork api spec say that a slice's sections are empty instead of printing nothing, and refuse to start a spec check for a slice with an empty Check | S | 1 |  | discovered from S956 | done |
 | 57 | [S975](slices/S975.md) | allow `ork api outline` in the implementer allowlist, since the brief tells the role to use it |  | - |  | duplicate of S994 | retired |
 | 58 | [S976](slices/S976.md) | give implementers an allowed way to run a test package under a Check line's CI-like PATH (for example an ork api command), so red shows without temporary init files | M | 2 |  | discovered from S967 | done |
 | 59 | [S977](slices/S977.md) | help.txt render is over ork's 24 KiB card limit | S | 1 |  | discovered from S968 | — |

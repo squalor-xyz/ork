@@ -50276,10 +50276,25 @@
       "id": "S974",
       "title": "make ork api spec say that a slice's sections are empty instead of printing nothing, and refuse to start a spec check for a slice with an empty Check",
       "short_title": "make ork api spec say that a slice's sections are empty instead of printing nothing, and refuse to start a spec check for a slice with an empty Check",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "414e685b-b133-4077-9ee0-60092b52b150",
+          "kind": "",
+          "text": "**2026-12-04** — `ork api spec` reports empty or absent sections, with focused tests passing and no product changes required by the UI report.",
+          "created_at": "2026-12-04T08:15:12Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -50297,7 +50312,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -1656,6 +1656,9 @@ daemon. The spec draft and spec check briefs carry those key lines and keep
 the Slice JSON. *Proposed (S834):* the text view leaves out a section with no
 body and a boundary that holds only the label, and `--json` keeps both.
 
+*Proposed (S974):* when no section has text, the text view prints one line
+that says so and names the empty headings.
+
 *Decided (S835, adj 863, `api.spec-intro`):* the key lines open with the
 command's own intro and carry no advisory line; the spec draft and spec check
 briefs keep theirs.
