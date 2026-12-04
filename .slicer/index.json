@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1073,
+  "next_id": 1077,
   "preamble": "",
   "passes": [
     {
@@ -49810,7 +49810,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -50569,7 +50569,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -50583,7 +50583,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -50787,7 +50787,7 @@
       "id": "S989",
       "title": "leave message-format strings out of the \"Absolute paths in commands\" list when they are not on a Check line, because a \" / \" separator inside a backticked warning template is not a path",
       "short_title": "leave message-format strings out of the \"Absolute paths in commands\" list when they are not on a Check line, because a \" / \" separator inside a backticked warning template is not a path",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -50804,7 +50804,7 @@
         "key": "tool-feedback-ork-e5357592",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S981",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -50957,10 +50957,25 @@
       "id": "S994",
       "title": "when the project's implementer allowlist admits no ork api command, say so in the Helpers section instead of recommending ork api outline",
       "short_title": "when the project's implementer allowlist admits no ork api command, say so in the Helpers section instead of recommending ork api outline",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "8b14417d-613a-4615-b306-a4853d510f00",
+          "kind": "",
+          "text": "**2026-12-04** — An implementer or part brief whose allowlist admits no ork api command now has a Helpers section that says the ork api helpers are denied and points to Grep and ranged Read; briefs with the default or an empty allowlist and read-only roles keep the helper text; design doc and changelog entry updated.",
+          "created_at": "2026-12-04T09:25:14Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -50978,7 +50993,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -51187,7 +51202,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -51201,7 +51216,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -52176,7 +52191,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -52188,9 +52203,9 @@
         "pass": "v1.3",
         "group": "",
         "reason": "",
-        "importance": 2,
+        "importance": 3,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -53510,7 +53525,7 @@
       "id": "S1067",
       "title": "when the brief says not to write plan.md, the harness plan-mode reminder still asks for a plan file and exit_plan_mode; the brief won and no plan file was written",
       "short_title": "when the brief says not to write plan.md, the harness plan-mode reminder still asks for a plan file and exit_plan_mode; the brief won and no plan file was written",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -53527,7 +53542,7 @@
         "key": "tool-feedback-ork-9d57cfdb",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S963",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -53544,7 +53559,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -53558,7 +53573,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -53650,7 +53665,7 @@
       "id": "S1072",
       "title": "the brief Files resolution could note when the worktree already holds the slice changes, since anchors resolved against the modified file differ from the spec anchors and it is unclear which to apply",
       "short_title": "the brief Files resolution could note when the worktree already holds the slice changes, since anchors resolved against the modified file differ from the spec anchors and it is unclear which to apply",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -53665,6 +53680,118 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-9e054779",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "duplicate of S1031",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1073",
+      "title": "when a slice changes text that the cloud brief byte baseline covers, the spec check could list TestCloudImplementerByteBaseline and its hash update in Files",
+      "short_title": "when a slice changes text that the cloud brief byte baseline covers, the spec check could list TestCloudImplementerByteBaseline and its hash update in Files",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S994",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-b36a4013",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1074",
+      "title": "spec check should flag a spec that names in.TempDir for a role-visible path, since live briefs print and grant the process temp dir (TMPDir) instead",
+      "short_title": "spec check should flag a spec that names in.TempDir for a role-visible path, since live briefs print and grant the process temp dir (TMPDir) instead",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1054",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-775feb10",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1075",
+      "title": "when a slice's Implement adds a new call to a git or CLI command, list the engine tests that give that exact command a fixed sequence of replies or count its calls, so the spec names them in Files",
+      "short_title": "when a slice's Implement adds a new call to a git or CLI command, list the engine tests that give that exact command a fixed sequence of replies or count its calls, so the spec names them in Files",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1031",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-7445ec9d",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1076",
+      "title": "support --match on `ork api refs` (or say in the Helpers text that it is outline only)",
+      "short_title": "support --match on `ork api refs` (or say in the Helpers text that it is outline only)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1031",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-dc836a08",
         "pass": "v1.3",
         "group": "",
         "reason": "",

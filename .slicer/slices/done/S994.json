@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/brief.go:250-265` (the Helpers section of `BuildBrief`)\n- `internal/engine/brief.go:1699-1730` (`checkCommandRunnable`; reuse)\n- `internal/engine/brief.go:88` (`BriefInput.Allow`; read only)\n- `internal/engine/perm.go:202-206` (`Bash(ork api *)` in `ImplementerPreset`; read only)\n- `internal/engine/brief_test.go:3809-3835` (`TestBriefHelpersSayNoRoot`; the pattern to copy)\n- `internal/engine/helpersdenied_test.go` (new)\n- `docs/design.md:3283-3284` (the S826 Helpers paragraph)\n- `landed-changed/S994.md` (new)"
+      "body": "- `internal/engine/brief.go:250-265` (the Helpers section of `BuildBrief`)\n- `internal/engine/brief.go:1699-1736` (`checkCommandRunnable`; reuse)\n- `internal/engine/brief.go:88` (`BriefInput.Allow`; read only)\n- `internal/engine/perm.go:202-206` (`Bash(ork api *)` in `ImplementerPreset`; read only)\n- `internal/engine/brief_test.go:3813-3843` (`TestBriefHelpersSayNoRoot`; the pattern to copy)\n- `internal/engine/helpersdenied_test.go` (new)\n- `docs/design.md:3294-3295` (the S826 Helpers paragraph)\n- `landed-changed/S994.md` (new)"
     },
     {
       "heading": "Failing tests",
