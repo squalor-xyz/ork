@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1063,
+  "next_id": 1064,
   "preamble": "",
   "passes": [
     {
@@ -53160,6 +53160,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-c7cbd4da",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1063",
+      "title": "Name the path and subject of every commit in Files changed after the spec, including the last one",
+      "short_title": "Name the path and subject of every commit in Files changed after the spec, including the last one",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1047",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-3dfcaa33",
         "pass": "v1.3",
         "group": "",
         "reason": "",
