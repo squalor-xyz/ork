@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/abspathcmds.go:12-50` (`absPathCommandFindings`, the word loop)\n- `internal/engine/abspathcmds_test.go:15-31` (`sectionsSliceJSON`; reuse)\n- `internal/engine/abspathcmds_test.go:33-103` (`TestAbsPathCommandFindings`; must still pass)\n- `internal/engine/abspathslash_test.go` (new)\n- `docs/design.md:2741-2746` (the S889 paragraph)\n- `landed-changed/S981.md` (new)"
+      "body": "- `internal/engine/abspathcmds.go:12-50` (`absPathCommandFindings`, the word loop)\n- `internal/engine/abspathcmds_test.go:15-31` (`sectionsSliceJSON`; reuse)\n- `internal/engine/abspathcmds_test.go:33-103` (`TestAbsPathCommandFindings`; must still pass)\n- `internal/engine/abspathslash_test.go` (new)\n- `docs/design.md:2747-2752` (the S889 paragraph)\n- `landed-changed/S981.md` (new)"
     },
     {
       "heading": "Failing tests",

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1077,
+  "next_id": 1079,
   "preamble": "",
   "passes": [
     {
@@ -50563,10 +50563,25 @@
       "id": "S981",
       "title": "skip the absolute-path scan inside Go expressions in Implement text (for example inside backticks with + or quotes) so code fragments are not flagged as commands",
       "short_title": "skip the absolute-path scan inside Go expressions in Implement text (for example inside backticks with + or quotes) so code fragments are not flagged as commands",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "d5075591-f666-4e99-a766-f57fd9847ca2",
+          "kind": "",
+          "text": "**2026-12-04** — the spec check's Absolute paths in commands list no longer flags a bare `/` word (a Go string such as `\"/\"` or a template separator) while real absolute paths outside the worktree are still listed with the same text; design.md says so.",
+          "created_at": "2026-12-04T10:00:54Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -50584,7 +50599,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -53822,6 +53837,62 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-dc836a08",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1077",
+      "title": "when a spec adds a git call that existing tests sequence with clitest Seq, the spec check could list those tests so Files names them",
+      "short_title": "when a spec adds a git call that existing tests sequence with clitest Seq, the spec check could list those tests so Files names them",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1031",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-d5503479",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1078",
+      "title": "In Base overlays, say when a reverted-file test fails because the status-call sequence shifted, not because of the named behavior",
+      "short_title": "In Base overlays, say when a reverted-file test fails because the status-call sequence shifted, not because of the named behavior",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1031",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-dffcd026",
         "pass": "v1.3",
         "group": "",
         "reason": "",
