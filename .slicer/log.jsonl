@@ -11415,3 +11415,37 @@
 {"when": "2026-12-04T03:29:46Z", "item": "S1055", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T03:30:37Z", "item": "S1056", "action": "add", "from": "", "to": "open", "note": "name in the Base overlays section that the overlay-1-api line reverts only live.go, so the runrows test stays green under it"}
 {"when": "2026-12-04T03:30:37Z", "item": "S1056", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T03:39:01Z", "item": "S991", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T03:39:01Z", "item": "S991", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T03:39:01Z", "item": "S991", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T03:39:02Z", "item": "S991", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-04T03:39:07Z", "item": "S991", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T03:39:22Z", "item": "S1050", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T03:39:23Z", "item": "S1050", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T03:39:23Z", "item": "S1050", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T03:39:23Z", "item": "S1050", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T03:39:23Z", "item": "S1050", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-04T03:40:12Z", "item": "S977", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T03:40:12Z", "item": "S977", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T03:40:12Z", "item": "S977", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T03:40:12Z", "item": "S977", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T03:40:12Z", "item": "S977", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T03:40:13Z", "item": "S977", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-04T03:40:19Z", "item": "S977", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T03:40:39Z", "item": "S1049", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T03:40:39Z", "item": "S1049", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T03:40:39Z", "item": "S1049", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T03:40:40Z", "item": "S1049", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T03:40:40Z", "item": "S1049", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T03:40:40Z", "item": "S1049", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-04T03:41:06Z", "item": "S1043", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T03:41:07Z", "item": "S1043", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T03:41:07Z", "item": "S1043", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T03:41:07Z", "item": "S1043", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T03:41:07Z", "item": "S1043", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T03:41:07Z", "item": "S1043", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-04T03:41:13Z", "item": "S1043", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T03:41:39Z", "item": "S971", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T03:41:39Z", "item": "S971", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T03:41:40Z", "item": "S971", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T03:41:40Z", "item": "S971", "action": "edit", "from": "", "to": "", "note": "Implement"}
