@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/brief.go:928-985` (`checkCommandSections`)\n- `internal/engine/brief.go:1699-1730` (`checkCommandRunnable`; reuse)\n- `internal/engine/perm.go:51-67` (`LocalReadOnlyAllowlist`; read only)\n- `internal/daemon/runner.go:40-43` (the read-only allowlist of a claude role; read only)\n- `internal/engine/brief_test.go:1580-1600` (`TestGateBriefQuotesARunPatternWithAPipe`; the pattern to copy)\n- `internal/engine/reviewerdenied_test.go` (new)\n- `docs/design.md:2440-2450` (the S309, S406 paragraph on the three Check groups)\n- `landed-changed/S996.md` (new)"
+      "body": "- `internal/engine/brief.go:928-987` (`checkCommandSections`)\n- `internal/engine/brief.go:1699-1736` (`checkCommandRunnable`; reuse)\n- `internal/engine/perm.go:22-67` (`LocalReadOnlyAllowlist`; read only)\n- `internal/daemon/runner.go:32-199` (`claudeRunner.Run`, the read-only allowlist of a claude role; read only)\n- `internal/engine/brief_test.go:1578-1599` (`TestGateBriefQuotesARunPatternWithAPipe`; the pattern to copy)\n- `internal/engine/reviewerdenied_test.go` (new)\n- `docs/design.md:2440-2470` (the S309, S406 paragraph on the three Check groups)\n- `landed-changed/S996.md` (new)"
     },
     {
       "heading": "Failing tests",

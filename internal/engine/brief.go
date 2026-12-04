@@ -945,6 +945,12 @@ func checkCommandSections(in BriefInput) string {
 			// runs" group is judged on it too.
 			command := quoteRunPipe(entry.command)
 			isRunnable := checkCommandRunnable(command, in.Worktree, in.Allow)
+			// A claude or claude-local reviewer or gate runs on the read-only
+			// allowlist, so an implementer-runnable command it does not admit
+			// is marked as denied there (S996).
+			sandboxDenied := isRunnable && (in.Role == RoleReviewer || in.Role == RoleGate) &&
+				(in.Vendor == "claude" || in.Vendor == "claude-local") &&
+				!checkCommandRunnable(command, in.Worktree, LocalReadOnlyAllowlist(in.Worktree))
 			if in.Role == RoleReviewer || in.Role == RoleGate {
 				processTemp := in.TMPDir
 				if processTemp == "" {
@@ -956,6 +962,9 @@ func checkCommandSections(in BriefInput) string {
 			}
 			switch {
 			case isRunnable:
+				if sandboxDenied {
+					command += " (denied in your read-only sandbox: do not run it; judge it from the implementer's report and the checks ork runs)"
+				}
 				runnable = append(runnable, command)
 			case checkRunByOrk(entry.command, in.Worktree):
 				byOrk = append(byOrk, command)

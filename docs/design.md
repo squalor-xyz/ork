@@ -2446,7 +2446,10 @@ argument or a command outside the allowlist) and orchestrator-run (shell
 syntax ork does not run, or an absolute path outside the worktree). The
 ork-run group can also contain a pipeline of `ls` and `rg`
 (*Proposed (S524, adj 677, `checks.read-only-pipes`)*).
-A line goes to the first group that fits. A `;`, `|`, `&`, `<` or `>` inside quotes
+A line goes to the first group that fits. *Proposed (S996):* in a claude or
+claude-local reviewer or gate brief, an implementer-runnable command that the
+read-only allowlist does not admit is marked as denied in the role's sandbox.
+A `;`, `|`, `&`, `<` or `>` inside quotes
 is an argument, so `go test -run 'A|B'` stays runnable; unquoted, it makes the
 command compound and not implementer-runnable unless an allowlist form names
 the whole command (S409). Spec-check raises no finding and asks no question
