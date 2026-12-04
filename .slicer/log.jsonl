@@ -12106,3 +12106,7 @@
 {"when": "2026-12-04T14:17:56Z", "item": "pass.v1.4", "action": "prose", "from": "", "to": "v1.4", "note": "add-pass"}
 {"when": "2026-12-04T14:19:09Z", "item": "S1105", "action": "add", "from": "", "to": "open", "note": "match a Prefix reply route only when its arguments are the command's leading words before listing it under Command reply sequences"}
 {"when": "2026-12-04T14:19:09Z", "item": "S1105", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T14:30:09Z", "item": "S1106", "action": "add", "from": "", "to": "open", "note": "Have the spec-check brief say when the project has no adj repo, so the role skips adj check"}
+{"when": "2026-12-04T14:30:16Z", "item": "S1106", "action": "set", "from": "", "to": "", "note": "effort -→1"}
+{"when": "2026-12-04T14:30:17Z", "item": "S1106", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T14:30:17Z", "item": "S1106", "action": "edit", "from": "", "to": "", "note": "Why"}
