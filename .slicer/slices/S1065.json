@@ -1,0 +1,39 @@
+{
+  "id": "S1065",
+  "title": "attach a quoted phrase to the line anchor that cites it when one Implement step names two files",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S977, project ork, item S977:\n\nattach a quoted phrase to the line anchor that cites it when one Implement step names two files\n\nEvidence: S977 docs/state.md:915-921 was flagged for missing \"24 KiB of each\"; that phrase is cited at docs/design.md:2292, and state.md:918-920 does contain \"24 KiB\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
