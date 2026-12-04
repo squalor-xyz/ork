@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1068 items · — 61 · done 703 · retired 304
+1068 items · — 60 · done 704 · retired 304
 
 ## v1.3
 
@@ -181,7 +181,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 127 | [S1050](slices/S1050.md) | Served report page: show the footnote about the report file only in the static page | S | 1 |  | discovered from S1033 | done |
 | 128 | [S1051](slices/S1051.md) | when the role prompt says to write plan.md and call exit_plan_mode, the brief's Done when should be the only closer |  | - |  | duplicate of S963 · discovered from S1034 | retired |
 | 129 | [S1052](slices/S1052.md) | when a spec-check brief forbids plan.md and exit_plan_mode, do not also start the session in plan mode |  | - |  | duplicate of S963 · discovered from S1016 | retired |
-| 130 | [S1053](slices/S1053.md) | have the review prompt's diff step diff against the merge base (or say so plainly), since `git diff main` pulls in commits main gained after the branch point | S | 1 |  | discovered from S978 | — |
+| 130 | [S1053](slices/S1053.md) | have the review prompt's diff step diff against the merge base (or say so plainly), since `git diff main` pulls in commits main gained after the branch point | S | 1 |  | discovered from S978 | done |
 | 131 | [S1054](slices/S1054.md) | have the implementer brief tell the implementer to write the spec render step into the role temp directory when the spec names .scratch, since the workspace rule forbids .scratch outside the worktree |  | - |  | discovered from S1035 | — |
 | 132 | [S1055](slices/S1055.md) | name in the implementer prompt that slicer edit --text with backticks must use single quotes, as the changelog step already says |  | - |  | duplicate of S1057 · discovered from S1028 | retired |
 | 133 | [S1056](slices/S1056.md) | name in the Base overlays section that the overlay-1-api line reverts only live.go, so the runrows test stays green under it |  | - |  | duplicate of S1025 · discovered from S1035 | retired |

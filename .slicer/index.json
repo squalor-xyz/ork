@@ -52938,10 +52938,25 @@
       "id": "S1053",
       "title": "have the review prompt's diff step diff against the merge base (or say so plainly), since `git diff main` pulls in commits main gained after the branch point",
       "short_title": "have the review prompt's diff step diff against the merge base (or say so plainly), since `git diff main` pulls in commits main gained after the branch point",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "32435cff-6b35-4856-84e1-7031038eeb93",
+          "kind": "",
+          "text": "**2026-12-04** — Reviewer and gate briefs now name the merge base and diff commands; empty bases omit the section, and implementer briefs remain unchanged.",
+          "created_at": "2026-12-04T06:46:20Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -52959,7 +52974,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

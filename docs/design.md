@@ -3345,12 +3345,16 @@ was already red.
   the key lines open with the command's own intro and carry no advisory line;
   the spec draft and spec check briefs keep theirs.
 
-  *Proposed (S812, adj 838, roles.changed-base):* `ork api changed` is
+  *Decided (S812, adj 838, roles.changed-base):* `ork api changed` is
   read-only and does not dial the daemon. It prints the branch's changed files
   and the changed functions and tests by name and line range, at most 150
   lines. The base is the main checkout's branch, then the merge base with
   HEAD. The reviewer, gate and architect prompts and briefs name it. The other
   roles do not. An allowed call is one read-log line, `changed`.
+
+  *Proposed (S1053):* the reviewer and gate briefs also carry a Diff base
+  section that names the merge base hash and says to diff against it, not
+  against the base branch by name.
 
   *Proposed (S813):* `ork api refs NAME` is read-only and does not dial the
   daemon. It prints each use of a Go identifier as path:line with the

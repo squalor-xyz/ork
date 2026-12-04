@@ -23,6 +23,17 @@ import (
 
 const heartbeatInterval = 10 * time.Minute
 
+// diffBaseSection names the merge base reviewers and gates should diff against (S1053).
+func diffBaseSection(mergeBase string) *BriefSection {
+	if mergeBase == "" {
+		return nil
+	}
+	return &BriefSection{
+		Title: "Diff base",
+		Body:  fmt.Sprintf("This branch left the base branch at %s. Diff against it: `git diff %s` and `git diff --stat %s`, or run `ork api changed`, which uses the same base. Do not diff against the base branch by name (`git diff main`): that also shows the commits the base branch gained after this branch point, which are not this slice's changes.", mergeBase, mergeBase, mergeBase),
+	}
+}
+
 // otherAnswersSection carries settled answers across roles (S1016, S1023).
 func otherAnswersSection(questions []runrec.Question, role string) *BriefSection {
 	var entries []string
@@ -716,6 +727,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		}
 		mergeBase, paths, err := e.branchChange(ctx, rec)
 		change := branchChangeResult{MergeBase: mergeBase, Paths: paths, Err: err}
+		if section := diffBaseSection(mergeBase); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
 		in.Sections = append(in.Sections, e.decisionAdvisorySections(ctx, rec, sliceJSON, change, decisionChecker)...)
 		if section := e.baseOverlaySection(ctx, rec, tmpDir, change, sliceChecklistSections(string(sliceJSON))["Check"]); section != nil {
 			in.Sections = append(in.Sections, *section)
@@ -785,6 +799,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	if r.role == RoleGate {
 		mergeBase, paths, err := e.branchChange(ctx, rec)
 		change := branchChangeResult{MergeBase: mergeBase, Paths: paths, Err: err}
+		if section := diffBaseSection(mergeBase); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
 		in.Sections = append(in.Sections, e.decisionAdvisorySections(ctx, rec, sliceJSON, change, decisionChecker)...)
 		if section := e.baseOverlaySection(ctx, rec, tmpDir, change, sliceChecklistSections(string(sliceJSON))["Check"]); section != nil {
 			in.Sections = append(in.Sections, *section)
