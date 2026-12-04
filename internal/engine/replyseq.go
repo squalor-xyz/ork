@@ -131,7 +131,8 @@ func replySequenceFindings(root, raw string) []string {
 						}
 						match := replySequenceInOrder(command.words, words)
 						if prefix != nil && prefix.Name == "true" {
-							match = len(words) > 0 && replySequenceInOrder(words, command.words)
+							// S1089: require leading arguments, as clitest.matches does.
+							match = len(words) > 0 && len(words) <= len(command.words) && slices.Equal(words, command.words[:len(words)])
 						}
 						if match {
 							findings = append(findings, fmt.Sprintf("- `%s:%d` (`%s`) gives `%s %s` a fixed sequence of replies (Seq), so one more call to that command shifts the reply each later call gets.", filepath.ToSlash(path), fset.Position(lit.Pos()).Line, fn.Name.Name, tool, strings.Join(command.words, " ")))

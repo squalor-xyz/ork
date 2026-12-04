@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1105 items · — 56 · done 730 · retired 319</p>
+<p class="summary">1105 items · — 55 · done 731 · retired 319</p>
 <h2>v1.4</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>1</td><td>S862</td><td>Local models in other harnesses</td><td>S</td><td>2</td><td></td><td>Jon 2026-12-01: maybe try the local models in the other harnesses (grok build, openai codex); grok-local is not affected by the 2026-12-09 cloud-grok end. claude-local is 0 clean exits in 7 as implementer (goal C19, adj 848). ork design already names codex-local and grok-local vendors (docs/design.md:345, 708). Ask Jon before running any local trial outside the implementer row (memory local-implementer-trial). Spec must say how the trial is scored (S858). · discovered from S855</td><td class="status">—</td></tr>
@@ -243,7 +243,7 @@
 <tr class="open"><td>183</td><td>S1082</td><td>in the S1080 brief to this spec-check role (claude), the Helpers section still names ork api commands, while the Done when list bans pipes, chains, rg and grep in the shell. ork could add a line saying which helpers a spec-check role may run.</td><td>S</td><td>1</td><td></td><td>discovered from S1080</td><td class="status">—</td></tr>
 <tr class="retired"><td>184</td><td>S1085</td><td>gate fails to start when its prompt exceeds the argv limit: pass role prompts on stdin or via a file</td><td>S</td><td>-</td><td></td><td>duplicate of S1088 (same run, argument list too long)</td><td class="status">retired</td></tr>
 <tr class="done"><td>185</td><td>S1088</td><td>pass the claude role prompt on stdin or via a file, not as one argv string, so a large gate brief cannot hit the exec argument limit</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
-<tr class="open"><td>186</td><td>S1089</td><td>Treat a Prefix reply route as a prefix of the Implement command words, so a slicer add route is not reported for slicer changelog add.</td><td>S</td><td>1</td><td></td><td>discovered from S1079</td><td class="status">—</td></tr>
+<tr class="done"><td>186</td><td>S1089</td><td>Treat a Prefix reply route as a prefix of the Implement command words, so a slicer add route is not reported for slicer changelog add.</td><td>S</td><td>1</td><td></td><td>discovered from S1079</td><td class="status">done</td></tr>
 </tbody></table>
 <h2>v1.2</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>

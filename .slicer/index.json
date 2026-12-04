@@ -54393,10 +54393,25 @@
       "id": "S1089",
       "title": "Treat a Prefix reply route as a prefix of the Implement command words, so a slicer add route is not reported for slicer changelog add.",
       "short_title": "Treat a Prefix reply route as a prefix of the Implement command words, so a slicer add route is not reported for slicer changelog add.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b46a4ad5-72e5-4abc-bb0f-efb4b8d8e055",
+          "kind": "",
+          "text": "**2026-12-04** — Prefix reply routes now match leading command arguments, preventing slicer add findings for slicer changelog add while preserving the positive match.",
+          "created_at": "2026-12-04T14:52:10Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -54414,7 +54429,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

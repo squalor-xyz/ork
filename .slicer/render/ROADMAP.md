@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1105 items · — 56 · done 730 · retired 319
+1105 items · — 55 · done 731 · retired 319
 
 ## v1.4
 
@@ -251,7 +251,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 183 | [S1082](slices/S1082.md) | in the S1080 brief to this spec-check role (claude), the Helpers section still names ork api commands, while the Done when list bans pipes, chains, rg and grep in the shell. ork could add a line saying which helpers a spec-check role may run. | S | 1 |  | discovered from S1080 | — |
 | 184 | [S1085](slices/S1085.md) | gate fails to start when its prompt exceeds the argv limit: pass role prompts on stdin or via a file | S | - |  | duplicate of S1088 (same run, argument list too long) | retired |
 | 185 | [S1088](slices/S1088.md) | pass the claude role prompt on stdin or via a file, not as one argv string, so a large gate brief cannot hit the exec argument limit | S | 1 |  |  | done |
-| 186 | [S1089](slices/S1089.md) | Treat a Prefix reply route as a prefix of the Implement command words, so a slicer add route is not reported for slicer changelog add. | S | 1 |  | discovered from S1079 | — |
+| 186 | [S1089](slices/S1089.md) | Treat a Prefix reply route as a prefix of the Implement command words, so a slicer add route is not reported for slicer changelog add. | S | 1 |  | discovered from S1079 | done |
 
 ---
 
