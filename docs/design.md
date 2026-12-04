@@ -5020,6 +5020,10 @@ them with `ork spec draft PROJECT ID --apply` or `slicer edit`, then start
 again. An item with no `unspecified` key, or an empty list, is not refused. A
 wave already defers such items through `slicer plan-parallel`.
 
+*Proposed (S1059):* a listed section that has text is named as a slicer
+placeholder instead: a Failing tests section with no test name in backticks
+gets a message that says to name at least one test in backticks.
+
 A start on a project with no check command is refused (adj 191,
 `launch.no-check-command`, *proposed*): `run.start` carries `allow_no_check`
 (`ork run P ID --allow-no-check`; `ork wave start` sets it on every item), and

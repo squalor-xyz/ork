@@ -4821,6 +4821,53 @@ func TestRunStartRefusesAnUnspecifiedSlice(t *testing.T) {
 	}
 }
 
+// TestRunStartNamesAFailingTestsPlaceholder distinguishes written placeholders
+// from empty sections in both plan warnings and start refusals (S1059).
+func TestRunStartNamesAFailingTestsPlaceholder(t *testing.T) {
+	const placeholder = "slicer lists Failing tests as unspecified: it has text but no test name in backticks, which slicer reads as a placeholder; name at least one test in backticks (for a docs-only slice, an existing test that must still pass)"
+	for _, tc := range []struct {
+		name, unspecified, sections, want string
+	}{
+		{"placeholder", `["Failing tests"]`, `{"heading":"Implement","body":"1. Do the work."}`, "S1: " + placeholder},
+		{"mixed", `["Failing tests","Check"]`, `{"heading":"Implement","body":"1. Do the work."}`, "S1: slicer lists Check as unspecified (the spec is not written); " + placeholder},
+		{"blank", `["Failing tests","Check"]`, `{"heading":"Check","body":" \n\t"}`, "S1: slicer lists Check as unspecified (the spec is not written); " + placeholder},
+		{"other-placeholder", `["Check","Failing tests"]`, `{"heading":"Check","body":"written"}`, "S1: slicer lists Check as unspecified: it has text, which slicer reads as a placeholder; " + placeholder},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rig := proposedUntilRig(t, false)
+			proj, err := rig.d.registered("p")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.MkdirAll(proj.Path, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			raw := `{"id":"S1","unspecified":` + tc.unspecified + `,"slice":{"id":"S1","sections":[{"heading":"Failing tests","body":"None. This is a whitespace-only docs change."},` + tc.sections + `]}}`
+			if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), []byte(raw), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
+			if !reflect.DeepEqual(plan.Warnings, []string{tc.want}) {
+				t.Errorf("warnings %q, want %q", plan.Warnings, []string{tc.want})
+			}
+			_, err = rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
+			re := ipc.ErrorOf(err)
+			if err == nil || re.Code != CodeRefused {
+				t.Errorf("start: %v", err)
+			}
+			if msg := tc.want + "; write them with ork spec draft p S1 --apply or slicer edit S1 --section NAME, then start again"; re != nil && re.Message != msg {
+				t.Errorf("refusal %q, want %q", re.Message, msg)
+			}
+			if runs, err := rig.store.List(); err != nil || len(runs) != 0 {
+				t.Errorf("refusal created runs: %+v %v", runs, err)
+			}
+		})
+	}
+}
+
 func TestRunStartRefusesWhenCheckAndProposedFindingsAreBothPresent(t *testing.T) {
 	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
 	rig := proposedUntilRig(t, true)

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1068,
+  "next_id": 1069,
   "preamble": "",
   "passes": [
     {
@@ -53106,10 +53106,25 @@
       "id": "S1059",
       "title": "When S992's start check refuses a slice whose only gap is slicer's Failing tests placeholder (text with no backticked test name), say that slicer needs a backticked test name there, not that the spec is not written.",
       "short_title": "When S992's start check refuses a slice whose only gap is slicer's Failing tests placeholder (text with no backticked test name), say that slicer needs a backticked test name there, not that the spec is not written.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "fe5e27cd-1560-47d1-abcc-b2939522405b",
+          "kind": "",
+          "text": "**2026-12-04** — Plan warnings and start refusals distinguish written slicer placeholders from empty sections, request backticked test names for Failing tests, and preserve the refusal gate.",
+          "created_at": "2026-12-04T05:42:03Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -53127,7 +53142,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -53345,6 +53360,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-9d57cfdb",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1068",
+      "title": "in the Base overlays section, skip the \"Importer ... of codemap.go: does not build\" lines when the build fails only because a sibling changed file calls the new API",
+      "short_title": "in the Base overlays section, skip the \"Importer ... of codemap.go: does not build\" lines when the build fails only because a sibling changed file calls the new API",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1042",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-49489509",
         "pass": "v1.3",
         "group": "",
         "reason": "",
