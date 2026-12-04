@@ -11498,3 +11498,7 @@
 {"when": "2026-12-04T04:07:03Z", "item": "S991", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-04T04:07:06Z", "item": "S1059", "action": "add", "from": "", "to": "open", "note": "When S992's start check refuses a slice whose only gap is slicer's Failing tests placeholder (text with no backticked test name), say that slicer needs a backticked test name there, not that the spec is not written."}
 {"when": "2026-12-04T04:07:06Z", "item": "S1059", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T04:16:16Z", "item": "S1060", "action": "add", "from": "", "to": "open", "note": "Files resolution should name the innermost block that contains the cited range"}
+{"when": "2026-12-04T04:16:16Z", "item": "S1060", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T04:18:32Z", "item": "S1061", "action": "add", "from": "", "to": "open", "note": "do not treat ids named only as new decisionKeysHarness fixtures in Failing tests as cited adj records"}
+{"when": "2026-12-04T04:18:33Z", "item": "S1061", "action": "promote", "from": "", "to": "", "note": ""}
