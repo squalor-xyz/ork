@@ -1,0 +1,39 @@
+{
+  "id": "S962",
+  "title": "relay report page: move the What's left for RELEASE section after Slices by release, so Progress and Slices by release share the top row (S915 gate owner finding, recommended option accepted 2026-12-03)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "S915 gate owner finding 1 in run ork-20261203-131531-719a691e, answered with the recommendation (after-release-table) under Jon's standing delegation on 2026-12-03; `ork approve` landed S915 as specced without applying it.\n\nOn the relay report page, the What's left for RELEASE section is a full-width section placed right after Progress (`internal/relayreport/report.html:37-38`), so Progress sits alone in its row and Slices by release starts a row below the long What's left table. The accepted fix moves What's left after Slices by release, so Progress and Slices by release share the top row (on the served page, the row after Needs you) and What's left follows them full width.\n\nThis is a move of one template block. No text, row or style changes."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/relayreport/report.html:37-41` (What's left, then Slices by release)\n- `internal/relayreport/report_test.go:55-76` (`TestReportHTMLShowsRunSections`, the pattern; `runReport` builds a report with a target)\n- `internal/relayreport/report_test.go` (new test)\n- `internal/relayreport/live_test.go:204-217` (`liveFixture`; reuse, no change)\n- `internal/cli/render_test.go` (the `report-html` and `report-live` render fixtures of S1033; render only, no change)\n- `landed-changed/S962.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestReportHTMLPutsSlicesByReleaseBesideProgress` (`internal/relayreport/report_test.go`, new). For two pages, the static `renderReportHTML(runReport([]slicercli.Item{reportItem(\"S1\", \"open\", \"v1.2\")}, nil))` and the live `LivePage` of the same report after `AddLive(&r, source.Snapshot{}, reportClock)`:\n  - the indexes of `<h2>Progress</h2>`, `<h2>Slices by release</h2>` and `<h2>What's left for v1.2</h2>` are all found and increase in that order;\n  - the text between `<h2>Progress</h2>` and `<h2>Slices by release</h2>` holds exactly one `<section` (the Slices by release section itself), so no section sits between them.\n\n  Fails now: What's left comes before Slices by release.\n- `TestReportHTMLWithoutTargetOmitsLeftSection` and `TestReportHTMLShowsRunSections` (existing) still pass.\n\n- `TestRenderReportFixtures` (`internal/cli/render_test.go`, added by S1033, which this slice depends on) still passes with the change."
+    },
+    {
+      "heading": "Implement",
+      "body": "Template only. No Go product code or text changes.\n\n1. Write `TestReportHTMLPutsSlicesByReleaseBesideProgress` (Failing tests) and see it fail.\n\n2. `internal/relayreport/report.html`: move the What's left block (lines 37-38, from `{{if .Left}}<section class=\"wide\"><h2>What's left for` to its closing `</section>{{end}}`) unchanged to right after the Slices by release section (after line 41, `</tbody></table><p>Scope is done plus open. Retired slices do not enter the percentage.</p></section>`), before the Implementer effort section. Keep each block's text byte for byte.\n\n3. Write the renders: `go test ./internal/cli -run TestRenderCLIViews -renders .scratch/S962 -render-fixture report-html,report-live` and check the section order in both (needs S1033).\n\n4. Run the Check commands. Write the changelog entry with `slicer changelog add S962 --text 'The relay report page shows Slices by release beside Progress, and What is left for the target release below them.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: on the report file's page and on the served page, Slices by release follows Progress with no section between them, and What's left for the target release follows Slices by release.\n- Acceptance: no section text, row or style changes, and a page without a target release still omits What's left.\n\n- `go test -run \"TestReportHTMLPutsSlicesByReleaseBesideProgress|TestReportHTMLWithoutTargetOmitsLeftSection|TestReportHTMLShowsRunSections\" ./internal/relayreport`\n- `go test ./internal/relayreport`\n- `go test -run TestRenderReportFixtures ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
