@@ -7,8 +7,12 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -24,6 +28,46 @@ const apiTestsStderrLines = 20
 // apiTestsTimeout bounds one `ork api tests` run of go test.
 const apiTestsTimeout = 30 * time.Minute
 
+// ciPathTools leaves out claude-local, claude, codex, grok, slicer and rg on
+// purpose (Jon's CI rule, 2026-12-03; S967, S976).
+var ciPathTools = strings.Fields("go gofmt git sh bash env cat ls cp mv rm rmdir mkdir ln chmod touch true false echo printf test grep sed awk find xargs sort uniq head tail wc tr cut tee date sleep dirname basename readlink realpath mktemp diff cmp ps kill pgrep setsid uname id whoami tar gzip curl make jq perl python3 gcc cc ld as ar")
+
+// ciPathDir links the fixed CI tool list using the caller's PATH. Missing
+// optional tools are skipped; Go must resolve. Errors remove partial output.
+func ciPathDir(goBin string) (dir string, err error) {
+	dir, err = os.MkdirTemp("", "ork-ci-path-")
+	if err != nil {
+		return "", err
+	}
+	defer func() {
+		if err != nil {
+			os.RemoveAll(dir)
+		}
+	}()
+	for _, name := range ciPathTools {
+		bin := name
+		if name == "go" {
+			bin = goBin
+		}
+		bin, err = exec.LookPath(bin)
+		if err != nil {
+			if name != "go" && errors.Is(err, exec.ErrNotFound) {
+				err = nil
+				continue
+			}
+			return dir, err
+		}
+		bin, err = filepath.Abs(bin)
+		if err != nil {
+			return dir, err
+		}
+		if err = os.Symlink(bin, filepath.Join(dir, name)); err != nil {
+			return dir, err
+		}
+	}
+	return dir, nil
+}
+
 // testCounts is what `ork api tests` reads from a go test -json stream: the
 // top-level tests that passed, failed and were skipped, the failed tests by
 // name, and the packages that failed with no failed test (S851, adj 867).
@@ -36,6 +80,7 @@ type testCounts struct {
 	FailedPackages []string     `json:"failed_packages"`
 	StderrTail     []string     `json:"stderr_tail,omitempty"`
 	ExitCode       int          `json:"-"`
+	CIPath         bool         `json:"ci_path,omitempty"`
 }
 
 // failedTest is one failed top-level test.
@@ -100,6 +145,9 @@ func countTestEvents(r io.Reader) testCounts {
 // and its stderr tail, cut at apiTestsCap lines.
 func apiTestsText(c testCounts) string {
 	lines := []string{fmt.Sprintf("Tests: %d passed, %d failed", c.Passed, c.Failed)}
+	if c.CIPath {
+		lines = append([]string{"PATH: CI-like (Go, git and system basics only)"}, lines...)
+	}
 	if c.Skipped > 0 {
 		lines = append(lines, fmt.Sprintf("Skipped: %d", c.Skipped))
 	}
@@ -126,10 +174,26 @@ func apiTestsText(c testCounts) string {
 // apiTests is `ork api tests`. It runs go test -json in root and prints the
 // counts of the top-level tests, not go test's output. It exits 1 when go test
 // does. It does not dial the daemon (S851, adj 867).
-func (a *App) apiTests(ctx context.Context, o *output, root, run string, count int, pkgs []string) int {
+func (a *App) apiTests(ctx context.Context, o *output, root, run string, count int, pkgs []string, ciPath bool) int {
 	goBin := a.Tools.Go
 	if goBin == "" {
 		goBin = "go"
+	}
+	var env []string
+	if ciPath {
+		dir, err := ciPathDir(goBin)
+		if err != nil {
+			fmt.Fprintf(o.stdout, "go test: %s\n", err)
+			return ExitFailure
+		}
+		defer os.RemoveAll(dir)
+		goBin = filepath.Join(dir, "go")
+		for _, entry := range os.Environ() {
+			if !strings.HasPrefix(entry, "PATH=") {
+				env = append(env, entry)
+			}
+		}
+		env = append(env, "PATH="+dir)
 	}
 	args := []string{"test", "-json"}
 	if run != "" {
@@ -142,12 +206,13 @@ func (a *App) apiTests(ctx context.Context, o *output, root, run string, count i
 		pkgs = []string{"./..."}
 	}
 	args = append(args, pkgs...)
-	res, err := clirun.Run(ctx, clirun.Call{Bin: goBin, Args: args, Dir: root, Timeout: apiTestsTimeout})
+	res, err := clirun.Run(ctx, clirun.Call{Bin: goBin, Args: args, Dir: root, Env: env, Timeout: apiTestsTimeout})
 	if err != nil && res.ExitCode < 0 {
 		fmt.Fprintf(o.stdout, "go test: %s\n", err)
 		return ExitFailure
 	}
 	c := countTestEvents(bytes.NewReader(res.Stdout))
+	c.CIPath = ciPath
 	code := ExitOK
 	if err != nil {
 		code = ExitFailure

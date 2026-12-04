@@ -721,19 +721,20 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			// S813 adds the refs sentence to that Helpers section.
 			// S826 adds the no --root sentence to the Helpers section.
 			// S851 adds the ork api tests sentence to the Helpers section.
+			// S976 adds the --ci-path sentence to the Helpers section.
 			// S946 adds the go test -run anchor and pipe rule to the Done-when list.
 			// S917 adds the passes-on-base marker exception to item 4.
 			got = strings.Replace(got, "Role: implementer. Contract: relay v13\n", "Role: implementer. Contract: relay v12\n", 1)
 			want := "be70399872143df51c371baa34ae625e7034a179d20c15a978568e8e0ada9a2e"
 			switch vendor {
 			case "claude":
-				want = "e818d6969e8119ee506c25caf4b8d562c1b38e38c31c3c6de024d1687c4ff0e3"
+				want = "84445a77c1e0c72b52d794e3b5654cd8527638ad5ee3418c86e84466561a4a8d"
 			case "codex":
 				// S928: a Codex write role gets the final-message report rule.
-				want = "28b4f02d82b82adbfb67c34884a81706ecf3dc32565fccfee6828d75f720725a"
+				want = "34662b13dd31d4586ffecf291fbc051f74dee419b6fb0689478a43e7ac3d4749"
 			case "grok":
 				// S305: a grok implementer's checklist names dontAsk mode.
-				want = "dd4b1a17f18073c699f69fdfd984871b050e9e75fef0e98bf8a39a8b57cbc143"
+				want = "accbf5fb6ebf51e488ab067c56389bead1a9f1d3e73d1a28af07ee79170a4565"
 			}
 			if fmt.Sprintf("%x", sha256.Sum256([]byte(got))) != want {
 				t.Fatalf("%s cloud brief changed %x", vendor, sha256.Sum256([]byte(got)))
@@ -3720,8 +3721,16 @@ func TestReviewerDoneWhenOldAllowlistNoteIsReviewerOnly(t *testing.T) {
 	}
 }
 
+func TestBriefNamesAPITestsCIPath(t *testing.T) {
+	testBriefNamesAPITests(t, "ork api tests --ci-path")
+}
+
 func TestBriefNamesAPITestsForCountingRoles(t *testing.T) {
-	const phrase = "ork api tests"
+	testBriefNamesAPITests(t, "ork api tests")
+}
+
+func testBriefNamesAPITests(t *testing.T, phrase string) {
+	t.Helper()
 	for _, tc := range []struct {
 		name, role     string
 		lead, readOnly bool

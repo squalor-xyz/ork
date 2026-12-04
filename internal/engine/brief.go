@@ -260,6 +260,7 @@ func BuildBrief(in BriefInput) (string, error) {
 	// The roles that give a Tests line also name ork api tests (S851, adj 867).
 	if in.Role == RoleImplementer || in.Role == RolePart || in.Role == RoleGate {
 		helpers += " Run `ork api tests [PKG...]` to count a go test run instead of reading its output: it prints the Tests: N passed, M failed line and the failed names, at most 150 lines."
+		helpers += " Run `ork api tests --ci-path [PKG...]` to see what CI sees: PATH then holds only Go, git and system basics, with no claude, codex, grok, slicer or rg."
 	}
 	b.WriteString("## Helpers\n\n" + helpers + "\n\n")
 	// The implementer, lead, part and finish briefs carry the resolved Files

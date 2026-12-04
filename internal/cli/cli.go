@@ -409,11 +409,13 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               the functions and tests each diff hunk
                               overlaps, by name and line range, at
                               most 150 lines, and needs no daemon
-  ork api tests [-run RE] [-count N] [PKG...] [--json]
+  ork api tests [-run RE] [-count N] [--ci-path] [PKG...] [--json]
                               run go test -json and print the Tests:
                               N passed, M failed line, the skipped
                               count and the failed names; at most
-                              150 lines; needs no daemon
+                              150 lines; needs no daemon; --ci-path
+                              runs it with only Go, git and system
+                              basics on PATH
 
 RUN is the ork- id that starts a run's row in ork status. The run- id of a
 relay row is slicer's, and the commands refuse it.

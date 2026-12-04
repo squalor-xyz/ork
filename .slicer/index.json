@@ -50256,7 +50256,7 @@
       "id": "S976",
       "title": "give implementers an allowed way to run a test package under a Check line's CI-like PATH (for example an ork api command), so red shows without temporary init files",
       "short_title": "give implementers an allowed way to run a test package under a Check line's CI-like PATH (for example an ork api command), so red shows without temporary init files",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1011"
@@ -50268,6 +50268,20 @@
           "text": "**2026-12-03** — From adj 908 (implementer feedback, run ork-20261203-170508-1777d4f6): S967 needed red under a reduced PATH, but the allowlist has no sh -c, env prefix or ln, so it emulated it with temporary zz_cipath_tmp_test.go init files.",
           "created_at": "2026-12-03T17:35:33Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "dd82b9f1-f864-4d64-a5f4-3db06061a60b",
+          "kind": "",
+          "text": "**2026-12-04** — Revalidated S976 without implementation changes; all 16 focused tests pass, and the UI report identifies no defects.",
+          "created_at": "2026-12-04T00:47:33Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -50294,7 +50308,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

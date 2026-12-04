@@ -565,7 +565,8 @@ func renderAPI(t *testing.T) string {
 // renderAPITests is ork api tests (S1011, adj 909) against the fake go of
 // apitests_test.go: passing with a skipped count, a failed test and a failed
 // package, an exit with no failure with a stderr tail and with no stderr, and
-// the JSON form with stderr_tail. Each step has its own app and fake go.
+// the JSON form with stderr_tail, and the CI-like PATH. Each step has its
+// own app and fake go.
 func renderAPITests(t *testing.T) string {
 	withGo := func(stdout string, exit int, stderr ...string) *App {
 		app := apiFixture(t)
@@ -579,6 +580,7 @@ func renderAPITests(t *testing.T) string {
 		renderStep{withGo(passingTestJSONStream, 1, stderr), []string{"api", "tests", "./nosuch"}},
 		renderStep{withGo(passingTestJSONStream, 2), []string{"api", "tests", "./internal/b"}},
 		renderStep{withGo(passingTestJSONStream, 1, stderr), []string{"api", "tests", "./nosuch", "--json"}},
+		renderStep{withGo(passingTestJSONStream+`{"Action":"skip","Package":"pkg1","Test":"TestC"}`+"\n", 0), []string{"api", "tests", "--ci-path", "./internal/a"}},
 	)
 }
 
@@ -1534,9 +1536,9 @@ func TestRenderAPIFixture(t *testing.T) {
 
 // ork api tests passing with a skipped count, with a failed test and a failed
 // package, exiting with no failure with and without a stderr tail, and the JSON
-// form with stderr_tail (S1011, adj 909).
+// form with stderr_tail (S1011, adj 909), then the CI-like PATH (S976).
 func TestRenderAPITestsFixture(t *testing.T) {
-	steps := renderStepTexts(t, "api-tests", 5)
+	steps := renderStepTexts(t, "api-tests", 6)
 	want := []struct{ header, body string }{
 		{"api tests ./internal/a", "Tests: 2 passed, 0 failed\nSkipped: 1\n"},
 		{"api tests (exit 1)", "Tests: 2 passed, 1 failed\nSkipped: 1\nFailed: pkg1 TestB\nPackage failed: pkg3 (no test failed; run go test on it for the output)\n"},
@@ -1564,6 +1566,10 @@ func TestRenderAPITestsFixture(t *testing.T) {
 	wantTail := []string{"go: downloading example.com/m v1.0.0", "go: pattern ./nosuch: directory not found"}
 	if got.Passed != 2 || !reflect.DeepEqual(got.StderrTail, wantTail) {
 		t.Errorf("step 5 passed %d, stderr_tail %#v; want 2 and %#v", got.Passed, got.StderrTail, wantTail)
+	}
+	header, body, _ = strings.Cut(steps[5], "\n")
+	if header != "api tests --ci-path ./internal/a" || body != "PATH: CI-like (Go, git and system basics only)\nTests: 2 passed, 0 failed\nSkipped: 1\n" {
+		t.Errorf("step 6 = %q", steps[5])
 	}
 }
 

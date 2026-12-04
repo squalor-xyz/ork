@@ -44,10 +44,12 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	flags.BoolVar(&o.json, "json", o.json, "print JSON")
 	var match, testRun string
 	var testCount int
+	var testCIPath bool
 	if sub == "outline" {
 		flags.StringVar(&match, "match", "", "keep items whose name contains TEXT")
 	}
 	if sub == "tests" {
+		flags.BoolVar(&testCIPath, "ci-path", false, "run go test with only Go, git and system basics on PATH")
 		flags.StringVar(&testRun, "run", "", "run only the tests that match RE")
 		flags.IntVar(&testCount, "count", 0, "run each test N times; 0 leaves -count out")
 	}
@@ -90,7 +92,7 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 		return a.apiChanged(ctx, o, root)
 	}
 	if sub == "tests" {
-		return a.apiTests(ctx, o, root, testRun, testCount, pos)
+		return a.apiTests(ctx, o, root, testRun, testCount, pos, testCIPath)
 	}
 	var doc any
 	var text string

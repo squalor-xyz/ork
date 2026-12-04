@@ -3315,6 +3315,12 @@ was already red.
   UI, spec draft and spec check briefs do not. An allowed call is one
   read-log line, `tests` or `tests PKG...`. *Proposed (S938):* when go test exits non-zero with no failed test and no failed package, it adds a `go test exited N` line and the last 20 lines of go test's stderr (`stderr_tail` in `--json`).
 
+  *Proposed (S976):* `--ci-path` runs go test with PATH set to a temporary
+  directory of links to Go, git and system basics, without claude-local,
+  claude, codex, grok, slicer or rg, as on CI, and prints a `PATH: CI-like`
+  line first (`ci_path` in `--json`). `Bash(ork api *)` already allows it.
+  Adj 908 decided to file this need.
+
   *Proposed (S363):* the claude-local implementer gets a shorter Work variant
   of the shared role prompt. Its resolved tool rules come immediately after the
   role line. Before any reads, it writes the progress note with done, next and
