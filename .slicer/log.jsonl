@@ -11411,3 +11411,7 @@
 {"when": "2026-12-04T03:15:39Z", "item": "S1053", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T03:27:32Z", "item": "S1054", "action": "add", "from": "", "to": "open", "note": "have the implementer brief tell the implementer to write the spec render step into the role temp directory when the spec names .scratch, since the workspace rule forbids .scratch outside the worktree"}
 {"when": "2026-12-04T03:27:33Z", "item": "S1054", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T03:29:45Z", "item": "S1055", "action": "add", "from": "", "to": "open", "note": "name in the implementer prompt that slicer edit --text with backticks must use single quotes, as the changelog step already says"}
+{"when": "2026-12-04T03:29:46Z", "item": "S1055", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T03:30:37Z", "item": "S1056", "action": "add", "from": "", "to": "open", "note": "name in the Base overlays section that the overlay-1-api line reverts only live.go, so the runrows test stays green under it"}
+{"when": "2026-12-04T03:30:37Z", "item": "S1056", "action": "promote", "from": "", "to": "", "note": ""}
