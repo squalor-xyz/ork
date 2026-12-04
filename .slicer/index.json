@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1072,
+  "next_id": 1073,
   "preamble": "",
   "passes": [
     {
@@ -53592,6 +53592,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-6dd18f87",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1072",
+      "title": "the brief Files resolution could note when the worktree already holds the slice changes, since anchors resolved against the modified file differ from the spec anchors and it is unclear which to apply",
+      "short_title": "the brief Files resolution could note when the worktree already holds the slice changes, since anchors resolved against the modified file differ from the spec anchors and it is unclear which to apply",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1060",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-9e054779",
         "pass": "v1.3",
         "group": "",
         "reason": "",

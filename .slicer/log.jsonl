@@ -11699,3 +11699,5 @@
 {"when": "2026-12-04T07:59:02Z", "item": "S1062", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-04T08:34:38Z", "item": "S1062", "action": "note", "from": "", "to": "", "note": "Citation anchors check only their own clause and recognize e", "by": "Jon Robbins"}
 {"when": "2026-12-04T08:34:39Z", "item": "S1062", "action": "status", "from": "started", "to": "done", "note": "Citation anchors check only their own clause and recognize extend with optional line, sentence or paragraph descriptions; all 1,869 engine tests pass.", "by": "Jon Robbins"}
+{"when": "2026-12-04T08:56:45Z", "item": "S1072", "action": "add", "from": "", "to": "open", "note": "the brief Files resolution could note when the worktree already holds the slice changes, since anchors resolved against the modified file differ from the spec anchors and it is unclear which to apply"}
+{"when": "2026-12-04T08:56:46Z", "item": "S1072", "action": "promote", "from": "", "to": "", "note": ""}
