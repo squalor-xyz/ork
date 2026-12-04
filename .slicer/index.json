@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1062,
+  "next_id": 1063,
   "preamble": "",
   "passes": [
     {
@@ -50783,10 +50783,25 @@
       "id": "S991",
       "title": "Re-indent the S933 sentence in `docs/design.md:399-402` to the list's 3-space continuation",
       "short_title": "Re-indent the S933 sentence in `docs/design.md:399-402` to the list's 3-space continuation",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "e789b271-6df8-4157-accc-740beb8e2d00",
+          "kind": "",
+          "text": "**2026-12-04** — The S933 sentence in docs/design.md (4 lines) now uses the list item's 3-space continuation indent; the whitespace-blind diff is empty, and go test ./... passes.",
+          "created_at": "2026-12-04T04:20:33Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -50804,7 +50819,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -52764,10 +52779,25 @@
       "id": "S1050",
       "title": "Served report page: show the footnote about the report file only in the static page",
       "short_title": "Served report page: show the footnote about the report file only in the static page",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "73516faa-0c43-4505-9ac5-0801b4b16c72",
+          "kind": "",
+          "text": "**2026-12-04** — The served relay report page ends its closing note at the Models unavailable sentence; only the static report file still says live rows stay zero there, with its text unchanged; covered by TestLivePageShowsLiveSections and TestRenderReportFixtures.",
+          "created_at": "2026-12-04T04:20:05Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -52785,7 +52815,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -53102,6 +53132,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-090d709b",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1062",
+      "title": "When a Files bullet pairs an anchor with a parenthetical, match that parenthetical. Do not treat a later name in the same Implement sentence as the text the anchor must hold.",
+      "short_title": "When a Files bullet pairs an anchor with a parenthetical, match that parenthetical. Do not treat a later name in the same Implement sentence as the text the anchor must hold.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S971",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-c7cbd4da",
         "pass": "v1.3",
         "group": "",
         "reason": "",

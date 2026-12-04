@@ -583,7 +583,8 @@ func TestRenderReportFixtures(t *testing.T) {
 			t.Error("report-html does not start with <!doctype html>")
 		}
 		requireRender(t, "report-html", text, false,
-			`<meta http-equiv="refresh" content="30">`, `<h2>Progress</h2>`, "What's left for v1.3", `<h2>Slices by release</h2>`)
+			`<meta http-equiv="refresh" content="30">`, `<h2>Progress</h2>`, "What's left for v1.3", `<h2>Slices by release</h2>`,
+			"stay zero in the report file")
 		requireRender(t, "report-html", text, true, `<h2>Stuck</h2>`, `<h2>Running now</h2>`, "EventSource")
 	})
 	t.Run("report-live", func(t *testing.T) {
@@ -597,7 +598,7 @@ func TestRenderReportFixtures(t *testing.T) {
 			`; next: ork retry r2`, "grok since", "adj 7 Which stat?",
 			"checks red after merging main: go test ./i",
 			"Show the stuck runs, the running roles, the open decisions and")
-		requireRender(t, "report-live", text, true, `http-equiv="refresh"`, "Live data incomplete")
+		requireRender(t, "report-live", text, true, `http-equiv="refresh"`, "Live data incomplete", "stay zero in the report file")
 	})
 }
 
