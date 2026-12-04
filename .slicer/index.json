@@ -53056,10 +53056,25 @@
       "id": "S1054",
       "title": "have the implementer brief tell the implementer to write the spec render step into the role temp directory when the spec names .scratch, since the workspace rule forbids .scratch outside the worktree",
       "short_title": "have the implementer brief tell the implementer to write the spec render step into the role temp directory when the spec names .scratch, since the workspace rule forbids .scratch outside the worktree",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "9ba2a750-3e31-44b6-9e20-e9a314635173",
+          "kind": "",
+          "text": "**2026-12-04** — Implementer and part briefs whose slice text names .scratch/ now carry a Scratch paths section right after the Workspace limit that tells the role to write those files under its process temp directory; the design doc says so; the full suite passes.",
+          "created_at": "2026-12-04T09:25:17Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -53077,7 +53092,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

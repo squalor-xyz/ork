@@ -2531,7 +2531,10 @@ was already red.
 - **Brief.** It contains:
   - the role prompt;
   - the slice from `slicer show ID --json --lean`;
-  - the tracking rule and the workspace limit;
+  - the tracking rule and the workspace limit; *Proposed (S1054):* when
+    the slice text names .scratch/ paths, the implementer and part briefs
+    add a Scratch paths section that says to write those files under the
+    role's temp directory instead;
   - the environment lines from the project's AGENTS.md;
   - the role's own temp directory;
   - the report path. *Proposed (S256):* for a read-only role (reviewer,

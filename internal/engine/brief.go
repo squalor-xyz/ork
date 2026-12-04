@@ -233,6 +233,12 @@ func BuildBrief(in BriefInput) (string, error) {
 	} else {
 		fmt.Fprintf(&b, "## Workspace limit\n\nWork only in %s and stay inside the workspace: do not read or write outside it, except your temp directory and your report path.\n\n", in.Worktree)
 	}
+	// A spec may name .scratch/ paths, which the workspace limit forbids for a
+	// write role; name the role's temp directory instead (S1054). It is the
+	// process temp dir, the one "Your temp directory" prints and the sandbox grants.
+	if (in.Role == RoleImplementer || in.Role == RolePart) && in.TempDir != "" && strings.Contains(in.SliceJSON, ".scratch/") {
+		fmt.Fprintf(&b, "## Scratch paths\n\nThis slice names `.scratch/` paths. Write each of them under your temp directory `%s` instead (for example `-renders %s/NAME`), not in the worktree or the main checkout. Such files are not part of the slice.\n\n", processTemp, processTemp)
+	}
 	if in.ProgressFile != "" && in.Vendor == "claude-local" && !localImplementer {
 		exception, only := "The sole exception", "this note is the only file it may change"
 		if writesTMP {
