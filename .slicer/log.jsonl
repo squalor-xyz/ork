@@ -12278,3 +12278,5 @@
 {"when": "2026-12-04T19:18:06Z", "item": "S1166", "action": "add", "from": "", "to": "open", "note": "When a slice says Port X.py, add the Python reference path to the role sandbox allowlist or list it in the brief as a read-only reference"}
 {"when": "2026-12-04T19:18:07Z", "item": "S1166", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T19:19:16Z", "item": "S1167", "action": "add", "from": "", "to": "open", "note": "ork dashboard: add roles and models (steps, OK share, landed, tokens, cost, hours) for the last 24 hours and all time, and all-time charts of landings and role steps per day; Jon asked 2026-12-04 and the Claude artifact page already shows them from .scratch/projects-snapshot.py"}
+{"when": "2026-12-04T19:24:08Z", "item": "S1168", "action": "add", "from": "", "to": "open", "note": "name owner-provided reference copies (like python-ref) in the reviewer brief's read-only references so the reviewer need not take the path from an earlier role's answer"}
+{"when": "2026-12-04T19:24:08Z", "item": "S1168", "action": "promote", "from": "", "to": "", "note": ""}
