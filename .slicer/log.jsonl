@@ -12372,3 +12372,9 @@
 {"when": "2026-12-04T23:08:01Z", "item": "S1195", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T23:16:33Z", "item": "S1196", "action": "add", "from": "", "to": "open", "note": "in the brief's \"Files changed after the spec\", flag a spec sentence that names a behavior of a dependency slice (\"the landings S1101 reads\") when an adj record decided on that dependency since the spec was written contradicts it"}
 {"when": "2026-12-04T23:16:33Z", "item": "S1196", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T23:18:28Z", "item": "S1197", "action": "add", "from": "", "to": "open", "note": "run the slice's Check command as written (PYTHONPATH=src python3 -m slicer check) for the round check, not the installed slicer, so a check.py change is actually exercised"}
+{"when": "2026-12-04T23:18:28Z", "item": "S1197", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T23:20:14Z", "item": "S1198", "action": "add", "from": "", "to": "open", "note": "When a brief says a slice is not started, check its status first, since a resumed attempt may already have started it"}
+{"when": "2026-12-04T23:20:14Z", "item": "S1198", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T23:21:51Z", "item": "S1199", "action": "add", "from": "", "to": "open", "note": "give the reviewer the same read-only python-ref copies the owner gave the implementer, so \"as in Python\" parity can be checked"}
+{"when": "2026-12-04T23:21:51Z", "item": "S1199", "action": "promote", "from": "", "to": "", "note": ""}

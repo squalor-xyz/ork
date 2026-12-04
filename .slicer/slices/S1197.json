@@ -1,0 +1,39 @@
+{
+  "id": "S1197",
+  "title": "run the slice's Check command as written (PYTHONPATH=src python3 -m slicer check) for the round check, not the installed slicer, so a check.py change is actually exercised",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261204-230633-5286945b, project slicer, item s514:\n\nrun the slice's Check command as written (PYTHONPATH=src python3 -m slicer check) for the round check, not the installed slicer, so a check.py change is actually exercised\n\nEvidence: the round check log shows \"$ slicer check --json\", and slicer show warns that it runs code from /home/jon/code/squalor-xyz/slicer/src/slicer, not the worktree"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
