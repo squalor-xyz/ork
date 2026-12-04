@@ -115,7 +115,7 @@ func (f *fakeBuild) count() int {
 
 func newTestReportServer(t *testing.T, port string, build func(context.Context) ([]byte, []byte, error), stderr *lockedBuffer) *reportServer {
 	t.Helper()
-	s := newReportServer(serveTestToken, port, build, stderr)
+	s := newReportServer(serveTestToken, port, build, stderr, "stats --serve")
 	s.debounce = 10 * time.Millisecond
 	if err := s.rebuild(context.Background()); err != nil {
 		t.Fatal(err)
@@ -162,7 +162,7 @@ func runServeUsage(t *testing.T, args ...string) (code int, stdout, stderr strin
 func TestStatsServeBindsLoopbackOnly(t *testing.T) {
 	for _, addr := range []string{"0.0.0.0:0", ":0", "192.168.1.5:0"} {
 		code, stdout, stderr := runServeUsage(t, "stats", "p", "--serve", "--addr", addr)
-		if code != ExitUsage || !strings.Contains(stderr, "stats: --serve listens on 127.0.0.1 or localhost only") {
+		if code != ExitUsage || !strings.Contains(stderr, "stats: --addr must be 127.0.0.1 or localhost") {
 			t.Errorf("--addr %s: exit %d, stdout %q, stderr %q", addr, code, stdout, stderr)
 		}
 	}
@@ -388,6 +388,54 @@ func TestReportServerIgnoresOtherNotices(t *testing.T) {
 	}
 	if n := fb.count(); n != 2 {
 		t.Errorf("builds %d after the control notice, want 2", n)
+	}
+}
+
+// TestReportServerRunAcceptsEveryProjectWhenEmpty: ork dashboard runs the
+// rebuild loop with no project (S1101), so a run change of any project
+// rebuilds, while a loop of project p still ignores the others.
+func TestReportServerRunAcceptsEveryProjectWhenEmpty(t *testing.T) {
+	for _, tc := range []struct {
+		project string
+		rebuild bool
+	}{{"", true}, {"p", false}} {
+		t.Run("project "+tc.project, func(t *testing.T) {
+			fb := &fakeBuild{}
+			s := newTestReportServer(t, "8080", fb.build, &lockedBuffer{})
+			ch := s.subscribe()
+			defer s.unsubscribe(ch)
+			notices := make(chan daemon.SnapshotChanged, 8)
+			ctx, cancel := context.WithCancel(context.Background())
+			done := make(chan struct{})
+			go func() {
+				defer close(done)
+				s.run(ctx, notices, tc.project)
+			}()
+			defer func() { cancel(); <-done }()
+			notices <- daemon.SnapshotChanged{Project: "q", Parts: []string{"goals"}}
+			notices <- daemon.SnapshotChanged{Project: "q", Runs: []string{"r1"}}
+			wait := 200 * time.Millisecond
+			if tc.rebuild {
+				wait = 2 * time.Second
+			}
+			select {
+			case <-ch:
+				if !tc.rebuild {
+					t.Fatal("a loop of p rebuilt on a run change of q")
+				}
+			case <-time.After(wait):
+				if tc.rebuild {
+					t.Fatal("a loop of every project did not rebuild on a run change of q")
+				}
+			}
+			want := 1
+			if tc.rebuild {
+				want = 2
+			}
+			if n := fb.count(); n != want {
+				t.Errorf("builds %d, want %d", n, want)
+			}
+		})
 	}
 }
 
@@ -625,7 +673,7 @@ func TestReportServerKeepsServingWhenTheDaemonDrops(t *testing.T) {
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		followDaemon(ctx, connect, 10*time.Millisecond, make(chan daemon.SnapshotChanged), stderr)
+		followDaemon(ctx, connect, 10*time.Millisecond, make(chan daemon.SnapshotChanged), stderr, "stats --serve")
 	}()
 	select {
 	case <-again:
@@ -666,7 +714,7 @@ func TestReportServerReportsAFailedConnectOnce(t *testing.T) {
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		followDaemon(ctx, connect, time.Millisecond, make(chan daemon.SnapshotChanged), stderr)
+		followDaemon(ctx, connect, time.Millisecond, make(chan daemon.SnapshotChanged), stderr, "stats --serve")
 	}()
 	select {
 	case <-third:

@@ -1169,7 +1169,9 @@ HTML source of the static all-projects dashboard page, and the
 projects and one idle one: a project
 over its cap with a stale run, a paused run whose wait is over 140 runes and a
 decision whose title is over 80 runes, and a project with no cap, one landing
-and one held slice.
+and one held slice. *Proposed (S1101):* both are built by `ork dashboard` from
+a fixed daemon status, and the `dashboard-help` fixture is
+`ork dashboard --help`.
 
 A view of several commands puts a `$ ork ARGS` line, with the
 arguments quoted for a shell, above each command's output. The files contain
@@ -1561,6 +1563,38 @@ findings and minutes are means; cost averages known costs only. Landed and
 first pass are counts; landing fixes, error/lost exits and shape retries
 are sums. Text columns are shortened to fit 80 columns; JSON keeps names.
 
+### Web dashboard (S1101, proposed)
+
+`ork dashboard [--all | --project NAME] [--html [--out DIR]] [--addr HOST:PORT]
+[--since DATE] [--release KEY]` is the web dashboard (adj 924; see
+[dashboard.md](dashboard.md)). With no flag, or with `--all`, it serves the
+all-projects page live in the foreground until you press Ctrl-C, on the same
+server as `ork stats --serve`: 127.0.0.1 only, a random free port or the
+loopback `--addr`, a random 32-character token in the URL, and a Host check.
+It prints `serving all projects at http://127.0.0.1:PORT/TOKEN/` and
+`press Ctrl-C to stop`. The page reloads itself a few seconds after a run,
+the open adj records or the items of any project change.
+
+`--html` writes the static page instead, `dashboard.json` and
+`dashboard.html`, into `$XDG_STATE_HOME/ork/reports/all/` (adj 932), or
+into `--out DIR`, and prints both paths. The static page refreshes every 30
+seconds.
+
+The page reads one `ork status` call and the registry's caps. When no daemon
+answers, the command starts one, as `ork status` does; when that fails too,
+the page still builds from the registry alone (adj 929): it says "Live data
+incomplete: daemon: ...", lists each project with its cap, and shows "Not
+known" for runs, needs-you counts and landings (adj 940, adj 942). While
+serving, the command tries its daemon connection again every 30 seconds and
+rebuilds the page on the next change notice.
+
+`--project NAME` is that project's relay report page: served, it is the page
+`ork stats NAME --serve` serves, and with `--html` it writes the files
+`ork stats NAME --report --html` writes. `--since` and `--release` need
+`--project`, and `--release` also needs `--html`. `--addr` and `--html`,
+`--all` and `--project`, `--out` without `--html`, `--json` and any
+argument are usage errors (exit 2).
+
 ### Command list
 
 *Proposed (S103):* `ork --version` prints the mark only on a terminal;
@@ -1571,6 +1605,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork status [--project P] [--summary]
     ork stats [PROJECT] [--since DATE] [--usage | --friction | --score] [--json]
     ork stats [PROJECT] --serve [--addr HOST:PORT] [--since DATE]
+    ork dashboard [--all | --project NAME] [--html [--out DIR]] [--addr HOST:PORT]
     ork show RUN [NAME]
     ork wait [RUN...] [--until STATE,...] [--timeout D] [--project P] [--stage] [--wake]
     ork projects list | add [PATH] [--name N] | rm NAME | set NAME [flags]

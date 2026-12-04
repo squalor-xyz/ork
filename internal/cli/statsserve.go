@@ -29,7 +29,8 @@ import (
 // context ends. It holds one subscribed daemon connection and rebuilds the
 // page when a run, the open adj records or the items of the project change;
 // each rebuild adds the live rows from one daemon snapshot (S892). The daemon
-// opens no TCP port, and the server writes no file.
+// opens no TCP port, and the server writes no file. ork dashboard (S1101,
+// *proposed*) serves its pages through the same server (serveReport).
 
 const (
 	serveDebounce  = 2 * time.Second  // how long notices settle before a rebuild
@@ -66,7 +67,7 @@ func newServeListener(addr string) (net.Listener, error) {
 		return nil, serveUsageError(fmt.Sprintf("--addr %q is not HOST:PORT", addr))
 	}
 	if host != "127.0.0.1" && !strings.EqualFold(host, "localhost") {
-		return nil, serveUsageError("--serve listens on 127.0.0.1 or localhost only")
+		return nil, serveUsageError("--addr must be 127.0.0.1 or localhost")
 	}
 	return net.Listen("tcp", net.JoinHostPort("127.0.0.1", port))
 }
@@ -79,6 +80,7 @@ type reportServer struct {
 	debounce    time.Duration
 	ping        time.Duration
 	stderr      io.Writer
+	label       string // the stderr prefix: the serving command
 
 	mu          sync.Mutex
 	data, page  []byte
@@ -86,8 +88,8 @@ type reportServer struct {
 	clients     map[chan string]struct{}
 }
 
-func newReportServer(token, port string, build func(context.Context) ([]byte, []byte, error), stderr io.Writer) *reportServer {
-	return &reportServer{token: token, port: port, build: build, debounce: serveDebounce, ping: servePing, stderr: stderr, clients: map[chan string]struct{}{}}
+func newReportServer(token, port string, build func(context.Context) ([]byte, []byte, error), stderr io.Writer, label string) *reportServer {
+	return &reportServer{token: token, port: port, build: build, debounce: serveDebounce, ping: servePing, stderr: stderr, label: label, clients: map[chan string]struct{}{}}
 }
 
 // rebuild builds once. On success it keeps the new bytes and signals every
@@ -116,7 +118,8 @@ func (s *reportServer) rebuild(ctx context.Context) error {
 
 // run rebuilds after notices of project that name a run, or the open adj
 // records or the items (the live rows, S892), once they have settled for the
-// debounce interval, until ctx ends.
+// debounce interval, until ctx ends. An empty project takes the notices of
+// every project (ork dashboard, S1101).
 func (s *reportServer) run(ctx context.Context, notices <-chan daemon.SnapshotChanged, project string) {
 	timer := time.NewTimer(s.debounce)
 	timer.Stop()
@@ -126,13 +129,13 @@ func (s *reportServer) run(ctx context.Context, notices <-chan daemon.SnapshotCh
 		case <-ctx.Done():
 			return
 		case n := <-notices:
-			if n.Project != project || len(n.Runs) == 0 && !slices.Contains(n.Parts, "open") && !slices.Contains(n.Parts, "items") {
+			if project != "" && n.Project != project || len(n.Runs) == 0 && !slices.Contains(n.Parts, "open") && !slices.Contains(n.Parts, "items") {
 				continue
 			}
 			timer.Reset(s.debounce)
 		case <-timer.C:
 			if err := s.rebuild(ctx); err != nil && ctx.Err() == nil {
-				fmt.Fprintf(s.stderr, "stats --serve: rebuild failed: %v\n", err)
+				fmt.Fprintf(s.stderr, "%s: rebuild failed: %v\n", s.label, err)
 			}
 		}
 	}
@@ -238,8 +241,8 @@ type noticeSource interface {
 
 // followDaemon forwards the notices of one subscribed connection until ctx
 // ends. When the connection cannot be made or drops, it writes one line for
-// the outage and tries again every retry interval.
-func followDaemon(ctx context.Context, connect func(context.Context) (noticeSource, error), retry time.Duration, notices chan<- daemon.SnapshotChanged, stderr io.Writer) {
+// the outage, prefixed with label, and tries again every retry interval.
+func followDaemon(ctx context.Context, connect func(context.Context) (noticeSource, error), retry time.Duration, notices chan<- daemon.SnapshotChanged, stderr io.Writer, label string) {
 	lost := false
 	for {
 		src, err := connect(ctx)
@@ -252,7 +255,7 @@ func followDaemon(ctx context.Context, connect func(context.Context) (noticeSour
 			return
 		}
 		if !lost {
-			fmt.Fprintln(stderr, "stats --serve: daemon connection lost; retrying")
+			fmt.Fprintf(stderr, "%s: daemon connection lost; retrying\n", label)
 			lost = true
 		}
 		select {
@@ -352,11 +355,49 @@ func (a *App) statsServe(ctx context.Context, o *output, project registry.Projec
 			return o.fail(ExitFailure, daemon.CodeNotFound, fmt.Sprintf("no registered project at %s; name one: ork stats PROJECT --serve", root))
 		}
 	}
-	ln, err := newServeListener(addr)
+	return a.serveReport(ctx, o, serveSpec{
+		command: "stats",
+		label:   "stats --serve",
+		name:    project.Name,
+		project: project.Name,
+		addr:    addr,
+		focus:   func() ([]string, error) { return []string{project.Name}, nil },
+		build: func(ctx context.Context) ([]byte, []byte, error) {
+			return serveBuild(ctx, func(ctx context.Context) (relayreport.Report, error) {
+				return a.buildReport(ctx, project.Name, root, since, "", o.stderr)
+			}, func(ctx context.Context) (source.Snapshot, error) {
+				return serveSnapshot(ctx, func(ctx context.Context) (snapshotClient, error) {
+					c, err := a.connect(ctx)
+					if err != nil {
+						return nil, err
+					}
+					return c, nil
+				}, project)
+			}, time.Now())
+		},
+	})
+}
+
+// serveSpec is one page that serveReport serves.
+type serveSpec struct {
+	command string                   // the usage error prefix: stats or dashboard
+	label   string                   // the stderr prefix: stats --serve or dashboard
+	name    string                   // what the first line says is served
+	project string                   // the project whose notices rebuild; "" is every project
+	addr    string                   // --addr; "" picks a free port
+	focus   func() ([]string, error) // the projects the daemon connection subscribes to
+	build   func(context.Context) (data, page []byte, err error)
+}
+
+// serveReport is the server of ork stats --serve and ork dashboard (S859,
+// S1101): it listens on 127.0.0.1, builds once, prints the URL and serves the
+// page until ctx ends. One subscribed daemon connection feeds the rebuilds.
+func (a *App) serveReport(ctx context.Context, o *output, spec serveSpec) int {
+	ln, err := newServeListener(spec.addr)
 	if err != nil {
 		var usage serveUsageError
 		if errors.As(err, &usage) {
-			return o.usage("stats: %v", err)
+			return o.usage("%s: %v", spec.command, err)
 		}
 		return o.failErr(err)
 	}
@@ -367,19 +408,7 @@ func (a *App) statsServe(ctx context.Context, o *output, project registry.Projec
 		token = a.ServeToken
 	}
 	tok := token()
-	s := newReportServer(tok, port, func(ctx context.Context) ([]byte, []byte, error) {
-		return serveBuild(ctx, func(ctx context.Context) (relayreport.Report, error) {
-			return a.buildReport(ctx, project.Name, root, since, "", o.stderr)
-		}, func(ctx context.Context) (source.Snapshot, error) {
-			return serveSnapshot(ctx, func(ctx context.Context) (snapshotClient, error) {
-				c, err := a.connect(ctx)
-				if err != nil {
-					return nil, err
-				}
-				return c, nil
-			}, project)
-		}, time.Now())
-	}, o.stderr)
+	s := newReportServer(tok, port, spec.build, o.stderr, spec.label)
 	if err := s.rebuild(ctx); err != nil {
 		return o.failErr(err)
 	}
@@ -394,23 +423,27 @@ func (a *App) statsServe(ctx context.Context, o *output, project registry.Projec
 	wg.Add(2)
 	go func() {
 		defer wg.Done()
-		s.run(ctx, notices, project.Name)
+		s.run(ctx, notices, spec.project)
 	}()
 	go func() {
 		defer wg.Done()
 		followDaemon(ctx, func(ctx context.Context) (noticeSource, error) {
+			focus, err := spec.focus()
+			if err != nil {
+				return nil, err
+			}
 			c, err := a.connect(ctx)
 			if err != nil {
 				return nil, err
 			}
-			if err := c.Subscribe(ctx, []string{project.Name}); err != nil {
+			if err := c.Subscribe(ctx, focus); err != nil {
 				c.Close()
 				return nil, err
 			}
 			return c, nil
-		}, serveRetry, notices, o.stderr)
+		}, serveRetry, notices, o.stderr, spec.label)
 	}()
-	fmt.Fprintf(o.stdout, "serving %s at http://127.0.0.1:%s/%s/\n", project.Name, port, tok)
+	fmt.Fprintf(o.stdout, "serving %s at http://127.0.0.1:%s/%s/\n", spec.name, port, tok)
 	fmt.Fprintln(o.stdout, "press Ctrl-C to stop")
 
 	code := ExitOK

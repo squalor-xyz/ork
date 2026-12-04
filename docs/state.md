@@ -44,6 +44,13 @@ hold display rows from slicer CLI output, not a second relay ledger.
 
 `ork stats --serve` (S859) writes no file: it keeps the page in memory.
 
+*Proposed (S1101; adj 932):* `ork dashboard --html` writes the all-projects
+page as `~/.local/state/ork/reports/all/dashboard.json` and
+`dashboard.html` (under `XDG_STATE_HOME` when set), mode 0600, each replaced
+through a temporary file and rename. A project report key is 64 hexadecimal
+characters, so `all` never names a project's directory. `--out DIR` writes
+a copy there instead. The served `ork dashboard` writes no file.
+
 The process temp path uses the first 16 hexadecimal characters of SHA-256
 of the run id and of `<role-or-part-label>-<round>` for its two keys. With
 the default state root on this host, it leaves room for test directories

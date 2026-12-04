@@ -1,0 +1,341 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package cli
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/squalor-xyz/ork/internal/daemon"
+	"github.com/squalor-xyz/ork/internal/registry"
+	"github.com/squalor-xyz/ork/internal/runrec"
+	"github.com/squalor-xyz/ork/internal/source"
+)
+
+// dashboardTestStatus is the fake daemon status of the ork dashboard tests:
+// alpha with one run in progress and one open decision, beta unavailable with
+// one held slice and one item with open spec questions.
+func dashboardTestStatus() daemon.StatusResult {
+	ago := func(minutes int) time.Time { return reportClock.Add(-time.Duration(minutes) * time.Minute) }
+	return daemon.StatusResult{BuildID: "dev", Projects: []daemon.ProjectStatus{
+		{Name: "alpha", Path: "/projects/alpha", NeedsYou: 1,
+			EngineRuns: []daemon.EngineRun{{ID: "r1", Item: "S1", State: runrec.StateImplement, CreatedAt: ago(60), UpdatedAt: ago(4),
+				Roles: []source.EngineRole{{Role: "implementer", Round: 1, Vendor: "codex", Model: "gpt-5", StartedAt: ago(4)}}}},
+			Open: []daemon.OpenRecord{{ID: 12, Key: "dashboard.layout", Title: "Which sections?"}}},
+		{Name: "beta", Path: "/projects/beta", NeedsYou: 2, Unavailable: true, Held: []daemon.HeldItem{{ID: "S9", Title: "Edit launcher"}},
+			SpecQuestions: []daemon.SpecQuestions{{Item: "S10", Keys: []string{"ui.layout"}, List: "ork run beta S10 --questions"}}},
+	}}
+}
+
+// dashboardRows decodes a dashboard data file into its rows by key.
+func dashboardRows(t *testing.T, data []byte) map[string]map[string]any {
+	t.Helper()
+	var r struct {
+		Rows []map[string]any `json:"rows"`
+	}
+	if err := json.Unmarshal(data, &r); err != nil {
+		t.Fatalf("data: %v\n%s", err, data)
+	}
+	rows := map[string]map[string]any{}
+	for _, row := range r.Rows {
+		key, _ := row["key"].(string)
+		rows[key] = row
+	}
+	return rows
+}
+
+// dashboardApp is an App whose daemon answers status with status, over a temp
+// registry of projects (alpha's cap 2 unless projects say otherwise), a temp
+// state directory and reportClock. It returns the state directory.
+func dashboardApp(t *testing.T, status daemon.StatusResult, globalCap int, projects ...registry.Project) (*App, string) {
+	t.Helper()
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	state := t.TempDir()
+	t.Setenv("XDG_STATE_HOME", state)
+	if len(projects) == 0 {
+		projects = []registry.Project{{Name: "alpha", Path: "/projects/alpha", Cap: 2}, {Name: "beta", Path: "/projects/beta"}}
+	}
+	path, err := registry.DefaultPath()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Save(path, &registry.File{Version: registry.Version, GlobalCap: globalCap, Projects: projects}); err != nil {
+		t.Fatal(err)
+	}
+	return &App{
+		Now:        func() time.Time { return reportClock },
+		ServeToken: func() string { return serveTestToken },
+		Socket:     filepath.Join(t.TempDir(), "none.sock"),
+		Call: func(_ context.Context, method string, params, result any) error {
+			if method != daemon.MethodStatus {
+				return fmt.Errorf("unexpected method %s", method)
+			}
+			if p, ok := params.(daemon.StatusParams); !ok || p.Project != "" {
+				return fmt.Errorf("status params %#v, want every project", params)
+			}
+			b, _ := json.Marshal(status)
+			return json.Unmarshal(b, result)
+		},
+	}, state
+}
+
+func TestDashboardFlagRules(t *testing.T) {
+	for _, tc := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{"--all", "--project", "p"}, "dashboard: --all and --project are separate"},
+		{[]string{"--addr", "127.0.0.1:0", "--html"}, "dashboard: --addr cannot be combined with --html"},
+		{[]string{"--out", "D"}, "dashboard: --out requires --html"},
+		{[]string{"--release", "v1"}, "dashboard: --release requires --project"},
+		{[]string{"--project", "p", "--release", "v1"}, "dashboard: --release requires --html"},
+		{[]string{"--since", "2026-12-01"}, "dashboard: --since requires --project"},
+		{[]string{"--json"}, "dashboard: --json is not supported"},
+		{[]string{"extra"}, `dashboard takes no arguments, got "extra"`},
+		{[]string{"--addr", "0.0.0.0:80"}, "dashboard: --addr must be 127.0.0.1 or localhost"},
+	} {
+		t.Run(strings.Join(tc.args, " "), func(t *testing.T) {
+			app, _ := dashboardApp(t, dashboardTestStatus(), 0)
+			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+			defer cancel()
+			var out, errb lockedBuffer
+			code := app.Run(ctx, append([]string{"dashboard"}, tc.args...), &out, &errb)
+			if code != ExitUsage || !strings.Contains(errb.String()+out.String(), tc.want) {
+				t.Errorf("exit %d, stdout %q, stderr %q; want exit 2 naming %q", code, out.String(), errb.String(), tc.want)
+			}
+		})
+	}
+}
+
+func TestDashboardHTMLWritesAllProjects(t *testing.T) {
+	app, state := dashboardApp(t, dashboardTestStatus(), 5)
+	code, out, stderr := run(t, app, "dashboard", "--html")
+	dir := filepath.Join(state, "ork", "reports", "all")
+	if want := filepath.Join(dir, "dashboard.json") + "\n" + filepath.Join(dir, "dashboard.html") + "\n"; code != ExitOK || out != want {
+		t.Fatalf("exit %d, stdout %q, stderr %q; want %q", code, out, stderr, want)
+	}
+	page, err := os.ReadFile(filepath.Join(dir, "dashboard.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"<td>alpha</td><td>1</td><td>2</td>", "<td>beta</td><td>0</td><td>unset</td>"} {
+		if !strings.Contains(string(page), want) {
+			t.Errorf("page lacks %q", want)
+		}
+	}
+	data, err := os.ReadFile(filepath.Join(dir, "dashboard.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := dashboardRows(t, data)
+	for key, want := range map[string]string{
+		"need:alpha:decision:#12":     "dashboard.layout: Which sections?",
+		"need:beta:held slice:S9":     "Edit launcher",
+		"need:beta:spec question:S10": "ork run beta S10 --questions",
+	} {
+		if got := rows[key]["title"]; got != want {
+			t.Errorf("%s title %v, want %q", key, got, want)
+		}
+	}
+	if got := rows["totals"]["needs_you"]; got != float64(3) {
+		t.Errorf("needs_you total %v, want the daemon's 1 + 2", got)
+	}
+	if got := rows["totals"]["global_cap"]; got != float64(5) {
+		t.Errorf("global cap %v, want the registry's 5", got)
+	}
+	if rows["project:beta"]["unavailable"] != true || rows["project:alpha"]["unavailable"] != false {
+		t.Errorf("unavailable: alpha %v, beta %v", rows["project:alpha"]["unavailable"], rows["project:beta"]["unavailable"])
+	}
+
+	other := t.TempDir()
+	code, out, stderr = run(t, app, "dashboard", "--html", "--out", other)
+	if want := filepath.Join(other, "dashboard.json") + "\n" + filepath.Join(other, "dashboard.html") + "\n"; code != ExitOK || out != want {
+		t.Fatalf("--out: exit %d, stdout %q, stderr %q; want %q", code, out, stderr, want)
+	}
+	if _, err := os.Stat(filepath.Join(other, "dashboard.html")); err != nil {
+		t.Errorf("--out wrote no page: %v", err)
+	}
+}
+
+func TestDashboardHTMLProjectIsTheRelayReport(t *testing.T) {
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	app := reportApp(t, "")
+	dash, stats := t.TempDir(), t.TempDir()
+	if code, _, stderr := run(t, app, "dashboard", "--project", "p", "--html", "--out", dash); code != ExitOK {
+		t.Fatalf("dashboard: exit %d, stderr %q", code, stderr)
+	}
+	if code, _, stderr := run(t, app, "stats", "p", "--report", "--html", "--out", stats); code != ExitOK {
+		t.Fatalf("stats: exit %d, stderr %q", code, stderr)
+	}
+	for _, name := range []string{"relay-report.json", "relay-report.html"} {
+		got, err := os.ReadFile(filepath.Join(dash, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		want, err := os.ReadFile(filepath.Join(stats, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(got, want) {
+			t.Errorf("%s differs from ork stats --report --html", name)
+		}
+	}
+}
+
+// serveAndGet runs args on app until its first stdout line, then calls get with
+// that line and the command's stderr and ends the server. It returns the exit
+// code and both outputs.
+func serveAndGet(t *testing.T, app *App, get func(line string, stderr *lockedBuffer), args ...string) (int, string, string) {
+	t.Helper()
+	stdout := &lineSignal{first: make(chan struct{})}
+	stderr := &lockedBuffer{}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		defer cancel()
+		select {
+		case <-stdout.first:
+		case <-ctx.Done():
+			return
+		}
+		line, _, _ := strings.Cut(stdout.String(), "\n")
+		get(line, stderr)
+	}()
+	code := app.Run(ctx, args, stdout, stderr)
+	<-done
+	return code, stdout.String(), stderr.String()
+}
+
+// httpGet gets url with host as the Host header and returns the status and body.
+func httpGet(t *testing.T, url, host string) (int, string) {
+	t.Helper()
+	req, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		t.Error(err)
+		return 0, ""
+	}
+	if host != "" {
+		req.Host = host
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Error(err)
+		return 0, ""
+	}
+	defer resp.Body.Close()
+	var b bytes.Buffer
+	b.ReadFrom(resp.Body)
+	return resp.StatusCode, b.String()
+}
+
+func TestDashboardServesAllProjects(t *testing.T) {
+	app, _ := dashboardApp(t, dashboardTestStatus(), 0)
+	re := regexp.MustCompile(`^serving all projects at (http://(127\.0\.0\.1:[0-9]+)/)` + serveTestToken + `/$`)
+	var pageCode, dataCode, wrongToken, wrongHost int
+	var page, data string
+	lost := false
+	code, out, stderr := serveAndGet(t, app, func(line string, stderr *lockedBuffer) {
+		m := re.FindStringSubmatch(line)
+		if m == nil {
+			t.Errorf("line 1 %q", line)
+			return
+		}
+		pageCode, page = httpGet(t, m[1]+serveTestToken+"/", "")
+		dataCode, data = httpGet(t, m[1]+serveTestToken+"/report.json", "")
+		wrongToken, _ = httpGet(t, m[1]+"wrong/", "")
+		_, port, _ := strings.Cut(m[2], ":")
+		wrongHost, _ = httpGet(t, m[1]+serveTestToken+"/", "evil.example:"+port)
+		// No daemon answers at app.Socket, so the subscribed connection fails
+		// and says so once under the command's own label.
+		for deadline := time.Now().Add(2 * time.Second); !lost && time.Now().Before(deadline); time.Sleep(5 * time.Millisecond) {
+			lost = stderr.String() == "dashboard: daemon connection lost; retrying\n"
+		}
+	}, "dashboard")
+	if !lost {
+		t.Errorf("stderr %q, want one dashboard: daemon connection lost line", stderr)
+	}
+	lines := strings.Split(out, "\n")
+	if code != ExitOK || len(lines) < 2 || lines[1] != "press Ctrl-C to stop" {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, out, stderr)
+	}
+	if pageCode != 200 || !strings.Contains(page, `new EventSource("events")`) || !strings.Contains(page, "<td>alpha</td>") || !strings.Contains(page, "<td>beta</td>") {
+		t.Errorf("page %d:\n%s", pageCode, page)
+	}
+	if dataCode != 200 || !strings.Contains(data, `"key": "project:alpha"`) || !strings.Contains(data, `"key": "project:beta"`) {
+		t.Errorf("report.json %d:\n%s", dataCode, data)
+	}
+	if wrongToken != http.StatusNotFound || wrongHost != http.StatusForbidden {
+		t.Errorf("wrong token %d, want 404; wrong Host %d, want 403", wrongToken, wrongHost)
+	}
+}
+
+func TestDashboardServeProjectIsTheRelayPage(t *testing.T) {
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	app := reportApp(t, "")
+	app.ServeToken = func() string { return serveTestToken }
+	app.Socket = filepath.Join(t.TempDir(), "none.sock")
+	re := regexp.MustCompile(`^serving p at http://127\.0\.0\.1:[0-9]+/` + serveTestToken + `/$`)
+	get := func(page *string) func(string, *lockedBuffer) {
+		return func(line string, _ *lockedBuffer) {
+			if !re.MatchString(line) {
+				t.Errorf("line 1 %q", line)
+				return
+			}
+			_, *page = httpGet(t, strings.TrimPrefix(line, "serving p at "), "")
+		}
+	}
+	var dash, stats string
+	if code, out, stderr := serveAndGet(t, app, get(&dash), "dashboard", "--project", "p"); code != ExitOK {
+		t.Fatalf("dashboard: exit %d, stdout %q, stderr %q", code, out, stderr)
+	}
+	if code, out, stderr := serveAndGet(t, app, get(&stats), "stats", "p", "--serve"); code != ExitOK {
+		t.Fatalf("stats: exit %d, stdout %q, stderr %q", code, out, stderr)
+	}
+	if dash == "" || dash != stats || !strings.Contains(dash, "<h2>Running now</h2>") {
+		t.Errorf("dashboard --project p page differs from ork stats p --serve:\n%s\n---\n%s", dash, stats)
+	}
+}
+
+func TestDashboardWithoutDaemonIsPartial(t *testing.T) {
+	app, state := dashboardApp(t, dashboardTestStatus(), 0)
+	app.Call = nil
+	app.Start = nil
+	code, out, stderr := run(t, app, "dashboard", "--html")
+	if code != ExitOK {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, out, stderr)
+	}
+	page, err := os.ReadFile(filepath.Join(state, "ork", "reports", "all", "dashboard.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"Live data incomplete: daemon: ", "<td>alpha</td><td>Not known</td><td>2</td><td>Not known</td><td>Not known</td>", "<td>beta</td><td>Not known</td><td>unset</td>"} {
+		if !strings.Contains(string(page), want) {
+			t.Errorf("page lacks %q:\n%s", want, page)
+		}
+	}
+}
+
+func TestDashboardHelp(t *testing.T) {
+	const want = "ork dashboard [--all | --project NAME] [--html [--out DIR]] [--addr HOST:PORT]"
+	for _, args := range [][]string{{"dashboard", "--help"}, {"help"}, {"help", "dashboard"}} {
+		code, out, _ := run(t, &App{}, args...)
+		if code != ExitOK || !strings.Contains(strings.Join(strings.Fields(out), " "), want) {
+			t.Errorf("%v: exit %d, output lacks %q:\n%s", args, code, want, out)
+		}
+	}
+	_, out, _ := run(t, &App{}, "dashboard", "--help")
+	if !strings.Contains(strings.Join(strings.Fields(out), " "), "--since and --release need --project") {
+		t.Errorf("dashboard --help lacks its description:\n%s", out)
+	}
+}
