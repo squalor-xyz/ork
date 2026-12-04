@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{{if not .Live}}<meta http-equiv="refresh" content="30">
+{{end}}<title>Relay runs across projects</title>
+<style>
+:root{--bg:#0f1419;--panel:#18242d;--line:#31434e;--text:#fff;--muted:#bbcad4;--accent:#6ee7d2;--warn:#f5b14c;
+--p0:#6ee7d2;--p1:#8ab4f8;--p2:#c58af9;--p3:#f28b82;--p4:#81c995;--p5:#fdd663;--p6:#ff8bcb;--p7:#a7b0b8;
+color-scheme:dark;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;padding:clamp(12px,4vw,48px)}
+main{max-width:1200px;margin:auto;min-width:0}header{margin-bottom:24px}
+h1{font-size:clamp(24px,4vw,40px);margin:8px 0}h2{font-size:20px;margin-top:0}
+p{line-height:1.6;color:var(--muted)}small{color:var(--muted);line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;min-width:0;overflow-wrap:anywhere}
+.number{font-size:36px;color:var(--accent);font-variant-numeric:tabular-nums}
+table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{color:var(--accent)}
+.label{color:var(--accent);letter-spacing:.1em;text-transform:uppercase;font-size:12px}.wide{grid-column:1/-1}
+.warn{color:var(--warn);overflow-wrap:anywhere}
+svg{width:100%;height:auto;display:block}svg text{fill:var(--muted);font-size:10px}.axis{stroke:var(--line)}
+.p0{fill:var(--p0);background:var(--p0)}.p1{fill:var(--p1);background:var(--p1)}.p2{fill:var(--p2);background:var(--p2)}.p3{fill:var(--p3);background:var(--p3)}
+.p4{fill:var(--p4);background:var(--p4)}.p5{fill:var(--p5);background:var(--p5)}.p6{fill:var(--p6);background:var(--p6)}.p7{fill:var(--p7);background:var(--p7)}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 6px 0 12px;vertical-align:-1px}
+</style></head><body><main>
+{{with .Totals}}<header><div class="label">Squalor / Relay runs</div><h1>Relay runs across projects</h1>
+{{if .LiveError}}<p>Not known: runs in progress, items that need you and runs landed in the last 24 hours across {{count .Projects "project" "projects"}}.</p>
+<p class="warn">Live data incomplete: {{.LiveError}}</p>
+{{else}}<p>{{count .Running "run" "runs"}} in progress across {{count .Projects "project" "projects"}}; {{count .NeedsYou "item needs" "items need"}} you; {{count .Landed24h "run" "runs"}} landed in the last 24 hours.</p>
+{{end}}<p><small>Generated {{$.Report.GeneratedAt}}. {{if $.Live}}Served live; reloads when the data changes.{{else}}Refreshes every 30 seconds.{{end}}</small></p></header>
+<div class="grid">
+<section><div class="label">Running now</div>{{if .LiveError}}<div class="number warn">Not known</div>{{else}}<div class="number">{{.Running}}</div>{{end}}<small>Runs in progress, as ork status counts them.</small></section>
+<section><div class="label">Needs you</div>{{if .LiveError}}<div class="number warn">Not known</div>{{else}}<div class="number">{{.NeedsYou}}</div>{{end}}<small>Items the daemon counts as needing you.</small></section>
+<section><div class="label">Landed 24 h</div>{{if .LiveError}}<div class="number warn">Not known</div>{{else}}<div class="number">{{.Landed24h}}</div>{{end}}<small>Runs committed in the last 24 hours.</small></section>
+{{end}}
+<section class="wide"><h2>Projects</h2><table><thead><tr><th>Project</th><th>Running</th><th>Cap</th><th>Needs you</th><th>Landed 24 h</th></tr></thead><tbody>
+{{range .Projects}}<tr><td>{{.Project}}</td>{{if $.Totals.LiveError}}<td>Not known</td>{{else if .OverCap}}<td><span class="warn">{{.Running}} over cap</span></td>{{else}}<td>{{.Running}}</td>{{end}}<td>{{if .Cap}}{{.Cap}}{{else}}unset{{end}}</td>{{if $.Totals.LiveError}}<td>Not known</td>{{else}}<td>{{.NeedsYou}}</td>{{end}}<td>{{if $.Totals.LiveError}}Not known{{else}}{{.Landed24h}}{{end}}{{if .Unavailable}} (project unavailable){{end}}</td></tr>
+{{end}}</tbody></table>{{if .Idle}}<p>{{count .Idle "idle project" "idle projects"}} not shown.</p>{{end}}{{with .Totals.GlobalCap}}<p>Global cap: {{.}}.</p>{{end}}</section>
+<section class="wide"><h2>Runs in progress</h2>{{if .Totals.LiveError}}<p class="warn">Not known: the daemon status could not be read.</p>{{else if .Running}}<table><thead><tr><th>Project</th><th>Slice</th><th>Stage</th><th>Running role</th><th>Minutes since update</th><th>Run</th></tr></thead><tbody>
+{{range .Running}}<tr><td>{{.Project}}</td><td>{{.Item}}</td><td>{{.State}}</td><td>{{.Doing}}</td><td>{{if .Stale}}<span class="warn">{{.Minutes}} stale</span>{{else}}{{.Minutes}}{{end}}</td><td>{{.Run}}</td></tr>
+{{end}}</tbody></table>{{else}}<p>Nothing running.</p>{{end}}</section>
+<section class="wide"><h2>Needs you</h2>{{if .Totals.LiveError}}<p class="warn">Not known: the daemon status could not be read.</p>{{else if .Needs}}<table><thead><tr><th>Project</th><th>Kind</th><th>Item</th><th>What</th></tr></thead><tbody>
+{{range .Needs}}<tr><td>{{.Project}}</td><td>{{.Type}}</td><td>{{.ID}}</td><td>{{.Title}}</td></tr>
+{{end}}</tbody></table>{{else}}<p>Nothing needs you.</p>{{end}}</section>
+<section class="wide"><h2>Landings by hour</h2>{{if .Totals.LiveError}}<p class="warn">Not known: the daemon status could not be read.</p>{{else if .Bars}}<svg viewBox="0 0 {{.ChartW}} {{.ChartH}}" role="img" aria-label="Landings per hour over the last 24 hours, stacked by project">
+<line class="axis" x1="0" y1="{{.Top}}" x2="{{.ChartW}}" y2="{{.Top}}"></line>
+{{range .Bars}}{{range .Rects}}<rect class="p{{.Fill}}" x="{{.X}}" y="{{.Y}}" width="{{.W}}" height="{{.H}}"><title>{{.Title}}</title></rect>{{end}}{{if .Total}}<text x="{{.X}}" y="{{.TopY}}" dy="-3">{{.Total}}</text>{{end}}{{if .Label}}<text x="{{.X}}" y="{{$.ChartH}}" dy="-4">{{.Label}}</text>{{end}}
+{{end}}</svg>
+<p>{{range .Legend}}<span class="swatch p{{.Fill}}"></span>{{.Name}} {{end}}</p>
+{{with .Undrawn}}<p>{{count . "earlier landing" "earlier landings"}} (before {{$.FirstHour}}) not drawn; the Landed 24 h count includes them.</p>
+{{end}}<p><small>Times in {{.Totals.Zone}}. One bar per hour for the 24 hours that end at the current hour; the number above a bar is its landings.</small></p>{{else}}<p>No landings in the last 24 hours.</p>{{end}}</section>
+</div>
+{{if .Live}}<script>new EventSource("events").addEventListener("report", function(){ location.reload(); });</script>
+{{end}}</main></body></html>

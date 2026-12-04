@@ -1042,6 +1042,11 @@ slice.
     rows from a fixed daemon snapshot, a title over 80 runes and a wait
     reason over 140 runes.
 
+    *Proposed (S1100; adj 924, 925, 926):* the `dashboard-html` and
+    `dashboard-live` fixtures are the HTML source of the static and the
+    served all-projects dashboard page (the web dashboard, docs/dashboard.md),
+    built from two active projects and one idle one at a fixed clock.
+
     A relative `-renders` path
     is resolved against the module root (the worktree), not the package
     directory, and an absolute path is used as given (S770).
@@ -4548,6 +4553,23 @@ Other projects write independently. A successful ledger-end write refreshes
 a stopped run again, since the engine records stopped before closing the
 slicer ledger. Errors are logged without changing runs. Shutdown closes
 admission, cancels report CLI calls and joins the workers.
+
+*Proposed (S1100; adj 924, 925, 926):* the all-projects dashboard builder
+(`internal/relayreport/dashboard.go`, `BuildDashboard`) takes a plain input
+(`DashboardInput`): one `DashboardProject` per registered project with the
+registry's cap (0 is unset), the daemon status's `NeedsYou` count, engine runs
+and needs (decisions, held slices, spec questions), plus the registry's global
+cap and a live error when the daemon status could not be read. The package
+cannot import `internal/daemon`, so the caller (S1101) fills it from
+`daemon.StatusResult` and the registry. It counts as `ork status` does: a run
+is in progress when `EngineRun.Section` is `SectionRunning`, a `SectionNeeds`
+run is a need row, hidden runs are not listed, and the needs-you total sums
+the daemon's own `NeedsYou` counts rather than recounting. A landing is a
+committed run updated within the 24 hours before now, bucketed by hour in
+now's zone. It writes flat rows in the adj 827 report shape with an empty
+project; `DashboardPage` and `WriteDashboard` render and write the page. It
+reads no slicer and no adj, so adj-off projects show. See
+[dashboard.md](dashboard.md).
 
 S859 (adj 859 foreground-serve, adj 880 sse, adj 881 random-with-addr):
 `ork stats [PROJECT] --serve [--addr HOST:PORT]` is a foreground server for

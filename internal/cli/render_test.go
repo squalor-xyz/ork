@@ -110,6 +110,8 @@ func renderViews() []renderView {
 		{name: "stats-score", text: renderStatsScore},
 		{name: "report-html", text: renderReportHTML},
 		{name: "report-live", text: renderReportLive},
+		{name: "dashboard-html", text: func(t *testing.T) string { return renderDashboardPage(t, false) }},
+		{name: "dashboard-live", text: func(t *testing.T) string { return renderDashboardPage(t, true) }},
 	}
 }
 
@@ -540,6 +542,38 @@ func renderReportLive(t *testing.T) string {
 	return string(page)
 }
 
+// renderDashboardPage renders the all-projects dashboard page (S1100) for two
+// projects at reportClock: alpha over its cap, with a stale run, a paused run
+// whose wait is over 140 runes and a decision whose title is over 80 runes,
+// and beta with no cap, one landing and one held slice. live picks the served
+// page over the static file.
+func renderDashboardPage(t *testing.T, live bool) string {
+	t.Helper()
+	ago := func(minutes int) time.Time { return reportClock.Add(-time.Duration(minutes) * time.Minute) }
+	in := relayreport.DashboardInput{GlobalCap: 4, Projects: []relayreport.DashboardProject{
+		{Name: "alpha", Cap: 2, NeedsYou: 2, Runs: []source.EngineRun{
+			{ID: "r1", Item: "S1", State: runrec.StateImplement, CreatedAt: ago(60), UpdatedAt: ago(4),
+				Roles: []source.EngineRole{{Role: "implementer", Round: 1, Vendor: "codex", Model: "gpt-5", StartedAt: ago(4)}}},
+			{ID: "r2", Item: "S2", State: runrec.StateReview, CreatedAt: ago(120), UpdatedAt: ago(41),
+				Roles: []source.EngineRole{{Role: "reviewer", Round: 1, Vendor: "claude", Model: "opus", StartedAt: ago(41)}}},
+			{ID: "r3", Item: "S3", State: runrec.StateGate, CreatedAt: ago(30), UpdatedAt: ago(2)},
+			{ID: "r4", Item: "S4", State: runrec.StatePaused, CreatedAt: ago(200), UpdatedAt: ago(15),
+				Wait: "checks red after merging main: go test ./internal/relayreport failed in TestBuildDashboardLandedHours, and the fix round waits for the implementer row that is out until the vendor is back"},
+			{ID: "r5", Item: "S5", State: runrec.StateCommitted, CreatedAt: ago(240), UpdatedAt: ago(90)},
+			{ID: "r6", Item: "S6", State: runrec.StateCommitted, CreatedAt: ago(600), UpdatedAt: ago(500)},
+		}, Needs: []relayreport.DashboardNeed{{Kind: "decision", ID: "#12", Title: "dashboard.layout: Which sections does the all-projects dashboard show, and in which order?"}}},
+		{Name: "beta", NeedsYou: 1, Runs: []source.EngineRun{
+			{ID: "r8", Item: "S8", State: runrec.StateCommitted, CreatedAt: ago(60), UpdatedAt: ago(20)},
+		}, Needs: []relayreport.DashboardNeed{{Kind: "held slice", ID: "S9", Title: "Edit launcher"}}},
+		{Name: "gamma"},
+	}}
+	page, err := relayreport.DashboardPage(relayreport.BuildDashboard(in, reportClock), live)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(page)
+}
+
 // reportLiveSnapshot supplies every live row kind (S1033, adj 913).
 func reportLiveSnapshot() source.Snapshot {
 	ago := func(minutes int) time.Time { return reportClock.Add(-time.Duration(minutes) * time.Minute) }
@@ -599,6 +633,24 @@ func TestRenderReportFixtures(t *testing.T) {
 			"checks red after merging main: go test ./i",
 			"Show the stuck runs, the running roles, the open decisions and")
 		requireRender(t, "report-live", text, true, `http-equiv="refresh"`, "Live data incomplete", "stay zero in the report file")
+	})
+	t.Run("dashboard-html", func(t *testing.T) {
+		text := renderViewText(t, "dashboard-html")
+		if !strings.HasPrefix(text, "<!doctype html>") {
+			t.Error("dashboard-html does not start with <!doctype html>")
+		}
+		requireRender(t, "dashboard-html", text, false,
+			`<meta http-equiv="refresh" content="30">`, "Relay runs across projects", "3 over cap", "41 stale",
+			"1 idle project not shown", "<title>alpha: 1 landed, 10:00</title>", "Times in UTC.")
+		requireRender(t, "dashboard-html", text, true, "EventSource")
+	})
+	t.Run("dashboard-live", func(t *testing.T) {
+		text := renderViewText(t, "dashboard-live")
+		if !strings.HasPrefix(text, "<!doctype html>") {
+			t.Error("dashboard-live does not start with <!doctype html>")
+		}
+		requireRender(t, "dashboard-live", text, false, `new EventSource("events")`, "Relay runs across projects")
+		requireRender(t, "dashboard-live", text, true, `http-equiv="refresh"`)
 	})
 }
 
@@ -1019,12 +1071,13 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "dashboard-html", "dashboard-live"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every
 // fixture has an entry with a file, every entry names a fixture, and every file
-// is a non-test source file of this package.
+// is a non-test source file of this package or, for the dashboard pages, of
+// internal/relayreport (S1100, owner decision 2026-12-04).
 func TestCLIRenderFixtureFilesCoverEveryFixture(t *testing.T) {
 	fixtures := make(map[string]bool)
 	for _, view := range renderViews() {
@@ -1050,12 +1103,13 @@ func TestCLIRenderFixtureFilesCoverEveryFixture(t *testing.T) {
 		}
 		for _, file := range files {
 			dir, base := filepath.Split(file)
-			if dir != "internal/cli/" || !strings.HasSuffix(base, ".go") || strings.HasSuffix(base, "_test.go") {
-				t.Errorf("fixture %q lists %q, which is not a non-test .go file directly under internal/cli", view.name, file)
+			local := map[string]string{"internal/cli/": base, "internal/relayreport/": filepath.Join("..", "relayreport", base)}[dir]
+			if local == "" || !strings.HasSuffix(base, ".go") || strings.HasSuffix(base, "_test.go") {
+				t.Errorf("fixture %q lists %q, which is not a non-test .go file directly under internal/cli or internal/relayreport", view.name, file)
 				continue
 			}
-			if info, err := os.Stat(base); err != nil || !info.Mode().IsRegular() {
-				t.Errorf("fixture %q lists %q, which does not exist in this package: %v", view.name, file, err)
+			if info, err := os.Stat(local); err != nil || !info.Mode().IsRegular() {
+				t.Errorf("fixture %q lists %q, which does not exist: %v", view.name, file, err)
 			}
 		}
 	}

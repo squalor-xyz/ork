@@ -17,6 +17,10 @@ The relay report's vendor availability, fallback and local trial rows also
 come from ork's run records, the only place vendor exits and fallbacks live
 (S915, adj 896). Slicer's statistics stay slicer's.
 
+*Proposed (S1100; adj 924, 925, 926):* the all-projects dashboard reads only
+ork's daemon status, the registry and ork's run records (adj 925); it calls
+neither slicer nor adj.
+
 | Concern | Owner | Source |
 |---|---|---|
 | Queue, items, slice specs, readiness, claims | slicer | `slicer/docs/how-it-works.md` |

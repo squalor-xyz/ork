@@ -54882,12 +54882,27 @@
       "id": "S1100",
       "title": "All-projects dashboard page: builder and template in internal/relayreport (totals, projects with cap vs running, runs in progress, needs-you, landings per hour)",
       "short_title": "All-projects dashboard builder and page",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1099"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a96ed55c-c1a7-4223-b8ad-615b2fceb62e",
+          "kind": "",
+          "text": "**2026-12-04** — internal/relayreport builds the all-projects dashboard rows (totals, projects with cap vs running and the over-cap flag, runs in progress, needs-you, landings and per-hour buckets) and renders them as a static or live self-contained page. When the daemon status cannot be read, every live part of the page says Not known, landings included (adj 940). The dashboard-html and dashboard-live fixtures and docs/dashboard.md are added, and the full suite is green.",
+          "created_at": "2026-12-04T22:23:52Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -54905,7 +54920,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

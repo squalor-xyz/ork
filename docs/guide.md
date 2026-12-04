@@ -1162,6 +1162,15 @@ the page `ork stats --report --html` writes, with a target release, and the
 serves, with stuck, running, needs-you and vendors-out rows from a fixed
 daemon snapshot, a title over 80 runes and a wait reason over 140 runes.
 
+*Proposed (S1100; adj 924, 925, 926):* the `dashboard-html` fixture is the
+HTML source of the static all-projects dashboard page, and the
+`dashboard-live` fixture is its live form, the one S1101 serves with
+`ork dashboard` (the web dashboard, docs/dashboard.md). Both show two active
+projects and one idle one: a project
+over its cap with a stale run, a paused run whose wait is over 140 runes and a
+decision whose title is over 80 runes, and a project with no cap, one landing
+and one held slice.
+
 A view of several commands puts a `$ ork ARGS` line, with the
 arguments quoted for a shell, above each command's output. The files contain
 plain text as printed, without imposing a terminal width. Without `-renders`
