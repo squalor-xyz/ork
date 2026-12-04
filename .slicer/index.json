@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1071,
+  "next_id": 1072,
   "preamble": "",
   "passes": [
     {
@@ -49675,15 +49675,15 @@
     },
     {
       "id": "S957",
-      "title": "in Base overlays, note that a template-field change makes every HTML test fail under the base-bodies overlay, so the reviewer can tell expected collateral reds from real ones",
-      "short_title": "in Base overlays, note that a template-field change makes every HTML test fail under the base-bodies overlay, so the reviewer can tell expected collateral reds from real ones",
+      "title": "in Base overlays, say that a shared constant, template field or golden change fails every test that compares those bytes, at every assertion, so collateral reds are expected",
+      "short_title": "in Base overlays, say that a shared constant, template field or golden change fails every test that compares those bytes, at every assertion, so collateral reds are expected",
       "status": "open",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -49697,7 +49697,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -50391,10 +50391,25 @@
       "id": "S977",
       "title": "help.txt render is over ork's 24 KiB card limit",
       "short_title": "help.txt render is over ork's 24 KiB card limit",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "edd55e75-4874-4118-bc6f-fce983526854",
+          "kind": "",
+          "text": "**2026-12-04** — Approval renders retain 64 KiB, and the slice’s grep check now declares “prints nothing” so ork accepts an empty no-match result.",
+          "created_at": "2026-12-04T07:00:13Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -50412,7 +50427,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -50770,7 +50785,7 @@
       "id": "S990",
       "title": "drop the \"Base bodies, this slice's API kept\" overlay line when it does not build, or say plainly that the plain revert overlay is the one to use",
       "short_title": "drop the \"Base bodies, this slice's API kept\" overlay line when it does not build, or say plainly that the plain revert overlay is the one to use",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -50787,7 +50802,7 @@
         "key": "tool-feedback-ork-fcc9a499",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S1046",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -50910,15 +50925,15 @@
     },
     {
       "id": "S994",
-      "title": "allow the ork api helpers named in the brief Helpers section in the implementer allowlist, or drop them from the brief",
-      "short_title": "allow the ork api helpers named in the brief Helpers section in the implementer allowlist, or drop them from the brief",
+      "title": "when the project's implementer allowlist admits no ork api command, say so in the Helpers section instead of recommending ork api outline",
+      "short_title": "when the project's implementer allowlist admits no ork api command, say so in the Helpers section instead of recommending ork api outline",
       "status": "open",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -50932,7 +50947,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -50940,7 +50955,7 @@
       "id": "S995",
       "title": "have the spec check flag a Files or Implement line anchor for docs/design.md when the quoted sentence an Implement step cites is not in the anchored range",
       "short_title": "have the spec check flag a Files or Implement line anchor for docs/design.md when the quoted sentence an Implement step cites is not in the anchored range",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -50957,7 +50972,7 @@
         "key": "tool-feedback-ork-66c41fbd",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S1062",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -50966,15 +50981,15 @@
     },
     {
       "id": "S996",
-      "title": "allow the brief's Implementer-runnable unittest Check commands in the reviewer's sandbox, or say in the brief that they are denied",
-      "short_title": "allow the brief's Implementer-runnable unittest Check commands in the reviewer's sandbox, or say in the brief that they are denied",
+      "title": "in claude reviewer and gate briefs, mark an implementer-runnable Check command that the read-only sandbox denies",
+      "short_title": "in claude reviewer and gate briefs, mark an implementer-runnable Check command that the read-only sandbox denies",
       "status": "open",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -50988,7 +51003,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -51080,7 +51095,7 @@
       "id": "S1000",
       "title": "Files resolution should locate a docs anchor by the quoted text the spec names, not by the old line range",
       "short_title": "Files resolution should locate a docs anchor by the quoted text the spec names, not by the old line range",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -51097,7 +51112,7 @@
         "key": "tool-feedback-ork-a67624b9",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S1062",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -51108,7 +51123,7 @@
       "id": "S1001",
       "title": "have the brief show Files resolution ranges for the cited lines (for example class at 564-567, the fallback at 659-677) and not the whole 300-line enclosing function when two anchors fall in the same long function",
       "short_title": "have the brief show Files resolution ranges for the cited lines (for example class at 564-567, the fallback at 659-677) and not the whole 300-line enclosing function when two anchors fall in the same long function",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -51125,7 +51140,7 @@
         "key": "tool-feedback-ork-0f17d55c",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S1060",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -51688,7 +51703,7 @@
       "id": "S1017",
       "title": "In the Base overlays section, mark which new tests are expected to pass on the base (preserve-behavior tests) so the reviewer can skip re-running them",
       "short_title": "In the Base overlays section, mark which new tests are expected to pass on the base (preserve-behavior tests) so the reviewer can skip re-running them",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -51705,7 +51720,7 @@
         "key": "tool-feedback-ork-c2fe7472",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "done: ork:passes-on-base marker and guard note (S682, S1039)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -51942,7 +51957,7 @@
       "id": "S1025",
       "title": "in Base overlays, the overlay-1-api line for report.go keeps round.go on the branch, so the round tests pass under it; say that the line covers report.go bodies only",
       "short_title": "in Base overlays, the overlay-1-api line for report.go keeps round.go on the branch, so the round tests pass under it; say that the line covers report.go bodies only",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -51959,7 +51974,7 @@
         "key": "tool-feedback-ork-566c803c",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S1046",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -52342,7 +52357,7 @@
       "id": "S1036",
       "title": "the citation-anchor check should not flag an anchor because the anchored lines lack the file's own name; match the step's quoted text or the named symbols instead",
       "short_title": "the citation-anchor check should not flag an anchor because the anchored lines lack the file's own name; match the step's quoted text or the named symbols instead",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -52359,7 +52374,7 @@
         "key": "tool-feedback-ork-c37418e2",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S1062",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -52398,10 +52413,25 @@
       "id": "S1038",
       "title": "briefWriteTargets in brief_lint_test.go should not treat a bare // (a Go comment marker) after a write cue as an absolute write path",
       "short_title": "briefWriteTargets in brief_lint_test.go should not treat a bare // (a Go comment marker) after a write cue as an absolute write path",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "881bf6c3-2729-4e86-a13a-4e0c15271aa2",
+          "kind": "",
+          "text": "**2026-12-04** — The brief write-path lint ignores slash-only words, including Go comment markers, while retaining real absolute paths.",
+          "created_at": "2026-12-04T06:22:38Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -52419,7 +52449,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -52680,15 +52710,15 @@
     },
     {
       "id": "S1046",
-      "title": "label the \"Base bodies, this slice's API kept\" overlay to say that tests of a function that is entirely new still pass under it, because its body comes from the branch",
-      "short_title": "label the \"Base bodies, this slice's API kept\" overlay to say that tests of a function that is entirely new still pass under it, because its body comes from the branch",
+      "title": "Base overlays: say the API-kept line reverts only its own file and keeps new functions' branch bodies, and point a failed API-kept line to the plain revert",
+      "short_title": "Base overlays: say the API-kept line reverts only its own file and keeps new functions' branch bodies, and point a failed API-kept line to the plain revert",
       "status": "open",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -52702,7 +52732,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -52938,10 +52968,25 @@
       "id": "S1053",
       "title": "have the review prompt's diff step diff against the merge base (or say so plainly), since `git diff main` pulls in commits main gained after the branch point",
       "short_title": "have the review prompt's diff step diff against the merge base (or say so plainly), since `git diff main` pulls in commits main gained after the branch point",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "32435cff-6b35-4856-84e1-7031038eeb93",
+          "kind": "",
+          "text": "**2026-12-04** — Reviewer and gate briefs now name the merge base and diff commands; empty bases omit the section, and implementer briefs remain unchanged.",
+          "created_at": "2026-12-04T06:46:20Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -52959,7 +53004,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -52972,7 +53017,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -52986,7 +53031,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -53147,15 +53192,15 @@
     },
     {
       "id": "S1060",
-      "title": "Files resolution should name the innermost block that contains the cited range",
-      "short_title": "Files resolution should name the innermost block that contains the cited range",
+      "title": "Files resolution should name the innermost block that holds the cited range: the Markdown paragraph that holds it, and the innermost statement block of a Go range in a long function",
+      "short_title": "Files resolution should name the innermost block that holds the cited range: the Markdown paragraph that holds it, and the innermost statement block of a Go range in a long function",
       "status": "open",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -53169,7 +53214,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -53203,15 +53248,15 @@
     },
     {
       "id": "S1062",
-      "title": "When a Files bullet pairs an anchor with a parenthetical, match that parenthetical. Do not treat a later name in the same Implement sentence as the text the anchor must hold.",
-      "short_title": "When a Files bullet pairs an anchor with a parenthetical, match that parenthetical. Do not treat a later name in the same Implement sentence as the text the anchor must hold.",
+      "title": "Citation anchors: check only the quote in the anchor's own clause (stop at a semicolon or sentence end outside quotes), and read extend the line as a verb",
+      "short_title": "Citation anchors: check only the quote in the anchor's own clause (stop at a semicolon or sentence end outside quotes), and read extend the line as a verb",
       "status": "open",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -53225,7 +53270,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -53416,7 +53461,7 @@
       "id": "S1069",
       "title": "in Base overlays, say that a test which checks exact bytes and fails at the old constant will fail for every assertion, so the reviewer can match fail lines to the slice's named reasons faster",
       "short_title": "in Base overlays, say that a test which checks exact bytes and fails at the old constant will fail for every assertion, so the reviewer can match fail lines to the slice's named reasons faster",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -53433,7 +53478,7 @@
         "key": "tool-feedback-ork-91df65da",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S957",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -53459,6 +53504,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-8d5c5323",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1071",
+      "title": "the spec-check Done-when says a `go test -run` pattern that joins names with a pipe is denied, yet the brief lists such lines as implementer-runnable; if the implementer has the same deny rule, flag them, otherwise say the rule applies only to the spec-check role",
+      "short_title": "the spec-check Done-when says a `go test -run` pattern that joins names with a pipe is denied, yet the brief lists such lines as implementer-runnable; if the implementer has the same deny rule, flag them, otherwise say the rule applies only to the spec-check role",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1057",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-6dd18f87",
         "pass": "v1.3",
         "group": "",
         "reason": "",

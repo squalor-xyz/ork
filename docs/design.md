@@ -2294,7 +2294,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   directory, each view's 80x24, 120x40 and ascii file in that order, the views
   by name, then other files by name. ork keeps only regular files (neither a
   linked file nor a linked directory is followed, and a file must be the one
-  the listing named), at most 24 of them and 24 KiB of each, as plain text
+  the listing named), at most 24 of them and 64 KiB of each, as plain text
   (escape sequences and other control characters dropped, so none can reach the
   owner's terminal). The card lists each render by name and size and holds no
   text; the text is read on demand (`run.render`, wire section). A renders
@@ -3345,12 +3345,16 @@ was already red.
   the key lines open with the command's own intro and carry no advisory line;
   the spec draft and spec check briefs keep theirs.
 
-  *Proposed (S812, adj 838, roles.changed-base):* `ork api changed` is
+  *Decided (S812, adj 838, roles.changed-base):* `ork api changed` is
   read-only and does not dial the daemon. It prints the branch's changed files
   and the changed functions and tests by name and line range, at most 150
   lines. The base is the main checkout's branch, then the merge base with
   HEAD. The reviewer, gate and architect prompts and briefs name it. The other
   roles do not. An allowed call is one read-log line, `changed`.
+
+  *Proposed (S1053):* the reviewer and gate briefs also carry a Diff base
+  section that names the merge base hash and says to diff against it, not
+  against the base branch by name.
 
   *Proposed (S813):* `ork api refs NAME` is read-only and does not dial the
   daemon. It prints each use of a Go identifier as path:line with the
@@ -5143,7 +5147,7 @@ the plain text of one render of the run's card, read from
 record and the file, so it works while a role runs and on a finished run. The
 name must be one the run's card lists; the file must be a regular `.txt` file of
 that directory (a link, a path or a directory is refused), and the text is
-plain text of at most 24 KiB. A run without a card, an unknown run, a run id
+plain text of at most 64 KiB. A run without a card, an unknown run, a run id
 that is not a plain name, a name the card does not list and a file that is not
 there are all `not_found`. A run whose `run.json` exists and cannot be read
 (not valid JSON, an unknown version) is not "no run": the call fails with the
