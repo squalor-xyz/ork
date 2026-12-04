@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1079,
+  "next_id": 1080,
   "preamble": "",
   "passes": [
     {
@@ -53908,6 +53908,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-dffcd026",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1079",
+      "title": "when a slice changes which ork api helpers a role is told about, also list role prompt files that name the same helpers (internal/roles/prompts)",
+      "short_title": "when a slice changes which ork api helpers a role is told about, also list role prompt files that name the same helpers (internal/roles/prompts)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S994",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-b1a7c286",
         "pass": "v1.3",
         "group": "",
         "reason": "",

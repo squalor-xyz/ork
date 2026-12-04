@@ -11799,3 +11799,5 @@
 {"when": "2026-12-04T10:07:02Z", "item": "S961", "action": "status", "from": "started", "to": "done", "note": "renderPage decodes only the left, outage, trial, outage_axis and fallback rows into reportRunRow. A row of another kind with a clashing field type no longer stops the report page from rendering, and the embedded report JSON still holds every row. TestReportHTMLSkipsOtherRowKinds covers this.", "by": "Jon Robbins"}
 {"when": "2026-12-04T09:56:25Z", "item": "S1078", "action": "add", "from": "", "to": "open", "note": "In Base overlays, say when a reverted-file test fails because the status-call sequence shifted, not because of the named behavior"}
 {"when": "2026-12-04T09:56:26Z", "item": "S1078", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T10:15:23Z", "item": "S1079", "action": "add", "from": "", "to": "open", "note": "when a slice changes which ork api helpers a role is told about, also list role prompt files that name the same helpers (internal/roles/prompts)"}
+{"when": "2026-12-04T10:15:23Z", "item": "S1079", "action": "promote", "from": "", "to": "", "note": ""}
