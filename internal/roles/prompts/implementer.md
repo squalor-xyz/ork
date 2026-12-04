@@ -46,8 +46,12 @@ brief and this prompt disagree, the brief wins; say so in your report.
    range. Use that section. Do not look up those anchors. When the symbol in that
    section is not the one the spec names, set the anchor to the symbol's current
    range from the section. Apply the re-anchored Files and Failing tests
-   to your own slice with `slicer edit {{slice_id}} --section NAME --text "Body"
-   --render --strict`. List those changes under `Spec edits:` in report part 6.
+   to your own slice with `slicer edit {{slice_id}} --section NAME --text 'Body'
+   --render --strict`. Quote the body with single quotes, never double quotes:
+   a backtick inside double quotes is command substitution and the command is denied.
+   A body that holds an apostrophe cannot be single-quoted; write it to a file in
+   your temp directory and pass `--file PATH` instead of `--text`.
+   List those changes under `Spec edits:` in report part 6.
 3. Start the slice with `slicer start {{slice_id}} --render --strict`, unless the
    brief says it is already started. Do not touch other items.
 4. Test-first. Write the tests the slice lists, run them, and watch each fail for the
