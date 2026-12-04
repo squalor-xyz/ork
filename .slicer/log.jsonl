@@ -12209,3 +12209,27 @@
 {"when": "2026-12-04T17:46:49Z", "item": "relay-roles.u10", "action": "relay-roles", "from": "", "to": "", "note": "rule-edit"}
 {"when": "2026-12-04T18:16:23Z", "item": "S987", "action": "note", "from": "", "to": "", "note": "A slice whose diff, the run's tracking paths aside, changes ", "by": "Jon Robbins"}
 {"when": "2026-12-04T18:16:23Z", "item": "S987", "action": "status", "from": "started", "to": "done", "note": "A slice whose diff, the run's tracking paths aside, changes only internal/engine files and docs other than docs/dashboard.md now runs no UI round (engineOnlyDiff in review, adj 921); a diff that also touches internal/cli, internal/tui, internal/roles or docs/dashboard.md, or a diff that cannot be read, keeps the UI pass; rule u10, AGENTS.md and docs/design.md state the exception.", "by": "Jon Robbins"}
+{"when": "2026-12-04T17:42:26Z", "item": "S1139", "action": "add", "from": "", "to": "open", "note": "compare a ported Go allowlist regex with the Python source regex for a dropped literal character"}
+{"when": "2026-12-04T17:42:26Z", "item": "S1139", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:45:34Z", "item": "S1140", "action": "add", "from": "", "to": "open", "note": "Add owner-granted read paths (here the Python slicer repo) to the role's permitted directories so the slice's own Check command can run in-round"}
+{"when": "2026-12-04T17:45:35Z", "item": "S1140", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:45:36Z", "item": "S1141", "action": "add", "from": "", "to": "open", "note": "name the routed argv a Seq matches, such as go -C WORKTREE test with Prefix, when the brief labels it as the slice Check command"}
+{"when": "2026-12-04T17:45:37Z", "item": "S1141", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:46:07Z", "item": "S1142", "action": "add", "from": "", "to": "open", "note": "in the Cited decisions check of ork api spec, skip dotted names that are backticked code symbols such as module.function or var.attr, and do not report them as unreadable adj keys"}
+{"when": "2026-12-04T17:46:07Z", "item": "S1142", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:46:08Z", "item": "S1143", "action": "add", "from": "", "to": "open", "note": "support .py files in ork api outline, or say in the Helpers brief that outline reads only .go and .md"}
+{"when": "2026-12-04T17:46:08Z", "item": "S1143", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:46:09Z", "item": "S1143", "action": "note", "from": "", "to": "", "note": "possible duplicate of S969", "by": "Jon Robbins"}
+{"when": "2026-12-04T18:10:02Z", "item": "S1144", "action": "add", "from": "", "to": "open", "note": "do not flag PinGitC unit-test worktree paths as brief-runnable absolute paths"}
+{"when": "2026-12-04T18:10:03Z", "item": "S1144", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T18:10:32Z", "item": "S1145", "action": "add", "from": "", "to": "open", "note": "let the grok reviewer run the listed go test and base-overlay commands without an approval prompt"}
+{"when": "2026-12-04T18:10:32Z", "item": "S1145", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T18:10:33Z", "item": "S1145", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1094, S1108, S1114, S1125, S1132", "by": "Jon Robbins"}
+{"when": "2026-12-04T18:10:55Z", "item": "S1146", "action": "add", "from": "", "to": "open", "note": "name the Python reference checkout as a read-only reference in spec-check briefs for port projects, so citations of Python symbols can be verified"}
+{"when": "2026-12-04T18:10:56Z", "item": "S1146", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T18:11:29Z", "item": "S1147", "action": "add", "from": "", "to": "open", "note": "let ork api outline read .py files, or say in the brief that it only takes .go and .md"}
+{"when": "2026-12-04T18:11:29Z", "item": "S1147", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T18:11:30Z", "item": "S1147", "action": "note", "from": "", "to": "", "note": "possible duplicate of S969, S1143", "by": "Jon Robbins"}
+{"when": "2026-12-04T18:14:20Z", "item": "S1148", "action": "add", "from": "", "to": "open", "note": "list the Python reference path the slice ports (here ../slicer/src/slicer/config.py) as a read-only reference in the brief when the slice text names ../slicer"}
+{"when": "2026-12-04T18:14:21Z", "item": "S1148", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T18:14:21Z", "item": "S1148", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1118", "by": "Jon Robbins"}
