@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1199,
+  "next_id": 1200,
   "preamble": "",
   "passes": [
     {
@@ -57905,6 +57905,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-7f3f5694",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1199",
+      "title": "give the reviewer the same read-only python-ref copies the owner gave the implementer, so \"as in Python\" parity can be checked",
+      "short_title": "give the reviewer the same read-only python-ref copies the owner gave the implementer, so \"as in Python\" parity can be checked",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-e842b670",
         "pass": "v1.4",
         "group": "",
         "reason": "",
