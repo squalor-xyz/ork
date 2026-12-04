@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1051 items · — 77 · done 686 · retired 288
+1051 items · — 75 · done 688 · retired 288
 
 ## v1.3
 
@@ -84,7 +84,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 30 | [S944](slices/S944.md) | the decided-record advisory should look at the sentence that holds the Proposed marker, not the whole added line | S | - |  | discovered from S929 | done |
 | 31 | [S945](slices/S945.md) | the Files resolution should flag a docs anchor whose named paragraph (here "the S852 paragraph") does not overlap the cited range |  | - |  | merged into S937 · discovered from S912 | retired |
 | 32 | [S946](slices/S946.md) | in the brief, say that a go test -run subtest pattern ending in $ is denied, as the local implementer tool rules already do | S | - |  | discovered from S928 | done |
-| 33 | [S947](slices/S947.md) | Remove the default hash in TestCloudImplementerByteBaseline that no vendor uses now | S | 1 |  | discovered from S928 | — |
+| 33 | [S947](slices/S947.md) | Remove the default hash in TestCloudImplementerByteBaseline that no vendor uses now | S | 1 |  | discovered from S928 | done |
 | 34 | [S948](slices/S948.md) | run the docscheck paragraph-separation test in the targeted Check line, or name it in the brief, when a slice inserts text into docs/design.md |  | - |  | covered by S942 (in flight): its AGENTS.md Editing rule names TestDocsInsertionsKeepParagraphsApart and says a spec step 'add a sentence after X' means extend a line; go test ./... in every Check already runs the test · discovered from S924 | retired |
 | 35 | [S949](slices/S949.md) | In the brief, list which focused tests the implementer's mutation table already proved so the reviewer need not re-derive revert evidence when every changed Go file is a test file | M | - |  | discovered from S385 | — |
 | 36 | [S950](slices/S950.md) | flag Files line anchors whose range no longer contains the code the Implement step names, before a spec check runs | M | - |  | discovered from S780 | done |
@@ -149,7 +149,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 95 | [S1018](slices/S1018.md) | skip citation-anchor checks on the Why line that starts an Implement section, or on text quoted as past evidence, since those anchors are not places to edit |  | - |  | discovered from S940 | — |
 | 96 | [S1019](slices/S1019.md) | refuse to start an implementer or reviewer on a slice whose slicer show unspecified list is not empty, and route it to the spec author instead |  | - |  | duplicate of S992 · discovered from S956 | retired |
 | 97 | [S1020](slices/S1020.md) | compute "Spec edited on this branch" from section bodies that actually changed, not from any tracking diff |  | - |  | discovered from S956 | — |
-| 98 | [S1021](slices/S1021.md) | When a slice is relaunched after an earlier run was stopped and dismissed, bring the reused worktree branch up to main (or refuse) before the spec check and implementer; S956's relaunch reused a branch from before its spec commit, so the reviewer saw an empty spec. | S | 1 |  |  | — |
+| 98 | [S1021](slices/S1021.md) | When a slice is relaunched after an earlier run was stopped and dismissed, bring the reused worktree branch up to main (or refuse) before the spec check and implementer; S956's relaunch reused a branch from before its spec commit, so the reviewer saw an empty spec. | S | 1 |  |  | done |
 | 99 | [S1022](slices/S1022.md) | In Base overlays, mark tests that guard against a regression the slice itself could add, since they pass with the base bodies by design |  | - |  | duplicate of S1010 (adj 911 folded there) · discovered from S937 | retired |
 | 100 | [S1023](slices/S1023.md) | list the earlier gate findings and owner answers in a resumed gate brief |  | - |  | owner-answers half folded into S1016; the earlier-gate-findings half goes against current design (TestHappyPathReachesAwaitingApproval: a resumed gate gets no earlier reports) · discovered from S1006 | retired |
 | 101 | [S1024](slices/S1024.md) | name every commit in Files changed after the spec instead of ending the list with "and 1 more" |  | - |  | done by S941 (75be4229) · discovered from S956 | retired |
