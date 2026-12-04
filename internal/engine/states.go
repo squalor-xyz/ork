@@ -860,12 +860,23 @@ func (e *Engine) review(ctx context.Context) error {
 		if err != nil {
 			return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateReview, Reason: "slicer show: " + err.Error()})
 		}
+		// A diff that changes only internal/engine files and docs (brief or prompt
+		// text) changes no screen, so no UI round runs (S987, adj 921). A diff
+		// that cannot be read keeps the UI round.
+		var paths []string
+		var pathsErr error
+		if ui {
+			paths, pathsErr = e.branchPaths(ctx, rec)
+			if pathsErr == nil && engineOnlyDiff(paths) {
+				ui = false
+			}
+		}
 		if ui {
 			sections := []BriefSection{{Title: "UI pass", Body: "The slice touches the UI. Check the screens the diff adds or changes, beside the reviewer, who checks the rest of the diff (adj 165). Use `git status` and `git diff`; you may not change the tree. The implementer's report is under Earlier reports."}}
 			cliRender, _ := renderTestsIn(rec.Worktree)
 			// A diff that cannot be read adds no section and does not pause: the
 			// round is built as it was before S584.
-			if paths, err := e.branchPaths(ctx, rec); err == nil {
+			if pathsErr == nil {
 				switch {
 				case onlyTUITestFiles(paths):
 					sections = append(sections, BriefSection{Title: uiNoRendersTitle, Body: "The diff changes only `_test.go` files under `internal/tui`, so no view, golden file or doc changed.\n\nNo renders are expected: write no files in the renders directory.\n\nSay so in your report, naming the changed files, and write \"nothing\" for each empty section."})
@@ -1221,6 +1232,29 @@ func cliOutputOnly(paths []string) bool {
 			continue
 		}
 		if !(strings.HasPrefix(p, "docs/") && strings.HasSuffix(p, ".md") && !strings.Contains(strings.TrimPrefix(p, "docs/"), "/")) {
+			return false
+		}
+	}
+	return found
+}
+
+// engineOnlyDiff recognizes a diff whose paths, with the run's tracking paths
+// skipped, are all under internal/engine or direct docs/*.md paths other than
+// docs/dashboard.md, and at least one is under internal/engine (S987, adj 921).
+// internal/engine holds no view, so such a diff (brief or prompt text) changes
+// no screen and runs no UI pass.
+func engineOnlyDiff(paths []string) bool {
+	found := false
+	for _, p := range paths {
+		if strings.HasPrefix(p, ".slicer/") || strings.HasPrefix(p, "landed-changed/") {
+			continue
+		}
+		if strings.HasPrefix(p, "internal/engine/") {
+			found = true
+			continue
+		}
+		isDoc := strings.HasPrefix(p, "docs/") && strings.HasSuffix(p, ".md") && !strings.Contains(strings.TrimPrefix(p, "docs/"), "/")
+		if !isDoc || p == "docs/dashboard.md" {
 			return false
 		}
 	}

@@ -132,10 +132,11 @@ and the owner's words. Anything the owner did not decide stays an open ask.
   (`slicer --root ../slicer find TEXT`).
 - In a slice relay or wave, a slice that touches the UI (`internal/tui`
   and its golden views, `docs/dashboard.md`, `internal/cli` output, or a
-  `ui.*` adj key) also gets a UI pass, as rule u10 says
-  (`slicer relay-roles show`): its own row (r14) on every size, a
-  general-purpose subagent that loads the skills enabled as plugins in
-  `.claude/settings.json`.
+  `ui.*` adj key), except a slice whose diff changes only brief or
+  prompt text in `internal/engine` (adj 921), also gets a UI pass, as
+  rule u10 says (`slicer relay-roles show`): its own row (r14) on every
+  size, a general-purpose subagent that loads the skills enabled as
+  plugins in `.claude/settings.json`.
 
 ## Release
 
