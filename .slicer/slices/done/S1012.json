@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/cli/apitests.go:160-166` (`apiTestsText`, the stderr-tail explanation line)\n- `internal/cli/apitests_test.go:154-163` (`TestAPITestsExplainsAnExitWithNoFailure`, its want text)\n- `internal/cli/apitests_test.go:212-227` (`TestAPITestsShortOrEmptyStderr`, the short case and a new one-line case)\n- `internal/cli/render_test.go:1541-1546` (`TestRenderAPITestsFixture`, the step 3 body)\n- `landed-changed/S1012.md` (new)"
+      "body": "- `internal/cli/apitests.go:160-166` (`apiTestsText`, the stderr-tail explanation line)\n- `internal/cli/apitests_test.go:155-164` (`TestAPITestsExplainsAnExitWithNoFailure`, its want text)\n- `internal/cli/apitests_test.go:212-227` (`TestAPITestsShortOrEmptyStderr`, the short case and a new one-line case)\n- `internal/cli/render_test.go:1629-1662` (`TestRenderAPITestsFixture`, the step 3 body)\n- `landed-changed/S1012.md` (new)"
     },
     {
       "heading": "Failing tests",

@@ -159,7 +159,11 @@ func apiTestsText(c testCounts) string {
 	}
 	if c.ExitCode != 0 && len(c.FailedTests) == 0 && len(c.FailedPackages) == 0 {
 		if len(c.StderrTail) > 0 {
-			lines = append(lines, fmt.Sprintf("go test exited %d with no failed test or package; the last %d lines of its stderr:", c.ExitCode, len(c.StderrTail)))
+			if len(c.StderrTail) == 1 {
+				lines = append(lines, fmt.Sprintf("go test exited %d, no failed test or package; last stderr line:", c.ExitCode))
+			} else {
+				lines = append(lines, fmt.Sprintf("go test exited %d, no failed test or package; last %d stderr lines:", c.ExitCode, len(c.StderrTail)))
+			}
 			lines = append(lines, c.StderrTail...)
 		} else {
 			lines = append(lines, fmt.Sprintf("go test exited %d with no failed test or package and no stderr output.", c.ExitCode))

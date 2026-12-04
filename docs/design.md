@@ -2202,6 +2202,13 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   the key; it is kept in `pending.adj_id`. An answer that was not filed names
   the key alone, `Owner answer (storage.engine)`. A question with no key keeps
   the title `Owner answer`. A retry's `Owner note` is unchanged.
+
+  *Proposed (S1016):* every role brief also gets an `Answers the owner gave
+  other roles` section listing each answered question of another role in the
+  run (role, round, question and answer), so a reviewer or gate can check work
+  the owner approved in an earlier round. The role's own answers stay in its
+  `Owner answer` section.
+
 - **Stops.** `rate_limited` and `error` exits fall back while a next row
   remains (adj 156); otherwise they stop with the reason. Auth and
   unclassified exits, unsuccessful rounds with permission denials, and a
