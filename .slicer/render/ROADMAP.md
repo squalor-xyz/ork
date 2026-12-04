@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1052 items · — 75 · done 689 · retired 288
+1052 items · — 74 · done 690 · retired 288
 
 ## v1.3
 
@@ -111,7 +111,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 57 | [S975](slices/S975.md) | allow `ork api outline` in the implementer allowlist, since the brief tells the role to use it |  | - |  |  | — |
 | 58 | [S976](slices/S976.md) | give implementers an allowed way to run a test package under a Check line's CI-like PATH (for example an ork api command), so red shows without temporary init files | M | 2 |  | discovered from S967 | done |
 | 59 | [S977](slices/S977.md) | help.txt render is over ork's 24 KiB card limit |  | 1 |  | discovered from S968 | — |
-| 60 | [S978](slices/S978.md) | Add a clitest route for `slicer list --all --json --lean` so daemon tests stop logging `no route` for it | S | 1 |  | discovered from S967 | — |
+| 60 | [S978](slices/S978.md) | Add a clitest route for `slicer list --all --json --lean` so daemon tests stop logging `no route` for it | S | 1 |  | discovered from S967 | done |
 | 61 | [S979](slices/S979.md) | allow the brief's listed implementer-runnable Check commands in the reviewer allowlist, since the brief tells the reviewer to run them |  | - |  |  | — |
 | 62 | [S980](slices/S980.md) | refuse to start an implementer when the slice has empty Failing tests and Implement sections, or when an owner decision says spec first and the spec is still empty |  | - |  | duplicate of S992 · discovered from S956 | retired |
 | 63 | [S981](slices/S981.md) | skip the absolute-path scan inside Go expressions in Implement text (for example inside backticks with + or quotes) so code fragments are not flagged as commands |  | - |  | discovered from S933 | — |
