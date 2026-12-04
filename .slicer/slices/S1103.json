@@ -8,7 +8,7 @@
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
-  "boundary": "the other `ork stats` modes (`--json`, `--friction`, `--usage`, `--score`, plain text) stay; the daemon's automatic report rewrite on run end (adj 830, `internal/daemon/report.go`) stays; the human check at human-checks-todo.md:527 (a dated record) and done slice texts are not edited.",
+  "boundary": "**Not in this slice:** the other `ork stats` modes (`--json`, `--friction`, `--usage`, `--score`, plain text) stay; the daemon's automatic report rewrite on run end (adj 830, `internal/daemon/report.go`) stays; the human check at human-checks-todo.md:527 (a dated record) and done slice texts are not edited.",
   "sections": [
     {
       "heading": "Why",
@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: `ork stats ... --report|--html|--out|--release|--serve|--addr` runs nothing and exits 2 with one line that names the `ork dashboard` replacement; the other `ork stats` modes are unchanged.\n- Acceptance: every behavior the old report and serve tests checked is still checked, now through `ork dashboard --project NAME`; the render fixtures `report-html` and `report-live` still render.\n- Acceptance: help text and docs no longer offer the removed flags; no test needs claude, codex, grok, slicer, adj or rg on PATH.\n\n- `go test -run TestStatsRemovedFlagsNameDashboard ./internal/cli`\n- `go test -run TestStatsReport ./internal/cli`\n- `go test -run TestStatsServe ./internal/cli`\n- `go test -run TestReportServer ./internal/cli`\n- `go test -run TestDashboard ./internal/cli`\n- `go test -run TestRenderReportFixtures ./internal/cli`\n- `go test ./internal/cli ./internal/relayreport ./internal/engine ./internal/docscheck`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+      "body": "- Acceptance: ork stats ... --report|--html|--out|--release|--serve|--addr runs nothing and exits 2 with one line that names the ork dashboard replacement; the other ork stats modes are unchanged.\n- Acceptance: every behavior the old report and serve tests checked is still checked, now through ork dashboard --project NAME; the render fixtures report-html and report-live still render.\n- Acceptance: help text and docs no longer offer the removed flags; no test needs claude, codex, grok, slicer, adj or rg on PATH.\n\n- `go test -run TestStatsRemovedFlagsNameDashboard ./internal/cli`\n- `go test -run TestStatsReport ./internal/cli`\n- `go test -run TestStatsServe ./internal/cli`\n- `go test -run TestReportServer ./internal/cli`\n- `go test -run TestDashboard ./internal/cli`\n- `go test -run TestRenderReportFixtures ./internal/cli`\n- `go test ./internal/cli ./internal/relayreport ./internal/engine ./internal/docscheck`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
