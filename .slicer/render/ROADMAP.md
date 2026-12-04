@@ -110,7 +110,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 56 | [S974](slices/S974.md) | make ork api spec say that a slice's sections are empty instead of printing nothing, and refuse to start a spec check for a slice with an empty Check |  | - |  | discovered from S956 | — |
 | 57 | [S975](slices/S975.md) | allow `ork api outline` in the implementer allowlist, since the brief tells the role to use it |  | - |  |  | — |
 | 58 | [S976](slices/S976.md) | give implementers an allowed way to run a test package under a Check line's CI-like PATH (for example an ork api command), so red shows without temporary init files | M | 2 |  | discovered from S967 | done |
-| 59 | [S977](slices/S977.md) | help.txt render is over ork's 24 KiB card limit |  | 1 |  | discovered from S968 | — |
+| 59 | [S977](slices/S977.md) | help.txt render is over ork's 24 KiB card limit | S | 1 |  | discovered from S968 | — |
 | 60 | [S978](slices/S978.md) | Add a clitest route for `slicer list --all --json --lean` so daemon tests stop logging `no route` for it | S | 1 |  | discovered from S967 | done |
 | 61 | [S979](slices/S979.md) | allow the brief's listed implementer-runnable Check commands in the reviewer allowlist, since the brief tells the reviewer to run them |  | - |  |  | — |
 | 62 | [S980](slices/S980.md) | refuse to start an implementer when the slice has empty Failing tests and Implement sections, or when an owner decision says spec first and the spec is still empty |  | - |  | duplicate of S992 · discovered from S956 | retired |
@@ -124,7 +124,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 70 | [S988](slices/S988.md) | The Base overlays section could mark tests that pass against the base by design (fallback guards), so the reviewer does not need to work out why a new test stays green |  | - |  | duplicate of S917 · discovered from S936 | retired |
 | 71 | [S989](slices/S989.md) | leave message-format strings out of the "Absolute paths in commands" list when they are not on a Check line, because a " / " separator inside a backticked warning template is not a path |  | - |  |  | — |
 | 72 | [S990](slices/S990.md) | drop the "Base bodies, this slice's API kept" overlay line when it does not build, or say plainly that the plain revert overlay is the one to use |  | - |  | discovered from S933 | — |
-| 73 | [S991](slices/S991.md) | Re-indent the S933 sentence in `docs/design.md:399-402` to the list's 3-space continuation |  | 1 |  | discovered from S933 | — |
+| 73 | [S991](slices/S991.md) | Re-indent the S933 sentence in `docs/design.md:399-402` to the list's 3-space continuation | S | 1 |  | discovered from S933 | — |
 | 74 | [S992](slices/S992.md) | When the spec check's 'spec first' answer is taken for a slice with empty sections, run the spec author before the implementer starts; S956 went straight to an implementer with an empty spec and paused asking the same question. | S | 1 |  |  | — |
 | 75 | [S993](slices/S993.md) | Do not list code identifiers such as watch.touch as cited adj keys in the Cited decisions section |  | - |  | discovered from S934 | — |
 | 76 | [S994](slices/S994.md) | allow the ork api helpers named in the brief Helpers section in the implementer allowlist, or drop them from the brief |  | - |  |  | — |
@@ -171,14 +171,14 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 117 | [S1040](slices/S1040.md) | allow read-only git check-ignore in the reviewer allowlist when the slice under review calls it |  | - |  | discovered from S914 | — |
 | 118 | [S1041](slices/S1041.md) | allow read-only git check-ignore in the reviewer and gate allowlists when the slice under review calls it, so real git output can be checked end to end |  | - |  | discovered from S914 | — |
 | 119 | [S1042](slices/S1042.md) | when a Files anchor moved, also check that the range still covers the whole named symbol or paragraph, not just the old one shifted by a fixed offset |  | - |  | discovered from S976 | — |
-| 120 | [S1043](slices/S1043.md) | for a "Proposed text cites decided" line, say whether the cited record decides the proposed form or only files the need, so the role does not suggest dropping a marker the record does not support |  | - |  | discovered from S976 | — |
+| 120 | [S1043](slices/S1043.md) | for a "Proposed text cites decided" line, say whether the cited record decides the proposed form or only files the need, so the role does not suggest dropping a marker the record does not support | S | 1 |  | discovered from S976 | — |
 | 121 | [S1044](slices/S1044.md) | flag a render fixture whose fake routes use a relative File path, because TestCLIRenderFlagWritesFiles runs the fixtures from a temp cwd |  | - |  | done by S1033 (recordedSlicer is an absolute path via runtime.Caller) · discovered from S1033 | retired |
 | 122 | [S1045](slices/S1045.md) | have ork api files say when the installed binary is older than the worktree's codemap code, since its output then does not show the slice's change |  | - |  | discovered from S923 | — |
 | 123 | [S1046](slices/S1046.md) | label the "Base bodies, this slice's API kept" overlay to say that tests of a function that is entirely new still pass under it, because its body comes from the branch |  | - |  | discovered from S926 | — |
 | 124 | [S1047](slices/S1047.md) | in the UI brief, take the per-file fixture list from the worktree's cliRenderFixtureFiles so fixtures the slice adds are listed |  | - |  | discovered from S1033 | — |
 | 125 | [S1048](slices/S1048.md) | when a slice adds a CLI render fixture, the brief's per-file section should name it as the fixture for the files it covers instead of saying none |  | - |  | discovered from S1033 | — |
-| 126 | [S1049](slices/S1049.md) | leave out of "Paths a slice worktree lacks" any path that exists only inside a test's temp repository, such as `.worktrees/S04` built by newLandEnv |  | - |  | discovered from S1021 | — |
-| 127 | [S1050](slices/S1050.md) | Served report page: show the footnote about the report file only in the static page |  | 1 |  | discovered from S1033 | — |
+| 126 | [S1049](slices/S1049.md) | leave out of "Paths a slice worktree lacks" any path that exists only inside a test's temp repository, such as `.worktrees/S04` built by newLandEnv | S | 1 |  | discovered from S1021 | — |
+| 127 | [S1050](slices/S1050.md) | Served report page: show the footnote about the report file only in the static page | S | 1 |  | discovered from S1033 | — |
 | 128 | [S1051](slices/S1051.md) | when the role prompt says to write plan.md and call exit_plan_mode, the brief's Done when should be the only closer |  | - |  | discovered from S1034 | — |
 | 129 | [S1052](slices/S1052.md) | when a spec-check brief forbids plan.md and exit_plan_mode, do not also start the session in plan mode |  | - |  | discovered from S1016 | — |
 | 130 | [S1053](slices/S1053.md) | have the review prompt's diff step diff against the merge base (or say so plainly), since `git diff main` pulls in commits main gained after the branch point |  | - |  | discovered from S978 | — |
