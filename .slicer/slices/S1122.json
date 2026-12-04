@@ -1,0 +1,39 @@
+{
+  "id": "S1122",
+  "title": "read slicer's stored feedback key and tool from slicer feedback --json instead of recomputing them as tool slicer",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Moved from slicer s523 (owner decision 2026-12-04), a reviewer finding on slicer s493 (shipped in slicer 1.23.0). slicer feedback entries now carry key and tool in --json. ork keys every slicer log entry as tool slicer from its first line, so an entry stored with --tool ork gets tool-feedback-ork-... in slicer but tool-feedback-slicer-... in ork. Read the stored key when present; fall back to computing it for older slicer versions."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

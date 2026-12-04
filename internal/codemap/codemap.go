@@ -585,17 +585,18 @@ func Sym(root, name string, paths []string) (string, int) {
 // files or directories read. A use is an identifier token named name, except
 // the declared name of a top-level function, method or type. A PKG.NAME
 // argument (S971) keeps the selector uses PKG.NAME and the bare uses of NAME
-// inside files of package PKG.
+// inside files of package PKG. Refs does not filter enclosing names (S1076).
 func Refs(root, name string, paths []string) (string, int) {
-	_, text, code := RefsValue(root, name, paths)
+	_, text, code := RefsValue(root, name, paths, "")
 	return text, code
 }
 
 // RefsValue is Refs plus the value ork api encodes as JSON. The value is nil
 // when the exit code is not 0. A PKG.NAME argument keeps the selector uses
 // PKG.NAME and the bare uses of NAME inside files of package PKG; the JSON
-// name gives the argument as typed.
-func RefsValue(root, name string, paths []string) (any, string, int) {
+// name gives the argument as typed. A nonempty match keeps uses whose enclosing
+// name contains match, case-sensitive (S1076).
+func RefsValue(root, name string, paths []string, match string) (any, string, int) {
 	pkg, ident, qualified := strings.Cut(name, ".")
 	if !qualified {
 		pkg, ident = "", name
@@ -614,6 +615,18 @@ func RefsValue(root, name string, paths []string) (any, string, int) {
 			return nil, err.Error() + "\n", 1
 		}
 		uses = append(uses, refsInFile(f, src, pkg, ident)...)
+	}
+	if match != "" && len(uses) > 0 {
+		kept := uses[:0]
+		for _, use := range uses {
+			if strings.Contains(use.in, match) {
+				kept = append(kept, use)
+			}
+		}
+		uses = kept
+		if len(uses) == 0 {
+			return nil, "no use of " + name + " in a name containing " + match + "\n", 1
+		}
 	}
 	text, doc, code := renderRefs(name, uses)
 	if code != 0 {

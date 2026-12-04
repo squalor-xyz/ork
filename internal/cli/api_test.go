@@ -136,7 +136,7 @@ func TestAPIRefsUsage(t *testing.T) {
 	if stdout != "" || !strings.Contains(stderr, "ork: api refs needs a NAME or PKG.NAME\n") {
 		t.Fatalf("stdout %q stderr %q", stdout, stderr)
 	}
-	if !strings.Contains(stderr, "ork api refs NAME|PKG.NAME [PATH...] [--json]") {
+	if !strings.Contains(stderr, "ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--json]") {
 		t.Fatalf("group usage lacks ork api refs NAME|PKG.NAME\n%s", stderr)
 	}
 	code, stdout, stderr = run(t, app, "api", "refs", "--json")

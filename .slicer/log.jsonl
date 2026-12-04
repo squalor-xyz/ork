@@ -12115,6 +12115,10 @@
 {"when": "2026-12-04T14:30:16Z", "item": "S1106", "action": "set", "from": "", "to": "", "note": "effort -→1"}
 {"when": "2026-12-04T14:30:17Z", "item": "S1106", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T14:30:17Z", "item": "S1106", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T14:46:36Z", "item": "S1076", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T14:47:23Z", "item": "S1076", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T15:13:58Z", "item": "S1076", "action": "note", "from": "", "to": "", "note": "ork api refs NAME --match TEXT keeps only the uses whose enc", "by": "Jon Robbins"}
+{"when": "2026-12-04T15:13:58Z", "item": "S1076", "action": "status", "from": "started", "to": "done", "note": "ork api refs NAME --match TEXT keeps only the uses whose enclosing name contains TEXT (case-sensitive) in text and JSON, exits 1 with \"no use of NAME in a name containing TEXT\" when none is left, and is unchanged without --match; usage line, role Helpers text, guide and design doc name --match for refs.", "by": "Jon Robbins"}
 {"when": "2026-12-04T14:46:20Z", "item": "S1107", "action": "add", "from": "", "to": "open", "note": "do not report a Prefix Seq route on slicer add as answering slicer changelog add"}
 {"when": "2026-12-04T14:46:20Z", "item": "S1107", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T14:47:22Z", "item": "S1108", "action": "add", "from": "", "to": "open", "note": "Let the Grok reviewer run the brief's go test -run and base-overlay commands without an approval prompt, as git diff already is."}
@@ -12148,3 +12152,19 @@
 {"when": "2026-12-04T16:17:45Z", "item": "S1081", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-04T16:43:23Z", "item": "S1081", "action": "note", "from": "", "to": "", "note": "Reviewer and gate briefs list named Implement exclusions wit", "by": "Jon Robbins"}
 {"when": "2026-12-04T16:43:23Z", "item": "S1081", "action": "status", "from": "started", "to": "done", "note": "Reviewer and gate briefs list named Implement exclusions with call-site review advice; other roles and implementer byte baselines remain unchanged.", "by": "Jon Robbins"}
+{"when": "2026-12-04T15:28:10Z", "item": "S1120", "action": "add", "from": "", "to": "open", "note": "Name the Python reference file of a port slice as a read-only reference in the brief"}
+{"when": "2026-12-04T15:28:10Z", "item": "S1120", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T15:28:11Z", "item": "S1120", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1118", "by": "Jon Robbins"}
+{"when": "2026-12-04T16:09:37Z", "item": "S1121", "action": "add", "from": "", "to": "open", "note": "allow the read-only slicer refs ID --root DIR in spec-check sessions so anchor drift is resolved by the tool"}
+{"when": "2026-12-04T16:09:38Z", "item": "S1121", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T16:09:38Z", "item": "S1122", "action": "add", "from": "", "to": "open", "note": "read slicer's stored feedback key and tool from slicer feedback --json instead of recomputing them as tool slicer"}
+{"when": "2026-12-04T16:09:39Z", "item": "S1122", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T16:33:59Z", "item": "S1123", "action": "add", "from": "", "to": "open", "note": "allow reviewers to run `python3 -I -B <worktree>/parity/drift/extract.py <named reference src>` read-only so they can trace extractor output"}
+{"when": "2026-12-04T16:33:59Z", "item": "S1123", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T16:38:34Z", "item": "S1124", "action": "add", "from": "", "to": "open", "note": "Flag a fixed reply sequence only when the slice's product code adds a call that route answers. Do not flag it when Implement only tells the implementer to run a golden updater."}
+{"when": "2026-12-04T16:38:35Z", "item": "S1124", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T16:38:46Z", "item": "S1125", "action": "add", "from": "", "to": "open", "note": "Let a Grok plan-mode reviewer run the brief's go test -run and base-overlay commands without an approval prompt"}
+{"when": "2026-12-04T16:38:46Z", "item": "S1125", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T16:38:47Z", "item": "S1125", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1094, S1108", "by": "Jon Robbins"}
+{"when": "2026-12-04T16:39:18Z", "item": "S1126", "action": "add", "from": "", "to": "open", "note": "allow read-only Read/Grep of the reference checkout named in the slice Check (SLICER_PY_SRC) for implementer roles"}
+{"when": "2026-12-04T16:39:18Z", "item": "S1126", "action": "promote", "from": "", "to": "", "note": ""}

@@ -1217,7 +1217,7 @@ func TestRefsIsBounded(t *testing.T) {
 	if lines[len(lines)-1] != wantLast {
 		t.Fatalf("last line %q, want %q", lines[len(lines)-1], wantLast)
 	}
-	doc, text, vcode := RefsValue(root, "Draw", nil)
+	doc, text, vcode := RefsValue(root, "Draw", nil, "")
 	if vcode != 0 || text != got {
 		t.Fatalf("value code %d\n%s", vcode, text)
 	}
