@@ -2,7 +2,7 @@
 {
   "id": 653,
   "title": "How similar must an open item's title be to be listed under Likely duplicates?",
-  "status": "decided",
+  "status": "superseded",
   "key": "brief.title-duplicate-threshold",
   "asked_by": "Jon",
   "decided_by": "Jon",
@@ -29,6 +29,7 @@
   },
   "decision": "reuse-0.5",
   "rationale": "Owner chose 'Reuse 0.5' in an interactive question, relay session 8d711f67, 2026-11-27.",
+  "superseded_by": 920,
   "refs": [
     "S631"
   ],
@@ -40,6 +41,11 @@
     {
       "date": "2026-11-27",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-04",
+      "event": "supersede",
+      "note": "by 920"
     }
   ]
 }
