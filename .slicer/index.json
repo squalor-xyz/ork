@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1064,
+  "next_id": 1065,
   "preamble": "",
   "passes": [
     {
@@ -53203,6 +53203,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-3dfcaa33",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1064",
+      "title": "the Base overlays section could offer a ready \"wiring-only revert\" overlay for a states.go call-site change, not just \"does not build\"",
+      "short_title": "the Base overlays section could offer a ready \"wiring-only revert\" overlay for a states.go call-site change, not just \"does not build\"",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1047",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-b045f9d4",
         "pass": "v1.3",
         "group": "",
         "reason": "",
