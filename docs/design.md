@@ -3339,6 +3339,10 @@ was already red.
   api command, the Helpers section says so and points to Grep and ranged Read
   instead.
 
+  *Proposed (S1082):* the Helpers section of a read-only claude or claude-local
+  role also says that its allowlist admits each ork api command as one plain
+  command, so the Done when bans on pipes, chains, rg and grep do not cover them.
+
   *Proposed (S804):* `ork api files ID` resolves the slice's Files anchors
   against the working directory: each path, its line count, and the symbol
   each cited range sits in now. It prints at most 150 lines and needs no

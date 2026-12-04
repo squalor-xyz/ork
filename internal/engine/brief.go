@@ -27,6 +27,9 @@ type BriefSection struct{ Title, Body string }
 
 var blankLine = regexp.MustCompile(`\n[ \t]*\n`)
 
+// readOnlyHelpersAllowed clarifies the read-only Claude helper grant (S1082).
+const readOnlyHelpersAllowed = "This run's shell allowlist admits each ork api command named here (Bash(ork api *)) as one plain command, so the Done when rules that ban pipes, chains, rg and grep do not stop you from running them."
+
 // ownerDecisionParagraphs returns the paragraphs of text, split on blank lines,
 // that start with the "Owner decisions (" header RecordSpecAnswers writes. A
 // paragraph holds the header line and one line for each question.
@@ -279,6 +282,10 @@ func BuildBrief(in BriefInput) (string, error) {
 	if in.Role == RoleImplementer || in.Role == RolePart || in.Role == RoleGate {
 		helpers += " Run `ork api tests [PKG...]` to count a go test run instead of reading its output: it prints the Tests: N passed, M failed line and the failed names, at most 150 lines."
 		helpers += " Run `ork api tests --ci-path [PKG...]` to see what CI sees: PATH then holds only Go, git and system basics, with no claude, codex, grok, slicer or rg."
+	}
+	// S1082: LocalReadOnlyAllowlist admits the helpers for read-only Claude roles.
+	if (in.ReadOnly || readOnlyRole(in.Role)) && (in.Vendor == "claude" || in.Vendor == "claude-local") {
+		helpers += " " + readOnlyHelpersAllowed
 	}
 	// An implementer or part whose allowlist admits no ork api command is told
 	// so instead (S994). The section stays in every brief (adj 817).

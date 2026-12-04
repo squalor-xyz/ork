@@ -12168,3 +12168,8 @@
 {"when": "2026-12-04T16:38:47Z", "item": "S1125", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1094, S1108", "by": "Jon Robbins"}
 {"when": "2026-12-04T16:39:18Z", "item": "S1126", "action": "add", "from": "", "to": "open", "note": "allow read-only Read/Grep of the reference checkout named in the slice Check (SLICER_PY_SRC) for implementer roles"}
 {"when": "2026-12-04T16:39:18Z", "item": "S1126", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:05:50Z", "item": "S1082", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T17:06:05Z", "item": "S1082", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T17:08:04Z", "item": "S1082", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T17:36:53Z", "item": "S1082", "action": "note", "from": "", "to": "", "note": "Read-only Claude briefs now clarify that ork api helpers are", "by": "Jon Robbins"}
+{"when": "2026-12-04T17:36:53Z", "item": "S1082", "action": "status", "from": "started", "to": "done", "note": "Read-only Claude briefs now clarify that ork api helpers are allowed; focused checks pass, while repository-wide validation remains limited by sandbox socket failures.", "by": "Jon Robbins"}
