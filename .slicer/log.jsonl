@@ -11853,3 +11853,5 @@
 {"when": "2026-12-04T10:46:23Z", "item": "S1074", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-04T10:46:24Z", "item": "S982", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-04T10:46:24Z", "item": "S1079", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T10:47:26Z", "item": "S1082", "action": "add", "from": "", "to": "open", "note": "in the S1080 brief to this spec-check role (claude), the Helpers section still names ork api commands, while the Done when list bans pipes, chains, rg and grep in the shell. ork could add a line saying which helpers a spec-check role may run."}
+{"when": "2026-12-04T10:47:27Z", "item": "S1082", "action": "promote", "from": "", "to": "", "note": ""}
