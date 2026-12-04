@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -15,7 +16,9 @@ import (
 )
 
 func recordedSlicer(name string) string {
-	return filepath.Join("..", "..", "testdata", "cli", "slicer", name)
+	// Render subprocesses can run outside the package directory (S1033).
+	_, file, _, _ := runtime.Caller(0)
+	return filepath.Join(filepath.Dir(file), "..", "..", "testdata", "cli", "slicer", name)
 }
 
 // pinWorld registers the projects in a temporary registry, with the fake

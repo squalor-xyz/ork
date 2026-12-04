@@ -1,0 +1,39 @@
+{
+  "id": "S1051",
+  "title": "when the role prompt says to write plan.md and call exit_plan_mode, the brief's Done when should be the only closer",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1034, project ork, item S1034:\n\nwhen the role prompt says to write plan.md and call exit_plan_mode, the brief's Done when should be the only closer\n\nEvidence: this brief says not to write plan.md or call exit_plan_mode and to give the report as the final message. The brief wins."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

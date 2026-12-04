@@ -19,12 +19,15 @@ import (
 	"testing"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
+	"github.com/squalor-xyz/ork/internal/relayreport"
 	"github.com/squalor-xyz/ork/internal/runrec"
+	"github.com/squalor-xyz/ork/internal/slicercli"
 	"github.com/squalor-xyz/ork/internal/source"
 )
 
@@ -105,6 +108,8 @@ func renderViews() []renderView {
 		{name: "feedback", text: renderFeedback},
 		{name: "stats-usage", text: renderStatsUsage},
 		{name: "stats-score", text: renderStatsScore},
+		{name: "report-html", text: renderReportHTML},
+		{name: "report-live", text: renderReportLive},
 	}
 }
 
@@ -500,6 +505,64 @@ func renderStatsScore(t *testing.T) string {
 	return renderSteps(t, renderStep{report, args}, renderStep{empty, args})
 }
 
+// renderReportHTML renders the written report page (S1033, adj 913).
+func renderReportHTML(t *testing.T) string {
+	t.Helper()
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	app := reportApp(t, "")
+	dir := t.TempDir()
+	code, _, stderr := run(t, app, "stats", "p", "--report", "--html", "--out", dir)
+	if code != 0 || stderr != "" {
+		t.Fatalf("report HTML: exit %d, stderr %q", code, stderr)
+	}
+	page, err := os.ReadFile(filepath.Join(dir, "relay-report.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(page)
+}
+
+// renderReportLive renders the served report page (S1033, adj 913).
+func renderReportLive(t *testing.T) string {
+	t.Helper()
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	app := reportApp(t, "")
+	report := func(ctx context.Context) (relayreport.Report, error) {
+		return app.buildReport(ctx, "p", "/projects/stats", "", "", io.Discard)
+	}
+	snapshot := func(context.Context) (source.Snapshot, error) {
+		return reportLiveSnapshot(), nil
+	}
+	_, page, err := serveBuild(context.Background(), report, snapshot, reportClock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(page)
+}
+
+// reportLiveSnapshot supplies every live row kind (S1033, adj 913).
+func reportLiveSnapshot() source.Snapshot {
+	ago := func(minutes int) time.Time { return reportClock.Add(-time.Duration(minutes) * time.Minute) }
+	return source.Snapshot{
+		Items: source.Result[[]slicercli.Item]{Value: []slicercli.Item{
+			{ID: "S1", Title: "Show the stuck runs, the running roles, the open decisions and the vendors out on the served relay report page"},
+			{ID: "S2", Title: "Fix the red checks"},
+			{ID: "S3", Title: "Approve the diff"},
+			{ID: "S4", Title: "Flagged slice", Fields: slicercli.Fields{Flags: []string{"needs-owner"}}},
+		}},
+		EngineRuns: []source.EngineRun{
+			{ID: "r1", Item: "S1", State: runrec.StateImplement, CreatedAt: ago(40), Roles: []source.EngineRole{{Role: "implementer", Round: 1, Vendor: "claude", Model: "opus", StartedAt: ago(39)}}},
+			{ID: "r2", Item: "S2", State: runrec.StatePaused, CreatedAt: ago(70), WaitStartedAt: ago(15), Wait: "checks red after merging main: go test ./internal/relayreport failed in TestLiveStuckRowsSayWhoTheyWaitOn, and the fix round waits for the implementer row that is out until the vendor is back; next: ork retry r2"},
+			{ID: "r3", Item: "S3", State: runrec.StateAwaitingApproval, CreatedAt: ago(30), WaitStartedAt: ago(5), Wait: "approve the diff"},
+		},
+		Open: source.Result[[]adjcli.Record]{Value: []adjcli.Record{
+			{ID: 7, Key: "stats.x", Title: "Which stat?", Recommendation: &adjcli.Recommendation{Label: "keep"}, Refs: []string{"S1"}},
+			{ID: 8, Key: "tool-feedback.ork.a", Title: "Feedback"},
+		}},
+		VendorsOut: []source.VendorOut{{Vendor: "grok", Reason: "rate limit", Since: ago(20)}},
+	}
+}
+
 func TestRenderStatsScoreFixture(t *testing.T) {
 	steps := renderStepTexts(t, "stats-score", 2)
 	for _, step := range steps {
@@ -511,6 +574,31 @@ func TestRenderStatsScoreFixture(t *testing.T) {
 	if _, body, _ := strings.Cut(steps[1], "\n"); body != "no implementer attempts recorded\n" {
 		t.Fatalf("empty step %q", body)
 	}
+}
+
+func TestRenderReportFixtures(t *testing.T) {
+	t.Run("report-html", func(t *testing.T) {
+		text := renderViewText(t, "report-html")
+		if !strings.HasPrefix(text, "<!doctype html>") {
+			t.Error("report-html does not start with <!doctype html>")
+		}
+		requireRender(t, "report-html", text, false,
+			`<meta http-equiv="refresh" content="30">`, `<h2>Progress</h2>`, "What's left for v1.3", `<h2>Slices by release</h2>`)
+		requireRender(t, "report-html", text, true, `<h2>Stuck</h2>`, `<h2>Running now</h2>`, "EventSource")
+	})
+	t.Run("report-live", func(t *testing.T) {
+		text := renderViewText(t, "report-live")
+		if !strings.HasPrefix(text, "<!doctype html>") {
+			t.Error("report-live does not start with <!doctype html>")
+		}
+		requireRender(t, "report-live", text, false,
+			`<h2>Stuck</h2>`, `<h2>Running now</h2>`, `<h2>Needs you</h2>`, `<h2>Vendors out</h2>`,
+			`new EventSource("events")`, "What's left for v1.3", `>owner</td>`, `>orchestrator</td>`,
+			`; next: ork retry r2`, "grok since", "adj 7 Which stat?",
+			"checks red after merging main: go test ./i",
+			"Show the stuck runs, the running roles, the open decisions and")
+		requireRender(t, "report-live", text, true, `http-equiv="refresh"`, "Live data incomplete")
+	})
 }
 
 // renderAPI is ork api outline, sym, files and spec (S832; adj 823, adj 824) on
@@ -930,7 +1018,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api", "api-tests", "feedback", "stats-usage", "stats-score"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every

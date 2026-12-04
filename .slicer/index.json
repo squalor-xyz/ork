@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1050,
+  "next_id": 1052,
   "preamble": "",
   "passes": [
     {
@@ -52047,7 +52047,7 @@
       "id": "S1033",
       "title": "add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file",
       "short_title": "add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -52057,6 +52057,20 @@
           "text": "**2026-12-03** — From adj 913 (UI pass feedback, run ork-20261203-221721-243cd25d): S892's UI pass could not render report.html; no test or flag writes LivePage output to a directory.",
           "created_at": "2026-12-03T22:35:26Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "8e953f10-e9b4-4898-97f8-6d5e0ee7e6ca",
+          "kind": "",
+          "text": "**2026-12-04** — Added static and live report HTML render fixtures with fixed live rows, engine mappings, documentation and mutation-checked tests.",
+          "created_at": "2026-12-04T01:20:47Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -52083,7 +52097,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -52125,7 +52139,22 @@
       "depends_on": [
         "S1033"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "799fafde-4593-4c26-a6a0-808e5e0ab5b4",
+          "kind": "",
+          "text": "**2026-12-04** — S1033's gate raised the same thing as a later finding (run ork-20261204-000524-dc560bc9, finding 1); not filed separately.",
+          "created_at": "2026-12-04T01:15:31Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -52234,10 +52263,25 @@
       "id": "S1039",
       "title": "Widen baseOverlayGuardNote to cover a guard against a bug only the slice's own new code could add.",
       "short_title": "Widen baseOverlayGuardNote to cover a guard against a bug only the slice's own new code could add.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "882af868-8fc6-4e60-9761-42f40dc1202f",
+          "kind": "",
+          "text": "**2026-12-04** — The Base overlays guard note now names all three passes-on-base test kinds, including guards against bugs only the slice's own new code could add.",
+          "created_at": "2026-12-04T01:23:07Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -52255,7 +52299,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -52389,7 +52433,7 @@
       "id": "S1044",
       "title": "flag a render fixture whose fake routes use a relative File path, because TestCLIRenderFlagWritesFiles runs the fixtures from a temp cwd",
       "short_title": "flag a render fixture whose fake routes use a relative File path, because TestCLIRenderFlagWritesFiles runs the fixtures from a temp cwd",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -52406,7 +52450,7 @@
         "key": "tool-feedback-ork-04a4fb69",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "done by S1033 (recordedSlicer is an absolute path via runtime.Caller)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -52544,6 +52588,62 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-450723c6",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1050",
+      "title": "Served report page: show the footnote about the report file only in the static page",
+      "short_title": "Served report page: show the footnote about the report file only in the static page",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1033",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261204-000524-dc560bc9-later-2",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1051",
+      "title": "when the role prompt says to write plan.md and call exit_plan_mode, the brief's Done when should be the only closer",
+      "short_title": "when the role prompt says to write plan.md and call exit_plan_mode, the brief's Done when should be the only closer",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1034",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-a8ac05f3",
         "pass": "v1.3",
         "group": "",
         "reason": "",

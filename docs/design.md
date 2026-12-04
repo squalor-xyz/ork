@@ -1029,7 +1029,16 @@ slice.
     (adj 542, adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858;
     S1011).
     The `stats-score` fixture (`ork stats --score`) shows the scorecard
-    tables and the empty report. A relative `-renders` path
+    tables and the empty report.
+
+    *Proposed (S1033, adj 913):* the `report-html` fixture is the HTML source
+    of the page `ork stats --report --html` writes, with a target release,
+    and the `report-live` fixture is the HTML source of the page
+    `ork stats --serve` serves, with stuck, running, needs-you and vendors-out
+    rows from a fixed daemon snapshot, a title over 80 runes and a wait
+    reason over 140 runes.
+
+    A relative `-renders` path
     is resolved against the module root (the worktree), not the package
     directory, and an absolute path is used as given (S770).
     With no flag it writes nothing.
@@ -2843,15 +2852,18 @@ was already red.
     The intro names this priority when an added test line is listed. An
     unreadable base leaves the tests in source order under the existing cap.
     A test that passes on the base by design (a guard against
-    over-skipping, or a test that asserts that something does not happen)
+    over-skipping, a test that asserts that something does not happen, or a
+    guard against a bug only the slice's own new code could add
+    (S1039, adj 911))
     marks itself with a `// ork:passes-on-base` line in its doc
     comment (S682, adj 732; S775, adj 801). ork reads the marker with `go/parser` and
     `go/ast`, from the doc comment of a qualifying test function only; the
     marker on a helper, a method, a `Testlower` function, a detached comment or
     inside a function body counts for nothing. A marked test's `Test` line ends
-    with ". Passes on the base by design: it guards against over-skipping or
-    asserts that something does not happen, so green with the file reverted is
-    expected." and the command is unchanged.
+    with ". Passes on the base by design: it guards against over-skipping,
+    asserts that something does not happen, or guards against a bug only this
+    slice's own new code could add, so green with the file reverted is expected."
+    and the command is unchanged.
     When at least one such line is listed, the section intro adds one sentence
     saying that a `Test` line that ends with the guard note is meant to stay
     green with the file reverted; with no listed marked line the intro is

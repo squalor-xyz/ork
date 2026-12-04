@@ -1155,6 +1155,13 @@ run, fix rounds with no fix finding and findings, and the empty report)
 (adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858; S1011). The
 `stats-score` fixture (`ork stats --score`) shows the scorecard tables and the
 empty report.
+
+*Proposed (S1033, adj 913):* the `report-html` fixture is the HTML source of
+the page `ork stats --report --html` writes, with a target release, and the
+`report-live` fixture is the HTML source of the page `ork stats --serve`
+serves, with stuck, running, needs-you and vendors-out rows from a fixed
+daemon snapshot, a title over 80 runes and a wait reason over 140 runes.
+
 A view of several commands puts a `$ ork ARGS` line, with the
 arguments quoted for a shell, above each command's output. The files contain
 plain text as printed, without imposing a terminal width. Without `-renders`
