@@ -200,7 +200,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 146 | [S1200](slices/S1200.md) | let `ork api outline` take a package directory and list the symbols of every file in it |  | - |  |  | — |
 | 147 | [S1201](slices/S1201.md) | flag a `go test -run TestParity/NAME` Check line when parity/scenarios/NAME.json does not exist, because it passes without running anything |  | - |  |  | — |
 | 148 | [S1202](slices/S1202.md) | say in the brief when the project has no adj repo, so the role skips adj check |  | - |  |  | — |
-| 149 | S1203 | ork dashboard: label the Landings by hour chart, and every time on the page, in the owner's local time zone (US Eastern for Jon), not UTC; Jon asked 2026-12-04 | `[needs-owner]` | - |  |  | — |
+| 149 | S1203 | ork dashboard: label the Landings by hour chart, and every time on the page, in the owner's local time zone (US Eastern for Jon), not UTC; Jon asked 2026-12-04 |  | - |  |  | — |
 | 150 | S1204 | Candidate: a per-project mute setting (ork projects set NAME --mute on\|off) that keeps a registered project out of the dashboard Needs you list and counts and out of ork status needs-you totals, without closing its asks; Jon muted sluice 2026-12-04 |  | - |  |  | — |
 | 151 | [S1205](slices/S1205.md) | let the implementer sandbox read the reference source a slice names in its Check line |  | - |  |  | — |
 | 152 | [S1206](slices/S1206.md) | run the drift check (go run ./parity/drift --py-src REF) in the round checks for slices whose Check lists it |  | - |  |  | — |

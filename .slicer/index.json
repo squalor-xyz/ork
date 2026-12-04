@@ -58084,9 +58084,7 @@
       "claim": null,
       "fields": {
         "size": "",
-        "flags": [
-          "needs-owner"
-        ],
+        "flags": [],
         "trees": [],
         "trees_literal": false,
         "findings": "",
