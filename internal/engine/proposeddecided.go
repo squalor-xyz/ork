@@ -98,6 +98,17 @@ func proposedCitedLines(lines []decisionLine) []proposedCite {
 	return out
 }
 
+// proposedDecisionLabel is the first line of a decision, trimmed and cut to
+// 80 runes with "..." when longer (S1043).
+func proposedDecisionLabel(decision string) string {
+	first, _, _ := strings.Cut(decision, "\n")
+	first = strings.TrimSpace(first)
+	if runes := []rune(first); len(runes) > 80 {
+		return string(runes[:80]) + "..."
+	}
+	return first
+}
+
 // proposedDecidedSection flags added lines that say proposed while citing an
 // adj record that adj reports decided (S738). Unavailable evidence is advisory
 // and never pauses a run.
@@ -116,8 +127,9 @@ func (e *Engine) proposedDecidedSection(ctx context.Context, lines []decisionLin
 	var hits []string
 	for _, cite := range proposedCitedLines(lines) {
 		type flagged struct {
-			id  int
-			key string
+			id     int
+			key    string
+			record *adjcli.Record
 		}
 		var found []flagged
 		for _, id := range cite.ids {
@@ -130,7 +142,7 @@ func (e *Engine) proposedDecidedSection(ctx context.Context, lines []decisionLin
 				}
 			}
 			if s.err == nil && s.record != nil && s.record.Status == "decided" {
-				found = append(found, flagged{id, s.record.Key})
+				found = append(found, flagged{id, s.record.Key, s.record})
 			}
 		}
 		for _, key := range cite.keys {
@@ -141,7 +153,7 @@ func (e *Engine) proposedDecidedSection(ctx context.Context, lines []decisionLin
 					notices = append(notices, "adj check "+key+" could not be read")
 				}
 			} else if r.state == "decided" && r.record != nil {
-				found = append(found, flagged{r.record.ID, key})
+				found = append(found, flagged{r.record.ID, key, r.record})
 			}
 		}
 		seen := map[int]bool{}
@@ -154,11 +166,19 @@ func (e *Engine) proposedDecidedSection(ctx context.Context, lines []decisionLin
 			if f.key != "" {
 				label += ", key " + f.key
 			}
-			hits = append(hits, fmt.Sprintf("- `%s`: %s (%s, decided)", cite.path, strings.TrimSpace(cite.text), label))
+			label += ", decided"
+			if decision := proposedDecisionLabel(f.record.Decision); decision != "" {
+				label += ": " + decision
+			}
+			hit := fmt.Sprintf("- `%s`: %s (%s)", cite.path, strings.TrimSpace(cite.text), label)
+			if strings.HasPrefix(f.record.Key, "tool-feedback.") {
+				hit += " This tool-feedback record only files the need as a slice; it does not decide the form this line proposes, so the Proposed marker may stay."
+			}
+			hits = append(hits, hit)
 		}
 	}
 	if len(hits) > 0 {
-		hits = append([]string{"These added lines say proposed but cite an adj record that adj reports decided. A decided record is no longer proposed; check whether each line should state the decision instead.\n"}, hits...)
+		hits = append([]string{"These added lines say proposed but cite an adj record that adj reports decided. A decided record is no longer proposed; check whether each line should state the decision instead. The decided option is shown; a tool-feedback record only decides to file the need.\n"}, hits...)
 	}
 	return decisionKeysSection(title, hits, notices)
 }

@@ -209,6 +209,10 @@ func decisionKeysHarness(t *testing.T, diff, spec, paths, failure string, adj bo
 				}
 				routes = append(routes, route)
 			}
+			for _, rec := range []struct{ id, key, decision string }{{"46", "tool-feedback.ork-abc", "file"}, {"47", "test.choice", "keep-two\nbecause the second line is longer"}} {
+				routes = append(routes, clitest.Route{Tool: "adj", Args: []string{"show", rec.id, "--json", "--root", P}, Stdout: fmt.Sprintf(`{"id":%s,"key":%q,"status":"decided","decision":%q}`, rec.id, rec.key, rec.decision)})
+			}
+			routes = append(routes, clitest.Route{Tool: "adj", Args: []string{"check", "tool-feedback.ork-def", "--json", "--root", P}, Stdout: `{"decided":[{"id":48,"key":"tool-feedback.ork-def","status":"decided","decision":"drop"}]}`})
 			return append(routes, ucsWorktree(P, W)...)
 		}
 	})

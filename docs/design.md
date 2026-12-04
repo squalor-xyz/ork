@@ -3157,7 +3157,11 @@ was already red.
     inside a key do not count) and cite a record in a sentence that says it (S944, *proposed*: a citation in another sentence on the same line does not count). A citation is `adj N` or
     `decision N`, read with `adj show`, or `adj KEY`, read with `adj check`.
     Only a record that adj reports `decided` is listed; open and closed
-    records are not. Each record is read once per role round, and the
+    records are not. *Proposed (S1043):* each listed line gives the
+    record's decided option (its first line, at most 80 runes), and a
+    record whose key starts with `tool-feedback.` is marked as only filing
+    the need, so the marker may stay. Each record is read once per role
+    round, and the
     section shares the round's one branch read with the other branch
     section. A failed read adds a `Check incomplete` notice. A project
     without adj gives no section. The section is advisory and never blocks
