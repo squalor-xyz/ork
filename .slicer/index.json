@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1068,
+  "next_id": 1069,
   "preamble": "",
   "passes": [
     {
@@ -53345,6 +53345,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-9d57cfdb",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1068",
+      "title": "in the Base overlays section, skip the \"Importer ... of codemap.go: does not build\" lines when the build fails only because a sibling changed file calls the new API",
+      "short_title": "in the Base overlays section, skip the \"Importer ... of codemap.go: does not build\" lines when the build fails only because a sibling changed file calls the new API",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1042",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-49489509",
         "pass": "v1.3",
         "group": "",
         "reason": "",

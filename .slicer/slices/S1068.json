@@ -1,0 +1,39 @@
+{
+  "id": "S1068",
+  "title": "in the Base overlays section, skip the \"Importer ... of codemap.go: does not build\" lines when the build fails only because a sibling changed file calls the new API",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261204-045820-9e746c15, project ork, item S1042:\n\nin the Base overlays section, skip the \"Importer ... of codemap.go: does not build\" lines when the build fails only because a sibling changed file calls the new API\n\nEvidence: brief listed two importer overlays for codemap.go that cannot build because anchordrift.go on the branch calls codemap.NamedTarget"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
