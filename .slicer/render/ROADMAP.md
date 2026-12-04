@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1050 items · — 78 · done 685 · retired 287
+1050 items · — 77 · done 685 · retired 288
 
 ## v1.3
 
@@ -172,7 +172,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 118 | [S1041](slices/S1041.md) | allow read-only git check-ignore in the reviewer and gate allowlists when the slice under review calls it, so real git output can be checked end to end |  | - |  | discovered from S914 | — |
 | 119 | [S1042](slices/S1042.md) | when a Files anchor moved, also check that the range still covers the whole named symbol or paragraph, not just the old one shifted by a fixed offset |  | - |  | discovered from S976 | — |
 | 120 | [S1043](slices/S1043.md) | for a "Proposed text cites decided" line, say whether the cited record decides the proposed form or only files the need, so the role does not suggest dropping a marker the record does not support |  | - |  | discovered from S976 | — |
-| 121 | [S1044](slices/S1044.md) | flag a render fixture whose fake routes use a relative File path, because TestCLIRenderFlagWritesFiles runs the fixtures from a temp cwd |  | - |  | discovered from S1033 | — |
+| 121 | [S1044](slices/S1044.md) | flag a render fixture whose fake routes use a relative File path, because TestCLIRenderFlagWritesFiles runs the fixtures from a temp cwd |  | - |  | done by S1033 (recordedSlicer is an absolute path via runtime.Caller) · discovered from S1033 | retired |
 | 122 | [S1045](slices/S1045.md) | have ork api files say when the installed binary is older than the worktree's codemap code, since its output then does not show the slice's change |  | - |  | discovered from S923 | — |
 | 123 | [S1046](slices/S1046.md) | label the "Base bodies, this slice's API kept" overlay to say that tests of a function that is entirely new still pass under it, because its body comes from the branch |  | - |  | discovered from S926 | — |
 | 124 | [S1047](slices/S1047.md) | in the UI brief, take the per-file fixture list from the worktree's cliRenderFixtureFiles so fixtures the slice adds are listed |  | - |  | discovered from S1033 | — |
