@@ -4453,10 +4453,12 @@ unfinished run with a wait; who it waits on: `owner` for an approval or a
 question, `daemon` for a rebuild or daemon wait, else `orchestrator`),
 `active` (each unfinished, not dismissed run with its running roles as a
 JSON string), `question` (group `decision`, `slice` for a `needs-owner`
-item, or `feedback` for a `tool-feedback.` key) and `vendor_out`. The
-summary row gets `active_runs`, `needs_you` (decisions plus slices),
-`roles_running` and `behind_main` (1 or 0) and `live` true. A part that
-failed (open, items, runs) adds a `live_error` row. A failed connect, or a
+item, or `feedback` for a `tool-feedback.` key) and `vendor_out`.
+*Proposed (S1035):* a title over 80 runes and a stuck reason over 140 runes
+are cut to 77 and 137 runes plus "...", and so is a What's left title over
+80 runes. The summary row gets `active_runs`, `needs_you` (decisions plus
+slices), `roles_running` and `behind_main` (1 or 0) and `live` true. A part
+that failed (open, items, runs) adds a `live_error` row. A failed connect, or a
 `Snapshot` call that failed as a whole (items, goals and decided all carry
 an error; `internal/cli/statsserve.go`, `serveSnapshot`), adds one with part `daemon`, and the page still
 builds. A section whose part could not be read says "Not known: PART could

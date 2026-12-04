@@ -57,10 +57,7 @@ func leftRows(items []slicercli.Item, target string, runs []runrec.Record) []map
 		if title == "" {
 			title = item.Title
 		}
-		runes := []rune(title)
-		if len(runes) > 80 {
-			title = string(runes[:80])
-		}
+		title = cutRunes(title, 80)
 		rows = append(rows, map[string]any{"kind": "left", "key": "left:" + item.ID, "slice": item.ID, "title": title, "size": item.Fields.Size, "state": states[order], "note": note, "order": order})
 	}
 	slices.SortFunc(rows, func(a, b map[string]any) int {

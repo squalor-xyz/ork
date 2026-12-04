@@ -3,6 +3,7 @@
 package daemon
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -286,6 +287,8 @@ func runDaemonIn(t *testing.T, root string, runner roundRunner, routes ...clites
 		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "merge-base", "--is-ancestor", "S1", "main"}, Exit: 1},
 		clitest.Route{Tool: "slicer", Args: []string{"land"}, Prefix: true, Stdout: `{}`},
 		clitest.Route{Tool: "slicer", Args: []string{"relay-run", "stats"}, Prefix: true, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-run-stats-empty.json")},
+		// The relay report reads the list when a run stops or lands (S978).
+		clitest.Route{Tool: "slicer", Args: []string{"list", "--all", "--json", "--lean"}, Prefix: true, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "list-all.json")},
 		clitest.Route{Tool: "git", Prefix: true},
 	}...)...)
 	lastFake = fake
@@ -3014,6 +3017,30 @@ func TestQueuedRunCountsAsBusy(t *testing.T) {
 	clock.Advance(time.Minute)
 	if exited {
 		t.Error("idle timer fired with a queued run")
+	}
+}
+
+func TestRunDaemonRoutesTheRelayReportReads(t *testing.T) {
+	d, s, p := runDaemon(t, nil)
+	var log bytes.Buffer
+	d.runs.reports.log = &log
+	run := statsReportRun(t, s, "routed-report")
+	if err := run.Update(func(r *runrec.Record) { r.State = runrec.StateStopped }); err != nil {
+		t.Fatal(err)
+	}
+	d.runs.reports.wg.Wait()
+	if got := log.String(); got != "" {
+		t.Errorf("relay report logged an error: %q", got)
+	}
+	want := []string{"list", "--all", "--json", "--lean", "--root", p.Path}
+	var calls []clitest.Call
+	for _, call := range lastFake.Calls() {
+		if call.Tool == "slicer" && len(call.Args) > 0 && call.Args[0] == "list" {
+			calls = append(calls, call)
+		}
+	}
+	if len(calls) != 1 || !slices.Equal(calls[0].Args, want) {
+		t.Errorf("relay report list calls = %v, want one slicer %v", calls, want)
 	}
 }
 

@@ -164,10 +164,18 @@ func itemTitle(item slicercli.Item) string {
 	if title == "" {
 		title = item.Title
 	}
-	if runes := []rune(title); len(runes) > 80 {
-		title = string(runes[:80])
+	return cutRunes(title, 80)
+}
+
+// cutRunes returns s when it has at most n runes; otherwise it keeps the
+// first n-3 runes, drops trailing spaces and appends "...", so a cut text
+// shows its cut and stays within n runes (S1035). Callers pass n of at least 4.
+func cutRunes(s string, n int) string {
+	runes := []rune(s)
+	if len(runes) <= n {
+		return s
 	}
-	return title
+	return strings.TrimRight(string(runes[:n-3]), " ") + "..."
 }
 
 // minutesSince is the whole minutes from at to now, 0 for a zero or later at.
@@ -199,15 +207,14 @@ func waitsOn(run source.EngineRun) string {
 }
 
 // waitParts cuts a wait into its reason, before "; next:" and before the
-// first "{" or "[", at most 140 runes, and the text after "; next:".
+// first "{" or "[", at most 140 runes, a cut one ending in ...,
+// and the text after "; next:".
 func waitParts(wait string) (reason, next string) {
 	reason, next, _ = strings.Cut(wait, "; next:")
 	if i := strings.IndexAny(reason, "{["); i >= 0 {
 		reason = reason[:i]
 	}
 	reason = strings.TrimSpace(reason)
-	if runes := []rune(reason); len(runes) > 140 {
-		reason = string(runes[:140])
-	}
+	reason = cutRunes(reason, 140)
 	return reason, strings.TrimSpace(next)
 }
