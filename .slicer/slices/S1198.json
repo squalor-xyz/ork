@@ -1,0 +1,39 @@
+{
+  "id": "S1198",
+  "title": "When a brief says a slice is not started, check its status first, since a resumed attempt may already have started it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261204-230642-93207765, project slicer-go, item S08:\n\nWhen a brief says a slice is not started, check its status first, since a resumed attempt may already have started it\n\nEvidence: attempt-2 brief said run slicer start, but the brief JSON showed status started from attempt 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
