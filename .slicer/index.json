@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1054,
+  "next_id": 1055,
   "preamble": "",
   "passes": [
     {
@@ -52789,6 +52789,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-5edb4f08",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1054",
+      "title": "have the implementer brief tell the implementer to write the spec render step into the role temp directory when the spec names .scratch, since the workspace rule forbids .scratch outside the worktree",
+      "short_title": "have the implementer brief tell the implementer to write the spec render step into the role temp directory when the spec names .scratch, since the workspace rule forbids .scratch outside the worktree",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1035",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-0c2fe91a",
         "pass": "v1.3",
         "group": "",
         "reason": "",
