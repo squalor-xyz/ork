@@ -12366,3 +12366,5 @@
 {"when": "2026-12-04T23:06:32Z", "item": "S1194", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T23:08:01Z", "item": "S1195", "action": "add", "from": "", "to": "open", "note": "Do not launch a port slice whose spec says as in Python unless the Python reference path is in the role's permitted directories"}
 {"when": "2026-12-04T23:08:01Z", "item": "S1195", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T23:16:33Z", "item": "S1196", "action": "add", "from": "", "to": "open", "note": "in the brief's \"Files changed after the spec\", flag a spec sentence that names a behavior of a dependency slice (\"the landings S1101 reads\") when an adj record decided on that dependency since the spec was written contradicts it"}
+{"when": "2026-12-04T23:16:33Z", "item": "S1196", "action": "promote", "from": "", "to": "", "note": ""}
