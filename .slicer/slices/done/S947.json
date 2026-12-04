@@ -16,11 +16,11 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/brief_test.go:623-660` (`TestCloudImplementerByteBaseline`)\n- `landed-changed/S947.md` (new)"
+      "body": "- `internal/engine/brief_test.go:701-744` (`TestCloudImplementerByteBaseline`)\n- `landed-changed/S947.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": "- No new failing test: this slice removes dead test code. `TestCloudImplementerByteBaseline` (`internal/engine/brief_test.go`) must stay green for each of its vendor subtests (`claude`, `codex`, `grok`) before and after the change."
+      "body": "- No new failing test: this slice removes dead test code. `TestCloudImplementerByteBaseline` (`internal/engine/brief_test.go:701-744`) must stay green for each of its vendor subtests (`claude`, `codex`, `grok`) before and after the change."
     },
     {
       "heading": "Implement",
