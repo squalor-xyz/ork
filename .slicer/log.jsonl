@@ -12299,3 +12299,5 @@
 {"when": "2026-12-04T21:07:54Z", "item": "S1172", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T21:12:43Z", "item": "S1173", "action": "add", "from": "", "to": "open", "note": "When a slice renames a doc, have the brief's decision-key, friction-event and proposed-text checks follow the rename instead of reporting the old path as unreadable"}
 {"when": "2026-12-04T21:12:44Z", "item": "S1173", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T21:15:29Z", "item": "S1174", "action": "add", "from": "", "to": "open", "note": "Let the reviewer run git archive with -o into its own temp dir, to check end to end that slicer show reads an extracted .slicer; needs an owner call on the allowlist (tool feedback adj 938)"}
+{"when": "2026-12-04T21:15:29Z", "item": "S1175", "action": "add", "from": "", "to": "open", "note": "List the decided option (for example rename) in the Cited decisions lines, not only the record id (tool feedback adj 939)"}
