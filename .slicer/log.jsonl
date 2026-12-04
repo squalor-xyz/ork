@@ -11624,3 +11624,41 @@
 {"when": "2026-12-04T07:03:29Z", "item": "S957", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-04T07:03:29Z", "item": "S957", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-04T07:03:30Z", "item": "S957", "action": "set", "from": "", "to": "", "note": "title in Base overlays, note that a template-field change makes every HTML test fail under the base-bodies overlay, so the reviewer can tell expected collateral reds from real ones→in Base overlays, say that a shared constant, template field or golden change fails every test that compares those bytes, at every assertion, so collateral reds are expected; size -→S; effort -→1; short_title in Base overlays, note that a template-field change makes every HTML test fail under the base-bodies overlay, so the reviewer can tell expected collateral reds from real ones→in Base overlays, say that a shared constant, template field or golden change fails every test that compares those bytes, at every assertion, so collateral reds are expected"}
+{"when": "2026-12-04T07:04:26Z", "item": "S1060", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T07:04:27Z", "item": "S1060", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T07:04:27Z", "item": "S1060", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T07:04:27Z", "item": "S1060", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T07:04:27Z", "item": "S1060", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T07:04:27Z", "item": "S1060", "action": "set", "from": "", "to": "", "note": "title Files resolution should name the innermost block that contains the cited range→Files resolution should name the innermost block that holds the cited range: the Markdown paragraph that holds it, and the innermost statement block of a Go range in a long function; size -→M; effort -→2; short_title Files resolution should name the innermost block that contains the cited range→Files resolution should name the innermost block that holds the cited range: the Markdown paragraph that holds it, and the innermost statement block of a Go range in a long function"}
+{"when": "2026-12-04T07:05:29Z", "item": "S1062", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T07:05:29Z", "item": "S1062", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T07:05:29Z", "item": "S1062", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T07:05:30Z", "item": "S1062", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T07:05:30Z", "item": "S1062", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T07:05:30Z", "item": "S1062", "action": "set", "from": "", "to": "", "note": "title When a Files bullet pairs an anchor with a parenthetical, match that parenthetical. Do not treat a later name in the same Implement sentence as the text the anchor must hold.→Citation anchors: check only the quote in the anchor's own clause (stop at a semicolon or sentence end outside quotes), and read extend the line as a verb; size -→S; effort -→1; short_title When a Files bullet pairs an anchor with a parenthetical, match that parenthetical. Do not treat a later name in the same Implement sentence as the text the anchor must hold.→Citation anchors: check only the quote in the anchor's own clause (stop at a semicolon or sentence end outside quotes), and read extend the line as a verb"}
+{"when": "2026-12-04T07:06:09Z", "item": "S994", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T07:06:09Z", "item": "S994", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T07:06:09Z", "item": "S994", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T07:06:09Z", "item": "S994", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T07:06:10Z", "item": "S994", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T07:06:10Z", "item": "S994", "action": "set", "from": "", "to": "", "note": "title allow the ork api helpers named in the brief Helpers section in the implementer allowlist, or drop them from the brief→when the project's implementer allowlist admits no ork api command, say so in the Helpers section instead of recommending ork api outline; size -→S; effort -→1; short_title allow the ork api helpers named in the brief Helpers section in the implementer allowlist, or drop them from the brief→when the project's implementer allowlist admits no ork api command, say so in the Helpers section instead of recommending ork api outline"}
+{"when": "2026-12-04T07:06:41Z", "item": "S996", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T07:06:41Z", "item": "S996", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T07:06:41Z", "item": "S996", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T07:06:42Z", "item": "S996", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T07:06:42Z", "item": "S996", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T07:06:42Z", "item": "S996", "action": "set", "from": "", "to": "", "note": "title allow the brief's Implementer-runnable unittest Check commands in the reviewer's sandbox, or say in the brief that they are denied→in claude reviewer and gate briefs, mark an implementer-runnable Check command that the read-only sandbox denies; size -→S; effort -→1; short_title allow the brief's Implementer-runnable unittest Check commands in the reviewer's sandbox, or say in the brief that they are denied→in claude reviewer and gate briefs, mark an implementer-runnable Check command that the read-only sandbox denies"}
+{"when": "2026-12-04T07:07:17Z", "item": "S1054", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T07:07:18Z", "item": "S1054", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T07:07:18Z", "item": "S1054", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T07:07:18Z", "item": "S1054", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T07:07:18Z", "item": "S1054", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T07:07:19Z", "item": "S1054", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-04T07:07:59Z", "item": "S1025", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1046"}
+{"when": "2026-12-04T07:08:00Z", "item": "S990", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1046"}
+{"when": "2026-12-04T07:08:00Z", "item": "S1069", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S957"}
+{"when": "2026-12-04T07:08:00Z", "item": "S1036", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1062"}
+{"when": "2026-12-04T07:08:01Z", "item": "S995", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1062"}
+{"when": "2026-12-04T07:08:01Z", "item": "S1000", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1062"}
+{"when": "2026-12-04T07:08:01Z", "item": "S1001", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1060"}
+{"when": "2026-12-04T07:08:02Z", "item": "S1017", "action": "retire", "from": "open", "to": "retired", "note": "done: ork:passes-on-base marker and guard note (S682, S1039)"}
