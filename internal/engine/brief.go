@@ -95,8 +95,8 @@ type BriefInput struct {
 	UIDoc        string   // the project's UI design doc (registry ui_doc); only the UI pass's brief names it
 	SliceID      string
 	Worktree     string
-	TempDir      string
-	TMPDir       string // process temporary directory; empty uses TempDir
+	TempDir      string // the run's asset directory for this round (runs/RUN/tmp/LABEL-N); the UI renders directory is under it. A path the role sees is TMPDir, not this (S1074)
+	TMPDir       string // process temp directory: "Your temp directory", {{temp_dir}} and the sandbox grant use it; empty uses TempDir
 	ReportPath   string
 	SliceJSON    string   // `slicer show ID --json --lean`
 	EnvLines     []string // the project's environment lines, verbatim

@@ -11853,3 +11853,8 @@
 {"when": "2026-12-04T10:46:23Z", "item": "S1074", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-04T10:46:24Z", "item": "S982", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-04T10:46:24Z", "item": "S1079", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T11:26:51Z", "item": "S1074", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T11:26:51Z", "item": "S1074", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T11:26:52Z", "item": "S1074", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T12:07:00Z", "item": "S1074", "action": "note", "from": "", "to": "", "note": "Clarified the BriefInput and Request field comments to disti", "by": "Jon Robbins"}
+{"when": "2026-12-04T12:07:00Z", "item": "S1074", "action": "status", "from": "started", "to": "done", "note": "Clarified the BriefInput and Request field comments to distinguish the run asset directory from the process temp directory visible to roles; the cloud brief byte baseline remains unchanged.", "by": "Jon Robbins"}
