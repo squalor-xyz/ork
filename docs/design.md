@@ -2708,7 +2708,9 @@ was already red.
     and ork api spec, also list each Implement line that says proposed and
     cites a record the section lists as decided, as Proposed text cites
     decided adj N (key K) in ID Implement: LINE. ork reads no record for it
-    beyond those already listed.
+    beyond those already listed. *Proposed (S982):* a line that says held,
+    waits on or blocked on and cites a decided record is listed the same
+    way, as Held text cites decided adj N (key K) in ID Implement: LINE.
 
     (S838, adj 861, `spec.cited-key-shape`): a number after `adj` or
     `decision` that is followed by a hyphen and a digit is a date, not a

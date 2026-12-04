@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1083 items · — 43 · done 723 · retired 317
+1083 items · — 42 · done 724 · retired 317
 
 ## v1.3
 
@@ -115,7 +115,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 61 | [S979](slices/S979.md) | allow the brief's listed implementer-runnable Check commands in the reviewer allowlist, since the brief tells the reviewer to run them |  | - |  | duplicate of S996 | retired |
 | 62 | [S980](slices/S980.md) | refuse to start an implementer when the slice has empty Failing tests and Implement sections, or when an owner decision says spec first and the spec is still empty |  | - |  | duplicate of S992 · discovered from S956 | retired |
 | 63 | [S981](slices/S981.md) | skip the absolute-path scan inside Go expressions in Implement text (for example inside backticks with + or quotes) so code fragments are not flagged as commands | S | 1 |  | discovered from S933 | done |
-| 64 | [S982](slices/S982.md) | flag an Implement paragraph that says a slice is held on an adj key when the brief's Cited decisions lists that key as decided | S | 1 |  | discovered from S933 | — |
+| 64 | [S982](slices/S982.md) | flag an Implement paragraph that says a slice is held on an adj key when the brief's Cited decisions lists that key as decided | S | 1 |  | discovered from S933 | done |
 | 65 | [S983](slices/S983.md) | let spec-check run read-only `slicer config KEY` against the worktree so a check can confirm that a cited config value such as changelog_categories is valid |  | - |  |  | — |
 | 66 | [S984](slices/S984.md) | make `ork api sym` find Python module-level functions |  | - |  |  | — |
 | 67 | [S985](slices/S985.md) | give implementers an allowed way to run a test package under the CI-like PATH of a Check line (for example an ork api command), so red can be seen without temporary init files |  | - |  | done by S976 (a50e7400) · discovered from S967 | retired |

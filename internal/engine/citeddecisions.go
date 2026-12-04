@@ -138,7 +138,8 @@ type SpecView struct {
 	Keys       []SpecKey           `json:"keys"`
 	Missing    []string            `json:"missing,omitempty"`
 	Unreadable []string            `json:"unreadable,omitempty"`
-	// ProposedDecided lists Implement lines contradicting cited decided records (S881).
+	// ProposedDecided lists Implement lines that say proposed (S881) or held
+	// (S982) while citing a decided record.
 	ProposedDecided []string `json:"proposed_decided,omitempty"`
 }
 
@@ -469,7 +470,7 @@ func resolveSpecCites(raw []byte, check func(string) (string, *adjcli.Record, er
 		}
 	}
 	var proposedDecided []string
-	for _, cite := range proposedCitedLines(lines) {
+	flagCite := func(prefix string, cite proposedCite) {
 		seen := map[int]bool{}
 		flag := func(entry SpecKey) {
 			if entry.Status != "decided" || seen[entry.ID] {
@@ -484,7 +485,7 @@ func resolveSpecCites(raw []byte, check func(string) (string, *adjcli.Record, er
 			if runes := []rune(text); len(runes) > 200 {
 				text = string(runes[:200]) + "..."
 			}
-			proposedDecided = append(proposedDecided, fmt.Sprintf("Proposed text cites decided adj %d (%s) in %s: %s", entry.ID, label, cite.path, text))
+			proposedDecided = append(proposedDecided, fmt.Sprintf("%s text cites decided adj %d (%s) in %s: %s", prefix, entry.ID, label, cite.path, text))
 		}
 		for _, id := range cite.ids {
 			flag(entries[id])
@@ -496,6 +497,12 @@ func resolveSpecCites(raw []byte, check func(string) (string, *adjcli.Record, er
 				}
 			}
 		}
+	}
+	for _, cite := range proposedCitedLines(lines) {
+		flagCite("Proposed", cite)
+	}
+	for _, cite := range heldCitedLines(lines) {
+		flagCite("Held", cite)
 	}
 	return specResolved{plural: len(details) > 1, keys: keys, missing: missing, unreadable: unreadable, proposedDecided: proposedDecided}, details, nil
 }

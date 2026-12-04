@@ -11872,3 +11872,8 @@
 {"when": "2026-12-04T10:47:27Z", "item": "S1082", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T11:43:54Z", "item": "S1083", "action": "add", "from": "", "to": "open", "note": "Do not tell a Grok plan-mode gate to run ork api changed. That command is what this slice removes, and a permission prompt drops the report."}
 {"when": "2026-12-04T11:43:54Z", "item": "S1083", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T12:18:46Z", "item": "S982", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T12:19:25Z", "item": "S982", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T12:22:26Z", "item": "S982", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T12:51:34Z", "item": "S982", "action": "note", "from": "", "to": "", "note": "Implement lines citing decided records now receive Held diag", "by": "Jon Robbins"}
+{"when": "2026-12-04T12:51:34Z", "item": "S982", "action": "status", "from": "started", "to": "done", "note": "Implement lines citing decided records now receive Held diagnostics in the spec view and Cited decisions section; engine and docs tests pass.", "by": "Jon Robbins"}

@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/proposeddecided.go:17-28` (`proposedWord`, `insertionQuote`, `withoutInsertionQuotes`; reuse)\n- `internal/engine/proposeddecided.go:70-99` (`proposedCitedLines`; the pattern to copy)\n- `internal/engine/decisionpaths.go:25-37` (`pathKeyMatches`; reuse)\n- `internal/engine/citeddecisions.go:141-142` (`SpecView.ProposedDecided` comment)\n- `internal/engine/citeddecisions.go:471-499` (the S881 flag loop in `resolveSpecCites`)\n- `internal/engine/heldcited.go` (new: `heldCitedLines`)\n- `internal/engine/heldcited_test.go` (new)\n- `internal/engine/citekeys_test.go:66-81` (`citeKeysSliceWith`; reuse)\n- `internal/engine/citekeys_test.go:204-223` (`citeKeysFakes`, `citeKeysEntry`; reuse)\n- `docs/design.md:2707-2711` (the S881 paragraph)\n- `landed-changed/S982.md` (new)"
+      "body": "- `internal/engine/proposeddecided.go:17-28` (`proposedWord`, `insertionQuote`, `withoutInsertionQuotes`; reuse)\n- `internal/engine/proposeddecided.go:71-99` (`proposedCitedLines`; the pattern to copy)\n- `internal/engine/decisionpaths.go:23-37` (`pathKeyMatches`; reuse)\n- `internal/engine/citeddecisions.go:131-143` (`SpecView.ProposedDecided` comment)\n- `internal/engine/citeddecisions.go:364-501` (`resolveSpecCites`; S881 flag loop)\n- `internal/engine/heldcited.go` (new: `heldCitedLines`)\n- `internal/engine/heldcited_test.go` (new)\n- `internal/engine/citekeys_test.go:71-81` (`citeKeysSliceWith`; reuse)\n- `internal/engine/citekeys_test.go:202-221` (`citeKeysFakes`; reuse), `citeKeysEntry`\n- `docs/design.md:2707-2711` (the S881 paragraph)\n- `landed-changed/S982.md` (new)"
     },
     {
       "heading": "Failing tests",
