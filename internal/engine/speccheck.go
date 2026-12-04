@@ -562,6 +562,9 @@ entries:
 				sections = append(sections, *s)
 			}
 		}
+		if cmd := cfg.Project.HelpCommand; cmd != "" {
+			sections = append(sections, BriefSection{Title: "Project CLI help", Body: "You may run `" + cmd + " --help` and `" + cmd + " SUBCOMMAND --help` from the project root, with `--help` as the last word, to confirm a flag the slice cites."})
+		}
 		brief, err := BuildBrief(BriefInput{
 			Allow: implementerPerm.Allow,
 			Role:  RoleSpecCheck, Vendor: entry.Vendor, ReadOnly: true, SliceID: strings.Join(cfg.Items, ", "), Worktree: root, TempDir: tempDir, ReportPath: reportPath,
@@ -576,6 +579,7 @@ entries:
 			Role: RoleSpecCheck, Round: 1, Vendor: entry.Vendor, Model: entry.Model, Effort: entry.Effort,
 			Brief: brief, Worktree: root, TempDir: tempDir, ReportPath: reportPath,
 			Allowlist: perm.Allow, ReadOnly: perm.ReadOnly,
+			HelpCommand: cfg.Project.HelpCommand,
 		}
 		task := taskBase
 

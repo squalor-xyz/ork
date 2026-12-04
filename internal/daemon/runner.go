@@ -40,6 +40,9 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	allowlist := req.Allowlist
 	if req.ReadOnly {
 		allowlist = engine.LocalReadOnlyAllowlist(req.Worktree)
+		if req.Role == engine.RoleSpecCheck {
+			allowlist = append(allowlist, engine.SpecCheckHelpAllowlist(req.HelpCommand)...)
+		}
 	}
 	// A UI pass on claude or claude-local may write its renders under its run
 	// temp dir (S369, S667, adj 372, 374 and 687, *proposed*). Plan mode cannot

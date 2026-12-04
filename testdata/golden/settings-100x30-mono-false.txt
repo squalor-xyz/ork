@@ -22,8 +22,8 @@
                            │  worktree_pattern     unset
                            │  branch_pattern       unset
                            │  ui_doc               unset
-                           │  ui_pass_skills       unset
-                           │[90m  +25 more lines[m
+                           │  help_command         unset
+                           │[90m  +26 more lines[m
                            │  [90mEdit a field with: ork projects set NAME --FIELD VALUE[m
                            │[90m────────────────────────────────────────────────────────────────────────[m
                            │ i [2msetup[m; m [2mmatrix[m; pgup/pgdown [2mpage[m; j/k [2mline[m; esc [2mclose[m

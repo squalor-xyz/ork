@@ -285,6 +285,7 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               clear both pins, or only the adj pin with
                               --adj; a project with adj off clears slicer
   ork projects set NAME [--push on|off] [--ui-doc PATH] [--ui-pass-skills A,B]
+                              [--help-command CMD]
                               [--file-later on|off] [--wake-commit on|off]
                               [--bell on|off]
                               [--auto-land on|off] [--notify CMD]

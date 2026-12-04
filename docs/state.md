@@ -260,6 +260,20 @@ Notes on the fields:
   tells the UI pass to find the project's own UI docs. The owner sets it with
   `ork projects set NAME --ui-doc PATH` or by editing the file. An older ork
   refuses a registry with `ui_doc` because `Load` uses strict keys.
+
+- `help_command` (S1090; adj 918 and 923, decided) is the project's own CLI
+  command prefix, run from the project root, for example
+  `PYTHONPATH=src python3 -m slicer`. A `claude` or `claude-local` spec check
+  may run `CMD --help` and `CMD SUBCOMMAND --help`, with `--help` last,
+  to confirm cited flags. Empty or absent grants nothing extra. Set it with
+  `ork projects set NAME --help-command CMD`; an empty value clears it.
+  Unfinished runs prevent changes. The prefix cannot contain shell operators,
+  quotes, NUL, CR, LF, tabs, parentheses, backslashes, commas, asterisks,
+  edge whitespace or `--help`. The wildcard grant admits any arguments before
+  the final `--help`, so set it only for a CLI whose help exits before running
+  a subcommand. An older ork refuses a registry with `help_command` because
+  `Load` uses strict keys.
+
 - `ui_pass_skills` (*proposed*, S209, adj 171) is an optional JSON array
   of skill names. Only a UI pass whose vendor is `claude` or `claude-local`
   gets a brief line
