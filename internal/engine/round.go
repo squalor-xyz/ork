@@ -23,6 +23,26 @@ import (
 
 const heartbeatInterval = 10 * time.Minute
 
+// otherAnswersSection carries settled answers across roles (S1016, S1023).
+func otherAnswersSection(questions []runrec.Question, role string) *BriefSection {
+	var entries []string
+	for _, q := range questions {
+		if q.Answer == "" || q.Role == role {
+			continue
+		}
+		text := strings.ReplaceAll(strings.TrimRight(q.Text, "\n"), "\n", "\n  ")
+		answer := strings.ReplaceAll(strings.TrimRight(q.Answer, "\n"), "\n", "\n  ")
+		entries = append(entries, fmt.Sprintf("- %s, round %d: %s\n  Owner answered: %s", q.Role, q.Round, text, answer))
+	}
+	if len(entries) == 0 {
+		return nil
+	}
+	return &BriefSection{
+		Title: "Answers the owner gave other roles",
+		Body:  "The owner answered these questions of other roles in this run. They are settled: check the work against them, and do not ask them again.\n\n" + strings.Join(entries, "\n"),
+	}
+}
+
 // sliceStatusDone reports whether the top-level status of `slicer show --json
 // --lean` output is "done". A parse failure is false (S455, adj 645, *proposed*).
 func sliceStatusDone(raw []byte) bool {
@@ -790,6 +810,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		if q.Answer != "" && q.Role == r.role && (pend == nil || q.Text != pend.Question) {
 			in.Sections = append(in.Sections, BriefSection{Title: "Owner answer", Body: q.Text + "\n\nOwner answered: " + q.Answer})
 		}
+	}
+	if section := otherAnswersSection(rec.Questions, r.role); section != nil {
+		in.Sections = append(in.Sections, *section)
 	}
 	var reports []string
 	for _, report := range e.earlierReports(rec) {
