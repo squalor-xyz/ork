@@ -2,6 +2,85 @@
 
 ## Unreleased
 
+## v1.3.0 (2026-12-04)
+
+- ork dashboard serves the web dashboard for all projects on 127.0.0.1 (or one project with --project NAME); --html writes a static page instead.
+- internal/relayreport builds the all-projects dashboard page (totals, projects with cap and running, runs in progress, needs-you, landings per hour) from daemon status rows.
+- ork calls its terminal UI the TUI; docs/dashboard.md is now docs/tui.md, and "dashboard" is kept for the web pages of ork dashboard.
+- Claude reviewer and gate roles may run python3 -m unittest Check commands, so unittest Check lines in a Python project are no longer marked as denied.
+- A project can name its own CLI with ork projects set --help-command, and the spec check may then run that CLI with --help to confirm cited flags.
+- The spec check lists a Prefix reply route only for a command whose first words are the route arguments, so slicer add no longer matches slicer changelog add.
+- A Claude role prompt longer than 64 KiB goes to the process on stdin, so a long gate brief no longer fails with argument list too long.
+- Read-only Claude briefs say the ork api helpers are allowed, so the shell bans in Done when do not keep a role from them.
+- Reviewer and gate briefs list the Implement steps that say to do something without a named value, so the call site is checked.
+- A read-only Grok role is no longer told to run ork api commands, which Grok plan mode refuses, ending the round.
+- The spec check lists role prompts that name ork api commands when a slice changes what roles are told about them.
+- The Base overlays intro says a red caused by a shifted fake reply sequence does not show coverage, so the reviewer reads the first failure message.
+- ork api refs takes --match TEXT to keep the uses inside functions whose name contains TEXT.
+- The spec check lists test routes that answer a command named in Implement with a fixed sequence of replies, so a spec that adds a call can name the tests it shifts.
+- The brief and runner field comments say which temp directory a role sees, so specs name the process temp directory for role-visible paths.
+- The spec check lists tests that pin a sha256 of output from a changed file, such as the cloud brief byte baseline, so a spec can plan the hash update.
+- Base overlays say when an importer fails to build only because a file the branch also changed calls the new API.
+- The Files changed after the spec section of the spec-check brief names every commit of a path with its subject, not only the first three.
+- Citation anchors check only the text quoted in the anchor own clause and also read extend the line, so a later sentence no longer makes a false finding.
+- Files resolution names the paragraph that holds a Markdown range, and the innermost statement block of a Go range in a long function.
+- A run start refused because Failing tests has text but no backticked test name now says slicer reads it as a placeholder and asks for a test name in backticks, instead of saying the spec is not written.
+- The implementer and lead prompts and the spec answers brief section now show slicer edit with a single-quoted body, and a file for a body with an apostrophe, so a body that holds backticks is not denied.
+- Implementer briefs redirect .scratch paths a spec names to the role temp directory.
+- Reviewer and gate briefs now name the merge base to diff against, so a diff against main does not pull in commits main gained after the branch point.
+- The served relay report page no longer says that its live rows stay zero; only the report file says so.
+- The spec check lists a git-ignored path under Paths a slice worktree lacks only when the path exists in the project checkout.
+- The UI brief maps changed CLI files to render fixtures from the worktree table, so a fixture the slice adds and maps is named for its files.
+- Base overlays: the API-kept line says it reverts only its own file and keeps new functions on the branch, and a failed one points to the plain revert command.
+- The Proposed text cites a decided record section gives each record decided option and marks tool-feedback records as only filing the need.
+- Files anchors moved lines give the current range of the symbol, heading or paragraph the bullet names, and say when the shifted range no longer holds it.
+- Claude reviewer and gate roles may run read-only git check-ignore, so a slice that calls it can be checked against real git output.
+- The Base overlays guard note now also names a guard against a bug that only the new code of the slice could add, as the implementer prompt does.
+- The brief write-path lint no longer reads a Go comment marker after a write cue as an absolute write path.
+- The relay report page ends a cut title or stuck reason with "...", so a cut text is visible as cut.
+- On the served relay report page, the Stuck table fits the Slice, Waits on and Minutes columns to their content, so the Reason column gets the rest of a phone screen.
+- The report-html and report-live CLI render fixtures write the relay report page and the served live page as HTML text, so a UI pass can read them without a browser.
+- Files resolution names the Files paths that hold uncommitted edits, so an implementer does not re-anchor to a range its own earlier diff moved.
+- The spec check brief lists a Failing tests entry whose test file is missing from the slice Files section.
+- The Direction section lists an open item as a likely duplicate when its title nearly matches the slice title: 80% of the shorter title words, at least 3.
+- A run that reuses a worktree left by an earlier run fast-forwards its branch to main before any role starts, so roles read the current spec; if git refuses, setup pauses with what to do.
+- Spec edited on this branch now names only the sections the branch changed since its merge base, not edits made on main after the branch was cut.
+- Every role brief lists the owner answers given to other roles in the run, so a reviewer or gate can see an owner-approved scope change.
+- ork api tests: the stderr-tail line is shorter, fits 80 columns, and says "last stderr line" for a one-line tail.
+- The api-tests CLI render fixture shows each kind of ork api tests output, including the go test exit diagnostics and the stderr tail.
+- Citation anchors skip an Implement line that starts with Why:, so an anchor quoted as history is no longer flagged.
+- Reviewer and gate briefs mark an implementer-runnable Check command that their read-only sandbox denies.
+- The implementer brief no longer recommends ork api helpers when the project allowlist denies them.
+- ork run refuses a slice whose spec is not written (slicer lists its Implement or Check as unspecified) and says how to write it, instead of starting an implementer on an empty spec.
+- docs/design.md: the S933 sentence uses the same indent as the rest of its list item.
+- A slice whose diff changes only internal/engine files and docs, such as brief or prompt text, no longer starts a UI pass.
+- The spec check flags an Implement line that says a slice is held on an adj record that is already decided.
+- The spec check no longer lists a bare slash in a Go expression or a message template as an absolute path.
+- Daemon tests now answer the relay report slicer list call from the recorded list-all fixture, so tests that stop or land a run no longer log a clitest no route error (test code only).
+- The approval card keeps up to 64 KiB of each UI render (was 24 KiB), so the help render is no longer cut.
+- ork api tests --ci-path runs go test with only Go, git and system basics on PATH, as CI does.
+- ork api spec now prints a line naming the empty headings when no section of the slice has text, instead of printing nothing.
+- ork api refs takes PKG.NAME, such as clitest.Main, and lists only the uses of that package name.
+- A CI workflow runs go test -race, go vet and the gofmt check on ubuntu-latest on every push to main and every pull request.
+- A Codex UI pass is told it starts in its renders directory, where the ork api helpers cannot read the worktree.
+- The relay report page shows Slices by release beside Progress, and What is left for the target release below them.
+- The report page decodes only the run rows it shows, so a new row kind with a different field type cannot break the page.
+- Base overlays: the intro says a shared constant or template change fails every test that compares those bytes, so collateral reds are expected.
+- A role report whose Owner needed section holds prose with no Question: block is sent back once for a Question: block or none, and pauses the run as a free-text owner question only if the retry is still prose.
+- The spec check and implementer briefs list each Files anchor that later commits moved, with its range now from git diff, or say the range changed.
+- TestCloudImplementerByteBaseline drops its unused default hash and fails on a vendor with no hash.
+- Cloud Claude implementer and part briefs now say a go test -run pattern must not end in $ or join names with |.
+- The Proposed-cites-decided check reads only the citations in the sentence that says proposed, not the whole line.
+- In a test-only change, Base overlays lists a ready command that runs the package with one changed test file put back to its base version.
+- AGENTS.md says to add a sentence to a docs paragraph by changing one of its lines, since the docs paragraph test rejects a bare inserted line.
+- The spec check names every commit that changed a Files path after the spec, giving the ones past the first three by short hash.
+- Role briefs flag an Implement anchor left behind when the Files line for the same symbol was re-anchored; the reviewer and gate briefs carry the Implement anchors section too.
+- Files resolution prints holds, not moved, when the named symbol lies wholly inside the cited range, such as a var block cited with its doc comment.
+- A green round check in the reviewer and gate briefs now says it replaces an earlier report count of sandbox-limited failures.
+- The implementer prompt says to mark a test that passes on the base by design with // ork:passes-on-base, so the reviewer sees why it stays green.
+- The spec check brief lists paths a slice cites that git ignores, such as .scratch files, since a slice worktree does not have them.
+- ork stats --serve shows stuck runs, what is running now, what needs you and the vendors out.
+
 ## v1.2.0 (2026-12-03)
 
 - A citation anchor finding names the line that holds the quoted text, or its lines when it spans more than one, and lists each line that names a cited record, instead of the start of a window.
