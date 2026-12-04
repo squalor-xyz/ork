@@ -2824,6 +2824,10 @@ was already red.
     `does not build: ERROR`. It also follows an entry that does not build.
     A test of the new behavior or of a new call should fail with it, while
     tests that call a new helper still build. ork does not run it.
+    *Proposed (S1046):* the intro says the line reverts this file only, so a
+    test whose behavior lives in another changed file stays green, and that
+    a function the slice added keeps its branch body; a failed API-kept line
+    whose entry built points to the plain revert command.
 
     For each remaining file, the section names
     one plain `go -C WORKTREE test -overlay TMPDIR/overlay-N.json -count=1

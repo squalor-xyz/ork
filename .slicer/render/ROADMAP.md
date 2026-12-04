@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1071 items · — 52 · done 707 · retired 312
+1071 items · — 51 · done 708 · retired 312
 
 ## v1.3
 
@@ -174,7 +174,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 120 | [S1043](slices/S1043.md) | for a "Proposed text cites decided" line, say whether the cited record decides the proposed form or only files the need, so the role does not suggest dropping a marker the record does not support | S | 1 |  | discovered from S976 | done |
 | 121 | [S1044](slices/S1044.md) | flag a render fixture whose fake routes use a relative File path, because TestCLIRenderFlagWritesFiles runs the fixtures from a temp cwd |  | - |  | done by S1033 (recordedSlicer is an absolute path via runtime.Caller) · discovered from S1033 | retired |
 | 122 | [S1045](slices/S1045.md) | have ork api files say when the installed binary is older than the worktree's codemap code, since its output then does not show the slice's change |  | - |  | discovered from S923 | — |
-| 123 | [S1046](slices/S1046.md) | Base overlays: say the API-kept line reverts only its own file and keeps new functions' branch bodies, and point a failed API-kept line to the plain revert | S | 1 |  | discovered from S926 | — |
+| 123 | [S1046](slices/S1046.md) | Base overlays: say the API-kept line reverts only its own file and keeps new functions' branch bodies, and point a failed API-kept line to the plain revert | S | 1 |  | discovered from S926 | done |
 | 124 | [S1047](slices/S1047.md) | in the UI brief, take the per-file fixture list from the worktree's cliRenderFixtureFiles so fixtures the slice adds are listed | S | 2 |  | discovered from S1033 | done |
 | 125 | [S1048](slices/S1048.md) | when a slice adds a CLI render fixture, the brief's per-file section should name it as the fixture for the files it covers instead of saying none |  | - |  | duplicate of S1047 · discovered from S1033 | retired |
 | 126 | [S1049](slices/S1049.md) | leave out of "Paths a slice worktree lacks" any path that exists only inside a test's temp repository, such as `.worktrees/S04` built by newLandEnv | S | 1 |  | discovered from S1021 | done |
