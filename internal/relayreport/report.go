@@ -362,11 +362,25 @@ func renderPage(r Report, live bool) ([]byte, error) {
 			target, _ = row["release"].(string)
 		}
 	}
-	var typed struct{ Rows []reportRunRow }
-	if err := json.Unmarshal(data, &typed); err != nil {
+	// Decode only the run-derived rows the switch reads, the way liveView
+	// picks its rows, so a row of another kind whose same-named key has
+	// another JSON type cannot break the page (S961).
+	var picked []map[string]any
+	for _, row := range r.Rows {
+		switch row["kind"] {
+		case "left", "outage", "trial", "outage_axis", "fallback":
+			picked = append(picked, row)
+		}
+	}
+	pickedData, err := json.Marshal(picked)
+	if err != nil {
 		return nil, err
 	}
-	for _, row := range typed.Rows {
+	var typed []reportRunRow
+	if err := json.Unmarshal(pickedData, &typed); err != nil {
+		return nil, err
+	}
+	for _, row := range typed {
 		switch row.Kind {
 		case "left":
 			left = append(left, row)
