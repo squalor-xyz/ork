@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1082,
+  "next_id": 1083,
   "preamble": "",
   "passes": [
     {
@@ -54007,6 +54007,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-4b59cecc",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1082",
+      "title": "in the S1080 brief to this spec-check role (claude), the Helpers section still names ork api commands, while the Done when list bans pipes, chains, rg and grep in the shell. ork could add a line saying which helpers a spec-check role may run.",
+      "short_title": "in the S1080 brief to this spec-check role (claude), the Helpers section still names ork api commands, while the Done when list bans pipes, chains, rg and grep in the shell. ork could add a line saying which helpers a spec-check role may run.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1080",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-9d37bab0",
         "pass": "v1.3",
         "group": "",
         "reason": "",

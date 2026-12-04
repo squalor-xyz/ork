@@ -1,0 +1,39 @@
+{
+  "id": "S1082",
+  "title": "in the S1080 brief to this spec-check role (claude), the Helpers section still names ork api commands, while the Done when list bans pipes, chains, rg and grep in the shell. ork could add a line saying which helpers a spec-check role may run.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1080, project ork, item S1080:\n\nin the S1080 brief to this spec-check role (claude), the Helpers section still names ork api commands, while the Done when list bans pipes, chains, rg and grep in the shell. ork could add a line saying which helpers a spec-check role may run.\n\nEvidence: I verified the Helpers text in internal/engine/brief.go lines 259-263 by hand with Grep and Read, and did not use the ork api helpers."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
