@@ -915,9 +915,9 @@ bytes of the plain text that `run.render` returns), in this order: each view's
 name; `renders_dropped` counts the files past the limit of 24. The card holds
 no render text, so neither `run.json` nor a snapshot does: the text stays in
 the file and is read on demand (`run.render` in `design.md`). A render is
-plain text of at most 24 KiB; ork drops terminal escape sequences and other
-control characters, and cuts a longer one at the last line end within 24 KiB
-(at the 24 KiB mark when there is none), with a last line `(cut: over 24
+plain text of at most 64 KiB (adj 914); ork drops terminal escape sequences and
+other control characters, and cuts a longer one at the last line end within
+64 KiB (at the 64 KiB mark when there is none), with a last line `(cut: over 64
 KiB)`. A renders directory that is a link is not read. The files stay in the
 run directory. `renders_error` (omitted when empty; *proposed*, S147) says why
 the renders directory, or a render file it lists, exists and could not be read

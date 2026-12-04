@@ -53,19 +53,19 @@ func TestFilesChangedFindings(t *testing.T) {
 			name:   "five labels",
 			paths:  []string{"a.go"},
 			byPath: map[string][]string{"a.go": five},
-			want:   []string{"- `a.go`: a1 S1: one; a2 S2: two; a3 S3: three; and 2 more: a4, a5"},
+			want:   []string{"- `a.go`: a1 S1: one; a2 S2: two; a3 S3: three; a4 S4: four; a5 S5: five"},
 		},
 		{
 			name:   "four labels",
 			paths:  []string{"a.go"},
 			byPath: map[string][]string{"a.go": five[:4]},
-			want:   []string{"- `a.go`: a1 S1: one; a2 S2: two; a3 S3: three; and 1 more: a4"},
+			want:   []string{"- `a.go`: a1 S1: one; a2 S2: two; a3 S3: three; a4 S4: four"},
 		},
 		{
 			name:   "label without subject",
 			paths:  []string{"a.go"},
 			byPath: map[string][]string{"a.go": {five[0], five[1], five[2], "a4"}},
-			want:   []string{"- `a.go`: a1 S1: one; a2 S2: two; a3 S3: three; and 1 more: a4"},
+			want:   []string{"- `a.go`: a1 S1: one; a2 S2: two; a3 S3: three; a4"},
 		},
 		{
 			name:   "no labels and order",

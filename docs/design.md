@@ -2294,7 +2294,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   directory, each view's 80x24, 120x40 and ascii file in that order, the views
   by name, then other files by name. ork keeps only regular files (neither a
   linked file nor a linked directory is followed, and a file must be the one
-  the listing named), at most 24 of them and 24 KiB of each, as plain text
+  the listing named), at most 24 of them and 64 KiB of each, as plain text
   (escape sequences and other control characters dropped, so none can reach the
   owner's terminal). The card lists each render by name and size and holds no
   text; the text is read on demand (`run.render`, wire section). A renders
@@ -3496,7 +3496,7 @@ was already red.
   base changed after the spec's last write (`slicer log` edit or promote,
   then `git log --since`), as an advisory `Files changed after the spec`
   section, so a spec that enumerates a struct's fields or line kinds is
-  checked against a field a later slice added; each path names its first three commits with their subjects and every later one by its short hash (S941, *proposed*). Its lineup row is the
+  checked against a field a later slice added; each path names every commit with its subject (S941, S1063, *proposed*). Its lineup row is the
   matrix rows that the project's `spec_check_rows` list gives, in order (S258,
   *proposed*; the first row with an adapter runs and the next is its
   fallback), else every row that a rule naming "Spec check row (rNN)" gives,
@@ -5147,7 +5147,7 @@ the plain text of one render of the run's card, read from
 record and the file, so it works while a role runs and on a finished run. The
 name must be one the run's card lists; the file must be a regular `.txt` file of
 that directory (a link, a path or a directory is refused), and the text is
-plain text of at most 24 KiB. A run without a card, an unknown run, a run id
+plain text of at most 64 KiB. A run without a card, an unknown run, a run id
 that is not a plain name, a name the card does not list and a file that is not
 there are all `not_found`. A run whose `run.json` exists and cannot be read
 (not valid JSON, an unknown version) is not "no run": the call fails with the
