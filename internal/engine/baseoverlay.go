@@ -37,11 +37,12 @@ const baseOverlayPassNote = "Passes in full with this file reverted: no test in 
 // baseOverlayGuardMarker is the doc-comment line (`// ork:passes-on-base`) with
 // which a test says it passes on the base by design, as a guard against
 // over-skipping or as a test that asserts that something does not happen
-// (S682, adj 732; S775, adj 801). The Test line then ends with
+// or as a guard against a bug only the slice's own new code could add
+// (S682, adj 732; S775, adj 801; S1039, adj 911). The Test line then ends with
 // baseOverlayGuardNote, and the intro adds baseOverlayGuardIntro when such a
 // line is listed.
 const baseOverlayGuardMarker = "ork:passes-on-base"
-const baseOverlayGuardNote = "Passes on the base by design: it guards against over-skipping or asserts that something does not happen, so green with the file reverted is expected."
+const baseOverlayGuardNote = "Passes on the base by design: it guards against over-skipping, asserts that something does not happen, or guards against a bug only this slice's own new code could add, so green with the file reverted is expected."
 const baseOverlayGuardIntro = "A `Test` line that ends with the guard note is meant to stay green with the file reverted."
 
 // baseOverlayFirstLinesNote tells the reviewer a failed overlay run is named by

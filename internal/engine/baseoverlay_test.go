@@ -485,8 +485,13 @@ func TestBaseOverlayAndUntestedCallSitesShareOneBranchRead(t *testing.T) {
 		{"-C", h.W, "ls-files", "--others", "--exclude-standard", "-z", "--full-name"},
 	} {
 		// Each implementer, reviewer and gate round shares one branch read.
-		if reads := h.calls("git", args...); len(reads) != implementers+reviewers+gates {
-			t.Errorf("git %v: %d reads for %d implementer, %d reviewer and %d gate rounds, want one each", args, len(reads), implementers, reviewers, gates)
+		want := implementers + reviewers + gates
+		if args[2] == "symbolic-ref" {
+			// Reused setup also reads the base branch before roles (S1021).
+			want++
+		}
+		if reads := h.calls("git", args...); len(reads) != want {
+			t.Errorf("git %v: %d reads for %d implementer, %d reviewer and %d gate rounds, want %d including setup", args, len(reads), implementers, reviewers, gates, want)
 		}
 	}
 }
@@ -2588,10 +2593,11 @@ func checkOverlayTestLimit(t *testing.T, products, tests int) {
 }
 
 // The guard marker, note and intro sentence of S682 (adj 732); the note also
-// covers a negative-only test (S775, adj 801).
+// covers a negative-only test (S775, adj 801) and a guard against a bug only
+// this slice's own new code could add (S1039, adj 911).
 const (
 	overlayGuardMarker = "// ork:passes-on-base\n"
-	overlayGuardNote   = "Passes on the base by design: it guards against over-skipping or asserts that something does not happen, so green with the file reverted is expected."
+	overlayGuardNote   = "Passes on the base by design: it guards against over-skipping, asserts that something does not happen, or guards against a bug only this slice's own new code could add, so green with the file reverted is expected."
 	overlayGuardIntro  = "A `Test` line that ends with the guard note is meant to stay green with the file reverted."
 )
 
@@ -2614,6 +2620,21 @@ func TestBaseOverlayGuardNoteNamesANegativeOnlyTest(t *testing.T) {
 		t.Fatalf("per-test lines = %q, want one", lines)
 	}
 	for _, phrase := range []string{"guards against over-skipping", "asserts that something does not happen"} {
+		if !strings.Contains(lines[0], phrase) {
+			t.Fatalf("marked test line lacks %q: %s", phrase, lines[0])
+		}
+	}
+}
+
+func TestBaseOverlayGuardNoteNamesASliceOwnBugGuard(t *testing.T) {
+	source := "package x\n" + overlayGuardMarker + "func TestOwnBug(t *T) {}\n"
+	h := overlaySourceHarness(t, map[string]string{"internal/x/a_test.go": source}, "internal/x/a.go\x00internal/x/a_test.go\x00", false, clitest.Reply{})
+	_, body, _ := overlayVetResult(t, h)
+	lines := overlayTestLines(body)
+	if len(lines) != 1 {
+		t.Fatalf("per-test lines = %q, want one", lines)
+	}
+	for _, phrase := range []string{"guards against a bug only this slice's own new code could add", "guards against over-skipping", "asserts that something does not happen"} {
 		if !strings.Contains(lines[0], phrase) {
 			t.Fatalf("marked test line lacks %q: %s", phrase, lines[0])
 		}
