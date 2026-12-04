@@ -54194,7 +54194,7 @@
       "id": "S1085",
       "title": "gate fails to start when its prompt exceeds the argv limit: pass role prompts on stdin or via a file",
       "short_title": "gate fails to start when its prompt exceeds the argv limit: pass role prompts on stdin or via a file",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -54211,7 +54211,7 @@
         "key": "ork-new-8de36aa0431d83ee",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S1088 (same run, argument list too long)",
         "importance": 3,
         "urgency": 3,
         "effort": null,
@@ -54312,7 +54312,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -54326,7 +54326,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
