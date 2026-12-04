@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1071 items · — 51 · done 708 · retired 312
+1071 items · — 49 · done 710 · retired 312
 
 ## v1.3
 
@@ -107,7 +107,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 53 | [S971](slices/S971.md) | let `ork api refs NAME` take a package qualifier (clitest.Main) or `--match`, since Main is a common name | S | 1 |  | discovered from S968 | done |
 | 54 | [S972](slices/S972.md) | make `ork api outline` accept Python files, or say in the Helpers text that it reads only .go and .md |  | - |  | duplicate of S969 | retired |
 | 55 | [S973](slices/S973.md) | name every post-spec commit in the Files changed list instead of "and N more", so each diff can be read |  | - |  | done by S941 (75be4229) · discovered from S932 | retired |
-| 56 | [S974](slices/S974.md) | make ork api spec say that a slice's sections are empty instead of printing nothing, and refuse to start a spec check for a slice with an empty Check | S | 1 |  | discovered from S956 | — |
+| 56 | [S974](slices/S974.md) | make ork api spec say that a slice's sections are empty instead of printing nothing, and refuse to start a spec check for a slice with an empty Check | S | 1 |  | discovered from S956 | done |
 | 57 | [S975](slices/S975.md) | allow `ork api outline` in the implementer allowlist, since the brief tells the role to use it |  | - |  | duplicate of S994 | retired |
 | 58 | [S976](slices/S976.md) | give implementers an allowed way to run a test package under a Check line's CI-like PATH (for example an ork api command), so red shows without temporary init files | M | 2 |  | discovered from S967 | done |
 | 59 | [S977](slices/S977.md) | help.txt render is over ork's 24 KiB card limit | S | 1 |  | discovered from S968 | done |
@@ -185,7 +185,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 131 | [S1054](slices/S1054.md) | have the implementer brief tell the implementer to write the spec render step into the role temp directory when the spec names .scratch, since the workspace rule forbids .scratch outside the worktree | S | 1 |  | discovered from S1035 | — |
 | 132 | [S1055](slices/S1055.md) | name in the implementer prompt that slicer edit --text with backticks must use single quotes, as the changelog step already says |  | - |  | duplicate of S1057 · discovered from S1028 | retired |
 | 133 | [S1056](slices/S1056.md) | name in the Base overlays section that the overlay-1-api line reverts only live.go, so the runrows test stays green under it |  | - |  | duplicate of S1025 · discovered from S1035 | retired |
-| 134 | [S1057](slices/S1057.md) | the implementer prompt tells roles to run slicer edit --text "Body" with double quotes, but a Files body holds backticks, so that form is always denied; suggest single quotes or a --text-file option in the prompt | S | 1 |  | discovered from S1049 | — |
+| 134 | [S1057](slices/S1057.md) | the implementer prompt tells roles to run slicer edit --text "Body" with double quotes, but a Files body holds backticks, so that form is always denied; suggest single quotes or a --text-file option in the prompt | S | 1 |  | discovered from S1049 | done |
 | 135 | [S1058](slices/S1058.md) | let the implementer run slicer edit with a single-quoted --text body that holds backticks, so a Files re-anchor is not left to the orchestrator |  | - |  | duplicate of S1057 · discovered from S1049 | retired |
 | 136 | [S1059](slices/S1059.md) | When S992's start check refuses a slice whose only gap is slicer's Failing tests placeholder (text with no backticked test name), say that slicer needs a backticked test name there, not that the spec is not written. | S | 1 |  |  | done |
 | 137 | [S1060](slices/S1060.md) | Files resolution should name the innermost block that holds the cited range: the Markdown paragraph that holds it, and the innermost statement block of a Go range in a long function | M | 2 |  | discovered from S991 | — |
