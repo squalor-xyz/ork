@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1059 items · — 73 · done 696 · retired 290
+1059 items · — 72 · done 697 · retired 290
 
 ## v1.3
 
@@ -124,7 +124,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 70 | [S988](slices/S988.md) | The Base overlays section could mark tests that pass against the base by design (fallback guards), so the reviewer does not need to work out why a new test stays green |  | - |  | duplicate of S917 · discovered from S936 | retired |
 | 71 | [S989](slices/S989.md) | leave message-format strings out of the "Absolute paths in commands" list when they are not on a Check line, because a " / " separator inside a backticked warning template is not a path |  | - |  |  | — |
 | 72 | [S990](slices/S990.md) | drop the "Base bodies, this slice's API kept" overlay line when it does not build, or say plainly that the plain revert overlay is the one to use |  | - |  | discovered from S933 | — |
-| 73 | [S991](slices/S991.md) | Re-indent the S933 sentence in `docs/design.md:399-402` to the list's 3-space continuation | S | 1 |  | discovered from S933 | — |
+| 73 | [S991](slices/S991.md) | Re-indent the S933 sentence in `docs/design.md:399-402` to the list's 3-space continuation | S | 1 |  | discovered from S933 | done |
 | 74 | [S992](slices/S992.md) | When the spec check's 'spec first' answer is taken for a slice with empty sections, run the spec author before the implementer starts; S956 went straight to an implementer with an empty spec and paused asking the same question. | S | 1 |  |  | done |
 | 75 | [S993](slices/S993.md) | Do not list code identifiers such as watch.touch as cited adj keys in the Cited decisions section |  | - |  | discovered from S934 | — |
 | 76 | [S994](slices/S994.md) | allow the ork api helpers named in the brief Helpers section in the implementer allowlist, or drop them from the brief |  | - |  |  | — |

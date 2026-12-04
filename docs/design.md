@@ -396,10 +396,10 @@ ork (TUI)  ork status --json (CLI)
    The spec draft and the carve name the changed paths the same way; they keep
    `.slicer/` in their fingerprint. The existing whole-repository HEAD check and
    retry rules stay in place. A dirty tree that does not change passes. *Proposed
-  (S933):* the project's adj store folder (from `.adjudicate.json`) is left out
-  of the fingerprint too, and a HEAD move whose new commits touch only the
-  project's `.slicer/` and adj store files does not count as main moving,
-  unless a checked item's spec changed with it.
+   (S933):* the project's adj store folder (from `.adjudicate.json`) is left out
+   of the fingerprint too, and a HEAD move whose new commits touch only the
+   project's `.slicer/` and adj store files does not count as main moving,
+   unless a checked item's spec changed with it.
    A ready slice's Failing tests name their assertions and its Check gives a
    sandbox-runnable command and expected result, or a `[HUMAN CHECK]` saying what
    the owner looks at and should see; criteria gaps that reading the slice, Files
