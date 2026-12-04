@@ -215,3 +215,28 @@ func liveFixture() Report {
 	}, reportClock)
 	return r
 }
+
+func TestLivePageStuckTableFitsShortColumns(t *testing.T) {
+	page, err := LivePage(liveFixture())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name, want string
+	}{
+		{"auto-layout", `table.stuck{table-layout:auto}`},
+		{"short-columns", `.stuck .fit{white-space:nowrap;overflow-wrap:normal}`},
+		{"reason-width", `.stuck .grow{width:100%}`},
+		{"header", `<table class="stuck"><thead><tr><th class="fit">Slice</th><th class="fit">Waits on</th><th class="grow">Reason</th><th class="fit">Minutes</th></tr></thead>`},
+		{"row", `<tr><td class="fit">S2</td><td class="fit">owner</td><td>Which option?</td><td class="fit">15</td></tr>`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if !strings.Contains(string(page), tc.want) {
+				t.Errorf("page missing %s", tc.want)
+			}
+		})
+	}
+	if got := strings.Count(string(page), `class="stuck"`); got != 1 {
+		t.Errorf("stuck table count = %d, want 1", got)
+	}
+}

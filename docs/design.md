@@ -1681,6 +1681,15 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   patterns (default `.worktrees/{id}` and `{id}`), then `slicer relay-run
   begin`, then the orchestrator step. An interrupted setup can reuse an existing worktree
   when its checkout root, branch and common Git repository match the run.
+
+  *Proposed (S1021):* when the worktree existed before setup ran (a run that
+  was stopped and dismissed left it), setup fast-forwards its branch to the
+  base branch with `git merge --ff-only` before the ledger run begins, as
+  `ork retry --merge-main` does (adj 738), so roles read the current spec.
+  If git refuses, setup pauses with git's text and says to merge by hand or
+  remove the worktree, then `ork retry`; it never merges, stashes or resets
+  for the owner (adj 739). A worktree that setup itself creates is not checked.
+
   All slicer calls use the worktree as
   `--root`. The ledger is advisory: a failed `relay-run` call is in
   `writes[]` and the relay goes on. *Proposed (S295):* the check command is
