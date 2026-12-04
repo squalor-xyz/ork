@@ -725,17 +725,18 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			// S946 adds the go test -run anchor and pipe rule to the Done-when list.
 			// S917 adds the passes-on-base marker exception to item 4.
 			// S1057 single-quotes the slicer edit body in step 2.
+			// S994: this allowlist admits no ork api, so Helpers says they are denied.
 			got = strings.Replace(got, "Role: implementer. Contract: relay v13\n", "Role: implementer. Contract: relay v12\n", 1)
 			var want string
 			switch vendor {
 			case "claude":
-				want = "c6792c868350be19964c9bc9c748f04dd0fc7ec660ceb2f37cdb6cf42ff2efd8"
+				want = "f1d66acf86badf1ca0d159ad319010ecdf2564cebccf34441ae61e14e745410f"
 			case "codex":
 				// S928: a Codex write role gets the final-message report rule.
-				want = "ed324c6e04597cc69ba3149580e70d634ed5ce66ebd20126d8c715c9d9419480"
+				want = "418e05eb9ddeaf1b2cedda0926ff19457e145df8ce150208826e385890c4c0b3"
 			case "grok":
 				// S305: a grok implementer's checklist names dontAsk mode.
-				want = "a3e579eee48380415d70313902cbe594400b16e072e5348c6167a513e12f59ae"
+				want = "f416776da6c8c817d9e85b9f3520462eaabbbb7dd04c7f13ff3fbdfe1fe73c27"
 			default:
 				t.Fatalf("no baseline hash for vendor %q", vendor)
 			}

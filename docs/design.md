@@ -3294,6 +3294,10 @@ was already red.
   S826 (adj 862): the Helpers paragraph says the api commands read the current
   directory and take no `--root`, and that `--match` is for outline only.
 
+  *Proposed (S994):* when the implementer's or part's allowlist admits no ork
+  api command, the Helpers section says so and points to Grep and ranged Read
+  instead.
+
   *Proposed (S804):* `ork api files ID` resolves the slice's Files anchors
   against the working directory: each path, its line count, and the symbol
   each cited range sits in now. It prints at most 150 lines and needs no

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1072 items · — 47 · done 713 · retired 312
+1072 items · — 46 · done 714 · retired 312
 
 ## v1.3
 
@@ -127,7 +127,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 73 | [S991](slices/S991.md) | Re-indent the S933 sentence in `docs/design.md:399-402` to the list's 3-space continuation | S | 1 |  | discovered from S933 | done |
 | 74 | [S992](slices/S992.md) | When the spec check's 'spec first' answer is taken for a slice with empty sections, run the spec author before the implementer starts; S956 went straight to an implementer with an empty spec and paused asking the same question. | S | 1 |  |  | done |
 | 75 | [S993](slices/S993.md) | Do not list code identifiers such as watch.touch as cited adj keys in the Cited decisions section |  | - |  | discovered from S934 | — |
-| 76 | [S994](slices/S994.md) | when the project's implementer allowlist admits no ork api command, say so in the Helpers section instead of recommending ork api outline | S | 1 |  |  | — |
+| 76 | [S994](slices/S994.md) | when the project's implementer allowlist admits no ork api command, say so in the Helpers section instead of recommending ork api outline | S | 1 |  |  | done |
 | 77 | [S995](slices/S995.md) | have the spec check flag a Files or Implement line anchor for docs/design.md when the quoted sentence an Implement step cites is not in the anchored range |  | - |  | duplicate of S1062 · discovered from S935 | retired |
 | 78 | [S996](slices/S996.md) | in claude reviewer and gate briefs, mark an implementer-runnable Check command that the read-only sandbox denies | S | 1 |  |  | — |
 | 79 | [S997](slices/S997.md) | run the round check's slicer check against the worktree code (PYTHONPATH=src python3 -m slicer) so a diff that changes check output is actually exercised |  | - |  |  | — |
