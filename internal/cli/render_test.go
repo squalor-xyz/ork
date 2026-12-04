@@ -1630,7 +1630,7 @@ func TestRenderAPITestsFixture(t *testing.T) {
 	want := []struct{ header, body string }{
 		{"api tests ./internal/a", "Tests: 2 passed, 0 failed\nSkipped: 1\n"},
 		{"api tests (exit 1)", "Tests: 2 passed, 1 failed\nSkipped: 1\nFailed: pkg1 TestB\nPackage failed: pkg3 (no test failed; run go test on it for the output)\n"},
-		{"api tests ./nosuch (exit 1)", "Tests: 2 passed, 0 failed\ngo test exited 1 with no failed test or package; the last 2 lines of its stderr:\ngo: downloading example.com/m v1.0.0\ngo: pattern ./nosuch: directory not found\n"},
+		{"api tests ./nosuch (exit 1)", "Tests: 2 passed, 0 failed\ngo test exited 1, no failed test or package; last 2 stderr lines:\ngo: downloading example.com/m v1.0.0\ngo: pattern ./nosuch: directory not found\n"},
 		{"api tests ./internal/b (exit 1)", "Tests: 2 passed, 0 failed\ngo test exited 2 with no failed test or package and no stderr output.\n"},
 	}
 	for i, w := range want {

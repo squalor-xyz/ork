@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/daemon/runs_test.go:268-290` (`runDaemonIn`, the default routes; the `relay-run stats` route at line 288 is the pattern)\n- `internal/daemon/statsreport_test.go:96-103` (`statsReportRun`, reuse)\n- `internal/daemon/statsreport_test.go:265-300` (`TestDaemonReportFailureIsLoggedAndLeavesRunUnchanged`, the pattern for capturing `d.runs.reports.log`)\n- `internal/daemon/report.go:98-114` (`rewriteReport`; read only, no change)\n- `testdata/cli/slicer/list-all.json` (recorded `slicer list --all --json --lean` output; reuse, no change)\n- `internal/daemon/notify_test.go:125` (`TestNotifyDeduplicatesAcrossRestart`; no change, its `-v` output loses the `no route` lines)"
+      "body": "- `internal/daemon/runs_test.go:250-309` (`runDaemonIn`, default routes)\n- `internal/daemon/statsreport_test.go:96-103` (`statsReportRun`, reuse)\n- `internal/daemon/statsreport_test.go:265-309` (`TestDaemonReportFailureIsLoggedAndLeavesRunUnchanged`, log capture pattern)\n- `internal/daemon/report.go:98-138` (`rewriteReport`; read only, no change)\n- `testdata/cli/slicer/list-all.json` (recorded list output; reuse, no change)\n- `internal/daemon/notify_test.go:125-201` (`TestNotifyDeduplicatesAcrossRestart`; no change)"
     },
     {
       "heading": "Failing tests",

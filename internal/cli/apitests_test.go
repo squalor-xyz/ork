@@ -157,7 +157,7 @@ func TestAPITestsExplainsAnExitWithNoFailure(t *testing.T) {
 	app := apiFixture(t)
 	app.Tools.Go, _ = fakeGo(t, passingTestJSONStream, 1, stderr)
 	code, stdout, _ := run(t, app, "api", "tests", "./nosuch")
-	want := "Tests: 2 passed, 0 failed\ngo test exited 1 with no failed test or package; the last 20 lines of its stderr:\n" + strings.Join(tail, "\n") + "\n"
+	want := "Tests: 2 passed, 0 failed\ngo test exited 1, no failed test or package; last 20 stderr lines:\n" + strings.Join(tail, "\n") + "\n"
 	if code != ExitFailure || stdout != want {
 		t.Fatalf("exit %d, stdout %q; want exit 1, stdout %q", code, stdout, want)
 	}
@@ -211,7 +211,8 @@ func TestAPITestsNoTailWhenSomethingFailed(t *testing.T) {
 
 func TestAPITestsShortOrEmptyStderr(t *testing.T) {
 	for _, tc := range []struct{ name, stderr, diagnostic string }{
-		{"short", " first \n\nlast\n\n", "go test exited 7 with no failed test or package; the last 2 lines of its stderr:\n first \nlast\n"},
+		{"short", " first \n\nlast\n\n", "go test exited 7, no failed test or package; last 2 stderr lines:\n first \nlast\n"},
+		{"one line", "\n only \n\n", "go test exited 7, no failed test or package; last stderr line:\n only \n"},
 		{"empty", "", "go test exited 7 with no failed test or package and no stderr output.\n"},
 		{"blank", "\n\n", "go test exited 7 with no failed test or package and no stderr output.\n"},
 	} {
@@ -221,6 +222,21 @@ func TestAPITestsShortOrEmptyStderr(t *testing.T) {
 			_, stdout, _ := run(t, app, "api", "tests")
 			if want := "Tests: 2 passed, 0 failed\n" + tc.diagnostic; stdout != want {
 				t.Fatalf("stdout %q, want %q", stdout, want)
+			}
+		})
+	}
+}
+
+func TestAPITestsExplanationFitsEightyColumns(t *testing.T) {
+	for _, count := range []int{20, 1} {
+		t.Run(fmt.Sprintf("%d lines", count), func(t *testing.T) {
+			tail := strings.Split(strings.Repeat("stderr\n", count), "\n")[:count]
+			text := apiTestsText(testCounts{ExitCode: 255, StderrTail: tail})
+			lines := strings.Split(strings.TrimSuffix(text, "\n"), "\n")
+			for _, line := range lines[:len(lines)-count] {
+				if width := len([]rune(line)); width > 80 {
+					t.Errorf("line has %d runes, want at most 80: %q", width, line)
+				}
 			}
 		})
 	}
