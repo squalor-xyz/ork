@@ -1029,7 +1029,16 @@ slice.
     (adj 542, adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858;
     S1011).
     The `stats-score` fixture (`ork stats --score`) shows the scorecard
-    tables and the empty report. A relative `-renders` path
+    tables and the empty report.
+
+    *Proposed (S1033, adj 913):* the `report-html` fixture is the HTML source
+    of the page `ork stats --report --html` writes, with a target release,
+    and the `report-live` fixture is the HTML source of the page
+    `ork stats --serve` serves, with stuck, running, needs-you and vendors-out
+    rows from a fixed daemon snapshot, a title over 80 runes and a wait
+    reason over 140 runes.
+
+    A relative `-renders` path
     is resolved against the module root (the worktree), not the package
     directory, and an absolute path is used as given (S770).
     With no flag it writes nothing.
