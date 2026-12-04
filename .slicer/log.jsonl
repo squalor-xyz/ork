@@ -12344,3 +12344,8 @@
 {"when": "2026-12-04T22:48:52Z", "item": "S1186", "action": "note", "from": "", "to": "", "note": "possible duplicate of S969, S1143, S1147, S1183", "by": "Jon Robbins"}
 {"when": "2026-12-04T22:55:31Z", "item": "S1187", "action": "add", "from": "", "to": "open", "note": "Let a spec-check role run a read-only python3 -I -c stdlib inspection, or name a stdlib reference path, so it can verify stdlib claims a spec cites; needs an owner call on the allowlist (tool feedback adj 943, from slicer s524)"}
 {"when": "2026-12-04T22:55:31Z", "item": "S1188", "action": "add", "from": "", "to": "open", "note": "Add a CLI render fixture for the no-daemon dashboard page (LiveError set) so the partial page reaches the approval card (tool feedback adj 944, from S1101)"}
+{"when": "2026-12-04T22:55:34Z", "item": "S1189", "action": "add", "from": "", "to": "open", "note": "allow a read-only `python3 -I -c` stdlib inspection, or name a stdlib reference path, so spec-check can verify stdlib claims a spec cites"}
+{"when": "2026-12-04T22:55:35Z", "item": "S1189", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T22:55:35Z", "item": "S1190", "action": "add", "from": "", "to": "open", "note": "add a CLI render fixture for the no-daemon dashboard page (LiveError set) so the partial page reaches the approval card"}
+{"when": "2026-12-04T22:55:36Z", "item": "S1190", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T22:58:31Z", "item": "S942", "action": "edit", "from": "", "to": "", "note": "Implement"}
