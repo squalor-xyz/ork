@@ -50168,7 +50168,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -50182,7 +50182,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -51953,7 +51953,7 @@
       "id": "S1027",
       "title": "check each Files bullet's backticked symbol against `ork api sym` and print the symbol's current range in the brief, so anchors that drifted are flagged before the role reads them",
       "short_title": "check each Files bullet's backticked symbol against `ork api sym` and print the symbol's current range in the brief, so anchors that drifted are flagged before the role reads them",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -51970,7 +51970,7 @@
         "key": "tool-feedback-ork-eb5b3ae2",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "covered by S950 (drifted Files anchors) plus S1042 (current range of the named symbol)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -52472,7 +52472,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -52486,7 +52486,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -52612,7 +52612,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -52626,7 +52626,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -52634,7 +52634,7 @@
       "id": "S1048",
       "title": "when a slice adds a CLI render fixture, the brief's per-file section should name it as the fixture for the files it covers instead of saying none",
       "short_title": "when a slice adds a CLI render fixture, the brief's per-file section should name it as the fixture for the files it covers instead of saying none",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -52651,7 +52651,7 @@
         "key": "tool-feedback-ork-1331ec12",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S1047",
         "importance": 2,
         "urgency": 2,
         "effort": null,

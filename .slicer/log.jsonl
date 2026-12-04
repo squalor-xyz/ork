@@ -11449,3 +11449,24 @@
 {"when": "2026-12-04T03:41:39Z", "item": "S971", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-04T03:41:40Z", "item": "S971", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-04T03:41:40Z", "item": "S971", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T03:41:40Z", "item": "S971", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T03:41:40Z", "item": "S971", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-04T03:41:49Z", "item": "S971", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T03:42:15Z", "item": "S1047", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T03:42:15Z", "item": "S1047", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T03:42:15Z", "item": "S1047", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T03:42:15Z", "item": "S1047", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T03:42:16Z", "item": "S1047", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T03:42:16Z", "item": "S1047", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-04T03:42:21Z", "item": "S1047", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T03:43:01Z", "item": "S1042", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T03:43:01Z", "item": "S1042", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T03:43:02Z", "item": "S1042", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T03:43:02Z", "item": "S1042", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T03:43:02Z", "item": "S1042", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T03:43:02Z", "item": "S1042", "action": "set", "from": "", "to": "", "note": "size -→M; effort -→2"}
+{"when": "2026-12-04T03:43:12Z", "item": "S1049", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T03:43:21Z", "item": "S1042", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T03:43:31Z", "item": "S991", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T03:44:11Z", "item": "S1048", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1047"}
+{"when": "2026-12-04T03:44:12Z", "item": "S1027", "action": "retire", "from": "open", "to": "retired", "note": "covered by S950 (drifted Files anchors) plus S1042 (current range of the named symbol)"}

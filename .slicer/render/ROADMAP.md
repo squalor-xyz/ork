@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1056 items · — 76 · done 692 · retired 288
+1056 items · — 74 · done 692 · retired 290
 
 ## v1.3
 
@@ -104,7 +104,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 50 | [S965](slices/S965.md) | in Base overlays, flag a new test case whose input makes the function take an early return before the branch it is named for |  | - |  | discovered from S955 | — |
 | 51 | [S966](slices/S966.md) | add the gate's temp directory to the session's working directories so the brief's cp-to-temp recipe works |  | - |  | discovered from S955 | — |
 | 52 | [S970](slices/S970.md) | add a ci.yml workflow on push to main and on PRs: go test -race -timeout 20m ./..., go vet and gofmt -l on ubuntu-latest | S | - |  | discovered from S967 | done |
-| 53 | [S971](slices/S971.md) | let `ork api refs NAME` take a package qualifier (clitest.Main) or `--match`, since Main is a common name |  | - |  | discovered from S968 | — |
+| 53 | [S971](slices/S971.md) | let `ork api refs NAME` take a package qualifier (clitest.Main) or `--match`, since Main is a common name | S | 1 |  | discovered from S968 | — |
 | 54 | [S972](slices/S972.md) | make `ork api outline` accept Python files, or say in the Helpers text that it reads only .go and .md |  | - |  | duplicate of S969 | retired |
 | 55 | [S973](slices/S973.md) | name every post-spec commit in the Files changed list instead of "and N more", so each diff can be read |  | - |  | done by S941 (75be4229) · discovered from S932 | retired |
 | 56 | [S974](slices/S974.md) | make ork api spec say that a slice's sections are empty instead of printing nothing, and refuse to start a spec check for a slice with an empty Check |  | - |  | discovered from S956 | — |
@@ -155,7 +155,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 101 | [S1024](slices/S1024.md) | name every commit in Files changed after the spec instead of ending the list with "and 1 more" |  | - |  | done by S941 (75be4229) · discovered from S956 | retired |
 | 102 | [S1025](slices/S1025.md) | in Base overlays, the overlay-1-api line for report.go keeps round.go on the branch, so the round tests pass under it; say that the line covers report.go bodies only |  | - |  | discovered from S956 | — |
 | 103 | [S1026](slices/S1026.md) | in "Likely duplicates", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items) |  | - |  | discovered from S941 | — |
-| 104 | [S1027](slices/S1027.md) | check each Files bullet's backticked symbol against `ork api sym` and print the symbol's current range in the brief, so anchors that drifted are flagged before the role reads them |  | - |  | discovered from S950 | — |
+| 104 | [S1027](slices/S1027.md) | check each Files bullet's backticked symbol against `ork api sym` and print the symbol's current range in the brief, so anchors that drifted are flagged before the role reads them |  | - |  | covered by S950 (drifted Files anchors) plus S1042 (current range of the named symbol) · discovered from S950 | retired |
 | 105 | [S1028](slices/S1028.md) | flag a Failing tests entry whose named test file is not in the slice's Files section | S | 1 |  | discovered from S950 | — |
 | 106 | [S1029](slices/S1029.md) | when a Files path holds a Go struct used as a row or wire source, flag spec field names that the struct lacks |  | - |  | discovered from S892 | — |
 | 107 | [S1030](slices/S1030.md) | when a slice changes which notices or inputs a function accepts, flag existing tests in Files that assert the old rejection |  | - |  | discovered from S892 | — |
@@ -170,13 +170,13 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 116 | [S1039](slices/S1039.md) | Widen baseOverlayGuardNote to cover a guard against a bug only the slice's own new code could add. | S | 1 |  | discovered from S917 | done |
 | 117 | [S1040](slices/S1040.md) | allow read-only git check-ignore in the reviewer allowlist when the slice under review calls it |  | - |  | discovered from S914 | — |
 | 118 | [S1041](slices/S1041.md) | allow read-only git check-ignore in the reviewer and gate allowlists when the slice under review calls it, so real git output can be checked end to end |  | - |  | discovered from S914 | — |
-| 119 | [S1042](slices/S1042.md) | when a Files anchor moved, also check that the range still covers the whole named symbol or paragraph, not just the old one shifted by a fixed offset |  | - |  | discovered from S976 | — |
+| 119 | [S1042](slices/S1042.md) | when a Files anchor moved, also check that the range still covers the whole named symbol or paragraph, not just the old one shifted by a fixed offset | M | 2 |  | discovered from S976 | — |
 | 120 | [S1043](slices/S1043.md) | for a "Proposed text cites decided" line, say whether the cited record decides the proposed form or only files the need, so the role does not suggest dropping a marker the record does not support | S | 1 |  | discovered from S976 | — |
 | 121 | [S1044](slices/S1044.md) | flag a render fixture whose fake routes use a relative File path, because TestCLIRenderFlagWritesFiles runs the fixtures from a temp cwd |  | - |  | done by S1033 (recordedSlicer is an absolute path via runtime.Caller) · discovered from S1033 | retired |
 | 122 | [S1045](slices/S1045.md) | have ork api files say when the installed binary is older than the worktree's codemap code, since its output then does not show the slice's change |  | - |  | discovered from S923 | — |
 | 123 | [S1046](slices/S1046.md) | label the "Base bodies, this slice's API kept" overlay to say that tests of a function that is entirely new still pass under it, because its body comes from the branch |  | - |  | discovered from S926 | — |
-| 124 | [S1047](slices/S1047.md) | in the UI brief, take the per-file fixture list from the worktree's cliRenderFixtureFiles so fixtures the slice adds are listed |  | - |  | discovered from S1033 | — |
-| 125 | [S1048](slices/S1048.md) | when a slice adds a CLI render fixture, the brief's per-file section should name it as the fixture for the files it covers instead of saying none |  | - |  | discovered from S1033 | — |
+| 124 | [S1047](slices/S1047.md) | in the UI brief, take the per-file fixture list from the worktree's cliRenderFixtureFiles so fixtures the slice adds are listed | S | 2 |  | discovered from S1033 | — |
+| 125 | [S1048](slices/S1048.md) | when a slice adds a CLI render fixture, the brief's per-file section should name it as the fixture for the files it covers instead of saying none |  | - |  | duplicate of S1047 · discovered from S1033 | retired |
 | 126 | [S1049](slices/S1049.md) | leave out of "Paths a slice worktree lacks" any path that exists only inside a test's temp repository, such as `.worktrees/S04` built by newLandEnv | S | 1 |  | discovered from S1021 | — |
 | 127 | [S1050](slices/S1050.md) | Served report page: show the footnote about the report file only in the static page | S | 1 |  | discovered from S1033 | — |
 | 128 | [S1051](slices/S1051.md) | when the role prompt says to write plan.md and call exit_plan_mode, the brief's Done when should be the only closer |  | - |  | discovered from S1034 | — |
