@@ -11366,3 +11366,5 @@
 {"when": "2026-12-04T01:15:30Z", "item": "S1050", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
 {"when": "2026-12-04T01:15:31Z", "item": "S1035", "action": "note", "from": "", "to": "", "note": "S1033's gate raised the same thing as a later finding (run o", "by": "Jon Robbins"}
 {"when": "2026-12-04T01:35:18Z", "item": "S1044", "action": "retire", "from": "open", "to": "retired", "note": "done by S1033 (recordedSlicer is an absolute path via runtime.Caller)"}
+{"when": "2026-12-04T01:40:29Z", "item": "S1051", "action": "add", "from": "", "to": "open", "note": "when the role prompt says to write plan.md and call exit_plan_mode, the brief's Done when should be the only closer"}
+{"when": "2026-12-04T01:40:30Z", "item": "S1051", "action": "promote", "from": "", "to": "", "note": ""}
