@@ -1,0 +1,39 @@
+{
+  "id": "S1081",
+  "title": "when a spec step says to call a helper \"without X\", list that clause in the brief so the reviewer can check the argument at the call site",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261204-102504-cdd0a4a5, project ork, item S1068:\n\nwhen a spec step says to call a helper \"without X\", list that clause in the brief so the reviewer can check the argument at the call site\n\nEvidence: S1068 Implement step 2 says \"without `entry.file`\", yet baseoverlay.go:422 passes `closure`, which still holds it"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
