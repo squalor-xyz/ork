@@ -3530,7 +3530,7 @@ func (d *Daemon) runShow(p RunAction) (ShowReply, error) {
 }
 
 // RenderReply is the answer of run.render: the render's name and its text,
-// plain text of at most 24 KiB.
+// plain text of at most 64 KiB.
 type RenderReply struct {
 	Name string `json:"name"`
 	Text string `json:"text"`
@@ -3539,7 +3539,7 @@ type RenderReply struct {
 // runRender reads one render of a run (run.render, S121, *proposed*). The
 // render must be one the run's card lists, and the engine's ReadRender applies
 // its guards to the file: a regular .txt file of the UI pass's renders
-// directory, not a link, as plain text of at most 24 KiB. Any run, name or file
+// directory, not a link, as plain text of at most 64 KiB. Any run, name or file
 // that fails is not_found, except a record that exists and cannot be read: that
 // is an error saying so (openRun). It does not wait for the run: it reads the
 // stored record and the file.

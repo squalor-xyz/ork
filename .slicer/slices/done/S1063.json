@@ -16,11 +16,11 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/specfilechanges.go:47-69` (`filesChangedFindings`)\n- `internal/engine/specfilechanges_test.go:38-84` (`TestFilesChangedFindings`)\n- `internal/engine/specfilechanges_test.go:134` (`TestSpecCheckBriefListsFilesChangedAfterTheSpec`; must still pass)\n- `docs/design.md:3478-3485` (the S894 and S941 sentences)\n- `landed-changed/S1063.md` (new)"
+      "body": "- `internal/engine/specfilechanges.go:47-69` (`filesChangedFindings`)\n- `internal/engine/specfilechanges_test.go:38-84` (`TestFilesChangedFindings`)\n- `internal/engine/specfilechanges_test.go:134-180` (`TestSpecCheckBriefListsFilesChangedAfterTheSpec`; must still pass)\n- `docs/design.md:3490-3495` (the S894 and S941 sentences)\n- `landed-changed/S1063.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestFilesChangedFindings` (existing, `internal/engine/specfilechanges_test.go`): change the wanted lines of three cases:\n  1. `five labels`: `- ` + backticked `a.go` + `: a1 S1: one; a2 S2: two; a3 S3: three; a4 S4: four; a5 S5: five`;\n  2. `four labels`: the same through `a4 S4: four`;\n  3. `label without subject`: the same as four labels but ending `; a4`.\n  Rename none of the cases; the `one label` and `no labels and order` cases stay as they are. Fails now: the three lines end with `and 2 more: a4, a5` or `and 1 more: a4`.\n- `TestSpecCheckBriefListsFilesChangedAfterTheSpec` (existing) passes; if it pins an `and N more` tail, update it the same way and say so in the report."
+      "body": "- `TestFilesChangedFindings` (existing, `internal/engine/specfilechanges_test.go:38-84`): change the wanted lines of three cases:\n  1. `five labels`: `- ` + backticked `a.go` + `: a1 S1: one; a2 S2: two; a3 S3: three; a4 S4: four; a5 S5: five`;\n  2. `four labels`: the same through `a4 S4: four`;\n  3. `label without subject`: the same as four labels but ending `; a4`.\n  Rename none of the cases; the `one label` and `no labels and order` cases stay as they are. Fails now: the three lines end with `and 2 more: a4, a5` or `and 1 more: a4`.\n- `TestSpecCheckBriefListsFilesChangedAfterTheSpec` (existing, `internal/engine/specfilechanges_test.go:134-180`) passes; if it pins an `and N more` tail, update it the same way and say so in the report."
     },
     {
       "heading": "Implement",

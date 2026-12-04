@@ -86,7 +86,7 @@ For each view the diff adds or changes that the brief's render sections do not c
 `VIEW` is a short name for the view, with letters, digits and `-`. Write the text
 as the screen shows it, with no color codes. If the project's snapshots hold color
 codes, write the plain view (the tests' plain or stripped helper), not the snapshot
-file. ork keeps up to 24 files of 24 KiB each, and only `.txt` files that are not links.
+file. ork keeps up to 24 files of 64 KiB each, and only `.txt` files that are not links.
 Keep at most 24 files in the renders directory in all, counting the files the brief's render commands write. ork's card drops the rest. When the fixtures you need would pass 24, render fewer and say in your report which views you left out. If the tooling cannot render a view
 without changing the tree, write no file for it and say so in your report, under
 the view's name. Say in your report which files you wrote.

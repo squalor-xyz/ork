@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/roles/prompts/implementer.md:44-50` (step 2, the re-anchor step)\n- `internal/roles/prompts/lead.md:42-48` (step 2, the re-anchor step)\n- `internal/engine/brief.go:443-460` (`specAnswersSection`)\n- `internal/roles/roles_test.go:639-656` (`TestImplementerPromptQuotesTheChangelogTextInSingleQuotes`; pattern)\n- `internal/roles/roles_test.go` (`TestPromptsQuoteSlicerEditBodiesInSingleQuotes`, new)\n- `internal/engine/brief_test.go:3142-3180` (`TestImplementerBriefSaysToApplySpecAnswersFirst`)\n- `internal/engine/brief_test.go:701-745` (`TestCloudImplementerByteBaseline`; the three hashes change)\n- `landed-changed/S1057.md` (new)"
+      "body": "- `internal/roles/prompts/implementer.md:44-50` (step 2, the re-anchor step)\n- `internal/roles/prompts/lead.md:42-48` (step 2, the re-anchor step)\n- `internal/engine/brief.go:443-459` (`specAnswersSection`)\n- `internal/roles/roles_test.go:639-656` (`TestImplementerPromptQuotesTheChangelogTextInSingleQuotes`; pattern)\n- `internal/roles/roles_test.go` (`TestPromptsQuoteSlicerEditBodiesInSingleQuotes`, new)\n- `internal/engine/brief_test.go:3140-3179` (`TestImplementerBriefSaysToApplySpecAnswersFirst`)\n- `internal/engine/brief_test.go:701-746` (`TestCloudImplementerByteBaseline`; the three hashes change)\n- `landed-changed/S1057.md` (new)"
     },
     {
       "heading": "Failing tests",

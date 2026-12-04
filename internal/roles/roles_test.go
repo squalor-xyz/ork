@@ -655,6 +655,29 @@ func TestImplementerPromptQuotesTheChangelogTextInSingleQuotes(t *testing.T) {
 	}
 }
 
+func TestPromptsQuoteSlicerEditBodiesInSingleQuotes(t *testing.T) {
+	ps := prompts(t)
+	for _, name := range []string{"implementer", "lead"} {
+		t.Run(name, func(t *testing.T) {
+			_, p, _ := strings.Cut(ps[name], "2. Re-anchor from the brief.")
+			p, _, _ = strings.Cut(p, "\n3. Start the slice")
+			for _, want := range []string{
+				"slicer edit {{slice_id}} --section NAME --text 'Body'",
+				"Quote the body with single quotes, never double quotes",
+				"a backtick inside double quotes is command substitution and the command is denied",
+				"A body that holds an apostrophe cannot be single-quoted; write it to a file in your temp directory and pass `--file PATH` instead of `--text`",
+			} {
+				if !has(p, want) {
+					t.Errorf("%s does not mention %q", name, want)
+				}
+			}
+			if strings.Contains(strings.Join(strings.Fields(ps[name]), " "), "--text \"Body\"") {
+				t.Errorf("%s shows the double-quoted edit body", name)
+			}
+		})
+	}
+}
+
 func TestImplementerSearchAndDenialRules(t *testing.T) {
 	p := prompts(t)["implementer"]
 	for _, want := range []string{
