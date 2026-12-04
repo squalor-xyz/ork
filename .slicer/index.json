@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1084,
+  "next_id": 1091,
   "preamble": "",
   "passes": [
     {
@@ -49934,10 +49934,25 @@
       "id": "S964",
       "title": "when a runner changes a role's starting directory away from the worktree, flag brief sentences that say the current directory is the worktree",
       "short_title": "when a runner changes a role's starting directory away from the worktree, flag brief sentences that say the current directory is the worktree",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "14d0ed82-e0af-42c9-bf97-6062f044a97d",
+          "kind": "",
+          "text": "**2026-12-04** — Codex UI briefs now explain the renders starting directory and direct readers to absolute worktree paths; engine tests and implementer byte baselines pass.",
+          "created_at": "2026-12-04T12:39:22Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -49955,7 +49970,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -53841,10 +53856,25 @@
       "id": "S1074",
       "title": "spec check should flag a spec that names in.TempDir for a role-visible path, since live briefs print and grant the process temp dir (TMPDir) instead",
       "short_title": "spec check should flag a spec that names in.TempDir for a role-visible path, since live briefs print and grant the process temp dir (TMPDir) instead",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1925e44e-aa25-4db2-8b90-2f3637b4c8d4",
+          "kind": "",
+          "text": "**2026-12-04** — Clarified the BriefInput and Request field comments to distinguish the run asset directory from the process temp directory visible to roles; the cloud brief byte baseline remains unchanged.",
+          "created_at": "2026-12-04T12:07:00Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -53862,17 +53892,32 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
       "id": "S1075",
       "title": "when a slice's Implement adds a new call to a git or CLI command, list the engine tests that give that exact command a fixed sequence of replies or count its calls, so the spec names them in Files",
       "short_title": "when a slice's Implement adds a new call to a git or CLI command, list the engine tests that give that exact command a fixed sequence of replies or count its calls, so the spec names them in Files",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "cd0f92b2-3f23-4307-b8bd-a18751bb2ce2",
+          "kind": "",
+          "text": "**2026-12-04** — Spec-check briefs now list unlisted test routes with fixed command reply sequences; focused tests and the engine suite pass.",
+          "created_at": "2026-12-04T12:20:45Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -53890,7 +53935,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -53903,7 +53948,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -53917,7 +53962,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -53959,7 +54004,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -53973,7 +54018,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -54058,7 +54103,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -54072,7 +54117,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -54086,7 +54131,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -54100,7 +54145,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -54123,6 +54168,202 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-0b2c19b5",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1084",
+      "title": "Allow the implementer-runnable go test commands in the grok reviewer permission set, as git diff already is, so a review can run them without an approval that ends the run.",
+      "short_title": "Allow the implementer-runnable go test commands in the grok reviewer permission set, as git diff already is, so a review can run them without an approval that ends the run.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1075",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-370a4921",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1085",
+      "title": "gate fails to start when its prompt exceeds the argv limit: pass role prompts on stdin or via a file",
+      "short_title": "gate fails to start when its prompt exceeds the argv limit: pass role prompts on stdin or via a file",
+      "status": "retired",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "ork-new-8de36aa0431d83ee",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "duplicate of S1088 (same run, argument list too long)",
+        "importance": 3,
+        "urgency": 3,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1086",
+      "title": "let spec-check run read-only `slicer CMD --help` so it can confirm the flags a slice's Implement step uses",
+      "short_title": "let spec-check run read-only `slicer CMD --help` so it can confirm the flags a slice's Implement step uses",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-378e49b8",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1087",
+      "title": "when a brief condition copies a runner's condition, flag a term the runner checks that the brief drops (here req.ReadOnly)",
+      "short_title": "when a brief condition copies a runner's condition, flag a term the runner checks that the brief drops (here req.ReadOnly)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S964",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-6647f3f4",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1088",
+      "title": "pass the claude role prompt on stdin or via a file, not as one argv string, so a large gate brief cannot hit the exec argument limit",
+      "short_title": "pass the claude role prompt on stdin or via a file, not as one argv string, so a large gate brief cannot hit the exec argument limit",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-45188f7c",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1089",
+      "title": "Treat a Prefix reply route as a prefix of the Implement command words, so a slicer add route is not reported for slicer changelog add.",
+      "short_title": "Treat a Prefix reply route as a prefix of the Implement command words, so a slicer add route is not reported for slicer changelog add.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1079",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-f0f6166a",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1090",
+      "title": "allow read-only `--help` runs of the project's own CLI in spec-check sessions, so a role can confirm a cited subcommand's flags",
+      "short_title": "allow read-only `--help` runs of the project's own CLI in spec-check sessions, so a role can confirm a cited subcommand's flags",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-554b44c0",
         "pass": "v1.3",
         "group": "",
         "reason": "",

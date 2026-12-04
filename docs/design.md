@@ -1192,8 +1192,9 @@ slice.
     the renders exception and names the render commands with `go -C WORKTREE`
     (`internal/engine/brief.go`, `BuildBrief`). A resumed Codex UI pass uses
     the same fields for writable roots; that shape is *unverified* (no probe).
-    `grok` and `grok-local` are deferred and do not
-    get it (adj 686).
+    *Proposed (S964):* its Helpers text says the run starts in the renders
+    directory, so the ork api commands cannot read the worktree there. `grok`
+    and `grok-local` are deferred and do not get it (adj 686).
 
 - **architect:** one read-only review with the fingerprint applied. The report
   needs only the shared `## Owner needed` section. The whole report goes to an
@@ -2779,6 +2780,13 @@ was already red.
     not a path of the slice's Files section; an absolute path or a path that
     leaves the checkout is skipped. The list is advisory
     (`internal/engine/testsoutsidefiles.go`, `failingTestsOutsideFiles`).
+
+    (S1075, *proposed*): the spec check brief lists under
+    `## Command reply sequences` each clitest route, in a test file of a
+    directory that holds a Files Go path, that answers a command the slice's
+    Implement names in backticks with a fixed `Seq` of replies, when Files
+    does not list that test file
+    (`internal/engine/replyseq.go`, `replySequenceFindings`). The list is advisory.
 
     (S1073, *proposed*): the spec check brief lists under
     `## Pinned output hashes` each test in the directory of a changed Go file

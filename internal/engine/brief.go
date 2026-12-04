@@ -95,8 +95,8 @@ type BriefInput struct {
 	UIDoc        string   // the project's UI design doc (registry ui_doc); only the UI pass's brief names it
 	SliceID      string
 	Worktree     string
-	TempDir      string
-	TMPDir       string // process temporary directory; empty uses TempDir
+	TempDir      string // the run's asset directory for this round (runs/RUN/tmp/LABEL-N); the UI renders directory is under it. A path the role sees is TMPDir, not this (S1074)
+	TMPDir       string // process temp directory: "Your temp directory", {{temp_dir}} and the sandbox grant use it; empty uses TempDir
 	ReportPath   string
 	SliceJSON    string   // `slicer show ID --json --lean`
 	EnvLines     []string // the project's environment lines, verbatim
@@ -283,6 +283,10 @@ func BuildBrief(in BriefInput) (string, error) {
 	// so instead (S994). The section stays in every brief (adj 817).
 	if (in.Role == RoleImplementer || in.Role == RolePart) && len(in.Allow) > 0 && !checkCommandRunnable("ork api outline README.md", in.Worktree, in.Allow) {
 		helpers = "This project's implementer allowlist does not admit `ork api`, so the ork api helpers are denied in this run. Use Grep to find a symbol and Read in line ranges instead."
+	}
+	// S964: codexRunner.Run starts a Codex UI pass in the renders directory.
+	if in.Role == RoleUI && (in.Vendor == "codex" || in.Vendor == "codex-local") && in.TempDir != "" {
+		helpers = fmt.Sprintf("This run starts in your renders directory `%s`, not the worktree. The ork api commands read the current directory and take no --root flag, so they cannot read the worktree in this run. Read worktree files by absolute path under `%s` instead.", filepath.Join(in.TempDir, "renders"), in.Worktree)
 	}
 	if grokPlan {
 		helpers = "Grok plan mode asks for approval before an `ork api` command, and a prompt ends this run (S1080), so do not run any `ork api` command. Find a definition or a use with the grep tool, read files with read_file in line ranges, and see the change with git diff."

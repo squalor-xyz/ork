@@ -1,0 +1,39 @@
+{
+  "id": "S1087",
+  "title": "when a brief condition copies a runner's condition, flag a term the runner checks that the brief drops (here req.ReadOnly)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261204-114001-8bd49032, project ork, item S964:\n\nwhen a brief condition copies a runner's condition, flag a term the runner checks that the brief drops (here req.ReadOnly)\n\nEvidence: runner.go:249 checks req.ReadOnly && RoleUI && TempDir, brief.go:278 checks RoleUI && vendor && TempDir"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
