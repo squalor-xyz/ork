@@ -2861,6 +2861,9 @@ was already red.
     one importer line is listed for that file, and "`./PKG` does not build with
     this file reverted, so code or a test there uses it." when a listed
     importer of that file failed vet (several packages are joined by ", ").
+    *Proposed (S1068):* when the importer's vet output names a file of its own
+    package that the branch also changed, its line says it does not build only
+    because that file uses the changed API, in place of the vet message.
     Importers left out by the cap are not named, and an entry with no listed
     importer, or with the importer list failed, keeps the scoped note only.
     When a test reads the reverted file from disk with `os.ReadFile` (S715,

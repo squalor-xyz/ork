@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1080 items · — 45 · done 720 · retired 315
+1080 items · — 44 · done 721 · retired 315
 
 ## v1.3
 
@@ -196,7 +196,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 142 | [S1065](slices/S1065.md) | attach a quoted phrase to the line anchor that cites it when one Implement step names two files |  | - |  | discovered from S977 | — |
 | 143 | [S1066](slices/S1066.md) | correct a moved anchor to the line that still holds the quoted phrase, not only the shifted range |  | - |  | discovered from S977 | — |
 | 144 | [S1067](slices/S1067.md) | when the brief says not to write plan.md, the harness plan-mode reminder still asks for a plan file and exit_plan_mode; the brief won and no plan file was written |  | - |  | duplicate of S963 · discovered from S1059 | retired |
-| 145 | [S1068](slices/S1068.md) | in the Base overlays section, skip the "Importer ... of codemap.go: does not build" lines when the build fails only because a sibling changed file calls the new API | S | 1 |  | discovered from S1042 | — |
+| 145 | [S1068](slices/S1068.md) | in the Base overlays section, skip the "Importer ... of codemap.go: does not build" lines when the build fails only because a sibling changed file calls the new API | S | 1 |  | discovered from S1042 | done |
 | 146 | [S1069](slices/S1069.md) | in Base overlays, say that a test which checks exact bytes and fails at the old constant will fail for every assertion, so the reviewer can match fail lines to the slice's named reasons faster |  | - |  | duplicate of S957 · discovered from S977 | retired |
 | 147 | [S1070](slices/S1070.md) | compute the moved-anchor range from every commit since the spec, or from the named symbol or paragraph, not from one commit's offset |  | - |  | discovered from S1063 | — |
 | 148 | [S1071](slices/S1071.md) | the spec-check Done-when says a `go test -run` pattern that joins names with a pipe is denied, yet the brief lists such lines as implementer-runnable; if the implementer has the same deny rule, flag them, otherwise say the rule applies only to the spec-check role |  | - |  | discovered from S1057 | — |

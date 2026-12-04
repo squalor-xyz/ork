@@ -418,7 +418,16 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 					line := "- Importer `" + pkg + "` of `" + entry.file + "`: "
 					if output, failed := e.overlayVetOutput(ctx, rec, entry.overlay, pkg); failed {
 						noteVet(output)
-						line += "does not build: " + vetMessage(output) + "."
+						// S1068: explain failures naming a sibling changed file.
+						dir := strings.TrimPrefix(pkg, "./")
+						candidates := slices.DeleteFunc(slices.Clone(closure), func(p string) bool {
+							return p == entry.file || path.Dir(p) != dir
+						})
+						if named := namedChangedFiles(output, rec.Worktree, candidates, dir); len(named) > 0 {
+							line += "does not build only because `" + strings.Join(named, "`, `") + "`, also changed on this branch, uses this file's changed API."
+						} else {
+							line += "does not build: " + vetMessage(output) + "."
+						}
 						failedImporters[entry.file] = append(failedImporters[entry.file], "`"+pkg+"`")
 					} else {
 						line += fmt.Sprintf("`go -C %s test -overlay %s -count=1 %s`", ShellWord(rec.Worktree), ShellWord(entry.overlay), ShellWord(pkg))
