@@ -12016,3 +12016,7 @@
 {"when": "2026-12-04T13:39:42Z", "item": "S960", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
 {"when": "2026-12-04T13:39:51Z", "item": "S942", "action": "set", "from": "", "to": "", "note": "pass_key v1.4→v1.3"}
 {"when": "2026-12-04T13:54:59Z", "item": "S374", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.3.1"}
+{"when": "2026-12-04T13:57:09Z", "item": "S1097", "action": "add", "from": "", "to": "open", "note": "allow read-only slicer config get in the gate allowlist so the gate can confirm config reverts"}
+{"when": "2026-12-04T13:57:09Z", "item": "S1097", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T13:59:18Z", "item": "S1086", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1090 (both ask spec check to run the project's own CLI with --help; S1090 is the general form); kept S1090, adj 918"}
+{"when": "2026-12-04T13:59:21Z", "item": "S1098", "action": "add", "from": "", "to": "open", "note": "let claude reviewer and gate roles run python3 -m unittest Check commands, so the S996 denied marker no longer fires for them"}
