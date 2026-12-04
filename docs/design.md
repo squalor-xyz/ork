@@ -2779,6 +2779,13 @@ was already red.
     leaves the checkout is skipped. The list is advisory
     (`internal/engine/testsoutsidefiles.go`, `failingTestsOutsideFiles`).
 
+    (S1075, *proposed*): the spec check brief lists under
+    `## Command reply sequences` each clitest route, in a test file of a
+    directory that holds a Files Go path, that answers a command the slice's
+    Implement names in backticks with a fixed `Seq` of replies, when Files
+    does not list that test file
+    (`internal/engine/replyseq.go`, `replySequenceFindings`). The list is advisory.
+
     (S1073, *proposed*): the spec check brief lists under
     `## Pinned output hashes` each test in the directory of a changed Go file
     of Files that holds a 64-character hex string literal and calls a function
@@ -3398,6 +3405,11 @@ was already red.
   *Proposed (S1053):* the reviewer and gate briefs also carry a Diff base
   section that names the merge base hash and says to diff against it, not
   against the base branch by name.
+
+  *Proposed (S1080):* a brief for a read-only role on grok or grok-local
+  names no `ork api` command and says not to run one, because Grok plan mode
+  asks for approval before one and the prompt ends the run; read-only Grok
+  roles get no allow rules (adj 486).
 
   *Proposed (S813):* `ork api refs NAME` is read-only and does not dial the
   daemon. It prints each use of a Go identifier as path:line with the

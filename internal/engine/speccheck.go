@@ -451,6 +451,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	driftLines := map[string][]string{}
 	newLines := map[string][]string{}
 	testLines := map[string][]string{}
+	seqLines := map[string][]string{}
 	hashLines := map[string][]string{}
 	for _, id := range cfg.Items {
 		raw, err := d.Slicer.ShowRaw(ctx, root, id)
@@ -483,6 +484,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		driftLines[id] = fileAnchorDrift(ctx, d, root, id, sliceChecklistSections(string(raw))["Files"])
 		newLines[id] = newFilesThatExist(root, string(raw))
 		testLines[id] = failingTestsOutsideFiles(string(raw))
+		seqLines[id] = replySequenceFindings(root, string(raw))
 		hashLines[id] = pinnedHashTestFindings(root, string(raw))
 	}
 	tempDir := filepath.Join(cfg.Dir, "tmp")
@@ -537,6 +539,9 @@ entries:
 			sections = append(sections, *s)
 		}
 		if s := pinnedHashSection(hashLines); s != nil {
+			sections = append(sections, *s)
+		}
+		if s := replySequenceSection(seqLines); s != nil {
 			sections = append(sections, *s)
 		}
 		sliceJSON := "[" + strings.Join(raws, ",") + "]"

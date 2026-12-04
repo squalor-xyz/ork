@@ -1,0 +1,39 @@
+{
+  "id": "S1088",
+  "title": "pass the claude role prompt on stdin or via a file, not as one argv string, so a large gate brief cannot hit the exec argument limit",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "claude filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project ork, no item:\n\npass the claude role prompt on stdin or via a file, not as one argv string, so a large gate brief cannot hit the exec argument limit\n\nEvidence: run ork-20261203-184729-d9e2c242 (slicer s493): gate round 3 exited error: claude: start claude: fork/exec /home/jon/.local/bin/claude: argument list too long; gate rounds 2 and 3 both failed"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

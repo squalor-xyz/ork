@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/brief.go:98-99` (`BriefInput.TempDir` and `TMPDir`)\n- `internal/engine/brief.go:202-212` (`processTemp` and the `{{temp_dir}}` and `{{renders_dir}}` placeholders; read only)\n- `internal/engine/runner.go:70-71` (`Request.TempDir` and `TMPDir`)\n- `internal/engine/round.go:654-661` (where both directories are made; read only)\n- `landed-changed/S1074.md` (new)"
+      "body": "- `internal/engine/brief.go:98-99` (`BriefInput.TempDir` and `TMPDir`; `BriefInput` at 76-110)\n- `internal/engine/brief.go:202-212` (`processTemp` and the `{{temp_dir}}` and `{{renders_dir}}` placeholders in `BuildBrief` at 160-458; read only)\n- `internal/engine/runner.go:70-71` (`Request.TempDir` and `TMPDir`; `Request` at 52-85)\n- `internal/engine/round.go:654-661` (where both directories are made in `(*Engine) runRound` at 532-1282; read only)\n- `landed-changed/S1074.md` (new)"
     },
     {
       "heading": "Failing tests",
