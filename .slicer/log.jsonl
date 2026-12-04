@@ -12205,3 +12205,14 @@
 {"when": "2026-12-04T17:25:36Z", "item": "S1137", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T17:29:16Z", "item": "S1138", "action": "add", "from": "", "to": "open", "note": "When an owner answer grants read access to a path, add that path to the round's permitted directories so the hook honours it"}
 {"when": "2026-12-04T17:29:16Z", "item": "S1138", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:42:26Z", "item": "S1139", "action": "add", "from": "", "to": "open", "note": "compare a ported Go allowlist regex with the Python source regex for a dropped literal character"}
+{"when": "2026-12-04T17:42:26Z", "item": "S1139", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:45:34Z", "item": "S1140", "action": "add", "from": "", "to": "open", "note": "Add owner-granted read paths (here the Python slicer repo) to the role's permitted directories so the slice's own Check command can run in-round"}
+{"when": "2026-12-04T17:45:35Z", "item": "S1140", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:45:36Z", "item": "S1141", "action": "add", "from": "", "to": "open", "note": "name the routed argv a Seq matches, such as go -C WORKTREE test with Prefix, when the brief labels it as the slice Check command"}
+{"when": "2026-12-04T17:45:37Z", "item": "S1141", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:46:07Z", "item": "S1142", "action": "add", "from": "", "to": "open", "note": "in the Cited decisions check of ork api spec, skip dotted names that are backticked code symbols such as module.function or var.attr, and do not report them as unreadable adj keys"}
+{"when": "2026-12-04T17:46:07Z", "item": "S1142", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:46:08Z", "item": "S1143", "action": "add", "from": "", "to": "open", "note": "support .py files in ork api outline, or say in the Helpers brief that outline reads only .go and .md"}
+{"when": "2026-12-04T17:46:08Z", "item": "S1143", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:46:09Z", "item": "S1143", "action": "note", "from": "", "to": "", "note": "possible duplicate of S969", "by": "Jon Robbins"}
