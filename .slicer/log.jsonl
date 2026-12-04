@@ -12334,3 +12334,11 @@
 {"when": "2026-12-04T22:33:44Z", "item": "S1183", "action": "add", "from": "", "to": "open", "note": "let `ork api outline` accept .py files or say in the brief that it reads only .go and .md"}
 {"when": "2026-12-04T22:33:44Z", "item": "S1183", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T22:33:45Z", "item": "S1183", "action": "note", "from": "", "to": "", "note": "possible duplicate of S969, S1143, S1147", "by": "Jon Robbins"}
+{"when": "2026-12-04T22:37:15Z", "item": "S1184", "action": "add", "from": "", "to": "open", "note": "under Cited decisions, flag decided records that ref a slice the spec depends on and were decided after the spec was written"}
+{"when": "2026-12-04T22:37:15Z", "item": "S1184", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T22:37:21Z", "item": "S1101", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T22:37:26Z", "item": "S1185", "action": "add", "from": "", "to": "open", "note": "the Files resolution section listed only line counts and no symbol ranges, so drifted anchors had to be found by hand"}
+{"when": "2026-12-04T22:37:26Z", "item": "S1185", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T22:48:51Z", "item": "S1186", "action": "add", "from": "", "to": "open", "note": "let `ork api outline` read .py files, or say in the brief that it reads only .go and .md"}
+{"when": "2026-12-04T22:48:52Z", "item": "S1186", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T22:48:52Z", "item": "S1186", "action": "note", "from": "", "to": "", "note": "possible duplicate of S969, S1143, S1147, S1183", "by": "Jon Robbins"}
