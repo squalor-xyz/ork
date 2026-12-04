@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1052,
+  "next_id": 1053,
   "preamble": "",
   "passes": [
     {
@@ -52674,6 +52674,49 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-a8ac05f3",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1052",
+      "title": "when a spec-check brief forbids plan.md and exit_plan_mode, do not also start the session in plan mode",
+      "short_title": "when a spec-check brief forbids plan.md and exit_plan_mode, do not also start the session in plan mode",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "46043993-c079-462b-b183-ac3db5213b9b",
+          "kind": "",
+          "text": "**2026-12-04** — possible duplicate of S963",
+          "created_at": "2026-12-04T02:20:50Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1016",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-fdfb5838",
         "pass": "v1.3",
         "group": "",
         "reason": "",
