@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1059,
+  "next_id": 1060,
   "preamble": "",
   "passes": [
     {
@@ -53003,6 +53003,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-1984f9c7",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1059",
+      "title": "When S992's start check refuses a slice whose only gap is slicer's Failing tests placeholder (text with no backticked test name), say that slicer needs a backticked test name there, not that the spec is not written.",
+      "short_title": "When S992's start check refuses a slice whose only gap is slicer's Failing tests placeholder (text with no backticked test name), say that slicer needs a backticked test name there, not that the spec is not written.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-053b5d75",
         "pass": "v1.3",
         "group": "",
         "reason": "",

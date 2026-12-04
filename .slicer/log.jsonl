@@ -11493,3 +11493,8 @@
 {"when": "2026-12-04T03:59:38Z", "item": "S1057", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T04:02:13Z", "item": "S1058", "action": "add", "from": "", "to": "open", "note": "let the implementer run slicer edit with a single-quoted --text body that holds backticks, so a Files re-anchor is not left to the orchestrator"}
 {"when": "2026-12-04T04:02:13Z", "item": "S1058", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T04:05:02Z", "item": "S991", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T04:06:46Z", "item": "S991", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T04:07:03Z", "item": "S991", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T04:07:06Z", "item": "S1059", "action": "add", "from": "", "to": "open", "note": "When S992's start check refuses a slice whose only gap is slicer's Failing tests placeholder (text with no backticked test name), say that slicer needs a backticked test name there, not that the spec is not written."}
+{"when": "2026-12-04T04:07:06Z", "item": "S1059", "action": "promote", "from": "", "to": "", "note": ""}
