@@ -1089,9 +1089,12 @@ slice.
     the list can be pasted into `-render-fixture`, or `none`; a `none` line says that
     the pass names the changed lines no render shows in its report and writes
     no render for them. The fixtures come from a table of each fixture's
-    non-test `internal/cli` files in `internal/engine/clifixtures.go`, which
-    `TestCLIRenderFixtureFilesCoverEveryFixture` keeps in step with
-    `renderViews`. The table lists fixtures per file, not per changed line, so
+    non-test `internal/cli` files in `internal/engine/clifixtures.go`,
+    *proposed (S1047):* read from the worktree's copy of that file, so a
+    fixture the slice maps is named for its files, with ork's built-in table
+    when the file cannot be read. `TestCLIRenderFixtureFilesCoverEveryFixture`
+    keeps the table in step with `renderViews`. The table lists fixtures per
+    file, not per changed line, so
     the pass still checks that a render shows the changed lines. The renders
     Done-when item stays and the reviewer's brief gets no such section.
 
@@ -1106,8 +1109,10 @@ slice.
     quotes the fragments, says the diff adds no render fixture, and names the
     fixtures the table maps to the file only as "mapped by file" and not known
     to print them. When the diff adds fixtures to `renderViews`, the section
-    names them, says the table does not list them, and tells the pass to render
-    them with `-render-fixture`; the mapped lines stay as they were. The flag
+    names them, says the table does not list them (or, *proposed (S1047)*,
+    that the worktree's table maps them, when it lists every one), and tells
+    the pass to render them with `-render-fixture`; the mapped lines stay as
+    they were. The flag
     is advisory and static: ork does not run the render test, "none" means no
     fixture is known to print the strings, and the pass still renders the
     fixtures and searches each text for each string. A diff that cannot be read

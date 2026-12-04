@@ -884,8 +884,15 @@ func (e *Engine) review(ctx context.Context) error {
 			// The slice's own CLI source files name the fixtures that print their
 			// output, whether or not the diff could be read (S678, adj 729). A diff
 			// that cannot be read leaves the zero cliChange (S737).
+			// The table comes from the worktree, so a fixture the slice maps is
+			// named for its files, and from ork's own build when it cannot be read
+			// (S1047, *proposed*).
 			if cliRender && len(cliPaths) > 0 {
-				sections = append(sections, cliFixturesSection(cliPaths, e.cliChangeFor(ctx, rec, cliPaths)))
+				table := worktreeCLIFixtureFiles(rec.Worktree)
+				if table == nil {
+					table = cliRenderFixtureFiles
+				}
+				sections = append(sections, cliFixturesSection(cliPaths, e.cliChangeFor(ctx, rec, cliPaths), table))
 			}
 			rounds = append(rounds, round{role: RoleUI, n: rec.Round, state: runrec.StateReview, task: rec.Item + " ui", sections: sections})
 		}

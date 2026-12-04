@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/clifixtures.go:26-67` (`cliRenderFixtureFiles`; the table to parse)\n- `internal/engine/clifixtures.go:90-118` (`worktreeRenderFixtureNames`; pattern to follow)\n- `internal/engine/clifixtures.go:247-257` (`cliFixturesFor`)\n- `internal/engine/clifixtures.go:259-296` (`cliFixturesSection`)\n- `internal/engine/states.go:884-889` (the `cliFixturesSection` call)\n- `internal/engine/clifixtures_test.go:233-260` (`TestCLIFixturesSectionNamesNewFixtures`)\n- `internal/engine/clifixtures_test.go:288-318` (`TestWorktreeRenderFixtureNames`; pattern)\n- `internal/engine/uipass_test.go:1360-1440` (`TestUIPassBriefNamesCLIFixturesForTheChangedOutput`; callers of `cliFixturesFor`)\n- `docs/design.md:1079-1095` (the S678 paragraph)\n- `landed-changed/S1047.md` (new)"
+      "body": "- `internal/engine/clifixtures.go:26-67` (`cliRenderFixtureFiles`; the table to parse)\n- `internal/engine/clifixtures.go:90-118` (`worktreeRenderFixtureNames`; pattern to follow)\n- `internal/engine/clifixtures.go:247-257` (`cliFixturesFor`)\n- `internal/engine/clifixtures.go:259-296` (`cliFixturesSection`)\n- `internal/engine/states.go:884-889` (the `cliFixturesSection` call)\n- `internal/engine/clifixtures_test.go:233-260` (`TestCLIFixturesSectionNamesNewFixtures`)\n- `internal/engine/clifixtures_test.go:286-318` (`TestWorktreeRenderFixtureNames`; pattern)\n- `internal/engine/uipass_test.go:1360-1440` (`TestUIPassBriefNamesCLIFixturesForTheChangedOutput`; callers of `cliFixturesFor`)\n- `docs/design.md:1079-1096` (the S678 paragraph)\n- `landed-changed/S1047.md` (new)"
     },
     {
       "heading": "Failing tests",

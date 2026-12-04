@@ -4,6 +4,9 @@ package engine
 
 import (
 	"context"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -115,6 +118,92 @@ func worktreeRenderFixtureNames(worktree string) []string {
 		return names
 	}
 	return nil
+}
+
+// cliFixturesPath is the file that holds cliRenderFixtureFiles.
+const cliFixturesPath = "internal/engine/clifixtures.go"
+
+// worktreeCLIFixtureFiles returns the cliRenderFixtureFiles table of the
+// worktree's cliFixturesPath, in order, so the UI brief maps a changed file to
+// the fixtures the slice itself maps there (S1047, *proposed*). Each entry must
+// be an unkeyed {"fixture", []string{"file", ...}} of string literals. It
+// returns nil when the file cannot be read or parsed, has no such variable, or
+// holds an entry of any other shape.
+func worktreeCLIFixtureFiles(worktree string) []CLIFixtureSource {
+	b, err := clirun.ReadRegularFile(filepath.Join(worktree, filepath.FromSlash(cliFixturesPath)))
+	if err != nil {
+		return nil
+	}
+	file, err := parser.ParseFile(token.NewFileSet(), cliFixturesPath, b, 0)
+	if err != nil {
+		return nil
+	}
+	for _, decl := range file.Decls {
+		gen, ok := decl.(*ast.GenDecl)
+		if !ok || gen.Tok != token.VAR {
+			continue
+		}
+		for _, spec := range gen.Specs {
+			vs, ok := spec.(*ast.ValueSpec)
+			if !ok {
+				continue
+			}
+			for i, name := range vs.Names {
+				if name.Name != "cliRenderFixtureFiles" || i >= len(vs.Values) {
+					continue
+				}
+				lit, ok := vs.Values[i].(*ast.CompositeLit)
+				if !ok {
+					return nil
+				}
+				return fixtureSourcesOf(lit)
+			}
+		}
+	}
+	return nil
+}
+
+// fixtureSourcesOf reads the entries of the table's composite literal, or nil
+// when any entry is not an unkeyed {"fixture", []string{"file", ...}}.
+func fixtureSourcesOf(table *ast.CompositeLit) []CLIFixtureSource {
+	var out []CLIFixtureSource
+	for _, elt := range table.Elts {
+		entry, ok := elt.(*ast.CompositeLit)
+		if !ok || len(entry.Elts) != 2 {
+			return nil
+		}
+		fixture, ok := stringLit(entry.Elts[0])
+		if !ok {
+			return nil
+		}
+		list, ok := entry.Elts[1].(*ast.CompositeLit)
+		if !ok {
+			return nil
+		}
+		var files []string
+		for _, f := range list.Elts {
+			file, ok := stringLit(f)
+			if !ok {
+				return nil
+			}
+			files = append(files, file)
+		}
+		out = append(out, CLIFixtureSource{Fixture: fixture, Files: files})
+	}
+	return out
+}
+
+// stringLit returns the value of a string literal expression.
+func stringLit(expr ast.Expr) (string, bool) {
+	lit, ok := expr.(*ast.BasicLit)
+	if !ok || lit.Kind != token.STRING {
+		return "", false
+	}
+	s, err := strconv.Unquote(lit.Value)
+	if err != nil {
+		return "", false
+	}
+	return s, true
 }
 
 // cliChange is what the slice's diff adds to internal/cli (S737, *proposed*):
@@ -244,11 +333,11 @@ func (e *Engine) cliChangeFor(ctx context.Context, rec runrec.Record, cliPaths [
 	return change
 }
 
-// cliFixturesFor returns the fixtures whose files include path, in the table's
-// order. A path no fixture lists gives none.
-func cliFixturesFor(path string) []string {
+// cliFixturesFor returns the fixtures whose files include path, in the order of
+// table. A path no fixture lists gives none.
+func cliFixturesFor(table []CLIFixtureSource, path string) []string {
 	var names []string
-	for _, entry := range cliRenderFixtureFiles {
+	for _, entry := range table {
 		if slices.Contains(entry.Files, path) {
 			names = append(names, entry.Fixture)
 		}
@@ -263,17 +352,24 @@ func cliFixturesFor(path string) []string {
 // the table cannot list, and flags a path that adds output strings when the
 // slice adds no fixture and leaves render_test.go as it is: no fixture is then
 // known to print them. The flag is advisory; the pass still renders and searches.
-func cliFixturesSection(paths []string, change cliChange) BriefSection {
+// It looks each path up in table, the worktree's table when it can be read
+// (S1047, *proposed*), and says the table maps the new fixtures when it lists
+// every one of them.
+func cliFixturesSection(paths []string, change cliChange, table []CLIFixtureSource) BriefSection {
 	var b strings.Builder
 	b.WriteString("The fixtures below print the output of each changed file; render them with `-render-fixture NAME[,NAME...]`, and check whether a render shows each changed output line.\n")
 	if len(change.NewFixtures) > 0 {
 		names := strings.Join(change.NewFixtures, ",")
-		b.WriteString("\nThe slice adds these render fixtures in `" + cliRenderTestPath + "`: " + names + ". ork's table does not list them: render them with `-render-fixture " + names + "`.\n")
+		listed := "ork's table does not list them: render them with"
+		if tableListsAll(table, change.NewFixtures) {
+			listed = "The worktree's table maps them below; render them with"
+		}
+		b.WriteString("\nThe slice adds these render fixtures in `" + cliRenderTestPath + "`: " + names + ". " + listed + " `-render-fixture " + names + "`.\n")
 	}
 	flag := len(change.NewFixtures) == 0 && !change.RenderTestChanged
 	for _, path := range paths {
 		b.WriteString("\n- `" + path + "`: ")
-		names := cliFixturesFor(path)
+		names := cliFixturesFor(table, path)
 		if fragments := change.Added[path]; flag && len(fragments) > 0 {
 			quoted := make([]string, len(fragments))
 			for i, f := range fragments {
@@ -293,4 +389,14 @@ func cliFixturesSection(paths []string, change cliChange) BriefSection {
 		b.WriteString("none. No fixture prints this file's output, so the pass names the changed output lines that no render shows in its report, and writes no render for them.")
 	}
 	return BriefSection{Title: uiCLIFixturesTitle, Body: b.String()}
+}
+
+// tableListsAll reports whether every name is a fixture of table.
+func tableListsAll(table []CLIFixtureSource, names []string) bool {
+	for _, name := range names {
+		if !slices.ContainsFunc(table, func(entry CLIFixtureSource) bool { return entry.Fixture == name }) {
+			return false
+		}
+	}
+	return true
 }
