@@ -11486,3 +11486,7 @@
 {"when": "2026-12-04T03:43:31Z", "item": "S991", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-04T03:44:11Z", "item": "S1048", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1047"}
 {"when": "2026-12-04T03:44:12Z", "item": "S1027", "action": "retire", "from": "open", "to": "retired", "note": "covered by S950 (drifted Files anchors) plus S1042 (current range of the named symbol)"}
+{"when": "2026-12-04T03:59:38Z", "item": "S1057", "action": "add", "from": "", "to": "open", "note": "the implementer prompt tells roles to run slicer edit --text \"Body\" with double quotes, but a Files body holds backticks, so that form is always denied; suggest single quotes or a --text-file option in the prompt"}
+{"when": "2026-12-04T03:59:38Z", "item": "S1057", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T04:02:13Z", "item": "S1058", "action": "add", "from": "", "to": "open", "note": "let the implementer run slicer edit with a single-quoted --text body that holds backticks, so a Files re-anchor is not left to the orchestrator"}
+{"when": "2026-12-04T04:02:13Z", "item": "S1058", "action": "promote", "from": "", "to": "", "note": ""}
