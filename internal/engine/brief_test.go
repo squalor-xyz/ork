@@ -725,7 +725,7 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			// S946 adds the go test -run anchor and pipe rule to the Done-when list.
 			// S917 adds the passes-on-base marker exception to item 4.
 			got = strings.Replace(got, "Role: implementer. Contract: relay v13\n", "Role: implementer. Contract: relay v12\n", 1)
-			want := "be70399872143df51c371baa34ae625e7034a179d20c15a978568e8e0ada9a2e"
+			var want string
 			switch vendor {
 			case "claude":
 				want = "84445a77c1e0c72b52d794e3b5654cd8527638ad5ee3418c86e84466561a4a8d"
@@ -735,6 +735,8 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			case "grok":
 				// S305: a grok implementer's checklist names dontAsk mode.
 				want = "accbf5fb6ebf51e488ab067c56389bead1a9f1d3e73d1a28af07ee79170a4565"
+			default:
+				t.Fatalf("no baseline hash for vendor %q", vendor)
 			}
 			if fmt.Sprintf("%x", sha256.Sum256([]byte(got))) != want {
 				t.Fatalf("%s cloud brief changed %x", vendor, sha256.Sum256([]byte(got)))

@@ -38,7 +38,9 @@ func (e *Engine) setup(ctx context.Context) error {
 	if err := e.ensureExclude(ctx); err != nil {
 		return e.stop(ctx, "setup: "+err.Error())
 	}
-	if _, err := os.Stat(rec.Worktree); errors.Is(err, os.ErrNotExist) {
+	_, statErr := os.Stat(rec.Worktree)
+	reused := statErr == nil
+	if errors.Is(statErr, os.ErrNotExist) {
 		reason, err := e.launchTracking(ctx, rec.Item)
 		if err != nil {
 			return err
@@ -50,12 +52,41 @@ func (e *Engine) setup(ctx context.Context) error {
 	if err := e.ensureWorktree(ctx, rec); err != nil {
 		return e.stop(ctx, "setup: git worktree add: "+err.Error())
 	}
+	if reused {
+		if reason := e.ffReusedWorktree(ctx, rec); reason != "" {
+			return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateSetup, Reason: reason})
+		}
+	}
 	e.beginRelay(ctx, rec)
 	if reason := e.checkCannotRun(ctx, rec); reason != "" {
 		return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateImplement, Reason: reason})
 	}
 	e.checkVerified = true
 	return e.run.Update(func(r *runrec.Record) { r.State = runrec.StateImplement })
+}
+
+// ffReusedWorktree brings a checkout left by an earlier run up to the base
+// before roles read its spec (S1021). Like retry --merge-main (adj 738), it
+// fast-forwards only and leaves a refusal for the owner to resolve (adj 739).
+func (e *Engine) ffReusedWorktree(ctx context.Context, rec runrec.Record) string {
+	out, err := e.gitRead(ctx, e.proj.Path, "symbolic-ref", "--short", "HEAD")
+	base := strings.TrimSpace(out)
+	if err != nil || base == "" {
+		return ""
+	}
+	has, err := e.isAncestor(ctx, rec.Worktree, base, "HEAD")
+	if err != nil || has {
+		return ""
+	}
+	if _, err := e.gitWrite(ctx, rec.Worktree, "merge", "--ff-only", base); err != nil {
+		text := err.Error()
+		var exit *clirun.ExitError
+		if errors.As(err, &exit) && strings.TrimSpace(string(exit.Result.Stderr)) != "" {
+			text = string(exit.Result.Stderr)
+		}
+		return oneLine(fmt.Sprintf("setup: the worktree %s is reused from an earlier run and its branch %s lacks %s's newest commits; git merge --ff-only %s refused: %s; merge %s into %s by hand, or remove the worktree and the branch, then ork retry %s", rec.Worktree, rec.Branch, base, base, text, base, rec.Branch, rec.ID))
+	}
+	return ""
 }
 
 // checkCannotRun is the static check (VerifyCheck) of the commands the run

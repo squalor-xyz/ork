@@ -485,8 +485,13 @@ func TestBaseOverlayAndUntestedCallSitesShareOneBranchRead(t *testing.T) {
 		{"-C", h.W, "ls-files", "--others", "--exclude-standard", "-z", "--full-name"},
 	} {
 		// Each implementer, reviewer and gate round shares one branch read.
-		if reads := h.calls("git", args...); len(reads) != implementers+reviewers+gates {
-			t.Errorf("git %v: %d reads for %d implementer, %d reviewer and %d gate rounds, want one each", args, len(reads), implementers, reviewers, gates)
+		want := implementers + reviewers + gates
+		if args[2] == "symbolic-ref" {
+			// Reused setup also reads the base branch before roles (S1021).
+			want++
+		}
+		if reads := h.calls("git", args...); len(reads) != want {
+			t.Errorf("git %v: %d reads for %d implementer, %d reviewer and %d gate rounds, want %d including setup", args, len(reads), implementers, reviewers, gates, want)
 		}
 	}
 }
