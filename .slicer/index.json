@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1091,
+  "next_id": 1092,
   "preamble": "",
   "passes": [
     {
@@ -54364,6 +54364,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-554b44c0",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1091",
+      "title": "give spec-check a way to read a slicer config key without an env prefix, such as an ork api config KEY helper",
+      "short_title": "give spec-check a way to read a slicer config key without an env prefix, such as an ork api config KEY helper",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ff5cd0ba",
         "pass": "v1.3",
         "group": "",
         "reason": "",
