@@ -64,7 +64,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 10 | [S969](slices/S969.md) | make `ork api outline` accept .py files, or have the brief say it reads only .go and .md |  | - |  |  | — |
 | 11 | [S983](slices/S983.md) | let spec-check run read-only `slicer config KEY` against the worktree so a check can confirm that a cited config value such as changelog_categories is valid |  | - |  |  | — |
 | 12 | [S984](slices/S984.md) | make `ork api sym` find Python module-level functions |  | - |  |  | — |
-| 13 | [S987](slices/S987.md) | tag a slice that changes only brief or prompt text in internal/engine as not touching the UI, or say in the brief that no screen changes, so the UI pass is not started for a diff with no view |  | - |  | discovered from S936 | — |
+| 13 | [S987](slices/S987.md) | tag a slice that changes only brief or prompt text in internal/engine as not touching the UI, or say in the brief that no screen changes, so the UI pass is not started for a diff with no view | S | - |  | discovered from S936 | — |
 | 14 | [S993](slices/S993.md) | Do not list code identifiers such as watch.touch as cited adj keys in the Cited decisions section |  | - |  | discovered from S934 | — |
 | 15 | [S997](slices/S997.md) | run the round check's slicer check against the worktree code (PYTHONPATH=src python3 -m slicer) so a diff that changes check output is actually exercised |  | - |  |  | — |
 | 16 | [S1003](slices/S1003.md) | compute the citation-anchor line from the same checkout the role reads, so the anchor the brief reports matches the file |  | - |  | discovered from S937 | — |
@@ -72,11 +72,11 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 18 | [S1007](slices/S1007.md) | classify Check command lines that have no backticks too, or flag that a Commands list was not classified |  | - |  | discovered from S1006 | — |
 | 19 | [S1008](slices/S1008.md) | When sorting Check commands, do not treat backticked words inside a Check line's expected output as separate commands |  | - |  |  | — |
 | 20 | [S1009](slices/S1009.md) | Let a spec-check run read-only Python one-liners, such as recomputing a sha256 that a spec cites |  | - |  |  | — |
-| 21 | [S1020](slices/S1020.md) | compute "Spec edited on this branch" from section bodies that actually changed, not from any tracking diff |  | - |  | discovered from S956 | — |
-| 22 | [S1026](slices/S1026.md) | in "Likely duplicates", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items) |  | - |  | discovered from S941 | — |
+| 21 | [S1020](slices/S1020.md) | compute "Spec edited on this branch" from section bodies that actually changed, not from any tracking diff | M | - |  | discovered from S956 | — |
+| 22 | [S1026](slices/S1026.md) | in "Likely duplicates", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items) | S | - |  | discovered from S941 | — |
 | 23 | [S1029](slices/S1029.md) | when a Files path holds a Go struct used as a row or wire source, flag spec field names that the struct lacks |  | - |  | discovered from S892 | — |
 | 24 | [S1030](slices/S1030.md) | when a slice changes which notices or inputs a function accepts, flag existing tests in Files that assert the old rejection |  | - |  | discovered from S892 | — |
-| 25 | [S1041](slices/S1041.md) | allow read-only git check-ignore in the reviewer and gate allowlists when the slice under review calls it, so real git output can be checked end to end |  | - |  | discovered from S914 | — |
+| 25 | [S1041](slices/S1041.md) | allow read-only git check-ignore in the reviewer and gate allowlists when the slice under review calls it, so real git output can be checked end to end | S | - |  | discovered from S914 | — |
 | 26 | [S1045](slices/S1045.md) | have ork api files say when the installed binary is older than the worktree's codemap code, since its output then does not show the slice's change |  | - |  | discovered from S923 | — |
 | 27 | [S1061](slices/S1061.md) | do not treat ids named only as new decisionKeysHarness fixtures in Failing tests as cited adj records |  | - |  | discovered from S1043 | — |
 | 28 | [S1064](slices/S1064.md) | the Base overlays section could offer a ready "wiring-only revert" overlay for a states.go call-site change, not just "does not build" |  | - |  | discovered from S1047 | — |
@@ -87,7 +87,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 33 | [S1084](slices/S1084.md) | Allow the implementer-runnable go test commands in the grok reviewer permission set, as git diff already is, so a review can run them without an approval that ends the run. |  | - |  | discovered from S1075 | — |
 | 34 | [S1086](slices/S1086.md) | let spec-check run read-only `slicer CMD --help` so it can confirm the flags a slice's Implement step uses |  | - |  | duplicate of S1090 (both ask spec check to run the project's own CLI with --help; S1090 is the general form); kept S1090, adj 918 | retired |
 | 35 | [S1087](slices/S1087.md) | when a brief condition copies a runner's condition, flag a term the runner checks that the brief drops (here req.ReadOnly) |  | - |  | discovered from S964 | — |
-| 36 | [S1090](slices/S1090.md) | allow read-only `--help` runs of the project's own CLI in spec-check sessions, so a role can confirm a cited subcommand's flags |  | - |  |  | — |
+| 36 | [S1090](slices/S1090.md) | allow read-only `--help` runs of the project's own CLI in spec-check sessions, so a role can confirm a cited subcommand's flags | M | - |  |  | — |
 | 37 | [S1091](slices/S1091.md) | give spec-check a way to read a slicer config key without an env prefix, such as an ork api config KEY helper |  | - |  |  | — |
 | 38 | [S1092](slices/S1092.md) | allow the reviewer to run slicer in-process from the worktree's src (python3 -c with sys.path) or offer an ork api helper that runs a parser-only probe |  | - |  |  | — |
 | 39 | [S1093](slices/S1093.md) | A Prefix clitest route should not match a backticked Implement sentence just because one Args word occurs inside that sentence. |  | - |  | discovered from S1079 | — |
@@ -95,7 +95,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 41 | [S1095](slices/S1095.md) | leave bare words out of the "Check commands ork runs" list when the Check has no such command line |  | - |  |  | — |
 | 42 | [S1096](slices/S1096.md) | attribute a Seq route only when the test installs that tool and those args |  | - |  | discovered from S1078 | — |
 | 43 | [S1097](slices/S1097.md) | allow read-only slicer config get in the gate allowlist so the gate can confirm config reverts |  | - |  |  | — |
-| 44 | S1098 | let claude reviewer and gate roles run python3 -m unittest Check commands, so the S996 denied marker no longer fires for them | S | - |  | discovered from S996 | — |
+| 44 | [S1098](slices/S1098.md) | let claude reviewer and gate roles run python3 -m unittest Check commands, so the S996 denied marker no longer fires for them | S | - |  | discovered from S996 | — |
 
 ---
 

@@ -50797,7 +50797,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -51928,7 +51928,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -52126,7 +52126,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -52698,7 +52698,7 @@
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -54385,7 +54385,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -54619,7 +54619,7 @@
       "title": "let claude reviewer and gate roles run python3 -m unittest Check commands, so the S996 denied marker no longer fires for them",
       "short_title": "let claude reviewer and gate roles run python3 -m unittest Check commands, so the S996 denied marker no longer fires for them",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S1041"
       ],
