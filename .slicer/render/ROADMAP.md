@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1161 items · — 105 · done 737 · retired 319
+1161 items · — 104 · done 738 · retired 319
 
 ## v1.4
 
@@ -73,7 +73,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 19 | [S1008](slices/S1008.md) | When sorting Check commands, do not treat backticked words inside a Check line's expected output as separate commands |  | - |  |  | — |
 | 20 | [S1009](slices/S1009.md) | Let a spec-check run read-only Python one-liners, such as recomputing a sha256 that a spec cites |  | - |  |  | — |
 | 21 | [S1020](slices/S1020.md) | compute "Spec edited on this branch" from section bodies that actually changed, not from any tracking diff | M | - |  | discovered from S956 | — |
-| 22 | [S1026](slices/S1026.md) | in "Likely duplicates", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items) | S | - |  | discovered from S941 | — |
+| 22 | [S1026](slices/S1026.md) | in "Likely duplicates", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items) | S | - |  | discovered from S941 | done |
 | 23 | [S1029](slices/S1029.md) | when a Files path holds a Go struct used as a row or wire source, flag spec field names that the struct lacks |  | - |  | discovered from S892 | — |
 | 24 | [S1030](slices/S1030.md) | when a slice changes which notices or inputs a function accepts, flag existing tests in Files that assert the old rejection |  | - |  | discovered from S892 | — |
 | 25 | [S1041](slices/S1041.md) | allow read-only git check-ignore in the reviewer and gate allowlists when the slice under review calls it, so real git output can be checked end to end | S | - |  | discovered from S914 | done |

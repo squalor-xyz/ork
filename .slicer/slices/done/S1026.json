@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/neardup.go:57-84` (`similarTitles`, `titleWords`; add `titleNearlyMatches` after `similarTitles`)\n- `internal/engine/brief.go:710-716` (the direction constants)\n- `internal/engine/brief.go:795-806` (`directionDigest`, the duplicate test)\n- `internal/engine/brief_test.go:3364-3400` (`directionFixture`; reuse, unchanged)\n- `internal/engine/brief_test.go:3495-3523` (`TestDirectionDigestLikelyDuplicatesMatchByTitle`; the pattern to copy)\n- `internal/engine/neartitle_test.go` (new)\n- `docs/design.md:2648-2651` (the adj 653 sentence of the S383 Direction item)\n- `landed-changed/S1026.md` (new)"
+      "body": "- `internal/engine/neardup.go:57-84` (`similarTitles`, `titleWords`; add `titleNearlyMatches` after `similarTitles`)\n- `internal/engine/brief.go:728-734` (the direction constants)\n- `internal/engine/brief.go:813-824` (`directionDigest`, the duplicate test)\n- `internal/engine/brief_test.go:3364-3400` (`directionFixture`; reuse, unchanged)\n- `internal/engine/brief_test.go:3495-3523` (`TestDirectionDigestLikelyDuplicatesMatchByTitle`; the pattern to copy)\n- `internal/engine/neartitle_test.go` (new)\n- `docs/design.md:2655-2658` (the adj 653 sentence of the S383 Direction item)\n- `landed-changed/S1026.md` (new)"
     },
     {
       "heading": "Failing tests",

@@ -2655,8 +2655,11 @@ was already red.
     characters removed). Extra Why words do not lower the share. Likely
     duplicates also include open items whose title has word-set Jaccard
     similarity at or above 0.5 with the current slice's title, using the same
-    normalization (adj 653). Self, done and retired items are excluded.
-    Likely duplicates appear once, before the
+    normalization (adj 653). Since S1026 (adj 920, which supersedes adj 653),
+    an open item is also a likely duplicate when at least 80% of the content
+    words of the shorter of the two titles appear in the other and at least 3
+    are shared. Self, done and retired items are excluded. Likely duplicates
+    appear once, before the
     file-overlap and other groups, within the same byte budget and omission
     count; the open items whose Files hold a changed path or a directory of one
     (id, title, status, dependencies); and the other open items by id and
