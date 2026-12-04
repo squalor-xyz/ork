@@ -3305,6 +3305,11 @@ was already red.
   moved, with its range now from git diff -U0, or changed inside, so it is
   re-read.
 
+  *Proposed (S1042):* when the Files bullet names a Go symbol in backticks,
+  a full heading or the SNNN paragraph, a moved or changed line also gives
+  that target's current range from the checkout, and a moved line says when
+  the shifted range does not hold all of it.
+
   *Proposed (S885):* when no symbol contains a cited range, it names the symbol
   the bullet gives in backticks after the path (moved), or else each innermost
   symbol the range overlaps, at most three (overlaps), with its current range;
@@ -3340,12 +3345,16 @@ was already red.
   the key lines open with the command's own intro and carry no advisory line;
   the spec draft and spec check briefs keep theirs.
 
-  *Proposed (S812, adj 838, roles.changed-base):* `ork api changed` is
+  *Decided (S812, adj 838, roles.changed-base):* `ork api changed` is
   read-only and does not dial the daemon. It prints the branch's changed files
   and the changed functions and tests by name and line range, at most 150
   lines. The base is the main checkout's branch, then the merge base with
   HEAD. The reviewer, gate and architect prompts and briefs name it. The other
   roles do not. An allowed call is one read-log line, `changed`.
+
+  *Proposed (S1053):* the reviewer and gate briefs also carry a Diff base
+  section that names the merge base hash and says to diff against it, not
+  against the base branch by name.
 
   *Proposed (S813):* `ork api refs NAME` is read-only and does not dial the
   daemon. It prints each use of a Go identifier as path:line with the
@@ -5014,6 +5023,10 @@ plan lists it as a warning: the refusal names the sections and says to write
 them with `ork spec draft PROJECT ID --apply` or `slicer edit`, then start
 again. An item with no `unspecified` key, or an empty list, is not refused. A
 wave already defers such items through `slicer plan-parallel`.
+
+*Proposed (S1059):* a listed section that has text is named as a slicer
+placeholder instead: a Failing tests section with no test name in backticks
+gets a message that says to name at least one test in backticks.
 
 A start on a project with no check command is refused (adj 191,
 `launch.no-check-command`, *proposed*): `run.start` carries `allow_no_check`

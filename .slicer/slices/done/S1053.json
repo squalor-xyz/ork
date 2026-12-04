@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/round.go:713-755` (the `RoleReviewer` block of `runRound`; `mergeBase` from `branchChange`)\n- `internal/engine/round.go:785-803` (the `RoleGate` block of `runRound`)\n- `internal/engine/round.go` (`diffBaseSection`, new)\n- `internal/engine/brief.go:786-816` (`branchChange`; read only)\n- `internal/engine/untestedcallsites_test.go:249-263` (`ucsReviewerHarness`; reuse)\n- `internal/engine/baseoverlay_test.go:454` (the fake `merge-base` route that prints `base`; reuse)\n- `internal/engine/diffbase_test.go` (new)\n- `docs/design.md:3338-3343` (the S812 paragraph)\n- `landed-changed/S1053.md` (new)"
+      "body": "- `internal/engine/round.go:713-755` (the `RoleReviewer` block of `runRound`; `mergeBase` from `branchChange`)\n- `internal/engine/round.go:785-803` (the `RoleGate` block of `runRound`)\n- `internal/engine/round.go` (`diffBaseSection`, new)\n- `internal/engine/brief.go:786-816` (`branchChange`; read only)\n- `internal/engine/untestedcallsites_test.go:249-264` (`ucsReviewerHarness`; reuse)\n- `internal/engine/baseoverlay_test.go:450-458` (`baseOverlayRoutes`; fake `merge-base` route prints `base`; reuse)\n- `internal/engine/diffbase_test.go` (new)\n- `docs/design.md:3348-3353` (the S812 paragraph)\n- `landed-changed/S1053.md` (new)"
     },
     {
       "heading": "Failing tests",

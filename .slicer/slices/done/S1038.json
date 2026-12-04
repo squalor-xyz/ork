@@ -16,11 +16,11 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/brief_lint_test.go:131-161` (`briefWriteTargets`)\n- `internal/engine/brief_lint_test.go:220-253` (`TestBriefWriteTargetsFindsEachWriteInstruction`)\n- `internal/engine/brief_lint_test.go:304` (`TestBriefWriteTargetsAreInsideTheAllowedSetForEveryRole`; must still pass)\n- `landed-changed/S1038.md` (new)"
+      "body": "- `internal/engine/brief_lint_test.go:130-161` (`briefWriteTargets`)\n- `internal/engine/brief_lint_test.go:220-250` (`TestBriefWriteTargetsFindsEachWriteInstruction`)\n- `internal/engine/brief_lint_test.go:304-330` (`TestBriefWriteTargetsAreInsideTheAllowedSetForEveryRole`; must still pass)\n- `landed-changed/S1038.md` (new)"
     },
     {
       "heading": "Failing tests",
-      "body": "- `TestBriefWriteTargetsFindsEachWriteInstruction` (existing, `internal/engine/brief_lint_test.go`): add three cases to its table:\n  1. `{\"go comment\", \"Put a // ork:passes-on-base line in its doc comment.\", nil}` (the helper strips backticks first, so this is the S917 sentence as the helper sees it);\n  2. `{\"slashes only\", \"Write // here and /// there\", nil}`;\n  3. `{\"comment then path\", \"Put a // marker, then write /tmp/out\", []string{\"/tmp/out\"}}`.\n  Fails now: cases 1 and 2 give `[\"//\"]` and `[\"//\", \"///\"]`, and case 3 gives `[\"//\", \"/tmp/out\"]`.\n- `TestBriefWriteTargetsAreInsideTheAllowedSetForEveryRole` and `TestBriefWritePathsOutsideTheAllowedSetAreFlagged` (existing) pass unchanged."
+      "body": "- `TestBriefWriteTargetsFindsEachWriteInstruction` (existing, `internal/engine/brief_lint_test.go:220-250`): add three table cases:\n  1. `{\"go comment\", \"Put a // ork:passes-on-base line in its doc comment.\", nil}`;\n  2. `{\"slashes only\", \"Write // here and /// there\", nil}`;\n  3. `{\"comment then path\", \"Put a // marker, then write /tmp/out\", []string{\"/tmp/out\"}}`.\n  Fails now: cases 1 and 2 give `[\"//\"]` and `[\"//\", \"///\"]`, and case 3 gives `[\"//\", \"/tmp/out\"]`.\n- `TestBriefWriteTargetsAreInsideTheAllowedSetForEveryRole` (`internal/engine/brief_lint_test.go:304-330`) and `TestBriefWritePathsOutsideTheAllowedSetAreFlagged` (existing) pass unchanged."
     },
     {
       "heading": "Implement",
