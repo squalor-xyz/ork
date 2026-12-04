@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/clirun"
+	"github.com/squalor-xyz/ork/internal/codemap"
 )
 
 type diffHunk struct{ oldStart, oldCount, newStart, newCount int }
@@ -67,7 +68,9 @@ func shiftRange(hunks []diffHunk, start, end int) (newStart, newEnd int, changed
 	return start + delta, end + delta, false
 }
 
-func anchorDriftFindings(files string, diffs map[string]string) []string {
+type namedTargetFunc func(path, note string) (kind, name string, start, end int, ok bool)
+
+func anchorDriftFindings(files string, diffs map[string]string, lookup namedTargetFunc) []string {
 	var out []string
 	for _, line := range strings.Split(files, "\n") {
 		if !anchorListMarker.MatchString(line) {
@@ -83,8 +86,23 @@ func anchorDriftFindings(files string, diffs map[string]string) []string {
 			end, _ = strconv.Atoi(m[3])
 		}
 		a, b, changed := shiftRange(parseZeroContextHunks(diffs[m[1]]), start, end)
+		targetNote := ""
+		if lookup != nil && (changed || a != start) {
+			note := line[strings.Index(line, m[0])+len(m[0]):]
+			if kind, name, s, e, ok := lookup(m[1], note); ok && (changed || s < a || e > b) {
+				anchor := fmt.Sprintf("%s:%d", m[1], s)
+				if e != s {
+					anchor += fmt.Sprintf("-%d", e)
+				}
+				targetNote = fmt.Sprintf(" The bullet names %s `%s`, now at `%s`", kind, name, anchor)
+				if !changed {
+					targetNote += "; the moved range does not hold all of it"
+				}
+				targetNote += "."
+			}
+		}
 		if changed {
-			out = append(out, "- "+m[0]+": commits since the Files section was written changed lines in this range; read it again.")
+			out = append(out, "- "+m[0]+": commits since the Files section was written changed lines in this range; read it again."+targetNote)
 			continue
 		}
 		delta := a - start
@@ -100,7 +118,7 @@ func anchorDriftFindings(files string, diffs map[string]string) []string {
 		if m[3] != "" {
 			current += fmt.Sprintf("-%d", b)
 		}
-		out = append(out, fmt.Sprintf("- %s is now `%s` (moved %s %d lines since the Files section was written).", m[0], current, direction, delta))
+		out = append(out, fmt.Sprintf("- %s is now `%s` (moved %s %d lines since the Files section was written).", m[0], current, direction, delta)+targetNote)
 	}
 	return out
 }
@@ -146,7 +164,9 @@ func fileAnchorDrift(ctx context.Context, d Deps, root, id, files string) []stri
 			diffs[p] = string(res.Stdout)
 		}
 	}
-	return anchorDriftFindings(files, diffs)
+	return anchorDriftFindings(files, diffs, func(path, note string) (string, string, int, int, bool) {
+		return codemap.NamedTarget(root, path, note)
+	})
 }
 
 func fileAnchorDriftSection(findings map[string][]string) *BriefSection {

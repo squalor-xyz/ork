@@ -26,6 +26,41 @@ func writeFile(t *testing.T, path, body string) {
 	}
 }
 
+func TestNamedTarget(t *testing.T) {
+	base := t.TempDir()
+	root := filepath.Join(base, "root")
+	writeFile(t, filepath.Join(base, "a.go"), "package p\nfunc F() {}\n")
+	writeFile(t, filepath.Join(root, "a.go"), "package p\n\nfunc F() {\n\n\n\n\n\n}\nvar V = 1\n")
+	writeFile(t, filepath.Join(root, "dup.go"), "package p\nfunc F() {}\nfunc F() {}\n")
+	writeFile(t, filepath.Join(root, "d.md"), "## Slice state machine\n\nheading text\n\n## Other heading\n\nS851 begins here.\nsecond line\nthird line\n")
+	writeFile(t, filepath.Join(root, "a.txt"), "func F() {}\n")
+	for _, tc := range []struct {
+		label, path, note, kind, name string
+		start, end                    int
+		ok                            bool
+	}{
+		{"func", "a.go", "(`F`; read only)", "func", "F", 3, 9, true},
+		{"first identifier", "a.go", "(`not an identifier`, `F`, `V`)", "func", "F", 3, 9, true},
+		{"value", "a.go", "(`V`)", "var", "V", 10, 10, true},
+		{"no identifier", "a.go", "(F)", "", "", 0, 0, false},
+		{"unknown", "a.go", "(`Missing`)", "", "", 0, 0, false},
+		{"duplicate", "dup.go", "(`F`)", "", "", 0, 0, false},
+		{"heading", "d.md", "(Slice state machine; render fixture list)", "h2", "Slice state machine", 1, 4, true},
+		{"paragraph", "d.md", "(the S851 paragraph)", "paragraph", "S851 begins here.", 7, 9, true},
+		{"missing", "missing.go", "(`F`)", "", "", 0, 0, false},
+		{"outside", "../a.go", "(`F`)", "", "", 0, 0, false},
+		{"unsupported", "a.txt", "(`F`)", "", "", 0, 0, false},
+		{"directory", ".", "(`F`)", "", "", 0, 0, false},
+	} {
+		t.Run(tc.label, func(t *testing.T) {
+			kind, name, start, end, ok := NamedTarget(root, tc.path, tc.note)
+			if kind != tc.kind || name != tc.name || start != tc.start || end != tc.end || ok != tc.ok {
+				t.Fatalf("target = %q %q %d-%d %v; want %q %q %d-%d %v", kind, name, start, end, ok, tc.kind, tc.name, tc.start, tc.end, tc.ok)
+			}
+		})
+	}
+}
+
 func TestOutlineGoFile(t *testing.T) {
 	root := t.TempDir()
 	const src = "package p\n" +

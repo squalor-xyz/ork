@@ -3305,6 +3305,11 @@ was already red.
   moved, with its range now from git diff -U0, or changed inside, so it is
   re-read.
 
+  *Proposed (S1042):* when the Files bullet names a Go symbol in backticks,
+  a full heading or the SNNN paragraph, a moved or changed line also gives
+  that target's current range from the checkout, and a moved line says when
+  the shifted range does not hold all of it.
+
   *Proposed (S885):* when no symbol contains a cited range, it names the symbol
   the bullet gives in backticks after the path (moved), or else each innermost
   symbol the range overlaps, at most three (overlaps), with its current range;
@@ -5014,6 +5019,10 @@ plan lists it as a warning: the refusal names the sections and says to write
 them with `ork spec draft PROJECT ID --apply` or `slicer edit`, then start
 again. An item with no `unspecified` key, or an empty list, is not refused. A
 wave already defers such items through `slicer plan-parallel`.
+
+*Proposed (S1059):* a listed section that has text is named as a slicer
+placeholder instead: a Failing tests section with no test name in backticks
+gets a message that says to name at least one test in backticks.
 
 A start on a project with no check command is refused (adj 191,
 `launch.no-check-command`, *proposed*): `run.start` carries `allow_no_check`
