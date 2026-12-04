@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/perm.go:22-67` (`LocalReadOnlyAllowlist`, read only; `ReviewerGateReadOnlyAllowlist`, added by S1041, after it)\n- `internal/engine/reviewerdenied_test.go:15-57` (`TestReviewerBriefMarksImplementerCommandsItsSandboxDenies`)\n- `internal/engine/checkignore_test.go` (S1041's test file; add one test)\n- `internal/daemon/checkignore_test.go` (S1041's test file; add one test)\n- `docs/design.md:2450-2452` (the S996 and S1041 sentences)\n- `landed-changed/S1098.md` (new)"
+      "body": "- `internal/engine/perm.go:33-78` (`LocalReadOnlyAllowlist`, read only; `ReviewerGateReadOnlyAllowlist`, added by S1041, after it)\n- `internal/engine/reviewerdenied_test.go:11-57` (`TestReviewerBriefMarksImplementerCommandsItsSandboxDenies`)\n- `internal/engine/checkignore_test.go` (S1041 test file; add one test)\n- `internal/daemon/checkignore_test.go` (S1041 test file; add one test)\n- `internal/daemon/runner_test.go` (`TestReadOnlyRoleOnCloudClaudeGetsTheReadOnlyList`, `TestClaudeReadOnlyRoleArguments`: their reviewer and gate lists gain the new entry)\n- `docs/design.md:2454-2459` (the S996 and S1041 sentences)\n- `landed-changed/S1098.md` (new)"
     },
     {
       "heading": "Failing tests",

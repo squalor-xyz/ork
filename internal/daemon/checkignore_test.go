@@ -15,7 +15,20 @@ import (
 // S1041 (adj 919): a claude or claude-local reviewer and gate get read-only
 // git check-ignore pinned to the worktree; the other read-only roles do not.
 func TestClaudeRunnerGivesReviewerAndGateCheckIgnore(t *testing.T) {
-	const entry = "Bash(git -C /work/tree check-ignore*)"
+	assertReviewerAndGateOnlyEntry(t, "Bash(git -C /work/tree check-ignore*)")
+}
+
+// S1098 (adj 917): a claude or claude-local reviewer and gate get
+// python3 -m unittest; the other read-only roles do not.
+func TestClaudeRunnerGivesReviewerAndGatePythonUnittest(t *testing.T) {
+	assertReviewerAndGateOnlyEntry(t, "Bash(python3 -m unittest*)")
+}
+
+// assertReviewerAndGateOnlyEntry checks that a read-only claude or
+// claude-local reviewer and gate get entry in the Spec allowlist (and the
+// claude-local hook), and that the architect, spec check and UI pass do not.
+func assertReviewerAndGateOnlyEntry(t *testing.T, entry string) {
+	t.Helper()
 	for _, vendor := range []string{"claude", "claude-local"} {
 		for _, tc := range []struct {
 			name, role string

@@ -54779,12 +54779,27 @@
       "id": "S1098",
       "title": "let claude reviewer and gate roles run python3 -m unittest Check commands, so the S996 denied marker no longer fires for them",
       "short_title": "let claude reviewer and gate roles run python3 -m unittest Check commands, so the S996 denied marker no longer fires for them",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1041"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "260b8028-9671-4120-ab98-818907c03f6e",
+          "kind": "",
+          "text": "**2026-12-04** — claude and claude-local reviewer and gate roles now get `Bash(python3 -m unittest*)` through ReviewerGateReadOnlyAllowlist, so a python3 -m unittest Check line is no longer marked as denied in their briefs; other python3 commands stay denied and the architect, spec check and UI pass are unchanged.",
+          "created_at": "2026-12-04T20:45:04Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -54802,7 +54817,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

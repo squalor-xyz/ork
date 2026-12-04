@@ -304,8 +304,9 @@ func TestReadOnlyRoleOnCloudClaudeGetsTheReadOnlyList(t *testing.T) {
 		t.Run(role, func(t *testing.T) {
 			want := localReadOnlyToolsFor("/work/tree")
 			if role == engine.RoleReviewer || role == engine.RoleGate {
-				// The reviewer and the gate also get git check-ignore (S1041, adj 919).
-				want += ",Bash(git check-ignore*),Bash(git -C /work/tree check-ignore*)"
+				// The reviewer and the gate also get git check-ignore (S1041, adj 919)
+				// and python3 -m unittest (S1098, adj 917).
+				want += ",Bash(git check-ignore*),Bash(git -C /work/tree check-ignore*),Bash(python3 -m unittest*)"
 			}
 			r := claudeRunner{round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
 				if strings.Join(s.Allowlist, ",") != want || s.WriteDir != "" {
@@ -1007,8 +1008,9 @@ func TestClaudeReadOnlyRoleArguments(t *testing.T) {
 					want := []string{"-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages"}
 					readOnly := localReadOnlyTools
 					if role == engine.RoleReviewer || role == engine.RoleGate {
-						// With no worktree, only the plain check-ignore entry stays (S1041).
-						readOnly += ",Bash(git check-ignore*)"
+						// With no worktree, only the plain check-ignore entry stays (S1041);
+						// python3 -m unittest takes no pin (S1098).
+						readOnly += ",Bash(git check-ignore*),Bash(python3 -m unittest*)"
 					}
 					if vendor == "claude-local" {
 						tools, slash := "Read,Grep,Glob,Bash", []string{"--disable-slash-commands"}

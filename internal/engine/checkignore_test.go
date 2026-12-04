@@ -43,6 +43,36 @@ func TestReviewerGateReadOnlyAllowlistAdmitsCheckIgnore(t *testing.T) {
 	}
 }
 
+// S1098 (adj 917, roles.reviewer-gate-python-unittest): the claude reviewer
+// and gate list admits python3 -m unittest and no other python3 command; the
+// read-only list admits none of them.
+func TestReviewerGateReadOnlyAllowlistAdmitsPythonUnittest(t *testing.T) {
+	list := ReviewerGateReadOnlyAllowlist("/w")
+	allowed := []string{
+		"python3 -m unittest discover -s tests -t tests -k '*UnspecifiedWarning*'",
+		"python3 -m unittest tests.test_cli",
+	}
+	denied := []string{
+		"python3 tests/affected.py --run",
+		"python3 -c 'print(1)'",
+	}
+	for _, command := range allowed {
+		if got := matchingEntries(list, command); len(got) == 0 {
+			t.Errorf("%q matches no entry of the reviewer and gate list", command)
+		}
+	}
+	for _, command := range denied {
+		if got := matchingEntries(list, command); len(got) != 0 {
+			t.Errorf("reviewer and gate list matches %q with %v, want none", command, got)
+		}
+	}
+	for _, command := range append(allowed, denied...) {
+		if got := matchingEntries(LocalReadOnlyAllowlist("/w"), command); len(got) != 0 {
+			t.Errorf("read-only list matches %q with %v, want none", command, got)
+		}
+	}
+}
+
 // S1041: the S996 brief marker judges a claude reviewer or gate on the list
 // the runner sends, so a git check-ignore Check line is not marked as denied.
 func TestReviewerGateBriefDoesNotMarkCheckIgnoreDenied(t *testing.T) {

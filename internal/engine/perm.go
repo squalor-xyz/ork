@@ -83,9 +83,13 @@ func LocalReadOnlyAllowlist(worktree string) []string {
 // claude-local reviewer or gate gets it; the other read-only roles keep
 // LocalReadOnlyAllowlist. git check-ignore writes nothing: its flags
 // (--stdin, -v, -n, -z, --no-index) only change what it reads and prints.
+// S1098 (adj 917, roles.reviewer-gate-python-unittest) adds
+// `python3 -m unittest*`: like `go test*` it runs the project's test code, and
+// the trailing `*` admits any unittest flag, none of which writes outside the
+// test run. python3 with any other first argument stays denied.
 // Each call returns its own slice.
 func ReviewerGateReadOnlyAllowlist(worktree string) []string {
-	return append(LocalReadOnlyAllowlist(worktree), PinGitC([]string{"Bash(git check-ignore*)", "Bash(git -C * check-ignore*)"}, worktree)...)
+	return append(LocalReadOnlyAllowlist(worktree), append(PinGitC([]string{"Bash(git check-ignore*)", "Bash(git -C * check-ignore*)"}, worktree), "Bash(python3 -m unittest*)")...)
 }
 
 // ReviewerTempSlicerWrites permits the fixed slicer writes only when --root
