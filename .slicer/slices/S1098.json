@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: a claude or claude-local reviewer or gate may run `python3 -m unittest ...`; any other `python3` command stays denied; the spec check, the architect and the UI pass are unchanged.\n- Acceptance: the reviewer and gate briefs list a `python3 -m unittest` Check line with no denied marker; a line the list still denies keeps the marker.\n\n- `go test -run TestReviewerGateReadOnlyAllowlistAdmitsPythonUnittest ./internal/engine`\n- `go test -run TestClaudeRunnerGivesReviewerAndGatePythonUnittest ./internal/daemon`\n- `go test -run TestReviewerBriefMarksImplementerCommandsItsSandboxDenies ./internal/engine`\n- `go test ./internal/engine ./internal/daemon ./internal/docscheck`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+      "body": "- Acceptance: a claude or claude-local reviewer or gate may run python3 -m unittest ...; any other python3 command stays denied; the spec check, the architect and the UI pass are unchanged.\n- Acceptance: the reviewer and gate briefs list a python3 -m unittest Check line with no denied marker; a line the list still denies keeps the marker.\n\n- `go test -run TestReviewerGateReadOnlyAllowlistAdmitsPythonUnittest ./internal/engine`\n- `go test -run TestClaudeRunnerGivesReviewerAndGatePythonUnittest ./internal/daemon`\n- `go test -run TestReviewerBriefMarksImplementerCommandsItsSandboxDenies ./internal/engine`\n- `go test ./internal/engine ./internal/daemon ./internal/docscheck`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
