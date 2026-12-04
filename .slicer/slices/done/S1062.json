@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/anchorquotes.go:15-28` (`anchorSpan`, `anchorParen`, `anchorVerbQuote`, `anchorNamedQuote`)\n- `internal/engine/anchorquotes.go:75-95` (the loop of `anchorQuoteFindings` that takes `rest` and finds the quote)\n- `internal/engine/anchorquotes.go` (`clauseEnd`, new)\n- `internal/engine/anchorquotes_test.go:58-68` (`writeAnchorFixture`; reuse)\n- `internal/engine/anchorquotes_test.go:194-214` (the double-quote cases; must still pass)\n- `internal/engine/anchorclause_test.go` (new)\n- `docs/design.md:2723-2735` (the S867, S891, S920, S940 paragraph)\n- `landed-changed/S1062.md` (new)"
+      "body": "- `internal/engine/anchorquotes.go:15-28` (`anchorSpan`, `anchorParen`, `anchorVerbQuote`, `anchorNamedQuote`)\n- `internal/engine/anchorquotes.go:31-114` (`anchorQuoteFindings`, the loop that takes `rest` and finds the quote)\n- `internal/engine/anchorquotes.go` (`anchorClauseEnd`, new; `clauseEnd` already exists in `brief.go`)\n- `internal/engine/anchorquotes_test.go:53-62` (`writeAnchorFixture`; reuse)\n- `internal/engine/anchorquotes_test.go:185-213` (`TestAnchorQuoteFindingsDoubleQuotedText`; must still pass)\n- `internal/engine/anchorclause_test.go` (new)\n- `docs/design.md:2723-2735` (the S867, S891, S920, S940 paragraph)\n- `landed-changed/S1062.md` (new)"
     },
     {
       "heading": "Failing tests",

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1071 items · — 52 · done 707 · retired 312
+1071 items · — 51 · done 708 · retired 312
 
 ## v1.3
 
@@ -190,7 +190,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 136 | [S1059](slices/S1059.md) | When S992's start check refuses a slice whose only gap is slicer's Failing tests placeholder (text with no backticked test name), say that slicer needs a backticked test name there, not that the spec is not written. | S | 1 |  |  | done |
 | 137 | [S1060](slices/S1060.md) | Files resolution should name the innermost block that holds the cited range: the Markdown paragraph that holds it, and the innermost statement block of a Go range in a long function | M | 2 |  | discovered from S991 | — |
 | 138 | [S1061](slices/S1061.md) | do not treat ids named only as new decisionKeysHarness fixtures in Failing tests as cited adj records |  | - |  | discovered from S1043 | — |
-| 139 | [S1062](slices/S1062.md) | Citation anchors: check only the quote in the anchor's own clause (stop at a semicolon or sentence end outside quotes), and read extend the line as a verb | S | 1 |  | discovered from S971 | — |
+| 139 | [S1062](slices/S1062.md) | Citation anchors: check only the quote in the anchor's own clause (stop at a semicolon or sentence end outside quotes), and read extend the line as a verb | S | 1 |  | discovered from S971 | done |
 | 140 | [S1063](slices/S1063.md) | Name the path and subject of every commit in Files changed after the spec, including the last one | S | 1 |  | discovered from S1047 | done |
 | 141 | [S1064](slices/S1064.md) | the Base overlays section could offer a ready "wiring-only revert" overlay for a states.go call-site change, not just "does not build" |  | - |  | discovered from S1047 | — |
 | 142 | [S1065](slices/S1065.md) | attach a quoted phrase to the line anchor that cites it when one Implement step names two files |  | - |  | discovered from S977 | — |

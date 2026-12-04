@@ -19,10 +19,11 @@ var (
 	// in (the paragraph at N-M) or (line N).
 	anchorParen = regexp.MustCompile("`([A-Za-z0-9_./-]+)`\\s*\\([^)]*?(?:\\b(?:at|lines?)\\s+([0-9]+)(?:-([0-9]+))?|\\b([0-9]+)-([0-9]+))\\)")
 	// anchorVerbQuote is the backticked or double-quoted text a step
-	// replaces, changes, or adds after or before (S891, S920). The leftmost
-	// match on the segment wins, so the text right after the verb is used,
+	// replaces, changes, extends, or adds after or before (S891, S920, S995).
+	// The optional description names the line, sentence or paragraph.
+	// The leftmost match on the segment wins, so the text after the verb is used,
 	// not a later span.
-	anchorVerbQuote = regexp.MustCompile("\\b(?:replace|change|after|before)\\s+(?:`([^`]+)`|\"([^\"]+)\")")
+	anchorVerbQuote = regexp.MustCompile("\\b(?:replace|change|extend|after|before)\\s+(?:the (?:line|sentence|paragraph)\\s+)?(?:`([^`]+)`|\"([^\"]+)\")")
 	// anchorNamedQuote (S891) is a text the step names, as in the S697
 	// sentence or the adj 878 paragraph.
 	anchorNamedQuote = regexp.MustCompile(`\bthe ((?:S|adj )[0-9]+) (?:sentence|paragraph)\b`)
@@ -80,6 +81,7 @@ func anchorQuoteFindings(root, implement, files string) []string {
 			if i+1 < len(cites) {
 				rest = line[c.end:cites[i+1].start]
 			}
+			rest = rest[:anchorClauseEnd(rest)]
 			var quote string
 			var named bool
 			if q := anchorVerbQuote.FindStringSubmatch(rest); q != nil {
@@ -111,6 +113,31 @@ func anchorQuoteFindings(root, implement, files string) []string {
 		}
 	}
 	return findings
+}
+
+// anchorClauseEnd (S1062, S1036) ends an anchor's clause at a semicolon or a
+// period followed by a space, outside backticks and double quotes.
+func anchorClauseEnd(s string) int {
+	var quote byte
+	for i := 0; i < len(s); i++ {
+		if quote != 0 {
+			if s[i] == quote {
+				quote = 0
+			}
+			continue
+		}
+		switch s[i] {
+		case '`', '"':
+			quote = s[i]
+		case ';':
+			return i
+		case '.':
+			if i+1 < len(s) && s[i+1] == ' ' {
+				return i
+			}
+		}
+	}
+	return len(s)
 }
 
 // implementFilesMismatches (S926) lists Implement anchors left outside the
