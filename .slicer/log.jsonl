@@ -11807,6 +11807,15 @@
 {"when": "2026-12-04T10:15:23Z", "item": "S1079", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T10:15:39Z", "item": "S1080", "action": "add", "from": "", "to": "open", "note": "admit ork api changed in the grok reviewer and gate permission set, or stop naming it in their briefs (S1053's Diff base section names it)"}
 {"when": "2026-12-04T10:15:39Z", "item": "S1080", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T10:25:22Z", "item": "S1068", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T10:25:50Z", "item": "S1068", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T10:25:50Z", "item": "S1068", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T11:28:27Z", "item": "S1068", "action": "note", "from": "", "to": "", "note": "Base overlay explanations now exclude the reverted file and ", "by": "Jon Robbins"}
+{"when": "2026-12-04T11:28:28Z", "item": "S1068", "action": "status", "from": "started", "to": "done", "note": "Base overlay explanations now exclude the reverted file and changed files outside the importer’s own package, preserving their original vet diagnostics.", "by": "Jon Robbins"}
+{"when": "2026-12-04T10:37:57Z", "item": "S1073", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T10:38:07Z", "item": "S1073", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T11:09:11Z", "item": "S1073", "action": "note", "from": "", "to": "", "note": "Spec-check briefs now list unnamed tests that pin hashes of ", "by": "Jon Robbins"}
+{"when": "2026-12-04T11:09:11Z", "item": "S1073", "action": "status", "from": "started", "to": "done", "note": "Spec-check briefs now list unnamed tests that pin hashes of output from changed Go files; focused and engine tests pass, with full-suite failures under sandbox socket restrictions.", "by": "Jon Robbins"}
 {"when": "2026-12-04T10:41:52Z", "item": "S1080", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-04T10:41:52Z", "item": "S1080", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-04T10:41:52Z", "item": "S1080", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
@@ -11858,3 +11867,13 @@
 {"when": "2026-12-04T11:26:52Z", "item": "S1074", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-04T12:07:00Z", "item": "S1074", "action": "note", "from": "", "to": "", "note": "Clarified the BriefInput and Request field comments to disti", "by": "Jon Robbins"}
 {"when": "2026-12-04T12:07:00Z", "item": "S1074", "action": "status", "from": "started", "to": "done", "note": "Clarified the BriefInput and Request field comments to distinguish the run asset directory from the process temp directory visible to roles; the cloud brief byte baseline remains unchanged.", "by": "Jon Robbins"}
+{"when": "2026-12-04T11:08:42Z", "item": "S1080", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T11:08:43Z", "item": "S1080", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T11:09:21Z", "item": "S1080", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T11:23:19Z", "item": "S1080", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T11:43:56Z", "item": "S1080", "action": "note", "from": "", "to": "", "note": "Read-only Grok briefs omit unsupported ork api instructions ", "by": "Jon Robbins"}
+{"when": "2026-12-04T11:43:56Z", "item": "S1080", "action": "status", "from": "started", "to": "done", "note": "Read-only Grok briefs omit unsupported ork api instructions and warn against running them; preservation checks pass for Claude, Codex, and Grok write roles.", "by": "Jon Robbins"}
+{"when": "2026-12-04T10:47:26Z", "item": "S1082", "action": "add", "from": "", "to": "open", "note": "in the S1080 brief to this spec-check role (claude), the Helpers section still names ork api commands, while the Done when list bans pipes, chains, rg and grep in the shell. ork could add a line saying which helpers a spec-check role may run."}
+{"when": "2026-12-04T10:47:27Z", "item": "S1082", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T11:43:54Z", "item": "S1083", "action": "add", "from": "", "to": "open", "note": "Do not tell a Grok plan-mode gate to run ork api changed. That command is what this slice removes, and a permission prompt drops the report."}
+{"when": "2026-12-04T11:43:54Z", "item": "S1083", "action": "promote", "from": "", "to": "", "note": ""}

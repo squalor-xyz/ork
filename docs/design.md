@@ -2778,6 +2778,13 @@ was already red.
     leaves the checkout is skipped. The list is advisory
     (`internal/engine/testsoutsidefiles.go`, `failingTestsOutsideFiles`).
 
+    (S1073, *proposed*): the spec check brief lists under
+    `## Pinned output hashes` each test in the directory of a changed Go file
+    of Files that holds a 64-character hex string literal and calls a function
+    or method that file declares, when the slice text does not name the test
+    (`internal/engine/pinnedhashes.go`, `pinnedHashTestFindings`). A Files
+    bullet marked read only or reuse is skipped. The list is advisory.
+
   - (S814, adj 869, `brief.spec-edits-section`): reviewer, gate, architect
     and UI briefs get a `## Spec edited on this branch` section naming each
     slice section (and Lead or Boundary) whose text in the worktree differs
@@ -2861,6 +2868,9 @@ was already red.
     one importer line is listed for that file, and "`./PKG` does not build with
     this file reverted, so code or a test there uses it." when a listed
     importer of that file failed vet (several packages are joined by ", ").
+    *Proposed (S1068):* when the importer's vet output names a file of its own
+    package that the branch also changed, its line says it does not build only
+    because that file uses the changed API, in place of the vet message.
     Importers left out by the cap are not named, and an entry with no listed
     importer, or with the importer list failed, keeps the scoped note only.
     When a test reads the reverted file from disk with `os.ReadFile` (S715,
@@ -3387,6 +3397,11 @@ was already red.
   *Proposed (S1053):* the reviewer and gate briefs also carry a Diff base
   section that names the merge base hash and says to diff against it, not
   against the base branch by name.
+
+  *Proposed (S1080):* a brief for a read-only role on grok or grok-local
+  names no `ork api` command and says not to run one, because Grok plan mode
+  asks for approval before one and the prompt ends the run; read-only Grok
+  roles get no allow rules (adj 486).
 
   *Proposed (S813):* `ork api refs NAME` is read-only and does not dial the
   daemon. It prints each use of a Go identifier as path:line with the
