@@ -12095,3 +12095,5 @@
 {"when": "2026-12-04T14:17:51Z", "item": "S1103", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-04T14:17:56Z", "item": "pass.v1.3.1", "action": "prose", "from": "", "to": "v1.3.1", "note": "add-pass"}
 {"when": "2026-12-04T14:17:56Z", "item": "pass.v1.4", "action": "prose", "from": "", "to": "v1.4", "note": "add-pass"}
+{"when": "2026-12-04T14:19:09Z", "item": "S1105", "action": "add", "from": "", "to": "open", "note": "match a Prefix reply route only when its arguments are the command's leading words before listing it under Command reply sequences"}
+{"when": "2026-12-04T14:19:09Z", "item": "S1105", "action": "promote", "from": "", "to": "", "note": ""}
