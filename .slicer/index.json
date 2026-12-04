@@ -50391,10 +50391,25 @@
       "id": "S977",
       "title": "help.txt render is over ork's 24 KiB card limit",
       "short_title": "help.txt render is over ork's 24 KiB card limit",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "edd55e75-4874-4118-bc6f-fce983526854",
+          "kind": "",
+          "text": "**2026-12-04** — Approval renders retain 64 KiB, and the slice’s grep check now declares “prints nothing” so ork accepts an empty no-match result.",
+          "created_at": "2026-12-04T07:00:13Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -50412,7 +50427,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

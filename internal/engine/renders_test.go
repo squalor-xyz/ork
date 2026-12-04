@@ -6,6 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -199,11 +200,13 @@ func TestRendersProducedForChangedGoldens(t *testing.T) {
 // escape in it cannot reach the owner's terminal, and bounds what it keeps.
 func TestRendersAreKeptAsPlainBoundedText(t *testing.T) {
 	h := uiHarness(t, tuiFiles)
-	big := strings.Repeat("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\n", 800) // 52 KB
+	big := strings.Repeat("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\n", 1300) // about 84 KB
+	medium := strings.TrimSuffix(strings.Repeat(strings.Repeat("x", 63)+"\n", 480), "\n")
 	files := map[string]string{
 		"a-80x24.txt": "\x1b[31mred\x1b[0m\tcol\r\nline\x07 two\x1b]0;PWNED\x07 \x1b]8;;http://x\x1b\\link\x1b[2K\n\n\n",
 		"b-80x24.txt": big,
 		"c-80x24.txt": "bad \xff byte",
+		"e-80x24.txt": medium,
 	}
 	for i := range maxRenders {
 		files[string(rune('d'+i%20))+strings.Repeat("x", i)+"-80x24.txt"] = "x"
@@ -219,14 +222,64 @@ func TestRendersAreKeptAsPlainBoundedText(t *testing.T) {
 	if got, want := byName["a-80x24.txt"], "red    col\nline two link"; got != want {
 		t.Errorf("control characters: %q, want %q", got, want)
 	}
-	if got := byName["b-80x24.txt"]; len(got) > maxRenderBytes+200 || !strings.HasSuffix(got, "(cut: over 24 KiB)") {
+	if got := byName["b-80x24.txt"]; len(got) > maxRenderBytes+200 || !strings.HasSuffix(got, "(cut: over 64 KiB)") {
 		t.Errorf("big render: %d bytes, tail %q", len(got), got[max(len(got)-40, 0):])
 	}
 	if got := byName["c-80x24.txt"]; got != "bad ? byte" {
 		t.Errorf("bad UTF-8: %q", got)
 	}
+	if got := byName["e-80x24.txt"]; got != medium {
+		t.Errorf("30 KiB render: got %d bytes, want %d unchanged", len(got), len(medium))
+	}
 	if len(rec.Card.Renders) != maxRenders || rec.Card.RendersDropped != len(files)-maxRenders {
 		t.Errorf("%d renders kept, %d dropped; %d files written", len(rec.Card.Renders), rec.Card.RendersDropped, len(files))
+	}
+}
+
+// The cut marker names the configured limit and follows the last complete line.
+func TestReadRenderCutLineNamesTheLimit(t *testing.T) {
+	dir := t.TempDir()
+	line := strings.Repeat("x", 62) + "\n"
+	text := strings.Repeat(line, (64<<10)/len(line)+2)
+	if err := os.WriteFile(filepath.Join(dir, "big.txt"), []byte(text), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := readRender(dir, entries[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, marker, ok := strings.Cut(got, "\n(cut:")
+	marker = "(cut:" + marker
+	if want := fmt.Sprintf("(cut: over %d KiB)", maxRenderBytes>>10); !ok || marker != want || marker != "(cut: over 64 KiB)" {
+		t.Errorf("cut line: %q, want %q and (cut: over 64 KiB)", marker, want)
+	}
+	wantBody := strings.TrimSuffix(strings.Repeat(line, (64<<10)/len(line)), "\n")
+	if body != wantBody {
+		t.Errorf("cut body: got %d bytes, want %d ending at the last line end", len(body), len(wantBody))
+	}
+}
+
+// A render at the byte limit is kept whole, including a line without a newline.
+func TestReadRenderKeeps64KiB(t *testing.T) {
+	dir := t.TempDir()
+	text := strings.Repeat("x", 64<<10)
+	if err := os.WriteFile(filepath.Join(dir, "exact.txt"), []byte(text), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := readRender(dir, entries[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != text {
+		t.Errorf("64 KiB render: got %d bytes, want %d unchanged", len(got), len(text))
 	}
 }
 
