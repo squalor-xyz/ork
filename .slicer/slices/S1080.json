@@ -1,0 +1,39 @@
+{
+  "id": "S1080",
+  "title": "admit ork api changed in the grok reviewer and gate permission set, or stop naming it in their briefs (S1053's Diff base section names it)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "claude filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project ork, no item:\n\nadmit ork api changed in the grok reviewer and gate permission set, or stop naming it in their briefs (S1053's Diff base section names it)\n\nEvidence: run ork-20261204-095832-dc95b844 (S961): reviewer round 1 attempt 1 and gate round 1 attempt 1 exit error, cause: grok: cancelled on a permission prompt: ork api changed"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

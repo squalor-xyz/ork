@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1080,
+  "next_id": 1081,
   "preamble": "",
   "passes": [
     {
@@ -53936,6 +53936,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-b1a7c286",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1080",
+      "title": "admit ork api changed in the grok reviewer and gate permission set, or stop naming it in their briefs (S1053's Diff base section names it)",
+      "short_title": "admit ork api changed in the grok reviewer and gate permission set, or stop naming it in their briefs (S1053's Diff base section names it)",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-d6f464d0",
         "pass": "v1.3",
         "group": "",
         "reason": "",

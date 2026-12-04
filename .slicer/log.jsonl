@@ -11801,3 +11801,5 @@
 {"when": "2026-12-04T09:56:26Z", "item": "S1078", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T10:15:23Z", "item": "S1079", "action": "add", "from": "", "to": "open", "note": "when a slice changes which ork api helpers a role is told about, also list role prompt files that name the same helpers (internal/roles/prompts)"}
 {"when": "2026-12-04T10:15:23Z", "item": "S1079", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T10:15:39Z", "item": "S1080", "action": "add", "from": "", "to": "open", "note": "admit ork api changed in the grok reviewer and gate permission set, or stop naming it in their briefs (S1053's Diff base section names it)"}
+{"when": "2026-12-04T10:15:39Z", "item": "S1080", "action": "promote", "from": "", "to": "", "note": ""}
