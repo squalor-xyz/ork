@@ -12121,3 +12121,7 @@
 {"when": "2026-12-04T14:50:45Z", "item": "S1110", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T14:50:45Z", "item": "S1111", "action": "add", "from": "", "to": "open", "note": "let ork api outline accept the read-only reference paths the brief names"}
 {"when": "2026-12-04T14:50:46Z", "item": "S1111", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T14:56:28Z", "item": "S1112", "action": "add", "from": "", "to": "open", "note": "allow an env-prefixed go test form, or a go test flag, for Check lines that set SLICER_PY_SRC, so the implementer can run them"}
+{"when": "2026-12-04T14:56:28Z", "item": "S1112", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T14:56:29Z", "item": "S1113", "action": "add", "from": "", "to": "open", "note": "grant read access to the brief's named read-only reference (../slicer) when the slice cites it"}
+{"when": "2026-12-04T14:56:29Z", "item": "S1113", "action": "promote", "from": "", "to": "", "note": ""}
