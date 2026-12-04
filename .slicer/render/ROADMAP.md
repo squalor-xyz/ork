@@ -98,7 +98,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 44 | [S959](slices/S959.md) | Make the snapshot age tick while the live page is open |  | 1 |  | discovered from S915 | — |
 | 45 | [S960](slices/S960.md) | Give the Vendor availability table readable column widths on narrow screens |  | 1 |  | discovered from S915 | — |
 | 46 | [S961](slices/S961.md) | Decode only the run-derived rows into `reportRunRow`, not every report row |  | 1 |  | discovered from S915 | — |
-| 47 | S962 | relay report page: move the What's left for RELEASE section after Slices by release, so Progress and Slices by release share the top row (S915 gate owner finding, recommended option accepted 2026-12-03) | S | - |  |  | — |
+| 47 | [S962](slices/S962.md) | relay report page: move the What's left for RELEASE section after Slices by release, so Progress and Slices by release share the top row (S915 gate owner finding, recommended option accepted 2026-12-03) | S | 1 |  |  | — |
 | 48 | [S963](slices/S963.md) | when the spec-check brief says not to write a plan file, do not also require Grok plan mode's plan.md and exit_plan_mode |  | - |  | discovered from S927 | — |
 | 49 | [S964](slices/S964.md) | when a runner changes a role's starting directory away from the worktree, flag brief sentences that say the current directory is the worktree |  | - |  | discovered from S670 | — |
 | 50 | [S965](slices/S965.md) | in Base overlays, flag a new test case whose input makes the function take an early return before the branch it is named for |  | - |  | discovered from S955 | — |
@@ -161,13 +161,13 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 107 | [S1030](slices/S1030.md) | when a slice changes which notices or inputs a function accepts, flag existing tests in Files that assert the old rejection |  | - |  | discovered from S892 | — |
 | 108 | [S1031](slices/S1031.md) | Files resolution could flag when a moved range is caused only by the worktree's own uncommitted edits, so the implementer does not re-anchor to a range that its own diff shifted |  | - |  | discovered from S950 | — |
 | 109 | [S1032](slices/S1032.md) | in Files resolution, resolve a Markdown anchor by the text the Implement step quotes (here "tries again every 30 seconds.") instead of the nearest paragraph |  | - |  | discovered from S892 | — |
-| 110 | S1033 | add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file | S | 2 |  | discovered from S892 | — |
-| 111 | [S1034](slices/S1034.md) | The Stuck table has equal-width columns, so on a phone the Reason column is narrow and long reasons run very tall. |  | 1 |  | discovered from S892 | — |
-| 112 | [S1035](slices/S1035.md) | Cut titles and stuck reasons show no cut cue. |  | 1 |  | discovered from S892 | — |
+| 110 | [S1033](slices/S1033.md) | add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file | S | 2 |  | discovered from S892 | — |
+| 111 | [S1034](slices/S1034.md) | The Stuck table has equal-width columns, so on a phone the Reason column is narrow and long reasons run very tall. | S | 1 |  | discovered from S892 | — |
+| 112 | [S1035](slices/S1035.md) | Cut titles and stuck reasons show no cut cue. | S | 1 |  | discovered from S892 | — |
 | 113 | [S1036](slices/S1036.md) | the citation-anchor check should not flag an anchor because the anchored lines lack the file's own name; match the step's quoted text or the named symbols instead |  | - |  | discovered from S970 | — |
 | 114 | [S1037](slices/S1037.md) | add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file |  | - |  | duplicate of S1033 (adj 913) · discovered from S892 | retired |
 | 115 | [S1038](slices/S1038.md) | briefWriteTargets in brief_lint_test.go should not treat a bare // (a Go comment marker) after a write cue as an absolute write path |  | - |  | discovered from S917 | — |
-| 116 | [S1039](slices/S1039.md) | Widen baseOverlayGuardNote to cover a guard against a bug only the slice's own new code could add. |  | 1 |  | discovered from S917 | — |
+| 116 | [S1039](slices/S1039.md) | Widen baseOverlayGuardNote to cover a guard against a bug only the slice's own new code could add. | S | 1 |  | discovered from S917 | — |
 | 117 | [S1040](slices/S1040.md) | allow read-only git check-ignore in the reviewer allowlist when the slice under review calls it |  | - |  | discovered from S914 | — |
 | 118 | [S1041](slices/S1041.md) | allow read-only git check-ignore in the reviewer and gate allowlists when the slice under review calls it, so real git output can be checked end to end |  | - |  | discovered from S914 | — |
 | 119 | [S1042](slices/S1042.md) | when a Files anchor moved, also check that the range still covers the whole named symbol or paragraph, not just the old one shifted by a fixed offset |  | - |  | discovered from S976 | — |

@@ -11232,3 +11232,38 @@
 {"when": "2026-12-03T23:46:26Z", "item": "S1042", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T23:46:26Z", "item": "S1043", "action": "add", "from": "", "to": "open", "note": "for a \"Proposed text cites decided\" line, say whether the cited record decides the proposed form or only files the need, so the role does not suggest dropping a marker the record does not support"}
 {"when": "2026-12-03T23:46:26Z", "item": "S1043", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T23:58:30Z", "item": "S1033", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-03T23:58:30Z", "item": "S962", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T00:00:17Z", "item": "S1033", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T00:00:17Z", "item": "S1033", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T00:00:17Z", "item": "S1033", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T00:00:18Z", "item": "S1033", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T00:00:18Z", "item": "S1033", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T00:00:18Z", "item": "S1033", "action": "set", "from": "", "to": "", "note": "size"}
+{"when": "2026-12-04T00:01:04Z", "item": "S1034", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T00:01:05Z", "item": "S1034", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T00:01:05Z", "item": "S1034", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T00:01:05Z", "item": "S1034", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T00:01:05Z", "item": "S1034", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T00:01:05Z", "item": "S1034", "action": "set", "from": "", "to": "", "note": "size -→S; depends_on -→S1033"}
+{"when": "2026-12-04T00:01:06Z", "item": "S1035", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T00:01:06Z", "item": "S1035", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T00:01:06Z", "item": "S1035", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T00:01:06Z", "item": "S1035", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T00:01:07Z", "item": "S1035", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T00:01:07Z", "item": "S1035", "action": "set", "from": "", "to": "", "note": "size -→S; depends_on -→S1033"}
+{"when": "2026-12-04T00:01:28Z", "item": "S962", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T00:01:28Z", "item": "S962", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T00:01:28Z", "item": "S962", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T00:01:29Z", "item": "S962", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T00:01:29Z", "item": "S962", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T00:01:29Z", "item": "S962", "action": "set", "from": "", "to": "", "note": "depends_on -→S1033; effort -→1"}
+{"when": "2026-12-04T00:01:53Z", "item": "S1039", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T00:01:53Z", "item": "S1039", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T00:01:53Z", "item": "S1039", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T00:01:53Z", "item": "S1039", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T00:01:53Z", "item": "S1039", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T00:01:54Z", "item": "S1039", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-04T00:01:59Z", "item": "S962", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T00:01:59Z", "item": "S1034", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T00:01:59Z", "item": "S1035", "action": "edit", "from": "", "to": "", "note": "Failing tests"}

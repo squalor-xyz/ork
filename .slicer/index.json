@@ -49773,8 +49773,10 @@
       "title": "relay report page: move the What's left for RELEASE section after Slices by release, so Progress and Slices by release share the top row (S915 gate owner finding, recommended option accepted 2026-12-03)",
       "short_title": "relay report page: move the What's left for RELEASE section after Slices by release, so Progress and Slices by release share the top row (S915 gate owner finding, recommended option accepted 2026-12-03)",
       "status": "open",
-      "has_slice": false,
-      "depends_on": [],
+      "has_slice": true,
+      "depends_on": [
+        "S1033"
+      ],
       "note_records": [
         {
           "id": "22c36120-cb79-4662-b20d-ce661c2c3863",
@@ -49807,7 +49809,7 @@
         "reason": "",
         "importance": 1,
         "urgency": 1,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -51987,7 +51989,7 @@
       "title": "add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file",
       "short_title": "add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [
         {
@@ -52031,11 +52033,13 @@
       "short_title": "The Stuck table has equal-width columns, so on a phone the Reason column is narrow and long reasons run very tall.",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
+      "depends_on": [
+        "S1033"
+      ],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -52059,11 +52063,13 @@
       "short_title": "Cut titles and stuck reasons show no cut cue.",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
+      "depends_on": [
+        "S1033"
+      ],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -52175,7 +52181,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
