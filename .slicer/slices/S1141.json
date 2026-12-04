@@ -1,0 +1,39 @@
+{
+  "id": "S1141",
+  "title": "name the routed argv a Seq matches, such as go -C WORKTREE test with Prefix, when the brief labels it as the slice Check command",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S987, project ork, item S987:\n\nname the routed argv a Seq matches, such as go -C WORKTREE test with Prefix, when the brief labels it as the slice Check command\n\nEvidence: S987 lists internal/engine/baseoverlay_test.go:852, :978 and :3104 as fixed replies for go test ./internal/docscheck; those harnesses route Tool go, Args -C, W, test, Prefix true, Seq tests, and S987 adds no such call."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

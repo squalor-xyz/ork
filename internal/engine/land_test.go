@@ -1661,10 +1661,29 @@ func TestLandWaitingForTheMainLockGivesUpOnCancel(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer release()
-	ctx, cancel := context.WithCancel(context.Background())
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	done := make(chan error, 1)
-	go func() { done <- env.e.Approve(ctx) }()
+	finished := make(chan struct{})
+	go func() {
+		defer close(finished)
+		done <- env.e.Approve(ctx)
+	}()
+	defer func() {
+		cancel()
+		<-finished
+	}()
+	// Approve finishes and commits before landing. Start the lock-wait
+	// interval only once that work is complete, even on a busy machine.
+	for env.e.Snapshot().State != runrec.StateLand {
+		select {
+		case err := <-done:
+			t.Fatalf("Approve returned before landing: %v", err)
+		case <-ctx.Done():
+			t.Fatal("Approve did not reach landing before the deadline")
+		case <-time.After(5 * time.Millisecond):
+		}
+	}
 	time.Sleep(200 * time.Millisecond)
 	cancel()
 	if err := <-done; !errors.Is(err, context.Canceled) {

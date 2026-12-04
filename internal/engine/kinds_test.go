@@ -578,7 +578,7 @@ func TestBlockerBesideAnotherRolesPauseIsStillAsked(t *testing.T) {
 				return Result{}, nil
 			}
 			defer close(uiDone)
-			return Result{Exit: ExitOK, Session: "sess-ui", Report: strings.Replace(cleanReview, "none", "Which library?", 1)}, nil
+			return Result{Exit: ExitOK, Session: "sess-ui", Report: strings.Replace(cleanReview, "none", queuedQuestion("Which library?"), 1)}, nil
 		case RoleReviewer:
 			reviewerCalls++
 			if reviewerCalls == 1 {

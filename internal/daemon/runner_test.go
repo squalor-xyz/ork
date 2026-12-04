@@ -303,6 +303,11 @@ func TestReadOnlyRoleOnCloudClaudeGetsTheReadOnlyList(t *testing.T) {
 	for _, role := range []string{engine.RoleReviewer, engine.RoleGate, engine.RoleArchitect, engine.RoleSpecCheck, engine.RoleSpecDraft} {
 		t.Run(role, func(t *testing.T) {
 			want := localReadOnlyToolsFor("/work/tree")
+			if role == engine.RoleReviewer || role == engine.RoleGate {
+				// The reviewer and the gate also get git check-ignore (S1041, adj 919)
+				// and python3 -m unittest (S1098, adj 917).
+				want += ",Bash(git check-ignore*),Bash(git -C /work/tree check-ignore*),Bash(python3 -m unittest*)"
+			}
 			r := claudeRunner{round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
 				if strings.Join(s.Allowlist, ",") != want || s.WriteDir != "" {
 					t.Errorf("read-only spec: allowlist %q, WriteDir %q; want %q and no write directory", s.Allowlist, s.WriteDir, want)
@@ -549,9 +554,9 @@ func TestClaudeLocalArgvEditRulesAreInTheApprovalHook(t *testing.T) {
 	}
 }
 
-// Only a reviewer may write its process temp dir (S510). On claude-local the
+// A reviewer or architect may write its process temp dir (S510, S931). On claude-local the
 // approval hook gets the same rules, because the hook decides there.
-func TestClaudeRunnerGivesOnlyTheReviewerATMPDirWriteGrant(t *testing.T) {
+func TestClaudeRunnerGivesTheReviewerAndArchitectATMPDirWriteGrant(t *testing.T) {
 	const tmp = "/state/t/run/role-1"
 	rules := claude.EditRules(tmp)
 	for _, tc := range []struct {
@@ -562,8 +567,11 @@ func TestClaudeRunnerGivesOnlyTheReviewerATMPDirWriteGrant(t *testing.T) {
 		{"local reviewer", "claude-local", engine.RoleReviewer, tmp, true, true},
 		{"reviewer without a process temp dir", "claude", engine.RoleReviewer, "", true, false},
 		{"gate", "claude", engine.RoleGate, tmp, true, false},
-		{"architect", "claude-local", engine.RoleArchitect, tmp, true, false},
+		{"cloud architect", "claude", engine.RoleArchitect, tmp, true, true},
+		{"local architect", "claude-local", engine.RoleArchitect, tmp, true, true},
+		{"architect without a process temp dir", "claude", engine.RoleArchitect, "", true, false},
 		{"spec check", "claude", engine.RoleSpecCheck, tmp, true, false},
+		{"spec draft", "claude", engine.RoleSpecDraft, tmp, true, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var spec claude.Spec
@@ -998,9 +1006,15 @@ func TestClaudeReadOnlyRoleArguments(t *testing.T) {
 						t.Fatal(err)
 					}
 					want := []string{"-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages"}
+					readOnly := localReadOnlyTools
+					if role == engine.RoleReviewer || role == engine.RoleGate {
+						// With no worktree, only the plain check-ignore entry stays (S1041);
+						// python3 -m unittest takes no pin (S1098).
+						readOnly += ",Bash(git check-ignore*),Bash(python3 -m unittest*)"
+					}
 					if vendor == "claude-local" {
 						tools, slash := "Read,Grep,Glob,Bash", []string{"--disable-slash-commands"}
-						allow, addDir := localReadOnlyTools, []string(nil)
+						allow, addDir := readOnly, []string(nil)
 						if role == engine.RoleUI {
 							// A UI pass loads skills (brief.go), so it keeps Skill,
 							// and it may write its temp dir (S667).
@@ -1023,7 +1037,7 @@ func TestClaudeReadOnlyRoleArguments(t *testing.T) {
 							"--permission-prompts", "none")
 					} else {
 						want = append(want, "--disallowedTools", "WebFetch,WebSearch,Task,Agent,NotebookEdit,Skill", "--disable-slash-commands",
-							"--allowedTools", localReadOnlyTools, "--permission-prompts", "none")
+							"--allowedTools", readOnly, "--permission-prompts", "none")
 					}
 					want = append(want, "review")
 					if !reflect.DeepEqual(got, want) {
@@ -1393,6 +1407,68 @@ func TestRunPlanAcceptsCodexOverride(t *testing.T) {
 	}
 }
 
+func TestCodexRunnerGivesTheUIPassTheRendersRoot(t *testing.T) {
+	for _, vendor := range []string{"codex", "codex-local"} {
+		for _, variant := range []string{"ui", "reviewer", "empty-temp", "write", "resume"} {
+			t.Run(vendor+"/"+variant, func(t *testing.T) {
+				tmp := t.TempDir()
+				req := engine.Request{Vendor: vendor, Role: engine.RoleUI, ReadOnly: true, Worktree: "/work", TempDir: tmp}
+				switch variant {
+				case "reviewer":
+					req.Role = engine.RoleReviewer
+				case "empty-temp":
+					req.TempDir = ""
+				case "write":
+					req.ReadOnly = false
+				case "resume":
+					req.Resume = "thread"
+				}
+				var spec codex.Spec
+				r := codexRunner{round: func(_ context.Context, s codex.Spec) (codex.Round, error) {
+					spec = s
+					return codex.Round{Exit: codex.ExitOK}, nil
+				}}
+				if _, err := r.Run(context.Background(), req); err != nil {
+					t.Fatal(err)
+				}
+				wantDir, wantRO := req.Worktree, req.ReadOnly
+				if variant == "ui" || variant == "resume" {
+					wantDir, wantRO = filepath.Join(tmp, "renders"), false
+					info, err := os.Stat(wantDir)
+					if err != nil {
+						t.Error(err)
+					} else if !info.IsDir() || info.Mode().Perm() != 0o700 {
+						t.Errorf("renders mode %v", info.Mode())
+					}
+				}
+				if spec.Dir != wantDir {
+					t.Errorf("Dir %q, want %q", spec.Dir, wantDir)
+				}
+				if spec.ReadOnly != wantRO {
+					t.Errorf("ReadOnly %v, want %v", spec.ReadOnly, wantRO)
+				}
+				if spec.AddDir != req.TempDir {
+					t.Errorf("AddDir %q, want %q", spec.AddDir, req.TempDir)
+				}
+			})
+		}
+	}
+}
+
+func TestCodexUIRendersDirectoryError(t *testing.T) {
+	tmp := t.TempDir()
+	if err := os.WriteFile(filepath.Join(tmp, "renders"), []byte("block"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	r := codexRunner{round: func(context.Context, codex.Spec) (codex.Round, error) {
+		t.Fatal("round called after mkdir failure")
+		return codex.Round{}, nil
+	}}
+	if _, err := r.Run(context.Background(), engine.Request{Vendor: "codex", Role: engine.RoleUI, ReadOnly: true, TempDir: tmp}); err == nil {
+		t.Error("missing renders mkdir error")
+	}
+}
+
 func TestCodexRunnerForwardsRequestAndClasses(t *testing.T) {
 	for _, class := range []codex.Exit{codex.ExitOK, codex.ExitRateLimited, codex.ExitError} {
 		started := 0
@@ -1430,6 +1506,20 @@ func TestRunDepsWiresBothVendorEnvironments(t *testing.T) {
 	x, ok := r.codex.(codexRunner)
 	if !ok || x.fixtureDir != filepath.Join(d.cfg.Paths.Dir, "fixtures", "codex") || !slices.Contains(x.env, "ORK_VENDOR=codex") || slices.Contains(x.env, "ORK_VENDOR=claude") {
 		t.Fatalf("codex %+v", r.codex)
+	}
+}
+
+func TestClaudeRunnerMapsOutOfCredits(t *testing.T) {
+	for _, vendor := range []string{"claude", "claude-local"} {
+		t.Run(vendor, func(t *testing.T) {
+			r := claudeRunner{round: func(context.Context, claude.Spec) (claude.Round, error) {
+				return claude.Round{Class: claude.ClassOutOfCredits, Reason: "claude: the usage limit is reached"}, nil
+			}}
+			got, err := r.Run(context.Background(), engine.Request{Vendor: vendor, TempDir: t.TempDir()})
+			if err != nil || got.Exit != engine.ExitOutOfCredits || got.Reason != "claude: the usage limit is reached" {
+				t.Fatalf("exit %q reason %q, want out_of_credits with the adapter reason; err = %v", got.Exit, got.Reason, err)
+			}
+		})
 	}
 }
 

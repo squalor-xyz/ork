@@ -1,0 +1,39 @@
+{
+  "id": "S1117",
+  "title": "let the brief state that the Python reference source named in Check is readable, so roles can confirm oracle output shapes",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #933 was decided to file it:\n\nProposal: let the brief state that the Python reference source named in Check is readable, so roles can confirm oracle output shapes\nRole: reviewer\nRun: ork-20261204-144839-8379d05a\nProject: slicer-go\nItem: S02\nEvidence: the implementer was denied a Grep on /home/jon/code/squalor-xyz/slicer/src/slicer, while the reviewer's session allowed it, so the version-output question went unanswered in round 1."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

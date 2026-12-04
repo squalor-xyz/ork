@@ -1,0 +1,39 @@
+{
+  "id": "S1050",
+  "title": "Served report page: show the footnote about the report file only in the static page",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261204-000524-dc560bc9 for S1033 (discovered from S1033):\n\nServed report page: show the footnote about the report file only in the static page\nCONFIRMED in `report-live.txt` line 123. The served page, which shows the live rows, also says \"Live rows ... are on the served page (ork stats --serve) and stay zero in the report file.\" The source is `internal/relayreport/report.html:70`. On the served page this reads as if the rows on screen were zero.\nImportance: 1\nUrgency: 1\nEffort: 1\n\nAlso reported by the ui in round 1."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/relayreport/report.html:71` (the closing note after the last section)\n- `internal/relayreport/report_test.go:298-373` (`TestLivePageShowsLiveSections`)\n- `internal/cli/render_test.go:579-602` (`TestRenderReportFixtures`)\n- `landed-changed/S1050.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestLivePageShowsLiveSections` (`internal/relayreport/report_test.go`, existing; extend):\n  1. Add `\"stay zero in the report file\"` to the strings the live page (`page`) must not hold, beside `\"Nothing running.\"` and `\"No vendor is out.\"`.\n  2. Add `\"Models unavailable: model rows are deferred to S916\"` to the strings the live page must hold, so the first sentence of the note stays.\n  3. The existing check that the static page holds the full sentence `Live rows (stuck runs, running now, needs you, vendors out) are on the served page (ork stats --serve) and stay zero in the report file.` stays as it is.\n\n  Fails now: the live page holds the sentence.\n- `TestRenderReportFixtures` (`internal/cli/render_test.go`, existing; extend): `report-live` must not hold `stay zero in the report file`; `report-html` must hold it. Use `requireRender` as the test does now. Fails now on the `report-live` part."
+    },
+    {
+      "heading": "Implement",
+      "body": "Template and tests only. `internal/relayreport/live.go`, `internal/relayreport/report.go` and the data rows do not change.\n\n1. Extend the two tests (Failing tests) and see them fail.\n2. In `internal/relayreport/report.html`, the paragraph after the closing `</div>` (line 71) says `Models unavailable: model rows are deferred to S916 until slicer provides by_model. Live rows (stuck runs, running now, needs you, vendors out) are on the served page (ork stats --serve) and stay zero in the report file.` Wrap only the second sentence in the template's live switch, so it shows only on the static page: `... by_model.{{if not .Live}} Live rows (...) and stay zero in the report file.{{end}}</p>`. Keep the space between the sentences inside the `if`, so the static page text is byte-for-byte what it is now and the live page ends the paragraph at `by_model.`.\n3. Write the renders: `go test ./internal/cli -run TestRenderCLIViews -renders .scratch/S1050 -render-fixture report-html,report-live`, and check that the last paragraph of each file reads as step 2 says.\n4. Run the Check commands. Write the changelog entry with `slicer changelog add S1050 --text 'The served relay report page no longer says that its live rows stay zero; only the report file says so.'`. Do not edit `CHANGELOG.md`.\n\nDesign note: the served page could instead get its own sentence (for example \"Live rows above refresh as runs change.\"). This slice drops the sentence on the served page and adds none (recommended): the live sections already say \"Rows as of\" with the time, so a second note adds nothing."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the page that ork stats --serve serves no longer holds the sentence that live rows stay zero in the report file; its closing note keeps the Models unavailable sentence.\n- Acceptance: the static report page (ork stats --report --html) keeps the closing note exactly as before, both sentences.\n- Acceptance: only the template and the two tests change; no Go code in internal/relayreport changes.\n\n- `go test -run \"TestLivePageShowsLiveSections|TestReportHTML\" ./internal/relayreport`\n- `go test -run \"TestRenderReportFixtures|TestRenderCLIViews\" ./internal/cli`\n- `git diff --stat main -- internal/relayreport/live.go internal/relayreport/report.go`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`\n\nExpected: the tests pass; the diff stat for the two Go files is empty; gofmt prints nothing."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

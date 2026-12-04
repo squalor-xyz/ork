@@ -1,0 +1,39 @@
+{
+  "id": "S1057",
+  "title": "the implementer prompt tells roles to run slicer edit --text \"Body\" with double quotes, but a Files body holds backticks, so that form is always denied; suggest single quotes or a --text-file option in the prompt",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261204-034642-06e35a8d, project ork, item S1049:\n\nthe implementer prompt tells roles to run slicer edit --text \"Body\" with double quotes, but a Files body holds backticks, so that form is always denied; suggest single quotes or a --text-file option in the prompt\n\nEvidence: slicer edit S1049 --section Files --text \"- `internal/engine/ignoredpaths.go:59-69` ...\" was denied as multiple operations (command substitution)\n\nSpec check 2026-12-04: the same friction was filed four times from four runs: S986 (S936, denied as backtick_body_overrun), S1055 (S1028; the single-quoted retry succeeded), S1057 (S1049) and S1058 (S1049's reviewer: the Files re-anchor was left to the orchestrator). This slice covers all four.\n\nStep 2 of `internal/roles/prompts/implementer.md` and of `internal/roles/prompts/lead.md` shows `slicer edit {{slice_id}} --section NAME --text \"Body\" --render --strict`, and the implementer brief's `Apply the owner's spec answers first` section (`specAnswersSection` in `internal/engine/brief.go`) shows the same double-quoted form. A Files or Failing tests body holds backticked paths and names, and inside double quotes the shell reads a backtick as command substitution, so the permission check denies the command. Step 10 of the implementer prompt already says this for `slicer changelog add` (S751, adj 776), and `TestImplementerPromptQuotesTheChangelogTextInSingleQuotes` pins it.\n\nDesign choice (no adj record): option A (recommended): show `--text 'Body'` in single quotes, say why, and for a body that holds an apostrophe say to write the body to a file in the role temp directory and pass `--file PATH` (slicer edit takes `--file`; the implementer may Write in its temp directory and `Bash(slicer *)` allows the call). Option B: show only the `--file` form. A keeps the short form that works for most bodies and gives B as the fallback."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/roles/prompts/implementer.md:44-50` (step 2, the re-anchor step)\n- `internal/roles/prompts/lead.md:42-48` (step 2, the re-anchor step)\n- `internal/engine/brief.go:443-459` (`specAnswersSection`)\n- `internal/roles/roles_test.go:639-656` (`TestImplementerPromptQuotesTheChangelogTextInSingleQuotes`; pattern)\n- `internal/roles/roles_test.go` (`TestPromptsQuoteSlicerEditBodiesInSingleQuotes`, new)\n- `internal/engine/brief_test.go:3140-3179` (`TestImplementerBriefSaysToApplySpecAnswersFirst`)\n- `internal/engine/brief_test.go:701-746` (`TestCloudImplementerByteBaseline`; the three hashes change)\n- `landed-changed/S1057.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestPromptsQuoteSlicerEditBodiesInSingleQuotes` (`internal/roles/roles_test.go`, new), next to `TestImplementerPromptQuotesTheChangelogTextInSingleQuotes`. For each of the `implementer` and `lead` prompts, with whitespace folded as `has` does: the prompt holds `slicer edit {{slice_id}} --section NAME --text 'Body'`, `single quotes`, `command substitution` and `--file`; and the prompt, with its whitespace joined to single spaces, does not hold `--text \"Body\"`. Fails now: both prompts show `--text \"Body\"`.\n- `TestImplementerBriefSaysToApplySpecAnswersFirst` (existing, `internal/engine/brief_test.go`): add to its list of wanted strings `--section NAME --text 'Body' --render --strict` and `--file`, and check that the apply section body does not hold `--text \"Body\"`. Fails now: the section shows the double-quoted form.\n- `TestCloudImplementerByteBaseline` (existing) fails once the prompt changes; update its three hashes and add a comment line `// S1057 single-quotes the slicer edit body in step 2.`"
+    },
+    {
+      "heading": "Implement",
+      "body": "Option A of the Why. Prompt and brief text only; no Go logic changes.\n\n1. Write and extend the tests (Failing tests); see them fail.\n\n2. `internal/roles/prompts/implementer.md` step 2 and `internal/roles/prompts/lead.md` step 2: replace `--text \"Body\"` with `--text 'Body'`, and add after the command sentence: \"Quote the body with single quotes, never double quotes: a backtick inside double quotes is command substitution and the command is denied. A body that holds an apostrophe cannot be single-quoted; write it to a file in your temp directory and pass `--file PATH` instead of `--text`.\" Keep the line width of each file (wrap near 84 columns as the step does).\n\n3. `internal/engine/brief.go`, `specAnswersSection`, implementer case: change `--text \\\"Body\\\"` to `--text 'Body'` and add the same two sentences after the command sentence (one line, as the body is now).\n\n4. Update the three hashes in `TestCloudImplementerByteBaseline` from the failure output and add the S1057 comment line.\n\n5. Run the Check commands. Write the changelog entry with `slicer changelog add S1057 --text 'The implementer and lead prompts and the spec answers brief section now show slicer edit with a single-quoted body, and a file for a body with an apostrophe, so a body that holds backticks is not denied.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the implementer and lead prompts show the slicer edit command with a single-quoted body, say that a backtick in double quotes is command substitution and is denied, and give the file form for a body with an apostrophe.\n- Acceptance: the implementer brief section that applies the owner spec answers shows the same single-quoted form and file fallback; no prompt or brief section shows the double-quoted body form.\n- Acceptance: only prompt text, brief text, tests and the changelog entry change.\n\n- `go test -run \"TestPromptsQuoteSlicerEditBodiesInSingleQuotes|TestImplementerPromptQuotesTheChangelogTextInSingleQuotes\" ./internal/roles`\n- `go test -run \"TestImplementerBriefSaysToApplySpecAnswersFirst|TestCloudImplementerByteBaseline\" ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

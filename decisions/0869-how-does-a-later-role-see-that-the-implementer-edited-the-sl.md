@@ -2,7 +2,7 @@
 {
   "id": 869,
   "title": "How does a later role see that the implementer edited the slice's spec on its branch (S814)?",
-  "status": "decided",
+  "status": "superseded",
   "key": "brief.spec-edits-section",
   "asked_by": "claude",
   "decided_by": "Jon",
@@ -26,6 +26,7 @@
   },
   "decision": "edited-sections",
   "rationale": "Standing delegation 2026-11-29 ('just go with your best suggestions'); routine call while speccing S814, 2026-12-02",
+  "superseded_by": 922,
   "refs": [
     "S814"
   ],
@@ -37,6 +38,11 @@
     {
       "date": "2026-12-02",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-04",
+      "event": "supersede",
+      "note": "by 922"
     }
   ]
 }

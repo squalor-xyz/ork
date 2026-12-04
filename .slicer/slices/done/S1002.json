@@ -1,0 +1,39 @@
+{
+  "id": "S1002",
+  "title": "skip a Why-section anchor that quotes a past brief (the \"S912's brief mapped ...\" form) when flagging stale citation anchors, or label it as history",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S937, project ork, item S937:\n\nskip a Why-section anchor that quotes a past brief (the \"S912's brief mapped ...\" form) when flagging stale citation anchors, or label it as history\n\nEvidence: Citation anchors flagged docs/design.md:3776-3784 for S937, which Implement's Why gives as what S912's brief mapped, not an edit target\n\nSpec check 2026-12-04: the Citation anchors check (`anchorQuoteFindings` in `internal/engine/anchorquotes.go`, S867, S891, S920, S940, S1062) reads every line of the Implement section. S937's Implement opens with a `Why:` paragraph that quotes what past briefs mapped (\"S912's brief mapped `docs/design.md:3863` (noted \"after the S852 paragraph\") to the S668 paragraph ...\"). Those anchors are history, not edit targets, yet the check takes the named text after them and reports a stale anchor. The implementer brief's Implement anchors section (S924, `brief.go`) uses the same function, so the implementer sees the same false finding.\n\nDesign choice (no adj record): A (recommended, specced here): skip an Implement line whose text, after leading spaces, starts with `Why:`. Specs in this repo put history and rationale there; steps are numbered. B: label findings from such a line as history and keep them; the role still has to judge each one. C: read only numbered steps and their continuation lines; that drops anchors in unnumbered step text that some specs use. A is the narrowest fix."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/anchorquotes.go:32-116` (`anchorQuoteFindings`, the loop over Implement lines)\n- `internal/engine/anchorquotes_test.go:53-62` (`writeAnchorFixture`; reuse)\n- `internal/engine/anchorquotes_test.go:64-85` (`TestAnchorQuoteFindings`; must still pass)\n- `internal/engine/anchorwhy_test.go` (new)\n- `docs/design.md:2742-2745` (the S1062 sentence of the Citation anchors paragraph)\n- `landed-changed/S1002.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In the cases below, A1 stands for the backticked anchor `docs/a.md:1` and GATE for the backticked text `The gate uses the reviewer's lineup.` (line 5 of the `writeAnchorFixture` file `docs/a.md`). Build the bodies with string concatenation and a backtick constant.\n\n- `TestAnchorQuoteSkipsWhyLines` (`internal/engine/anchorwhy_test.go`, new), root from `writeAnchorFixture`:\n  1. \"Why: S912's brief mapped A1 to replace GATE there.\" gives no finding.\n  2. The same line indented by two spaces gives no finding.\n  3. \"1. In A1, replace GATE with x.\" (x backticked) still gives exactly the finding \"- A1 does not hold GATE; it is at line 5.\" (as `anchorFinding` writes it).\n  4. A body with case 1 as its first line and case 3 as its second gives only the case 3 finding.\n  Fails now: cases 1, 2 and 4 give a finding for the Why line.\n- Existing `TestAnchorQuoteFindings`, `TestAnchorQuoteStaysInItsClause` and the other anchor tests keep passing unchanged."
+    },
+    {
+      "heading": "Implement",
+      "body": "Option A of the Why.\n\n1. Write the test (Failing tests); see it fail.\n\n2. `internal/engine/anchorquotes.go`, `anchorQuoteFindings`: at the top of the loop over Implement lines, `continue` when `strings.HasPrefix(strings.TrimLeft(line, \" \\t\"), \"Why:\")`. Extend the doc comment with: `A line that starts with Why: is history, not a step, and is skipped (S1002).` No other change; the implementer brief's Implement anchors section gets the same skip through this function.\n\n3. `docs/design.md`, the Citation anchors paragraph: after the S1062 sentence (ending `counts as a verb.`) add ` *Proposed (S1002):* a line that starts with Why: is skipped, since it quotes history, not an edit target.` Keep the paragraph's indent and width.\n\n4. Run the Check commands. Write the changelog entry with `slicer changelog add S1002 --text 'Citation anchors skip an Implement line that starts with Why:, so an anchor quoted as history is no longer flagged.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: an Implement line that starts with Why:, with or without leading spaces, gives no Citation anchors or Implement anchors finding.\n- Acceptance: numbered steps keep their findings with the same text; the design doc says Why lines are skipped.\n\n- `go test -run TestAnchorQuoteSkipsWhyLines ./internal/engine`\n- `go test -run TestAnchorQuote ./internal/engine`\n- `go test ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

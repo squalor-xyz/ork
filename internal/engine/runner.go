@@ -67,12 +67,13 @@ type Request struct {
 	Model        string
 	Effort       string
 	Brief        string   // the whole prompt for the role
-	TempDir      string   // the role's own temp directory
-	TMPDir       string   // separate process TMPDIR; empty keeps TempDir for callers without a run
+	TempDir      string   // the run's asset directory for this round; the UI renders directory is under it (S1074)
+	TMPDir       string   // the role's process temp directory, the one its brief names; empty keeps TempDir for callers without a run
 	Worktree     string   // the role's working directory
 	ReportPath   string   // where the role writes its final report
 	Allowlist    []string // tools the role may use; empty when ReadOnly
 	ReadOnly     bool     // run in the vendor's read-only mode
+	HelpCommand  string   // project's help_command; only the spec check reads it
 	Resume       string   // a session id to resume; empty starts a fresh session
 	// OnStart is called once, with the role process's group id, as soon as
 	// the process runs. The engine records it so a restart can find the

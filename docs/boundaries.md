@@ -13,6 +13,14 @@ These report files are display artifacts, not new authoritative statistics.
 
 Relay-run statistics belong to slicer; ork only displays them through `slicer relay-run stats --json` (S123). One carve-out, *proposed* (S727, adj 772-775): the friction counts of `ork stats --friction` (merge-conflict pauses, stray-tracking landing stops, unclassified exits, rebuild waits, flaky retries, with the minutes each cost) come from ork's own run records, which are the only place those events live; slicer's statistics stay slicer's.
 
+The relay report's vendor availability, fallback and local trial rows also
+come from ork's run records, the only place vendor exits and fallbacks live
+(S915, adj 896). Slicer's statistics stay slicer's.
+
+*Proposed (S1100; adj 924, 925, 926):* the all-projects dashboard reads only
+ork's daemon status, the registry and ork's run records (adj 925); it calls
+neither slicer nor adj.
+
 | Concern | Owner | Source |
 |---|---|---|
 | Queue, items, slice specs, readiness, claims | slicer | `slicer/docs/how-it-works.md` |
@@ -30,7 +38,7 @@ Relay-run statistics belong to slicer; ork only displays them through `slicer re
 | Owner decisions | adjudicate | `adj` |
 | Global agent guidance | agents repo | `agents/GLOBAL_AGENTS.md` |
 | Unattended sandbox | none: the agents repo deleted agentbox on 2026-11-30; ork v1 runs agents on the host (`launch.sandbox`) | |
-| Dashboard across projects | ork | [dashboard.md](dashboard.md) |
+| TUI across projects | ork | [tui.md](tui.md) |
 | Registry, run records, fixtures, UI preferences | ork | [state.md](state.md) |
 | Saved waves (*proposed*, S215): a name and item ids for each project, in `waves.json`; never an item's status, title or spec, which are slicer's and read on every use | ork | [state.md](state.md) |
 | Relay state machine: Setup, Order, checks, rounds, gate, commit | ork | [design.md](design.md) (`launch.mode`) |

@@ -1,0 +1,39 @@
+{
+  "id": "S917",
+  "title": "in Base overlays, flag tests that only check that behavior is kept (they pass against the base too) so a reviewer does not expect them to go red",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261203-044534-66e4eb3e, project ork, item S895:\n\nin Base overlays, flag tests that only check that behavior is kept (they pass against the base too) so a reviewer does not expect them to go red\n\nEvidence: TestFirstRoundBriefIgnoresTrackingOnlyChanges passes with overlay-3 by design, and only reading the spec shows that"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/roles/prompts/implementer.md:53-56` (item 4, Test-first)\n- `internal/roles/roles_test.go:22-35` (pattern: `TestImplementerPromptNamesOrkShowForRunReports`)\n- `internal/engine/baseoverlay.go:37-43` (`baseOverlayGuardMarker`, reference only, no change)\n- `docs/design.md:2822-2837` (the S682 guard-marker paragraph)\n- `landed-changed/S917.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestImplementerPromptNamesThePassesOnBaseMarker` (`internal/roles/roles_test.go`, new): the implementer prompt holds \"`// ork:passes-on-base`\", \"doc comment\", and a sentence that says such a test is the exception to \"A test that passes before the product code exists is wrong\". It also checks that the marker string in the prompt equals the engine's `baseOverlayGuardMarker` by literal text (\"ork:passes-on-base\"), since the roles package cannot import the engine."
+    },
+    {
+      "heading": "Implement",
+      "body": "Why this is not a duplicate: S682 (adj 732) and S775 (adj 801) built the marker. A test whose doc comment holds a `// ork:passes-on-base` line gets the guard note in the reviewer's Base overlays section (`internal/engine/baseoverlay.go:37-45`). But no role prompt tells the implementer to write the marker. Implementer item 4 says the opposite: \"A test that passes before the product code exists is wrong; fix the test.\" So TestFirstRoundBriefIgnoresTrackingOnlyChanges (S895) had no marker, and the reviewer had to read the spec to see why it stayed green.\n\n1. Write the test under Failing tests first and see it fail.\n\n2. In `internal/roles/prompts/implementer.md` item 4 (lines 53-56), after \"A test that passes before the product code exists is wrong; fix the test.\", add: \"The exception is a test meant to pass on the base: a guard against over-skipping, a test that asserts that something does not happen, or a guard against a bug that only this slice's own new code could add (adj 911: TestResolveFilesEmptyHeadingAnchors in S937). In a Go project, put a `// ork:passes-on-base` line in that test function's doc comment, so the reviewer's Base overlays section says it stays green by design, and name it in report item 3 as passing on the base.\" Keep the line widths of the file.\n\n3. `docs/design.md`: at the end of the S682 guard-marker paragraph (after \"ork does not run the marked test.\", about line 2768), add one sentence: `*Proposed (S917):* the implementer prompt tells the implementer to write the marker on such a test.`\n\n4. Run `go test ./internal/roles`, then the full checks.\n\n5. Write the changelog entry: `slicer changelog add S917 --text 'The implementer prompt says to mark a test that passes on the base by design with // ork:passes-on-base, so the reviewer sees why it stays green.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the implementer prompt tells the implementer to put the passes-on-base marker in the doc comment of a test meant to stay green on the base and to name it in the report, as the one exception to the rule that a test passing before the product code is wrong.\n\n- `go test -run TestImplementerPromptNamesThePassesOnBaseMarker ./internal/roles`\n- `go test ./internal/roles`\n- `rg -n \"S917\" docs/design.md`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

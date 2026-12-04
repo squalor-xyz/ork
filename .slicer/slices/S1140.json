@@ -1,0 +1,39 @@
+{
+  "id": "S1140",
+  "title": "Add owner-granted read paths (here the Python slicer repo) to the role's permitted directories so the slice's own Check command can run in-round",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261204-171157-1cbcfb26, project slicer-go, item S06:\n\nAdd owner-granted read paths (here the Python slicer repo) to the role's permitted directories so the slice's own Check command can run in-round\n\nEvidence: SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src go test ... denied by the PreToolUse hook in rounds 1 and 2 despite the owner's standing read grant"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

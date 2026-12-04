@@ -403,6 +403,7 @@ func TestSliceTouchesUI(t *testing.T) {
 		"tui directory":     {"- `internal/tui`", true},
 		"tui golden":        {"- `internal/tui/testdata/golden/x.txt`", true},
 		"dashboard doc":     {"- `docs/dashboard.md:12`", true},
+		"tui doc":           {"- `docs/tui.md:12`", true},
 		"cli output":        {"- `internal/cli/run.go`", true},
 		"adj ui key":        {"- the key `ui.pane-scroll`", true},
 		"engine":            {"- `internal/engine/states.go`", false},
@@ -752,7 +753,7 @@ func TestSiblingOwnerQuestionKept(t *testing.T) {
 						}
 					}
 				}
-				return Result{Exit: ExitOK, Session: "sess-" + req.Role, Report: strings.Replace(cleanReview, "none", "question-"+req.Role, 1)}, nil
+				return Result{Exit: ExitOK, Session: "sess-" + req.Role, Report: strings.Replace(cleanReview, "none", queuedQuestion("question-"+req.Role), 1)}, nil
 			}
 			if err := e.Run(context.Background()); err != nil {
 				t.Fatal(err)
@@ -1368,7 +1369,7 @@ func TestUIPassBriefNamesCLIFixturesForTheChangedOutput(t *testing.T) {
 	_, section, _ := strings.Cut(ui, heading)
 	section, _, _ = strings.Cut(section, "\n## ")
 	for _, path := range []string{"internal/cli/status_summary.go", "internal/cli/wait.go"} {
-		names := cliFixturesFor(path)
+		names := cliFixturesFor(cliRenderFixtureFiles, path)
 		if len(names) == 0 {
 			t.Fatalf("the table maps no fixture to %s", path)
 		}
@@ -1423,7 +1424,7 @@ func TestUIPassBriefFlagsACLIPathNoFixtureShows(t *testing.T) {
 		}
 	}
 	// The mapped path beside it keeps its fixtures.
-	if mapped := "- `internal/cli/status_summary.go`: " + strings.Join(cliFixturesFor("internal/cli/status_summary.go"), ","); !strings.Contains(section, mapped) {
+	if mapped := "- `internal/cli/status_summary.go`: " + strings.Join(cliFixturesFor(cliRenderFixtureFiles, "internal/cli/status_summary.go"), ","); !strings.Contains(section, mapped) {
 		t.Errorf("section lacks %q:\n%s", mapped, section)
 	}
 	if !strings.Contains(ui, "Produce the required renders") {
@@ -1561,12 +1562,24 @@ func TestUIPassBriefKeepsFixtureLinesWhenTheDiffCannotBeRead(t *testing.T) {
 	requireState(t, h.start(), runrec.StateAwaitingApproval)
 	ui, _ := cliFixtureBriefs(t, h)
 	got := strings.TrimSpace(cliFixturesSectionOf(t, ui))
-	want := strings.TrimSpace(cliFixturesSection([]string{"internal/cli/cli.go", "internal/cli/wait.go"}, cliChange{}).Body)
+	want := strings.TrimSpace(cliFixturesSection([]string{"internal/cli/cli.go", "internal/cli/wait.go"}, cliChange{}, cliRenderFixtureFiles).Body)
 	if got != want {
 		t.Errorf("the section changed when the diff could not be read:\n got: %s\nwant: %s", got, want)
 	}
 	if strings.Contains(got, ": none") {
 		t.Errorf("section flags a path:\n%s", got)
+	}
+}
+
+// A fixture the slice maps in the worktree's clifixtures.go is named for its
+// file, though ork's own table does not list it (S1047).
+func TestUIPassBriefMapsFilesFromTheWorktreeTable(t *testing.T) {
+	table := "package engine\n\nvar cliRenderFixtureFiles = []CLIFixtureSource{\n\t{\"only-here\", []string{\"internal/cli/newcmd.go\"}},\n}\n"
+	h := cliDiffHarness(t, "- `internal/cli/newcmd.go`", []string{"internal/cli/newcmd.go", "internal/engine/clifixtures.go"}, map[string]string{"internal/engine/clifixtures.go": table}, nil)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	ui, _ := cliFixtureBriefs(t, h)
+	if got, want := pathLine(cliFixturesSectionOf(t, ui), "internal/cli/newcmd.go"), "- `internal/cli/newcmd.go`: only-here"; got != want {
+		t.Errorf("the line for newcmd.go is %q, want %q", got, want)
 	}
 }
 

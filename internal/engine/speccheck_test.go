@@ -365,16 +365,21 @@ func TestSpecCheckFingerprintIsScopedToTheProject(t *testing.T) {
 
 // Use real git for the fingerprint and HEAD, but keep slicer and the role fake.
 // Reports and fake CLI state live outside the repository being fingerprinted.
-func specRepoHarness(t *testing.T, project string) *harness {
+// extra routes, built from the project root, are answered before the rest.
+func specRepoHarness(t *testing.T, project string, extra ...func(root string) clitest.Route) *harness {
 	t.Helper()
 	h := newHarness(t, func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route {
 			root := filepath.Join(P, project)
-			return []clitest.Route{
+			var routes []clitest.Route
+			for _, e := range extra {
+				routes = append(routes, e(root))
+			}
+			return append(routes, []clitest.Route{
 				{Tool: "slicer", Args: []string{"ai", "relay", "--json", "--root", root}, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-v12.json")},
 				{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", root}, Stdout: specSliceJSON("S10", "ten")},
 				{Tool: "slicer", Args: []string{"show", "S11", "--json", "--lean", "--root", root}, Stdout: specSliceJSON("S11", "eleven")},
-			}
+			}...)
 		}
 	})
 	gitRun(t, h.P, "init")
@@ -642,6 +647,152 @@ func TestSpecCheckNonTrackingChangeStillFails(t *testing.T) {
 	}
 }
 
+// S933 (adj 901, specs.readonly-adj-and-head-change = both): the project's
+// adj store is left out of the fingerprint, and a commit on main that touches
+// only the project's tracking files does not count as main moving, unless a
+// checked item's spec changed with it.
+
+// specAdjRepoHarness is specRepoHarness on project b with an adj store
+// "decisions" named in b/.adjudicate.json, committed.
+func specAdjRepoHarness(t *testing.T, extra ...func(root string) clitest.Route) *harness {
+	t.Helper()
+	h := specRepoHarness(t, "b", extra...)
+	writeFile(t, filepath.Join(h.P, "b", ".adjudicate.json"), `{"store":"decisions"}`+"\n")
+	specRepoCommit(t, h.P, "b/.adjudicate.json")
+	return h
+}
+
+// specRepoCommit commits paths in the repository at dir.
+func specRepoCommit(t *testing.T, dir string, paths ...string) {
+	t.Helper()
+	gitRun(t, dir, append([]string{"add", "--"}, paths...)...)
+	gitRun(t, dir, "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", "commit", "-m", "change")
+}
+
+func TestSpecCheckIgnoresProjectAdjStoreChanges(t *testing.T) {
+	h := specAdjRepoHarness(t)
+	h.runner.script = func(req Request, n int) (Result, error) {
+		writeFile(t, filepath.Join(h.P, "b", "decisions", "0873-x.md"), "# decided\n")
+		return Result{Exit: ExitOK, Report: specReport}, nil
+	}
+	res, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t))
+	if err != nil || res == nil {
+		t.Fatalf("an adj store write failed the spec check: %v", err)
+	}
+	if n := len(h.runner.requests()); n != 1 {
+		t.Errorf("%d role rounds, want 1", n)
+	}
+}
+
+func TestSpecCheckIgnoresATrackingOnlyCommitOnMain(t *testing.T) {
+	h := specAdjRepoHarness(t)
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if n == 0 {
+			writeFile(t, filepath.Join(h.P, "b", ".slicer", "log.jsonl"), "{}\n{}\n")
+			writeFile(t, filepath.Join(h.P, "b", "decisions", "0874-y.md"), "# decided\n")
+			specRepoCommit(t, h.P, "b/.slicer/log.jsonl", "b/decisions/0874-y.md")
+		}
+		return Result{Exit: ExitOK, Report: specReport}, nil
+	}
+	res, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t))
+	if err != nil || res == nil {
+		t.Fatalf("a tracking-only commit failed the spec check: %v", err)
+	}
+	if n := len(h.runner.requests()); n != 1 {
+		t.Errorf("%d role rounds, want 1 (no retry)", n)
+	}
+}
+
+func TestSpecCheckStillRetriesACommitOutsideTracking(t *testing.T) {
+	for _, again := range []bool{false, true} {
+		t.Run(fmt.Sprint(again), func(t *testing.T) {
+			h := specAdjRepoHarness(t)
+			h.runner.script = func(req Request, n int) (Result, error) {
+				if n == 0 || again {
+					writeFile(t, filepath.Join(h.P, "b", "src", "a.go"), fmt.Sprintf("package a // %d\n", n))
+					specRepoCommit(t, h.P, "b/src/a.go")
+				}
+				return Result{Exit: ExitOK, Report: specReport}, nil
+			}
+			res, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t))
+			if again {
+				if err == nil || res != nil || !strings.Contains(err.Error(), "main moved during the check of S10, S11 and again on its retry") {
+					t.Fatalf("result %+v, error %v", res, err)
+				}
+			} else if err != nil || res == nil {
+				t.Fatalf("retry failed: %v", err)
+			}
+			if n := len(h.runner.requests()); n != 2 {
+				t.Errorf("%d role rounds, want 2", n)
+			}
+		})
+	}
+}
+
+// A file moved from outside into the tracking folders is not tracking-only:
+// its old path counts too.
+func TestSpecCheckCountsARenameIntoTrackingAsAMove(t *testing.T) {
+	h := specAdjRepoHarness(t)
+	writeFile(t, filepath.Join(h.P, "b", "src", "a.go"), "package a\n")
+	specRepoCommit(t, h.P, "b/src/a.go")
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if n == 0 {
+			gitRun(t, h.P, "mv", "b/src/a.go", "b/.slicer/a.go")
+			gitRun(t, h.P, "-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", "commit", "-m", "move")
+		}
+		return Result{Exit: ExitOK, Report: specReport}, nil
+	}
+	if res, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t)); err != nil || res == nil {
+		t.Fatalf("retry failed: %v", err)
+	}
+	if n := len(h.runner.requests()); n != 2 {
+		t.Errorf("%d role rounds, want 2 (the rename moved main)", n)
+	}
+}
+
+func TestSpecCheckRetriesWhenATrackingCommitChangesACheckedSpec(t *testing.T) {
+	h := specAdjRepoHarness(t, func(root string) clitest.Route {
+		return clitest.Route{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", root},
+			Seq: []clitest.Reply{{Stdout: specSliceJSON("S10", "ten")}, {Stdout: specSliceJSON("S10", "ten, edited")}}}
+	})
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if n == 0 {
+			writeFile(t, filepath.Join(h.P, "b", ".slicer", "log.jsonl"), "{}\n{}\n")
+			specRepoCommit(t, h.P, "b/.slicer/log.jsonl")
+		}
+		return Result{Exit: ExitOK, Report: specReport}, nil
+	}
+	res, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t))
+	if err != nil || res == nil {
+		t.Fatalf("retry failed: %v", err)
+	}
+	if n := len(h.runner.requests()); n != 2 {
+		t.Errorf("%d role rounds, want 2 (the spec changed with the commit)", n)
+	}
+}
+
+// The resume guard follows the same rule: a tracking-only commit during a
+// round with a malformed report still resumes the role's own session.
+func TestSpecCheckResumesAcrossATrackingOnlyCommit(t *testing.T) {
+	h := specAdjRepoHarness(t)
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if n == 0 {
+			writeFile(t, filepath.Join(h.P, "b", "decisions", "0875-z.md"), "# decided\n")
+			specRepoCommit(t, h.P, "b/decisions/0875-z.md")
+			return Result{Exit: ExitOK, Session: "sess", Report: "Malformed report"}, nil
+		}
+		return Result{Exit: ExitOK, Session: "sess", Report: specReport}, nil
+	}
+	res, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t))
+	if err != nil || res == nil {
+		t.Fatalf("resumed check failed: %v", err)
+	}
+	reqs := h.runner.requests()
+	if len(reqs) != 2 || reqs[1].Resume != "sess" {
+		t.Fatalf("%d rounds, second resumes %q; want 2, resuming sess", len(reqs), reqs[len(reqs)-1].Resume)
+	}
+}
+
 func TestSpecCheckStopsOnPermissionDenials(t *testing.T) {
 	h := specHarness(t)
 	h.runner.script = func(req Request, n int) (Result, error) {
@@ -675,6 +826,136 @@ func TestSpecCheckFallsBackOnRateLimit(t *testing.T) {
 	reqs := h.runner.requests()
 	if len(reqs) != 2 || reqs[1].Vendor != "codex" {
 		t.Errorf("rounds: %+v", reqs)
+	}
+}
+
+// silentSpecHarness is a spec-check harness on the real clock with the hung
+// limit testHungAfter, whose grok round sends nothing and blocks until its
+// context ends (S934). Every other round answers with specReport.
+func silentSpecHarness(t *testing.T, grok func(context.Context, Request) (Result, error)) (*harness, *hangRunner) {
+	t.Helper()
+	h := specHarness(t)
+	hr := &hangRunner{silent: func(Request) bool { return true }, script: func(ctx context.Context, req Request) (Result, error) {
+		if req.Vendor == "grok" {
+			return grok(ctx, req)
+		}
+		return Result{Exit: ExitOK, Report: specReport}, nil
+	}}
+	h.deps.Now, h.deps.HungAfter, h.deps.Runner = time.Now, testHungAfter, hr
+	h.deps.Vendors = NewVendors(nil)
+	return h, hr
+}
+
+// specVendors lists the vendor of each request, in order.
+func specVendors(reqs []Request) []string {
+	var vendors []string
+	for _, req := range reqs {
+		vendors = append(vendors, req.Vendor)
+	}
+	return vendors
+}
+
+func TestSpecCheckSilentCloudRoleFallsBack(t *testing.T) {
+	ended := make(chan struct{})
+	h, hr := silentSpecHarness(t, blockUntilKilled(ended))
+	cfg := specConfig(h, t)
+	cfg.Lineup = append([]runrec.LineupEntry{{Vendor: "grok", Model: "grok-4.7", Effort: "medium"}}, cfg.Lineup...)
+	begin := time.Now()
+	res, err := RunSpecCheck(context.Background(), h.deps, cfg)
+	if took := time.Since(begin); took >= safetyStop {
+		t.Errorf("the check took %s; the watchdog did not end the silent round", took)
+	}
+	if err != nil || res == nil || len(res.Verdicts) != 2 {
+		t.Fatalf("%v %+v", err, res)
+	}
+	select {
+	case <-ended:
+	default:
+		t.Error("the silent grok round's context did not end")
+	}
+	reqs := hr.requests()
+	if len(reqs) != 2 || reqs[0].Vendor != "grok" || reqs[1].Vendor != "claude" {
+		t.Fatalf("rounds: %v", specVendors(reqs))
+	}
+	var failed []string
+	for _, args := range h.calls("slicer", "relay-run", "step") {
+		if call := join(args); strings.Contains(call, "--phase fail") {
+			failed = append(failed, call)
+		}
+	}
+	if len(failed) != 1 || !strings.Contains(failed[0], "--reason spec-check hung: no output for 250ms") {
+		t.Errorf("failed steps: %q", failed)
+	}
+	if h.deps.Vendors.IsOut("grok") {
+		t.Error("a hung spec check marked grok out")
+	}
+}
+
+func TestSpecCheckLivelyCloudRoleIsNotKilled(t *testing.T) {
+	var cancelled bool
+	h, hr := silentSpecHarness(t, func(ctx context.Context, req Request) (Result, error) {
+		if req.OnEvent == nil {
+			return Result{}, errors.New("the cloud spec-check round has no event hook")
+		}
+		deadline := time.Now().Add(600 * time.Millisecond)
+		for time.Now().Before(deadline) {
+			select {
+			case <-ctx.Done():
+				cancelled = true
+				return Result{}, ctx.Err()
+			case <-time.After(testEventEvery):
+			}
+			req.OnEvent()
+		}
+		return Result{Exit: ExitOK, Report: specReport}, nil
+	})
+	cfg := specConfig(h, t)
+	cfg.Lineup = []runrec.LineupEntry{{Vendor: "grok", Model: "grok-4.7", Effort: "medium"}, cfg.Lineup[0]}
+	res, err := RunSpecCheck(context.Background(), h.deps, cfg)
+	if err != nil || res == nil || len(res.Verdicts) != 2 {
+		t.Fatalf("%v %+v", err, res)
+	}
+	if cancelled {
+		t.Error("a spec-check round that sends events was cancelled")
+	}
+	if reqs := hr.requests(); len(reqs) != 1 || reqs[0].Vendor != "grok" {
+		t.Errorf("rounds: %v", specVendors(reqs))
+	}
+}
+
+func TestSpecCheckSilentLastRowFails(t *testing.T) {
+	h, hr := silentSpecHarness(t, blockUntilKilled(make(chan struct{})))
+	cfg := specConfig(h, t)
+	cfg.Lineup = []runrec.LineupEntry{{Vendor: "grok", Model: "grok-4.7", Effort: "medium"}}
+	_, err := RunSpecCheck(context.Background(), h.deps, cfg)
+	if err == nil || !strings.Contains(err.Error(), "spec-check (grok") || !strings.Contains(err.Error(), "hung: no output for 250ms") {
+		t.Fatalf("error: %v", err)
+	}
+	if h.deps.Vendors.IsOut("grok") {
+		t.Error("a hung spec check marked grok out")
+	}
+	if n := len(hr.requests()); n != 1 {
+		t.Errorf("%d rounds, want 1", n)
+	}
+}
+
+// The watchdog wraps the event hooks a caller set on a cloud spec-check
+// request; it does not replace them (S934).
+func TestSpecRoleKeepsTheCallersEventHooks(t *testing.T) {
+	h := specHarness(t)
+	h.deps.Now, h.deps.HungAfter = time.Now, testHungAfter
+	h.deps.Runner = contextRunner{run: func(ctx context.Context, req Request) (Result, error) {
+		req.OnEvent()
+		req.OnLive(Live{Text: "thinking"})
+		return Result{Exit: ExitOK}, nil
+	}}
+	var events, lives int
+	req := Request{Role: RoleSpecCheck, Vendor: "grok", OnEvent: func() { events++ }, OnLive: func(Live) { lives++ }}
+	if _, err := h.deps.runSpecRole(context.Background(), req); err != nil {
+		t.Fatal(err)
+	}
+	if events != 1 || lives != 1 {
+		t.Errorf("caller hooks: %d events, %d live, want 1 each", events, lives)
 	}
 }
 
@@ -1881,6 +2162,16 @@ func TestSpecCheckDoesNotResumeAnExitThatIsNotAnAnswer(t *testing.T) {
 				t.Errorf("%d rounds, want 1", n)
 			}
 		})
+	}
+}
+
+func TestSpecCheckNamesAnUnclassifiedCause(t *testing.T) {
+	h := specHarness(t)
+	h.runner.script = func(Request, int) (Result, error) {
+		return Result{Exit: ExitUnclassified, Reason: "model missing"}, nil
+	}
+	if _, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t)); err == nil || !strings.Contains(err.Error(), "exited unclassified: model missing") {
+		t.Fatalf("error %v", err)
 	}
 }
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Command ork opens the dashboard: a terminal UI over the projects in the
-// registry (docs/dashboard.md). Its commands are the CLI of internal/cli, and
+// Command ork opens the TUI over the projects in the registry
+// (docs/tui.md). Its commands are the CLI of internal/cli, and
 // `ork daemon run` serves the daemon's socket.
 package main
 

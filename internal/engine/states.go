@@ -38,7 +38,9 @@ func (e *Engine) setup(ctx context.Context) error {
 	if err := e.ensureExclude(ctx); err != nil {
 		return e.stop(ctx, "setup: "+err.Error())
 	}
-	if _, err := os.Stat(rec.Worktree); errors.Is(err, os.ErrNotExist) {
+	_, statErr := os.Stat(rec.Worktree)
+	reused := statErr == nil
+	if errors.Is(statErr, os.ErrNotExist) {
 		reason, err := e.launchTracking(ctx, rec.Item)
 		if err != nil {
 			return err
@@ -50,12 +52,41 @@ func (e *Engine) setup(ctx context.Context) error {
 	if err := e.ensureWorktree(ctx, rec); err != nil {
 		return e.stop(ctx, "setup: git worktree add: "+err.Error())
 	}
+	if reused {
+		if reason := e.ffReusedWorktree(ctx, rec); reason != "" {
+			return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateSetup, Reason: reason})
+		}
+	}
 	e.beginRelay(ctx, rec)
 	if reason := e.checkCannotRun(ctx, rec); reason != "" {
 		return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateImplement, Reason: reason})
 	}
 	e.checkVerified = true
 	return e.run.Update(func(r *runrec.Record) { r.State = runrec.StateImplement })
+}
+
+// ffReusedWorktree brings a checkout left by an earlier run up to the base
+// before roles read its spec (S1021). Like retry --merge-main (adj 738), it
+// fast-forwards only and leaves a refusal for the owner to resolve (adj 739).
+func (e *Engine) ffReusedWorktree(ctx context.Context, rec runrec.Record) string {
+	out, err := e.gitRead(ctx, e.proj.Path, "symbolic-ref", "--short", "HEAD")
+	base := strings.TrimSpace(out)
+	if err != nil || base == "" {
+		return ""
+	}
+	has, err := e.isAncestor(ctx, rec.Worktree, base, "HEAD")
+	if err != nil || has {
+		return ""
+	}
+	if _, err := e.gitWrite(ctx, rec.Worktree, "merge", "--ff-only", base); err != nil {
+		text := err.Error()
+		var exit *clirun.ExitError
+		if errors.As(err, &exit) && strings.TrimSpace(string(exit.Result.Stderr)) != "" {
+			text = string(exit.Result.Stderr)
+		}
+		return oneLine(fmt.Sprintf("setup: the worktree %s is reused from an earlier run and its branch %s lacks %s's newest commits; git merge --ff-only %s refused: %s; merge %s into %s by hand, or remove the worktree and the branch, then ork retry %s", rec.Worktree, rec.Branch, base, base, text, base, rec.Branch, rec.ID))
+	}
+	return ""
 }
 
 // checkCannotRun is the static check (VerifyCheck) of the commands the run
@@ -829,12 +860,23 @@ func (e *Engine) review(ctx context.Context) error {
 		if err != nil {
 			return e.pause(runrec.Pending{Kind: runrec.PendingError, State: runrec.StateReview, Reason: "slicer show: " + err.Error()})
 		}
+		// A diff that changes only internal/engine files and docs (brief or prompt
+		// text) changes no screen, so no UI round runs (S987, adj 921). A diff
+		// that cannot be read keeps the UI round.
+		var paths []string
+		var pathsErr error
+		if ui {
+			paths, pathsErr = e.branchPaths(ctx, rec)
+			if pathsErr == nil && engineOnlyDiff(paths) {
+				ui = false
+			}
+		}
 		if ui {
 			sections := []BriefSection{{Title: "UI pass", Body: "The slice touches the UI. Check the screens the diff adds or changes, beside the reviewer, who checks the rest of the diff (adj 165). Use `git status` and `git diff`; you may not change the tree. The implementer's report is under Earlier reports."}}
 			cliRender, _ := renderTestsIn(rec.Worktree)
 			// A diff that cannot be read adds no section and does not pause: the
 			// round is built as it was before S584.
-			if paths, err := e.branchPaths(ctx, rec); err == nil {
+			if pathsErr == nil {
 				switch {
 				case onlyTUITestFiles(paths):
 					sections = append(sections, BriefSection{Title: uiNoRendersTitle, Body: "The diff changes only `_test.go` files under `internal/tui`, so no view, golden file or doc changed.\n\nNo renders are expected: write no files in the renders directory.\n\nSay so in your report, naming the changed files, and write \"nothing\" for each empty section."})
@@ -853,8 +895,15 @@ func (e *Engine) review(ctx context.Context) error {
 			// The slice's own CLI source files name the fixtures that print their
 			// output, whether or not the diff could be read (S678, adj 729). A diff
 			// that cannot be read leaves the zero cliChange (S737).
+			// The table comes from the worktree, so a fixture the slice maps is
+			// named for its files, and from ork's own build when it cannot be read
+			// (S1047, *proposed*).
 			if cliRender && len(cliPaths) > 0 {
-				sections = append(sections, cliFixturesSection(cliPaths, e.cliChangeFor(ctx, rec, cliPaths)))
+				table := worktreeCLIFixtureFiles(rec.Worktree)
+				if table == nil {
+					table = cliRenderFixtureFiles
+				}
+				sections = append(sections, cliFixturesSection(cliPaths, e.cliChangeFor(ctx, rec, cliPaths), table))
 			}
 			rounds = append(rounds, round{role: RoleUI, n: rec.Round, state: runrec.StateReview, task: rec.Item + " ui", sections: sections})
 		}
@@ -1066,7 +1115,8 @@ var (
 
 // sliceTouchesUI applies the UI test of AGENTS.md and matrix rule u10 to the
 // slice's Files section: a path under internal/tui (its golden views are
-// there), docs/dashboard.md, a path under internal/cli (its output), or a
+// there), docs/tui.md (the TUI doc, S1099), the web dashboard doc
+// docs/dashboard.md (S1101), a path under internal/cli (its output), or a
 // ui.* adj key. Only a path or key in backticks counts, as the Files section
 // asks (AGENTS.md, Editing).
 func sliceTouchesUI(sections []slicercli.Section) bool {
@@ -1076,7 +1126,8 @@ func sliceTouchesUI(sections []slicercli.Section) bool {
 		}
 		for _, m := range backticked.FindAllStringSubmatch(s.Body, -1) {
 			token := strings.TrimPrefix(lineAnchor.ReplaceAllString(strings.TrimSpace(m[1]), ""), "./")
-			if adjUIKey.MatchString(token) || token == "docs/dashboard.md" {
+			if adjUIKey.MatchString(token) || token == "docs/tui.md" ||
+				token == "docs/dashboard.md" { // the web dashboard doc (S1101)
 				return true
 			}
 			for _, dir := range []string{"internal/tui", "internal/cli"} {
@@ -1183,6 +1234,31 @@ func cliOutputOnly(paths []string) bool {
 			continue
 		}
 		if !(strings.HasPrefix(p, "docs/") && strings.HasSuffix(p, ".md") && !strings.Contains(strings.TrimPrefix(p, "docs/"), "/")) {
+			return false
+		}
+	}
+	return found
+}
+
+// engineOnlyDiff recognizes a diff whose paths, with the run's tracking paths
+// skipped, are all under internal/engine or direct docs/*.md paths other than
+// docs/tui.md and the web dashboard doc docs/dashboard.md (S1099, S1101), and
+// at least one is under internal/engine (S987, adj 921).
+// internal/engine holds no view, so such a diff (brief or prompt text) changes
+// no screen and runs no UI pass.
+func engineOnlyDiff(paths []string) bool {
+	found := false
+	for _, p := range paths {
+		if strings.HasPrefix(p, ".slicer/") || strings.HasPrefix(p, "landed-changed/") {
+			continue
+		}
+		if strings.HasPrefix(p, "internal/engine/") {
+			found = true
+			continue
+		}
+		isDoc := strings.HasPrefix(p, "docs/") && strings.HasSuffix(p, ".md") && !strings.Contains(strings.TrimPrefix(p, "docs/"), "/")
+		if !isDoc || p == "docs/tui.md" ||
+			p == "docs/dashboard.md" { // the web dashboard doc (S1101)
 			return false
 		}
 	}

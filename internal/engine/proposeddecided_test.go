@@ -18,6 +18,18 @@ func TestProposedCitedLines(t *testing.T) {
 		ids        []int
 		keys       []string
 	}{
+		{"citation closes the sentence before the marker", "rule (adj 505, adj 667). *Proposed (S929):* the brief says x.", nil, nil},
+		{"citation in the marker sentence", "Old rule (adj 505). *Proposed (S929, adj 12):* x.", []int{12}, nil},
+		{"citation after the marker sentence", "*Proposed (S1):* x cites adj 12. Then adj 13 decided it.", []int{12}, nil},
+		{"two marker sentences", "*Proposed* (adj 3). Plain adj 4. *proposed* (adj b.key).", []int{3}, []string{"b.key"}},
+		{"key before the marker", "See adj a.key. *Proposed (S1):* x.", nil, nil},
+		{"exclamation before the marker", "Old rule (adj 505)!\t*Proposed:* x.", nil, nil},
+		{"question after the marker", "*Proposed:* x cites adj 12?\nThen adj 13 decided it.", []int{12}, nil},
+		{"insertion quote", "After `old text (adj 655).` add: `*Proposed (S1, adj 873):* new.`", []int{873}, nil},
+		{"lower-case before quote", "add before `x, adj 7` the line `*proposed* (adj 8)`", []int{8}, nil},
+		{"replace quote", "replace `adj a.old-key` with `*Proposed* (adj b.new-key)`", nil, []string{"b.new-key"}},
+		{"only in quote", "*Proposed:* add after `adj 9 said so`.", nil, nil},
+		{"proposed only in old quote", "change `proposed adj 7` to `adj 8`", nil, nil},
 		{"star proposed with adj id", "(*proposed*, S733, adj 752)", []int{752}, nil},
 		{"capital proposed with semicolon", "*Proposed* (S731; adj 760)", []int{760}, nil},
 		{"decision id", "proposed, decision 12", []int{12}, nil},
@@ -59,10 +71,83 @@ func TestProposedDecidedSectionFlagsDecidedRecord(t *testing.T) {
 	requireState(t, h.start(), runrec.StateAwaitingApproval)
 	for _, role := range []string{RoleImplementer, RoleReviewer, RoleGate} {
 		body := decisionSection(t, h, role, proposedTitle)
-		for _, want := range []string{"`docs/x.md`", "(*proposed*, S733, adj 42)", "adj 42", "decided", "This check is advisory and does not block the run."} {
+		for _, want := range []string{"`docs/x.md`", "(*proposed*, S733, adj 42)", "adj 42", "adj 42, key test.decided, decided)", "This check is advisory and does not block the run."} {
 			if !strings.Contains(body, want) {
 				t.Errorf("%s lacks %q: %s", role, want, body)
 			}
+		}
+	}
+}
+
+func TestProposedDecidedSectionNamesTheDecision(t *testing.T) {
+	h := decisionKeysHarness(t, decisionDiff("docs/x.md", "+*proposed* (adj 46)\n+*proposed* (adj 47)\n"), "", "", "", true, nil)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, role := range []string{RoleImplementer, RoleReviewer, RoleGate} {
+		body := decisionSection(t, h, role, proposedTitle)
+		hit := func(id string) string {
+			for _, line := range strings.Split(body, "\n") {
+				if strings.HasPrefix(line, "- ") && strings.Contains(line, "(adj "+id+", key ") {
+					return line
+				}
+			}
+			t.Fatalf("%s has no hit for adj %s: %s", role, id, body)
+			return ""
+		}
+		tool, choice := hit("46"), hit("47")
+		for _, want := range []string{"adj 46, key tool-feedback.ork-abc, decided: file", "only files the need"} {
+			if !strings.Contains(tool, want) {
+				t.Errorf("%s adj 46 hit lacks %q: %s", role, want, tool)
+			}
+		}
+		if want := "adj 47, key test.choice, decided: keep-two)"; !strings.Contains(choice, want) {
+			t.Errorf("%s adj 47 hit lacks %q: %s", role, want, choice)
+		}
+		if strings.Contains(choice, "only files the need") {
+			t.Errorf("%s adj 47 hit says only files the need: %s", role, choice)
+		}
+		if want := "The decided option is shown; a tool-feedback record only decides to file the need."; !strings.Contains(body, want) {
+			t.Errorf("%s lead lacks %q: %s", role, want, body)
+		}
+	}
+}
+
+// A record cited by key carries its decision from adj check (Implement step 2).
+func TestProposedDecidedSectionNamesTheDecisionByKey(t *testing.T) {
+	h := decisionKeysHarness(t, decisionDiff("docs/x.md", "+proposed, adj tool-feedback.ork-def\n+proposed, adj test.decided\n"), "", "", "", true, nil)
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	for _, role := range []string{RoleImplementer, RoleReviewer, RoleGate} {
+		body := decisionSection(t, h, role, proposedTitle)
+		var byKey, plain string
+		for _, line := range strings.Split(body, "\n") {
+			switch {
+			case strings.Contains(line, "(adj 48, "):
+				byKey = line
+			case strings.Contains(line, "(adj 42, "):
+				plain = line
+			}
+		}
+		for _, want := range []string{"adj 48, key tool-feedback.ork-def, decided: drop)", "only files the need"} {
+			if !strings.Contains(byKey, want) {
+				t.Errorf("%s adj 48 hit lacks %q: %s", role, want, body)
+			}
+		}
+		if want := "adj 42, key test.decided, decided)"; !strings.Contains(plain, want) || strings.Contains(plain, "only files the need") {
+			t.Errorf("%s adj 42 hit is not %q alone: %s", role, want, body)
+		}
+	}
+}
+
+func TestProposedDecisionLabel(t *testing.T) {
+	long := strings.Repeat("é", 81)
+	for _, tc := range []struct{ in, want string }{
+		{"", ""},
+		{"  file  ", "file"},
+		{"keep-two\nbecause", "keep-two"},
+		{strings.Repeat("é", 80), strings.Repeat("é", 80)},
+		{long, strings.Repeat("é", 80) + "..."},
+	} {
+		if got := proposedDecisionLabel(tc.in); got != tc.want {
+			t.Errorf("proposedDecisionLabel(%q) = %q, want %q", tc.in, got, tc.want)
 		}
 	}
 }

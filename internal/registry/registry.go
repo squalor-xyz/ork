@@ -239,6 +239,18 @@ func ValidatePatterns(name string, patterns []string) error {
 	return nil
 }
 
+// ValidateHelpCommand checks the command prefix used for spec-check CLI help.
+// It cannot join shell commands, split an allowedTools list or widen a pattern.
+func ValidateHelpCommand(cmd string) error {
+	if strings.TrimSpace(cmd) != cmd || strings.Contains(cmd, "--help") {
+		return errors.New("help_command must have no edge whitespace or --help")
+	}
+	if strings.ContainsAny(cmd, "\x00\r\n\t;|&<>$`\"'()*,\\") {
+		return errors.New("help_command contains a forbidden shell or pattern character")
+	}
+	return nil
+}
+
 // Project is one registry entry. Fields other than Name, Path and Adj are
 // optional; a zero value means unset and is not written. WorktreePattern and
 // BranchPattern accept {id} and {id_lower} (S124, *proposed*).
@@ -286,6 +298,9 @@ type Project struct {
 	// doc (S136, *proposed*). The UI pass's brief names it. Empty means the
 	// brief tells the pass to find the project's own UI docs.
 	UIDoc string `json:"ui_doc,omitempty"`
+	// HelpCommand is the project's own CLI command prefix, run from the project
+	// root (S1090; adj 918 and 923, decided). Empty means none.
+	HelpCommand string `json:"help_command,omitempty"`
 
 	// UIPassSkills names skills a Claude UI pass is advised to load (S209, *proposed*).
 	UIPassSkills []string `json:"ui_pass_skills,omitempty"`

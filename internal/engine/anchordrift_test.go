@@ -1,0 +1,197 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package engine
+
+import (
+	"context"
+	"fmt"
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/squalor-xyz/ork/internal/clitest"
+	"github.com/squalor-xyz/ork/internal/runrec"
+)
+
+const driftDiff = "@@ -37 +37 @@ x\n@@ -42,0 +43 @@\n@@ -381,0 +383,5 @@\n@@ -402,0 +409,5 @@\n@@ -430,0 +442,15 @@\n@@ -722 +748 @@\n"
+const driftLine = "- `internal/x.go:579-582` is now `internal/x.go:605-608` (moved down 26 lines since the Files section was written)."
+
+func TestParseZeroContextHunks(t *testing.T) {
+	diff := "diff --git a/x b/x\n--- a/x\n+++ b/x\n@@ -37 +37 @@ x\n-text\n+text\n@@ -42,0 +43 @@\n@@ -381,0 +383,5 @@\n@@ -722 +748 @@\n@@ -815,2 +842,22 @@\n"
+	want := []diffHunk{{37, 1, 37, 1}, {42, 0, 43, 1}, {381, 0, 383, 5}, {722, 1, 748, 1}, {815, 2, 842, 22}}
+	if got := parseZeroContextHunks(diff); !reflect.DeepEqual(got, want) {
+		t.Fatalf("hunks = %#v; want %#v", got, want)
+	}
+}
+
+func TestShiftRange(t *testing.T) {
+	hunks := []diffHunk{{37, 1, 37, 1}, {42, 0, 43, 1}, {381, 0, 383, 5}, {402, 0, 409, 5}, {430, 0, 442, 15}, {722, 1, 748, 1}}
+	for _, tc := range []struct {
+		name             string
+		start, end, a, b int
+		changed          bool
+	}{
+		{"S780", 579, 582, 605, 608, false}, {"before", 36, 36, 36, 36, false}, {"insertion before", 43, 50, 44, 51, false},
+		{"insertion inside", 40, 45, 0, 0, true}, {"replacement", 37, 37, 0, 0, true}, {"replacement inside", 720, 725, 0, 0, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			a, b, c := shiftRange(hunks, tc.start, tc.end)
+			if c != tc.changed || (!c && (a != tc.a || b != tc.b)) {
+				t.Fatalf("range = %d-%d changed=%v; want %d-%d changed=%v", a, b, c, tc.a, tc.b, tc.changed)
+			}
+		})
+	}
+}
+
+func TestAnchorDriftFindings(t *testing.T) {
+	for _, tc := range []struct {
+		name, files, diff string
+		want              []string
+	}{
+		{"ordered", "- `a/x.go:579-582`\n- `a/x.go:722`\n- `a/x.go:10-12` (`F`)\n- `a/y.go:5`\n- `docs/new.md` (new)", driftDiff, []string{
+			"- `a/x.go:579-582` is now `a/x.go:605-608` (moved down 26 lines since the Files section was written).",
+			"- `a/x.go:722`: commits since the Files section was written changed lines in this range; read it again."}},
+		{"up", "- `a/x.go:50-55`", "@@ -10,4 +10 @@", []string{"- `a/x.go:50-55` is now `a/x.go:47-52` (moved up 3 lines since the Files section was written)."}},
+		{"single", "- `a/x.go:50`", "@@ -10,0 +11,3 @@", []string{"- `a/x.go:50` is now `a/x.go:53` (moved down 3 lines since the Files section was written)."}},
+		{"list markers and first anchor", "prose `a/x.go:50`\n  * `a/x.go:50` then `a/x.go:60`\n+ `a/x.go:50`", "@@ -10,0 +11,3 @@", []string{"- `a/x.go:50` is now `a/x.go:53` (moved down 3 lines since the Files section was written).", "- `a/x.go:50` is now `a/x.go:53` (moved down 3 lines since the Files section was written)."}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := anchorDriftFindings(tc.files, map[string]string{"a/x.go": tc.diff}, nil); !reflect.DeepEqual(got, tc.want) {
+				t.Fatalf("findings = %q; want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestAnchorDriftFindingsNamesTheTarget(t *testing.T) {
+	const moved = "- `a/x.go:50-55` is now `a/x.go:53-58` (moved down 3 lines since the Files section was written)."
+	const changed = "- `a/x.go:722`: commits since the Files section was written changed lines in this range; read it again."
+	for _, tc := range []struct {
+		label, anchor, symbol, diff string
+		start, end                  int
+		found                       bool
+		want                        string
+	}{
+		{"grown", "50-55", "F", "@@ -10,0 +11,3 @@", 53, 60, true, moved + fmt.Sprintf(" The bullet names func `F`, now at `a/x.go:%d-%d`; the moved range does not hold all of it.", 53, 60)},
+		{"contained", "50-55", "F", "@@ -10,0 +11,3 @@", 54, 57, true, moved},
+		{"starts before", "50-55", "F", "@@ -10,0 +11,3 @@", 52, 57, true, moved + fmt.Sprintf(" The bullet names func `F`, now at `a/x.go:%d-%d`; the moved range does not hold all of it.", 52, 57)},
+		{"changed", "722", "G", driftDiff, 748, 760, true, changed + fmt.Sprintf(" The bullet names func `G`, now at `a/x.go:%d-%d`.", 748, 760)},
+		{"single", "722", "G", driftDiff, 748, 748, true, changed + fmt.Sprintf(" The bullet names func `G`, now at `a/x.go:%d`.", 748)},
+		{"missing moved", "50-55", "F", "@@ -10,0 +11,3 @@", 0, 0, false, moved},
+		{"missing changed", "722", "G", driftDiff, 0, 0, false, changed},
+	} {
+		t.Run(tc.label, func(t *testing.T) {
+			note := fmt.Sprintf(" (`%s`; read only)", tc.symbol)
+			lookup := func(path, gotNote string) (string, string, int, int, bool) {
+				if path != "a/x.go" || gotNote != note {
+					return "", "", 0, 0, false
+				}
+				return "func", tc.symbol, tc.start, tc.end, tc.found
+			}
+			got := anchorDriftFindings(fmt.Sprintf("- `a/x.go:%s`%s", tc.anchor, note), map[string]string{"a/x.go": tc.diff}, lookup)
+			if !reflect.DeepEqual(got, []string{tc.want}) {
+				t.Fatalf("findings = %q; want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestFileAnchorDriftNamesTheTarget(t *testing.T) {
+	var root string
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			root = W
+			routes := driftRoutes(t, W, item, "base1", "@@ -10,0 +11,3 @@", 0)
+			if err := os.WriteFile(filepath.Join(W, "internal/x.go"), []byte("package x\n\nfunc F() {}\n"), 0644); err != nil {
+				t.Fatal(err)
+			}
+			return routes
+		}
+	})
+	got := fileAnchorDrift(context.Background(), h.deps, root, item, "- `internal/x.go:50-55` (`F`)")
+	want := "- `internal/x.go:50-55` is now `internal/x.go:53-58` (moved down 3 lines since the Files section was written). The bullet names func `F`, now at `internal/x.go:3`; the moved range does not hold all of it."
+	if !reflect.DeepEqual(got, []string{want}) {
+		t.Fatalf("findings = %q; want %q", got, want)
+	}
+}
+
+func driftRoutes(t *testing.T, root, id, base, diff string, diffExit int) []clitest.Route {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Join(root, "internal"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "internal/x.go"), []byte("package x\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	return []clitest.Route{
+		{Tool: "slicer", Args: []string{"log", "--item", id, "--action", "edit", "--action", "promote", "--limit", "200", "--json", "--lean", "--root", root}, Stdout: `[{"when":"2026-11-26T02:00:00Z","action":"edit","note":"Files"}]`},
+		{Tool: "git", Args: []string{"-C", root, "rev-list", "-1", "--before=2026-11-26T02:00:00Z", "HEAD"}, Stdout: base},
+		{Tool: "git", Args: []string{"-C", root, "diff", "-U0", "base1", "HEAD", "--", "internal/x.go"}, Stdout: diff, Exit: diffExit},
+	}
+}
+
+func TestSpecCheckBriefListsMovedFilesAnchors(t *testing.T) {
+	for _, tc := range []struct {
+		name, base, diff string
+		exit             int
+		want             bool
+	}{
+		{"moved", "base1\n", driftDiff, 0, true}, {"no base", "", driftDiff, 0, false}, {"failed diff", "base1", driftDiff, 1, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newHarness(t, func(o *harnessOpts) {
+				o.routesFor = func(P, W string) []clitest.Route {
+					routes := driftRoutes(t, P, "S10", tc.base, tc.diff, tc.exit)
+					return append(routes,
+						clitest.Route{Tool: "git", Args: []string{"-C", P, "rev-parse", "HEAD"}, Stdout: "abc"},
+						clitest.Route{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}},
+						clitest.Route{Tool: "git", Args: []string{"-C", P, "status", "--porcelain"}, Prefix: true},
+						clitest.Route{Tool: "slicer", Args: []string{"show", "S10"}, Prefix: true, Stdout: sectionsSliceJSON(t, "S10", [2]string{"Files", "- `internal/x.go:579-582`"})},
+						clitest.Route{Tool: "slicer", Args: []string{"show", "S11"}, Prefix: true, Stdout: specSliceJSON("S11", "eleven")})
+				}
+			})
+			var brief string
+			h.runner.script = func(req Request, _ int) (Result, error) {
+				brief = req.Brief
+				return Result{Exit: ExitOK, Report: specReport}, nil
+			}
+			if _, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t)); err != nil {
+				t.Fatal(err)
+			}
+			body, has := section(brief, "## Files anchors moved after the spec")
+			if has != tc.want {
+				t.Fatalf("drift section present=%v; want %v", has, tc.want)
+			}
+			if tc.want && (strings.Count(brief, "\n## Files anchors moved after the spec\n") != 1 || !strings.Contains(body, "- S10: "+strings.TrimPrefix(driftLine, "- "))) {
+				t.Fatalf("wrong drift section: %s", body)
+			}
+		})
+	}
+}
+
+func TestImplementerBriefListsMovedFilesAnchors(t *testing.T) {
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			return append(driftRoutes(t, W, item, "base1", driftDiff, 0),
+				clitest.Route{Tool: "git", Args: []string{"-C", W, "rev-parse", "--show-toplevel"}, Stdout: W},
+				clitest.Route{Tool: "git", Args: []string{"-C", W, "rev-parse", "--git-common-dir"}, Stdout: filepath.Join(P, ".git")},
+				clitest.Route{Tool: "git", Args: []string{"-C", W, "symbolic-ref", "--short", "HEAD"}, Stdout: item},
+				clitest.Route{Tool: "git", Args: []string{"-C", W, "status", "--porcelain=v1", "-z", "--untracked-files=all"}},
+				clitest.Route{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W}, Stdout: sectionsSliceJSON(t, item, [2]string{"Files", "- `internal/x.go:579-582`"})})
+		}
+	})
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	var brief string
+	for _, req := range h.runner.requests() {
+		if req.Role == RoleImplementer {
+			brief = req.Brief
+			break
+		}
+	}
+	body, has := section(brief, "## Files anchors moved")
+	if !has || !strings.Contains(body, driftLine) {
+		t.Fatalf("implementer drift section = %q", body)
+	}
+}

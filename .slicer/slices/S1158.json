@@ -1,0 +1,39 @@
+{
+  "id": "S1158",
+  "title": "flag tests that count git calls per round (symbolic-ref, merge-base) when a slice adds a call to those commands, the same way Command reply sequences flags Seq routes",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1020, project ork, item S1020:\n\nflag tests that count git calls per round (symbolic-ref, merge-base) when a slice adds a call to those commands, the same way Command reply sequences flags Seq routes\n\nEvidence: S1020 adds e.mergeBase to reviewer and gate rounds; TestAProblemWithNoItemOrAStaleRenderStaysRed and TestBaseOverlayAndUntestedCallSitesShareOneBranchRead count those reads and were not listed"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

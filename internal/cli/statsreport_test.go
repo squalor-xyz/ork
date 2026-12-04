@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/relayreport"
+	"github.com/squalor-xyz/ork/internal/runrec"
 	"os"
 	"path/filepath"
 	"strings"
@@ -16,6 +17,67 @@ import (
 )
 
 var reportClock = time.Date(2026, 12, 3, 12, 0, 0, 0, time.UTC)
+
+func TestStatsReportReadsRunStore(t *testing.T) {
+	for _, mode := range []string{"records", "missing", "partial", "broken"} {
+		t.Run(mode, func(t *testing.T) {
+			state := t.TempDir()
+			t.Setenv("XDG_STATE_HOME", state)
+			app := reportApp(t, "")
+			store := runrec.Store{Dir: filepath.Join(state, "ork", "runs")}
+			if mode == "records" || mode == "partial" {
+				for _, p := range []string{"p", "other"} {
+					if _, err := store.Create(runrec.Record{ID: p, Project: p, Roles: []runrec.RoleRecord{{Role: "implementer", Vendor: "codex"}}}); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			if mode == "partial" || mode == "broken" {
+				dir := filepath.Join(store.Dir, "bad")
+				if err := os.MkdirAll(dir, 0700); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(filepath.Join(dir, "run.json"), []byte("{"), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			code, out, stderr := run(t, app, "stats", "p", "--report")
+			if mode == "broken" {
+				if code == 0 || !strings.Contains(stderr, "bad") {
+					t.Fatalf("broken store: %d %q", code, stderr)
+				}
+				return
+			}
+			if code != 0 {
+				t.Fatalf("report: %d %s", code, stderr)
+			}
+			if (mode == "partial") != strings.Contains(stderr, "bad") {
+				t.Fatalf("partial warning: %q", stderr)
+			}
+			data, err := os.ReadFile(strings.TrimSpace(out))
+			if err != nil {
+				t.Fatal(err)
+			}
+			var r relayreport.Report
+			if err := json.Unmarshal(data, &r); err != nil {
+				t.Fatal(err)
+			}
+			for _, row := range r.Rows {
+				if row["key"] == "trial:cloud" {
+					want := float64(1)
+					if mode == "missing" {
+						want = 0
+					}
+					if row["runs"] != want {
+						t.Fatalf("cloud runs = %v, want %v", row["runs"], want)
+					}
+					return
+				}
+			}
+			t.Fatal("missing trial row")
+		})
+	}
+}
 
 func reportApp(t *testing.T, since string) *App {
 	t.Helper()

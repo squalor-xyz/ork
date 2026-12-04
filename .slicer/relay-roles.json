@@ -547,9 +547,9 @@
       },
       "agent": "claude-local",
       "vendor": "Local",
-      "model": "qwen3.8-27b",
+      "model": "qwen3.6-35b-a3b",
       "reasoning": "low",
-      "note": "Fallback only, after cloud rows; explicit local use until S304 measures role suitability (owner 2026-11-09). low reasoning bounds thinking (adj 854)"
+      "note": "Fallback only, after cloud rows; explicit local use until S304 measures role suitability (owner 2026-11-09). low reasoning bounds thinking (adj 854). Model qwen3.6-35b-a3b, the launcher default since 2026-12-03 (Jon: faster than the 27B; LLMNODE_MODEL=qwen3.8-27b overrides)."
     },
     {
       "id": "r35",
@@ -565,7 +565,7 @@
       },
       "agent": "claude-local",
       "vendor": "Local",
-      "model": "qwen3.8-27b",
+      "model": "qwen3.6-35b-a3b",
       "reasoning": "medium",
       "note": "Spec check row, local; S304 trial only (adj 296)"
     },
@@ -583,7 +583,7 @@
       },
       "agent": "claude-local",
       "vendor": "Local",
-      "model": "qwen3.8-27b",
+      "model": "qwen3.6-35b-a3b",
       "reasoning": "medium",
       "note": "UI pass row, local; S304 trial only (adj 296)"
     },
@@ -623,9 +623,9 @@
       },
       "agent": "codex-local",
       "vendor": "Local",
-      "model": "qwen3.8-27b",
+      "model": "qwen3.6-35b-a3b",
       "reasoning": "low",
-      "note": "One-slice trial (owner 2026-12-03, S862, session 1783f04d: 'qwen3.8-27b, low'): fallback only, after cloud rows; run as --implementer codex-local:qwen3.8-27b:low --implementer claude:sonnet:high (sonnet is the fallback)."
+      "note": "One-slice trial (owner 2026-12-03, S862): fallback only, after cloud rows; run as --implementer codex-local:qwen3.6-35b-a3b:low --implementer claude:sonnet:high (sonnet is the fallback). qwen3.6-35b-a3b is the launcher default (Jon 2026-12-03)."
     }
   ],
   "rules": [
@@ -663,7 +663,7 @@
     },
     {
       "id": "u10",
-      "text": "A slice that touches the UI (internal/tui and its golden views, docs/dashboard.md, internal/cli output, or a ui.* adj key) also runs the UI pass row (r14) as its own role, in parallel with the reviewer, not instead of it, on every size. The UI pass runs as a general-purpose subagent (it needs the Skill tool), loads the tui-design:tui-design and frontend-design:frontend-design skills (plugins enabled in .claude/settings.json), edits nothing, and sends suggested design edits to the orchestrator for the implementer; the gate still decides. Folding it into the relay-reviewer on size S was tried and dropped on 2026-10-26 (owner): relay-reviewer has no Skill tool. A vendor that cannot load these skills gets ork's vendor-neutral UI prompt instead. This holds for each slice in a wave."
+      "text": "A slice that touches the UI (internal/tui and its golden views, docs/tui.md, docs/dashboard.md, internal/cli output, or a ui.* adj key) also runs the UI pass row (r14) as its own role, in parallel with the reviewer, not instead of it, on every size. A slice whose diff changes only brief or prompt text in internal/engine (with docs other than docs/tui.md, docs/dashboard.md) does not touch the UI and runs no UI pass (adj 921). The UI pass runs as a general-purpose subagent (it needs the Skill tool), loads the tui-design:tui-design and frontend-design:frontend-design skills (plugins enabled in .claude/settings.json), edits nothing, and sends suggested design edits to the orchestrator for the implementer; the gate still decides. Folding it into the relay-reviewer on size S was tried and dropped on 2026-10-26 (owner): relay-reviewer has no Skill tool. A vendor that cannot load these skills gets ork's vendor-neutral UI prompt instead. This holds for each slice in a wave."
     },
     {
       "id": "u11",

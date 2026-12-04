@@ -5,6 +5,7 @@ package daemon
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -181,5 +182,62 @@ func TestTrackingCommitMethodWaitsForTheSpecLock(t *testing.T) {
 	d.runs.specMu.Unlock()
 	if err := <-done; err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestTrackingCommitMethodGivesUpOnAHeldSpecLock(t *testing.T) {
+	old := trackingSpecWait
+	trackingSpecWait = 100 * time.Millisecond
+	t.Cleanup(func() { trackingSpecWait = old })
+	d, P := trackingDaemon(t)
+	trackingWrite(t, filepath.Join(P, ".slicer", "index.json"), "{\"edit\":1}\n")
+	before := trackingGit(t, P, "rev-parse", "HEAD")
+	d.runs.specMu.Lock()
+	defer d.runs.specMu.Unlock()
+	done := make(chan error, 1)
+	go func() {
+		_, err := trackingCall(d, `{"project":"p"}`)
+		done <- err
+	}()
+	var err error
+	select {
+	case err = <-done:
+	case <-time.After(2 * time.Second):
+		t.Fatal("tracking commit still waits for the spec lock after 2s")
+	}
+	e := ipc.ErrorOf(err)
+	want := "a spec check, spec answer or spec draft on p holds the spec lock; run ork tracking commit again when it ends"
+	if err == nil || e.Code != CodeRefused || e.Message != want {
+		t.Fatalf("error %v, want code %s message %q", err, CodeRefused, want)
+	}
+	if after := trackingGit(t, P, "rev-parse", "HEAD"); after != before {
+		t.Errorf("HEAD moved to %s", after)
+	}
+}
+
+func TestTrackingCommitMethodStopsWaitingWhenCanceled(t *testing.T) {
+	d, P := trackingDaemon(t)
+	trackingWrite(t, filepath.Join(P, ".slicer", "index.json"), "{\"edit\":1}\n")
+	before := trackingGit(t, P, "rev-parse", "HEAD")
+	d.runs.specMu.Lock()
+	defer d.runs.specMu.Unlock()
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() {
+		_, err := d.handle(ctx, MethodTrackingCommit, json.RawMessage(`{"project":"p"}`))
+		done <- err
+	}()
+	time.Sleep(100 * time.Millisecond)
+	cancel()
+	select {
+	case err := <-done:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("error %v, want %v", err, context.Canceled)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("tracking commit still waits for the spec lock 2s after its context ended")
+	}
+	if after := trackingGit(t, P, "rev-parse", "HEAD"); after != before {
+		t.Errorf("HEAD moved to %s", after)
 	}
 }

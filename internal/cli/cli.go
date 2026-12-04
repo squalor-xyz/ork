@@ -285,6 +285,7 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               clear both pins, or only the adj pin with
                               --adj; a project with adj off clears slicer
   ork projects set NAME [--push on|off] [--ui-doc PATH] [--ui-pass-skills A,B]
+                              [--help-command CMD]
                               [--file-later on|off] [--wake-commit on|off]
                               [--bell on|off]
                               [--auto-land on|off] [--notify CMD]
@@ -393,7 +394,7 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               print one definition, or the places a name
                               is defined; at most 150 lines; needs no
                               daemon
-  ork api refs NAME [PATH...] [--json]
+  ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--json]
                               print each use of a Go identifier as
                               path:line with the enclosing function,
                               at most 150 lines; needs no daemon
@@ -409,11 +410,13 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               the functions and tests each diff hunk
                               overlaps, by name and line range, at
                               most 150 lines, and needs no daemon
-  ork api tests [-run RE] [-count N] [PKG...] [--json]
+  ork api tests [-run RE] [-count N] [--ci-path] [PKG...] [--json]
                               run go test -json and print the Tests:
                               N passed, M failed line, the skipped
                               count and the failed names; at most
-                              150 lines; needs no daemon
+                              150 lines; needs no daemon; --ci-path
+                              runs it with only Go, git and system
+                              basics on PATH
 
 RUN is the ork- id that starts a run's row in ork status. The run- id of a
 relay row is slicer's, and the commands refuse it.

@@ -31,7 +31,8 @@ var apiSubcommands = []string{"outline", "sym", "refs", "spec", "files", "change
 // adj 867). None dials the daemon. All but tests are read-only; tests runs
 // `go test` and is the one subcommand that is not read-only. Outline, sym,
 // refs, files, changed and tests print at most 150 lines. Spec prints the
-// whole slice.
+// whole slice. Outline and refs accept --match to filter item names and enclosing
+// names, respectively (S1076).
 func (a *App) api(ctx context.Context, o *output, args []string) int {
 	if len(args) == 0 || strings.HasPrefix(args[0], "-") {
 		return apiUsage(o, "api needs a subcommand")
@@ -44,10 +45,16 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	flags.BoolVar(&o.json, "json", o.json, "print JSON")
 	var match, testRun string
 	var testCount int
-	if sub == "outline" {
-		flags.StringVar(&match, "match", "", "keep items whose name contains TEXT")
+	var testCIPath bool
+	if sub == "outline" || sub == "refs" {
+		help := "keep items whose name contains TEXT"
+		if sub == "refs" {
+			help = "keep uses whose enclosing name contains TEXT"
+		}
+		flags.StringVar(&match, "match", "", help)
 	}
 	if sub == "tests" {
+		flags.BoolVar(&testCIPath, "ci-path", false, "run go test with only Go, git and system basics on PATH")
 		flags.StringVar(&testRun, "run", "", "run only the tests that match RE")
 		flags.IntVar(&testCount, "count", 0, "run each test N times; 0 leaves -count out")
 	}
@@ -65,7 +72,7 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 		return apiUsage(o, "api sym needs a NAME")
 	}
 	if sub == "refs" && len(pos) < 1 {
-		return apiUsage(o, "api refs needs a NAME")
+		return apiUsage(o, "api refs needs a NAME or PKG.NAME")
 	}
 	if sub == "files" && len(pos) != 1 {
 		if len(pos) == 0 {
@@ -90,7 +97,7 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 		return a.apiChanged(ctx, o, root)
 	}
 	if sub == "tests" {
-		return a.apiTests(ctx, o, root, testRun, testCount, pos)
+		return a.apiTests(ctx, o, root, testRun, testCount, pos, testCIPath)
 	}
 	var doc any
 	var text string
@@ -101,7 +108,7 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	case "sym":
 		doc, text, code = codemap.SymValue(root, pos[0], pos[1:])
 	case "refs":
-		doc, text, code = codemap.RefsValue(root, pos[0], pos[1:])
+		doc, text, code = codemap.RefsValue(root, pos[0], pos[1:], match)
 	default:
 		raw, err := (slicercli.Client{Bin: a.Tools.Slicer}).ShowRaw(ctx, root, pos[0])
 		if err != nil {

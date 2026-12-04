@@ -19,8 +19,8 @@ import (
 // recorded for the role (OnStart).
 
 // DefaultHungAfter is how long a role may stay silent before the watchdog
-// kills it. It matches the stale cutoff of the dashboard's Running row
-// (docs/dashboard.md). The owner fixed it on 2026-10-29: it is not a setting.
+// kills it. It matches the stale cutoff of the TUI's Running row
+// (docs/tui.md). The owner fixed it on 2026-10-29: it is not a setting.
 const DefaultHungAfter = 30 * time.Minute
 
 // LocalRoleAfter is the absolute runtime limit for a local launcher (adj 315).

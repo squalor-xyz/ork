@@ -3,6 +3,7 @@
 package daemon
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -285,6 +286,9 @@ func runDaemonIn(t *testing.T, root string, runner roundRunner, routes ...clites
 		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "symbolic-ref", "--short", "HEAD"}, Stdout: "main\n"},
 		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "merge-base", "--is-ancestor", "S1", "main"}, Exit: 1},
 		clitest.Route{Tool: "slicer", Args: []string{"land"}, Prefix: true, Stdout: `{}`},
+		clitest.Route{Tool: "slicer", Args: []string{"relay-run", "stats"}, Prefix: true, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-run-stats-empty.json")},
+		// The relay report reads the list when a run stops or lands (S978).
+		clitest.Route{Tool: "slicer", Args: []string{"list", "--all", "--json", "--lean"}, Prefix: true, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "list-all.json")},
 		clitest.Route{Tool: "git", Prefix: true},
 	}...)...)
 	lastFake = fake
@@ -3016,12 +3020,75 @@ func TestQueuedRunCountsAsBusy(t *testing.T) {
 	}
 }
 
+func TestRunDaemonRoutesTheRelayReportReads(t *testing.T) {
+	d, s, p := runDaemon(t, nil)
+	var log bytes.Buffer
+	d.runs.reports.log = &log
+	run := statsReportRun(t, s, "routed-report")
+	if err := run.Update(func(r *runrec.Record) { r.State = runrec.StateStopped }); err != nil {
+		t.Fatal(err)
+	}
+	d.runs.reports.wg.Wait()
+	if got := log.String(); got != "" {
+		t.Errorf("relay report logged an error: %q", got)
+	}
+	want := []string{"list", "--all", "--json", "--lean", "--root", p.Path}
+	var calls []clitest.Call
+	for _, call := range lastFake.Calls() {
+		if call.Tool == "slicer" && len(call.Args) > 0 && call.Args[0] == "list" {
+			calls = append(calls, call)
+		}
+	}
+	if len(calls) != 1 || !slices.Equal(calls[0].Args, want) {
+		t.Errorf("relay report list calls = %v, want one slicer %v", calls, want)
+	}
+}
+
+func TestWithoutRelayReportReads(t *testing.T) {
+	keep := []clitest.Call{
+		{Tool: "adj", Args: []string{"relay-run", "stats"}},
+		{Tool: "slicer"},
+		{Tool: "slicer", Args: []string{"relay-run"}},
+		{Tool: "slicer", Args: []string{"other", "stats"}},
+		{Tool: "slicer", Args: []string{"relay-run", "begin"}},
+		{Tool: "adj", Args: []string{"list", "--all", "--json", "--lean"}},
+		{Tool: "slicer", Args: []string{"list"}},
+		{Tool: "slicer", Args: []string{"other", "--all", "--json", "--lean"}},
+		{Tool: "slicer", Args: []string{"list", "--json", "--lean"}},
+		{Tool: "slicer", Args: []string{"list", "--all", "--lean"}},
+		{Tool: "slicer", Args: []string{"list", "--all", "--json"}},
+	}
+	calls := append([]clitest.Call{{Tool: "slicer", Args: []string{"relay-run", "stats"}}}, keep...)
+	calls = append(calls, clitest.Call{Tool: "slicer", Args: []string{"relay-run", "stats", "--json", "--root", "project"}})
+	calls = append(calls,
+		clitest.Call{Tool: "slicer", Args: []string{"list", "--all", "--json", "--lean"}},
+		clitest.Call{Tool: "slicer", Args: []string{"list", "--all", "--json", "--lean", "--root", "project"}},
+	)
+	if got := withoutRelayReportReads(calls); !reflect.DeepEqual(got, keep) {
+		t.Errorf("withoutRelayReportReads = %v, want %v", got, keep)
+	}
+}
+
+func withoutRelayReportReads(calls []clitest.Call) []clitest.Call {
+	var kept []clitest.Call
+	for _, call := range calls {
+		if call.Tool == "slicer" && len(call.Args) >= 2 && call.Args[0] == "relay-run" && call.Args[1] == "stats" {
+			continue
+		}
+		if call.Tool == "slicer" && len(call.Args) >= 4 && slices.Equal(call.Args[:4], []string{"list", "--all", "--json", "--lean"}) {
+			continue
+		}
+		kept = append(kept, call)
+	}
+	return kept
+}
+
 func TestStopQueuedRunMakesNoWrites(t *testing.T) {
 	w := newWaveRig(t, 1, 0)
 	w.start(t, "S1")
 	queued := w.start(t, "S2")
 	w.expectStart(t, "S1")
-	before := len(w.fake.Calls())
+	before := len(withoutRelayReportReads(w.fake.Calls()))
 	rec, err := w.d.ownerRun(context.Background(), MethodRunStop, RunAction{Run: queued.ID})
 	if err != nil {
 		t.Fatal(err)
@@ -3029,7 +3096,7 @@ func TestStopQueuedRunMakesNoWrites(t *testing.T) {
 	if rec.State != runrec.StateStopped || len(rec.Writes) != 0 {
 		t.Errorf("stopped queued run: state %q writes %+v", rec.State, rec.Writes)
 	}
-	if got := w.fake.Calls(); len(got) != before {
+	if got := withoutRelayReportReads(w.fake.Calls()); len(got) != before {
 		t.Errorf("queued stop called tools: %v", got[before:])
 	}
 }
@@ -4432,11 +4499,12 @@ func editProject(t *testing.T, d *Daemon, change func(*registry.Project)) {
 }
 
 func TestPlanWarnsOnANonCommandCheckEntry(t *testing.T) {
+	stubCommandsOnPATH(t, "slicer")
 	for _, tc := range []struct {
 		name, body string
 		want       []string
 	}{
-		{"prose path", "- UI pass: `internal/cli` output changes.", []string{`Check entry "internal/cli": first word "internal/cli" is not a runnable command`}},
+		{"prose path", "- UI pass: `internal/cli` output changes.", []string{`Check entry "internal/cli": first word "internal/cli" is not a runnable command; this line is prose (it starts "UI pass:"), and ork reads every backticked span in a Check line as a command, so write the prose without backticks`}},
 		{"Files path", "- `scripts/new-check.sh --x`", nil},
 		{"quoted output", "- `slicer ai relay` prints `Contract: relay v13`.", []string{`Check entry "Contract: relay v13": first word "Contract:" is not a runnable command`}},
 		{"go", "- `go test ./...`", nil},
@@ -4706,6 +4774,97 @@ func TestRunStartRefusesAnImplementStepThatKeepsADecidedKeyProposed(t *testing.T
 	var rec runrec.Record
 	if err := json.Unmarshal(request(t, rig.d, MethodRunStart, `{"project":"p","item":"S1"}`), &rec); err != nil || rec.ID == "" {
 		t.Fatalf("rewritten step start: %+v %v", rec, err)
+	}
+}
+
+// TestRunStartRefusesAnUnspecifiedSlice: an item whose slicer show JSON lists
+// required sections under unspecified is refused before any run record exists,
+// and the plan lists it as a warning (S992).
+func TestRunStartRefusesAnUnspecifiedSlice(t *testing.T) {
+	const want = "S1: slicer lists Implement, Check as unspecified (the spec is not written)"
+	rig := proposedUntilRig(t, false)
+	proj, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(proj.Path, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	slice := filepath.Join(rig.root, "S1.json")
+	if err := os.WriteFile(slice, []byte(`{"id":"S1","unspecified":["Implement","Check"],"slice":{"id":"S1","sections":[{"heading":"Why","body":"why"}]}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
+	if !reflect.DeepEqual(plan.Warnings, []string{want}) {
+		t.Fatalf("warnings %q, want %q", plan.Warnings, []string{want})
+	}
+	_, err = rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
+	re := ipc.ErrorOf(err)
+	if err == nil || re.Code != CodeRefused {
+		t.Fatalf("start: %v", err)
+	}
+	if msg := want + "; write them with ork spec draft p S1 --apply or slicer edit S1 --section NAME, then start again"; re.Message != msg {
+		t.Fatalf("refusal %q, want %q", re.Message, msg)
+	}
+	if runs, err := rig.store.List(); err != nil || len(runs) != 0 {
+		t.Fatalf("refusal created runs: %+v %v", runs, err)
+	}
+	if err := os.WriteFile(slice, []byte(`{"id":"S1","unspecified":[],"slice":{"id":"S1","sections":[{"heading":"Implement","body":"1. Do the work."}]}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var rec runrec.Record
+	if err := json.Unmarshal(request(t, rig.d, MethodRunStart, `{"project":"p","item":"S1"}`), &rec); err != nil || rec.ID == "" {
+		t.Fatalf("written spec start: %+v %v", rec, err)
+	}
+}
+
+// TestRunStartNamesAFailingTestsPlaceholder distinguishes written placeholders
+// from empty sections in both plan warnings and start refusals (S1059).
+func TestRunStartNamesAFailingTestsPlaceholder(t *testing.T) {
+	const placeholder = "slicer lists Failing tests as unspecified: it has text but no test name in backticks, which slicer reads as a placeholder; name at least one test in backticks (for a docs-only slice, an existing test that must still pass)"
+	for _, tc := range []struct {
+		name, unspecified, sections, want string
+	}{
+		{"placeholder", `["Failing tests"]`, `{"heading":"Implement","body":"1. Do the work."}`, "S1: " + placeholder},
+		{"mixed", `["Failing tests","Check"]`, `{"heading":"Implement","body":"1. Do the work."}`, "S1: slicer lists Check as unspecified (the spec is not written); " + placeholder},
+		{"blank", `["Failing tests","Check"]`, `{"heading":"Check","body":" \n\t"}`, "S1: slicer lists Check as unspecified (the spec is not written); " + placeholder},
+		{"other-placeholder", `["Check","Failing tests"]`, `{"heading":"Check","body":"written"}`, "S1: slicer lists Check as unspecified: it has text, which slicer reads as a placeholder; " + placeholder},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rig := proposedUntilRig(t, false)
+			proj, err := rig.d.registered("p")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.MkdirAll(proj.Path, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			raw := `{"id":"S1","unspecified":` + tc.unspecified + `,"slice":{"id":"S1","sections":[{"heading":"Failing tests","body":"None. This is a whitespace-only docs change."},` + tc.sections + `]}}`
+			if err := os.WriteFile(filepath.Join(rig.root, "S1.json"), []byte(raw), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
+			if !reflect.DeepEqual(plan.Warnings, []string{tc.want}) {
+				t.Errorf("warnings %q, want %q", plan.Warnings, []string{tc.want})
+			}
+			_, err = rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
+			re := ipc.ErrorOf(err)
+			if err == nil || re.Code != CodeRefused {
+				t.Errorf("start: %v", err)
+			}
+			if msg := tc.want + "; write them with ork spec draft p S1 --apply or slicer edit S1 --section NAME, then start again"; re != nil && re.Message != msg {
+				t.Errorf("refusal %q, want %q", re.Message, msg)
+			}
+			if runs, err := rig.store.List(); err != nil || len(runs) != 0 {
+				t.Errorf("refusal created runs: %+v %v", runs, err)
+			}
+		})
 	}
 }
 

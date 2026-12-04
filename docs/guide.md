@@ -3,7 +3,7 @@
 A walk-through for a new owner: install ork, add a project, run one slice,
 run a wave, answer questions, approve and land, and keep an eye on several
 projects. The pictures are in [diagrams.md](diagrams.md). The details behind
-each step are in [design.md](design.md), [dashboard.md](dashboard.md) and
+each step are in [design.md](design.md), [tui.md](tui.md) and
 [state.md](state.md).
 
 Citations are `path:line` in this repository. Where a design document calls
@@ -135,7 +135,7 @@ With none set the third column is `-`. JSON output is unchanged.
 
 ork needs an existing absolute directory (`docs/design.md:2561-2568`). The
 TUI Welcome view offers the current directory only if it holds `.slicer` or
-`.adjudicate.json` (`docs/dashboard.md:31-35`), and the roadmap and ledger
+`.adjudicate.json` (`docs/tui.md:31-35`), and the roadmap and ledger
 features need slicer. *Proposed (S249):* after registering a directory, run
 `ork projects setup NAME STEP [--dry-run] [--json]`. Choose `slicer-init`
 for `slicer init`, `relay-roles-init` for `slicer relay-roles init --render`,
@@ -155,8 +155,8 @@ Add it in either way:
 
 - **In the TUI.** With no projects, ork opens the Welcome view. Press `+`,
   type an absolute path (a leading `~` works) and press `y` to confirm
-  (`docs/dashboard.md:27-51`). `+` works from every view, and `-` removes the
-  selected project (`docs/dashboard.md:65-83`).
+  (`docs/tui.md:27-51`). `+` works from every view, and `-` removes the
+  selected project (`docs/tui.md:65-83`).
 - **On the command line.**
   `ork projects add /abs/path/to/project --name NAME`. With no path in text
   mode it offers the current directory (`internal/cli/daemoncmds.go`, `projects`,
@@ -177,7 +177,7 @@ Tracked projects (a
 `.slicer` directory or `.adjudicate.json`) start ticked and plain git repos
 do not. On the command line,
 `ork projects add --scan /abs/folder [--yes]` lists them and adds the tracked
-ones after a yes (`docs/dashboard.md`, `docs/design.md`). Each is named after
+ones after a yes (`docs/tui.md`, `docs/design.md`). Each is named after
 its folder. A row is skipped when its path or its name is registered, or when
 another row has the same name (a tracked project keeps it ahead of a plain git
 repo; add the other with `--name`). The scan looks at 500
@@ -477,7 +477,7 @@ in the matrix.
 Press `e` at the
 confirmation to edit the lineup and budgets, `enter` to save and replan, or
 `esc` to discard. Replanning an edited lineup does not repeat the spec check.
-Press `y` at the confirmation to start (`docs/dashboard.md:1374-1402`,
+Press `y` at the confirmation to start (`docs/tui.md:1374-1402`,
 `internal/tui/keys.go`, `newKeyMap`).
 
 **On the command line.**
@@ -678,7 +678,7 @@ written.
 The Overview shows **Needs you** first, then **Running**, then recent and
 ready slices. Each Running row shows the role at work, the stage bar and when
 ork last heard from it. `!` after 10 minutes and `!!` after 30 minutes without
-an event mark a slow or stale run (`docs/dashboard.md:503-506`). `enter` opens
+an event mark a slow or stale run (`docs/tui.md:503-506`). `enter` opens
 a run's pane with the role tree, the live output and the actions.
 
 When Codex runs out of credits or hits a limit, ork marks it out for 60
@@ -705,7 +705,7 @@ and a restart clears them. ork does not read a reset time out of a vendor's
 message, so give the end yourself.
 
 On the command line, `ork status [--project P]` prints the same counts and
-rows, plus open spec questions, which the dashboard does not show yet.
+rows, plus open spec questions, which the TUI does not show yet.
 *Proposed (S340, adj 475):* an item whose spec check left questions open
 shows one line after the open adj records and held items, such as
 `S1  2 open spec questions: a.b, c.d (answer: ork wave start P S1 --questions)`,
@@ -861,7 +861,7 @@ suggested waves. For each item you want:
    held back. The Roadmap launch uses the same sitting for one slice
    (section 7); skipping closes that launch.
 4. Confirm with `y`. The status line shows `ork wave start PROJECT ID...`
-   (`docs/dashboard.md:1187-1223`, `internal/tui/keys.go`, `newKeyMap`).
+   (`docs/tui.md:1187-1223`, `internal/tui/keys.go`, `newKeyMap`).
 
 **On the command line.**
 
@@ -1083,7 +1083,7 @@ you approve by hand adds the checks you marked *later* to the same file.
 When the gate passes and the run does not land by itself, it waits in **Needs
 you** as "Approve". Open it.
 The approval card shows the gate result, the diff summary, owner findings and
-the slice's human checks (`docs/dashboard.md:836-945`).
+the slice's human checks (`docs/tui.md:836-945`).
 
 *Proposed (S217):* on open and refresh, the card warns about overlapping
 uncommitted files in main (excluding tracking files landing handles), or
@@ -1144,14 +1144,33 @@ S847), `stats-friction`
 (`ork stats --friction`: the report with its per-day, per-run and drafts
 tables, and the empty report), `status-rebuild-building` (S785, *proposed*;
 `ork status` while the daemon builds), `api` (`ork api outline`, `sym`,
-`files` and `spec` on one sample file and slice), `feedback` (`ork feedback`:
+`files` and `spec` on one sample file and slice), `api-tests` (S1011,
+*proposed*; `ork api tests` passing with a skipped count, with a failed test
+and a failed package, exiting with no failure with and without a stderr tail,
+and the JSON form), `feedback` (`ork feedback`:
 a filed entry with possible-duplicate and possibly-covered lines, an entry
 already filed, and an asked adj record) and `stats-usage` (`ork stats --usage`:
 the per-role and model table with a known and an unknown cost, exits, rounds per
 run, fix rounds with no fix finding and findings, and the empty report)
-(adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858). The
+(adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858; S1011). The
 `stats-score` fixture (`ork stats --score`) shows the scorecard tables and the
 empty report.
+
+*Proposed (S1033, adj 913):* the `report-html` fixture is the HTML source of
+the page `ork stats --report --html` writes, with a target release, and the
+`report-live` fixture is the HTML source of the page `ork stats --serve`
+serves, with stuck, running, needs-you and vendors-out rows from a fixed
+daemon snapshot, a title over 80 runes and a wait reason over 140 runes.
+
+*Proposed (S1100; adj 924, 925, 926):* the `dashboard-html` fixture is the
+HTML source of the static all-projects dashboard page, and the
+`dashboard-live` fixture is its live form, the one S1101 serves with
+`ork dashboard` (the web dashboard, docs/dashboard.md). Both show two active
+projects and one idle one: a project
+over its cap with a stale run, a paused run whose wait is over 140 runes and a
+decision whose title is over 80 runes, and a project with no cap, one landing
+and one held slice.
+
 A view of several commands puts a `$ ork ARGS` line, with the
 arguments quoted for a shell, above each command's output. The files contain
 plain text as printed, without imposing a terminal width. Without `-renders`
@@ -1287,7 +1306,7 @@ Use this loop each day:
    `0` jumps to Needs you, `1`-`9` to a project, `[` and `]` move between them
    (`internal/tui/keys.go`, `newKeyMap`).
 2. Clear **Needs you** from the top. Group order is Decisions, Held, Stopped,
-   Questions, Paused, Approve, Findings, Errors (`docs/dashboard.md:463-464`).
+   Questions, Paused, Approve, Findings, Errors (`docs/tui.md:463-464`).
 3. Open **Questions** for every open question in one list.
 4. Open **Decisions** for adj records and **Roadmap** for what is next.
 5. Press `r` to refresh now. `/` filters projects. `?` shows every key.
@@ -1399,6 +1418,23 @@ Absent per-run measurements remain zero. Live counters, reviewer runs, UI
 runs and tokens stay zero. Model rows are deferred to S916; the summary
 sets `models_unavailable`.
 
+S915: the file also has `left` rows (open slices of the target release by
+state), `outage` and `outage_axis` rows (vendor failure windows in the last
+24 hours), one `fallback` row and two `trial` rows. These use only the run
+records ork still keeps (adj 896). The page shows the snapshot age, amber
+when it exceeds 30 minutes. Fallback share is the percentage of implementer
+rounds started in the last 24 hours whose first attempt failed and that
+later tried another vendor or model. Failure windows end at the last
+failure, not recovery. Local runs have a `claude-local` implementer attempt;
+attempt metrics use each attempt's vendor, including cloud attempts in a
+local run. Trial durations and time to first review are medians in minutes.
+Running, stuck and needs-you live rows are on the served page only
+(adj 897); in the file their counters stay zero.
+When there is no named target release, the page omits the What's left section.
+Empty vendor and fallback sections say that there are no failure windows or
+fallbacks. Partial run-store read errors go to the command's stderr in both
+report and serve modes; readable records still appear in the report.
+
 The page is a self-contained static file with no network resources. Open
 the printed path locally. It refreshes every 30 seconds and restores scroll
 position when browser session storage is available. The daemon rewrites the
@@ -1418,7 +1454,14 @@ token or path is not found. The page has no 30-second refresh. It reloads
 itself a few seconds after a run of that project changes, and not for other
 projects. The command keeps one connection to the daemon (starting it when
 none answers); when that connection drops it keeps serving the last page and
-tries again every 30 seconds. Nothing is written to disk, and the daemon
+tries again every 30 seconds. *Proposed (S892):* the served page also shows
+the stuck runs and who they wait on, what is running now, what needs you
+(decisions, slices, tool feedback) and the vendors out, as of the last
+rebuild; the file `ork stats --report` writes does not. It also rebuilds when
+the open adj records or the items of the project change. When the daemon
+cannot be read, the page shows a "Live data incomplete" line, keeps the
+other rows, and each section it could not fill says "Not known" instead of
+"Nothing running." or "No vendor is out.". Nothing is written to disk, and the daemon
 opens no TCP port. `--serve` excludes `--json`, `--friction`, `--usage`
 and `--report`.
 
@@ -1568,11 +1611,11 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork ai skill [--output PATH | --install] [--force]
     ork api outline PATH [--match TEXT] [--json]
     ork api sym NAME [PATH...] [--json]
-    ork api refs NAME [PATH...] [--json]
+    ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--json]
     ork api files ID [--json]
     ork api spec ID [--json]
     ork api changed [--json]
-    ork api tests [-run RE] [-count N] [PKG...] [--json]
+    ork api tests [-run RE] [-count N] [--ci-path] [PKG...] [--json]
 
 *Proposed (S811):* `ork api outline` prints the outline of one Go or Markdown
 file, and `ork api sym` prints one definition or the places a name is defined.
@@ -1581,6 +1624,14 @@ Each prints at most 150 lines. Neither needs the daemon.
 *Proposed (S813):* `ork api refs NAME` prints where a Go identifier is used,
 as path:line with the enclosing function. It prints at most 150 lines and
 needs no daemon. Every role brief names it.
+
+*Proposed (S971):* `ork api refs PKG.NAME` keeps the uses written `PKG.NAME`
+and the bare uses of NAME in files of package PKG, so a common name such as
+`clitest.Main` can be told apart.
+
+*Proposed (S1076):* `ork api refs NAME --match TEXT` keeps the uses whose
+enclosing function name contains TEXT, case-sensitive, as outline's `--match`
+does.
 
 *Proposed (S804):* `ork api files ID` prints each path in the slice's Files
 section, its line count, and the symbol each cited range sits in now, with
@@ -1596,7 +1647,10 @@ a range that overlaps nothing and names nothing stays no symbol.
 var and const names, including entries of a grouped `var ( ... )` block.
 When a cited range sits in a symbol other than the one the bullet names,
 Files resolution prints the containing symbol and then the named symbol's
-current range (moved). Outline, refs and changed are unchanged.
+current range (moved). *Proposed (S923):* a named symbol that lies wholly
+inside the cited range, such as a var block cited with its doc comment,
+is printed as holds with its range, not as moved.
+Outline, refs and changed are unchanged.
 
 *Proposed (S898):* when a Markdown range sits in a heading section at least
 30 lines long and more than three times the range, Files resolution also
@@ -1604,11 +1658,24 @@ prints the paragraph (a blank-line separated block) that starts nearest the
 range's first line, with its range and its first line cut to 60 characters,
 so a stale paragraph anchor shows.
 
+*Proposed (S1060):* a paragraph that holds the whole range wins over a
+nearer start. A Go range in a func or method of that size gets a block
+line too: the innermost if, for, switch, select, case or func literal that
+holds the range, with its range and first line.
+
+*Proposed (S937):* when a Markdown bullet names a heading (its full text,
+at least 8 characters), `the SNNN paragraph` or `the adj N paragraph` after
+the path, and the cited range is not in that heading section or paragraph,
+Files resolution also prints the named target's current range (moved).
+
 *Proposed (S805, adj 822):* `ork api spec ID` prints that slice's sections and
 the status of every adj key they cite. It has no 150-line cap and needs no
 daemon. The spec draft and spec check briefs carry those key lines and keep
 the Slice JSON. *Proposed (S834):* the text view leaves out a section with no
 body and a boundary that holds only the label, and `--json` keeps both.
+
+*Proposed (S974):* when no section has text, the text view prints one line
+that says so and names the empty headings.
 
 *Decided (S835, adj 863, `api.spec-intro`):* the key lines open with the
 command's own intro and carry no advisory line; the spec draft and spec check
@@ -1627,6 +1694,12 @@ packages by name, at most 150 lines. It exits 1 when go test fails. `-run RE`
 and `-count N` pass through to go test; with no PKG it tests `./...`. It needs
 no daemon. Unlike the other `ork api` commands it runs a command. The
 implementer, lead, part and gate briefs name it.
+
+*Proposed (S976):* `--ci-path` runs go test with PATH set to a temporary
+directory of links to Go, git and system basics, without claude-local,
+claude, codex, grok, slicer or rg, as on CI, and prints a `PATH: CI-like`
+line first (`ci_path` in `--json`). `Bash(ork api *)` already allows it.
+Adj 908 decided to file this need.
 
 *Proposed (S233):* `ork ai instructions` prints a short guide for an agent that
 drives ork from the command line, and `ork ai skill` prints a `SKILL.md` built
@@ -1683,7 +1756,7 @@ default `main`), or when there is nothing to commit (code `nothing_to_commit`,
 exit 1). An unstaged edit to another file stays as it is. It prints
 `committed 3b1c2d4 Tracking edits on main: S9; adj 7 (3 files)`. It runs
 `slicer render` first, so the render it commits is current and none is left
-modified; a render error stops it with nothing committed.
+modified; a render error stops it with nothing committed. *Proposed (S932):* while a spec check, spec answer or spec draft runs on the project, it waits up to 10 seconds, then refuses with code `refused` and asks you to run it again when that ends.
 
 Every command takes `--json`. Exit codes: 0 ok, 1 failure, 2 usage
 (`internal/cli/cli.go`, `ExitUsage`); `ork wait` also returns 3 question pending, 4

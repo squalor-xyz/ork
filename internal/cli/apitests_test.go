@@ -112,21 +112,134 @@ func TestAPITestsText(t *testing.T) {
 }
 
 // fakeGo writes a go script that logs its directory and arguments, prints
-// stdout and exits with exit. It returns the script and the log path.
-func fakeGo(t *testing.T, stdout string, exit int) (bin, log string) {
+// stdout and optional stderr and exits with exit. It returns the script and
+// the log path.
+func fakeGo(t *testing.T, stdout string, exit int, stderr ...string) (bin, log string) {
 	t.Helper()
 	dir := t.TempDir()
 	out := filepath.Join(dir, "stdout")
 	if err := os.WriteFile(out, []byte(stdout), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	errout := filepath.Join(dir, "stderr")
+	if err := os.WriteFile(errout, []byte(strings.Join(stderr, "")), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	log = filepath.Join(dir, "calls")
 	bin = filepath.Join(dir, "go")
-	script := fmt.Sprintf("#!/bin/sh\npwd -P > '%s'\nfor a in \"$@\"; do printf '%%s\\n' \"$a\" >> '%s'; done\ncat '%s'\nexit %d\n", log, log, out, exit)
+	script := fmt.Sprintf("#!/bin/sh\npwd -P > '%s'\nfor a in \"$@\"; do printf '%%s\\n' \"$a\" >> '%s'; done\ncat '%s'\ncat '%s' >&2\nexit %d\n", log, log, out, errout, exit)
 	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	return bin, log
+}
+
+const passingTestJSONStream = `{"Action":"pass","Package":"pkg1","Test":"TestA"}
+{"Action":"pass","Package":"pkg1","Test":"TestB"}
+`
+
+func apiTestsStderrFixture() (stderr string, tail []string) {
+	for i := 1; i <= 30; i++ {
+		line := fmt.Sprintf("line %d", i)
+		if i == 30 {
+			line += " go: pattern ./nosuch: directory not found"
+		}
+		stderr += line + "\n"
+		if i > 10 {
+			tail = append(tail, line)
+		}
+	}
+	return stderr, tail
+}
+
+func TestAPITestsExplainsAnExitWithNoFailure(t *testing.T) {
+	stderr, tail := apiTestsStderrFixture()
+	app := apiFixture(t)
+	app.Tools.Go, _ = fakeGo(t, passingTestJSONStream, 1, stderr)
+	code, stdout, _ := run(t, app, "api", "tests", "./nosuch")
+	want := "Tests: 2 passed, 0 failed\ngo test exited 1, no failed test or package; last 20 stderr lines:\n" + strings.Join(tail, "\n") + "\n"
+	if code != ExitFailure || stdout != want {
+		t.Fatalf("exit %d, stdout %q; want exit 1, stdout %q", code, stdout, want)
+	}
+}
+
+func TestAPITestsJSONCarriesStderrTail(t *testing.T) {
+	stderr, tail := apiTestsStderrFixture()
+	app := apiFixture(t)
+	app.Tools.Go, _ = fakeGo(t, passingTestJSONStream, 1, stderr)
+	code, stdout, _ := run(t, app, "api", "tests", "./nosuch", "--json")
+	var got struct {
+		StderrTail []string `json:"stderr_tail"`
+	}
+	mustJSON(t, stdout, &got)
+	if code != ExitFailure || !reflect.DeepEqual(got.StderrTail, tail) {
+		t.Fatalf("exit %d, stderr_tail = %#v, want exit 1 and %#v", code, got.StderrTail, tail)
+	}
+}
+
+func TestAPITestsNoTailWhenSomethingFailed(t *testing.T) {
+	for _, tc := range []struct {
+		name, stream string
+		exit         int
+	}{
+		{"test failed", testJSONStream, 1},
+		{"package failed", passingTestJSONStream + "{\"Action\":\"fail\",\"Package\":\"pkg2\"}\n", 1},
+		{"passed", passingTestJSONStream, 0},
+	} {
+		for _, jsonOutput := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/json=%v", tc.name, jsonOutput), func(t *testing.T) {
+				app := apiFixture(t)
+				app.Tools.Go, _ = fakeGo(t, tc.stream, tc.exit, "stderr message\n")
+				args := []string{"api", "tests"}
+				if jsonOutput {
+					args = append(args, "--json")
+				}
+				_, stdout, _ := run(t, app, args...)
+				if jsonOutput {
+					var got map[string]json.RawMessage
+					mustJSON(t, stdout, &got)
+					if _, ok := got["stderr_tail"]; ok {
+						t.Fatalf("unexpected stderr_tail: %s", stdout)
+					}
+				} else if strings.Contains(stdout, "go test exited") || strings.Contains(stdout, "stderr message") {
+					t.Fatalf("unexpected diagnostic: %s", stdout)
+				}
+			})
+		}
+	}
+}
+
+func TestAPITestsShortOrEmptyStderr(t *testing.T) {
+	for _, tc := range []struct{ name, stderr, diagnostic string }{
+		{"short", " first \n\nlast\n\n", "go test exited 7, no failed test or package; last 2 stderr lines:\n first \nlast\n"},
+		{"one line", "\n only \n\n", "go test exited 7, no failed test or package; last stderr line:\n only \n"},
+		{"empty", "", "go test exited 7 with no failed test or package and no stderr output.\n"},
+		{"blank", "\n\n", "go test exited 7 with no failed test or package and no stderr output.\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			app := apiFixture(t)
+			app.Tools.Go, _ = fakeGo(t, passingTestJSONStream, 7, tc.stderr)
+			_, stdout, _ := run(t, app, "api", "tests")
+			if want := "Tests: 2 passed, 0 failed\n" + tc.diagnostic; stdout != want {
+				t.Fatalf("stdout %q, want %q", stdout, want)
+			}
+		})
+	}
+}
+
+func TestAPITestsExplanationFitsEightyColumns(t *testing.T) {
+	for _, count := range []int{20, 1} {
+		t.Run(fmt.Sprintf("%d lines", count), func(t *testing.T) {
+			tail := strings.Split(strings.Repeat("stderr\n", count), "\n")[:count]
+			text := apiTestsText(testCounts{ExitCode: 255, StderrTail: tail})
+			lines := strings.Split(strings.TrimSuffix(text, "\n"), "\n")
+			for _, line := range lines[:len(lines)-count] {
+				if width := len([]rune(line)); width > 80 {
+					t.Errorf("line has %d runes, want at most 80: %q", width, line)
+				}
+			}
+		})
+	}
 }
 
 // fakeGoCall is the directory and arguments the fake go was run with.
@@ -221,12 +334,12 @@ func TestAPITestsUsage(t *testing.T) {
 	if !strings.Contains(stderr, "flag provided but not defined: -bogus") {
 		t.Fatalf("stderr lacks the flag error:\n%s", stderr)
 	}
-	if !strings.Contains(stderr, "  ork api tests [-run RE] [-count N] [PKG...] [--json]") {
+	if !strings.Contains(stderr, "  ork api tests [-run RE] [-count N] [--ci-path] [PKG...] [--json]") {
 		t.Fatalf("stderr lacks the api usage:\n%s", stderr)
 	}
 	// The entry describes what apiTestsText prints: a skipped count, not names.
 	words := strings.Join(strings.Fields(stderr), " ")
-	const desc = "ork api tests [-run RE] [-count N] [PKG...] [--json] run go test -json and print the Tests: N passed, M failed line, the skipped count and the failed names; at most 150 lines; needs no daemon"
+	const desc = "ork api tests [-run RE] [-count N] [--ci-path] [PKG...] [--json] run go test -json and print the Tests: N passed, M failed line, the skipped count and the failed names; at most 150 lines; needs no daemon; --ci-path runs it with only Go, git and system basics on PATH"
 	if !strings.Contains(words, desc) {
 		t.Fatalf("usage entry does not say %q:\n%s", desc, stderr)
 	}
@@ -242,4 +355,133 @@ func TestAPITestsUsage(t *testing.T) {
 			t.Fatalf("stdout = %q, want a line that starts go test:", stdout)
 		}
 	})
+}
+
+// fakeGoPATH logs PATH, arguments and the names visible in its single PATH
+// directory using only shell builtins.
+func fakeGoPATH(t *testing.T) (bin, log string) {
+	t.Helper()
+	dir := t.TempDir()
+	bin, log = filepath.Join(dir, "go"), filepath.Join(dir, "calls")
+	script := fmt.Sprintf("#!/bin/sh\n{ printf '%%s\\n' \"$PATH\"; printf '%%s\\n' \"$*\"; for f in \"$PATH\"/*; do printf '%%s\\n' \"${f##*/}\"; done; } > '%s'\nprintf '%%s\\n' '{\"Action\":\"pass\",\"Package\":\"pkg\",\"Test\":\"TestX\"}'\n", log)
+	if err := os.WriteFile(bin, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return bin, log
+}
+
+func TestAPITestsCIPath(t *testing.T) {
+	dir := t.TempDir()
+	for _, name := range []string{"slicer", "rg", "claude-local", "claude", "codex", "grok"} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("#!/bin/sh\nexit 0\n"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+	app := apiFixture(t)
+	bin, log := fakeGoPATH(t)
+	app.Tools.Go = bin
+	code, stdout, stderr := run(t, app, "api", "tests", "--ci-path", "-run", "TestX", "./internal/a")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, stdout, stderr)
+	}
+	data, err := os.ReadFile(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
+	path := lines[0]
+	if strings.Contains(path, ":") || !strings.HasPrefix(filepath.Base(path), "ork-ci-path-") {
+		t.Errorf("PATH = %q", path)
+	}
+	if lines[1] != "test -json -run TestX ./internal/a" {
+		t.Errorf("args = %q", lines[1])
+	}
+	// Keep this independent of the product list so an accidental addition is caught.
+	allowed := strings.Fields("go gofmt git sh bash env cat ls cp mv rm rmdir mkdir ln chmod touch true false echo printf test grep sed awk find xargs sort uniq head tail wc tr cut tee date sleep dirname basename readlink realpath mktemp diff cmp ps kill pgrep setsid uname id whoami tar gzip curl make jq perl python3 gcc cc ld as ar")
+	seen := map[string]bool{}
+	for _, name := range lines[2:] {
+		seen[name] = true
+		ok := false
+		for _, tool := range allowed {
+			if tool == name {
+				ok = true
+			}
+		}
+		if !ok {
+			t.Errorf("unexpected PATH tool %q", name)
+		}
+	}
+	for _, name := range []string{"go", "sh"} {
+		if !seen[name] {
+			t.Errorf("PATH lacks %s", name)
+		}
+	}
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		t.Errorf("PATH directory remains: %v", err)
+	}
+	if stdout != "PATH: CI-like (Go, git and system basics only)\nTests: 1 passed, 0 failed\n" {
+		t.Errorf("stdout = %q", stdout)
+	}
+}
+
+// TestAPITestsWithoutCIPathKeepsPATH guards the unchanged default.
+// ork:passes-on-base
+func TestAPITestsWithoutCIPathKeepsPATH(t *testing.T) {
+	app := apiFixture(t)
+	bin, log := fakeGoPATH(t)
+	app.Tools.Go = bin
+	code, stdout, _ := run(t, app, "api", "tests")
+	data, err := os.ReadFile(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path, _, _ := strings.Cut(string(data), "\n")
+	if code != ExitOK || path != os.Getenv("PATH") || stdout != "Tests: 1 passed, 0 failed\n" {
+		t.Fatalf("exit %d PATH %q stdout %q", code, path, stdout)
+	}
+}
+
+func TestAPITestsCIPathJSON(t *testing.T) {
+	app := apiFixture(t)
+	app.Tools.Go, _ = fakeGoPATH(t)
+	code, stdout, stderr := run(t, app, "api", "tests", "--ci-path", "--json")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, stdout, stderr)
+	}
+	var got map[string]json.RawMessage
+	mustJSON(t, stdout, &got)
+	if string(got["ci_path"]) != "true" {
+		t.Fatalf("ci_path = %s", got["ci_path"])
+	}
+}
+
+func TestAPITestsCIPathTextCap(t *testing.T) {
+	var c testCounts
+	mustJSON(t, `{"ci_path":true}`, &c)
+	for i := range 200 {
+		c.FailedTests = append(c.FailedTests, failedTest{Package: "pkg", Test: fmt.Sprintf("Test%03d", i)})
+	}
+	lines := strings.Split(strings.TrimSuffix(apiTestsText(c), "\n"), "\n")
+	if len(lines) != 150 || lines[0] != "PATH: CI-like (Go, git and system basics only)" || lines[148] != "Failed: pkg Test146" || lines[149] != "Output cut after 150 lines." {
+		t.Fatalf("CI text cap: length %d first %q line149 %q last %q", len(lines), lines[0], lines[148], lines[len(lines)-1])
+	}
+}
+
+func TestAPITestsCIPathMissingGo(t *testing.T) {
+	tmp := t.TempDir()
+	t.Setenv("TMPDIR", tmp)
+	app := apiFixture(t)
+	app.Tools.Go = filepath.Join(tmp, "missing-go")
+	code, stdout, _ := run(t, app, "api", "tests", "--ci-path")
+	if code != ExitFailure || !strings.HasPrefix(stdout, "go test: ") {
+		t.Errorf("exit %d stdout %q", code, stdout)
+	}
+	entries, err := os.ReadDir(tmp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(entries) != 0 {
+		t.Errorf("temporary files remain: %v", entries)
+	}
 }

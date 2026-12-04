@@ -1,0 +1,39 @@
+{
+  "id": "S1132",
+  "title": "Let the grok reviewer run the brief's go test lines, including base-overlay -run forms, without an approval prompt.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261204-163836-1af75442, project ork, item S1090:\n\nLet the grok reviewer run the brief's go test lines, including base-overlay -run forms, without an approval prompt.\n\nEvidence: This brief says a command that needs approval ends the run, and the plan-mode note says test commands are unverified, so the overlay revert commands were not run. S1094 asks for the same permission."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

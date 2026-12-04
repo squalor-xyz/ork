@@ -27,6 +27,9 @@ type BriefSection struct{ Title, Body string }
 
 var blankLine = regexp.MustCompile(`\n[ \t]*\n`)
 
+// readOnlyHelpersAllowed clarifies the read-only Claude helper grant (S1082).
+const readOnlyHelpersAllowed = "This run's shell allowlist admits each ork api command named here (Bash(ork api *)) as one plain command, so the Done when rules that ban pipes, chains, rg and grep do not stop you from running them."
+
 // ownerDecisionParagraphs returns the paragraphs of text, split on blank lines,
 // that start with the "Owner decisions (" header RecordSpecAnswers writes. A
 // paragraph holds the header line and one line for each question.
@@ -81,6 +84,9 @@ type BriefInput struct {
 	SliceDone          bool // the slice's tracking status is done (S455, adj 645, *proposed*)
 	FixRoundSince      bool // an implementer round ran after the role's last report (S455, adj 645, *proposed*)
 
+	AnchorDrift []string // Files anchors later commits moved or changed, from git diff (S950, S954)
+	DirtyPaths  []string // worktree paths with uncommitted changes when the round started (S1031)
+
 	Orientation  string   // saved spec-check pack, shown only to a claude-local implementer
 	ProgressFile string   // exact file the local role may write outside its worktree
 	Allow        []string // resolved sandbox command forms, verbatim
@@ -92,8 +98,8 @@ type BriefInput struct {
 	UIDoc        string   // the project's UI design doc (registry ui_doc); only the UI pass's brief names it
 	SliceID      string
 	Worktree     string
-	TempDir      string
-	TMPDir       string // process temporary directory; empty uses TempDir
+	TempDir      string // the run's asset directory for this round (runs/RUN/tmp/LABEL-N); the UI renders directory is under it. A path the role sees is TMPDir, not this (S1074)
+	TMPDir       string // process temp directory: "Your temp directory", {{temp_dir}} and the sandbox grant use it; empty uses TempDir
 	ReportPath   string
 	SliceJSON    string   // `slicer show ID --json --lean`
 	EnvLines     []string // the project's environment lines, verbatim
@@ -140,7 +146,9 @@ func finalMessageReport(in BriefInput) bool {
 	return in.ReadOnly || in.Vendor == "codex" || in.Vendor == "codex-local"
 }
 
-const deniedCommandForms = "Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C. Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. Do not join test names in one `-run` pattern with `|`: that command is denied as multiple operations, so run one test per command."
+const goTestRunForms = "Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. Do not join test names in one `-run` pattern with `|`: that command is denied as multiple operations, so run one test per command."
+
+const deniedCommandForms = "Run one plain command per call: no pipes, && or ; chains, redirects, command substitution, shell variables, env prefixes or cd. Use literal absolute paths with git -C and go -C." + " " + goTestRunForms
 
 // grepToolLine tells a read-only Claude role how to search (S650, S662, S677).
 // adj 594 (roles.reviewer-git-grep) decided no allowlist change: `git grep -O`
@@ -152,11 +160,18 @@ const grepToolLine = "Search file contents with the Grep tool. `git grep`, `rg` 
 // leave them out (S692). Same vendors as grepToolLine.
 const grepScopeLine = "A Grep over the whole worktree also searches `.slicer/` and `decisions/`. Leave them out with the glob `!{.slicer,decisions}/**`, or give Grep a `path` inside the code you are searching."
 
+// S1080: omit these instructions in Grok plan mode; adj 486 forbids allow rules.
+const (
+	apiChangedSentence = "Run `ork api changed` before `git diff` or `git show`. It prints the branch's changed files and the changed functions and tests by name and line range. "
+	apiChangedDiffBase = ", or run `ork api changed`, which uses the same base"
+)
+
 // BuildBrief returns the brief for a role: the role prompt with its
 // placeholders filled, then the slice, the tracking rule, the workspace
 // limit, the environment lines, the role's temp directory and report path,
 // the implementer's check instructions, the round's own sections and any earlier reports.
 func BuildBrief(in BriefInput) (string, error) {
+	grokPlan := (in.ReadOnly || readOnlyRole(in.Role)) && (in.Vendor == "grok" || in.Vendor == "grok-local")
 	for _, f := range []struct{ name, val string }{
 		{"SliceID", in.SliceID}, {"Worktree", in.Worktree}, {"TempDir", in.TempDir},
 		{"ReportPath", in.ReportPath}, {"SliceJSON", in.SliceJSON},
@@ -205,15 +220,18 @@ func BuildBrief(in BriefInput) (string, error) {
 		"{{renders_dir}}", filepath.Join(in.TempDir, "renders"),
 		"{{report_path}}", in.ReportPath,
 	).Replace(prompt)
+	if grokPlan {
+		prompt = strings.ReplaceAll(prompt, apiChangedSentence, "")
+	}
 	if i := strings.Index(prompt, "{{"); i >= 0 {
 		return "", fmt.Errorf("brief for %s: prompt keeps a placeholder near %q", in.Role, prompt[i:min(len(prompt), i+24)])
 	}
 
-	// A reviewer may write its own process temp dir (S510,
-	// roles.read-only-temp-write, *proposed*); the daemon's claude runner
-	// grants it under the same condition. Codex and Grok reviewers get no
+	// A reviewer or architect may write its own process temp dir (S510, S931,
+	// adj 541 and 895); the daemon's claude runner
+	// grants it under the same condition. Codex and Grok roles get no
 	// write grant, so their brief must not say they may write.
-	reviewerWritesTMP := in.ReadOnly && in.Role == RoleReviewer && in.TMPDir != "" && (in.Vendor == "claude" || in.Vendor == "claude-local")
+	writesTMP := in.ReadOnly && (in.Role == RoleReviewer || in.Role == RoleArchitect) && in.TMPDir != "" && (in.Vendor == "claude" || in.Vendor == "claude-local")
 
 	var b strings.Builder
 	b.WriteString(strings.TrimRight(prompt, "\n"))
@@ -229,9 +247,15 @@ func BuildBrief(in BriefInput) (string, error) {
 	} else {
 		fmt.Fprintf(&b, "## Workspace limit\n\nWork only in %s and stay inside the workspace: do not read or write outside it, except your temp directory and your report path.\n\n", in.Worktree)
 	}
+	// A spec may name .scratch/ paths, which the workspace limit forbids for a
+	// write role; name the role's temp directory instead (S1054). It is the
+	// process temp dir, the one "Your temp directory" prints and the sandbox grants.
+	if (in.Role == RoleImplementer || in.Role == RolePart) && in.TempDir != "" && strings.Contains(in.SliceJSON, ".scratch/") {
+		fmt.Fprintf(&b, "## Scratch paths\n\nThis slice names `.scratch/` paths. Write each of them under your temp directory `%s` instead (for example `-renders %s/NAME`), not in the worktree or the main checkout. Such files are not part of the slice.\n\n", processTemp, processTemp)
+	}
 	if in.ProgressFile != "" && in.Vendor == "claude-local" && !localImplementer {
 		exception, only := "The sole exception", "this note is the only file it may change"
-		if reviewerWritesTMP {
+		if writesTMP {
 			exception, only = "Besides your temp directory, the sole exception", "this note and the files in its temp directory are the only files it may change"
 		}
 		fmt.Fprintf(&b, "## Local progress note\n\n%s to the read-only and workspace rules above is `%s`. After each step, replace this short note with what is done, what is next, and any open problems. Update the note with Edit or Write. For a read-only role, %s. ork may end this session when its context passes 70,000 tokens and start a fresh session with the same brief and this note. Keep the note current.\n\n", exception, in.ProgressFile, only)
@@ -243,10 +267,11 @@ func BuildBrief(in BriefInput) (string, error) {
 			b.WriteString("## Local role\n\nRead files in targeted ranges (offset and limit), or grep first. Never read a whole file over about 500 lines. Keep reasoning brief.\n\n")
 		}
 	}
-	// Every role, local and cloud, gets the same helper section (S811, adj 817).
+	// Every role, local and cloud, gets a helper section (S811, adj 817).
 	// Spec draft and spec check also name ork api spec (S805, adj 822). Carve does not.
 	helpers := "Run `ork api outline PATH` before reading a long file, and `ork api sym NAME` instead of searching for a definition. `ork api outline PATH --match TEXT` keeps the items whose name contains TEXT. Each command prints at most 150 lines. Run `ork api refs NAME` instead of `git grep` to find where a Go identifier is used, as path:line with the enclosing function. It prints at most 150 lines."
-	helpers += " The ork api commands read the current directory, which is the worktree, and take no --root flag; --match works with outline only."
+	helpers += " `ork api refs NAME --match TEXT` keeps the uses whose enclosing function name contains TEXT."
+	helpers += " The ork api commands read the current directory, which is the worktree, and take no --root flag; --match works with outline and refs."
 	if in.Role == RoleSpecDraft || (in.Role == RoleSpecCheck && !in.Carve) {
 		helpers += " Run `ork api spec ID` to print that slice's sections and the status of every adj key they cite again. Unlike outline and sym, it has no 150-line cap, and it does not need the daemon."
 	}
@@ -256,19 +281,81 @@ func BuildBrief(in BriefInput) (string, error) {
 	// The roles that give a Tests line also name ork api tests (S851, adj 867).
 	if in.Role == RoleImplementer || in.Role == RolePart || in.Role == RoleGate {
 		helpers += " Run `ork api tests [PKG...]` to count a go test run instead of reading its output: it prints the Tests: N passed, M failed line and the failed names, at most 150 lines."
+		helpers += " Run `ork api tests --ci-path [PKG...]` to see what CI sees: PATH then holds only Go, git and system basics, with no claude, codex, grok, slicer or rg."
+	}
+	// S1082: LocalReadOnlyAllowlist admits the helpers for read-only Claude roles.
+	if (in.ReadOnly || readOnlyRole(in.Role)) && (in.Vendor == "claude" || in.Vendor == "claude-local") {
+		helpers += " " + readOnlyHelpersAllowed
+	}
+	// An implementer or part whose allowlist admits no ork api command is told
+	// so instead (S994). The section stays in every brief (adj 817).
+	if (in.Role == RoleImplementer || in.Role == RolePart) && len(in.Allow) > 0 && !checkCommandRunnable("ork api outline README.md", in.Worktree, in.Allow) {
+		helpers = "This project's implementer allowlist does not admit `ork api`, so the ork api helpers are denied in this run. Use Grep to find a symbol and Read in line ranges instead."
+	}
+	// S964: codexRunner.Run starts a Codex UI pass in the renders directory.
+	if in.Role == RoleUI && (in.Vendor == "codex" || in.Vendor == "codex-local") && in.TempDir != "" {
+		helpers = fmt.Sprintf("This run starts in your renders directory `%s`, not the worktree. The ork api commands read the current directory and take no --root flag, so they cannot read the worktree in this run. Read worktree files by absolute path under `%s` instead.", filepath.Join(in.TempDir, "renders"), in.Worktree)
+	}
+	if grokPlan {
+		helpers = "Grok plan mode asks for approval before an `ork api` command, and a prompt ends this run (S1080), so do not run any `ork api` command. Find a definition or a use with the grep tool, read files with read_file in line ranges, and see the change with git diff."
 	}
 	b.WriteString("## Helpers\n\n" + helpers + "\n\n")
 	// The implementer, lead, part and finish briefs carry the resolved Files
 	// list (S804). A parse error still inserts the text. Other roles, including
 	// a carve brief, get no section. The command stays out of the Helpers paragraph.
+	// S924 adds the Implement anchors section after it: each Implement step whose
+	// line anchor does not hold the text it quotes or names, with the line where
+	// that text is now in the worktree (the spec check's Citation anchors rule).
+	// S954 puts the Files anchors moved section between them: in.AnchorDrift, the
+	// Files anchors later commits moved or changed (runRound fills it).
+	// S1031 adds a paragraph to Files resolution, before that section, naming
+	// each Files path in in.DirtyPaths: its ranges are read from the changed file.
 	if wantsFilesResolution(in) {
-		_, text, _ := codemap.ResolveFiles(in.Worktree, in.SliceID, filesBodyFromSlice(in.SliceJSON))
+		filesBody := filesBodyFromSlice(in.SliceJSON)
+		_, text, _ := codemap.ResolveFiles(in.Worktree, in.SliceID, filesBody)
 		b.WriteString("## Files resolution\n\n")
 		b.WriteString(text)
 		if !strings.HasSuffix(text, "\n") {
 			b.WriteByte('\n')
 		}
 		b.WriteByte('\n')
+		if note := filesDirtyNote(filesBody, in.DirtyPaths); note != "" {
+			b.WriteString(note + "\n\n")
+		}
+		if len(in.AnchorDrift) > 0 {
+			b.WriteString("## Files anchors moved\n\n")
+			for _, line := range in.AnchorDrift {
+				b.WriteString(line + "\n")
+			}
+			b.WriteString("\nThese Files anchors were written before later commits moved or changed their lines; the current range comes from git diff since the slice's Files section was written. Use the current range, and re-read a changed range before you edit it.\n\n")
+		}
+	}
+	if wantsFilesResolution(in) || (!in.Carve && (in.Role == RoleReviewer || in.Role == RoleGate)) {
+		filesBody := filesBodyFromSlice(in.SliceJSON)
+		findings := anchorQuoteFindings(in.Worktree, ImplementBody(in.SliceJSON), filesBody)
+		findings = append(findings, implementFilesMismatches(ImplementBody(in.SliceJSON), filesBody)...)
+		if len(findings) > 0 {
+			b.WriteString("## Implement anchors\n\n")
+			for _, f := range findings {
+				b.WriteString(f + "\n")
+			}
+			b.WriteString("\nThese Implement steps cite a line anchor whose lines do not hold the text the step quotes or names, or whose range disagrees with its Files line. ")
+			if in.Role == RoleReviewer || in.Role == RoleGate {
+				b.WriteString("An Implement anchor that disagrees with its Files line was likely not re-anchored with it; check the step against the Files range.\n\n")
+			} else {
+				b.WriteString("Re-anchor each of these steps from the line given before you edit.\n\n")
+			}
+		}
+	}
+	// S1081: surface named exclusions for reviewer and gate call-site checks.
+	if !in.Carve && (in.Role == RoleReviewer || in.Role == RoleGate) {
+		if clauses := withoutClauses(ImplementBody(in.SliceJSON)); len(clauses) > 0 {
+			b.WriteString("## Implement exclusions\n\n")
+			for _, clause := range clauses {
+				b.WriteString(clause + "\n")
+			}
+			b.WriteString("\n" + implementExclusionsNote + "\n\n")
+		}
 	}
 	if len(in.EnvLines) > 0 {
 		b.WriteString("## Environment\n\n")
@@ -278,21 +365,40 @@ func BuildBrief(in BriefInput) (string, error) {
 		b.WriteString("\n")
 	}
 	if in.Role == RoleUI {
-		// Only a vendor whose runner grants the write shows it: claude and
-		// claude-local (S667). codex waits for a follow-up slice's probe (adj
-		// 685, 689); grok is deferred (adj 686).
-		if in.Vendor == "claude" || in.Vendor == "claude-local" {
+		// Only vendors whose runners grant the write show it: Claude (S667)
+		// and Codex (S670, probe 13; adj 685, 851, 852). Grok is deferred (adj 686).
+		codexRenders := in.Vendor == "codex" || in.Vendor == "codex-local"
+		if in.Vendor == "claude" || in.Vendor == "claude-local" || codexRenders {
 			fmt.Fprintf(&b, "The UI renders directory `%s` is also an exception to the workspace limit. Keep renders there, separately from TMPDIR.\n\n", filepath.Join(in.TempDir, "renders"))
 		}
 		renders := filepath.Join(in.TempDir, "renders")
 		if in.RenderCLI {
-			b.WriteString("## CLI text renders\n\nFor ork CLI views, run this from the worktree with the test flag:\n\n")
-			fmt.Fprintf(&b, "`go test ./internal/cli -run TestRenderCLIViews -renders %s`\n\n", ShellWord(renders))
-			b.WriteString("This writes status.txt, status-summary.txt, status-summary-long.txt, show.txt and help.txt into the renders directory, exactly as printed, without changing the tree. To write other views, add `-render-fixture NAME[,NAME...]` after `-renders`; it writes only NAME.txt for each name. The names are the five above (without .txt) and projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, api, feedback, stats-usage and stats-score. ork's approval card lists every `.txt` file in the renders directory. Keep at most 24 files in the renders directory in all, counting the TUI renders; the card drops the rest, so pick fixtures that keep the total at 24 or fewer.\n\n")
+			if codexRenders {
+				b.WriteString("## CLI text renders\n\nFor ork CLI views, run this command; it names the worktree with go -C:\n\n")
+				fmt.Fprintf(&b, "`go -C %s test ./internal/cli -run TestRenderCLIViews -renders %s`\n\n", ShellWord(in.Worktree), ShellWord(renders))
+			} else {
+				b.WriteString("## CLI text renders\n\nFor ork CLI views, run this from the worktree with the test flag:\n\n")
+				fmt.Fprintf(&b, "`go test ./internal/cli -run TestRenderCLIViews -renders %s`\n\n", ShellWord(renders))
+			}
+			// The worktree's own renderFixtureNames, else ork's built-in list (S936).
+			names := worktreeRenderFixtureNames(in.Worktree)
+			if len(names) == 0 {
+				names = defaultRenderFixtureNames
+			}
+			namesText := names[len(names)-1]
+			if n := len(names); n > 1 {
+				namesText = strings.Join(names[:n-1], ", ") + " and " + names[n-1]
+			}
+			b.WriteString("This writes status.txt, status-summary.txt, status-summary-long.txt, show.txt and help.txt into the renders directory, exactly as printed, without changing the tree. To write other views, add `-render-fixture NAME[,NAME...]` after `-renders`; it writes only NAME.txt for each name. The names are the five above (without .txt) and " + namesText + ". ork's approval card lists every `.txt` file in the renders directory. Keep at most 24 files in the renders directory in all, counting the TUI renders; the card drops the rest, so pick fixtures that keep the total at 24 or fewer.\n\n")
 		}
 		if in.RenderTUI {
-			b.WriteString("## TUI renders\n\nFor ork TUI views, run this from the worktree with the test flag:\n\n")
-			fmt.Fprintf(&b, "`go test ./internal/tui -run TestRenderTUIViews -renders %s`\n\n", ShellWord(renders))
+			if codexRenders {
+				b.WriteString("## TUI renders\n\nFor ork TUI views, run this command; it names the worktree with go -C:\n\n")
+				fmt.Fprintf(&b, "`go -C %s test ./internal/tui -run TestRenderTUIViews -renders %s`\n\n", ShellWord(in.Worktree), ShellWord(renders))
+			} else {
+				b.WriteString("## TUI renders\n\nFor ork TUI views, run this from the worktree with the test flag:\n\n")
+				fmt.Fprintf(&b, "`go test ./internal/tui -run TestRenderTUIViews -renders %s`\n\n", ShellWord(renders))
+			}
 			b.WriteString("This writes NAME-80x24.txt, NAME-120x40.txt and NAME-ascii.txt for each default fixture into the renders directory, as plain text, without changing the tree. The default fixtures are overview, roadmap, launch-confirm, approval-card and approval-render. To write others, add `-render-fixture NAME[,NAME...]`; it writes only those fixtures. To write another size, add `-render-size WxH[,WxH...]`; it writes one more NAME-WxH.txt for each size. To read a view without writing a file, add `-render-print` and `-v`; it prints each text to stdout under a `## NAME-SIZE` line. A TUI view with no fixture is not rendered: say so in your report. The default fixtures write 15 files. Keep at most 24 files in the renders directory in all, counting the CLI renders; the card drops the rest, so pick fixtures and sizes that keep the total at 24 or fewer.\n\n")
 		}
 		if !in.RenderCLI || !in.RenderTUI {
@@ -324,8 +430,12 @@ func BuildBrief(in BriefInput) (string, error) {
 		// report path; ork saves its final message there (adj 27,
 		// role.report-io; S256, *proposed*).
 		fmt.Fprintf(&b, "## Your files\n\nYour temp directory: %s\nYour report path: %s (ork saves your final message there; you cannot write it)\nGive your whole report as your final message, as plain text. Do not wrap it or any part of it in a code fence.\n\n", processTemp, in.ReportPath)
-		if reviewerWritesTMP {
-			b.WriteString("You may create and change files under your temp directory with Edit or Write (for example a probe test). That is the only place you may write; the tree stays unchanged. You may copy a file from the worktree into your temp directory with `cp WORKTREE/PATH TMPDIR`, then change the copy there, for example to overlay a product file for a revert probe. The destination must be exactly the temp directory path printed under \"Your temp directory\", with no trailing slash, no sub-directory and no file name; more than one worktree file may come before it, for example `cp WORKTREE/PATH1 WORKTREE/PATH2 TMPDIR`.\n\n")
+		if writesTMP {
+			b.WriteString("You may create and change files under your temp directory with Edit or Write (for example a probe test). That is the only place you may write; the tree stays unchanged.")
+			if in.Role == RoleReviewer {
+				b.WriteString(" You may copy a file from the worktree into your temp directory with `cp WORKTREE/PATH TMPDIR`, then change the copy there, for example to overlay a product file for a revert probe. The destination must be exactly the temp directory path printed under \"Your temp directory\", with no trailing slash, no sub-directory and no file name; more than one worktree file may come before it, for example `cp WORKTREE/PATH1 WORKTREE/PATH2 TMPDIR`.")
+			}
+			b.WriteString("\n\n")
 		}
 	} else {
 		fmt.Fprintf(&b, "## Your files\n\nYour temp directory: %s\nYour report path: %s\n\n", processTemp, in.ReportPath)
@@ -371,7 +481,12 @@ func BuildBrief(in BriefInput) (string, error) {
 	}
 	b.WriteString(doneWhen(in))
 	for _, s := range in.Sections {
-		fmt.Fprintf(&b, "## %s\n\n%s\n\n", s.Title, strings.TrimSpace(s.Body))
+		body := s.Body
+		if grokPlan {
+			body = strings.ReplaceAll(body, apiChangedSentence, "")
+			body = strings.ReplaceAll(body, apiChangedDiffBase, "")
+		}
+		fmt.Fprintf(&b, "## %s\n\n%s\n\n", s.Title, strings.TrimSpace(body))
 	}
 	if len(in.Earlier) > 0 {
 		b.WriteString("## Earlier reports\n\n")
@@ -393,7 +508,7 @@ func specAnswersSection(role, slice string, finish bool) *BriefSection {
 	}
 	switch role {
 	case RoleImplementer:
-		return &BriefSection{Title: "Apply the owner's spec answers first", Body: "As your first step, before any other work, apply every Owner decision above that changes the slice's own text (a Check line, a Failing test name, a Files entry) to the slice. Use `slicer edit " + slice + " --section NAME --text \"Body\" --render --strict`. ork runs a slice's backticked Check entries as commands. A dropped backticked flag is recorded as not a command and is not run, but any other dropped command is still run by ork and can pause the run. List each change under `Spec edits:` in report part 6. If no decision changes the slice's text, change nothing."}
+		return &BriefSection{Title: "Apply the owner's spec answers first", Body: "As your first step, before any other work, apply every Owner decision above that changes the slice's own text (a Check line, a Failing test name, a Files entry) to the slice. Use `slicer edit " + slice + " --section NAME --text 'Body' --render --strict`. Quote the body with single quotes, never double quotes: a backtick inside double quotes is command substitution and the command is denied. A body that holds an apostrophe cannot be single-quoted; write it to a file in your temp directory and pass `--file PATH` instead of `--text`. ork runs a slice's backticked Check entries as commands. A dropped backticked flag is recorded as not a command and is not run, but any other dropped command is still run by ork and can pause the run. List each change under `Spec edits:` in report part 6. If no decision changes the slice's text, change nothing."}
 	case RoleReviewer:
 		return &BriefSection{Title: "Confirm the owner's spec answers were applied", Body: "Check that the slice's text (`slicer show " + slice + "`) matches every Owner decision above that changes it, and that the implementer listed those changes under `Spec edits:`. A decision that changed the slice's text and is missing from it is a [fix]."}
 	}
@@ -469,6 +584,10 @@ func doneWhen(in BriefInput) string {
 		}
 	} else if !(in.Role == RoleImplementer && !in.Lead && in.Vendor == "claude-local") {
 		items = append(items, "Allowed forms, verbatim: "+strings.Join(in.Allow, "; ")+"; any other command is denied; no pipes, no cd, no env prefix unless an entry allows it.")
+		// S946: Claude write roles need the same -run guidance as read-only roles.
+		if in.Vendor == "claude" || in.Vendor == "claude-local" {
+			add(goTestRunForms)
+		}
 		if isGrok {
 			// S305, adj 373: dontAsk mode with allow rules. A compound command is
 			// denied (probe p2, 2026-11-07) and a denied command may end the run.
@@ -695,7 +814,7 @@ func (e *Engine) directionDigest(ctx context.Context, rec runrec.Record) (string
 		if unread[i] {
 			unreadCount++
 		}
-		if whyContainsTitle(why, entry.item.Title) || similarTitles(selfTitle, entry.item.Title, briefTitleDuplicateMin) {
+		if whyContainsTitle(why, entry.item.Title) || similarTitles(selfTitle, entry.item.Title, briefTitleDuplicateMin) || titleNearlyMatches(selfTitle, entry.item.Title) {
 			duplicates = append(duplicates, entry)
 		} else if touchesPaths(entry.files, changed) {
 			touching = append(touching, entry)
@@ -721,21 +840,30 @@ type branchChangeResult struct {
 	Err       error
 }
 
-// branchChange is branchPaths with the merge base the paths are measured from.
-func (e *Engine) branchChange(ctx context.Context, rec runrec.Record) (string, []string, error) {
+// mergeBase reads the merge base of the worktree's HEAD and the main
+// checkout's branch, the base a landing merges into.
+func (e *Engine) mergeBase(ctx context.Context, rec runrec.Record) (string, error) {
 	base, err := e.gitRead(ctx, e.proj.Path, "symbolic-ref", "--short", "HEAD")
 	if err != nil {
-		return "", nil, fmt.Errorf("git symbolic-ref: %w", err)
+		return "", fmt.Errorf("git symbolic-ref: %w", err)
 	}
 	base = strings.TrimSpace(base)
 	if base == "" {
-		return "", nil, errors.New("the main checkout is not on a branch")
+		return "", errors.New("the main checkout is not on a branch")
 	}
 	mergeBase, err := e.gitRead(ctx, rec.Worktree, "merge-base", base, "HEAD")
 	if err != nil {
-		return "", nil, fmt.Errorf("git merge-base: %w", err)
+		return "", fmt.Errorf("git merge-base: %w", err)
 	}
-	mergeBase = strings.TrimSpace(mergeBase)
+	return strings.TrimSpace(mergeBase), nil
+}
+
+// branchChange is branchPaths with the merge base the paths are measured from.
+func (e *Engine) branchChange(ctx context.Context, rec runrec.Record) (string, []string, error) {
+	mergeBase, err := e.mergeBase(ctx, rec)
+	if err != nil {
+		return "", nil, err
+	}
 	changed, err := e.gitRead(ctx, rec.Worktree, "diff", "--name-only", "-z", "--no-renames", "--no-relative", mergeBase)
 	if err != nil {
 		return "", nil, fmt.Errorf("git diff: %w", err)
@@ -883,6 +1011,13 @@ func checkCommandSections(in BriefInput) string {
 			// runs" group is judged on it too.
 			command := quoteRunPipe(entry.command)
 			isRunnable := checkCommandRunnable(command, in.Worktree, in.Allow)
+			// A claude or claude-local reviewer or gate runs on its read-only
+			// allowlist, so an implementer-runnable command it does not admit
+			// is marked as denied there (S996). It is the list the runner sends
+			// (S1041).
+			sandboxDenied := isRunnable && (in.Role == RoleReviewer || in.Role == RoleGate) &&
+				(in.Vendor == "claude" || in.Vendor == "claude-local") &&
+				!checkCommandRunnable(command, in.Worktree, ReviewerGateReadOnlyAllowlist(in.Worktree))
 			if in.Role == RoleReviewer || in.Role == RoleGate {
 				processTemp := in.TMPDir
 				if processTemp == "" {
@@ -894,6 +1029,9 @@ func checkCommandSections(in BriefInput) string {
 			}
 			switch {
 			case isRunnable:
+				if sandboxDenied {
+					command += " (denied in your read-only sandbox: do not run it; judge it from the implementer's report and the checks ork runs)"
+				}
 				runnable = append(runnable, command)
 			case checkRunByOrk(entry.command, in.Worktree):
 				byOrk = append(byOrk, command)
@@ -1087,6 +1225,23 @@ type sliceCheckCommand struct {
 	// outside is the entry's text outside the backticks. It is set on the first
 	// command of an entry only, so an entry warns once about a second command.
 	outside string
+	// lead is the entry's text before its first backtick, without spaces or a
+	// leading "- " or "* " bullet. It is set on the first command only (S935).
+	lead string
+}
+
+// proseStart is how a prose warning quotes a lead: its first two words, or up
+// to and including the first word that ends in ":" (S935).
+func proseStart(lead string) string {
+	words := strings.Fields(lead)
+	n := 0
+	for n < len(words) && n < 2 {
+		n++
+		if strings.HasSuffix(words[n-1], ":") {
+			break
+		}
+	}
+	return strings.Join(words[:n], " ")
 }
 
 // SliceCheckCommandWarnings flags unrunnable commands and missing path arguments.
@@ -1179,7 +1334,11 @@ func checkCommandWarnings(entries []sliceCheckCommand, files, worktree string) [
 		// Leading NAME=value words are environment, as plainCheckRow reads them.
 		word := leadingCommandWord(entry.command)
 		if !checkWordRunnable(word, worktree, paths) {
-			warnings = append(warnings, fmt.Sprintf("Check entry %q: first word %q is not a runnable command", entry.command, word))
+			warning := fmt.Sprintf("Check entry %q: first word %q is not a runnable command", entry.command, word)
+			if entry.lead != "" {
+				warning += fmt.Sprintf("; this line is prose (it starts %q), and ork reads every backticked span in a Check line as a command, so write the prose without backticks", proseStart(entry.lead))
+			}
+			warnings = append(warnings, warning)
 			continue
 		}
 		for _, path := range missingPathArguments(entry.command, paths, worktree) {
@@ -1264,14 +1423,21 @@ func checkBodyCommands(body string) []sliceCheckCommand {
 			outside = append(outside, parts[i])
 		}
 		text := strings.Join(outside, " ")
+		lead := strings.TrimSpace(parts[0])
+		for _, bullet := range []string{"- ", "* "} {
+			if strings.HasPrefix(lead, bullet) {
+				lead = strings.TrimSpace(strings.TrimPrefix(lead, bullet))
+				break
+			}
+		}
 		for i := 1; i+1 < len(parts); i += 2 {
 			if command := strings.TrimSpace(parts[i]); command != "" {
 				// These wordings share the empty-output rule (S419, S525, adj 468).
 				lower := strings.ToLower(entry)
 				empty := strings.Contains(lower, "prints nothing") || strings.Contains(lower, "must print nothing") ||
 					strings.Contains(lower, "finds nothing") || strings.Contains(lower, "matches nothing") || strings.Contains(lower, "returns nothing")
-				commands = append(commands, sliceCheckCommand{command: command, empty: empty, outside: text})
-				text = ""
+				commands = append(commands, sliceCheckCommand{command: command, empty: empty, outside: text, lead: lead})
+				text, lead = "", ""
 			}
 		}
 	}

@@ -133,11 +133,11 @@ func TestAPIRefsUsage(t *testing.T) {
 	if code != ExitUsage {
 		t.Fatalf("exit %d, want 2", code)
 	}
-	if stdout != "" || !strings.Contains(stderr, "ork: api refs needs a NAME") {
+	if stdout != "" || !strings.Contains(stderr, "ork: api refs needs a NAME or PKG.NAME\n") {
 		t.Fatalf("stdout %q stderr %q", stdout, stderr)
 	}
-	if !strings.Contains(stderr, "ork api refs") {
-		t.Fatalf("group usage lacks ork api refs\n%s", stderr)
+	if !strings.Contains(stderr, "ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--json]") {
+		t.Fatalf("group usage lacks ork api refs NAME|PKG.NAME\n%s", stderr)
 	}
 	code, stdout, stderr = run(t, app, "api", "refs", "--json")
 	if code != ExitUsage {
@@ -150,7 +150,7 @@ func TestAPIRefsUsage(t *testing.T) {
 		} `json:"error"`
 	}
 	mustJSON(t, stdout, &e)
-	if e.Error.Code != codeUsage || e.Error.Message != "api refs needs a NAME" {
+	if e.Error.Code != codeUsage || e.Error.Message != "api refs needs a NAME or PKG.NAME" {
 		t.Fatalf("error %+v", e.Error)
 	}
 	if strings.Contains(stdout, "ork api refs") || strings.Contains(stderr, "ork api refs") {
@@ -606,6 +606,40 @@ func apiSpecRealSliceApp(t *testing.T, raw string) *App {
 			t.Fatalf("daemon Call %s", method)
 			return nil
 		},
+	}
+}
+
+func TestAPISpecSaysWhenEverySectionIsEmpty(t *testing.T) {
+	raw := `{"id":"S10","has_slice":true,"slice":{"id":"S10","boundary":"**Not in this slice:**","sections":[{"heading":"Why","body":""},{"heading":"Files","body":" \t\n"},{"heading":"Check","body":""}]}}`
+	app := apiSpecRealSliceApp(t, raw)
+	code, stdout, stderr := run(t, app, "api", "spec", "S10")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q", code, stderr)
+	}
+	want := "S10: no section of the slice has text (empty: Why, Files, Check).\n"
+	if stdout != want {
+		t.Fatalf("empty sections output\n got %q\nwant %q", stdout, want)
+	}
+}
+
+func TestAPISpecSaysWhenSliceHasNoSections(t *testing.T) {
+	for _, tc := range []struct {
+		name, raw, want string
+	}{
+		{"detail ID", `{"id":"S10","slice":{"id":"S11","sections":[]}}`, "S10: the slice has no sections.\n"},
+		{"slice ID fallback", `{"slice":{"id":"S10","sections":[]}}`, "S10: the slice has no sections.\n"},
+		{"boundary follows", `{"id":"S10","slice":{"id":"S11","sections":[],"boundary":"**Not in this slice:** no daemon work."}}`, "S10: the slice has no sections.\n\n**Not in this slice:** no daemon work.\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			app := apiSpecRealSliceApp(t, tc.raw)
+			code, stdout, stderr := run(t, app, "api", "spec", "S10")
+			if code != 0 || stderr != "" {
+				t.Fatalf("exit %d, stderr %q", code, stderr)
+			}
+			if stdout != tc.want {
+				t.Fatalf("no sections output\n got %q\nwant %q", stdout, tc.want)
+			}
+		})
 	}
 }
 

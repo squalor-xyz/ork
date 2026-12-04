@@ -395,7 +395,11 @@ ork (TUI)  ork status --json (CLI)
    `spec-check changed the tree, and it is a read-only role: changed src/a.py`.
    The spec draft and the carve name the changed paths the same way; they keep
    `.slicer/` in their fingerprint. The existing whole-repository HEAD check and
-   retry rules stay in place. A dirty tree that does not change passes.
+   retry rules stay in place. A dirty tree that does not change passes. *Proposed
+   (S933):* the project's adj store folder (from `.adjudicate.json`) is left out
+   of the fingerprint too, and a HEAD move whose new commits touch only the
+   project's `.slicer/` and adj store files does not count as main moving,
+   unless a checked item's spec changed with it.
    A ready slice's Failing tests name their assertions and its Check gives a
    sandbox-runnable command and expected result, or a `[HUMAN CHECK]` saying what
    the owner looks at and should see; criteria gaps that reading the slice, Files
@@ -567,7 +571,7 @@ ork (TUI)  ork status --json (CLI)
    waits for them and then stops the run; the daemon never starts a second job
    beside the filing. The run is not
    waiting for the owner: snapshots carry `resume_waiting`, and the TUI lists it
-   under Running, not Needs you or Questions (`docs/dashboard.md`). A freed slot starts the waiting resumes
+   under Running, not Needs you or Questions (`docs/tui.md`). A freed slot starts the waiting resumes
    first, oldest request first, and then the queued runs. A second answer or
    retry, of either kind, is refused while one waits; `ork stop` ends the run
    and clears the request. A restart keeps it. Approve and stop still bypass
@@ -651,7 +655,7 @@ slice.
     410-446`, built from `.slicer/slices/ID.json` and `STORE/NNNN-*.md`, with
     each run of two or more consecutive numbers (one prefix, no leading zero)
     written as a range (adj 462, *proposed*), and plain `Tracking edits on BASE`
-    when the paths hold neither.
+    when the paths hold neither. *Proposed (S932):* it waits at most 10 seconds for the spec lock; when a spec check, spec answer or spec draft still holds it, it refuses with code `refused` and commits nothing.
   - `git -C P worktree add <worktree_pattern> -b <branch_pattern>`
     (`git.worktrees`);
   - `.worktrees/` is added to `info/exclude` if it is missing;
@@ -942,11 +946,15 @@ slice.
     and the slice's Files section names a UI path, the UI pass starts with
     the reviewer, at the same time, and neither waits for the other. A UI
     path is one in backticks under `internal/tui` (its golden views too) or
-    `internal/cli`, `docs/dashboard.md`, or a `ui.*` adj key (AGENTS.md; matrix
-    rule u10). On any other slice no UI round runs. The UI pass is read-only
-    with the fingerprint applied, gives no verdict, and reports sections
-    (A) to (D) like the reviewer. It runs once, with the first review. The
-    findings of the two reports go to one fix round. A sibling owner
+    `internal/cli`, `docs/tui.md`, `docs/dashboard.md` (the web dashboard, S1101), or a `ui.*` adj key (AGENTS.md; matrix
+    rule u10). On any other slice no UI round runs. Nor does one run on a
+    slice whose diff, the run's tracking paths aside, changes only files
+    under `internal/engine` and docs other than `docs/tui.md` and the web `docs/dashboard.md` (brief or
+    prompt text; S987, adj 921); a diff that cannot be read keeps the UI
+    pass. The UI pass is read-only with the fingerprint applied, gives no
+    verdict, and reports sections (A) to (D) like the reviewer. It runs
+    once, with the first review.
+    The findings of the two reports go to one fix round. A sibling owner
     question is queued in `queued_questions[]` and asked after the first
     answer; other sibling pauses are still dropped. A stop overrides a pause
     and cancels the running sibling, recorded with exit `cancelled`. After a
@@ -1014,14 +1022,32 @@ slice.
     its per-day, per-run and drafts tables, and the empty report),
     `status-rebuild-building` (S785, *proposed*; `ork status` while the daemon
     builds), `api` (`ork api outline`, `sym`, `files` and `spec` on one
-    sample file and slice), `feedback` (`ork feedback`: a filed entry with
+    sample file and slice), `api-tests` (S1011, *proposed*; `ork api tests`
+    passing with a skipped count, with a failed test and a failed package,
+    exiting with no failure with and without a stderr tail, and the JSON
+    form), `feedback` (`ork feedback`: a filed entry with
     possible-duplicate and possibly-covered lines, an entry already filed,
     and an asked adj record) and `stats-usage` (`ork stats --usage`: the per-role
     and model table with a known and an unknown cost, exits, rounds per run,
     fix rounds with no fix finding and findings, and the empty report)
-    (adj 542, adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858).
+    (adj 542, adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858;
+    S1011).
     The `stats-score` fixture (`ork stats --score`) shows the scorecard
-    tables and the empty report. A relative `-renders` path
+    tables and the empty report.
+
+    *Proposed (S1033, adj 913):* the `report-html` fixture is the HTML source
+    of the page `ork stats --report --html` writes, with a target release,
+    and the `report-live` fixture is the HTML source of the page
+    `ork stats --serve` serves, with stuck, running, needs-you and vendors-out
+    rows from a fixed daemon snapshot, a title over 80 runes and a wait
+    reason over 140 runes.
+
+    *Proposed (S1100; adj 924, 925, 926):* the `dashboard-html` and
+    `dashboard-live` fixtures are the HTML source of the static and the
+    served all-projects dashboard page (the web dashboard, docs/dashboard.md),
+    built from two active projects and one idle one at a fixed clock.
+
+    A relative `-renders` path
     is resolved against the module root (the worktree), not the package
     directory, and an absolute path is used as given (S770).
     With no flag it writes nothing.
@@ -1030,7 +1056,7 @@ slice.
     card lists every `.txt` file there. The UI brief and prompt tell the role
     to keep at most 24 files in `renders/`, counting the CLI and TUI files
     together, because the card keeps 24 (`maxRenders`). `VIEW-` names are for
-    views the brief's render sections do not cover.
+    views the brief's render sections do not cover. *Proposed (S936):* the brief takes the extra fixture names from `renderFixtureNames` in the worktree's `internal/cli/render_test.go`, so they match what `-render-fixture` accepts there, and falls back to ork's built-in list when that line cannot be read.
     `TestRenderFixtureDocsListEveryFixture` checks that this document and the
     guide include every additional render fixture by its exact name in their
     `-render-fixture` lists, ignoring mentions elsewhere in the documents.
@@ -1072,9 +1098,12 @@ slice.
     the list can be pasted into `-render-fixture`, or `none`; a `none` line says that
     the pass names the changed lines no render shows in its report and writes
     no render for them. The fixtures come from a table of each fixture's
-    non-test `internal/cli` files in `internal/engine/clifixtures.go`, which
-    `TestCLIRenderFixtureFilesCoverEveryFixture` keeps in step with
-    `renderViews`. The table lists fixtures per file, not per changed line, so
+    non-test `internal/cli` files in `internal/engine/clifixtures.go`,
+    *proposed (S1047):* read from the worktree's copy of that file, so a
+    fixture the slice maps is named for its files, with ork's built-in table
+    when the file cannot be read. `TestCLIRenderFixtureFilesCoverEveryFixture`
+    keeps the table in step with `renderViews`. The table lists fixtures per
+    file, not per changed line, so
     the pass still checks that a render shows the changed lines. The renders
     Done-when item stays and the reviewer's brief gets no such section.
 
@@ -1089,8 +1118,10 @@ slice.
     quotes the fragments, says the diff adds no render fixture, and names the
     fixtures the table maps to the file only as "mapped by file" and not known
     to print them. When the diff adds fixtures to `renderViews`, the section
-    names them, says the table does not list them, and tells the pass to render
-    them with `-render-fixture`; the mapped lines stay as they were. The flag
+    names them, says the table does not list them (or, *proposed (S1047)*,
+    that the worktree's table maps them, when it lists every one), and tells
+    the pass to render them with `-render-fixture`; the mapped lines stay as
+    they were. The flag
     is advisory and static: ork does not run the render test, "none" means no
     fixture is known to print the strings, and the pass still renders the
     fixtures and searches each text for each string. A diff that cannot be read
@@ -1159,13 +1190,20 @@ slice.
     the run temp directory as `--add-dir`, and adds the same rule to
     `--allowedTools` and to the approval hook's allowlist, but not a TMPDIR
     rule, so the command line grants no more than the hook, which decides
-    there. Only those two vendors' briefs say the renders
-    directory is an exception to the workspace limit. *Proposed:* `codex` and
-    `codex-local` get the same after a probe finds a setting that keeps the
-    worktree read-only with the renders directory as the one writable root
-    (adj 685); a follow-up slice does the probe (adj 689), and until then their
-    UI pass cannot write it. `grok` and `grok-local` are deferred and do not
-    get it (adj 686).
+    there. Their briefs say the renders directory is an exception to the
+    workspace limit. A `codex` or `codex-local` UI pass runs with
+    `-s workspace-write -C TempDir/renders --add-dir TempDir`
+    (S670; adj 685, 851, 852; `internal/daemon/runner.go`, `Run`).
+    Probe 13 saved a clean worktree status and a successful `go -C WORKTREE test`
+    command writing renders. The separate B run reports the worktree write
+    refused with `Read-only file system`; Codex emits no command event for it
+    (`testdata/vendors/codex/13-ui-renders-root-B.stdout`). Its UI brief offers
+    the renders exception and names the render commands with `go -C WORKTREE`
+    (`internal/engine/brief.go`, `BuildBrief`). A resumed Codex UI pass uses
+    the same fields for writable roots; that shape is *unverified* (no probe).
+    *Proposed (S964):* its Helpers text says the run starts in the renders
+    directory, so the ork api commands cannot read the worktree there. `grok`
+    and `grok-local` are deferred and do not get it (adj 686).
 
 - **architect:** one read-only review with the fingerprint applied. The report
   needs only the shared `## Owner needed` section. The whole report goes to an
@@ -1658,6 +1696,15 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   patterns (default `.worktrees/{id}` and `{id}`), then `slicer relay-run
   begin`, then the orchestrator step. An interrupted setup can reuse an existing worktree
   when its checkout root, branch and common Git repository match the run.
+
+  *Proposed (S1021):* when the worktree existed before setup ran (a run that
+  was stopped and dismissed left it), setup fast-forwards its branch to the
+  base branch with `git merge --ff-only` before the ledger run begins, as
+  `ork retry --merge-main` does (adj 738), so roles read the current spec.
+  If git refuses, setup pauses with git's text and says to merge by hand or
+  remove the worktree, then `ork retry`; it never merges, stashes or resets
+  for the owner (adj 739). A worktree that setup itself creates is not checked.
+
   All slicer calls use the worktree as
   `--root`. The ledger is advisory: a failed `relay-run` call is in
   `writes[]` and the relay goes on. *Proposed (S295):* the check command is
@@ -1871,7 +1918,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   *Proposed (S275, S287):* a shape error automatically
   retries the same reporting role once in the same round and session. Its brief
   names the shape problems. When the refused report also asks the owner (an
-  `## Owner needed` body that is not blank, `none` or `none.`, or a line that
+  `## Owner needed` body that does not say none, as S955 reads it, or a line that
   opens an `[owner]` or `[owner blocker]` finding), the brief adds
   one sentence: keep the owner question as it was and fix only the shape. The
   owner then sees one well-formed question after the retry, or a shape pause
@@ -1926,7 +1973,24 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   at most one word such as `text`) are ignored before the strict question
   check, because the role prompt shows its example in a fence.
   Any other extra line inside the question block is still refused, and a
-  fence around a whole report is not unwrapped.
+  fence around a whole report is not unwrapped. *Proposed (S955):* every
+  `## Owner needed` section is read, to the next `## ` heading, and a trailing
+  colon or trailing spaces on the heading are allowed (`internal/engine/report.go`, `ownerBody`).
+  From each body ork drops Tests, reliance, Intended red and Outcome lines
+  (still read from the whole report), fence-only lines and tool feedback lines,
+  including a numbered continuation such as `2. implementer | tool: ...` right
+  after a tool feedback line. A body that is then one line saying none (`none`,
+  `nothing`, `n/a`, `no owner decision needed` and the like, with list markers,
+  emphasis, backticks or a closing period, or `none` then a dash or colon and
+  text with no `?`) counts as none. The non-none sections are joined, so no
+  question is dropped. S956 (adj 905, `report.owner-free-text`, decided:
+  retry-first): an unstructured body that is still not none (no `Question:`,
+  `Options:` or `Recommend:` line) is a shape error on the first attempt of a
+  role and round, and the automatic retry's brief asks for a `Question:` block
+  or none (`internal/engine/round.go`, `judgeReport`). The automatic retry,
+  or any attempt after a shape pause, may still give free text: ork then pauses
+  with it as a free-text owner question. `--accept-shape` and `CheckReport`
+  keep free text as a question.
 - **Decision keys.** An Owner needed section may include one line
   `Decision key: area.topic` anywhere in the section. The key must be lowercase
   and dotted; a malformed or repeated key is a `role.report-shape` error.
@@ -2119,9 +2183,10 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
 
   The decision key is optional. Title, labels, summaries and reasoning must
   be non-empty and each fits on one line. A malformed structured block is a
-  report shape error. Legacy free text still pauses for an answer. The raw
-  section stays in `Question`; the parsed `Ask` accompanies it in pending
-  state and question history. Adj uses the structured title when filing.
+  report shape error. Free text still pauses for an answer after one shape
+  retry (S956). The raw section stays in `Question`; the parsed `Ask`
+  accompanies it in pending state and question history. Adj uses the structured
+  title when filing.
 - **Owner questions.** A non-empty `## Owner needed` pauses the slice (kind
   `question`) and is recorded in `questions[]`. `Answer` resumes the same
   role with the question and the answer. The pending answer stays in the
@@ -2152,6 +2217,13 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   the key; it is kept in `pending.adj_id`. An answer that was not filed names
   the key alone, `Owner answer (storage.engine)`. A question with no key keeps
   the title `Owner answer`. A retry's `Owner note` is unchanged.
+
+  *Proposed (S1016):* every role brief also gets an `Answers the owner gave
+  other roles` section listing each answered question of another role in the
+  run (role, round, question and answer), so a reviewer or gate can check work
+  the owner approved in an earlier round. The role's own answers stay in its
+  `Owner answer` section.
+
 - **Stops.** `rate_limited` and `error` exits fall back while a next row
   remains (adj 156); otherwise they stop with the reason. Auth and
   unclassified exits, unsuccessful rounds with permission denials, and a
@@ -2232,7 +2304,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   directory, each view's 80x24, 120x40 and ascii file in that order, the views
   by name, then other files by name. ork keeps only regular files (neither a
   linked file nor a linked directory is followed, and a file must be the one
-  the listing named), at most 24 of them and 24 KiB of each, as plain text
+  the listing named), at most 24 of them and 64 KiB of each, as plain text
   (escape sequences and other control characters dropped, so none can reach the
   owner's terminal). The card lists each render by name and size and holds no
   text; the text is read on demand (`run.render`, wire section). A renders
@@ -2384,7 +2456,14 @@ argument or a command outside the allowlist) and orchestrator-run (shell
 syntax ork does not run, or an absolute path outside the worktree). The
 ork-run group can also contain a pipeline of `ls` and `rg`
 (*Proposed (S524, adj 677, `checks.read-only-pipes`)*).
-A line goes to the first group that fits. A `;`, `|`, `&`, `<` or `>` inside quotes
+A line goes to the first group that fits. *Proposed (S996):* in a claude or
+claude-local reviewer or gate brief, an implementer-runnable command that the
+read-only allowlist does not admit is marked as denied in the role's sandbox;
+since S1041 (adj 919), a claude or claude-local reviewer or gate also gets
+read-only `git check-ignore`, plain and in the worktree-pinned `git -C` form,
+and `python3 -m unittest` (S1098, adj 917), and the other read-only roles do
+not.
+A `;`, `|`, `&`, `<` or `>` inside quotes
 is an argument, so `go test -run 'A|B'` stays runnable; unquoted, it makes the
 command compound and not implementer-runnable unless an allowlist form names
 the whole command (S409). Spec-check raises no finding and asks no question
@@ -2450,7 +2529,9 @@ separately.
 The reviewer receives the same `Ork round check result` section as the gate
 (S629, adj 646): round, command, log name, success status and captured log,
 including failing lines. It uses the same report reader and 64 KiB truncation.
-The reviewer is not told to run the suite.
+The reviewer is not told to run the suite. *Proposed (S921):* when the check
+passed, the section also says that ork ran it outside every role's sandbox and
+that it replaces an earlier report's count of sandbox-limited failures.
 
 *Decided (S865, adj 878):* the reviewer and the gate also get a
 `Base already red` section after the round check result when the latest round
@@ -2467,7 +2548,10 @@ was already red.
 - **Brief.** It contains:
   - the role prompt;
   - the slice from `slicer show ID --json --lean`;
-  - the tracking rule and the workspace limit;
+  - the tracking rule and the workspace limit; *Proposed (S1054):* when
+    the slice text names .scratch/ paths, the implementer and part briefs
+    add a Scratch paths section that says to write those files under the
+    role's temp directory instead;
   - the environment lines from the project's AGENTS.md;
   - the role's own temp directory;
   - the report path. *Proposed (S256):* for a read-only role (reviewer,
@@ -2577,8 +2661,11 @@ was already red.
     characters removed). Extra Why words do not lower the share. Likely
     duplicates also include open items whose title has word-set Jaccard
     similarity at or above 0.5 with the current slice's title, using the same
-    normalization (adj 653). Self, done and retired items are excluded.
-    Likely duplicates appear once, before the
+    normalization (adj 653). Since S1026 (adj 920, which supersedes adj 653),
+    an open item is also a likely duplicate when at least 80% of the content
+    words of the shorter of the two titles appear in the other and at least 3
+    are shared. Self, done and retired items are excluded. Likely duplicates
+    appear once, before the
     file-overlap and other groups, within the same byte budget and omission
     count; the open items whose Files hold a changed path or a directory of one
     (id, title, status, dependencies); and the other open items by id and
@@ -2614,7 +2701,8 @@ was already red.
     worktree, whose own `decisions/` copy lacks a record decided on main after
     the branch was cut, so ork reads the records for it. Ork scans the slice's
     lead, boundary and section bodies and the run's owner decision text, whole
-    (not only the text after `->`), for records cited by number (`adj N` or
+    (not only the text after `->`), and (*proposed*, S925) the earlier role
+    reports that ork gives the role, for records cited by number (`adj N` or
     `decision N`) or by a key in brackets or backticks. It reads each record
     once through the CLI in the project's main checkout, lists each record id
     once in id order as `adj N (key KEY, STATUS): TITLE`, and adds the
@@ -2637,14 +2725,19 @@ was already red.
     and ork api spec, also list each Implement line that says proposed and
     cites a record the section lists as decided, as Proposed text cites
     decided adj N (key K) in ID Implement: LINE. ork reads no record for it
-    beyond those already listed.
+    beyond those already listed. *Proposed (S982):* a line that says held,
+    waits on or blocked on and cites a decided record is listed the same
+    way, as Held text cites decided adj N (key K) in ID Implement: LINE.
 
     (S838, adj 861, `spec.cited-key-shape`): a number after `adj` or
     `decision` that is followed by a hyphen and a digit is a date, not a
     record; a dotted name whose first part is one letter or whose last part is
     a file extension (go, md, txt, sh, py, html, yml, yaml, toml, mod, sum,
     jsonl) is not a key; a daemon wire method name that adj does not find is
-    not listed as not found.
+    not listed as not found. (S927, *proposed*): a dotted name in square
+    brackets right after a name or a closing bracket is a Go index, not a
+    key; and the proposed-text check ignores a record cited only inside the
+    backticked text a step replaces or adds after or before.
 
     (S850, adj 871, `spec.vendor-command-step`): the spec check and spec
     draft briefs list each Implement line that names a backticked vendor CLI
@@ -2664,14 +2757,32 @@ was already red.
     the same stale anchor is named in the finding.
     (S920, *proposed*): the quoted text may also be in double quotes, and the
     first quote after the verb is the one checked, so a later backticked word
-    on the same line does not replace it.
+    on the same line does not replace it. (S940, *proposed*): the finding names the line that holds the text, or the lines when the text runs over more than one; for a named record (the S510 paragraph) it lists each line that names the record as a whole word, at most five.
+    *Proposed (S1062):* the quote is looked for only in the anchor's own
+    clause, up to the first semicolon or sentence end outside quotes, and
+    extend, with an optional "the line", "the sentence" or "the paragraph",
+    counts as a verb. *Proposed (S1002):* a line that starts with Why: is
+    skipped, since it quotes history, not an edit target.
 
     (S889, *proposed*): the spec check brief lists under
     `## Absolute paths in commands` each backticked span of two or more words
     in a slice's Implement, Failing tests or Check section that holds an
     absolute path outside the project checkout, since `checkCommandRunnable`
     rejects such a command for every role. The list is advisory; the role says
-    in its report which ones the spec expects to be runnable.
+    in its report which ones the spec expects to be runnable. *Proposed
+    (S981):* a bare / word, such as a separator in a message template or a Go
+    string, is not listed.
+
+    (S914, *proposed*): the spec check brief lists under
+    `## Paths a slice worktree lacks` each relative path in a slice's Files,
+    Implement, Failing tests or Check text that `git check-ignore` reports as
+    ignored in the project checkout (for example a `.scratch/` file)
+    *proposed (S1049):* and that exists there; an ignored path the checkout
+    does not hold, such as a `.worktrees/SNN` path a test builds in its own
+    temp repository, is not listed. A slice worktree does not carry
+    ignored files
+    (`internal/engine/ignoredpaths.go`, `ignoredPathsSection`). The list is advisory, and a failed git call omits
+    it.
 
     (S913, *proposed*): the spec check brief lists under
     `## New files that already exist` each path in a slice's Files section
@@ -2679,12 +2790,44 @@ was already red.
     anchor is stripped; an absolute path or a path that leaves the checkout is
     skipped. The list is advisory (`internal/engine/newfilesexist.go`, `newFilesThatExist`).
 
+    (S1028, *proposed*): the spec check brief lists under
+    `## Failing tests outside Files` each Failing tests entry of the form
+    ``- `NAME` (`PATH` ...)`` whose PATH, with its line anchor stripped, is
+    not a path of the slice's Files section; an absolute path or a path that
+    leaves the checkout is skipped. The list is advisory
+    (`internal/engine/testsoutsidefiles.go`, `failingTestsOutsideFiles`).
+
+    (S1075, *proposed*): the spec check brief lists under
+    `## Command reply sequences` each clitest route, in a test file of a
+    directory that holds a Files Go path, that answers a command the slice's
+    Implement names in backticks with a fixed `Seq` of replies, (a Prefix
+    route only when its arguments are the command's first words, S1089)
+    when Files does not list that test file
+    (`internal/engine/replyseq.go`, `replySequenceFindings`). The list is advisory.
+
+    (S1073, *proposed*): the spec check brief lists under
+    `## Pinned output hashes` each test in the directory of a changed Go file
+    of Files that holds a 64-character hex string literal and calls a function
+    or method that file declares, when the slice text does not name the test
+    (`internal/engine/pinnedhashes.go`, `pinnedHashTestFindings`). A Files
+    bullet marked read only or reuse is skipped. The list is advisory.
+
+    (S1079, adj 915, *proposed*): when a slice's Implement text names `ork api`, the
+    spec check brief lists under `## Role prompts that name ork api` each
+    role prompt in `internal/roles/prompts` that names `ork api` and is not
+    in Files, with its line numbers
+    (`internal/engine/prompthelpers.go`, `promptHelperFindings`). The list
+    is advisory.
+
   - (S814, adj 869, `brief.spec-edits-section`): reviewer, gate, architect
     and UI briefs get a `## Spec edited on this branch` section naming each
     slice section (and Lead or Boundary) whose text in the worktree differs
-    from `slicer show` in the main checkout. The section says that the Slice
-    JSON is the current text and an earlier report may describe the old text.
-    A failed read omits the section and never pauses the run.
+    from `slicer show` of the slice at the branch's merge base (S1020,
+    adj 922, which supersedes adj 869: ork extracts `.slicer` from
+    `git archive` of the merge base into a temp dir and runs `slicer show`
+    there). The section says that the Slice JSON is the current text and an
+    earlier report may describe the old text. A failed read omits the
+    section and never pauses the run.
 
   - before the reviewer starts and before every gate round starts, a
     `## Base overlays` section when the branch
@@ -2738,6 +2881,10 @@ was already red.
     `does not build: ERROR`. It also follows an entry that does not build.
     A test of the new behavior or of a new call should fail with it, while
     tests that call a new helper still build. ork does not run it.
+    *Proposed (S1046):* the intro says the line reverts this file only, so a
+    test whose behavior lives in another changed file stays green, and that
+    a function the slice added keeps its branch body; a failed API-kept line
+    whose entry built points to the plain revert command.
 
     For each remaining file, the section names
     one plain `go -C WORKTREE test -overlay TMPDIR/overlay-N.json -count=1
@@ -2758,6 +2905,9 @@ was already red.
     one importer line is listed for that file, and "`./PKG` does not build with
     this file reverted, so code or a test there uses it." when a listed
     importer of that file failed vet (several packages are joined by ", ").
+    *Proposed (S1068):* when the importer's vet output names a file of its own
+    package that the branch also changed, its line says it does not build only
+    because that file uses the changed API, in place of the vet message.
     Importers left out by the cap are not named, and an entry with no listed
     importer, or with the importer list failed, keeps the scoped note only.
     When a test reads the reverted file from disk with `os.ReadFile` (S715,
@@ -2774,7 +2924,14 @@ was already red.
     reviewer to run one test per command with `-run NAME` and never to join
     test names in one `-run` pattern (S571). It also says a failed run is
     named by its `--- FAIL:` line and the first message line, so output cut
-    off after them still counts as red (*proposed*, S854). Each built entry also gets indented
+    off after them still counts as red (*proposed*, S854). *Proposed (S957):*
+    it also says that a change to a value many tests compare byte for byte
+    fails each of those tests, older ones included, at every assertion, so
+    the reviewer matches fail names to the Failing tests. *Proposed (S1078):*
+    it also says that a test whose fake commands answer with a fixed sequence
+    of replies can fail at an earlier step when the reverted file changes the
+    number of calls, so the reviewer reads the first failure message.
+    Each built entry also gets indented
     per-test commands for changed test files in the product file's directory,
     excluding test files reverted in that overlay. The form is
     `go -C WORKTREE test -overlay TMPDIR/overlay-N.json -count=1 -run TestName
@@ -2788,21 +2945,25 @@ was already red.
     The intro names this priority when an added test line is listed. An
     unreadable base leaves the tests in source order under the existing cap.
     A test that passes on the base by design (a guard against
-    over-skipping, or a test that asserts that something does not happen)
+    over-skipping, a test that asserts that something does not happen, or a
+    guard against a bug only the slice's own new code could add
+    (S1039, adj 911))
     marks itself with a `// ork:passes-on-base` line in its doc
     comment (S682, adj 732; S775, adj 801). ork reads the marker with `go/parser` and
     `go/ast`, from the doc comment of a qualifying test function only; the
     marker on a helper, a method, a `Testlower` function, a detached comment or
     inside a function body counts for nothing. A marked test's `Test` line ends
-    with ". Passes on the base by design: it guards against over-skipping or
-    asserts that something does not happen, so green with the file reverted is
-    expected." and the command is unchanged.
+    with ". Passes on the base by design: it guards against over-skipping,
+    asserts that something does not happen, or guards against a bug only this
+    slice's own new code could add, so green with the file reverted is expected."
+    and the command is unchanged.
     When at least one such line is listed, the section intro adds one sentence
     saying that a `Test` line that ends with the guard note is meant to stay
     green with the file reverted; with no listed marked line the intro is
     unchanged. A marked test in a reverted test file, or left out by the cap,
     is not listed and adds neither note nor sentence. ork does not run the
-    marked test.
+    marked test. *Proposed (S917):* the implementer prompt tells the
+    implementer to write the marker on such a test.
     A test that reads the reverted file from disk is unaffected by an overlay,
     which replaces a file for the compiler only (S715). ork finds it with
     `go/ast` on a qualifying test function's body only, without typechecking:
@@ -2911,7 +3072,7 @@ was already red.
     `does not build: ERROR` without a command or Test sub-line. Separate
     notices count fixture entries and Test sub-lines left out. This block
     precedes the test-only paragraph; the Focused test lines are unchanged.
-    ork does not run these tests.
+    ork does not run these tests. (S943, adj 903): in a test-only change, a changed test file that is in the base and whose package gains a Test function in another changed test file also gets a Test file revert line: ork writes the whole base file and an overlay under the temp directory, vets it, and lists the command with a Test sub-line per added test, so a reviewer can run a guard test against the base file with no redirect.
 
     The section ends with a paragraph: the overlays cover non-test Go files
     only; other changed files are not overlaid. It adds that `git
@@ -3069,10 +3230,14 @@ was already red.
     `## Decision keys not found`: the added diff lines plus the full lines
     of untracked new files, with the same path skips. The line must say
     `proposed` as a word outside any cited key (`reproposed` and a word
-    inside a key do not count) and cite a record. A citation is `adj N` or
+    inside a key do not count) and cite a record in a sentence that says it (S944, *proposed*: a citation in another sentence on the same line does not count). A citation is `adj N` or
     `decision N`, read with `adj show`, or `adj KEY`, read with `adj check`.
     Only a record that adj reports `decided` is listed; open and closed
-    records are not. Each record is read once per role round, and the
+    records are not. *Proposed (S1043):* each listed line gives the
+    record's decided option (its first line, at most 80 runes), and a
+    record whose key starts with `tool-feedback.` is marked as only filing
+    the need, so the marker may stay. Each record is read once per role
+    round, and the
     section shares the round's one branch read with the other branch
     section. A failed read adds a `Check incomplete` notice. A project
     without adj gives no section. The section is advisory and never blocks
@@ -3189,11 +3354,48 @@ was already red.
   S826 (adj 862): the Helpers paragraph says the api commands read the current
   directory and take no `--root`, and that `--match` is for outline only.
 
+  *Proposed (S994):* when the implementer's or part's allowlist admits no ork
+  api command, the Helpers section says so and points to Grep and ranged Read
+  instead.
+
+  *Proposed (S1082):* the Helpers section of a read-only claude or claude-local
+  role also says that its allowlist admits each ork api command as one plain
+  command, so the Done when bans on pipes, chains, rg and grep do not cover them.
+
   *Proposed (S804):* `ork api files ID` resolves the slice's Files anchors
   against the working directory: each path, its line count, and the symbol
   each cited range sits in now. It prints at most 150 lines and needs no
   daemon. The implementer, lead and part briefs carry a `## Files resolution`
   section with the same text. An allowed call is one read-log line, `files ID`.
+
+  *Proposed (S924):* the implementer, lead and part briefs also carry a
+  `## Implement anchors` section when an Implement step's anchor does not hold
+  the text it quotes or names, with the line where that text is now in the
+  worktree (the spec check's Citation anchors rule, S867, S891).
+
+  *Proposed (S926):* the section also lists an Implement anchor that names a
+  symbol whose Files line has a different range that does not contain it,
+  and the reviewer and gate briefs carry the section too.
+
+  *Proposed (S1081):* the reviewer and gate briefs carry a
+  `## Implement exclusions` section that lists each Implement line saying
+  "without" before a backticked value, so the reviewer checks the argument
+  at the call site (`internal/engine/withoutclauses.go`, `withoutClauses`).
+
+  *Proposed (S950, S954):* the spec-check brief carries a Files anchors moved
+  after the spec section, and the implementer, lead and part briefs a Files
+  anchors moved section, listing each Files anchor that commits since the
+  slice's Files section was last written (slicer log edit Files or promote)
+  moved, with its range now from git diff -U0, or changed inside, so it is
+  re-read. *Proposed (S1031):* when a Files path has uncommitted changes in
+  the worktree, the Files resolution section names it and says its ranges
+  are read from the changed file, while the spec's anchors count lines in
+  the committed file.
+
+  *Proposed (S1042):* when the Files bullet names a Go symbol in backticks,
+  a full heading or the SNNN paragraph, a moved or changed line also gives
+  that target's current range from the checkout, and a moved line says when
+  the shifted range does not hold all of it.
 
   *Proposed (S885):* when no symbol contains a cited range, it names the symbol
   the bullet gives in backticks after the path (moved), or else each innermost
@@ -3204,13 +3406,26 @@ was already red.
   var and const names, including entries of a grouped `var ( ... )` block.
   When a cited range sits in a symbol other than the one the bullet names,
   Files resolution prints the containing symbol and then the named symbol's
-  current range (moved). Outline, refs and changed are unchanged.
+  current range (moved). *Proposed (S923):* a named symbol that lies wholly
+  inside the cited range, such as a var block cited with its doc comment,
+  is printed as holds with its range, not as moved.
+  Outline, refs and changed are unchanged.
 
   *Proposed (S898):* when a Markdown range sits in a heading section at least
   30 lines long and more than three times the range, Files resolution also
   prints the paragraph (a blank-line separated block) that starts nearest the
   range's first line, with its range and its first line cut to 60 characters,
   so a stale paragraph anchor shows.
+
+  *Proposed (S1060):* a paragraph that holds the whole range wins over a
+  nearer start. A Go range in a func or method of that size gets a block
+  line too: the innermost if, for, switch, select, case or func literal that
+  holds the range, with its range and first line.
+
+  *Proposed (S937):* when a Markdown bullet names a heading (its full text,
+  at least 8 characters), `the SNNN paragraph` or `the adj N paragraph` after
+  the path, and the cited range is not in that heading section or paragraph,
+  Files resolution also prints the named target's current range (moved).
 
   *Proposed (S805, adj 822, `roles.spec-view-brief`):* `ork api spec ID` is
   read-only and does not dial the daemon. It prints one slice's sections and
@@ -3222,17 +3437,35 @@ was already red.
   the key lines open with the command's own intro and carry no advisory line;
   the spec draft and spec check briefs keep theirs.
 
-  *Proposed (S812, adj 838, roles.changed-base):* `ork api changed` is
+  *Decided (S812, adj 838, roles.changed-base):* `ork api changed` is
   read-only and does not dial the daemon. It prints the branch's changed files
   and the changed functions and tests by name and line range, at most 150
   lines. The base is the main checkout's branch, then the merge base with
   HEAD. The reviewer, gate and architect prompts and briefs name it. The other
   roles do not. An allowed call is one read-log line, `changed`.
 
+  *Proposed (S1053):* the reviewer and gate briefs also carry a Diff base
+  section that names the merge base hash and says to diff against it, not
+  against the base branch by name.
+
+  *Proposed (S1080):* a brief for a read-only role on grok or grok-local
+  names no `ork api` command and says not to run one, because Grok plan mode
+  asks for approval before one and the prompt ends the run; read-only Grok
+  roles get no allow rules (adj 486).
+
   *Proposed (S813):* `ork api refs NAME` is read-only and does not dial the
   daemon. It prints each use of a Go identifier as path:line with the
   enclosing function, at most 150 lines. Every role brief names it. An allowed
   call is one read-log line, `refs NAME` or `refs NAME in PATH`.
+
+  *Proposed (S971):* `ork api refs PKG.NAME` keeps the uses written
+  `PKG.NAME` and the bare uses of NAME in files of package PKG, so a common
+  name such as `clitest.Main` can be told apart.
+
+  *Proposed (S1076):* `ork api refs NAME --match TEXT` keeps the uses whose
+  enclosing function name contains TEXT, case-sensitive, as outline's
+  `--match` does. The Helpers paragraph says --match works with outline and
+  refs.
 
   *Proposed (S851):* adj 867 (`roles.test-count-helper`, decided) chose
   `ork api tests [-run RE] [-count N] [PKG...]`. It runs
@@ -3249,7 +3482,13 @@ was already red.
   `Bash(ork api *)` already allows it, so it needs no new permission. The
   implementer, lead, part and gate briefs name it. The reviewer, architect,
   UI, spec draft and spec check briefs do not. An allowed call is one
-  read-log line, `tests` or `tests PKG...`.
+  read-log line, `tests` or `tests PKG...`. *Proposed (S938):* when go test exits non-zero with no failed test and no failed package, it adds a `go test exited N` line and the last 20 lines of go test's stderr (`stderr_tail` in `--json`).
+
+  *Proposed (S976):* `--ci-path` runs go test with PATH set to a temporary
+  directory of links to Go, git and system basics, without claude-local,
+  claude, codex, grok, slicer or rg, as on CI, and prints a `PATH: CI-like`
+  line first (`ci_path` in `--json`). `Bash(ork api *)` already allows it.
+  Adj 908 decided to file this need.
 
   *Proposed (S363):* the claude-local implementer gets a shorter Work variant
   of the shared role prompt. Its resolved tool rules come immediately after the
@@ -3359,7 +3598,7 @@ was already red.
   base changed after the spec's last write (`slicer log` edit or promote,
   then `git log --since`), as an advisory `Files changed after the spec`
   section, so a spec that enumerates a struct's fields or line kinds is
-  checked against a field a later slice added. Its lineup row is the
+  checked against a field a later slice added; each path names every commit with its subject (S941, S1063, *proposed*). Its lineup row is the
   matrix rows that the project's `spec_check_rows` list gives, in order (S258,
   *proposed*; the first row with an adapter runs and the next is its
   fallback), else every row that a rule naming "Spec check row (rNN)" gives,
@@ -3452,7 +3691,11 @@ was already red.
   fallback rules try the next lineup row. It marks no vendor out. An allowlist
   denial or a read-only tree change still prevents fallback. A round whose
   denials all came from ork's approval point may fall back. Cloud roles
-  retain the 30-minute silence limit and the `hung` owner-retry path.
+  retain the 30-minute silence limit and the `hung` owner-retry path. *Proposed
+  (S934):* a cloud spec-check round has the same 30-minute silence limit; when
+  it fires, the round ends as an `error` exit with the reason
+  `spec-check hung: no output for 30m`, the next lineup row runs, and no
+  vendor is marked out, because a spec check has no pause to retry from.
   The wait for a vendor slot is not counted
   as silence. Time the machine slept is not counted as silence either
   (S235, *proposed*), so a wake alone never kills a healthy role. One shared
@@ -3775,7 +4018,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   (S610, from tool feedback). The line also says a `-run` pattern must not
   join test names with `|`, because that command is denied as multiple
   operations, and that each test runs in its own command (S745, from tool
-  feedback). These additions grant no shell variables, chains, env prefixes or `git init`.
+  feedback). These additions grant no shell variables, chains, env prefixes or `git init`. *Proposed (S946):* the Done-when list of a Claude write role (cloud implementer, part, lead) carries the same `-run` sentences, from tool feedback.
   Implementer briefs say socket-bound tests may fail inside their sandbox,
   report those as sandbox-limited, and use ork's round check outside the
   sandbox as the evidence (adj 519).
@@ -3896,17 +4139,20 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   redirects and other argument forms retain the role allowlist rules.
   Reads of another run's directory remain denied by the hard path boundary,
   even when a Bash allowlist entry matches the command.
-  *Proposed (S510, `roles.read-only-temp-write`):* a reviewer on cloud
-  Claude or claude-local, and only a reviewer, may write its own process
-  TMPDIR (the temp directory its brief names). A Codex or Grok reviewer gets
-  no such grant. On cloud Claude the arguments add `--add-dir TMPDIR` and
+  A reviewer (S510, adj 541) or architect (S931, adj 895) on cloud
+  Claude or claude-local may write its own process TMPDIR (the temp directory
+  its brief names). A Codex or Grok reviewer or architect gets no such grant.
+  On cloud Claude the arguments add `--add-dir TMPDIR` and
   `Edit(//TMPDIR/**)` and `Write(//TMPDIR/**)` rules; on claude-local the
   `--tools` list keeps Edit and Write and the approval hook gets the same
   rules, and allows an Edit or Write whose path, symlinks resolved, is under
   that directory. A path outside the permitted directories is still denied.
-  The brief of a claude or claude-local reviewer tells it that it may write
-  there, and nowhere else; the brief of a Codex or Grok reviewer does not. Gate,
-  architect, spec check and spec draft get no such grant. The reviewer prompt
+  The brief of a claude or claude-local reviewer or architect tells it that
+  it may write there, and nowhere else; the brief of a Codex or Grok reviewer
+  or architect does not.
+  The copy grant and temp slicer writes stay reviewer-only
+  (`internal/daemon/runner.go`, `Run`).
+  Gate, spec check and spec draft get no such grant. The reviewer prompt
   carries a `## Probe tests` recipe for the write (S554, adj 560): a probe test
   file in the temp directory, an overlay JSON that maps a new test file name in
   the package directory to it, and one `go -C WORKTREE test -overlay` command;
@@ -4120,8 +4366,11 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   also gets `--permission-mode manual --settings JSON`, containing the ork
   hook; it never gets plan or auto mode. A cloud read-only role runs on the
   fixed read-only list with `--allowedTools ... --permission-prompts none`
-  and no permission mode flag (adj 489), then the prompt. Only a cloud UI
-  pass adds the scoped write rules described below.
+  and no permission mode flag (adj 489), then the prompt. *Proposed (S1088):*
+  a prompt longer than 64 KiB is not an argument; ork writes it to the
+  process's stdin, so a long gate brief does not hit the kernel's argument
+  limit. A prompt of 64 KiB or less stays the last argument with no stdin.
+  Only a cloud UI pass adds the scoped write rules described below.
   *Proposed (S369; adj 372 and 374, owner decisions 2026-11-16, which
   supersede adj 371 and 370):* a cloud Claude UI pass, which writes its
   renders, has no permission mode flag. It runs as `--add-dir TEMPDIR
@@ -4162,11 +4411,22 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   - ok: exit 0, `subtype` `success`, `is_error` false, including denials.
   - denied: not ok and `permission_denials` is non-empty.
   - connection: `api_error` is `connection_failed` (S329, adj 291).
-  - unclassified: everything else. That includes the bad-model run (exit 1,
-    status 404; `testdata/vendors/claude/06-bad-model.stdout`), any 401, 429
-    or 503, and a `rejected` `rate_limit_event`. No auth failure, bad model
-    or rate limit has a real sample yet, so none has a class of its own
-    (`vendor.unsampled-classes`). The rate-limited class is never returned.
+  - out of credits: the result text (or, for a round that would be
+    unclassified, stderr) contains `You've hit your 5-hour limit`
+    (`testdata/vendors/claude/07-usage-limit.stdout`, S780, adj 900). The
+    reason is the fixed text `claude: the usage limit is reached`, with no
+    reset time. The round falls back to the next lineup row, as a grok or
+    codex out-of-credits exit does.
+  - unclassified: every other result, including the bad-model run (exit 1,
+    status 404; `testdata/vendors/claude/06-bad-model.stdout`), any other
+    401, 429 or 503, and a `rejected` `rate_limit_event`. No auth failure,
+    bad model or rate limit has a real sample yet, so none has a class of
+    its own (`vendor.unsampled-classes`). The rate-limited class is never
+    returned. The reason is the first line of the result text when that
+    line is non-empty, else the exit and the result's fields (adj 794). The
+    slice still stops (adj 23), and the stop reason, or the spec-check,
+    spec-draft or carve error, ends with that first line
+    (`internal/engine/round.go`, `withExitCause`).
   - Every round that is not ok or has denials saves its command, exit
     code, raw stdout, stderr and the result JSON under
     `$XDG_STATE_HOME/ork/fixtures/claude/` (else
@@ -4283,13 +4543,33 @@ directory and a rename. Plain stats text and JSON keep their aggregate shape.
 The page refreshes every 30 seconds with scroll position held in session
 storage. It has no listener or network dependencies (adj 829, 849).
 The CLI and daemon use the builder, writer and embedded template in
-`internal/relayreport` (adj 892). On landing, stop or failure, the daemon
+`internal/relayreport` (adj 892). S915: the builder
+(`internal/relayreport/report.go`, `Build`) also takes the project's run
+records, from the daemon store or read-only by the CLI, for the left,
+outage, fallback and trial rows (adj 896). On landing, stop or failure, the daemon
 rewrites the default project report and its HTML page if one exists (adj 830).
 One worker per project coalesces ends during a write into one follow-up.
 Other projects write independently. A successful ledger-end write refreshes
 a stopped run again, since the engine records stopped before closing the
 slicer ledger. Errors are logged without changing runs. Shutdown closes
 admission, cancels report CLI calls and joins the workers.
+
+*Proposed (S1100; adj 924, 925, 926):* the all-projects dashboard builder
+(`internal/relayreport/dashboard.go`, `BuildDashboard`) takes a plain input
+(`DashboardInput`): one `DashboardProject` per registered project with the
+registry's cap (0 is unset), the daemon status's `NeedsYou` count, engine runs
+and needs (decisions, held slices, spec questions), plus the registry's global
+cap and a live error when the daemon status could not be read. The package
+cannot import `internal/daemon`, so the caller (S1101) fills it from
+`daemon.StatusResult` and the registry. It counts as `ork status` does: a run
+is in progress when `EngineRun.Section` is `SectionRunning`, a `SectionNeeds`
+run is a need row, hidden runs are not listed, and the needs-you total sums
+the daemon's own `NeedsYou` counts rather than recounting. A landing is a
+committed run updated within the 24 hours before now, bucketed by hour in
+now's zone. It writes flat rows in the adj 827 report shape with an empty
+project; `DashboardPage` and `WriteDashboard` render and write the page. It
+reads no slicer and no adj, so adj-off projects show. See
+[dashboard.md](dashboard.md).
 
 S859 (adj 859 foreground-serve, adj 880 sse, adj 881 random-with-addr):
 `ork stats [PROJECT] --serve [--addr HOST:PORT]` is a foreground server for
@@ -4317,6 +4597,29 @@ and an empty body; the token is compared in constant time. Routes under
 `X-Frame-Options: DENY` and `Referrer-Policy: no-referrer`. Ctrl-C shuts
 the server down within 5 seconds and closes the daemon connection. The
 server writes no file.
+
+S892 adds the live rows, as adj 882 (split) and adj 897 (split-live)
+decided. *Proposed (S892):* each rebuild of the served page makes
+one `Snapshot` call on a new daemon connection
+(`internal/cli/statsserve.go`, `serveBuild`) and folds it into the report
+(`internal/relayreport/live.go`, `AddLive`). The rows are flat: `stuck` (an
+unfinished run with a wait; who it waits on: `owner` for an approval or a
+question, `daemon` for a rebuild or daemon wait, else `orchestrator`),
+`active` (each unfinished, not dismissed run with its running roles as a
+JSON string), `question` (group `decision`, `slice` for a `needs-owner`
+item, or `feedback` for a `tool-feedback.` key) and `vendor_out`.
+*Proposed (S1035):* a title over 80 runes and a stuck reason over 140 runes
+are cut to 77 and 137 runes plus "...", and so is a What's left title over
+80 runes. The summary row gets `active_runs`, `needs_you` (decisions plus
+slices), `roles_running` and `behind_main` (1 or 0) and `live` true. A part
+that failed (open, items, runs) adds a `live_error` row. A failed connect, or a
+`Snapshot` call that failed as a whole (items, goals and decided all carry
+an error; `internal/cli/statsserve.go`, `serveSnapshot`), adds one with part `daemon`, and the page still
+builds. A section whose part could not be read says "Not known: PART could
+not be read." instead of its empty state, and Needs you then drops the tool
+feedback count when the open records are not known. `reportServer.run` also
+rebuilds on a notice of the project whose parts name `open` or `items`. The
+static file and its page carry none of these rows (adj 830).
 
 `cli.json`. Every command takes `--json`. Exit codes: 0 ok, 1 failure, 2
 usage error (an unknown command, flag or role, a missing or extra argument, a
@@ -4789,7 +5092,7 @@ entry whose first word is neither found on PATH nor, when it has a path
 separator, an executable file in the worktree. A bare name is looked up on PATH
 only, as the slice checks run it. Leading `NAME=value` words are skipped, as
 the slice checks treat them as environment. Each warning quotes the entry and
-its first word. Before the worktree
+its first word. *Proposed (S935):* when the entry has prose before its first backtick, the warning also says the line is prose and that its backticks should go. Before the worktree
 exists, the project checkout stands in for it. The same Check entry parser as
 the slice checks excludes acceptance criteria, human checks and after-land
 checks. An entry whose command word matches a path in the slice's Files is
@@ -4835,6 +5138,17 @@ Implement step and start again. A changed Implement section in a spec draft
 gets the same text as a problem and cannot be applied. A project without adj,
 and a key that is open, closed, not found, or whose adj check cannot be read,
 does not flag the step.
+
+*Proposed (S992):* an item whose `slicer show` JSON lists required sections
+under `unspecified` is refused by `run.start` before any role starts, and the
+plan lists it as a warning: the refusal names the sections and says to write
+them with `ork spec draft PROJECT ID --apply` or `slicer edit`, then start
+again. An item with no `unspecified` key, or an empty list, is not refused. A
+wave already defers such items through `slicer plan-parallel`.
+
+*Proposed (S1059):* a listed section that has text is named as a slicer
+placeholder instead: a Failing tests section with no test name in backticks
+gets a message that says to name at least one test in backticks.
 
 A start on a project with no check command is refused (adj 191,
 `launch.no-check-command`, *proposed*): `run.start` carries `allow_no_check`
@@ -4955,7 +5269,7 @@ the plain text of one render of the run's card, read from
 record and the file, so it works while a role runs and on a finished run. The
 name must be one the run's card lists; the file must be a regular `.txt` file of
 that directory (a link, a path or a directory is refused), and the text is
-plain text of at most 24 KiB. A run without a card, an unknown run, a run id
+plain text of at most 64 KiB. A run without a card, an unknown run, a run id
 that is not a plain name, a name the card does not list and a file that is not
 there are all `not_found`. A run whose `run.json` exists and cannot be read
 (not valid JSON, an unknown version) is not "no run": the call fails with the
@@ -5496,7 +5810,7 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   An empty registry is valid; startup writes nothing and never seeds
   (`registry.no-seed`, adj 157). The first add writes projects.json.
   The TUI Welcome add guides registration through this same daemon method;
-  its proposed confirmation and error layout is in dashboard.md.
+  its proposed confirmation and error layout is in tui.md.
 - `projects rm NAME`: `{"removed":"NAME"}`. Removal is refused with
   *proposed* `project_busy` while any run of the project is not committed or
   stopped. This includes queued, paused, awaiting-approval and running states.
@@ -5840,7 +6154,7 @@ Each step is usable or testable on its own:
 
 1. **Vendor spike.** Fill in the capability table with real runs on a
    throwaway repo. Capture fixtures.
-2. **Core.** Registry, slicer and adj adapters, read-only dashboard
+2. **Core.** Registry, slicer and adj adapters, read-only TUI
    (Overview, Roadmap, Decisions, external relays). Cut into three
    slices (`plan.s02-cut`): S02 core and adapters, S11 TUI shell and
    Overview, S12 Roadmap and Decisions. Before the daemon, the TUI calls
@@ -6092,7 +6406,7 @@ the live read is empty. Nothing in this buffer is written to the run record
 or report files.
 
 The daemon adapter masks qualifying run-environment values before invoking
-OnLive (the rule is in dashboard.md). It buffers possible secret prefixes
+OnLive (the rule is in tui.md). It buffers possible secret prefixes
 across text events, masking an unfinished prefix at final flush. Claude
 message-start usage establishes the new message's
 input, output and cache counts. Message-delta usage replaces cumulative

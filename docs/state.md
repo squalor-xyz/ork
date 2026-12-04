@@ -260,6 +260,20 @@ Notes on the fields:
   tells the UI pass to find the project's own UI docs. The owner sets it with
   `ork projects set NAME --ui-doc PATH` or by editing the file. An older ork
   refuses a registry with `ui_doc` because `Load` uses strict keys.
+
+- `help_command` (S1090; adj 918 and 923, decided) is the project's own CLI
+  command prefix, run from the project root, for example
+  `PYTHONPATH=src python3 -m slicer`. A `claude` or `claude-local` spec check
+  may run `CMD --help` and `CMD SUBCOMMAND --help`, with `--help` last,
+  to confirm cited flags. Empty or absent grants nothing extra. Set it with
+  `ork projects set NAME --help-command CMD`; an empty value clears it.
+  Unfinished runs prevent changes. The prefix cannot contain shell operators,
+  quotes, NUL, CR, LF, tabs, parentheses, backslashes, commas, asterisks,
+  edge whitespace or `--help`. The wildcard grant admits any arguments before
+  the final `--help`, so set it only for a CLI whose help exits before running
+  a subcommand. An older ork refuses a registry with `help_command` because
+  `Load` uses strict keys.
+
 - `ui_pass_skills` (*proposed*, S209, adj 171) is an optional JSON array
   of skill names. Only a UI pass whose vendor is `claude` or `claude-local`
   gets a brief line
@@ -915,9 +929,9 @@ bytes of the plain text that `run.render` returns), in this order: each view's
 name; `renders_dropped` counts the files past the limit of 24. The card holds
 no render text, so neither `run.json` nor a snapshot does: the text stays in
 the file and is read on demand (`run.render` in `design.md`). A render is
-plain text of at most 24 KiB; ork drops terminal escape sequences and other
-control characters, and cuts a longer one at the last line end within 24 KiB
-(at the 24 KiB mark when there is none), with a last line `(cut: over 24
+plain text of at most 64 KiB (adj 914); ork drops terminal escape sequences and
+other control characters, and cuts a longer one at the last line end within
+64 KiB (at the 64 KiB mark when there is none), with a last line `(cut: over 64
 KiB)`. A renders directory that is a link is not read. The files stay in the
 run directory. `renders_error` (omitted when empty; *proposed*, S147) says why
 the renders directory, or a render file it lists, exists and could not be read
@@ -970,7 +984,7 @@ claude-local session within the same role round as `{"at": TIMESTAMP,
 "tokens": INPUT_CONTEXT_TOKENS}`. Cached input is included. It is a list on
 one role row; `started_at` and the 90-minute runtime limit span all sessions.
 The row's tokens and cost include interrupted sessions; its session and PGID
-refer to the latest session. The dashboard keeps one row. The record version
+refer to the latest session. The TUI keeps one row. The record version
 stays 1; older ork versions that enforce strict fields refuse `restarts`.
 The role's progress note is `RUNDIR/tmp/progress-ROLE.md` (S361, adj 347), outside
 the run record, and is passed with the original brief and the worktree's diff
@@ -1332,7 +1346,7 @@ them to the clients.
 The output tail is daemon memory only. It is never a `run.json` field and is
 never copied to a report file. Each role attempt resets its 2 KB tail and
 live token count; ended attempts and daemon restarts expose no tail. Run
-environment values selected by the rule in dashboard.md are masked before
+environment values selected by the rule in tui.md are masked before
 text enters the buffer. The rule cannot mask secrets it does not know.
 
 The proposed snapshot fields `engine_runs[].tail`, `tokens` and `cost_usd`

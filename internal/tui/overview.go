@@ -1127,7 +1127,7 @@ func (rr *runRow) finishRow(ledger slicercli.RelayRun) {
 }
 
 // markStale puts the word stale before the role of a stale run: it stays under
-// Running, dimmed and labelled stale (docs/dashboard.md).
+// Running, dimmed and labelled stale (docs/tui.md).
 func (rr *runRow) markStale(ledger slicercli.RelayRun) {
 	if ledger.State == "stale" && !strings.HasPrefix(rr.role, "stale") {
 		rr.role = "stale " + rr.role

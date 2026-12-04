@@ -34,6 +34,27 @@ func TestImplementerPromptNamesOrkShowForRunReports(t *testing.T) {
 	}
 }
 
+// TestImplementerPromptNamesThePassesOnBaseMarker checks that implementer
+// item 4 names the passes-on-base marker as the one exception to the
+// test-first rule (S917). The marker text must equal the engine's
+// baseOverlayGuardMarker, which this package cannot import.
+func TestImplementerPromptNamesThePassesOnBaseMarker(t *testing.T) {
+	const engineMarker = "ork:passes-on-base" // engine.baseOverlayGuardMarker
+	p := prompts(t)["implementer"]
+	for _, want := range []string{
+		"`// " + engineMarker + "`",
+		"doc comment",
+		"A test that passes before the product code exists is wrong; fix the test. The exception is a test meant to pass on the base",
+		"name it in report item 3 as passing on the base",
+	} {
+		t.Run(want, func(t *testing.T) {
+			if !has(p, want) {
+				t.Errorf("implementer prompt lacks %q", want)
+			}
+		})
+	}
+}
+
 func TestImplementerPromptSaysHowToRename(t *testing.T) {
 	p := prompts(t)["implementer"]
 	for _, want := range []string{
@@ -634,6 +655,29 @@ func TestImplementerPromptQuotesTheChangelogTextInSingleQuotes(t *testing.T) {
 	}
 }
 
+func TestPromptsQuoteSlicerEditBodiesInSingleQuotes(t *testing.T) {
+	ps := prompts(t)
+	for _, name := range []string{"implementer", "lead"} {
+		t.Run(name, func(t *testing.T) {
+			_, p, _ := strings.Cut(ps[name], "2. Re-anchor from the brief.")
+			p, _, _ = strings.Cut(p, "\n3. Start the slice")
+			for _, want := range []string{
+				"slicer edit {{slice_id}} --section NAME --text 'Body'",
+				"Quote the body with single quotes, never double quotes",
+				"a backtick inside double quotes is command substitution and the command is denied",
+				"A body that holds an apostrophe cannot be single-quoted; write it to a file in your temp directory and pass `--file PATH` instead of `--text`",
+			} {
+				if !has(p, want) {
+					t.Errorf("%s does not mention %q", name, want)
+				}
+			}
+			if strings.Contains(strings.Join(strings.Fields(ps[name]), " "), "--text \"Body\"") {
+				t.Errorf("%s shows the double-quoted edit body", name)
+			}
+		})
+	}
+}
+
 func TestImplementerSearchAndDenialRules(t *testing.T) {
 	p := prompts(t)["implementer"]
 	for _, want := range []string{
@@ -940,9 +984,10 @@ func TestUIPrompt(t *testing.T) {
 
 // The UI pass runs in any project, so its prompt names no path of ork's own:
 // the project's design doc comes from the brief (S136).
+// ork:passes-on-base
 func TestUIPromptHasNoOrkPaths(t *testing.T) {
 	p := prompts(t)["ui"]
-	for _, bad := range []string{"docs/dashboard.md", "dashboard.md", "internal/", "testdata/", "golden"} {
+	for _, bad := range []string{"docs/dashboard.md", "dashboard.md", "docs/tui.md", "tui.md", "internal/", "testdata/", "golden"} {
 		if strings.Contains(p, bad) {
 			t.Errorf("ui prompt names an ork path %q", bad)
 		}

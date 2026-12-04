@@ -754,6 +754,11 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 			return registry.Project{}, bad("%v", err)
 		}
 	}
+	if p.HelpCommand != nil {
+		if err := registry.ValidateHelpCommand(*p.HelpCommand); err != nil {
+			return registry.Project{}, bad("%v", err)
+		}
+	}
 	if p.WorktreePattern != nil {
 		if err := registry.ValidatePattern("worktree_pattern", *p.WorktreePattern); err != nil {
 			return registry.Project{}, bad("%v", err)
@@ -884,6 +889,9 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 		}
 	}
 	proj.EnvironmentLines, proj.Permissions, proj.VendorEnv = withExtras.EnvironmentLines, withExtras.Permissions, withExtras.VendorEnv
+	if p.HelpCommand != nil {
+		proj.HelpCommand = *p.HelpCommand
+	}
 	if p.Push != nil {
 		proj.Push = *p.Push
 	}

@@ -1,0 +1,39 @@
+{
+  "id": "S968",
+  "title": "make internal/engine finish under go test -race on CI: clitest fakes run a small non-race binary instead of re-executing the race-built test binary, and the release workflow test timeout covers the measured time",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The v1.2.0 release dry run (GitHub Actions run 47144842672) failed with `panic: test timed out after 10m0s` in internal/engine under `go test -race ./...` on ubuntu-latest. The test running at the panic (TestOutOfCreditsStaysSkippedAfterAnotherVendorFails) had run 1s, so nothing hangs: the package as a whole is too slow. On this machine (linux/arm64, 6 cores), with a CI-like PATH, the same panic happens locally (TestLocalRoleTimeoutIgnoresMachineSleep running at the time).\n\nMeasured on 2026-12-03 (internal/engine, 1792 top-level tests, run one by one):\n- Without -race: 114s. With -race: 590s. The engine had 790 test functions at v1.1.0; it has 1800 now.\n- The tests start 62,423 fake CLI processes (35,264 git, 25,223 slicer, 1,450 go, 486 adj), counted with a `-overlay` copy of `clitest.Main`. `clitest.Install` symlinks each fake to the running test binary (`os.Executable()`), so under -race each call starts the 20 MB race-built binary: 5.9 ms a call against 0.9 ms for a binary built without -race (200 timed calls each). That is about 370s of the 590s.\n- Prototype: the same suite under -race, with Install pointed at a non-race build of the test binary (`-overlay` only, no change in the repo), took 243s, with the same results.\n- CI was slower than this machine on every package it finished: internal/daemon 445s against 152s, internal/cli 103s against 55s, internal/tui 121s against 63s (1.9x to 2.9x). 243s times that is about 460s to 700s, so the 10-minute default is still too tight after the fix.\n\nSo the cause is fixed in clitest (the fake runs a small binary built without -race), and the release workflow gets an explicit `-timeout 20m` as headroom, justified by these numbers. internal/daemon uses the same fakes and gets faster too.\n\nThe PATH-dependent test failures in the same CI run are S967."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/clitest/clitest.go:1-20` (package comment)\n- `internal/clitest/clitest.go:98-127` (`Install`)\n- `internal/clitest/clitest.go:131-175` (`Main`)\n- `internal/clitest/fakecli/main.go` (new)\n- `internal/clitest/clitest_test.go:14-25` (`TestMain`)\n- `internal/engine/harness_test.go:29-46` (`TestMain`)\n- `internal/daemon/daemon_test.go:985-989` (`TestMain`)\n- `internal/cli/cli_test.go:239-254` (`TestMain`)\n- `cmd/ork/main_test.go:28-31` (`TestMain`)\n- `internal/adjcli/adjcli_test.go:18-21` (`TestMain`)\n- `internal/runrec/runrec_test.go:22-25` (`TestMain`)\n- `internal/slicercli/slicercli_test.go:20-23` (`TestMain`)\n- `internal/source/source_test.go:25-28` (`TestMain`)\n- `.github/workflows/release.yml:24`\n- `landed-changed/S968.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestInstallFakeIsNotTheTestBinary` (`internal/clitest/clitest_test.go`, new). After `f := Install(t, Route{Tool: \"slicer\", Args: []string{\"x\"}, Stdout: \"hi\"})`: `filepath.EvalSymlinks(f.Bin(\"slicer\"))` is not the path `os.Executable()` resolves to, and running `f.Bin(\"slicer\") x` prints `hi` and exits 0, and `f.Calls()` holds that one call. Fails now: the symlink target is the test binary.\n- Existing clitest tests, and every package that uses `clitest.Install` (cmd/ork, internal/adjcli, internal/cli, internal/daemon, internal/engine, internal/runrec, internal/slicercli, internal/source), stay green.\n- `go test -race ./internal/engine` finishes well inside 10 minutes on this machine (prototype: 243s; today it times out)."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write `TestInstallFakeIsNotTheTestBinary` first and see it fail.\n\n2. Add `internal/clitest/fakecli/main.go` (package main, SPDX header): `main` calls `clitest.Main()`; when Main returns (not started as a fake), it prints `fakecli: not started as a clitest fake` to stderr and exits 97. Main already exits on its own for a matched or unmatched call.\n\n3. In `Main` (`internal/clitest/clitest.go:131-175`), on the path where it returns because the process is not a fake, record `go` once: `goBin, _ = exec.LookPath(\"go\")` in a package variable. TestMain runs Main before any test, so PATH is still the caller's (several tests later set PATH to a temp dir before calling Install).\n\n4. Add `fakeBinary()` in clitest.go, run once per process with `sync.Once`: make a dir with `os.MkdirTemp(\"\", \"ork-clitest\")` and run `goBin build -o DIR/fakecli github.com/squalor-xyz/ork/internal/clitest/fakecli`, with `GOFLAGS=` added to the environment so a `-race` in GOFLAGS does not reach it. On success use DIR/fakecli. If goBin is empty or the build fails, fall back to `os.Executable()` (today's behavior) and say so once on stderr. `Install` (`internal/clitest/clitest.go:98-127`) symlinks \"slicer\", \"adj\", \"git\" and \"go\" to `fakeBinary()` instead of `os.Executable()`. Keep the GORACE line: it still serves the fallback.\n\n5. Add `func Run(m *testing.M) int` in clitest.go: `code := m.Run()`, then remove the fakecli dir if one was made, then return code. In each TestMain that calls `clitest.Main()` (the eight listed in Files besides `internal/clitest/clitest_test.go`), replace `os.Exit(m.Run())` with `os.Exit(clitest.Run(m))`, or `code := m.Run()` with `code := clitest.Run(m)` where the TestMain does more after the run (internal/engine, internal/cli). In package clitest's own TestMain call `Run(m)`.\n\n6. Read each of those TestMains: if one handles its own helper mode under the names slicer, adj, git or go after `clitest.Main()`, that mode would no longer run in the fake; none was seen while specifying this slice, but stop and report if one does.\n\n7. Update the package comment (`internal/clitest/clitest.go:1-9`): the symlinks point to a small fakecli binary built once per test process without -race, falling back to the test binary.\n\n8. In `.github/workflows/release.yml:24`, change `go test -race ./...` to `go test -race -timeout 20m ./...`. The Why section gives the timings that justify it.\n\n9. Time `go test -race -count=1 ./internal/engine` before and after and put both times in the handoff.\n\n10. Write the changelog entry with `slicer changelog add S968 --text 'Test fakes for slicer, adj, git and go now run a small binary built without the race detector, so go test -race finishes on CI.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a clitest fake is a separate binary built without the race detector, not the running test binary, and still answers routes and logs calls as before.\n- Acceptance: go test -race for internal/engine finishes on this machine in under 400 seconds (it times out at 600 today), and the release workflow runs the tests with a 20 minute timeout.\n\n- `go test -run TestInstallFakeIsNotTheTestBinary ./internal/clitest`\n- `go test ./internal/clitest ./internal/adjcli ./internal/slicercli ./internal/runrec ./internal/source ./cmd/ork`\n- `sh -c 'start=$(date +%s); go test -race -count=1 ./internal/engine || exit 1; el=$(( $(date +%s) - start )); echo \"internal/engine -race: ${el}s\"; [ \"$el\" -lt 400 ]'`\n- `rg -n \"go test -race -timeout 20m ./...\" .github/workflows/release.yml`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

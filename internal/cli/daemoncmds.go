@@ -469,6 +469,7 @@ func printProjectShow(w io.Writer, r daemon.ProjectsShowResult) {
 		{"check_minutes", unsetOr(p.CheckMinutes)}, {"budget_minutes", unsetOr(p.Budgets.Minutes)},
 		{"budget_tokens", unsetOr(p.Budgets.Tokens)}, {"worktree_pattern", text(p.WorktreePattern)},
 		{"branch_pattern", text(p.BranchPattern)}, {"ui_doc", text(p.UIDoc)},
+		{"help_command", text(p.HelpCommand)},
 		{"ui_pass_skills", list(p.UIPassSkills)}, {"spec_check_rows", list(p.SpecCheckRows)},
 		{"ui_pass_rows", list(p.UIPassRows)}, {"notify_command", text(p.NotifyCommand)},
 	}
@@ -572,6 +573,7 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	notify := fs.String("notify", "", "the notification command; empty clears it")
 	autoLand := fs.String("auto-land", "", "on or off: approve and land a passing run with no approve call (on unless set off)")
 	uiDoc := fs.String("ui-doc", "", "the UI design doc, a path inside the project")
+	helpCommand := fs.String("help-command", "", "the project CLI command prefix for spec-check --help; empty clears it")
 	uiPassSkills := fs.String("ui-pass-skills", "", "comma-separated skills for a Claude UI pass; empty clears the list")
 	specCheckRows := fs.String("spec-check-rows", "", "comma-separated matrix rows the spec check runs on, in order (r16,r24); empty clears the list")
 	uiPassRows := fs.String("ui-pass-rows", "", "comma-separated matrix rows the UI pass runs on, in order (r36,r14); empty clears the list")
@@ -689,6 +691,9 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	if given["ui-doc"] {
 		p.UIDoc = uiDoc
 	}
+	if given["help-command"] {
+		p.HelpCommand = helpCommand
+	}
 	if given["ui-pass-rows"] {
 		rows := []string{}
 		if *uiPassRows != "" {
@@ -753,7 +758,7 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 		p.Preset = preset
 	}
 	if p.SetsNothing() {
-		return o.usage("projects set needs at least one field flag (--push, --wake-commit, --file-later, --bell, --notify, --auto-land, --auto-rebuild, --ui-doc, --ui-pass-skills, --spec-check-rows, --ui-pass-rows, --worktree-pattern, --branch-pattern, --check, --contract-probe, --build, --round-check, --check-minutes, --cap, --budget-minutes, --budget-tokens, --env-line, --preset, --permission, --allow, --vendor-env, --unset-vendor-env)")
+		return o.usage("projects set needs at least one field flag (--push, --wake-commit, --file-later, --bell, --notify, --auto-land, --auto-rebuild, --ui-doc, --help-command, --ui-pass-skills, --spec-check-rows, --ui-pass-rows, --worktree-pattern, --branch-pattern, --check, --contract-probe, --build, --round-check, --check-minutes, --cap, --budget-minutes, --budget-tokens, --env-line, --preset, --permission, --allow, --vendor-env, --unset-vendor-env)")
 	}
 	var result daemon.SetProjectResult
 	if code := a.call(ctx, o, daemon.MethodProjectsSet, p, &result); code != ExitOK {
@@ -803,6 +808,9 @@ func (a *App) projectsSet(ctx context.Context, o *output, fs *flag.FlagSet, args
 	}
 	if p.UIDoc != nil {
 		changed = append(changed, text("ui_doc", proj.UIDoc))
+	}
+	if p.HelpCommand != nil {
+		changed = append(changed, text("help_command", proj.HelpCommand))
 	}
 	if p.UIPassSkills != nil {
 		changed = append(changed, text("ui_pass_skills", strings.Join(proj.UIPassSkills, ",")))

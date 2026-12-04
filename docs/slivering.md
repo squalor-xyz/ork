@@ -213,14 +213,14 @@ Diff stats from `git show --stat` of each slice commit:
 
 - **S306** (S, effort 1, `d6d677b`): one code file (`internal/tui/keys.go`,
   17 lines). Its test is in `internal/tui/report_test.go` (103 lines), not a
-  `keys_test.go`. Plus 4 goldens, `docs/dashboard.md` and `CHANGELOG.md`.
+  `keys_test.go`. Plus 4 goldens, `docs/tui.md` and `CHANGELOG.md`.
   Every other file depends on the one code change. Nothing to parallelize.
 - **S229** (S, effort 1, `fc8bbfa`): 18 files, seven independent items.
   Items group by package: `build.go` with `wave_test.go`; `landed.go` with
   `landed_test.go`; `runs.go` with `render_test.go` and `file_test.go`;
   `engine/approval.go` with `renders_test.go`. But three groups share the
   `internal/daemon` package, and `docs/design.md`, `docs/state.md`,
-  `docs/dashboard.md` and `CHANGELOG.md` take text from several items.
+  `docs/tui.md` and `CHANGELOG.md` take text from several items.
 - **S284** (S, effort 2, `e545796`): test-only. A shared helper in
   `internal/engine/harness_test.go` is used by the other test files. The
   files are coupled by design.

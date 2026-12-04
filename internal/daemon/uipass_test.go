@@ -74,6 +74,7 @@ func localCheckRow(id string) string {
 }
 
 func TestPlanUIPassProjectOrder(t *testing.T) {
+	stubCommandsOnPATH(t, "claude-local")
 	for _, tc := range []struct {
 		name string
 		ids  []string

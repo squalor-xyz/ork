@@ -1,0 +1,39 @@
+{
+  "id": "S1045",
+  "title": "have ork api files say when the installed binary is older than the worktree's codemap code, since its output then does not show the slice's change",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261203-235642-d585ba9b, project ork, item S923:\n\nhave ork api files say when the installed binary is older than the worktree's codemap code, since its output then does not show the slice's change\n\nEvidence: ork api files S923 printed \"82-99  moved  var  filesLine  93-93\" in a worktree whose resolvePath prints holds for that range"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

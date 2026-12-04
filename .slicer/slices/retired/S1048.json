@@ -1,0 +1,39 @@
+{
+  "id": "S1048",
+  "title": "when a slice adds a CLI render fixture, the brief's per-file section should name it as the fixture for the files it covers instead of saying none",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261204-000524-dc560bc9, project ork, item S1033:\n\nwhen a slice adds a CLI render fixture, the brief's per-file section should name it as the fixture for the files it covers instead of saying none\n\nEvidence: brief says \"internal/cli/statsreport.go: none. No fixture prints this file's output\" while the same brief lists report-html and report-live, which the diff maps to statsreport.go and statsserve.go in clifixtures.go:64-65"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

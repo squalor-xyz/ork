@@ -19,10 +19,11 @@ var (
 	// in (the paragraph at N-M) or (line N).
 	anchorParen = regexp.MustCompile("`([A-Za-z0-9_./-]+)`\\s*\\([^)]*?(?:\\b(?:at|lines?)\\s+([0-9]+)(?:-([0-9]+))?|\\b([0-9]+)-([0-9]+))\\)")
 	// anchorVerbQuote is the backticked or double-quoted text a step
-	// replaces, changes, or adds after or before (S891, S920). The leftmost
-	// match on the segment wins, so the text right after the verb is used,
+	// replaces, changes, extends, or adds after or before (S891, S920, S995).
+	// The optional description names the line, sentence or paragraph.
+	// The leftmost match on the segment wins, so the text after the verb is used,
 	// not a later span.
-	anchorVerbQuote = regexp.MustCompile("\\b(?:replace|change|after|before)\\s+(?:`([^`]+)`|\"([^\"]+)\")")
+	anchorVerbQuote = regexp.MustCompile("\\b(?:replace|change|extend|after|before)\\s+(?:the (?:line|sentence|paragraph)\\s+)?(?:`([^`]+)`|\"([^\"]+)\")")
 	// anchorNamedQuote (S891) is a text the step names, as in the S697
 	// sentence or the adj 878 paragraph.
 	anchorNamedQuote = regexp.MustCompile(`\bthe ((?:S|adj )[0-9]+) (?:sentence|paragraph)\b`)
@@ -31,7 +32,8 @@ var (
 // anchorQuoteFindings lists each Implement anchor whose lines do not hold
 // the text its step quotes or names. S891 adds the anchor written after the
 // path, add after and add before, the named text, and the Files line that
-// carries the same anchor.
+// carries the same anchor. A line that starts with Why: is history, not a
+// step, and is skipped (S1002).
 func anchorQuoteFindings(root, implement, files string) []string {
 	fileAnchors := map[string]bool{}
 	for _, match := range backticked.FindAllStringSubmatch(files, -1) {
@@ -45,6 +47,9 @@ func anchorQuoteFindings(root, implement, files string) []string {
 	}
 	var findings []string
 	for _, line := range strings.Split(implement, "\n") {
+		if strings.HasPrefix(strings.TrimLeft(line, " \t"), "Why:") {
+			continue
+		}
 		var cites []citation
 		for _, idx := range anchorSpan.FindAllStringSubmatchIndex(line, -1) {
 			c := citation{start: idx[0], end: idx[1], path: line[idx[2]:idx[3]], n: line[idx[4]:idx[5]]}
@@ -80,7 +85,9 @@ func anchorQuoteFindings(root, implement, files string) []string {
 			if i+1 < len(cites) {
 				rest = line[c.end:cites[i+1].start]
 			}
+			rest = rest[:anchorClauseEnd(rest)]
 			var quote string
+			var named bool
 			if q := anchorVerbQuote.FindStringSubmatch(rest); q != nil {
 				quote = q[1]
 				if quote == "" {
@@ -88,6 +95,7 @@ func anchorQuoteFindings(root, implement, files string) []string {
 				}
 			} else if q := anchorNamedQuote.FindStringSubmatch(rest); q != nil {
 				quote = q[1]
+				named = true
 			} else {
 				continue
 			}
@@ -98,7 +106,7 @@ func anchorQuoteFindings(root, implement, files string) []string {
 				m, _ = strconv.Atoi(c.m)
 				anchor += "-" + c.m
 			}
-			finding, ok := anchorFinding(root, c.path, n, m, anchor, quote)
+			finding, ok := anchorFinding(root, c.path, n, m, anchor, quote, named)
 			if !ok {
 				continue
 			}
@@ -111,10 +119,95 @@ func anchorQuoteFindings(root, implement, files string) []string {
 	return findings
 }
 
+// anchorClauseEnd (S1062, S1036) ends an anchor's clause at a semicolon or a
+// period followed by a space, outside backticks and double quotes.
+func anchorClauseEnd(s string) int {
+	var quote byte
+	for i := 0; i < len(s); i++ {
+		if quote != 0 {
+			if s[i] == quote {
+				quote = 0
+			}
+			continue
+		}
+		switch s[i] {
+		case '`', '"':
+			quote = s[i]
+		case ';':
+			return i
+		case '.':
+			if i+1 < len(s) && s[i+1] == ' ' {
+				return i
+			}
+		}
+	}
+	return len(s)
+}
+
+// implementFilesMismatches (S926) lists Implement anchors left outside the
+// Files range for the same named symbol and path. Conflicting names are ignored.
+func implementFilesMismatches(implement, files string) []string {
+	type fileAnchor struct {
+		path, text string
+		start, end int
+	}
+	identifier := regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+	bullet := regexp.MustCompile(`^\s*[-*+]\s+`)
+	parse := func(m []string) fileAnchor {
+		n, _ := strconv.Atoi(m[2])
+		e := n
+		if m[3] != "" {
+			e, _ = strconv.Atoi(m[3])
+		}
+		return fileAnchor{m[1], m[0], n, e}
+	}
+	names := map[string]fileAnchor{}
+	ambiguous := map[string]bool{}
+	for _, line := range strings.Split(files, "\n") {
+		prefix := bullet.FindString(line)
+		if prefix == "" {
+			continue
+		}
+		rest := line[len(prefix):]
+		m := anchorSpan.FindStringSubmatch(rest)
+		if m == nil || !strings.HasPrefix(rest, m[0]) {
+			continue
+		}
+		for _, span := range backticked.FindAllStringSubmatch(rest[len(m[0]):], -1) {
+			name := span[1]
+			if !identifier.MatchString(name) {
+				continue
+			}
+			a := parse(m)
+			if old, ok := names[name]; ok && (old.path != a.path || old.start != a.start || old.end != a.end) {
+				ambiguous[name] = true
+			}
+			names[name] = a
+			break
+		}
+	}
+	var findings []string
+	for _, line := range strings.Split(implement, "\n") {
+		for _, m := range anchorSpan.FindAllStringSubmatch(line, -1) {
+			a := parse(m)
+			for _, span := range backticked.FindAllStringSubmatch(line, -1) {
+				name := span[1]
+				f, ok := names[name]
+				if ok && !ambiguous[name] && f.path == a.path && (a.start < f.start || a.end > f.end) {
+					findings = append(findings, fmt.Sprintf("- Implement cites %s for `%s`; the Files line has %s.", a.text, name, f.text))
+					break
+				}
+			}
+		}
+	}
+	return findings
+}
+
 // anchorFinding reads path under root and says whether lines n to m hold
-// quote, in S867's text. It reports false when the anchor holds the quote or
-// the file cannot be read.
-func anchorFinding(root, path string, n, m int, anchor, quote string) (string, bool) {
+// quote, in S867's text. S940 narrows the matching window to the lines that
+// hold the quote. It reports false when the anchor holds the quote or the
+// file cannot be read.
+func anchorFinding(root, path string, n, m int, anchor, quote string, named bool) (string, bool) {
 	if filepath.IsAbs(path) || strings.HasPrefix(filepath.Clean(path), "..") {
 		return "", false
 	}
@@ -135,9 +228,43 @@ func anchorFinding(root, path string, n, m int, anchor, quote string) (string, b
 		return "", false
 	}
 	location := "it is not in the file."
+	// S953 lists every whole-word mention of a named record, up to five,
+	// because the first mention may not be the paragraph the step means.
+	if named {
+		word := regexp.MustCompile(`(^|[^\p{L}\p{N}])` + regexp.QuoteMeta(quote) + `([^\p{L}\p{N}]|$)`)
+		var mentions []string
+		for i, line := range lines {
+			if word.MatchString(line) {
+				mentions = append(mentions, strconv.Itoa(i+1))
+			}
+		}
+		if len(mentions) > 0 {
+			switch {
+			case len(mentions) == 1:
+				location = fmt.Sprintf("it is at line %s.", mentions[0])
+			case len(mentions) <= 5:
+				location = fmt.Sprintf("it is on lines %s and %s.", strings.Join(mentions[:len(mentions)-1], ", "), mentions[len(mentions)-1])
+			default:
+				location = fmt.Sprintf("it is on lines %s and %d more.", strings.Join(mentions[:5], ", "), len(mentions)-5)
+			}
+			return fmt.Sprintf("- `%s` does not hold `%s`; %s", anchor, quote, location), true
+		}
+	}
 	for k := 1; k <= len(lines); k++ {
 		if strings.Contains(collapse(strings.Join(lines[k-1:min(k-1+(m-n+1), len(lines))], " ")), collapse(quote)) {
-			location = fmt.Sprintf("it is at line %d.", k)
+			e := k
+			for !strings.Contains(collapse(strings.Join(lines[k-1:e], " ")), collapse(quote)) {
+				e++
+			}
+			s := k
+			for s < e && strings.Contains(collapse(strings.Join(lines[s:e], " ")), collapse(quote)) {
+				s++
+			}
+			if s == e {
+				location = fmt.Sprintf("it is at line %d.", s)
+			} else {
+				location = fmt.Sprintf("it is at lines %d-%d.", s, e)
+			}
 			break
 		}
 	}

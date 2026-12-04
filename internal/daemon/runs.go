@@ -111,6 +111,9 @@ type RunAction struct {
 type RunPlan struct {
 	checkFindings     []string                        // private admission gate; Warnings keeps the public plan unchanged
 	proposedFindings  []string                        // Implement steps that keep a decided key proposed (S735); private, same gate
+	unspecified       []string                        // required sections slicer lists as empty (S992); private, same gate
+	emptyUnspecified  []string                        // listed sections with no text (S1059); private warning detail
+	placeholders      []string                        // listed sections with text that slicer treats as placeholders (S1059)
 	StopAfter         string                          `json:"stop_after,omitempty"`
 	project           registry.Project                // registry settings are private to the daemon
 	effective         registry.Project                // project with the check command the run uses (S246); the engine gets this one
@@ -1001,12 +1004,58 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 		if info, err := os.Stat(checkDir); err != nil || !info.IsDir() {
 			checkDir = proj.Path
 		}
+		var shown struct {
+			Unspecified []string `json:"unspecified"`
+			Slice       *struct {
+				Sections []struct {
+					Heading string `json:"heading"`
+					Body    string `json:"body"`
+				} `json:"sections"`
+			} `json:"slice"`
+		}
+		if json.Unmarshal(raw, &shown) == nil && len(shown.Unspecified) > 0 {
+			plan.unspecified = shown.Unspecified
+			for _, heading := range shown.Unspecified {
+				var body string
+				if shown.Slice != nil {
+					for _, section := range shown.Slice.Sections {
+						if section.Heading == heading {
+							body = section.Body
+							break
+						}
+					}
+				}
+				if strings.TrimSpace(body) == "" {
+					plan.emptyUnspecified = append(plan.emptyUnspecified, heading)
+				} else {
+					plan.placeholders = append(plan.placeholders, heading)
+				}
+			}
+			plan.Warnings = append(plan.Warnings, unspecifiedWarning(p.Item, plan.emptyUnspecified, plan.placeholders))
+		}
 		plan.checkFindings = engine.SliceCheckCommandWarnings(string(raw), checkDir)
 		plan.proposedFindings = d.proposedFindingsFor(ctx, proj, string(raw))
 		plan.Warnings = append(plan.Warnings, plan.checkFindings...)
 		plan.Warnings = append(plan.Warnings, plan.proposedFindings...)
 	}
 	return plan, nil
+}
+
+// unspecifiedWarning names empty sections (S992) and written placeholders
+// (S1059), keeping slicer's order within each group.
+func unspecifiedWarning(item string, empty, placeholders []string) string {
+	var parts []string
+	if len(empty) > 0 {
+		parts = append(parts, fmt.Sprintf("slicer lists %s as unspecified (the spec is not written)", strings.Join(empty, ", ")))
+	}
+	for _, heading := range placeholders {
+		text := "it has text, which slicer reads as a placeholder"
+		if heading == "Failing tests" {
+			text = "it has text but no test name in backticks, which slicer reads as a placeholder; name at least one test in backticks (for a docs-only slice, an existing test that must still pass)"
+		}
+		parts = append(parts, fmt.Sprintf("slicer lists %s as unspecified: %s", heading, text))
+	}
+	return item + ": " + strings.Join(parts, "; ")
 }
 
 // localSliverGate decides what a local implementer may take of a slice that is
@@ -1188,6 +1237,9 @@ func (d *Daemon) startRunReply(ctx context.Context, p RunParams) (RunReply, erro
 	}
 	if !p.AllowNoCheck && plan.effective.CheckCommand == "" {
 		return RunReply{}, noCheckRefusal(plan.project.Name)
+	}
+	if len(plan.unspecified) > 0 {
+		return RunReply{}, &ipc.Error{Code: CodeRefused, Message: fmt.Sprintf("%s; write them with ork spec draft %s %s --apply or slicer edit %s --section NAME, then start again", unspecifiedWarning(p.Item, plan.emptyUnspecified, plan.placeholders), plan.project.Name, p.Item, p.Item)}
 	}
 	if len(plan.checkFindings) > 0 || len(plan.proposedFindings) > 0 {
 		var sentences []string
@@ -3478,7 +3530,7 @@ func (d *Daemon) runShow(p RunAction) (ShowReply, error) {
 }
 
 // RenderReply is the answer of run.render: the render's name and its text,
-// plain text of at most 24 KiB.
+// plain text of at most 64 KiB.
 type RenderReply struct {
 	Name string `json:"name"`
 	Text string `json:"text"`
@@ -3487,7 +3539,7 @@ type RenderReply struct {
 // runRender reads one render of a run (run.render, S121, *proposed*). The
 // render must be one the run's card lists, and the engine's ReadRender applies
 // its guards to the file: a regular .txt file of the UI pass's renders
-// directory, not a link, as plain text of at most 24 KiB. Any run, name or file
+// directory, not a link, as plain text of at most 64 KiB. Any run, name or file
 // that fails is not_found, except a record that exists and cannot be read: that
 // is an error saying so (openRun). It does not wait for the run: it reads the
 // stored record and the file.

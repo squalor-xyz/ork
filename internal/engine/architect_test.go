@@ -80,8 +80,9 @@ func TestArchitectIsReadOnlyAndFingerprinted(t *testing.T) {
 			if changed {
 				after += "?? architect.go\n"
 			}
-			// First two fingerprints belong to the reviewer; next two to the architect.
-			h := architectHarness(t, statusRoute("", "", " M existing.go\n", after))
+			// Call 0 is the implementer's brief (S1031); the next two fingerprints
+			// belong to the reviewer, the two after them to the architect.
+			h := architectHarness(t, statusRoute("", "", "", " M existing.go\n", after))
 			want := runrec.StateAwaitingApproval
 			if changed {
 				want = runrec.StateStopped
@@ -255,10 +256,10 @@ func TestArchitectWaitsForGreenChecksAndDoesNotRepeatAfterGateFail(t *testing.T)
 func TestArchitectOwnerQuestionResumesAfterReload(t *testing.T) {
 	h := architectHarness(t)
 	arch := h.runner.script
-	asked := false
+	asked := 0
 	h.runner.script = func(req Request, n int) (Result, error) {
-		if req.Role == "architect" && !asked {
-			asked = true
+		if req.Role == "architect" && asked < 2 {
+			asked++
 			return Result{Exit: ExitOK, Session: "architect-question", Report: "No blockers.\n\n## Owner needed\n" + question + "\n"}, nil
 		}
 		return arch(req, n)
@@ -276,7 +277,7 @@ func TestArchitectOwnerQuestionResumesAfterReload(t *testing.T) {
 		t.Fatal(err)
 	}
 	requireState(t, e, runrec.StateAwaitingApproval)
-	req := h.runner.requests()[3]
+	req := h.runner.requests()[4]
 	if req.Role != "architect" || req.Resume != "architect-question" || !req.ReadOnly || !strings.Contains(req.Brief, question) || !strings.Contains(req.Brief, "\n4\n") {
 		t.Fatal("architect retry lost its session, permission, question or answer")
 	}

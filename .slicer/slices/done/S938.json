@@ -1,0 +1,39 @@
+{
+  "id": "S938",
+  "title": "have ork api tests print the failing package names when go test exits non-zero for a reason other than a failed test",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261203-100016-7a18de19, project ork, item S859:\n\nhave ork api tests print the failing package names when go test exits non-zero for a reason other than a failed test\n\nEvidence: first go test ./... exited 1 with output truncated by daemon log noise; ork api tests ./... then said 5857 passed, 0 failed, so the cause of the exit 1 could not be identified"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/apitests.go:27-39` (`testCounts`)\n- `internal/cli/apitests.go:98-124` (`apiTestsText`)\n- `internal/cli/apitests.go:126-174` (`apiTests`)\n- `internal/cli/apitests_test.go:114-135` (`fakeGo`)\n- `internal/cli/apitests_test.go:240-311` (`TestAPITestsRunsGoTestJSON`)\n- `docs/design.md:3268-3283` (S851 paragraph named by Implement step 6; supplied resolution identified an unrelated paragraph)\n- `landed-changed/S938.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestAPITestsExplainsAnExitWithNoFailure` (`internal/cli/apitests_test.go`, new). Extend `fakeGo` with a stderr argument (or add a sibling helper) so the fake go also writes given text to stderr. Run `ork api tests ./nosuch` with a fake go whose stdout is a stream of two passing tests and no fail event, whose stderr is 30 lines `line 1` to `line 30` ending with `go: pattern ./nosuch: directory not found`, and exit 1. Want exit 1 and stdout: `Tests: 2 passed, 0 failed`, then `go test exited 1 with no failed test or package; the last 20 lines of its stderr:`, then stderr lines 11 to 30, each as printed. Fails now: stdout is only the Tests line.\n- `TestAPITestsJSONCarriesStderrTail` (same file, new): the same fake with `--json` gives a `stderr_tail` array of those 20 lines; the existing `json` subtest of `TestAPITestsRunsGoTestJSON` (a failed test, so no tail) keeps exactly its five keys.\n- `TestAPITestsNoTailWhenSomethingFailed` (same file, new): exit 1 with a failed test in the stream and text on stderr, and exit 0 with text on stderr: no `go test exited` line, no tail.\n- Existing `TestCountTestEvents`, `TestAPITestsText`, `TestAPITestsRunsGoTestJSON` and `TestAPITestsUsage` stay green."
+    },
+    {
+      "heading": "Implement",
+      "body": "Why: S851 made `ork api tests` list `Package failed: PACKAGE` for a package-level fail event with no failed test. When go test exits non-zero with no fail event at all (a setup error such as a bad package pattern, written to stderr, not to the -json stream), it prints only `Tests: N passed, 0 failed` and exits 1, with no cause. In S859 (run ork-20261203-100016-7a18de19) the implementer could not tell why `go test ./...` exited 1. This slice prints the cause in that one case.\n\n1. Write the three tests under Failing tests first and see `TestAPITestsExplainsAnExitWithNoFailure` fail.\n\n2. In `testCounts`, add a field `StderrTail []string` with the JSON tag `stderr_tail,omitempty`, so the JSON keeps its five keys when there is no tail. Add the constant `apiTestsStderrLines = 20`.\n\n3. In `apiTests`, after `countTestEvents`: when `err != nil` (go test exited non-zero), `len(c.FailedTests) == 0` and `len(c.FailedPackages) == 0`, set `c.StderrTail` to the last `apiTestsStderrLines` non-empty lines of `res.Stderr`, and keep `res.ExitCode` for the text.\n\n4. In `apiTestsText`, give it the exit code (add a parameter, or a field on `testCounts` with the JSON tag `-`). When `StderrTail` is not empty, after the existing lines add `go test exited N with no failed test or package; the last 20 lines of its stderr:` (with the actual line count when fewer) and then each tail line as printed. When the exit was non-zero, nothing failed and stderr was empty, add `go test exited N with no failed test or package and no stderr output.` The apiTestsCap cut stays last.\n\n5. Update the usage entry only if a test requires it; the usage test at `internal/cli/apitests_test.go:229` must stay green as it is.\n\n6. `docs/design.md`, the S851 paragraph (`docs/design.md:3227-3242`): extend the line that ends \"read-log line, `tests` or `tests PKG...`.\" with a space and then this text, keeping its backticks: \"*Proposed (S938):* when go test exits non-zero with no failed test and no failed package, it adds a `go test exited N` line and the last 20 lines of go test's stderr (`stderr_tail` in `--json`).\" Extend that line; do not insert a new line inside the paragraph.\n\n7. Run `go test ./internal/cli -run TestAPITests`, then the full checks.\n\n8. Write the changelog entry with `slicer changelog add S938 --text 'ork api tests prints the exit code and the last 20 lines of go test stderr when go test fails with no failed test or package.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: when go test exits non-zero with no failed test and no failed package, ork api tests says so with the exit code and shows the last lines of go test's stderr, in text and JSON, and prints nothing extra when a test or package failed or go test passed.\n- UI pass: read the new text lines in the new tests' expected output; no CLI render fixture prints ork api tests, so no render is expected.\n\n- `go test -run TestAPITestsExplainsAnExitWithNoFailure ./internal/cli`\n- `go test -run TestAPITestsJSONCarriesStderrTail ./internal/cli`\n- `go test -run TestAPITestsNoTailWhenSomethingFailed ./internal/cli`\n- `go test -run TestAPITests ./internal/cli`\n- `rg -n \"S938\" docs/design.md`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

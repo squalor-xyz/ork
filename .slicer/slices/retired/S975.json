@@ -1,0 +1,39 @@
+{
+  "id": "S975",
+  "title": "allow `ork api outline` in the implementer allowlist, since the brief tells the role to use it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261203-172910-2cd6a582, project slicer, item s518:\n\nallow `ork api outline` in the implementer allowlist, since the brief tells the role to use it\n\nEvidence: `ork api outline src/slicer/relayrun.py` was denied: \"This command requires approval\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

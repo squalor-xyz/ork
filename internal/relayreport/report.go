@@ -18,6 +18,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
@@ -42,8 +43,10 @@ func reportPercent(n, d int) float64 {
 	return 100 * float64(n) / float64(d)
 }
 
-// Build lays out slicer's rows. It never reads the ledger or run records.
-func Build(project, since, release string, stats *slicercli.RelayReportStats, items []slicercli.Item, now time.Time) Report {
+// Build lays out slicer's rows and, from the run records the caller passes,
+// ork's own run rows (S915). Rows stay flat: scalars only, lists as JSON
+// strings, because the artifact loader drops nested values.
+func Build(project, since, release string, stats *slicercli.RelayReportStats, items []slicercli.Item, runs []runrec.Record, now time.Time) Report {
 	at := now.UTC().Format(time.RFC3339)
 	r := Report{Version: 1, GeneratedAt: at, Project: project, Rows: []map[string]any{
 		{"kind": "summary", "key": "summary", "generated_at": at, "generated_iso": at, "active_runs": 0, "needs_you": 0, "behind_main": 0, "roles_running": 0, "queue_open": 0, "models_unavailable": true},
@@ -167,6 +170,10 @@ func Build(project, since, release string, stats *slicercli.RelayReportStats, it
 	for _, key := range hardKeys {
 		r.Rows = append(r.Rows, hard[key])
 	}
+	r.Rows = append(r.Rows, leftRows(items, target, runs)...)
+	r.Rows = append(r.Rows, outageRows(runs, now)...)
+	r.Rows = append(r.Rows, fallbackRow(runs, now))
+	r.Rows = append(r.Rows, trialRows(runs)...)
 	return r
 }
 
@@ -205,6 +212,118 @@ var reportHTML string
 // pageHardRows is how many hard rows the page shows (adj 893).
 const pageHardRows = 10
 
+// reportRunRow is the typed template view of the flat run-derived rows.
+type reportRunRow struct {
+	Kind, Slice, Title, Size, State, Note string
+	Vendor, Cause, Start, End             string
+	Exits, Minutes                        int
+	From, To, Vendors                     string
+	Rounds                                int
+	FirstFailed                           int `json:"first_failed"`
+	FellBack                              int `json:"fell_back"`
+	Pct                                   float64
+	Paths, Side                           string
+	Runs, Stopped, Attempts, OK           int
+	OKPct                                 float64 `json:"ok_pct"`
+	MedianMin                             float64 `json:"median_min"`
+	FixRounds                             int     `json:"fix_rounds"`
+	Landed                                int
+	FirstReviewMin                        float64 `json:"first_review_min"`
+	FirstReviewN                          int     `json:"first_review_n"`
+}
+
+// liveRow is the typed template view of the flat rows AddLive adds (S892).
+type liveRow struct {
+	Kind, Key, Slice, Title, Run, State string
+	Round                               int
+	UpMin                               int `json:"up_min"`
+	Roles                               string
+	WaitsOn                             string `json:"waits_on"`
+	Reason, Next                        string
+	WaitMin                             int `json:"wait_min"`
+	Group, Recommend, Refs              string
+	Vendor, Since, Until                string
+	Part, Error                         string
+
+	ID       string     `json:"-"` // the key after its colon
+	RoleList []liveRole `json:"-"` // Roles decoded, so the page needs no script
+}
+
+// liveRows are the live sections of the served page. RunsErr, NeedsErr and
+// VendorsErr name the parts a section could not read, so the section says
+// "Not known" instead of its empty state; FeedbackUnknown drops the count line.
+type liveRows struct {
+	Stuck, Active, Decisions, Slices, VendorsOut, Errors []liveRow
+	Feedback                                             int
+	RunsErr, NeedsErr, VendorsErr                        string
+	FeedbackUnknown                                      bool
+}
+
+// liveView decodes the live rows of r, if it has any.
+func liveView(r Report) (liveRows, error) {
+	var picked []map[string]any
+	for _, row := range r.Rows {
+		switch row["kind"] {
+		case "stuck", "active", "question", "vendor_out", "live_error":
+			picked = append(picked, row)
+		}
+	}
+	var v liveRows
+	if len(picked) == 0 {
+		return v, nil
+	}
+	data, err := json.Marshal(picked)
+	if err != nil {
+		return v, err
+	}
+	var rows []liveRow
+	if err := json.Unmarshal(data, &rows); err != nil {
+		return v, err
+	}
+	for _, row := range rows {
+		_, row.ID, _ = strings.Cut(row.Key, ":")
+		switch row.Kind {
+		case "stuck":
+			v.Stuck = append(v.Stuck, row)
+		case "active":
+			if err := json.Unmarshal([]byte(row.Roles), &row.RoleList); err != nil {
+				return v, err
+			}
+			v.Active = append(v.Active, row)
+		case "question":
+			switch row.Group {
+			case "slice":
+				v.Slices = append(v.Slices, row)
+			case "feedback":
+				v.Feedback++
+			default:
+				v.Decisions = append(v.Decisions, row)
+			}
+		case "vendor_out":
+			v.VendorsOut = append(v.VendorsOut, row)
+		case "live_error":
+			v.Errors = append(v.Errors, row)
+		}
+	}
+	var runs, needs, vendors []string
+	for _, e := range v.Errors {
+		switch e.Part {
+		case "daemon":
+			runs, needs, vendors = append(runs, e.Part), append(needs, e.Part), append(vendors, e.Part)
+			v.FeedbackUnknown = true
+		case "runs":
+			runs = append(runs, e.Part)
+		case "open":
+			needs = append(needs, e.Part)
+			v.FeedbackUnknown = true
+		case "items":
+			needs = append(needs, e.Part)
+		}
+	}
+	v.RunsErr, v.NeedsErr, v.VendorsErr = strings.Join(runs, ", "), strings.Join(needs, ", "), strings.Join(vendors, ", ")
+	return v, nil
+}
+
 func renderReportHTML(r Report) ([]byte, error) {
 	return renderPage(r, false)
 }
@@ -230,18 +349,74 @@ func renderPage(r Report, live bool) ([]byte, error) {
 	}
 	// The page shows the hardest slices; the data file keeps every hard row.
 	var hard []map[string]any
+	var left, outage, trial []reportRunRow
+	var axis, fallback *reportRunRow
+	var paths []fallbackPath
+	var vendors []string
+	var target string
 	for _, row := range r.Rows {
 		if row["kind"] == "hard" && len(hard) < pageHardRows {
 			hard = append(hard, row)
 		}
+		if row["kind"] == "release" && row["target"] == true {
+			target, _ = row["release"].(string)
+		}
+	}
+	// Decode only the run-derived rows the switch reads, the way liveView
+	// picks its rows, so a row of another kind whose same-named key has
+	// another JSON type cannot break the page (S961).
+	var picked []map[string]any
+	for _, row := range r.Rows {
+		switch row["kind"] {
+		case "left", "outage", "trial", "outage_axis", "fallback":
+			picked = append(picked, row)
+		}
+	}
+	pickedData, err := json.Marshal(picked)
+	if err != nil {
+		return nil, err
+	}
+	var typed []reportRunRow
+	if err := json.Unmarshal(pickedData, &typed); err != nil {
+		return nil, err
+	}
+	for _, row := range typed {
+		switch row.Kind {
+		case "left":
+			left = append(left, row)
+		case "outage":
+			outage = append(outage, row)
+		case "trial":
+			trial = append(trial, row)
+		case "outage_axis":
+			axis = &row
+			if err := json.Unmarshal([]byte(row.Vendors), &vendors); err != nil {
+				return nil, err
+			}
+		case "fallback":
+			fallback = &row
+			if err := json.Unmarshal([]byte(row.Paths), &paths); err != nil {
+				return nil, err
+			}
+		}
+	}
+	lv, err := liveView(r)
+	if err != nil {
+		return nil, err
 	}
 	// json.Marshal escapes HTML metacharacters, including script terminators.
 	view := struct {
-		Report Report
-		JSON   template.JS
-		Hard   []map[string]any
-		Live   bool
-	}{r, template.JS(data), hard, live}
+		Report              Report
+		JSON                template.JS
+		Hard                []map[string]any
+		Live                bool
+		Left, Outage, Trial []reportRunRow
+		Axis, Fallback      *reportRunRow
+		Paths               []fallbackPath
+		Vendors             []string
+		Target              string
+		LiveRows            liveRows
+	}{r, template.JS(data), hard, live, left, outage, trial, axis, fallback, paths, vendors, target, lv}
 	var out bytes.Buffer
 	if err := tmpl.Execute(&out, view); err != nil {
 		return nil, err

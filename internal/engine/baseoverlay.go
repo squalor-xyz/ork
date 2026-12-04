@@ -37,16 +37,25 @@ const baseOverlayPassNote = "Passes in full with this file reverted: no test in 
 // baseOverlayGuardMarker is the doc-comment line (`// ork:passes-on-base`) with
 // which a test says it passes on the base by design, as a guard against
 // over-skipping or as a test that asserts that something does not happen
-// (S682, adj 732; S775, adj 801). The Test line then ends with
+// or as a guard against a bug only the slice's own new code could add
+// (S682, adj 732; S775, adj 801; S1039, adj 911). The Test line then ends with
 // baseOverlayGuardNote, and the intro adds baseOverlayGuardIntro when such a
 // line is listed.
 const baseOverlayGuardMarker = "ork:passes-on-base"
-const baseOverlayGuardNote = "Passes on the base by design: it guards against over-skipping or asserts that something does not happen, so green with the file reverted is expected."
+const baseOverlayGuardNote = "Passes on the base by design: it guards against over-skipping, asserts that something does not happen, or guards against a bug only this slice's own new code could add, so green with the file reverted is expected."
 const baseOverlayGuardIntro = "A `Test` line that ends with the guard note is meant to stay green with the file reverted."
 
 // baseOverlayFirstLinesNote tells the reviewer a failed overlay run is named by
 // its first lines, so output cut off after them still counts as red (S854).
 const baseOverlayFirstLinesNote = "A failed run is named by its first lines: the --- FAIL: line with the test name and the file:line of the first message. Output cut off after them still shows the run is red; do not run it again to see the rest."
+
+// baseOverlayCollateralNote explains expected collateral reds from shared bytes
+// and tells the reviewer to match failed test names (S957, S1069).
+const baseOverlayCollateralNote = "A change to a value many tests compare byte for byte, such as a shared constant, a template field or a golden text, makes each of those tests fail with the file reverted, tests older than this slice included, and a test that checks exact bytes fails at every assertion. Match each --- FAIL: test name to the slice's Failing tests; do not count the failures."
+
+// baseOverlaySeqNote explains shifted fake reply sequences and directs the
+// reviewer to read the first failure message (S1078).
+const baseOverlaySeqNote = "A test whose fake commands answer with a fixed sequence of replies (a clitest route with Seq) gets every later reply shifted when the reverted file makes one call more or fewer, so it can fail at an earlier step with a message that is not about the behavior it names. Read the first failure message: a red at an earlier step does not show that the test covers this file."
 
 // baseOverlayImporterPointer follows the pass note when importer lines are listed
 // for the file (S659, adj 723); baseOverlayImporterFailFormat names each listed
@@ -72,8 +81,9 @@ const baseOverlayFocusedIntro = "Each Focused test line runs one test function t
 const baseOverlayAddedFirstNote = "Test lines for tests this slice added come first and have their own cap of 20."
 
 // S900, adj 873, 875, 886: keep the branch API while disabling its new calls.
-const baseOverlayAPIKeptIntro = "A \"Base bodies, this slice's API kept\" line reverts every function body of the file to the base but keeps the declarations this slice added and the signatures it changed, so tests that call a new helper or a changed signature still build, and a test of the new behavior or of a new call should fail. Add -run NAME before the package to run one test."
-const baseOverlayAPIKeptLineFormat = "\n  - Base bodies, this slice's API kept (%s from the branch; every function body from the base, so the slice's new behavior and new calls are off): `%s`"
+// S1046, S1025: name the file scope and the branch bodies of added functions.
+const baseOverlayAPIKeptIntro = "A \"Base bodies, this slice's API kept\" line reverts every function body of the file to the base but keeps the declarations this slice added and the signatures it changed, so tests that call a new helper or a changed signature still build, and a test of the new behavior or of a new call should fail. Add -run NAME before the package to run one test. It reverts this file only: every other changed file stays as on the branch, so a test whose new behavior lives in another changed file still passes under it; use that file's own entry. A function this slice added keeps its branch body, so a test that calls only an entirely new function still passes under it; such a test turns red only under the plain revert command."
+const baseOverlayAPIKeptLineFormat = "\n  - Base bodies, this slice's API kept (%s from the branch; every function body of this file from the base, so the slice's new behavior and new calls in this file are off): `%s`"
 const baseOverlayAPIKeptFailFormat = "\n  - Base bodies, this slice's API kept (%s from the branch): does not build: %s."
 
 // baseOverlayOlderBinaryNote opens the section when the running ork binary is
@@ -239,6 +249,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 	type apiCandidate struct {
 		file, base string
 		n, index   int
+		built      bool
 	}
 	var apiCandidates []apiCandidate
 	for _, p := range goFiles {
@@ -304,7 +315,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		}
 		hasRevertedTests = hasRevertedTests || len(revertedTests) > 0
 		if !isNew {
-			apiCandidates = append(apiCandidates, apiCandidate{file: p, n: n, index: len(entries), base: replacement})
+			apiCandidates = append(apiCandidates, apiCandidate{file: p, n: n, index: len(entries), base: replacement, built: !failed})
 		}
 		if failed {
 			entries = append(entries, line+": does not build: "+vetMessage(output)+". Trace its base version with `git -C "+ShellWord(rec.Worktree)+" show "+ShellWord(mergeBase+":"+p)+"` instead.")
@@ -411,7 +422,16 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 					line := "- Importer `" + pkg + "` of `" + entry.file + "`: "
 					if output, failed := e.overlayVetOutput(ctx, rec, entry.overlay, pkg); failed {
 						noteVet(output)
-						line += "does not build: " + vetMessage(output) + "."
+						// S1068: explain failures naming a sibling changed file.
+						dir := strings.TrimPrefix(pkg, "./")
+						candidates := slices.DeleteFunc(slices.Clone(closure), func(p string) bool {
+							return p == entry.file || path.Dir(p) != dir
+						})
+						if named := namedChangedFiles(output, rec.Worktree, candidates, dir); len(named) > 0 {
+							line += "does not build only because `" + strings.Join(named, "`, `") + "`, also changed on this branch, uses this file's changed API."
+						} else {
+							line += "does not build: " + vetMessage(output) + "."
+						}
 						failedImporters[entry.file] = append(failedImporters[entry.file], "`"+pkg+"`")
 					} else {
 						line += fmt.Sprintf("`go -C %s test -overlay %s -count=1 %s`", ShellWord(rec.Worktree), ShellWord(entry.overlay), ShellWord(pkg))
@@ -490,6 +510,9 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		quoted := "`" + strings.Join(names, "`, `") + "`"
 		if output, failed := e.overlayVetOutput(ctx, rec, overlayFile, packageArg(candidate.file)); failed {
 			entries[candidate.index] += fmt.Sprintf(baseOverlayAPIKeptFailFormat, quoted, vetMessage(output))
+			if candidate.built {
+				entries[candidate.index] += " Use this file's plain revert command above instead."
+			}
 		} else {
 			command := fmt.Sprintf("go -C %s test -overlay %s -count=1 %s", ShellWord(rec.Worktree), ShellWord(overlayFile), ShellWord(packageArg(candidate.file)))
 			entries[candidate.index] += fmt.Sprintf(baseOverlayAPIKeptLineFormat, quoted, command)
@@ -519,7 +542,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 				break
 			}
 		}
-		body.WriteString("Each command runs one package's tests with that file reverted to the base version (the merge base with the main checkout's branch). ork wrote the base copies and the overlay files under your temp directory. A test this slice added for that file should fail with the file reverted. " + guardIntro + "An entry marked \"(with ... reverted too)\" reverts more than one file: the listed file and each file named after \"with\", all together in one overlay. To run one test, add `-run NAME` before the package in a command. Run one test per command and never join test names in one `-run` pattern: a pipe makes the command compound and it is denied as multiple operations. " + baseOverlayFirstLinesNote + " " + addedIntro + "A command changes nothing in the tree. A Helper line names a function this slice added to a changed test file of the package (name, path:line, signature); a probe test in the same package may call it. A test that lists the package directory itself, for example with `os.ReadDir(\".\")`, reads the real disk, not the overlay, so it does not see a file an overlay adds or reverts: a probe for such a test must swap the source the test parses, in memory, instead of overlaying a file.\n\n")
+		body.WriteString("Each command runs one package's tests with that file reverted to the base version (the merge base with the main checkout's branch). ork wrote the base copies and the overlay files under your temp directory. A test this slice added for that file should fail with the file reverted. " + guardIntro + "An entry marked \"(with ... reverted too)\" reverts more than one file: the listed file and each file named after \"with\", all together in one overlay. To run one test, add `-run NAME` before the package in a command. Run one test per command and never join test names in one `-run` pattern: a pipe makes the command compound and it is denied as multiple operations. " + baseOverlayFirstLinesNote + " " + baseOverlayCollateralNote + " " + baseOverlaySeqNote + " " + addedIntro + "A command changes nothing in the tree. A Helper line names a function this slice added to a changed test file of the package (name, path:line, signature); a probe test in the same package may call it. A test that lists the package directory itself, for example with `os.ReadDir(\".\")`, reads the real disk, not the overlay, so it does not see a file an overlay adds or reverts: a probe for such a test must swap the source the test parses, in memory, instead of overlaying a file.\n\n")
 	}
 	if apiListed {
 		body.WriteString(baseOverlayAPIKeptIntro + "\n\n")
@@ -651,6 +674,68 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		}
 	}
 	if testOnly {
+		revertCount, revertLeftOut, testCount, testsLeftOut := 0, 0, 0, 0
+		for _, f := range testFiles {
+			if !filepath.IsLocal(f) {
+				continue
+			}
+			base, err := baseRead(f)
+			if err != nil {
+				continue
+			}
+			var names []string
+			for _, other := range testFiles {
+				if other == f || !filepath.IsLocal(other) || path.Dir(other) != path.Dir(f) {
+					continue
+				}
+				source, err := baseRead(other)
+				if err == nil || notInBase(err) {
+					names = append(names, addedTestNames(rec.Worktree, other, source, err == nil)...)
+				}
+			}
+			if len(names) == 0 {
+				continue
+			}
+			if revertCount >= baseOverlayLimit {
+				revertLeftOut++
+				continue
+			}
+			copy := filepath.Join(tmpDir, "testfile", filepath.FromSlash(f))
+			if os.MkdirAll(filepath.Dir(copy), 0o700) != nil || os.WriteFile(copy, []byte(base), 0o600) != nil {
+				continue
+			}
+			overlayFile := filepath.Join(tmpDir, fmt.Sprintf("overlay-testfile-%d.json", revertCount+1))
+			if writeOverlayJSON(overlayFile, map[string]string{filepath.Join(rec.Worktree, filepath.FromSlash(f)): copy}) != nil {
+				continue
+			}
+			revertCount++
+			if output, failed := e.overlayVetOutput(ctx, rec, overlayFile, packageArg(f)); failed {
+				fmt.Fprintf(&body, "\n- Test file revert `%s`: does not build: %s.\n", f, vetMessage(output))
+				continue
+			}
+			command := fmt.Sprintf("go -C %s test -overlay %s -count=1", ShellWord(rec.Worktree), ShellWord(overlayFile))
+			fmt.Fprintf(&body, "\n- Test file revert `%s`: `%s %s`. It puts the base version of `%s` back while every other file stays as on the branch, so a test this slice added elsewhere in the package that guards `%s` should fail.\n", f, command, ShellWord(packageArg(f)), f, f)
+			for _, name := range names {
+				if testCount >= baseOverlayLimit {
+					testsLeftOut++
+					continue
+				}
+				fmt.Fprintf(&body, "  - Test `%s`: `%s -run %s %s`\n", name, command, ShellWord(perTestRunPattern(name)), ShellWord(packageArg(f)))
+				testCount++
+			}
+		}
+		for _, cap := range []struct {
+			name  string
+			count int
+		}{{"test file revert", revertLeftOut}, {"test file test", testsLeftOut}} {
+			if cap.count > 0 {
+				noun := "lines were"
+				if cap.count == 1 {
+					noun = "line was"
+				}
+				fmt.Fprintf(&body, "\n%d more %s %s left out (ork lists at most %d).\n", cap.count, cap.name, noun, baseOverlayLimit)
+			}
+		}
 		// A test-only change has no product change to revert, so the Check's own
 		// mutation is offered instead (S697, adj 743).
 		if deletions := checkLineDeletions(checkBody); len(deletions) > 0 {

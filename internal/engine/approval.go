@@ -403,7 +403,7 @@ func (e *Engine) Fix(ctx context.Context, note string) error {
 const (
 	rendersDir     = "renders" // in the UI pass's temp directory
 	maxRenders     = 24        // files kept; the rest are counted
-	maxRenderBytes = 24 << 10  // bytes kept of one render
+	maxRenderBytes = 64 << 10  // bytes kept of one render
 )
 
 // rendersPath is where the UI pass of a round writes its renders, under the
@@ -489,7 +489,7 @@ var ErrNoRender = errors.New("no such render")
 // listed it (the daemon's run.render, S121, *proposed*). The name must be a
 // regular .txt file of the round's renders directory; a link, a directory, a
 // path, or a file that is not there is ErrNoRender. The text is plain text of
-// at most 24 KiB.
+// at most 64 KiB.
 func ReadRender(runDir string, round int, name string) (string, error) {
 	dir := rendersPath(runDir, round)
 	ents, _ := listRenders(dir) // a directory that cannot be read lists nothing
@@ -538,7 +538,7 @@ func readRender(dir string, ent fs.DirEntry) (string, error) {
 		if i := strings.LastIndex(text, "\n"); i >= 0 {
 			text = text[:i]
 		}
-		text += "\n(cut: over 24 KiB)"
+		text += fmt.Sprintf("\n(cut: over %d KiB)", maxRenderBytes>>10)
 	}
 	return text, nil
 }
@@ -560,7 +560,7 @@ func renderParts(name string) (view string, rank int, ok bool) {
 
 // sortRenders orders the renders as the card lists them: each view's
 // 80x24, 120x40 and ascii files, the views by name, then every other file by
-// name (docs/dashboard.md).
+// name (docs/tui.md).
 func sortRenders(ents []fs.DirEntry) {
 	sort.SliceStable(ents, func(i, j int) bool {
 		vi, ri, oki := renderParts(ents[i].Name())

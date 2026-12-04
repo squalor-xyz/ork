@@ -1,0 +1,39 @@
+{
+  "id": "S1135",
+  "title": "let `ork api outline` read the read-only reference checkout the brief and the slice cite",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S06, project slicer-go, item S06:\n\nlet `ork api outline` read the read-only reference checkout the brief and the slice cite\n\nEvidence: `ork api outline /home/jon/code/squalor-xyz/slicer/tests/test_schema.py` -> \"is outside the working directory\" (exit 2)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

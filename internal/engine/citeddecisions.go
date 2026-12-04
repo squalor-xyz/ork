@@ -17,12 +17,13 @@ import (
 
 const proposedReminderLine = "When you write text that cites a record listed here as decided, do not mark it proposed; it is decided."
 
-// citedDecisionsSection puts the adj records that the slice or the owner
-// decisions cite into the brief (S684, adj 777). A role runs adj in its
-// worktree, whose own decisions copy lacks a record decided on main after the
-// branch was cut. ork reads the records in the project's main checkout instead.
+// citedDecisionsSection puts the adj records that the slice, the owner
+// decisions or earlier role reports cite into the brief (S684, adj 777; S925).
+// A role runs adj in its worktree, whose own decisions copy lacks a record
+// decided on main after the branch was cut. ork reads the records in the
+// project's main checkout instead.
 // Unavailable evidence is advisory and never pauses a run.
-func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, decisions string, check func(string) decisionKeyResult, remindProposed bool) *BriefSection {
+func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, decisions string, reports string, check func(string) decisionKeyResult, remindProposed bool) *BriefSection {
 	if !e.proj.Adj {
 		return nil
 	}
@@ -39,6 +40,7 @@ func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, de
 		}
 	}
 	text.WriteString("\n" + decisions)
+	text.WriteString("\n" + reports)
 
 	type entry struct{ key, status, title, decision, rationale string }
 	entries := map[int]entry{}
@@ -66,7 +68,7 @@ func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, de
 		add(id, entry{r.Key, r.Status, r.Title, r.Decision, r.Rationale})
 	}
 	seenKeys := map[string]bool{}
-	for _, match := range decisionPathKey.FindAllStringSubmatch(text.String(), -1) {
+	for _, match := range pathKeyMatches(text.String()) {
 		key := match[1]
 		if seenKeys[key] || !adjKeyCandidate(key) {
 			continue
@@ -88,7 +90,7 @@ func (e *Engine) citedDecisionsSection(ctx context.Context, sliceJSON []byte, de
 		ids = append(ids, id)
 	}
 	slices.Sort(ids)
-	hits := []string{"These records are cited in the slice or the owner decisions. ork read them in the project's main checkout; the worktree's own copy may not hold them.\n"}
+	hits := []string{"These records are cited in the slice, the owner decisions or an earlier role report. ork read them in the project's main checkout; the worktree's own copy may not hold them, so adj check in the worktree can say not found for them.\n"}
 	for _, id := range ids {
 		en := entries[id]
 		label := en.status
@@ -136,7 +138,8 @@ type SpecView struct {
 	Keys       []SpecKey           `json:"keys"`
 	Missing    []string            `json:"missing,omitempty"`
 	Unreadable []string            `json:"unreadable,omitempty"`
-	// ProposedDecided lists Implement lines contradicting cited decided records (S881).
+	// ProposedDecided lists Implement lines that say proposed (S881) or held
+	// (S982) while citing a decided record.
 	ProposedDecided []string `json:"proposed_decided,omitempty"`
 }
 
@@ -190,6 +193,7 @@ func SpecViewOf(raw []byte, check func(string) (string, *adjcli.Record, error), 
 // SpecText prints one slice's sections, a boundary that holds more than its
 // label, and the cited-key lines. It skips a section with an empty body and a
 // boundary that holds only the label. There is no line cap.
+// S974 reports when every section is empty or the slice has no sections.
 func SpecText(raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error)) (string, error) {
 	detail, err := specOne(raw)
 	if err != nil {
@@ -204,6 +208,21 @@ func SpecText(raw []byte, check func(string) (string, *adjcli.Record, error), sh
 			b.WriteByte('\n')
 		}
 		fmt.Fprintf(&b, "## %s\n\n%s\n", sec.Heading, strings.TrimSpace(sec.Body))
+	}
+	if b.Len() == 0 {
+		id := detail.ID
+		if id == "" {
+			id = detail.Slice.ID
+		}
+		if len(detail.Slice.Sections) == 0 {
+			fmt.Fprintf(&b, "%s: the slice has no sections.\n", id)
+		} else {
+			headings := make([]string, 0, len(detail.Slice.Sections))
+			for _, sec := range detail.Slice.Sections {
+				headings = append(headings, sec.Heading)
+			}
+			fmt.Fprintf(&b, "%s: no section of the slice has text (empty: %s).\n", id, strings.Join(headings, ", "))
+		}
 	}
 	if specBoundaryText(detail.Slice.Boundary) != "" {
 		if b.Len() > 0 {
@@ -370,7 +389,7 @@ func resolveSpecCites(raw []byte, check func(string) (string, *adjcli.Record, er
 	}
 	var cited []string
 	seenKeys := map[string]bool{}
-	for _, match := range decisionPathKey.FindAllStringSubmatch(text, -1) {
+	for _, match := range pathKeyMatches(text) {
 		key := match[1]
 		if seenKeys[key] || !adjKeyCandidate(key) {
 			continue
@@ -451,7 +470,7 @@ func resolveSpecCites(raw []byte, check func(string) (string, *adjcli.Record, er
 		}
 	}
 	var proposedDecided []string
-	for _, cite := range proposedCitedLines(lines) {
+	flagCite := func(prefix string, cite proposedCite) {
 		seen := map[int]bool{}
 		flag := func(entry SpecKey) {
 			if entry.Status != "decided" || seen[entry.ID] {
@@ -466,7 +485,7 @@ func resolveSpecCites(raw []byte, check func(string) (string, *adjcli.Record, er
 			if runes := []rune(text); len(runes) > 200 {
 				text = string(runes[:200]) + "..."
 			}
-			proposedDecided = append(proposedDecided, fmt.Sprintf("Proposed text cites decided adj %d (%s) in %s: %s", entry.ID, label, cite.path, text))
+			proposedDecided = append(proposedDecided, fmt.Sprintf("%s text cites decided adj %d (%s) in %s: %s", prefix, entry.ID, label, cite.path, text))
 		}
 		for _, id := range cite.ids {
 			flag(entries[id])
@@ -478,6 +497,12 @@ func resolveSpecCites(raw []byte, check func(string) (string, *adjcli.Record, er
 				}
 			}
 		}
+	}
+	for _, cite := range proposedCitedLines(lines) {
+		flagCite("Proposed", cite)
+	}
+	for _, cite := range heldCitedLines(lines) {
+		flagCite("Held", cite)
 	}
 	return specResolved{plural: len(details) > 1, keys: keys, missing: missing, unreadable: unreadable, proposedDecided: proposedDecided}, details, nil
 }

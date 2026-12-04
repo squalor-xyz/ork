@@ -985,7 +985,7 @@ func TestUnknownMethodAndBadParams(t *testing.T) {
 func TestMain(m *testing.M) {
 	blockedGitMain()
 	clitest.Main()
-	os.Exit(m.Run())
+	os.Exit(clitest.Run(m))
 }
 
 var epoch = time.Date(2026, 10, 19, 12, 0, 0, 0, time.UTC)

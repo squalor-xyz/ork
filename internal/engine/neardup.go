@@ -66,6 +66,26 @@ func similarTitles(a, b string, min float64) bool {
 	return union > 0 && float64(intersection)/float64(union) >= min
 }
 
+const (
+	nearTitleMinShare = 0.8
+	nearTitleMinWords = 3
+)
+
+// titleNearlyMatches reports whether two titles match exactly or nearly
+// (S1026, adj 920): at least nearTitleMinShare of the content words of the
+// shorter title appear in the other, and at least nearTitleMinWords are shared.
+func titleNearlyMatches(a, b string) bool {
+	words, other := titleWords(a), titleWords(b)
+	shared := 0
+	for word := range words {
+		if other[word] {
+			shared++
+		}
+	}
+	smaller := min(len(words), len(other))
+	return shared >= nearTitleMinWords && float64(shared) >= nearTitleMinShare*float64(smaller)
+}
+
 func titleWords(title string) map[string]bool {
 	words := make(map[string]bool)
 	for _, word := range strings.FieldsFunc(strings.ToLower(title), func(r rune) bool {

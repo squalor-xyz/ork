@@ -15,6 +15,10 @@ import (
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
+func queuedQuestion(title string) string {
+	return "Question: " + title + "\nOptions:\n1. stdlib: use standard library\n2. existing: reuse existing\nRecommend: 1 - no dependency"
+}
+
 // retryWithQueuedQuestion runs a review where the reviewer breaks the report
 // shape and the UI pass asks the owner a question after that pause. The
 // reviewer's shape pause is first; the question is queued behind it (S159).
@@ -44,25 +48,25 @@ func retryWithQueuedQuestion(t *testing.T) (*harness, *Engine, runrec.Record) {
 			if n > 2 {
 				return Result{Exit: ExitOK, Session: "sess-reviewer", Report: cleanReview}, nil
 			}
-			return Result{Exit: ExitOK, Session: "sess-reviewer", Report: strings.Replace(noSections, "none", "Which report format?", 1)}, nil
+			return Result{Exit: ExitOK, Session: "sess-reviewer", Report: strings.Replace(noSections, "none", queuedQuestion("Which report format?"), 1)}, nil
 		}
 		switch n {
 		case 1:
-			return Result{Exit: ExitOK, Session: "sess-ui", Report: strings.Replace(cleanReview, "none", "Which scope?", 1)}, nil
+			return Result{Exit: ExitOK, Session: "sess-ui", Report: strings.Replace(cleanReview, "none", queuedQuestion("Which scope?"), 1)}, nil
 		case 2:
 			for deadline := time.Now().Add(2 * time.Second); time.Now().Before(deadline); time.Sleep(time.Millisecond) {
 				if e.Snapshot().State == runrec.StatePaused {
 					break
 				}
 			}
-			return Result{Exit: ExitOK, Session: "sess-ui", Report: strings.Replace(cleanReview, "none", "Which library?", 1)}, nil
+			return Result{Exit: ExitOK, Session: "sess-ui", Report: strings.Replace(cleanReview, "none", queuedQuestion("Which library?"), 1)}, nil
 		}
 		return Result{Exit: ExitOK, Session: "sess-ui", Report: cleanReview}, nil
 	}
 	if err := e.Run(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if rec := requireState(t, e, runrec.StatePaused); rec.Pending == nil || rec.Pending.Kind != runrec.PendingQuestion || rec.Pending.Role != RoleUI || rec.Pending.Question != "Which scope?" {
+	if rec := requireState(t, e, runrec.StatePaused); rec.Pending == nil || rec.Pending.Kind != runrec.PendingQuestion || rec.Pending.Role != RoleUI || rec.Pending.Question != queuedQuestion("Which scope?") || rec.Pending.Ask == nil || rec.Pending.Ask.Title != "Which scope?" {
 		t.Fatalf("pending %+v, want the UI pass's first question", rec.Pending)
 	}
 	if err := e.Answer(context.Background(), "wide"); err != nil {
@@ -84,7 +88,7 @@ func TestRetryAsksTheQueuedQuestionFirst(t *testing.T) {
 		t.Fatal(err)
 	}
 	rec := requireState(t, e, runrec.StatePaused)
-	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingQuestion || rec.Pending.Role != RoleUI || rec.Pending.Question != "Which library?" {
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingQuestion || rec.Pending.Role != RoleUI || rec.Pending.Question != queuedQuestion("Which library?") || rec.Pending.Ask == nil || rec.Pending.Ask.Title != "Which library?" {
 		t.Fatalf("pending %+v, want the UI pass's question", rec.Pending)
 	}
 	if len(rec.QueuedQuestions) != 0 {

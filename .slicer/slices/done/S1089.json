@@ -1,0 +1,39 @@
+{
+  "id": "S1089",
+  "title": "Treat a Prefix reply route as a prefix of the Implement command words, so a slicer add route is not reported for slicer changelog add.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** aligning route words when a non-literal argument sits before a literal one; the CallsTo counts (S1075 option B).",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1079, project ork, item S1079:\n\nTreat a Prefix reply route as a prefix of the Implement command words, so a slicer add route is not reported for slicer changelog add.\n\nEvidence: internal/engine/newslice_test.go:108 is Route Tool slicer Args add Prefix true Seq inside TestFileNewSliceRetryDoesNotPromoteTwice; replySequenceInOrder matches because the Implement backtick contains the word add. S1079 adds no slicer add call, so no Files finding.\n\nSpec check 2026-12-04: still true on main. `replySequenceFindings` (`internal/engine/replyseq.go`, S1075) matches a route with `Prefix: true` when the route's argument words occur in the command's words in order, with gaps (`replySequenceInOrder`). clitest matches a Prefix route only when its Args are the first arguments of the call (`internal/clitest/clitest.go`, `matches`). So the route `slicer add` (Prefix) is reported for `slicer changelog add ...`, a call it never answers. A false finding asks the spec to list a test file it does not touch.\n\nFix (no design choice left): for a Prefix route, the route's words must be the leading words of the command's words, as clitest matches them. The words on both sides already drop a `-C` pair, so `git -C W status` (Prefix) still matches `git -C W status --porcelain`. A route without Prefix keeps the in-order match."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/replyseq.go:54-147` (`replySequenceFindings`; the Prefix match)\n- `internal/engine/replyseq.go:157-165` (`replySequenceInOrder`; read only)\n- `internal/clitest/clitest.go:261-266` (`matches`; read only, the rule to copy)\n- `internal/engine/replyseq_test.go:17-42` (`replySequenceFixture`, `writeReplySequenceFixture`; reuse, unchanged)\n- `internal/engine/abspathcmds_test.go:15-31` (`sectionsSliceJSON`; reuse)\n- `internal/engine/replyseqprefix_test.go` (new)\n- `docs/design.md:2784-2789` (the S1075 paragraph)\n- `landed-changed/S1089.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestReplySequencePrefixRouteNeedsLeadingWords` (`internal/engine/replyseqprefix_test.go`, new): a temp root with `p/a.go` (`package p`) and `p/a_test.go` (`package p`; it need not build, only parse) holding one function `addRoute` that returns `clitest.Route{Tool: \"slicer\", Args: []string{\"add\"}, Prefix: true, Seq: []clitest.Reply{{}}}`. Slice JSON comes from `sectionsSliceJSON` with Files \"- `p/a.go`\".\n  1. Implement \"Run `slicer changelog add S1 --text 'x'`.\" gives no finding from `replySequenceFindings`.\n  2. Implement \"Call `slicer add Title` once more.\" gives exactly one finding, for `p/a_test.go` and `addRoute`.\n  Fails now: case 1 reports `addRoute`.\n- Existing `TestReplySequenceFindings` passes unchanged (its `prefixRoute`, `git -C W status`, still matches `git -C W status --porcelain`)."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the test (Failing tests); see it fail.\n\n2. `internal/engine/replyseq.go`, `replySequenceFindings`: for a route whose `Prefix` is `true`, set `match` to `len(words) > 0 && len(words) <= len(command.words) && slices.Equal(words, command.words[:len(words)])` instead of `replySequenceInOrder(words, command.words)`. Add `slices` to the imports Add a comment naming S1089 and clitest's `matches`. A route without Prefix keeps `replySequenceInOrder(command.words, words)`.\n\n3. `docs/design.md`, the S1075 paragraph: after \"with a fixed `Seq` of replies,\" add the words \"(a Prefix route only when its arguments are the command's first words, S1089)\". Rewrap only inside the paragraph, at its width and indent, so `TestDocsInsertionsKeepParagraphsApart` passes.\n\n4. Run the Check commands. Write the changelog entry with `slicer changelog add S1089 --text 'The spec check lists a Prefix reply route only for a command whose first words are the route arguments, so slicer add no longer matches slicer changelog add.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a clitest route with Prefix: true is listed under Command reply sequences only for an Implement command whose leading words (after a dropped -C pair) are the route's argument words; slicer add is not listed for slicer changelog add and is listed for slicer add Title.\n- Acceptance: routes without Prefix and the existing findings are unchanged; the design doc says so.\n\n- `go test -run TestReplySequencePrefixRouteNeedsLeadingWords ./internal/engine`\n- `go test -run TestReplySequenceFindings ./internal/engine`\n- `go test ./internal/engine`\n- `go test ./internal/docscheck`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

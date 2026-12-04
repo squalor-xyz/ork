@@ -9,11 +9,23 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/squalor-xyz/ork/internal/adjcli"
 )
 
 var proposedWord = regexp.MustCompile(`(?i)\bproposed\b`)
+
+// The backticked text a step replaces or adds after or before is the old text,
+// so a record it cites is not cited by the new text (S927).
+var insertionQuote = regexp.MustCompile("(?i)\\b(?:replace|change|after|before)\\s+`[^`]*`")
+
+func withoutInsertionQuotes(text string) string {
+	return insertionQuote.ReplaceAllStringFunc(text, func(match string) string {
+		before, _, _ := strings.Cut(match, "`")
+		return before
+	})
+}
 
 // proposedCite is an added line that says proposed and cites adj records, by
 // id (adj N, decision N) or by key (adj KEY).
@@ -36,23 +48,46 @@ func withoutCitedKeys(text string) string {
 	return decisionPathKey.ReplaceAllString(b.String(), "")
 }
 
-// proposedCitedLines keeps the lines that say proposed and cite at least one
-// record id or key.
+// proposedSentences keeps sentences that say proposed outside cited keys (S944).
+// A sentence ends at '.', '!' or '?' followed by whitespace; keep the mark.
+func proposedSentences(text string) []string {
+	var out []string
+	keep := func(sentence string) {
+		if proposedWord.MatchString(withoutCitedKeys(sentence)) {
+			out = append(out, sentence)
+		}
+	}
+	start := 0
+	for i, r := range text {
+		if i > start && unicode.IsSpace(r) && strings.ContainsRune(".!?", rune(text[i-1])) {
+			keep(text[start:i])
+			start = i
+		}
+	}
+	keep(text[start:])
+	return out
+}
+
+// proposedCitedLines reads citations only from sentences that say proposed
+// (S944), keeping whole lines that cite at least one record id or key.
 func proposedCitedLines(lines []decisionLine) []proposedCite {
 	var out []proposedCite
 	for _, line := range lines {
-		if !proposedWord.MatchString(withoutCitedKeys(line.text)) {
+		sentences := proposedSentences(withoutInsertionQuotes(line.text))
+		if len(sentences) == 0 {
 			continue
 		}
 		cite := proposedCite{path: line.path, text: line.text}
-		for _, num := range decisionIDs(line.text) {
-			id, err := strconv.Atoi(num)
-			if err == nil && id > 0 && !slices.Contains(cite.ids, id) {
-				cite.ids = append(cite.ids, id)
+		for _, sentence := range sentences {
+			for _, num := range decisionIDs(sentence) {
+				id, err := strconv.Atoi(num)
+				if err == nil && id > 0 && !slices.Contains(cite.ids, id) {
+					cite.ids = append(cite.ids, id)
+				}
 			}
-		}
-		for _, m := range decisionCitation.FindAllStringSubmatch(line.text, -1) {
-			cite.keys = append(cite.keys, m[1])
+			for _, m := range decisionCitation.FindAllStringSubmatch(sentence, -1) {
+				cite.keys = append(cite.keys, m[1])
+			}
 		}
 		slices.Sort(cite.keys)
 		cite.keys = slices.Compact(cite.keys)
@@ -61,6 +96,17 @@ func proposedCitedLines(lines []decisionLine) []proposedCite {
 		}
 	}
 	return out
+}
+
+// proposedDecisionLabel is the first line of a decision, trimmed and cut to
+// 80 runes with "..." when longer (S1043).
+func proposedDecisionLabel(decision string) string {
+	first, _, _ := strings.Cut(decision, "\n")
+	first = strings.TrimSpace(first)
+	if runes := []rune(first); len(runes) > 80 {
+		return string(runes[:80]) + "..."
+	}
+	return first
 }
 
 // proposedDecidedSection flags added lines that say proposed while citing an
@@ -81,8 +127,9 @@ func (e *Engine) proposedDecidedSection(ctx context.Context, lines []decisionLin
 	var hits []string
 	for _, cite := range proposedCitedLines(lines) {
 		type flagged struct {
-			id  int
-			key string
+			id     int
+			key    string
+			record *adjcli.Record
 		}
 		var found []flagged
 		for _, id := range cite.ids {
@@ -95,7 +142,7 @@ func (e *Engine) proposedDecidedSection(ctx context.Context, lines []decisionLin
 				}
 			}
 			if s.err == nil && s.record != nil && s.record.Status == "decided" {
-				found = append(found, flagged{id, s.record.Key})
+				found = append(found, flagged{id, s.record.Key, s.record})
 			}
 		}
 		for _, key := range cite.keys {
@@ -106,7 +153,7 @@ func (e *Engine) proposedDecidedSection(ctx context.Context, lines []decisionLin
 					notices = append(notices, "adj check "+key+" could not be read")
 				}
 			} else if r.state == "decided" && r.record != nil {
-				found = append(found, flagged{r.record.ID, key})
+				found = append(found, flagged{r.record.ID, key, r.record})
 			}
 		}
 		seen := map[int]bool{}
@@ -119,11 +166,19 @@ func (e *Engine) proposedDecidedSection(ctx context.Context, lines []decisionLin
 			if f.key != "" {
 				label += ", key " + f.key
 			}
-			hits = append(hits, fmt.Sprintf("- `%s`: %s (%s, decided)", cite.path, strings.TrimSpace(cite.text), label))
+			label += ", decided"
+			if decision := proposedDecisionLabel(f.record.Decision); decision != "" {
+				label += ": " + decision
+			}
+			hit := fmt.Sprintf("- `%s`: %s (%s)", cite.path, strings.TrimSpace(cite.text), label)
+			if strings.HasPrefix(f.record.Key, "tool-feedback.") {
+				hit += " This tool-feedback record only files the need as a slice; it does not decide the form this line proposes, so the Proposed marker may stay."
+			}
+			hits = append(hits, hit)
 		}
 	}
 	if len(hits) > 0 {
-		hits = append([]string{"These added lines say proposed but cite an adj record that adj reports decided. A decided record is no longer proposed; check whether each line should state the decision instead.\n"}, hits...)
+		hits = append([]string{"These added lines say proposed but cite an adj record that adj reports decided. A decided record is no longer proposed; check whether each line should state the decision instead. The decided option is shown; a tool-feedback record only decides to file the need.\n"}, hits...)
 	}
 	return decisionKeysSection(title, hits, notices)
 }

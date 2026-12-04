@@ -26,6 +26,41 @@ func writeFile(t *testing.T, path, body string) {
 	}
 }
 
+func TestNamedTarget(t *testing.T) {
+	base := t.TempDir()
+	root := filepath.Join(base, "root")
+	writeFile(t, filepath.Join(base, "a.go"), "package p\nfunc F() {}\n")
+	writeFile(t, filepath.Join(root, "a.go"), "package p\n\nfunc F() {\n\n\n\n\n\n}\nvar V = 1\n")
+	writeFile(t, filepath.Join(root, "dup.go"), "package p\nfunc F() {}\nfunc F() {}\n")
+	writeFile(t, filepath.Join(root, "d.md"), "## Slice state machine\n\nheading text\n\n## Other heading\n\nS851 begins here.\nsecond line\nthird line\n")
+	writeFile(t, filepath.Join(root, "a.txt"), "func F() {}\n")
+	for _, tc := range []struct {
+		label, path, note, kind, name string
+		start, end                    int
+		ok                            bool
+	}{
+		{"func", "a.go", "(`F`; read only)", "func", "F", 3, 9, true},
+		{"first identifier", "a.go", "(`not an identifier`, `F`, `V`)", "func", "F", 3, 9, true},
+		{"value", "a.go", "(`V`)", "var", "V", 10, 10, true},
+		{"no identifier", "a.go", "(F)", "", "", 0, 0, false},
+		{"unknown", "a.go", "(`Missing`)", "", "", 0, 0, false},
+		{"duplicate", "dup.go", "(`F`)", "", "", 0, 0, false},
+		{"heading", "d.md", "(Slice state machine; render fixture list)", "h2", "Slice state machine", 1, 4, true},
+		{"paragraph", "d.md", "(the S851 paragraph)", "paragraph", "S851 begins here.", 7, 9, true},
+		{"missing", "missing.go", "(`F`)", "", "", 0, 0, false},
+		{"outside", "../a.go", "(`F`)", "", "", 0, 0, false},
+		{"unsupported", "a.txt", "(`F`)", "", "", 0, 0, false},
+		{"directory", ".", "(`F`)", "", "", 0, 0, false},
+	} {
+		t.Run(tc.label, func(t *testing.T) {
+			kind, name, start, end, ok := NamedTarget(root, tc.path, tc.note)
+			if kind != tc.kind || name != tc.name || start != tc.start || end != tc.end || ok != tc.ok {
+				t.Fatalf("target = %q %q %d-%d %v; want %q %q %d-%d %v", kind, name, start, end, ok, tc.kind, tc.name, tc.start, tc.end, tc.ok)
+			}
+		})
+	}
+}
+
 func TestOutlineGoFile(t *testing.T) {
 	root := t.TempDir()
 	const src = "package p\n" +
@@ -499,6 +534,38 @@ func TestResolveFilesNamedSymbolMovedFromContainingItem(t *testing.T) {
 
 const valueGoSrc = "package p\n\nconst one = 1\n\nvar (\n\t// a is first.\n\ta = 1\n\tb = 2\n)\n\n// C is a constant.\nconst C = 3\n\nfunc F() {}\n"
 
+func TestResolveFilesNamedSymbolInsideTheRange(t *testing.T) {
+	t.Run("var block", func(t *testing.T) {
+		root := t.TempDir()
+		writeFile(t, filepath.Join(root, "v.go"), valueGoSrc)
+		checkResolvedFiles(t, root, "- `v.go:5-9` (`a`)\n",
+			"S1\nv.go  14 lines\n  5-9  holds  var  a  6-7\n",
+			[]anchorDoc{{Start: 5, End: 9, Note: "holds", Kind: "var", Name: "a", SymbolStart: 6, SymbolEnd: 7}})
+	})
+	t.Run("comment and block", func(t *testing.T) {
+		root := t.TempDir()
+		writeFile(t, filepath.Join(root, "v.go"), valueGoSrc)
+		checkResolvedFiles(t, root, "- `v.go:4-9` (`b`)\n",
+			"S1\nv.go  14 lines\n  4-9  holds  var  b  8-8\n",
+			[]anchorDoc{{Start: 4, End: 9, Note: "holds", Kind: "var", Name: "b", SymbolStart: 8, SymbolEnd: 8}})
+	})
+	t.Run("markdown child", func(t *testing.T) {
+		root := t.TempDir()
+		writeFile(t, filepath.Join(root, "doc.md"), "# Parent\n## Child\ntext\n")
+		checkResolvedFiles(t, root, "- `doc.md:1-3` (`Child`)\n",
+			"S1\ndoc.md  3 lines\n  1-3  h1  Parent  1-3\n",
+			[]anchorDoc{{Start: 1, End: 3, Kind: "h1", Name: "Parent", SymbolStart: 1, SymbolEnd: 3}})
+	})
+}
+
+func TestResolveFilesNamedFullHeadingInsideTheRange(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "doc.md"), "# Parent\n## Child heading\ntext\n")
+	checkResolvedFiles(t, root, "- `doc.md:1-3` (`Child heading`)\n",
+		"S1\ndoc.md  3 lines\n  1-3  h1  Parent  1-3\n",
+		[]anchorDoc{{Start: 1, End: 3, Kind: "h1", Name: "Parent", SymbolStart: 1, SymbolEnd: 3}})
+}
+
 func TestResolveFilesGroupedVar(t *testing.T) {
 	root := t.TempDir()
 	writeFile(t, filepath.Join(root, "v.go"), valueGoSrc)
@@ -719,7 +786,7 @@ func TestResolveFilesMarkdownParagraphSkipsFences(t *testing.T) {
 	})
 	t.Run("heading", func(t *testing.T) {
 		checkResolvedText(t, root, "- `fence.md:27`\n",
-			"S1\nfence.md  37 lines\n  27-27  h1  Big  1-37\n  27-27  paragraph  28-28  ## Sub\n")
+			"S1\nfence.md  37 lines\n  27-27  h1  Big  1-37\n  27-27  paragraph  25-27  Para 5 first line.\n")
 	})
 }
 
@@ -737,6 +804,94 @@ func TestResolveFilesMarkdownSmallSectionNoParagraph(t *testing.T) {
 	})
 	t.Run("go file", func(t *testing.T) {
 		checkResolvedText(t, root, "- `big.go:20`\n", "S1\nbig.go  44 lines\n  20-20  func  F  3-44\n")
+	})
+}
+
+func namedMDRoot(t *testing.T) string {
+	t.Helper()
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "named.md"), "# Guide\n\n## 9. Run a wave\n\nwave text\n\n## 13. Keys at a glance\n\n| key | does |\n\n## 14. Commands at a glance\n\n*Proposed (S668):* cp y.\nsee S852 too.\n\n*Proposed (S852):* when x.\nmore x.\n")
+	return root
+}
+
+func TestResolveFilesNamedHeadingMoved(t *testing.T) {
+	checkResolvedFiles(t, namedMDRoot(t), "- `named.md:5` (13. Keys at a glance, the table)",
+		"S1\nnamed.md  17 lines\n  5-5  h2  9. Run a wave  3-6\n  5-5  moved  h2  13. Keys at a glance  7-10\n",
+		[]anchorDoc{{Start: 5, End: 5, Kind: "h2", Name: "9. Run a wave", SymbolStart: 3, SymbolEnd: 6},
+			{Start: 5, End: 5, Note: "moved", Kind: "h2", Name: "13. Keys at a glance", SymbolStart: 7, SymbolEnd: 10}})
+}
+
+func TestResolveFilesNamedHeadingHolds(t *testing.T) {
+	for _, tc := range []struct{ line, note, want string }{
+		{"9", "13. Keys at a glance", "  9-9  h2  13. Keys at a glance  7-10\n"},
+		{"5", "Run a wave", "  5-5  h2  9. Run a wave  3-6\n"},
+		{"5", "the Guide", "  5-5  h2  9. Run a wave  3-6\n"},
+		{"40", "the Guide", "  40-40  no symbol\n"},
+		{"40", "Run a wave", "  40-40  no symbol\n"},
+	} {
+		t.Run(tc.note, func(t *testing.T) {
+			checkResolvedText(t, namedMDRoot(t), "- `named.md:"+tc.line+"` ("+tc.note+")", "S1\nnamed.md  17 lines\n"+tc.want)
+		})
+	}
+}
+
+func TestResolveFilesNamedHeadingPastTheEnd(t *testing.T) {
+	checkResolvedText(t, namedMDRoot(t), "- `named.md:40-42` (13. Keys at a glance)",
+		"S1\nnamed.md  17 lines\n  40-42  moved  h2  13. Keys at a glance  7-10\n")
+}
+
+func TestResolveFilesNamedParagraphMoved(t *testing.T) {
+	checkResolvedFiles(t, namedMDRoot(t), "- `named.md:13-14` (after the S852 paragraph)",
+		"S1\nnamed.md  17 lines\n  13-14  h2  14. Commands at a glance  11-17\n  13-14  moved  paragraph  *Proposed (S852):* when x.  16-17\n",
+		[]anchorDoc{{Start: 13, End: 14, Kind: "h2", Name: "14. Commands at a glance", SymbolStart: 11, SymbolEnd: 17},
+			{Start: 13, End: 14, Note: "moved", Kind: "paragraph", Name: "*Proposed (S852):* when x.", SymbolStart: 16, SymbolEnd: 17}})
+}
+
+func TestResolveFilesNamedParagraphHolds(t *testing.T) {
+	for _, note := range []string{"the S852 paragraph", "the adj 99 paragraph"} {
+		t.Run(note, func(t *testing.T) {
+			checkResolvedText(t, namedMDRoot(t), "- `named.md:16-17` ("+note+")",
+				"S1\nnamed.md  17 lines\n  16-17  h2  14. Commands at a glance  11-17\n")
+		})
+	}
+}
+
+// These cases cover the matching and boundary rules in Implement steps 3-5.
+func TestResolveFilesNamedMarkdownRules(t *testing.T) {
+	for _, tc := range []struct{ name, src, cite, note, want string }{
+		{"empty heading", "# Guide\n\ntext\n\n##\n\nmore\n", "3", "nothing named", "  3-3  h1  Guide  1-7\n"},
+		{"whitespace", "# Guide\n\n## Long   heading\ntext\n", "1", "Long\theading", "  1-1  h1  Guide  1-4\n  1-1  moved  h2  Long   heading  3-4\n"},
+		{"longest", "# Guide title\n\n## Guide title extended\ntext\n", "40", "Guide title extended", "  40-40  moved  h2  Guide title extended  3-4\n"},
+		{"duplicate", "# Long heading\n\n# Long heading\ntext\n", "40", "Long heading", "  40-40  no symbol\n"},
+		{"runes", "# Guide\n\n## 界界界界\ntext\n", "1", "界界界界", "  1-1  h1  Guide  1-4\n"},
+		{"fallback", "# Guide\n\nfirst line\nsee adj 99 here.\n", "40", "the adj 99 sentence", "  40-40  moved  paragraph  first line  3-4\n"},
+		{"whole word", "# Guide\n\nS8520 XS852 S852x\n\nS852 text\n", "40", "the S852 paragraph", "  40-40  moved  paragraph  S852 text  5-5\n"},
+		{"after blank", "# Guide\n\nS852 text\n\nother\n", "4", "the S852 paragraph", "  4-4  h1  Guide  1-5\n"},
+		{"after line", "# Guide\n\nS852 text\n\nother\n", "5", "the S852 paragraph", "  5-5  h1  Guide  1-5\n"},
+		{"beyond after", "# Guide\n\nS852 text\n\nother\n", "6", "the S852 paragraph", "  6-6  moved  paragraph  S852 text  3-3\n"},
+		{"both", "# Guide\n\n## Long heading\n\nS852 text\n", "40", "Long heading, the S852 paragraph", "  40-40  moved  h2  Long heading  3-5\n  40-40  moved  paragraph  S852 text  5-5\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "named.md"), tc.src)
+			checkResolvedText(t, root, "- `named.md:"+tc.cite+"` ("+tc.note+")",
+				fmt.Sprintf("S1\nnamed.md  %d lines\n%s", lineCount(tc.src), tc.want))
+		})
+	}
+}
+
+func TestResolveFilesEmptyHeadingAnchors(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "named.md"), "# Guide\n\ntext\n\n##\n\nmore\n")
+	t.Run("no note", func(t *testing.T) {
+		checkResolvedFiles(t, root, "- `named.md:3`",
+			"S1\nnamed.md  7 lines\n  3-3  h1  Guide  1-7\n",
+			[]anchorDoc{{Start: 3, End: 3, Kind: "h1", Name: "Guide", SymbolStart: 1, SymbolEnd: 7}})
+	})
+	t.Run("past end", func(t *testing.T) {
+		checkResolvedFiles(t, root, "- `named.md:40`",
+			"S1\nnamed.md  7 lines\n  40-40  no symbol\n",
+			[]anchorDoc{{Start: 40, End: 40, Note: "no symbol"}})
 	})
 }
 
@@ -975,14 +1130,68 @@ func TestRefsRejectsNonIdentifier(t *testing.T) {
 	root := t.TempDir()
 	const secret = "SECRET_FILE_BYTES"
 	writeFile(t, filepath.Join(root, "a.go"), "package p\n\nfunc Use() { "+secret+"() }\n")
-	for _, name := range []string{"T.Draw", "a b", ""} {
+	for _, name := range []string{"a b", "", "a.b.c", ".Draw", "T.", "1x.Draw"} {
 		got, code := Refs(root, name, nil)
-		if code != 2 || got != "refs takes one Go identifier NAME\n" {
+		if code != 2 || got != "refs takes NAME or PKG.NAME, each a Go identifier\n" {
 			t.Fatalf("name %q: code %d, text %q", name, code, got)
 		}
 		if strings.Contains(got, secret) {
 			t.Fatalf("name %q printed file text", name)
 		}
+	}
+}
+
+func TestRefsQualifiedName(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "clitest", "clitest.go"), "package clitest\n"+
+		"\n"+
+		"func Main() {}\n"+
+		"\n"+
+		"func helper() {\n"+
+		"\tMain()\n"+
+		"}\n")
+	writeFile(t, filepath.Join(root, "app", "app.go"), "package app\n"+
+		"\n"+
+		"import \"x/clitest\"\n"+
+		"\n"+
+		"func Main() {}\n"+
+		"\n"+
+		"func Run() {\n"+
+		"\tclitest.Main()\n"+
+		"\tMain()\n"+
+		"}\n")
+	writeFile(t, filepath.Join(root, "other", "other.go"), "package other\n"+
+		"\n"+
+		"type T struct{ Main int }\n"+
+		"\n"+
+		"func F(t T) int { return t.Main }\n")
+
+	got, code := Refs(root, "clitest.Main", nil)
+	const wantClitest = "app/app.go:8  Run\n" +
+		"clitest/clitest.go:6  helper\n"
+	if code != 0 || got != wantClitest {
+		t.Fatalf("clitest.Main: code %d\n--- got\n%s\n--- want\n%s", code, got, wantClitest)
+	}
+
+	got, code = Refs(root, "app.Main", nil)
+	const wantApp = "app/app.go:9  Run\n"
+	if code != 0 || got != wantApp {
+		t.Fatalf("app.Main: code %d\n--- got\n%s\n--- want\n%s", code, got, wantApp)
+	}
+
+	got, code = Refs(root, "nosuch.Main", nil)
+	if code != 1 || got != "no use of nosuch.Main\n" {
+		t.Fatalf("nosuch.Main: code %d, text %q", code, got)
+	}
+
+	got, code = Refs(root, "Main", nil)
+	const wantBare = "app/app.go:8  Run\n" +
+		"app/app.go:9  Run\n" +
+		"clitest/clitest.go:6  helper\n" +
+		"other/other.go:3  T\n" +
+		"other/other.go:5  F\n"
+	if code != 0 || got != wantBare {
+		t.Fatalf("Main: code %d\n--- got\n%s\n--- want\n%s", code, got, wantBare)
 	}
 }
 
@@ -1008,7 +1217,7 @@ func TestRefsIsBounded(t *testing.T) {
 	if lines[len(lines)-1] != wantLast {
 		t.Fatalf("last line %q, want %q", lines[len(lines)-1], wantLast)
 	}
-	doc, text, vcode := RefsValue(root, "Draw", nil)
+	doc, text, vcode := RefsValue(root, "Draw", nil, "")
 	if vcode != 0 || text != got {
 		t.Fatalf("value code %d\n%s", vcode, text)
 	}

@@ -1,0 +1,39 @@
+{
+  "id": "S935",
+  "title": "reject at spec time a Check line whose prose has backticked words ork would parse as commands, and say so in slicer edit",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "orchestrator filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project ork, no item:\n\nreject at spec time a Check line whose prose has backticked words ork would parse as commands, and say so in slicer edit\n\nEvidence: 2026-12-02: ork run held S830, S800, S831, S846, S669, S842, S820, S822 with 'first word X is not a runnable command' for Acceptance and UI pass lines"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief.go:1118-1124` (`sliceCheckCommand`)\n- `internal/engine/brief.go:1203-1224` (`checkCommandWarnings`)\n- `internal/engine/brief.go:1289-1313` (`checkBodyCommands`)\n- `internal/engine/brief_test.go:204-260` (`TestSliceCheckCommandWarningsAllowsProseOutsideTheBackticks`, `TestSliceCheckCommandWarningsFlagsAnExistingFilesPathThatDoesNotRun`)\n- `internal/daemon/runs_test.go:4435-4499` (`TestPlanWarnsOnANonCommandCheckEntry`, its prose path case now expects the prose clause)\n- `docs/design.md:4835-4853`\n- `landed-changed/S935.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestSliceCheckCommandWarningsNamesAProseLine` (`internal/engine/brief_test.go`, new). Table over Check bodies, each checked with `checkBodyWarnings`:\n  - \"- Acceptance: the `Runner` field is set and `go test ./...` passes\" gives exactly one warning, `Check entry \"Runner\": first word \"Runner\" is not a runnable command; this line is prose (it starts \"Acceptance:\"), and ork reads every backticked span in a Check line as a command, so write the prose without backticks`.\n  - \"- UI pass: render `overview` at 80x24\" gives the same form with first word \"overview\" and start \"UI pass:\".\n  - \"- `internal/cli`\" (no prose before the backtick) keeps today's warning, `Check entry \"internal/cli\": first word \"internal/cli\" is not a runnable command`, with no prose clause.\n  Fails now: the prose lines get the plain warning, which does not say the line is prose or how to fix it.\n- Existing `TestSliceCheckCommandWarningsAllowsProseOutsideTheBackticks` and `TestSliceCheckCommandWarningsFlagsAnExistingFilesPathThatDoesNotRun` stay green; the daemon, TUI and CLI tests that match `is not a runnable command` stay green because the old text stays the start of the new one."
+    },
+    {
+      "heading": "Implement",
+      "body": "Scope: ork already refuses such a line at spec time. Since S563 (6e9607ea, 2026-11-25) the spec check (`internal/daemon/speccheck.go:348`), the spec draft (`internal/engine/specdraft.go:360`) and `ork run` (`internal/daemon/runs.go:1004`) all run `SliceCheckCommandWarnings`. On 2026-12-02 ork run held S830, S800, S831, S846, S669, S842, S820 and S822 with `first word X is not a runnable command` on Acceptance and UI pass lines. The warning did not say the line was prose or how to fix it, and each fix took a hand commit (b0f97aca, 034ed4a3 and others: \"no backticks in Check prose lines\"). This slice makes ork's warning name the fix. Rejecting the line in `slicer edit` belongs to slicer, which ork does not change; file that with `slicer feedback`, not in this slice.\n\n1. Write `TestSliceCheckCommandWarningsNamesAProseLine` first and see it fail.\n\n2. Add a field `lead string` to `sliceCheckCommand`: the entry's text before its first backtick, trimmed of spaces and of a leading `- ` or `* ` bullet marker. `checkBodyCommands` sets it on the first command of an entry only, as it sets `outside`.\n\n3. In `checkCommandWarnings`, when the first word is not runnable and `entry.lead` is not empty, append to the warning `; this line is prose (it starts %q), and ork reads every backticked span in a Check line as a command, so write the prose without backticks`. Quote the lead's first two words, or one word when the lead has one, keeping a trailing `:`. A missing path argument warning is unchanged.\n\n4. `docs/design.md:4769-4788`: extend the line \"its first word. Before the worktree\" (line 4774) so it reads \"its first word. *Proposed (S935):* when the entry has prose before its first backtick, the warning also says the line is prose and that its backticks should go. Before the worktree\". Do not add a new line inside the paragraph.\n\n5. Run `go test ./internal/engine -run TestSliceCheckCommandWarnings`, then `go test ./internal/daemon ./internal/tui ./internal/cli`, then the full checks.\n\n6. Write the changelog entry with `slicer changelog add S935 --text 'The Check lint now says when a flagged backticked word sits in a prose line and tells you to drop the backticks.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a Check line with prose before a backticked word that is not a runnable command gets a warning that says the line is prose and to drop its backticks, and a line with no prose before its backticks keeps today's warning text.\n\n- `go test -run TestSliceCheckCommandWarnings ./internal/engine`\n- `go test ./internal/daemon ./internal/tui ./internal/cli`\n- `rg -n \"S935\" docs/design.md`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

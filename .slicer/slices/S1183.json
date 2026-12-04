@@ -1,0 +1,39 @@
+{
+  "id": "S1183",
+  "title": "let `ork api outline` accept .py files or say in the brief that it reads only .go and .md",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of s507, project slicer, item s507:\n\nlet `ork api outline` accept .py files or say in the brief that it reads only .go and .md\n\nEvidence: `ork api outline src/slicer/cli_track.py --match remove` exited 2 with \"outline reads a .go or a .md file\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

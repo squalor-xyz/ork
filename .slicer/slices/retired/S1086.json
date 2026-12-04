@@ -1,0 +1,39 @@
+{
+  "id": "S1086",
+  "title": "let spec-check run read-only `slicer CMD --help` so it can confirm the flags a slice's Implement step uses",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of s496, project slicer, item s496:\n\nlet spec-check run read-only `slicer CMD --help` so it can confirm the flags a slice's Implement step uses\n\nEvidence: `env PYTHONPATH=/home/jon/code/squalor-xyz/slicer/src python3 -m slicer --root /home/jon/code/squalor-xyz/slicer changelog add --help` was denied: \"This command requires approval\"; checked `--category` at src/slicer/cli_parser.py:789 and an existing `Changed` entry in landed-changed/s460.md instead"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

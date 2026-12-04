@@ -86,12 +86,16 @@ func OutlineValue(root, path, match string) (any, string, int) {
 // name a symbol in backticks (S885). A named symbol is also printed as moved
 // when the range now sits in a different symbol (S896). A Markdown range
 // inside a much larger section also gets the paragraph that starts nearest it
-// (S898).
+// (S898). A Markdown bullet naming a full heading or the SNNN paragraph after
+// the path also gets that target's current range when the range has moved (S937).
+// A named symbol wholly inside the cited range is printed as holds, not moved (S923).
 var (
 	filesLine        = regexp.MustCompile("^\\s*[-*+]\\s+`([^`]+)`(.*)$")
 	lineAnchor       = regexp.MustCompile(`:\d+(-\d+)?$`)
 	bulletSymbol     = regexp.MustCompile("`([^`]*)`")
 	bulletIdentifier = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+	// bulletNamedText copies anchorNamedQuote in internal/engine/anchorquotes.go (S937).
+	bulletNamedText = regexp.MustCompile(`\bthe ((?:S|adj )[0-9]+) (?:sentence|paragraph)\b`)
 )
 
 // ResolveFiles resolves a slice Files body against root. The text is at most
@@ -115,6 +119,52 @@ func ResolveFiles(root, id, filesBody string) (any, string, int) {
 		chunks = append(chunks, lines)
 	}
 	return capFiles(id, files, chunks, code)
+}
+
+// NamedTarget resolves the target named in a Files bullet note (S1042).
+// Missing, outside, unsupported and ambiguous targets return ok false.
+func NamedTarget(root, path, note string) (kind, name string, start, end int, ok bool) {
+	abs, _, code, _ := locate(root, path)
+	if code != 0 {
+		return
+	}
+	info, err := os.Stat(abs)
+	if err != nil || !info.Mode().IsRegular() {
+		return
+	}
+	src, err := os.ReadFile(abs)
+	if err != nil {
+		return
+	}
+	var target item
+	switch ext(abs) {
+	case ".go":
+		var identifier string
+		for _, span := range bulletSymbol.FindAllStringSubmatch(note, -1) {
+			if bulletIdentifier.MatchString(span[1]) {
+				identifier = span[1]
+				break
+			}
+		}
+		if identifier == "" {
+			return
+		}
+		items, _ := itemsOf(abs, src)
+		items = append(items, goValues(abs, src)...)
+		target, ok = namedItem(items, identifier)
+	case ".md":
+		items, _ := itemsOf(abs, src)
+		target, ok = namedHeading(items, note)
+		if !ok {
+			if block, found := namedParagraph(splitLines(string(src)), note); found {
+				return "paragraph", blockText(block.first), block.start, block.end, true
+			}
+		}
+	}
+	if !ok {
+		return "", "", 0, 0, false
+	}
+	return target.Kind, target.Name, target.Start, target.End, true
 }
 
 type filesDoc struct {
@@ -154,6 +204,7 @@ type fileBullet struct {
 type bulletAnchor struct {
 	start, end int
 	name       string
+	note       string
 }
 
 func parseFileBullets(body string) []fileBullet {
@@ -183,7 +234,7 @@ func parseFileBullets(body string) []fileBullet {
 					break
 				}
 			}
-			order[i].anchors = append(order[i].anchors, bulletAnchor{start: start, end: end, name: name})
+			order[i].anchors = append(order[i].anchors, bulletAnchor{start: start, end: end, name: name, note: m[2]})
 		}
 	}
 	return order
@@ -255,6 +306,24 @@ func resolvePath(root string, g fileBullet) (fileDoc, []string, int) {
 	if ext(abs) == ".go" {
 		items = append(items, goValues(abs, src)...)
 	}
+	// Append both named Markdown targets in heading-then-paragraph order.
+	markdownMoved := func(a bulletAnchor) bool {
+		if ext(abs) != ".md" {
+			return false
+		}
+		found := false
+		if h, ok := namedHeading(items, a.note); ok && (h.Start > a.start || h.End < a.end) && !within(h, a.start, a.end) {
+			lines = append(lines, fmt.Sprintf("  %d-%d  moved  %s  %s  %d-%d", a.start, a.end, h.Kind, h.Name, h.Start, h.End))
+			fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "moved", Kind: h.Kind, Name: h.Name, SymbolStart: h.Start, SymbolEnd: h.End})
+			found = true
+		}
+		if b, ok := namedParagraph(splitLines(string(src)), a.note); ok && (a.end < b.start || a.start > b.end+2) {
+			lines = append(lines, fmt.Sprintf("  %d-%d  moved  paragraph  %s  %d-%d", a.start, a.end, blockText(b.first), b.start, b.end))
+			fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "moved", Kind: "paragraph", Name: blockText(b.first), SymbolStart: b.start, SymbolEnd: b.end})
+			found = true
+		}
+		return found
+	}
 	for _, a := range g.anchors {
 		if it, ok := tightestItem(items, a.start, a.end); ok {
 			lines = append(lines, fmt.Sprintf("  %d-%d  %s  %s  %d-%d", a.start, a.end, it.Kind, it.Name, it.Start, it.End))
@@ -263,21 +332,36 @@ func resolvePath(root string, g fileBullet) (fileDoc, []string, int) {
 				SymbolStart: it.Start, SymbolEnd: it.End,
 			})
 			if ext(abs) == ".md" && it.End-it.Start+1 >= paragraphSectionMin && it.End-it.Start+1 > paragraphSectionRatio*(a.end-a.start+1) {
-				if b, ok := nearestBlock(mdBlocks(splitLines(string(src)), it.Start, it.End), a.start); ok {
+				if b, ok := nearestBlock(mdBlocks(splitLines(string(src)), it.Start, it.End), a.start, a.end); ok {
 					lines = append(lines, fmt.Sprintf("  %d-%d  paragraph  %d-%d  %s", a.start, a.end, b.start, b.end, blockText(b.first)))
 					fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "paragraph", Name: blockText(b.first), SymbolStart: b.start, SymbolEnd: b.end})
 				}
 			}
+			if ext(abs) == ".go" && (it.Kind == "func" || it.Kind == "method") && it.End-it.Start+1 >= paragraphSectionMin && it.End-it.Start+1 > paragraphSectionRatio*(a.end-a.start+1) {
+				if s, e, first, ok := innermostStmt(src, a.start, a.end); ok && e-s < it.End-it.Start {
+					lines = append(lines, fmt.Sprintf("  %d-%d  block  %d-%d  %s", a.start, a.end, s, e, first))
+					fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "block", Name: first, SymbolStart: s, SymbolEnd: e})
+				}
+			}
+			markdownMoved(a)
 			if a.name != "" && it.Bare != a.name {
-				if m, ok := namedItem(items, a.name); ok && (m.Start > a.start || m.End < a.end) {
+				if m, ok := namedItem(items, a.name); ok && (m.Start > a.start || m.End < a.end) && !within(m, a.start, a.end) {
 					lines = append(lines, fmt.Sprintf("  %d-%d  moved  %s  %s  %d-%d", a.start, a.end, m.Kind, m.Name, m.Start, m.End))
 					fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "moved", Kind: m.Kind, Name: m.Name, SymbolStart: m.Start, SymbolEnd: m.End})
 				}
 			}
 			continue
 		}
+		if markdownMoved(a) {
+			continue
+		}
 		if a.name != "" {
 			if it, ok := namedItem(items, a.name); ok {
+				if within(it, a.start, a.end) {
+					lines = append(lines, fmt.Sprintf("  %d-%d  holds  %s  %s  %d-%d", a.start, a.end, it.Kind, it.Name, it.Start, it.End))
+					fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "holds", Kind: it.Kind, Name: it.Name, SymbolStart: it.Start, SymbolEnd: it.End})
+					continue
+				}
 				lines = append(lines, fmt.Sprintf("  %d-%d  moved  %s  %s  %d-%d", a.start, a.end, it.Kind, it.Name, it.Start, it.End))
 				fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "moved", Kind: it.Kind, Name: it.Name, SymbolStart: it.Start, SymbolEnd: it.End})
 				continue
@@ -317,6 +401,56 @@ func namedItem(items []item, name string) (item, bool) {
 		}
 	}
 	return match, found
+}
+
+// within reports whether the named symbol lies wholly inside the cited range,
+// so it has not moved (S923).
+func within(it item, start, end int) bool {
+	return it.Start >= start && it.End <= end
+}
+
+// namedHeading finds the longest full heading named after a path (S937).
+func namedHeading(items []item, note string) (item, bool) {
+	note = strings.Join(strings.Fields(note), " ")
+	var name string
+	longest := 0
+	for _, it := range items {
+		if it.Kind < "h1" || it.Kind > "h6" {
+			continue
+		}
+		text := strings.Join(strings.Fields(it.Bare), " ")
+		n := len([]rune(text))
+		if n >= 8 && n > longest && strings.Contains(note, text) {
+			name, longest = it.Bare, n
+		}
+	}
+	if name == "" {
+		return item{}, false
+	}
+	return namedItem(items, name)
+}
+
+// namedParagraph prefers a token on the first line over a later mention (S937).
+func namedParagraph(lines []string, note string) (mdBlock, bool) {
+	m := bulletNamedText.FindStringSubmatch(note)
+	if m == nil {
+		return mdBlock{}, false
+	}
+	token := regexp.MustCompile(`(^|[^\pL\pN])` + regexp.QuoteMeta(m[1]) + `($|[^\pL\pN])`)
+	blocks := mdBlocks(lines, 1, len(lines))
+	for _, b := range blocks {
+		if token.MatchString(b.first) {
+			return b, true
+		}
+	}
+	for _, b := range blocks {
+		for _, line := range lines[b.start-1 : b.end] {
+			if token.MatchString(line) {
+				return b, true
+			}
+		}
+	}
+	return mdBlock{}, false
 }
 
 // tightestItem is the outline item that contains start-end with the smallest
@@ -449,17 +583,26 @@ func Sym(root, name string, paths []string) (string, int) {
 // Refs returns where name is used and an exit code. With no paths it walks
 // root, skipping the same directories as Sym. paths, when set, are the only
 // files or directories read. A use is an identifier token named name, except
-// the declared name of a top-level function, method or type.
+// the declared name of a top-level function, method or type. A PKG.NAME
+// argument (S971) keeps the selector uses PKG.NAME and the bare uses of NAME
+// inside files of package PKG. Refs does not filter enclosing names (S1076).
 func Refs(root, name string, paths []string) (string, int) {
-	_, text, code := RefsValue(root, name, paths)
+	_, text, code := RefsValue(root, name, paths, "")
 	return text, code
 }
 
 // RefsValue is Refs plus the value ork api encodes as JSON. The value is nil
-// when the exit code is not 0.
-func RefsValue(root, name string, paths []string) (any, string, int) {
-	if !token.IsIdentifier(name) {
-		return nil, "refs takes one Go identifier NAME\n", 2
+// when the exit code is not 0. A PKG.NAME argument keeps the selector uses
+// PKG.NAME and the bare uses of NAME inside files of package PKG; the JSON
+// name gives the argument as typed. A nonempty match keeps uses whose enclosing
+// name contains match, case-sensitive (S1076).
+func RefsValue(root, name string, paths []string, match string) (any, string, int) {
+	pkg, ident, qualified := strings.Cut(name, ".")
+	if !qualified {
+		pkg, ident = "", name
+	}
+	if !token.IsIdentifier(ident) || (qualified && !token.IsIdentifier(pkg)) {
+		return nil, "refs takes NAME or PKG.NAME, each a Go identifier\n", 2
 	}
 	files, code, msg := goFiles(root, paths)
 	if code != 0 {
@@ -471,7 +614,19 @@ func RefsValue(root, name string, paths []string) (any, string, int) {
 		if err != nil {
 			return nil, err.Error() + "\n", 1
 		}
-		uses = append(uses, refsInFile(f, src, name)...)
+		uses = append(uses, refsInFile(f, src, pkg, ident)...)
+	}
+	if match != "" && len(uses) > 0 {
+		kept := uses[:0]
+		for _, use := range uses {
+			if strings.Contains(use.in, match) {
+				kept = append(kept, use)
+			}
+		}
+		uses = kept
+		if len(uses) == 0 {
+			return nil, "no use of " + name + " in a name containing " + match + "\n", 1
+		}
 	}
 	text, doc, code := renderRefs(name, uses)
 	if code != 0 {
@@ -498,12 +653,30 @@ type refDoc struct {
 	In   string `json:"in"`
 }
 
-func refsInFile(f goFile, src []byte, name string) []refUse {
+// refsInFile lists the uses of name in one file. With a pkg, a use is the Sel
+// of a selector pkg.name, or a bare name (not the Sel of any selector) in a
+// file of package pkg.
+func refsInFile(f goFile, src []byte, pkg, name string) []refUse {
 	fset := token.NewFileSet()
 	file, _ := parser.ParseFile(fset, f.abs, src, parser.SkipObjectResolution)
 	if file == nil {
 		return nil
 	}
+	// sels maps the Sel of each selector to whether its X is the ident pkg.
+	var sels map[token.Pos]bool
+	if pkg != "" {
+		sels = map[token.Pos]bool{}
+		ast.Inspect(file, func(n ast.Node) bool {
+			sel, ok := n.(*ast.SelectorExpr)
+			if !ok || sel.Sel == nil {
+				return true
+			}
+			x, ok := sel.X.(*ast.Ident)
+			sels[sel.Sel.Pos()] = ok && x.Name == pkg
+			return true
+		})
+	}
+	inPkg := file.Name != nil && file.Name.Name == pkg
 	skip := map[token.Pos]struct{}{}
 	for _, decl := range file.Decls {
 		switch d := decl.(type) {
@@ -533,6 +706,15 @@ func refsInFile(f goFile, src []byte, name string) []refUse {
 		}
 		if _, found := skip[id.Pos()]; found {
 			return true
+		}
+		if pkg != "" {
+			if qualified, isSel := sels[id.Pos()]; isSel {
+				if !qualified {
+					return true
+				}
+			} else if !inPkg {
+				return true
+			}
 		}
 		line := lineAt(fset, id.Pos())
 		label := "-"
@@ -1088,7 +1270,8 @@ func mdItems(src string) []item {
 
 // A Markdown range whose containing section is at least paragraphSectionMin
 // lines and more than paragraphSectionRatio times the range also gets the
-// paragraph that starts nearest it (S898).
+// paragraph that holds it, or starts nearest it (S898, S1060). The same size
+// thresholds apply to Go statement blocks (S1001).
 const (
 	paragraphSectionMin   = 30
 	paragraphSectionRatio = 3
@@ -1147,13 +1330,16 @@ func mdBlocks(lines []string, from, to int) []mdBlock {
 	return blocks
 }
 
-// nearestBlock is the block whose start is closest to start. A tie keeps the
-// block that starts at or after start (S898).
-func nearestBlock(blocks []mdBlock, start int) (mdBlock, bool) {
+// nearestBlock prefers a block holding the whole range (S1060), otherwise
+// the closest start. A tie keeps the block starting at or after start (S898).
+func nearestBlock(blocks []mdBlock, start, end int) (mdBlock, bool) {
 	var best mdBlock
 	found := false
 	bestDist := 0
 	for _, b := range blocks {
+		if b.start <= start && end <= b.end {
+			return b, true
+		}
 		d := b.start - start
 		if d < 0 {
 			d = -d
@@ -1163,6 +1349,31 @@ func nearestBlock(blocks []mdBlock, start int) (mdBlock, bool) {
 		}
 	}
 	return best, found
+}
+
+// innermostStmt finds the smallest compound statement holding the range,
+// preferring a later start on ties (S1001).
+func innermostStmt(src []byte, start, end int) (s, e int, first string, ok bool) {
+	fset := token.NewFileSet()
+	f, err := parser.ParseFile(fset, "", src, 0)
+	if err != nil {
+		return 0, 0, "", false
+	}
+	ast.Inspect(f, func(n ast.Node) bool {
+		switch n.(type) {
+		case *ast.IfStmt, *ast.ForStmt, *ast.RangeStmt, *ast.SwitchStmt,
+			*ast.TypeSwitchStmt, *ast.SelectStmt, *ast.CaseClause, *ast.CommClause, *ast.FuncLit:
+			ns, ne := fset.Position(n.Pos()).Line, fset.Position(n.End()).Line
+			if ns <= start && end <= ne && (!ok || ne-ns < e-s || (ne-ns == e-s && ns > s)) {
+				s, e, ok = ns, ne, true
+			}
+		}
+		return true
+	})
+	if ok {
+		first = blockText(strings.TrimSpace(splitLines(string(src))[s-1]))
+	}
+	return
 }
 
 // blockText cuts s to its first 60 runes, plus ... when it is longer (S898).

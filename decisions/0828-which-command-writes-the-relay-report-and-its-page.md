@@ -2,7 +2,7 @@
 {
   "id": 828,
   "title": "Which command writes the relay report and its page?",
-  "status": "decided",
+  "status": "superseded",
   "key": "stats.report-command",
   "tags": [
     "stats"
@@ -33,6 +33,7 @@
   },
   "decision": "stats-flag",
   "rationale": "Jon, session 8d711f67, 2026-12-01, AskUserQuestion 'Accept all (Recommended)' for adj 825-832; chose the recommendation.",
+  "superseded_by": 927,
   "refs": [
     "S839"
   ],
@@ -44,6 +45,11 @@
     {
       "date": "2026-12-01",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-04",
+      "event": "supersede",
+      "note": "by 927"
     }
   ]
 }

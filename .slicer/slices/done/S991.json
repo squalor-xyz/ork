@@ -1,0 +1,39 @@
+{
+  "id": "S991",
+  "title": "Re-indent the S933 sentence in `docs/design.md:399-402` to the list's 3-space continuation",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261203-175837-15d38f38 for S933 (discovered from S933):\n\nRe-indent the S933 sentence in `docs/design.md:399-402` to the list's 3-space continuation\nThe added lines use a 2-space indent while the rest of the item uses 3. Markdown still reads them as lazy continuation lines, so the output renders the same. This is cosmetic. CONFIRMED by reading the file.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": "- `docs/design.md:398-402` (the S933 sentence inside the numbered item)\n- `landed-changed/S991.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "No new test: this is a whitespace-only docs change (re-indent four lines of the S933 sentence in docs/design.md from 2 to 3 spaces), so nothing can fail before it. The existing docs tests, including `TestDocsInsertionsKeepParagraphsApart` (`internal/docscheck/blankline_test.go`), must still pass after it."
+    },
+    {
+      "heading": "Implement",
+      "body": "Docs only. No code or test changes, so there is no failing test.\n\n1. In `docs/design.md`, the item that holds the S933 sentence uses a 3-space continuation indent (line 398 starts with 3 spaces). Lines 399-402 (`(S933):* the project's adj store folder ...` through `unless a checked item's spec changed with it.`) start with 2 spaces. Add one space at the start of each of those four lines so each starts with exactly 3 spaces. Change no other character and no other line. Re-anchor first: find the lines by the text `(S933):* the project's adj store folder`.\n2. Write the changelog entry with `slicer changelog add S991 --text 'docs/design.md: the S933 sentence uses the same indent as the rest of its list item.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the four lines of the S933 sentence in docs/design.md start with exactly three spaces, like the rest of their list item, and no other line of the file changes.\n- Acceptance: the only text change in the diff to docs/design.md is the added leading spaces.\n\n- `git diff --stat main -- docs/design.md`\n- `git diff -w main -- docs/design.md`\n- `git grep -n -F \"   (S933):* the project's adj store folder\" -- docs/design.md`\n- `go test ./...`\n- `slicer check`\n- `adj lint`\n\nExpected: the diff stat shows 4 insertions and 4 deletions; the whitespace-blind diff prints nothing; the git grep finds one line, and the line before it in the file (line 398) also starts with three spaces."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -19,6 +19,17 @@ type Permission struct {
 	Allow    []string
 }
 
+// SpecCheckHelpAllowlist grants help for the owner's project CLI prefix.
+// Residual risk: * admits any arguments before a final --help. A CLI whose
+// help does not stop before running the subcommand would run it. The owner
+// sets this only for a CLI whose help exits first (argparse and Go flag do).
+func SpecCheckHelpAllowlist(cmd string) []string {
+	if cmd == "" {
+		return nil
+	}
+	return []string{"Bash(" + cmd + " --help)", "Bash(" + cmd + " * --help)"}
+}
+
 // LocalReadOnlyAllowlist is the fixed tool list shared by read-only cloud
 // Claude (adj 489) and local launchers (adj 307). The original name is kept
 // for callers. It avoids plan mode's model-backed classifier. Each call
@@ -45,6 +56,9 @@ type Permission struct {
 // It adds no flag and no allowlist entry (adj 816). `changed` runs read-only
 // git in the working directory (worktree list, merge-base, diff, ls-files and
 // show), adds no flag, and leaves the allowlist entry as it is (adj 838).
+// ork api tests --ci-path runs the same go test with PATH set to a temporary
+// directory of links to a fixed tool list, which it removes; it adds no
+// allowlist entry (S976).
 func LocalReadOnlyAllowlist(worktree string) []string {
 	return PinGitC([]string{
 		"Read", "Grep", "Glob",
@@ -61,6 +75,21 @@ func LocalReadOnlyAllowlist(worktree string) []string {
 		"Bash(gofmt -l*)", "Bash(gofmt -d*)",
 		"Bash(ork api *)",
 	}, worktree)
+}
+
+// ReviewerGateReadOnlyAllowlist is LocalReadOnlyAllowlist plus read-only git
+// check-ignore, plain and in the worktree-pinned git -C form (S1041, adj 919,
+// launch.reviewer-git-check-ignore; adj 577 for the pin). Only a claude or
+// claude-local reviewer or gate gets it; the other read-only roles keep
+// LocalReadOnlyAllowlist. git check-ignore writes nothing: its flags
+// (--stdin, -v, -n, -z, --no-index) only change what it reads and prints.
+// S1098 (adj 917, roles.reviewer-gate-python-unittest) adds
+// `python3 -m unittest*`: like `go test*` it runs the project's test code, and
+// the trailing `*` admits any unittest flag, none of which writes outside the
+// test run. python3 with any other first argument stays denied.
+// Each call returns its own slice.
+func ReviewerGateReadOnlyAllowlist(worktree string) []string {
+	return append(LocalReadOnlyAllowlist(worktree), append(PinGitC([]string{"Bash(git check-ignore*)", "Bash(git -C * check-ignore*)"}, worktree), "Bash(python3 -m unittest*)")...)
 }
 
 // ReviewerTempSlicerWrites permits the fixed slicer writes only when --root
@@ -183,6 +212,9 @@ func PresetNames() []string { return []string{"go", "python"} }
 // git in the working directory (worktree list, merge-base, diff, ls-files and
 // show), adds no flag, and leaves the allowlist entry as it is (adj 838).
 // Each call returns its own slice.
+// ork api tests --ci-path runs the same go test with PATH set to a temporary
+// directory of links to a fixed tool list, which it removes; it adds no
+// allowlist entry (S976).
 func ImplementerPreset(name, checkCommand string) ([]string, error) {
 	head := []string{
 		"Read", "Grep", "Glob", "Edit", "Write",

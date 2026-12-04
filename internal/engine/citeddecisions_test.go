@@ -183,6 +183,36 @@ func TestCitedDecisionsBriefKey(t *testing.T) {
 	}
 }
 
+func TestCitedDecisionsBriefEarlierReport(t *testing.T) {
+	h, _ := citedHarness(t, "Because.", true, citedRoutes)
+	h.runner.script = func(req Request, _ int) (Result, error) {
+		res := defaultResult(req)
+		if req.Role == RoleImplementer {
+			res.Report = "Diff stat. Per adj 12.\n\nTests: 12 passed, 0 failed\n\n## Owner needed\n\nnone\n"
+		}
+		return res, nil
+	}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	bodies := citedBodies(t, h, RoleImplementer, RoleReviewer, RoleGate)
+	if body := bodies[RoleImplementer][0]; body != "" {
+		t.Errorf("first implementer brief has cited decisions before any report: %s", body)
+	}
+	for _, role := range []string{RoleReviewer, RoleGate} {
+		for _, body := range bodies[role] {
+			for _, want := range []string{"- adj 12 ", "Decision: Edit the entry in place", "These records are cited in the slice, the owner decisions or an earlier role report. ork read them in the project's main checkout; the worktree's own copy may not hold them, so adj check in the worktree can say not found for them."} {
+				if !strings.Contains(body, want) {
+					t.Errorf("%s brief section lacks %q:\n%s", role, want, body)
+				}
+			}
+		}
+	}
+	for _, args := range citedAdjReads(h) {
+		if n := len(args); n < 2 || args[n-2] != "--root" || args[n-1] != h.P {
+			t.Errorf("adj read not rooted at the main checkout: %v", args)
+		}
+	}
+}
+
 func TestCitedDecisionsBriefOwnerDecisions(t *testing.T) {
 	h, _ := citedHarness(t, "Because.", true, citedRoutes)
 	h.cfg.Decisions = citedOwner
@@ -216,7 +246,7 @@ func TestCitedDecisionsBriefDedupes(t *testing.T) {
 	shows := func() int { return len(h.calls("adj", "show", "12")) }
 	checks := func() int { return len(h.calls("adj", "check", "changelog.correct-entry")) }
 	showsBefore, checksBefore := shows(), checks()
-	section := e.citedDecisionsSection(ctx, []byte(raw), h.cfg.Decisions, e.decisionKeyChecker(ctx), false)
+	section := e.citedDecisionsSection(ctx, []byte(raw), h.cfg.Decisions, "", e.decisionKeyChecker(ctx), false)
 	if section == nil {
 		t.Fatal("no section")
 	}

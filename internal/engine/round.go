@@ -23,6 +23,37 @@ import (
 
 const heartbeatInterval = 10 * time.Minute
 
+// diffBaseSection names the merge base reviewers and gates should diff against (S1053).
+func diffBaseSection(mergeBase string) *BriefSection {
+	if mergeBase == "" {
+		return nil
+	}
+	return &BriefSection{
+		Title: "Diff base",
+		Body:  fmt.Sprintf("This branch left the base branch at %s. Diff against it: `git diff %s` and `git diff --stat %s`, or run `ork api changed`, which uses the same base. Do not diff against the base branch by name (`git diff main`): that also shows the commits the base branch gained after this branch point, which are not this slice's changes.", mergeBase, mergeBase, mergeBase),
+	}
+}
+
+// otherAnswersSection carries settled answers across roles (S1016, S1023).
+func otherAnswersSection(questions []runrec.Question, role string) *BriefSection {
+	var entries []string
+	for _, q := range questions {
+		if q.Answer == "" || q.Role == role {
+			continue
+		}
+		text := strings.ReplaceAll(strings.TrimRight(q.Text, "\n"), "\n", "\n  ")
+		answer := strings.ReplaceAll(strings.TrimRight(q.Answer, "\n"), "\n", "\n  ")
+		entries = append(entries, fmt.Sprintf("- %s, round %d: %s\n  Owner answered: %s", q.Role, q.Round, text, answer))
+	}
+	if len(entries) == 0 {
+		return nil
+	}
+	return &BriefSection{
+		Title: "Answers the owner gave other roles",
+		Body:  "The owner answered these questions of other roles in this run. They are settled: check the work against them, and do not ask them again.\n\n" + strings.Join(entries, "\n"),
+	}
+}
+
 // sliceStatusDone reports whether the top-level status of `slicer show --json
 // --lean` output is "done". A parse failure is false (S455, adj 645, *proposed*).
 func sliceStatusDone(raw []byte) bool {
@@ -297,7 +328,7 @@ func pendingSection(p *runrec.Pending) []BriefSection {
 // section is not none, or a line opens an [owner] finding. It reads the text
 // as it is, so it also answers for a report that failed its shape checks.
 func reportAsksOwner(text string) bool {
-	if body, _ := section(text, ownerHeading); !isNone(body) {
+	if body, _ := ownerBody(text); body != "" {
 		return true
 	}
 	for _, line := range strings.Split(text, "\n") {
@@ -485,11 +516,15 @@ func roundCheckSection(runDir string, checks []runrec.CheckRecord) (BriefSection
 			return BriefSection{}, fmt.Errorf("round check evidence: %w", err)
 		}
 		status := "nonzero (failed; see log for exit code or timeout)"
+		note := ""
 		if check.OK {
 			status = "0"
+			// S921: a green round check replaces an earlier report's count
+			// of sandbox-limited full-suite failures.
+			note = "ork ran this check itself, outside every role's sandbox. When an earlier report counts full-suite failures as sandbox-limited, this result replaces that count: those failures are not open findings.\n\n"
 		}
 		fence := fenceFor(log)
-		body = fmt.Sprintf("Round: %d\nCommand: %s\nCheck log: %s\nExit status: %s\n\n%s\n%s\n%s", check.Round, check.Command, check.Log, status, fence, log, fence)
+		body = fmt.Sprintf("Round: %d\nCommand: %s\nCheck log: %s\nExit status: %s\n\n%s%s\n%s\n%s", check.Round, check.Command, check.Log, status, note, fence, log, fence)
 	}
 	return BriefSection{Title: "Ork round check result", Body: body}, nil
 }
@@ -664,6 +699,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		Lead:         r.lead,
 		Sections:     append(append(lostSection(rec, r, pend), pendingSection(pend)...), r.sections...),
 	}
+	// The merge base the spec-edits section compares with: the reviewer's and
+	// gate's own branch read (adj 937).
+	var specBase string
 	if r.role == RoleUI {
 		in.RenderCLI, in.RenderTUI = renderTestsIn(rec.Worktree)
 		mergeBase, paths, err := e.branchChange(ctx, rec)
@@ -692,6 +730,10 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		}
 		mergeBase, paths, err := e.branchChange(ctx, rec)
 		change := branchChangeResult{MergeBase: mergeBase, Paths: paths, Err: err}
+		specBase = mergeBase
+		if section := diffBaseSection(mergeBase); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
 		in.Sections = append(in.Sections, e.decisionAdvisorySections(ctx, rec, sliceJSON, change, decisionChecker)...)
 		if section := e.baseOverlaySection(ctx, rec, tmpDir, change, sliceChecklistSections(string(sliceJSON))["Check"]); section != nil {
 			in.Sections = append(in.Sections, *section)
@@ -761,6 +803,10 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	if r.role == RoleGate {
 		mergeBase, paths, err := e.branchChange(ctx, rec)
 		change := branchChangeResult{MergeBase: mergeBase, Paths: paths, Err: err}
+		specBase = mergeBase
+		if section := diffBaseSection(mergeBase); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
 		in.Sections = append(in.Sections, e.decisionAdvisorySections(ctx, rec, sliceJSON, change, decisionChecker)...)
 		if section := e.baseOverlaySection(ctx, rec, tmpDir, change, sliceChecklistSections(string(sliceJSON))["Check"]); section != nil {
 			in.Sections = append(in.Sections, *section)
@@ -787,13 +833,24 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			in.Sections = append(in.Sections, BriefSection{Title: "Owner answer", Body: q.Text + "\n\nOwner answered: " + q.Answer})
 		}
 	}
-	if section := e.citedDecisionsSection(ctx, sliceJSON, rec.Decisions, decisionChecker, r.role == RoleImplementer || r.role == RolePart); section != nil {
+	if section := otherAnswersSection(rec.Questions, r.role); section != nil {
+		in.Sections = append(in.Sections, *section)
+	}
+	var reports []string
+	for _, report := range e.earlierReports(rec) {
+		reports = append(reports, report.Text)
+	}
+	if section := e.citedDecisionsSection(ctx, sliceJSON, rec.Decisions, strings.Join(reports, "\n"), decisionChecker, r.role == RoleImplementer || r.role == RolePart); section != nil {
 		// A worktree's adj copy lacks records decided on main since the
 		// branch was cut (S684, adj 777).
 		in.Sections = append(in.Sections, *section)
 	}
 	if r.role == RoleReviewer || r.role == RoleGate || r.role == RoleArchitect || r.role == RoleUI {
-		if section := e.specEditsBriefSection(ctx, rec, sliceJSON); section != nil {
+		if r.role == RoleArchitect || r.role == RoleUI {
+			// One merge-base read each (adj 937); a failed read leaves it empty.
+			specBase, _ = e.mergeBase(ctx, rec)
+		}
+		if section := e.specEditsBriefSection(ctx, rec, sliceJSON, specBase); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
 	}
@@ -844,6 +901,16 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 				}
 				break
 			}
+		}
+	}
+	if wantsFilesResolution(in) {
+		in.AnchorDrift = fileAnchorDrift(ctx, e.d, rec.Worktree, rec.Item, filesBodyFromSlice(in.SliceJSON))
+		// S1031: the Files paths with uncommitted edits. A failed git status
+		// leaves DirtyPaths nil and does not pause the run.
+		if in.Tree != "" {
+			in.DirtyPaths = uncommittedPaths(in.Tree)
+		} else if status, err := e.treeStatus(ctx, rec.Worktree); err == nil {
+			in.DirtyPaths = uncommittedPaths(status)
 		}
 	}
 	brief, err := BuildBrief(in)
@@ -1136,9 +1203,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		if len(res.Denials) > 0 {
 			stopReason += ": permission denied: " + denialTexts(res.Denials)
 		}
-		if runErr != nil {
-			stopReason += ": " + runErr.Error()
-		}
+		stopReason = withExitCause(stopReason, class, res.Reason, runErr)
 		if fallback {
 			stopReason += "; " + fallbackReasons(e.run.Snapshot(), r.role)
 		}
@@ -1180,7 +1245,8 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	}
 
 	// The report.
-	rep, tri, findings, bad, err := judgeReport(r, text, false)
+	retried := pend != nil && pend.Kind == runrec.PendingShape && pend.Role == r.role && pend.Round == r.n && pend.Part == r.part
+	rep, tri, findings, bad, err := judgeReport(r, text, false, !retried)
 	if err != nil {
 		return outcome{}, err
 	}
@@ -1199,7 +1265,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		// A report that also asks the owner is retried too (S287, *proposed*):
 		// the retry brief tells the role to keep its question. Only the one
 		// automatic retry per role and round runs.
-		if !(pend != nil && pend.Kind == runrec.PendingShape && pend.Role == r.role && pend.Round == r.n && pend.Part == r.part) {
+		if !retried {
 			p.AutomaticShapeRetry = true
 			return outcome{}, e.run.Update(func(rr *runrec.Record) {
 				rr.Roles[idx].ShapeRetry = &p
@@ -1229,7 +1295,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 // back as bad, with every problem and the lines of each finding that failed.
 // With lenient set (the owner accepted the report, S298, *proposed*) an owner
 // finding whose options are not right is kept as a plain finding.
-func judgeReport(r round, text string, lenient bool) (rep *Report, tri *Triaged, findings string, bad *ShapeError, err error) {
+func judgeReport(r round, text string, lenient, firstAttempt bool) (rep *Report, tri *Triaged, findings string, bad *ShapeError, err error) {
 	rep, err = CheckReport(r.role, r.finish, text, r.needsOutcome)
 	var problems, shown []string
 	var se *ShapeError
@@ -1237,6 +1303,9 @@ func judgeReport(r round, text string, lenient bool) (rep *Report, tri *Triaged,
 		problems = se.Problems
 	} else if err != nil {
 		return nil, nil, "", nil, err
+	}
+	if firstAttempt && ownerFreeText(text) {
+		problems = append(problems, ownerFreeTextProblem)
 	}
 	if r.role == RoleReviewer || r.role == RoleUI || r.role == RoleGate {
 		var ferr error
@@ -1338,7 +1407,7 @@ func (e *Engine) acceptShape(ctx context.Context, r round) (outcome, error) {
 	if err != nil {
 		return outcome{}, e.pauseError(r, "accept-shape: "+err.Error())
 	}
-	rep, tri, findings, bad, err := judgeReport(r, text, true)
+	rep, tri, findings, bad, err := judgeReport(r, text, true, false)
 	if err == nil && bad != nil {
 		err = bad
 	}
@@ -1414,7 +1483,7 @@ func (e *Engine) acceptShapeCheck(rec runrec.Record) error {
 	if err != nil {
 		return refusef("%s: %v", only, err)
 	}
-	_, _, _, bad, err := judgeReport(round{role: p.Role, n: p.Round}, text, true)
+	_, _, _, bad, err := judgeReport(round{role: p.Role, n: p.Round}, text, true, false)
 	if err != nil {
 		return refusef("%s: %v", only, err)
 	}
@@ -1447,6 +1516,22 @@ func fallbackSection(rec runrec.Record, role string, earlier []runrec.LineupEntr
 		Title: "Earlier lineup rows",
 		Body:  reasons + ". The worktree may hold partial work. Check `git status` before continuing.",
 	}
+}
+
+// withExitCause appends the cause of a failed round to msg. A runner error is
+// appended as before. An unclassified exit without a runner error appends the
+// first line of the result reason, so the stop names its cause (adj 794).
+func withExitCause(msg string, class ExitClass, reason string, runErr error) string {
+	if runErr != nil {
+		return msg + ": " + runErr.Error()
+	}
+	if class == ExitUnclassified {
+		line, _, _ := strings.Cut(strings.TrimSpace(reason), "\n")
+		if line = strings.TrimSpace(line); line != "" {
+			return msg + ": " + line
+		}
+	}
+	return msg
 }
 
 // fallbackReasons preserves the exit and row identity of each failed attempt.

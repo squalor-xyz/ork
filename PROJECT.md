@@ -1,4 +1,4 @@
-# ork — dashboard and engine for parallel slice relays
+# ork - TUI and engine for parallel slice relays
 
 Status: in development, with a Go CLI, TUI and relay engine.
 License GPL-3.0-or-later (Squalor LLC).
@@ -7,7 +7,7 @@ This file says what ork is and why. How the three tools fit, and how one
 slice runs, is in [docs/how-it-works.md](docs/how-it-works.md). The relay
 engine is specified in
 [docs/design.md](docs/design.md), the screens in
-[docs/dashboard.md](docs/dashboard.md), ork's own files in
+[docs/tui.md](docs/tui.md), ork's own files in
 [docs/state.md](docs/state.md), ownership in
 [docs/boundaries.md](docs/boundaries.md), and terms in
 [docs/glossary.md](docs/glossary.md). Every owner decision is an adj record:
@@ -16,10 +16,10 @@ engine is specified in
 
 ## Summary
 
-ork is a terminal dashboard and a relay engine for several projects at
+ork is a terminal UI (TUI) and a relay engine for several projects at
 once:
 
-- The **dashboard** shows each registered project's roadmap, its decisions,
+- The **TUI** shows each registered project's roadmap, its decisions,
   and every running slice with each role's stage, live output, tokens, cost
   and test state.
 - The **engine** runs waves of slices in parallel. For each slice, ork does
@@ -54,7 +54,7 @@ or adjudicate. It reads and writes them only through their CLIs.
 
 ## Users
 
-- **Owner.** Watches the dashboard, picks waves, approves at checkpoints,
+- **Owner.** Watches the TUI, picks waves, approves at checkpoints,
   and answers questions from roles.
 - **Role agents.** Headless vendor sessions that ork starts with a brief
   and that end by writing a report file.
@@ -63,7 +63,7 @@ or adjudicate. It reads and writes them only through their CLIs.
 
 ## v1 scope
 
-v1 is the monitoring dashboard plus launching and supervising slice waves
+v1 is the monitoring TUI plus launching and supervising slice waves
 (`scope.v1`). v1.0 includes filing a slice (S170), adding slice notes (S171),
 and answering or asking adj records (S172, S185), as decided in
 `scope.v1-ork-edits` (#173). Roadmap reordering and parking (S67, including S68) and the role matrix editor (S173, S226) are in
@@ -72,7 +72,7 @@ v1.1. Spec drafting (S179) is in v1.2: `scope.spec-drafting` (owner decision
 only after the owner approves that section.
 
 **In v1:**
-- Dashboard over 4 registered projects: slicer, adjudicate, DataBall and
+- TUI over 4 registered projects: slicer, adjudicate, DataBall and
   agents (`registry.initial`).
 - Roadmap and decision views, with slice filing, notes, and asking or answering
   adj records (`scope.v1-ork-edits`).
@@ -131,7 +131,7 @@ only after the owner approves that section.
 
 ## Goals
 
-1. One dashboard across projects showing roadmaps, decisions and live
+1. One TUI across projects showing roadmaps, decisions and live
    relays with every role's stage and progress.
 2. Run waves of slices in parallel across vendors with the owner attending
    at checkpoints, and no outer agent session.
@@ -144,7 +144,7 @@ only after the owner approves that section.
    `slicer check`, read-only fingerprint, report shape) is checked by ork
    before a model is asked.
 7. After v1: edit roadmaps and manage the decision queue from the
-   dashboard, every change made through a slicer or adj CLI call.
+   TUI, every change made through a slicer or adj CLI call.
 
 ## Non-goals
 

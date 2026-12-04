@@ -2,7 +2,7 @@
 {
   "id": 849,
   "title": "How does the daemon serve the live relay report page?",
-  "status": "decided",
+  "status": "superseded",
   "key": "stats.report-live-serve",
   "decided_by": "Jon Robbins",
   "recorded_by": "Claude",
@@ -28,6 +28,7 @@
   },
   "decision": "none",
   "rationale": "Jon, session 43c908, 2026-12-01: 'Let's put it in v1.3. I'm not sure but seems like self refreshing html served up is the best option, right?' then 'Yes let's do that' to folding a self-refreshing page into S839. No live server for now; S859 stays in v1.3.",
+  "superseded_by": 924,
   "refs": [
     "S859"
   ],
@@ -39,6 +40,11 @@
     {
       "date": "2026-12-01",
       "event": "decide"
+    },
+    {
+      "date": "2026-12-04",
+      "event": "supersede",
+      "note": "by 924"
     }
   ]
 }

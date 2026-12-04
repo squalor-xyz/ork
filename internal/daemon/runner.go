@@ -40,6 +40,13 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	allowlist := req.Allowlist
 	if req.ReadOnly {
 		allowlist = engine.LocalReadOnlyAllowlist(req.Worktree)
+		// A reviewer or gate also gets read-only git check-ignore (S1041, adj 919).
+		if req.Role == engine.RoleReviewer || req.Role == engine.RoleGate {
+			allowlist = engine.ReviewerGateReadOnlyAllowlist(req.Worktree)
+		}
+		if req.Role == engine.RoleSpecCheck {
+			allowlist = append(allowlist, engine.SpecCheckHelpAllowlist(req.HelpCommand)...)
+		}
 	}
 	// A UI pass on claude or claude-local may write its renders under its run
 	// temp dir (S369, S667, adj 372, 374 and 687, *proposed*). Plan mode cannot
@@ -52,12 +59,12 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 		writeDir = req.TempDir
 		allowlist = engine.CloudUIAllowlist(req.Worktree)
 	}
-	// A reviewer may write its own process temp dir (S510,
-	// roles.read-only-temp-write, *proposed*), as its prompt says. Args adds
+	// A reviewer or architect may write its own process temp dir (S510, S931,
+	// adj 541 and 895), as its prompt says. Args adds
 	// the rules to the command line; a claude-local role's approval hook gets
 	// the same rules, because the hook decides there.
-	writeTMP := req.ReadOnly && req.Role == engine.RoleReviewer && req.TMPDir != ""
-	if writeTMP {
+	writeTMP := req.ReadOnly && (req.Role == engine.RoleReviewer || req.Role == engine.RoleArchitect) && req.TMPDir != ""
+	if writeTMP && req.Role == engine.RoleReviewer {
 		allowlist = append(slices.Clone(allowlist), engine.ReviewerTempSlicerWrites(req.TMPDir)...)
 		// The copy entry (S668, adj 726) lets a reviewer copy a worktree file
 		// into its temp dir for a revert probe.
@@ -167,6 +174,8 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 		class = engine.ExitUnclassified
 	case claude.ClassRateLimited:
 		class = engine.ExitRateLimited
+	case claude.ClassOutOfCredits:
+		class = engine.ExitOutOfCredits
 	case claude.ClassConnection:
 		class = engine.ExitConnection
 	}
@@ -239,6 +248,18 @@ type codexRunner struct {
 }
 
 func (r codexRunner) Run(ctx context.Context, req engine.Request) (engine.Result, error) {
+	dir, readOnly := req.Worktree, req.ReadOnly
+	// S670, adj 685, 851 and 852: probe 13 uses renders as -C so the
+	// worktree stays read-only. Resume uses the same fields, so its writable
+	// roots are TempDir, TMPDIR and renders, not the worktree. That resume
+	// shape is unverified (no probe).
+	if req.ReadOnly && req.Role == engine.RoleUI && req.TempDir != "" {
+		dir = filepath.Join(req.TempDir, "renders")
+		if err := os.MkdirAll(dir, 0o700); err != nil {
+			return engine.Result{}, err
+		}
+		readOnly = false
+	}
 	call := r.round
 	if call == nil {
 		call = codex.Run
@@ -248,7 +269,7 @@ func (r codexRunner) Run(ctx context.Context, req engine.Request) (engine.Result
 	if req.TMPDir != "" {
 		env = roleEnv(env, map[string]string{"TMPDIR": req.TMPDir})
 	}
-	round, err := call(ctx, codex.Spec{Bin: req.Vendor, Dir: req.Worktree, AddDir: req.TempDir, TMPDir: req.TMPDir, Env: env, Prompt: req.Brief, Model: req.Model, Effort: req.Effort, ReadOnly: req.ReadOnly, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev codex.Event) {
+	round, err := call(ctx, codex.Spec{Bin: req.Vendor, Dir: dir, AddDir: req.TempDir, TMPDir: req.TMPDir, Env: env, Prompt: req.Brief, Model: req.Model, Effort: req.Effort, ReadOnly: readOnly, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev codex.Event) {
 		if ev.Type == "item.completed" && ev.Item != nil && ev.Item.Type == "agent_message" {
 			live.send(ev.Item.Text+"\n", 0, false)
 		}

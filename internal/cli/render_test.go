@@ -19,12 +19,15 @@ import (
 	"testing"
 	"time"
 
+	"github.com/squalor-xyz/ork/internal/adjcli"
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/engine"
 	"github.com/squalor-xyz/ork/internal/ipc"
 	"github.com/squalor-xyz/ork/internal/registry"
+	"github.com/squalor-xyz/ork/internal/relayreport"
 	"github.com/squalor-xyz/ork/internal/runrec"
+	"github.com/squalor-xyz/ork/internal/slicercli"
 	"github.com/squalor-xyz/ork/internal/source"
 )
 
@@ -101,9 +104,14 @@ func renderViews() []renderView {
 			return renderOK(t, renderStatusApp(t, renderStatusRebuildBuildingReply), "status")
 		}},
 		{name: "api", text: renderAPI},
+		{name: "api-tests", text: renderAPITests},
 		{name: "feedback", text: renderFeedback},
 		{name: "stats-usage", text: renderStatsUsage},
 		{name: "stats-score", text: renderStatsScore},
+		{name: "report-html", text: renderReportHTML},
+		{name: "report-live", text: renderReportLive},
+		{name: "dashboard-html", text: func(t *testing.T) string { return renderDashboardPage(t, false) }},
+		{name: "dashboard-live", text: func(t *testing.T) string { return renderDashboardPage(t, true) }},
 	}
 }
 
@@ -499,6 +507,96 @@ func renderStatsScore(t *testing.T) string {
 	return renderSteps(t, renderStep{report, args}, renderStep{empty, args})
 }
 
+// renderReportHTML renders the written report page (S1033, adj 913).
+func renderReportHTML(t *testing.T) string {
+	t.Helper()
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	app := reportApp(t, "")
+	dir := t.TempDir()
+	code, _, stderr := run(t, app, "stats", "p", "--report", "--html", "--out", dir)
+	if code != 0 || stderr != "" {
+		t.Fatalf("report HTML: exit %d, stderr %q", code, stderr)
+	}
+	page, err := os.ReadFile(filepath.Join(dir, "relay-report.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(page)
+}
+
+// renderReportLive renders the served report page (S1033, adj 913).
+func renderReportLive(t *testing.T) string {
+	t.Helper()
+	t.Setenv("XDG_STATE_HOME", t.TempDir())
+	app := reportApp(t, "")
+	report := func(ctx context.Context) (relayreport.Report, error) {
+		return app.buildReport(ctx, "p", "/projects/stats", "", "", io.Discard)
+	}
+	snapshot := func(context.Context) (source.Snapshot, error) {
+		return reportLiveSnapshot(), nil
+	}
+	_, page, err := serveBuild(context.Background(), report, snapshot, reportClock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(page)
+}
+
+// renderDashboardPage renders the all-projects dashboard page (S1100) for two
+// projects at reportClock: alpha over its cap, with a stale run, a paused run
+// whose wait is over 140 runes and a decision whose title is over 80 runes,
+// and beta with no cap, one landing and one held slice. live picks the served
+// page over the static file.
+func renderDashboardPage(t *testing.T, live bool) string {
+	t.Helper()
+	ago := func(minutes int) time.Time { return reportClock.Add(-time.Duration(minutes) * time.Minute) }
+	in := relayreport.DashboardInput{GlobalCap: 4, Projects: []relayreport.DashboardProject{
+		{Name: "alpha", Cap: 2, NeedsYou: 2, Runs: []source.EngineRun{
+			{ID: "r1", Item: "S1", State: runrec.StateImplement, CreatedAt: ago(60), UpdatedAt: ago(4),
+				Roles: []source.EngineRole{{Role: "implementer", Round: 1, Vendor: "codex", Model: "gpt-5", StartedAt: ago(4)}}},
+			{ID: "r2", Item: "S2", State: runrec.StateReview, CreatedAt: ago(120), UpdatedAt: ago(41),
+				Roles: []source.EngineRole{{Role: "reviewer", Round: 1, Vendor: "claude", Model: "opus", StartedAt: ago(41)}}},
+			{ID: "r3", Item: "S3", State: runrec.StateGate, CreatedAt: ago(30), UpdatedAt: ago(2)},
+			{ID: "r4", Item: "S4", State: runrec.StatePaused, CreatedAt: ago(200), UpdatedAt: ago(15),
+				Wait: "checks red after merging main: go test ./internal/relayreport failed in TestBuildDashboardLandedHours, and the fix round waits for the implementer row that is out until the vendor is back"},
+			{ID: "r5", Item: "S5", State: runrec.StateCommitted, CreatedAt: ago(240), UpdatedAt: ago(90)},
+			{ID: "r6", Item: "S6", State: runrec.StateCommitted, CreatedAt: ago(600), UpdatedAt: ago(500)},
+		}, Needs: []relayreport.DashboardNeed{{Kind: "decision", ID: "#12", Title: "dashboard.layout: Which sections does the all-projects dashboard show, and in which order?"}}},
+		{Name: "beta", NeedsYou: 1, Runs: []source.EngineRun{
+			{ID: "r8", Item: "S8", State: runrec.StateCommitted, CreatedAt: ago(60), UpdatedAt: ago(20)},
+		}, Needs: []relayreport.DashboardNeed{{Kind: "held slice", ID: "S9", Title: "Edit launcher"}}},
+		{Name: "gamma"},
+	}}
+	page, err := relayreport.DashboardPage(relayreport.BuildDashboard(in, reportClock), live)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(page)
+}
+
+// reportLiveSnapshot supplies every live row kind (S1033, adj 913).
+func reportLiveSnapshot() source.Snapshot {
+	ago := func(minutes int) time.Time { return reportClock.Add(-time.Duration(minutes) * time.Minute) }
+	return source.Snapshot{
+		Items: source.Result[[]slicercli.Item]{Value: []slicercli.Item{
+			{ID: "S1", Title: "Show the stuck runs, the running roles, the open decisions and the vendors out on the served relay report page"},
+			{ID: "S2", Title: "Fix the red checks"},
+			{ID: "S3", Title: "Approve the diff"},
+			{ID: "S4", Title: "Flagged slice", Fields: slicercli.Fields{Flags: []string{"needs-owner"}}},
+		}},
+		EngineRuns: []source.EngineRun{
+			{ID: "r1", Item: "S1", State: runrec.StateImplement, CreatedAt: ago(40), Roles: []source.EngineRole{{Role: "implementer", Round: 1, Vendor: "claude", Model: "opus", StartedAt: ago(39)}}},
+			{ID: "r2", Item: "S2", State: runrec.StatePaused, CreatedAt: ago(70), WaitStartedAt: ago(15), Wait: "checks red after merging main: go test ./internal/relayreport failed in TestLiveStuckRowsSayWhoTheyWaitOn, and the fix round waits for the implementer row that is out until the vendor is back; next: ork retry r2"},
+			{ID: "r3", Item: "S3", State: runrec.StateAwaitingApproval, CreatedAt: ago(30), WaitStartedAt: ago(5), Wait: "approve the diff"},
+		},
+		Open: source.Result[[]adjcli.Record]{Value: []adjcli.Record{
+			{ID: 7, Key: "stats.x", Title: "Which stat?", Recommendation: &adjcli.Recommendation{Label: "keep"}, Refs: []string{"S1"}},
+			{ID: 8, Key: "tool-feedback.ork.a", Title: "Feedback"},
+		}},
+		VendorsOut: []source.VendorOut{{Vendor: "grok", Reason: "rate limit", Since: ago(20)}},
+	}
+}
+
 func TestRenderStatsScoreFixture(t *testing.T) {
 	steps := renderStepTexts(t, "stats-score", 2)
 	for _, step := range steps {
@@ -510,6 +608,50 @@ func TestRenderStatsScoreFixture(t *testing.T) {
 	if _, body, _ := strings.Cut(steps[1], "\n"); body != "no implementer attempts recorded\n" {
 		t.Fatalf("empty step %q", body)
 	}
+}
+
+func TestRenderReportFixtures(t *testing.T) {
+	t.Run("report-html", func(t *testing.T) {
+		text := renderViewText(t, "report-html")
+		if !strings.HasPrefix(text, "<!doctype html>") {
+			t.Error("report-html does not start with <!doctype html>")
+		}
+		requireRender(t, "report-html", text, false,
+			`<meta http-equiv="refresh" content="30">`, `<h2>Progress</h2>`, "What's left for v1.3", `<h2>Slices by release</h2>`,
+			"stay zero in the report file")
+		requireRender(t, "report-html", text, true, `<h2>Stuck</h2>`, `<h2>Running now</h2>`, "EventSource")
+	})
+	t.Run("report-live", func(t *testing.T) {
+		text := renderViewText(t, "report-live")
+		if !strings.HasPrefix(text, "<!doctype html>") {
+			t.Error("report-live does not start with <!doctype html>")
+		}
+		requireRender(t, "report-live", text, false,
+			`<h2>Stuck</h2>`, `<h2>Running now</h2>`, `<h2>Needs you</h2>`, `<h2>Vendors out</h2>`,
+			`new EventSource("events")`, "What's left for v1.3", `>owner</td>`, `>orchestrator</td>`,
+			`; next: ork retry r2`, "grok since", "adj 7 Which stat?",
+			"checks red after merging main: go test ./i",
+			"Show the stuck runs, the running roles, the open decisions and")
+		requireRender(t, "report-live", text, true, `http-equiv="refresh"`, "Live data incomplete", "stay zero in the report file")
+	})
+	t.Run("dashboard-html", func(t *testing.T) {
+		text := renderViewText(t, "dashboard-html")
+		if !strings.HasPrefix(text, "<!doctype html>") {
+			t.Error("dashboard-html does not start with <!doctype html>")
+		}
+		requireRender(t, "dashboard-html", text, false,
+			`<meta http-equiv="refresh" content="30">`, "Relay runs across projects", "3 over cap", "41 stale",
+			"1 idle project not shown", "<title>alpha: 1 landed, 10:00</title>", "Times in UTC.")
+		requireRender(t, "dashboard-html", text, true, "EventSource")
+	})
+	t.Run("dashboard-live", func(t *testing.T) {
+		text := renderViewText(t, "dashboard-live")
+		if !strings.HasPrefix(text, "<!doctype html>") {
+			t.Error("dashboard-live does not start with <!doctype html>")
+		}
+		requireRender(t, "dashboard-live", text, false, `new EventSource("events")`, "Relay runs across projects")
+		requireRender(t, "dashboard-live", text, true, `http-equiv="refresh"`)
+	})
 }
 
 // renderAPI is ork api outline, sym, files and spec (S832; adj 823, adj 824) on
@@ -558,6 +700,28 @@ func renderAPI(t *testing.T) string {
 		renderStep{app, []string{"api", "sym", "Draw"}},
 		renderStep{app, []string{"api", "files", "S1"}},
 		renderStep{app, []string{"api", "spec", "S10"}},
+	)
+}
+
+// renderAPITests is ork api tests (S1011, adj 909) against the fake go of
+// apitests_test.go: passing with a skipped count, a failed test and a failed
+// package, an exit with no failure with a stderr tail and with no stderr, and
+// the JSON form with stderr_tail, and the CI-like PATH. Each step has its
+// own app and fake go.
+func renderAPITests(t *testing.T) string {
+	withGo := func(stdout string, exit int, stderr ...string) *App {
+		app := apiFixture(t)
+		app.Tools.Go, _ = fakeGo(t, stdout, exit, stderr...)
+		return app
+	}
+	stderr := "go: downloading example.com/m v1.0.0\ngo: pattern ./nosuch: directory not found\n"
+	return renderSteps(t,
+		renderStep{withGo(passingTestJSONStream+`{"Action":"skip","Package":"pkg1","Test":"TestC"}`+"\n", 0), []string{"api", "tests", "./internal/a"}},
+		renderStep{withGo(testJSONStream+`{"Action":"fail","Package":"pkg3","Elapsed":0.1}`+"\n", 1), []string{"api", "tests"}},
+		renderStep{withGo(passingTestJSONStream, 1, stderr), []string{"api", "tests", "./nosuch"}},
+		renderStep{withGo(passingTestJSONStream, 2), []string{"api", "tests", "./internal/b"}},
+		renderStep{withGo(passingTestJSONStream, 1, stderr), []string{"api", "tests", "./nosuch", "--json"}},
+		renderStep{withGo(passingTestJSONStream+`{"Action":"skip","Package":"pkg1","Test":"TestC"}`+"\n", 0), []string{"api", "tests", "--ci-path", "./internal/a"}},
 	)
 }
 
@@ -907,12 +1071,13 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api", "feedback", "stats-usage", "stats-score"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "dashboard-html", "dashboard-live"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every
 // fixture has an entry with a file, every entry names a fixture, and every file
-// is a non-test source file of this package.
+// is a non-test source file of this package or, for the dashboard pages, of
+// internal/relayreport (S1100, owner decision 2026-12-04).
 func TestCLIRenderFixtureFilesCoverEveryFixture(t *testing.T) {
 	fixtures := make(map[string]bool)
 	for _, view := range renderViews() {
@@ -938,12 +1103,13 @@ func TestCLIRenderFixtureFilesCoverEveryFixture(t *testing.T) {
 		}
 		for _, file := range files {
 			dir, base := filepath.Split(file)
-			if dir != "internal/cli/" || !strings.HasSuffix(base, ".go") || strings.HasSuffix(base, "_test.go") {
-				t.Errorf("fixture %q lists %q, which is not a non-test .go file directly under internal/cli", view.name, file)
+			local := map[string]string{"internal/cli/": base, "internal/relayreport/": filepath.Join("..", "relayreport", base)}[dir]
+			if local == "" || !strings.HasSuffix(base, ".go") || strings.HasSuffix(base, "_test.go") {
+				t.Errorf("fixture %q lists %q, which is not a non-test .go file directly under internal/cli or internal/relayreport", view.name, file)
 				continue
 			}
-			if info, err := os.Stat(base); err != nil || !info.Mode().IsRegular() {
-				t.Errorf("fixture %q lists %q, which does not exist in this package: %v", view.name, file, err)
+			if info, err := os.Stat(local); err != nil || !info.Mode().IsRegular() {
+				t.Errorf("fixture %q lists %q, which does not exist: %v", view.name, file, err)
 			}
 		}
 	}
@@ -1509,6 +1675,45 @@ func TestRenderAPIFixture(t *testing.T) {
 		"## Why", "## Files", "## Cited decisions",
 		"- adj 12 (key changelog.correct-entry, decided): Corrections edit the entry")
 	requireRender(t, "spec step", bodies[3], true, "## Git", "Not in this slice")
+}
+
+// ork api tests passing with a skipped count, with a failed test and a failed
+// package, exiting with no failure with and without a stderr tail, and the JSON
+// form with stderr_tail (S1011, adj 909), then the CI-like PATH (S976).
+func TestRenderAPITestsFixture(t *testing.T) {
+	steps := renderStepTexts(t, "api-tests", 6)
+	want := []struct{ header, body string }{
+		{"api tests ./internal/a", "Tests: 2 passed, 0 failed\nSkipped: 1\n"},
+		{"api tests (exit 1)", "Tests: 2 passed, 1 failed\nSkipped: 1\nFailed: pkg1 TestB\nPackage failed: pkg3 (no test failed; run go test on it for the output)\n"},
+		{"api tests ./nosuch (exit 1)", "Tests: 2 passed, 0 failed\ngo test exited 1, no failed test or package; last 2 stderr lines:\ngo: downloading example.com/m v1.0.0\ngo: pattern ./nosuch: directory not found\n"},
+		{"api tests ./internal/b (exit 1)", "Tests: 2 passed, 0 failed\ngo test exited 2 with no failed test or package and no stderr output.\n"},
+	}
+	for i, w := range want {
+		header, body, _ := strings.Cut(steps[i], "\n")
+		if header != w.header {
+			t.Errorf("step %d header %q, want %q", i+1, header, w.header)
+		}
+		if body != w.body {
+			t.Errorf("step %d body %q, want %q", i+1, body, w.body)
+		}
+	}
+	header, body, _ := strings.Cut(steps[4], "\n")
+	if header != "api tests ./nosuch --json (exit 1)" {
+		t.Errorf("step 5 header %q, want %q", header, "api tests ./nosuch --json (exit 1)")
+	}
+	var got struct {
+		Passed     int      `json:"passed"`
+		StderrTail []string `json:"stderr_tail"`
+	}
+	mustJSON(t, body, &got)
+	wantTail := []string{"go: downloading example.com/m v1.0.0", "go: pattern ./nosuch: directory not found"}
+	if got.Passed != 2 || !reflect.DeepEqual(got.StderrTail, wantTail) {
+		t.Errorf("step 5 passed %d, stderr_tail %#v; want 2 and %#v", got.Passed, got.StderrTail, wantTail)
+	}
+	header, body, _ = strings.Cut(steps[5], "\n")
+	if header != "api tests --ci-path ./internal/a" || body != "PATH: CI-like (Go, git and system basics only)\nTests: 2 passed, 0 failed\nSkipped: 1\n" {
+		t.Errorf("step 6 = %q", steps[5])
+	}
 }
 
 // The confirmation line of a projects setup step that ran.

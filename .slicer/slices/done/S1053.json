@@ -1,0 +1,39 @@
+{
+  "id": "S1053",
+  "title": "have the review prompt's diff step diff against the merge base (or say so plainly), since `git diff main` pulls in commits main gained after the branch point",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261204-024956-1fc32b15, project ork, item S978:\n\nhave the review prompt's diff step diff against the merge base (or say so plainly), since `git diff main` pulls in commits main gained after the branch point\n\nEvidence: `git diff main -- internal/` showed changes to internal/cli/apitests.go, internal/engine/round.go and a deleted otheranswers_test.go; `git diff --stat ccc645dc` showed only runs_test.go\n\nSpec check 2026-12-04: the reviewer and gate prompts and the Review section (`review` in `internal/engine/states.go`) say to run `ork api changed` before `git diff`, but name no base for `git diff`. `ork api changed` measures from the merge base of the main checkout's branch and HEAD (S812, adj 838), and so does the engine (`branchChange` in `internal/engine/brief.go`), which already computes that merge base for the reviewer and gate rounds (`runRound` in `internal/engine/round.go`, the `RoleReviewer` and `RoleGate` blocks). A role that types `git diff main` compares with the tip of main, which also shows every commit main gained after the branch point: in S978's review that put three files from other slices into the diff.\n\nThis slice adds a short `Diff base` section to the reviewer and gate briefs that names the merge base hash and the commands to use with it. It costs no new git call: both blocks already hold `mergeBase`. When the branch read fails (`branchChange` returns an error or an empty hash) the section is left out and the brief is as today.\n\nDesign choice (no adj record): option A (recommended): reviewer and gate only, the two roles that judge the whole diff. Option B: also the UI pass and the architect. A is the smallest change that answers the finding; B can follow if a UI pass reports the same."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/round.go:713-755` (the `RoleReviewer` block of `runRound`; `mergeBase` from `branchChange`)\n- `internal/engine/round.go:785-803` (the `RoleGate` block of `runRound`)\n- `internal/engine/round.go` (`diffBaseSection`, new)\n- `internal/engine/brief.go:786-816` (`branchChange`; read only)\n- `internal/engine/untestedcallsites_test.go:249-264` (`ucsReviewerHarness`; reuse)\n- `internal/engine/baseoverlay_test.go:450-458` (`baseOverlayRoutes`; fake `merge-base` route prints `base`; reuse)\n- `internal/engine/diffbase_test.go` (new)\n- `docs/design.md:3348-3353` (the S812 paragraph)\n- `landed-changed/S1053.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestDiffBaseSection` (`internal/engine/diffbase_test.go`, new): `diffBaseSection(\"abc1234\")` has the title `Diff base` and a body that holds `abc1234`, `git diff abc1234`, `git diff --stat abc1234`, `ork api changed` and `git diff main`; `diffBaseSection(\"\")` is nil. Fails now: there is no `diffBaseSection`.\n- `TestReviewerAndGateBriefsNameTheMergeBase` (`internal/engine/diffbase_test.go`, new): run `ucsReviewerHarness(t, ucsReviewerFiles, \"internal/x/x.go\\x00\", nil)` to `runrec.StateAwaitingApproval`. The reviewer and the gate brief each hold `## Diff base\\n\\n` and, in that section, `git diff base`; the implementer brief does not hold `## Diff base`. Fails now: no brief has the section.\n- No third test for a failed branch read: `branchChange` returns an empty merge base with its error, and `diffBaseSection(\"\")` is nil (first test)."
+    },
+    {
+      "heading": "Implement",
+      "body": "Option A of the Why.\n\n1. Write the tests (Failing tests); see them fail.\n\n2. `internal/engine/round.go`: add, with a doc comment naming S1053,\n   `func diffBaseSection(mergeBase string) *BriefSection`. It returns nil for a blank `mergeBase`. Otherwise the title is `Diff base` and the body is:\n   \"This branch left the base branch at MB. Diff against it: `git diff MB` and `git diff --stat MB`, or run `ork api changed`, which uses the same base. Do not diff against the base branch by name (`git diff main`): that also shows the commits the base branch gained after this branch point, which are not this slice's changes.\"\n   with MB the hash as given.\n\n3. In `runRound`, the `RoleReviewer` block: after `change` is built, append `*diffBaseSection(mergeBase)` when it is not nil (a failed read gives an empty hash, so no section). Do the same in the `RoleGate` block. Make no other change to either block and no new git call.\n\n4. `docs/design.md`, the S812 paragraph: add `*Proposed (S1053):* the reviewer and gate briefs also carry a Diff base section that names the merge base hash and says to diff against it, not against the base branch by name.` Keep the paragraph wrapped at its width.\n\n5. Run the Check commands. Write the changelog entry with `slicer changelog add S1053 --text 'Reviewer and gate briefs now name the merge base to diff against, so a diff against main does not pull in commits main gained after the branch point.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the reviewer and gate briefs carry a Diff base section that names the branch merge base hash, gives the git diff and git diff --stat commands against that hash, names ork api changed, and says not to diff against the base branch by name.\n- Acceptance: no other role brief gains the section, and when the branch read fails the section is left out; no new git call is made.\n- Acceptance: the design doc S812 paragraph says so; the tests use the clitest fake git only.\n\n- `go test -run \"TestDiffBaseSection|TestReviewerAndGateBriefsNameTheMergeBase\" ./internal/engine`\n- `go test ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1078",
+  "title": "In Base overlays, say when a reverted-file test fails because the status-call sequence shifted, not because of the named behavior",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** adding the sentence only for packages with a Seq route (option B); telling from the failure output which cause it was.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261204-092627-e018c7d4, project ork, item S1031:\n\nIn Base overlays, say when a reverted-file test fails because the status-call sequence shifted, not because of the named behavior\n\nEvidence: TestImplementerRoundNamesUncommittedFilesPaths with round.go reverted failed on \"reviewer round 1 changed the tree\", which is a Seq-order effect rather than the missing paragraph\n\nSpec check 2026-12-04: still true on main. Engine tests answer git, slicer and adj calls with `clitest.Route` (`internal/clitest/clitest.go`); a route with `Seq` answers its n-th matching call with `Seq[n]`. Reverting a file that adds or removes such a call shifts the reply every later call gets, so a test can go red at an earlier step, with a message that is not about the behaviour it names. The Base overlays intro (`internal/engine/baseoverlay.go`, `baseOverlaySection`) explains only collateral reds from shared bytes (`baseOverlayCollateralNote`, S957, S1069). S1075 (done) lists such routes for the spec check; the reviewer has no matching advice.\n\nDesign choice (no adj record): A (recommended, specced here): one more fixed sentence in the intro, right after the collateral note, as S957 did: a red caused by a shifted reply sequence does not show coverage, so the reviewer reads the first failure message. B: add the sentence only when a test file in the reverted file's package sets a clitest `Seq`, reusing S1075's scan; ork cannot tell from the failure which cause it was either way, so the extra code buys little, and it is not specced."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/baseoverlay.go:52-54` (`baseOverlayCollateralNote`; add the new constant after it)\n- `internal/engine/baseoverlay.go:96-781` (`baseOverlaySection`; intro in the commands > 0 block at 526-542)\n- `internal/engine/collateralreds_test.go:12-24` (`TestBaseOverlayIntroNamesCollateralReds`; the pattern to copy)\n- `internal/engine/baseoverlay_test.go:814-829` (`overlayVetHarness`; reuse)\n- `internal/engine/baseoverlay_test.go:831-840` (`overlayVetResult`; reuse)\n- `internal/engine/seqreds_test.go` (new)\n- `docs/design.md:2899-2902` (the S957 sentences of the Base overlays description)\n- `landed-changed/S1078.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestBaseOverlayIntroNamesShiftedReplies` (`internal/engine/seqreds_test.go`, new): with `overlayVetHarness(t, \"internal/x/a.go\\x00\", false, clitest.Reply{})` and `overlayVetResult`, the Base overlays body contains `baseOverlaySeqNote` exactly once, immediately after `baseOverlayCollateralNote` with one space between them, and the note names `Seq` and says to read the first failure message. Fails now: `baseOverlaySeqNote` does not exist.\n- Existing `TestBaseOverlayIntroNamesCollateralReds` passes unchanged."
+    },
+    {
+      "heading": "Implement",
+      "body": "Option A of the Why.\n\n1. Write the test (Failing tests); see it fail.\n\n2. `internal/engine/baseoverlay.go`: after `baseOverlayCollateralNote`, add a constant with a doc comment naming S1078:\n   `const baseOverlaySeqNote = \"A test whose fake commands answer with a fixed sequence of replies (a clitest route with Seq) gets every later reply shifted when the reverted file makes one call more or fewer, so it can fail at an earlier step with a message that is not about the behavior it names. Read the first failure message: a red at an earlier step does not show that the test covers this file.\"`\n   In `baseOverlaySection`, in the intro string, change `baseOverlayCollateralNote + \" \" + addedIntro` to `baseOverlayCollateralNote + \" \" + baseOverlaySeqNote + \" \" + addedIntro`. Nothing else in the intro changes.\n\n3. `docs/design.md`, the Base overlays description: after the S957 sentence that ends \"so the reviewer matches fail names to the Failing tests.\", add `*Proposed (S1078):* it also says that a test whose fake commands answer with a fixed sequence of replies can fail at an earlier step when the reverted file changes the number of calls, so the reviewer reads the first failure message.` Rewrap only inside that paragraph, at its width and indent, so `TestDocsInsertionsKeepParagraphsApart` passes.\n\n4. Run the Check commands. Write the changelog entry with `slicer changelog add S1078 --text 'The Base overlays intro says a red caused by a shifted fake reply sequence does not show coverage, so the reviewer reads the first failure message.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the Base overlays intro says once, right after the collateral-reds sentence, that a test answered by a fixed reply sequence can fail at an earlier step when the reverted file changes the number of calls, and that the reviewer reads the first failure message.\n- Acceptance: the rest of the intro is unchanged; the design doc says so.\n\n- `go test -run TestBaseOverlayIntroNamesShiftedReplies ./internal/engine`\n- `go test -run TestBaseOverlayIntroNamesCollateralReds ./internal/engine`\n- `go test ./internal/engine`\n- `go test ./internal/docscheck`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

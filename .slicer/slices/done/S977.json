@@ -1,0 +1,39 @@
+{
+  "id": "S977",
+  "title": "help.txt render is over ork's 24 KiB card limit",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261203-170501-8c573ff8 for S968 (discovered from S968):\n\nhelp.txt render is over ork's 24 KiB card limit\nThe `help.txt` that `TestRenderCLIViews` wrote is 24584 bytes (`ls -la` of the renders directory). ork's card keeps files of up to 24 KiB (24576 bytes), so the card may drop or cut `help.txt`. This was already the case before this slice and is not caused by it. CONFIRMED by file size only; I did not see what the card does with it.\nImportance: 1\nUrgency: 1\nEffort: 1\n\nSpec check 2026-12-04: `go test ./internal/cli -run TestRenderCLIViews -renders DIR -render-fixture help` on main writes a `help.txt` of 24719 bytes, over `maxRenderBytes` (24 KiB = 24576, `internal/engine/approval.go`). `readRender` then cuts it at the last line end and adds `(cut: over 24 KiB)`, so the owner and the UI pass's card lose the end of `ork help`. Every new command grows help, so this recurs.\n\nDesign choice (not settled by an adj record; options for the owner):\n- A (recommended, specced here): raise the card's per-render limit from 24 KiB to 64 KiB, the limit role reports already use (S176). One constant plus docs; every view stays one file; the 24-file limit stays.\n- B: split the help fixture into two renders (for example help-run and help-other). Keeps 24 KiB, but help is one command's output and a split needs a cut rule that new commands keep in step, and it takes one more of the 24 files.\n- C: shorten `ork help`. A product change across every command line, and help grows back."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/approval.go:402-407` (`maxRenders`, `maxRenderBytes`)\n- `internal/engine/approval.go:488-506` (`ReadRender`; doc comment)\n- `internal/engine/approval.go:512-544` (`readRender`; the cut line)\n- `internal/engine/renders_test.go:199-237` (`TestRendersAreKeptAsPlainBoundedText`; add `TestReadRenderCutLineNamesTheLimit` and `TestReadRenderKeeps64KiB` here)\n- `internal/daemon/runs.go:3496-3527` (`RenderReply`, `runRender`; doc comments)\n- `internal/roles/prompts/ui.md:89` (the per-render limit sentence)\n- `docs/state.md:917-922` (renders paragraph)\n- `docs/design.md:2295-2299` (card renders paragraph)\n- `docs/design.md:5133-5137` (run.render paragraph)\n- `landed-changed/S977.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestRendersAreKeptAsPlainBoundedText` (`internal/engine/renders_test.go`, existing, currently 199-237): add `e-80x24.txt` of 30 KiB without a trailing newline and require exact preservation, with no cut marker. Grow `big` to 1300 lines and require at most `maxRenderBytes+200` bytes and the suffix `(cut: over 64 KiB)`. Keep filler counts computed from `len(files)`.\n- `TestReadRenderCutLineNamesTheLimit` (`internal/engine/renders_test.go`, new): read an oversized render and assert its actual cut line equals `fmt.Sprintf(\"(cut: over %d KiB)\", maxRenderBytes>>10)` and `(cut: over 64 KiB)`. Assert the retained body ends at the last line end within the limit.\n- `TestReadRenderKeeps64KiB` (`internal/engine/renders_test.go`, new): require an exactly 64 KiB render to remain whole."
+    },
+    {
+      "heading": "Implement",
+      "body": "Option A of the Why. The 24-file limit (`maxRenders`) does not change.\n\n1. Change the tests (Failing tests) and see them fail.\n2. `internal/engine/approval.go`: set `maxRenderBytes = 64 << 10`. Build the cut line from the constant, `fmt.Sprintf(\"\\n(cut: over %d KiB)\", maxRenderBytes>>10)`, instead of the literal `(cut: over 24 KiB)`. Change \"at most 24 KiB\" in the `ReadRender` doc comment to \"at most 64 KiB\".\n3. `internal/daemon/runs.go`: in the doc comments of `RenderReply` and `runRender`, change \"at most 24 KiB\" to \"at most 64 KiB\". No code change there.\n4. `internal/roles/prompts/ui.md` line 89: change \"ork keeps up to 24 files of 24 KiB each\" to \"ork keeps up to 24 files of 64 KiB each\". Keep the rest of the line.\n5. Docs: in `docs/state.md` (the renders paragraph, lines 917-922) change each \"24 KiB\" to \"64 KiB\", including the cut line `(cut: over 64 KiB)`; in `docs/design.md` change \"24 KiB of each\" (line 2297) and \"at most 24 KiB\" (line 5137) to 64 KiB. The 64 KiB limit is decided (adj 914); cite it without a proposed marker. Keep each file's line width.\n6. Check that no other \"24 KiB\" about renders is left: `git grep -n \"24 KiB\" -- internal docs` prints nothing (the 24-file limit stays and is worded \"24 files\").\n7. Write the help render: `go test ./internal/cli -run TestRenderCLIViews -renders /home/jon/.local/state/ork/t/8d45c12d6514ce1f/77bdb253f5073eb1/S977 -render-fixture help`; it is about 24.7 KB, under the new limit.\n8. Run the Check commands. Write the changelog entry with `slicer changelog add S977 --text 'The approval card keeps up to 64 KiB of each UI render (was 24 KiB), so the help render is no longer cut.'`. Do not edit `CHANGELOG.md`.\n\nRisk to note in the report: the TUI card shows a render without wrapping it; read the render pane code (`internal/tui/card.go`, `fetchRender`) and say whether a 64 KiB render changes anything there. Do not change the TUI in this slice.\n\nOwner decisions (2026-12-04):\nWhich per-render byte limit should the approval card use? -> raise to 64 KiB: set maxRenderBytes to 64 KiB, build the cut line from that constant, and update the prompt and docs as this slice's Implement specifies; the 24-file cap stays [ui.render-byte-cap]."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the approval card keeps a render of up to 64 KiB whole; a longer one is cut at the last line end within 64 KiB and ends with the line (cut: over 64 KiB), built from the constant.\n- Acceptance: the card still keeps at most 24 render files.\n- Acceptance: the UI prompt, docs/state.md and docs/design.md say 64 KiB wherever they gave the per-render limit; no render-limit mention of 24 KiB is left.\n- Acceptance: the help render written by TestRenderCLIViews is under the new limit.\n\n- `go test -run \"TestRendersAreKeptAsPlainBoundedText|TestReadRenderCutLineNamesTheLimit\" ./internal/engine`\n- `go test ./internal/engine ./internal/daemon ./internal/roles ./internal/tui`\n- `git grep -n \"24 KiB\" -- internal docs` prints nothing.\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`\n\nExpected: the tests pass; the git grep prints no line about the per-render limit; gofmt prints nothing."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

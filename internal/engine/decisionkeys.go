@@ -133,7 +133,7 @@ func specOpenLines(text string) []string {
 		if !specOpenWord.MatchString(decisionPathKey.ReplaceAllString(line, "")) {
 			continue
 		}
-		for _, m := range decisionPathKey.FindAllStringSubmatch(line, -1) {
+		for _, m := range pathKeyMatches(line) {
 			keys = append(keys, m[1])
 		}
 	}
@@ -165,7 +165,7 @@ func proposedUntilDecidedLines(body string) []proposedUntilLine {
 			continue
 		}
 		var keys []string
-		for _, m := range decisionPathKey.FindAllStringSubmatch(line, -1) {
+		for _, m := range pathKeyMatches(line) {
 			keys = append(keys, m[1])
 		}
 		if len(keys) == 0 {

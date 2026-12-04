@@ -1,0 +1,189 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package engine
+
+import (
+	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+var replySequenceTool = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
+
+type replySequenceCommand struct {
+	tool  string
+	words []string
+}
+
+// replySequenceCommands extracts distinct command words from Implement
+// (S1075, S1077), omitting checkout arguments and uppercase placeholders.
+func replySequenceCommands(raw string) []replySequenceCommand {
+	var commands []replySequenceCommand
+	seen := map[string]bool{}
+	for _, span := range backticked.FindAllStringSubmatch(ImplementBody(raw), -1) {
+		fields := strings.Fields(span[1])
+		if len(fields) < 2 || !replySequenceTool.MatchString(fields[0]) {
+			continue
+		}
+		var words []string
+		for i := 1; i < len(fields); i++ {
+			if fields[i] == "-C" {
+				i++
+				continue
+			}
+			if strings.ContainsAny(fields[i], "abcdefghijklmnopqrstuvwxyz") {
+				words = append(words, fields[i])
+			}
+		}
+		key := fields[0] + " " + strings.Join(words, " ")
+		if len(words) > 0 && !seen[key] {
+			commands = append(commands, replySequenceCommand{fields[0], words})
+			seen[key] = true
+		}
+	}
+	return commands
+}
+
+// replySequenceFindings lists unlisted test routes with fixed replies for
+// commands named by Implement (S1075, S1077). Files, directories and literals
+// retain sorted path order and source order. Unparsable tests are skipped.
+func replySequenceFindings(root, raw string) []string {
+	commands := replySequenceCommands(raw)
+	if len(commands) == 0 {
+		return nil
+	}
+	listed, dirs := map[string]bool{}, map[string]bool{}
+	for _, line := range strings.Split(sliceChecklistSections(raw)["Files"], "\n") {
+		if m := filesLine.FindStringSubmatch(line); m != nil {
+			path := lineAnchor.ReplaceAllString(m[1], "")
+			if !filepath.IsLocal(path) || filepath.Ext(path) != ".go" {
+				continue
+			}
+			path = filepath.Clean(path)
+			listed[path], dirs[filepath.Dir(path)] = true, true
+		}
+	}
+	var directories []string
+	for dir := range dirs {
+		directories = append(directories, dir)
+	}
+	slices.Sort(directories)
+	var findings []string
+	for _, dir := range directories {
+		entries, err := os.ReadDir(filepath.Join(root, dir))
+		if err != nil {
+			continue
+		}
+		for _, entry := range entries {
+			path := filepath.Join(dir, entry.Name())
+			if entry.IsDir() || !strings.HasSuffix(path, "_test.go") || listed[path] {
+				continue
+			}
+			fset := token.NewFileSet()
+			file, err := parser.ParseFile(fset, filepath.Join(root, path), nil, 0)
+			if err != nil {
+				continue
+			}
+			for _, decl := range file.Decls {
+				fn, ok := decl.(*ast.FuncDecl)
+				if !ok || fn.Body == nil {
+					continue
+				}
+				ast.Inspect(fn.Body, func(n ast.Node) bool {
+					lit, ok := n.(*ast.CompositeLit)
+					if !ok {
+						return true
+					}
+					fields := map[string]ast.Expr{}
+					for _, elt := range lit.Elts {
+						if kv, ok := elt.(*ast.KeyValueExpr); ok {
+							if key, ok := kv.Key.(*ast.Ident); ok {
+								fields[key.Name] = kv.Value
+							}
+						}
+					}
+					args, ok := fields["Args"].(*ast.CompositeLit)
+					if !ok || fields["Seq"] == nil {
+						return true
+					}
+					tool := replySequenceString(fields["Tool"])
+					var words []string
+					for i := 0; i < len(args.Elts); i++ {
+						if replySequenceString(args.Elts[i]) == "-C" {
+							i++
+							continue
+						}
+						if str, ok := args.Elts[i].(*ast.BasicLit); ok && str.Kind == token.STRING {
+							words = append(words, replySequenceString(str))
+						}
+					}
+					prefix, _ := fields["Prefix"].(*ast.Ident)
+					for _, command := range commands {
+						if tool != command.tool {
+							continue
+						}
+						match := replySequenceInOrder(command.words, words)
+						if prefix != nil && prefix.Name == "true" {
+							// S1089: require leading arguments, as clitest.matches does.
+							match = len(words) > 0 && len(words) <= len(command.words) && slices.Equal(words, command.words[:len(words)])
+						}
+						if match {
+							findings = append(findings, fmt.Sprintf("- `%s:%d` (`%s`) gives `%s %s` a fixed sequence of replies (Seq), so one more call to that command shifts the reply each later call gets.", filepath.ToSlash(path), fset.Position(lit.Pos()).Line, fn.Name.Name, tool, strings.Join(command.words, " ")))
+							break
+						}
+					}
+					return true
+				})
+			}
+		}
+	}
+	return findings
+}
+
+func replySequenceString(expr ast.Expr) string {
+	if lit, ok := expr.(*ast.BasicLit); ok && lit.Kind == token.STRING {
+		s, _ := strconv.Unquote(lit.Value)
+		return s
+	}
+	return ""
+}
+
+func replySequenceInOrder(needle, words []string) bool {
+	i := 0
+	for _, word := range words {
+		if i < len(needle) && needle[i] == word {
+			i++
+		}
+	}
+	return i == len(needle)
+}
+
+// replySequenceSection formats the advisory spec-check findings by slice id
+// (S1075, S1077). An empty set produces no section.
+func replySequenceSection(findings map[string][]string) *BriefSection {
+	var ids []string
+	for id, list := range findings {
+		if len(list) > 0 {
+			ids = append(ids, id)
+		}
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	slices.Sort(ids)
+	var b strings.Builder
+	for _, id := range ids {
+		for _, finding := range findings[id] {
+			b.WriteString("- " + id + ": " + strings.TrimPrefix(finding, "- ") + "\n")
+		}
+	}
+	b.WriteString("\nThese test routes answer a command that the slice's Implement names with a fixed sequence of replies, so a slice that adds a call to that command shifts the replies and can turn the tests red. For each line above where the slice adds such a call, write a Finding: line after the slice's Ready: add the test file to Files and say in Implement how its replies change. This list is advisory.")
+	return &BriefSection{Title: "Command reply sequences", Body: b.String()}
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1080",
+  "title": "admit ork api changed in the grok reviewer and gate permission set, or stop naming it in their briefs (S1053's Diff base section names it)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "claude filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project ork, no item:\n\nadmit ork api changed in the grok reviewer and gate permission set, or stop naming it in their briefs (S1053's Diff base section names it)\n\nEvidence: run ork-20261204-095832-dc95b844 (S961): reviewer round 1 attempt 1 and gate round 1 attempt 1 exit error, cause: grok: cancelled on a permission prompt: ork api changed\n\nSpec check 2026-12-04: a read-only role on grok or grok-local runs in `--permission-mode plan` with no `--allow` rule (`Spec.Args` in `internal/agent/grok/grok.go`). A command plan mode does not run on its own ends a headless run on a permission prompt. The grok fixtures verify only `git status --short`, `git diff -- PATH`, `git diff --check -- PATH` and the built-in read tools (the Grok plan mode line of `doneWhen` in `internal/engine/brief.go`). Yet a grok reviewer, gate or architect brief names `ork api changed` four times: in the role prompt (`internal/roles/prompts/reviewer.md`, `gate.md`, `architect.md`), the reviewer's Review section (`review` in `internal/engine/states.go`), the Helpers section (`BuildBrief`) and the Diff base section (`diffBaseSection` in `internal/engine/round.go`, S1053). Each round that follows it loses an attempt.\n\nDesign choice: the allowlist fix (pass `--allow 'Bash(ork api *)'` to plan mode) is closed: adj 486 (`roles.grok-read-only-allow`) decided that read-only Grok roles get no `--allow` rules in plan mode, and adj 856 retired the same request for other commands (S828). Changing that needs the owner and a probe, and cloud Grok ends 2026-12-09 (adj 380, S374). So this slice takes the brief fix: a brief for a read-only role on grok or grok-local names no `ork api` command and says not to run one. Only `ork api changed` is evidenced as refused; the other `ork api` commands are the same binary and are not among the verified plan-mode forms, so the Helpers text drops them all.\n\nTiming: this only helps while grok is still first in a reviewer or gate row, until S374 runs on or about 2026-12-07. It is worth running only if it can land before then."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/brief.go:196-212` (`BuildBrief`: role prompt after report conversion and placeholder replacement)\n- `internal/engine/brief.go:257-277` (`BuildBrief`: Helpers)\n- `internal/engine/brief.go:448-450` (`BuildBrief`: section bodies)\n- `internal/engine/brief.go:539-544` (`doneWhen`: Grok plan mode; read only)\n- `internal/engine/round.go:26-35` (`diffBaseSection`; read only)\n- `internal/engine/states.go:849-976` (`(*Engine) review`: Review section; read only)\n- `internal/roles/prompts/reviewer.md:15` (Rules; read only)\n- `internal/roles/prompts/gate.md:16` (Rules; read only)\n- `internal/roles/prompts/architect.md:15` (Rules; read only)\n- `internal/engine/brief_test.go:559-566` (`baseBrief`; reuse)\n- `internal/engine/brief_test.go:4293-4323` (`TestBriefChangedHelpersForReviewRoles`; unchanged)\n- `internal/engine/grokapi_test.go` (new)\n- `docs/design.md:3387-3389` (S1053 paragraph)\n- `landed-changed/S1080.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestGrokPlanModeBriefNamesNoOrkAPI` (`internal/engine/grokapi_test.go`, new): reuse `baseBrief` (`internal/engine/brief_test.go:559-566`). Set ReadOnly true and Sections to `*diffBaseSection(\"abc1234\")` and a literal copy of the Review body in `(*Engine) review` (`internal/engine/states.go:849-976`). For reviewer, gate and architect on grok and grok-local, exclude ork api changed, outline and sym; retain the warning, hash diff, base-branch warning and test-artifact warning. Fails now: a grok reviewer brief contains ork api changed.\n- `TestGrokPlanModeBriefPreservesOtherRoles` (`internal/engine/grokapi_test.go`, new; Implement step 3): the same inputs on claude and codex retain the changed instruction and Diff base clause; a grok write implementer with DefaultImplementerAllowlist retains outline. Passes on the base by design and is marked `ork:passes-on-base`.\n- Existing `TestBriefChangedHelpersForReviewRoles` (`internal/engine/brief_test.go:4293-4323`), `TestReviewerBriefNamesAPIChanged`, `TestGrokPlanModeContractLineOnlyForReadOnlyGrok` and `TestCloudImplementerByteBaseline` pass unchanged."
+    },
+    {
+      "heading": "Implement",
+      "body": "The brief fix of the Why. No allowlist, runner or role prompt file changes (adj 486, adj 856).\n\n1. Write the test (Failing tests); see it fail.\n\n2. `internal/engine/brief.go`, `BuildBrief`: compute once, near the top, `grokPlan := (in.ReadOnly || readOnlyRole(in.Role)) && (in.Vendor == \"grok\" || in.Vendor == \"grok-local\")`, the same condition as the Grok plan mode lines of `doneWhen`. Add two package constants with a comment naming S1080 and adj 486:\n   - `apiChangedSentence` = \"Run `ork api changed` before `git diff` or `git show`. It prints the branch's changed files and the changed functions and tests by name and line range. \" (with the trailing space; it is the exact text in the three role prompts and in the Review section).\n   - `apiChangedDiffBase` = \", or run `ork api changed`, which uses the same base\" (the clause of `diffBaseSection`).\n\n3. Still in `BuildBrief`, when `grokPlan`:\n   - after the placeholder replace of the prompt, remove every `apiChangedSentence` from the prompt (`strings.ReplaceAll`);\n   - replace the whole Helpers text, after the S994 block and before it is written, with: \"Grok plan mode asks for approval before an `ork api` command, and a prompt ends this run (S1080), so do not run any `ork api` command. Find a definition or a use with the grep tool, read files with read_file in line ranges, and see the change with git diff.\"\n   - in the loop that writes `in.Sections`, write each body with `apiChangedSentence` and `apiChangedDiffBase` removed. Other briefs keep their sections unchanged.\n\n4. `docs/design.md`: after the S1053 paragraph, add a new paragraph, with a blank line before it, in the same indent and width: `*Proposed (S1080):* a brief for a read-only role on grok or grok-local names no ork api command and says not to run one, because Grok plan mode asks for approval before one and the prompt ends the run; read-only Grok roles get no allow rules (adj 486).` Put `ork api` in backticks as the paragraphs above do.\n\n5. Run the Check commands. Write the changelog entry with `slicer changelog add S1080 --text 'A read-only Grok role is no longer told to run ork api commands, which Grok plan mode refuses, ending the round.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a reviewer, gate or architect brief on grok or grok-local names no ork api command in its prompt, Helpers, Review or Diff base text, and says not to run one; its other text is unchanged.\n- Acceptance: claude and codex briefs and grok write-role briefs are unchanged; no allowlist, runner or role prompt file changes.\n\n- `go test -run TestGrokPlanModeBriefNamesNoOrkAPI ./internal/engine`\n- `go test -run TestBriefChangedHelpersForReviewRoles ./internal/engine`\n- `go test -run TestReviewerBriefNamesAPIChanged ./internal/engine`\n- `go test -run TestCloudImplementerByteBaseline ./internal/engine`\n- `go test ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

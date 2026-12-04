@@ -1,0 +1,39 @@
+{
+  "id": "S981",
+  "title": "skip the absolute-path scan inside Go expressions in Implement text (for example inside backticks with + or quotes) so code fragments are not flagged as commands",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S933, project ork, item S933:\n\nskip the absolute-path scan inside Go expressions in Implement text (for example inside backticks with + or quotes) so code fragments are not flagged as commands\n\nEvidence: S933 brief flagged `prefix + store + \"/\"` as an absolute path `/` outside the worktree\n\nSpec check 2026-12-04: this slice also covers S989. Both are false findings of the spec check's Absolute paths in commands list (`absPathCommandFindings` in `internal/engine/abspathcmds.go`, S889, S890, S908). The check walks every backticked span of two or more words in Implement, Failing tests and Check, trims quotes from each word, and flags a word that is an absolute path outside the checkout.\n\n- S981 (S933): `prefix + store + \"/\"` is a Go expression. The word `\"/\"` trims to `/`, which is absolute and outside the checkout.\n- S989 (slicer s473): `{id} / Failing tests: ...` is a warning template. The separator word `/` is flagged the same way.\n\nIn both, the flagged word is the bare root `/`. A command that names the root directory alone is not a pattern any spec uses.\n\nDesign choice (no adj record): A (recommended, specced here): skip a word that is `/` after the quote trim. It answers both reports and keeps every real path finding. B: scan only Check lines, as S989's title asks; that drops S889's findings for commands written in Implement and Failing tests. C: skip any span that holds ` + ` or `{`; wider, and a real command can hold either. A is the smallest fix."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/abspathcmds.go:12-50` (`absPathCommandFindings`, the word loop)\n- `internal/engine/abspathcmds_test.go:15-31` (`sectionsSliceJSON`; reuse)\n- `internal/engine/abspathcmds_test.go:33-103` (`TestAbsPathCommandFindings`; must still pass)\n- `internal/engine/abspathslash_test.go` (new)\n- `docs/design.md:2747-2752` (the S889 paragraph)\n- `landed-changed/S981.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestAbsPathCommandFindingsSkipsBareSlash` (`internal/engine/abspathslash_test.go`, new), with root `/home/u/proj` and slice JSON from `sectionsSliceJSON`. Build the bodies with a backtick constant:\n  1. An Implement step that holds the backticked Go expression `prefix + store + \"/\"` gives no finding.\n  2. An Implement step that holds the backticked template `{id} / Failing tests: none` gives no finding.\n  3. A Check line that holds the backticked command `go test ./x -renders /state/r` still gives exactly one finding, for the path `/state/r`, in the existing wording (`holds the absolute path ... outside the worktree.`).\n  Fails now: cases 1 and 2 each give a finding for the path `/`.\n- Existing `TestAbsPathCommandFindings`, `TestAbsPathCommandsSection` and `TestSpecCheckBriefListsAbsolutePathCommands` keep passing unchanged."
+    },
+    {
+      "heading": "Implement",
+      "body": "Option A of the Why.\n\n1. Write the test (Failing tests); see it fail.\n\n2. `internal/engine/abspathcmds.go`, `absPathCommandFindings`: after the quote trim and the `=` cut, skip the word when it is exactly `/` (`continue`). Extend the doc comment with: `A bare / is a separator or a Go string, not a path (S981, S989).` Do not change `checkCommandRunnable`.\n\n3. `docs/design.md`, the S889 paragraph: after `in its report which ones the spec expects to be runnable.` add ` *Proposed (S981):* a bare / word, such as a separator in a message template or a Go string, is not listed.` Keep the paragraph's indent and width.\n\n4. Run the Check commands. Write the changelog entry with `slicer changelog add S981 --text 'The spec check no longer lists a bare slash in a Go expression or a message template as an absolute path.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: a backticked span whose only absolute word is a bare / (a Go string or a template separator) gives no Absolute paths in commands finding.\n- Acceptance: a command with a real absolute path outside the checkout is still listed with the same text; the design doc says a bare slash is not listed.\n\n- `go test -run TestAbsPathCommandFindingsSkipsBareSlash ./internal/engine`\n- `go test -run TestAbsPathCommand ./internal/engine`\n- `go test ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

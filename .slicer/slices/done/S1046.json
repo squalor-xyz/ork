@@ -1,0 +1,39 @@
+{
+  "id": "S1046",
+  "title": "Base overlays: say the API-kept line reverts only its own file and keeps new functions' branch bodies, and point a failed API-kept line to the plain revert",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261203-235742-955a17b2, project ork, item S926:\n\nlabel the \"Base bodies, this slice's API kept\" overlay to say that tests of a function that is entirely new still pass under it, because its body comes from the branch\n\nEvidence: overlay-1-api.json -run TestImplementAnchorsBehindFiles passed (ok 0.002s) because implementFilesMismatches is kept from the branch\n\nSpec check 2026-12-04: this slice also covers S1025 (S1056 was retired into it) and S990. All three are about what the \"Base bodies, this slice's API kept\" line (S900; `baseOverlayAPIKeptIntro`, `baseOverlayAPIKeptLineFormat` and `baseOverlayAPIKeptFailFormat` in `internal/engine/baseoverlay.go`) covers:\n\n- S1046: `apiKeptSource` (`internal/engine/declmerge.go`) keeps every declaration the slice added with its branch body, so a test of an entirely new function still passes under the line. The intro says only that \"a test of the new behavior or of a new call should fail\".\n- S1025 and S1056: the overlay replaces one file, so a test whose new behavior lives in another changed file (round.go next to report.go, runrows next to live.go) stays green under it. Neither the intro nor the line says the overlay covers this file only.\n- S990: when the API-kept overlay does not build, the line says only `does not build: ERROR`, and the reviewer has to work out that the entry's plain revert command is the one to use.\n\nAll three are wording in the Base overlays section, so one slice. The fix adds two sentences to the intro, names \"this file\" in the line, and adds a pointer to the plain revert command on a failed API-kept line when that entry built. No new overlay, vet or git call.\n\nDesign choice (no adj record): S990 offers two ways. Option A (recommended, specced here): keep the failed line, which shows the vet error, and add \"Use this file's plain revert command above instead.\" when the entry built; when the entry did not build either, add nothing (the entry already says to trace the base with git show). Option B: drop the failed API-kept line. A keeps the evidence the existing test `TestBaseOverlayAPIKeptLineThatDoesNotBuild` pins."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/baseoverlay.go:75-78` (`baseOverlayAPIKeptIntro`, `baseOverlayAPIKeptLineFormat`, `baseOverlayAPIKeptFailFormat`)\n- `internal/engine/baseoverlay.go:91-763` (`baseOverlaySection`: candidate type, append and API-kept loop)\n- `internal/engine/declmerge.go:144-236` (`apiKeptSource`; read only)\n- `internal/engine/baseoverlay_test.go:24-29` (`apiBase900`, `apiBranch900`, `apiIntro900`)\n- `internal/engine/baseoverlay_test.go:67-70` (`apiHarness900`; reuse)\n- `internal/engine/baseoverlay_test.go:72-110` (`TestBaseOverlayAPIKeptLine`; adjacent failure tests also updated as specified)\n- `internal/engine/apikeptscope_test.go` (new)\n- `docs/design.md:2818-2826` (S900 paragraph)\n- `landed-changed/S1046.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestBaseOverlayAPIKeptIntroNamesItsScope` (`internal/engine/apikeptscope_test.go`, new): use `apiHarness900` and `overlayVetResult`; require both exact sentences from Implement step 2 once each and the API-kept line text `every function body of this file from the base`. All three wording assertions fail on base.\n- `TestBaseOverlayAPIKeptFailPointsToThePlainRevert` (`internal/engine/apikeptscope_test.go`, new): when only the last vet reply fails with `internal/x/a.go:3:2: undefined: gone`, require the failure suffix and pointer from Implement step 4. When all vet replies fail, require the error suffix without the pointer. The latter case passes on base by design and guards step 4.\n- `TestBaseOverlayAPIKeptLine` (`internal/engine/baseoverlay_test.go:72-110`) and `apiIntro900` follow the new exact wording; observe their failures before product changes. `TestBaseOverlayAPIKeptLineThatDoesNotBuild` keeps passing because it checks the failure prefix."
+    },
+    {
+      "heading": "Implement",
+      "body": "Option A of the Why.\n\n1. Write the tests (Failing tests); see them fail.\n\n2. `internal/engine/baseoverlay.go`, `baseOverlayAPIKeptIntro`: append, after `Add -run NAME before the package to run one test.`, the two sentences (one space before each):\n   \"It reverts this file only: every other changed file stays as on the branch, so a test whose new behavior lives in another changed file still passes under it; use that file's own entry.\"\n   \"A function this slice added keeps its branch body, so a test that calls only an entirely new function still passes under it; such a test turns red only under the plain revert command.\"\n   Update the comment above the constants to name S1046 and S1025.\n\n3. `baseOverlayAPIKeptLineFormat`: change `every function body from the base, so the slice's new behavior and new calls are off` to `every function body of this file from the base, so the slice's new behavior and new calls in this file are off`.\n\n4. Give `apiCandidate` a `built bool` field, set to `!failed` where `baseOverlaySection` appends the candidate (the entry's vet result is already known there). In the API-kept loop, when the API-kept vet fails and `candidate.built` is true, append ` Use this file's plain revert command above instead.` after the `baseOverlayAPIKeptFailFormat` text (which ends with a period). Add no vet, test or git call.\n\n5. Update `apiIntro900` and the `want` line of `TestBaseOverlayAPIKeptLine` to the new text.\n\n6. `docs/design.md`, the S900 paragraph: after `ork does not run it.` add `*Proposed (S1046):* the intro says the line reverts this file only, so a test whose behavior lives in another changed file stays green, and that a function the slice added keeps its branch body; a failed API-kept line whose entry built points to the plain revert command.` Keep the paragraph's indent and width.\n\n7. Run the Check commands. Write the changelog entry with `slicer changelog add S1046 --text 'Base overlays: the API-kept line says it reverts only its own file and keeps new functions on the branch, and a failed one points to the plain revert command.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the Base overlays intro says the API-kept line reverts this file only, so a test of behavior in another changed file stays green, and that a function the slice added keeps its branch body.\n- Acceptance: the API-kept line says \"every function body of this file from the base\".\n- Acceptance: a failed API-kept line whose entry built ends with \"Use this file's plain revert command above instead.\"; when the entry did not build, no pointer is added; no new vet, test or git call is made.\n- Acceptance: the design doc S900 paragraph says so; tests use the clitest fakes only.\n\n- `go test -run \"TestBaseOverlayAPIKeptIntroNamesItsScope|TestBaseOverlayAPIKeptFailPointsToThePlainRevert|TestBaseOverlayAPIKeptLine\" ./internal/engine`\n- `go test ./internal/engine`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

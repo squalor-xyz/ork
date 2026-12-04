@@ -13,6 +13,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -20,13 +21,15 @@ import (
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/relayreport"
+	"github.com/squalor-xyz/ork/internal/source"
 )
 
 // ork stats --serve (S859, adj 859 foreground-serve, adj 880 sse, adj 881
 // random-with-addr) serves the S839 report page on a loopback port until the
 // context ends. It holds one subscribed daemon connection and rebuilds the
-// page when a run of the project changes. The daemon opens no TCP port, and
-// the server writes no file.
+// page when a run, the open adj records or the items of the project change;
+// each rebuild adds the live rows from one daemon snapshot (S892). The daemon
+// opens no TCP port, and the server writes no file.
 
 const (
 	serveDebounce  = 2 * time.Second  // how long notices settle before a rebuild
@@ -111,8 +114,9 @@ func (s *reportServer) rebuild(ctx context.Context) error {
 	return nil
 }
 
-// run rebuilds after notices that name a run of project, once they have
-// settled for the debounce interval, until ctx ends.
+// run rebuilds after notices of project that name a run, or the open adj
+// records or the items (the live rows, S892), once they have settled for the
+// debounce interval, until ctx ends.
 func (s *reportServer) run(ctx context.Context, notices <-chan daemon.SnapshotChanged, project string) {
 	timer := time.NewTimer(s.debounce)
 	timer.Stop()
@@ -122,7 +126,7 @@ func (s *reportServer) run(ctx context.Context, notices <-chan daemon.SnapshotCh
 		case <-ctx.Done():
 			return
 		case n := <-notices:
-			if n.Project != project || len(n.Runs) == 0 {
+			if n.Project != project || len(n.Runs) == 0 && !slices.Contains(n.Parts, "open") && !slices.Contains(n.Parts, "items") {
 				continue
 			}
 			timer.Reset(s.debounce)
@@ -286,6 +290,46 @@ func liveReport(r relayreport.Report) (data, page []byte, err error) {
 	return append(data, '\n'), page, nil
 }
 
+// serveBuild builds one served page (S892, adj 882, adj 897): the report,
+// then the live rows from one daemon snapshot. A failed snapshot adds one
+// live_error row (part daemon) and the page still builds.
+func serveBuild(ctx context.Context, report func(context.Context) (relayreport.Report, error), snapshot func(context.Context) (source.Snapshot, error), now time.Time) ([]byte, []byte, error) {
+	r, err := report(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	snap, err := snapshot(ctx)
+	if err != nil {
+		relayreport.AddLiveError(&r, "daemon", err)
+	} else {
+		relayreport.AddLive(&r, snap, now)
+	}
+	return liveReport(r)
+}
+
+// snapshotClient is the part of a daemon connection a rebuild uses.
+type snapshotClient interface {
+	Snapshot(context.Context, registry.Project) source.Snapshot
+	Close() error
+}
+
+// serveSnapshot reads one snapshot of project on a new connection and closes
+// it. A call that failed as a whole is an error: daemon.Client.Snapshot then
+// puts the one call error in every part and lists no runs or vendors, so the
+// page would otherwise say nothing runs and no vendor is out.
+func serveSnapshot(ctx context.Context, connect func(context.Context) (snapshotClient, error), project registry.Project) (source.Snapshot, error) {
+	c, err := connect(ctx)
+	if err != nil {
+		return source.Snapshot{}, err
+	}
+	defer c.Close()
+	snap := c.Snapshot(ctx, project)
+	if snap.Items.Err != nil && snap.Goals.Err != nil && snap.Decided.Err != nil {
+		return source.Snapshot{}, snap.Items.Err
+	}
+	return snap, nil
+}
+
 // statsServe is ork stats --serve. The project is the named one, else the
 // registered project at the current directory.
 func (a *App) statsServe(ctx context.Context, o *output, project registry.Project, root, since, addr string) int {
@@ -324,11 +368,17 @@ func (a *App) statsServe(ctx context.Context, o *output, project registry.Projec
 	}
 	tok := token()
 	s := newReportServer(tok, port, func(ctx context.Context) ([]byte, []byte, error) {
-		r, err := a.buildReport(ctx, project.Name, root, since, "")
-		if err != nil {
-			return nil, nil, err
-		}
-		return liveReport(r)
+		return serveBuild(ctx, func(ctx context.Context) (relayreport.Report, error) {
+			return a.buildReport(ctx, project.Name, root, since, "", o.stderr)
+		}, func(ctx context.Context) (source.Snapshot, error) {
+			return serveSnapshot(ctx, func(ctx context.Context) (snapshotClient, error) {
+				c, err := a.connect(ctx)
+				if err != nil {
+					return nil, err
+				}
+				return c, nil
+			}, project)
+		}, time.Now())
 	}, o.stderr)
 	if err := s.rebuild(ctx); err != nil {
 		return o.failErr(err)

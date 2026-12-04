@@ -1206,9 +1206,9 @@ func TestDownReachesAStoppedRunForEnter(t *testing.T) {
 	}
 }
 
-// The dashboard doc lists the keys decided in ui.row-keys and ui.views.
-func TestDashboardDocsListTheNavigationKeys(t *testing.T) {
-	b, err := os.ReadFile("../../docs/dashboard.md")
+// The TUI doc lists the keys decided in ui.row-keys and ui.views.
+func TestTUIDocListsTheNavigationKeys(t *testing.T) {
+	b, err := os.ReadFile("../../docs/tui.md")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1231,17 +1231,17 @@ func TestDashboardDocsListTheNavigationKeys(t *testing.T) {
 		"`n` and `p` do not move rows; `n` is No in a confirmation.",
 	} {
 		if !strings.Contains(s, want) {
-			t.Errorf("dashboard.md lacks %q", want)
+			t.Errorf("docs/tui.md lacks %q", want)
 		}
 	}
 	if strings.Contains(s, "select projects in registry order") {
-		t.Error("dashboard.md still says the number keys follow registry order")
+		t.Error("docs/tui.md still says the number keys follow registry order")
 	}
 	if strings.Contains(s, "Keys `tab`/`shift+tab` and `left`/`right` move selection") {
-		t.Error("dashboard.md still lists tab and shift+tab as project keys")
+		t.Error("docs/tui.md still lists tab and shift+tab as project keys")
 	}
 	if strings.Contains(s, "`up`/`down`, `k`/`j`") {
-		t.Error("dashboard.md still lists up, down, k and j as project keys")
+		t.Error("docs/tui.md still lists up, down, k and j as project keys")
 	}
 }
 

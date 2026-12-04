@@ -1,0 +1,39 @@
+{
+  "id": "S1012",
+  "title": "Shorten the `ork api tests` stderr-tail explanation line to fit 80 columns",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261203-184114-e33a279e for S938 (discovered from S938):\n\nShorten the `ork api tests` stderr-tail explanation line to fit 80 columns\nThe explanation line is exactly 81 columns with a one-digit exit code (\"go test exited 1 with no failed test or package; the last 20 lines of its stderr:\"; `apitests.go:114`; I counted the characters, CONFIRMED). With a two-digit code or a tail count it is 82, so it soft-wraps in an 80-column terminal. The spec and `TestAPITestsExplainsAnExitWithNoFailure` fix this exact text, so changing it in this slice would break the spec. A shorter text, for example \"go test exited N, no failed test or package; last 20 stderr lines:\", would fit. The doc and the test would need to change with it.\n\nThe same UI pass also filed S1013 on the same line: with one non-empty stderr line it reads \"the last 1 lines of its stderr:\" (`apitests_test.go` has no one-line case). This slice fixes both; S1013 can be retired as folded into it.\n\nNew text (`apiTestsText` in `internal/cli/apitests.go`): `go test exited N, no failed test or package; last K stderr lines:` for K of 2 or more, and `go test exited N, no failed test or package; last stderr line:` for one line. With N = 255 and K = 20 the first is 68 columns. The no-stderr line (`go test exited N with no failed test or package and no stderr output.`, 71 columns at N = 255) already fits and does not change. The JSON form (`stderr_tail`) does not change."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/cli/apitests.go:160-166` (`apiTestsText`, the stderr-tail explanation line)\n- `internal/cli/apitests_test.go:155-164` (`TestAPITestsExplainsAnExitWithNoFailure`, its want text)\n- `internal/cli/apitests_test.go:212-227` (`TestAPITestsShortOrEmptyStderr`, the short case and a new one-line case)\n- `internal/cli/render_test.go:1629-1662` (`TestRenderAPITestsFixture`, the step 3 body)\n- `landed-changed/S1012.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "- `TestAPITestsShortOrEmptyStderr` (`internal/cli/apitests_test.go`, existing table): the `short` case wants `go test exited 7, no failed test or package; last 2 stderr lines:\\n first \\nlast\\n`, and a new `one line` case with stderr `\\n only \\n\\n` wants `go test exited 7, no failed test or package; last stderr line:\\n only \\n`. Both fail now (the old text, and \"the last 1 lines\").\n- `TestAPITestsExplainsAnExitWithNoFailure` (`internal/cli/apitests_test.go`): want `go test exited 1, no failed test or package; last 20 stderr lines:` before the tail. Fails now.\n- `TestAPITestsExplanationFitsEightyColumns` (`internal/cli/apitests_test.go`, new): `apiTestsText(testCounts{ExitCode: 255, StderrTail: twenty lines})` and the same with one line: every line before the tail is at most 80 runes. Fails now for the 20-line case (83 runes).\n- `TestRenderAPITestsFixture` (`internal/cli/render_test.go`): step 3 wants `go test exited 1, no failed test or package; last 2 stderr lines:`. Fails now."
+    },
+    {
+      "heading": "Implement",
+      "body": "One text change in `ork api tests` and its tests. The JSON form, the no-stderr line and the cap do not change.\n\n1. Change the tests (Failing tests) and see them fail.\n\n2. `internal/cli/apitests.go`, `apiTestsText` (line 162): when `len(c.StderrTail) == 1`, the line is `fmt.Sprintf(\"go test exited %d, no failed test or package; last stderr line:\", c.ExitCode)`; otherwise `fmt.Sprintf(\"go test exited %d, no failed test or package; last %d stderr lines:\", c.ExitCode, len(c.StderrTail))`. Update the `StderrTail` comment (line 74) only if it quotes the old text.\n\n3. `docs/design.md:3323` says the command \"adds a `go test exited N` line and the last 20 lines of go test's stderr\"; that stays true, so the docs do not change. If any file under `docs/` quotes the old text (\"lines of its stderr\"), update it to the new one.\n\n4. Render the fixture: `go test ./internal/cli -run TestRenderCLIViews -renders .scratch/S1012 -render-fixture api-tests` and read `api-tests.txt`.\n\n5. Run the Check commands. Write the changelog entry with `slicer changelog add S1012 --text 'ork api tests: the stderr-tail line is shorter, fits 80 columns, and says \"last stderr line\" for a one-line tail.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: when go test exits non-zero with no failed test or package, ork api tests prints go test exited N, no failed test or package; last K stderr lines: for two or more lines and last stderr line: for one, each at most 80 columns for any exit code up to 255.\n- Acceptance: the no-stderr line, the JSON form and the stderr tail itself are unchanged; the api-tests render fixture shows the new line.\n\n- `go test -run \"TestAPITestsShortOrEmptyStderr|TestAPITestsExplainsAnExitWithNoFailure|TestAPITestsExplanationFitsEightyColumns|TestRenderAPITestsFixture\" ./internal/cli`\n- `go test ./internal/cli`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

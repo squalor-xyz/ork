@@ -1,0 +1,39 @@
+{
+  "id": "S943",
+  "title": "give the reviewer an allowed way to copy a base-version file into the temp directory (for example ork api base PATH TMPDIR) so revert probes of test-only diffs need no redirect",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261203-113020-b2674811, project ork, item S929:\n\ngive the reviewer an allowed way to copy a base-version file into the temp directory (for example ork api base PATH TMPDIR) so revert probes of test-only diffs need no redirect\n\nEvidence: Base overlays says to read base versions with git show, but git show output cannot be written to the temp directory without a redirect, so an overlay revert probe of internal/cli/render_test.go was not possible"
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/baseoverlay.go:90-700` (`baseOverlaySection`, including the Fixture revert block)\n- `internal/engine/baseoverlay.go:1092-1099` (`writeOverlayJSON`)\n- `internal/engine/baseoverlay_test.go:219-230` (`TestBaseOverlayFixtureRevertInATestOnlyChange`)\n- `internal/engine/baseoverlay_test.go:952-964` (`TestBaseOverlayTestOnlyChangeSaysOverlayCannotIsolate`)\n- `internal/engine/baseoverlay_test.go:978-1000` (`TestBaseOverlayTestOnlyListsFocusedTestsTheSliceAdded`)\n- `docs/design.md:2912-2926` (test-only paragraph; extend the adjacent S900 paragraph)\n- `landed-changed/S943.md` (new)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "Decided adj 903: ork-writes-base. All new tests are in `internal/engine/baseoverlay_test.go`.\n\n- `TestBaseOverlayTestFileRevertForAGuardInAnotherFile` (new): a renamed Test in base-backed `internal/x/a_test.go` and added `TestGuard` in new `internal/x/guard_test.go` give exactly one Test file revert line, the ready package command, and a TestGuard sub-line. `TMPDIR/overlay-testfile-1.json` maps the worktree file to the byte-for-byte base copy `TMPDIR/testfile/internal/x/a_test.go`. Fails before implementation: no Test file revert line.\n- `TestBaseOverlayTestFileRevertNeedsAnAddedTestElsewhere` (new): a positive control qualifies; no added Test elsewhere, another package, a product change, and a file absent from the base do not qualify.\n- `TestBaseOverlayTestFileRevertVetFailure` (new): failed vet lists does not build: ERROR, with no command or sub-line.\n- `TestBaseOverlayTestFileRevertCapped` (new): 21 and 22 qualifying files list 20 revert lines and the remaining-count notice; Test sub-lines also cap at 20 across the section with a separate notice.\n- Existing `TestBaseOverlayFixtureRevertInATestOnlyChange`, `TestBaseOverlayTestOnly*` and `TestBaseOverlayNoTestOnlyNoteWithProductFile` stay green."
+    },
+    {
+      "heading": "Implement",
+      "body": "Held: do not start until the adj question for S943 (key `baseoverlay.whole-test-file-revert`) is decided. The steps below follow the recommended option, ork-writes-base. If the owner picks api-base or none, this spec is rewritten or the slice retired.\n\nWhy: in S929 (run ork-20261203-113020-b2674811) the change was test-only: a new guard test in `internal/cli/render_name_test.go` and a rename in `internal/cli/render_test.go`. The reviewer wanted to run the guard against the base `render_test.go`, to see it fail. The Base overlays section says to read base versions with `git show` (`baseOverlayTestOnlyNote`), but a read-only role cannot write that output to its temp directory without a redirect, which is denied. The S900 Fixture revert lines (adj 889) keep every Test function, so they do not cover a renamed test. ork already writes base copies and overlay files into the role's temp directory for product files; this slice does the same for a whole changed test file, so the reviewer gets a ready command and no new permission.\n\n1. Write the four tests under Failing tests first and see `TestBaseOverlayTestFileRevertForAGuardInAnotherFile` fail.\n\n2. In `baseOverlaySection`, after the Fixture revert block and its left-out notices, and only when `testOnly`: for each changed test file `f` that is local, is in the base (`baseRead(f)` succeeds), and whose package directory has another changed test file that adds at least one Test function (`addedTestNames` on that file is not empty), write the base text to `TMPDIR/testfile/<f>`, write `TMPDIR/overlay-testfile-K.json` with `writeOverlayJSON` mapping the worktree path to it, and vet it with `e.overlayVetOutput`. On a vet failure list ``- Test file revert `f`: does not build: ERROR.``. Otherwise list ``- Test file revert `f`: `go -C W test -overlay O -count=1 PKG`. It puts the base version of `f` back while every other file stays as on the branch, so a test this slice added elsewhere in the package that guards `f` should fail.`` and one ``  - Test `NAME`: `COMMAND -run NAME PKG` `` sub-line per Test function added in the package's other changed test files, at most 20 sub-lines across the section. Cap the revert lines at `baseOverlayLimit` with the same left-out notice form as the fixture lines (`test file revert`, `test file test`).\n\n3. Keep `baseOverlayTestOnlyNote` as it is; the test-only paragraph still closes the block.\n\n4. `docs/design.md`, the S900 paragraph (`docs/design.md:2892-2904`): extend the line that ends \"ork does not run these tests.\" with a space and then this text, keeping its backticks: \"*Proposed (S943, adj N):* in a test-only change, a changed test file that is in the base and whose package gains a Test function in another changed test file also gets a Test file revert line: ork writes the whole base file and an overlay under the temp directory, vets it, and lists the command with a Test sub-line per added test, so a reviewer can run a guard test against the base file with no redirect.\" (N is the adj record's ID). Extend that line; do not insert a new line inside the paragraph.\n\n5. Run `go test ./internal/engine -run TestBaseOverlay`, then the full checks.\n\n6. Write the changelog entry with `slicer changelog add S943 --text 'In a test-only change, Base overlays lists a ready command that runs the package with one changed test file put back to its base version.'` Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: in a test-only change, the reviewer's Base overlays section gives a ready overlay command that runs the package with a whole changed test file put back to its base version, written by ork into the role temp directory, so a guard test added in another file can be run against the base file without a redirect or a new permission.\n\n- `go test -run TestBaseOverlayTestFileRevertForAGuardInAnotherFile ./internal/engine`\n- `go test -run TestBaseOverlayTestFileRevertNeedsAnAddedTestElsewhere ./internal/engine`\n- `go test -run TestBaseOverlayTestFileRevertVetFailure ./internal/engine`\n- `go test -run TestBaseOverlayTestFileRevertCapped ./internal/engine`\n- `go test -run TestBaseOverlay ./internal/engine`\n- `rg -n \"S943\" docs/design.md`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

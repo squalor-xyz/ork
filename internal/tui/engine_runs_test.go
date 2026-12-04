@@ -535,12 +535,12 @@ func TestLinkedLedgerRunHiddenByDesign(t *testing.T) {
 			}
 		})
 	}
-	b, err := os.ReadFile("../../docs/dashboard.md")
+	b, err := os.ReadFile("../../docs/tui.md")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(string(b), "A ledger run linked to a committed or superseded engine run is not shown") {
-		t.Fatal("dashboard must document hidden linked ledger runs")
+		t.Fatal("docs/tui.md must document hidden linked ledger runs")
 	}
 }
 

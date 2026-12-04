@@ -13,18 +13,18 @@ import (
 )
 
 type briefGrantPair struct {
-	name, sentence, role, grantSite string
-	vendors                         []string
-	input                           func(role, vendor string) BriefInput
+	name, sentence, grantSite string
+	roles, vendors            []string
+	input                     func(role, vendor string) BriefInput
 }
 
 // Add a row for each BuildBrief permission sentence whose runner grant applies
 // only to some vendors. Cite the runner site that grants the permission.
 var briefGrantPairs = []briefGrantPair{
 	{
-		name:     "Reviewer temp-write",
+		name:     "Reviewer and architect temp-write",
 		sentence: "You may create and change files under your temp directory with Edit or Write",
-		role:     RoleReviewer, grantSite: "internal/daemon/runner.go:57",
+		roles:    []string{RoleReviewer, RoleArchitect}, grantSite: "internal/daemon/runner.go:59",
 		vendors: []string{"claude", "claude-local"},
 		input: func(role, vendor string) BriefInput {
 			in := baseBrief()
@@ -36,10 +36,10 @@ var briefGrantPairs = []briefGrantPair{
 	},
 	{
 		name: "UI renders directory", sentence: "The UI renders directory",
-		role: RoleUI, grantSite: "internal/daemon/runner.go:51-54,86-88",
-		// codex and codex-local wait for a follow-up slice's probe (adj 685,
-		// 689); grok and grok-local are deferred (adj 686).
-		vendors: []string{"claude", "claude-local"},
+		roles: []string{RoleUI}, grantSite: "internal/daemon/runner.go:51-54,86-88,249-255",
+		// Codex uses the renders workspace after probe 13 (S670; adj 685,
+		// 851, 852); grok and grok-local are deferred (adj 686).
+		vendors: []string{"claude", "claude-local", "codex", "codex-local"},
 		input: func(role, vendor string) BriefInput {
 			in := baseBrief()
 			in.Role, in.Vendor, in.ReadOnly = role, vendor, true
@@ -57,7 +57,7 @@ func briefGrantViolations(pair briefGrantPair, build func(BriefInput) (string, e
 				violations = append(violations, fmt.Errorf("sentence %q role %s vendor %s grant %s: %w", pair.sentence, role, vendor, pair.grantSite, err))
 				continue
 			}
-			want := role == pair.role && slices.Contains(pair.vendors, vendor)
+			want := slices.Contains(pair.roles, role) && slices.Contains(pair.vendors, vendor)
 			present := strings.Contains(brief, pair.sentence)
 			if present != want {
 				state := "missing"
@@ -73,8 +73,10 @@ func briefGrantViolations(pair briefGrantPair, build func(BriefInput) (string, e
 
 func TestBriefGrantLintFlagsASentenceGatedOnRoleOnly(t *testing.T) {
 	pair := briefGrantPairs[1]
+	// Keep this synthetic lint case at two granted vendors.
+	pair.vendors = []string{"claude", "claude-local"}
 	violations := briefGrantViolations(pair, func(in BriefInput) (string, error) {
-		if in.Role == pair.role {
+		if slices.Contains(pair.roles, in.Role) {
 			return pair.sentence, nil
 		}
 		return "", nil
@@ -83,7 +85,7 @@ func TestBriefGrantLintFlagsASentenceGatedOnRoleOnly(t *testing.T) {
 		t.Fatalf("got %d violations, want 4: %v", len(violations), violations)
 	}
 	for i, vendor := range []string{"codex", "codex-local", "grok", "grok-local"} {
-		for _, detail := range []string{pair.sentence, pair.role, vendor, pair.grantSite, "present"} {
+		for _, detail := range []string{pair.sentence, pair.roles[0], vendor, pair.grantSite, "present"} {
 			if !strings.Contains(violations[i].Error(), detail) {
 				t.Errorf("violation %q missing %q", violations[i], detail)
 			}
@@ -94,7 +96,7 @@ func TestBriefGrantLintFlagsASentenceGatedOnRoleOnly(t *testing.T) {
 func TestBriefGrantLintPassesAVendorGatedSentence(t *testing.T) {
 	pair := briefGrantPairs[1]
 	build := func(in BriefInput) (string, error) {
-		if in.Role == pair.role && slices.Contains(pair.vendors, in.Vendor) {
+		if slices.Contains(pair.roles, in.Role) && slices.Contains(pair.vendors, in.Vendor) {
 			return pair.sentence, nil
 		}
 		return "", nil
@@ -107,7 +109,7 @@ func TestBriefGrantLintPassesAVendorGatedSentence(t *testing.T) {
 		t.Fatalf("missing sentence: got %d violations, want %d: %v", len(violations), len(pair.vendors), violations)
 	}
 	for i, vendor := range pair.vendors {
-		for _, detail := range []string{pair.sentence, pair.role, vendor, pair.grantSite, "missing"} {
+		for _, detail := range []string{pair.sentence, pair.roles[0], vendor, pair.grantSite, "missing"} {
 			if !strings.Contains(violations[i].Error(), detail) {
 				t.Errorf("violation %q missing %q", violations[i], detail)
 			}
@@ -147,6 +149,10 @@ func briefWriteTargets(brief string) []string {
 						continue
 					}
 					path := strings.TrimRight(strings.Trim(tail[match[2]:match[3]], "'"), ".:,")
+					// S1038: the Go comment marker // and other slash-only words are not paths.
+					if strings.Trim(path, "/") == "" {
+						continue
+					}
 					if !seen[path] {
 						targets = append(targets, path)
 						seen[path] = true
@@ -220,6 +226,9 @@ func TestBriefWriteTargetsFindsEachWriteInstruction(t *testing.T) {
 		name, text string
 		want       []string
 	}{
+		{"go comment", "Put a // ork:passes-on-base line in its doc comment.", nil},
+		{"slashes only", "Write // here and /// there", nil},
+		{"comment then path", "Put a // marker, then write /tmp/out", []string{"/tmp/out"}},
 		{"renders", "go test -renders /tmp/renders", []string{"/tmp/renders"}},
 		{"quoted", "go test -renders '/tmp/render files'", []string{"/tmp/render files"}},
 		{"directory", "Write the files into the renders directory `/tmp/renders`.", []string{"/tmp/renders"}},

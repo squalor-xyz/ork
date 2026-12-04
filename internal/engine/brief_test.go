@@ -92,7 +92,22 @@ func TestSliceCheckCommandWarningsAllowsAMissingRendersPath(t *testing.T) {
 	})
 }
 
+// stubCommandsOnPATH writes a stub executable for each name into a temp dir
+// and puts that dir before the rest of PATH, so a test does not need the real
+// tool on the machine (S967).
+func stubCommandsOnPATH(t *testing.T, names ...string) {
+	t.Helper()
+	dir := t.TempDir()
+	for _, name := range names {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte("#!/bin/sh\nexit 0\n"), 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+}
+
 func TestSliceCheckCommandWarningsSkipsWordsThatAreNotPaths(t *testing.T) {
+	stubCommandsOnPATH(t, "rg", "slicer", "curl")
 	for _, command := range []string{
 		"go test -run TestX ./...", "gofmt -l .", "curl https://example.com/a/b",
 		"rg 'a/b' -n", `rg "a/b"`, "ls /nonexistent/abs", "rg --glob=src/x",
@@ -205,6 +220,29 @@ func TestSliceCheckCommandWarningsAllowsProseOutsideTheBackticks(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := checkBodyWarnings(t, tc.body); len(got) != 0 {
 				t.Fatalf("warnings %q, want none", got)
+			}
+		})
+	}
+}
+
+func TestSliceCheckCommandWarningsNamesAProseLine(t *testing.T) {
+	prose := func(word, start string) string {
+		return fmt.Sprintf("Check entry %q: first word %q is not a runnable command; this line is prose (it starts %q), and ork reads every backticked span in a Check line as a command, so write the prose without backticks", word, word, start)
+	}
+	for _, tc := range []struct {
+		name, body string
+		want       []string
+	}{
+		{"acceptance", "- Acceptance: the `Runner` field is set and `go test ./...` passes", []string{prose("Runner", "Acceptance:")}},
+		{"ui pass", "- UI pass: render `overview` at 80x24", []string{prose("overview", "UI pass:")}},
+		{"one word", "* Note `overview`", []string{prose("overview", "Note")}},
+		{"later command", "- Run `go test ./...` and `overview`", []string{`Check entry "overview": first word "overview" is not a runnable command`}},
+		{"no prose", "- `internal/cli`", []string{`Check entry "internal/cli": first word "internal/cli" is not a runnable command`}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := checkBodyWarnings(t, tc.body)
+			if strings.Join(got, "\n") != strings.Join(tc.want, "\n") {
+				t.Fatalf("warnings %q, want %q", got, tc.want)
 			}
 		})
 	}
@@ -335,6 +373,46 @@ func TestReadOnlyBriefsNameTheRunAnchorRule(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestClaudeWriteBriefsNameTheRunAnchorRule(t *testing.T) {
+	anchoredExample := regexp.MustCompile("`[^`\n]*-run[ \\t]+[^`\n]*\\$`")
+	for _, vendor := range []string{"claude", "claude-local"} {
+		for _, role := range []string{RoleImplementer, RolePart} {
+			t.Run(vendor+"/"+role, func(t *testing.T) {
+				in := baseBrief()
+				in.Role, in.Vendor, in.ReadOnly, in.Lead = role, vendor, false, true
+				got, err := BuildBrief(in)
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, want := range []string{"Do not end a `go test -run` pattern with `$`", "`-run NAME`", "no anchor", "Do not join test names in one `-run` pattern with `|`"} {
+					if !strings.Contains(got, want) {
+						t.Errorf("brief lacks %q", want)
+					}
+				}
+				if example := anchoredExample.FindString(got); example != "" {
+					t.Errorf("brief gives an end-anchored -run example: %s", example)
+				}
+			})
+		}
+	}
+}
+
+func TestCodexGrokWriteBriefsKeepTheirRules(t *testing.T) {
+	for _, vendor := range []string{"codex", "grok"} {
+		t.Run(vendor, func(t *testing.T) {
+			in := baseBrief()
+			in.Vendor, in.Role, in.ReadOnly = vendor, RoleImplementer, false
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.Contains(got, "Do not end a `go test -run` pattern with `$`") {
+				t.Error("brief incorrectly includes the Claude -run anchor rule")
+			}
+		})
 	}
 }
 
@@ -643,17 +721,24 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			// S813 adds the refs sentence to that Helpers section.
 			// S826 adds the no --root sentence to the Helpers section.
 			// S851 adds the ork api tests sentence to the Helpers section.
+			// S976 adds the --ci-path sentence to the Helpers section.
+			// S946 adds the go test -run anchor and pipe rule to the Done-when list.
+			// S917 adds the passes-on-base marker exception to item 4.
+			// S1057 single-quotes the slicer edit body in step 2.
+			// S994: this allowlist admits no ork api, so Helpers says they are denied.
 			got = strings.Replace(got, "Role: implementer. Contract: relay v13\n", "Role: implementer. Contract: relay v12\n", 1)
-			want := "be70399872143df51c371baa34ae625e7034a179d20c15a978568e8e0ada9a2e"
+			var want string
 			switch vendor {
 			case "claude":
-				want = "0ddccd17f3ac2d579fe98c780d6002f54d77d51daeb8f0868fc593bfb72b4fb1"
+				want = "f1d66acf86badf1ca0d159ad319010ecdf2564cebccf34441ae61e14e745410f"
 			case "codex":
 				// S928: a Codex write role gets the final-message report rule.
-				want = "1ccc5d360caef2e800d23fc98a62ab72f5dc8c519a85b2d22bf02941d6dd6b66"
+				want = "418e05eb9ddeaf1b2cedda0926ff19457e145df8ce150208826e385890c4c0b3"
 			case "grok":
 				// S305: a grok implementer's checklist names dontAsk mode.
-				want = "923f3262f4e6221cf7d2a4348f266d6a40a1e20ca6c526f4070f05428a1a3d3f"
+				want = "f416776da6c8c817d9e85b9f3520462eaabbbb7dd04c7f13ff3fbdfe1fe73c27"
+			default:
+				t.Fatalf("no baseline hash for vendor %q", vendor)
 			}
 			if fmt.Sprintf("%x", sha256.Sum256([]byte(got))) != want {
 				t.Fatalf("%s cloud brief changed %x", vendor, sha256.Sum256([]byte(got)))
@@ -792,7 +877,7 @@ func TestReadOnlyProgressBriefException(t *testing.T) {
 	}
 }
 
-// Only a reviewer with a process temp dir is told it may write there (S510);
+// A Claude reviewer with a process temp dir is told it may write there (S510);
 // the runner grants the write under the same condition.
 func TestReviewerBriefSaysItMayWriteItsTempDir(t *testing.T) {
 	const grant = "You may create and change files under your temp directory with Edit or Write"
@@ -808,7 +893,6 @@ func TestReviewerBriefSaysItMayWriteItsTempDir(t *testing.T) {
 		{"codex-local reviewer", "codex-local", RoleReviewer, "/state/t/r1/reviewer-1", false},
 		{"grok-local reviewer", "grok-local", RoleReviewer, "/state/t/r1/reviewer-1", false},
 		{"gate", "claude", RoleGate, "/state/t/r1/gate-1", false},
-		{"architect", "claude", RoleArchitect, "/state/t/r1/architect-1", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			in := baseBrief()
@@ -828,8 +912,71 @@ func TestReviewerBriefSaysItMayWriteItsTempDir(t *testing.T) {
 	}
 }
 
-// The copy sentence (S668, adj 726) is shown under the same condition as the
-// temp-dir write sentence, and names the form the grant allows.
+func TestArchitectBriefSaysItMayWriteItsTempDir(t *testing.T) {
+	for _, tc := range []struct {
+		name, vendor, role, tmp string
+		want                    bool
+	}{
+		{"cloud architect", "claude", RoleArchitect, "/state/t/r1/architect-1", true},
+		{"local architect", "claude-local", RoleArchitect, "/state/t/r1/architect-1", true},
+		{"without TMPDir", "claude", RoleArchitect, "", false},
+		{"local without TMPDir", "claude-local", RoleArchitect, "", false},
+		{"codex architect", "codex", RoleArchitect, "/state/t/r1/architect-1", false},
+		{"grok architect", "grok", RoleArchitect, "/state/t/r1/architect-1", false},
+		{"codex-local architect", "codex-local", RoleArchitect, "/state/t/r1/architect-1", false},
+		{"grok-local architect", "grok-local", RoleArchitect, "/state/t/r1/architect-1", false},
+		{"gate", "claude", RoleGate, "/state/t/r1/architect-1", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Vendor, in.Role, in.ReadOnly, in.TMPDir = tc.vendor, tc.role, true, tc.tmp
+			in.ProgressFile = "/state/runs/r1/tmp/progress-architect.md"
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, sentence := range []string{
+				"You may create and change files under your temp directory with Edit or Write",
+				"That is the only place you may write; the tree stays unchanged.",
+				"this note and the files in its temp directory are the only files it may change",
+			} {
+				want := tc.want
+				if strings.HasPrefix(sentence, "this note") {
+					want = want && tc.vendor == "claude-local"
+				}
+				if present := strings.Contains(got, sentence); present != want {
+					t.Errorf("sentence %q present = %v, want %v", sentence, present, want)
+				}
+			}
+		})
+	}
+}
+
+func TestArchitectBriefHasNoCopySentence(t *testing.T) {
+	for _, vendor := range []string{"claude", "claude-local"} {
+		t.Run(vendor, func(t *testing.T) {
+			in := baseBrief()
+			in.Vendor, in.Role, in.ReadOnly, in.TMPDir = vendor, RoleArchitect, true, "/state/t/r1/architect-1"
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(got, "You may create and change files under your temp directory with Edit or Write") {
+				t.Error("architect write sentence is missing")
+			}
+			for _, sentence := range []string{
+				"You may copy a file from the worktree into your temp directory",
+				"The destination must be exactly the temp directory path printed under \"Your temp directory\"",
+			} {
+				if strings.Contains(got, sentence) {
+					t.Errorf("architect has reviewer copy sentence %q", sentence)
+				}
+			}
+		})
+	}
+}
+
+// The reviewer-only copy sentence (S668, adj 726) names the form the grant allows.
 func TestReviewerBriefSaysItMayCopyIntoItsTempDir(t *testing.T) {
 	const copySentence = "You may copy a file from the worktree into your temp directory with `cp WORKTREE/PATH TMPDIR`, then change the copy there, for example to overlay a product file for a revert probe."
 	for _, tc := range []struct {
@@ -1831,6 +1978,18 @@ func TestRoundCheckSectionCarriesFailingLines(t *testing.T) {
 			t.Errorf("failure evidence = %q, want %q", section.Body, want)
 		}
 	})
+	t.Run("green replaces sandbox counts", func(t *testing.T) {
+		green := check
+		green.OK = true
+		section, err := roundCheckSection(dir, []runrec.CheckRecord{green})
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := "Round: 1\nCommand: go test ./...\nCheck log: checks-1.log\nExit status: 0\n\nork ran this check itself, outside every role's sandbox. When an earlier report counts full-suite failures as sandbox-limited, this result replaces that count: those failures are not open findings.\n\n```\n--- FAIL: TestX\nFAIL    example/pkg\n```"
+		if section.Body != want {
+			t.Errorf("green evidence = %q, want %q", section.Body, want)
+		}
+	})
 	t.Run("no records", func(t *testing.T) {
 		section, err := roundCheckSection(dir, nil)
 		if err != nil {
@@ -2106,6 +2265,41 @@ func TestUIPassBriefPointsRenderFlagAtRendersDir(t *testing.T) {
 	}
 }
 
+func TestUIPassBriefCodexRendersUseGoDashC(t *testing.T) {
+	for _, vendor := range []string{"codex", "codex-local", "claude", "claude-local", "grok"} {
+		t.Run(vendor, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.Vendor = RoleUI, vendor
+			in.Worktree, in.TempDir = "/work tree/owner's", "/role scratch/owner's"
+			in.RenderCLI, in.RenderTUI = true, true
+			body, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := strings.Contains(body, "The UI renders directory"); got != (vendor != "grok") {
+				t.Errorf("renders exception %v for %s", got, vendor)
+			}
+			codex := vendor == "codex" || vendor == "codex-local"
+			if got := strings.Contains(body, "run this from the worktree"); got != !codex {
+				t.Errorf("worktree instruction %v", got)
+			}
+			for _, pkg := range []string{"cli", "tui"} {
+				command := "go "
+				if codex {
+					command += "-C " + ShellWord(in.Worktree) + " "
+				}
+				command += "test ./internal/" + pkg + " -run TestRender" + strings.ToUpper(pkg) + "Views -renders " + ShellWord(filepath.Join(in.TempDir, "renders"))
+				if !strings.Contains(body, command) {
+					t.Errorf("brief lacks %q", command)
+				}
+				if codex && !strings.Contains(body, "For ork "+strings.ToUpper(pkg)+" views, run this command; it names the worktree with go -C:") {
+					t.Errorf("missing %s go -C instruction", pkg)
+				}
+			}
+		})
+	}
+}
+
 func TestUIPassBriefNamesTheRenderCommand(t *testing.T) {
 	for _, tc := range []struct {
 		name, tmpDir, want string
@@ -2211,7 +2405,7 @@ func TestUIPassBriefNamesRenderFixtures(t *testing.T) {
 		"This writes status.txt, status-summary.txt, status-summary-long.txt, show.txt and help.txt into the renders directory",
 		"`-render-fixture NAME[,NAME...]`",
 		"writes only NAME.txt for each name",
-		"projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, api, feedback, stats-usage and stats-score",
+		"projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, api, api-tests, feedback, stats-usage, stats-score, report-html, report-live, dashboard-html and dashboard-live",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("UI brief lacks %q", want)
@@ -2227,6 +2421,76 @@ func TestUIPassBriefNamesRenderFixtures(t *testing.T) {
 	}
 	if strings.Contains(got, "-render-fixture") {
 		t.Error("non-UI brief names -render-fixture")
+	}
+}
+
+// writeCLIRenderTest writes text as internal/cli/render_test.go under a new
+// temp worktree and returns the worktree (S936).
+func writeCLIRenderTest(t *testing.T, text string) string {
+	t.Helper()
+	wt := t.TempDir()
+	dir := filepath.Join(wt, "internal", "cli")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "render_test.go"), []byte(text), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return wt
+}
+
+// cliTextRendersSection returns the brief's `## CLI text renders` section, up
+// to the next heading (S936).
+func cliTextRendersSection(t *testing.T, brief string) string {
+	t.Helper()
+	_, rest, ok := strings.Cut(brief, "## CLI text renders\n")
+	if !ok {
+		t.Fatalf("brief has no CLI text renders section:\n%s", brief)
+	}
+	section, _, _ := strings.Cut(rest, "\n## ")
+	return section
+}
+
+// uiCLIBrief builds the UI brief for a Claude UI pass with CLI renders in wt.
+func uiCLIBrief(t *testing.T, wt string) string {
+	t.Helper()
+	in := baseBrief()
+	in.Role = RoleUI
+	in.Vendor = "claude"
+	in.RenderCLI = true
+	in.Worktree = wt
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return got
+}
+
+// The UI brief names the extra CLI render fixtures from the worktree's own
+// renderFixtureNames, not the list built into ork (S936).
+func TestUIPassBriefNamesWorktreeRenderFixtures(t *testing.T) {
+	wt := writeCLIRenderTest(t, "// renderFixtureNames are the fixtures that -render-fixture adds beside the five\n// default files (adj 542, owner 2026-11-25).\nvar renderFixtureNames = []string{\"projects-set\", \"api\", \"only-here\"}\n")
+	section := cliTextRendersSection(t, uiCLIBrief(t, wt))
+	if want := "The names are the five above (without .txt) and projects-set, api and only-here."; !strings.Contains(section, want) {
+		t.Errorf("CLI text renders section lacks %q:\n%s", want, section)
+	}
+	if strings.Contains(section, "stats-usage") {
+		t.Errorf("CLI text renders section names stats-usage, which the worktree does not have:\n%s", section)
+	}
+}
+
+// With no readable renderFixtureNames in the worktree, the UI brief keeps the
+// list built into ork (S936).
+func TestUIPassBriefFallsBackToBuiltInFixtureNames(t *testing.T) {
+	const builtIn = "The names are the five above (without .txt) and projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, api, api-tests, feedback, stats-usage, stats-score, report-html, report-live, dashboard-html and dashboard-live."
+	for name, wt := range map[string]string{
+		"no file": t.TempDir(),
+		"no line": writeCLIRenderTest(t, "package cli\n\nvar otherNames = []string{\"only-here\"}\n"),
+	} {
+		section := cliTextRendersSection(t, uiCLIBrief(t, wt))
+		if !strings.Contains(section, builtIn) {
+			t.Errorf("%s: CLI text renders section lacks the built-in list:\n%s", name, section)
+		}
 	}
 }
 
@@ -2895,10 +3159,13 @@ func TestImplementerBriefSaysToApplySpecAnswersFirst(t *testing.T) {
 			}
 			_, body, _ := strings.Cut(r.Brief[apply:], "\n\n")
 			body, _, _ = strings.Cut(body, "\n\n## ")
-			for _, want := range []string{"first step", "slicer edit " + item + " --section", "--render --strict", "Spec edits", "dropped backticked flag is recorded as not a command and is not run", "any other dropped command is still run by ork and can pause the run"} {
+			for _, want := range []string{"first step", "slicer edit " + item + " --section", "--render --strict", "Spec edits", "dropped backticked flag is recorded as not a command and is not run", "any other dropped command is still run by ork and can pause the run", "--section NAME --text 'Body' --render --strict", "Quote the body with single quotes, never double quotes", "a backtick inside double quotes is command substitution and the command is denied", "A body that holds an apostrophe cannot be single-quoted; write it to a file in your temp directory and pass `--file PATH` instead of `--text`"} {
 				if !strings.Contains(body, want) {
 					t.Errorf("apply section lacks %q: %s", want, body)
 				}
+			}
+			if strings.Contains(body, "--text \"Body\"") {
+				t.Error("apply section shows the double-quoted edit body")
 			}
 		case RoleReviewer:
 			reviewers++
@@ -3461,8 +3728,16 @@ func TestReviewerDoneWhenOldAllowlistNoteIsReviewerOnly(t *testing.T) {
 	}
 }
 
+func TestBriefNamesAPITestsCIPath(t *testing.T) {
+	testBriefNamesAPITests(t, "ork api tests --ci-path")
+}
+
 func TestBriefNamesAPITestsForCountingRoles(t *testing.T) {
-	const phrase = "ork api tests"
+	testBriefNamesAPITests(t, "ork api tests")
+}
+
+func testBriefNamesAPITests(t *testing.T, phrase string) {
+	t.Helper()
 	for _, tc := range []struct {
 		name, role     string
 		lead, readOnly bool
@@ -3537,7 +3812,7 @@ func TestBriefNamesAPIRefsForEveryRole(t *testing.T) {
 }
 
 func TestBriefHelpersSayNoRoot(t *testing.T) {
-	const phrase = "The ork api commands read the current directory, which is the worktree, and take no --root flag; --match works with outline only."
+	const phrase = "The ork api commands read the current directory, which is the worktree, and take no --root flag; --match works with outline and refs."
 	for _, tc := range []struct {
 		name, role, vendor string
 		lead, readOnly     bool
@@ -3563,6 +3838,10 @@ func TestBriefHelpersSayNoRoot(t *testing.T) {
 			body, _ := section(got, "## Helpers")
 			if !strings.Contains(body, phrase) {
 				t.Fatalf("helpers section lacks %q\n%s", phrase, body)
+			}
+			const matchHelp = "`ork api refs NAME --match TEXT` keeps the uses whose enclosing function name contains TEXT."
+			if !strings.Contains(body, matchHelp) {
+				t.Fatalf("helpers section lacks %q\n%s", matchHelp, body)
 			}
 		})
 	}
@@ -3707,6 +3986,46 @@ func TestFilesResolutionInWorkerBriefs(t *testing.T) {
 	}
 }
 
+func TestFilesAnchorsMovedInWorkerBriefs(t *testing.T) {
+	const line = "- `p.go:3` is now `p.go:9` (moved down 6 lines since the Files section was written)."
+	const sentence = "These Files anchors were written before later commits moved or changed their lines; the current range comes from git diff since the slice's Files section was written. Use the current range, and re-read a changed range before you edit it."
+	for _, tc := range []struct {
+		name, role               string
+		lead, carve, empty, want bool
+	}{
+		{"implementer", RoleImplementer, false, false, false, true}, {"lead", RoleImplementer, true, false, false, true}, {"part", RolePart, false, false, false, true},
+		{"reviewer", RoleReviewer, false, false, false, false}, {"gate", RoleGate, false, false, false, false}, {"spec-check", RoleSpecCheck, false, false, false, false}, {"carve", RoleSpecCheck, false, true, false, false}, {"empty", RoleImplementer, false, false, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := filesResolutionInput(t)
+			in.Role = tc.role
+			in.Lead = tc.lead
+			in.Carve = tc.carve
+			if !tc.empty {
+				in.AnchorDrift = []string{line}
+			}
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body, has := section(got, "## Files anchors moved")
+			if has != tc.want {
+				t.Fatalf("drift section present=%v; want %v", has, tc.want)
+			}
+			if tc.want {
+				if strings.Count(got, "\n## Files anchors moved\n") != 1 || strings.TrimSpace(body) != line+"\n\n"+sentence {
+					t.Fatalf("drift body = %q", body)
+				}
+				_, after, _ := strings.Cut(got, "\n## Files resolution\n")
+				_, next, _ := strings.Cut(after, "\n## ")
+				if !strings.HasPrefix(next, "Files anchors moved\n") {
+					t.Fatalf("drift section does not follow Files resolution: %s", after)
+				}
+			}
+		})
+	}
+}
+
 func TestFilesResolutionAbsentFromOtherBriefs(t *testing.T) {
 	worker := filesResolutionInput(t)
 	worker.Vendor = "claude"
@@ -3746,6 +4065,165 @@ func TestFilesResolutionAbsentFromOtherBriefs(t *testing.T) {
 			}
 			if strings.Contains(got, "func  F") {
 				t.Fatal("brief contains the resolved symbol")
+			}
+		})
+	}
+}
+
+// implementAnchorsInput is filesResolutionInput with an Implement section
+// added to the slice JSON (S924).
+func implementAnchorsInput(t *testing.T, implement string) BriefInput {
+	t.Helper()
+	in := filesResolutionInput(t)
+	raw, err := json.Marshal(map[string]any{
+		"id": "S1",
+		"slice": map[string]any{
+			"sections": []map[string]string{
+				{"heading": "Files", "body": "- `p.go:4-5`\n"},
+				{"heading": "Implement", "body": implement},
+			},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	in.SliceJSON = string(raw)
+	return in
+}
+
+const staleImplement = "1. In `p.go:7`, replace `func F() {` with `func F(x int) {`.\n"
+
+func TestImplementAnchorsInReviewerBrief(t *testing.T) {
+	for _, role := range []string{RoleImplementer, RolePart, RoleReviewer, RoleGate, RoleUI, RoleArchitect, RoleSpecCheck} {
+		for _, carve := range []bool{false, true} {
+			if carve && role != RoleSpecCheck {
+				continue
+			}
+			t.Run(fmt.Sprintf("%s/carve=%t", role, carve), func(t *testing.T) {
+				in := filesResolutionInput(t)
+				raw, err := json.Marshal(map[string]any{"slice": map[string]any{"sections": []map[string]string{
+					{"heading": "Files", "body": "- `p.go:7-8` (`G`)"},
+					{"heading": "Implement", "body": "1. Change `G` (`p.go:3-5`)."},
+				}}})
+				if err != nil {
+					t.Fatal(err)
+				}
+				in.SliceJSON, in.Role, in.Carve = string(raw), role, carve
+				in.ReadOnly = role != RoleImplementer && role != RolePart
+				got, err := BuildBrief(in)
+				if err != nil {
+					t.Fatal(err)
+				}
+				want := !carve && (role == RoleImplementer || role == RolePart || role == RoleReviewer || role == RoleGate)
+				n := 0
+				if want {
+					n = 1
+				}
+				if count := strings.Count(got, "\n## Implement anchors\n"); count != n {
+					t.Fatalf("Implement anchors count = %d, want %d", count, n)
+				}
+				body, _ := section(got, "## Implement anchors")
+				if want && !strings.Contains(body, "- Implement cites `p.go:3-5` for `G`; the Files line has `p.go:7-8`.") {
+					t.Fatalf("missing mismatch: %s", body)
+				}
+				if want && (role == RoleReviewer || role == RoleGate) {
+					if strings.Contains(got, "\n## Files resolution\n") {
+						t.Fatal("read-only brief has Files resolution")
+					}
+					if !strings.Contains(body, "An Implement anchor that disagrees with its Files line was likely not re-anchored with it; check the step against the Files range.") {
+						t.Fatalf("missing reviewer advice: %s", body)
+					}
+				}
+			})
+		}
+	}
+}
+
+func TestImplementAnchorsInWorkerBriefs(t *testing.T) {
+	cases := []struct {
+		name string
+		set  func(*BriefInput)
+	}{
+		{"cloud implementer", func(in *BriefInput) { in.Vendor = "claude" }},
+		{"part", func(in *BriefInput) { in.Role = RolePart; in.Vendor = "claude" }},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			in := implementAnchorsInput(t, staleImplement)
+			tc.set(&in)
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if n := strings.Count(got, "\n## Implement anchors\n"); n != 1 {
+				t.Fatalf("## Implement anchors count = %d", n)
+			}
+			// The heading after Files resolution, read line by line.
+			next, seen := "", false
+			for _, line := range strings.Split(got, "\n") {
+				if line == "## Files resolution" {
+					seen = true
+				} else if seen && strings.HasPrefix(line, "## ") {
+					next = line
+					break
+				}
+			}
+			if !seen {
+				t.Fatal("no Files resolution section")
+			}
+			if next != "## Implement anchors" {
+				t.Fatalf("heading after Files resolution = %q", next)
+			}
+			body, _ := section(got, "## Implement anchors")
+			if !strings.Contains(body, "- `p.go:7` does not hold `func F() {`; it is at line 4.") {
+				t.Fatalf("body has no finding\n%s", body)
+			}
+			if !strings.Contains(body, "Re-anchor each of these steps from the line given before you edit.") {
+				t.Fatalf("body has no instruction\n%s", body)
+			}
+		})
+	}
+}
+
+func TestImplementAnchorsAbsentWhenAnchorsHold(t *testing.T) {
+	in := implementAnchorsInput(t, "1. In `p.go:4`, replace `func F() {` with `x`.\n")
+	in.Vendor = "claude"
+	got, err := BuildBrief(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := section(got, "## Files resolution"); !ok {
+		t.Fatal("no Files resolution section")
+	}
+	if _, ok := section(got, "## Implement anchors"); ok {
+		t.Fatal("Implement anchors section is present")
+	}
+}
+
+func TestImplementAnchorsAbsentFromReadOnlyBriefs(t *testing.T) {
+	cases := []struct {
+		name  string
+		role  string
+		carve bool
+	}{
+		{"architect", RoleArchitect, false},
+		{"ui", RoleUI, false},
+		{"spec-check", RoleSpecCheck, false},
+		{"carve", RoleSpecCheck, true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			in := implementAnchorsInput(t, staleImplement)
+			in.Role = tc.role
+			in.Vendor = "claude"
+			in.ReadOnly = true
+			in.Carve = tc.carve
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, ok := section(got, "## Implement anchors"); ok {
+				t.Fatal("Implement anchors section is present")
 			}
 		})
 	}
