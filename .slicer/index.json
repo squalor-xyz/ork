@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1123,
+  "next_id": 1124,
   "preamble": "",
   "passes": [
     {
@@ -55448,6 +55448,34 @@
         "parent": "",
         "cites": [],
         "key": "ork-new-ba18c69277b1fa4b",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1123",
+      "title": "allow reviewers to run `python3 -I -B <worktree>/parity/drift/extract.py <named reference src>` read-only so they can trace extractor output",
+      "short_title": "allow reviewers to run `python3 -I -B <worktree>/parity/drift/extract.py <named reference src>` read-only so they can trace extractor output",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ec051c34",
         "pass": "v1.4",
         "group": "",
         "reason": "",

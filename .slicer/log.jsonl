@@ -12155,3 +12155,5 @@
 {"when": "2026-12-04T16:09:38Z", "item": "S1121", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T16:09:38Z", "item": "S1122", "action": "add", "from": "", "to": "open", "note": "read slicer's stored feedback key and tool from slicer feedback --json instead of recomputing them as tool slicer"}
 {"when": "2026-12-04T16:09:39Z", "item": "S1122", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T16:33:59Z", "item": "S1123", "action": "add", "from": "", "to": "open", "note": "allow reviewers to run `python3 -I -B <worktree>/parity/drift/extract.py <named reference src>` read-only so they can trace extractor output"}
+{"when": "2026-12-04T16:33:59Z", "item": "S1123", "action": "promote", "from": "", "to": "", "note": ""}
