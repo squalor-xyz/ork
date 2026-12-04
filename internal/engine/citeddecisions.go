@@ -192,6 +192,7 @@ func SpecViewOf(raw []byte, check func(string) (string, *adjcli.Record, error), 
 // SpecText prints one slice's sections, a boundary that holds more than its
 // label, and the cited-key lines. It skips a section with an empty body and a
 // boundary that holds only the label. There is no line cap.
+// S974 reports when every section is empty or the slice has no sections.
 func SpecText(raw []byte, check func(string) (string, *adjcli.Record, error), show func(int) (*adjcli.Record, error)) (string, error) {
 	detail, err := specOne(raw)
 	if err != nil {
@@ -206,6 +207,21 @@ func SpecText(raw []byte, check func(string) (string, *adjcli.Record, error), sh
 			b.WriteByte('\n')
 		}
 		fmt.Fprintf(&b, "## %s\n\n%s\n", sec.Heading, strings.TrimSpace(sec.Body))
+	}
+	if b.Len() == 0 {
+		id := detail.ID
+		if id == "" {
+			id = detail.Slice.ID
+		}
+		if len(detail.Slice.Sections) == 0 {
+			fmt.Fprintf(&b, "%s: the slice has no sections.\n", id)
+		} else {
+			headings := make([]string, 0, len(detail.Slice.Sections))
+			for _, sec := range detail.Slice.Sections {
+				headings = append(headings, sec.Heading)
+			}
+			fmt.Fprintf(&b, "%s: no section of the slice has text (empty: %s).\n", id, strings.Join(headings, ", "))
+		}
 	}
 	if specBoundaryText(detail.Slice.Boundary) != "" {
 		if b.Len() > 0 {

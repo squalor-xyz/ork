@@ -2733,6 +2733,10 @@ was already red.
     (S920, *proposed*): the quoted text may also be in double quotes, and the
     first quote after the verb is the one checked, so a later backticked word
     on the same line does not replace it. (S940, *proposed*): the finding names the line that holds the text, or the lines when the text runs over more than one; for a named record (the S510 paragraph) it lists each line that names the record as a whole word, at most five.
+    *Proposed (S1062):* the quote is looked for only in the anchor's own
+    clause, up to the first semicolon or sentence end outside quotes, and
+    extend, with an optional "the line", "the sentence" or "the paragraph",
+    counts as a verb.
 
     (S889, *proposed*): the spec check brief lists under
     `## Absolute paths in commands` each backticked span of two or more words
