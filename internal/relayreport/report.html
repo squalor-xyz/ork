@@ -16,6 +16,7 @@ progress{width:100%;height:12px;accent-color:#6ee7d2}
 .ring span{width:100px;height:100px;border-radius:50%;background:#18242d;display:grid;place-items:center}
 .ring .number{font-size:26px}table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:10px 4px;border-bottom:1px solid #31434e;overflow-wrap:anywhere}th{color:#6ee7d2}
+table.stuck{table-layout:auto}.stuck .fit{white-space:nowrap;overflow-wrap:normal}.stuck .grow{width:100%}
 .label{color:#6ee7d2;letter-spacing:.1em;text-transform:uppercase;font-size:12px}.wide{grid-column:1/-1}
 ul{margin:0;padding-left:20px}li{line-height:1.6;margin:4px 0}.warn{color:#f5b14c;overflow-wrap:anywhere}
 </style></head><body><main>
@@ -23,8 +24,8 @@ ul{margin:0;padding-left:20px}li{line-height:1.6;margin:4px 0}.warn{color:#f5b14
 <p>Generated {{.Report.GeneratedAt}}<span id="snapshot-age" data-generated="{{.Report.GeneratedAt}}"></span>. UTC dates. {{if .Live}}Served live by ork stats --serve; reloads when a run, an open decision or a slice of this project changes.{{else}}Refreshes every 30 seconds. The daemon updates the default report at run end; rerun the command to update an exported copy.{{end}}</p>
 {{if .Live}}{{range .LiveRows.Errors}}<p class="warn">Live data incomplete: {{.Part}}: {{.Error}}</p>{{end}}{{end}}</header>
 <div class="grid">
-{{if .Live}}{{with .LiveRows}}{{if or .Stuck .RunsErr}}<section class="wide"><h2>Stuck</h2><p>Unfinished runs that wait, and who they wait on. Rows as of {{$.Report.GeneratedAt}}.</p>{{if .Stuck}}<table><thead><tr><th>Slice</th><th>Waits on</th><th>Reason</th><th>Minutes</th></tr></thead><tbody>
-{{range .Stuck}}<tr><td>{{.Slice}}</td><td>{{.WaitsOn}}</td><td>{{.Reason}}{{with .Next}}; next: {{.}}{{end}}</td><td>{{.WaitMin}}</td></tr>{{end}}</tbody></table>{{end}}{{with .RunsErr}}<p class="warn">Not known: {{.}} could not be read.</p>{{end}}</section>{{end}}
+{{if .Live}}{{with .LiveRows}}{{if or .Stuck .RunsErr}}<section class="wide"><h2>Stuck</h2><p>Unfinished runs that wait, and who they wait on. Rows as of {{$.Report.GeneratedAt}}.</p>{{if .Stuck}}<table class="stuck"><thead><tr><th class="fit">Slice</th><th class="fit">Waits on</th><th class="grow">Reason</th><th class="fit">Minutes</th></tr></thead><tbody>
+{{range .Stuck}}<tr><td class="fit">{{.Slice}}</td><td class="fit">{{.WaitsOn}}</td><td>{{.Reason}}{{with .Next}}; next: {{.}}{{end}}</td><td class="fit">{{.WaitMin}}</td></tr>{{end}}</tbody></table>{{end}}{{with .RunsErr}}<p class="warn">Not known: {{.}} could not be read.</p>{{end}}</section>{{end}}
 <section class="wide"><h2>Running now</h2><p>Unfinished runs of this project with their running roles. Rows as of {{$.Report.GeneratedAt}}.</p>{{if .Active}}<ul>
 {{range .Active}}<li>{{.Slice}}{{with .Title}} {{.}}{{end}}: {{.State}}, round {{.Round}}, up {{.UpMin}} min{{range $i, $r := .RoleList}}{{if $i}}, {{else}}; {{end}}{{$r.Role}} {{$r.Vendor}}{{with $r.Model}}/{{.}}{{end}} {{$r.Min}} min{{end}}</li>{{end}}</ul>{{end}}{{if .RunsErr}}<p class="warn">Not known: {{.RunsErr}} could not be read.</p>{{else if not .Active}}<p>Nothing running.</p>{{end}}</section>
 <section><h2>Needs you</h2><p>Open decisions, then flagged slices, then tool feedback. Rows as of {{$.Report.GeneratedAt}}.</p>{{if or .Decisions .Slices}}<ul>

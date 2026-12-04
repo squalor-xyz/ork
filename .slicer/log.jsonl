@@ -11366,3 +11366,8 @@
 {"when": "2026-12-04T01:15:30Z", "item": "S1050", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
 {"when": "2026-12-04T01:15:31Z", "item": "S1035", "action": "note", "from": "", "to": "", "note": "S1033's gate raised the same thing as a later finding (run o", "by": "Jon Robbins"}
 {"when": "2026-12-04T01:35:18Z", "item": "S1044", "action": "retire", "from": "open", "to": "retired", "note": "done by S1033 (recordedSlicer is an absolute path via runtime.Caller)"}
+{"when": "2026-12-04T01:49:08Z", "item": "S1034", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T01:49:51Z", "item": "S1034", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T01:49:52Z", "item": "S1034", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T02:06:20Z", "item": "S1034", "action": "note", "from": "", "to": "", "note": "The Stuck table now uses the specified automatic layout, non", "by": "Jon Robbins"}
+{"when": "2026-12-04T02:06:21Z", "item": "S1034", "action": "status", "from": "started", "to": "done", "note": "The Stuck table now uses the specified automatic layout, non-wrapping short columns and expanding Reason column; focused tests and the report render pass.", "by": "Jon Robbins"}

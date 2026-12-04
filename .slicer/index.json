@@ -52089,12 +52089,27 @@
       "id": "S1034",
       "title": "The Stuck table has equal-width columns, so on a phone the Reason column is narrow and long reasons run very tall.",
       "short_title": "The Stuck table has equal-width columns, so on a phone the Reason column is narrow and long reasons run very tall.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1033"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "7088434f-f4e4-422c-a301-b629d0e2fd50",
+          "kind": "",
+          "text": "**2026-12-04** — The Stuck table now uses the specified automatic layout, non-wrapping short columns and expanding Reason column; focused tests and the report render pass.",
+          "created_at": "2026-12-04T02:06:20Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -52112,7 +52127,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

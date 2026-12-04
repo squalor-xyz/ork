@@ -278,7 +278,7 @@ func TestLivePageShowsLiveSections(t *testing.T) {
 	checkSelfContained(t, html, data)
 	page, _, _ := strings.Cut(html, `<script id="report-data"`)
 	for _, want := range []string{
-		"<h2>Stuck</h2>", "<td>S2</td><td>owner</td><td>Which option?</td><td>15</td>",
+		"<h2>Stuck</h2>", `<td class="fit">S2</td><td class="fit">owner</td><td>Which option?</td><td class="fit">15</td>`,
 		"<h2>Running now</h2>", "S1 Running slice: implement, round 1, up 40 min; implementer claude/opus 39 min",
 		"<h2>Needs you</h2>", "adj 7 Which stat? (recommend: keep)", "S4 Flagged slice", "1 tool feedback question open.",
 		"<h2>Vendors out</h2>", "grok since 2026-12-03T11:40:00Z until back: rate limit",
