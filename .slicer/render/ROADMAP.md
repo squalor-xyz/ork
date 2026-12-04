@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1080 items · — 45 · done 720 · retired 315
+1080 items · — 44 · done 721 · retired 315
 
 ## v1.3
 
@@ -201,7 +201,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 147 | [S1070](slices/S1070.md) | compute the moved-anchor range from every commit since the spec, or from the named symbol or paragraph, not from one commit's offset |  | - |  | discovered from S1063 | — |
 | 148 | [S1071](slices/S1071.md) | the spec-check Done-when says a `go test -run` pattern that joins names with a pipe is denied, yet the brief lists such lines as implementer-runnable; if the implementer has the same deny rule, flag them, otherwise say the rule applies only to the spec-check role |  | - |  | discovered from S1057 | — |
 | 149 | [S1072](slices/S1072.md) | the brief Files resolution could note when the worktree already holds the slice changes, since anchors resolved against the modified file differ from the spec anchors and it is unclear which to apply |  | - |  | duplicate of S1031 · discovered from S1060 | retired |
-| 150 | [S1073](slices/S1073.md) | when a slice changes text that the cloud brief byte baseline covers, the spec check could list TestCloudImplementerByteBaseline and its hash update in Files | S | 2 |  | discovered from S994 | — |
+| 150 | [S1073](slices/S1073.md) | when a slice changes text that the cloud brief byte baseline covers, the spec check could list TestCloudImplementerByteBaseline and its hash update in Files | S | 2 |  | discovered from S994 | done |
 | 151 | [S1074](slices/S1074.md) | spec check should flag a spec that names in.TempDir for a role-visible path, since live briefs print and grant the process temp dir (TMPDir) instead |  | - |  | discovered from S1054 | — |
 | 152 | [S1075](slices/S1075.md) | when a slice's Implement adds a new call to a git or CLI command, list the engine tests that give that exact command a fixed sequence of replies or count its calls, so the spec names them in Files |  | - |  | discovered from S1031 | — |
 | 153 | [S1076](slices/S1076.md) | support --match on `ork api refs` (or say in the Helpers text that it is outline only) |  | - |  | discovered from S1031 | — |

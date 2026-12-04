@@ -2778,6 +2778,13 @@ was already red.
     leaves the checkout is skipped. The list is advisory
     (`internal/engine/testsoutsidefiles.go`, `failingTestsOutsideFiles`).
 
+    (S1073, *proposed*): the spec check brief lists under
+    `## Pinned output hashes` each test in the directory of a changed Go file
+    of Files that holds a 64-character hex string literal and calls a function
+    or method that file declares, when the slice text does not name the test
+    (`internal/engine/pinnedhashes.go`, `pinnedHashTestFindings`). A Files
+    bullet marked read only or reuse is skipped. The list is advisory.
+
   - (S814, adj 869, `brief.spec-edits-section`): reviewer, gate, architect
     and UI briefs get a `## Spec edited on this branch` section naming each
     slice section (and Lead or Boundary) whose text in the worktree differs

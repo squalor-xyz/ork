@@ -53768,10 +53768,25 @@
       "id": "S1073",
       "title": "when a slice changes text that the cloud brief byte baseline covers, the spec check could list TestCloudImplementerByteBaseline and its hash update in Files",
       "short_title": "when a slice changes text that the cloud brief byte baseline covers, the spec check could list TestCloudImplementerByteBaseline and its hash update in Files",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "5fd874f5-0b5e-465c-8947-0aa0212dd9de",
+          "kind": "",
+          "text": "**2026-12-04** — Spec-check briefs now list unnamed tests that pin hashes of output from changed Go files; focused and engine tests pass, with full-suite failures under sandbox socket restrictions.",
+          "created_at": "2026-12-04T11:09:11Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -53789,7 +53804,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
