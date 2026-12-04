@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1043 items · — 87 · done 680 · retired 276
+1043 items · — 86 · done 681 · retired 276
 
 ## v1.3
 
@@ -75,7 +75,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 21 | [S921](slices/S921.md) | the earlier implementer report counts 276 full-suite failures as sandbox-limited, while the ork round check shows the suite green; the brief could say up front that the round check replaces the implementer's sandboxed full-suite count | S | 1 |  | discovered from S910 | done |
 | 22 | [S922](slices/S922.md) | in Files resolution, resolve a markdown anchor to its paragraph, not the enclosing h2 range |  | - |  | Fixed by S898 (845388ba): internal/codemap/codemap.go:265-269 prints the paragraph nearest the anchor inside a large heading section. The S893 run that filed it (06:27 UTC) predates the S898 landing (07:33 UTC). · discovered from S893 | retired |
 | 23 | [S923](slices/S923.md) | in Files resolution, a range that covers a doc comment plus its declaration could resolve to the declaration with its doc comment instead of printing moved | S | 1 |  | discovered from S898 | — |
-| 24 | [S926](slices/S926.md) | in the brief, mark Implement-step anchors the implementer did not re-anchor after a Files re-anchor | S | 2 |  | discovered from S894 | — |
+| 24 | [S926](slices/S926.md) | in the brief, mark Implement-step anchors the implementer did not re-anchor after a Files re-anchor | S | 2 |  | discovered from S894 | done |
 | 25 | [S930](slices/S930.md) | report-writer: allow the report path supplied in the role brief |  | - |  | Duplicate of S928: same run (ork-20261203-080136-5393099a), same Codex report-path denial, for implementer-2. · discovered from S900 | retired |
 | 26 | [S939](slices/S939.md) | in the Check list, point a -run TestReportHTMLRefreshesItself line at the package that holds the test (internal/relayreport) after a move such as adj 892 |  | - |  | on slicer's roadmap: slicer s488 (open) checks that each go test -run NAME Check line names a test that exists, which catches the S859 line (the test moved to internal/relayreport, so ./internal/cli printed no tests to run); AGENTS.md says not to specify an ork capability slicer has on its roadmap. The package hint (name where the test now lives) can be added to s488 as slicer feedback. · discovered from S859 | retired |
 | 27 | [S941](slices/S941.md) | name every commit in Files changed after the spec | S | - |  | discovered from S929 | done |

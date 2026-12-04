@@ -113,6 +113,65 @@ func anchorQuoteFindings(root, implement, files string) []string {
 	return findings
 }
 
+// implementFilesMismatches (S926) lists Implement anchors left outside the
+// Files range for the same named symbol and path. Conflicting names are ignored.
+func implementFilesMismatches(implement, files string) []string {
+	type fileAnchor struct {
+		path, text string
+		start, end int
+	}
+	identifier := regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+	bullet := regexp.MustCompile(`^\s*[-*+]\s+`)
+	parse := func(m []string) fileAnchor {
+		n, _ := strconv.Atoi(m[2])
+		e := n
+		if m[3] != "" {
+			e, _ = strconv.Atoi(m[3])
+		}
+		return fileAnchor{m[1], m[0], n, e}
+	}
+	names := map[string]fileAnchor{}
+	ambiguous := map[string]bool{}
+	for _, line := range strings.Split(files, "\n") {
+		prefix := bullet.FindString(line)
+		if prefix == "" {
+			continue
+		}
+		rest := line[len(prefix):]
+		m := anchorSpan.FindStringSubmatch(rest)
+		if m == nil || !strings.HasPrefix(rest, m[0]) {
+			continue
+		}
+		for _, span := range backticked.FindAllStringSubmatch(rest[len(m[0]):], -1) {
+			name := span[1]
+			if !identifier.MatchString(name) {
+				continue
+			}
+			a := parse(m)
+			if old, ok := names[name]; ok && (old.path != a.path || old.start != a.start || old.end != a.end) {
+				ambiguous[name] = true
+			}
+			names[name] = a
+			break
+		}
+	}
+	var findings []string
+	for _, line := range strings.Split(implement, "\n") {
+		for _, m := range anchorSpan.FindAllStringSubmatch(line, -1) {
+			a := parse(m)
+			for _, span := range backticked.FindAllStringSubmatch(line, -1) {
+				name := span[1]
+				f, ok := names[name]
+				if ok && !ambiguous[name] && f.path == a.path && (a.start < f.start || a.end > f.end) {
+					findings = append(findings, fmt.Sprintf("- Implement cites %s for `%s`; the Files line has %s.", a.text, name, f.text))
+					break
+				}
+			}
+		}
+	}
+	return findings
+}
+
 // anchorFinding reads path under root and says whether lines n to m hold
 // quote, in S867's text. S940 narrows the matching window to the lines that
 // hold the quote. It reports false when the anchor holds the quote or the

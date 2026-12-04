@@ -3247,6 +3247,10 @@ was already red.
   the text it quotes or names, with the line where that text is now in the
   worktree (the spec check's Citation anchors rule, S867, S891).
 
+  *Proposed (S926):* the section also lists an Implement anchor that names a
+  symbol whose Files line has a different range that does not contain it,
+  and the reviewer and gate briefs carry the section too.
+
   *Proposed (S950, S954):* the spec-check brief carries a Files anchors moved
   after the spec section, and the implementer, lead and part briefs a Files
   anchors moved section, listing each Files anchor that commits since the

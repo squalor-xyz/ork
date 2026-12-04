@@ -4073,6 +4073,52 @@ func implementAnchorsInput(t *testing.T, implement string) BriefInput {
 
 const staleImplement = "1. In `p.go:7`, replace `func F() {` with `func F(x int) {`.\n"
 
+func TestImplementAnchorsInReviewerBrief(t *testing.T) {
+	for _, role := range []string{RoleImplementer, RolePart, RoleReviewer, RoleGate, RoleUI, RoleArchitect, RoleSpecCheck} {
+		for _, carve := range []bool{false, true} {
+			if carve && role != RoleSpecCheck {
+				continue
+			}
+			t.Run(fmt.Sprintf("%s/carve=%t", role, carve), func(t *testing.T) {
+				in := filesResolutionInput(t)
+				raw, err := json.Marshal(map[string]any{"slice": map[string]any{"sections": []map[string]string{
+					{"heading": "Files", "body": "- `p.go:7-8` (`G`)"},
+					{"heading": "Implement", "body": "1. Change `G` (`p.go:3-5`)."},
+				}}})
+				if err != nil {
+					t.Fatal(err)
+				}
+				in.SliceJSON, in.Role, in.Carve = string(raw), role, carve
+				in.ReadOnly = role != RoleImplementer && role != RolePart
+				got, err := BuildBrief(in)
+				if err != nil {
+					t.Fatal(err)
+				}
+				want := !carve && (role == RoleImplementer || role == RolePart || role == RoleReviewer || role == RoleGate)
+				n := 0
+				if want {
+					n = 1
+				}
+				if count := strings.Count(got, "\n## Implement anchors\n"); count != n {
+					t.Fatalf("Implement anchors count = %d, want %d", count, n)
+				}
+				body, _ := section(got, "## Implement anchors")
+				if want && !strings.Contains(body, "- Implement cites `p.go:3-5` for `G`; the Files line has `p.go:7-8`.") {
+					t.Fatalf("missing mismatch: %s", body)
+				}
+				if want && (role == RoleReviewer || role == RoleGate) {
+					if strings.Contains(got, "\n## Files resolution\n") {
+						t.Fatal("read-only brief has Files resolution")
+					}
+					if !strings.Contains(body, "An Implement anchor that disagrees with its Files line was likely not re-anchored with it; check the step against the Files range.") {
+						t.Fatalf("missing reviewer advice: %s", body)
+					}
+				}
+			})
+		}
+	}
+}
+
 func TestImplementAnchorsInWorkerBriefs(t *testing.T) {
 	cases := []struct {
 		name string
@@ -4140,8 +4186,6 @@ func TestImplementAnchorsAbsentFromReadOnlyBriefs(t *testing.T) {
 		role  string
 		carve bool
 	}{
-		{"reviewer", RoleReviewer, false},
-		{"gate", RoleGate, false},
 		{"architect", RoleArchitect, false},
 		{"ui", RoleUI, false},
 		{"spec-check", RoleSpecCheck, false},
