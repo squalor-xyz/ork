@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1070,
+  "next_id": 1071,
   "preamble": "",
   "passes": [
     {
@@ -53416,6 +53416,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-91df65da",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1070",
+      "title": "compute the moved-anchor range from every commit since the spec, or from the named symbol or paragraph, not from one commit's offset",
+      "short_title": "compute the moved-anchor range from every commit since the spec, or from the named symbol or paragraph, not from one commit's offset",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1063",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-8d5c5323",
         "pass": "v1.3",
         "group": "",
         "reason": "",
