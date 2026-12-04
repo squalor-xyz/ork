@@ -1,0 +1,39 @@
+{
+  "id": "S1050",
+  "title": "Served report page: show the footnote about the report file only in the static page",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261204-000524-dc560bc9 for S1033 (discovered from S1033):\n\nServed report page: show the footnote about the report file only in the static page\nCONFIRMED in `report-live.txt` line 123. The served page, which shows the live rows, also says \"Live rows ... are on the served page (ork stats --serve) and stay zero in the report file.\" The source is `internal/relayreport/report.html:70`. On the served page this reads as if the rows on screen were zero.\nImportance: 1\nUrgency: 1\nEffort: 1\n\nAlso reported by the ui in round 1."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

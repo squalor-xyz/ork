@@ -11344,3 +11344,11 @@
 {"when": "2026-12-04T01:05:31Z", "item": "S1013", "action": "retire", "from": "open", "to": "retired", "note": "folded into S1012's spec"}
 {"when": "2026-12-04T01:05:32Z", "item": "S1014", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1011 (landed 9e3d837c)"}
 {"when": "2026-12-04T01:05:32Z", "item": "S1023", "action": "retire", "from": "open", "to": "retired", "note": "owner-answers half folded into S1016; the earlier-gate-findings half goes against current design (TestHappyPathReachesAwaitingApproval: a resumed gate gets no earlier reports)"}
+{"when": "2026-12-04T01:13:06Z", "item": "S1048", "action": "add", "from": "", "to": "open", "note": "when a slice adds a CLI render fixture, the brief's per-file section should name it as the fixture for the files it covers instead of saying none"}
+{"when": "2026-12-04T01:13:06Z", "item": "S1048", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T01:13:07Z", "item": "S1049", "action": "add", "from": "", "to": "open", "note": "leave out of \"Paths a slice worktree lacks\" any path that exists only inside a test's temp repository, such as `.worktrees/S04` built by newLandEnv"}
+{"when": "2026-12-04T01:13:08Z", "item": "S1049", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T01:15:30Z", "item": "S1050", "action": "add", "from": "", "to": "open", "note": "Served report page: show the footnote about the report file only in the static page"}
+{"when": "2026-12-04T01:15:30Z", "item": "S1050", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T01:15:30Z", "item": "S1050", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-04T01:15:31Z", "item": "S1035", "action": "note", "from": "", "to": "", "note": "S1033's gate raised the same thing as a later finding (run o", "by": "Jon Robbins"}
