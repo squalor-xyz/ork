@@ -11626,6 +11626,17 @@
 {"when": "2026-12-04T07:17:32Z", "item": "S1063", "action": "status", "from": "started", "to": "done", "note": "Files changed after the spec now names every commit with its subject in log order, preserving subjectless labels and omitting paths without commits.", "by": "Jon Robbins"}
 {"when": "2026-12-04T06:16:15Z", "item": "S1070", "action": "add", "from": "", "to": "open", "note": "compute the moved-anchor range from every commit since the spec, or from the named symbol or paragraph, not from one commit's offset"}
 {"when": "2026-12-04T06:16:16Z", "item": "S1070", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T07:07:18Z", "item": "S974", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T07:07:34Z", "item": "S974", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T07:07:35Z", "item": "S974", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T07:45:07Z", "item": "S974", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T07:45:07Z", "item": "S974", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T08:15:12Z", "item": "S974", "action": "note", "from": "", "to": "", "note": "`ork api spec` reports empty or absent sections, with focuse", "by": "Jon Robbins"}
+{"when": "2026-12-04T08:15:12Z", "item": "S974", "action": "status", "from": "started", "to": "done", "note": "`ork api spec` reports empty or absent sections, with focused tests passing and no product changes required by the UI report.", "by": "Jon Robbins"}
+{"when": "2026-12-04T07:31:19Z", "item": "S1057", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T07:31:50Z", "item": "S1057", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T07:55:34Z", "item": "S1057", "action": "note", "from": "", "to": "", "note": "Implementer and lead prompts and the spec-answer brief teach", "by": "Jon Robbins"}
+{"when": "2026-12-04T07:55:34Z", "item": "S1057", "action": "status", "from": "started", "to": "done", "note": "Implementer and lead prompts and the spec-answer brief teach single-quoted slicer edit bodies and a file fallback for apostrophes, with regression and mutation coverage.", "by": "Jon Robbins"}
 {"when": "2026-12-04T06:57:52Z", "item": "S1071", "action": "add", "from": "", "to": "open", "note": "the spec-check Done-when says a `go test -run` pattern that joins names with a pipe is denied, yet the brief lists such lines as implementer-runnable; if the implementer has the same deny rule, flag them, otherwise say the rule applies only to the spec-check role"}
 {"when": "2026-12-04T06:57:53Z", "item": "S1071", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T07:03:05Z", "item": "S1046", "action": "edit", "from": "", "to": "", "note": "Why"}

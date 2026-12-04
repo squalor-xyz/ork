@@ -724,17 +724,18 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			// S976 adds the --ci-path sentence to the Helpers section.
 			// S946 adds the go test -run anchor and pipe rule to the Done-when list.
 			// S917 adds the passes-on-base marker exception to item 4.
+			// S1057 single-quotes the slicer edit body in step 2.
 			got = strings.Replace(got, "Role: implementer. Contract: relay v13\n", "Role: implementer. Contract: relay v12\n", 1)
 			var want string
 			switch vendor {
 			case "claude":
-				want = "84445a77c1e0c72b52d794e3b5654cd8527638ad5ee3418c86e84466561a4a8d"
+				want = "c6792c868350be19964c9bc9c748f04dd0fc7ec660ceb2f37cdb6cf42ff2efd8"
 			case "codex":
 				// S928: a Codex write role gets the final-message report rule.
-				want = "34662b13dd31d4586ffecf291fbc051f74dee419b6fb0689478a43e7ac3d4749"
+				want = "ed324c6e04597cc69ba3149580e70d634ed5ce66ebd20126d8c715c9d9419480"
 			case "grok":
 				// S305: a grok implementer's checklist names dontAsk mode.
-				want = "accbf5fb6ebf51e488ab067c56389bead1a9f1d3e73d1a28af07ee79170a4565"
+				want = "a3e579eee48380415d70313902cbe594400b16e072e5348c6167a513e12f59ae"
 			default:
 				t.Fatalf("no baseline hash for vendor %q", vendor)
 			}
@@ -3157,10 +3158,13 @@ func TestImplementerBriefSaysToApplySpecAnswersFirst(t *testing.T) {
 			}
 			_, body, _ := strings.Cut(r.Brief[apply:], "\n\n")
 			body, _, _ = strings.Cut(body, "\n\n## ")
-			for _, want := range []string{"first step", "slicer edit " + item + " --section", "--render --strict", "Spec edits", "dropped backticked flag is recorded as not a command and is not run", "any other dropped command is still run by ork and can pause the run"} {
+			for _, want := range []string{"first step", "slicer edit " + item + " --section", "--render --strict", "Spec edits", "dropped backticked flag is recorded as not a command and is not run", "any other dropped command is still run by ork and can pause the run", "--section NAME --text 'Body' --render --strict", "Quote the body with single quotes, never double quotes", "a backtick inside double quotes is command substitution and the command is denied", "A body that holds an apostrophe cannot be single-quoted; write it to a file in your temp directory and pass `--file PATH` instead of `--text`"} {
 				if !strings.Contains(body, want) {
 					t.Errorf("apply section lacks %q: %s", want, body)
 				}
+			}
+			if strings.Contains(body, "--text \"Body\"") {
+				t.Error("apply section shows the double-quoted edit body")
 			}
 		case RoleReviewer:
 			reviewers++
