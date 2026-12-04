@@ -11971,3 +11971,47 @@
 {"when": "2026-12-04T13:29:13Z", "item": "S1095", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T13:37:56Z", "item": "S1096", "action": "add", "from": "", "to": "open", "note": "attribute a Seq route only when the test installs that tool and those args"}
 {"when": "2026-12-04T13:37:56Z", "item": "S1096", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T13:39:42Z", "item": "S969", "action": "set", "from": "", "to": "", "note": "pass_key v1.2→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1007", "action": "set", "from": "", "to": "", "note": "pass_key v1.2→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1008", "action": "set", "from": "", "to": "", "note": "pass_key v1.2→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1009", "action": "set", "from": "", "to": "", "note": "pass_key v1.2→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S862", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S863", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S942", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S949", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S963", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S965", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S966", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S983", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S984", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S987", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S993", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S997", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1003", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1005", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1020", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1026", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1029", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1030", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1041", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1045", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1061", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1064", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1066", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1070", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1071", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1083", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1084", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1086", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1087", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1090", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1091", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1092", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1093", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1094", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1095", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1096", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S916", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S959", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S960", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:51Z", "item": "S942", "action": "set", "from": "", "to": "", "note": "pass_key v1.4→v1.3"}
