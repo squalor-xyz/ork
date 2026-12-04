@@ -15,6 +15,7 @@ import (
 // does, which rejects such a command for every role, so a spec that expects
 // one to be runnable contradicts the code.
 // A word starting with // begins a Go line comment; words from there on are not checked (S908).
+// A bare / is a separator or a Go string, not a path (S981, S989).
 func absPathCommandFindings(root, raw string) []string {
 	sections := sliceChecklistSections(raw)
 	var findings []string
@@ -33,6 +34,9 @@ func absPathCommandFindings(root, raw string) []string {
 				word = strings.Trim(word, "\"'")
 				if _, value, ok := strings.Cut(word, "="); ok {
 					word = strings.Trim(value, "\"'")
+				}
+				if word == "/" {
+					continue
 				}
 				if !filepath.IsAbs(word) {
 					continue

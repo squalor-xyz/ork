@@ -281,7 +281,7 @@ func TestV12GateStatusReadFailureClosesTheStepWithoutAVerdict(t *testing.T) {
 	h := newHarness(t, func(o *harnessOpts) {
 		o.contract = 12
 		o.routesFor = func(P, W string) []clitest.Route {
-			return []clitest.Route{{Tool: "git", Args: []string{"-C", W, "status", "--porcelain"}, Seq: []clitest.Reply{{}, {}, {}, {Exit: 1, Stderr: "status failed"}}}}
+			return []clitest.Route{{Tool: "git", Args: []string{"-C", W, "status", "--porcelain"}, Seq: []clitest.Reply{{}, {}, {}, {}, {Exit: 1, Stderr: "status failed"}}}}
 		}
 	})
 	rec := requireState(t, h.start(), runrec.StatePaused)
@@ -291,7 +291,8 @@ func TestV12GateStatusReadFailureClosesTheStepWithoutAVerdict(t *testing.T) {
 	if got := gateDone(t, h); strings.Contains(got, "--verdict") {
 		t.Errorf("gate close carries verdict: %s", got)
 	}
-	if n := len(h.calls("git", "-C", h.W, "status", "--porcelain")); n != 4 {
-		t.Errorf("status calls = %d, want 4", n)
+	// One call for the implementer's brief (S1031), then two per read-only role.
+	if n := len(h.calls("git", "-C", h.W, "status", "--porcelain")); n != 5 {
+		t.Errorf("status calls = %d, want 5", n)
 	}
 }

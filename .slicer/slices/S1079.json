@@ -1,0 +1,39 @@
+{
+  "id": "S1079",
+  "title": "when a slice changes which ork api helpers a role is told about, also list role prompt files that name the same helpers (internal/roles/prompts)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #915 was decided to file it:\n\nProposal: when a slice changes which ork api helpers a role is told about, also list role prompt files that name the same helpers (internal/roles/prompts)\nRole: reviewer\nRun: ork-20261204-085932-0cd27a8e\nProject: ork\nItem: S994\nEvidence: local-system.md:4 names ork api outline and sym and was not in the brief's Files or Not in this slice"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

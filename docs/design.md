@@ -2750,7 +2750,9 @@ was already red.
     in a slice's Implement, Failing tests or Check section that holds an
     absolute path outside the project checkout, since `checkCommandRunnable`
     rejects such a command for every role. The list is advisory; the role says
-    in its report which ones the spec expects to be runnable.
+    in its report which ones the spec expects to be runnable. *Proposed
+    (S981):* a bare / word, such as a separator in a message template or a Go
+    string, is not listed.
 
     (S914, *proposed*): the spec check brief lists under
     `## Paths a slice worktree lacks` each relative path in a slice's Files,
@@ -3325,7 +3327,10 @@ was already red.
   anchors moved section, listing each Files anchor that commits since the
   slice's Files section was last written (slicer log edit Files or promote)
   moved, with its range now from git diff -U0, or changed inside, so it is
-  re-read.
+  re-read. *Proposed (S1031):* when a Files path has uncommitted changes in
+  the worktree, the Files resolution section names it and says its ranges
+  are read from the changed file, while the spec's anchors count lines in
+  the committed file.
 
   *Proposed (S1042):* when the Files bullet names a Go symbol in backticks,
   a full heading or the SNNN paragraph, a moved or changed line also gives
