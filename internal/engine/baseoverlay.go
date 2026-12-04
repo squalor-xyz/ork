@@ -77,8 +77,9 @@ const baseOverlayFocusedIntro = "Each Focused test line runs one test function t
 const baseOverlayAddedFirstNote = "Test lines for tests this slice added come first and have their own cap of 20."
 
 // S900, adj 873, 875, 886: keep the branch API while disabling its new calls.
-const baseOverlayAPIKeptIntro = "A \"Base bodies, this slice's API kept\" line reverts every function body of the file to the base but keeps the declarations this slice added and the signatures it changed, so tests that call a new helper or a changed signature still build, and a test of the new behavior or of a new call should fail. Add -run NAME before the package to run one test."
-const baseOverlayAPIKeptLineFormat = "\n  - Base bodies, this slice's API kept (%s from the branch; every function body from the base, so the slice's new behavior and new calls are off): `%s`"
+// S1046, S1025: name the file scope and the branch bodies of added functions.
+const baseOverlayAPIKeptIntro = "A \"Base bodies, this slice's API kept\" line reverts every function body of the file to the base but keeps the declarations this slice added and the signatures it changed, so tests that call a new helper or a changed signature still build, and a test of the new behavior or of a new call should fail. Add -run NAME before the package to run one test. It reverts this file only: every other changed file stays as on the branch, so a test whose new behavior lives in another changed file still passes under it; use that file's own entry. A function this slice added keeps its branch body, so a test that calls only an entirely new function still passes under it; such a test turns red only under the plain revert command."
+const baseOverlayAPIKeptLineFormat = "\n  - Base bodies, this slice's API kept (%s from the branch; every function body of this file from the base, so the slice's new behavior and new calls in this file are off): `%s`"
 const baseOverlayAPIKeptFailFormat = "\n  - Base bodies, this slice's API kept (%s from the branch): does not build: %s."
 
 // baseOverlayOlderBinaryNote opens the section when the running ork binary is
@@ -244,6 +245,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 	type apiCandidate struct {
 		file, base string
 		n, index   int
+		built      bool
 	}
 	var apiCandidates []apiCandidate
 	for _, p := range goFiles {
@@ -309,7 +311,7 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		}
 		hasRevertedTests = hasRevertedTests || len(revertedTests) > 0
 		if !isNew {
-			apiCandidates = append(apiCandidates, apiCandidate{file: p, n: n, index: len(entries), base: replacement})
+			apiCandidates = append(apiCandidates, apiCandidate{file: p, n: n, index: len(entries), base: replacement, built: !failed})
 		}
 		if failed {
 			entries = append(entries, line+": does not build: "+vetMessage(output)+". Trace its base version with `git -C "+ShellWord(rec.Worktree)+" show "+ShellWord(mergeBase+":"+p)+"` instead.")
@@ -495,6 +497,9 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		quoted := "`" + strings.Join(names, "`, `") + "`"
 		if output, failed := e.overlayVetOutput(ctx, rec, overlayFile, packageArg(candidate.file)); failed {
 			entries[candidate.index] += fmt.Sprintf(baseOverlayAPIKeptFailFormat, quoted, vetMessage(output))
+			if candidate.built {
+				entries[candidate.index] += " Use this file's plain revert command above instead."
+			}
 		} else {
 			command := fmt.Sprintf("go -C %s test -overlay %s -count=1 %s", ShellWord(rec.Worktree), ShellWord(overlayFile), ShellWord(packageArg(candidate.file)))
 			entries[candidate.index] += fmt.Sprintf(baseOverlayAPIKeptLineFormat, quoted, command)

@@ -25,7 +25,7 @@ const apiBase900 = "package x\n\nimport \"fmt\"\n\nfunc Show(n int) string { ret
 const apiBranch900 = "package x\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n)\n\nconst prefix = \"n\"\n\n// label is new.\nfunc label(n int) string { return prefix + strings.Repeat(\"!\", n) }\n\nfunc Show(n int) string { return label(n) + fmt.Sprint(n) }\n"
 const fixtureBase900 = "package x\n\nimport \"testing\"\n\nvar names = []string{\"a\"}\n\nfunc views() []string { return []string{\"a\"} }\n\nfunc TestOld(t *testing.T) {}\n"
 const fixtureBranch900 = "package x\n\nimport \"testing\"\n\nvar names = []string{\"a\", \"b\"}\n\nfunc views() []string { return []string{\"a\", \"b\"} }\n\nfunc render() string { return \"b\" }\n\nfunc TestOld(t *testing.T) { _ = render() }\n\nfunc TestNew(t *testing.T) { _ = render() }\n"
-const apiIntro900 = "A \"Base bodies, this slice's API kept\" line reverts every function body of the file to the base but keeps the declarations this slice added and the signatures it changed, so tests that call a new helper or a changed signature still build, and a test of the new behavior or of a new call should fail. Add -run NAME before the package to run one test."
+const apiIntro900 = "A \"Base bodies, this slice's API kept\" line reverts every function body of the file to the base but keeps the declarations this slice added and the signatures it changed, so tests that call a new helper or a changed signature still build, and a test of the new behavior or of a new call should fail. Add -run NAME before the package to run one test. It reverts this file only: every other changed file stays as on the branch, so a test whose new behavior lives in another changed file still passes under it; use that file's own entry. A function this slice added keeps its branch body, so a test that calls only an entirely new function still passes under it; such a test turns red only under the plain revert command."
 
 func TestBaseOverlayAddedTestsComeFirst(t *testing.T)                   { checkAddedFirst900(t, false) }
 func TestBaseOverlayAddedTestsKeepSourceOrderWithoutABase(t *testing.T) { checkAddedFirst900(t, true) }
@@ -74,7 +74,7 @@ func TestBaseOverlayAPIKeptLine(t *testing.T) {
 	req, body, _ := overlayVetResult(t, h)
 	file := filepath.Join(req.TMPDir, "overlay-1-api.json")
 	command := "go -C " + ShellWord(h.W) + " test -overlay " + ShellWord(file) + " -count=1 ./internal/x"
-	want := "  - Base bodies, this slice's API kept (`prefix`, `label` from the branch; every function body from the base, so the slice's new behavior and new calls are off): `" + command + "`"
+	want := "  - Base bodies, this slice's API kept (`prefix`, `label` from the branch; every function body of this file from the base, so the slice's new behavior and new calls in this file are off): `" + command + "`"
 	if !strings.Contains(body, wantOverlayTestLine(h, req, "TestOne", 1)+"\n"+want+"\n") {
 		t.Errorf("missing consecutive API sub-line: %s", body)
 	}

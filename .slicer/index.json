@@ -52742,10 +52742,25 @@
       "id": "S1046",
       "title": "Base overlays: say the API-kept line reverts only its own file and keeps new functions' branch bodies, and point a failed API-kept line to the plain revert",
       "short_title": "Base overlays: say the API-kept line reverts only its own file and keeps new functions' branch bodies, and point a failed API-kept line to the plain revert",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "abff5d81-4821-4df8-918d-eff167da9664",
+          "kind": "",
+          "text": "**2026-12-04** — API-kept overlays now explain their file scope and retained new-function bodies, and failed overlays point to the plain revert only when that entry built; focused and engine tests pass.",
+          "created_at": "2026-12-04T08:45:57Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -52763,7 +52778,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -53295,10 +53310,25 @@
       "id": "S1062",
       "title": "Citation anchors: check only the quote in the anchor's own clause (stop at a semicolon or sentence end outside quotes), and read extend the line as a verb",
       "short_title": "Citation anchors: check only the quote in the anchor's own clause (stop at a semicolon or sentence end outside quotes), and read extend the line as a verb",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "88a8775a-4b99-444b-aa58-f5653f051eac",
+          "kind": "",
+          "text": "**2026-12-04** — Citation anchors check only their own clause and recognize extend with optional line, sentence or paragraph descriptions; all 1,869 engine tests pass.",
+          "created_at": "2026-12-04T08:34:38Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -53316,7 +53346,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
