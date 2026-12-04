@@ -11514,3 +11514,5 @@
 {"when": "2026-12-04T04:18:33Z", "item": "S1061", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T04:23:34Z", "item": "S1062", "action": "add", "from": "", "to": "open", "note": "When a Files bullet pairs an anchor with a parenthetical, match that parenthetical. Do not treat a later name in the same Implement sentence as the text the anchor must hold."}
 {"when": "2026-12-04T04:23:34Z", "item": "S1062", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T04:43:27Z", "item": "S1063", "action": "add", "from": "", "to": "open", "note": "Name the path and subject of every commit in Files changed after the spec, including the last one"}
+{"when": "2026-12-04T04:43:27Z", "item": "S1063", "action": "promote", "from": "", "to": "", "note": ""}
