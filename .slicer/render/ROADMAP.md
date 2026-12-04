@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1052 items · — 74 · done 690 · retired 288
+1052 items · — 73 · done 691 · retired 288
 
 ## v1.3
 
@@ -144,7 +144,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 90 | [S1013](slices/S1013.md) | Use the singular in the stderr-tail line when the tail has one line |  | 1 |  | folded into S1012's spec · discovered from S938 | retired |
 | 91 | [S1014](slices/S1014.md) | add an `api-tests` CLI render fixture so diagnostic lines of ork api tests can be rendered rather than written by hand from test expectations |  | - |  | duplicate of S1011 (landed 9e3d837c) · discovered from S938 | retired |
 | 92 | [S1015](slices/S1015.md) | allow the brief's own Implementer-runnable unittest -k commands for the reviewer role, or print the exact allowed form |  | - |  | duplicate of S996 | retired |
-| 93 | [S1016](slices/S1016.md) | carry an owner answer from an earlier round into the next round's brief, or file it as a slice note, so the reviewer can check a scope expansion | S | 1 |  | discovered from S1006 | — |
+| 93 | [S1016](slices/S1016.md) | carry an owner answer from an earlier round into the next round's brief, or file it as a slice note, so the reviewer can check a scope expansion | S | 1 |  | discovered from S1006 | done |
 | 94 | [S1017](slices/S1017.md) | In the Base overlays section, mark which new tests are expected to pass on the base (preserve-behavior tests) so the reviewer can skip re-running them |  | - |  | discovered from S937 | — |
 | 95 | [S1018](slices/S1018.md) | skip citation-anchor checks on the Why line that starts an Implement section, or on text quoted as past evidence, since those anchors are not places to edit |  | - |  | discovered from S940 | — |
 | 96 | [S1019](slices/S1019.md) | refuse to start an implementer or reviewer on a slice whose slicer show unspecified list is not empty, and route it to the spec author instead |  | - |  | duplicate of S992 · discovered from S956 | retired |
