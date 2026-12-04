@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1144,
+  "next_id": 1145,
   "preamble": "",
   "passes": [
     {
@@ -56156,6 +56156,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-1921c433",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1144",
+      "title": "do not flag PinGitC unit-test worktree paths as brief-runnable absolute paths",
+      "short_title": "do not flag PinGitC unit-test worktree paths as brief-runnable absolute paths",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1041",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-0de1b5a7",
         "pass": "v1.4",
         "group": "",
         "reason": "",
