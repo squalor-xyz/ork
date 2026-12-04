@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1051,
+  "next_id": 1052,
   "preamble": "",
   "passes": [
     {
@@ -52607,6 +52607,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1051",
+      "title": "when the role prompt says to write plan.md and call exit_plan_mode, the brief's Done when should be the only closer",
+      "short_title": "when the role prompt says to write plan.md and call exit_plan_mode, the brief's Done when should be the only closer",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1034",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-a8ac05f3",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
