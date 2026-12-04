@@ -73,6 +73,7 @@ type Request struct {
 	ReportPath   string   // where the role writes its final report
 	Allowlist    []string // tools the role may use; empty when ReadOnly
 	ReadOnly     bool     // run in the vendor's read-only mode
+	HelpCommand  string   // project's help_command; only the spec check reads it
 	Resume       string   // a session id to resume; empty starts a fresh session
 	// OnStart is called once, with the role process's group id, as soon as
 	// the process runs. The engine records it so a restart can find the

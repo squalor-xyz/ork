@@ -474,6 +474,7 @@ type SetProjectParams struct {
 	NotifyCommand     *string                         `json:"notify_command,omitempty"` // S311, proposed; empty clears it
 	AutoLand          *bool                           `json:"auto_land,omitempty"`      // S331, *proposed*; adj 281: false opts the project out of automatic landing; a started run reads it at its gate
 	UIDoc             *string                         `json:"ui_doc,omitempty"`
+	HelpCommand       *string                         `json:"help_command,omitempty"`
 	UIPassSkills      *[]string                       `json:"ui_pass_skills,omitempty"`
 	SpecCheckRows     *[]string                       `json:"spec_check_rows,omitempty"` // S258, *proposed*: the whole ordered list; [] clears it
 	UIPassRows        *[]string                       `json:"ui_pass_rows,omitempty"`    // S344: ordered list; [] clears it
@@ -508,7 +509,7 @@ type SetProjectResult struct {
 // SetsNothing reports whether the call sets no field. The struct holds maps,
 // so it cannot be compared with ==. The daemon and the command line both use it.
 func (p SetProjectParams) SetsNothing() bool {
-	return p.Push == nil && p.WakeCommit == nil && p.FileLater == nil && p.Bell == nil && p.NotifyCommand == nil && p.AutoLand == nil && p.UIDoc == nil && p.UIPassSkills == nil && p.SpecCheckRows == nil && p.UIPassRows == nil && p.WorktreePattern == nil && p.BranchPattern == nil &&
+	return p.Push == nil && p.WakeCommit == nil && p.FileLater == nil && p.Bell == nil && p.NotifyCommand == nil && p.AutoLand == nil && p.UIDoc == nil && p.HelpCommand == nil && p.UIPassSkills == nil && p.SpecCheckRows == nil && p.UIPassRows == nil && p.WorktreePattern == nil && p.BranchPattern == nil &&
 		p.CheckCommand == nil && p.ContractProbe == nil && p.BuildCommand == nil && p.AutoRebuild == nil && p.RoundCheckCommand == nil && p.CheckMinutes == nil && p.Cap == nil && p.BudgetMinutes == nil &&
 		p.BudgetTokens == nil && p.EnvironmentLines == nil && len(p.Permissions) == 0 && p.Preset == nil && len(p.AllowAdd) == 0 && len(p.VendorEnv) == 0
 }
@@ -528,7 +529,8 @@ func (p SetProjectParams) fieldsReadByARun() []string {
 		flag string
 		set  bool
 	}{
-		{"--push", p.Push != nil}, {"--auto-land", p.AutoLand != nil}, {"--ui-doc", p.UIDoc != nil}, {"--ui-pass-skills", p.UIPassSkills != nil},
+		{"--push", p.Push != nil}, {"--auto-land", p.AutoLand != nil}, {"--ui-doc", p.UIDoc != nil},
+		{"--help-command", p.HelpCommand != nil}, {"--ui-pass-skills", p.UIPassSkills != nil},
 		{"--spec-check-rows", p.SpecCheckRows != nil}, {"--ui-pass-rows", p.UIPassRows != nil}, {"--check", p.CheckCommand != nil},
 		{"--round-check", p.RoundCheckCommand != nil}, {"--check-minutes", p.CheckMinutes != nil}, {"--env-line", p.EnvironmentLines != nil},
 		{"--contract-probe", p.ContractProbe != nil},

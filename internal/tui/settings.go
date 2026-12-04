@@ -505,6 +505,7 @@ func (m *Model) settingsLines(r *daemon.ProjectsShowResult, w int) (out, heads [
 		{"check_minutes", settingsNumber(p.CheckMinutes)}, {"budget_minutes", settingsNumber(p.Budgets.Minutes)},
 		{"budget_tokens", settingsNumber(p.Budgets.Tokens)}, {"worktree_pattern", settingsUnset(p.WorktreePattern)},
 		{"branch_pattern", settingsUnset(p.BranchPattern)}, {"ui_doc", settingsUnset(p.UIDoc)},
+		{"help_command", settingsUnset(p.HelpCommand)},
 		{"ui_pass_skills", settingsList(p.UIPassSkills)}, {"spec_check_rows", settingsList(p.SpecCheckRows)},
 		{"ui_pass_rows", settingsList(p.UIPassRows)}, {"notify_command", settingsUnset(p.NotifyCommand)},
 	}

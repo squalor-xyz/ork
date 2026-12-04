@@ -19,6 +19,17 @@ type Permission struct {
 	Allow    []string
 }
 
+// SpecCheckHelpAllowlist grants help for the owner's project CLI prefix.
+// Residual risk: * admits any arguments before a final --help. A CLI whose
+// help does not stop before running the subcommand would run it. The owner
+// sets this only for a CLI whose help exits first (argparse and Go flag do).
+func SpecCheckHelpAllowlist(cmd string) []string {
+	if cmd == "" {
+		return nil
+	}
+	return []string{"Bash(" + cmd + " --help)", "Bash(" + cmd + " * --help)"}
+}
+
 // LocalReadOnlyAllowlist is the fixed tool list shared by read-only cloud
 // Claude (adj 489) and local launchers (adj 307). The original name is kept
 // for callers. It avoids plan mode's model-backed classifier. Each call
