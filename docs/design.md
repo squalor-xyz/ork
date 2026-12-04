@@ -2778,6 +2778,13 @@ was already red.
     leaves the checkout is skipped. The list is advisory
     (`internal/engine/testsoutsidefiles.go`, `failingTestsOutsideFiles`).
 
+    (S1075, *proposed*): the spec check brief lists under
+    `## Command reply sequences` each clitest route, in a test file of a
+    directory that holds a Files Go path, that answers a command the slice's
+    Implement names in backticks with a fixed `Seq` of replies, when Files
+    does not list that test file
+    (`internal/engine/replyseq.go`, `replySequenceFindings`). The list is advisory.
+
     (S1073, *proposed*): the spec check brief lists under
     `## Pinned output hashes` each test in the directory of a changed Go file
     of Files that holds a 64-character hex string literal and calls a function

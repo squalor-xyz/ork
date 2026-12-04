@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1082 items · — 44 · done 721 · retired 317
+1082 items · — 43 · done 722 · retired 317
 
 ## v1.3
 
@@ -203,7 +203,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 149 | [S1072](slices/S1072.md) | the brief Files resolution could note when the worktree already holds the slice changes, since anchors resolved against the modified file differ from the spec anchors and it is unclear which to apply |  | - |  | duplicate of S1031 · discovered from S1060 | retired |
 | 150 | [S1073](slices/S1073.md) | when a slice changes text that the cloud brief byte baseline covers, the spec check could list TestCloudImplementerByteBaseline and its hash update in Files | S | 2 |  | discovered from S994 | done |
 | 151 | [S1074](slices/S1074.md) | spec check should flag a spec that names in.TempDir for a role-visible path, since live briefs print and grant the process temp dir (TMPDir) instead | S | 1 |  | discovered from S1054 | — |
-| 152 | [S1075](slices/S1075.md) | when a slice's Implement adds a new call to a git or CLI command, list the engine tests that give that exact command a fixed sequence of replies or count its calls, so the spec names them in Files | S | 2 |  | discovered from S1031 | — |
+| 152 | [S1075](slices/S1075.md) | when a slice's Implement adds a new call to a git or CLI command, list the engine tests that give that exact command a fixed sequence of replies or count its calls, so the spec names them in Files | S | 2 |  | discovered from S1031 | done |
 | 153 | [S1076](slices/S1076.md) | support --match on `ork api refs` (or say in the Helpers text that it is outline only) |  | - |  | discovered from S1031 | — |
 | 154 | [S1077](slices/S1077.md) | when a spec adds a git call that existing tests sequence with clitest Seq, the spec check could list those tests so Files names them |  | - |  | duplicate of S1075 · discovered from S1031 | retired |
 | 155 | [S1078](slices/S1078.md) | In Base overlays, say when a reverted-file test fails because the status-call sequence shifted, not because of the named behavior |  | - |  | discovered from S1031 | — |
