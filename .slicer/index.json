@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1072,
+  "next_id": 1073,
   "preamble": "",
   "passes": [
     {
@@ -49677,10 +49677,25 @@
       "id": "S957",
       "title": "in Base overlays, say that a shared constant, template field or golden change fails every test that compares those bytes, at every assertion, so collateral reds are expected",
       "short_title": "in Base overlays, say that a shared constant, template field or golden change fails every test that compares those bytes, at every assertion, so collateral reds are expected",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "f815ba35-05dd-4d30-9317-6ebacbebaa8c",
+          "kind": "",
+          "text": "**2026-12-04** — S957 adds the exact collateral-reds note once after the first-lines note, with test coverage, design documentation, and changelog.",
+          "created_at": "2026-12-04T08:55:36Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -49698,7 +49713,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -52727,10 +52742,25 @@
       "id": "S1046",
       "title": "Base overlays: say the API-kept line reverts only its own file and keeps new functions' branch bodies, and point a failed API-kept line to the plain revert",
       "short_title": "Base overlays: say the API-kept line reverts only its own file and keeps new functions' branch bodies, and point a failed API-kept line to the plain revert",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "abff5d81-4821-4df8-918d-eff167da9664",
+          "kind": "",
+          "text": "**2026-12-04** — API-kept overlays now explain their file scope and retained new-function bodies, and failed overlays point to the plain revert only when that entry built; focused and engine tests pass.",
+          "created_at": "2026-12-04T08:45:57Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -52748,7 +52778,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -53592,6 +53622,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-6dd18f87",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1072",
+      "title": "the brief Files resolution could note when the worktree already holds the slice changes, since anchors resolved against the modified file differ from the spec anchors and it is unclear which to apply",
+      "short_title": "the brief Files resolution could note when the worktree already holds the slice changes, since anchors resolved against the modified file differ from the spec anchors and it is unclear which to apply",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1060",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-9e054779",
         "pass": "v1.3",
         "group": "",
         "reason": "",

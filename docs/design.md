@@ -2828,6 +2828,10 @@ was already red.
     `does not build: ERROR`. It also follows an entry that does not build.
     A test of the new behavior or of a new call should fail with it, while
     tests that call a new helper still build. ork does not run it.
+    *Proposed (S1046):* the intro says the line reverts this file only, so a
+    test whose behavior lives in another changed file stays green, and that
+    a function the slice added keeps its branch body; a failed API-kept line
+    whose entry built points to the plain revert command.
 
     For each remaining file, the section names
     one plain `go -C WORKTREE test -overlay TMPDIR/overlay-N.json -count=1
@@ -2864,7 +2868,10 @@ was already red.
     reviewer to run one test per command with `-run NAME` and never to join
     test names in one `-run` pattern (S571). It also says a failed run is
     named by its `--- FAIL:` line and the first message line, so output cut
-    off after them still counts as red (*proposed*, S854). Each built entry also gets indented
+    off after them still counts as red (*proposed*, S854). *Proposed (S957):*
+    it also says that a change to a value many tests compare byte for byte
+    fails each of those tests, older ones included, at every assertion, so
+    the reviewer matches fail names to the Failing tests. Each built entry also gets indented
     per-test commands for changed test files in the product file's directory,
     excluding test files reverted in that overlay. The form is
     `go -C WORKTREE test -overlay TMPDIR/overlay-N.json -count=1 -run TestName
