@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/baseoverlay.go:48-50` (`baseOverlayFirstLinesNote`)\n- `internal/engine/baseoverlay.go:508-524` (the intro of `baseOverlaySection`)\n- `internal/engine/baseoverlay_test.go:1387-1399` (`TestBaseOverlayIntroNamesAFailureByItsFirstLines`; the pattern to copy)\n- `internal/engine/baseoverlay_test.go:831-840` (`overlayVetResult`; reuse)\n- `internal/engine/collateralreds_test.go` (new)\n- `docs/design.md:2858-2863` (the S571, S854 sentences of the Base overlays paragraph)\n- `landed-changed/S957.md` (new)"
+      "body": "- `internal/engine/baseoverlay.go:48-50` (`baseOverlayFirstLinesNote`)\n- `internal/engine/baseoverlay.go:91-763` (the intro of `baseOverlaySection`)\n- `internal/engine/baseoverlay_test.go:1387-1399` (`TestBaseOverlayIntroNamesAFailureByItsFirstLines`; the pattern to copy)\n- `internal/engine/baseoverlay_test.go:831-840` (`overlayVetResult`; reuse)\n- `internal/engine/collateralreds_test.go` (new)\n- `docs/design.md:2828-2974` (the Base overlays paragraph containing the S571 and S854 sentences)\n- `landed-changed/S957.md` (new)"
     },
     {
       "heading": "Failing tests",

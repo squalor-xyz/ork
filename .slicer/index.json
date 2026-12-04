@@ -49677,10 +49677,25 @@
       "id": "S957",
       "title": "in Base overlays, say that a shared constant, template field or golden change fails every test that compares those bytes, at every assertion, so collateral reds are expected",
       "short_title": "in Base overlays, say that a shared constant, template field or golden change fails every test that compares those bytes, at every assertion, so collateral reds are expected",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "f815ba35-05dd-4d30-9317-6ebacbebaa8c",
+          "kind": "",
+          "text": "**2026-12-04** — S957 adds the exact collateral-reds note once after the first-lines note, with test coverage, design documentation, and changelog.",
+          "created_at": "2026-12-04T08:55:36Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -49698,7 +49713,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

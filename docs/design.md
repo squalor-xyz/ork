@@ -2860,7 +2860,10 @@ was already red.
     reviewer to run one test per command with `-run NAME` and never to join
     test names in one `-run` pattern (S571). It also says a failed run is
     named by its `--- FAIL:` line and the first message line, so output cut
-    off after them still counts as red (*proposed*, S854). Each built entry also gets indented
+    off after them still counts as red (*proposed*, S854). *Proposed (S957):*
+    it also says that a change to a value many tests compare byte for byte
+    fails each of those tests, older ones included, at every assertion, so
+    the reviewer matches fail names to the Failing tests. Each built entry also gets indented
     per-test commands for changed test files in the product file's directory,
     excluding test files reverted in that overlay. The form is
     `go -C WORKTREE test -overlay TMPDIR/overlay-N.json -count=1 -run TestName
