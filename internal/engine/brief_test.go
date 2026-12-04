@@ -3812,7 +3812,7 @@ func TestBriefNamesAPIRefsForEveryRole(t *testing.T) {
 }
 
 func TestBriefHelpersSayNoRoot(t *testing.T) {
-	const phrase = "The ork api commands read the current directory, which is the worktree, and take no --root flag; --match works with outline only."
+	const phrase = "The ork api commands read the current directory, which is the worktree, and take no --root flag; --match works with outline and refs."
 	for _, tc := range []struct {
 		name, role, vendor string
 		lead, readOnly     bool
@@ -3838,6 +3838,10 @@ func TestBriefHelpersSayNoRoot(t *testing.T) {
 			body, _ := section(got, "## Helpers")
 			if !strings.Contains(body, phrase) {
 				t.Fatalf("helpers section lacks %q\n%s", phrase, body)
+			}
+			const matchHelp = "`ork api refs NAME --match TEXT` keeps the uses whose enclosing function name contains TEXT."
+			if !strings.Contains(body, matchHelp) {
+				t.Fatalf("helpers section lacks %q\n%s", matchHelp, body)
 			}
 		})
 	}

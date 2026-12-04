@@ -1602,7 +1602,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork ai skill [--output PATH | --install] [--force]
     ork api outline PATH [--match TEXT] [--json]
     ork api sym NAME [PATH...] [--json]
-    ork api refs NAME|PKG.NAME [PATH...] [--json]
+    ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--json]
     ork api files ID [--json]
     ork api spec ID [--json]
     ork api changed [--json]
@@ -1619,6 +1619,10 @@ needs no daemon. Every role brief names it.
 *Proposed (S971):* `ork api refs PKG.NAME` keeps the uses written `PKG.NAME`
 and the bare uses of NAME in files of package PKG, so a common name such as
 `clitest.Main` can be told apart.
+
+*Proposed (S1076):* `ork api refs NAME --match TEXT` keeps the uses whose
+enclosing function name contains TEXT, case-sensitive, as outline's `--match`
+does.
 
 *Proposed (S804):* `ork api files ID` prints each path in the slice's Files
 section, its line count, and the symbol each cited range sits in now, with

@@ -12110,3 +12110,7 @@
 {"when": "2026-12-04T14:30:16Z", "item": "S1106", "action": "set", "from": "", "to": "", "note": "effort -→1"}
 {"when": "2026-12-04T14:30:17Z", "item": "S1106", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T14:30:17Z", "item": "S1106", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T14:46:36Z", "item": "S1076", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T14:47:23Z", "item": "S1076", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T15:13:58Z", "item": "S1076", "action": "note", "from": "", "to": "", "note": "ork api refs NAME --match TEXT keeps only the uses whose enc", "by": "Jon Robbins"}
+{"when": "2026-12-04T15:13:58Z", "item": "S1076", "action": "status", "from": "started", "to": "done", "note": "ork api refs NAME --match TEXT keeps only the uses whose enclosing name contains TEXT (case-sensitive) in text and JSON, exits 1 with \"no use of NAME in a name containing TEXT\" when none is left, and is unchanged without --match; usage line, role Helpers text, guide and design doc name --match for refs.", "by": "Jon Robbins"}

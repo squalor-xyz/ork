@@ -31,7 +31,8 @@ var apiSubcommands = []string{"outline", "sym", "refs", "spec", "files", "change
 // adj 867). None dials the daemon. All but tests are read-only; tests runs
 // `go test` and is the one subcommand that is not read-only. Outline, sym,
 // refs, files, changed and tests print at most 150 lines. Spec prints the
-// whole slice.
+// whole slice. Outline and refs accept --match to filter item names and enclosing
+// names, respectively (S1076).
 func (a *App) api(ctx context.Context, o *output, args []string) int {
 	if len(args) == 0 || strings.HasPrefix(args[0], "-") {
 		return apiUsage(o, "api needs a subcommand")
@@ -45,8 +46,12 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	var match, testRun string
 	var testCount int
 	var testCIPath bool
-	if sub == "outline" {
-		flags.StringVar(&match, "match", "", "keep items whose name contains TEXT")
+	if sub == "outline" || sub == "refs" {
+		help := "keep items whose name contains TEXT"
+		if sub == "refs" {
+			help = "keep uses whose enclosing name contains TEXT"
+		}
+		flags.StringVar(&match, "match", "", help)
 	}
 	if sub == "tests" {
 		flags.BoolVar(&testCIPath, "ci-path", false, "run go test with only Go, git and system basics on PATH")
@@ -103,7 +108,7 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	case "sym":
 		doc, text, code = codemap.SymValue(root, pos[0], pos[1:])
 	case "refs":
-		doc, text, code = codemap.RefsValue(root, pos[0], pos[1:])
+		doc, text, code = codemap.RefsValue(root, pos[0], pos[1:], match)
 	default:
 		raw, err := (slicercli.Client{Bin: a.Tools.Slicer}).ShowRaw(ctx, root, pos[0])
 		if err != nil {

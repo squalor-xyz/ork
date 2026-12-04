@@ -3433,6 +3433,11 @@ was already red.
   `PKG.NAME` and the bare uses of NAME in files of package PKG, so a common
   name such as `clitest.Main` can be told apart.
 
+  *Proposed (S1076):* `ork api refs NAME --match TEXT` keeps the uses whose
+  enclosing function name contains TEXT, case-sensitive, as outline's
+  `--match` does. The Helpers paragraph says --match works with outline and
+  refs.
+
   *Proposed (S851):* adj 867 (`roles.test-count-helper`, decided) chose
   `ork api tests [-run RE] [-count N] [PKG...]`. It runs
   `go test -json`, then `-run RE` and `-count N` when given, then the packages
