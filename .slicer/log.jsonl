@@ -11864,3 +11864,5 @@
 {"when": "2026-12-04T10:46:24Z", "item": "S1079", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-04T10:47:26Z", "item": "S1082", "action": "add", "from": "", "to": "open", "note": "in the S1080 brief to this spec-check role (claude), the Helpers section still names ork api commands, while the Done when list bans pipes, chains, rg and grep in the shell. ork could add a line saying which helpers a spec-check role may run."}
 {"when": "2026-12-04T10:47:27Z", "item": "S1082", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T11:43:54Z", "item": "S1083", "action": "add", "from": "", "to": "open", "note": "Do not tell a Grok plan-mode gate to run ork api changed. That command is what this slice removes, and a permission prompt drops the report."}
+{"when": "2026-12-04T11:43:54Z", "item": "S1083", "action": "promote", "from": "", "to": "", "note": ""}

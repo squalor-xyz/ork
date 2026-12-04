@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1083,
+  "next_id": 1084,
   "preamble": "",
   "passes": [
     {
@@ -54065,6 +54065,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-9d37bab0",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1083",
+      "title": "Do not tell a Grok plan-mode gate to run ork api changed. That command is what this slice removes, and a permission prompt drops the report.",
+      "short_title": "Do not tell a Grok plan-mode gate to run ork api changed. That command is what this slice removes, and a permission prompt drops the report.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1080",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-0b2c19b5",
         "pass": "v1.3",
         "group": "",
         "reason": "",
