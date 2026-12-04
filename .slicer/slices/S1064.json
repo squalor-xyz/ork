@@ -1,0 +1,39 @@
+{
+  "id": "S1064",
+  "title": "the Base overlays section could offer a ready \"wiring-only revert\" overlay for a states.go call-site change, not just \"does not build\"",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261204-044328-e7e5f71e, project ork, item S1047:\n\nthe Base overlays section could offer a ready \"wiring-only revert\" overlay for a states.go call-site change, not just \"does not build\"\n\nEvidence: the states.go entry said \"does not build\", so I had to hand-copy and edit states.go to confirm TestUIPassBriefMapsFilesFromTheWorktreeTable catches the wiring"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

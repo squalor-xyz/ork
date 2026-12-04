@@ -3352,6 +3352,10 @@ was already red.
   enclosing function, at most 150 lines. Every role brief names it. An allowed
   call is one read-log line, `refs NAME` or `refs NAME in PATH`.
 
+  *Proposed (S971):* `ork api refs PKG.NAME` keeps the uses written
+  `PKG.NAME` and the bare uses of NAME in files of package PKG, so a common
+  name such as `clitest.Main` can be told apart.
+
   *Proposed (S851):* adj 867 (`roles.test-count-helper`, decided) chose
   `ork api tests [-run RE] [-count N] [PKG...]`. It runs
   `go test -json`, then `-run RE` and `-count N` when given, then the packages

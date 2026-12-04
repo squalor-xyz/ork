@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1064,
+  "next_id": 1065,
   "preamble": "",
   "passes": [
     {
@@ -50162,10 +50162,25 @@
       "id": "S971",
       "title": "let `ork api refs NAME` take a package qualifier (clitest.Main) or `--match`, since Main is a common name",
       "short_title": "let `ork api refs NAME` take a package qualifier (clitest.Main) or `--match`, since Main is a common name",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "abb9cde7-b943-48ee-aed6-92747f0e92b4",
+          "kind": "",
+          "text": "**2026-12-04** — ork api refs takes NAME or PKG.NAME; PKG.NAME keeps the selector uses PKG.NAME and the bare uses of NAME in files of package PKG, and a malformed name is refused with exit 2.",
+          "created_at": "2026-12-04T04:44:57Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -50183,7 +50198,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -53203,6 +53218,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-3dfcaa33",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1064",
+      "title": "the Base overlays section could offer a ready \"wiring-only revert\" overlay for a states.go call-site change, not just \"does not build\"",
+      "short_title": "the Base overlays section could offer a ready \"wiring-only revert\" overlay for a states.go call-site change, not just \"does not build\"",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1047",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-b045f9d4",
         "pass": "v1.3",
         "group": "",
         "reason": "",
