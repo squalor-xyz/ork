@@ -32,8 +32,21 @@ neither slicer nor adj, so adj-off projects show too. Counts follow
 | `dash_need` | `need:PROJECT:KIND:ID` | project, type, id, title | the status needs (decision, held slice, spec question), then one `run` need per run that waits on the owner |
 | `dash_landed` | `landed:RUN` | project, item, run, at | committed runs updated within the 24 hours before now |
 | `dash_hour` | `hour:HOUR:PROJECT` | hour, project, count | landings by hour in now's zone; only hours with a landing are rows |
+| `outage`, `outage_axis` | `outage:VENDOR:START`, `outage_axis` | as in the relay report | `outageRows` over every project's run records, so a failure window spans projects (S1102) |
+| `dash_vendor` | `vendor:NAME` | vendor, out, reason, since, until, sentence, windows, last_failure | each vendor that the status says is out, that ended a role in the 24 hours before now, or that runs a role now; sentence is `VendorOut.SentenceAt` as `ork status` prints it; windows counts its `outage` rows (S1102) |
+| `dash_usage` | `usage:VENDOR:MODEL` | vendor, model, running, attempts, ok, failed, out_of_credits, tokens, cost_usd, cost_known, role_minutes, projects | running counts the status runs' roles with no end; the rest sums the run records' roles that ended in the 24 hours before now; cost_known is true when any of them reports a cost (S1102) |
 
 A need's kind is its `type` field, since `kind` names the row kind.
+
+Adj 926 decided that the page shows vendor availability and usage. *Proposed
+(S1102):* the vendor rows come from the daemon status's
+vendors out and its runs' roles, and from ork's run records of every
+project, read read-only as `ork stats --report` reads them
+(`internal/cli/statsreport.go`, `buildReport`; adj 896). A failure window
+is a run of failed exits (error, lost, out_of_credits) of one vendor with no
+clean exit between and no gap over 90 minutes, kept with 2 or more exits or
+any out_of_credits (S915). Counts cover only the runs ork keeps
+(`state.runs-retention`).
 
 ### Sections
 
@@ -56,9 +69,19 @@ A need's kind is its `type` field, since `kind` names the row kind.
    the hour before the first bar is not drawn; the page says "N earlier
    landing(s) (before HH:00) not drawn", and the Landed 24 h count includes
    it. With no landing it says "No landings in the last 24 hours."
+7. Vendor availability (S1102): one row per vendor with its state now, the
+   word "out" and the sentence `ork status` prints, or "available", and its
+   failure windows of the last 24 hours as "HH:MM-HH:MM, N exits, CAUSE" in
+   now's zone, or "none". With no vendor row it says "No vendor is out and no
+   failures in the last 24 hours."
+8. Usage by vendor and model, last 24 hours (S1102): vendor, model, roles
+   running now, attempts ("4 attempts"), ok, failed, out of credits, tokens,
+   cost ("not reported" when no role reports one) and role time in minutes,
+   with the note "Counts cover the runs ork keeps (state.runs-retention)."
+   With no row it says "No role ran in the last 24 hours."
 
-Color is never the only signal: over cap, stale and the bar counts are also
-words or numbers.
+Color is never the only signal: over cap, stale, out and the bar counts are
+also words or numbers.
 
 When the daemon status cannot be read, the lede reads "Not known: runs in
 progress, items that need you and runs landed in the last 24 hours across M
@@ -67,6 +90,11 @@ projects.", with "Live data incomplete: TEXT" under it. Running now, Landed
 running, needs-you and landed cells say "Not known": landings come from the
 same status, so a zero would be false (adj 940). Projects and caps still
 show, and no project is left out as idle, since its activity is not known.
+
+The vendor and usage rows still show from the run records, but each vendor's
+state now and each usage row's running count say "Not known"; with no vendor
+row the section says "Not known whether a vendor is out: the daemon status
+could not be read. No failures in the last 24 hours." (S1102).
 
 The static page refreshes every 30 seconds. The live page has no refresh and
 one inline `EventSource` on the relative `events` stream that reloads on a
@@ -125,3 +153,9 @@ builds from the registry alone: `LiveError` is "daemon: " and the error,
 each registered project shows with its cap, and the live parts say "Not
 known" as above (adj 940). The run store is not read for landings
 (adj 942). `ork dashboard --html` then still exits 0.
+
+Each build also lists ork's run store once, read-only, for the vendor rows,
+with or without the status (S1102; `internal/cli/dashboard.go`,
+`dashboardInput`). A record that cannot be read is named on stderr as
+`dashboard: run records: ERR`; the readable records stay and the page
+still builds.

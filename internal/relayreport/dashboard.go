@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"html/template"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
 	"slices"
@@ -41,11 +42,15 @@ type DashboardProject struct {
 // DashboardInput is what the all-projects dashboard is built from (S1100,
 // *proposed*). A non-empty LiveError says the daemon status could not be
 // read: Projects then hold only Name and Cap, and the page says the live
-// parts are not known.
+// parts are not known. VendorsOut is the daemon status's vendors out and
+// Records every project's run records, the sources of the vendor rows (S1102;
+// adj 926 decided the scope, the row shape is *proposed*).
 type DashboardInput struct {
-	Projects  []DashboardProject
-	GlobalCap int
-	LiveError string
+	Projects   []DashboardProject
+	GlobalCap  int
+	LiveError  string
+	VendorsOut []source.VendorOut
+	Records    []runrec.Record
 }
 
 // dashboardTextRunes is how many runes a wait or a run need title keeps.
@@ -135,7 +140,106 @@ func BuildDashboard(in DashboardInput, now time.Time) Report {
 		hour := b.hour.Format(time.RFC3339)
 		rows = append(rows, map[string]any{"kind": "dash_hour", "key": "hour:" + hour + ":" + b.project, "hour": hour, "project": b.project, "count": b.count})
 	}
-	return Report{Version: 1, GeneratedAt: at, Project: "", Rows: rows}
+	return Report{Version: 1, GeneratedAt: at, Project: "", Rows: append(rows, dashboardVendorRows(in, now)...)}
+}
+
+// dashboardVendorRows are the vendor rows of the web dashboard (S1102; adj
+// 926 decided the scope, the row shape is *proposed*): the outage and outage_axis rows of every project's
+// records together, so a failure window spans projects; one dash_vendor row per
+// vendor that is out, ended a role in the 24 hours before now or runs one now;
+// and one dash_usage row per vendor and model that ended a role in those 24
+// hours or runs one now. A role runs now when a status run holds it with a zero
+// end.
+func dashboardVendorRows(in DashboardInput, now time.Time) []map[string]any {
+	loc := now.Location()
+	outages := outageRows(in.Records, now)
+	type usage struct {
+		vendor, model                          string
+		running, attempts, ok, failed, credits int
+		tokens                                 int
+		cost                                   float64
+		costKnown                              bool
+		spent                                  time.Duration
+		projects                               map[string]bool
+	}
+	seen := map[string]bool{}
+	usages := map[[2]string]*usage{}
+	use := func(vendor, model string) *usage {
+		seen[vendor] = true
+		key := [2]string{vendor, model}
+		if usages[key] == nil {
+			usages[key] = &usage{vendor: vendor, model: model, projects: map[string]bool{}}
+		}
+		return usages[key]
+	}
+	for _, rec := range in.Records {
+		for _, role := range rec.Roles {
+			if !inReportWindow(role.EndedAt, now) {
+				continue
+			}
+			u := use(role.Vendor, role.Model)
+			u.attempts++
+			switch {
+			case role.Exit == "ok":
+				u.ok++
+			case failedExit(role.Exit):
+				u.failed++
+			}
+			if role.Exit == "out_of_credits" {
+				u.credits++
+			}
+			u.tokens += role.Tokens
+			u.cost += role.CostUSD
+			u.costKnown = u.costKnown || role.CostUSD > 0
+			u.spent += role.EndedAt.Sub(role.StartedAt)
+			u.projects[rec.Project] = true
+		}
+	}
+	for _, p := range in.Projects {
+		for _, run := range p.Runs {
+			for _, role := range run.Roles {
+				if role.EndedAt.IsZero() {
+					use(role.Vendor, role.Model).running++
+				}
+			}
+		}
+	}
+	out := map[string]source.VendorOut{}
+	for _, v := range in.VendorsOut {
+		seen[v.Vendor] = true
+		out[v.Vendor] = v
+	}
+	rows := slices.Clone(outages)
+	for _, vendor := range slices.Sorted(maps.Keys(seen)) {
+		windows, last := 0, ""
+		for _, o := range outages {
+			if o["kind"] == "outage" && o["vendor"] == vendor {
+				windows++
+				last = o["end"].(string)
+			}
+		}
+		row := map[string]any{"kind": "dash_vendor", "key": "vendor:" + vendor, "vendor": vendor, "out": false, "reason": "", "since": "", "until": "", "sentence": "", "windows": windows, "last_failure": last}
+		if v, ok := out[vendor]; ok {
+			row["out"], row["reason"], row["since"], row["sentence"] = true, v.Reason, v.Since.In(loc).Format(time.RFC3339), v.SentenceAt(now)
+			if !v.Until.IsZero() {
+				row["until"] = v.Until.In(loc).Format(time.RFC3339)
+			}
+		}
+		rows = append(rows, row)
+	}
+	keys := slices.SortedFunc(maps.Keys(usages), func(a, b [2]string) int {
+		if c := strings.Compare(a[0], b[0]); c != 0 {
+			return c
+		}
+		return strings.Compare(a[1], b[1])
+	})
+	for _, key := range keys {
+		u := usages[key]
+		rows = append(rows, map[string]any{"kind": "dash_usage", "key": "usage:" + u.vendor + ":" + u.model, "vendor": u.vendor, "model": u.model, "running": u.running,
+			"attempts": u.attempts, "ok": u.ok, "failed": u.failed, "out_of_credits": u.credits, "tokens": u.tokens, "cost_usd": u.cost, "cost_known": u.costKnown,
+			"role_minutes": int(u.spent.Minutes()), "projects": len(u.projects)})
+	}
+	return rows
 }
 
 // dashboardHour is t truncated to its hour in its own location.
@@ -188,7 +292,17 @@ type dashViewRow struct {
 	OverCap                                                             bool `json:"over_cap"`
 	Unavailable                                                         bool
 
-	Stale bool `json:"-"` // a run row older than dashboardStaleMinutes
+	// The dash_vendor, dash_usage and outage fields (S1102).
+	Vendor, Model, Sentence, Cause, Start, End string
+	Out                                        bool
+	Attempts, OK, Failed, Tokens, Exits        int
+	OutOfCredits                               int     `json:"out_of_credits"`
+	CostUSD                                    float64 `json:"cost_usd"`
+	CostKnown                                  bool    `json:"cost_known"`
+	RoleMinutes                                int     `json:"role_minutes"`
+
+	Stale      bool     `json:"-"` // a run row older than dashboardStaleMinutes
+	WindowText []string `json:"-"` // a dash_vendor row's failure windows, "HH:MM-HH:MM, N exits, CAUSE"
 }
 
 // dashRect is one stacked part of a landings bar.
@@ -221,6 +335,7 @@ type dashboardView struct {
 	Projects            []dashViewRow
 	Idle                int
 	Running, Needs      []dashViewRow
+	Vendors, Usage      []dashViewRow
 	Bars                []dashBar
 	Legend              []dashLegend
 	ChartW, ChartH, Top int
@@ -253,6 +368,7 @@ func DashboardPage(r Report, live bool) ([]byte, error) {
 			}
 			return fmt.Sprintf("%d %s", n, many)
 		},
+		"usd": func(f float64) string { return fmt.Sprintf("$%.2f", f) },
 	}).Parse(dashboardHTML)
 	if err != nil {
 		return nil, err
@@ -270,7 +386,7 @@ func dashboardViewOf(r Report, live bool) (dashboardView, error) {
 	view := dashboardView{Report: r, Live: live}
 	var picked []map[string]any
 	for _, row := range r.Rows {
-		if kind, _ := row["kind"].(string); strings.HasPrefix(kind, "dash_") {
+		if kind, _ := row["kind"].(string); strings.HasPrefix(kind, "dash_") || kind == "outage" {
 			picked = append(picked, row)
 		}
 	}
@@ -282,7 +398,7 @@ func dashboardViewOf(r Report, live bool) (dashboardView, error) {
 	if err := json.Unmarshal(data, &rows); err != nil {
 		return view, err
 	}
-	var hours []dashViewRow
+	var hours, outages []dashViewRow
 	for _, row := range rows {
 		switch row.Kind {
 		case "dash_totals":
@@ -298,6 +414,17 @@ func dashboardViewOf(r Report, live bool) (dashboardView, error) {
 			view.Needs = append(view.Needs, row)
 		case "dash_hour":
 			hours = append(hours, row)
+		case "dash_vendor":
+			view.Vendors = append(view.Vendors, row)
+		case "dash_usage":
+			view.Usage = append(view.Usage, row)
+		case "outage":
+			outages = append(outages, row)
+		}
+	}
+	if len(outages) > 0 {
+		if err := view.windows(outages); err != nil {
+			return view, err
 		}
 	}
 	if view.Totals.LiveError == "" {
@@ -316,6 +443,34 @@ func dashboardViewOf(r Report, live bool) (dashboardView, error) {
 		}
 	}
 	return view, nil
+}
+
+// windows sets each vendor row's failure windows from the outage rows, as
+// "HH:MM-HH:MM, N exits, CAUSE" in the zone of the totals row's now (S1102).
+func (v *dashboardView) windows(outages []dashViewRow) error {
+	now, err := time.Parse(time.RFC3339, v.Totals.Now)
+	if err != nil {
+		return fmt.Errorf("dashboard totals now: %w", err)
+	}
+	for _, o := range outages {
+		var at [2]time.Time
+		for i, text := range []string{o.Start, o.End} {
+			if at[i], err = time.Parse(time.RFC3339, text); err != nil {
+				return fmt.Errorf("dashboard outage %q: %w", o.Key, err)
+			}
+		}
+		exits := fmt.Sprintf("%d exits", o.Exits)
+		if o.Exits == 1 {
+			exits = "1 exit"
+		}
+		text := fmt.Sprintf("%s-%s, %s, %s", at[0].In(now.Location()).Format("15:04"), at[1].In(now.Location()).Format("15:04"), exits, o.Cause)
+		for i := range v.Vendors {
+			if v.Vendors[i].Vendor == o.Vendor {
+				v.Vendors[i].WindowText = append(v.Vendors[i].WindowText, text)
+			}
+		}
+	}
+	return nil
 }
 
 // chart lays out 24 stacked bars for the 24 hours that end at the hour of the

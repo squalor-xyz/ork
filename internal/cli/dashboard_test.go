@@ -326,6 +326,54 @@ func TestDashboardWithoutDaemonIsPartial(t *testing.T) {
 	}
 }
 
+// The vendor rows come from the daemon status and every project's run records
+// (S1102): alpha's and beta's codex gpt-5 attempts make one usage row, and a
+// corrupt record is named on stderr while the page still builds.
+func TestDashboardReadsRunStore(t *testing.T) {
+	status := dashboardTestStatus()
+	status.VendorsOut = []daemon.VendorOut{{Vendor: "grok", Reason: "rate limit", Since: reportClock.Add(-20 * time.Minute)}}
+	app, state := dashboardApp(t, status, 0)
+	store := runrec.Store{Dir: filepath.Join(state, "ork", "runs")}
+	for i, project := range []string{"alpha", "beta"} {
+		ended := reportClock.Add(-time.Duration(i+1) * time.Hour)
+		role := runrec.RoleRecord{Role: "implementer", Round: 1, Vendor: "codex", Model: "gpt-5", Exit: "ok", StartedAt: ended.Add(-5 * time.Minute), EndedAt: ended, Tokens: 100}
+		if _, err := store.Create(runrec.Record{ID: "run-" + project, Project: project, Roles: []runrec.RoleRecord{role}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	bad := filepath.Join(store.Dir, "bad")
+	if err := os.MkdirAll(bad, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(bad, "run.json"), []byte("{"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	code, out, stderr := run(t, app, "dashboard", "--html")
+	if code != ExitOK {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, out, stderr)
+	}
+	if !strings.Contains(stderr, "dashboard: run records: ") || !strings.Contains(stderr, "bad") {
+		t.Errorf("stderr %q, want the dashboard: run records: line naming the bad record", stderr)
+	}
+	dir := filepath.Join(state, "ork", "reports", "all")
+	page, err := os.ReadFile(filepath.Join(dir, "dashboard.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"<td>codex</td><td>gpt-5</td><td>1</td><td>2 attempts</td><td>2</td>", "grok is out until back (since 11:40; rate limit)"} {
+		if !strings.Contains(string(page), want) {
+			t.Errorf("page lacks %q", want)
+		}
+	}
+	data, err := os.ReadFile(filepath.Join(dir, "dashboard.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := dashboardRows(t, data)["usage:codex:gpt-5"]["projects"]; got != float64(2) {
+		t.Errorf("codex gpt-5 projects %v, want alpha and beta", got)
+	}
+}
+
 func TestDashboardHelp(t *testing.T) {
 	const want = "ork dashboard [--all | --project NAME] [--html [--out DIR]] [--addr HOST:PORT]"
 	for _, args := range [][]string{{"dashboard", "--help"}, {"help"}, {"help", "dashboard"}} {

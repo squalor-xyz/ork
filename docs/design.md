@@ -4573,8 +4573,11 @@ the daemon's own `NeedsYou` counts rather than recounting. A landing is a
 committed run updated within the 24 hours before now, bucketed by hour in
 now's zone. It writes flat rows in the adj 827 report shape with an empty
 project; `DashboardPage` and `WriteDashboard` render and write the page. It
-reads no slicer and no adj, so adj-off projects show. See
-[dashboard.md](dashboard.md).
+reads no slicer and no adj, so adj-off projects show. Adj 926 decided the
+vendor scope; *proposed (S1102):* the input also carries the status's vendors out and every project's run
+records, and the builder adds the `outage` rows of all projects together, one
+`dash_vendor` row per vendor and one `dash_usage` row per vendor and model
+(`dashboardVendorRows`). See [dashboard.md](dashboard.md).
 
 S859 (adj 859 foreground-serve, adj 880 sse, adj 881 random-with-addr):
 `ork stats [PROJECT] --serve [--addr HOST:PORT]` is a foreground server for

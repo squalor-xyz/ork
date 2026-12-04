@@ -7,12 +7,14 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"path/filepath"
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/registry"
 	"github.com/squalor-xyz/ork/internal/relayreport"
+	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
 // dashboard is ork dashboard (S1101, *proposed*; adj 924, 929, 932, 940,
@@ -81,7 +83,7 @@ func (a *App) dashboardNow() time.Time {
 // else into reports/all of ork's state directory (adj 932), and prints each
 // path on its own line.
 func (a *App) dashboardHTML(ctx context.Context, o *output, out string) int {
-	in, err := a.dashboardInput(ctx)
+	in, err := a.dashboardInput(ctx, o.stderr)
 	if err != nil {
 		return o.failErr(err)
 	}
@@ -123,14 +125,15 @@ func (a *App) dashboardServe(ctx context.Context, o *output, addr string) int {
 			}
 			return names, nil
 		},
-		build: a.dashboardBuild,
+		build: func(ctx context.Context) ([]byte, []byte, error) { return a.dashboardBuild(ctx, o.stderr) },
 	})
 }
 
 // dashboardBuild is one build of the served all-projects page: its data and
-// its live page (relayreport.DashboardPage with live set).
-func (a *App) dashboardBuild(ctx context.Context) (data, page []byte, err error) {
-	in, err := a.dashboardInput(ctx)
+// its live page (relayreport.DashboardPage with live set). A run record that
+// cannot be read is named on warnings.
+func (a *App) dashboardBuild(ctx context.Context, warnings io.Writer) (data, page []byte, err error) {
+	in, err := a.dashboardInput(ctx, warnings)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -171,17 +174,31 @@ func (a *App) dashboardStatus(ctx context.Context) (daemon.StatusResult, error) 
 	return res, c.Call(ctx, daemon.MethodStatus, daemon.StatusParams{}, &res)
 }
 
-// dashboardInput fills the all-projects dashboard from the registry's caps
-// and one daemon status. When the status cannot be read the input lists the
-// registry's projects with only Name and Cap and carries the error as
-// LiveError, so the page says the live parts are not known (adj 929, 940,
-// 942); the run store is not read.
-func (a *App) dashboardInput(ctx context.Context) (relayreport.DashboardInput, error) {
+// dashboardInput fills the all-projects dashboard from the registry's caps,
+// one daemon status and every project's run records. When the status cannot
+// be read the input lists the registry's projects with only Name and Cap and
+// carries the error as LiveError, so the page says the live parts are not
+// known (adj 929, 940, 942); the run records are read either way (S1102). The
+// run store is read once and read-only, as buildReport does; a record that
+// cannot be read is named on warnings as "dashboard: run records: ERR" and the
+// readable ones stay.
+func (a *App) dashboardInput(ctx context.Context, warnings io.Writer) (relayreport.DashboardInput, error) {
 	file, err := loadRegistry()
 	if err != nil {
 		return relayreport.DashboardInput{}, err
 	}
 	in := relayreport.DashboardInput{GlobalCap: file.GlobalCap}
+	paths, err := daemon.DefaultPaths()
+	if err != nil {
+		return relayreport.DashboardInput{}, err
+	}
+	stored, err := (&runrec.Store{Dir: filepath.Join(paths.Dir, "runs")}).List()
+	if err != nil {
+		fmt.Fprintf(warnings, "dashboard: run records: %v\n", err)
+	}
+	for _, run := range stored {
+		in.Records = append(in.Records, run.Snapshot())
+	}
 	caps := map[string]int{}
 	for _, p := range file.Projects {
 		caps[p.Name] = p.Cap
@@ -194,6 +211,7 @@ func (a *App) dashboardInput(ctx context.Context) (relayreport.DashboardInput, e
 		}
 		return in, nil
 	}
+	in.VendorsOut = status.VendorsOut
 	for _, p := range status.Projects {
 		dp := relayreport.DashboardProject{Name: p.Name, Cap: caps[p.Name], NeedsYou: p.NeedsYou, Unavailable: p.Unavailable, Runs: p.EngineRuns}
 		for _, r := range p.Open {

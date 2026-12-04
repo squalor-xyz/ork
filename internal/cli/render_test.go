@@ -569,13 +569,29 @@ func renderDashboardPage(t *testing.T, live bool) string {
 			{ID: "r8", Item: "S8", State: runrec.StateCommitted, CreatedAt: ago(60), UpdatedAt: ago(20)},
 		}, Held: []daemon.HeldItem{{ID: "S9", Title: "Edit launcher"}}},
 		{Name: "gamma", Path: "/projects/gamma"},
-	}}
-	app, _ := dashboardApp(t, status, 4,
+	}, VendorsOut: []daemon.VendorOut{{Vendor: "grok", Reason: "rate limit", Since: ago(20)}}}
+	app, state := dashboardApp(t, status, 4,
 		registry.Project{Name: "alpha", Path: "/projects/alpha", Cap: 2},
 		registry.Project{Name: "beta", Path: "/projects/beta"},
 		registry.Project{Name: "gamma", Path: "/projects/gamma"})
+	// The run records of the vendor rows (S1102): alpha's codex gpt-5
+	// implementer fails twice and then exits ok (one failure window), claude
+	// opus and sonnet reviewers exit ok; codex reports no cost.
+	role := func(r, vendor, model, exit string, endedAgo, tokens int, cost float64) runrec.RoleRecord {
+		return runrec.RoleRecord{Role: r, Round: 1, Vendor: vendor, Model: model, Exit: exit, StartedAt: ago(endedAgo + 12), EndedAt: ago(endedAgo), Tokens: tokens, CostUSD: cost}
+	}
+	store := runrec.Store{Dir: filepath.Join(state, "ork", "runs")}
+	for _, rec := range []runrec.Record{
+		{ID: "a1", Project: "alpha", Roles: []runrec.RoleRecord{role("implementer", "codex", "gpt-5", "error", 180, 0, 0), role("implementer", "codex", "gpt-5", "lost", 165, 0, 0),
+			role("implementer", "codex", "gpt-5", "ok", 60, 1200, 0), role("reviewer", "claude", "sonnet", "ok", 45, 300, 0.4)}},
+		{ID: "b1", Project: "beta", Roles: []runrec.RoleRecord{role("reviewer", "claude", "opus", "ok", 30, 800, 1.25)}},
+	} {
+		if _, err := store.Create(rec); err != nil {
+			t.Fatal(err)
+		}
+	}
 	if live {
-		_, page, err := app.dashboardBuild(context.Background())
+		_, page, err := app.dashboardBuild(context.Background(), io.Discard)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -657,7 +673,9 @@ func TestRenderReportFixtures(t *testing.T) {
 		}
 		requireRender(t, "dashboard-html", text, false,
 			`<meta http-equiv="refresh" content="30">`, "Relay runs across projects", "3 over cap", "41 stale",
-			"1 idle project not shown", "<title>alpha: 1 landed, 10:00</title>", "Times in UTC.")
+			"1 idle project not shown", "<title>alpha: 1 landed, 10:00</title>", "Times in UTC.",
+			"<h2>Vendor availability</h2>", "grok is out until back (since 11:40; rate limit)", "09:00-09:15, 2 exits, error",
+			"<h2>Usage by vendor and model, last 24 hours</h2>", "<td>codex</td><td>gpt-5</td><td>1</td><td>3 attempts</td>", "not reported", "$1.25")
 		requireRender(t, "dashboard-html", text, true, "EventSource")
 	})
 	t.Run("dashboard-live", func(t *testing.T) {

@@ -48,6 +48,12 @@ svg{width:100%;height:auto;display:block}svg text{fill:var(--muted);font-size:10
 <p>{{range .Legend}}<span class="swatch p{{.Fill}}"></span>{{.Name}} {{end}}</p>
 {{with .Undrawn}}<p>{{count . "earlier landing" "earlier landings"}} (before {{$.FirstHour}}) not drawn; the Landed 24 h count includes them.</p>
 {{end}}<p><small>Times in {{.Totals.Zone}}. One bar per hour for the 24 hours that end at the current hour; the number above a bar is its landings.</small></p>{{else}}<p>No landings in the last 24 hours.</p>{{end}}</section>
+<section class="wide"><h2>Vendor availability</h2>{{if .Vendors}}<table><thead><tr><th>Vendor</th><th>Now</th><th>Failure windows, last 24 hours</th></tr></thead><tbody>
+{{range .Vendors}}<tr><td>{{.Vendor}}</td><td>{{if $.Totals.LiveError}}Not known{{else if .Out}}<strong class="warn">out</strong>: {{.Sentence}}{{else}}available{{end}}</td><td>{{range $i, $w := .WindowText}}{{if $i}}; {{end}}{{$w}}{{else}}none{{end}}</td></tr>
+{{end}}</tbody></table>{{if .Totals.LiveError}}<p class="warn">Not known whether a vendor is out: the daemon status could not be read.</p>{{end}}{{else if .Totals.LiveError}}<p class="warn">Not known whether a vendor is out: the daemon status could not be read. No failures in the last 24 hours.</p>{{else}}<p>No vendor is out and no failures in the last 24 hours.</p>{{end}}<p><small>Times in {{.Totals.Zone}}. A failure window is a run of failed role exits of one vendor, across projects, with no clean exit between and no gap over 90 minutes.</small></p></section>
+<section class="wide"><h2>Usage by vendor and model, last 24 hours</h2>{{if .Usage}}<table><thead><tr><th>Vendor</th><th>Model</th><th>Running</th><th>Attempts</th><th>OK</th><th>Failed</th><th>Out of credits</th><th>Tokens</th><th>Cost</th><th>Role time</th></tr></thead><tbody>
+{{range .Usage}}<tr><td>{{.Vendor}}</td><td>{{.Model}}</td><td>{{if $.Totals.LiveError}}Not known{{else}}{{.Running}}{{end}}</td><td>{{count .Attempts "attempt" "attempts"}}</td><td>{{.OK}}</td><td>{{.Failed}}</td><td>{{.OutOfCredits}}</td><td>{{.Tokens}}</td><td>{{if .CostKnown}}{{usd .CostUSD}}{{else}}not reported{{end}}</td><td>{{.RoleMinutes}} min</td></tr>
+{{end}}</tbody></table>{{else}}<p>No role ran in the last 24 hours.</p>{{end}}<p><small>Counts cover the runs ork keeps (state.runs-retention).</small></p></section>
 </div>
 {{if .Live}}<script>new EventSource("events").addEventListener("report", function(){ location.reload(); });</script>
 {{end}}</main></body></html>

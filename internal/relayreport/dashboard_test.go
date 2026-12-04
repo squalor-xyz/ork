@@ -5,6 +5,7 @@ package relayreport
 import (
 	"encoding/json"
 	"fmt"
+	"html/template"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -347,6 +348,130 @@ func TestDashboardPageEscapes(t *testing.T) {
 	}
 	if !strings.Contains(page, "&lt;script&gt;x&lt;/script&gt;") {
 		t.Error("page lacks the escaped need title")
+	}
+}
+
+// dashboardVendorFixture is dashboardFixture with the run records and the
+// vendors out of the vendor rows (S1102): alpha's codex gpt-5 implementer
+// fails twice and then exits ok, beta's codex gpt-5 reviewer runs out of
+// credits between them, beta's claude opus reviewer exits ok, an alpha claude
+// role ended 30 hours ago, and grok is out. alpha's run r1 runs codex gpt-5 now.
+func dashboardVendorFixture() (DashboardInput, time.Time) {
+	in, now := dashboardFixture()
+	ago := func(d time.Duration) time.Time { return now.Add(-d) }
+	role := func(r, vendor, model, exit string, ended time.Time, tokens int, cost float64) runrec.RoleRecord {
+		return runrec.RoleRecord{Role: r, Round: 1, Vendor: vendor, Model: model, Exit: exit, StartedAt: ended.Add(-10 * time.Minute), EndedAt: ended, Tokens: tokens, CostUSD: cost}
+	}
+	in.Records = []runrec.Record{
+		{ID: "a1", Project: "alpha", Roles: []runrec.RoleRecord{
+			role("implementer", "codex", "gpt-5", "error", ago(3*time.Hour), 0, 0),
+			role("implementer", "codex", "gpt-5", "error", ago(2*time.Hour+50*time.Minute), 0, 0),
+			role("implementer", "codex", "gpt-5", "ok", ago(time.Hour), 1000, 0.5),
+		}},
+		{ID: "b1", Project: "beta", Roles: []runrec.RoleRecord{
+			role("reviewer", "codex", "gpt-5", "out_of_credits", ago(2*time.Hour+45*time.Minute), 0, 0),
+			role("reviewer", "claude", "opus", "ok", ago(30*time.Minute), 200, 0),
+		}},
+		{ID: "a0", Project: "alpha", Roles: []runrec.RoleRecord{
+			role("implementer", "claude", "opus", "ok", ago(30*time.Hour), 5000, 2),
+		}},
+	}
+	in.VendorsOut = []source.VendorOut{{Vendor: "grok", Reason: "out of credits", Since: ago(20 * time.Minute), Until: now.Add(40 * time.Minute)}}
+	return in, now
+}
+
+func TestBuildDashboardVendorAvailability(t *testing.T) {
+	in, now := dashboardVendorFixture()
+	r := BuildDashboard(in, now)
+	var vendors []string
+	for _, row := range dashRows(r, "dash_vendor") {
+		vendors = append(vendors, row["key"].(string))
+	}
+	if want := []string{"vendor:claude", "vendor:codex", "vendor:grok"}; !reflect.DeepEqual(vendors, want) {
+		t.Errorf("dash_vendor rows = %v, want %v", vendors, want)
+	}
+	wantFields(t, dashRow(t, r, "vendor:grok"), map[string]any{"vendor": "grok", "out": true, "reason": "out of credits", "sentence": in.VendorsOut[0].SentenceAt(now),
+		"since": "2026-12-04T15:00:00-05:00", "until": "2026-12-04T16:00:00-05:00", "windows": 0, "last_failure": ""})
+	wantFields(t, dashRow(t, r, "vendor:codex"), map[string]any{"vendor": "codex", "out": false, "sentence": "", "since": "", "until": "", "windows": 1, "last_failure": "2026-12-04T17:35:00Z"})
+	wantFields(t, dashRow(t, r, "vendor:claude"), map[string]any{"vendor": "claude", "out": false, "windows": 0})
+	outages := dashRows(r, "outage")
+	if len(outages) != 1 {
+		t.Fatalf("outage rows = %v, want 1", outages)
+	}
+	wantFields(t, outages[0], map[string]any{"vendor": "codex", "exits": 3, "cause": "error", "start": "2026-12-04T17:20:00Z", "end": "2026-12-04T17:35:00Z"})
+	if axis := dashRows(r, "outage_axis"); len(axis) != 1 {
+		t.Errorf("outage_axis rows = %v, want 1", axis)
+	}
+}
+
+func TestBuildDashboardUsage(t *testing.T) {
+	in, now := dashboardVendorFixture()
+	r := BuildDashboard(in, now)
+	var usage []string
+	for _, row := range dashRows(r, "dash_usage") {
+		usage = append(usage, row["key"].(string))
+	}
+	if want := []string{"usage:claude:opus", "usage:codex:gpt-5"}; !reflect.DeepEqual(usage, want) {
+		t.Errorf("dash_usage rows = %v, want %v", usage, want)
+	}
+	wantFields(t, dashRow(t, r, "usage:codex:gpt-5"), map[string]any{"vendor": "codex", "model": "gpt-5", "running": 1, "attempts": 4, "ok": 1, "failed": 3, "out_of_credits": 1,
+		"tokens": 1000, "cost_usd": 0.5, "cost_known": true, "role_minutes": 40, "projects": 2})
+	wantFields(t, dashRow(t, r, "usage:claude:opus"), map[string]any{"vendor": "claude", "model": "opus", "running": 0, "attempts": 1, "ok": 1, "failed": 0, "out_of_credits": 0,
+		"tokens": 200, "cost_usd": 0.0, "cost_known": false, "role_minutes": 10, "projects": 1})
+}
+
+func TestDashboardPageVendorSections(t *testing.T) {
+	in, now := dashboardVendorFixture()
+	page := dashboardPage(t, in, now, false)
+	vendors := pageSection(t, page, "<h2>Vendor availability</h2>")
+	for _, want := range []string{
+		`<td>grok</td><td><strong class="warn">out</strong>: ` + template.HTMLEscapeString(in.VendorsOut[0].SentenceAt(now)) + "</td><td>none</td>",
+		"<td>codex</td><td>available</td><td>12:20-12:35, 3 exits, error</td>",
+		"<td>claude</td><td>available</td><td>none</td>",
+	} {
+		if !strings.Contains(vendors, want) {
+			t.Errorf("vendor section lacks %q:\n%s", want, vendors)
+		}
+	}
+	usage := pageSection(t, page, "<h2>Usage by vendor and model, last 24 hours</h2>")
+	for _, want := range []string{
+		"<td>codex</td><td>gpt-5</td><td>1</td><td>4 attempts</td><td>1</td><td>3</td><td>1</td><td>1000</td><td>$0.50</td><td>40 min</td>",
+		"<td>claude</td><td>opus</td><td>0</td><td>1 attempt</td><td>1</td><td>0</td><td>0</td><td>200</td><td>not reported</td><td>10 min</td>",
+		"Counts cover the runs ork keeps (state.runs-retention).",
+	} {
+		if !strings.Contains(usage, want) {
+			t.Errorf("usage section lacks %q:\n%s", want, usage)
+		}
+	}
+
+	page = dashboardPage(t, DashboardInput{Projects: []DashboardProject{{Name: "alpha"}}}, now, false)
+	for _, want := range []string{"No vendor is out and no failures in the last 24 hours.", "No role ran in the last 24 hours."} {
+		if !strings.Contains(page, want) {
+			t.Errorf("page without records lacks %q", want)
+		}
+	}
+}
+
+// With the daemon status unknown the out-now and running cells say Not known,
+// and the record-based windows and counts still show.
+func TestDashboardPageVendorSectionsLiveError(t *testing.T) {
+	in, now := dashboardVendorFixture()
+	in = DashboardInput{LiveError: "daemon: connection refused", Projects: []DashboardProject{{Name: "alpha"}}, Records: in.Records}
+	page := dashboardPage(t, in, now, false)
+	vendors := pageSection(t, page, "<h2>Vendor availability</h2>")
+	if want := "<td>codex</td><td>Not known</td><td>12:20-12:35, 3 exits, error</td>"; !strings.Contains(vendors, want) {
+		t.Errorf("vendor section lacks %q:\n%s", want, vendors)
+	}
+	usage := pageSection(t, page, "<h2>Usage by vendor and model, last 24 hours</h2>")
+	if want := "<td>codex</td><td>gpt-5</td><td>Not known</td><td>4 attempts</td>"; !strings.Contains(usage, want) {
+		t.Errorf("usage section lacks %q:\n%s", want, usage)
+	}
+	empty := dashboardPage(t, DashboardInput{LiveError: "daemon: connection refused"}, now, false)
+	if want := "Not known whether a vendor is out: the daemon status could not be read. No failures in the last 24 hours."; !strings.Contains(empty, want) {
+		t.Errorf("empty page under a live error lacks %q", want)
+	}
+	if strings.Contains(empty, "No vendor is out") {
+		t.Error("empty page under a live error says no vendor is out")
 	}
 }
 
