@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1044,
+  "next_id": 1045,
   "preamble": "",
   "passes": [
     {
@@ -52317,6 +52317,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-5f0f99a0",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1044",
+      "title": "flag a render fixture whose fake routes use a relative File path, because TestCLIRenderFlagWritesFiles runs the fixtures from a temp cwd",
+      "short_title": "flag a render fixture whose fake routes use a relative File path, because TestCLIRenderFlagWritesFiles runs the fixtures from a temp cwd",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1033",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-04a4fb69",
         "pass": "v1.3",
         "group": "",
         "reason": "",
