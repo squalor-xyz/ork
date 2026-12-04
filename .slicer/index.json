@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1114,
+  "next_id": 1115,
   "preamble": "",
   "passes": [
     {
@@ -55136,6 +55136,49 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-ca14d545",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1114",
+      "title": "Allow the grok reviewer the implementer-runnable go test commands without an approval prompt",
+      "short_title": "Allow the grok reviewer the implementer-runnable go test commands without an approval prompt",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "f115c235-e865-4f00-9c9f-43378983d058",
+          "kind": "",
+          "text": "**2026-12-04** — possible duplicate of S1084, S1094",
+          "created_at": "2026-12-04T15:06:51Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1076",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-5ca466a0",
         "pass": "v1.4",
         "group": "",
         "reason": "",

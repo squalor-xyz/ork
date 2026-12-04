@@ -12130,3 +12130,6 @@
 {"when": "2026-12-04T14:56:28Z", "item": "S1112", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T14:56:29Z", "item": "S1113", "action": "add", "from": "", "to": "open", "note": "grant read access to the brief's named read-only reference (../slicer) when the slice cites it"}
 {"when": "2026-12-04T14:56:29Z", "item": "S1113", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T15:06:51Z", "item": "S1114", "action": "add", "from": "", "to": "open", "note": "Allow the grok reviewer the implementer-runnable go test commands without an approval prompt"}
+{"when": "2026-12-04T15:06:51Z", "item": "S1114", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T15:06:51Z", "item": "S1114", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1084, S1094", "by": "Jon Robbins"}
