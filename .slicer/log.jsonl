@@ -12157,3 +12157,10 @@
 {"when": "2026-12-04T16:09:39Z", "item": "S1122", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T16:33:59Z", "item": "S1123", "action": "add", "from": "", "to": "open", "note": "allow reviewers to run `python3 -I -B <worktree>/parity/drift/extract.py <named reference src>` read-only so they can trace extractor output"}
 {"when": "2026-12-04T16:33:59Z", "item": "S1123", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T16:38:34Z", "item": "S1124", "action": "add", "from": "", "to": "open", "note": "Flag a fixed reply sequence only when the slice's product code adds a call that route answers. Do not flag it when Implement only tells the implementer to run a golden updater."}
+{"when": "2026-12-04T16:38:35Z", "item": "S1124", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T16:38:46Z", "item": "S1125", "action": "add", "from": "", "to": "open", "note": "Let a Grok plan-mode reviewer run the brief's go test -run and base-overlay commands without an approval prompt"}
+{"when": "2026-12-04T16:38:46Z", "item": "S1125", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T16:38:47Z", "item": "S1125", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1094, S1108", "by": "Jon Robbins"}
+{"when": "2026-12-04T16:39:18Z", "item": "S1126", "action": "add", "from": "", "to": "open", "note": "allow read-only Read/Grep of the reference checkout named in the slice Check (SLICER_PY_SRC) for implementer roles"}
+{"when": "2026-12-04T16:39:18Z", "item": "S1126", "action": "promote", "from": "", "to": "", "note": ""}
