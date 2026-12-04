@@ -12311,3 +12311,8 @@
 {"when": "2026-12-04T21:15:32Z", "item": "S1176", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T21:15:32Z", "item": "S1177", "action": "add", "from": "", "to": "open", "note": "list the decided option (for example `rename`) in the Cited decisions lines, not only the status, so a spec that says \"pending\" can be checked against the outcome without adj show"}
 {"when": "2026-12-04T21:15:33Z", "item": "S1177", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T21:36:16Z", "item": "S1178", "action": "add", "from": "", "to": "open", "note": "when a slice adds entries to cliRenderFixtureFiles, have the spec-check brief check each listed path against the rule in TestCLIRenderFixtureFilesCoverEveryFixture (non-test .go directly under internal/cli)"}
+{"when": "2026-12-04T21:36:17Z", "item": "S1178", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T21:36:17Z", "item": "S1179", "action": "add", "from": "", "to": "open", "note": "include every moved Files anchor in \"Files anchors moved after the spec\", not only the first range of a line"}
+{"when": "2026-12-04T21:36:18Z", "item": "S1179", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T21:36:30Z", "item": "S1100", "action": "edit", "from": "", "to": "", "note": "Implement"}
