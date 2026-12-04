@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1067 items · — 62 · done 701 · retired 304
+1067 items · — 61 · done 702 · retired 304
 
 ## v1.3
 
@@ -187,7 +187,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 133 | [S1056](slices/S1056.md) | name in the Base overlays section that the overlay-1-api line reverts only live.go, so the runrows test stays green under it |  | - |  | duplicate of S1025 · discovered from S1035 | retired |
 | 134 | [S1057](slices/S1057.md) | the implementer prompt tells roles to run slicer edit --text "Body" with double quotes, but a Files body holds backticks, so that form is always denied; suggest single quotes or a --text-file option in the prompt | S | 1 |  | discovered from S1049 | — |
 | 135 | [S1058](slices/S1058.md) | let the implementer run slicer edit with a single-quoted --text body that holds backticks, so a Files re-anchor is not left to the orchestrator |  | - |  | duplicate of S1057 · discovered from S1049 | retired |
-| 136 | [S1059](slices/S1059.md) | When S992's start check refuses a slice whose only gap is slicer's Failing tests placeholder (text with no backticked test name), say that slicer needs a backticked test name there, not that the spec is not written. | S | 1 |  |  | — |
+| 136 | [S1059](slices/S1059.md) | When S992's start check refuses a slice whose only gap is slicer's Failing tests placeholder (text with no backticked test name), say that slicer needs a backticked test name there, not that the spec is not written. | S | 1 |  |  | done |
 | 137 | [S1060](slices/S1060.md) | Files resolution should name the innermost block that contains the cited range |  | - |  | discovered from S991 | — |
 | 138 | [S1061](slices/S1061.md) | do not treat ids named only as new decisionKeysHarness fixtures in Failing tests as cited adj records |  | - |  | discovered from S1043 | — |
 | 139 | [S1062](slices/S1062.md) | When a Files bullet pairs an anchor with a parenthetical, match that parenthetical. Do not treat a later name in the same Implement sentence as the text the anchor must hold. |  | - |  | discovered from S971 | — |
