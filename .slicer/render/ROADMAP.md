@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1045 items · — 88 · done 681 · retired 276
+1045 items · — 87 · done 682 · retired 276
 
 ## v1.3
 
@@ -167,7 +167,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 113 | [S1036](slices/S1036.md) | the citation-anchor check should not flag an anchor because the anchored lines lack the file's own name; match the step's quoted text or the named symbols instead |  | - |  | discovered from S970 | — |
 | 114 | [S1037](slices/S1037.md) | add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file |  | - |  | duplicate of S1033 (adj 913) · discovered from S892 | retired |
 | 115 | [S1038](slices/S1038.md) | briefWriteTargets in brief_lint_test.go should not treat a bare // (a Go comment marker) after a write cue as an absolute write path |  | - |  | discovered from S917 | — |
-| 116 | [S1039](slices/S1039.md) | Widen baseOverlayGuardNote to cover a guard against a bug only the slice's own new code could add. | S | 1 |  | discovered from S917 | — |
+| 116 | [S1039](slices/S1039.md) | Widen baseOverlayGuardNote to cover a guard against a bug only the slice's own new code could add. | S | 1 |  | discovered from S917 | done |
 | 117 | [S1040](slices/S1040.md) | allow read-only git check-ignore in the reviewer allowlist when the slice under review calls it |  | - |  | discovered from S914 | — |
 | 118 | [S1041](slices/S1041.md) | allow read-only git check-ignore in the reviewer and gate allowlists when the slice under review calls it, so real git output can be checked end to end |  | - |  | discovered from S914 | — |
 | 119 | [S1042](slices/S1042.md) | when a Files anchor moved, also check that the range still covers the whole named symbol or paragraph, not just the old one shifted by a fixed offset |  | - |  | discovered from S976 | — |

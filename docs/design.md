@@ -2834,15 +2834,18 @@ was already red.
     The intro names this priority when an added test line is listed. An
     unreadable base leaves the tests in source order under the existing cap.
     A test that passes on the base by design (a guard against
-    over-skipping, or a test that asserts that something does not happen)
+    over-skipping, a test that asserts that something does not happen, or a
+    guard against a bug only the slice's own new code could add
+    (S1039, adj 911))
     marks itself with a `// ork:passes-on-base` line in its doc
     comment (S682, adj 732; S775, adj 801). ork reads the marker with `go/parser` and
     `go/ast`, from the doc comment of a qualifying test function only; the
     marker on a helper, a method, a `Testlower` function, a detached comment or
     inside a function body counts for nothing. A marked test's `Test` line ends
-    with ". Passes on the base by design: it guards against over-skipping or
-    asserts that something does not happen, so green with the file reverted is
-    expected." and the command is unchanged.
+    with ". Passes on the base by design: it guards against over-skipping,
+    asserts that something does not happen, or guards against a bug only this
+    slice's own new code could add, so green with the file reverted is expected."
+    and the command is unchanged.
     When at least one such line is listed, the section intro adds one sentence
     saying that a `Test` line that ends with the guard note is meant to stay
     green with the file reverted; with no listed marked line the intro is
