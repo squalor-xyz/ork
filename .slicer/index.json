@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1063,
+  "next_id": 1064,
   "preamble": "",
   "passes": [
     {
@@ -52568,10 +52568,25 @@
       "id": "S1043",
       "title": "for a \"Proposed text cites decided\" line, say whether the cited record decides the proposed form or only files the need, so the role does not suggest dropping a marker the record does not support",
       "short_title": "for a \"Proposed text cites decided\" line, say whether the cited record decides the proposed form or only files the need, so the role does not suggest dropping a marker the record does not support",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "af136531-826f-466d-acfc-0e1ff7725848",
+          "kind": "",
+          "text": "**2026-12-04** — The Proposed text cites a decided record section now gives each cited record's decided option (first line, trimmed, at most 80 runes) for records cited by id and by key, adds an only-files-the-need sentence to tool-feedback records, and reads as before for a record with no decision.",
+          "created_at": "2026-12-04T04:28:28Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -52589,7 +52604,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -53160,6 +53175,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-c7cbd4da",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1063",
+      "title": "Name the path and subject of every commit in Files changed after the spec, including the last one",
+      "short_title": "Name the path and subject of every commit in Files changed after the spec, including the last one",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1047",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-3dfcaa33",
         "pass": "v1.3",
         "group": "",
         "reason": "",

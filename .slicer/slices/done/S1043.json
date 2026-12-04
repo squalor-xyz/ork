@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/proposeddecided.go:101-164` (`proposedDecidedSection`)\n- `internal/engine/decisionkeys.go:25-29` (`decisionKeyResult`; read only)\n- `internal/adjcli/adjcli.go:40-60` (`Record`, `Decision`; read only)\n- `internal/engine/decisionkeys_test.go:177-218` (`decisionKeysHarness`; add a tool-feedback record)\n- `internal/engine/proposeddecided_test.go:69-108` (`TestProposedDecidedSectionFlagsDecidedRecord`, `TestProposedDecidedSectionKey`)\n- `docs/design.md:3139-3154` (the S738 bullet)\n- `landed-changed/S1043.md` (new)"
+      "body": "- `internal/engine/proposeddecided.go:101-164` (`proposedDecidedSection`)\n- `internal/engine/decisionkeys.go:25-29` (`decisionKeyResult`; read only)\n- `internal/adjcli/adjcli.go:41-60` (`Record`, `Decision`; read only)\n- `internal/engine/decisionkeys_test.go:177-218` (`decisionKeysHarness`; add a tool-feedback record)\n- `internal/engine/proposeddecided_test.go:69-108` (`TestProposedDecidedSectionFlagsDecidedRecord`, `TestProposedDecidedSectionKey`)\n- `docs/design.md:3149-3164` (the S738 bullet)\n- `landed-changed/S1043.md` (new)"
     },
     {
       "heading": "Failing tests",
