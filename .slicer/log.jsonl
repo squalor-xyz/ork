@@ -11877,3 +11877,9 @@
 {"when": "2026-12-04T10:47:27Z", "item": "S1082", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T11:43:54Z", "item": "S1083", "action": "add", "from": "", "to": "open", "note": "Do not tell a Grok plan-mode gate to run ork api changed. That command is what this slice removes, and a permission prompt drops the report."}
 {"when": "2026-12-04T11:43:54Z", "item": "S1083", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T12:16:12Z", "item": "S1084", "action": "add", "from": "", "to": "open", "note": "Allow the implementer-runnable go test commands in the grok reviewer permission set, as git diff already is, so a review can run them without an approval that ends the run."}
+{"when": "2026-12-04T12:16:12Z", "item": "S1084", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T12:18:55Z", "item": "S1085", "action": "add", "from": "", "to": "open", "note": "gate fails to start when its prompt exceeds the argv limit: pass role prompts on stdin or via a file"}
+{"when": "2026-12-04T12:18:55Z", "item": "S1085", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T12:19:35Z", "item": "S1086", "action": "add", "from": "", "to": "open", "note": "let spec-check run read-only `slicer CMD --help` so it can confirm the flags a slice's Implement step uses"}
+{"when": "2026-12-04T12:19:35Z", "item": "S1086", "action": "promote", "from": "", "to": "", "note": ""}
