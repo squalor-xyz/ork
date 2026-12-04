@@ -1,0 +1,39 @@
+{
+  "id": "S1118",
+  "title": "Name the Python reference file of a port slice (here ../slicer/src/slicer/jsonio.py) as a read-only reference in the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261204-151514-21ef3089, project slicer-go, item S05:\n\nName the Python reference file of a port slice (here ../slicer/src/slicer/jsonio.py) as a read-only reference in the brief\n\nEvidence: Read of /home/jon/code/squalor-xyz/slicer/src/slicer/jsonio.py was denied by the worktree hook; the slice ports that file"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
