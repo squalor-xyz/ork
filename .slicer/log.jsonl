@@ -12151,3 +12151,7 @@
 {"when": "2026-12-04T15:28:10Z", "item": "S1120", "action": "add", "from": "", "to": "open", "note": "Name the Python reference file of a port slice as a read-only reference in the brief"}
 {"when": "2026-12-04T15:28:10Z", "item": "S1120", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T15:28:11Z", "item": "S1120", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1118", "by": "Jon Robbins"}
+{"when": "2026-12-04T16:09:37Z", "item": "S1121", "action": "add", "from": "", "to": "open", "note": "allow the read-only slicer refs ID --root DIR in spec-check sessions so anchor drift is resolved by the tool"}
+{"when": "2026-12-04T16:09:38Z", "item": "S1121", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T16:09:38Z", "item": "S1122", "action": "add", "from": "", "to": "open", "note": "read slicer's stored feedback key and tool from slicer feedback --json instead of recomputing them as tool slicer"}
+{"when": "2026-12-04T16:09:39Z", "item": "S1122", "action": "promote", "from": "", "to": "", "note": ""}
