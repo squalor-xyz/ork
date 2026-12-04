@@ -12233,3 +12233,9 @@
 {"when": "2026-12-04T18:14:20Z", "item": "S1148", "action": "add", "from": "", "to": "open", "note": "list the Python reference path the slice ports (here ../slicer/src/slicer/config.py) as a read-only reference in the brief when the slice text names ../slicer"}
 {"when": "2026-12-04T18:14:21Z", "item": "S1148", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T18:14:21Z", "item": "S1148", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1118", "by": "Jon Robbins"}
+{"when": "2026-12-04T18:16:55Z", "item": "S1149", "action": "add", "from": "", "to": "open", "note": "let ork api outline accept .py files or say which languages it supports in the Helpers text"}
+{"when": "2026-12-04T18:16:55Z", "item": "S1149", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T18:18:39Z", "item": "S1150", "action": "add", "from": "", "to": "open", "note": "the spec check should flag a docs step that inserts a whole line inside a paragraph, since TestDocsInsertionsKeepParagraphsApart rejects it"}
+{"when": "2026-12-04T18:18:39Z", "item": "S1150", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T18:18:52Z", "item": "S1151", "action": "add", "from": "", "to": "open", "note": "when the project check python3 tests/affected.py --run exits 2 with its run-the-full-discover message, treat a passing full discover as the result instead of failing the round"}
+{"when": "2026-12-04T18:18:53Z", "item": "S1151", "action": "promote", "from": "", "to": "", "note": ""}
