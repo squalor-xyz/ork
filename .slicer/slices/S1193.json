@@ -1,0 +1,39 @@
+{
+  "id": "S1193",
+  "title": "allow running a python script from the reviewer's own temp dir so a probe can compare against the real stdlib loader",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261204-224853-1cb50369, project slicer, item s524:\n\nallow running a python script from the reviewer's own temp dir so a probe can compare against the real stdlib loader\n\nEvidence: running a scratch probe.py from the temp dir was denied as needing approval, so two runTest/alias findings stay PLAUSIBLE"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

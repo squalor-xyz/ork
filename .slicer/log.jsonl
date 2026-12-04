@@ -12349,3 +12349,11 @@
 {"when": "2026-12-04T22:55:35Z", "item": "S1190", "action": "add", "from": "", "to": "open", "note": "add a CLI render fixture for the no-daemon dashboard page (LiveError set) so the partial page reaches the approval card"}
 {"when": "2026-12-04T22:55:36Z", "item": "S1190", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T22:58:31Z", "item": "S942", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T23:00:04Z", "item": "S1191", "action": "add", "from": "", "to": "open", "note": "let ork api outline read .py files (it refuses anything but .go and .md), since this project is Python"}
+{"when": "2026-12-04T23:00:05Z", "item": "S1191", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T23:02:25Z", "item": "S1192", "action": "add", "from": "", "to": "open", "note": "copy the owner-granted python-ref files into the reviewer temp directory too, so the reviewer can check the same Python source the implementer was given"}
+{"when": "2026-12-04T23:02:26Z", "item": "S1192", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T23:03:07Z", "item": "S1193", "action": "add", "from": "", "to": "open", "note": "allow running a python script from the reviewer's own temp dir so a probe can compare against the real stdlib loader"}
+{"when": "2026-12-04T23:03:08Z", "item": "S1193", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T23:06:32Z", "item": "S1194", "action": "add", "from": "", "to": "open", "note": "allow a plain `python3 -I -c` read-only probe of in-repo parsers such as paths.extract so a checker can confirm how a Files span parses"}
+{"when": "2026-12-04T23:06:32Z", "item": "S1194", "action": "promote", "from": "", "to": "", "note": ""}
