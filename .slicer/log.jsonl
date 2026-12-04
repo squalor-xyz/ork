@@ -12331,3 +12331,6 @@
 {"when": "2026-12-04T22:15:56Z", "item": "S1181", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T22:20:36Z", "item": "S1182", "action": "add", "from": "", "to": "open", "note": "when the brief lists \"Files changed after the spec\", also flag Files line anchors whose cited symbol moved in those commits, so stale ranges show up without a manual read"}
 {"when": "2026-12-04T22:20:36Z", "item": "S1182", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T22:33:44Z", "item": "S1183", "action": "add", "from": "", "to": "open", "note": "let `ork api outline` accept .py files or say in the brief that it reads only .go and .md"}
+{"when": "2026-12-04T22:33:44Z", "item": "S1183", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T22:33:45Z", "item": "S1183", "action": "note", "from": "", "to": "", "note": "possible duplicate of S969, S1143, S1147", "by": "Jon Robbins"}

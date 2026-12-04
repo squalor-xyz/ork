@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1183,
+  "next_id": 1184,
   "preamble": "",
   "passes": [
     {
@@ -57412,6 +57412,49 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-f21eae37",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1183",
+      "title": "let `ork api outline` accept .py files or say in the brief that it reads only .go and .md",
+      "short_title": "let `ork api outline` accept .py files or say in the brief that it reads only .go and .md",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "2c94fdbe-d89f-41db-a276-71096cb838ea",
+          "kind": "",
+          "text": "**2026-12-04** — possible duplicate of S969, S1143, S1147",
+          "created_at": "2026-12-04T22:33:45Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-8e71e96d",
         "pass": "v1.4",
         "group": "",
         "reason": "",
