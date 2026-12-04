@@ -11784,3 +11784,5 @@
 {"when": "2026-12-04T09:26:25Z", "item": "S1075", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T09:26:25Z", "item": "S1076", "action": "add", "from": "", "to": "open", "note": "support --match on `ork api refs` (or say in the Helpers text that it is outline only)"}
 {"when": "2026-12-04T09:26:25Z", "item": "S1076", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T09:49:11Z", "item": "S1077", "action": "add", "from": "", "to": "open", "note": "when a spec adds a git call that existing tests sequence with clitest Seq, the spec check could list those tests so Files names them"}
+{"when": "2026-12-04T09:49:11Z", "item": "S1077", "action": "promote", "from": "", "to": "", "note": ""}

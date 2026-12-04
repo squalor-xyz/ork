@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1077,
+  "next_id": 1078,
   "preamble": "",
   "passes": [
     {
@@ -53807,6 +53807,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-dc836a08",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1077",
+      "title": "when a spec adds a git call that existing tests sequence with clitest Seq, the spec check could list those tests so Files names them",
+      "short_title": "when a spec adds a git call that existing tests sequence with clitest Seq, the spec check could list those tests so Files names them",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1031",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-d5503479",
         "pass": "v1.3",
         "group": "",
         "reason": "",
