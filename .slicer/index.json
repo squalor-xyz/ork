@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1107,
+  "next_id": 1108,
   "preamble": "",
   "passes": [
     {
@@ -54916,6 +54916,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1107",
+      "title": "do not report a Prefix Seq route on slicer add as answering slicer changelog add",
+      "short_title": "do not report a Prefix Seq route on slicer add as answering slicer changelog add",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1076",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-1425fa17",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
