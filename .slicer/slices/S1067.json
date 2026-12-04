@@ -1,0 +1,39 @@
+{
+  "id": "S1067",
+  "title": "when the brief says not to write plan.md, the harness plan-mode reminder still asks for a plan file and exit_plan_mode; the brief won and no plan file was written",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1059, project ork, item S1059:\n\nwhen the brief says not to write plan.md, the harness plan-mode reminder still asks for a plan file and exit_plan_mode; the brief won and no plan file was written\n\nEvidence: Done when says do not write plan.md or call exit_plan_mode; the system reminder said to write /home/jon/.grok/sessions/.../plan.md and call exit_plan_mode"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

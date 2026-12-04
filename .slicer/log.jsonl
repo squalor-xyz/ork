@@ -11578,3 +11578,5 @@
 {"when": "2026-12-04T05:03:09Z", "item": "S958", "action": "retire", "from": "open", "to": "retired", "note": "done by S1033 (report-html and report-live render fixtures)"}
 {"when": "2026-12-04T05:03:09Z", "item": "S1056", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1025"}
 {"when": "2026-12-04T05:03:10Z", "item": "S1018", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1002"}
+{"when": "2026-12-04T05:05:47Z", "item": "S1067", "action": "add", "from": "", "to": "open", "note": "when the brief says not to write plan.md, the harness plan-mode reminder still asks for a plan file and exit_plan_mode; the brief won and no plan file was written"}
+{"when": "2026-12-04T05:05:47Z", "item": "S1067", "action": "promote", "from": "", "to": "", "note": ""}
