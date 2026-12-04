@@ -97,11 +97,18 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ---
 
-## v1.3
+## v1.3.1
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | 43 | [S374](slices/S374.md) | Grok cutover by 2026-12-09 | S | 1 |  | Owner, 2026-11-16 (relay session 8d711f67, chat): "my grok accounts will be cancelled effective December 9th. so let's ensure we maximize that account use through then". Grok is first choice in ork's matrix for reviewer (r22), gate (r23), architect (r31), orchestrator (r21) and spec check (r24), and in slicer's matrix for reviewer (r15), gate (r16) and architect (r17) (`slicer relay-roles show`, 2026-11-16). S305 adds grok write rows. · discovered from S305 | — |
+
+---
+
+## v1.3
+
+| # | Slice | Title | Size | Effort | Trees | Findings | Status |
+|---|---|---|---|---|---|---|---|
 | 44 | [S860](slices/S860.md) | when a spec check runs under Grok plan mode, treat the brief as the report contract so the check does not stop to write plan.md |  | - |  | Duplicate of S797 (Grok plan mode: the report is the final message, no plan file). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29). · discovered from S386 | retired |
 | 45 | [S861](slices/S861.md) | When Grok plan mode and this brief disagree, keep the spec-check report as the final message and do not require plan.md |  | - |  | Duplicate of S797 (Grok plan mode: the report is the final message, no plan file). Merged while speccing the v1.2 queue, 2026-12-02 (cluster named by the orchestrator under Jon's standing delegation of 2026-11-29). · discovered from S303 | retired |
 | 46 | [S877](slices/S877.md) | flag a Files line anchor in a slice whose cited range does not overlap the diff hunks for that file |  | - |  | Dropped per adj 884: Files anchors also point at code the slice only reads, so an overlap flag would be noisy; S867 and S885 catch stale anchors. · discovered from S783 | retired |

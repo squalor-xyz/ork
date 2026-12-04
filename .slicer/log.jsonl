@@ -12015,3 +12015,4 @@
 {"when": "2026-12-04T13:39:42Z", "item": "S959", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
 {"when": "2026-12-04T13:39:42Z", "item": "S960", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
 {"when": "2026-12-04T13:39:51Z", "item": "S942", "action": "set", "from": "", "to": "", "note": "pass_key v1.4→v1.3"}
+{"when": "2026-12-04T13:54:59Z", "item": "S374", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.3.1"}
