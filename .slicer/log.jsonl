@@ -12168,3 +12168,24 @@
 {"when": "2026-12-04T16:38:47Z", "item": "S1125", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1094, S1108", "by": "Jon Robbins"}
 {"when": "2026-12-04T16:39:18Z", "item": "S1126", "action": "add", "from": "", "to": "open", "note": "allow read-only Read/Grep of the reference checkout named in the slice Check (SLICER_PY_SRC) for implementer roles"}
 {"when": "2026-12-04T16:39:18Z", "item": "S1126", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:01:00Z", "item": "S1127", "action": "add", "from": "", "to": "open", "note": "When a Grok spec-check brief disagrees with plan mode, say in the brief that plan.md and exit_plan_mode are not part of this run so the role does not have to choose."}
+{"when": "2026-12-04T17:01:00Z", "item": "S1127", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:06:51Z", "item": "S1128", "action": "add", "from": "", "to": "open", "note": "allow a read-only `python3 -c` probe with PYTHONPATH limited to the worktree src for reviewers"}
+{"when": "2026-12-04T17:06:51Z", "item": "S1128", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:07:21Z", "item": "S1129", "action": "add", "from": "", "to": "open", "note": "add a gofmt -l check to the ork round check next to go vet"}
+{"when": "2026-12-04T17:07:21Z", "item": "S1129", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:07:22Z", "item": "S1130", "action": "add", "from": "", "to": "open", "note": "allow python3 -I on a script in the reviewer temp dir with read-only reference paths as arguments"}
+{"when": "2026-12-04T17:07:22Z", "item": "S1130", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:07:46Z", "item": "S1131", "action": "add", "from": "", "to": "open", "note": "add gofmt -l to the round check next to go vet"}
+{"when": "2026-12-04T17:07:46Z", "item": "S1131", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:07:47Z", "item": "S1131", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1129", "by": "Jon Robbins"}
+{"when": "2026-12-04T17:09:04Z", "item": "S1132", "action": "add", "from": "", "to": "open", "note": "Let the grok reviewer run the brief's go test lines, including base-overlay -run forms, without an approval prompt."}
+{"when": "2026-12-04T17:09:05Z", "item": "S1132", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:09:05Z", "item": "S1132", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1094, S1108, S1125", "by": "Jon Robbins"}
+{"when": "2026-12-04T17:10:03Z", "item": "S1133", "action": "add", "from": "", "to": "open", "note": "let read-only `git --version` through for spec-check roles so git availability for test fixtures can be confirmed"}
+{"when": "2026-12-04T17:10:03Z", "item": "S1133", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:11:50Z", "item": "S1134", "action": "add", "from": "", "to": "open", "note": "allow Finding lines under a slice that also has question blocks, or say where they belong"}
+{"when": "2026-12-04T17:11:50Z", "item": "S1134", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:11:50Z", "item": "S1135", "action": "add", "from": "", "to": "open", "note": "let `ork api outline` read the read-only reference checkout the brief and the slice cite"}
+{"when": "2026-12-04T17:11:51Z", "item": "S1135", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:11:51Z", "item": "S1135", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1111", "by": "Jon Robbins"}
