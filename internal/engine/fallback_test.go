@@ -198,7 +198,8 @@ func TestFallbackOnTheLastRowStopsWithTheReasons(t *testing.T) {
 }
 
 func TestFallbackReadOnlyTreeChangeStillStops(t *testing.T) {
-	h := newHarness(t, statusRoute("", " M changed.go\n"))
+	// Call 0 is the implementer's brief (S1031); calls 1 and 2 fingerprint the reviewer.
+	h := newHarness(t, statusRoute("", "", " M changed.go\n"))
 	h.cfg.Lineup[RoleReviewer] = []runrec.LineupEntry{{Vendor: "codex", Model: "sol"}, {Vendor: "claude", Model: "sonnet"}}
 	h.runner.exits = map[string]ExitClass{"codex": ExitRateLimited}
 	rec := requireState(t, h.start(), runrec.StateStopped)

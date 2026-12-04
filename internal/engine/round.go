@@ -896,6 +896,13 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	}
 	if wantsFilesResolution(in) {
 		in.AnchorDrift = fileAnchorDrift(ctx, e.d, rec.Worktree, rec.Item, filesBodyFromSlice(in.SliceJSON))
+		// S1031: the Files paths with uncommitted edits. A failed git status
+		// leaves DirtyPaths nil and does not pause the run.
+		if in.Tree != "" {
+			in.DirtyPaths = uncommittedPaths(in.Tree)
+		} else if status, err := e.treeStatus(ctx, rec.Worktree); err == nil {
+			in.DirtyPaths = uncommittedPaths(status)
+		}
 	}
 	brief, err := BuildBrief(in)
 	if err != nil {

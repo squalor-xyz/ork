@@ -199,7 +199,8 @@ func TestAWorktreeStatusFailurePausesBeforeTheReadOnlyRole(t *testing.T) {
 	h := newHarness(t, func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route {
 			return []clitest.Route{{Tool: "git", Args: []string{"-C", W, "status", "--porcelain"},
-				Seq: []clitest.Reply{{Stderr: "fatal: not a git repository\n", Exit: 128}, {}}}}
+				// Call 0 is the implementer's brief (S1031); call 1 is the reviewer's fingerprint.
+				Seq: []clitest.Reply{{}, {Stderr: "fatal: not a git repository\n", Exit: 128}, {}}}}
 		}
 	})
 	e := h.start()

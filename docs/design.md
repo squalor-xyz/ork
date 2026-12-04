@@ -3324,7 +3324,10 @@ was already red.
   anchors moved section, listing each Files anchor that commits since the
   slice's Files section was last written (slicer log edit Files or promote)
   moved, with its range now from git diff -U0, or changed inside, so it is
-  re-read.
+  re-read. *Proposed (S1031):* when a Files path has uncommitted changes in
+  the worktree, the Files resolution section names it and says its ranges
+  are read from the changed file, while the spec's anchors count lines in
+  the committed file.
 
   *Proposed (S1042):* when the Files bullet names a Go symbol in backticks,
   a full heading or the SNNN paragraph, a moved or changed line also gives

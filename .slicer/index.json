@@ -52200,10 +52200,25 @@
       "id": "S1031",
       "title": "Files resolution could flag when a moved range is caused only by the worktree's own uncommitted edits, so the implementer does not re-anchor to a range that its own diff shifted",
       "short_title": "Files resolution could flag when a moved range is caused only by the worktree's own uncommitted edits, so the implementer does not re-anchor to a range that its own diff shifted",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "814e2fc1-b139-4f27-a438-0706013bd7ea",
+          "kind": "",
+          "text": "**2026-12-04** — Implementer, lead and part briefs now add an `Uncommitted changes:` paragraph under Files resolution. It names each Files path that `git status --porcelain` lists when the round starts and says its ranges are read from the changed file. A resumed round reuses `in.Tree`; any other round calls `treeStatus`, and a failed call leaves the paragraph out without pausing. Reviewer and gate briefs and the cloud byte baseline are unchanged.",
+          "created_at": "2026-12-04T10:03:28Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -52221,7 +52236,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
