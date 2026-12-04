@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1052 items · — 73 · done 691 · retired 288
+1052 items · — 72 · done 692 · retired 288
 
 ## v1.3
 
@@ -125,7 +125,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 71 | [S989](slices/S989.md) | leave message-format strings out of the "Absolute paths in commands" list when they are not on a Check line, because a " / " separator inside a backticked warning template is not a path |  | - |  |  | — |
 | 72 | [S990](slices/S990.md) | drop the "Base bodies, this slice's API kept" overlay line when it does not build, or say plainly that the plain revert overlay is the one to use |  | - |  | discovered from S933 | — |
 | 73 | [S991](slices/S991.md) | Re-indent the S933 sentence in `docs/design.md:399-402` to the list's 3-space continuation |  | 1 |  | discovered from S933 | — |
-| 74 | [S992](slices/S992.md) | When the spec check's 'spec first' answer is taken for a slice with empty sections, run the spec author before the implementer starts; S956 went straight to an implementer with an empty spec and paused asking the same question. | S | 1 |  |  | — |
+| 74 | [S992](slices/S992.md) | When the spec check's 'spec first' answer is taken for a slice with empty sections, run the spec author before the implementer starts; S956 went straight to an implementer with an empty spec and paused asking the same question. | S | 1 |  |  | done |
 | 75 | [S993](slices/S993.md) | Do not list code identifiers such as watch.touch as cited adj keys in the Cited decisions section |  | - |  | discovered from S934 | — |
 | 76 | [S994](slices/S994.md) | allow the ork api helpers named in the brief Helpers section in the implementer allowlist, or drop them from the brief |  | - |  |  | — |
 | 77 | [S995](slices/S995.md) | have the spec check flag a Files or Implement line anchor for docs/design.md when the quoted sentence an Implement step cites is not in the anchored range |  | - |  | discovered from S935 | — |

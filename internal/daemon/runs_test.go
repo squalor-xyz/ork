@@ -4750,6 +4750,50 @@ func TestRunStartRefusesAnImplementStepThatKeepsADecidedKeyProposed(t *testing.T
 	}
 }
 
+// TestRunStartRefusesAnUnspecifiedSlice: an item whose slicer show JSON lists
+// required sections under unspecified is refused before any run record exists,
+// and the plan lists it as a warning (S992).
+func TestRunStartRefusesAnUnspecifiedSlice(t *testing.T) {
+	const want = "S1: slicer lists Implement, Check as unspecified (the spec is not written)"
+	rig := proposedUntilRig(t, false)
+	proj, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(proj.Path, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	slice := filepath.Join(rig.root, "S1.json")
+	if err := os.WriteFile(slice, []byte(`{"id":"S1","unspecified":["Implement","Check"],"slice":{"id":"S1","sections":[{"heading":"Why","body":"why"}]}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
+	if !reflect.DeepEqual(plan.Warnings, []string{want}) {
+		t.Fatalf("warnings %q, want %q", plan.Warnings, []string{want})
+	}
+	_, err = rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
+	re := ipc.ErrorOf(err)
+	if err == nil || re.Code != CodeRefused {
+		t.Fatalf("start: %v", err)
+	}
+	if msg := want + "; write them with ork spec draft p S1 --apply or slicer edit S1 --section NAME, then start again"; re.Message != msg {
+		t.Fatalf("refusal %q, want %q", re.Message, msg)
+	}
+	if runs, err := rig.store.List(); err != nil || len(runs) != 0 {
+		t.Fatalf("refusal created runs: %+v %v", runs, err)
+	}
+	if err := os.WriteFile(slice, []byte(`{"id":"S1","unspecified":[],"slice":{"id":"S1","sections":[{"heading":"Implement","body":"1. Do the work."}]}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var rec runrec.Record
+	if err := json.Unmarshal(request(t, rig.d, MethodRunStart, `{"project":"p","item":"S1"}`), &rec); err != nil || rec.ID == "" {
+		t.Fatalf("written spec start: %+v %v", rec, err)
+	}
+}
+
 func TestRunStartRefusesWhenCheckAndProposedFindingsAreBothPresent(t *testing.T) {
 	const line = "Mark both *proposed* until adj records the decision (`draft.taken-key`)"
 	rig := proposedUntilRig(t, true)

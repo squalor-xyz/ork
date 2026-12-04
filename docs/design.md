@@ -4983,6 +4983,13 @@ gets the same text as a problem and cannot be applied. A project without adj,
 and a key that is open, closed, not found, or whose adj check cannot be read,
 does not flag the step.
 
+*Proposed (S992):* an item whose `slicer show` JSON lists required sections
+under `unspecified` is refused by `run.start` before any role starts, and the
+plan lists it as a warning: the refusal names the sections and says to write
+them with `ork spec draft PROJECT ID --apply` or `slicer edit`, then start
+again. An item with no `unspecified` key, or an empty list, is not refused. A
+wave already defers such items through `slicer plan-parallel`.
+
 A start on a project with no check command is refused (adj 191,
 `launch.no-check-command`, *proposed*): `run.start` carries `allow_no_check`
 (`ork run P ID --allow-no-check`; `ork wave start` sets it on every item), and

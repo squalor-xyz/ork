@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/daemon/runs.go:111-113` (`RunPlan`, the private `checkFindings` and `proposedFindings` fields; add `unspecified` beside them)\n- `internal/daemon/runs.go:999-1008` (`planRun`, the `ShowRaw` block that fills the findings)\n- `internal/daemon/runs.go:1184-1201` (`startRunReply`, the refusal of Check and proposed findings)\n- `internal/daemon/runs_test.go:4708-4751` (`TestRunStartRefusesAnImplementStepThatKeepsADecidedKeyProposed`, the pattern)\n- `internal/daemon/speccheck_test.go:574-604` (`writeImplementSlice` and `proposedUntilRig`, reuse; no change)\n- `docs/design.md:4947-4956` (the S735 paragraph on `run.start` refusals; add the new paragraph after it)\n- `landed-changed/S992.md` (new)"
+      "body": "- `internal/daemon/runs.go:111-113` (`RunPlan`, the private `checkFindings` and `proposedFindings` fields; add `unspecified` beside them)\n- `internal/daemon/runs.go:999-1008` (`planRun`, the `ShowRaw` block that fills the findings)\n- `internal/daemon/runs.go:1184-1201` (`startRunReply`, the refusal of Check and proposed findings)\n- `internal/daemon/runs_test.go:4708-4751` (`TestRunStartRefusesAnImplementStepThatKeepsADecidedKeyProposed`, the pattern)\n- `internal/daemon/speccheck_test.go:574-604` (`writeImplementSlice` and `proposedUntilRig`, reuse; no change)\n- `docs/design.md:4975-4984` (the S735 paragraph on `run.start` refusals; add the new paragraph after it)\n- `landed-changed/S992.md` (new)"
     },
     {
       "heading": "Failing tests",
