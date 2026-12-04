@@ -1029,7 +1029,16 @@ slice.
     (adj 542, adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858;
     S1011).
     The `stats-score` fixture (`ork stats --score`) shows the scorecard
-    tables and the empty report. A relative `-renders` path
+    tables and the empty report.
+
+    *Proposed (S1033, adj 913):* the `report-html` fixture is the HTML source
+    of the page `ork stats --report --html` writes, with a target release,
+    and the `report-live` fixture is the HTML source of the page
+    `ork stats --serve` serves, with stuck, running, needs-you and vendors-out
+    rows from a fixed daemon snapshot, a title over 80 runes and a wait
+    reason over 140 runes.
+
+    A relative `-renders` path
     is resolved against the module root (the worktree), not the package
     directory, and an absolute path is used as given (S770).
     With no flag it writes nothing.
@@ -3250,6 +3259,10 @@ was already red.
   the text it quotes or names, with the line where that text is now in the
   worktree (the spec check's Citation anchors rule, S867, S891).
 
+  *Proposed (S926):* the section also lists an Implement anchor that names a
+  symbol whose Files line has a different range that does not contain it,
+  and the reviewer and gate briefs carry the section too.
+
   *Proposed (S950, S954):* the spec-check brief carries a Files anchors moved
   after the spec section, and the implementer, lead and part briefs a Files
   anchors moved section, listing each Files anchor that commits since the
@@ -3320,6 +3333,12 @@ was already red.
   implementer, lead, part and gate briefs name it. The reviewer, architect,
   UI, spec draft and spec check briefs do not. An allowed call is one
   read-log line, `tests` or `tests PKG...`. *Proposed (S938):* when go test exits non-zero with no failed test and no failed package, it adds a `go test exited N` line and the last 20 lines of go test's stderr (`stderr_tail` in `--json`).
+
+  *Proposed (S976):* `--ci-path` runs go test with PATH set to a temporary
+  directory of links to Go, git and system basics, without claude-local,
+  claude, codex, grok, slicer or rg, as on CI, and prints a `PATH: CI-like`
+  line first (`ci_path` in `--json`). `Bash(ork api *)` already allows it.
+  Adj 908 decided to file this need.
 
   *Proposed (S363):* the claude-local implementer gets a shorter Work variant
   of the shared role prompt. Its resolved tool rules come immediately after the

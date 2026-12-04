@@ -721,19 +721,20 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			// S813 adds the refs sentence to that Helpers section.
 			// S826 adds the no --root sentence to the Helpers section.
 			// S851 adds the ork api tests sentence to the Helpers section.
+			// S976 adds the --ci-path sentence to the Helpers section.
 			// S946 adds the go test -run anchor and pipe rule to the Done-when list.
 			// S917 adds the passes-on-base marker exception to item 4.
 			got = strings.Replace(got, "Role: implementer. Contract: relay v13\n", "Role: implementer. Contract: relay v12\n", 1)
 			want := "be70399872143df51c371baa34ae625e7034a179d20c15a978568e8e0ada9a2e"
 			switch vendor {
 			case "claude":
-				want = "e818d6969e8119ee506c25caf4b8d562c1b38e38c31c3c6de024d1687c4ff0e3"
+				want = "84445a77c1e0c72b52d794e3b5654cd8527638ad5ee3418c86e84466561a4a8d"
 			case "codex":
 				// S928: a Codex write role gets the final-message report rule.
-				want = "28b4f02d82b82adbfb67c34884a81706ecf3dc32565fccfee6828d75f720725a"
+				want = "34662b13dd31d4586ffecf291fbc051f74dee419b6fb0689478a43e7ac3d4749"
 			case "grok":
 				// S305: a grok implementer's checklist names dontAsk mode.
-				want = "dd4b1a17f18073c699f69fdfd984871b050e9e75fef0e98bf8a39a8b57cbc143"
+				want = "accbf5fb6ebf51e488ab067c56389bead1a9f1d3e73d1a28af07ee79170a4565"
 			}
 			if fmt.Sprintf("%x", sha256.Sum256([]byte(got))) != want {
 				t.Fatalf("%s cloud brief changed %x", vendor, sha256.Sum256([]byte(got)))
@@ -2400,7 +2401,7 @@ func TestUIPassBriefNamesRenderFixtures(t *testing.T) {
 		"This writes status.txt, status-summary.txt, status-summary-long.txt, show.txt and help.txt into the renders directory",
 		"`-render-fixture NAME[,NAME...]`",
 		"writes only NAME.txt for each name",
-		"projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, api, api-tests, feedback, stats-usage and stats-score",
+		"projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, api, api-tests, feedback, stats-usage, stats-score, report-html and report-live",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("UI brief lacks %q", want)
@@ -2477,7 +2478,7 @@ func TestUIPassBriefNamesWorktreeRenderFixtures(t *testing.T) {
 // With no readable renderFixtureNames in the worktree, the UI brief keeps the
 // list built into ork (S936).
 func TestUIPassBriefFallsBackToBuiltInFixtureNames(t *testing.T) {
-	const builtIn = "The names are the five above (without .txt) and projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, api, api-tests, feedback, stats-usage and stats-score."
+	const builtIn = "The names are the five above (without .txt) and projects-set, projects-set-refusals, wave-start, status-queued-held, status-engine, summary-real, projects-setup, fake-reply, matrix-copy-preview, matrix-copy-ask, matrix-copy-stale-preview, wave-start-finding, wait-block, wait-lines, wait-stop, wait-wake, status-release-target, summary-release-target, spec-draft, spec-draft-apply, stats-friction, status-rebuild-building, api, api-tests, feedback, stats-usage, stats-score, report-html and report-live."
 	for name, wt := range map[string]string{
 		"no file": t.TempDir(),
 		"no line": writeCLIRenderTest(t, "package cli\n\nvar otherNames = []string{\"only-here\"}\n"),
@@ -3720,8 +3721,16 @@ func TestReviewerDoneWhenOldAllowlistNoteIsReviewerOnly(t *testing.T) {
 	}
 }
 
+func TestBriefNamesAPITestsCIPath(t *testing.T) {
+	testBriefNamesAPITests(t, "ork api tests --ci-path")
+}
+
 func TestBriefNamesAPITestsForCountingRoles(t *testing.T) {
-	const phrase = "ork api tests"
+	testBriefNamesAPITests(t, "ork api tests")
+}
+
+func testBriefNamesAPITests(t *testing.T, phrase string) {
+	t.Helper()
 	for _, tc := range []struct {
 		name, role     string
 		lead, readOnly bool
@@ -4073,6 +4082,52 @@ func implementAnchorsInput(t *testing.T, implement string) BriefInput {
 
 const staleImplement = "1. In `p.go:7`, replace `func F() {` with `func F(x int) {`.\n"
 
+func TestImplementAnchorsInReviewerBrief(t *testing.T) {
+	for _, role := range []string{RoleImplementer, RolePart, RoleReviewer, RoleGate, RoleUI, RoleArchitect, RoleSpecCheck} {
+		for _, carve := range []bool{false, true} {
+			if carve && role != RoleSpecCheck {
+				continue
+			}
+			t.Run(fmt.Sprintf("%s/carve=%t", role, carve), func(t *testing.T) {
+				in := filesResolutionInput(t)
+				raw, err := json.Marshal(map[string]any{"slice": map[string]any{"sections": []map[string]string{
+					{"heading": "Files", "body": "- `p.go:7-8` (`G`)"},
+					{"heading": "Implement", "body": "1. Change `G` (`p.go:3-5`)."},
+				}}})
+				if err != nil {
+					t.Fatal(err)
+				}
+				in.SliceJSON, in.Role, in.Carve = string(raw), role, carve
+				in.ReadOnly = role != RoleImplementer && role != RolePart
+				got, err := BuildBrief(in)
+				if err != nil {
+					t.Fatal(err)
+				}
+				want := !carve && (role == RoleImplementer || role == RolePart || role == RoleReviewer || role == RoleGate)
+				n := 0
+				if want {
+					n = 1
+				}
+				if count := strings.Count(got, "\n## Implement anchors\n"); count != n {
+					t.Fatalf("Implement anchors count = %d, want %d", count, n)
+				}
+				body, _ := section(got, "## Implement anchors")
+				if want && !strings.Contains(body, "- Implement cites `p.go:3-5` for `G`; the Files line has `p.go:7-8`.") {
+					t.Fatalf("missing mismatch: %s", body)
+				}
+				if want && (role == RoleReviewer || role == RoleGate) {
+					if strings.Contains(got, "\n## Files resolution\n") {
+						t.Fatal("read-only brief has Files resolution")
+					}
+					if !strings.Contains(body, "An Implement anchor that disagrees with its Files line was likely not re-anchored with it; check the step against the Files range.") {
+						t.Fatalf("missing reviewer advice: %s", body)
+					}
+				}
+			})
+		}
+	}
+}
+
 func TestImplementAnchorsInWorkerBriefs(t *testing.T) {
 	cases := []struct {
 		name string
@@ -4140,8 +4195,6 @@ func TestImplementAnchorsAbsentFromReadOnlyBriefs(t *testing.T) {
 		role  string
 		carve bool
 	}{
-		{"reviewer", RoleReviewer, false},
-		{"gate", RoleGate, false},
 		{"architect", RoleArchitect, false},
 		{"ui", RoleUI, false},
 		{"spec-check", RoleSpecCheck, false},

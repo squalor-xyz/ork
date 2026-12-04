@@ -1155,6 +1155,13 @@ run, fix rounds with no fix finding and findings, and the empty report)
 (adj 629; S743, adj 763; S768, adj 781; S832; S816; S901; S858; S1011). The
 `stats-score` fixture (`ork stats --score`) shows the scorecard tables and the
 empty report.
+
+*Proposed (S1033, adj 913):* the `report-html` fixture is the HTML source of
+the page `ork stats --report --html` writes, with a target release, and the
+`report-live` fixture is the HTML source of the page `ork stats --serve`
+serves, with stuck, running, needs-you and vendors-out rows from a fixed
+daemon snapshot, a title over 80 runes and a wait reason over 140 runes.
+
 A view of several commands puts a `$ ork ARGS` line, with the
 arguments quoted for a shell, above each command's output. The files contain
 plain text as printed, without imposing a terminal width. Without `-renders`
@@ -1599,7 +1606,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork api files ID [--json]
     ork api spec ID [--json]
     ork api changed [--json]
-    ork api tests [-run RE] [-count N] [PKG...] [--json]
+    ork api tests [-run RE] [-count N] [--ci-path] [PKG...] [--json]
 
 *Proposed (S811):* `ork api outline` prints the outline of one Go or Markdown
 file, and `ork api sym` prints one definition or the places a name is defined.
@@ -1662,6 +1669,12 @@ packages by name, at most 150 lines. It exits 1 when go test fails. `-run RE`
 and `-count N` pass through to go test; with no PKG it tests `./...`. It needs
 no daemon. Unlike the other `ork api` commands it runs a command. The
 implementer, lead, part and gate briefs name it.
+
+*Proposed (S976):* `--ci-path` runs go test with PATH set to a temporary
+directory of links to Go, git and system basics, without claude-local,
+claude, codex, grok, slicer or rg, as on CI, and prints a `PATH: CI-like`
+line first (`ci_path` in `--json`). `Bash(ork api *)` already allows it.
+Adj 908 decided to file this need.
 
 *Proposed (S233):* `ork ai instructions` prints a short guide for an agent that
 drives ork from the command line, and `ork ai skill` prints a `SKILL.md` built

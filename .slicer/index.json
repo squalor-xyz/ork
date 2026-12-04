@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1046,
+  "next_id": 1051,
   "preamble": "",
   "passes": [
     {
@@ -48261,12 +48261,27 @@
       "id": "S926",
       "title": "in the brief, mark Implement-step anchors the implementer did not re-anchor after a Files re-anchor",
       "short_title": "in the brief, mark Implement-step anchors the implementer did not re-anchor after a Files re-anchor",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S924"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "4dc6ccb3-071b-4231-9926-ef16ff698994",
+          "kind": "",
+          "text": "**2026-12-04** — S926 flags Implement anchors outside the Files range for the same symbol and path, and includes findings in reviewer and gate briefs.",
+          "created_at": "2026-12-04T00:43:34Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -48284,7 +48299,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -50146,7 +50161,7 @@
       "id": "S972",
       "title": "make `ork api outline` accept Python files, or say in the Helpers text that it reads only .go and .md",
       "short_title": "make `ork api outline` accept Python files, or say in the Helpers text that it reads only .go and .md",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -50178,7 +50193,7 @@
         "key": "tool-feedback-ork-7314b511",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S969",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -50189,7 +50204,7 @@
       "id": "S973",
       "title": "name every post-spec commit in the Files changed list instead of \"and N more\", so each diff can be read",
       "short_title": "name every post-spec commit in the Files changed list instead of \"and N more\", so each diff can be read",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -50206,7 +50221,7 @@
         "key": "tool-feedback-ork-27179fa3",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "done by S941 (75be4229)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -50273,7 +50288,7 @@
       "id": "S976",
       "title": "give implementers an allowed way to run a test package under a Check line's CI-like PATH (for example an ork api command), so red shows without temporary init files",
       "short_title": "give implementers an allowed way to run a test package under a Check line's CI-like PATH (for example an ork api command), so red shows without temporary init files",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1011"
@@ -50285,6 +50300,20 @@
           "text": "**2026-12-03** — From adj 908 (implementer feedback, run ork-20261203-170508-1777d4f6): S967 needed red under a reduced PATH, but the allowlist has no sh -c, env prefix or ln, so it emulated it with temporary zz_cipath_tmp_test.go init files.",
           "created_at": "2026-12-03T17:35:33Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "dd82b9f1-f864-4d64-a5f4-3db06061a60b",
+          "kind": "",
+          "text": "**2026-12-04** — Revalidated S976 without implementation changes; all 16 focused tests pass, and the UI report identifies no defects.",
+          "created_at": "2026-12-04T00:47:33Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -50311,7 +50340,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -50352,7 +50381,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -50402,7 +50431,7 @@
       "id": "S980",
       "title": "refuse to start an implementer when the slice has empty Failing tests and Implement sections, or when an owner decision says spec first and the spec is still empty",
       "short_title": "refuse to start an implementer when the slice has empty Failing tests and Implement sections, or when an owner decision says spec first and the spec is still empty",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -50419,7 +50448,7 @@
         "key": "tool-feedback-ork-92e729e4",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S992",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -50744,7 +50773,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -50758,7 +50787,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -50906,7 +50935,7 @@
       "id": "S998",
       "title": "stop flagging a lone `/` in quoted prose or in warning-text templates as an absolute path outside the worktree",
       "short_title": "stop flagging a lone `/` in quoted prose or in warning-text templates as an absolute path outside the worktree",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -50923,7 +50952,7 @@
         "key": "tool-feedback-ork-de4a91ee",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S989",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -50934,7 +50963,7 @@
       "id": "S999",
       "title": "allow read-only `python3 -I -c` and `awk` one-liners in spec-check, or document that they are denied",
       "short_title": "allow read-only `python3 -I -c` and `awk` one-liners in spec-check, or document that they are denied",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -50951,7 +50980,7 @@
         "key": "tool-feedback-ork-20112854",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S1009",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -51406,7 +51435,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -51428,7 +51457,7 @@
       "id": "S1013",
       "title": "Use the singular in the stderr-tail line when the tail has one line",
       "short_title": "Use the singular in the stderr-tail line when the tail has one line",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -51445,7 +51474,7 @@
         "key": "ork-20261203-184114-e33a279e-later-2",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "folded into S1012's spec",
         "importance": 1,
         "urgency": 1,
         "effort": 1,
@@ -51456,7 +51485,7 @@
       "id": "S1014",
       "title": "add an `api-tests` CLI render fixture so diagnostic lines of ork api tests can be rendered rather than written by hand from test expectations",
       "short_title": "add an `api-tests` CLI render fixture so diagnostic lines of ork api tests can be rendered rather than written by hand from test expectations",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -51473,7 +51502,7 @@
         "key": "tool-feedback-ork-8c3ed46c",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S1011 (landed 9e3d837c)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -51484,7 +51513,7 @@
       "id": "S1015",
       "title": "allow the brief's own Implementer-runnable unittest -k commands for the reviewer role, or print the exact allowed form",
       "short_title": "allow the brief's own Implementer-runnable unittest -k commands for the reviewer role, or print the exact allowed form",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -51501,7 +51530,7 @@
         "key": "tool-feedback-ork-349f4dea",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S996",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -51518,7 +51547,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -51532,7 +51561,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -51596,7 +51625,7 @@
       "id": "S1019",
       "title": "refuse to start an implementer or reviewer on a slice whose slicer show unspecified list is not empty, and route it to the spec author instead",
       "short_title": "refuse to start an implementer or reviewer on a slice whose slicer show unspecified list is not empty, and route it to the spec author instead",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -51613,7 +51642,7 @@
         "key": "tool-feedback-ork-b9ab61fd",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S992",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -51658,7 +51687,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -51672,7 +51701,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -51708,7 +51737,7 @@
       "id": "S1023",
       "title": "list the earlier gate findings and owner answers in a resumed gate brief",
       "short_title": "list the earlier gate findings and owner answers in a resumed gate brief",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -51725,7 +51754,7 @@
         "key": "tool-feedback-ork-fabdee36",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "owner-answers half folded into S1016; the earlier-gate-findings half goes against current design (TestHappyPathReachesAwaitingApproval: a resumed gate gets no earlier reports)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -51736,7 +51765,7 @@
       "id": "S1024",
       "title": "name every commit in Files changed after the spec instead of ending the list with \"and 1 more\"",
       "short_title": "name every commit in Files changed after the spec instead of ending the list with \"and 1 more\"",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -51768,7 +51797,7 @@
         "key": "tool-feedback-ork-54ec24e7",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "done by S941 (75be4229)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -51869,7 +51898,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -51883,7 +51912,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -52003,7 +52032,7 @@
       "id": "S1033",
       "title": "add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file",
       "short_title": "add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -52013,6 +52042,20 @@
           "text": "**2026-12-03** — From adj 913 (UI pass feedback, run ork-20261203-221721-243cd25d): S892's UI pass could not render report.html; no test or flag writes LivePage output to a directory.",
           "created_at": "2026-12-03T22:35:26Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "8e953f10-e9b4-4898-97f8-6d5e0ee7e6ca",
+          "kind": "",
+          "text": "**2026-12-04** — Added static and live report HTML render fixtures with fixed live rows, engine mappings, documentation and mutation-checked tests.",
+          "created_at": "2026-12-04T01:20:47Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -52039,7 +52082,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -52081,7 +52124,22 @@
       "depends_on": [
         "S1033"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "799fafde-4593-4c26-a6a0-808e5e0ab5b4",
+          "kind": "",
+          "text": "**2026-12-04** — S1033's gate raised the same thing as a later finding (run ork-20261204-000524-dc560bc9, finding 1); not filed separately.",
+          "created_at": "2026-12-04T01:15:31Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -52409,6 +52467,146 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1046",
+      "title": "label the \"Base bodies, this slice's API kept\" overlay to say that tests of a function that is entirely new still pass under it, because its body comes from the branch",
+      "short_title": "label the \"Base bodies, this slice's API kept\" overlay to say that tests of a function that is entirely new still pass under it, because its body comes from the branch",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S926",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-fabfd37f",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1047",
+      "title": "in the UI brief, take the per-file fixture list from the worktree's cliRenderFixtureFiles so fixtures the slice adds are listed",
+      "short_title": "in the UI brief, take the per-file fixture list from the worktree's cliRenderFixtureFiles so fixtures the slice adds are listed",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1033",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-1daaf195",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1048",
+      "title": "when a slice adds a CLI render fixture, the brief's per-file section should name it as the fixture for the files it covers instead of saying none",
+      "short_title": "when a slice adds a CLI render fixture, the brief's per-file section should name it as the fixture for the files it covers instead of saying none",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1033",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-1331ec12",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1049",
+      "title": "leave out of \"Paths a slice worktree lacks\" any path that exists only inside a test's temp repository, such as `.worktrees/S04` built by newLandEnv",
+      "short_title": "leave out of \"Paths a slice worktree lacks\" any path that exists only inside a test's temp repository, such as `.worktrees/S04` built by newLandEnv",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1021",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-450723c6",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1050",
+      "title": "Served report page: show the footnote about the report file only in the static page",
+      "short_title": "Served report page: show the footnote about the report file only in the static page",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1033",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261204-000524-dc560bc9-later-2",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }

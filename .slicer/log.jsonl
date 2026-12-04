@@ -11228,10 +11228,23 @@
 {"when": "2026-12-03T23:27:54Z", "item": "S1041", "action": "add", "from": "", "to": "open", "note": "allow read-only git check-ignore in the reviewer and gate allowlists when the slice under review calls it, so real git output can be checked end to end"}
 {"when": "2026-12-03T23:27:54Z", "item": "S1041", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T23:27:54Z", "item": "S1041", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1040", "by": "Jon Robbins"}
+{"when": "2026-12-03T23:46:37Z", "item": "S976", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-03T23:47:04Z", "item": "S976", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-03T23:50:15Z", "item": "S976", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T00:35:44Z", "item": "S976", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T00:35:44Z", "item": "S976", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T00:47:33Z", "item": "S976", "action": "note", "from": "", "to": "", "note": "Revalidated S976 without implementation changes; all 16 focu", "by": "Jon Robbins"}
+{"when": "2026-12-04T00:47:33Z", "item": "S976", "action": "status", "from": "started", "to": "done", "note": "Revalidated S976 without implementation changes; all 16 focused tests pass, and the UI report identifies no defects.", "by": "Jon Robbins"}
 {"when": "2026-12-03T23:46:25Z", "item": "S1042", "action": "add", "from": "", "to": "open", "note": "when a Files anchor moved, also check that the range still covers the whole named symbol or paragraph, not just the old one shifted by a fixed offset"}
 {"when": "2026-12-03T23:46:26Z", "item": "S1042", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T23:46:26Z", "item": "S1043", "action": "add", "from": "", "to": "open", "note": "for a \"Proposed text cites decided\" line, say whether the cited record decides the proposed form or only files the need, so the role does not suggest dropping a marker the record does not support"}
 {"when": "2026-12-03T23:46:26Z", "item": "S1043", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T00:15:46Z", "item": "S926", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T00:16:09Z", "item": "S926", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T00:16:09Z", "item": "S926", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T00:21:50Z", "item": "S926", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T00:43:34Z", "item": "S926", "action": "note", "from": "", "to": "", "note": "S926 flags Implement anchors outside the Files range for the", "by": "Jon Robbins"}
+{"when": "2026-12-04T00:43:34Z", "item": "S926", "action": "status", "from": "started", "to": "done", "note": "S926 flags Implement anchors outside the Files range for the same symbol and path, and includes findings in reviewer and gate briefs.", "by": "Jon Robbins"}
 {"when": "2026-12-04T00:03:00Z", "item": "S923", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-04T00:03:35Z", "item": "S923", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-04T00:03:36Z", "item": "S923", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
@@ -11272,6 +11285,13 @@
 {"when": "2026-12-04T00:01:59Z", "item": "S962", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-04T00:01:59Z", "item": "S1034", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-04T00:01:59Z", "item": "S1035", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T00:36:30Z", "item": "S1033", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T00:36:47Z", "item": "S1033", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T00:36:47Z", "item": "S1033", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T00:38:56Z", "item": "S1033", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T00:45:54Z", "item": "S1033", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T01:20:47Z", "item": "S1033", "action": "note", "from": "", "to": "", "note": "Added static and live report HTML render fixtures with fixed", "by": "Jon Robbins"}
+{"when": "2026-12-04T01:20:47Z", "item": "S1033", "action": "status", "from": "started", "to": "done", "note": "Added static and live report HTML render fixtures with fixed live rows, engine mappings, documentation and mutation-checked tests.", "by": "Jon Robbins"}
 {"when": "2026-12-04T00:05:20Z", "item": "S1044", "action": "add", "from": "", "to": "open", "note": "flag a render fixture whose fake routes use a relative File path, because TestCLIRenderFlagWritesFiles runs the fixtures from a temp cwd"}
 {"when": "2026-12-04T00:05:21Z", "item": "S1044", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T00:18:20Z", "item": "S1045", "action": "add", "from": "", "to": "open", "note": "have ork api files say when the installed binary is older than the worktree's codemap code, since its output then does not show the slice's change"}
@@ -11282,3 +11302,66 @@
 {"when": "2026-12-04T01:00:55Z", "item": "S1039", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-04T01:23:07Z", "item": "S1039", "action": "note", "from": "", "to": "", "note": "The Base overlays guard note now names all three passes-on-b", "by": "Jon Robbins"}
 {"when": "2026-12-04T01:23:07Z", "item": "S1039", "action": "status", "from": "started", "to": "done", "note": "The Base overlays guard note now names all three passes-on-base test kinds, including guards against bugs only the slice's own new code could add.", "by": "Jon Robbins"}
+{"when": "2026-12-04T00:37:59Z", "item": "S1046", "action": "add", "from": "", "to": "open", "note": "label the \"Base bodies, this slice's API kept\" overlay to say that tests of a function that is entirely new still pass under it, because its body comes from the branch"}
+{"when": "2026-12-04T00:38:00Z", "item": "S1046", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T00:57:22Z", "item": "S1047", "action": "add", "from": "", "to": "open", "note": "in the UI brief, take the per-file fixture list from the worktree's cliRenderFixtureFiles so fixtures the slice adds are listed"}
+{"when": "2026-12-04T00:57:22Z", "item": "S1047", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T01:01:20Z", "item": "S992", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T01:01:21Z", "item": "S992", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T01:01:21Z", "item": "S992", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T01:01:21Z", "item": "S992", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T01:01:22Z", "item": "S992", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T01:01:22Z", "item": "S992", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-04T01:02:05Z", "item": "S1021", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T01:02:05Z", "item": "S1021", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T01:02:06Z", "item": "S1021", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T01:02:06Z", "item": "S1021", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T01:02:06Z", "item": "S1021", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T01:02:07Z", "item": "S1021", "action": "set", "from": "", "to": "", "note": "size -→S; importance 2→3; effort -→1"}
+{"when": "2026-12-04T01:02:15Z", "item": "S1021", "action": "set", "from": "", "to": "", "note": "importance 3→2"}
+{"when": "2026-12-04T01:02:50Z", "item": "S1016", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T01:02:51Z", "item": "S1016", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T01:02:51Z", "item": "S1016", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T01:02:51Z", "item": "S1016", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T01:02:51Z", "item": "S1016", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T01:02:52Z", "item": "S1016", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-04T01:02:58Z", "item": "S1016", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T01:03:20Z", "item": "S978", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T01:03:21Z", "item": "S978", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T01:03:21Z", "item": "S978", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T01:03:21Z", "item": "S978", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T01:03:22Z", "item": "S978", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T01:03:22Z", "item": "S978", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-04T01:03:59Z", "item": "S1028", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T01:04:00Z", "item": "S1028", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T01:04:00Z", "item": "S1028", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T01:04:00Z", "item": "S1028", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T01:04:00Z", "item": "S1028", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T01:04:01Z", "item": "S1028", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-04T01:04:06Z", "item": "S1028", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T01:04:29Z", "item": "S1012", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T01:04:30Z", "item": "S1012", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T01:04:30Z", "item": "S1012", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T01:04:30Z", "item": "S1012", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T01:04:31Z", "item": "S1012", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T01:04:31Z", "item": "S1012", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-04T01:04:37Z", "item": "S1012", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T01:05:29Z", "item": "S972", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S969"}
+{"when": "2026-12-04T01:05:29Z", "item": "S998", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S989"}
+{"when": "2026-12-04T01:05:30Z", "item": "S999", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1009"}
+{"when": "2026-12-04T01:05:30Z", "item": "S1015", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S996"}
+{"when": "2026-12-04T01:05:30Z", "item": "S1024", "action": "retire", "from": "open", "to": "retired", "note": "done by S941 (75be4229)"}
+{"when": "2026-12-04T01:05:31Z", "item": "S973", "action": "retire", "from": "open", "to": "retired", "note": "done by S941 (75be4229)"}
+{"when": "2026-12-04T01:05:31Z", "item": "S980", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S992"}
+{"when": "2026-12-04T01:05:31Z", "item": "S1019", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S992"}
+{"when": "2026-12-04T01:05:31Z", "item": "S1013", "action": "retire", "from": "open", "to": "retired", "note": "folded into S1012's spec"}
+{"when": "2026-12-04T01:05:32Z", "item": "S1014", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1011 (landed 9e3d837c)"}
+{"when": "2026-12-04T01:05:32Z", "item": "S1023", "action": "retire", "from": "open", "to": "retired", "note": "owner-answers half folded into S1016; the earlier-gate-findings half goes against current design (TestHappyPathReachesAwaitingApproval: a resumed gate gets no earlier reports)"}
+{"when": "2026-12-04T01:13:06Z", "item": "S1048", "action": "add", "from": "", "to": "open", "note": "when a slice adds a CLI render fixture, the brief's per-file section should name it as the fixture for the files it covers instead of saying none"}
+{"when": "2026-12-04T01:13:06Z", "item": "S1048", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T01:13:07Z", "item": "S1049", "action": "add", "from": "", "to": "open", "note": "leave out of \"Paths a slice worktree lacks\" any path that exists only inside a test's temp repository, such as `.worktrees/S04` built by newLandEnv"}
+{"when": "2026-12-04T01:13:08Z", "item": "S1049", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T01:15:30Z", "item": "S1050", "action": "add", "from": "", "to": "open", "note": "Served report page: show the footnote about the report file only in the static page"}
+{"when": "2026-12-04T01:15:30Z", "item": "S1050", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T01:15:30Z", "item": "S1050", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-04T01:15:31Z", "item": "S1035", "action": "note", "from": "", "to": "", "note": "S1033's gate raised the same thing as a later finding (run o", "by": "Jon Robbins"}
