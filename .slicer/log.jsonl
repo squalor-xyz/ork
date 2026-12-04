@@ -12301,3 +12301,7 @@
 {"when": "2026-12-04T21:12:44Z", "item": "S1173", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T21:15:29Z", "item": "S1174", "action": "add", "from": "", "to": "open", "note": "Let the reviewer run git archive with -o into its own temp dir, to check end to end that slicer show reads an extracted .slicer; needs an owner call on the allowlist (tool feedback adj 938)"}
 {"when": "2026-12-04T21:15:29Z", "item": "S1175", "action": "add", "from": "", "to": "open", "note": "List the decided option (for example rename) in the Cited decisions lines, not only the record id (tool feedback adj 939)"}
+{"when": "2026-12-04T21:15:31Z", "item": "S1176", "action": "add", "from": "", "to": "open", "note": "allow the reviewer to run git archive with -o into its own temp dir, so it can check end to end that slicer show reads an extracted .slicer"}
+{"when": "2026-12-04T21:15:32Z", "item": "S1176", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T21:15:32Z", "item": "S1177", "action": "add", "from": "", "to": "open", "note": "list the decided option (for example `rename`) in the Cited decisions lines, not only the status, so a spec that says \"pending\" can be checked against the outcome without adj show"}
+{"when": "2026-12-04T21:15:33Z", "item": "S1177", "action": "promote", "from": "", "to": "", "note": ""}

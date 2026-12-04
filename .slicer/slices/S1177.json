@@ -1,0 +1,39 @@
+{
+  "id": "S1177",
+  "title": "list the decided option (for example `rename`) in the Cited decisions lines, not only the status, so a spec that says \"pending\" can be checked against the outcome without adj show",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #939 was decided to file it:\n\nProposal: list the decided option (for example `rename`) in the Cited decisions lines, not only the status, so a spec that says \"pending\" can be checked against the outcome without adj show\nRole: spec-check\nSpec check: S1099\nProject: ork\nItem: S1099\nEvidence: Cited decisions gave \"adj 931 (key terms.tui-doc-file, decided)\" with no option, while S1099 Why branches on rename vs keep-name"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
