@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1076 items · — 45 · done 716 · retired 315
+1076 items · — 44 · done 717 · retired 315
 
 ## v1.3
 
@@ -114,7 +114,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 60 | [S978](slices/S978.md) | Add a clitest route for `slicer list --all --json --lean` so daemon tests stop logging `no route` for it | S | 1 |  | discovered from S967 | done |
 | 61 | [S979](slices/S979.md) | allow the brief's listed implementer-runnable Check commands in the reviewer allowlist, since the brief tells the reviewer to run them |  | - |  | duplicate of S996 | retired |
 | 62 | [S980](slices/S980.md) | refuse to start an implementer when the slice has empty Failing tests and Implement sections, or when an owner decision says spec first and the spec is still empty |  | - |  | duplicate of S992 · discovered from S956 | retired |
-| 63 | [S981](slices/S981.md) | skip the absolute-path scan inside Go expressions in Implement text (for example inside backticks with + or quotes) so code fragments are not flagged as commands | S | 1 |  | discovered from S933 | — |
+| 63 | [S981](slices/S981.md) | skip the absolute-path scan inside Go expressions in Implement text (for example inside backticks with + or quotes) so code fragments are not flagged as commands | S | 1 |  | discovered from S933 | done |
 | 64 | [S982](slices/S982.md) | flag an Implement paragraph that says a slice is held on an adj key when the brief's Cited decisions lists that key as decided |  | - |  | discovered from S933 | — |
 | 65 | [S983](slices/S983.md) | let spec-check run read-only `slicer config KEY` against the worktree so a check can confirm that a cited config value such as changelog_categories is valid |  | - |  |  | — |
 | 66 | [S984](slices/S984.md) | make `ork api sym` find Python module-level functions |  | - |  |  | — |

@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1076 items · — 45 · done 716 · retired 315</p>
+<p class="summary">1076 items · — 44 · done 717 · retired 315</p>
 <h2>v1.3</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>1</td><td>S374</td><td>Grok cutover by 2026-12-09</td><td>S</td><td>1</td><td></td><td>Owner, 2026-11-16 (relay session 8d711f67, chat): &quot;my grok accounts will be cancelled effective December 9th. so let&#x27;s ensure we maximize that account use through then&quot;. Grok is first choice in ork&#x27;s matrix for reviewer (r22), gate (r23), architect (r31), orchestrator (r21) and spec check (r24), and in slicer&#x27;s matrix for reviewer (r15), gate (r16) and architect (r17) (`slicer relay-roles show`, 2026-11-16). S305 adds grok write rows. · discovered from S305</td><td class="status">—</td></tr>
@@ -114,7 +114,7 @@
 <tr class="done"><td>60</td><td>S978</td><td>Add a clitest route for `slicer list --all --json --lean` so daemon tests stop logging `no route` for it</td><td>S</td><td>1</td><td></td><td>discovered from S967</td><td class="status">done</td></tr>
 <tr class="retired"><td>61</td><td>S979</td><td>allow the brief&#x27;s listed implementer-runnable Check commands in the reviewer allowlist, since the brief tells the reviewer to run them</td><td></td><td>-</td><td></td><td>duplicate of S996</td><td class="status">retired</td></tr>
 <tr class="retired"><td>62</td><td>S980</td><td>refuse to start an implementer when the slice has empty Failing tests and Implement sections, or when an owner decision says spec first and the spec is still empty</td><td></td><td>-</td><td></td><td>duplicate of S992 · discovered from S956</td><td class="status">retired</td></tr>
-<tr class="open"><td>63</td><td>S981</td><td>skip the absolute-path scan inside Go expressions in Implement text (for example inside backticks with + or quotes) so code fragments are not flagged as commands</td><td>S</td><td>1</td><td></td><td>discovered from S933</td><td class="status">—</td></tr>
+<tr class="done"><td>63</td><td>S981</td><td>skip the absolute-path scan inside Go expressions in Implement text (for example inside backticks with + or quotes) so code fragments are not flagged as commands</td><td>S</td><td>1</td><td></td><td>discovered from S933</td><td class="status">done</td></tr>
 <tr class="open"><td>64</td><td>S982</td><td>flag an Implement paragraph that says a slice is held on an adj key when the brief&#x27;s Cited decisions lists that key as decided</td><td></td><td>-</td><td></td><td>discovered from S933</td><td class="status">—</td></tr>
 <tr class="open"><td>65</td><td>S983</td><td>let spec-check run read-only `slicer config KEY` against the worktree so a check can confirm that a cited config value such as changelog_categories is valid</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>66</td><td>S984</td><td>make `ork api sym` find Python module-level functions</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>

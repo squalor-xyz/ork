@@ -2749,7 +2749,9 @@ was already red.
     in a slice's Implement, Failing tests or Check section that holds an
     absolute path outside the project checkout, since `checkCommandRunnable`
     rejects such a command for every role. The list is advisory; the role says
-    in its report which ones the spec expects to be runnable.
+    in its report which ones the spec expects to be runnable. *Proposed
+    (S981):* a bare / word, such as a separator in a message template or a Go
+    string, is not listed.
 
     (S914, *proposed*): the spec check brief lists under
     `## Paths a slice worktree lacks` each relative path in a slice's Files,
