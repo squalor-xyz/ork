@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/codemap/codemap.go:531-561` (`Refs`, `RefsValue`)\n- `internal/codemap/codemap.go:583-628` (`refsInFile`)\n- `internal/codemap/codemap_test.go:1094-1107` (`TestRefsRejectsNonIdentifier`)\n- `internal/codemap/codemap_test.go` (`TestRefsQualifiedName`, new)\n- `internal/cli/api.go:69-71` (the refs NAME check; message only)\n- `internal/cli/cli.go:396-399` (the `ork api refs` usage line)\n- `internal/agent/claude/pretool.go:384-390` (the refs read-log line; read only, a `PKG.NAME` argument already logs as given)\n- `docs/guide.md:1605` (usage line)\n- `docs/guide.md:1615-1617` (the S813 paragraph)\n- `docs/design.md:3331-3334` (the S813 paragraph)\n- `landed-changed/S971.md` (new)"
+      "body": "- `internal/codemap/codemap.go:531-561` (`Refs`, `RefsValue`)\n- `internal/codemap/codemap.go:583-628` (`refsInFile`)\n- `internal/codemap/codemap_test.go:1094-1107` (`TestRefsRejectsNonIdentifier`)\n- `internal/codemap/codemap_test.go` (`TestRefsQualifiedName`, new)\n- `internal/cli/api.go:69-71` (the refs NAME check; message only)\n- `internal/cli/api_test.go:130-159` (`TestAPIRefsUsage`; the changed message and usage line)\n- `internal/cli/cli.go:396-399` (the `ork api refs` usage line)\n- `internal/agent/claude/pretool.go:384-390` (the refs read-log line; read only, a `PKG.NAME` argument already logs as given)\n- `docs/guide.md:1605` (usage line)\n- `docs/guide.md:1615-1617` (the S813 paragraph)\n- `docs/design.md:3341-3344` (the S813 paragraph)\n- `landed-changed/S971.md` (new)"
     },
     {
       "heading": "Failing tests",

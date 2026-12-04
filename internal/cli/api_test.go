@@ -133,11 +133,11 @@ func TestAPIRefsUsage(t *testing.T) {
 	if code != ExitUsage {
 		t.Fatalf("exit %d, want 2", code)
 	}
-	if stdout != "" || !strings.Contains(stderr, "ork: api refs needs a NAME") {
+	if stdout != "" || !strings.Contains(stderr, "ork: api refs needs a NAME or PKG.NAME\n") {
 		t.Fatalf("stdout %q stderr %q", stdout, stderr)
 	}
-	if !strings.Contains(stderr, "ork api refs") {
-		t.Fatalf("group usage lacks ork api refs\n%s", stderr)
+	if !strings.Contains(stderr, "ork api refs NAME|PKG.NAME [PATH...] [--json]") {
+		t.Fatalf("group usage lacks ork api refs NAME|PKG.NAME\n%s", stderr)
 	}
 	code, stdout, stderr = run(t, app, "api", "refs", "--json")
 	if code != ExitUsage {
@@ -150,7 +150,7 @@ func TestAPIRefsUsage(t *testing.T) {
 		} `json:"error"`
 	}
 	mustJSON(t, stdout, &e)
-	if e.Error.Code != codeUsage || e.Error.Message != "api refs needs a NAME" {
+	if e.Error.Code != codeUsage || e.Error.Message != "api refs needs a NAME or PKG.NAME" {
 		t.Fatalf("error %+v", e.Error)
 	}
 	if strings.Contains(stdout, "ork api refs") || strings.Contains(stderr, "ork api refs") {

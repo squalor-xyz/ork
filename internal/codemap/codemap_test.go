@@ -1095,14 +1095,68 @@ func TestRefsRejectsNonIdentifier(t *testing.T) {
 	root := t.TempDir()
 	const secret = "SECRET_FILE_BYTES"
 	writeFile(t, filepath.Join(root, "a.go"), "package p\n\nfunc Use() { "+secret+"() }\n")
-	for _, name := range []string{"T.Draw", "a b", ""} {
+	for _, name := range []string{"a b", "", "a.b.c", ".Draw", "T.", "1x.Draw"} {
 		got, code := Refs(root, name, nil)
-		if code != 2 || got != "refs takes one Go identifier NAME\n" {
+		if code != 2 || got != "refs takes NAME or PKG.NAME, each a Go identifier\n" {
 			t.Fatalf("name %q: code %d, text %q", name, code, got)
 		}
 		if strings.Contains(got, secret) {
 			t.Fatalf("name %q printed file text", name)
 		}
+	}
+}
+
+func TestRefsQualifiedName(t *testing.T) {
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "clitest", "clitest.go"), "package clitest\n"+
+		"\n"+
+		"func Main() {}\n"+
+		"\n"+
+		"func helper() {\n"+
+		"\tMain()\n"+
+		"}\n")
+	writeFile(t, filepath.Join(root, "app", "app.go"), "package app\n"+
+		"\n"+
+		"import \"x/clitest\"\n"+
+		"\n"+
+		"func Main() {}\n"+
+		"\n"+
+		"func Run() {\n"+
+		"\tclitest.Main()\n"+
+		"\tMain()\n"+
+		"}\n")
+	writeFile(t, filepath.Join(root, "other", "other.go"), "package other\n"+
+		"\n"+
+		"type T struct{ Main int }\n"+
+		"\n"+
+		"func F(t T) int { return t.Main }\n")
+
+	got, code := Refs(root, "clitest.Main", nil)
+	const wantClitest = "app/app.go:8  Run\n" +
+		"clitest/clitest.go:6  helper\n"
+	if code != 0 || got != wantClitest {
+		t.Fatalf("clitest.Main: code %d\n--- got\n%s\n--- want\n%s", code, got, wantClitest)
+	}
+
+	got, code = Refs(root, "app.Main", nil)
+	const wantApp = "app/app.go:9  Run\n"
+	if code != 0 || got != wantApp {
+		t.Fatalf("app.Main: code %d\n--- got\n%s\n--- want\n%s", code, got, wantApp)
+	}
+
+	got, code = Refs(root, "nosuch.Main", nil)
+	if code != 1 || got != "no use of nosuch.Main\n" {
+		t.Fatalf("nosuch.Main: code %d, text %q", code, got)
+	}
+
+	got, code = Refs(root, "Main", nil)
+	const wantBare = "app/app.go:8  Run\n" +
+		"app/app.go:9  Run\n" +
+		"clitest/clitest.go:6  helper\n" +
+		"other/other.go:3  T\n" +
+		"other/other.go:5  F\n"
+	if code != 0 || got != wantBare {
+		t.Fatalf("Main: code %d\n--- got\n%s\n--- want\n%s", code, got, wantBare)
 	}
 }
 

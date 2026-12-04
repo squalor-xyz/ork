@@ -67,7 +67,7 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 		return apiUsage(o, "api sym needs a NAME")
 	}
 	if sub == "refs" && len(pos) < 1 {
-		return apiUsage(o, "api refs needs a NAME")
+		return apiUsage(o, "api refs needs a NAME or PKG.NAME")
 	}
 	if sub == "files" && len(pos) != 1 {
 		if len(pos) == 0 {

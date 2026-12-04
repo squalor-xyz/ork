@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1062 items · — 74 · done 698 · retired 290
+1062 items · — 73 · done 699 · retired 290
 
 ## v1.3
 
@@ -104,7 +104,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 50 | [S965](slices/S965.md) | in Base overlays, flag a new test case whose input makes the function take an early return before the branch it is named for |  | - |  | discovered from S955 | — |
 | 51 | [S966](slices/S966.md) | add the gate's temp directory to the session's working directories so the brief's cp-to-temp recipe works |  | - |  | discovered from S955 | — |
 | 52 | [S970](slices/S970.md) | add a ci.yml workflow on push to main and on PRs: go test -race -timeout 20m ./..., go vet and gofmt -l on ubuntu-latest | S | - |  | discovered from S967 | done |
-| 53 | [S971](slices/S971.md) | let `ork api refs NAME` take a package qualifier (clitest.Main) or `--match`, since Main is a common name | S | 1 |  | discovered from S968 | — |
+| 53 | [S971](slices/S971.md) | let `ork api refs NAME` take a package qualifier (clitest.Main) or `--match`, since Main is a common name | S | 1 |  | discovered from S968 | done |
 | 54 | [S972](slices/S972.md) | make `ork api outline` accept Python files, or say in the Helpers text that it reads only .go and .md |  | - |  | duplicate of S969 | retired |
 | 55 | [S973](slices/S973.md) | name every post-spec commit in the Files changed list instead of "and N more", so each diff can be read |  | - |  | done by S941 (75be4229) · discovered from S932 | retired |
 | 56 | [S974](slices/S974.md) | make ork api spec say that a slice's sections are empty instead of printing nothing, and refuse to start a spec check for a slice with an empty Check |  | - |  | discovered from S956 | — |

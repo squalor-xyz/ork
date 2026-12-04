@@ -531,17 +531,25 @@ func Sym(root, name string, paths []string) (string, int) {
 // Refs returns where name is used and an exit code. With no paths it walks
 // root, skipping the same directories as Sym. paths, when set, are the only
 // files or directories read. A use is an identifier token named name, except
-// the declared name of a top-level function, method or type.
+// the declared name of a top-level function, method or type. A PKG.NAME
+// argument (S971) keeps the selector uses PKG.NAME and the bare uses of NAME
+// inside files of package PKG.
 func Refs(root, name string, paths []string) (string, int) {
 	_, text, code := RefsValue(root, name, paths)
 	return text, code
 }
 
 // RefsValue is Refs plus the value ork api encodes as JSON. The value is nil
-// when the exit code is not 0.
+// when the exit code is not 0. A PKG.NAME argument keeps the selector uses
+// PKG.NAME and the bare uses of NAME inside files of package PKG; the JSON
+// name gives the argument as typed.
 func RefsValue(root, name string, paths []string) (any, string, int) {
-	if !token.IsIdentifier(name) {
-		return nil, "refs takes one Go identifier NAME\n", 2
+	pkg, ident, qualified := strings.Cut(name, ".")
+	if !qualified {
+		pkg, ident = "", name
+	}
+	if !token.IsIdentifier(ident) || (qualified && !token.IsIdentifier(pkg)) {
+		return nil, "refs takes NAME or PKG.NAME, each a Go identifier\n", 2
 	}
 	files, code, msg := goFiles(root, paths)
 	if code != 0 {
@@ -553,7 +561,7 @@ func RefsValue(root, name string, paths []string) (any, string, int) {
 		if err != nil {
 			return nil, err.Error() + "\n", 1
 		}
-		uses = append(uses, refsInFile(f, src, name)...)
+		uses = append(uses, refsInFile(f, src, pkg, ident)...)
 	}
 	text, doc, code := renderRefs(name, uses)
 	if code != 0 {
@@ -580,12 +588,30 @@ type refDoc struct {
 	In   string `json:"in"`
 }
 
-func refsInFile(f goFile, src []byte, name string) []refUse {
+// refsInFile lists the uses of name in one file. With a pkg, a use is the Sel
+// of a selector pkg.name, or a bare name (not the Sel of any selector) in a
+// file of package pkg.
+func refsInFile(f goFile, src []byte, pkg, name string) []refUse {
 	fset := token.NewFileSet()
 	file, _ := parser.ParseFile(fset, f.abs, src, parser.SkipObjectResolution)
 	if file == nil {
 		return nil
 	}
+	// sels maps the Sel of each selector to whether its X is the ident pkg.
+	var sels map[token.Pos]bool
+	if pkg != "" {
+		sels = map[token.Pos]bool{}
+		ast.Inspect(file, func(n ast.Node) bool {
+			sel, ok := n.(*ast.SelectorExpr)
+			if !ok || sel.Sel == nil {
+				return true
+			}
+			x, ok := sel.X.(*ast.Ident)
+			sels[sel.Sel.Pos()] = ok && x.Name == pkg
+			return true
+		})
+	}
+	inPkg := file.Name != nil && file.Name.Name == pkg
 	skip := map[token.Pos]struct{}{}
 	for _, decl := range file.Decls {
 		switch d := decl.(type) {
@@ -615,6 +641,15 @@ func refsInFile(f goFile, src []byte, name string) []refUse {
 		}
 		if _, found := skip[id.Pos()]; found {
 			return true
+		}
+		if pkg != "" {
+			if qualified, isSel := sels[id.Pos()]; isSel {
+				if !qualified {
+					return true
+				}
+			} else if !inPkg {
+				return true
+			}
 		}
 		line := lineAt(fset, id.Pos())
 		label := "-"
