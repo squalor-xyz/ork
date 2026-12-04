@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1067,
+  "next_id": 1068,
   "preamble": "",
   "passes": [
     {
@@ -53302,6 +53302,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-54d3e898",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1067",
+      "title": "when the brief says not to write plan.md, the harness plan-mode reminder still asks for a plan file and exit_plan_mode; the brief won and no plan file was written",
+      "short_title": "when the brief says not to write plan.md, the harness plan-mode reminder still asks for a plan file and exit_plan_mode; the brief won and no plan file was written",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1059",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-9d57cfdb",
         "pass": "v1.3",
         "group": "",
         "reason": "",
