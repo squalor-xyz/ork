@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1096,
+  "next_id": 1097,
   "preamble": "",
   "passes": [
     {
@@ -54549,6 +54549,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-2136f375",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1096",
+      "title": "attribute a Seq route only when the test installs that tool and those args",
+      "short_title": "attribute a Seq route only when the test installs that tool and those args",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1078",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-acddc572",
         "pass": "v1.3",
         "group": "",
         "reason": "",
