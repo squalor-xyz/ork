@@ -2816,9 +2816,12 @@ was already red.
   - (S814, adj 869, `brief.spec-edits-section`): reviewer, gate, architect
     and UI briefs get a `## Spec edited on this branch` section naming each
     slice section (and Lead or Boundary) whose text in the worktree differs
-    from `slicer show` in the main checkout. The section says that the Slice
-    JSON is the current text and an earlier report may describe the old text.
-    A failed read omits the section and never pauses the run.
+    from `slicer show` of the slice at the branch's merge base (S1020,
+    adj 922, which supersedes adj 869: ork extracts `.slicer` from
+    `git archive` of the merge base into a temp dir and runs `slicer show`
+    there). The section says that the Slice JSON is the current text and an
+    earlier report may describe the old text. A failed read omits the
+    section and never pauses the run.
 
   - before the reviewer starts and before every gate round starts, a
     `## Base overlays` section when the branch

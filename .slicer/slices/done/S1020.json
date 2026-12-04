@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/specedits.go:14-54` (`specEditsSection`, unchanged; `specEditsBriefSection`)\n- `internal/engine/brief.go:825-855` (`branchChange`; factor out the merge-base read)\n- `internal/engine/round.go:843-847` (the caller; read only)\n- `internal/engine/basererun.go:136-141` (the run temp dir pattern; read only)\n- `internal/engine/specedits_test.go:97-119` (`specEditsHarness`)\n- `internal/engine/specedits_test.go:121-147` (`TestReviewerBriefHasSpecEditsSection`)\n- `internal/engine/speceditsbase_test.go` (new)\n- `docs/design.md:2798-2803` (the S814 item)\n- `landed-changed/S1020.md` (new)"
+      "body": "- `internal/engine/specedits.go:14-54` (`specEditsSection`, unchanged; `specEditsBriefSection`)\n- `internal/engine/brief.go:843-873` (`branchChange`; factor out the merge-base read)\n- `internal/engine/round.go:843-847` (the caller; reviewer and gate pass their round merge base, architect and UI call `mergeBase`, adj 937)\n- `internal/engine/basererun.go:136-141` (the run temp dir pattern; read only)\n- `internal/engine/specedits_test.go:97-119` (`specEditsHarness`)\n- `internal/engine/specedits_test.go:121-147` (`TestReviewerBriefHasSpecEditsSection`)\n- `internal/engine/speceditsbase_test.go` (new)\n- `internal/engine/approval_test.go:536-551` (`TestCardNamesHumanChecksItCouldNotRead` and the two approval tests whose slicer show sequence counted the main-checkout reads)\n- `docs/design.md:2806-2811` (the S814 item)\n- `landed-changed/S1020.md` (new)"
     },
     {
       "heading": "Failing tests",
