@@ -80,8 +80,9 @@ func TestArchitectIsReadOnlyAndFingerprinted(t *testing.T) {
 			if changed {
 				after += "?? architect.go\n"
 			}
-			// First two fingerprints belong to the reviewer; next two to the architect.
-			h := architectHarness(t, statusRoute("", "", " M existing.go\n", after))
+			// Call 0 is the implementer's brief (S1031); the next two fingerprints
+			// belong to the reviewer, the two after them to the architect.
+			h := architectHarness(t, statusRoute("", "", "", " M existing.go\n", after))
 			want := runrec.StateAwaitingApproval
 			if changed {
 				want = runrec.StateStopped

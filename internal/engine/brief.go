@@ -82,6 +82,7 @@ type BriefInput struct {
 	FixRoundSince      bool // an implementer round ran after the role's last report (S455, adj 645, *proposed*)
 
 	AnchorDrift []string // Files anchors later commits moved or changed, from git diff (S950, S954)
+	DirtyPaths  []string // worktree paths with uncommitted changes when the round started (S1031)
 
 	Orientation  string   // saved spec-check pack, shown only to a claude-local implementer
 	ProgressFile string   // exact file the local role may write outside its worktree
@@ -282,6 +283,8 @@ func BuildBrief(in BriefInput) (string, error) {
 	// that text is now in the worktree (the spec check's Citation anchors rule).
 	// S954 puts the Files anchors moved section between them: in.AnchorDrift, the
 	// Files anchors later commits moved or changed (runRound fills it).
+	// S1031 adds a paragraph to Files resolution, before that section, naming
+	// each Files path in in.DirtyPaths: its ranges are read from the changed file.
 	if wantsFilesResolution(in) {
 		filesBody := filesBodyFromSlice(in.SliceJSON)
 		_, text, _ := codemap.ResolveFiles(in.Worktree, in.SliceID, filesBody)
@@ -291,6 +294,9 @@ func BuildBrief(in BriefInput) (string, error) {
 			b.WriteByte('\n')
 		}
 		b.WriteByte('\n')
+		if note := filesDirtyNote(filesBody, in.DirtyPaths); note != "" {
+			b.WriteString(note + "\n\n")
+		}
 		if len(in.AnchorDrift) > 0 {
 			b.WriteString("## Files anchors moved\n\n")
 			for _, line := range in.AnchorDrift {
