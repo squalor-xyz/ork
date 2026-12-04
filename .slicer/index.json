@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1083,
+  "next_id": 1087,
   "preamble": "",
   "passes": [
     {
@@ -53628,10 +53628,25 @@
       "id": "S1068",
       "title": "in the Base overlays section, skip the \"Importer ... of codemap.go: does not build\" lines when the build fails only because a sibling changed file calls the new API",
       "short_title": "in the Base overlays section, skip the \"Importer ... of codemap.go: does not build\" lines when the build fails only because a sibling changed file calls the new API",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1ff55a13-af74-4ad7-814a-89051acea3df",
+          "kind": "",
+          "text": "**2026-12-04** — Base overlay explanations now exclude the reverted file and changed files outside the importer’s own package, preserving their original vet diagnostics.",
+          "created_at": "2026-12-04T11:28:27Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -53649,7 +53664,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -53811,10 +53826,25 @@
       "id": "S1074",
       "title": "spec check should flag a spec that names in.TempDir for a role-visible path, since live briefs print and grant the process temp dir (TMPDir) instead",
       "short_title": "spec check should flag a spec that names in.TempDir for a role-visible path, since live briefs print and grant the process temp dir (TMPDir) instead",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1925e44e-aa25-4db2-8b90-2f3637b4c8d4",
+          "kind": "",
+          "text": "**2026-12-04** — Clarified the BriefInput and Request field comments to distinguish the run asset directory from the process temp directory visible to roles; the cloud brief byte baseline remains unchanged.",
+          "created_at": "2026-12-04T12:07:00Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -53832,7 +53862,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -53994,10 +54024,25 @@
       "id": "S1080",
       "title": "admit ork api changed in the grok reviewer and gate permission set, or stop naming it in their briefs (S1053's Diff base section names it)",
       "short_title": "admit ork api changed in the grok reviewer and gate permission set, or stop naming it in their briefs (S1053's Diff base section names it)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c00cbd76-76e2-4cef-a3f4-45741616b583",
+          "kind": "",
+          "text": "**2026-12-04** — Read-only Grok briefs omit unsupported ork api instructions and warn against running them; preservation checks pass for Claude, Codex, and Grok write roles.",
+          "created_at": "2026-12-04T11:43:56Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -54015,7 +54060,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -54065,6 +54110,118 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-9d37bab0",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1083",
+      "title": "Do not tell a Grok plan-mode gate to run ork api changed. That command is what this slice removes, and a permission prompt drops the report.",
+      "short_title": "Do not tell a Grok plan-mode gate to run ork api changed. That command is what this slice removes, and a permission prompt drops the report.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1080",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-0b2c19b5",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1084",
+      "title": "Allow the implementer-runnable go test commands in the grok reviewer permission set, as git diff already is, so a review can run them without an approval that ends the run.",
+      "short_title": "Allow the implementer-runnable go test commands in the grok reviewer permission set, as git diff already is, so a review can run them without an approval that ends the run.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1075",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-370a4921",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1085",
+      "title": "gate fails to start when its prompt exceeds the argv limit: pass role prompts on stdin or via a file",
+      "short_title": "gate fails to start when its prompt exceeds the argv limit: pass role prompts on stdin or via a file",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "ork-new-8de36aa0431d83ee",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 3,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1086",
+      "title": "let spec-check run read-only `slicer CMD --help` so it can confirm the flags a slice's Implement step uses",
+      "short_title": "let spec-check run read-only `slicer CMD --help` so it can confirm the flags a slice's Implement step uses",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-378e49b8",
         "pass": "v1.3",
         "group": "",
         "reason": "",

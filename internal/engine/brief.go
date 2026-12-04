@@ -95,8 +95,8 @@ type BriefInput struct {
 	UIDoc        string   // the project's UI design doc (registry ui_doc); only the UI pass's brief names it
 	SliceID      string
 	Worktree     string
-	TempDir      string
-	TMPDir       string // process temporary directory; empty uses TempDir
+	TempDir      string // the run's asset directory for this round (runs/RUN/tmp/LABEL-N); the UI renders directory is under it. A path the role sees is TMPDir, not this (S1074)
+	TMPDir       string // process temp directory: "Your temp directory", {{temp_dir}} and the sandbox grant use it; empty uses TempDir
 	ReportPath   string
 	SliceJSON    string   // `slicer show ID --json --lean`
 	EnvLines     []string // the project's environment lines, verbatim
@@ -157,11 +157,18 @@ const grepToolLine = "Search file contents with the Grep tool. `git grep`, `rg` 
 // leave them out (S692). Same vendors as grepToolLine.
 const grepScopeLine = "A Grep over the whole worktree also searches `.slicer/` and `decisions/`. Leave them out with the glob `!{.slicer,decisions}/**`, or give Grep a `path` inside the code you are searching."
 
+// S1080: omit these instructions in Grok plan mode; adj 486 forbids allow rules.
+const (
+	apiChangedSentence = "Run `ork api changed` before `git diff` or `git show`. It prints the branch's changed files and the changed functions and tests by name and line range. "
+	apiChangedDiffBase = ", or run `ork api changed`, which uses the same base"
+)
+
 // BuildBrief returns the brief for a role: the role prompt with its
 // placeholders filled, then the slice, the tracking rule, the workspace
 // limit, the environment lines, the role's temp directory and report path,
 // the implementer's check instructions, the round's own sections and any earlier reports.
 func BuildBrief(in BriefInput) (string, error) {
+	grokPlan := (in.ReadOnly || readOnlyRole(in.Role)) && (in.Vendor == "grok" || in.Vendor == "grok-local")
 	for _, f := range []struct{ name, val string }{
 		{"SliceID", in.SliceID}, {"Worktree", in.Worktree}, {"TempDir", in.TempDir},
 		{"ReportPath", in.ReportPath}, {"SliceJSON", in.SliceJSON},
@@ -210,6 +217,9 @@ func BuildBrief(in BriefInput) (string, error) {
 		"{{renders_dir}}", filepath.Join(in.TempDir, "renders"),
 		"{{report_path}}", in.ReportPath,
 	).Replace(prompt)
+	if grokPlan {
+		prompt = strings.ReplaceAll(prompt, apiChangedSentence, "")
+	}
 	if i := strings.Index(prompt, "{{"); i >= 0 {
 		return "", fmt.Errorf("brief for %s: prompt keeps a placeholder near %q", in.Role, prompt[i:min(len(prompt), i+24)])
 	}
@@ -254,7 +264,7 @@ func BuildBrief(in BriefInput) (string, error) {
 			b.WriteString("## Local role\n\nRead files in targeted ranges (offset and limit), or grep first. Never read a whole file over about 500 lines. Keep reasoning brief.\n\n")
 		}
 	}
-	// Every role, local and cloud, gets the same helper section (S811, adj 817).
+	// Every role, local and cloud, gets a helper section (S811, adj 817).
 	// Spec draft and spec check also name ork api spec (S805, adj 822). Carve does not.
 	helpers := "Run `ork api outline PATH` before reading a long file, and `ork api sym NAME` instead of searching for a definition. `ork api outline PATH --match TEXT` keeps the items whose name contains TEXT. Each command prints at most 150 lines. Run `ork api refs NAME` instead of `git grep` to find where a Go identifier is used, as path:line with the enclosing function. It prints at most 150 lines."
 	helpers += " The ork api commands read the current directory, which is the worktree, and take no --root flag; --match works with outline only."
@@ -273,6 +283,9 @@ func BuildBrief(in BriefInput) (string, error) {
 	// so instead (S994). The section stays in every brief (adj 817).
 	if (in.Role == RoleImplementer || in.Role == RolePart) && len(in.Allow) > 0 && !checkCommandRunnable("ork api outline README.md", in.Worktree, in.Allow) {
 		helpers = "This project's implementer allowlist does not admit `ork api`, so the ork api helpers are denied in this run. Use Grep to find a symbol and Read in line ranges instead."
+	}
+	if grokPlan {
+		helpers = "Grok plan mode asks for approval before an `ork api` command, and a prompt ends this run (S1080), so do not run any `ork api` command. Find a definition or a use with the grep tool, read files with read_file in line ranges, and see the change with git diff."
 	}
 	b.WriteString("## Helpers\n\n" + helpers + "\n\n")
 	// The implementer, lead, part and finish briefs carry the resolved Files
@@ -446,7 +459,12 @@ func BuildBrief(in BriefInput) (string, error) {
 	}
 	b.WriteString(doneWhen(in))
 	for _, s := range in.Sections {
-		fmt.Fprintf(&b, "## %s\n\n%s\n\n", s.Title, strings.TrimSpace(s.Body))
+		body := s.Body
+		if grokPlan {
+			body = strings.ReplaceAll(body, apiChangedSentence, "")
+			body = strings.ReplaceAll(body, apiChangedDiffBase, "")
+		}
+		fmt.Fprintf(&b, "## %s\n\n%s\n\n", s.Title, strings.TrimSpace(body))
 	}
 	if len(in.Earlier) > 0 {
 		b.WriteString("## Earlier reports\n\n")
