@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/brief.go:321-336` (the Implement anchors block of `BuildBrief`; add the new section after it)\n- `internal/engine/decisionkeys.go:180-183` (`ImplementBody`; reuse)\n- `internal/engine/withoutclauses.go` (new: `withoutClauses`)\n- `internal/engine/withoutclauses_test.go` (new)\n- `internal/engine/brief_test.go:559-566` (`baseBrief`; reuse)\n- `docs/design.md:3338-3340` (the S926 paragraph)\n- `landed-changed/S1081.md` (new)"
+      "body": "- `internal/engine/brief.go:321-336` (the Implement anchors block of `BuildBrief`; add the new section after it)\n- `internal/engine/decisionkeys.go:180-183` (`ImplementBody`; reuse)\n- `internal/engine/withoutclauses.go` (new: `withoutClauses`)\n- `internal/engine/withoutclauses_test.go` (new)\n- `internal/engine/brief_test.go:559-566` (`baseBrief`; reuse)\n- `docs/design.md:3353-3355` (the S926 paragraph)\n- `landed-changed/S1081.md` (new)"
     },
     {
       "heading": "Failing tests",

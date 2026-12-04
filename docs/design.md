@@ -3354,6 +3354,11 @@ was already red.
   symbol whose Files line has a different range that does not contain it,
   and the reviewer and gate briefs carry the section too.
 
+  *Proposed (S1081):* the reviewer and gate briefs carry a
+  `## Implement exclusions` section that lists each Implement line saying
+  "without" before a backticked value, so the reviewer checks the argument
+  at the call site (`internal/engine/withoutclauses.go`, `withoutClauses`).
+
   *Proposed (S950, S954):* the spec-check brief carries a Files anchors moved
   after the spec section, and the implementer, lead and part briefs a Files
   anchors moved section, listing each Files anchor that commits since the
