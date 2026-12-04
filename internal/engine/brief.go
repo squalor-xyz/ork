@@ -340,6 +340,16 @@ func BuildBrief(in BriefInput) (string, error) {
 			}
 		}
 	}
+	// S1081: surface named exclusions for reviewer and gate call-site checks.
+	if !in.Carve && (in.Role == RoleReviewer || in.Role == RoleGate) {
+		if clauses := withoutClauses(ImplementBody(in.SliceJSON)); len(clauses) > 0 {
+			b.WriteString("## Implement exclusions\n\n")
+			for _, clause := range clauses {
+				b.WriteString(clause + "\n")
+			}
+			b.WriteString("\n" + implementExclusionsNote + "\n\n")
+		}
+	}
 	if len(in.EnvLines) > 0 {
 		b.WriteString("## Environment\n\n")
 		for _, l := range in.EnvLines {
