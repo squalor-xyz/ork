@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1083,
+  "next_id": 1084,
   "preamble": "",
   "passes": [
     {
@@ -53628,10 +53628,25 @@
       "id": "S1068",
       "title": "in the Base overlays section, skip the \"Importer ... of codemap.go: does not build\" lines when the build fails only because a sibling changed file calls the new API",
       "short_title": "in the Base overlays section, skip the \"Importer ... of codemap.go: does not build\" lines when the build fails only because a sibling changed file calls the new API",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1ff55a13-af74-4ad7-814a-89051acea3df",
+          "kind": "",
+          "text": "**2026-12-04** — Base overlay explanations now exclude the reverted file and changed files outside the importer’s own package, preserving their original vet diagnostics.",
+          "created_at": "2026-12-04T11:28:27Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -53649,7 +53664,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -53768,10 +53783,25 @@
       "id": "S1073",
       "title": "when a slice changes text that the cloud brief byte baseline covers, the spec check could list TestCloudImplementerByteBaseline and its hash update in Files",
       "short_title": "when a slice changes text that the cloud brief byte baseline covers, the spec check could list TestCloudImplementerByteBaseline and its hash update in Files",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "5fd874f5-0b5e-465c-8947-0aa0212dd9de",
+          "kind": "",
+          "text": "**2026-12-04** — Spec-check briefs now list unnamed tests that pin hashes of output from changed Go files; focused and engine tests pass, with full-suite failures under sandbox socket restrictions.",
+          "created_at": "2026-12-04T11:09:11Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -53789,7 +53819,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -54050,6 +54080,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-9d37bab0",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1083",
+      "title": "Do not tell a Grok plan-mode gate to run ork api changed. That command is what this slice removes, and a permission prompt drops the report.",
+      "short_title": "Do not tell a Grok plan-mode gate to run ork api changed. That command is what this slice removes, and a permission prompt drops the report.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1080",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-0b2c19b5",
         "pass": "v1.3",
         "group": "",
         "reason": "",
