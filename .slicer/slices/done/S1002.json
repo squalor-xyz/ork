@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/anchorquotes.go:31-116` (`anchorQuoteFindings`, the loop over Implement lines)\n- `internal/engine/anchorquotes_test.go:53-62` (`writeAnchorFixture`; reuse)\n- `internal/engine/anchorquotes_test.go:64-85` (`TestAnchorQuoteFindings`; must still pass)\n- `internal/engine/anchorwhy_test.go` (new)\n- `docs/design.md:2736-2739` (the S1062 sentence of the Citation anchors paragraph)\n- `landed-changed/S1002.md` (new)"
+      "body": "- `internal/engine/anchorquotes.go:32-116` (`anchorQuoteFindings`, the loop over Implement lines)\n- `internal/engine/anchorquotes_test.go:53-62` (`writeAnchorFixture`; reuse)\n- `internal/engine/anchorquotes_test.go:64-85` (`TestAnchorQuoteFindings`; must still pass)\n- `internal/engine/anchorwhy_test.go` (new)\n- `docs/design.md:2742-2745` (the S1062 sentence of the Citation anchors paragraph)\n- `landed-changed/S1002.md` (new)"
     },
     {
       "heading": "Failing tests",

@@ -32,7 +32,8 @@ var (
 // anchorQuoteFindings lists each Implement anchor whose lines do not hold
 // the text its step quotes or names. S891 adds the anchor written after the
 // path, add after and add before, the named text, and the Files line that
-// carries the same anchor.
+// carries the same anchor. A line that starts with Why: is history, not a
+// step, and is skipped (S1002).
 func anchorQuoteFindings(root, implement, files string) []string {
 	fileAnchors := map[string]bool{}
 	for _, match := range backticked.FindAllStringSubmatch(files, -1) {
@@ -46,6 +47,9 @@ func anchorQuoteFindings(root, implement, files string) []string {
 	}
 	var findings []string
 	for _, line := range strings.Split(implement, "\n") {
+		if strings.HasPrefix(strings.TrimLeft(line, " \t"), "Why:") {
+			continue
+		}
 		var cites []citation
 		for _, idx := range anchorSpan.FindAllStringSubmatchIndex(line, -1) {
 			c := citation{start: idx[0], end: idx[1], path: line[idx[2]:idx[3]], n: line[idx[4]:idx[5]]}

@@ -2742,7 +2742,8 @@ was already red.
     *Proposed (S1062):* the quote is looked for only in the anchor's own
     clause, up to the first semicolon or sentence end outside quotes, and
     extend, with an optional "the line", "the sentence" or "the paragraph",
-    counts as a verb.
+    counts as a verb. *Proposed (S1002):* a line that starts with Why: is
+    skipped, since it quotes history, not an edit target.
 
     (S889, *proposed*): the spec check brief lists under
     `## Absolute paths in commands` each backticked span of two or more words

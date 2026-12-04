@@ -51211,10 +51211,25 @@
       "id": "S1002",
       "title": "skip a Why-section anchor that quotes a past brief (the \"S912's brief mapped ...\" form) when flagging stale citation anchors, or label it as history",
       "short_title": "skip a Why-section anchor that quotes a past brief (the \"S912's brief mapped ...\" form) when flagging stale citation anchors, or label it as history",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a363863e-ffa3-4112-9bb6-f0beaf0e647b",
+          "kind": "",
+          "text": "**2026-12-04** — Citation anchors and Implement anchors skip an Implement line that starts with Why: (with or without leading spaces), so history anchors are no longer flagged; numbered steps keep their findings unchanged.",
+          "created_at": "2026-12-04T10:15:24Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -51232,7 +51247,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
