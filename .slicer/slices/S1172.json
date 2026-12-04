@@ -1,0 +1,39 @@
+{
+  "id": "S1172",
+  "title": "when a slice's diff has no change under internal/tui render code or testdata/golden, the brief could say so, so the UI pass knows the renders only show unchanged views",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261204-205648-92107291, project ork, item S1099:\n\nwhen a slice's diff has no change under internal/tui render code or testdata/golden, the brief could say so, so the UI pass knows the renders only show unchanged views\n\nEvidence: S1099 changed only comments in internal/tui, but the brief still asked for the full render set"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

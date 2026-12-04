@@ -12299,3 +12299,15 @@
 {"when": "2026-12-04T21:02:00Z", "item": "S1099", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-04T21:21:40Z", "item": "S1099", "action": "note", "from": "", "to": "", "note": "ork now calls its terminal UI the TUI: docs/dashboard.md mov", "by": "Jon Robbins"}
 {"when": "2026-12-04T21:21:40Z", "item": "S1099", "action": "status", "from": "started", "to": "done", "note": "ork now calls its terminal UI the TUI: docs/dashboard.md moved to docs/tui.md with heading # TUI and unchanged line numbers, every live citation and prose use is updated, the glossary defines TUI and Dashboard, sliceTouchesUI, engineOnlyDiff and rule u10 treat both docs/tui.md and docs/dashboard.md as UI, and TestNoDashboardMeansTUI guards the wording.", "by": "Jon Robbins"}
+{"when": "2026-12-04T20:56:42Z", "item": "S1171", "action": "add", "from": "", "to": "open", "note": "when a Files path changed after the spec, flag new occurrences in that commit of a string the slice's Implement rewrites (here `docs/dashboard.md`)"}
+{"when": "2026-12-04T20:56:42Z", "item": "S1171", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T21:07:54Z", "item": "S1172", "action": "add", "from": "", "to": "open", "note": "when a slice's diff has no change under internal/tui render code or testdata/golden, the brief could say so, so the UI pass knows the renders only show unchanged views"}
+{"when": "2026-12-04T21:07:54Z", "item": "S1172", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T21:12:43Z", "item": "S1173", "action": "add", "from": "", "to": "open", "note": "When a slice renames a doc, have the brief's decision-key, friction-event and proposed-text checks follow the rename instead of reporting the old path as unreadable"}
+{"when": "2026-12-04T21:12:44Z", "item": "S1173", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T21:15:29Z", "item": "S1174", "action": "add", "from": "", "to": "open", "note": "Let the reviewer run git archive with -o into its own temp dir, to check end to end that slicer show reads an extracted .slicer; needs an owner call on the allowlist (tool feedback adj 938)"}
+{"when": "2026-12-04T21:15:29Z", "item": "S1175", "action": "add", "from": "", "to": "open", "note": "List the decided option (for example rename) in the Cited decisions lines, not only the record id (tool feedback adj 939)"}
+{"when": "2026-12-04T21:15:31Z", "item": "S1176", "action": "add", "from": "", "to": "open", "note": "allow the reviewer to run git archive with -o into its own temp dir, so it can check end to end that slicer show reads an extracted .slicer"}
+{"when": "2026-12-04T21:15:32Z", "item": "S1176", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T21:15:32Z", "item": "S1177", "action": "add", "from": "", "to": "open", "note": "list the decided option (for example `rename`) in the Cited decisions lines, not only the status, so a spec that says \"pending\" can be checked against the outcome without adj show"}
+{"when": "2026-12-04T21:15:33Z", "item": "S1177", "action": "promote", "from": "", "to": "", "note": ""}
