@@ -11584,6 +11584,11 @@
 {"when": "2026-12-04T05:03:10Z", "item": "S1018", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1002"}
 {"when": "2026-12-04T05:05:47Z", "item": "S1067", "action": "add", "from": "", "to": "open", "note": "when the brief says not to write plan.md, the harness plan-mode reminder still asks for a plan file and exit_plan_mode; the brief won and no plan file was written"}
 {"when": "2026-12-04T05:05:47Z", "item": "S1067", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T06:06:04Z", "item": "S1038", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T06:06:04Z", "item": "S1038", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T06:06:16Z", "item": "S1038", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T06:22:38Z", "item": "S1038", "action": "note", "from": "", "to": "", "note": "The brief write-path lint ignores slash-only words, includin", "by": "Jon Robbins"}
+{"when": "2026-12-04T06:22:38Z", "item": "S1038", "action": "status", "from": "started", "to": "done", "note": "The brief write-path lint ignores slash-only words, including Go comment markers, while retaining real absolute paths.", "by": "Jon Robbins"}
 {"when": "2026-12-04T05:36:01Z", "item": "S1042", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-04T05:36:47Z", "item": "S1042", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-04T05:53:21Z", "item": "S1042", "action": "note", "from": "", "to": "", "note": "S1042 adds named-target ranges to drifted Files anchors and ", "by": "Jon Robbins"}
@@ -11601,3 +11606,7 @@
 {"when": "2026-12-04T06:18:21Z", "item": "S1053", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-04T06:46:20Z", "item": "S1053", "action": "note", "from": "", "to": "", "note": "Reviewer and gate briefs now name the merge base and diff co", "by": "Jon Robbins"}
 {"when": "2026-12-04T06:46:20Z", "item": "S1053", "action": "status", "from": "started", "to": "done", "note": "Reviewer and gate briefs now name the merge base and diff commands; empty bases omit the section, and implementer briefs remain unchanged.", "by": "Jon Robbins"}
+{"when": "2026-12-04T06:12:46Z", "item": "S1069", "action": "add", "from": "", "to": "open", "note": "in Base overlays, say that a test which checks exact bytes and fails at the old constant will fail for every assertion, so the reviewer can match fail lines to the slice's named reasons faster"}
+{"when": "2026-12-04T06:12:46Z", "item": "S1069", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T06:16:15Z", "item": "S1070", "action": "add", "from": "", "to": "open", "note": "compute the moved-anchor range from every commit since the spec, or from the named symbol or paragraph, not from one commit's offset"}
+{"when": "2026-12-04T06:16:16Z", "item": "S1070", "action": "promote", "from": "", "to": "", "note": ""}

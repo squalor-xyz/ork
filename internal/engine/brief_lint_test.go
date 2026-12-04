@@ -149,6 +149,10 @@ func briefWriteTargets(brief string) []string {
 						continue
 					}
 					path := strings.TrimRight(strings.Trim(tail[match[2]:match[3]], "'"), ".:,")
+					// S1038: the Go comment marker // and other slash-only words are not paths.
+					if strings.Trim(path, "/") == "" {
+						continue
+					}
 					if !seen[path] {
 						targets = append(targets, path)
 						seen[path] = true
@@ -222,6 +226,9 @@ func TestBriefWriteTargetsFindsEachWriteInstruction(t *testing.T) {
 		name, text string
 		want       []string
 	}{
+		{"go comment", "Put a // ork:passes-on-base line in its doc comment.", nil},
+		{"slashes only", "Write // here and /// there", nil},
+		{"comment then path", "Put a // marker, then write /tmp/out", []string{"/tmp/out"}},
 		{"renders", "go test -renders /tmp/renders", []string{"/tmp/renders"}},
 		{"quoted", "go test -renders '/tmp/render files'", []string{"/tmp/render files"}},
 		{"directory", "Write the files into the renders directory `/tmp/renders`.", []string{"/tmp/renders"}},

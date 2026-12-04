@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1069,
+  "next_id": 1071,
   "preamble": "",
   "passes": [
     {
@@ -52398,10 +52398,25 @@
       "id": "S1038",
       "title": "briefWriteTargets in brief_lint_test.go should not treat a bare // (a Go comment marker) after a write cue as an absolute write path",
       "short_title": "briefWriteTargets in brief_lint_test.go should not treat a bare // (a Go comment marker) after a write cue as an absolute write path",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "881bf6c3-2729-4e86-a13a-4e0c15271aa2",
+          "kind": "",
+          "text": "**2026-12-04** — The brief write-path lint ignores slash-only words, including Go comment markers, while retaining real absolute paths.",
+          "created_at": "2026-12-04T06:22:38Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -52419,7 +52434,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -53403,6 +53418,62 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-49489509",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1069",
+      "title": "in Base overlays, say that a test which checks exact bytes and fails at the old constant will fail for every assertion, so the reviewer can match fail lines to the slice's named reasons faster",
+      "short_title": "in Base overlays, say that a test which checks exact bytes and fails at the old constant will fail for every assertion, so the reviewer can match fail lines to the slice's named reasons faster",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S977",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-91df65da",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1070",
+      "title": "compute the moved-anchor range from every commit since the spec, or from the named symbol or paragraph, not from one commit's offset",
+      "short_title": "compute the moved-anchor range from every commit since the spec, or from the named symbol or paragraph, not from one commit's offset",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1063",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-8d5c5323",
         "pass": "v1.3",
         "group": "",
         "reason": "",
