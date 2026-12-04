@@ -54913,7 +54913,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a5a2fcec-a9ef-41be-9ee4-7e437417870e",
+          "kind": "",
+          "text": "**2026-12-04** — Same friction reported again by slicer-go spec checks of S02 and S03 (filed there as S42, S43, moved here 2026-12-04). S42 widens the ask: when the project has no .adjudicate.json, ork should skip the adj lookup step and drop Decision key lines from the spec-check contract, not only say so in the brief.",
+          "created_at": "2026-12-04T15:14:32Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",

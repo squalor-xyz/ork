@@ -12133,3 +12133,4 @@
 {"when": "2026-12-04T15:06:51Z", "item": "S1114", "action": "add", "from": "", "to": "open", "note": "Allow the grok reviewer the implementer-runnable go test commands without an approval prompt"}
 {"when": "2026-12-04T15:06:51Z", "item": "S1114", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T15:06:51Z", "item": "S1114", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1084, S1094", "by": "Jon Robbins"}
+{"when": "2026-12-04T15:14:32Z", "item": "S1106", "action": "note", "from": "", "to": "", "note": "Same friction reported again by slicer-go spec checks of S02", "by": "Jon Robbins"}
