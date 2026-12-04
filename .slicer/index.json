@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1124,
+  "next_id": 1125,
   "preamble": "",
   "passes": [
     {
@@ -55476,6 +55476,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-ec051c34",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1124",
+      "title": "Flag a fixed reply sequence only when the slice's product code adds a call that route answers. Do not flag it when Implement only tells the implementer to run a golden updater.",
+      "short_title": "Flag a fixed reply sequence only when the slice's product code adds a call that route answers. Do not flag it when Implement only tells the implementer to run a golden updater.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1090",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-698649b3",
         "pass": "v1.4",
         "group": "",
         "reason": "",
