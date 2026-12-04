@@ -1,0 +1,39 @@
+{
+  "id": "S1201",
+  "title": "flag a `go test -run TestParity/NAME` Check line when parity/scenarios/NAME.json does not exist, because it passes without running anything",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S09, project slicer-go, item S09:\n\nflag a `go test -run TestParity/NAME` Check line when parity/scenarios/NAME.json does not exist, because it passes without running anything\n\nEvidence: S09 Check `-run TestParity/ids` gave \"ok github.com/squalor-xyz/slicer-go/parity 0.062s [no tests to run]\"; only parity/scenarios/version.json exists"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

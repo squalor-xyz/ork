@@ -1,0 +1,39 @@
+{
+  "id": "S1200",
+  "title": "let `ork api outline` take a package directory and list the symbols of every file in it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S11, project slicer-go, item S11:\n\nlet `ork api outline` take a package directory and list the symbols of every file in it\n\nEvidence: `ork api outline /home/jon/code/squalor-xyz/slicer-go/internal/store --match ock` exited 2 with \"outline reads a .go or a .md file\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
