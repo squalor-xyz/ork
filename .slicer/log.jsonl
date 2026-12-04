@@ -11966,3 +11966,4 @@
 {"when": "2026-12-04T13:21:01Z", "item": "S1094", "action": "add", "from": "", "to": "open", "note": "allow the grok reviewer to run the implementer-runnable go test commands and the base-overlay commands without an approval prompt"}
 {"when": "2026-12-04T13:21:01Z", "item": "S1094", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T13:21:02Z", "item": "S1094", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1084", "by": "Jon Robbins"}
+{"when": "2026-12-04T13:27:33Z", "item": "S1085", "action": "note", "from": "", "to": "", "note": "2026-12-04: reproduced again on slicer s500 (ork-20261204-12", "by": "Jon Robbins"}
