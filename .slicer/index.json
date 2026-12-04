@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1081,
+  "next_id": 1083,
   "preamble": "",
   "passes": [
     {
@@ -49940,7 +49940,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -49954,7 +49954,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -50627,7 +50627,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -50641,7 +50641,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -53544,7 +53544,7 @@
       "id": "S1065",
       "title": "attach a quoted phrase to the line anchor that cites it when one Implement step names two files",
       "short_title": "attach a quoted phrase to the line anchor that cites it when one Implement step names two files",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -53561,7 +53561,7 @@
         "key": "tool-feedback-ork-00e83c95",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "done by S1062 (f8e4f4f3): citation anchors check only their own clause, which ends at a semicolon",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -53817,7 +53817,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -53831,7 +53831,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -53845,7 +53845,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -53859,7 +53859,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -53895,7 +53895,7 @@
       "id": "S1077",
       "title": "when a spec adds a git call that existing tests sequence with clitest Seq, the spec check could list those tests so Files names them",
       "short_title": "when a spec adds a git call that existing tests sequence with clitest Seq, the spec check could list those tests so Files names them",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -53912,7 +53912,7 @@
         "key": "tool-feedback-ork-d5503479",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S1075",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -53957,7 +53957,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -53971,7 +53971,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -53985,7 +53985,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -53994,6 +53994,62 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-d6f464d0",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1081",
+      "title": "when a spec step says to call a helper \"without X\", list that clause in the brief so the reviewer can check the argument at the call site",
+      "short_title": "when a spec step says to call a helper \"without X\", list that clause in the brief so the reviewer can check the argument at the call site",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1068",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-4b59cecc",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1082",
+      "title": "in the S1080 brief to this spec-check role (claude), the Helpers section still names ork api commands, while the Done when list bans pipes, chains, rg and grep in the shell. ork could add a line saying which helpers a spec-check role may run.",
+      "short_title": "in the S1080 brief to this spec-check role (claude), the Helpers section still names ork api commands, while the Done when list bans pipes, chains, rg and grep in the shell. ork could add a line saying which helpers a spec-check role may run.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1080",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-9d37bab0",
         "pass": "v1.3",
         "group": "",
         "reason": "",
