@@ -8,7 +8,7 @@
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
-  "boundary": "model effectiveness and implementer scores (S916, `ork stats --score`); cost charts by vendor (the owner rejected one on 2026-12-02, .scratch/DASHBOARD.md:66); fallback share and the local trial rows (they stay on the per-project relay report, S915); any change to how ork marks a vendor out (S169, S299).",
+  "boundary": "**Not in this slice:** model effectiveness and implementer scores (S916, `ork stats --score`); cost charts by vendor (the owner rejected one on 2026-12-02, .scratch/DASHBOARD.md:66); fallback share and the local trial rows (they stay on the per-project relay report, S915); any change to how ork marks a vendor out (S169, S299).",
   "sections": [
     {
       "heading": "Why",
@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: the all-projects dashboard shows, per vendor, whether it is out now (with the sentence `ork status` prints) and its failure windows in the last 24 hours across every project, and per vendor and model the roles running now and the last 24 hours' attempts, outcomes, tokens and cost (or \"not reported\").\n- Acceptance: the rows come from the daemon status and ork's run records only (no slicer or adj call); a run-store read error is reported on stderr and the page still builds.\n- Acceptance: no test needs claude, codex, grok, slicer, adj or rg on PATH.\n\n- `go test -run TestBuildDashboardVendorAvailability ./internal/relayreport`\n- `go test -run TestBuildDashboardUsage ./internal/relayreport`\n- `go test -run TestDashboardPageVendorSections ./internal/relayreport`\n- `go test -run TestDashboardReadsRunStore ./internal/cli`\n- `go test -run TestRenderReportFixtures ./internal/cli`\n- `go test ./internal/relayreport ./internal/cli ./internal/engine ./internal/docscheck`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
+      "body": "- Acceptance: the all-projects dashboard shows, per vendor, whether it is out now (with the sentence ork status prints) and its failure windows in the last 24 hours across every project, and per vendor and model the roles running now and the last 24 hours' attempts, outcomes, tokens and cost (or \"not reported\").\n- Acceptance: the rows come from the daemon status and ork's run records only (no slicer or adj call); a run-store read error is reported on stderr and the page still builds.\n- Acceptance: no test needs claude, codex, grok, slicer, adj or rg on PATH.\n\n- `go test -run TestBuildDashboardVendorAvailability ./internal/relayreport`\n- `go test -run TestBuildDashboardUsage ./internal/relayreport`\n- `go test -run TestDashboardPageVendorSections ./internal/relayreport`\n- `go test -run TestDashboardReadsRunStore ./internal/cli`\n- `go test -run TestRenderReportFixtures ./internal/cli`\n- `go test ./internal/relayreport ./internal/cli ./internal/engine ./internal/docscheck`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",

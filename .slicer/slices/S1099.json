@@ -8,7 +8,7 @@
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
-  "boundary": "the web dashboard itself (S1100, S1101, S1102); removing `ork stats --report` and `--serve` (S1103); editing done slice texts, landed-changed entries, CHANGELOG.md, adj records or recorded tool output under `testdata/cli/` (history and fixtures keep the old word); the review notes `docs/review-2026-10-18.md`, `docs/review-2026-10-19-integration.md` and `docs/orchestrator-parity.md` (dated reviews, left as written).",
+  "boundary": "**Not in this slice:** the web dashboard itself (S1100, S1101, S1102); removing `ork stats --report` and `--serve` (S1103); editing done slice texts, landed-changed entries, CHANGELOG.md, adj records or recorded tool output under `testdata/cli/` (history and fixtures keep the old word); the review notes `docs/review-2026-10-18.md`, `docs/review-2026-10-19-integration.md` and `docs/orchestrator-parity.md` (dated reviews, left as written).",
   "sections": [
     {
       "heading": "Why",
@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "- Acceptance: docs/tui.md exists with first line `# TUI`, docs/dashboard.md does not exist, and every line anchor that pointed into docs/dashboard.md points to the same line of docs/tui.md.\n- Acceptance: no live doc, Go comment, help text, prompt or brief (the files `TestNoDashboardMeansTUI` reads) calls the terminal UI \"the dashboard\"; the glossary defines **TUI** and **Dashboard** as adj 928 says, marked proposed.\n- Acceptance: `sliceTouchesUI` and rule u10 treat both docs/tui.md and docs/dashboard.md as UI; AGENTS.md's UI-pass bullet names both.\n- Acceptance: history (done slice texts, landed-changed, CHANGELOG.md, adj records, dated reviews) and recorded fixtures under testdata/cli are unchanged.\n\n- `go test -run TestNoDashboardMeansTUI ./internal/docscheck`\n- `go test -run TestSliceTouchesUI ./internal/engine`\n- `go test -run TestTUIDocListsTheNavigationKeys ./internal/tui`\n- `go test -run TestUIPromptHasNoOrkPaths ./internal/roles`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer relay-roles show`\n- `slicer check`\n- `adj lint`"
+      "body": "- Acceptance: docs/tui.md exists with first line # TUI, docs/dashboard.md does not exist, and every line anchor that pointed into docs/dashboard.md points to the same line of docs/tui.md.\n- Acceptance: no live doc, Go comment, help text, prompt or brief (the files TestNoDashboardMeansTUI reads) calls the terminal UI \"the dashboard\"; the glossary defines **TUI** and **Dashboard** as adj 928 says, marked proposed.\n- Acceptance: sliceTouchesUI and rule u10 treat both docs/tui.md and docs/dashboard.md as UI; AGENTS.md's UI-pass bullet names both.\n- Acceptance: history (done slice texts, landed-changed, CHANGELOG.md, adj records, dated reviews) and recorded fixtures under testdata/cli are unchanged.\n\n- `go test -run TestNoDashboardMeansTUI ./internal/docscheck`\n- `go test -run TestSliceTouchesUI ./internal/engine`\n- `go test -run TestTUIDocListsTheNavigationKeys ./internal/tui`\n- `go test -run TestUIPromptHasNoOrkPaths ./internal/roles`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer relay-roles show`\n- `slicer check`\n- `adj lint`"
     },
     {
       "heading": "Git",
