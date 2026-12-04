@@ -11947,3 +11947,5 @@
 {"when": "2026-12-04T12:44:45Z", "item": "S1085", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1088 (same run, argument list too long)"}
 {"when": "2026-12-04T12:44:46Z", "item": "S1076", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-04T12:44:46Z", "item": "S1089", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T12:54:54Z", "item": "S1091", "action": "add", "from": "", "to": "open", "note": "give spec-check a way to read a slicer config key without an env prefix, such as an ork api config KEY helper"}
+{"when": "2026-12-04T12:54:54Z", "item": "S1091", "action": "promote", "from": "", "to": "", "note": ""}
