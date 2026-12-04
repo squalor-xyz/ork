@@ -12293,3 +12293,9 @@
 {"when": "2026-12-04T20:49:43Z", "item": "S1169", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T20:49:44Z", "item": "S1170", "action": "add", "from": "", "to": "open", "note": "Warn in Files resolution when a spec lists new files under a testdata dir that a golden test requires to match a generator exactly"}
 {"when": "2026-12-04T20:49:44Z", "item": "S1170", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T20:56:42Z", "item": "S1171", "action": "add", "from": "", "to": "open", "note": "when a Files path changed after the spec, flag new occurrences in that commit of a string the slice's Implement rewrites (here `docs/dashboard.md`)"}
+{"when": "2026-12-04T20:56:42Z", "item": "S1171", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T21:07:54Z", "item": "S1172", "action": "add", "from": "", "to": "open", "note": "when a slice's diff has no change under internal/tui render code or testdata/golden, the brief could say so, so the UI pass knows the renders only show unchanged views"}
+{"when": "2026-12-04T21:07:54Z", "item": "S1172", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T21:12:43Z", "item": "S1173", "action": "add", "from": "", "to": "open", "note": "When a slice renames a doc, have the brief's decision-key, friction-event and proposed-text checks follow the rename instead of reporting the old path as unreadable"}
+{"when": "2026-12-04T21:12:44Z", "item": "S1173", "action": "promote", "from": "", "to": "", "note": ""}
