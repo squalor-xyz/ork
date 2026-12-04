@@ -71,7 +71,7 @@ func TestReportLeftRowsOrderOpenTargetSlicesByState(t *testing.T) {
 			note = "S0"
 		}
 		if i == 5 {
-			title = strings.Repeat("界", 80)
+			title = strings.Repeat("界", 77) + "..."
 		}
 		want = append(want, map[string]any{"kind": "left", "key": "left:" + id, "slice": id, "title": title, "size": "M", "state": state, "note": note, "order": i})
 	}

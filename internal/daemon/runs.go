@@ -111,6 +111,7 @@ type RunAction struct {
 type RunPlan struct {
 	checkFindings     []string                        // private admission gate; Warnings keeps the public plan unchanged
 	proposedFindings  []string                        // Implement steps that keep a decided key proposed (S735); private, same gate
+	unspecified       []string                        // required sections slicer lists as empty (S992); private, same gate
 	StopAfter         string                          `json:"stop_after,omitempty"`
 	project           registry.Project                // registry settings are private to the daemon
 	effective         registry.Project                // project with the check command the run uses (S246); the engine gets this one
@@ -1001,12 +1002,25 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 		if info, err := os.Stat(checkDir); err != nil || !info.IsDir() {
 			checkDir = proj.Path
 		}
+		var shown struct {
+			Unspecified []string `json:"unspecified"`
+		}
+		if json.Unmarshal(raw, &shown) == nil && len(shown.Unspecified) > 0 {
+			plan.unspecified = shown.Unspecified
+			plan.Warnings = append(plan.Warnings, unspecifiedWarning(p.Item, shown.Unspecified))
+		}
 		plan.checkFindings = engine.SliceCheckCommandWarnings(string(raw), checkDir)
 		plan.proposedFindings = d.proposedFindingsFor(ctx, proj, string(raw))
 		plan.Warnings = append(plan.Warnings, plan.checkFindings...)
 		plan.Warnings = append(plan.Warnings, plan.proposedFindings...)
 	}
 	return plan, nil
+}
+
+// unspecifiedWarning names the required sections slicer lists as empty for an
+// item, in slicer's order (S992).
+func unspecifiedWarning(item string, sections []string) string {
+	return fmt.Sprintf("%s: slicer lists %s as unspecified (the spec is not written)", item, strings.Join(sections, ", "))
 }
 
 // localSliverGate decides what a local implementer may take of a slice that is
@@ -1188,6 +1202,9 @@ func (d *Daemon) startRunReply(ctx context.Context, p RunParams) (RunReply, erro
 	}
 	if !p.AllowNoCheck && plan.effective.CheckCommand == "" {
 		return RunReply{}, noCheckRefusal(plan.project.Name)
+	}
+	if len(plan.unspecified) > 0 {
+		return RunReply{}, &ipc.Error{Code: CodeRefused, Message: fmt.Sprintf("%s; write them with ork spec draft %s %s --apply or slicer edit %s --section NAME, then start again", unspecifiedWarning(p.Item, plan.unspecified), plan.project.Name, p.Item, p.Item)}
 	}
 	if len(plan.checkFindings) > 0 || len(plan.proposedFindings) > 0 {
 		var sentences []string

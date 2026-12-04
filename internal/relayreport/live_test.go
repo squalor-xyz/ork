@@ -31,6 +31,54 @@ func liveRowsOf(r Report, kind string) []map[string]any {
 
 func ago(min int) time.Time { return reportClock.Add(-time.Duration(min) * time.Minute) }
 
+func TestCutRunesMarksTheCut(t *testing.T) {
+	for _, tc := range []struct {
+		name, text string
+		n          int
+		want       string
+	}{
+		{"boundary", strings.Repeat("é", 80), 80, strings.Repeat("é", 80)},
+		{"cut", strings.Repeat("é", 81), 80, strings.Repeat("é", 77) + "..."},
+		{"short", "abc", 140, "abc"},
+		{"empty", "", 80, ""},
+		{"space", "aaaa bbbb cccc", 8, "aaaa..."},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := cutRunes(tc.text, tc.n); got != tc.want {
+				t.Errorf("cutRunes(%q, %d) = %q, want %q", tc.text, tc.n, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestLiveTitleCutShowsACue(t *testing.T) {
+	for _, tc := range []struct {
+		name, title, want string
+	}{
+		{"cut", strings.Repeat("界", 81), strings.Repeat("界", 77) + "..."},
+		{"whole", strings.Repeat("界", 80), strings.Repeat("界", 80)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			r := liveReport()
+			AddLive(&r, source.Snapshot{
+				Items:      source.Result[[]slicercli.Item]{Value: []slicercli.Item{{ID: "S1", Title: tc.title}}},
+				EngineRuns: []source.EngineRun{{ID: "r1", Item: "S1", State: runrec.StatePaused, Wait: "checks red"}},
+			}, reportClock)
+			for _, kind := range []string{"active", "stuck"} {
+				t.Run(kind, func(t *testing.T) {
+					rows := liveRowsOf(r, kind)
+					if len(rows) != 1 {
+						t.Fatalf("%s rows = %v, want one", kind, rows)
+					}
+					if got := rows[0]["title"]; got != tc.want {
+						t.Errorf("%s title = %q, want %q", kind, got, tc.want)
+					}
+				})
+			}
+		})
+	}
+}
+
 func TestLiveActiveRowsListUnfinishedRuns(t *testing.T) {
 	snap := source.Snapshot{
 		Items: source.Result[[]slicercli.Item]{Value: []slicercli.Item{{ID: "S1", Title: "Long title one", ShortTitle: "One"}, {ID: "S2", Title: "Title two"}}},
@@ -85,7 +133,7 @@ func TestLiveStuckRowsSayWhoTheyWaitOn(t *testing.T) {
 		{"daemon", source.EngineRun{State: runrec.StatePaused, Wait: "daemon restarted; next: ork retry r1", WaitStartedAt: ago(1)}, "daemon", "daemon restarted", "ork retry r1", 1},
 		{"other", source.EngineRun{State: runrec.StatePaused, Wait: `checks red {"exit":1} [x]; next: fix it`, WaitStartedAt: ago(12)}, "orchestrator", "checks red", "fix it", 12},
 		{"bracket", source.EngineRun{State: runrec.StatePaused, Wait: "merge conflict [a.go b.go]"}, "orchestrator", "merge conflict", "", 0},
-		{"long", source.EngineRun{State: runrec.StatePaused, Wait: long}, "orchestrator", strings.Repeat("é", 140), "", 0},
+		{"long", source.EngineRun{State: runrec.StatePaused, Wait: long}, "orchestrator", strings.Repeat("é", 137) + "...", "", 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			run := tc.run

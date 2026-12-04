@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1054,
+  "next_id": 1057,
   "preamble": "",
   "passes": [
     {
@@ -50168,7 +50168,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -50182,7 +50182,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -50382,7 +50382,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -50404,10 +50404,25 @@
       "id": "S978",
       "title": "Add a clitest route for `slicer list --all --json --lean` so daemon tests stop logging `no route` for it",
       "short_title": "Add a clitest route for `slicer list --all --json --lean` so daemon tests stop logging `no route` for it",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ecaa07eb-dd0e-48ce-bcab-945e0a017d14",
+          "kind": "",
+          "text": "**2026-12-04** — Daemon test worlds now answer the relay report slicer list call from the recorded list-all fixture, so stopping or landing a run logs no clitest no route error; regression test added and the changelog entry written.",
+          "created_at": "2026-12-04T03:28:25Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -50425,7 +50440,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -50774,7 +50789,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -50796,10 +50811,25 @@
       "id": "S992",
       "title": "When the spec check's 'spec first' answer is taken for a slice with empty sections, run the spec author before the implementer starts; S956 went straight to an implementer with an empty spec and paused asking the same question.",
       "short_title": "When the spec check's 'spec first' answer is taken for a slice with empty sections, run the spec author before the implementer starts; S956 went straight to an implementer with an empty spec and paused asking the same question.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "9887424d-bd55-4f30-a5ff-d9e0772e131e",
+          "kind": "",
+          "text": "**2026-12-04** — run.start refuses an item whose slicer show JSON lists required sections under unspecified, with one line naming the item, the sections, ork spec draft PROJECT ID --apply and slicer edit, before any run record exists; the run plan shows the same line as a warning, and an item with no or an empty unspecified list starts as before.",
+          "created_at": "2026-12-04T03:35:38Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -50817,7 +50847,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -51938,7 +51968,7 @@
       "id": "S1027",
       "title": "check each Files bullet's backticked symbol against `ork api sym` and print the symbol's current range in the brief, so anchors that drifted are flagged before the role reads them",
       "short_title": "check each Files bullet's backticked symbol against `ork api sym` and print the symbol's current range in the brief, so anchors that drifted are flagged before the role reads them",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -51955,7 +51985,7 @@
         "key": "tool-feedback-ork-eb5b3ae2",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "covered by S950 (drifted Files anchors) plus S1042 (current range of the named symbol)",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -52223,7 +52253,7 @@
       "id": "S1035",
       "title": "Cut titles and stuck reasons show no cut cue.",
       "short_title": "Cut titles and stuck reasons show no cut cue.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1033"
@@ -52235,6 +52265,20 @@
           "text": "**2026-12-04** — S1033's gate raised the same thing as a later finding (run ork-20261204-000524-dc560bc9, finding 1); not filed separately.",
           "created_at": "2026-12-04T01:15:31Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "c6dd6dc5-5bdf-47ec-983c-9f423305a304",
+          "kind": "",
+          "text": "**2026-12-04** — The relay report page now ends a cut live-row title (over 80 runes), stuck reason (over 140 runes) and What's left title (over 80 runes) with ASCII \"...\", within the limit, through one helper `cutRunes`; the page and its data JSON carry the same cut text, and text at or under its limit is unchanged.",
+          "created_at": "2026-12-04T03:33:22Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -52261,7 +52305,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -52472,7 +52516,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -52486,7 +52530,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -52500,7 +52544,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -52514,7 +52558,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -52612,7 +52656,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -52626,7 +52670,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -52634,7 +52678,7 @@
       "id": "S1048",
       "title": "when a slice adds a CLI render fixture, the brief's per-file section should name it as the fixture for the files it covers instead of saying none",
       "short_title": "when a slice adds a CLI render fixture, the brief's per-file section should name it as the fixture for the files it covers instead of saying none",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -52651,7 +52695,7 @@
         "key": "tool-feedback-ork-1331ec12",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S1047",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -52668,7 +52712,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -52682,7 +52726,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -52696,7 +52740,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -52804,6 +52848,90 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-5edb4f08",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1054",
+      "title": "have the implementer brief tell the implementer to write the spec render step into the role temp directory when the spec names .scratch, since the workspace rule forbids .scratch outside the worktree",
+      "short_title": "have the implementer brief tell the implementer to write the spec render step into the role temp directory when the spec names .scratch, since the workspace rule forbids .scratch outside the worktree",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1035",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-0c2fe91a",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1055",
+      "title": "name in the implementer prompt that slicer edit --text with backticks must use single quotes, as the changelog step already says",
+      "short_title": "name in the implementer prompt that slicer edit --text with backticks must use single quotes, as the changelog step already says",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1028",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-52218b0e",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1056",
+      "title": "name in the Base overlays section that the overlay-1-api line reverts only live.go, so the runrows test stays green under it",
+      "short_title": "name in the Base overlays section that the overlay-1-api line reverts only live.go, so the runrows test stays green under it",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1035",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-fa84a660",
         "pass": "v1.3",
         "group": "",
         "reason": "",

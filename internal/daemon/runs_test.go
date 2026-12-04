@@ -3,6 +3,7 @@
 package daemon
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -286,6 +287,8 @@ func runDaemonIn(t *testing.T, root string, runner roundRunner, routes ...clites
 		clitest.Route{Tool: "git", Args: []string{"-C", p.Path, "merge-base", "--is-ancestor", "S1", "main"}, Exit: 1},
 		clitest.Route{Tool: "slicer", Args: []string{"land"}, Prefix: true, Stdout: `{}`},
 		clitest.Route{Tool: "slicer", Args: []string{"relay-run", "stats"}, Prefix: true, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "relay-run-stats-empty.json")},
+		// The relay report reads the list when a run stops or lands (S978).
+		clitest.Route{Tool: "slicer", Args: []string{"list", "--all", "--json", "--lean"}, Prefix: true, File: filepath.Join("..", "..", "testdata", "cli", "slicer", "list-all.json")},
 		clitest.Route{Tool: "git", Prefix: true},
 	}...)...)
 	lastFake = fake
@@ -3017,6 +3020,30 @@ func TestQueuedRunCountsAsBusy(t *testing.T) {
 	}
 }
 
+func TestRunDaemonRoutesTheRelayReportReads(t *testing.T) {
+	d, s, p := runDaemon(t, nil)
+	var log bytes.Buffer
+	d.runs.reports.log = &log
+	run := statsReportRun(t, s, "routed-report")
+	if err := run.Update(func(r *runrec.Record) { r.State = runrec.StateStopped }); err != nil {
+		t.Fatal(err)
+	}
+	d.runs.reports.wg.Wait()
+	if got := log.String(); got != "" {
+		t.Errorf("relay report logged an error: %q", got)
+	}
+	want := []string{"list", "--all", "--json", "--lean", "--root", p.Path}
+	var calls []clitest.Call
+	for _, call := range lastFake.Calls() {
+		if call.Tool == "slicer" && len(call.Args) > 0 && call.Args[0] == "list" {
+			calls = append(calls, call)
+		}
+	}
+	if len(calls) != 1 || !slices.Equal(calls[0].Args, want) {
+		t.Errorf("relay report list calls = %v, want one slicer %v", calls, want)
+	}
+}
+
 func TestWithoutRelayReportReads(t *testing.T) {
 	keep := []clitest.Call{
 		{Tool: "adj", Args: []string{"relay-run", "stats"}},
@@ -4747,6 +4774,50 @@ func TestRunStartRefusesAnImplementStepThatKeepsADecidedKeyProposed(t *testing.T
 	var rec runrec.Record
 	if err := json.Unmarshal(request(t, rig.d, MethodRunStart, `{"project":"p","item":"S1"}`), &rec); err != nil || rec.ID == "" {
 		t.Fatalf("rewritten step start: %+v %v", rec, err)
+	}
+}
+
+// TestRunStartRefusesAnUnspecifiedSlice: an item whose slicer show JSON lists
+// required sections under unspecified is refused before any run record exists,
+// and the plan lists it as a warning (S992).
+func TestRunStartRefusesAnUnspecifiedSlice(t *testing.T) {
+	const want = "S1: slicer lists Implement, Check as unspecified (the spec is not written)"
+	rig := proposedUntilRig(t, false)
+	proj, err := rig.d.registered("p")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(proj.Path, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(proj.Path, "go.mod"), nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	slice := filepath.Join(rig.root, "S1.json")
+	if err := os.WriteFile(slice, []byte(`{"id":"S1","unspecified":["Implement","Check"],"slice":{"id":"S1","sections":[{"heading":"Why","body":"why"}]}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	plan := launchPlan(t, rig.d, `{"project":"p","item":"S1"}`)
+	if !reflect.DeepEqual(plan.Warnings, []string{want}) {
+		t.Fatalf("warnings %q, want %q", plan.Warnings, []string{want})
+	}
+	_, err = rig.d.handle(context.Background(), MethodRunStart, json.RawMessage(`{"project":"p","item":"S1"}`))
+	re := ipc.ErrorOf(err)
+	if err == nil || re.Code != CodeRefused {
+		t.Fatalf("start: %v", err)
+	}
+	if msg := want + "; write them with ork spec draft p S1 --apply or slicer edit S1 --section NAME, then start again"; re.Message != msg {
+		t.Fatalf("refusal %q, want %q", re.Message, msg)
+	}
+	if runs, err := rig.store.List(); err != nil || len(runs) != 0 {
+		t.Fatalf("refusal created runs: %+v %v", runs, err)
+	}
+	if err := os.WriteFile(slice, []byte(`{"id":"S1","unspecified":[],"slice":{"id":"S1","sections":[{"heading":"Implement","body":"1. Do the work."}]}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var rec runrec.Record
+	if err := json.Unmarshal(request(t, rig.d, MethodRunStart, `{"project":"p","item":"S1"}`), &rec); err != nil || rec.ID == "" {
+		t.Fatalf("written spec start: %+v %v", rec, err)
 	}
 }
 
