@@ -68,7 +68,7 @@ ul{margin:0;padding-left:20px}li{line-height:1.6;margin:4px 0}.warn{color:#f5b14
 </tbody></table></section>
 {{if .Live}}<section><h2>Vendors out</h2><p>Vendors the daemon holds as out, for every project. Rows as of {{.Report.GeneratedAt}}.</p>{{if .LiveRows.VendorsOut}}<ul>
 {{range .LiveRows.VendorsOut}}<li>{{.Vendor}} since {{.Since}} until {{if .Until}}{{.Until}}{{else}}back{{end}}{{with .Reason}}: {{.}}{{end}}</li>{{end}}</ul>{{end}}{{if .LiveRows.VendorsErr}}<p class="warn">Not known: {{.LiveRows.VendorsErr}} could not be read.</p>{{else if not .LiveRows.VendorsOut}}<p>No vendor is out.</p>{{end}}</section>{{end}}
-</div><p>Models unavailable: model rows are deferred to S916 until slicer provides by_model. Live rows (stuck runs, running now, needs you, vendors out) are on the served page (ork stats --serve) and stay zero in the report file.</p>
+</div><p>Models unavailable: model rows are deferred to S916 until slicer provides by_model.{{if not .Live}} Live rows (stuck runs, running now, needs you, vendors out) are on the served page (ork stats --serve) and stay zero in the report file.{{end}}</p>
 <script id="report-data" type="application/json">{{.JSON}}</script>
 <script>
 addEventListener('beforeunload',function(){try{sessionStorage.setItem('ork-report-scroll:'+location.pathname,String(scrollY))}catch(e){}});

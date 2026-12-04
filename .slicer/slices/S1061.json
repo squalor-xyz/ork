@@ -1,0 +1,39 @@
+{
+  "id": "S1061",
+  "title": "do not treat ids named only as new decisionKeysHarness fixtures in Failing tests as cited adj records",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1043, project ork, item S1043:\n\ndo not treat ids named only as new decisionKeysHarness fixtures in Failing tests as cited adj records\n\nEvidence: S1043 tells the implementer to add fake adj show routes for id 46 key tool-feedback.ork-abc and id 47 key test.choice, and Cited decisions reported the real records adj 46 run.budgets and adj 47 testing.strategy. The harness already fakes id 42 the same way and never calls the real adj store."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
