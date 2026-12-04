@@ -947,10 +947,14 @@ slice.
     the reviewer, at the same time, and neither waits for the other. A UI
     path is one in backticks under `internal/tui` (its golden views too) or
     `internal/cli`, `docs/dashboard.md`, or a `ui.*` adj key (AGENTS.md; matrix
-    rule u10). On any other slice no UI round runs. The UI pass is read-only
-    with the fingerprint applied, gives no verdict, and reports sections
-    (A) to (D) like the reviewer. It runs once, with the first review. The
-    findings of the two reports go to one fix round. A sibling owner
+    rule u10). On any other slice no UI round runs. Nor does one run on a
+    slice whose diff, the run's tracking paths aside, changes only files
+    under `internal/engine` and docs other than `docs/dashboard.md` (brief or
+    prompt text; S987, adj 921); a diff that cannot be read keeps the UI
+    pass. The UI pass is read-only with the fingerprint applied, gives no
+    verdict, and reports sections (A) to (D) like the reviewer. It runs
+    once, with the first review.
+    The findings of the two reports go to one fix round. A sibling owner
     question is queued in `queued_questions[]` and asked after the first
     answer; other sibling pauses are still dropped. A stop overrides a pause
     and cancels the running sibling, recorded with exit `cancelled`. After a
