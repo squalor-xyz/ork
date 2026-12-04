@@ -1,0 +1,39 @@
+{
+  "id": "S1057",
+  "title": "the implementer prompt tells roles to run slicer edit --text \"Body\" with double quotes, but a Files body holds backticks, so that form is always denied; suggest single quotes or a --text-file option in the prompt",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261204-034642-06e35a8d, project ork, item S1049:\n\nthe implementer prompt tells roles to run slicer edit --text \"Body\" with double quotes, but a Files body holds backticks, so that form is always denied; suggest single quotes or a --text-file option in the prompt\n\nEvidence: slicer edit S1049 --section Files --text \"- `internal/engine/ignoredpaths.go:59-69` ...\" was denied as multiple operations (command substitution)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

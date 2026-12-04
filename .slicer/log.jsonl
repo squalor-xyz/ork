@@ -11489,3 +11489,7 @@
 {"when": "2026-12-04T03:56:01Z", "item": "S1049", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-04T04:04:51Z", "item": "S1049", "action": "note", "from": "", "to": "", "note": "The spec check now lists a git-ignored path under Paths a sl", "by": "Jon Robbins"}
 {"when": "2026-12-04T04:04:51Z", "item": "S1049", "action": "status", "from": "started", "to": "done", "note": "The spec check now lists a git-ignored path under Paths a slice worktree lacks only when the path exists in the project checkout (os.Lstat on root), so `.worktrees/S04` from a test temp repository is no longer listed; full suite green.", "by": "Jon Robbins"}
+{"when": "2026-12-04T03:59:38Z", "item": "S1057", "action": "add", "from": "", "to": "open", "note": "the implementer prompt tells roles to run slicer edit --text \"Body\" with double quotes, but a Files body holds backticks, so that form is always denied; suggest single quotes or a --text-file option in the prompt"}
+{"when": "2026-12-04T03:59:38Z", "item": "S1057", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T04:02:13Z", "item": "S1058", "action": "add", "from": "", "to": "open", "note": "let the implementer run slicer edit with a single-quoted --text body that holds backticks, so a Files re-anchor is not left to the orchestrator"}
+{"when": "2026-12-04T04:02:13Z", "item": "S1058", "action": "promote", "from": "", "to": "", "note": ""}
