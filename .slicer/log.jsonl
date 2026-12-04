@@ -11954,3 +11954,10 @@
 {"when": "2026-12-04T12:44:46Z", "item": "S1089", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-04T12:54:54Z", "item": "S1091", "action": "add", "from": "", "to": "open", "note": "give spec-check a way to read a slicer config key without an env prefix, such as an ork api config KEY helper"}
 {"when": "2026-12-04T12:54:54Z", "item": "S1091", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T13:16:49Z", "item": "S1092", "action": "add", "from": "", "to": "open", "note": "allow the reviewer to run slicer in-process from the worktree's src (python3 -c with sys.path) or offer an ork api helper that runs a parser-only probe"}
+{"when": "2026-12-04T13:16:50Z", "item": "S1092", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T13:18:20Z", "item": "S1093", "action": "add", "from": "", "to": "open", "note": "A Prefix clitest route should not match a backticked Implement sentence just because one Args word occurs inside that sentence."}
+{"when": "2026-12-04T13:18:20Z", "item": "S1093", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T13:21:01Z", "item": "S1094", "action": "add", "from": "", "to": "open", "note": "allow the grok reviewer to run the implementer-runnable go test commands and the base-overlay commands without an approval prompt"}
+{"when": "2026-12-04T13:21:01Z", "item": "S1094", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T13:21:02Z", "item": "S1094", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1084", "by": "Jon Robbins"}
