@@ -2449,7 +2449,10 @@ ork-run group can also contain a pipeline of `ls` and `rg`
 (*Proposed (S524, adj 677, `checks.read-only-pipes`)*).
 A line goes to the first group that fits. *Proposed (S996):* in a claude or
 claude-local reviewer or gate brief, an implementer-runnable command that the
-read-only allowlist does not admit is marked as denied in the role's sandbox.
+read-only allowlist does not admit is marked as denied in the role's sandbox;
+since S1041 (adj 919), a claude or claude-local reviewer or gate also gets
+read-only `git check-ignore`, plain and in the worktree-pinned `git -C` form,
+and the other read-only roles do not.
 A `;`, `|`, `&`, `<` or `>` inside quotes
 is an argument, so `go test -run 'A|B'` stays runnable; unquoted, it makes the
 command compound and not implementer-runnable unless an allowlist form names

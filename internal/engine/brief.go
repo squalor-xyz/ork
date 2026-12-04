@@ -1002,12 +1002,13 @@ func checkCommandSections(in BriefInput) string {
 			// runs" group is judged on it too.
 			command := quoteRunPipe(entry.command)
 			isRunnable := checkCommandRunnable(command, in.Worktree, in.Allow)
-			// A claude or claude-local reviewer or gate runs on the read-only
+			// A claude or claude-local reviewer or gate runs on its read-only
 			// allowlist, so an implementer-runnable command it does not admit
-			// is marked as denied there (S996).
+			// is marked as denied there (S996). It is the list the runner sends
+			// (S1041).
 			sandboxDenied := isRunnable && (in.Role == RoleReviewer || in.Role == RoleGate) &&
 				(in.Vendor == "claude" || in.Vendor == "claude-local") &&
-				!checkCommandRunnable(command, in.Worktree, LocalReadOnlyAllowlist(in.Worktree))
+				!checkCommandRunnable(command, in.Worktree, ReviewerGateReadOnlyAllowlist(in.Worktree))
 			if in.Role == RoleReviewer || in.Role == RoleGate {
 				processTemp := in.TMPDir
 				if processTemp == "" {

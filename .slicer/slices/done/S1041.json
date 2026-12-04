@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/perm.go:22-67` (`LocalReadOnlyAllowlist`; add `ReviewerGateReadOnlyAllowlist` after it)\n- `internal/daemon/runner.go:40-43` (`claudeRunner.Run`, the read-only allowlist)\n- `internal/engine/brief.go:985-992` (`checkCommandSections`, the S996 `sandboxDenied` test)\n- `internal/engine/perm_test.go:437-445` (`matchingEntries`; reuse, unchanged)\n- `internal/daemon/runner_test.go:600-642` (`TestClaudeRunnerGivesOnlyTheReviewerTheTempSlicerWrites`; the pattern to copy)\n- `internal/engine/checkignore_test.go` (new)\n- `internal/daemon/checkignore_test.go` (new)\n- `docs/design.md:2450-2452` (the S996 sentence)\n- `landed-changed/S1041.md` (new)"
+      "body": "- `internal/engine/perm.go:33-78` (`LocalReadOnlyAllowlist`; add `ReviewerGateReadOnlyAllowlist` after it)\n- `internal/daemon/runner.go:40-46` (`claudeRunner.Run`, the read-only allowlist)\n- `internal/engine/brief.go:1005-1010` (`checkCommandSections`, the S996 `sandboxDenied` test)\n- `internal/engine/perm_test.go:437-445` (`matchingEntries`; reuse, unchanged)\n- `internal/daemon/runner_test.go:600-643` (`TestClaudeRunnerGivesOnlyTheReviewerTheTempSlicerWrites`; the pattern to copy)\n- `internal/engine/checkignore_test.go` (new)\n- `internal/daemon/checkignore_test.go` (new)\n- `docs/design.md:2450-2452` (the S996 sentence)\n- `landed-changed/S1041.md` (new)"
     },
     {
       "heading": "Failing tests",

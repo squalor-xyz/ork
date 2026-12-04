@@ -303,6 +303,10 @@ func TestReadOnlyRoleOnCloudClaudeGetsTheReadOnlyList(t *testing.T) {
 	for _, role := range []string{engine.RoleReviewer, engine.RoleGate, engine.RoleArchitect, engine.RoleSpecCheck, engine.RoleSpecDraft} {
 		t.Run(role, func(t *testing.T) {
 			want := localReadOnlyToolsFor("/work/tree")
+			if role == engine.RoleReviewer || role == engine.RoleGate {
+				// The reviewer and the gate also get git check-ignore (S1041, adj 919).
+				want += ",Bash(git check-ignore*),Bash(git -C /work/tree check-ignore*)"
+			}
 			r := claudeRunner{round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
 				if strings.Join(s.Allowlist, ",") != want || s.WriteDir != "" {
 					t.Errorf("read-only spec: allowlist %q, WriteDir %q; want %q and no write directory", s.Allowlist, s.WriteDir, want)
@@ -1001,9 +1005,14 @@ func TestClaudeReadOnlyRoleArguments(t *testing.T) {
 						t.Fatal(err)
 					}
 					want := []string{"-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages"}
+					readOnly := localReadOnlyTools
+					if role == engine.RoleReviewer || role == engine.RoleGate {
+						// With no worktree, only the plain check-ignore entry stays (S1041).
+						readOnly += ",Bash(git check-ignore*)"
+					}
 					if vendor == "claude-local" {
 						tools, slash := "Read,Grep,Glob,Bash", []string{"--disable-slash-commands"}
-						allow, addDir := localReadOnlyTools, []string(nil)
+						allow, addDir := readOnly, []string(nil)
 						if role == engine.RoleUI {
 							// A UI pass loads skills (brief.go), so it keeps Skill,
 							// and it may write its temp dir (S667).
@@ -1026,7 +1035,7 @@ func TestClaudeReadOnlyRoleArguments(t *testing.T) {
 							"--permission-prompts", "none")
 					} else {
 						want = append(want, "--disallowedTools", "WebFetch,WebSearch,Task,Agent,NotebookEdit,Skill", "--disable-slash-commands",
-							"--allowedTools", localReadOnlyTools, "--permission-prompts", "none")
+							"--allowedTools", readOnly, "--permission-prompts", "none")
 					}
 					want = append(want, "review")
 					if !reflect.DeepEqual(got, want) {

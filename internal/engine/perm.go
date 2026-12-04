@@ -77,6 +77,17 @@ func LocalReadOnlyAllowlist(worktree string) []string {
 	}, worktree)
 }
 
+// ReviewerGateReadOnlyAllowlist is LocalReadOnlyAllowlist plus read-only git
+// check-ignore, plain and in the worktree-pinned git -C form (S1041, adj 919,
+// launch.reviewer-git-check-ignore; adj 577 for the pin). Only a claude or
+// claude-local reviewer or gate gets it; the other read-only roles keep
+// LocalReadOnlyAllowlist. git check-ignore writes nothing: its flags
+// (--stdin, -v, -n, -z, --no-index) only change what it reads and prints.
+// Each call returns its own slice.
+func ReviewerGateReadOnlyAllowlist(worktree string) []string {
+	return append(LocalReadOnlyAllowlist(worktree), PinGitC([]string{"Bash(git check-ignore*)", "Bash(git -C * check-ignore*)"}, worktree)...)
+}
+
 // ReviewerTempSlicerWrites permits the fixed slicer writes only when --root
 // ends the command and names the reviewer's process temp dir (S527, adj 634
 // and 639). The runner uses S510's reviewer-only temp-dir write condition.
