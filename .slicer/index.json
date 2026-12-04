@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1195,
+  "next_id": 1196,
   "preamble": "",
   "passes": [
     {
@@ -57793,6 +57793,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-c8586b83",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1195",
+      "title": "Do not launch a port slice whose spec says as in Python unless the Python reference path is in the role's permitted directories",
+      "short_title": "Do not launch a port slice whose spec says as in Python unless the Python reference path is in the role's permitted directories",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-f2d89378",
         "pass": "v1.4",
         "group": "",
         "reason": "",
