@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1053,
+  "next_id": 1054,
   "preamble": "",
   "passes": [
     {
@@ -52761,6 +52761,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-fdfb5838",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1053",
+      "title": "have the review prompt's diff step diff against the merge base (or say so plainly), since `git diff main` pulls in commits main gained after the branch point",
+      "short_title": "have the review prompt's diff step diff against the merge base (or say so plainly), since `git diff main` pulls in commits main gained after the branch point",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S978",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-5edb4f08",
         "pass": "v1.3",
         "group": "",
         "reason": "",
