@@ -1,0 +1,39 @@
+{
+  "id": "S1046",
+  "title": "label the \"Base bodies, this slice's API kept\" overlay to say that tests of a function that is entirely new still pass under it, because its body comes from the branch",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261203-235742-955a17b2, project ork, item S926:\n\nlabel the \"Base bodies, this slice's API kept\" overlay to say that tests of a function that is entirely new still pass under it, because its body comes from the branch\n\nEvidence: overlay-1-api.json -run TestImplementAnchorsBehindFiles passed (ok 0.002s) because implementFilesMismatches is kept from the branch"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

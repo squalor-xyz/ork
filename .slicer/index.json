@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1046,
+  "next_id": 1047,
   "preamble": "",
   "passes": [
     {
@@ -52388,6 +52388,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-9ec6d254",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1046",
+      "title": "label the \"Base bodies, this slice's API kept\" overlay to say that tests of a function that is entirely new still pass under it, because its body comes from the branch",
+      "short_title": "label the \"Base bodies, this slice's API kept\" overlay to say that tests of a function that is entirely new still pass under it, because its body comes from the branch",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S926",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-fabfd37f",
         "pass": "v1.3",
         "group": "",
         "reason": "",

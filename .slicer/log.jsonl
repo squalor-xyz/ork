@@ -11276,3 +11276,5 @@
 {"when": "2026-12-04T00:05:21Z", "item": "S1044", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T00:18:20Z", "item": "S1045", "action": "add", "from": "", "to": "open", "note": "have ork api files say when the installed binary is older than the worktree's codemap code, since its output then does not show the slice's change"}
 {"when": "2026-12-04T00:18:20Z", "item": "S1045", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T00:37:59Z", "item": "S1046", "action": "add", "from": "", "to": "open", "note": "label the \"Base bodies, this slice's API kept\" overlay to say that tests of a function that is entirely new still pass under it, because its body comes from the branch"}
+{"when": "2026-12-04T00:38:00Z", "item": "S1046", "action": "promote", "from": "", "to": "", "note": ""}
