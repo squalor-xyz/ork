@@ -53233,10 +53233,25 @@
       "id": "S1063",
       "title": "Name the path and subject of every commit in Files changed after the spec, including the last one",
       "short_title": "Name the path and subject of every commit in Files changed after the spec, including the last one",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "cef6e02c-713f-4635-86ab-79ab02872fea",
+          "kind": "",
+          "text": "**2026-12-04** — Files changed after the spec now names every commit with its subject in log order, preserving subjectless labels and omitting paths without commits.",
+          "created_at": "2026-12-04T07:17:32Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -53254,7 +53269,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

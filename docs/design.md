@@ -3492,7 +3492,7 @@ was already red.
   base changed after the spec's last write (`slicer log` edit or promote,
   then `git log --since`), as an advisory `Files changed after the spec`
   section, so a spec that enumerates a struct's fields or line kinds is
-  checked against a field a later slice added; each path names its first three commits with their subjects and every later one by its short hash (S941, *proposed*). Its lineup row is the
+  checked against a field a later slice added; each path names every commit with its subject (S941, S1063, *proposed*). Its lineup row is the
   matrix rows that the project's `spec_check_rows` list gives, in order (S258,
   *proposed*; the first row with an adapter runs and the next is its
   fallback), else every row that a rule naming "Spec check row (rNN)" gives,
