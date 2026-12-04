@@ -1,0 +1,39 @@
+{
+  "id": "S1055",
+  "title": "name in the implementer prompt that slicer edit --text with backticks must use single quotes, as the changelog step already says",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261204-031614-02ede32d, project ork, item S1028:\n\nname in the implementer prompt that slicer edit --text with backticks must use single quotes, as the changelog step already says\n\nEvidence: slicer edit S1028 --section Files --text \"...\" with backticked paths was denied as a glob-group / command substitution risk; the single-quoted retry succeeded."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
