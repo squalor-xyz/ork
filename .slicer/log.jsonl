@@ -12316,3 +12316,5 @@
 {"when": "2026-12-04T21:36:17Z", "item": "S1179", "action": "add", "from": "", "to": "open", "note": "include every moved Files anchor in \"Files anchors moved after the spec\", not only the first range of a line"}
 {"when": "2026-12-04T21:36:18Z", "item": "S1179", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T21:36:30Z", "item": "S1100", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T21:59:42Z", "item": "S1180", "action": "add", "from": "", "to": "open", "note": "in Base overlays, give a ready -run command for the slice's named Failing tests on the fixture-revert overlay rather than 20 unrelated engine tests"}
+{"when": "2026-12-04T21:59:42Z", "item": "S1180", "action": "promote", "from": "", "to": "", "note": ""}
