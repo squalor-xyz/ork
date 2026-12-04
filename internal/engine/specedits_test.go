@@ -4,6 +4,8 @@ package engine
 
 import (
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -94,15 +96,35 @@ func TestSpecEditsSectionNilOnUnreadable(t *testing.T) {
 	}
 }
 
-func specEditsHarness(t *testing.T, mainRaw string, mainExit int) *harness {
+// specEditsHarness answers the slice at the branch's merge base with baseRaw
+// and baseExit (S1020). The main checkout's slice differs from the worktree's
+// in Why, Files and Failing tests, so a brief that reads main names them.
+func specEditsHarness(t *testing.T, baseRaw string, baseExit int) *harness {
+	t.Helper()
+	return specEditsHarnessTar(t, baseRaw, baseExit, slicerTar(t, tarEntry{name: ".slicer/", dir: true}))
+}
+
+// specEditsHarnessTar is specEditsHarness with the merge base's archive bytes.
+func specEditsHarnessTar(t *testing.T, baseRaw string, baseExit int, archive []byte) *harness {
 	t.Helper()
 	work := strings.Replace(uiSliceJSON(tuiFiles), `"heading":"Why"`, `"heading":"Failing tests"`, 1)
+	main := strings.Replace(uiSliceJSON("- `main/only.go`"), "Because.", "Main tests.", 1)
+	main = strings.Replace(main, `"heading":"Why"`, `"heading":"Why","body":"Main why."},{"heading":"Failing tests"`, 1)
+	tarPath := filepath.Join(t.TempDir(), "base.tar")
+	if err := os.WriteFile(tarPath, archive, 0o600); err != nil {
+		t.Fatal(err)
+	}
 	h := newHarness(t, func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route {
 			return []clitest.Route{
 				{Tool: "git", Args: []string{"-C", W, "status", "--porcelain=v1", "-z", "--untracked-files=all"}},
+				{Tool: "git", Args: []string{"-C", W, "merge-base", "main", "HEAD"}, Stdout: "base\n"},
+				diffRouteExact(W, "base"),
+				{Tool: "git", Args: []string{"-C", W, "ls-files", "--others", "--exclude-standard", "-z", "--full-name"}},
+				{Tool: "git", Args: []string{"-C", W, "archive", "--format=tar", "base", "--", ".slicer"}, File: tarPath},
 				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", W}, Stdout: work},
-				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", P}, Stdout: mainRaw, Exit: mainExit},
+				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root", P}, Stdout: main},
+				{Tool: "slicer", Args: []string{"show", item, "--json", "--lean", "--root"}, Prefix: true, Stdout: baseRaw, Exit: baseExit},
 			}
 		}
 	})
@@ -119,9 +141,9 @@ func specEditsHarness(t *testing.T, mainRaw string, mainExit int) *harness {
 }
 
 func TestReviewerBriefHasSpecEditsSection(t *testing.T) {
-	main := strings.Replace(uiSliceJSON(tuiFiles), `"heading":"Why"`, `"heading":"Failing tests"`, 1)
-	main = strings.Replace(main, "Because.", "Old tests.", 1)
-	h := specEditsHarness(t, main, 0)
+	base := strings.Replace(uiSliceJSON(tuiFiles), `"heading":"Why"`, `"heading":"Failing tests"`, 1)
+	base = strings.Replace(base, "Because.", "Old tests.", 1)
+	h := specEditsHarness(t, base, 0)
 	requireState(t, h.start(), runrec.StateAwaitingApproval)
 	seen := map[string]bool{}
 	for _, req := range h.runner.requests() {
@@ -147,8 +169,8 @@ func TestReviewerBriefHasSpecEditsSection(t *testing.T) {
 }
 
 func TestNoSpecEditsSectionWhenUnchanged(t *testing.T) {
-	main := strings.Replace(uiSliceJSON(tuiFiles), `"heading":"Why"`, `"heading":"Failing tests"`, 1)
-	h := specEditsHarness(t, main, 0)
+	base := strings.Replace(uiSliceJSON(tuiFiles), `"heading":"Why"`, `"heading":"Failing tests"`, 1)
+	h := specEditsHarness(t, base, 0)
 	requireState(t, h.start(), runrec.StateAwaitingApproval)
 	for _, req := range h.runner.requests() {
 		if strings.Contains(req.Brief, "## Spec edited on this branch") {
@@ -157,7 +179,7 @@ func TestNoSpecEditsSectionWhenUnchanged(t *testing.T) {
 	}
 }
 
-// Step 3: a failed main-checkout read is advisory even if stdout is valid JSON.
+// Step 3: a failed merge-base read is advisory even if stdout is valid JSON.
 func TestSpecEditsBriefReadFailure(t *testing.T) {
 	h := specEditsHarness(t, sliceJSON(), 97)
 	requireState(t, h.start(), runrec.StateAwaitingApproval)

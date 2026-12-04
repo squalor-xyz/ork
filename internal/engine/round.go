@@ -699,6 +699,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		Lead:         r.lead,
 		Sections:     append(append(lostSection(rec, r, pend), pendingSection(pend)...), r.sections...),
 	}
+	// The merge base the spec-edits section compares with: the reviewer's and
+	// gate's own branch read (adj 937).
+	var specBase string
 	if r.role == RoleUI {
 		in.RenderCLI, in.RenderTUI = renderTestsIn(rec.Worktree)
 		mergeBase, paths, err := e.branchChange(ctx, rec)
@@ -727,6 +730,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		}
 		mergeBase, paths, err := e.branchChange(ctx, rec)
 		change := branchChangeResult{MergeBase: mergeBase, Paths: paths, Err: err}
+		specBase = mergeBase
 		if section := diffBaseSection(mergeBase); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
@@ -799,6 +803,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	if r.role == RoleGate {
 		mergeBase, paths, err := e.branchChange(ctx, rec)
 		change := branchChangeResult{MergeBase: mergeBase, Paths: paths, Err: err}
+		specBase = mergeBase
 		if section := diffBaseSection(mergeBase); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
@@ -841,7 +846,11 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		in.Sections = append(in.Sections, *section)
 	}
 	if r.role == RoleReviewer || r.role == RoleGate || r.role == RoleArchitect || r.role == RoleUI {
-		if section := e.specEditsBriefSection(ctx, rec, sliceJSON); section != nil {
+		if r.role == RoleArchitect || r.role == RoleUI {
+			// One merge-base read each (adj 937); a failed read leaves it empty.
+			specBase, _ = e.mergeBase(ctx, rec)
+		}
+		if section := e.specEditsBriefSection(ctx, rec, sliceJSON, specBase); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
 	}

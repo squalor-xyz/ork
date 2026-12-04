@@ -840,21 +840,30 @@ type branchChangeResult struct {
 	Err       error
 }
 
-// branchChange is branchPaths with the merge base the paths are measured from.
-func (e *Engine) branchChange(ctx context.Context, rec runrec.Record) (string, []string, error) {
+// mergeBase reads the merge base of the worktree's HEAD and the main
+// checkout's branch, the base a landing merges into.
+func (e *Engine) mergeBase(ctx context.Context, rec runrec.Record) (string, error) {
 	base, err := e.gitRead(ctx, e.proj.Path, "symbolic-ref", "--short", "HEAD")
 	if err != nil {
-		return "", nil, fmt.Errorf("git symbolic-ref: %w", err)
+		return "", fmt.Errorf("git symbolic-ref: %w", err)
 	}
 	base = strings.TrimSpace(base)
 	if base == "" {
-		return "", nil, errors.New("the main checkout is not on a branch")
+		return "", errors.New("the main checkout is not on a branch")
 	}
 	mergeBase, err := e.gitRead(ctx, rec.Worktree, "merge-base", base, "HEAD")
 	if err != nil {
-		return "", nil, fmt.Errorf("git merge-base: %w", err)
+		return "", fmt.Errorf("git merge-base: %w", err)
 	}
-	mergeBase = strings.TrimSpace(mergeBase)
+	return strings.TrimSpace(mergeBase), nil
+}
+
+// branchChange is branchPaths with the merge base the paths are measured from.
+func (e *Engine) branchChange(ctx context.Context, rec runrec.Record) (string, []string, error) {
+	mergeBase, err := e.mergeBase(ctx, rec)
+	if err != nil {
+		return "", nil, err
+	}
 	changed, err := e.gitRead(ctx, rec.Worktree, "diff", "--name-only", "-z", "--no-renames", "--no-relative", mergeBase)
 	if err != nil {
 		return "", nil, fmt.Errorf("git diff: %w", err)
