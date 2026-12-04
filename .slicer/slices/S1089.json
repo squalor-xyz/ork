@@ -1,0 +1,39 @@
+{
+  "id": "S1089",
+  "title": "Treat a Prefix reply route as a prefix of the Implement command words, so a slicer add route is not reported for slicer changelog add.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1079, project ork, item S1079:\n\nTreat a Prefix reply route as a prefix of the Implement command words, so a slicer add route is not reported for slicer changelog add.\n\nEvidence: internal/engine/newslice_test.go:108 is Route Tool slicer Args add Prefix true Seq inside TestFileNewSliceRetryDoesNotPromoteTwice; replySequenceInOrder matches because the Implement backtick contains the word add. S1079 adds no slicer add call, so no Files finding."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -11894,3 +11894,44 @@
 {"when": "2026-12-04T12:26:04Z", "item": "S1087", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T12:35:20Z", "item": "S1088", "action": "add", "from": "", "to": "open", "note": "pass the claude role prompt on stdin or via a file, not as one argv string, so a large gate brief cannot hit the exec argument limit"}
 {"when": "2026-12-04T12:35:20Z", "item": "S1088", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T12:40:01Z", "item": "S1088", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T12:40:02Z", "item": "S1088", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T12:40:02Z", "item": "S1088", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T12:40:02Z", "item": "S1088", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T12:40:02Z", "item": "S1088", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T12:40:02Z", "item": "S1088", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-04T12:40:17Z", "item": "S1088", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-04T12:40:54Z", "item": "S1082", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T12:40:54Z", "item": "S1082", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T12:40:54Z", "item": "S1082", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T12:40:54Z", "item": "S1082", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T12:40:55Z", "item": "S1082", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T12:40:55Z", "item": "S1082", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-04T12:40:55Z", "item": "S1082", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-04T12:41:05Z", "item": "S1089", "action": "add", "from": "", "to": "open", "note": "Treat a Prefix reply route as a prefix of the Implement command words, so a slicer add route is not reported for slicer changelog add."}
+{"when": "2026-12-04T12:41:06Z", "item": "S1089", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T12:41:35Z", "item": "S1081", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T12:41:35Z", "item": "S1081", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T12:41:36Z", "item": "S1081", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T12:41:36Z", "item": "S1081", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T12:41:36Z", "item": "S1081", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T12:41:36Z", "item": "S1081", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-04T12:41:37Z", "item": "S1081", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-04T12:42:08Z", "item": "S1090", "action": "add", "from": "", "to": "open", "note": "allow read-only `--help` runs of the project's own CLI in spec-check sessions, so a role can confirm a cited subcommand's flags"}
+{"when": "2026-12-04T12:42:08Z", "item": "S1090", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T12:42:09Z", "item": "S1078", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T12:42:09Z", "item": "S1078", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T12:42:09Z", "item": "S1078", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T12:42:09Z", "item": "S1078", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T12:42:09Z", "item": "S1078", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T12:42:10Z", "item": "S1078", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-04T12:42:10Z", "item": "S1078", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-04T12:42:13Z", "item": "S1078", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T12:43:06Z", "item": "S1076", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T12:43:06Z", "item": "S1076", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T12:43:06Z", "item": "S1076", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T12:43:07Z", "item": "S1076", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T12:43:07Z", "item": "S1076", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T12:43:07Z", "item": "S1076", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-04T12:43:07Z", "item": "S1076", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-04T12:43:12Z", "item": "S1076", "action": "edit", "from": "", "to": "", "note": "Implement"}
