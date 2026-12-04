@@ -274,6 +274,10 @@ func BuildBrief(in BriefInput) (string, error) {
 	if (in.Role == RoleImplementer || in.Role == RolePart) && len(in.Allow) > 0 && !checkCommandRunnable("ork api outline README.md", in.Worktree, in.Allow) {
 		helpers = "This project's implementer allowlist does not admit `ork api`, so the ork api helpers are denied in this run. Use Grep to find a symbol and Read in line ranges instead."
 	}
+	// S964: codexRunner.Run starts a Codex UI pass in the renders directory.
+	if in.Role == RoleUI && (in.Vendor == "codex" || in.Vendor == "codex-local") && in.TempDir != "" {
+		helpers = fmt.Sprintf("This run starts in your renders directory `%s`, not the worktree. The ork api commands read the current directory and take no --root flag, so they cannot read the worktree in this run. Read worktree files by absolute path under `%s` instead.", filepath.Join(in.TempDir, "renders"), in.Worktree)
+	}
 	b.WriteString("## Helpers\n\n" + helpers + "\n\n")
 	// The implementer, lead, part and finish briefs carry the resolved Files
 	// list (S804). A parse error still inserts the text. Other roles, including

@@ -1192,8 +1192,9 @@ slice.
     the renders exception and names the render commands with `go -C WORKTREE`
     (`internal/engine/brief.go`, `BuildBrief`). A resumed Codex UI pass uses
     the same fields for writable roots; that shape is *unverified* (no probe).
-    `grok` and `grok-local` are deferred and do not
-    get it (adj 686).
+    *Proposed (S964):* its Helpers text says the run starts in the renders
+    directory, so the ork api commands cannot read the worktree there. `grok`
+    and `grok-local` are deferred and do not get it (adj 686).
 
 - **architect:** one read-only review with the fingerprint applied. The report
   needs only the shared `## Owner needed` section. The whole report goes to an

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1082 items · — 43 · done 722 · retired 317
+1082 items · — 42 · done 723 · retired 317
 
 ## v1.3
 
@@ -100,7 +100,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 46 | [S961](slices/S961.md) | Decode only the run-derived rows into `reportRunRow`, not every report row | S | 1 |  | discovered from S915 | done |
 | 47 | [S962](slices/S962.md) | relay report page: move the What's left for RELEASE section after Slices by release, so Progress and Slices by release share the top row (S915 gate owner finding, recommended option accepted 2026-12-03) | S | 1 |  |  | done |
 | 48 | [S963](slices/S963.md) | when the spec-check brief says not to write a plan file, do not also require Grok plan mode's plan.md and exit_plan_mode |  | - |  | discovered from S927 | — |
-| 49 | [S964](slices/S964.md) | when a runner changes a role's starting directory away from the worktree, flag brief sentences that say the current directory is the worktree | S | 1 |  | discovered from S670 | — |
+| 49 | [S964](slices/S964.md) | when a runner changes a role's starting directory away from the worktree, flag brief sentences that say the current directory is the worktree | S | 1 |  | discovered from S670 | done |
 | 50 | [S965](slices/S965.md) | in Base overlays, flag a new test case whose input makes the function take an early return before the branch it is named for |  | - |  | discovered from S955 | — |
 | 51 | [S966](slices/S966.md) | add the gate's temp directory to the session's working directories so the brief's cp-to-temp recipe works |  | - |  | discovered from S955 | — |
 | 52 | [S970](slices/S970.md) | add a ci.yml workflow on push to main and on PRs: go test -race -timeout 20m ./..., go vet and gofmt -l on ubuntu-latest | S | - |  | discovered from S967 | done |

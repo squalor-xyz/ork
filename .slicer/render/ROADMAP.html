@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1082 items · — 43 · done 722 · retired 317</p>
+<p class="summary">1082 items · — 42 · done 723 · retired 317</p>
 <h2>v1.3</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>1</td><td>S374</td><td>Grok cutover by 2026-12-09</td><td>S</td><td>1</td><td></td><td>Owner, 2026-11-16 (relay session 8d711f67, chat): &quot;my grok accounts will be cancelled effective December 9th. so let&#x27;s ensure we maximize that account use through then&quot;. Grok is first choice in ork&#x27;s matrix for reviewer (r22), gate (r23), architect (r31), orchestrator (r21) and spec check (r24), and in slicer&#x27;s matrix for reviewer (r15), gate (r16) and architect (r17) (`slicer relay-roles show`, 2026-11-16). S305 adds grok write rows. · discovered from S305</td><td class="status">—</td></tr>
@@ -100,7 +100,7 @@
 <tr class="done"><td>46</td><td>S961</td><td>Decode only the run-derived rows into `reportRunRow`, not every report row</td><td>S</td><td>1</td><td></td><td>discovered from S915</td><td class="status">done</td></tr>
 <tr class="done"><td>47</td><td>S962</td><td>relay report page: move the What&#x27;s left for RELEASE section after Slices by release, so Progress and Slices by release share the top row (S915 gate owner finding, recommended option accepted 2026-12-03)</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>48</td><td>S963</td><td>when the spec-check brief says not to write a plan file, do not also require Grok plan mode&#x27;s plan.md and exit_plan_mode</td><td></td><td>-</td><td></td><td>discovered from S927</td><td class="status">—</td></tr>
-<tr class="open"><td>49</td><td>S964</td><td>when a runner changes a role&#x27;s starting directory away from the worktree, flag brief sentences that say the current directory is the worktree</td><td>S</td><td>1</td><td></td><td>discovered from S670</td><td class="status">—</td></tr>
+<tr class="done"><td>49</td><td>S964</td><td>when a runner changes a role&#x27;s starting directory away from the worktree, flag brief sentences that say the current directory is the worktree</td><td>S</td><td>1</td><td></td><td>discovered from S670</td><td class="status">done</td></tr>
 <tr class="open"><td>50</td><td>S965</td><td>in Base overlays, flag a new test case whose input makes the function take an early return before the branch it is named for</td><td></td><td>-</td><td></td><td>discovered from S955</td><td class="status">—</td></tr>
 <tr class="open"><td>51</td><td>S966</td><td>add the gate&#x27;s temp directory to the session&#x27;s working directories so the brief&#x27;s cp-to-temp recipe works</td><td></td><td>-</td><td></td><td>discovered from S955</td><td class="status">—</td></tr>
 <tr class="done"><td>52</td><td>S970</td><td>add a ci.yml workflow on push to main and on PRs: go test -race -timeout 20m ./..., go vet and gofmt -l on ubuntu-latest</td><td>S</td><td>-</td><td></td><td>discovered from S967</td><td class="status">done</td></tr>
