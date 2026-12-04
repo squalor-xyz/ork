@@ -96,11 +96,11 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 42 | [S1096](slices/S1096.md) | attribute a Seq route only when the test installs that tool and those args |  | - |  | discovered from S1078 | — |
 | 43 | [S1097](slices/S1097.md) | allow read-only slicer config get in the gate allowlist so the gate can confirm config reverts |  | - |  |  | — |
 | 44 | [S1098](slices/S1098.md) | let claude reviewer and gate roles run python3 -m unittest Check commands, so the S996 denied marker no longer fires for them | S | - |  | discovered from S996 | — |
-| 45 | S1099 | Rename: the TUI, not the dashboard | M | 2 |  |  | — |
-| 46 | S1100 | All-projects dashboard builder and page | M | 2 |  |  | — |
-| 47 | S1101 | ork dashboard command | M | 2 |  |  | — |
-| 48 | S1102 | Dashboard vendor availability and usage | M | 2 |  |  | — |
-| 49 | S1103 | Remove ork stats --report and --serve | S | 1 |  |  | — |
+| 45 | [S1099](slices/S1099.md) | Rename: the TUI, not the dashboard | M | 2 |  |  | — |
+| 46 | [S1100](slices/S1100.md) | All-projects dashboard builder and page | M | 2 |  |  | — |
+| 47 | [S1101](slices/S1101.md) | ork dashboard command | M | 2 |  |  | — |
+| 48 | [S1102](slices/S1102.md) | Dashboard vendor availability and usage | M | 2 |  |  | — |
+| 49 | [S1103](slices/S1103.md) | Remove ork stats --report and --serve | S | 1 |  |  | — |
 | 50 | [S1104](slices/S1104.md) | Do not start a Grok plan-mode reviewer when the brief forbids plan.md and says an approval prompt ends the run, because the listed go test commands then stay unverified by the role |  | - |  | discovered from S1078 | — |
 
 ---

@@ -54649,7 +54649,7 @@
       "title": "Terminology: call the terminal UI the TUI everywhere and reserve dashboard for the web outputs of ork dashboard (adj 928)",
       "short_title": "Rename: the TUI, not the dashboard",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
@@ -54677,7 +54677,7 @@
       "title": "All-projects dashboard page: builder and template in internal/relayreport (totals, projects with cap vs running, runs in progress, needs-you, landings per hour)",
       "short_title": "All-projects dashboard builder and page",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S1099"
       ],
@@ -54707,7 +54707,7 @@
       "title": "ork dashboard command: serve live by default, --html [--out DIR], --all (default), --project NAME, --addr; loopback only",
       "short_title": "ork dashboard command",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S1100"
       ],
@@ -54737,7 +54737,7 @@
       "title": "Dashboard: vendor availability and usage rows across all projects (vendors out now, failure windows in 24 h, attempts, tokens and cost per vendor and model)",
       "short_title": "Dashboard vendor availability and usage",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S1101"
       ],
@@ -54767,7 +54767,7 @@
       "title": "Remove ork stats --report and ork stats --serve; their behavior and tests live on ork dashboard --project NAME (adj 927)",
       "short_title": "Remove ork stats --report and --serve",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [
         "S1101",
         "S1102"
