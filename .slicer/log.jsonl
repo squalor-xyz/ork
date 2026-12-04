@@ -12024,3 +12024,47 @@
 {"when": "2026-12-04T13:57:09Z", "item": "S1097", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T13:59:18Z", "item": "S1086", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1090 (both ask spec check to run the project's own CLI with --help; S1090 is the general form); kept S1090, adj 918"}
 {"when": "2026-12-04T13:59:21Z", "item": "S1098", "action": "add", "from": "", "to": "open", "note": "let claude reviewer and gate roles run python3 -m unittest Check commands, so the S996 denied marker no longer fires for them"}
+{"when": "2026-12-04T14:00:18Z", "item": "S1041", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T14:00:19Z", "item": "S1041", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T14:00:19Z", "item": "S1041", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T14:00:19Z", "item": "S1041", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T14:00:20Z", "item": "S1041", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T14:00:20Z", "item": "S1041", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-04T14:00:20Z", "item": "S1041", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-04T14:00:42Z", "item": "S1098", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T14:00:42Z", "item": "S1098", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T14:00:42Z", "item": "S1098", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T14:00:42Z", "item": "S1098", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T14:00:43Z", "item": "S1098", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T14:00:43Z", "item": "S1098", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T14:00:43Z", "item": "S1098", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-04T14:00:47Z", "item": "S1098", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T14:01:19Z", "item": "S1026", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T14:01:19Z", "item": "S1026", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T14:01:19Z", "item": "S1026", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T14:01:19Z", "item": "S1026", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T14:01:20Z", "item": "S1026", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T14:01:20Z", "item": "S1026", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-04T14:01:20Z", "item": "S1026", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-04T14:01:29Z", "item": "S1026", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T14:02:14Z", "item": "S987", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T14:02:14Z", "item": "S987", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T14:02:14Z", "item": "S987", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T14:02:14Z", "item": "S987", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T14:02:15Z", "item": "S987", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T14:02:15Z", "item": "S987", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-04T14:02:15Z", "item": "S987", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-04T14:03:03Z", "item": "S1020", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T14:03:03Z", "item": "S1020", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T14:03:03Z", "item": "S1020", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T14:03:04Z", "item": "S1020", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T14:03:04Z", "item": "S1020", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T14:03:04Z", "item": "S1020", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-04T14:03:04Z", "item": "S1020", "action": "set", "from": "", "to": "", "note": "size -→M"}
+{"when": "2026-12-04T14:04:30Z", "item": "S1090", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T14:04:31Z", "item": "S1090", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T14:04:31Z", "item": "S1090", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T14:04:31Z", "item": "S1090", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T14:04:31Z", "item": "S1090", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T14:04:31Z", "item": "S1090", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-04T14:04:32Z", "item": "S1090", "action": "set", "from": "", "to": "", "note": "size -→M"}
