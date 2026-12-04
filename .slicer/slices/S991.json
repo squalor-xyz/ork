@@ -20,7 +20,7 @@
     },
     {
       "heading": "Failing tests",
-      "body": "None: docs only (an indent change). The Check lines verify it."
+      "body": "None. This is a whitespace-only docs change (re-indent four lines of the S933 sentence in docs/design.md from 2 to 3 spaces), so no test can fail before it. The existing docs tests (go test ./internal/docscheck) must still pass after it."
     },
     {
       "heading": "Implement",
