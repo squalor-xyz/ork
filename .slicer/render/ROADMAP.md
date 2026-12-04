@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1071 items · — 49 · done 710 · retired 312
+1071 items · — 47 · done 712 · retired 312
 
 ## v1.3
 
@@ -174,7 +174,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 120 | [S1043](slices/S1043.md) | for a "Proposed text cites decided" line, say whether the cited record decides the proposed form or only files the need, so the role does not suggest dropping a marker the record does not support | S | 1 |  | discovered from S976 | done |
 | 121 | [S1044](slices/S1044.md) | flag a render fixture whose fake routes use a relative File path, because TestCLIRenderFlagWritesFiles runs the fixtures from a temp cwd |  | - |  | done by S1033 (recordedSlicer is an absolute path via runtime.Caller) · discovered from S1033 | retired |
 | 122 | [S1045](slices/S1045.md) | have ork api files say when the installed binary is older than the worktree's codemap code, since its output then does not show the slice's change |  | - |  | discovered from S923 | — |
-| 123 | [S1046](slices/S1046.md) | Base overlays: say the API-kept line reverts only its own file and keeps new functions' branch bodies, and point a failed API-kept line to the plain revert | S | 1 |  | discovered from S926 | — |
+| 123 | [S1046](slices/S1046.md) | Base overlays: say the API-kept line reverts only its own file and keeps new functions' branch bodies, and point a failed API-kept line to the plain revert | S | 1 |  | discovered from S926 | done |
 | 124 | [S1047](slices/S1047.md) | in the UI brief, take the per-file fixture list from the worktree's cliRenderFixtureFiles so fixtures the slice adds are listed | S | 2 |  | discovered from S1033 | done |
 | 125 | [S1048](slices/S1048.md) | when a slice adds a CLI render fixture, the brief's per-file section should name it as the fixture for the files it covers instead of saying none |  | - |  | duplicate of S1047 · discovered from S1033 | retired |
 | 126 | [S1049](slices/S1049.md) | leave out of "Paths a slice worktree lacks" any path that exists only inside a test's temp repository, such as `.worktrees/S04` built by newLandEnv | S | 1 |  | discovered from S1021 | done |
@@ -190,7 +190,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 136 | [S1059](slices/S1059.md) | When S992's start check refuses a slice whose only gap is slicer's Failing tests placeholder (text with no backticked test name), say that slicer needs a backticked test name there, not that the spec is not written. | S | 1 |  |  | done |
 | 137 | [S1060](slices/S1060.md) | Files resolution should name the innermost block that holds the cited range: the Markdown paragraph that holds it, and the innermost statement block of a Go range in a long function | M | 2 |  | discovered from S991 | — |
 | 138 | [S1061](slices/S1061.md) | do not treat ids named only as new decisionKeysHarness fixtures in Failing tests as cited adj records |  | - |  | discovered from S1043 | — |
-| 139 | [S1062](slices/S1062.md) | Citation anchors: check only the quote in the anchor's own clause (stop at a semicolon or sentence end outside quotes), and read extend the line as a verb | S | 1 |  | discovered from S971 | — |
+| 139 | [S1062](slices/S1062.md) | Citation anchors: check only the quote in the anchor's own clause (stop at a semicolon or sentence end outside quotes), and read extend the line as a verb | S | 1 |  | discovered from S971 | done |
 | 140 | [S1063](slices/S1063.md) | Name the path and subject of every commit in Files changed after the spec, including the last one | S | 1 |  | discovered from S1047 | done |
 | 141 | [S1064](slices/S1064.md) | the Base overlays section could offer a ready "wiring-only revert" overlay for a states.go call-site change, not just "does not build" |  | - |  | discovered from S1047 | — |
 | 142 | [S1065](slices/S1065.md) | attach a quoted phrase to the line anchor that cites it when one Implement step names two files |  | - |  | discovered from S977 | — |
