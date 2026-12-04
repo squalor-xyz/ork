@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1062,
+  "next_id": 1063,
   "preamble": "",
   "passes": [
     {
@@ -53102,6 +53102,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-090d709b",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1062",
+      "title": "When a Files bullet pairs an anchor with a parenthetical, match that parenthetical. Do not treat a later name in the same Implement sentence as the text the anchor must hold.",
+      "short_title": "When a Files bullet pairs an anchor with a parenthetical, match that parenthetical. Do not treat a later name in the same Implement sentence as the text the anchor must hold.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S971",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-c7cbd4da",
         "pass": "v1.3",
         "group": "",
         "reason": "",

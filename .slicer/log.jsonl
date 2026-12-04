@@ -11505,3 +11505,5 @@
 {"when": "2026-12-04T04:16:16Z", "item": "S1060", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T04:18:32Z", "item": "S1061", "action": "add", "from": "", "to": "open", "note": "do not treat ids named only as new decisionKeysHarness fixtures in Failing tests as cited adj records"}
 {"when": "2026-12-04T04:18:33Z", "item": "S1061", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T04:23:34Z", "item": "S1062", "action": "add", "from": "", "to": "open", "note": "When a Files bullet pairs an anchor with a parenthetical, match that parenthetical. Do not treat a later name in the same Implement sentence as the text the anchor must hold."}
+{"when": "2026-12-04T04:23:34Z", "item": "S1062", "action": "promote", "from": "", "to": "", "note": ""}
