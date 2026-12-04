@@ -11397,3 +11397,11 @@
 {"when": "2026-12-04T02:27:24Z", "item": "S1016", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-04T02:53:54Z", "item": "S1016", "action": "note", "from": "", "to": "", "note": "Role briefs carry answered questions from other roles, with ", "by": "Jon Robbins"}
 {"when": "2026-12-04T02:53:54Z", "item": "S1016", "action": "status", "from": "started", "to": "done", "note": "Role briefs carry answered questions from other roles, with filtering, ordering and formatting verified.", "by": "Jon Robbins"}
+{"when": "2026-12-04T03:14:16Z", "item": "S1035", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T03:14:55Z", "item": "S1035", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T03:14:56Z", "item": "S1035", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T03:26:31Z", "item": "S1035", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T03:26:36Z", "item": "S1035", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T03:26:38Z", "item": "S1035", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T03:33:22Z", "item": "S1035", "action": "note", "from": "", "to": "", "note": "The relay report page now ends a cut live-row title (over 80", "by": "Jon Robbins"}
+{"when": "2026-12-04T03:33:22Z", "item": "S1035", "action": "status", "from": "started", "to": "done", "note": "The relay report page now ends a cut live-row title (over 80 runes), stuck reason (over 140 runes) and What's left title (over 80 runes) with ASCII \"...\", within the limit, through one helper `cutRunes`; the page and its data JSON carry the same cut text, and text at or under its limit is unchanged.", "by": "Jon Robbins"}

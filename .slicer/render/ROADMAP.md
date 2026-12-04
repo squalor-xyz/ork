@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1052 items · — 74 · done 690 · retired 288
+1052 items · — 73 · done 691 · retired 288
 
 ## v1.3
 
@@ -163,7 +163,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 109 | [S1032](slices/S1032.md) | in Files resolution, resolve a Markdown anchor by the text the Implement step quotes (here "tries again every 30 seconds.") instead of the nearest paragraph |  | - |  | discovered from S892 | — |
 | 110 | [S1033](slices/S1033.md) | add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file | S | 2 |  | discovered from S892 | done |
 | 111 | [S1034](slices/S1034.md) | The Stuck table has equal-width columns, so on a phone the Reason column is narrow and long reasons run very tall. | S | 1 |  | discovered from S892 | done |
-| 112 | [S1035](slices/S1035.md) | Cut titles and stuck reasons show no cut cue. | S | 1 |  | discovered from S892 | — |
+| 112 | [S1035](slices/S1035.md) | Cut titles and stuck reasons show no cut cue. | S | 1 |  | discovered from S892 | done |
 | 113 | [S1036](slices/S1036.md) | the citation-anchor check should not flag an anchor because the anchored lines lack the file's own name; match the step's quoted text or the named symbols instead |  | - |  | discovered from S970 | — |
 | 114 | [S1037](slices/S1037.md) | add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file |  | - |  | duplicate of S1033 (adj 913) · discovered from S892 | retired |
 | 115 | [S1038](slices/S1038.md) | briefWriteTargets in brief_lint_test.go should not treat a bare // (a Go comment marker) after a write cue as an absolute write path |  | - |  | discovered from S917 | — |
