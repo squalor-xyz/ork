@@ -107,7 +107,7 @@ func TestOpenSlicerTuiNeedsNoDaemon(t *testing.T) {
 		t.Fatal("no daemon prevented slicer tui")
 	}
 }
-func TestDashboardRefreshesAfterSlicerTuiExits(t *testing.T) { testSlicerTuiReturn(t, nil) }
+func TestTUIRefreshesAfterSlicerTuiExits(t *testing.T) { testSlicerTuiReturn(t, nil) }
 func TestSlicerTuiExitErrorShowsOnTheStatusLine(t *testing.T) {
 	testSlicerTuiReturn(t, errors.New("exit status 9"))
 }

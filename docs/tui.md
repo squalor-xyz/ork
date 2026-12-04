@@ -1,6 +1,6 @@
-# Dashboard
+# TUI
 
-The screens of the ork TUI. Owner decisions are cited by adj key. Layouts
+The screens of ork's terminal UI, the TUI. Owner decisions are cited by adj key. Layouts
 and keys are *proposed* drafts to change after a prototype. v1.0 includes
 filing a slice (S170), adding notes (S171), and answering or asking adj records
 (S172, S185), as decided in `scope.v1-ork-edits` (#173). Roadmap reordering and

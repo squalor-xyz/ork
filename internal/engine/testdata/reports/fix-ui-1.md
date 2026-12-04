@@ -14,7 +14,7 @@ nothing
 
 ## (D) Doc accuracy
 
-`docs/dashboard.md` lists the old column order.
+`docs/tui.md` lists the old column order.
 
 ## Owner needed
 

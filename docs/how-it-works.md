@@ -11,7 +11,7 @@ engine spec is in [design.md](design.md).
 |---|---|---|
 | slicer | The queue, slice specs, the role matrix, the relay rules, the ledger | Read and write only through the `slicer` command |
 | adj | Decisions. A record is open, decided, or closed | Ask, check, and record an answer the owner picked |
-| ork | The dashboard, the run records, the role prompts, the state machine | Launch a role, run the checks, pause for the owner, commit and land after approval |
+| ork | The TUI, the run records, the role prompts, the state machine | Launch a role, run the checks, pause for the owner, commit and land after approval |
 
 The table is the short form of [boundaries.md](boundaries.md). ork does not
 open `.slicer/` or `decisions/`.
@@ -143,7 +143,7 @@ of that role's chain. The gate's chain is the reviewer's.
 - [guide.md](guide.md): install, add a project, run one slice, run a wave, answer, approve and land.
 - [diagrams.md](diagrams.md): the six pictures. States, one round, a wave, setup, and what to do when you open ork.
 - [design.md](design.md): the engine. Wave lifecycle, the state machine, roles, vendors, budgets and the CLI.
-- [dashboard.md](dashboard.md): the screens.
+- [tui.md](tui.md): the screens of the TUI.
 - [state.md](state.md): the files ork owns (`projects.json`, run records).
 - [boundaries.md](boundaries.md): what slicer, adj, the agents repo and ork each own, including the relay contract.
 - [glossary.md](glossary.md): the terms, as this repo uses them.

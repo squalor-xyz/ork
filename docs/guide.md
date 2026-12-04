@@ -3,7 +3,7 @@
 A walk-through for a new owner: install ork, add a project, run one slice,
 run a wave, answer questions, approve and land, and keep an eye on several
 projects. The pictures are in [diagrams.md](diagrams.md). The details behind
-each step are in [design.md](design.md), [dashboard.md](dashboard.md) and
+each step are in [design.md](design.md), [tui.md](tui.md) and
 [state.md](state.md).
 
 Citations are `path:line` in this repository. Where a design document calls
@@ -135,7 +135,7 @@ With none set the third column is `-`. JSON output is unchanged.
 
 ork needs an existing absolute directory (`docs/design.md:2561-2568`). The
 TUI Welcome view offers the current directory only if it holds `.slicer` or
-`.adjudicate.json` (`docs/dashboard.md:31-35`), and the roadmap and ledger
+`.adjudicate.json` (`docs/tui.md:31-35`), and the roadmap and ledger
 features need slicer. *Proposed (S249):* after registering a directory, run
 `ork projects setup NAME STEP [--dry-run] [--json]`. Choose `slicer-init`
 for `slicer init`, `relay-roles-init` for `slicer relay-roles init --render`,
@@ -155,8 +155,8 @@ Add it in either way:
 
 - **In the TUI.** With no projects, ork opens the Welcome view. Press `+`,
   type an absolute path (a leading `~` works) and press `y` to confirm
-  (`docs/dashboard.md:27-51`). `+` works from every view, and `-` removes the
-  selected project (`docs/dashboard.md:65-83`).
+  (`docs/tui.md:27-51`). `+` works from every view, and `-` removes the
+  selected project (`docs/tui.md:65-83`).
 - **On the command line.**
   `ork projects add /abs/path/to/project --name NAME`. With no path in text
   mode it offers the current directory (`internal/cli/daemoncmds.go`, `projects`,
@@ -177,7 +177,7 @@ Tracked projects (a
 `.slicer` directory or `.adjudicate.json`) start ticked and plain git repos
 do not. On the command line,
 `ork projects add --scan /abs/folder [--yes]` lists them and adds the tracked
-ones after a yes (`docs/dashboard.md`, `docs/design.md`). Each is named after
+ones after a yes (`docs/tui.md`, `docs/design.md`). Each is named after
 its folder. A row is skipped when its path or its name is registered, or when
 another row has the same name (a tracked project keeps it ahead of a plain git
 repo; add the other with `--name`). The scan looks at 500
@@ -477,7 +477,7 @@ in the matrix.
 Press `e` at the
 confirmation to edit the lineup and budgets, `enter` to save and replan, or
 `esc` to discard. Replanning an edited lineup does not repeat the spec check.
-Press `y` at the confirmation to start (`docs/dashboard.md:1374-1402`,
+Press `y` at the confirmation to start (`docs/tui.md:1374-1402`,
 `internal/tui/keys.go`, `newKeyMap`).
 
 **On the command line.**
@@ -678,7 +678,7 @@ written.
 The Overview shows **Needs you** first, then **Running**, then recent and
 ready slices. Each Running row shows the role at work, the stage bar and when
 ork last heard from it. `!` after 10 minutes and `!!` after 30 minutes without
-an event mark a slow or stale run (`docs/dashboard.md:503-506`). `enter` opens
+an event mark a slow or stale run (`docs/tui.md:503-506`). `enter` opens
 a run's pane with the role tree, the live output and the actions.
 
 When Codex runs out of credits or hits a limit, ork marks it out for 60
@@ -705,7 +705,7 @@ and a restart clears them. ork does not read a reset time out of a vendor's
 message, so give the end yourself.
 
 On the command line, `ork status [--project P]` prints the same counts and
-rows, plus open spec questions, which the dashboard does not show yet.
+rows, plus open spec questions, which the TUI does not show yet.
 *Proposed (S340, adj 475):* an item whose spec check left questions open
 shows one line after the open adj records and held items, such as
 `S1  2 open spec questions: a.b, c.d (answer: ork wave start P S1 --questions)`,
@@ -861,7 +861,7 @@ suggested waves. For each item you want:
    held back. The Roadmap launch uses the same sitting for one slice
    (section 7); skipping closes that launch.
 4. Confirm with `y`. The status line shows `ork wave start PROJECT ID...`
-   (`docs/dashboard.md:1187-1223`, `internal/tui/keys.go`, `newKeyMap`).
+   (`docs/tui.md:1187-1223`, `internal/tui/keys.go`, `newKeyMap`).
 
 **On the command line.**
 
@@ -1083,7 +1083,7 @@ you approve by hand adds the checks you marked *later* to the same file.
 When the gate passes and the run does not land by itself, it waits in **Needs
 you** as "Approve". Open it.
 The approval card shows the gate result, the diff summary, owner findings and
-the slice's human checks (`docs/dashboard.md:836-945`).
+the slice's human checks (`docs/tui.md:836-945`).
 
 *Proposed (S217):* on open and refresh, the card warns about overlapping
 uncommitted files in main (excluding tracking files landing handles), or
@@ -1297,7 +1297,7 @@ Use this loop each day:
    `0` jumps to Needs you, `1`-`9` to a project, `[` and `]` move between them
    (`internal/tui/keys.go`, `newKeyMap`).
 2. Clear **Needs you** from the top. Group order is Decisions, Held, Stopped,
-   Questions, Paused, Approve, Findings, Errors (`docs/dashboard.md:463-464`).
+   Questions, Paused, Approve, Findings, Errors (`docs/tui.md:463-464`).
 3. Open **Questions** for every open question in one list.
 4. Open **Decisions** for adj records and **Roadmap** for what is next.
 5. Press `r` to refresh now. `/` filters projects. `?` shows every key.

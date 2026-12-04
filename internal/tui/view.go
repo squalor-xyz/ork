@@ -67,7 +67,7 @@ func (m *Model) termSize() (w, h, sideW int) {
 }
 
 // screen is exactly height lines, none wider than width: sidebar, view bar,
-// active view, hint line and status line, as in docs/dashboard.md. The body
+// active view, hint line and status line, as in docs/tui.md. The body
 // is laid out in h rows, the terminal's less the hint line.
 func (m *Model) screen() string {
 	w, h, sideW := m.layoutSize()

@@ -85,7 +85,7 @@ func TestRunFileFilesALaterFinding(t *testing.T) {
 }
 
 // A stopped or committed run is not rebuilt at a daemon start, but its later
-// findings stay fileable (docs/dashboard.md).
+// findings stay fileable (docs/tui.md).
 func TestRunFileFilesFromAFinishedRunTheDaemonDidNotRebuild(t *testing.T) {
 	d, store, p := runDaemon(t, nil,
 		clitest.Route{Tool: "slicer", Args: []string{"add"}, Prefix: true, Stdout: `{"id":"S131","existing":false}`},

@@ -403,6 +403,7 @@ func TestSliceTouchesUI(t *testing.T) {
 		"tui directory":     {"- `internal/tui`", true},
 		"tui golden":        {"- `internal/tui/testdata/golden/x.txt`", true},
 		"dashboard doc":     {"- `docs/dashboard.md:12`", true},
+		"tui doc":           {"- `docs/tui.md:12`", true},
 		"cli output":        {"- `internal/cli/run.go`", true},
 		"adj ui key":        {"- the key `ui.pane-scroll`", true},
 		"engine":            {"- `internal/engine/states.go`", false},

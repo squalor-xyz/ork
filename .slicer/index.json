@@ -54839,10 +54839,25 @@
       "id": "S1099",
       "title": "Terminology: call the terminal UI the TUI everywhere and reserve dashboard for the web outputs of ork dashboard (adj 928)",
       "short_title": "Rename: the TUI, not the dashboard",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "ff5541d7-4860-49ca-88ea-e1a645f329c8",
+          "kind": "",
+          "text": "**2026-12-04** — ork now calls its terminal UI the TUI: docs/dashboard.md moved to docs/tui.md with heading # TUI and unchanged line numbers, every live citation and prose use is updated, the glossary defines TUI and Dashboard, sliceTouchesUI, engineOnlyDiff and rule u10 treat both docs/tui.md and docs/dashboard.md as UI, and TestNoDashboardMeansTUI guards the wording.",
+          "created_at": "2026-12-04T21:21:40Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -54860,7 +54875,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

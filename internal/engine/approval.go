@@ -560,7 +560,7 @@ func renderParts(name string) (view string, rank int, ok bool) {
 
 // sortRenders orders the renders as the card lists them: each view's
 // 80x24, 120x40 and ascii files, the views by name, then every other file by
-// name (docs/dashboard.md).
+// name (docs/tui.md).
 func sortRenders(ents []fs.DirEntry) {
 	sort.SliceStable(ents, func(i, j int) bool {
 		vi, ri, oki := renderParts(ents[i].Name())

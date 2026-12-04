@@ -984,7 +984,7 @@ claude-local session within the same role round as `{"at": TIMESTAMP,
 "tokens": INPUT_CONTEXT_TOKENS}`. Cached input is included. It is a list on
 one role row; `started_at` and the 90-minute runtime limit span all sessions.
 The row's tokens and cost include interrupted sessions; its session and PGID
-refer to the latest session. The dashboard keeps one row. The record version
+refer to the latest session. The TUI keeps one row. The record version
 stays 1; older ork versions that enforce strict fields refuse `restarts`.
 The role's progress note is `RUNDIR/tmp/progress-ROLE.md` (S361, adj 347), outside
 the run record, and is passed with the original brief and the worktree's diff
@@ -1346,7 +1346,7 @@ them to the clients.
 The output tail is daemon memory only. It is never a `run.json` field and is
 never copied to a report file. Each role attempt resets its 2 KB tail and
 live token count; ended attempts and daemon restarts expose no tail. Run
-environment values selected by the rule in dashboard.md are masked before
+environment values selected by the rule in tui.md are masked before
 text enters the buffer. The rule cannot mask secrets it does not know.
 
 The proposed snapshot fields `engine_runs[].tail`, `tokens` and `cost_usd`

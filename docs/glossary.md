@@ -241,6 +241,14 @@ implement, checks, review, fix round, architect (when its lineup has an
 entry), gate, awaiting approval, commit. See
 [design.md](design.md).
 
+**TUI.** ork's terminal UI, opened by `ork` with no command; its screens are
+in [tui.md](tui.md). The name is decided (adj 928, `terms.dashboard`).
+
+**Dashboard.** Only the web outputs of `ork dashboard`: the page it serves on
+127.0.0.1 and the static page `--html` writes (S1101; adj 924, 928). The
+terminal UI is the TUI, not the web dashboard. *Proposed* (S1101 adds the
+command).
+
 **Wave.** In ork, a **launched wave** is a set of items from one project
 that the owner launched together (`wave.scope`), with a fresh `wave-` id.
 Its suggestion comes from slicer's parallel sets (`wave.selection`).

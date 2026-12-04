@@ -984,9 +984,10 @@ func TestUIPrompt(t *testing.T) {
 
 // The UI pass runs in any project, so its prompt names no path of ork's own:
 // the project's design doc comes from the brief (S136).
+// ork:passes-on-base
 func TestUIPromptHasNoOrkPaths(t *testing.T) {
 	p := prompts(t)["ui"]
-	for _, bad := range []string{"docs/dashboard.md", "dashboard.md", "internal/", "testdata/", "golden"} {
+	for _, bad := range []string{"docs/dashboard.md", "dashboard.md", "docs/tui.md", "tui.md", "internal/", "testdata/", "golden"} {
 		if strings.Contains(p, bad) {
 			t.Errorf("ui prompt names an ork path %q", bad)
 		}

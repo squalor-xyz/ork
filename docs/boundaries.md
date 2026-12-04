@@ -34,7 +34,7 @@ come from ork's run records, the only place vendor exits and fallbacks live
 | Owner decisions | adjudicate | `adj` |
 | Global agent guidance | agents repo | `agents/GLOBAL_AGENTS.md` |
 | Unattended sandbox | none: the agents repo deleted agentbox on 2026-11-30; ork v1 runs agents on the host (`launch.sandbox`) | |
-| Dashboard across projects | ork | [dashboard.md](dashboard.md) |
+| TUI across projects | ork | [tui.md](tui.md) |
 | Registry, run records, fixtures, UI preferences | ork | [state.md](state.md) |
 | Saved waves (*proposed*, S215): a name and item ids for each project, in `waves.json`; never an item's status, title or spec, which are slicer's and read on every use | ork | [state.md](state.md) |
 | Relay state machine: Setup, Order, checks, rounds, gate, commit | ork | [design.md](design.md) (`launch.mode`) |

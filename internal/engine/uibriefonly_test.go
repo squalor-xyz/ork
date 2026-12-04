@@ -20,6 +20,7 @@ func TestEngineOnlyDiff(t *testing.T) {
 		"with tracking paths":   {with(".slicer/index.json", "landed-changed/S1.md"), true},
 		"engine test alone":     {[]string{"internal/engine/brief_test.go"}, true},
 		"with dashboard doc":    {with("docs/dashboard.md"), false},
+		"with tui doc":          {with("docs/tui.md"), false},
 		"with cli source":       {with("internal/cli/show.go"), false},
 		"with tui source":       {with("internal/tui/model.go"), false},
 		"with role prompt":      {with("internal/roles/prompts/ui.md"), false},

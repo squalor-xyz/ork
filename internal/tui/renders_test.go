@@ -345,7 +345,7 @@ func TestApprovalCardRendersFailedState(t *testing.T) {
 }
 
 // While a render shows, the Overview rows above the pane are gone and the
-// render gets the whole body (docs/dashboard.md).
+// render gets the whole body (docs/tui.md).
 func TestApprovalCardRenderCollapsesTheOverview(t *testing.T) {
 	h := rendersHarness(t)
 	card := h.at(80, 24)

@@ -1115,7 +1115,8 @@ var (
 
 // sliceTouchesUI applies the UI test of AGENTS.md and matrix rule u10 to the
 // slice's Files section: a path under internal/tui (its golden views are
-// there), docs/dashboard.md, a path under internal/cli (its output), or a
+// there), docs/tui.md (the TUI doc, S1099), the web dashboard doc
+// docs/dashboard.md (S1101), a path under internal/cli (its output), or a
 // ui.* adj key. Only a path or key in backticks counts, as the Files section
 // asks (AGENTS.md, Editing).
 func sliceTouchesUI(sections []slicercli.Section) bool {
@@ -1125,7 +1126,8 @@ func sliceTouchesUI(sections []slicercli.Section) bool {
 		}
 		for _, m := range backticked.FindAllStringSubmatch(s.Body, -1) {
 			token := strings.TrimPrefix(lineAnchor.ReplaceAllString(strings.TrimSpace(m[1]), ""), "./")
-			if adjUIKey.MatchString(token) || token == "docs/dashboard.md" {
+			if adjUIKey.MatchString(token) || token == "docs/tui.md" ||
+				token == "docs/dashboard.md" { // the web dashboard doc (S1101)
 				return true
 			}
 			for _, dir := range []string{"internal/tui", "internal/cli"} {
@@ -1240,7 +1242,8 @@ func cliOutputOnly(paths []string) bool {
 
 // engineOnlyDiff recognizes a diff whose paths, with the run's tracking paths
 // skipped, are all under internal/engine or direct docs/*.md paths other than
-// docs/dashboard.md, and at least one is under internal/engine (S987, adj 921).
+// docs/tui.md and the web dashboard doc docs/dashboard.md (S1099, S1101), and
+// at least one is under internal/engine (S987, adj 921).
 // internal/engine holds no view, so such a diff (brief or prompt text) changes
 // no screen and runs no UI pass.
 func engineOnlyDiff(paths []string) bool {
@@ -1254,7 +1257,8 @@ func engineOnlyDiff(paths []string) bool {
 			continue
 		}
 		isDoc := strings.HasPrefix(p, "docs/") && strings.HasSuffix(p, ".md") && !strings.Contains(strings.TrimPrefix(p, "docs/"), "/")
-		if !isDoc || p == "docs/dashboard.md" {
+		if !isDoc || p == "docs/tui.md" ||
+			p == "docs/dashboard.md" { // the web dashboard doc (S1101)
 			return false
 		}
 	}

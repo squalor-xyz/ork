@@ -19,8 +19,8 @@ before any other dependency. Every new Go file starts with
   defer to the owning tool's definition.
 - [docs/boundaries.md](docs/boundaries.md): what ork may and may not own.
 - [docs/design.md](docs/design.md): the engine.
-- [docs/dashboard.md](docs/dashboard.md) and [docs/state.md](docs/state.md):
-  the UI and the files ork owns.
+- [docs/tui.md](docs/tui.md) and [docs/state.md](docs/state.md):
+  the TUI and the files ork owns.
 - Decided adj records override these documents. When a record is decided,
   update the documents to match it.
 
@@ -131,8 +131,8 @@ and the owner's words. Anything the owner did not decide stays an open ask.
   provide it or have it on its roadmap
   (`slicer --root ../slicer find TEXT`).
 - In a slice relay or wave, a slice that touches the UI (`internal/tui`
-  and its golden views, `docs/dashboard.md`, `internal/cli` output, or a
-  `ui.*` adj key), except a slice whose diff changes only brief or
+  and its golden views, `docs/tui.md`, `docs/dashboard.md` (the web
+  dashboard, S1101), `internal/cli` output, or a `ui.*` adj key), except a slice whose diff changes only brief or
   prompt text in `internal/engine` (adj 921), also gets a UI pass, as
   rule u10 says (`slicer relay-roles show`): its own row (r14) on every
   size, a general-purpose subagent that loads the skills enabled as

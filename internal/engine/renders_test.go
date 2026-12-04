@@ -423,7 +423,7 @@ func TestSwappedRenderErrorHasNoInternalWording(t *testing.T) {
 }
 
 // The card lists each view's renders as 80x24, 120x40, ascii, the views by
-// name, and then any other file by name (docs/dashboard.md).
+// name, and then any other file by name (docs/tui.md).
 func TestRendersAreOrderedByViewThenSize(t *testing.T) {
 	h := uiHarness(t, tuiFiles)
 	files := map[string]string{}

@@ -571,7 +571,7 @@ ork (TUI)  ork status --json (CLI)
    waits for them and then stops the run; the daemon never starts a second job
    beside the filing. The run is not
    waiting for the owner: snapshots carry `resume_waiting`, and the TUI lists it
-   under Running, not Needs you or Questions (`docs/dashboard.md`). A freed slot starts the waiting resumes
+   under Running, not Needs you or Questions (`docs/tui.md`). A freed slot starts the waiting resumes
    first, oldest request first, and then the queued runs. A second answer or
    retry, of either kind, is refused while one waits; `ork stop` ends the run
    and clears the request. A restart keeps it. Approve and stop still bypass
@@ -946,10 +946,10 @@ slice.
     and the slice's Files section names a UI path, the UI pass starts with
     the reviewer, at the same time, and neither waits for the other. A UI
     path is one in backticks under `internal/tui` (its golden views too) or
-    `internal/cli`, `docs/dashboard.md`, or a `ui.*` adj key (AGENTS.md; matrix
+    `internal/cli`, `docs/tui.md`, `docs/dashboard.md` (the web dashboard, S1101), or a `ui.*` adj key (AGENTS.md; matrix
     rule u10). On any other slice no UI round runs. Nor does one run on a
     slice whose diff, the run's tracking paths aside, changes only files
-    under `internal/engine` and docs other than `docs/dashboard.md` (brief or
+    under `internal/engine` and docs other than `docs/tui.md` and the web `docs/dashboard.md` (brief or
     prompt text; S987, adj 921); a diff that cannot be read keeps the UI
     pass. The UI pass is read-only with the fingerprint applied, gives no
     verdict, and reports sections (A) to (D) like the reviewer. It runs
@@ -5788,7 +5788,7 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   An empty registry is valid; startup writes nothing and never seeds
   (`registry.no-seed`, adj 157). The first add writes projects.json.
   The TUI Welcome add guides registration through this same daemon method;
-  its proposed confirmation and error layout is in dashboard.md.
+  its proposed confirmation and error layout is in tui.md.
 - `projects rm NAME`: `{"removed":"NAME"}`. Removal is refused with
   *proposed* `project_busy` while any run of the project is not committed or
   stopped. This includes queued, paused, awaiting-approval and running states.
@@ -6132,7 +6132,7 @@ Each step is usable or testable on its own:
 
 1. **Vendor spike.** Fill in the capability table with real runs on a
    throwaway repo. Capture fixtures.
-2. **Core.** Registry, slicer and adj adapters, read-only dashboard
+2. **Core.** Registry, slicer and adj adapters, read-only TUI
    (Overview, Roadmap, Decisions, external relays). Cut into three
    slices (`plan.s02-cut`): S02 core and adapters, S11 TUI shell and
    Overview, S12 Roadmap and Decisions. Before the daemon, the TUI calls
@@ -6384,7 +6384,7 @@ the live read is empty. Nothing in this buffer is written to the run record
 or report files.
 
 The daemon adapter masks qualifying run-environment values before invoking
-OnLive (the rule is in dashboard.md). It buffers possible secret prefixes
+OnLive (the rule is in tui.md). It buffers possible secret prefixes
 across text events, masking an unfinished prefix at final flush. Claude
 message-start usage establishes the new message's
 input, output and cache counts. Message-delta usage replaces cumulative
