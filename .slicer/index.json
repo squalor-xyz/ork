@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1104,
+  "next_id": 1105,
   "preamble": "",
   "passes": [
     {
@@ -54790,6 +54790,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1104",
+      "title": "Do not start a Grok plan-mode reviewer when the brief forbids plan.md and says an approval prompt ends the run, because the listed go test commands then stay unverified by the role",
+      "short_title": "Do not start a Grok plan-mode reviewer when the brief forbids plan.md and says an approval prompt ends the run, because the listed go test commands then stay unverified by the role",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1078",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-b87fc880",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

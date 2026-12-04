@@ -12075,3 +12075,5 @@
 {"when": "2026-12-04T14:10:56Z", "item": "S1101", "action": "add", "from": "", "to": "open", "note": "ork dashboard command: serve live by default, --html [--out DIR], --all (default), --project NAME, --addr; loopback only"}
 {"when": "2026-12-04T14:10:56Z", "item": "S1102", "action": "add", "from": "", "to": "open", "note": "Dashboard: vendor availability and usage rows across all projects (vendors out now, failure windows in 24 h, attempts, tokens and cost per vendor and model)"}
 {"when": "2026-12-04T14:10:56Z", "item": "S1103", "action": "add", "from": "", "to": "open", "note": "Remove ork stats --report and ork stats --serve; their behavior and tests live on ork dashboard --project NAME (adj 927)"}
+{"when": "2026-12-04T14:14:14Z", "item": "S1104", "action": "add", "from": "", "to": "open", "note": "Do not start a Grok plan-mode reviewer when the brief forbids plan.md and says an approval prompt ends the run, because the listed go test commands then stay unverified by the role"}
+{"when": "2026-12-04T14:14:15Z", "item": "S1104", "action": "promote", "from": "", "to": "", "note": ""}
