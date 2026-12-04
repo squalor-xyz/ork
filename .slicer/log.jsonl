@@ -12267,6 +12267,10 @@
 {"when": "2026-12-04T18:44:09Z", "item": "S1161", "action": "add", "from": "", "to": "open", "note": "let the reviewer run the installed slicer CLI with --root inside its own temp dir, to check behaviour against the oracle"}
 {"when": "2026-12-04T18:44:09Z", "item": "S1161", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T18:44:19Z", "item": "S1020", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T18:55:50Z", "item": "S1026", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T18:56:03Z", "item": "S1026", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T19:23:52Z", "item": "S1026", "action": "note", "from": "", "to": "", "note": "The Direction section of the reviewer and architect brief no", "by": "Jon Robbins"}
+{"when": "2026-12-04T19:23:52Z", "item": "S1026", "action": "status", "from": "started", "to": "done", "note": "The Direction section of the reviewer and architect brief now lists an open item under Likely duplicates when its title nearly matches the slice title (at least 80% of the shorter title's content words, at least 3 shared; adj 920), so an S973-like title is listed for S941; the Why containment and Jaccard rules are unchanged.", "by": "Jon Robbins"}
 {"when": "2026-12-04T19:11:26Z", "item": "S1162", "action": "add", "from": "", "to": "open", "note": "brief should say whether the Python reference checkout is a permitted read-only path for spec-check, since slices cite it"}
 {"when": "2026-12-04T19:11:26Z", "item": "S1162", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T19:15:36Z", "item": "S1163", "action": "add", "from": "", "to": "open", "note": "name the Python reference checkout as a read-only reference in the spec-check brief when a slice cites ../slicer files, or say the role must not open them"}
@@ -12283,3 +12287,5 @@
 {"when": "2026-12-04T19:23:14Z", "item": "S1098", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-04T20:45:04Z", "item": "S1098", "action": "note", "from": "", "to": "", "note": "claude and claude-local reviewer and gate roles now get `Bas", "by": "Jon Robbins"}
 {"when": "2026-12-04T20:45:05Z", "item": "S1098", "action": "status", "from": "started", "to": "done", "note": "claude and claude-local reviewer and gate roles now get `Bash(python3 -m unittest*)` through ReviewerGateReadOnlyAllowlist, so a python3 -m unittest Check line is no longer marked as denied in their briefs; other python3 commands stay denied and the architect, spec check and UI pass are unchanged.", "by": "Jon Robbins"}
+{"when": "2026-12-04T19:24:08Z", "item": "S1168", "action": "add", "from": "", "to": "open", "note": "name owner-provided reference copies (like python-ref) in the reviewer brief's read-only references so the reviewer need not take the path from an earlier role's answer"}
+{"when": "2026-12-04T19:24:08Z", "item": "S1168", "action": "promote", "from": "", "to": "", "note": ""}

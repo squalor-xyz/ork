@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1168,
+  "next_id": 1169,
   "preamble": "",
   "passes": [
     {
@@ -52162,10 +52162,25 @@
       "id": "S1026",
       "title": "in \"Likely duplicates\", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items)",
       "short_title": "in \"Likely duplicates\", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "d093a107-7c60-4bcf-a633-816ca05bbab7",
+          "kind": "",
+          "text": "**2026-12-04** — The Direction section of the reviewer and architect brief now lists an open item under Likely duplicates when its title nearly matches the slice title (at least 80% of the shorter title's content words, at least 3 shared; adj 920), so an S973-like title is listed for S941; the Why containment and Jaccard rules are unchanged.",
+          "created_at": "2026-12-04T19:23:52Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -52183,7 +52198,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -56947,6 +56962,34 @@
         "parent": "",
         "cites": [],
         "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1168",
+      "title": "name owner-provided reference copies (like python-ref) in the reviewer brief's read-only references so the reviewer need not take the path from an earlier role's answer",
+      "short_title": "name owner-provided reference copies (like python-ref) in the reviewer brief's read-only references so the reviewer need not take the path from an earlier role's answer",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-fb3015a0",
         "pass": "v1.4",
         "group": "",
         "reason": "",

@@ -814,7 +814,7 @@ func (e *Engine) directionDigest(ctx context.Context, rec runrec.Record) (string
 		if unread[i] {
 			unreadCount++
 		}
-		if whyContainsTitle(why, entry.item.Title) || similarTitles(selfTitle, entry.item.Title, briefTitleDuplicateMin) {
+		if whyContainsTitle(why, entry.item.Title) || similarTitles(selfTitle, entry.item.Title, briefTitleDuplicateMin) || titleNearlyMatches(selfTitle, entry.item.Title) {
 			duplicates = append(duplicates, entry)
 		} else if touchesPaths(entry.files, changed) {
 			touching = append(touching, entry)
