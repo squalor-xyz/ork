@@ -317,14 +317,15 @@ func TestLivePageShowsLiveSections(t *testing.T) {
 		"Rows as of " + r.GeneratedAt, "ork stats --serve",
 		"reloads when a run, an open decision or a slice of this project changes.",
 		".warn{color:#f5b14c;overflow-wrap:anywhere}",
+		"Models unavailable: model rows are deferred to S916",
 	} {
 		if !strings.Contains(page, want) {
 			t.Errorf("live page missing %q", want)
 		}
 	}
-	for _, bad := range []string{"Nothing running.", "No vendor is out."} {
+	for _, bad := range []string{"Nothing running.", "No vendor is out.", "stay zero in the report file"} {
 		if strings.Contains(page, bad) {
-			t.Errorf("live page with rows shows the empty state %q", bad)
+			t.Errorf("live page with rows shows %q", bad)
 		}
 	}
 	if i, j := strings.Index(page, "<h2>Stuck</h2>"), strings.Index(page, "<h2>Progress</h2>"); i < 0 || i > j {

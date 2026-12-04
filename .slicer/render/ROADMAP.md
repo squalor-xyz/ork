@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1059 items · — 73 · done 696 · retired 290
+1059 items · — 72 · done 697 · retired 290
 
 ## v1.3
 
@@ -178,7 +178,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 124 | [S1047](slices/S1047.md) | in the UI brief, take the per-file fixture list from the worktree's cliRenderFixtureFiles so fixtures the slice adds are listed | S | 2 |  | discovered from S1033 | — |
 | 125 | [S1048](slices/S1048.md) | when a slice adds a CLI render fixture, the brief's per-file section should name it as the fixture for the files it covers instead of saying none |  | - |  | duplicate of S1047 · discovered from S1033 | retired |
 | 126 | [S1049](slices/S1049.md) | leave out of "Paths a slice worktree lacks" any path that exists only inside a test's temp repository, such as `.worktrees/S04` built by newLandEnv | S | 1 |  | discovered from S1021 | done |
-| 127 | [S1050](slices/S1050.md) | Served report page: show the footnote about the report file only in the static page | S | 1 |  | discovered from S1033 | — |
+| 127 | [S1050](slices/S1050.md) | Served report page: show the footnote about the report file only in the static page | S | 1 |  | discovered from S1033 | done |
 | 128 | [S1051](slices/S1051.md) | when the role prompt says to write plan.md and call exit_plan_mode, the brief's Done when should be the only closer |  | - |  | discovered from S1034 | — |
 | 129 | [S1052](slices/S1052.md) | when a spec-check brief forbids plan.md and exit_plan_mode, do not also start the session in plan mode |  | - |  | discovered from S1016 | — |
 | 130 | [S1053](slices/S1053.md) | have the review prompt's diff step diff against the merge base (or say so plainly), since `git diff main` pulls in commits main gained after the branch point |  | - |  | discovered from S978 | — |
