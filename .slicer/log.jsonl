@@ -12020,3 +12020,70 @@
 {"when": "2026-12-04T13:57:23Z", "item": "S1078", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-04T14:17:08Z", "item": "S1078", "action": "note", "from": "", "to": "", "note": "The Base overlays intro now warns that shifted fake reply se", "by": "Jon Robbins"}
 {"when": "2026-12-04T14:17:08Z", "item": "S1078", "action": "status", "from": "started", "to": "done", "note": "The Base overlays intro now warns that shifted fake reply sequences can cause misleading reds and directs reviewers to read the first failure message.", "by": "Jon Robbins"}
+{"when": "2026-12-04T13:54:59Z", "item": "S374", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.3.1"}
+{"when": "2026-12-04T13:57:09Z", "item": "S1097", "action": "add", "from": "", "to": "open", "note": "allow read-only slicer config get in the gate allowlist so the gate can confirm config reverts"}
+{"when": "2026-12-04T13:57:09Z", "item": "S1097", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T13:59:18Z", "item": "S1086", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1090 (both ask spec check to run the project's own CLI with --help; S1090 is the general form); kept S1090, adj 918"}
+{"when": "2026-12-04T13:59:21Z", "item": "S1098", "action": "add", "from": "", "to": "open", "note": "let claude reviewer and gate roles run python3 -m unittest Check commands, so the S996 denied marker no longer fires for them"}
+{"when": "2026-12-04T14:00:18Z", "item": "S1041", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T14:00:19Z", "item": "S1041", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T14:00:19Z", "item": "S1041", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T14:00:19Z", "item": "S1041", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T14:00:20Z", "item": "S1041", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T14:00:20Z", "item": "S1041", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-04T14:00:20Z", "item": "S1041", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-04T14:00:42Z", "item": "S1098", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T14:00:42Z", "item": "S1098", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T14:00:42Z", "item": "S1098", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T14:00:42Z", "item": "S1098", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T14:00:43Z", "item": "S1098", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T14:00:43Z", "item": "S1098", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T14:00:43Z", "item": "S1098", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-04T14:00:47Z", "item": "S1098", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T14:01:19Z", "item": "S1026", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T14:01:19Z", "item": "S1026", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T14:01:19Z", "item": "S1026", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T14:01:19Z", "item": "S1026", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T14:01:20Z", "item": "S1026", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T14:01:20Z", "item": "S1026", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-04T14:01:20Z", "item": "S1026", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-04T14:01:29Z", "item": "S1026", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T14:02:14Z", "item": "S987", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T14:02:14Z", "item": "S987", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T14:02:14Z", "item": "S987", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T14:02:14Z", "item": "S987", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T14:02:15Z", "item": "S987", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T14:02:15Z", "item": "S987", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-04T14:02:15Z", "item": "S987", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-04T14:03:03Z", "item": "S1020", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T14:03:03Z", "item": "S1020", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T14:03:03Z", "item": "S1020", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T14:03:04Z", "item": "S1020", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T14:03:04Z", "item": "S1020", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T14:03:04Z", "item": "S1020", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-04T14:03:04Z", "item": "S1020", "action": "set", "from": "", "to": "", "note": "size -→M"}
+{"when": "2026-12-04T14:04:30Z", "item": "S1090", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T14:04:31Z", "item": "S1090", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T14:04:31Z", "item": "S1090", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T14:04:31Z", "item": "S1090", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T14:04:31Z", "item": "S1090", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T14:04:31Z", "item": "S1090", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-04T14:04:32Z", "item": "S1090", "action": "set", "from": "", "to": "", "note": "size -→M"}
+{"when": "2026-12-04T14:04:37Z", "item": "S1090", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T14:05:48Z", "item": "S1041", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T14:05:49Z", "item": "S1098", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T14:05:49Z", "item": "S1090", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T14:05:50Z", "item": "S987", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T14:05:50Z", "item": "S1020", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T14:10:55Z", "item": "S1099", "action": "add", "from": "", "to": "open", "note": "Terminology: call the terminal UI the TUI everywhere and reserve dashboard for the web outputs of ork dashboard (adj 928)"}
+{"when": "2026-12-04T14:10:55Z", "item": "S1100", "action": "add", "from": "", "to": "open", "note": "All-projects dashboard page: builder and template in internal/relayreport (totals, projects with cap vs running, runs in progress, needs-you, landings per hour)"}
+{"when": "2026-12-04T14:10:56Z", "item": "S1101", "action": "add", "from": "", "to": "open", "note": "ork dashboard command: serve live by default, --html [--out DIR], --all (default), --project NAME, --addr; loopback only"}
+{"when": "2026-12-04T14:10:56Z", "item": "S1102", "action": "add", "from": "", "to": "open", "note": "Dashboard: vendor availability and usage rows across all projects (vendors out now, failure windows in 24 h, attempts, tokens and cost per vendor and model)"}
+{"when": "2026-12-04T14:10:56Z", "item": "S1103", "action": "add", "from": "", "to": "open", "note": "Remove ork stats --report and ork stats --serve; their behavior and tests live on ork dashboard --project NAME (adj 927)"}
+{"when": "2026-12-04T14:14:14Z", "item": "S1104", "action": "add", "from": "", "to": "open", "note": "Do not start a Grok plan-mode reviewer when the brief forbids plan.md and says an approval prompt ends the run, because the listed go test commands then stay unverified by the role"}
+{"when": "2026-12-04T14:14:15Z", "item": "S1104", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T14:17:05Z", "item": "S1099", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T14:17:05Z", "item": "S1100", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T14:17:06Z", "item": "S1101", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T14:17:06Z", "item": "S1102", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T14:17:07Z", "item": "S1103", "action": "promote", "from": "", "to": "", "note": ""}
