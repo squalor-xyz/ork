@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"os/exec"
+	"strings"
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/clirun"
@@ -57,6 +58,9 @@ func Run(ctx context.Context, s Spec) (Round, error) {
 	cmd.Env = s.Env
 	cmd.Stdout = out
 	cmd.Stderr = &stderr
+	if s.promptOnStdin() {
+		cmd.Stdin = strings.NewReader(s.Prompt)
+	}
 	cmd.WaitDelay = waitDelay
 	clirun.OwnProcessGroup(cmd)
 

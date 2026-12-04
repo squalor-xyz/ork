@@ -4321,8 +4321,11 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   also gets `--permission-mode manual --settings JSON`, containing the ork
   hook; it never gets plan or auto mode. A cloud read-only role runs on the
   fixed read-only list with `--allowedTools ... --permission-prompts none`
-  and no permission mode flag (adj 489), then the prompt. Only a cloud UI
-  pass adds the scoped write rules described below.
+  and no permission mode flag (adj 489), then the prompt. *Proposed (S1088):*
+  a prompt longer than 64 KiB is not an argument; ork writes it to the
+  process's stdin, so a long gate brief does not hit the kernel's argument
+  limit. A prompt of 64 KiB or less stays the last argument with no stdin.
+  Only a cloud UI pass adds the scoped write rules described below.
   *Proposed (S369; adj 372 and 374, owner decisions 2026-11-16, which
   supersede adj 371 and 370):* a cloud Claude UI pass, which writes its
   renders, has no permission mode flag. It runs as `--add-dir TEMPDIR
