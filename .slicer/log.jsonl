@@ -11537,3 +11537,48 @@
 {"when": "2026-12-04T04:59:50Z", "item": "S1057", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-04T04:59:50Z", "item": "S1057", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-04T04:59:51Z", "item": "S1057", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-04T05:00:26Z", "item": "S1059", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T05:00:27Z", "item": "S1059", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T05:00:27Z", "item": "S1059", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T05:00:27Z", "item": "S1059", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T05:00:27Z", "item": "S1059", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T05:00:28Z", "item": "S1059", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-04T05:01:05Z", "item": "S1053", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T05:01:05Z", "item": "S1053", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T05:01:05Z", "item": "S1053", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T05:01:06Z", "item": "S1053", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T05:01:06Z", "item": "S1053", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T05:01:06Z", "item": "S1053", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-04T05:01:27Z", "item": "S1038", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T05:01:27Z", "item": "S1038", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T05:01:28Z", "item": "S1038", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T05:01:28Z", "item": "S1038", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T05:01:28Z", "item": "S1038", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T05:01:28Z", "item": "S1038", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-04T05:01:44Z", "item": "S1063", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T05:01:44Z", "item": "S1063", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T05:01:44Z", "item": "S1063", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T05:01:45Z", "item": "S1063", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T05:01:45Z", "item": "S1063", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T05:01:45Z", "item": "S1063", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-04T05:02:12Z", "item": "S974", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-04T05:02:13Z", "item": "S974", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T05:02:13Z", "item": "S974", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T05:02:13Z", "item": "S974", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T05:02:13Z", "item": "S974", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T05:02:14Z", "item": "S974", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-04T05:02:19Z", "item": "S974", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-04T05:03:06Z", "item": "S1058", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1057"}
+{"when": "2026-12-04T05:03:06Z", "item": "S1055", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1057"}
+{"when": "2026-12-04T05:03:06Z", "item": "S986", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1057"}
+{"when": "2026-12-04T05:03:07Z", "item": "S1032", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1000"}
+{"when": "2026-12-04T05:03:07Z", "item": "S1052", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S963"}
+{"when": "2026-12-04T05:03:07Z", "item": "S1051", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S963"}
+{"when": "2026-12-04T05:03:08Z", "item": "S1040", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1041"}
+{"when": "2026-12-04T05:03:08Z", "item": "S1004", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S996"}
+{"when": "2026-12-04T05:03:08Z", "item": "S979", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S996"}
+{"when": "2026-12-04T05:03:08Z", "item": "S975", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S994"}
+{"when": "2026-12-04T05:03:09Z", "item": "S985", "action": "retire", "from": "open", "to": "retired", "note": "done by S976 (a50e7400)"}
+{"when": "2026-12-04T05:03:09Z", "item": "S958", "action": "retire", "from": "open", "to": "retired", "note": "done by S1033 (report-html and report-live render fixtures)"}
+{"when": "2026-12-04T05:03:09Z", "item": "S1056", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1025"}
+{"when": "2026-12-04T05:03:10Z", "item": "S1018", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1002"}
