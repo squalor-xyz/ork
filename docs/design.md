@@ -2784,8 +2784,9 @@ was already red.
     (S1075, *proposed*): the spec check brief lists under
     `## Command reply sequences` each clitest route, in a test file of a
     directory that holds a Files Go path, that answers a command the slice's
-    Implement names in backticks with a fixed `Seq` of replies, when Files
-    does not list that test file
+    Implement names in backticks with a fixed `Seq` of replies, (a Prefix
+    route only when its arguments are the command's first words, S1089)
+    when Files does not list that test file
     (`internal/engine/replyseq.go`, `replySequenceFindings`). The list is advisory.
 
     (S1073, *proposed*): the spec check brief lists under

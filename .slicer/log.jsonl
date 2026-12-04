@@ -12106,6 +12106,11 @@
 {"when": "2026-12-04T14:17:56Z", "item": "pass.v1.4", "action": "prose", "from": "", "to": "v1.4", "note": "add-pass"}
 {"when": "2026-12-04T14:19:09Z", "item": "S1105", "action": "add", "from": "", "to": "open", "note": "match a Prefix reply route only when its arguments are the command's leading words before listing it under Command reply sequences"}
 {"when": "2026-12-04T14:19:09Z", "item": "S1105", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T14:28:34Z", "item": "S1089", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T14:28:55Z", "item": "S1089", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T14:30:24Z", "item": "S1089", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T14:52:10Z", "item": "S1089", "action": "note", "from": "", "to": "", "note": "Prefix reply routes now match leading command arguments, pre", "by": "Jon Robbins"}
+{"when": "2026-12-04T14:52:10Z", "item": "S1089", "action": "status", "from": "started", "to": "done", "note": "Prefix reply routes now match leading command arguments, preventing slicer add findings for slicer changelog add while preserving the positive match.", "by": "Jon Robbins"}
 {"when": "2026-12-04T14:30:09Z", "item": "S1106", "action": "add", "from": "", "to": "open", "note": "Have the spec-check brief say when the project has no adj repo, so the role skips adj check"}
 {"when": "2026-12-04T14:30:16Z", "item": "S1106", "action": "set", "from": "", "to": "", "note": "effort -→1"}
 {"when": "2026-12-04T14:30:17Z", "item": "S1106", "action": "promote", "from": "", "to": "", "note": ""}
@@ -12114,3 +12119,21 @@
 {"when": "2026-12-04T14:47:23Z", "item": "S1076", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-04T15:13:58Z", "item": "S1076", "action": "note", "from": "", "to": "", "note": "ork api refs NAME --match TEXT keeps only the uses whose enc", "by": "Jon Robbins"}
 {"when": "2026-12-04T15:13:58Z", "item": "S1076", "action": "status", "from": "started", "to": "done", "note": "ork api refs NAME --match TEXT keeps only the uses whose enclosing name contains TEXT (case-sensitive) in text and JSON, exits 1 with \"no use of NAME in a name containing TEXT\" when none is left, and is unchanged without --match; usage line, role Helpers text, guide and design doc name --match for refs.", "by": "Jon Robbins"}
+{"when": "2026-12-04T14:46:20Z", "item": "S1107", "action": "add", "from": "", "to": "open", "note": "do not report a Prefix Seq route on slicer add as answering slicer changelog add"}
+{"when": "2026-12-04T14:46:20Z", "item": "S1107", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T14:47:22Z", "item": "S1108", "action": "add", "from": "", "to": "open", "note": "Let the Grok reviewer run the brief's go test -run and base-overlay commands without an approval prompt, as git diff already is."}
+{"when": "2026-12-04T14:47:23Z", "item": "S1108", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T14:47:23Z", "item": "S1108", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1094", "by": "Jon Robbins"}
+{"when": "2026-12-04T14:48:12Z", "item": "S1109", "action": "add", "from": "", "to": "open", "note": "allow writes to the spec-check tmp directory the prompt names as writable, or stop saying it is writable"}
+{"when": "2026-12-04T14:48:13Z", "item": "S1109", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T14:50:44Z", "item": "S1110", "action": "add", "from": "", "to": "open", "note": "name the owner-granted read-only reference paths in the brief's Workspace limit so spec-check need not choose between the brief and a standing owner grant"}
+{"when": "2026-12-04T14:50:45Z", "item": "S1110", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T14:50:45Z", "item": "S1111", "action": "add", "from": "", "to": "open", "note": "let ork api outline accept the read-only reference paths the brief names"}
+{"when": "2026-12-04T14:50:46Z", "item": "S1111", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T14:56:28Z", "item": "S1112", "action": "add", "from": "", "to": "open", "note": "allow an env-prefixed go test form, or a go test flag, for Check lines that set SLICER_PY_SRC, so the implementer can run them"}
+{"when": "2026-12-04T14:56:28Z", "item": "S1112", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T14:56:29Z", "item": "S1113", "action": "add", "from": "", "to": "open", "note": "grant read access to the brief's named read-only reference (../slicer) when the slice cites it"}
+{"when": "2026-12-04T14:56:29Z", "item": "S1113", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T15:06:51Z", "item": "S1114", "action": "add", "from": "", "to": "open", "note": "Allow the grok reviewer the implementer-runnable go test commands without an approval prompt"}
+{"when": "2026-12-04T15:06:51Z", "item": "S1114", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T15:06:51Z", "item": "S1114", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1084, S1094", "by": "Jon Robbins"}
