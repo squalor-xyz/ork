@@ -2,13 +2,16 @@
 {
   "id": 930,
   "title": "What happens to a user who runs the removed ork stats --report or --serve flags?",
-  "status": "open",
+  "status": "decided",
   "key": "dashboard.old-flags",
   "tags": [
     "stats"
   ],
   "asked_by": "claude",
+  "decided_by": "Jon",
+  "recorded_by": "claude",
   "created": "2026-12-04",
+  "decided_at": "2026-12-04",
   "context": "adj 927 removes ork stats --report [--html|--out|--release] and ork stats --serve [--addr]. Scripts and notes (human-checks-todo.md:527, .scratch/DASHBOARD.md) still name them.",
   "options": [
     {
@@ -24,6 +27,8 @@
     "label": "error-one-release",
     "reasoning": "One release of a clear pointer costs a few lines and saves a confused owner; the error is a usage error (exit 2), not a working alias."
   },
+  "decision": "error-one-release",
+  "rationale": "Jon, session 1783f04d, 2026-12-04, interactive question prompt: picked 'Error for one release (Recommended)'.",
   "refs": [
     "927"
   ],
@@ -31,6 +36,10 @@
     {
       "date": "2026-12-04",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-04",
+      "event": "decide"
     }
   ]
 }

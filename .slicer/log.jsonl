@@ -12138,3 +12138,5 @@
 {"when": "2026-12-04T15:16:47Z", "item": "S1115", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T15:16:47Z", "item": "S1116", "action": "add", "from": "", "to": "open", "note": "when the project has no .adjudicate.json, say so in the brief so spec-check does not attempt adj check"}
 {"when": "2026-12-04T15:16:47Z", "item": "S1116", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T15:19:48Z", "item": "S1117", "action": "add", "from": "", "to": "open", "note": "let the brief state that the Python reference source named in Check is readable, so roles can confirm oracle output shapes"}
+{"when": "2026-12-04T15:19:48Z", "item": "S1117", "action": "promote", "from": "", "to": "", "note": ""}
