@@ -11958,3 +11958,69 @@
 {"when": "2026-12-04T13:18:46Z", "item": "S1079", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-04T14:00:08Z", "item": "S1079", "action": "note", "from": "", "to": "", "note": "Spec-check briefs list unlisted role prompts naming ork api ", "by": "Jon Robbins"}
 {"when": "2026-12-04T14:00:09Z", "item": "S1079", "action": "status", "from": "started", "to": "done", "note": "Spec-check briefs list unlisted role prompts naming ork api with line numbers, and the documentation marks the design proposed.", "by": "Jon Robbins"}
+{"when": "2026-12-04T13:00:15Z", "item": "S1088", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T13:00:58Z", "item": "S1088", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T13:00:58Z", "item": "S1088", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T13:25:07Z", "item": "S1088", "action": "note", "from": "", "to": "", "note": "A 3 MiB Claude prompt succeeds through stdin in the fake-bin", "by": "Jon Robbins"}
+{"when": "2026-12-04T13:25:07Z", "item": "S1088", "action": "status", "from": "started", "to": "done", "note": "A 3 MiB Claude prompt succeeds through stdin in the fake-binary test; prompts at or below 64 KiB retain argument transport.", "by": "Jon Robbins"}
+{"when": "2026-12-04T13:16:49Z", "item": "S1092", "action": "add", "from": "", "to": "open", "note": "allow the reviewer to run slicer in-process from the worktree's src (python3 -c with sys.path) or offer an ork api helper that runs a parser-only probe"}
+{"when": "2026-12-04T13:16:50Z", "item": "S1092", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T13:18:20Z", "item": "S1093", "action": "add", "from": "", "to": "open", "note": "A Prefix clitest route should not match a backticked Implement sentence just because one Args word occurs inside that sentence."}
+{"when": "2026-12-04T13:18:20Z", "item": "S1093", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T13:21:01Z", "item": "S1094", "action": "add", "from": "", "to": "open", "note": "allow the grok reviewer to run the implementer-runnable go test commands and the base-overlay commands without an approval prompt"}
+{"when": "2026-12-04T13:21:01Z", "item": "S1094", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T13:21:02Z", "item": "S1094", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1084", "by": "Jon Robbins"}
+{"when": "2026-12-04T13:27:33Z", "item": "S1085", "action": "note", "from": "", "to": "", "note": "2026-12-04: reproduced again on slicer s500 (ork-20261204-12", "by": "Jon Robbins"}
+{"when": "2026-12-04T13:29:12Z", "item": "S1095", "action": "add", "from": "", "to": "open", "note": "leave bare words out of the \"Check commands ork runs\" list when the Check has no such command line"}
+{"when": "2026-12-04T13:29:13Z", "item": "S1095", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T13:37:56Z", "item": "S1096", "action": "add", "from": "", "to": "open", "note": "attribute a Seq route only when the test installs that tool and those args"}
+{"when": "2026-12-04T13:37:56Z", "item": "S1096", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T13:39:42Z", "item": "S969", "action": "set", "from": "", "to": "", "note": "pass_key v1.2→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1007", "action": "set", "from": "", "to": "", "note": "pass_key v1.2→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1008", "action": "set", "from": "", "to": "", "note": "pass_key v1.2→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1009", "action": "set", "from": "", "to": "", "note": "pass_key v1.2→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S862", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S863", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S942", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S949", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S963", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S965", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S966", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S983", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S984", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S987", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S993", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S997", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1003", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1005", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1020", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1026", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1029", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1030", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1041", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1045", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1061", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1064", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1066", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1070", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1071", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1083", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1084", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1086", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1087", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1090", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1091", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1092", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1093", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1094", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1095", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S1096", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S916", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S959", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:42Z", "item": "S960", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
+{"when": "2026-12-04T13:39:51Z", "item": "S942", "action": "set", "from": "", "to": "", "note": "pass_key v1.4→v1.3"}
+{"when": "2026-12-04T13:54:59Z", "item": "S374", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.3.1"}
+{"when": "2026-12-04T13:57:09Z", "item": "S1097", "action": "add", "from": "", "to": "open", "note": "allow read-only slicer config get in the gate allowlist so the gate can confirm config reverts"}
+{"when": "2026-12-04T13:57:09Z", "item": "S1097", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T13:59:18Z", "item": "S1086", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1090 (both ask spec check to run the project's own CLI with --help; S1090 is the general form); kept S1090, adj 918"}
+{"when": "2026-12-04T13:59:21Z", "item": "S1098", "action": "add", "from": "", "to": "open", "note": "let claude reviewer and gate roles run python3 -m unittest Check commands, so the S996 denied marker no longer fires for them"}

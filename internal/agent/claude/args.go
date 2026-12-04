@@ -9,6 +9,13 @@ import (
 	"strings"
 )
 
+// promptArgMax (S1088) sends longer prompts on stdin: Linux refuses one
+// argument over 128 KiB and macOS an argument list over 1 MiB. A gate brief
+// from round 2 on can exceed both limits.
+const promptArgMax = 64 << 10
+
+func (s Spec) promptOnStdin() bool { return len(s.Prompt) > promptArgMax }
+
 // localTools are the built-in tools a relay role on claude-local is sent
 // (S364, adj 352, *proposed*). A write role gets six. A read-only role loses
 // Edit and Write unless it holds the progress-note grant (AddDir): that grant
@@ -68,6 +75,9 @@ func EditRules(dir string) []string {
 //	    --add-dir DIR --allowedTools a,b,Edit(//DIR/**),Write(//DIR/**) --permission-prompts none)
 //	   [--permission-mode manual --settings JSON]          (claude-local only)
 //	   PROMPT
+//
+// PROMPT is omitted when longer than promptArgMax; Run sends it on stdin
+// (S1088).
 //
 // Every role needs an allowlist. Cloud read-only roles use the fixed read-only
 // list with no mode flag (adj 489); a UI pass also gets its WriteDir rules
@@ -199,6 +209,9 @@ func (s Spec) Args() ([]string, error) {
 		// role (owner: launch.cloud-remove-paths, 2026-11-18). It keeps its
 		// permission mode; only the hook is added.
 		args = append(args, "--settings", HookSettings(s.HookCommand))
+	}
+	if s.promptOnStdin() {
+		return args, nil
 	}
 	return append(args, s.Prompt), nil
 }
