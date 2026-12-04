@@ -11887,3 +11887,7 @@
 {"when": "2026-12-04T12:18:55Z", "item": "S1085", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T12:19:35Z", "item": "S1086", "action": "add", "from": "", "to": "open", "note": "let spec-check run read-only `slicer CMD --help` so it can confirm the flags a slice's Implement step uses"}
 {"when": "2026-12-04T12:19:35Z", "item": "S1086", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T12:26:04Z", "item": "S1087", "action": "add", "from": "", "to": "open", "note": "when a brief condition copies a runner's condition, flag a term the runner checks that the brief drops (here req.ReadOnly)"}
+{"when": "2026-12-04T12:26:04Z", "item": "S1087", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T12:35:20Z", "item": "S1088", "action": "add", "from": "", "to": "open", "note": "pass the claude role prompt on stdin or via a file, not as one argv string, so a large gate brief cannot hit the exec argument limit"}
+{"when": "2026-12-04T12:35:20Z", "item": "S1088", "action": "promote", "from": "", "to": "", "note": ""}
