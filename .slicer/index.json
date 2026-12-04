@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1168,
+  "next_id": 1169,
   "preamble": "",
   "passes": [
     {
@@ -56947,6 +56947,34 @@
         "parent": "",
         "cites": [],
         "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1168",
+      "title": "name owner-provided reference copies (like python-ref) in the reviewer brief's read-only references so the reviewer need not take the path from an earlier role's answer",
+      "short_title": "name owner-provided reference copies (like python-ref) in the reviewer brief's read-only references so the reviewer need not take the path from an earlier role's answer",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-fb3015a0",
         "pass": "v1.4",
         "group": "",
         "reason": "",
