@@ -1,0 +1,39 @@
+{
+  "id": "S1047",
+  "title": "in the UI brief, take the per-file fixture list from the worktree's cliRenderFixtureFiles so fixtures the slice adds are listed",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261204-000524-dc560bc9, project ork, item S1033:\n\nin the UI brief, take the per-file fixture list from the worktree's cliRenderFixtureFiles so fixtures the slice adds are listed\n\nEvidence: the brief says statsreport.go and statsserve.go have no fixture (\"none\"), but this slice maps them to report-html and report-live in internal/engine/clifixtures.go:64-65"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

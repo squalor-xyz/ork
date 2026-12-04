@@ -45,6 +45,9 @@ type Permission struct {
 // It adds no flag and no allowlist entry (adj 816). `changed` runs read-only
 // git in the working directory (worktree list, merge-base, diff, ls-files and
 // show), adds no flag, and leaves the allowlist entry as it is (adj 838).
+// ork api tests --ci-path runs the same go test with PATH set to a temporary
+// directory of links to a fixed tool list, which it removes; it adds no
+// allowlist entry (S976).
 func LocalReadOnlyAllowlist(worktree string) []string {
 	return PinGitC([]string{
 		"Read", "Grep", "Glob",
@@ -183,6 +186,9 @@ func PresetNames() []string { return []string{"go", "python"} }
 // git in the working directory (worktree list, merge-base, diff, ls-files and
 // show), adds no flag, and leaves the allowlist entry as it is (adj 838).
 // Each call returns its own slice.
+// ork api tests --ci-path runs the same go test with PATH set to a temporary
+// directory of links to a fixed tool list, which it removes; it adds no
+// allowlist entry (S976).
 func ImplementerPreset(name, checkCommand string) ([]string, error) {
 	head := []string{
 		"Read", "Grep", "Glob", "Edit", "Write",

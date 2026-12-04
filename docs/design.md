@@ -3256,6 +3256,10 @@ was already red.
   the text it quotes or names, with the line where that text is now in the
   worktree (the spec check's Citation anchors rule, S867, S891).
 
+  *Proposed (S926):* the section also lists an Implement anchor that names a
+  symbol whose Files line has a different range that does not contain it,
+  and the reviewer and gate briefs carry the section too.
+
   *Proposed (S950, S954):* the spec-check brief carries a Files anchors moved
   after the spec section, and the implementer, lead and part briefs a Files
   anchors moved section, listing each Files anchor that commits since the
@@ -3272,7 +3276,10 @@ was already red.
   var and const names, including entries of a grouped `var ( ... )` block.
   When a cited range sits in a symbol other than the one the bullet names,
   Files resolution prints the containing symbol and then the named symbol's
-  current range (moved). Outline, refs and changed are unchanged.
+  current range (moved). *Proposed (S923):* a named symbol that lies wholly
+  inside the cited range, such as a var block cited with its doc comment,
+  is printed as holds with its range, not as moved.
+  Outline, refs and changed are unchanged.
 
   *Proposed (S898):* when a Markdown range sits in a heading section at least
   30 lines long and more than three times the range, Files resolution also
@@ -3323,6 +3330,12 @@ was already red.
   implementer, lead, part and gate briefs name it. The reviewer, architect,
   UI, spec draft and spec check briefs do not. An allowed call is one
   read-log line, `tests` or `tests PKG...`. *Proposed (S938):* when go test exits non-zero with no failed test and no failed package, it adds a `go test exited N` line and the last 20 lines of go test's stderr (`stderr_tail` in `--json`).
+
+  *Proposed (S976):* `--ci-path` runs go test with PATH set to a temporary
+  directory of links to Go, git and system basics, without claude-local,
+  claude, codex, grok, slicer or rg, as on CI, and prints a `PATH: CI-like`
+  line first (`ci_path` in `--json`). `Bash(ork api *)` already allows it.
+  Adj 908 decided to file this need.
 
   *Proposed (S363):* the claude-local implementer gets a shorter Work variant
   of the shared role prompt. Its resolved tool rules come immediately after the

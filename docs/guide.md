@@ -1606,7 +1606,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork api files ID [--json]
     ork api spec ID [--json]
     ork api changed [--json]
-    ork api tests [-run RE] [-count N] [PKG...] [--json]
+    ork api tests [-run RE] [-count N] [--ci-path] [PKG...] [--json]
 
 *Proposed (S811):* `ork api outline` prints the outline of one Go or Markdown
 file, and `ork api sym` prints one definition or the places a name is defined.
@@ -1630,7 +1630,10 @@ a range that overlaps nothing and names nothing stays no symbol.
 var and const names, including entries of a grouped `var ( ... )` block.
 When a cited range sits in a symbol other than the one the bullet names,
 Files resolution prints the containing symbol and then the named symbol's
-current range (moved). Outline, refs and changed are unchanged.
+current range (moved). *Proposed (S923):* a named symbol that lies wholly
+inside the cited range, such as a var block cited with its doc comment,
+is printed as holds with its range, not as moved.
+Outline, refs and changed are unchanged.
 
 *Proposed (S898):* when a Markdown range sits in a heading section at least
 30 lines long and more than three times the range, Files resolution also
@@ -1666,6 +1669,12 @@ packages by name, at most 150 lines. It exits 1 when go test fails. `-run RE`
 and `-count N` pass through to go test; with no PKG it tests `./...`. It needs
 no daemon. Unlike the other `ork api` commands it runs a command. The
 implementer, lead, part and gate briefs name it.
+
+*Proposed (S976):* `--ci-path` runs go test with PATH set to a temporary
+directory of links to Go, git and system basics, without claude-local,
+claude, codex, grok, slicer or rg, as on CI, and prints a `PATH: CI-like`
+line first (`ci_path` in `--json`). `Bash(ork api *)` already allows it.
+Adj 908 decided to file this need.
 
 *Proposed (S233):* `ork ai instructions` prints a short guide for an agent that
 drives ork from the command line, and `ork ai skill` prints a `SKILL.md` built

@@ -1,0 +1,39 @@
+{
+  "id": "S1049",
+  "title": "leave out of \"Paths a slice worktree lacks\" any path that exists only inside a test's temp repository, such as `.worktrees/S04` built by newLandEnv",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1021, project ork, item S1021:\n\nleave out of \"Paths a slice worktree lacks\" any path that exists only inside a test's temp repository, such as `.worktrees/S04` built by newLandEnv\n\nEvidence: the brief flagged `.worktrees/S04` for S1021, but `newLandEnv` (internal/engine/land_test.go) creates it at `filepath.Join(P, \".worktrees\", item)` under `t.TempDir()`, so no step needs it in the repo"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
