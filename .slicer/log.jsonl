@@ -12239,3 +12239,8 @@
 {"when": "2026-12-04T18:18:39Z", "item": "S1150", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T18:18:52Z", "item": "S1151", "action": "add", "from": "", "to": "open", "note": "when the project check python3 tests/affected.py --run exits 2 with its run-the-full-discover message, treat a passing full discover as the result instead of failing the round"}
 {"when": "2026-12-04T18:18:53Z", "item": "S1151", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T18:28:29Z", "item": "S1152", "action": "add", "from": "", "to": "open", "note": "Let a grok plan-mode reviewer run the brief's go test -overlay commands without an approval prompt"}
+{"when": "2026-12-04T18:28:29Z", "item": "S1152", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T18:28:30Z", "item": "S1152", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1094, S1108, S1125, S1132, S1145", "by": "Jon Robbins"}
+{"when": "2026-12-04T18:32:46Z", "item": "S1153", "action": "add", "from": "", "to": "open", "note": "name the owner-granted reference copy directory in the reviewer brief's read-only references, and allow reading it"}
+{"when": "2026-12-04T18:32:46Z", "item": "S1153", "action": "promote", "from": "", "to": "", "note": ""}
