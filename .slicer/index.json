@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1071,
+  "next_id": 1072,
   "preamble": "",
   "passes": [
     {
@@ -53474,6 +53474,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-8d5c5323",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1071",
+      "title": "the spec-check Done-when says a `go test -run` pattern that joins names with a pipe is denied, yet the brief lists such lines as implementer-runnable; if the implementer has the same deny rule, flag them, otherwise say the rule applies only to the spec-check role",
+      "short_title": "the spec-check Done-when says a `go test -run` pattern that joins names with a pipe is denied, yet the brief lists such lines as implementer-runnable; if the implementer has the same deny rule, flag them, otherwise say the rule applies only to the spec-check role",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1057",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-6dd18f87",
         "pass": "v1.3",
         "group": "",
         "reason": "",
