@@ -12289,3 +12289,7 @@
 {"when": "2026-12-04T20:45:05Z", "item": "S1098", "action": "status", "from": "started", "to": "done", "note": "claude and claude-local reviewer and gate roles now get `Bash(python3 -m unittest*)` through ReviewerGateReadOnlyAllowlist, so a python3 -m unittest Check line is no longer marked as denied in their briefs; other python3 commands stay denied and the architect, spec check and UI pass are unchanged.", "by": "Jon Robbins"}
 {"when": "2026-12-04T19:24:08Z", "item": "S1168", "action": "add", "from": "", "to": "open", "note": "name owner-provided reference copies (like python-ref) in the reviewer brief's read-only references so the reviewer need not take the path from an earlier role's answer"}
 {"when": "2026-12-04T19:24:08Z", "item": "S1168", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T20:49:43Z", "item": "S1169", "action": "add", "from": "", "to": "open", "note": "When a slice cites the Python reference repo, list it as a read-only reference in the brief so the hook allows reads"}
+{"when": "2026-12-04T20:49:43Z", "item": "S1169", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T20:49:44Z", "item": "S1170", "action": "add", "from": "", "to": "open", "note": "Warn in Files resolution when a spec lists new files under a testdata dir that a golden test requires to match a generator exactly"}
+{"when": "2026-12-04T20:49:44Z", "item": "S1170", "action": "promote", "from": "", "to": "", "note": ""}
