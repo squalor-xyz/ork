@@ -1046,6 +1046,11 @@ slice.
     `dashboard-live` fixtures are the HTML source of the static and the
     served all-projects dashboard page (the web dashboard, docs/dashboard.md),
     built from two active projects and one idle one at a fixed clock.
+    *Proposed (S1101):* both now go through `ork dashboard`: `dashboard-html`
+    is the page `ork dashboard --html --out DIR` writes from a fixed daemon
+    status and registry, and `dashboard-live` is one build of the page
+    `ork dashboard` serves. The `dashboard-help` fixture is
+    `ork dashboard --help`.
 
     A relative `-renders` path
     is resolved against the module root (the worktree), not the package
@@ -4621,7 +4626,30 @@ feedback count when the open records are not known. `reportServer.run` also
 rebuilds on a notice of the project whose parts name `open` or `items`. The
 static file and its page carry none of these rows (adj 830).
 
-`cli.json`. Every command takes `--json`. Exit codes: 0 ok, 1 failure, 2
+*Proposed (S1101; adj 924, 929, 932, 940, 942):* `ork dashboard
+[--all | --project NAME] [--html [--out DIR]] [--addr HOST:PORT]`
+(`internal/cli/dashboard.go`, `dashboard`) serves or writes the web dashboard
+([dashboard.md](dashboard.md)). `ork stats --serve` and the all-projects
+page share one server (`internal/cli/statsserve.go`, `serveReport`): the
+listener, the token, the `http.Server`, the rebuild loop, the subscribed
+daemon connection and the shutdown; each caller gives its build, its stderr
+label and the projects its connection subscribes to. The all-projects build
+(`dashboardInput`) reads the registry's caps and one `status` call with no
+project, without printing (`App.Call` when set, else one `connect` that
+starts the daemon when none answers), and fills `DashboardInput`: each
+project's needs are one decision per open record (`#N`, "KEY: TITLE"), one
+held slice per held item and one spec question per item with open spec-check
+questions (its `List` command). When the status call fails, the input holds
+only the registry's names and caps and a `LiveError` of "daemon: " and the
+error; the run store is not read (adj 942). `reportServer.run` with an empty
+project takes the notices of every project. `--html` writes
+`reports/all/` under the state directory, or `--out DIR`
+(`relayreport.WriteDashboard`). `--project NAME` calls `statsServe` or
+`statsReport` with that registered project, so the per-project page is the
+relay report unchanged.
+
+`cli.json`. Every command takes `--json`, except `ork dashboard` (S1101),
+whose data is its JSON file; there `--json` is a usage error. Exit codes: 0 ok, 1 failure, 2
 usage error (an unknown command, flag or role, a missing or extra argument, a
 relative project path).
 
@@ -4662,6 +4690,11 @@ ork stats [PROJECT] [--since DATE] [--friction] [--usage] [--score] [--json]
 ork stats [PROJECT] --serve [--addr HOST:PORT]
                             serve the relay report page live on 127.0.0.1
                             until Ctrl-C (S859)
+ork dashboard [--all | --project NAME] [--html [--out DIR]] [--addr HOST:PORT]
+                            serve the web dashboard live on 127.0.0.1, all
+                            projects by default; --html writes the static
+                            page; --project NAME is the relay report page
+                            (S1101, proposed)
 ork wave suggest P          slicer's suggested waves, in order, with reasons
 ork wave start P ITEM...    check the specs, then launch (asks unless --yes)
 ork wave define --project P NAME ITEM... [--replace]

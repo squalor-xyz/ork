@@ -236,6 +236,15 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               127.0.0.1 until Ctrl-C; --addr picks HOST:PORT
                               (127.0.0.1 or localhost only); it excludes the
                               other modes.
+  ork dashboard [--all | --project NAME] [--html [--out DIR]]
+                              [--addr HOST:PORT] [--since DATE] [--release KEY]
+                              serve the web dashboard live on 127.0.0.1
+                              until Ctrl-C (all projects by default);
+                              --html writes a static page instead and
+                              prints its paths; --project NAME is that
+                              project's relay report page; --since and
+                              --release need --project, and --release
+                              also needs --html
   ork status [--project P] [--summary]
                               projects, needs-you counts, runs in progress
                               and active relays; a run row starts with its
@@ -440,8 +449,8 @@ type App struct {
 	Call    func(context.Context, string, any, any) error // nil uses the daemon socket
 	Now     func() time.Time                              // the clock for working times in status (S235); nil uses time.Now
 
-	// ServeToken makes the URL token of ork stats --serve (S859); nil uses
-	// newServeToken.
+	// ServeToken makes the URL token of ork stats --serve (S859) and ork
+	// dashboard (S1101); nil uses newServeToken.
 	ServeToken func() string
 
 	WaitPoll time.Duration // how often ork wait reads the run when no notice comes (S257); zero means 30s
@@ -598,6 +607,8 @@ func (a *App) Run(ctx context.Context, args []string, stdout, stderr io.Writer) 
 		return a.status(ctx, o, rest)
 	case "stats":
 		return a.stats(ctx, o, rest)
+	case "dashboard":
+		return a.dashboard(ctx, o, rest)
 	case "show":
 		return a.show(ctx, o, rest)
 	case "wait":

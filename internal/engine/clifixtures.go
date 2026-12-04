@@ -20,8 +20,8 @@ import (
 
 // CLIFixtureSource is one CLI render fixture of TestRenderCLIViews and the
 // non-test internal/cli files whose code prints its text (S678, *proposed*;
-// adj 714, adj 729). The dashboard pages name their internal/relayreport file
-// instead (S1100, owner decision 2026-12-04).
+// adj 714, adj 729). The dashboard pages also name their internal/relayreport
+// file (S1100, owner decision 2026-12-04; S1101).
 type CLIFixtureSource struct {
 	Fixture string
 	Files   []string
@@ -68,8 +68,9 @@ var cliRenderFixtureFiles = []CLIFixtureSource{
 	{"report-html", []string{"internal/cli/statsreport.go"}},
 	{"report-live", []string{"internal/cli/statsserve.go", "internal/cli/statsreport.go"}},
 	{"stats-usage", []string{"internal/cli/stats.go"}},
-	{"dashboard-html", []string{"internal/relayreport/dashboard.go"}},
-	{"dashboard-live", []string{"internal/relayreport/dashboard.go"}},
+	{"dashboard-html", []string{"internal/cli/dashboard.go", "internal/relayreport/dashboard.go"}},
+	{"dashboard-live", []string{"internal/cli/dashboard.go", "internal/cli/statsserve.go", "internal/relayreport/dashboard.go"}},
+	{"dashboard-help", []string{"internal/cli/help.go", "internal/cli/cli.go", "internal/cli/dashboard.go"}},
 }
 
 // CLIRenderFixtureFiles returns a copy of the table, so a caller cannot change
@@ -87,7 +88,7 @@ const cliRenderTestPath = "internal/cli/render_test.go"
 
 // defaultRenderFixtureNames is the UI brief's list of -render-fixture names
 // when the worktree's renderFixtureNames cannot be read (S936, *proposed*).
-var defaultRenderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wave-start-finding", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "dashboard-html", "dashboard-live"}
+var defaultRenderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wave-start-finding", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "dashboard-html", "dashboard-live", "dashboard-help"}
 
 // renderFixtureNamesLine starts the line in cliRenderTestPath that lists the
 // fixtures -render-fixture accepts beside the five default files.

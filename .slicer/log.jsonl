@@ -12334,6 +12334,13 @@
 {"when": "2026-12-04T22:33:44Z", "item": "S1183", "action": "add", "from": "", "to": "open", "note": "let `ork api outline` accept .py files or say in the brief that it reads only .go and .md"}
 {"when": "2026-12-04T22:33:44Z", "item": "S1183", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T22:33:45Z", "item": "S1183", "action": "note", "from": "", "to": "", "note": "possible duplicate of S969, S1143, S1147", "by": "Jon Robbins"}
+{"when": "2026-12-04T22:38:41Z", "item": "S1101", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T22:38:49Z", "item": "S1101", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T22:39:04Z", "item": "S1101", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-04T22:39:08Z", "item": "S1101", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T22:39:09Z", "item": "S1101", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T23:06:31Z", "item": "S1101", "action": "note", "from": "", "to": "", "note": "ork dashboard serves the all-projects web dashboard live on ", "by": "Jon Robbins"}
+{"when": "2026-12-04T23:06:31Z", "item": "S1101", "action": "status", "from": "started", "to": "done", "note": "ork dashboard serves the all-projects web dashboard live on 127.0.0.1 (token URL, Host check, rebuilds on any project's run notice) through one serve helper shared with ork stats --serve, writes it with --html to reports/all or --out, gives the relay report page with --project NAME, builds a partial page with Not known landings when no daemon answers, refuses flag conflicts with exit 2, and a non-loopback --addr now says \"--addr must be 127.0.0.1 or localhost\" for both commands.", "by": "Jon Robbins"}
 {"when": "2026-12-04T22:37:15Z", "item": "S1184", "action": "add", "from": "", "to": "open", "note": "under Cited decisions, flag decided records that ref a slice the spec depends on and were decided after the spec was written"}
 {"when": "2026-12-04T22:37:15Z", "item": "S1184", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T22:37:21Z", "item": "S1101", "action": "edit", "from": "", "to": "", "note": "Implement"}
@@ -12353,3 +12360,13 @@
 {"when": "2026-12-04T23:01:00Z", "item": "S942", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-04T23:07:40Z", "item": "S942", "action": "note", "from": "", "to": "", "note": "AGENTS.md's Editing list tells implementers and spec writers", "by": "Jon Robbins"}
 {"when": "2026-12-04T23:07:40Z", "item": "S942", "action": "status", "from": "started", "to": "done", "note": "AGENTS.md's Editing list tells implementers and spec writers to add a sentence to a docs paragraph by changing one of its lines, naming TestDocsInsertionsKeepParagraphsApart, and landed-changed/S942.md holds the changelog entry; full suite green.", "by": "Jon Robbins"}
+{"when": "2026-12-04T23:00:04Z", "item": "S1191", "action": "add", "from": "", "to": "open", "note": "let ork api outline read .py files (it refuses anything but .go and .md), since this project is Python"}
+{"when": "2026-12-04T23:00:05Z", "item": "S1191", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T23:02:25Z", "item": "S1192", "action": "add", "from": "", "to": "open", "note": "copy the owner-granted python-ref files into the reviewer temp directory too, so the reviewer can check the same Python source the implementer was given"}
+{"when": "2026-12-04T23:02:26Z", "item": "S1192", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T23:03:07Z", "item": "S1193", "action": "add", "from": "", "to": "open", "note": "allow running a python script from the reviewer's own temp dir so a probe can compare against the real stdlib loader"}
+{"when": "2026-12-04T23:03:08Z", "item": "S1193", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T23:06:32Z", "item": "S1194", "action": "add", "from": "", "to": "open", "note": "allow a plain `python3 -I -c` read-only probe of in-repo parsers such as paths.extract so a checker can confirm how a Files span parses"}
+{"when": "2026-12-04T23:06:32Z", "item": "S1194", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T23:08:01Z", "item": "S1195", "action": "add", "from": "", "to": "open", "note": "Do not launch a port slice whose spec says as in Python unless the Python reference path is in the role's permitted directories"}
+{"when": "2026-12-04T23:08:01Z", "item": "S1195", "action": "promote", "from": "", "to": "", "note": ""}

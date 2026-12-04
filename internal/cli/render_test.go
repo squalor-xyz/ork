@@ -112,6 +112,7 @@ func renderViews() []renderView {
 		{name: "report-live", text: renderReportLive},
 		{name: "dashboard-html", text: func(t *testing.T) string { return renderDashboardPage(t, false) }},
 		{name: "dashboard-live", text: func(t *testing.T) string { return renderDashboardPage(t, true) }},
+		{name: "dashboard-help", text: func(t *testing.T) string { return renderOK(t, &App{}, "dashboard", "--help") }},
 	}
 }
 
@@ -542,16 +543,18 @@ func renderReportLive(t *testing.T) string {
 	return string(page)
 }
 
-// renderDashboardPage renders the all-projects dashboard page (S1100) for two
-// projects at reportClock: alpha over its cap, with a stale run, a paused run
-// whose wait is over 140 runes and a decision whose title is over 80 runes,
-// and beta with no cap, one landing and one held slice. live picks the served
-// page over the static file.
+// renderDashboardPage renders the all-projects dashboard page (S1100) through
+// ork dashboard (S1101) for a fixed daemon status at reportClock: alpha over
+// its cap of 2, with a stale run, a paused run whose wait is over 140 runes and
+// a decision whose title is over 80 runes, beta with no cap, one landing and
+// one held slice, and an idle gamma; the global cap is 4. The static page is
+// the one ork dashboard --html --out DIR writes; live picks the served page,
+// one build of the server.
 func renderDashboardPage(t *testing.T, live bool) string {
 	t.Helper()
 	ago := func(minutes int) time.Time { return reportClock.Add(-time.Duration(minutes) * time.Minute) }
-	in := relayreport.DashboardInput{GlobalCap: 4, Projects: []relayreport.DashboardProject{
-		{Name: "alpha", Cap: 2, NeedsYou: 2, Runs: []source.EngineRun{
+	status := daemon.StatusResult{BuildID: "dev", Projects: []daemon.ProjectStatus{
+		{Name: "alpha", Path: "/projects/alpha", NeedsYou: 2, EngineRuns: []daemon.EngineRun{
 			{ID: "r1", Item: "S1", State: runrec.StateImplement, CreatedAt: ago(60), UpdatedAt: ago(4),
 				Roles: []source.EngineRole{{Role: "implementer", Round: 1, Vendor: "codex", Model: "gpt-5", StartedAt: ago(4)}}},
 			{ID: "r2", Item: "S2", State: runrec.StateReview, CreatedAt: ago(120), UpdatedAt: ago(41),
@@ -561,13 +564,26 @@ func renderDashboardPage(t *testing.T, live bool) string {
 				Wait: "checks red after merging main: go test ./internal/relayreport failed in TestBuildDashboardLandedHours, and the fix round waits for the implementer row that is out until the vendor is back"},
 			{ID: "r5", Item: "S5", State: runrec.StateCommitted, CreatedAt: ago(240), UpdatedAt: ago(90)},
 			{ID: "r6", Item: "S6", State: runrec.StateCommitted, CreatedAt: ago(600), UpdatedAt: ago(500)},
-		}, Needs: []relayreport.DashboardNeed{{Kind: "decision", ID: "#12", Title: "dashboard.layout: Which sections does the all-projects dashboard show, and in which order?"}}},
-		{Name: "beta", NeedsYou: 1, Runs: []source.EngineRun{
+		}, Open: []daemon.OpenRecord{{ID: 12, Key: "dashboard.layout", Title: "Which sections does the all-projects dashboard show, and in which order?"}}},
+		{Name: "beta", Path: "/projects/beta", NeedsYou: 1, EngineRuns: []daemon.EngineRun{
 			{ID: "r8", Item: "S8", State: runrec.StateCommitted, CreatedAt: ago(60), UpdatedAt: ago(20)},
-		}, Needs: []relayreport.DashboardNeed{{Kind: "held slice", ID: "S9", Title: "Edit launcher"}}},
-		{Name: "gamma"},
+		}, Held: []daemon.HeldItem{{ID: "S9", Title: "Edit launcher"}}},
+		{Name: "gamma", Path: "/projects/gamma"},
 	}}
-	page, err := relayreport.DashboardPage(relayreport.BuildDashboard(in, reportClock), live)
+	app, _ := dashboardApp(t, status, 4,
+		registry.Project{Name: "alpha", Path: "/projects/alpha", Cap: 2},
+		registry.Project{Name: "beta", Path: "/projects/beta"},
+		registry.Project{Name: "gamma", Path: "/projects/gamma"})
+	if live {
+		_, page, err := app.dashboardBuild(context.Background())
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(page)
+	}
+	dir := t.TempDir()
+	renderOK(t, app, "dashboard", "--html", "--out", dir)
+	page, err := os.ReadFile(filepath.Join(dir, "dashboard.html"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -649,8 +665,15 @@ func TestRenderReportFixtures(t *testing.T) {
 		if !strings.HasPrefix(text, "<!doctype html>") {
 			t.Error("dashboard-live does not start with <!doctype html>")
 		}
-		requireRender(t, "dashboard-live", text, false, `new EventSource("events")`, "Relay runs across projects")
+		requireRender(t, "dashboard-live", text, false, `new EventSource("events")`, "Relay runs across projects", "3 over cap",
+			"dashboard.layout: Which sections does the all-projects dashboard")
 		requireRender(t, "dashboard-live", text, true, `http-equiv="refresh"`)
+	})
+	t.Run("dashboard-help", func(t *testing.T) {
+		text := renderViewText(t, "dashboard-help")
+		if !strings.HasPrefix(text, "  ork dashboard [--all | --project NAME] [--html [--out DIR]]\n") {
+			t.Errorf("dashboard-help does not start with its usage line:\n%s", text)
+		}
 	})
 }
 
@@ -1071,7 +1094,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "dashboard-html", "dashboard-live"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "dashboard-html", "dashboard-live", "dashboard-help"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every

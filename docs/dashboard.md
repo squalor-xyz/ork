@@ -75,4 +75,53 @@ from the network.
 
 ## Command
 
-S1101 adds `ork dashboard`.
+*Proposed (S1101; adj 924, 929, 932, 940, 942).*
+
+    ork dashboard [--all | --project NAME] [--html [--out DIR]]
+                  [--addr HOST:PORT] [--since DATE] [--release KEY]
+
+The command is `internal/cli/dashboard.go`, `dashboard`.
+
+- No flag, or `--all`: serve the all-projects page live in the foreground
+  until Ctrl-C. All projects is the default.
+- `--html`: write the static page instead, and print the path of
+  `dashboard.json` and of `dashboard.html`, one per line. The default
+  directory is `$XDG_STATE_HOME/ork/reports/all/` (adj 932), falling back to
+  `~/.local/state/ork/reports/all/`; a project report directory is a 64-hex
+  key, so `all` never collides with one ([state.md](state.md)).
+- `--out DIR`: write there instead; needs `--html`.
+- `--addr HOST:PORT`: the port to serve on; the host must be `127.0.0.1` or
+  `localhost`. Without it a random free port is used. Not with `--html`.
+- `--project NAME`: that registered project's relay report page instead.
+  Served, it is the page `ork stats NAME --serve` serves; with `--html` it
+  writes the `relay-report.json` and `relay-report.html` that
+  `ork stats NAME --report --html` writes. Not with `--all`.
+- `--since DATE` and `--release KEY`: passed to the relay report; they need
+  `--project`, and `--release` also needs `--html`.
+
+`--json` and any argument are usage errors, as is each pair refused above
+(exit 2).
+
+Serving uses the server of `ork stats --serve` (`internal/cli/statsserve.go`,
+`serveReport`; adj 859, 880, 881): it listens on 127.0.0.1 only and prints
+`serving all projects at http://127.0.0.1:PORT/TOKEN/` and
+`press Ctrl-C to stop`. TOKEN is 16 random bytes in hex. A wrong token or
+path is 404, a Host header that is not `127.0.0.1` or `localhost` with the
+server's port is 403, and a method other than GET is 405. Under `/TOKEN/`
+it serves the live page, `report.json` (the rows) and `events`. The command
+holds one daemon connection subscribed to every registered project; a
+notice of any project that names a run, the open adj records or the items
+rebuilds the page after a 2-second settle and sends a report event, and
+the page reloads. A failed rebuild keeps the last page and writes one
+`dashboard: rebuild failed` line on stderr; a lost connection writes one
+`dashboard: daemon connection lost; retrying` line and is tried again
+every 30 seconds. The server writes no file, and the daemon opens no TCP
+port.
+
+Each build reads the registry (caps and the global cap) and one status call
+for every project. When no daemon answers, the command starts one, as
+`ork status` does (adj 929). When the status still cannot be read, the page
+builds from the registry alone: `LiveError` is "daemon: " and the error,
+each registered project shows with its cap, and the live parts say "Not
+known" as above (adj 940). The run store is not read for landings
+(adj 942). `ork dashboard --html` then still exits 0.
