@@ -2750,6 +2750,13 @@ was already red.
     anchor is stripped; an absolute path or a path that leaves the checkout is
     skipped. The list is advisory (`internal/engine/newfilesexist.go`, `newFilesThatExist`).
 
+    (S1028, *proposed*): the spec check brief lists under
+    `## Failing tests outside Files` each Failing tests entry of the form
+    ``- `NAME` (`PATH` ...)`` whose PATH, with its line anchor stripped, is
+    not a path of the slice's Files section; an absolute path or a path that
+    leaves the checkout is skipped. The list is advisory
+    (`internal/engine/testsoutsidefiles.go`, `failingTestsOutsideFiles`).
+
   - (S814, adj 869, `brief.spec-edits-section`): reviewer, gate, architect
     and UI briefs get a `## Spec edited on this branch` section naming each
     slice section (and Lead or Boundary) whose text in the worktree differs
