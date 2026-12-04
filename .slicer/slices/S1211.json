@@ -1,0 +1,39 @@
+{
+  "id": "S1211",
+  "title": "Dashboard run detail: click a run to see its role steps and a step timeline with waits, fix rounds and gate retries",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:** the rows (`dash_step`, `dash_record`, from the first slice of this chain); a run's role output, report text or checks; any action on a run (retry, dismiss), which stay in the TUI and the CLI.",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "adj 946 part 1 also asks for clicking a run to see its role steps (role, vendor, model, round, exit, tokens, cost, time), and part 4 for a run timeline: the run's role steps on a time axis showing waits, fix rounds and gate retries. The page has runs in progress only; with every run record on the page (adj 948) a runs table lets the owner reach any run.\n\nOn the timeline, a wait is a gap between one step's end and the next step's start (or the run's update, for a run that is not running); a fix round is an implementer step with round 2 or more (\"fix round N-1\"); a gate retry is every gate step after the run's first. These are this spec's proposed readings of the run record; the record holds no other wait times.\n\n*Proposed* (adj 946 decides the views; the definitions above and the wording are this spec's proposal)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/relayreport/dashboard.html` (the Runs section, the run detail panel)\n- `internal/relayreport/dashboard.js` (the runs table, the detail and the timeline)\n- `internal/relayreport/dashboard.go` (`dashboardView`: the no-script runs table)\n- `internal/relayreport/dashboard_test.go`\n- `internal/cli/render_test.go` (`TestRenderReportFixtures`: the section's strings)\n- `docs/dashboard.md` (Runs and Run detail sections)\n- `landed-changed/S1211.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In `internal/relayreport/dashboard_test.go`, from `dashboardHistoryFixture()`:\n- `TestDashboardPageRunsTable`: the page holds a section `id=\"runs\"`, \"Runs\", with a `class=\"sortable\"` table (Project, Slice, Run, State, Started, Updated, Steps, Fix rounds, Gate runs, Tokens, Cost), one row per `dash_record`, newest update first, each row with `data-project` and a `<button` with `data-run=\"ID\"`; only the newest 50 show until a \"Show all N runs\" button (N the count) is pressed; each Runs in progress row's run cell is also a `data-run` button.\n- `TestDashboardPageRunDetail`: the page holds an empty panel `id=\"run-detail\"` with `aria-live=\"polite\"`; the run buttons need the script, so inside `<noscript>` the section says \"Run detail needs JavaScript.\"\n- `TestDashboardScriptRunTimeline`: the script source (`dashboardScript`) holds the readings of Why as named functions `runSteps`, `runWaits`, `stepLabel`, so the review can find them, and the strings \"fix round\", \"gate retry\" and \"wait\".\n- `TestDashboardPageRunsEmpty`: with no records the section says \"No runs recorded.\"\nFails now: there is no runs section and no detail panel."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the tests (Failing tests); see them fail.\n\n2. `internal/relayreport/dashboard.go`: `dashboardView` gains `Records []dashViewRow` from `dash_record`, newest update first, for the server table (the first 50; `RecordCount` for the button).\n\n3. `internal/relayreport/dashboard.html`: a wide section `id=\"runs\"`, \"Runs\", after Trends, with the table, \"Show all N runs\", and the detail panel `id=\"run-detail\"` (a `<section>` under the table, hidden until a run is chosen, with a \"Close\" button).\n\n4. `internal/relayreport/dashboard.js`:\n   - a click on a `[data-run]` button sets `run` in the view state, so the detail survives a reload and a link with `#run=ID` opens it; \"Close\" clears it; a run missing from the rows clears it;\n   - the detail: the run's project, slice, state, created and updated, then a table of its `dash_step` rows in order: role, vendor, model, round, exit (ok, or the exit in gold with its word), tokens, cost or \"not reported\", started, ended (or \"running\"), time (minutes and seconds);\n   - the timeline: an SVG with a time axis from the run's first step start to its last step end (or now, while running), one lane per role in the order implementer, architect, reviewer, ui, gate, others; each step a bar from start to end, teal for ok, gold for any other exit, hatched while running, with its exit as text when the bar is wide enough and in its `<title>` always; waits as labelled gaps (\"wait 12m\") on a lane under the roles; fix rounds and gate retries labelled on their bars (\"fix round 1\", \"gate retry 1\"); hover and focus write the step's line to the readout under the timeline;\n   - the Runs table follows the page-wide project filter and sorts as the other tables.\n\n5. `internal/cli/render_test.go`: `requireRender` the dashboard fixtures for \"Runs\", `id=\"run-detail\"` and one run of their records.\n\n6. Docs, *Proposed (S1211; adj 946)*: `docs/dashboard.md` gains \"Runs\" and \"Run detail\" with the columns, the timeline and the readings of wait, fix round and gate retry.\n\n7. Run the Check commands and the UI pass renders. `slicer changelog add S1211 --text 'The web dashboard lists every recorded run; a click on one shows its role steps and a timeline with waits, fix rounds and gate retries.'`. Do not edit `CHANGELOG.md`."
+    },
+    {
+      "heading": "Check",
+      "body": "- Acceptance: the page lists every recorded run (newest 50 first, all on request), sortable and filtered by project; clicking a run, in that table or in Runs in progress, shows its role steps with role, vendor, model, round, exit, tokens, cost and time (adj 946).\n- Acceptance: the run's timeline puts each step on a time axis, one lane per role, and labels waits, fix rounds and gate retries; exit is shown in words as well as color; the open run survives a reload (URL hash).\n- Acceptance: no test needs claude, codex, grok, slicer, adj or rg on PATH.\n\n- `go test -run TestDashboardPageRunsTable ./internal/relayreport`\n- `go test -run TestDashboardPageRunDetail ./internal/relayreport`\n- `go test -run TestDashboardScriptRunTimeline ./internal/relayreport`\n- `go test -run TestDashboardPageRunsEmpty ./internal/relayreport`\n- `go test -run TestRenderReportFixtures ./internal/cli`\n- `go test ./internal/relayreport ./internal/cli ./internal/docscheck`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`\n- [HUMAN CHECK] On the page from ork dashboard --html --out DIR with real history, click a run with a fix round: its steps table and timeline show, the fix round and any gate retry are labelled, waits show between steps, and the detail is still open after the 30-second refresh."
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

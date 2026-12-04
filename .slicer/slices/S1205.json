@@ -1,0 +1,39 @@
+{
+  "id": "S1205",
+  "title": "let the implementer sandbox read the reference source a slice names in its Check line",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261204-232700-6258b732, project slicer-go, item S11:\n\nlet the implementer sandbox read the reference source a slice names in its Check line\n\nEvidence: slice Check names /home/jon/code/squalor-xyz/slicer/src but Read of cli_parser.py returned \"outside worktree ... and its permitted directories\", so the surface was rebuilt from --help and hidden options cannot be seen"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

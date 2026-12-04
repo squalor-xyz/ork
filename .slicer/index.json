@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1205,
+  "next_id": 1212,
   "preamble": "",
   "passes": [
     {
@@ -57007,7 +57007,7 @@
       "id": "S1167",
       "title": "ork dashboard: add roles and models (steps, OK share, landed, tokens, cost, hours) for the last 24 hours and all time, and all-time charts of landings and role steps per day; Jon asked 2026-12-04 and the Claude artifact page already shows them from .scratch/projects-snapshot.py",
       "short_title": "ork dashboard: add roles and models (steps, OK share, landed, tokens, cost, hours) for the last 24 hours and all time, and all-time charts of landings and role steps per day; Jon asked 2026-12-04 and the Claude artifact page already shows them from .scratch/projects-snapshot.py",
-      "status": "open",
+      "status": "retired",
       "has_slice": false,
       "depends_on": [],
       "note_records": [],
@@ -57024,7 +57024,7 @@
         "key": "",
         "pass": "v1.4",
         "group": "",
-        "reason": "",
+        "reason": "Covered by S1209 (roles and models table with 24 h, 7 d and all-time, project and role filters; adj 946) and S1210 (all-time per-day charts of landings and role steps, plus failed steps, tokens and cost), both built on the dash_model and dash_day rows of S1207.",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -58062,12 +58062,31 @@
       "short_title": "ork dashboard: label the Landings by hour chart, and every time on the page, in the owner's local time zone (US Eastern for Jon), not UTC; Jon asked 2026-12-04",
       "status": "open",
       "has_slice": false,
-      "depends_on": [],
-      "note_records": [],
+      "depends_on": [
+        "S1208"
+      ],
+      "note_records": [
+        {
+          "id": "6c05e11c-40f0-45bb-8701-c721aa6b2707",
+          "kind": "",
+          "text": "**2026-12-04** — Open owner question (spec drafting, 2026-12-04): which zone does the dashboard show? Options: (1) browser: the page script formats every time and buckets days in the viewing browser zone (Intl); no setting; (2) setting: an ork registry setting such as time_zone America/New_York that the builder uses; (3) host TZ: the builder uses the zone of the daemon/CLI process (TZ env). Recommendation: browser. Until decided, S1207-S1211 write and show every time and day in the builder zone (now.Location()), as S1100 does, so only one place changes. Depends on S1208 (same template and script).",
+          "created_at": "2026-12-04T23:43:47Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
-        "flags": [],
+        "flags": [
+          "needs-owner"
+        ],
         "trees": [],
         "trees_literal": false,
         "findings": "",
@@ -58109,6 +58128,212 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1205",
+      "title": "let the implementer sandbox read the reference source a slice names in its Check line",
+      "short_title": "let the implementer sandbox read the reference source a slice names in its Check line",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-171cd840",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1206",
+      "title": "run the drift check (go run ./parity/drift --py-src REF) in the round checks for slices whose Check lists it",
+      "short_title": "run the drift check (go run ./parity/drift --py-src REF) in the round checks for slices whose Check lists it",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-fb7638b3",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1207",
+      "title": "Dashboard history rows: per-step, per-run, per-day and per-model rows from every run record, the data of the deep dives",
+      "short_title": "Dashboard history rows: per-step, per-run, per-day and per-model rows from every run record, the data of the deep dives",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S1102"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1208",
+      "title": "Dashboard brand and drill-down: squalor palette and type, the page data embedded, a project filter on every section, sortable tables, view state kept across reloads",
+      "short_title": "Dashboard brand and drill-down: squalor palette and type, the page data embedded, a project filter on every section, sortable tables, view state kept across reloads",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S1207"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1209",
+      "title": "Dashboard model stats panel: roles and models with steps, OK share, landed runs, tokens, cost and hours, filtered by 24 h, 7 d or all time, project and role, sortable",
+      "short_title": "Dashboard model stats panel: roles and models with steps, OK share, landed runs, tokens, cost and hours, filtered by 24 h, 7 d or all time, project and role, sortable",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S1208"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1210",
+      "title": "Dashboard trends: all-time per-day charts of landings, role steps by vendor, failed steps, tokens and cost, with hover values and a time-range brush",
+      "short_title": "Dashboard trends: all-time per-day charts of landings, role steps by vendor, failed steps, tokens and cost, with hover values and a time-range brush",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S1209"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1211",
+      "title": "Dashboard run detail: click a run to see its role steps and a step timeline with waits, fix rounds and gate retries",
+      "short_title": "Dashboard run detail: click a run to see its role steps and a step timeline with waits, fix rounds and gate retries",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [
+        "S1210"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 3,
+        "urgency": 2,
+        "effort": 2,
         "attempts": 0
       }
     }
