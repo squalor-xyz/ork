@@ -4,6 +4,7 @@ package engine
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -57,10 +58,62 @@ func TestAnchorDriftFindings(t *testing.T) {
 		{"list markers and first anchor", "prose `a/x.go:50`\n  * `a/x.go:50` then `a/x.go:60`\n+ `a/x.go:50`", "@@ -10,0 +11,3 @@", []string{"- `a/x.go:50` is now `a/x.go:53` (moved down 3 lines since the Files section was written).", "- `a/x.go:50` is now `a/x.go:53` (moved down 3 lines since the Files section was written)."}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := anchorDriftFindings(tc.files, map[string]string{"a/x.go": tc.diff}); !reflect.DeepEqual(got, tc.want) {
+			if got := anchorDriftFindings(tc.files, map[string]string{"a/x.go": tc.diff}, nil); !reflect.DeepEqual(got, tc.want) {
 				t.Fatalf("findings = %q; want %q", got, tc.want)
 			}
 		})
+	}
+}
+
+func TestAnchorDriftFindingsNamesTheTarget(t *testing.T) {
+	const moved = "- `a/x.go:50-55` is now `a/x.go:53-58` (moved down 3 lines since the Files section was written)."
+	const changed = "- `a/x.go:722`: commits since the Files section was written changed lines in this range; read it again."
+	for _, tc := range []struct {
+		label, anchor, symbol, diff string
+		start, end                  int
+		found                       bool
+		want                        string
+	}{
+		{"grown", "50-55", "F", "@@ -10,0 +11,3 @@", 53, 60, true, moved + fmt.Sprintf(" The bullet names func `F`, now at `a/x.go:%d-%d`; the moved range does not hold all of it.", 53, 60)},
+		{"contained", "50-55", "F", "@@ -10,0 +11,3 @@", 54, 57, true, moved},
+		{"starts before", "50-55", "F", "@@ -10,0 +11,3 @@", 52, 57, true, moved + fmt.Sprintf(" The bullet names func `F`, now at `a/x.go:%d-%d`; the moved range does not hold all of it.", 52, 57)},
+		{"changed", "722", "G", driftDiff, 748, 760, true, changed + fmt.Sprintf(" The bullet names func `G`, now at `a/x.go:%d-%d`.", 748, 760)},
+		{"single", "722", "G", driftDiff, 748, 748, true, changed + fmt.Sprintf(" The bullet names func `G`, now at `a/x.go:%d`.", 748)},
+		{"missing moved", "50-55", "F", "@@ -10,0 +11,3 @@", 0, 0, false, moved},
+		{"missing changed", "722", "G", driftDiff, 0, 0, false, changed},
+	} {
+		t.Run(tc.label, func(t *testing.T) {
+			note := fmt.Sprintf(" (`%s`; read only)", tc.symbol)
+			lookup := func(path, gotNote string) (string, string, int, int, bool) {
+				if path != "a/x.go" || gotNote != note {
+					return "", "", 0, 0, false
+				}
+				return "func", tc.symbol, tc.start, tc.end, tc.found
+			}
+			got := anchorDriftFindings(fmt.Sprintf("- `a/x.go:%s`%s", tc.anchor, note), map[string]string{"a/x.go": tc.diff}, lookup)
+			if !reflect.DeepEqual(got, []string{tc.want}) {
+				t.Fatalf("findings = %q; want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestFileAnchorDriftNamesTheTarget(t *testing.T) {
+	var root string
+	h := newHarness(t, func(o *harnessOpts) {
+		o.routesFor = func(P, W string) []clitest.Route {
+			root = W
+			routes := driftRoutes(t, W, item, "base1", "@@ -10,0 +11,3 @@", 0)
+			if err := os.WriteFile(filepath.Join(W, "internal/x.go"), []byte("package x\n\nfunc F() {}\n"), 0644); err != nil {
+				t.Fatal(err)
+			}
+			return routes
+		}
+	})
+	got := fileAnchorDrift(context.Background(), h.deps, root, item, "- `internal/x.go:50-55` (`F`)")
+	want := "- `internal/x.go:50-55` is now `internal/x.go:53-58` (moved down 3 lines since the Files section was written). The bullet names func `F`, now at `internal/x.go:3`; the moved range does not hold all of it."
+	if !reflect.DeepEqual(got, []string{want}) {
+		t.Fatalf("findings = %q; want %q", got, want)
 	}
 }
 

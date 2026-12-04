@@ -52540,10 +52540,25 @@
       "id": "S1042",
       "title": "when a Files anchor moved, also check that the range still covers the whole named symbol or paragraph, not just the old one shifted by a fixed offset",
       "short_title": "when a Files anchor moved, also check that the range still covers the whole named symbol or paragraph, not just the old one shifted by a fixed offset",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "17a1d222-d04f-4140-b033-aa17f29b5d35",
+          "kind": "",
+          "text": "**2026-12-04** — S1042 adds named-target ranges to drifted Files anchors and warns when a shifted range omits part of the target.",
+          "created_at": "2026-12-04T05:53:21Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -52561,7 +52576,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

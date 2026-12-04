@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1067 items · — 62 · done 701 · retired 304
+1067 items · — 61 · done 702 · retired 304
 
 ## v1.3
 
@@ -170,7 +170,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 116 | [S1039](slices/S1039.md) | Widen baseOverlayGuardNote to cover a guard against a bug only the slice's own new code could add. | S | 1 |  | discovered from S917 | done |
 | 117 | [S1040](slices/S1040.md) | allow read-only git check-ignore in the reviewer allowlist when the slice under review calls it |  | - |  | duplicate of S1041 · discovered from S914 | retired |
 | 118 | [S1041](slices/S1041.md) | allow read-only git check-ignore in the reviewer and gate allowlists when the slice under review calls it, so real git output can be checked end to end |  | - |  | discovered from S914 | — |
-| 119 | [S1042](slices/S1042.md) | when a Files anchor moved, also check that the range still covers the whole named symbol or paragraph, not just the old one shifted by a fixed offset | M | 2 |  | discovered from S976 | — |
+| 119 | [S1042](slices/S1042.md) | when a Files anchor moved, also check that the range still covers the whole named symbol or paragraph, not just the old one shifted by a fixed offset | M | 2 |  | discovered from S976 | done |
 | 120 | [S1043](slices/S1043.md) | for a "Proposed text cites decided" line, say whether the cited record decides the proposed form or only files the need, so the role does not suggest dropping a marker the record does not support | S | 1 |  | discovered from S976 | done |
 | 121 | [S1044](slices/S1044.md) | flag a render fixture whose fake routes use a relative File path, because TestCLIRenderFlagWritesFiles runs the fixtures from a temp cwd |  | - |  | done by S1033 (recordedSlicer is an absolute path via runtime.Caller) · discovered from S1033 | retired |
 | 122 | [S1045](slices/S1045.md) | have ork api files say when the installed binary is older than the worktree's codemap code, since its output then does not show the slice's change |  | - |  | discovered from S923 | — |

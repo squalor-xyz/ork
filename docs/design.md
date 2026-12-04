@@ -3305,6 +3305,11 @@ was already red.
   moved, with its range now from git diff -U0, or changed inside, so it is
   re-read.
 
+  *Proposed (S1042):* when the Files bullet names a Go symbol in backticks,
+  a full heading or the SNNN paragraph, a moved or changed line also gives
+  that target's current range from the checkout, and a moved line says when
+  the shifted range does not hold all of it.
+
   *Proposed (S885):* when no symbol contains a cited range, it names the symbol
   the bullet gives in backticks after the path (moved), or else each innermost
   symbol the range overlaps, at most three (overlaps), with its current range;

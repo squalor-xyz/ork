@@ -121,6 +121,52 @@ func ResolveFiles(root, id, filesBody string) (any, string, int) {
 	return capFiles(id, files, chunks, code)
 }
 
+// NamedTarget resolves the target named in a Files bullet note (S1042).
+// Missing, outside, unsupported and ambiguous targets return ok false.
+func NamedTarget(root, path, note string) (kind, name string, start, end int, ok bool) {
+	abs, _, code, _ := locate(root, path)
+	if code != 0 {
+		return
+	}
+	info, err := os.Stat(abs)
+	if err != nil || !info.Mode().IsRegular() {
+		return
+	}
+	src, err := os.ReadFile(abs)
+	if err != nil {
+		return
+	}
+	var target item
+	switch ext(abs) {
+	case ".go":
+		var identifier string
+		for _, span := range bulletSymbol.FindAllStringSubmatch(note, -1) {
+			if bulletIdentifier.MatchString(span[1]) {
+				identifier = span[1]
+				break
+			}
+		}
+		if identifier == "" {
+			return
+		}
+		items, _ := itemsOf(abs, src)
+		items = append(items, goValues(abs, src)...)
+		target, ok = namedItem(items, identifier)
+	case ".md":
+		items, _ := itemsOf(abs, src)
+		target, ok = namedHeading(items, note)
+		if !ok {
+			if block, found := namedParagraph(splitLines(string(src)), note); found {
+				return "paragraph", blockText(block.first), block.start, block.end, true
+			}
+		}
+	}
+	if !ok {
+		return "", "", 0, 0, false
+	}
+	return target.Kind, target.Name, target.Start, target.End, true
+}
+
 type filesDoc struct {
 	ID    string    `json:"id"`
 	Files []fileDoc `json:"files"`
