@@ -11269,3 +11269,5 @@
 {"when": "2026-12-04T00:01:59Z", "item": "S1035", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
 {"when": "2026-12-04T00:05:20Z", "item": "S1044", "action": "add", "from": "", "to": "open", "note": "flag a render fixture whose fake routes use a relative File path, because TestCLIRenderFlagWritesFiles runs the fixtures from a temp cwd"}
 {"when": "2026-12-04T00:05:21Z", "item": "S1044", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T00:18:20Z", "item": "S1045", "action": "add", "from": "", "to": "open", "note": "have ork api files say when the installed binary is older than the worktree's codemap code, since its output then does not show the slice's change"}
+{"when": "2026-12-04T00:18:20Z", "item": "S1045", "action": "promote", "from": "", "to": "", "note": ""}

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1045,
+  "next_id": 1046,
   "preamble": "",
   "passes": [
     {
@@ -52345,6 +52345,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-04a4fb69",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1045",
+      "title": "have ork api files say when the installed binary is older than the worktree's codemap code, since its output then does not show the slice's change",
+      "short_title": "have ork api files say when the installed binary is older than the worktree's codemap code, since its output then does not show the slice's change",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S923",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-9ec6d254",
         "pass": "v1.3",
         "group": "",
         "reason": "",
