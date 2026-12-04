@@ -12373,3 +12373,4 @@
 {"when": "2026-12-04T23:20:14Z", "item": "S1198", "action": "add", "from": "", "to": "open", "note": "When a brief says a slice is not started, check its status first, since a resumed attempt may already have started it"}
 {"when": "2026-12-04T23:20:14Z", "item": "S1198", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T23:21:51Z", "item": "S1199", "action": "add", "from": "", "to": "open", "note": "give the reviewer the same read-only python-ref copies the owner gave the implementer, so \"as in Python\" parity can be checked"}
+{"when": "2026-12-04T23:21:51Z", "item": "S1199", "action": "promote", "from": "", "to": "", "note": ""}

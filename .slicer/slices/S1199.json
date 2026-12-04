@@ -1,0 +1,39 @@
+{
+  "id": "S1199",
+  "title": "give the reviewer the same read-only python-ref copies the owner gave the implementer, so \"as in Python\" parity can be checked",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261204-230642-93207765, project slicer-go, item S08:\n\ngive the reviewer the same read-only python-ref copies the owner gave the implementer, so \"as in Python\" parity can be checked\n\nEvidence: the owner's answer put store.py, ids.py and paths.py only in the implementer's TMPDIR; the reviewer's brief keeps reads inside the worktree and the reviewer's own temp directory"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

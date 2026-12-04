@@ -57919,7 +57919,7 @@
       "title": "give the reviewer the same read-only python-ref copies the owner gave the implementer, so \"as in Python\" parity can be checked",
       "short_title": "give the reviewer the same read-only python-ref copies the owner gave the implementer, so \"as in Python\" parity can be checked",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
