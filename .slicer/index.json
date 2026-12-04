@@ -53998,10 +53998,25 @@
       "id": "S1078",
       "title": "In Base overlays, say when a reverted-file test fails because the status-call sequence shifted, not because of the named behavior",
       "short_title": "In Base overlays, say when a reverted-file test fails because the status-call sequence shifted, not because of the named behavior",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "5737fb28-d028-4b96-bd55-93059f630a76",
+          "kind": "",
+          "text": "**2026-12-04** — The Base overlays intro now warns that shifted fake reply sequences can cause misleading reds and directs reviewers to read the first failure message.",
+          "created_at": "2026-12-04T14:17:08Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -54019,7 +54034,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

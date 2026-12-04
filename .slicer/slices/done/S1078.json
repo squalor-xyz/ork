@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/baseoverlay.go:52-54` (`baseOverlayCollateralNote`; add the new constant after it)\n- `internal/engine/baseoverlay.go:541` (the intro text of `baseOverlaySection`)\n- `internal/engine/collateralreds_test.go:12-25` (`TestBaseOverlayIntroNamesCollateralReds`; the pattern to copy)\n- `internal/engine/baseoverlay_test.go:814-840` (`overlayVetHarness`, `overlayVetResult`; reuse)\n- `internal/engine/seqreds_test.go` (new)\n- `docs/design.md:2897-2900` (the S957 sentences of the Base overlays description)\n- `landed-changed/S1078.md` (new)"
+      "body": "- `internal/engine/baseoverlay.go:52-54` (`baseOverlayCollateralNote`; add the new constant after it)\n- `internal/engine/baseoverlay.go:96-781` (`baseOverlaySection`; intro in the commands > 0 block at 526-542)\n- `internal/engine/collateralreds_test.go:12-24` (`TestBaseOverlayIntroNamesCollateralReds`; the pattern to copy)\n- `internal/engine/baseoverlay_test.go:814-829` (`overlayVetHarness`; reuse)\n- `internal/engine/baseoverlay_test.go:831-840` (`overlayVetResult`; reuse)\n- `internal/engine/seqreds_test.go` (new)\n- `docs/design.md:2899-2902` (the S957 sentences of the Base overlays description)\n- `landed-changed/S1078.md` (new)"
     },
     {
       "heading": "Failing tests",

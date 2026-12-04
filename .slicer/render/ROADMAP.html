@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1096 items · — 50 · done 728 · retired 318</p>
+<p class="summary">1096 items · — 49 · done 729 · retired 318</p>
 <h2>v1.4</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>1</td><td>S862</td><td>Local models in other harnesses</td><td>S</td><td>2</td><td></td><td>Jon 2026-12-01: maybe try the local models in the other harnesses (grok build, openai codex); grok-local is not affected by the 2026-12-09 cloud-grok end. claude-local is 0 clean exits in 7 as implementer (goal C19, adj 848). ork design already names codex-local and grok-local vendors (docs/design.md:345, 708). Ask Jon before running any local trial outside the implementer row (memory local-implementer-trial). Spec must say how the trial is scored (S858). · discovered from S855</td><td class="status">—</td></tr>
@@ -224,7 +224,7 @@
 <tr class="done"><td>167</td><td>S1075</td><td>when a slice&#x27;s Implement adds a new call to a git or CLI command, list the engine tests that give that exact command a fixed sequence of replies or count its calls, so the spec names them in Files</td><td>S</td><td>2</td><td></td><td>discovered from S1031</td><td class="status">done</td></tr>
 <tr class="open"><td>168</td><td>S1076</td><td>support --match on `ork api refs` (or say in the Helpers text that it is outline only)</td><td>S</td><td>1</td><td></td><td>discovered from S1031</td><td class="status">—</td></tr>
 <tr class="retired"><td>169</td><td>S1077</td><td>when a spec adds a git call that existing tests sequence with clitest Seq, the spec check could list those tests so Files names them</td><td></td><td>-</td><td></td><td>duplicate of S1075 · discovered from S1031</td><td class="status">retired</td></tr>
-<tr class="open"><td>170</td><td>S1078</td><td>In Base overlays, say when a reverted-file test fails because the status-call sequence shifted, not because of the named behavior</td><td>S</td><td>1</td><td></td><td>discovered from S1031</td><td class="status">—</td></tr>
+<tr class="done"><td>170</td><td>S1078</td><td>In Base overlays, say when a reverted-file test fails because the status-call sequence shifted, not because of the named behavior</td><td>S</td><td>1</td><td></td><td>discovered from S1031</td><td class="status">done</td></tr>
 <tr class="open"><td>171</td><td>S1079</td><td>when a slice changes which ork api helpers a role is told about, also list role prompt files that name the same helpers (internal/roles/prompts)</td><td>S</td><td>1</td><td></td><td>discovered from S994</td><td class="status">—</td></tr>
 <tr class="done"><td>172</td><td>S1080</td><td>admit ork api changed in the grok reviewer and gate permission set, or stop naming it in their briefs (S1053&#x27;s Diff base section names it)</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>173</td><td>S1081</td><td>when a spec step says to call a helper &quot;without X&quot;, list that clause in the brief so the reviewer can check the argument at the call site</td><td>S</td><td>1</td><td></td><td>discovered from S1068</td><td class="status">—</td></tr>

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1096 items · — 50 · done 728 · retired 318
+1096 items · — 49 · done 729 · retired 318
 
 ## v1.4
 
@@ -228,7 +228,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 167 | [S1075](slices/S1075.md) | when a slice's Implement adds a new call to a git or CLI command, list the engine tests that give that exact command a fixed sequence of replies or count its calls, so the spec names them in Files | S | 2 |  | discovered from S1031 | done |
 | 168 | [S1076](slices/S1076.md) | support --match on `ork api refs` (or say in the Helpers text that it is outline only) | S | 1 |  | discovered from S1031 | — |
 | 169 | [S1077](slices/S1077.md) | when a spec adds a git call that existing tests sequence with clitest Seq, the spec check could list those tests so Files names them |  | - |  | duplicate of S1075 · discovered from S1031 | retired |
-| 170 | [S1078](slices/S1078.md) | In Base overlays, say when a reverted-file test fails because the status-call sequence shifted, not because of the named behavior | S | 1 |  | discovered from S1031 | — |
+| 170 | [S1078](slices/S1078.md) | In Base overlays, say when a reverted-file test fails because the status-call sequence shifted, not because of the named behavior | S | 1 |  | discovered from S1031 | done |
 | 171 | [S1079](slices/S1079.md) | when a slice changes which ork api helpers a role is told about, also list role prompt files that name the same helpers (internal/roles/prompts) | S | 1 |  | discovered from S994 | — |
 | 172 | [S1080](slices/S1080.md) | admit ork api changed in the grok reviewer and gate permission set, or stop naming it in their briefs (S1053's Diff base section names it) | S | 1 |  |  | done |
 | 173 | [S1081](slices/S1081.md) | when a spec step says to call a helper "without X", list that clause in the brief so the reviewer can check the argument at the call site | S | 1 |  | discovered from S1068 | — |

@@ -12015,3 +12015,8 @@
 {"when": "2026-12-04T13:39:42Z", "item": "S959", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
 {"when": "2026-12-04T13:39:42Z", "item": "S960", "action": "set", "from": "", "to": "", "note": "pass_key v1.3→v1.4"}
 {"when": "2026-12-04T13:39:51Z", "item": "S942", "action": "set", "from": "", "to": "", "note": "pass_key v1.4→v1.3"}
+{"when": "2026-12-04T13:57:22Z", "item": "S1078", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T13:57:23Z", "item": "S1078", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T13:57:23Z", "item": "S1078", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T14:17:08Z", "item": "S1078", "action": "note", "from": "", "to": "", "note": "The Base overlays intro now warns that shifted fake reply se", "by": "Jon Robbins"}
+{"when": "2026-12-04T14:17:08Z", "item": "S1078", "action": "status", "from": "started", "to": "done", "note": "The Base overlays intro now warns that shifted fake reply sequences can cause misleading reds and directs reviewers to read the first failure message.", "by": "Jon Robbins"}

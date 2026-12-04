@@ -2900,7 +2900,11 @@ was already red.
     off after them still counts as red (*proposed*, S854). *Proposed (S957):*
     it also says that a change to a value many tests compare byte for byte
     fails each of those tests, older ones included, at every assertion, so
-    the reviewer matches fail names to the Failing tests. Each built entry also gets indented
+    the reviewer matches fail names to the Failing tests. *Proposed (S1078):*
+    it also says that a test whose fake commands answer with a fixed sequence
+    of replies can fail at an earlier step when the reverted file changes the
+    number of calls, so the reviewer reads the first failure message.
+    Each built entry also gets indented
     per-test commands for changed test files in the product file's directory,
     excluding test files reverted in that overlay. The form is
     `go -C WORKTREE test -overlay TMPDIR/overlay-N.json -count=1 -run TestName
