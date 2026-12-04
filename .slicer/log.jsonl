@@ -11232,3 +11232,8 @@
 {"when": "2026-12-03T23:46:26Z", "item": "S1042", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-03T23:46:26Z", "item": "S1043", "action": "add", "from": "", "to": "open", "note": "for a \"Proposed text cites decided\" line, say whether the cited record decides the proposed form or only files the need, so the role does not suggest dropping a marker the record does not support"}
 {"when": "2026-12-03T23:46:26Z", "item": "S1043", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T00:03:00Z", "item": "S923", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T00:03:35Z", "item": "S923", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T00:03:36Z", "item": "S923", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T00:21:07Z", "item": "S923", "action": "note", "from": "", "to": "", "note": "Files resolution preserves containing anchors and prints hol", "by": "Jon Robbins"}
+{"when": "2026-12-04T00:21:07Z", "item": "S923", "action": "status", "from": "started", "to": "done", "note": "Files resolution preserves containing anchors and prints holds for named declarations wholly inside cited ranges; focused codemap tests pass.", "by": "Jon Robbins"}

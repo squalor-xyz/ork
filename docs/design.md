@@ -3263,7 +3263,10 @@ was already red.
   var and const names, including entries of a grouped `var ( ... )` block.
   When a cited range sits in a symbol other than the one the bullet names,
   Files resolution prints the containing symbol and then the named symbol's
-  current range (moved). Outline, refs and changed are unchanged.
+  current range (moved). *Proposed (S923):* a named symbol that lies wholly
+  inside the cited range, such as a var block cited with its doc comment,
+  is printed as holds with its range, not as moved.
+  Outline, refs and changed are unchanged.
 
   *Proposed (S898):* when a Markdown range sits in a heading section at least
   30 lines long and more than three times the range, Files resolution also
