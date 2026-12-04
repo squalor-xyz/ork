@@ -786,7 +786,7 @@ func TestResolveFilesMarkdownParagraphSkipsFences(t *testing.T) {
 	})
 	t.Run("heading", func(t *testing.T) {
 		checkResolvedText(t, root, "- `fence.md:27`\n",
-			"S1\nfence.md  37 lines\n  27-27  h1  Big  1-37\n  27-27  paragraph  28-28  ## Sub\n")
+			"S1\nfence.md  37 lines\n  27-27  h1  Big  1-37\n  27-27  paragraph  25-27  Para 5 first line.\n")
 	})
 }
 

@@ -53224,10 +53224,25 @@
       "id": "S1060",
       "title": "Files resolution should name the innermost block that holds the cited range: the Markdown paragraph that holds it, and the innermost statement block of a Go range in a long function",
       "short_title": "Files resolution should name the innermost block that holds the cited range: the Markdown paragraph that holds it, and the innermost statement block of a Go range in a long function",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "71b5cc29-a4e9-40f1-807f-894564694963",
+          "kind": "",
+          "text": "**2026-12-04** — Files resolution now names the Markdown block that holds the whole cited range over a nearer start, and a Go range in a func or method of at least 30 lines and more than three times the range also gets a block line (innermost if, for, range, switch, type switch, select, case, comm clause or func literal) in text and JSON; docs and changelog entry updated.",
+          "created_at": "2026-12-04T09:02:12Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -53245,7 +53260,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

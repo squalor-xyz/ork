@@ -1645,6 +1645,11 @@ prints the paragraph (a blank-line separated block) that starts nearest the
 range's first line, with its range and its first line cut to 60 characters,
 so a stale paragraph anchor shows.
 
+*Proposed (S1060):* a paragraph that holds the whole range wins over a
+nearer start. A Go range in a func or method of that size gets a block
+line too: the innermost if, for, switch, select, case or func literal that
+holds the range, with its range and first line.
+
 *Proposed (S937):* when a Markdown bullet names a heading (its full text,
 at least 8 characters), `the SNNN paragraph` or `the adj N paragraph` after
 the path, and the cited range is not in that heading section or paragraph,

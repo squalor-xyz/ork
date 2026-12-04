@@ -332,9 +332,15 @@ func resolvePath(root string, g fileBullet) (fileDoc, []string, int) {
 				SymbolStart: it.Start, SymbolEnd: it.End,
 			})
 			if ext(abs) == ".md" && it.End-it.Start+1 >= paragraphSectionMin && it.End-it.Start+1 > paragraphSectionRatio*(a.end-a.start+1) {
-				if b, ok := nearestBlock(mdBlocks(splitLines(string(src)), it.Start, it.End), a.start); ok {
+				if b, ok := nearestBlock(mdBlocks(splitLines(string(src)), it.Start, it.End), a.start, a.end); ok {
 					lines = append(lines, fmt.Sprintf("  %d-%d  paragraph  %d-%d  %s", a.start, a.end, b.start, b.end, blockText(b.first)))
 					fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "paragraph", Name: blockText(b.first), SymbolStart: b.start, SymbolEnd: b.end})
+				}
+			}
+			if ext(abs) == ".go" && (it.Kind == "func" || it.Kind == "method") && it.End-it.Start+1 >= paragraphSectionMin && it.End-it.Start+1 > paragraphSectionRatio*(a.end-a.start+1) {
+				if s, e, first, ok := innermostStmt(src, a.start, a.end); ok && e-s < it.End-it.Start {
+					lines = append(lines, fmt.Sprintf("  %d-%d  block  %d-%d  %s", a.start, a.end, s, e, first))
+					fd.Anchors = append(fd.Anchors, anchorDoc{Start: a.start, End: a.end, Note: "block", Name: first, SymbolStart: s, SymbolEnd: e})
 				}
 			}
 			markdownMoved(a)
@@ -1251,7 +1257,8 @@ func mdItems(src string) []item {
 
 // A Markdown range whose containing section is at least paragraphSectionMin
 // lines and more than paragraphSectionRatio times the range also gets the
-// paragraph that starts nearest it (S898).
+// paragraph that holds it, or starts nearest it (S898, S1060). The same size
+// thresholds apply to Go statement blocks (S1001).
 const (
 	paragraphSectionMin   = 30
 	paragraphSectionRatio = 3
@@ -1310,13 +1317,16 @@ func mdBlocks(lines []string, from, to int) []mdBlock {
 	return blocks
 }
 
-// nearestBlock is the block whose start is closest to start. A tie keeps the
-// block that starts at or after start (S898).
-func nearestBlock(blocks []mdBlock, start int) (mdBlock, bool) {
+// nearestBlock prefers a block holding the whole range (S1060), otherwise
+// the closest start. A tie keeps the block starting at or after start (S898).
+func nearestBlock(blocks []mdBlock, start, end int) (mdBlock, bool) {
 	var best mdBlock
 	found := false
 	bestDist := 0
 	for _, b := range blocks {
+		if b.start <= start && end <= b.end {
+			return b, true
+		}
 		d := b.start - start
 		if d < 0 {
 			d = -d
@@ -1326,6 +1336,31 @@ func nearestBlock(blocks []mdBlock, start int) (mdBlock, bool) {
 		}
 	}
 	return best, found
+}
+
+// innermostStmt finds the smallest compound statement holding the range,
+// preferring a later start on ties (S1001).
+func innermostStmt(src []byte, start, end int) (s, e int, first string, ok bool) {
+	fset := token.NewFileSet()
+	f, err := parser.ParseFile(fset, "", src, 0)
+	if err != nil {
+		return 0, 0, "", false
+	}
+	ast.Inspect(f, func(n ast.Node) bool {
+		switch n.(type) {
+		case *ast.IfStmt, *ast.ForStmt, *ast.RangeStmt, *ast.SwitchStmt,
+			*ast.TypeSwitchStmt, *ast.SelectStmt, *ast.CaseClause, *ast.CommClause, *ast.FuncLit:
+			ns, ne := fset.Position(n.Pos()).Line, fset.Position(n.End()).Line
+			if ns <= start && end <= ne && (!ok || ne-ns < e-s || (ne-ns == e-s && ns > s)) {
+				s, e, ok = ns, ne, true
+			}
+		}
+		return true
+	})
+	if ok {
+		first = blockText(strings.TrimSpace(splitLines(string(src))[s-1]))
+	}
+	return
 }
 
 // blockText cuts s to its first 60 runes, plus ... when it is longer (S898).
