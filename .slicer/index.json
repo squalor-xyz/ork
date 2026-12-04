@@ -49810,7 +49810,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -50569,7 +50569,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -50583,7 +50583,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -50787,7 +50787,7 @@
       "id": "S989",
       "title": "leave message-format strings out of the \"Absolute paths in commands\" list when they are not on a Check line, because a \" / \" separator inside a backticked warning template is not a path",
       "short_title": "leave message-format strings out of the \"Absolute paths in commands\" list when they are not on a Check line, because a \" / \" separator inside a backticked warning template is not a path",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -50804,7 +50804,7 @@
         "key": "tool-feedback-ork-e5357592",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S981",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -51187,7 +51187,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -51201,7 +51201,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -52176,7 +52176,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -52188,9 +52188,9 @@
         "pass": "v1.3",
         "group": "",
         "reason": "",
-        "importance": 2,
+        "importance": 3,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -53495,7 +53495,7 @@
       "id": "S1067",
       "title": "when the brief says not to write plan.md, the harness plan-mode reminder still asks for a plan file and exit_plan_mode; the brief won and no plan file was written",
       "short_title": "when the brief says not to write plan.md, the harness plan-mode reminder still asks for a plan file and exit_plan_mode; the brief won and no plan file was written",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -53512,7 +53512,7 @@
         "key": "tool-feedback-ork-9d57cfdb",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S963",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -53529,7 +53529,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -53543,7 +53543,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -53635,7 +53635,7 @@
       "id": "S1072",
       "title": "the brief Files resolution could note when the worktree already holds the slice changes, since anchors resolved against the modified file differ from the spec anchors and it is unclear which to apply",
       "short_title": "the brief Files resolution could note when the worktree already holds the slice changes, since anchors resolved against the modified file differ from the spec anchors and it is unclear which to apply",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -53652,7 +53652,7 @@
         "key": "tool-feedback-ork-9e054779",
         "pass": "v1.3",
         "group": "",
-        "reason": "",
+        "reason": "duplicate of S1031",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -53669,7 +53669,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -53681,9 +53681,9 @@
         "pass": "v1.3",
         "group": "",
         "reason": "",
-        "importance": 2,
+        "importance": 3,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
