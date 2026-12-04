@@ -2795,6 +2795,13 @@ was already red.
     (`internal/engine/pinnedhashes.go`, `pinnedHashTestFindings`). A Files
     bullet marked read only or reuse is skipped. The list is advisory.
 
+    (S1079, adj 915, *proposed*): when a slice's Implement text names `ork api`, the
+    spec check brief lists under `## Role prompts that name ork api` each
+    role prompt in `internal/roles/prompts` that names `ork api` and is not
+    in Files, with its line numbers
+    (`internal/engine/prompthelpers.go`, `promptHelperFindings`). The list
+    is advisory.
+
   - (S814, adj 869, `brief.spec-edits-section`): reviewer, gate, architect
     and UI briefs get a `## Spec edited on this branch` section naming each
     slice section (and Lead or Boundary) whose text in the worktree differs

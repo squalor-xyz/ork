@@ -54026,10 +54026,25 @@
       "id": "S1079",
       "title": "when a slice changes which ork api helpers a role is told about, also list role prompt files that name the same helpers (internal/roles/prompts)",
       "short_title": "when a slice changes which ork api helpers a role is told about, also list role prompt files that name the same helpers (internal/roles/prompts)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "fd8540b5-56a1-43a6-9e2d-42434d837d7e",
+          "kind": "",
+          "text": "**2026-12-04** — Spec-check briefs list unlisted role prompts naming ork api with line numbers, and the documentation marks the design proposed.",
+          "created_at": "2026-12-04T14:00:08Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -54047,7 +54062,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
