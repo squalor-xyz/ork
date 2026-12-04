@@ -12196,3 +12196,7 @@
 {"when": "2026-12-04T17:11:51Z", "item": "S1135", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1111", "by": "Jon Robbins"}
 {"when": "2026-12-04T17:18:38Z", "item": "S1136", "action": "add", "from": "", "to": "open", "note": "Include symbol ranges in the brief's Files resolution, or say there are none, so the re-anchor step is not ambiguous when only line counts are given"}
 {"when": "2026-12-04T17:18:39Z", "item": "S1136", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:25:35Z", "item": "S1137", "action": "add", "from": "", "to": "open", "note": "Tell a Grok plan-mode reviewer that git diff against the base omits untracked slice files, and name those paths beside the diff command."}
+{"when": "2026-12-04T17:25:36Z", "item": "S1137", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T17:29:16Z", "item": "S1138", "action": "add", "from": "", "to": "open", "note": "When an owner answer grants read access to a path, add that path to the round's permitted directories so the hook honours it"}
+{"when": "2026-12-04T17:29:16Z", "item": "S1138", "action": "promote", "from": "", "to": "", "note": ""}

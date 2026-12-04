@@ -1,0 +1,39 @@
+{
+  "id": "S1138",
+  "title": "When an owner answer grants read access to a path, add that path to the round's permitted directories so the hook honours it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261204-171157-1cbcfb26, project slicer-go, item S06:\n\nWhen an owner answer grants read access to a path, add that path to the round's permitted directories so the hook honours it\n\nEvidence: owner granted read-only access to /home/jon/code/squalor-xyz/slicer, but Read, Grep and the SLICER_PY_SRC Check command were all denied as outside the worktree"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
