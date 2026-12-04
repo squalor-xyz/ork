@@ -4,13 +4,15 @@ package engine
 
 // The spec-check brief's Paths a slice worktree lacks (S914): per slice, each
 // relative path in the Files, Implement, Failing tests or Check text that git
-// ignores in the project checkout, such as a .scratch/ file. A slice worktree
-// is made by git worktree add, so it does not hold such a file. The section is
-// advisory, so a failed git call skips the slice instead of failing the check.
+// ignores in the project checkout and that exists there (S1049), such as a
+// .scratch/ file. A slice worktree is made by git worktree add, so it does not
+// hold such a file. The section is advisory, so a failed git call skips the
+// slice instead of failing the check.
 
 import (
 	"context"
 	"errors"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -56,12 +58,17 @@ func trimPathWord(word string) string {
 	return strings.Trim(word, marks)
 }
 
-// ignoredPathFindings is one line per ignored candidate, in candidate order,
-// or nil when none is ignored.
-func ignoredPathFindings(candidates []string, ignored map[string]bool) []string {
+// ignoredPathFindings is one line per ignored candidate that exists in the
+// project checkout at root (a file, a directory or a link), in candidate
+// order, or nil when there is none. An ignored path the checkout does not
+// hold, such as one a test builds in its own temp repository, is left out.
+func ignoredPathFindings(root string, candidates []string, ignored map[string]bool) []string {
 	var out []string
 	for _, p := range candidates {
-		if ignored[p] {
+		if !ignored[p] {
+			continue
+		}
+		if _, err := os.Lstat(filepath.Join(root, filepath.FromSlash(p))); err == nil {
 			out = append(out, "- `"+p+"` is ignored by git, so a slice worktree does not have it.")
 		}
 	}
@@ -111,6 +118,6 @@ func ignoredPathsSection(findings map[string][]string) *BriefSection {
 			b.WriteString("- " + id + ": " + strings.TrimPrefix(finding, "- ") + "\n")
 		}
 	}
-	b.WriteString("\ngit ignores these paths, so the slice's worktree, made by git worktree add, does not hold them, and no role can read them there. For each line above that a step relies on, write a Finding: line after the slice's Ready: put the facts the step needs in the slice text, or name a tracked file. This list is advisory.")
+	b.WriteString("\nThese paths exist in the project checkout and git ignores them, so the slice's worktree, made by git worktree add, does not hold them, and no role can read them there. For each line above that a step relies on, write a Finding: line after the slice's Ready: put the facts the step needs in the slice text, or name a tracked file. This list is advisory.")
 	return &BriefSection{Title: "Paths a slice worktree lacks", Body: b.String()}
 }

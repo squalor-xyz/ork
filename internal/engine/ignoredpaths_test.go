@@ -4,6 +4,8 @@ package engine
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
@@ -65,28 +67,38 @@ func TestSpecPathCandidates(t *testing.T) {
 }
 
 func TestIgnoredPathFindings(t *testing.T) {
-	candidates := []string{"z/b.txt", ".scratch/a.py", "internal/x.go"}
-	got := ignoredPathFindings(candidates, map[string]bool{".scratch/a.py": true, "z/b.txt": true})
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, ".scratch", "dir"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, ".scratch", "a.py"), []byte("x\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// z/b.txt and .worktrees/S04 are ignored but absent from root.
+	candidates := []string{"z/b.txt", ".scratch/a.py", ".worktrees/S04", ".scratch/dir", "internal/x.go"}
+	ignored := map[string]bool{".scratch/a.py": true, "z/b.txt": true, ".worktrees/S04": true, ".scratch/dir": true}
+	got := ignoredPathFindings(root, candidates, ignored)
 	want := []string{
-		"- `z/b.txt` is ignored by git, so a slice worktree does not have it.",
 		"- `.scratch/a.py` is ignored by git, so a slice worktree does not have it.",
+		"- `.scratch/dir` is ignored by git, so a slice worktree does not have it.",
 	}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("got %q\nwant %q", got, want)
 	}
-	if got := ignoredPathFindings(candidates, map[string]bool{}); got != nil {
+	if got := ignoredPathFindings(root, candidates, map[string]bool{}); got != nil {
 		t.Fatalf("none ignored: got %q, want nil", got)
 	}
-	if got := ignoredPathFindings(candidates, nil); got != nil {
+	if got := ignoredPathFindings(root, candidates, nil); got != nil {
 		t.Fatalf("nil map: got %q, want nil", got)
 	}
 }
 
 // ignoredPathsSpecCheckBrief runs a spec check of S10 and S11 where S10's
-// Implement cites .scratch/relay-snapshot.py and its Files names
-// internal/x.go; git check-ignore answers with route. It returns the brief and
+// Implement cites .scratch/relay-snapshot.py and .worktrees/S04 and its Files
+// names internal/x.go; git check-ignore answers with route. Each path in
+// present is written into the project checkout first. It returns the brief and
 // the fake's check-ignore calls.
-func ignoredPathsSpecCheckBrief(t *testing.T, route clitest.Route) (string, []clitest.Call) {
+func ignoredPathsSpecCheckBrief(t *testing.T, route clitest.Route, present ...string) (string, []clitest.Call) {
 	t.Helper()
 	h := newHarness(t, func(o *harnessOpts) {
 		o.routesFor = func(P, W string) []clitest.Route {
@@ -100,11 +112,20 @@ func ignoredPathsSpecCheckBrief(t *testing.T, route clitest.Route) (string, []cl
 				{Tool: "slicer", Args: []string{"log"}, Prefix: true, Stdout: `[]`},
 				{Tool: "slicer", Args: []string{"show", "S10"}, Prefix: true, Stdout: sectionsSliceJSON(t, "S10",
 					[2]string{"Files", "- `internal/x.go`"},
-					[2]string{"Implement", "1. Bind the field names to `.scratch/relay-snapshot.py`."})},
+					[2]string{"Implement", "1. Bind the field names to `.scratch/relay-snapshot.py`. newLandEnv builds `.worktrees/S04` under t.TempDir()."})},
 				{Tool: "slicer", Args: []string{"show", "S11"}, Prefix: true, Stdout: specSliceJSON("S11", "eleven")},
 			}
 		}
 	})
+	for _, p := range present {
+		path := filepath.Join(h.P, filepath.FromSlash(p))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte("x\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
 	var brief string
 	h.runner.script = func(req Request, _ int) (Result, error) {
 		brief = req.Brief
@@ -125,7 +146,7 @@ func ignoredPathsSpecCheckBrief(t *testing.T, route clitest.Route) (string, []cl
 func TestSpecCheckBriefListsIgnoredPaths(t *testing.T) {
 	const title = "\n## Paths a slice worktree lacks\n"
 	t.Run("ignored", func(t *testing.T) {
-		brief, calls := ignoredPathsSpecCheckBrief(t, clitest.Route{Stdout: ".scratch/relay-snapshot.py\n"})
+		brief, calls := ignoredPathsSpecCheckBrief(t, clitest.Route{Stdout: ".scratch/relay-snapshot.py\n"}, ".scratch/relay-snapshot.py")
 		_, body, found := strings.Cut(brief, title)
 		if !found {
 			t.Fatalf("no Paths a slice worktree lacks section:\n%s", brief)
@@ -140,14 +161,29 @@ func TestSpecCheckBriefListsIgnoredPaths(t *testing.T) {
 		if !strings.Contains(body, "advisory") {
 			t.Errorf("missing advisory: %s", body)
 		}
+		if !strings.Contains(body, "\nThese paths exist in the project checkout and git ignores them, so the slice's worktree") {
+			t.Errorf("closing sentence does not say the paths exist in the checkout: %s", body)
+		}
 		// S11 cites no path, so only S10 calls git check-ignore.
 		if len(calls) != 1 {
 			t.Fatalf("check-ignore calls: %q", calls)
 		}
 		args := calls[0].Args
 		i := slices.Index(args, "--")
-		if i < 0 || !reflect.DeepEqual(args[i+1:], []string{".scratch/relay-snapshot.py", "internal/x.go"}) {
+		if i < 0 || !reflect.DeepEqual(args[i+1:], []string{".scratch/relay-snapshot.py", ".worktrees/S04", "internal/x.go"}) {
 			t.Errorf("check-ignore args do not end with -- and the candidates: %q", args)
+		}
+	})
+	t.Run("ignored but absent", func(t *testing.T) {
+		brief, calls := ignoredPathsSpecCheckBrief(t, clitest.Route{Stdout: ".worktrees/S04\n"})
+		if brief == "" {
+			t.Fatal("the spec check did not run")
+		}
+		if _, body, found := strings.Cut(brief, title); found {
+			t.Errorf("an ignored path the checkout does not hold got a Paths a slice worktree lacks section:\n%s", body)
+		}
+		if len(calls) != 1 {
+			t.Errorf("check-ignore calls: %q", calls)
 		}
 	})
 	t.Run("nothing ignored", func(t *testing.T) {

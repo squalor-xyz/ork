@@ -2739,8 +2739,11 @@ was already red.
     (S914, *proposed*): the spec check brief lists under
     `## Paths a slice worktree lacks` each relative path in a slice's Files,
     Implement, Failing tests or Check text that `git check-ignore` reports as
-    ignored in the project checkout (for example a `.scratch/` file), since a
-    slice worktree does not carry ignored files
+    ignored in the project checkout (for example a `.scratch/` file)
+    *proposed (S1049):* and that exists there; an ignored path the checkout
+    does not hold, such as a `.worktrees/SNN` path a test builds in its own
+    temp repository, is not listed. A slice worktree does not carry
+    ignored files
     (`internal/engine/ignoredpaths.go`, `ignoredPathsSection`). The list is advisory, and a failed git call omits
     it.
 
