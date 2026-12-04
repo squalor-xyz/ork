@@ -34,11 +34,11 @@ ul{margin:0;padding-left:20px}li{line-height:1.6;margin:4px 0}.warn{color:#f5b14
 <div class="number">{{.done}} / {{.scope}}</div><progress max="100" value="{{.percent}}"></progress>
 <p>{{percent .percent}}% done. {{.open}} open; {{.retired}} retired.</p><small>Done divided by done plus open. Retired slices are shown separately.</small>{{end}}
 {{if and (eq .kind "release") .target}}<div class="ring" style="background:conic-gradient(#6ee7d2 {{.percent}}%,#31434e 0)"><span class="number">{{percent .percent}}%</span></div><p>Target {{.release}}: {{.done}} of {{.scope}} done.</p><small>Target release done divided by done plus open.</small>{{end}}{{end}}</section>
-{{if .Left}}<section class="wide"><h2>What's left for {{.Target}}</h2><p>Open target-release slices by state; running states cover only the runs ork still keeps.</p><table><thead><tr><th>Slice</th><th>Title</th><th>Size</th><th>State</th><th>Note</th></tr></thead><tbody>
-{{range .Left}}<tr><td>{{.Slice}}</td><td>{{.Title}}</td><td>{{.Size}}</td><td>{{.State}}</td><td>{{.Note}}</td></tr>{{end}}</tbody></table></section>{{end}}
 <section><h2>Slices by release</h2><table><thead><tr><th>Release</th><th>Done / scope</th><th>Retired</th></tr></thead><tbody>
 {{range .Report.Rows}}{{if eq .kind "release"}}<tr><td>{{if .release}}{{.release}}{{else}}Unassigned{{end}}{{if .target}} (target){{end}}</td><td>{{.done}} / {{.scope}}<br>{{percent .percent}}%</td><td>{{.retired}}</td></tr>{{end}}{{end}}
 </tbody></table><p>Scope is done plus open. Retired slices do not enter the percentage.</p></section>
+{{if .Left}}<section class="wide"><h2>What's left for {{.Target}}</h2><p>Open target-release slices by state; running states cover only the runs ork still keeps.</p><table><thead><tr><th>Slice</th><th>Title</th><th>Size</th><th>State</th><th>Note</th></tr></thead><tbody>
+{{range .Left}}<tr><td>{{.Slice}}</td><td>{{.Title}}</td><td>{{.Size}}</td><td>{{.State}}</td><td>{{.Note}}</td></tr>{{end}}</tbody></table></section>{{end}}
 <section class="wide"><h2>Implementer effort</h2>{{range .Report.Rows}}{{if eq .kind "effort"}}
 <div class="number">{{percent .first_pass_pct}}% first pass</div><p>{{.first_pass}} / {{.first_pass_runs}} pass runs with an implementer round.</p>
 <small>First pass: outcome pass, at least one implementer round and zero fix rounds. Denominator: pass runs with an implementer round. Stopped, failed and spec-check-only runs are excluded.</small>

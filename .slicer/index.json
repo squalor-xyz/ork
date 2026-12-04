@@ -49802,7 +49802,7 @@
       "id": "S962",
       "title": "relay report page: move the What's left for RELEASE section after Slices by release, so Progress and Slices by release share the top row (S915 gate owner finding, recommended option accepted 2026-12-03)",
       "short_title": "relay report page: move the What's left for RELEASE section after Slices by release, so Progress and Slices by release share the top row (S915 gate owner finding, recommended option accepted 2026-12-03)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1033"
@@ -49814,6 +49814,20 @@
           "text": "**2026-12-03** — S915 run ork-20261203-131531-719a691e owner finding 1, answered with the recommendation (after-release-table) under Jon's standing delegation; ork approve landed S915 as specced without applying it. File: internal/relayreport/report.html:28-30.",
           "created_at": "2026-12-03T15:28:09Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "72054152-215a-4174-9bab-064f0e34d96e",
+          "kind": "",
+          "text": "**2026-12-04** — Static and live relay reports place Slices by release immediately after Progress, followed by the unchanged full-width What's left section.",
+          "created_at": "2026-12-04T02:19:40Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -49840,7 +49854,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

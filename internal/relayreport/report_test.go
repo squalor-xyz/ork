@@ -75,6 +75,38 @@ func TestReportHTMLShowsRunSections(t *testing.T) {
 	TestReportHTMLIsSelfContained(t)
 }
 
+func TestReportHTMLPutsSlicesByReleaseBesideProgress(t *testing.T) {
+	r := runReport([]slicercli.Item{reportItem("S1", "open", "v1.2")}, nil)
+	static, err := renderReportHTML(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	AddLive(&r, source.Snapshot{}, reportClock)
+	live, err := LivePage(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, b := range map[string][]byte{"static": static, "live": live} {
+		t.Run(name, func(t *testing.T) {
+			page := string(b)
+			progress := strings.Index(page, "<h2>Progress</h2>")
+			releases := strings.Index(page, "<h2>Slices by release</h2>")
+			left := strings.Index(page, "<h2>What's left for v1.2</h2>")
+			if progress < 0 || releases < 0 || left < 0 {
+				t.Fatalf("missing section: progress=%d releases=%d left=%d", progress, releases, left)
+			}
+			if !(progress < releases && releases < left) {
+				t.Errorf("section order: progress=%d releases=%d left=%d", progress, releases, left)
+			}
+			if progress < releases {
+				if got := strings.Count(page[progress:releases], "<section"); got != 1 {
+					t.Errorf("sections before Slices by release after Progress = %d, want 1", got)
+				}
+			}
+		})
+	}
+}
+
 func reportInputs(t *testing.T) (slicercli.RelayReportStats, []slicercli.Item) {
 	t.Helper()
 	var stats slicercli.RelayReportStats
