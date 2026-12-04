@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1117,
+  "next_id": 1118,
   "preamble": "",
   "passes": [
     {
@@ -55265,6 +55265,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-2c2dbda1",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1117",
+      "title": "let the brief state that the Python reference source named in Check is readable, so roles can confirm oracle output shapes",
+      "short_title": "let the brief state that the Python reference source named in Check is readable, so roles can confirm oracle output shapes",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-95941f35",
         "pass": "v1.4",
         "group": "",
         "reason": "",

@@ -2,13 +2,16 @@
 {
   "id": 929,
   "title": "What does ork dashboard do when no daemon answers?",
-  "status": "open",
+  "status": "decided",
   "key": "dashboard.no-daemon",
   "tags": [
     "stats"
   ],
   "asked_by": "claude",
+  "decided_by": "Jon",
+  "recorded_by": "claude",
   "created": "2026-12-04",
+  "decided_at": "2026-12-04",
   "context": "adj 925 takes the rows from the daemon's status. App.connect (internal/cli/cli.go) starts the daemon when none answers, as ork status and ork stats --serve do; it can still fail (no start hook, start error, timeout).",
   "options": [
     {
@@ -31,6 +34,8 @@
     "label": "start-then-partial",
     "reasoning": "Matches ork status and ork stats --serve (followDaemon, AddLiveError); landings and caps come from files and need no daemon."
   },
+  "decision": "start-then-partial",
+  "rationale": "Jon, session 1783f04d, 2026-12-04, interactive question prompt: picked 'Start it, else partial page (Recommended)'.",
   "refs": [
     "924",
     "925"
@@ -39,6 +44,10 @@
     {
       "date": "2026-12-04",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-04",
+      "event": "decide"
     }
   ]
 }
