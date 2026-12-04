@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1071 items · — 61 · done 706 · retired 304
+1071 items · — 53 · done 706 · retired 312
 
 ## v1.3
 
@@ -123,18 +123,18 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 69 | [S987](slices/S987.md) | tag a slice that changes only brief or prompt text in internal/engine as not touching the UI, or say in the brief that no screen changes, so the UI pass is not started for a diff with no view |  | - |  | discovered from S936 | — |
 | 70 | [S988](slices/S988.md) | The Base overlays section could mark tests that pass against the base by design (fallback guards), so the reviewer does not need to work out why a new test stays green |  | - |  | duplicate of S917 · discovered from S936 | retired |
 | 71 | [S989](slices/S989.md) | leave message-format strings out of the "Absolute paths in commands" list when they are not on a Check line, because a " / " separator inside a backticked warning template is not a path |  | - |  |  | — |
-| 72 | [S990](slices/S990.md) | drop the "Base bodies, this slice's API kept" overlay line when it does not build, or say plainly that the plain revert overlay is the one to use |  | - |  | discovered from S933 | — |
+| 72 | [S990](slices/S990.md) | drop the "Base bodies, this slice's API kept" overlay line when it does not build, or say plainly that the plain revert overlay is the one to use |  | - |  | duplicate of S1046 · discovered from S933 | retired |
 | 73 | [S991](slices/S991.md) | Re-indent the S933 sentence in `docs/design.md:399-402` to the list's 3-space continuation | S | 1 |  | discovered from S933 | done |
 | 74 | [S992](slices/S992.md) | When the spec check's 'spec first' answer is taken for a slice with empty sections, run the spec author before the implementer starts; S956 went straight to an implementer with an empty spec and paused asking the same question. | S | 1 |  |  | done |
 | 75 | [S993](slices/S993.md) | Do not list code identifiers such as watch.touch as cited adj keys in the Cited decisions section |  | - |  | discovered from S934 | — |
-| 76 | [S994](slices/S994.md) | allow the ork api helpers named in the brief Helpers section in the implementer allowlist, or drop them from the brief |  | - |  |  | — |
-| 77 | [S995](slices/S995.md) | have the spec check flag a Files or Implement line anchor for docs/design.md when the quoted sentence an Implement step cites is not in the anchored range |  | - |  | discovered from S935 | — |
-| 78 | [S996](slices/S996.md) | allow the brief's Implementer-runnable unittest Check commands in the reviewer's sandbox, or say in the brief that they are denied |  | - |  |  | — |
+| 76 | [S994](slices/S994.md) | when the project's implementer allowlist admits no ork api command, say so in the Helpers section instead of recommending ork api outline | S | 1 |  |  | — |
+| 77 | [S995](slices/S995.md) | have the spec check flag a Files or Implement line anchor for docs/design.md when the quoted sentence an Implement step cites is not in the anchored range |  | - |  | duplicate of S1062 · discovered from S935 | retired |
+| 78 | [S996](slices/S996.md) | in claude reviewer and gate briefs, mark an implementer-runnable Check command that the read-only sandbox denies | S | 1 |  |  | — |
 | 79 | [S997](slices/S997.md) | run the round check's slicer check against the worktree code (PYTHONPATH=src python3 -m slicer) so a diff that changes check output is actually exercised |  | - |  |  | — |
 | 80 | [S998](slices/S998.md) | stop flagging a lone `/` in quoted prose or in warning-text templates as an absolute path outside the worktree |  | - |  | duplicate of S989 | retired |
 | 81 | [S999](slices/S999.md) | allow read-only `python3 -I -c` and `awk` one-liners in spec-check, or document that they are denied |  | - |  | duplicate of S1009 | retired |
-| 82 | [S1000](slices/S1000.md) | Files resolution should locate a docs anchor by the quoted text the spec names, not by the old line range |  | - |  | discovered from S935 | — |
-| 83 | [S1001](slices/S1001.md) | have the brief show Files resolution ranges for the cited lines (for example class at 564-567, the fallback at 659-677) and not the whole 300-line enclosing function when two anchors fall in the same long function |  | - |  | discovered from S934 | — |
+| 82 | [S1000](slices/S1000.md) | Files resolution should locate a docs anchor by the quoted text the spec names, not by the old line range |  | - |  | duplicate of S1062 · discovered from S935 | retired |
+| 83 | [S1001](slices/S1001.md) | have the brief show Files resolution ranges for the cited lines (for example class at 564-567, the fallback at 659-677) and not the whole 300-line enclosing function when two anchors fall in the same long function |  | - |  | duplicate of S1060 · discovered from S934 | retired |
 | 84 | [S1002](slices/S1002.md) | skip a Why-section anchor that quotes a past brief (the "S912's brief mapped ..." form) when flagging stale citation anchors, or label it as history |  | - |  | discovered from S937 | — |
 | 85 | [S1003](slices/S1003.md) | compute the citation-anchor line from the same checkout the role reads, so the anchor the brief reports matches the file |  | - |  | discovered from S937 | — |
 | 86 | [S1004](slices/S1004.md) | allow the reviewer to run the slice's own Implementer-runnable Check commands (the unittest -k subsets and tests/affected.py --run), or say in the brief that they are denied |  | - |  | duplicate of S996 | retired |
@@ -145,7 +145,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 91 | [S1014](slices/S1014.md) | add an `api-tests` CLI render fixture so diagnostic lines of ork api tests can be rendered rather than written by hand from test expectations |  | - |  | duplicate of S1011 (landed 9e3d837c) · discovered from S938 | retired |
 | 92 | [S1015](slices/S1015.md) | allow the brief's own Implementer-runnable unittest -k commands for the reviewer role, or print the exact allowed form |  | - |  | duplicate of S996 | retired |
 | 93 | [S1016](slices/S1016.md) | carry an owner answer from an earlier round into the next round's brief, or file it as a slice note, so the reviewer can check a scope expansion | S | 1 |  | discovered from S1006 | done |
-| 94 | [S1017](slices/S1017.md) | In the Base overlays section, mark which new tests are expected to pass on the base (preserve-behavior tests) so the reviewer can skip re-running them |  | - |  | discovered from S937 | — |
+| 94 | [S1017](slices/S1017.md) | In the Base overlays section, mark which new tests are expected to pass on the base (preserve-behavior tests) so the reviewer can skip re-running them |  | - |  | done: ork:passes-on-base marker and guard note (S682, S1039) · discovered from S937 | retired |
 | 95 | [S1018](slices/S1018.md) | skip citation-anchor checks on the Why line that starts an Implement section, or on text quoted as past evidence, since those anchors are not places to edit |  | - |  | duplicate of S1002 · discovered from S940 | retired |
 | 96 | [S1019](slices/S1019.md) | refuse to start an implementer or reviewer on a slice whose slicer show unspecified list is not empty, and route it to the spec author instead |  | - |  | duplicate of S992 · discovered from S956 | retired |
 | 97 | [S1020](slices/S1020.md) | compute "Spec edited on this branch" from section bodies that actually changed, not from any tracking diff |  | - |  | discovered from S956 | — |
@@ -153,7 +153,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 99 | [S1022](slices/S1022.md) | In Base overlays, mark tests that guard against a regression the slice itself could add, since they pass with the base bodies by design |  | - |  | duplicate of S1010 (adj 911 folded there) · discovered from S937 | retired |
 | 100 | [S1023](slices/S1023.md) | list the earlier gate findings and owner answers in a resumed gate brief |  | - |  | owner-answers half folded into S1016; the earlier-gate-findings half goes against current design (TestHappyPathReachesAwaitingApproval: a resumed gate gets no earlier reports) · discovered from S1006 | retired |
 | 101 | [S1024](slices/S1024.md) | name every commit in Files changed after the spec instead of ending the list with "and 1 more" |  | - |  | done by S941 (75be4229) · discovered from S956 | retired |
-| 102 | [S1025](slices/S1025.md) | in Base overlays, the overlay-1-api line for report.go keeps round.go on the branch, so the round tests pass under it; say that the line covers report.go bodies only |  | - |  | discovered from S956 | — |
+| 102 | [S1025](slices/S1025.md) | in Base overlays, the overlay-1-api line for report.go keeps round.go on the branch, so the round tests pass under it; say that the line covers report.go bodies only |  | - |  | duplicate of S1046 · discovered from S956 | retired |
 | 103 | [S1026](slices/S1026.md) | in "Likely duplicates", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items) |  | - |  | discovered from S941 | — |
 | 104 | [S1027](slices/S1027.md) | check each Files bullet's backticked symbol against `ork api sym` and print the symbol's current range in the brief, so anchors that drifted are flagged before the role reads them |  | - |  | covered by S950 (drifted Files anchors) plus S1042 (current range of the named symbol) · discovered from S950 | retired |
 | 105 | [S1028](slices/S1028.md) | flag a Failing tests entry whose named test file is not in the slice's Files section | S | 1 |  | discovered from S950 | done |
@@ -164,7 +164,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 110 | [S1033](slices/S1033.md) | add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file | S | 2 |  | discovered from S892 | done |
 | 111 | [S1034](slices/S1034.md) | The Stuck table has equal-width columns, so on a phone the Reason column is narrow and long reasons run very tall. | S | 1 |  | discovered from S892 | done |
 | 112 | [S1035](slices/S1035.md) | Cut titles and stuck reasons show no cut cue. | S | 1 |  | discovered from S892 | done |
-| 113 | [S1036](slices/S1036.md) | the citation-anchor check should not flag an anchor because the anchored lines lack the file's own name; match the step's quoted text or the named symbols instead |  | - |  | discovered from S970 | — |
+| 113 | [S1036](slices/S1036.md) | the citation-anchor check should not flag an anchor because the anchored lines lack the file's own name; match the step's quoted text or the named symbols instead |  | - |  | duplicate of S1062 · discovered from S970 | retired |
 | 114 | [S1037](slices/S1037.md) | add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file |  | - |  | duplicate of S1033 (adj 913) · discovered from S892 | retired |
 | 115 | [S1038](slices/S1038.md) | briefWriteTargets in brief_lint_test.go should not treat a bare // (a Go comment marker) after a write cue as an absolute write path | S | 1 |  | discovered from S917 | done |
 | 116 | [S1039](slices/S1039.md) | Widen baseOverlayGuardNote to cover a guard against a bug only the slice's own new code could add. | S | 1 |  | discovered from S917 | done |
@@ -182,22 +182,22 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 128 | [S1051](slices/S1051.md) | when the role prompt says to write plan.md and call exit_plan_mode, the brief's Done when should be the only closer |  | - |  | duplicate of S963 · discovered from S1034 | retired |
 | 129 | [S1052](slices/S1052.md) | when a spec-check brief forbids plan.md and exit_plan_mode, do not also start the session in plan mode |  | - |  | duplicate of S963 · discovered from S1016 | retired |
 | 130 | [S1053](slices/S1053.md) | have the review prompt's diff step diff against the merge base (or say so plainly), since `git diff main` pulls in commits main gained after the branch point | S | 1 |  | discovered from S978 | done |
-| 131 | [S1054](slices/S1054.md) | have the implementer brief tell the implementer to write the spec render step into the role temp directory when the spec names .scratch, since the workspace rule forbids .scratch outside the worktree |  | - |  | discovered from S1035 | — |
+| 131 | [S1054](slices/S1054.md) | have the implementer brief tell the implementer to write the spec render step into the role temp directory when the spec names .scratch, since the workspace rule forbids .scratch outside the worktree | S | 1 |  | discovered from S1035 | — |
 | 132 | [S1055](slices/S1055.md) | name in the implementer prompt that slicer edit --text with backticks must use single quotes, as the changelog step already says |  | - |  | duplicate of S1057 · discovered from S1028 | retired |
 | 133 | [S1056](slices/S1056.md) | name in the Base overlays section that the overlay-1-api line reverts only live.go, so the runrows test stays green under it |  | - |  | duplicate of S1025 · discovered from S1035 | retired |
 | 134 | [S1057](slices/S1057.md) | the implementer prompt tells roles to run slicer edit --text "Body" with double quotes, but a Files body holds backticks, so that form is always denied; suggest single quotes or a --text-file option in the prompt | S | 1 |  | discovered from S1049 | — |
 | 135 | [S1058](slices/S1058.md) | let the implementer run slicer edit with a single-quoted --text body that holds backticks, so a Files re-anchor is not left to the orchestrator |  | - |  | duplicate of S1057 · discovered from S1049 | retired |
 | 136 | [S1059](slices/S1059.md) | When S992's start check refuses a slice whose only gap is slicer's Failing tests placeholder (text with no backticked test name), say that slicer needs a backticked test name there, not that the spec is not written. | S | 1 |  |  | done |
-| 137 | [S1060](slices/S1060.md) | Files resolution should name the innermost block that contains the cited range |  | - |  | discovered from S991 | — |
+| 137 | [S1060](slices/S1060.md) | Files resolution should name the innermost block that holds the cited range: the Markdown paragraph that holds it, and the innermost statement block of a Go range in a long function | M | 2 |  | discovered from S991 | — |
 | 138 | [S1061](slices/S1061.md) | do not treat ids named only as new decisionKeysHarness fixtures in Failing tests as cited adj records |  | - |  | discovered from S1043 | — |
-| 139 | [S1062](slices/S1062.md) | When a Files bullet pairs an anchor with a parenthetical, match that parenthetical. Do not treat a later name in the same Implement sentence as the text the anchor must hold. |  | - |  | discovered from S971 | — |
+| 139 | [S1062](slices/S1062.md) | Citation anchors: check only the quote in the anchor's own clause (stop at a semicolon or sentence end outside quotes), and read extend the line as a verb | S | 1 |  | discovered from S971 | — |
 | 140 | [S1063](slices/S1063.md) | Name the path and subject of every commit in Files changed after the spec, including the last one | S | 1 |  | discovered from S1047 | — |
 | 141 | [S1064](slices/S1064.md) | the Base overlays section could offer a ready "wiring-only revert" overlay for a states.go call-site change, not just "does not build" |  | - |  | discovered from S1047 | — |
 | 142 | [S1065](slices/S1065.md) | attach a quoted phrase to the line anchor that cites it when one Implement step names two files |  | - |  | discovered from S977 | — |
 | 143 | [S1066](slices/S1066.md) | correct a moved anchor to the line that still holds the quoted phrase, not only the shifted range |  | - |  | discovered from S977 | — |
 | 144 | [S1067](slices/S1067.md) | when the brief says not to write plan.md, the harness plan-mode reminder still asks for a plan file and exit_plan_mode; the brief won and no plan file was written |  | - |  | discovered from S1059 | — |
 | 145 | [S1068](slices/S1068.md) | in the Base overlays section, skip the "Importer ... of codemap.go: does not build" lines when the build fails only because a sibling changed file calls the new API |  | - |  | discovered from S1042 | — |
-| 146 | [S1069](slices/S1069.md) | in Base overlays, say that a test which checks exact bytes and fails at the old constant will fail for every assertion, so the reviewer can match fail lines to the slice's named reasons faster |  | - |  | discovered from S977 | — |
+| 146 | [S1069](slices/S1069.md) | in Base overlays, say that a test which checks exact bytes and fails at the old constant will fail for every assertion, so the reviewer can match fail lines to the slice's named reasons faster |  | - |  | duplicate of S957 · discovered from S977 | retired |
 | 147 | [S1070](slices/S1070.md) | compute the moved-anchor range from every commit since the spec, or from the named symbol or paragraph, not from one commit's offset |  | - |  | discovered from S1063 | — |
 | 148 | [S1071](slices/S1071.md) | the spec-check Done-when says a `go test -run` pattern that joins names with a pipe is denied, yet the brief lists such lines as implementer-runnable; if the implementer has the same deny rule, flag them, otherwise say the rule applies only to the spec-check role |  | - |  | discovered from S1057 | — |
 
