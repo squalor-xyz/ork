@@ -48,6 +48,12 @@ before any other dependency. Every new Go file starts with
 - Short plain sentences, no emoji, ASCII by default.
 - Mark anything ork itself would add as *proposed* or *candidate* until an adj
   record decides it.
+- In `docs/`, add a sentence to an existing paragraph by changing one of
+  its lines (extend it, or rewrap the paragraph), never by inserting a bare
+  line into it: `TestDocsInsertionsKeepParagraphsApart` reads every pure
+  prose line insertion as a new paragraph and fails when it touches an unchanged
+  line. A new paragraph gets a blank line before and after it. A spec step
+  that says "add a sentence after X" means this.
 - In a slice's Files section, put each path in backticks, for example
   `internal/tui/model.go`, so slicer can read it. Inside the backticks, allow
   only a `:N` or `:N-M` line anchor; put any other anchor after the backtick.
