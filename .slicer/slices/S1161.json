@@ -1,0 +1,39 @@
+{
+  "id": "S1161",
+  "title": "let the reviewer run the installed slicer CLI with --root inside its own temp dir, to check behaviour against the oracle",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #936 was decided to file it:\n\nProposal: let the reviewer run the installed slicer CLI with --root inside its own temp dir, to check behaviour against the oracle\nRole: reviewer\nRun: ork-20261204-181103-9e2f3476\nProject: slicer-go\nItem: S07\nEvidence: slicer --root TMPDIR/p init was denied with no approval surface"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
