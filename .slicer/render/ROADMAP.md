@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1078 items · — 46 · done 717 · retired 315
+1078 items · — 44 · done 719 · retired 315
 
 ## v1.3
 
@@ -114,7 +114,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 60 | [S978](slices/S978.md) | Add a clitest route for `slicer list --all --json --lean` so daemon tests stop logging `no route` for it | S | 1 |  | discovered from S967 | done |
 | 61 | [S979](slices/S979.md) | allow the brief's listed implementer-runnable Check commands in the reviewer allowlist, since the brief tells the reviewer to run them |  | - |  | duplicate of S996 | retired |
 | 62 | [S980](slices/S980.md) | refuse to start an implementer when the slice has empty Failing tests and Implement sections, or when an owner decision says spec first and the spec is still empty |  | - |  | duplicate of S992 · discovered from S956 | retired |
-| 63 | [S981](slices/S981.md) | skip the absolute-path scan inside Go expressions in Implement text (for example inside backticks with + or quotes) so code fragments are not flagged as commands | S | 1 |  | discovered from S933 | — |
+| 63 | [S981](slices/S981.md) | skip the absolute-path scan inside Go expressions in Implement text (for example inside backticks with + or quotes) so code fragments are not flagged as commands | S | 1 |  | discovered from S933 | done |
 | 64 | [S982](slices/S982.md) | flag an Implement paragraph that says a slice is held on an adj key when the brief's Cited decisions lists that key as decided |  | - |  | discovered from S933 | — |
 | 65 | [S983](slices/S983.md) | let spec-check run read-only `slicer config KEY` against the worktree so a check can confirm that a cited config value such as changelog_categories is valid |  | - |  |  | — |
 | 66 | [S984](slices/S984.md) | make `ork api sym` find Python module-level functions |  | - |  |  | — |
@@ -159,7 +159,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 105 | [S1028](slices/S1028.md) | flag a Failing tests entry whose named test file is not in the slice's Files section | S | 1 |  | discovered from S950 | done |
 | 106 | [S1029](slices/S1029.md) | when a Files path holds a Go struct used as a row or wire source, flag spec field names that the struct lacks |  | - |  | discovered from S892 | — |
 | 107 | [S1030](slices/S1030.md) | when a slice changes which notices or inputs a function accepts, flag existing tests in Files that assert the old rejection |  | - |  | discovered from S892 | — |
-| 108 | [S1031](slices/S1031.md) | Files resolution could flag when a moved range is caused only by the worktree's own uncommitted edits, so the implementer does not re-anchor to a range that its own diff shifted | S | 1 |  | discovered from S950 | — |
+| 108 | [S1031](slices/S1031.md) | Files resolution could flag when a moved range is caused only by the worktree's own uncommitted edits, so the implementer does not re-anchor to a range that its own diff shifted | S | 1 |  | discovered from S950 | done |
 | 109 | [S1032](slices/S1032.md) | in Files resolution, resolve a Markdown anchor by the text the Implement step quotes (here "tries again every 30 seconds.") instead of the nearest paragraph |  | - |  | duplicate of S1000 · discovered from S892 | retired |
 | 110 | [S1033](slices/S1033.md) | add a render fixture flag for the relay report HTML page (live and static) so the UI pass can render the served page without a browser or a new test file | S | 2 |  | discovered from S892 | done |
 | 111 | [S1034](slices/S1034.md) | The Stuck table has equal-width columns, so on a phone the Reason column is narrow and long reasons run very tall. | S | 1 |  | discovered from S892 | done |
