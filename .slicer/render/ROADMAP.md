@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1090 items · — 47 · done 726 · retired 317
+1090 items · — 46 · done 726 · retired 318
 
 ## v1.3
 
@@ -213,11 +213,11 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 159 | [S1082](slices/S1082.md) | in the S1080 brief to this spec-check role (claude), the Helpers section still names ork api commands, while the Done when list bans pipes, chains, rg and grep in the shell. ork could add a line saying which helpers a spec-check role may run. | S | 1 |  | discovered from S1080 | — |
 | 160 | [S1083](slices/S1083.md) | Do not tell a Grok plan-mode gate to run ork api changed. That command is what this slice removes, and a permission prompt drops the report. |  | - |  | discovered from S1080 | — |
 | 161 | [S1084](slices/S1084.md) | Allow the implementer-runnable go test commands in the grok reviewer permission set, as git diff already is, so a review can run them without an approval that ends the run. |  | - |  | discovered from S1075 | — |
-| 162 | [S1085](slices/S1085.md) | gate fails to start when its prompt exceeds the argv limit: pass role prompts on stdin or via a file | S | - |  |  | — |
+| 162 | [S1085](slices/S1085.md) | gate fails to start when its prompt exceeds the argv limit: pass role prompts on stdin or via a file | S | - |  | duplicate of S1088 (same run, argument list too long) | retired |
 | 163 | [S1086](slices/S1086.md) | let spec-check run read-only `slicer CMD --help` so it can confirm the flags a slice's Implement step uses |  | - |  |  | — |
 | 164 | [S1087](slices/S1087.md) | when a brief condition copies a runner's condition, flag a term the runner checks that the brief drops (here req.ReadOnly) |  | - |  | discovered from S964 | — |
 | 165 | [S1088](slices/S1088.md) | pass the claude role prompt on stdin or via a file, not as one argv string, so a large gate brief cannot hit the exec argument limit | S | 1 |  |  | — |
-| 166 | [S1089](slices/S1089.md) | Treat a Prefix reply route as a prefix of the Implement command words, so a slicer add route is not reported for slicer changelog add. |  | - |  | discovered from S1079 | — |
+| 166 | [S1089](slices/S1089.md) | Treat a Prefix reply route as a prefix of the Implement command words, so a slicer add route is not reported for slicer changelog add. | S | 1 |  | discovered from S1079 | — |
 | 167 | [S1090](slices/S1090.md) | allow read-only `--help` runs of the project's own CLI in spec-check sessions, so a role can confirm a cited subcommand's flags |  | - |  |  | — |
 
 ---
