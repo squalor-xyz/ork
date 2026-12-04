@@ -11596,3 +11596,5 @@
 {"when": "2026-12-04T05:42:04Z", "item": "S1059", "action": "status", "from": "started", "to": "done", "note": "Plan warnings and start refusals distinguish written slicer placeholders from empty sections, request backticked test names for Failing tests, and preserve the refusal gate.", "by": "Jon Robbins"}
 {"when": "2026-12-04T05:51:10Z", "item": "S1068", "action": "add", "from": "", "to": "open", "note": "in the Base overlays section, skip the \"Importer ... of codemap.go: does not build\" lines when the build fails only because a sibling changed file calls the new API"}
 {"when": "2026-12-04T05:51:11Z", "item": "S1068", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T06:12:46Z", "item": "S1069", "action": "add", "from": "", "to": "open", "note": "in Base overlays, say that a test which checks exact bytes and fails at the old constant will fail for every assertion, so the reviewer can match fail lines to the slice's named reasons faster"}
+{"when": "2026-12-04T06:12:46Z", "item": "S1069", "action": "promote", "from": "", "to": "", "note": ""}

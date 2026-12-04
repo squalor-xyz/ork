@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1069,
+  "next_id": 1070,
   "preamble": "",
   "passes": [
     {
@@ -53388,6 +53388,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-49489509",
+        "pass": "v1.3",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1069",
+      "title": "in Base overlays, say that a test which checks exact bytes and fails at the old constant will fail for every assertion, so the reviewer can match fail lines to the slice's named reasons faster",
+      "short_title": "in Base overlays, say that a test which checks exact bytes and fails at the old constant will fail for every assertion, so the reviewer can match fail lines to the slice's named reasons faster",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S977",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-91df65da",
         "pass": "v1.3",
         "group": "",
         "reason": "",
