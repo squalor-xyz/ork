@@ -51458,10 +51458,25 @@
       "id": "S1012",
       "title": "Shorten the `ork api tests` stderr-tail explanation line to fit 80 columns",
       "short_title": "Shorten the `ork api tests` stderr-tail explanation line to fit 80 columns",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "6fcd2813-2eca-441c-b748-4e0e097c2fa8",
+          "kind": "",
+          "text": "**2026-12-04** — Shortened the stderr-tail explanation and added singular wording for one line; focused tests and mutation checks verify both forms.",
+          "created_at": "2026-12-04T03:04:53Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -51479,7 +51494,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

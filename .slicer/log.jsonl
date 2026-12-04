@@ -11392,3 +11392,8 @@
 {"when": "2026-12-04T02:20:49Z", "item": "S1052", "action": "add", "from": "", "to": "open", "note": "when a spec-check brief forbids plan.md and exit_plan_mode, do not also start the session in plan mode"}
 {"when": "2026-12-04T02:20:49Z", "item": "S1052", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T02:20:50Z", "item": "S1052", "action": "note", "from": "", "to": "", "note": "possible duplicate of S963", "by": "Jon Robbins"}
+{"when": "2026-12-04T02:47:07Z", "item": "S1012", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-04T02:47:08Z", "item": "S1012", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-04T02:47:52Z", "item": "S1012", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-04T03:04:53Z", "item": "S1012", "action": "note", "from": "", "to": "", "note": "Shortened the stderr-tail explanation and added singular wor", "by": "Jon Robbins"}
+{"when": "2026-12-04T03:04:54Z", "item": "S1012", "action": "status", "from": "started", "to": "done", "note": "Shortened the stderr-tail explanation and added singular wording for one line; focused tests and mutation checks verify both forms.", "by": "Jon Robbins"}

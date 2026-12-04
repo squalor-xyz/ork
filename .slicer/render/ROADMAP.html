@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1052 items · — 75 · done 689 · retired 288</p>
+<p class="summary">1052 items · — 74 · done 690 · retired 288</p>
 <h2>v1.3</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>1</td><td>S374</td><td>Grok cutover by 2026-12-09</td><td>S</td><td>1</td><td></td><td>Owner, 2026-11-16 (relay session 8d711f67, chat): &quot;my grok accounts will be cancelled effective December 9th. so let&#x27;s ensure we maximize that account use through then&quot;. Grok is first choice in ork&#x27;s matrix for reviewer (r22), gate (r23), architect (r31), orchestrator (r21) and spec check (r24), and in slicer&#x27;s matrix for reviewer (r15), gate (r16) and architect (r17) (`slicer relay-roles show`, 2026-11-16). S305 adds grok write rows. · discovered from S305</td><td class="status">—</td></tr>
@@ -140,7 +140,7 @@
 <tr class="open"><td>86</td><td>S1004</td><td>allow the reviewer to run the slice&#x27;s own Implementer-runnable Check commands (the unittest -k subsets and tests/affected.py --run), or say in the brief that they are denied</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>87</td><td>S1005</td><td>in Base overlays, mark a new test that fails against the base only because a hook is nil (not for its named behavior)</td><td></td><td>-</td><td></td><td>discovered from S934</td><td class="status">—</td></tr>
 <tr class="done"><td>88</td><td>S1011</td><td>add an api-tests CLI render fixture so the diagnostic lines of ork api tests can be rendered in the UI pass</td><td>S</td><td>1</td><td></td><td>discovered from S938</td><td class="status">done</td></tr>
-<tr class="open"><td>89</td><td>S1012</td><td>Shorten the `ork api tests` stderr-tail explanation line to fit 80 columns</td><td>S</td><td>1</td><td></td><td>discovered from S938</td><td class="status">—</td></tr>
+<tr class="done"><td>89</td><td>S1012</td><td>Shorten the `ork api tests` stderr-tail explanation line to fit 80 columns</td><td>S</td><td>1</td><td></td><td>discovered from S938</td><td class="status">done</td></tr>
 <tr class="retired"><td>90</td><td>S1013</td><td>Use the singular in the stderr-tail line when the tail has one line</td><td></td><td>1</td><td></td><td>folded into S1012&#x27;s spec · discovered from S938</td><td class="status">retired</td></tr>
 <tr class="retired"><td>91</td><td>S1014</td><td>add an `api-tests` CLI render fixture so diagnostic lines of ork api tests can be rendered rather than written by hand from test expectations</td><td></td><td>-</td><td></td><td>duplicate of S1011 (landed 9e3d837c) · discovered from S938</td><td class="status">retired</td></tr>
 <tr class="retired"><td>92</td><td>S1015</td><td>allow the brief&#x27;s own Implementer-runnable unittest -k commands for the reviewer role, or print the exact allowed form</td><td></td><td>-</td><td></td><td>duplicate of S996</td><td class="status">retired</td></tr>
