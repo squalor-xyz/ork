@@ -1,0 +1,39 @@
+{
+  "id": "S1075",
+  "title": "when a slice's Implement adds a new call to a git or CLI command, list the engine tests that give that exact command a fixed sequence of replies or count its calls, so the spec names them in Files",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1031, project ork, item S1031:\n\nwhen a slice's Implement adds a new call to a git or CLI command, list the engine tests that give that exact command a fixed sequence of replies or count its calls, so the spec names them in Files\n\nEvidence: S1031 step 4 adds a `git -C W status --porcelain` call in the implementer round; pause_test.go:201, contract_v11_test.go:284/294, stop_test.go:98 statusRoute all give that command a fixed reply sequence or count its calls"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

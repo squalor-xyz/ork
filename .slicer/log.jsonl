@@ -11769,3 +11769,7 @@
 {"when": "2026-12-04T09:24:34Z", "item": "S961", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-04T09:24:34Z", "item": "S981", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-04T09:24:35Z", "item": "S1002", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T09:26:24Z", "item": "S1075", "action": "add", "from": "", "to": "open", "note": "when a slice's Implement adds a new call to a git or CLI command, list the engine tests that give that exact command a fixed sequence of replies or count its calls, so the spec names them in Files"}
+{"when": "2026-12-04T09:26:25Z", "item": "S1075", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T09:26:25Z", "item": "S1076", "action": "add", "from": "", "to": "open", "note": "support --match on `ork api refs` (or say in the Helpers text that it is outline only)"}
+{"when": "2026-12-04T09:26:25Z", "item": "S1076", "action": "promote", "from": "", "to": "", "note": ""}
