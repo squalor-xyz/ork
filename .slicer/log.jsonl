@@ -12216,3 +12216,16 @@
 {"when": "2026-12-04T17:46:08Z", "item": "S1143", "action": "add", "from": "", "to": "open", "note": "support .py files in ork api outline, or say in the Helpers brief that outline reads only .go and .md"}
 {"when": "2026-12-04T17:46:08Z", "item": "S1143", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-04T17:46:09Z", "item": "S1143", "action": "note", "from": "", "to": "", "note": "possible duplicate of S969", "by": "Jon Robbins"}
+{"when": "2026-12-04T18:10:02Z", "item": "S1144", "action": "add", "from": "", "to": "open", "note": "do not flag PinGitC unit-test worktree paths as brief-runnable absolute paths"}
+{"when": "2026-12-04T18:10:03Z", "item": "S1144", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T18:10:32Z", "item": "S1145", "action": "add", "from": "", "to": "open", "note": "let the grok reviewer run the listed go test and base-overlay commands without an approval prompt"}
+{"when": "2026-12-04T18:10:32Z", "item": "S1145", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T18:10:33Z", "item": "S1145", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1094, S1108, S1114, S1125, S1132", "by": "Jon Robbins"}
+{"when": "2026-12-04T18:10:55Z", "item": "S1146", "action": "add", "from": "", "to": "open", "note": "name the Python reference checkout as a read-only reference in spec-check briefs for port projects, so citations of Python symbols can be verified"}
+{"when": "2026-12-04T18:10:56Z", "item": "S1146", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T18:11:29Z", "item": "S1147", "action": "add", "from": "", "to": "open", "note": "let ork api outline read .py files, or say in the brief that it only takes .go and .md"}
+{"when": "2026-12-04T18:11:29Z", "item": "S1147", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T18:11:30Z", "item": "S1147", "action": "note", "from": "", "to": "", "note": "possible duplicate of S969, S1143", "by": "Jon Robbins"}
+{"when": "2026-12-04T18:14:20Z", "item": "S1148", "action": "add", "from": "", "to": "open", "note": "list the Python reference path the slice ports (here ../slicer/src/slicer/config.py) as a read-only reference in the brief when the slice text names ../slicer"}
+{"when": "2026-12-04T18:14:21Z", "item": "S1148", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-04T18:14:21Z", "item": "S1148", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1118", "by": "Jon Robbins"}
