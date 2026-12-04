@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `AGENTS.md:45-60` (the Editing list)\n- `internal/docscheck/blankline_test.go:119-142` (`checkInsertion`, reference only)\n- `internal/docscheck/blankline_test.go:478-486` (`TestDocsInsertionsKeepParagraphsApart`, reference only)\n- `landed-changed/S942.md` (new)"
+      "body": "- `AGENTS.md:45-66` (the Editing list)\n- `internal/docscheck/blankline_test.go:119-142` (`checkInsertion`, reference only)\n- `internal/docscheck/blankline_test.go:478-486` (`TestDocsInsertionsKeepParagraphsApart`, reference only)\n- `landed-changed/S942.md` (new)"
     },
     {
       "heading": "Failing tests",
