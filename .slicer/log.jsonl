@@ -12070,3 +12070,8 @@
 {"when": "2026-12-04T14:05:49Z", "item": "S1090", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-04T14:05:50Z", "item": "S987", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-04T14:05:50Z", "item": "S1020", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-04T14:10:55Z", "item": "S1099", "action": "add", "from": "", "to": "open", "note": "Terminology: call the terminal UI the TUI everywhere and reserve dashboard for the web outputs of ork dashboard (adj 928)"}
+{"when": "2026-12-04T14:10:55Z", "item": "S1100", "action": "add", "from": "", "to": "open", "note": "All-projects dashboard page: builder and template in internal/relayreport (totals, projects with cap vs running, runs in progress, needs-you, landings per hour)"}
+{"when": "2026-12-04T14:10:56Z", "item": "S1101", "action": "add", "from": "", "to": "open", "note": "ork dashboard command: serve live by default, --html [--out DIR], --all (default), --project NAME, --addr; loopback only"}
+{"when": "2026-12-04T14:10:56Z", "item": "S1102", "action": "add", "from": "", "to": "open", "note": "Dashboard: vendor availability and usage rows across all projects (vendors out now, failure windows in 24 h, attempts, tokens and cost per vendor and model)"}
+{"when": "2026-12-04T14:10:56Z", "item": "S1103", "action": "add", "from": "", "to": "open", "note": "Remove ork stats --report and ork stats --serve; their behavior and tests live on ork dashboard --project NAME (adj 927)"}

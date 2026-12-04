@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1099,
+  "next_id": 1104,
   "preamble": "",
   "passes": [
     {
@@ -54641,6 +54641,155 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1099",
+      "title": "Terminology: call the terminal UI the TUI everywhere and reserve dashboard for the web outputs of ork dashboard (adj 928)",
+      "short_title": "Rename: the TUI, not the dashboard",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "dashboard-terms-tui",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1100",
+      "title": "All-projects dashboard page: builder and template in internal/relayreport (totals, projects with cap vs running, runs in progress, needs-you, landings per hour)",
+      "short_title": "All-projects dashboard builder and page",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [
+        "S1099"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "dashboard-all-builder",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1101",
+      "title": "ork dashboard command: serve live by default, --html [--out DIR], --all (default), --project NAME, --addr; loopback only",
+      "short_title": "ork dashboard command",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [
+        "S1100"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "dashboard-command",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1102",
+      "title": "Dashboard: vendor availability and usage rows across all projects (vendors out now, failure windows in 24 h, attempts, tokens and cost per vendor and model)",
+      "short_title": "Dashboard vendor availability and usage",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [
+        "S1101"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "M",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "dashboard-vendor-rows",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1103",
+      "title": "Remove ork stats --report and ork stats --serve; their behavior and tests live on ork dashboard --project NAME (adj 927)",
+      "short_title": "Remove ork stats --report and --serve",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [
+        "S1101",
+        "S1102"
+      ],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "dashboard-remove-stats-report",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
         "attempts": 0
       }
     }
