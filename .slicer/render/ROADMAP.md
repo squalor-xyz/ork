@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1260 items · — 186 · done 749 · retired 325
+1260 items · — 185 · done 749 · retired 326
 
 ## v1.4
 
@@ -256,7 +256,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 202 | [S1256](slices/S1256.md) | add the project's read-only reference paths (the Python source named in Check and Why) to the implementer's permitted directories for port slices |  | - |  |  | — |
 | 203 | S1257 | When an owner decision asks for notes on other items, have ork check that the notes exist and list the missing ones in the brief (tool feedback adj 965, from slicer-go S18) |  | - |  |  | — |
 | 204 | S1258 | List a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail (tool feedback adj 966, from slicer-go S18) |  | - |  |  | — |
-| 205 | [S1259](slices/S1259.md) | when an owner decision asks for notes on other items, have ork check that they exist and list the missing ones in the brief |  | - |  |  | — |
+| 205 | [S1259](slices/S1259.md) | when an owner decision asks for notes on other items, have ork check that they exist and list the missing ones in the brief |  | - |  | duplicate of S1257 (adj 965) | retired |
 | 206 | [S1260](slices/S1260.md) | list a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail |  | - |  |  | — |
 
 ---

@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1260 items · — 186 · done 749 · retired 325</p>
+<p class="summary">1260 items · — 185 · done 749 · retired 326</p>
 <h2>v1.4</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>1</td><td>S862</td><td>Local models in other harnesses</td><td>S</td><td>2</td><td></td><td>Jon 2026-12-01: maybe try the local models in the other harnesses (grok build, openai codex); grok-local is not affected by the 2026-12-09 cloud-grok end. claude-local is 0 clean exits in 7 as implementer (goal C19, adj 848). ork design already names codex-local and grok-local vendors (docs/design.md:345, 708). Ask Jon before running any local trial outside the implementer row (memory local-implementer-trial). Spec must say how the trial is scored (S858). · discovered from S855</td><td class="status">—</td></tr>
@@ -256,7 +256,7 @@
 <tr class="open"><td>202</td><td>S1256</td><td>add the project&#x27;s read-only reference paths (the Python source named in Check and Why) to the implementer&#x27;s permitted directories for port slices</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>203</td><td>S1257</td><td>When an owner decision asks for notes on other items, have ork check that the notes exist and list the missing ones in the brief (tool feedback adj 965, from slicer-go S18)</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>204</td><td>S1258</td><td>List a new file&#x27;s own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail (tool feedback adj 966, from slicer-go S18)</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
-<tr class="open"><td>205</td><td>S1259</td><td>when an owner decision asks for notes on other items, have ork check that they exist and list the missing ones in the brief</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="retired"><td>205</td><td>S1259</td><td>when an owner decision asks for notes on other items, have ork check that they exist and list the missing ones in the brief</td><td></td><td>-</td><td></td><td>duplicate of S1257 (adj 965)</td><td class="status">retired</td></tr>
 <tr class="open"><td>206</td><td>S1260</td><td>list a new file&#x27;s own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 </tbody></table>
 <h2>v1.3.1</h2>
