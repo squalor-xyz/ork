@@ -2868,6 +2868,15 @@ was already red.
     are skipped (`internal/engine/twodotdiff.go`, `twoDotDiffFindings`). The
     list is advisory.
 
+    (S1029, adj 986, `spec.struct-field-names`): the spec check brief lists
+    under `## Struct field names` each backticked `Type.Field` span in a
+    slice's sections whose Type is a struct declared in a Go path of the
+    slice's Files section and whose Field is not a Go field, json tag name or
+    method of it; a struct with an embedded field, a path that is missing or
+    does not parse, and prose are skipped (`internal/engine/structfields.go`,
+    `structFieldFindings`). The spec draft prompt asks for the `Type.Field`
+    form. The list is advisory.
+
   - (S814, adj 869, `brief.spec-edits-section`): reviewer, gate, architect
     and UI briefs get a `## Spec edited on this branch` section naming each
     slice section (and Lead or Boundary) whose text in the worktree differs
