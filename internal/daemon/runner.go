@@ -202,7 +202,44 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 		}
 	}
 	result.Denials = append(result.Denials, hookDenials...)
+	// A round that did not exit ok keeps the end of its stderr and stream tail,
+	// redacted, so a quick error exit with no report still says why (S1218,
+	// *proposed*). A cancelled round's stderr and tail are kept as well.
+	if err != nil || class != engine.ExitOK {
+		result.ExitTail = exitTail(round.Stderr, round.Tail, secretValues(r.env))
+	}
 	return result, err
+}
+
+// exitTailStderrBytes is how much of a failed round's stderr its exit log keeps
+// (S1218, *proposed*).
+const exitTailStderrBytes = 4096
+
+// exitTail is a failed round's exit log text: the last exitTailStderrBytes of
+// stderr, then the stream tail (already bounded by the adapter), each cut at a
+// rune start and with every secret value replaced by [redacted].
+func exitTail(stderr []byte, tail string, secrets []string) string {
+	redact := func(s string) string {
+		for _, secret := range secrets {
+			s = strings.ReplaceAll(s, secret, "[redacted]")
+		}
+		return s
+	}
+	runeStart := func(s string) string {
+		for len(s) > 0 && !utf8.RuneStart(s[0]) {
+			s = s[1:]
+		}
+		return s
+	}
+	// Redact the whole stderr, then cut to the bound: a cut made before the
+	// redaction could split a secret and leave part of it (round.Stderr is
+	// already held whole in memory by the adapter).
+	errText := redact(string(stderr))
+	if len(errText) > exitTailStderrBytes {
+		errText = errText[len(errText)-exitTailStderrBytes:]
+	}
+	errText, tail = runeStart(errText), runeStart(redact(tail))
+	return "stderr:\n" + strings.TrimRight(errText, "\n") + "\n\nstream tail:\n" + strings.TrimRight(tail, "\n") + "\n"
 }
 
 // vendorRunner dispatches cloud identities and local launchers to the same
@@ -400,7 +437,15 @@ type liveRedactor struct {
 }
 
 func newLiveRedactor(env []string, emit func(engine.Live)) *liveRedactor {
-	r := &liveRedactor{emit: emit}
+	return &liveRedactor{emit: emit, secrets: secretValues(env)}
+}
+
+// secretValues returns the values a role's output must not show: those of env
+// (the process environment when nil) whose name holds KEY, TOKEN, SECRET,
+// PASSWORD or CREDENTIAL and that have 8 or more runes, longest first. The live
+// ring and the exit log both use it (S1218).
+func secretValues(env []string) []string {
+	var secrets []string
 	if env == nil {
 		env = os.Environ()
 	}
@@ -412,14 +457,14 @@ func newLiveRedactor(env []string, emit func(engine.Live)) *liveRedactor {
 		name = strings.ToUpper(name)
 		for _, word := range []string{"KEY", "TOKEN", "SECRET", "PASSWORD", "CREDENTIAL"} {
 			if strings.Contains(name, word) {
-				r.secrets = append(r.secrets, value)
+				secrets = append(secrets, value)
 				break
 			}
 		}
 	}
 	// Prefer the longest matching value when secrets share a prefix.
-	sort.Slice(r.secrets, func(i, j int) bool { return len(r.secrets[i]) > len(r.secrets[j]) })
-	return r
+	sort.Slice(secrets, func(i, j int) bool { return len(secrets[i]) > len(secrets[j]) })
+	return secrets
 }
 func (r *liveRedactor) send(text string, tokens int, flush bool) {
 	if r.emit == nil {

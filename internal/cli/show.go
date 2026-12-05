@@ -100,12 +100,16 @@ func showName(o *output, call func(method string, params, result any) error, run
 	return ExitOK
 }
 
-// showNames lists the report and check log names ork show NAME can print.
+// showNames lists the report, exit log (S1218) and check log names ork show
+// NAME can print.
 func showNames(r daemon.ShowReply) []string {
 	var names []string
 	for _, role := range r.Roles {
 		if role.Report != "" {
 			names = append(names, role.Report)
+		}
+		if role.ExitLog != "" {
+			names = append(names, role.ExitLog)
 		}
 	}
 	for _, c := range r.Checks {
@@ -183,6 +187,9 @@ func writeShow(o *output, r daemon.ShowReply) {
 		}
 		if role.Report != "" {
 			line += "  report " + role.Report
+		}
+		if role.ExitLog != "" {
+			line += "  exit log " + role.ExitLog
 		}
 		denied := ""
 		if role.Denied > 0 {

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1261 items · — 186 · done 749 · retired 326
+1261 items · — 185 · done 750 · retired 326
 
 ## v1.4
 
@@ -215,7 +215,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 161 | [S1215](slices/S1215.md) | flag a Check line `go test -run TestParity/NAME` when there is no `parity/scenarios/NAME.json` and the slice's Files does not create it |  | - |  |  | — |
 | 162 | [S1216](slices/S1216.md) | name the Python reference checkout as an allowed read-only reference in the brief (or say plainly that it is not one), because the session lists it as an extra working directory while the brief's workspace limit forbids reading it |  | - |  |  | — |
 | 163 | [S1217](slices/S1217.md) | When a slice ports code from a sibling reference repo, add that repo to the role's permitted read paths or name it in the brief, and fail the preflight when it is missing |  | - |  |  | — |
-| 164 | [S1218](slices/S1218.md) | Keep the stderr or transcript of an implementer round that exits error, and show it in ork show | M | 2 |  |  | — |
+| 164 | [S1218](slices/S1218.md) | Keep the stderr or transcript of an implementer round that exits error, and show it in ork show | M | 2 |  |  | done |
 | 165 | [S1219](slices/S1219.md) | in the "Proposed text cites a decided record" check, skip a *proposed* marker that is attached to a different slice id than the decided record cited on the same line |  | - |  | discovered from S1103 | — |
 | 166 | [S1220](slices/S1220.md) | flag any slice Files entry under parity/scenarios/ that is a directory, since the harness loads only top-level *.json and a -run TestParity/NAME check then passes vacuously |  | - |  |  | — |
 | 167 | [S1221](slices/S1221.md) | Stage the Python modules a port slice depends on (store.py State.template, the CLI handler module, model.py) with the named module, or list what was not staged in the brief |  | - |  |  | — |

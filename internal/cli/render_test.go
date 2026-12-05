@@ -62,7 +62,8 @@ func renderViews() []renderView {
 			reply := pausedShow()
 			reply.Roles[0].Attempt = 2
 			reply.Roles[0].Report = "implementer-1-attempt-2.md"
-			reply.Roles = append([]daemon.ShowRole{{Role: "implementer", Round: 1, Attempt: 1, Exit: "error", Reason: "local role exceeded 90m: context canceled"}}, reply.Roles...)
+			// The failed attempt names its exit log (S1218).
+			reply.Roles = append([]daemon.ShowRole{{Role: "implementer", Round: 1, Attempt: 1, Exit: "error", Reason: "local role exceeded 90m: context canceled", ExitLog: "implementer-1-exit.txt"}}, reply.Roles...)
 			show := showDouble(reply, map[string]string{"reviewer-3-attempt-3.md": "PENDING REPORT BODY\nline two"})
 			return renderOK(t, &App{Call: show.call}, "show", "r1")
 		}},

@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1261 items · — 186 · done 749 · retired 326</p>
+<p class="summary">1261 items · — 185 · done 750 · retired 326</p>
 <h2>v1.4</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>1</td><td>S862</td><td>Local models in other harnesses</td><td>S</td><td>2</td><td></td><td>Jon 2026-12-01: maybe try the local models in the other harnesses (grok build, openai codex); grok-local is not affected by the 2026-12-09 cloud-grok end. claude-local is 0 clean exits in 7 as implementer (goal C19, adj 848). ork design already names codex-local and grok-local vendors (docs/design.md:345, 708). Ask Jon before running any local trial outside the implementer row (memory local-implementer-trial). Spec must say how the trial is scored (S858). · discovered from S855</td><td class="status">—</td></tr>
@@ -215,7 +215,7 @@
 <tr class="open"><td>161</td><td>S1215</td><td>flag a Check line `go test -run TestParity/NAME` when there is no `parity/scenarios/NAME.json` and the slice&#x27;s Files does not create it</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>162</td><td>S1216</td><td>name the Python reference checkout as an allowed read-only reference in the brief (or say plainly that it is not one), because the session lists it as an extra working directory while the brief&#x27;s workspace limit forbids reading it</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>163</td><td>S1217</td><td>When a slice ports code from a sibling reference repo, add that repo to the role&#x27;s permitted read paths or name it in the brief, and fail the preflight when it is missing</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
-<tr class="open"><td>164</td><td>S1218</td><td>Keep the stderr or transcript of an implementer round that exits error, and show it in ork show</td><td>M</td><td>2</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="done"><td>164</td><td>S1218</td><td>Keep the stderr or transcript of an implementer round that exits error, and show it in ork show</td><td>M</td><td>2</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>165</td><td>S1219</td><td>in the &quot;Proposed text cites a decided record&quot; check, skip a *proposed* marker that is attached to a different slice id than the decided record cited on the same line</td><td></td><td>-</td><td></td><td>discovered from S1103</td><td class="status">—</td></tr>
 <tr class="open"><td>166</td><td>S1220</td><td>flag any slice Files entry under parity/scenarios/ that is a directory, since the harness loads only top-level *.json and a -run TestParity/NAME check then passes vacuously</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>167</td><td>S1221</td><td>Stage the Python modules a port slice depends on (store.py State.template, the CLI handler module, model.py) with the named module, or list what was not staged in the brief</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>

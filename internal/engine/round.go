@@ -1167,6 +1167,16 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	if class == ExitOK {
 		text, file = e.readReport(reportPath, reportName, res.Report)
 	}
+	// An implementer or part round that did not exit ok keeps its runner's exit
+	// tail in an exit log beside its report (S1218, *proposed*). A failed write
+	// is named in the cause and does not pause the run.
+	exitLog, exitLogErr := "", error(nil)
+	if class != ExitOK && (r.role == RoleImplementer || r.role == RolePart) && res.ExitTail != "" {
+		exitLog = strings.TrimSuffix(reportName, ".md") + "-exit.txt"
+		if exitLogErr = os.WriteFile(filepath.Join(e.run.Dir(), exitLog), []byte(res.ExitTail), 0o600); exitLogErr != nil {
+			exitLog = ""
+		}
+	}
 	fallback := fallbackExit(class)
 	fallingBack := fallback && len(res.Denials) == res.ApprovalDenials && !changed && statusErr == nil && nextEntry(entries, entryIndex, class) < len(entries)
 	err = e.run.Update(func(rr *runrec.Record) {
@@ -1180,6 +1190,10 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		role.Exit = string(class)
 		if class != ExitOK {
 			role.Reason = failReason(class, res.Reason, runErr)
+		}
+		role.ExitLog = exitLog
+		if exitLogErr != nil {
+			role.Reason += "; exit log: " + exitLogErr.Error()
 		}
 		if class == ExitUnclassified {
 			// The round's own run time is what the exit cost (S727).

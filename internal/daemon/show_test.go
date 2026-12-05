@@ -319,6 +319,31 @@ func TestRunShowDoesNotWaitForTheRun(t *testing.T) {
 	}
 }
 
+// S1218: run.report serves a role's exit log, and run.show names it on the
+// role row as exit_log.
+func TestRunReportServesTheExitLog(t *testing.T) {
+	d, store, p := runDaemon(t, nil)
+	_, err := store.Create(runrec.Record{ID: "r1", Project: p.Name, Item: "S1", State: runrec.StateStopped,
+		Roles: []runrec.RoleRecord{{Role: "implementer", Round: 3, Exit: "error", ExitLog: "implementer-3-exit.txt"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(store.RunDir("r1"), "implementer-3-exit.txt"), []byte("stderr:\nboom\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	var rep ReportReply
+	if err := json.Unmarshal(request(t, d, MethodRunReport, `{"run":"r1","name":"implementer-3-exit.txt"}`), &rep); err != nil {
+		t.Fatal(err)
+	}
+	if rep.Name != "implementer-3-exit.txt" || !strings.Contains(rep.Text, "boom") {
+		t.Fatalf("report reply %+v, want the exit log", rep)
+	}
+	raw := string(request(t, d, MethodRunShow, `{"run":"r1"}`))
+	if !strings.Contains(raw, `"exit_log":"implementer-3-exit.txt"`) {
+		t.Fatalf("run.show %s, want the role's exit_log", raw)
+	}
+}
+
 func TestRunShowServesNoFileAndWritesNothing(t *testing.T) {
 	d, store, p := runDaemon(t, nil)
 	if _, err := store.Create(runrec.Record{ID: "r1", Project: p.Name, Item: "S1", State: runrec.StatePaused, Roles: []runrec.RoleRecord{{Role: "gate", Round: 1, Report: "gate-1.md"}}}); err != nil {
