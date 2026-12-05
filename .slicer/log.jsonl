@@ -13069,3 +13069,4 @@
 {"when": "2026-12-05T16:05:35Z", "item": "S983", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-05T16:05:35Z", "item": "S983", "action": "edit", "from": "", "to": "", "note": "Git"}
 {"when": "2026-12-05T16:05:35Z", "item": "S983", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-05T16:06:21Z", "item": "S1009", "action": "retire", "from": "open", "to": "retired", "note": "adj 985 (launch.spec-check-python, decided decline, Jon Robbins 2026-12-05): python3 -c cannot be kept read-only; a computed value a spec cites is checked by the slice's tests or Check lines. The other evidence, a denied 'slicer changelog --help', is already covered by the project help_command grant (S1090, adj 918/923; internal/daemon/runner.go Run calls engine.SpecCheckHelpAllowlist); help_command is unset for the slicer project (ork projects show slicer), an owner registry setting, not ork code."}
