@@ -424,11 +424,23 @@ func dashboardDoing(roles []source.EngineRole) string {
 //go:embed dashboard.html
 var dashboardHTML string
 
+// dashboardScript is the page's one script (S1208, *proposed*; adj 947 decided plain JavaScript): plain
+// JavaScript that reads the embedded rows and runs the project filter and the
+// table sort, with the view state in the URL hash.
+//
+//go:embed dashboard.js
+var dashboardScript string
+
 // dashboardStaleMinutes is the age past which a run in progress is marked stale.
 const dashboardStaleMinutes = 30
 
+// dashboardSeries are the chart fills, --p0 to --p7 (S1208, *proposed*; adj
+// 945): squalor teal and gold, then their shades and tints, each at least 3:1
+// against the surface #18242d.
+var dashboardSeries = []string{"#6ee7d2", "#f6c177", "#3fb8a5", "#c99a52", "#a8f1e4", "#fbdcae", "#2b9a88", "#e0a95c"}
+
 // dashboardPalette is how many fills the landings chart cycles through.
-const dashboardPalette = 8
+var dashboardPalette = len(dashboardSeries)
 
 // dashViewRow is the typed view of the dash_* rows the page reads.
 type dashViewRow struct {
@@ -460,6 +472,7 @@ type dashViewRow struct {
 type dashRect struct {
 	X, Y, W, H int
 	Fill       int
+	Project    string
 	Title      string
 }
 
@@ -467,6 +480,7 @@ type dashRect struct {
 // at TopY, so the count does not rest on color alone.
 type dashBar struct {
 	Label       string // HH:00, shown every sixth hour
+	Hour        string // the hour's start, RFC3339, for the script's redraw
 	X           int
 	Total, TopY int
 	Rects       []dashRect
@@ -492,6 +506,14 @@ type dashboardView struct {
 	ChartW, ChartH, Top int
 	Undrawn             int    // landings in an hour before the first bar
 	FirstHour           string // the first bar's hour, HH:00
+	LabelH, BarW        int    // room above the tallest bar and a bar's width, for the script's redraw
+
+	// The page data and script (S1208): JSON is the report as json.Marshal
+	// writes it, which escapes <, > and &, as renderPage does; Script is
+	// dashboard.js; Series the chart fills.
+	JSON   template.JS
+	Script template.JS
+	Series []string
 }
 
 const (
@@ -504,8 +526,11 @@ const (
 
 // DashboardPage renders the all-projects dashboard page from the dash_* rows of
 // r (S1100, *proposed*). live picks the page ork dashboard serves: no meta
-// refresh and one inline EventSource on the relative events stream that
-// reloads on a report event. The static page refreshes every 30 seconds.
+// refresh and an EventSource on the relative events stream that reloads on a
+// report event. The static page reloads every 30 seconds from its script, or
+// by a meta refresh in noscript without JavaScript. The page embeds r as JSON
+// and one script that filters by project and sorts the tables, with its view
+// state in the URL hash so a reload keeps it (S1208, *proposed*).
 func DashboardPage(r Report, live bool) ([]byte, error) {
 	view, err := dashboardViewOf(r, live)
 	if err != nil {
@@ -534,7 +559,12 @@ func DashboardPage(r Report, live bool) ([]byte, error) {
 // dashboardViewOf decodes only the dash_* rows of r, the way renderPage picks
 // its kinds (S961), and lays out the tables and the chart.
 func dashboardViewOf(r Report, live bool) (dashboardView, error) {
-	view := dashboardView{Report: r, Live: live}
+	view := dashboardView{Report: r, Live: live, Script: template.JS(dashboardScript), Series: dashboardSeries, LabelH: dashLabelH, BarW: dashBarWidth}
+	all, err := json.Marshal(r)
+	if err != nil {
+		return view, err
+	}
+	view.JSON = template.JS(all)
 	var picked []map[string]any
 	for _, row := range r.Rows {
 		if kind, _ := row["kind"].(string); strings.HasPrefix(kind, "dash_") || kind == "outage" {
@@ -674,7 +704,7 @@ func (v *dashboardView) chart(hours []dashViewRow) error {
 	}
 	v.ChartW, v.ChartH, v.Top = 24*dashBarStep, dashChartH+dashAxisH, dashChartH
 	for i, start := range starts {
-		bar := dashBar{X: i * dashBarStep, TopY: dashChartH}
+		bar := dashBar{X: i * dashBarStep, TopY: dashChartH, Hour: start.Format(time.RFC3339)}
 		if start.Hour()%6 == 0 {
 			bar.Label = start.Format("15:00")
 		}
@@ -686,7 +716,7 @@ func (v *dashboardView) chart(hours []dashViewRow) error {
 			h := max(1, n*(dashChartH-dashLabelH)/peak)
 			bar.TopY -= h
 			bar.Total += n
-			bar.Rects = append(bar.Rects, dashRect{X: bar.X, Y: bar.TopY, W: dashBarWidth, H: h, Fill: fills[project], Title: fmt.Sprintf("%s: %d landed, %s", project, n, start.Format("15:00"))})
+			bar.Rects = append(bar.Rects, dashRect{X: bar.X, Y: bar.TopY, W: dashBarWidth, H: h, Fill: fills[project], Project: project, Title: fmt.Sprintf("%s: %d landed, %s", project, n, start.Format("15:00"))})
 		}
 		v.Bars = append(v.Bars, bar)
 	}

@@ -582,12 +582,22 @@ func renderDashboardPage(t *testing.T, live bool) string {
 	role := func(r, vendor, model, exit string, endedAgo, tokens int, cost float64) runrec.RoleRecord {
 		return runrec.RoleRecord{Role: r, Round: 1, Vendor: vendor, Model: model, Exit: exit, StartedAt: ago(endedAgo + 12), EndedAt: ago(endedAgo), Tokens: tokens, CostUSD: cost}
 	}
-	store := runrec.Store{Dir: filepath.Join(state, "ork", "runs")}
+	// Create stamps a record's times from the store clock, so the clock is set
+	// to each record's UpdatedAt and the page text stays the same on every run.
+	var stamp time.Time
+	store := runrec.Store{Dir: filepath.Join(state, "ork", "runs"), Now: func() time.Time { return stamp }}
+	// The history records (S1207, S1208), in the shapes of
+	// dashboardHistoryFixture: alpha's r5 lands after a claude sonnet
+	// implementer, a review and a grok gate, and beta's r8 landed with no roles.
 	for _, rec := range []runrec.Record{
-		{ID: "a1", Project: "alpha", Roles: []runrec.RoleRecord{role("implementer", "codex", "gpt-5", "error", 180, 0, 0), role("implementer", "codex", "gpt-5", "lost", 165, 0, 0),
+		{ID: "a1", Project: "alpha", UpdatedAt: ago(45), Roles: []runrec.RoleRecord{role("implementer", "codex", "gpt-5", "error", 180, 0, 0), role("implementer", "codex", "gpt-5", "lost", 165, 0, 0),
 			role("implementer", "codex", "gpt-5", "ok", 60, 1200, 0), role("reviewer", "claude", "sonnet", "ok", 45, 300, 0.4)}},
-		{ID: "b1", Project: "beta", Roles: []runrec.RoleRecord{role("reviewer", "claude", "opus", "ok", 30, 800, 1.25)}},
+		{ID: "b1", Project: "beta", UpdatedAt: ago(30), Roles: []runrec.RoleRecord{role("reviewer", "claude", "opus", "ok", 30, 800, 1.25)}},
+		{ID: "r5", Project: "alpha", Item: "S5", State: runrec.StateCommitted, UpdatedAt: ago(90), Roles: []runrec.RoleRecord{
+			role("implementer", "claude", "sonnet", "ok", 150, 900, 0.3), role("reviewer", "claude", "sonnet", "ok", 120, 200, 0.1), role("gate", "grok", "grok-4", "ok", 95, 0, 0)}},
+		{ID: "r8", Project: "beta", Item: "S8", State: runrec.StateCommitted, UpdatedAt: ago(20)},
 	} {
+		stamp = rec.UpdatedAt
 		if _, err := store.Create(rec); err != nil {
 			t.Fatal(err)
 		}
@@ -674,7 +684,9 @@ func TestRenderReportFixtures(t *testing.T) {
 			t.Error("dashboard-html does not start with <!doctype html>")
 		}
 		requireRender(t, "dashboard-html", text, false,
-			`<meta http-equiv="refresh" content="30">`, "Relay runs across projects", "3 over cap", "41 stale",
+			`<noscript><meta http-equiv="refresh" content="30"></noscript>`, `setTimeout(function(){location.reload()}, 30000);`,
+			`id="dashboard-data"`, `id="filter"`, `class="sortable"`, `data-filter-project="alpha"`, `"key":"step:r5:0"`, `"key":"record:r8"`, `"key":"landed_day:2026-12-03:alpha"`,
+			"Relay runs across projects", "3 over cap", "41 stale",
 			"1 idle project not shown", "<title>alpha: 1 landed, 10:00</title>", "Times in UTC.",
 			"<h2>Vendor availability</h2>", "grok is out until back (since 11:40; rate limit)", "09:00-09:15, 2 exits, error",
 			"<h2>Usage by vendor and model, last 24 hours</h2>", "<td>codex</td><td>gpt-5</td><td>1</td><td>3 attempts</td>", "not reported", "$1.25")
@@ -686,8 +698,8 @@ func TestRenderReportFixtures(t *testing.T) {
 			t.Error("dashboard-live does not start with <!doctype html>")
 		}
 		requireRender(t, "dashboard-live", text, false, `new EventSource("events")`, "Relay runs across projects", "3 over cap",
-			"dashboard.layout: Which sections does the all-projects dashboard")
-		requireRender(t, "dashboard-live", text, true, `http-equiv="refresh"`)
+			"dashboard.layout: Which sections does the all-projects dashboard", `id="dashboard-data"`, `id="filter"`, `class="sortable"`, `"key":"step:r5:0"`)
+		requireRender(t, "dashboard-live", text, true, `http-equiv="refresh"`, "30000")
 	})
 	t.Run("dashboard-help", func(t *testing.T) {
 		text := renderViewText(t, "dashboard-help")

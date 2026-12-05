@@ -58264,12 +58264,41 @@
       "id": "S1208",
       "title": "Dashboard brand and drill-down: squalor palette and type, the page data embedded, a project filter on every section, sortable tables, view state kept across reloads",
       "short_title": "Dashboard brand and drill-down: squalor palette and type, the page data embedded, a project filter on every section, sortable tables, view state kept across reloads",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1207"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "692e96ab-a178-41e6-be8c-f9e4314d387c",
+          "kind": "",
+          "text": "**2026-12-05** — Human checks at approval (S1208):\n- later: Open the page from ork dashboard --html --out DIR in a browser: it is in teal and gold on the dark ground with no blue, purple or red; clicking a project hides other projects' rows and bar parts and \"Show all projects\" brings them back; a header click sorts its table; after the 30-second refresh the filter and sort are unchanged.",
+          "created_at": "2026-12-05T01:21:13Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "2b68fff9-1f4b-46e7-bfe2-422bf96a335d",
+          "kind": "",
+          "text": "**2026-12-05** — The all-projects dashboard page uses the squalor palette, font and tracked SQUALOR label with teal and gold series colors that each reach 3:1 on the surface; it embeds the report rows as JSON with one plain script that filters every per-project row, bar part, card, the lede and the earlier-landings line by a clicked project, says so in a section the filter empties, sorts every table from header buttons and keeps the filter and sort in the URL hash across the static 30-second `location.reload()` and the live EventSource reload, with a noscript meta refresh as the no-JavaScript fallback.",
+          "created_at": "2026-12-05T01:21:13Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -58287,7 +58316,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

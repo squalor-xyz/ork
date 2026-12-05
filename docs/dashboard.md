@@ -70,13 +70,13 @@ any out_of_credits (S915). Counts cover only the runs ork keeps
    landed in the last 24 hours."
 2. Three cards: Running now, Needs you, Landed 24 h.
 3. Projects: running, cap ("unset" when none), needs you and landed in 24 h.
-   A running count over the cap reads "N over cap" in amber. A project the
+   A running count over the cap reads "N over cap" in gold. A project the
    daemon marks unavailable has "(project unavailable)" after its landed
    count. Projects with nothing running, nothing that needs you, no landing
    and no cap are left out, with a line "N idle projects not shown". A line
    "Global cap: N." follows when the registry sets a global cap.
 4. Runs in progress: project, slice, stage, running role, minutes since the
-   last update and run id. Over 30 minutes reads "N stale" in amber.
+   last update and run id. Over 30 minutes reads "N stale" in gold.
 5. Needs you: project, kind, item and what.
 6. Landings by hour: 24 stacked bars for the 24 hours that end at the current
    hour, one fill per project from a palette of 8, each part titled
@@ -112,10 +112,69 @@ state now and each usage row's running count say "Not known"; with no vendor
 row the section says "Not known whether a vendor is out: the daemon status
 could not be read. No failures in the last 24 hours." (S1102).
 
-The static page refreshes every 30 seconds. The live page has no refresh and
-one inline `EventSource` on the relative `events` stream that reloads on a
-report event, as the relay report's served page does. Neither loads anything
-from the network.
+The static page reloads every 30 seconds (Drill-down below). The live page has
+no refresh and an `EventSource` on the relative `events` stream that reloads
+on a report event, as the relay report's served page does. Neither loads
+anything from the network.
+
+### Look
+
+Adj 945 decided the squalor palette of the style guide
+(`../branding/STYLE_GUIDE.md`); S1208 applies it. *Proposed (S1208):* the
+ground is #0f1419, sections are surface #18242d with lines and borders in
+surface 2 #223542, text is #ffffff and muted text #b4c0c8. Headings, labels
+and numbers are teal #6ee7d2. Gold #f6c177 is the warning color (over cap,
+stale, out, live data incomplete, Not known) and is never a section or page
+fill. Text on a teal ground (a selected project, the active filter) is black
+#000000. The chart series (`dashboardSeries`) are teal, gold and their shades
+and tints: #6ee7d2, #f6c177, #3fb8a5, #c99a52, #a8f1e4, #fbdcae, #2b9a88 and
+#e0a95c, each at least 3:1 against the surface. The font is "Avenir Next",
+"Segoe UI", "Helvetica Neue", sans-serif, and the label "SQUALOR / Relay runs"
+is uppercase with 0.14em tracking. Color is never the only signal: each
+warning keeps its words.
+
+### Drill-down
+
+Adj 946 decided the drill-down and adj 947 plain JavaScript and SVG.
+*Proposed (S1208):* the page embeds the report as JSON in
+`<script id="dashboard-data" type="application/json">`, as the relay report
+page does, and one script (`internal/relayreport/dashboard.js`, embedded as
+`dashboardScript`) reads it. It loads no library and nothing from the
+network, and it exposes `window.orkDashboard` (rows, state, render and a
+panels list) so later views join the same render pass.
+
+- Project filter: each project name in the Projects table is a button. A
+  click shows only that project's Projects, Runs in progress and Needs you
+  rows, its bar parts and legend entry; the lede and the three cards show its
+  `dash_project` numbers, and the landings chart is redrawn from its
+  `dash_hour` rows. The line of earlier landings not drawn counts only that
+  project's and is hidden when it has none. When the filter leaves Runs in
+  progress or Needs you with no row, or the chart with no landing, the empty
+  table or chart is hidden and the section says "Nothing running for NAME.",
+  "Nothing needs you for NAME." or "No landings for NAME in the last 24
+  hours.". The filter bar under the lede reads "All projects", or
+  "Showing NAME" with a "Show all projects" button that clears it. Vendor
+  availability and Usage by vendor and model have no per-project rows; while
+  a filter is on they say "All projects; this section does not filter by
+  project." Under a live error the filter still works on the rows shown, and
+  every "Not known" stays.
+- Sorting: each table's headers are buttons, so the mouse and the keyboard
+  sort by any column, ascending then descending, and the script sets
+  `aria-sort` on the sorted header. A cell sorts by its `data-sort` attribute
+  when set, else by its text; a value that starts with a number sorts as that
+  number.
+- View state: the URL hash holds `key=value` pairs joined by `&`, each
+  encoded with `encodeURIComponent`: `project`, the keys `run`, `range`,
+  `from` and `to` that later views use, and `sort=TABLEID:COL:asc|desc`, one
+  entry per sorted table joined by commas. The script reads it at load and on
+  `hashchange`.
+- Refresh: the static page reloads with `location.reload()` every 30 seconds
+  and the live page on a report event, so the hash, and with it the filter
+  and the sort, stays. Without JavaScript the page shows every row as before
+  and refreshes by `<noscript><meta http-equiv="refresh" content="30"></noscript>`.
+- Times: the script shows a time as the wall clock of its RFC3339 string, the
+  builder's zone, through one helper, `fmtTime`, and a day as its first ten
+  characters (`fmtDay`).
 
 ## Command
 

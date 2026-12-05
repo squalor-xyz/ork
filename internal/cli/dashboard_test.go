@@ -129,7 +129,7 @@ func TestDashboardHTMLWritesAllProjects(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"<td>alpha</td><td>1</td><td>2</td>", "<td>beta</td><td>0</td><td>unset</td>"} {
+	for _, want := range []string{`>alpha</button></td><td>1</td><td>2</td>`, `>beta</button></td><td>0</td><td>unset</td>`} {
 		if !strings.Contains(string(page), want) {
 			t.Errorf("page lacks %q", want)
 		}
@@ -277,7 +277,7 @@ func TestDashboardServesAllProjects(t *testing.T) {
 	if code != ExitOK || len(lines) < 2 || lines[1] != "press Ctrl-C to stop" {
 		t.Fatalf("exit %d, stdout %q, stderr %q", code, out, stderr)
 	}
-	if pageCode != 200 || !strings.Contains(page, `new EventSource("events")`) || !strings.Contains(page, "<td>alpha</td>") || !strings.Contains(page, "<td>beta</td>") {
+	if pageCode != 200 || !strings.Contains(page, `new EventSource("events")`) || !strings.Contains(page, `>alpha</button></td>`) || !strings.Contains(page, `>beta</button></td>`) {
 		t.Errorf("page %d:\n%s", pageCode, page)
 	}
 	if dataCode != 200 || !strings.Contains(data, `"key": "project:alpha"`) || !strings.Contains(data, `"key": "project:beta"`) {
@@ -336,7 +336,7 @@ func TestDashboardWithoutDaemonIsPartial(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"Live data incomplete: daemon: ", "<td>alpha</td><td>Not known</td><td>2</td><td>Not known</td><td>Not known</td>", "<td>beta</td><td>Not known</td><td>unset</td>"} {
+	for _, want := range []string{"Live data incomplete: daemon: ", `>alpha</button></td><td>Not known</td><td>2</td><td>Not known</td><td>Not known</td>`, `>beta</button></td><td>Not known</td><td>unset</td>`} {
 		if !strings.Contains(string(page), want) {
 			t.Errorf("page lacks %q:\n%s", want, page)
 		}

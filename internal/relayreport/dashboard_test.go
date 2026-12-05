@@ -6,9 +6,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"html/template"
+	"math"
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -233,7 +235,7 @@ func TestDashboardPageStaticAndLive(t *testing.T) {
 	in, now := dashboardFixture()
 	static := dashboardPage(t, in, now, false)
 	live := dashboardPage(t, in, now, true)
-	if !strings.Contains(static, `<meta http-equiv="refresh" content="30">`) || strings.Contains(static, "EventSource") {
+	if !strings.Contains(static, `<noscript><meta http-equiv="refresh" content="30"></noscript>`) || strings.Contains(static, "EventSource") {
 		t.Error("static page: want the 30 s refresh and no EventSource")
 	}
 	if !strings.Contains(live, `new EventSource("events")`) || strings.Contains(live, "http-equiv=\"refresh\"") {
@@ -251,7 +253,7 @@ func TestDashboardPageStaticAndLive(t *testing.T) {
 		for _, want := range []string{
 			"<title>Relay runs across projects</title>",
 			"3 runs in progress across 2 projects; 4 items need you; 2 runs landed in the last 24 hours.",
-			"<td>alpha</td>", "<td>beta</td>", "<td>unset</td>", "3 over cap",
+			`data-filter-project="alpha">alpha</button>`, `data-filter-project="beta">beta</button>`, "<td>unset</td>", "3 over cap",
 			"<td>implementer codex gpt-5</td>", "40 stale", "<td>#12</td>", "design.x: Choose X", "run r4 paused: owner question", "Edit launcher",
 			"<svg", "<title>alpha: 1 landed, 13:00</title>", "<title>beta: 1 landed, 15:00</title>", "Times in EST.",
 		} {
@@ -259,8 +261,10 @@ func TestDashboardPageStaticAndLive(t *testing.T) {
 				t.Errorf("%s page lacks %q", name, want)
 			}
 		}
+		// The markup, not the script, which writes the undrawn line under a filter.
+		markup, _, _ := dashboardDataCut(page)
 		for _, unwanted := range []string{"4 stale", "idle projects not shown", "Not known", "earlier landing"} {
-			if strings.Contains(page, unwanted) {
+			if strings.Contains(markup, unwanted) {
 				t.Errorf("%s page holds %q", name, unwanted)
 			}
 		}
@@ -273,7 +277,7 @@ func TestDashboardPageHidesIdleProjects(t *testing.T) {
 	in, now := dashboardFixture()
 	in.Projects = append(in.Projects, DashboardProject{Name: "gamma"}, DashboardProject{Name: "delta"})
 	page := dashboardPage(t, in, now, false)
-	if strings.Contains(page, "<td>gamma</td>") || strings.Contains(page, "<td>delta</td>") {
+	if markup, _, _ := dashboardDataCut(page); strings.Contains(markup, `data-project="gamma"`) || strings.Contains(markup, `data-project="delta"`) {
 		t.Error("idle projects are listed")
 	}
 	if !strings.Contains(page, "2 idle projects not shown") {
@@ -318,7 +322,7 @@ func TestDashboardPageLiveError(t *testing.T) {
 			t.Errorf("section %s lacks Not known: %s", marker, section)
 		}
 	}
-	if want := "<p>Not known: runs in progress, items that need you and runs landed in the last 24 hours across 2 projects.</p>"; !strings.Contains(page, want) {
+	if want := `<p id="lede">Not known: runs in progress, items that need you and runs landed in the last 24 hours across 2 projects.</p>`; !strings.Contains(page, want) {
 		t.Errorf("page lacks the live error lede %q", want)
 	}
 	for _, unwanted := range []string{"runs landed in the last 24 hours.</p>\n", "No landings in the last 24 hours.", "<svg", `<div class="number">0</div>`} {
@@ -328,8 +332,8 @@ func TestDashboardPageLiveError(t *testing.T) {
 	}
 	projects := pageSection(t, page, "<h2>Projects</h2>")
 	for _, want := range []string{
-		"<tr><td>alpha</td><td>Not known</td><td>2</td><td>Not known</td><td>Not known</td></tr>",
-		"<tr><td>beta</td><td>Not known</td><td>unset</td><td>Not known</td><td>Not known</td></tr>",
+		`<tr data-project="alpha"><td><button type="button" class="proj" data-filter-project="alpha">alpha</button></td><td>Not known</td><td>2</td><td>Not known</td><td>Not known</td></tr>`,
+		`<tr data-project="beta"><td><button type="button" class="proj" data-filter-project="beta">beta</button></td><td>Not known</td><td>unset</td><td>Not known</td><td>Not known</td></tr>`,
 	} {
 		if !strings.Contains(projects, want) {
 			t.Errorf("projects section lacks %q", want)
@@ -671,6 +675,313 @@ func TestBuildDashboardHistoryRowsLast(t *testing.T) {
 	for _, row := range r.Rows[first:] {
 		if !slices.Contains(dashHistoryKinds, row["kind"].(string)) {
 			t.Errorf("row %v of kind %v follows the history rows", row["key"], row["kind"])
+		}
+	}
+}
+
+// dashboardDataOpen opens the page's data script (S1208).
+const dashboardDataOpen = `<script id="dashboard-data" type="application/json">`
+
+// dashboardDataCut splits page into its markup before the data script and the
+// data script's content; ok is false when the page has no data script.
+func dashboardDataCut(page string) (markup, data string, ok bool) {
+	markup, rest, ok := strings.Cut(page, dashboardDataOpen)
+	if !ok {
+		return page, "", false
+	}
+	data, _, _ = strings.Cut(rest, "</script>")
+	return markup, data, true
+}
+
+// dashboardColor matches a hex color of 3 to 8 digits.
+var dashboardColor = regexp.MustCompile(`#[0-9a-fA-F]{3,8}\b`)
+
+func TestDashboardPageBrandPalette(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	allowed := []string{"#0f1419", "#ffffff", "#b4c0c8", "#6ee7d2", "#f6c177", "#18242d", "#223542", "#000000",
+		"#3fb8a5", "#c99a52", "#a8f1e4", "#fbdcae", "#2b9a88", "#e0a95c"}
+	for _, live := range []bool{false, true} {
+		page := dashboardPage(t, in, now, live)
+		_, data, _ := dashboardDataCut(page)
+		for _, color := range dashboardColor.FindAllString(strings.Replace(page, data, "", 1), -1) {
+			if !slices.Contains(allowed, strings.ToLower(color)) {
+				t.Errorf("live=%v page uses %s, which is not a squalor core or series color", live, color)
+			}
+		}
+		for _, want := range []string{`font-family:"Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif`, `letter-spacing:.14em`, `>SQUALOR / Relay runs<`} {
+			if !strings.Contains(page, want) {
+				t.Errorf("live=%v page lacks %q", live, want)
+			}
+		}
+		for _, banned := range []string{"#8ab4f8", "#c58af9", "#f28b82", "#81c995", "#fdd663", "#ff8bcb", "#a7b0b8", "#f5b14c", "system-ui"} {
+			if strings.Contains(page, banned) {
+				t.Errorf("live=%v page holds %q", live, banned)
+			}
+		}
+	}
+}
+
+// dashboardRGB is the red, green and blue of a #rrggbb color, from 0 to 1.
+func dashboardRGB(t *testing.T, color string) [3]float64 {
+	t.Helper()
+	var rgb [3]int
+	if n, err := fmt.Sscanf(color, "#%02x%02x%02x", &rgb[0], &rgb[1], &rgb[2]); n != 3 || err != nil || len(color) != 7 {
+		t.Fatalf("color %q is not #rrggbb: %v", color, err)
+	}
+	return [3]float64{float64(rgb[0]) / 255, float64(rgb[1]) / 255, float64(rgb[2]) / 255}
+}
+
+// dashboardLuminance is the WCAG relative luminance of a color.
+func dashboardLuminance(t *testing.T, color string) float64 {
+	t.Helper()
+	var lin [3]float64
+	for i, c := range dashboardRGB(t, color) {
+		if c <= 0.03928 {
+			lin[i] = c / 12.92
+		} else {
+			lin[i] = math.Pow((c+0.055)/1.055, 2.4)
+		}
+	}
+	return 0.2126*lin[0] + 0.7152*lin[1] + 0.0722*lin[2]
+}
+
+// dashboardHue is the HSL hue of a color, in degrees.
+func dashboardHue(t *testing.T, color string) float64 {
+	t.Helper()
+	c := dashboardRGB(t, color)
+	r, g, b := c[0], c[1], c[2]
+	hi, lo := max(r, g, b), min(r, g, b)
+	var h float64
+	switch {
+	case hi == lo:
+		return 0
+	case hi == r:
+		h = math.Mod((g-b)/(hi-lo), 6)
+	case hi == g:
+		h = (b-r)/(hi-lo) + 2
+	default:
+		h = (r-g)/(hi-lo) + 4
+	}
+	return math.Mod(h*60+360, 360)
+}
+
+func TestDashboardSeriesContrast(t *testing.T) {
+	if len(dashboardSeries) != dashboardPalette || dashboardPalette != 8 {
+		t.Fatalf("%d series colors, palette %d, want 8", len(dashboardSeries), dashboardPalette)
+	}
+	surface := dashboardLuminance(t, "#18242d")
+	teal, gold := dashboardHue(t, "#6ee7d2"), dashboardHue(t, "#f6c177")
+	for _, color := range dashboardSeries {
+		l := dashboardLuminance(t, color)
+		if ratio := (max(l, surface) + 0.05) / (min(l, surface) + 0.05); ratio < 3 {
+			t.Errorf("series %s has contrast %.2f against the surface, want at least 3", color, ratio)
+		}
+		h := dashboardHue(t, color)
+		near := func(a, b float64) bool { d := math.Abs(a - b); return min(d, 360-d) <= 12 }
+		if !near(h, teal) && !near(h, gold) {
+			t.Errorf("series %s has hue %.1f, not within 12 degrees of teal %.1f or gold %.1f", color, h, teal, gold)
+		}
+	}
+	page := dashboardPage(t, DashboardInput{Projects: []DashboardProject{{Name: "alpha"}}}, dashboardNow, false)
+	for i, color := range dashboardSeries {
+		if want := fmt.Sprintf("--p%d:%s;", i, color); !strings.Contains(page, want) {
+			t.Errorf("page lacks %q", want)
+		}
+	}
+}
+
+func TestDashboardPageEmbedsData(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	in.Projects[0].Needs[0].Title = "</script><img src=x>"
+	r := BuildDashboard(in, now)
+	for _, live := range []bool{false, true} {
+		b, err := DashboardPage(r, live)
+		if err != nil {
+			t.Fatal(err)
+		}
+		page := string(b)
+		markup, data, ok := dashboardDataCut(page)
+		if !ok {
+			t.Fatalf("live=%v page lacks %s", live, dashboardDataOpen)
+		}
+		var got Report
+		if err := json.Unmarshal([]byte(data), &got); err != nil {
+			t.Fatalf("live=%v data script: %v", live, err)
+		}
+		if len(got.Rows) != len(r.Rows) {
+			t.Errorf("live=%v data script holds %d rows, want %d", live, len(got.Rows), len(r.Rows))
+		}
+		keys := map[string]bool{}
+		for _, row := range got.Rows {
+			keys[fmt.Sprint(row["key"])] = true
+		}
+		steps := dashKeys(r, "dash_step")
+		if len(steps) == 0 {
+			t.Fatal("fixture has no dash_step rows")
+		}
+		for _, key := range steps {
+			if !keys[key] {
+				t.Errorf("live=%v data script lacks row %s", live, key)
+			}
+		}
+		if title := dashRow(t, got, "need:alpha:decision:#12")["title"]; title != "</script><img src=x>" {
+			t.Errorf("live=%v data need title = %q", live, title)
+		}
+		if strings.Contains(page, "<img src=x>") {
+			t.Errorf("live=%v page holds the need title unescaped", live)
+		}
+		for _, banned := range []string{"<script src", "<link", "http://", "https://"} {
+			if strings.Contains(markup, banned) {
+				t.Errorf("live=%v page holds %q", live, banned)
+			}
+			if _, after, _ := strings.Cut(page, dashboardDataOpen+data); strings.Contains(after, banned) {
+				t.Errorf("live=%v page after the data holds %q", live, banned)
+			}
+		}
+		if !strings.Contains(page, "window.orkDashboard = ") {
+			t.Errorf("live=%v page lacks the dashboard script", live)
+		}
+	}
+}
+
+// dashTaggedRows counts the rows of the tbody of section by their data-project.
+func dashTaggedRows(t *testing.T, section string) (rows int, tagged map[string]int) {
+	t.Helper()
+	_, body, ok := strings.Cut(section, "<tbody>")
+	if !ok {
+		t.Fatalf("section has no tbody: %s", section)
+	}
+	tagged = map[string]int{}
+	for _, m := range regexp.MustCompile(`<tr data-project="([^"]*)">`).FindAllStringSubmatch(body, -1) {
+		tagged[m[1]]++
+	}
+	return strings.Count(body, "<tr"), tagged
+}
+
+func TestDashboardPageProjectFilter(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	page, _, _ := dashboardDataCut(dashboardPage(t, in, now, false))
+	for marker, want := range map[string]map[string]int{
+		"<h2>Projects</h2>":         {"alpha": 1, "beta": 1},
+		"<h2>Runs in progress</h2>": {"alpha": 3},
+		"<h2>Needs you</h2>":        {"alpha": 2, "beta": 1},
+	} {
+		rows, tagged := dashTaggedRows(t, pageSection(t, page, marker))
+		if rows != want["alpha"]+want["beta"] || !reflect.DeepEqual(tagged, want) {
+			t.Errorf("%s: %d rows, tagged %v, want %v", marker, rows, tagged, want)
+		}
+	}
+	projects := pageSection(t, page, "<h2>Projects</h2>")
+	for _, name := range []string{"alpha", "beta"} {
+		if !regexp.MustCompile(`<td><button type="button"[^>]* data-filter-project="` + name + `"[^>]*>` + name + `</button></td>`).MatchString(projects) {
+			t.Errorf("projects table lacks the %s filter button:\n%s", name, projects)
+		}
+	}
+	landings := pageSection(t, page, "<h2>Landings by hour</h2>")
+	parts := regexp.MustCompile(`<rect class="p\d" data-project="([^"]*)"`).FindAllStringSubmatch(landings, -1)
+	if n := strings.Count(landings, "<rect"); n != 2 || len(parts) != n || parts[0][1] != "alpha" || parts[1][1] != "beta" {
+		t.Errorf("landings: %d rects, tagged %v, want alpha then beta", n, parts)
+	}
+	_, filter, ok := strings.Cut(page, `id="filter"`)
+	filter, _, _ = strings.Cut(filter, "</div>")
+	if !ok || !strings.Contains(filter, ">All projects<") || !strings.Contains(filter, ">Show all projects</button>") {
+		t.Errorf("page lacks the filter bar: %q", filter)
+	}
+	if lede, _, _ := strings.Cut(page, `id="filter"`); !strings.Contains(lede, `<p id="lede">`) {
+		t.Error("the filter bar does not follow the lede")
+	}
+	for _, marker := range []string{"<h2>Vendor availability</h2>", "<h2>Usage by vendor and model, last 24 hours</h2>"} {
+		if section := pageSection(t, page, marker); !strings.Contains(section, `<p class="nofilter" hidden>All projects; this section does not filter by project.</p>`) {
+			t.Errorf("section %s lacks the hidden not-filtered line", marker)
+		}
+	}
+}
+
+// Under a filter, a section whose rows the filter hides all of says so, and the
+// line of landings not drawn counts the filtered project's (review fix, S1208):
+// the page carries a hidden line per filtered table and chart for the script
+// to fill, and the undrawn line has an id the script rewrites.
+func TestDashboardPageFilterEmptyLines(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	// A landing 23 h 50 min ago falls in the hour before the first bar.
+	in.Projects[1].Runs = append(in.Projects[1].Runs, source.EngineRun{ID: "r20", Item: "S20", State: runrec.StateCommitted, UpdatedAt: now.Add(-23*time.Hour - 50*time.Minute)})
+	page, _, _ := dashboardDataCut(dashboardPage(t, in, now, false))
+	for marker, want := range map[string]string{
+		"<h2>Runs in progress</h2>": `<p class="filter-empty" hidden data-empty="Nothing running for {project}."></p><table`,
+		"<h2>Needs you</h2>":        `<p class="filter-empty" hidden data-empty="Nothing needs you for {project}."></p><table`,
+		"<h2>Landings by hour</h2>": `<p class="filter-empty" hidden data-empty="No landings for {project} in the last 24 hours."></p><svg`,
+	} {
+		if section := pageSection(t, page, marker); !strings.Contains(section, want) {
+			t.Errorf("section %s lacks %q", marker, want)
+		}
+	}
+	if want := `<p id="undrawn">1 earlier landing (before 16:00) not drawn; the Landed 24 h count includes them.</p>`; !strings.Contains(page, want) {
+		t.Errorf("page lacks %q", want)
+	}
+	full := dashboardPage(t, in, now, false)
+	for _, want := range []string{`querySelectorAll(".filter-empty")`, `getAttribute("data-empty")`, `getElementById("undrawn")`} {
+		if !strings.Contains(full, want) {
+			t.Errorf("script lacks %q", want)
+		}
+	}
+}
+
+func TestDashboardPageSortableTables(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	full := dashboardPage(t, in, now, false)
+	page, _, _ := dashboardDataCut(full)
+	ids := map[string]bool{}
+	for _, marker := range []string{"<h2>Projects</h2>", "<h2>Runs in progress</h2>", "<h2>Needs you</h2>", "<h2>Vendor availability</h2>", "<h2>Usage by vendor and model, last 24 hours</h2>"} {
+		section := pageSection(t, page, marker)
+		m := regexp.MustCompile(`<table class="sortable" id="([a-z-]+)">`).FindStringSubmatch(section)
+		if m == nil || strings.Count(section, "<table") != 1 {
+			t.Errorf("%s: want one sortable table with an id:\n%s", marker, section)
+			continue
+		}
+		if ids[m[1]] {
+			t.Errorf("table id %s is used twice", m[1])
+		}
+		ids[m[1]] = true
+		heads := regexp.MustCompile(`<th[ >]`).Split(section, -1)[1:]
+		if len(heads) < 3 {
+			t.Errorf("%s: %d headers", marker, len(heads))
+		}
+		for _, head := range heads {
+			head, _, _ = strings.Cut(head, "</th>")
+			if !strings.HasPrefix(head, `<button type="button">`) || !strings.HasSuffix(head, "</button>") {
+				t.Errorf("%s: header %q is not a button", marker, head)
+			}
+		}
+	}
+	if tag := regexp.MustCompile(`<[^>]*\baria-sort\b[^>]*>`).FindString(page); tag != "" {
+		t.Errorf("the static markup sets aria-sort: %s", tag)
+	}
+	if !strings.Contains(full, `setAttribute("aria-sort"`) {
+		t.Error("the script does not set aria-sort")
+	}
+}
+
+func TestDashboardPageRefreshKeepsState(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	static := dashboardPage(t, in, now, false)
+	live := dashboardPage(t, in, now, true)
+	for _, want := range []string{`<noscript><meta http-equiv="refresh" content="30"></noscript>`, `setTimeout(function(){location.reload()}, 30000);`} {
+		if !strings.Contains(static, want) {
+			t.Errorf("static page lacks %q", want)
+		}
+	}
+	if n := strings.Count(static, `http-equiv="refresh"`); n != 1 {
+		t.Errorf("static page has %d meta refreshes, want the one in noscript", n)
+	}
+	if strings.Contains(static, "EventSource") {
+		t.Error("static page holds an EventSource")
+	}
+	if !strings.Contains(live, `new EventSource("events").addEventListener("report", function(){ location.reload(); });`) {
+		t.Error("live page lacks the EventSource")
+	}
+	for _, unwanted := range []string{`http-equiv="refresh"`, "30000", "<noscript>"} {
+		if strings.Contains(live, unwanted) {
+			t.Errorf("live page holds %q", unwanted)
 		}
 	}
 }

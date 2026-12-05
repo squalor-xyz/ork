@@ -4581,7 +4581,7 @@ records, and the builder adds the `outage` rows of all projects together, one
 (`dashboardVendorRows`). Adj 946 and 948 decided the deep dives and the
 history; *proposed (S1207):* the builder also writes per-step, per-run,
 per-day and per-model rows from every run record for the page's deep dives
-(`dashboardHistoryRows`). See [dashboard.md](dashboard.md).
+(`dashboardHistoryRows`). Adj 945 decided the squalor palette and adj 947 plain JavaScript and SVG; *proposed (S1208):* the page (`DashboardPage`) uses that palette and embeds the rows as JSON with one plain script (`dashboardScript`) that filters every per-project section by a clicked project and sorts the tables, keeping that view in the URL hash across reloads. See [dashboard.md](dashboard.md).
 
 S859 (adj 859 foreground-serve, adj 880 sse, adj 881 random-with-addr) added
 a foreground server for the same page, which `ork stats --serve` ran until
