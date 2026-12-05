@@ -13073,3 +13073,29 @@
 {"when": "2026-12-05T16:05:35Z", "item": "S983", "action": "edit", "from": "", "to": "", "note": "Git"}
 {"when": "2026-12-05T16:05:35Z", "item": "S983", "action": "set", "from": "", "to": "", "note": "size -→S"}
 {"when": "2026-12-05T16:06:21Z", "item": "S1009", "action": "retire", "from": "open", "to": "retired", "note": "adj 985 (launch.spec-check-python, decided decline, Jon Robbins 2026-12-05): python3 -c cannot be kept read-only; a computed value a spec cites is checked by the slice's tests or Check lines. The other evidence, a denied 'slicer changelog --help', is already covered by the project help_command grant (S1090, adj 918/923; internal/daemon/runner.go Run calls engine.SpecCheckHelpAllowlist); help_command is unset for the slicer project (ork projects show slicer), an owner registry setting, not ork code."}
+{"when": "2026-12-05T16:07:49Z", "item": "S1029", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T16:07:49Z", "item": "S1029", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T16:07:49Z", "item": "S1029", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T16:07:49Z", "item": "S1029", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T16:07:50Z", "item": "S1029", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T16:07:50Z", "item": "S1029", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-05T16:07:50Z", "item": "S1029", "action": "set", "from": "", "to": "", "note": "size -→M"}
+{"when": "2026-12-05T16:07:57Z", "item": "S1029", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T16:08:38Z", "item": "S1343", "action": "add", "from": "", "to": "open", "note": "let a slice that has an owner question also carry Finding lines, so path and anchor fixes are not packed into an option summary"}
+{"when": "2026-12-05T16:08:38Z", "item": "S1343", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T16:08:39Z", "item": "S1344", "action": "add", "from": "", "to": "open", "note": "flag a Files path under parity/scenarios/ that is not a NAME.json file"}
+{"when": "2026-12-05T16:08:39Z", "item": "S1344", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T16:08:39Z", "item": "S1344", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1255", "by": "Jon Robbins"}
+{"when": "2026-12-05T16:08:57Z", "item": "S1093", "action": "retire", "from": "open", "to": "retired", "note": "Done by S1089 (landed): replySequenceFindings in internal/engine/replyseq.go now matches a Prefix route only when its Args are the command's leading words ('S1089: require leading arguments, as clitest.matches does'), so a route with Args [add] no longer matches 'slicer changelog add ...' (first word changelog)."}
+{"when": "2026-12-05T16:08:58Z", "item": "S1105", "action": "retire", "from": "open", "to": "retired", "note": "Done by S1089 (landed): replySequenceFindings in internal/engine/replyseq.go matches a Prefix reply route only when its Args are the command's leading words; docs/design.md S1075 paragraph says '(a Prefix route only when its arguments are the command's first words, S1089)'."}
+{"when": "2026-12-05T16:08:58Z", "item": "S1091", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S983 (adj 983, launch.spec-check-slicer-config, decided ork-api-config): S983 adds the read-only 'ork api config KEY [--json]' this item asks for, under the existing Bash(ork api *) entry."}
+{"when": "2026-12-05T16:08:58Z", "item": "S1097", "action": "retire", "from": "open", "to": "retired", "note": "Covered by S983 (adj 983, decided ork-api-config): 'ork api config KEY' is read-only and runs under Bash(ork api *), which LocalReadOnlyAllowlist (internal/engine/perm.go) already grants every read-only role, the gate included; no slicer config entry is added (a glob would admit writes, adj 983 context)."}
+{"when": "2026-12-05T16:10:11Z", "item": "S1106", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T16:10:11Z", "item": "S1106", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T16:10:12Z", "item": "S1106", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T16:10:12Z", "item": "S1106", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T16:10:12Z", "item": "S1106", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T16:10:12Z", "item": "S1106", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-05T16:10:13Z", "item": "S1106", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-05T16:10:13Z", "item": "S1116", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1106: both ask that a spec-check brief say when the project has no adj repo (.adjudicate.json), so the role does not run adj check; S1106 is specced and cites this item's evidence (slicer-go S04)."}
+{"when": "2026-12-05T16:10:13Z", "item": "S1107", "action": "retire", "from": "open", "to": "retired", "note": "Done by S1089 (landed): replySequenceFindings in internal/engine/replyseq.go matches a Prefix route only when its Args are the command's leading words, so newslice_test.go's Args [add] Prefix route no longer matches 'slicer changelog add' (first word changelog)."}
