@@ -1,0 +1,39 @@
+{
+  "id": "S1282",
+  "title": "list the Check's joined-pattern go test lines in the brief as their equivalent prefix form (-run TestLocal) when every name shares a prefix, so roles need not rewrite them",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261205-090159-9e13f18d, project ork, item S1240:\n\nlist the Check's joined-pattern go test lines in the brief as their equivalent prefix form (-run TestLocal) when every name shares a prefix, so roles need not rewrite them\n\nEvidence: Check line uses 'TestLocalHardCeilingEndsTheRound|…' which the Done-when rules deny; both implementer and reviewer substituted -run TestLocal"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
