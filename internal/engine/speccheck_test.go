@@ -2251,6 +2251,46 @@ func TestSpecCheckRecordsTheRefusedRoundAsAFailedStep(t *testing.T) {
 	}
 }
 
+func TestSpecCheckBriefLeavesOutCodeNames(t *testing.T) {
+	s10 := citedSliceJSON(t, "S10", "Stay inside.", "Call `watch.touch`. Missing `storage.missing-key`.")
+	s11 := citedSliceJSON(t, "S11", "Stay inside.", "Nothing cited.")
+	notFound := `{"decided":[],"open":[],"closed":[]}`
+	h := newHarness(t, func(o *harnessOpts) {
+		o.project = func(p *registry.Project) { p.Adj = true }
+		o.routesFor = func(P, W string) []clitest.Route {
+			return []clitest.Route{
+				{Tool: "git", Args: []string{"-C", P, "rev-parse", "HEAD"}, Stdout: "abc\n"},
+				{Tool: "git", Args: []string{"-C", P, "rev-parse", "--show-prefix"}},
+				{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", P}, Stdout: s10},
+				{Tool: "slicer", Args: []string{"show", "S11", "--json", "--lean", "--root", P}, Stdout: s11},
+				{Tool: "git", Args: []string{"-C", P, "status", "--porcelain"}, Prefix: true},
+				{Tool: "adj", Args: []string{"check", "watch.touch", "--json", "--root", P}, Stdout: notFound},
+				{Tool: "adj", Args: []string{"check", "storage.missing-key", "--json", "--root", P}, Stdout: notFound},
+			}
+		}
+	})
+	h.deps.Adj = adjcli.Client{Bin: h.fake.Bin("adj")}
+	h.runner.script = func(Request, int) (Result, error) {
+		return Result{Exit: ExitOK, Session: "sess", Report: specReport}, nil
+	}
+	writeCodeName(t, h.proj.Path)
+	if _, err := RunSpecCheck(context.Background(), h.deps, specConfig(h, t)); err != nil {
+		t.Fatal(err)
+	}
+	reqs := h.runner.requests()
+	if len(reqs) != 1 {
+		t.Fatalf("requests %d", len(reqs))
+	}
+	_, cited, _ := strings.Cut(reqs[0].Brief, "\n## Cited decisions\n")
+	cited, _, _ = strings.Cut(cited, "\n## ")
+	if !strings.Contains(cited, "- storage.missing-key: not found") {
+		t.Fatalf("Cited decisions lacks the missing key:\n%s", cited)
+	}
+	if strings.Contains(cited, "watch.touch") {
+		t.Fatalf("Cited decisions lists the code name watch.touch:\n%s", cited)
+	}
+}
+
 func TestSpecCheckBriefCarriesCitedKeyLines(t *testing.T) {
 	const why10 = "Both slices cite `changelog.correct-entry` and adj 12."
 	const why11 = "Again adj 12, and only here `storage.only-second`."

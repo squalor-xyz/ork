@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1304 items · — 214 · done 764 · retired 326
+1304 items · — 213 · done 765 · retired 326
 
 ## v1.4
 
@@ -65,7 +65,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 11 | [S983](slices/S983.md) | let spec-check run read-only `slicer config KEY` against the worktree so a check can confirm that a cited config value such as changelog_categories is valid |  | - |  |  | — |
 | 12 | [S984](slices/S984.md) | make `ork api sym` find Python module-level functions |  | - |  |  | — |
 | 13 | [S987](slices/S987.md) | tag a slice that changes only brief or prompt text in internal/engine as not touching the UI, or say in the brief that no screen changes, so the UI pass is not started for a diff with no view | S | - |  | discovered from S936 | done |
-| 14 | [S993](slices/S993.md) | Do not list code identifiers such as watch.touch as cited adj keys in the Cited decisions section | S | 1 |  | discovered from S934 | — |
+| 14 | [S993](slices/S993.md) | Do not list code identifiers such as watch.touch as cited adj keys in the Cited decisions section | S | 1 |  | discovered from S934 | done |
 | 15 | [S997](slices/S997.md) | run the round check's slicer check against the worktree code (PYTHONPATH=src python3 -m slicer) so a diff that changes check output is actually exercised |  | - |  |  | — |
 | 16 | [S1003](slices/S1003.md) | compute the citation-anchor line from the same checkout the role reads, so the anchor the brief reports matches the file |  | - |  | discovered from S937 | — |
 | 17 | [S1005](slices/S1005.md) | in Base overlays, mark a new test that fails against the base only because a hook is nil (not for its named behavior) |  | - |  | discovered from S934 | — |

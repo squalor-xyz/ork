@@ -2,7 +2,49 @@
 
 package engine
 
-import "strings"
+import (
+	"errors"
+	"regexp"
+	"strings"
+
+	"github.com/squalor-xyz/ork/internal/adjcli"
+	"github.com/squalor-xyz/ork/internal/codemap"
+)
+
+// ErrCodeName is what a SkipCodeNames check returns for a cited name adj does
+// not find whose last part is a symbol in the project's code (S993).
+var ErrCodeName = errors.New("a code name, not an adj key")
+
+// codeIdentifier is the shape of a Go or Python identifier.
+var codeIdentifier = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+
+// codeName reports whether the last dot-separated part of key is a symbol
+// that ork api sym finds under root, such as touch in watch.touch (S993).
+func codeName(root, key string) bool {
+	if root == "" {
+		return false
+	}
+	last := key[strings.LastIndex(key, ".")+1:]
+	if !codeIdentifier.MatchString(last) {
+		return false
+	}
+	_, _, code := codemap.SymValue(root, last, nil)
+	return code == 0
+}
+
+// SkipCodeNames wraps an adj key check so that a cited name adj does not find
+// and whose last part is a code symbol under root returns ErrCodeName. A
+// found record or an error from check is passed through untouched, and the
+// code is read only for a name adj did not find (S993).
+func SkipCodeNames(root string, check func(string) (string, *adjcli.Record, error)) func(string) (string, *adjcli.Record, error) {
+	return func(key string) (string, *adjcli.Record, error) {
+		state, record, err := check(key)
+		if err == nil && record == nil && codeName(root, key) {
+			return "", nil, ErrCodeName
+		}
+		return state, record, err
+	}
+}
 
 // decisionIDs returns the record numbers cited after "adj" or "decision" in
 // text, in text order, duplicates kept. A number followed by a hyphen and a

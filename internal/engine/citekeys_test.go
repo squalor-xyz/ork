@@ -5,6 +5,8 @@ package engine
 import (
 	"encoding/json"
 	"errors"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -320,5 +322,79 @@ func TestSpecCitedDecisionsKeepsAFoundWireName(t *testing.T) {
 	}
 	if want := "- adj 99 (key spec.check, decided): A key named like a wire method"; !strings.Contains(sec.Body, want) {
 		t.Errorf("body lacks %q:\n%s", want, sec.Body)
+	}
+}
+
+// codeNameRoot is a temp project root whose w/w.go declares the Go method
+// (*roleWatch).touch (S993).
+func codeNameRoot(t *testing.T) string {
+	t.Helper()
+	root := t.TempDir()
+	writeCodeName(t, root)
+	return root
+}
+
+func TestSkipCodeNamesDropsAGoMethod(t *testing.T) {
+	root := codeNameRoot(t)
+	inner := func(string) (string, *adjcli.Record, error) { return "not found", nil, nil }
+	check := SkipCodeNames(root, inner)
+	if _, record, err := check("watch.touch"); !errors.Is(err, ErrCodeName) || record != nil {
+		t.Errorf("watch.touch = %v, %v, want ErrCodeName", record, err)
+	}
+	for _, key := range []string{"roles.spec-draft-row", "storage.missing"} {
+		state, record, err := check(key)
+		if state != "not found" || record != nil || err != nil {
+			t.Errorf("%s = %q, %v, %v, want not found", key, state, record, err)
+		}
+	}
+	// No root reads no code, not the current directory (this package declares
+	// (*roleWatch).touch too).
+	if state, record, err := SkipCodeNames("", inner)("watch.touch"); state != "not found" || record != nil || err != nil {
+		t.Errorf("watch.touch with no root = %q, %v, %v, want not found", state, record, err)
+	}
+}
+
+// TestSkipCodeNamesKeepsAFoundRecord guards that a key adj finds is passed
+// through and the code is not read for it (S993).
+// ork:passes-on-base
+func TestSkipCodeNamesKeepsAFoundRecord(t *testing.T) {
+	want := &adjcli.Record{ID: 7, Key: "watch.touch", Status: "decided", Title: "A key named like a method"}
+	inner := func(string) (string, *adjcli.Record, error) { return "decided", want, nil }
+	root := filepath.Join(t.TempDir(), "missing")
+	state, record, err := SkipCodeNames(root, inner)("watch.touch")
+	if state != "decided" || record != want || err != nil {
+		t.Errorf("watch.touch = %q, %v, %v, want the decided record", state, record, err)
+	}
+	if _, err := os.Stat(root); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("root was created or read: %v", err)
+	}
+	// A found record is passed through even when the code holds the symbol.
+	state, record, err = SkipCodeNames(codeNameRoot(t), inner)("watch.touch")
+	if state != "decided" || record != want || err != nil {
+		t.Errorf("watch.touch with the symbol = %q, %v, %v, want the decided record", state, record, err)
+	}
+	// An error from adj is passed through, not replaced by ErrCodeName.
+	down := errors.New("adj: down")
+	failing := func(string) (string, *adjcli.Record, error) { return "", nil, down }
+	if _, _, err := SkipCodeNames(codeNameRoot(t), failing)("watch.touch"); err != down {
+		t.Errorf("watch.touch with adj down = %v, want %v", err, down)
+	}
+}
+
+func TestSpecCitedDecisionsLeavesOutCodeNames(t *testing.T) {
+	root := codeNameRoot(t)
+	found := &adjcli.Record{ID: 12, Key: "roles.helper-bound", Status: "decided", Title: "How is helper output bounded?"}
+	inner, show, _, _ := citeKeysFakes(map[string]*adjcli.Record{"roles.helper-bound": found})
+	raw := citeKeysSliceWith(t, slicercli.Section{Heading: "Implement", Body: "call `watch.touch` and see `roles.helper-bound`"})
+	sec := SpecCitedDecisions(raw, SkipCodeNames(root, inner), show)
+	if sec == nil || !strings.Contains(sec.Body, "- adj 12 (key roles.helper-bound, decided)") {
+		t.Fatalf("section lacks adj 12: %+v", sec)
+	}
+	if strings.Contains(sec.Body, "watch.touch") {
+		t.Errorf("section lists the code name watch.touch:\n%s", sec.Body)
+	}
+	sec = SpecCitedDecisions(raw, inner, show)
+	if sec == nil || !strings.Contains(sec.Body, "- watch.touch: not found") {
+		t.Errorf("bare check lost watch.touch: %+v", sec)
 	}
 }

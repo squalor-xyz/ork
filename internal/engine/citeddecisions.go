@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"slices"
 	"strconv"
@@ -396,6 +397,10 @@ func resolveSpecCites(raw []byte, check func(string) (string, *adjcli.Record, er
 		}
 		seenKeys[key] = true
 		state, record, err := check(key)
+		if errors.Is(err, ErrCodeName) {
+			// A code name such as watch.touch is not a missing key (S993).
+			continue
+		}
 		if err == nil && record == nil && IsWireMethod(key) {
 			// A wire method name adj does not find is not a missing key (adj 861).
 			continue
