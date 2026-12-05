@@ -1,0 +1,39 @@
+{
+  "id": "S1218",
+  "title": "Keep the stderr or transcript of an implementer round that exits error, and show it in ork show",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "orchestrator filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project slicer-go, no item:\n\nKeep the stderr or transcript of an implementer round that exits error, and show it in ork show\n\nEvidence: ork-20261204-232823-50699615 rounds 3 and 4 (claude-local) exited error within a minute with no report; ork show RUN implementer-4 says no report or log, and daemon.log has no entry for the run"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

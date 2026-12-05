@@ -12420,3 +12420,9 @@
 {"when": "2026-12-05T00:13:55Z", "item": "S1216", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T00:15:08Z", "item": "S1217", "action": "add", "from": "", "to": "open", "note": "When a slice ports code from a sibling reference repo, add that repo to the role's permitted read paths or name it in the brief, and fail the preflight when it is missing"}
 {"when": "2026-12-05T00:15:08Z", "item": "S1217", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T00:17:05Z", "item": "S1218", "action": "add", "from": "", "to": "open", "note": "Keep the stderr or transcript of an implementer round that exits error, and show it in ork show"}
+{"when": "2026-12-05T00:17:05Z", "item": "S1218", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T00:20:56Z", "item": "S1219", "action": "add", "from": "", "to": "open", "note": "in the \"Proposed text cites a decided record\" check, skip a *proposed* marker that is attached to a different slice id than the decided record cited on the same line"}
+{"when": "2026-12-05T00:20:56Z", "item": "S1219", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T00:21:39Z", "item": "S1220", "action": "add", "from": "", "to": "open", "note": "flag any slice Files entry under parity/scenarios/ that is a directory, since the harness loads only top-level *.json and a -run TestParity/NAME check then passes vacuously"}
+{"when": "2026-12-05T00:21:39Z", "item": "S1220", "action": "promote", "from": "", "to": "", "note": ""}
