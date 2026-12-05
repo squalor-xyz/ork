@@ -13271,3 +13271,6 @@
 {"when": "2026-12-05T21:02:31Z", "item": "S1381", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T21:02:38Z", "item": "S1382", "action": "add", "from": "", "to": "open", "note": "give the reviewer read access to the python-ref copy the slice note names, or copy it into the reviewer temp dir"}
 {"when": "2026-12-05T21:02:38Z", "item": "S1382", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T21:09:59Z", "item": "S1383", "action": "add", "from": "", "to": "open", "note": "flag a slice whose Files names a directory under parity/scenarios/, because LoadScenarios only loads top-level *.json files"}
+{"when": "2026-12-05T21:10:00Z", "item": "S1383", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T21:10:00Z", "item": "S1383", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1231, S1332", "by": "Jon Robbins"}
