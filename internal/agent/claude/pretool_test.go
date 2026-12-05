@@ -917,3 +917,76 @@ func TestOrkAPIFilesReadLog(t *testing.T) {
 		}
 	}
 }
+
+// S1225, adj 955: a trailing 2>&1 on an allowlisted Bash call is allowed.
+func TestEvaluateTrailingStderrToStdoutIsAllowed(t *testing.T) {
+	root := t.TempDir()
+	p := ApprovalPolicy{Worktree: root, Allowlist: []string{"Bash(go test*)", "Bash(slicer *)"}}
+	eval := func(command string) Approval {
+		return p.Evaluate(ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":` + strconvQuote(command) + `}`)})
+	}
+	for _, command := range []string{
+		"go test -count=1 -run 'NoAdj' ./internal/engine 2>&1",
+		"go test ./... 2>&1   ",
+		"slicer edit S09 --section Check --text 'a `b` c' --render --strict 2>&1",
+	} {
+		t.Run(command, func(t *testing.T) {
+			got := eval(command)
+			if got != (Approval{"allow", "role allowlist"}) {
+				t.Fatalf("%s: %+v, want allow", command, got)
+			}
+		})
+	}
+}
+
+// S1225: other redirects, doubled 2>&1, glued 2>&1, and 2>&1 alone still ask.
+func TestEvaluateOtherRedirectsStillAsk(t *testing.T) {
+	root := t.TempDir()
+	p := ApprovalPolicy{Worktree: root, Allowlist: []string{"Bash(go test*)", "Bash(slicer *)"}}
+	eval := func(command string) Approval {
+		return p.Evaluate(ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":` + strconvQuote(command) + `}`)})
+	}
+	for _, command := range []string{
+		"go test ./... 2>&1 | tail -5",
+		"go test ./... > out.txt 2>&1",
+		"go test ./... 2>&1 > out.txt",
+		"go test ./... 2> err.txt",
+		"go test ./... 2>&1; slicer check",
+		"go test ./... 2>&1 2>&1",
+		"go test ./...2>&1",
+		"2>&1",
+	} {
+		t.Run(command, func(t *testing.T) {
+			got := eval(command)
+			if got.Decision != "ask" {
+				t.Fatalf("%s: %+v, want ask", command, got)
+			}
+		})
+	}
+}
+
+// S1225: the drop applies only to the allowlist match; path and recursive-rm
+// checks use the full command.
+func TestEvaluateTrailingStderrKeepsPathAndRemoveChecks(t *testing.T) {
+	root := t.TempDir()
+	p := ApprovalPolicy{Worktree: root, Allowlist: []string{"Bash(rm *)", "Bash(go test*)"}}
+	for _, tc := range []struct{ name, command, want string }{
+		{"rm with 2>&1", "rm -r build 2>&1", "ask"},
+		{"outside path with 2>&1", "go test /etc/x 2>&1", "deny"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := p.Evaluate(ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":` + strconvQuote(tc.command) + `}`)})
+			if got.Decision != tc.want {
+				t.Fatalf("%s: %+v, want %s", tc.name, got, tc.want)
+			}
+			if tc.name == "outside path with 2>&1" && !strings.Contains(got.Reason, "/etc/x") {
+				t.Fatalf("%s: reason %q must name /etc/x", tc.name, got.Reason)
+			}
+		})
+	}
+	// rm -r build 2>&1 should not be allowed (recursive rm check uses full command).
+	got := p.Evaluate(ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":"rm -r build 2>&1"}`)})
+	if got.Decision == "allow" {
+		t.Fatalf("rm -r build 2>&1: %+v, must not allow", got)
+	}
+}

@@ -212,13 +212,14 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 			}
 		}
 	}
+	cmd := dropStderrToStdout(in.Command)
 	for _, rule := range p.Allowlist {
 		if rule == call.ToolName {
 			return Approval{"allow", "role allowlist"}
 		}
 		if strings.HasPrefix(rule, "Bash(") && strings.HasSuffix(rule, ")") && call.ToolName == "Bash" {
 			pattern := rule[5 : len(rule)-1]
-			if wildcard(pattern, in.Command) && shellOperators(pattern) == shellOperators(in.Command) {
+			if wildcard(pattern, cmd) && shellOperators(pattern) == shellOperators(cmd) {
 				if rule == "Bash(rm *)" && recursiveRemove(in.Command) {
 					continue
 				}
@@ -244,6 +245,33 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 		return Approval{"allow", "read-only pipe"}
 	}
 	return Approval{"ask", "call is not covered by the role allowlist"}
+}
+
+// dropStderrToStdout implements S1225, adj 955: a trailing 2>&1 after a space
+// is stripped before the allowlist match. It trims trailing whitespace, checks
+// for a space or tab before "2>&1", trims the text's trailing whitespace, and
+// returns the result only when scanShell of that shorter text reports valid
+// quoting. A doubled or glued 2>&1 is not dropped.
+func dropStderrToStdout(command string) string {
+	trimmed := strings.TrimRightFunc(command, unicode.IsSpace)
+	if len(trimmed) < 5 {
+		return command
+	}
+	if !strings.HasSuffix(trimmed, "2>&1") {
+		return command
+	}
+	if trimmed[len(trimmed)-5] != ' ' && trimmed[len(trimmed)-5] != '\t' {
+		return command
+	}
+	before := strings.TrimRight(trimmed[:len(trimmed)-5], " \t")
+	if before == "" {
+		return command
+	}
+	_, _, valid := scanShell(before)
+	if !valid {
+		return command
+	}
+	return before
 }
 
 // recursiveRemove checks decoded flags, including combined short options and
