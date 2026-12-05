@@ -1,0 +1,39 @@
+{
+  "id": "S1316",
+  "title": "the proposed-text check should not flag a step whose text removes a *Proposed* marker, or a step where \"proposed\" appears only inside a quoted changelog --text argument",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1309, project ork, item S1309:\n\nthe proposed-text check should not flag a step whose text removes a *Proposed* marker, or a step where \"proposed\" appears only inside a quoted changelog --text argument\n\nEvidence: S1309 brief flags Implement step 1 (\"remove the `*Proposed (S993):*` marker\") and step 2 (changelog text \"no longer marks ... as proposed\") as \"Proposed text cites decided adj 861\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

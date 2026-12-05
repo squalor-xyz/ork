@@ -1,0 +1,39 @@
+{
+  "id": "S1317",
+  "title": "allow cp from the worktree into the gate's temp directory, as the reviewer brief does, so a gate can run its own revert probe",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261205-032824-aaf587ad, project slicer-go, item S15:\n\nallow cp from the worktree into the gate's temp directory, as the reviewer brief does, so a gate can run its own revert probe\n\nEvidence: cp of internal/queries/reads.go into /home/jon/.local/state/ork/t/2c5a4da4248731b8/7c1f8c55af7fe1d0 was denied as outside the session's working directories"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
