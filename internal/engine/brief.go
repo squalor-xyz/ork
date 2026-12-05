@@ -342,6 +342,7 @@ func BuildBrief(in BriefInput) (string, error) {
 	helpers += " The ork api commands read the current directory, which is the worktree, and take no --root flag; --match works with outline and refs."
 	if in.Role == RoleSpecDraft || (in.Role == RoleSpecCheck && !in.Carve) {
 		helpers += " Run `ork api spec ID` to print that slice's sections and the status of every adj key they cite again. Unlike outline and sym, it has no 150-line cap, and it does not need the daemon."
+		helpers += " Run `ork api config KEY` to print one slicer config value of the project, such as `changelog_categories`, to confirm a value a spec cites; it is read-only."
 	}
 	if in.Role == RoleReviewer || in.Role == RoleGate || in.Role == RoleArchitect {
 		helpers += " Run `ork api changed` before `git diff` or `git show`. It prints the branch's changed files and the changed functions and tests by name and line range. It prints at most 150 lines and needs no daemon."

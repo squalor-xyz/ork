@@ -89,6 +89,19 @@ func (c Client) Config(ctx context.Context, root, key string) (string, error) {
 	return out.Value, nil
 }
 
+// ConfigValue runs `slicer config KEY --json --root ROOT` and returns the value
+// field as raw JSON (S983, adj 983). It never passes a value or --unset, so it
+// is strictly read-only.
+func (c Client) ConfigValue(ctx context.Context, root, key string) (json.RawMessage, error) {
+	var out struct {
+		Value json.RawMessage `json:"value"`
+	}
+	if err := clirun.RunJSON(ctx, c.call("config", key, "--json", "--root", root), &out); err != nil {
+		return nil, err
+	}
+	return out.Value, nil
+}
+
 // ConfigAll runs `slicer config --json --root ROOT` and returns the object it
 // prints, every setting of the project's slicer config, as printed.
 func (c Client) ConfigAll(ctx context.Context, root string) (json.RawMessage, error) {

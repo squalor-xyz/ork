@@ -1704,3 +1704,121 @@ func TestAPINoCodemapNoteWhenItMatches(t *testing.T) {
 		}
 	})
 }
+
+// TestAPIConfigText: `ork api config KEY` runs `slicer config KEY --json --root DIR`,
+// prints the value: a string unquoted, an array as compact JSON, and exits 0.
+func TestAPIConfigText(t *testing.T) {
+	dir := t.TempDir()
+	routes := []clitest.Route{
+		{Tool: "slicer", Args: []string{"config", "changelog_categories", "--json", "--root", dir}, Stdout: `{"key": "changelog_categories", "value": ["Added", "Fixed"]}`},
+		{Tool: "slicer", Args: []string{"config", "done_dir", "--json", "--root", dir}, Stdout: `{"key": "done_dir", "value": "landed"}`},
+		{Tool: "slicer", Args: []string{"config", "K", "--json", "--root", dir}, Stdout: `{"key": "K", "value": ["Bugs & fixes"]}`},
+	}
+	app := apiFilesApp(t, dir, routes...)
+
+	// First case: changelog_categories (a list).
+	code, stdout, stderr := run(t, app, "api", "config", "changelog_categories")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\nstdout: %s", code, stderr, stdout)
+	}
+	want := `["Added","Fixed"]` + "\n"
+	if stdout != want {
+		t.Fatalf("stdout %q, want %q", stdout, want)
+	}
+
+	// Second case: done_dir (a string).
+	code, stdout, stderr = run(t, app, "api", "config", "done_dir")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\nstdout: %s", code, stderr, stdout)
+	}
+	want2 := "landed\n"
+	if stdout != want2 {
+		t.Fatalf("stdout %q, want %q", stdout, want2)
+	}
+
+	// Third case: K (array with ampersand, tests no HTML escaping).
+	code, stdout, stderr = run(t, app, "api", "config", "K")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\nstdout: %s", code, stderr, stdout)
+	}
+	want3 := `["Bugs & fixes"]` + "\n"
+	if stdout != want3 {
+		t.Fatalf("stdout %q, want %q", stdout, want3)
+	}
+}
+
+// TestAPIConfigJSON: `ork api config KEY --json` prints {"key": KEY, "value": VALUE}.
+func TestAPIConfigJSON(t *testing.T) {
+	dir := t.TempDir()
+	routes := []clitest.Route{
+		{Tool: "slicer", Args: []string{"config", "changelog_categories", "--json", "--root", dir}, Stdout: `{"key": "changelog_categories", "value": ["Added", "Fixed"]}`},
+	}
+	app := apiFilesApp(t, dir, routes...)
+
+	code, stdout, stderr := run(t, app, "api", "config", "changelog_categories", "--json")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\nstdout: %s", code, stderr, stdout)
+	}
+	var doc struct {
+		Key   string          `json:"key"`
+		Value json.RawMessage `json:"value"`
+	}
+	if err := json.Unmarshal([]byte(stdout), &doc); err != nil {
+		t.Fatalf("not JSON: %v\n%s", err, stdout)
+	}
+	if doc.Key != "changelog_categories" {
+		t.Fatalf("key %q, want %q", doc.Key, "changelog_categories")
+	}
+	var arr []string
+	if err := json.Unmarshal(doc.Value, &arr); err != nil {
+		t.Fatalf("value not array: %v", err)
+	}
+	if len(arr) != 2 || arr[0] != "Added" || arr[1] != "Fixed" {
+		t.Fatalf("value %v, want [\"Added\",\"Fixed\"]", arr)
+	}
+}
+
+// TestAPIConfigUsage: without routes, usage errors exit 2 without calling slicer.
+func TestAPIConfigUsage(t *testing.T) {
+	app := apiFixture(t)
+	cases := []struct {
+		args []string
+		msg  string
+	}{
+		{[]string{"api", "config"}, "api config takes one KEY"},
+		{[]string{"api", "config", "a", "b"}, "api config takes one KEY"},
+		{[]string{"api", "config", "--", "--unset"}, "api config: bad KEY"},
+		{[]string{"api", "config", "a b"}, "api config: bad KEY"},
+	}
+	for _, tc := range cases {
+		code, stdout, stderr := run(t, app, tc.args...)
+		if code != ExitUsage {
+			t.Fatalf("%v exit %d, want 2", tc.args, code)
+		}
+		if stdout != "" || !strings.Contains(stderr, "ork: "+tc.msg) {
+			t.Fatalf("%v stdout %q stderr %q, want ork: %s", tc.args, stdout, stderr, tc.msg)
+		}
+	}
+	// --unset as a flag to the config command is an unknown flag.
+	code, _, stderr := run(t, app, "api", "config", "k", "--unset")
+	if code != ExitUsage {
+		t.Fatalf("config k --unset exit %d, want 2", code)
+	}
+	if !strings.Contains(stderr, "flag provided") && !strings.Contains(stderr, "unknown flag") {
+		t.Fatalf("config k --unset stderr %q, expected unknown flag", stderr)
+	}
+}
+
+// TestAPIConfigSlicerFails: a route for a key slicer refuses gives exit 1 with stderr starting with `ork:`.
+func TestAPIConfigSlicerFails(t *testing.T) {
+	dir := t.TempDir()
+	routes := []clitest.Route{
+		{Tool: "slicer", Args: []string{"config", "nosuch", "--json", "--root", dir}, Stdout: `{"error": {"code": "usage", "message": "'nosuch' is not a config key"}}`, Exit: 2},
+	}
+	app := apiFilesApp(t, dir, routes...)
+
+	code, stdout, stderr := run(t, app, "api", "config", "nosuch")
+	if code != 1 || stdout != "" || !strings.HasPrefix(stderr, "ork:") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+}

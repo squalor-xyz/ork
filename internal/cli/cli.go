@@ -405,6 +405,9 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               print that slice's sections and the
                               status of every adj key they cite; no
                               line cap; needs no daemon
+  ork api config KEY [--json]
+                              print one slicer config value of this
+                              project; read-only; needs no daemon
   ork api changed [--json]    prints the branch's changed files and
                               the functions and tests each diff hunk
                               overlaps, by name and line range, at
