@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1273 items · — 195 · done 752 · retired 326
+1273 items · — 194 · done 753 · retired 326
 
 ## v1.4
 
@@ -241,7 +241,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 187 | [S1241](slices/S1241.md) | allow the slice's own Check line verbatim (env-prefixed SLICER_PY_SRC go test) or expose a read-only Python oracle path so parity checks can run in the implementer sandbox |  | - |  |  | — |
 | 188 | [S1242](slices/S1242.md) | allow `go build ./...` (listed in AGENTS.md Commands) in the implementer allowlist |  | - |  |  | — |
 | 189 | [S1243](slices/S1243.md) | allow cmp or diff between the brief's python-ref directory and the worktree so a reviewer can check an embedded copy byte for byte |  | - |  |  | — |
-| 190 | [S1244](slices/S1244.md) | Start every claude-local round in a fresh session (never --resume) with a short handoff: the slice, the current diff stat, the files changed so far and only the open findings. Evidence: slicer-go S09 (ork-20261204-232823-50699615) local fix rounds 3-5 all resumed session 8bd02cff from round 1 and started at 80K, 91K and 101K tokens, each exiting in about 40 s; S17 (ork-20261205-002140-f5762635) attempt 2 resumed the session holding the 380 KB junk report (75K tokens in 28 s). Owner chose this fix 2026-12-05, session 1783f04d. See .scratch/local-model-brief-2026-12-04.md. | M | 2 |  |  | — |
+| 190 | [S1244](slices/S1244.md) | Start every claude-local round in a fresh session (never --resume) with a short handoff: the slice, the current diff stat, the files changed so far and only the open findings. Evidence: slicer-go S09 (ork-20261204-232823-50699615) local fix rounds 3-5 all resumed session 8bd02cff from round 1 and started at 80K, 91K and 101K tokens, each exiting in about 40 s; S17 (ork-20261205-002140-f5762635) attempt 2 resumed the session holding the 380 KB junk report (75K tokens in 28 s). Owner chose this fix 2026-12-05, session 1783f04d. See .scratch/local-model-brief-2026-12-04.md. | M | 2 |  |  | done |
 | 191 | [S1245](slices/S1245.md) | Short local implementer prompt | S | 2 |  |  | done |
 | 192 | [S1246](slices/S1246.md) | let `ork api outline` and `ork api sym` read the read-only Python reference checkout that a slice cites, so a port spec check can outline ops.py |  | - |  |  | — |
 | 193 | [S1247](slices/S1247.md) | flag a Check of the form `go test ./parity/ -run TestParity/NAME` when `parity/scenarios/NAME.json` neither exists nor appears in the slice's Files, because the run would pass without testing anything |  | - |  |  | — |

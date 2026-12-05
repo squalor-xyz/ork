@@ -76,6 +76,32 @@ func (e *Engine) ownerDecisionBody(ctx context.Context, text string) string {
 // resumed.
 type EarlierReport struct{ Name, Text string }
 
+// maxHandoffReport is the largest refused report a claude-local handoff
+// carries (S1244).
+const maxHandoffReport = 8 << 10
+
+// Handoff is what a claude-local implementer or part round starts from in
+// place of the earlier reports (S1244, adj 960): the worktree's change so far
+// and, on a shape retry, the refused report.
+type Handoff struct {
+	DiffStat    string // `git diff --stat HEAD` when the round started
+	Status      string // `git status --porcelain` when the round started: changed and untracked files
+	Refused     string // the refused report of a shape retry, at most maxHandoffReport bytes
+	RefusedOver bool   // the refused report was over maxHandoffReport bytes and is not shown
+}
+
+// handoffFor is the handoff of a round: diffStat and status are the worktree
+// reads, refused the refused report of a shape retry (empty otherwise).
+func handoffFor(diffStat, status, refused string) *Handoff {
+	h := &Handoff{DiffStat: diffStat, Status: status}
+	if len(refused) > maxHandoffReport {
+		h.RefusedOver = true
+	} else {
+		h.Refused = refused
+	}
+	return h
+}
+
 // BriefInput is what a brief is built from (docs/design.md, Roles).
 type BriefInput struct {
 	RenderCLI          bool // the worktree has TestRenderCLIViews
@@ -116,6 +142,9 @@ type BriefInput struct {
 	// (S1223, adj 959).
 	RefsDir  string
 	RefFiles []string
+	// Handoff is a claude-local implementer or part round's handoff (S1244,
+	// adj 960); nil for every other round.
+	Handoff *Handoff
 }
 
 // fenceFor returns a code fence longer than any backtick run in text.
@@ -256,6 +285,9 @@ func BuildBrief(in BriefInput) (string, error) {
 	fmt.Fprintf(&b, "## Slice\n\n```json\n%s\n```\n\n", strings.TrimSpace(in.SliceJSON))
 	if localImplementer && strings.TrimSpace(in.Orientation) != "" {
 		fmt.Fprintf(&b, "## Orientation\n\n%s\n\n", strings.TrimSpace(in.Orientation))
+	}
+	if in.Handoff != nil {
+		writeHandoff(&b, in)
 	}
 	fmt.Fprintf(&b, "## Tracking rule\n\n%s\n\n", trackingRule)
 	// The run's reference copies (S1223, adj 959): only the implementer,
@@ -529,6 +561,38 @@ func BuildBrief(in BriefInput) (string, error) {
 		}
 	}
 	return strings.TrimRight(b.String(), "\n") + "\n", nil
+}
+
+// writeHandoff writes the Handoff section of a claude-local implementer or part
+// round (S1244, adj 960). The open findings are the round's own Review findings
+// or Checks failed section.
+func writeHandoff(b *strings.Builder, in BriefInput) {
+	h := in.Handoff
+	b.WriteString("## Handoff\n\nork started a fresh session for this round; it does not resume an earlier one. Start from this handoff and the round sections below.\n\n")
+	fmt.Fprintf(b, "Slice: %s\n\nChanged so far:\n\n", in.SliceID)
+	stat, status := strings.TrimRight(h.DiffStat, "\n"), strings.TrimRight(h.Status, "\n")
+	if stat == "" && status == "" {
+		b.WriteString("No changes yet.\n\n")
+	}
+	if stat != "" {
+		fence := fenceFor(stat)
+		fmt.Fprintf(b, "git diff --stat HEAD:\n\n%s\n%s\n%s\n\n", fence, stat, fence)
+	}
+	if status != "" {
+		fence := fenceFor(status)
+		fmt.Fprintf(b, "Changed and untracked files (git status --porcelain):\n\n%s\n%s\n%s\n\n", fence, status, fence)
+	}
+	if in.ProgressFile != "" {
+		fmt.Fprintf(b, "Progress note: %s (read it first)\n\n", in.ProgressFile)
+	}
+	switch {
+	case h.RefusedOver:
+		b.WriteString("Refused report: your last report was over 8 KB, so it is not shown here; write a new one.\n\n")
+	case strings.TrimSpace(h.Refused) != "":
+		refused := strings.TrimRight(h.Refused, "\n")
+		fence := fenceFor(refused)
+		fmt.Fprintf(b, "Refused report, as you wrote it:\n\n%s\n%s\n%s\n\n", fence, refused, fence)
+	}
 }
 
 // specAnswersSection tells the implementer to apply the owner's spec-check

@@ -711,7 +711,12 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	if pend != nil && (pend.Kind == runrec.PendingQuestion || pend.Kind == runrec.PendingShape) {
 		allowed = append([]string{r.role}, allowed...)
 	}
-	session := latestSession(rec, allowed, entry.Vendor, entry.Model, r.part)
+	// A claude-local role never resumes, in any round or retry: adj 960
+	// narrows adj 26 for it (S1244). Cloud roles resume as before.
+	session := ""
+	if entry.Vendor != "claude-local" {
+		session = latestSession(rec, allowed, entry.Vendor, entry.Model, r.part)
+	}
 
 	sliceJSON, err := e.d.Slicer.ShowRaw(ctx, rec.Worktree, rec.Item)
 	if err != nil {
@@ -826,6 +831,29 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			return fail("old read log", err)
 		}
 	}
+	// A claude-local implementer or part starts from a short handoff instead of
+	// the earlier reports (S1244, adj 960): one diff stat and one status read of
+	// the worktree, and a shape retry's refused report. The implementer's stat
+	// is also its S841 start-of-session baseline; a failed read ends its round
+	// below, before any session starts.
+	var startStat string
+	var startStatErr error
+	if entry.Vendor == "claude-local" && (r.role == RoleImplementer || r.role == RolePart) {
+		startStat, startStatErr = e.gitRead(ctx, rec.Worktree, "diff", "--stat", "HEAD")
+		if startStatErr != nil && r.role != RoleImplementer {
+			return fail("handoff git diff", startStatErr)
+		}
+		status, err := e.treeStatus(ctx, rec.Worktree)
+		if err != nil {
+			return fail("handoff", err)
+		}
+		refused := ""
+		if pend != nil && pend.Kind == runrec.PendingShape && pend.Role == r.role && pend.Round == r.n && pend.Part == r.part {
+			// An unreadable refused report leaves only the Report shape section.
+			refused, _, _ = e.refusedReport(rec, r.role, r.n, r.part)
+		}
+		in.Handoff = handoffFor(startStat, status, refused)
+	}
 	if r.role == RoleGate || r.role == RoleReviewer {
 		implementerPerm, err := ResolvePermission(e.proj, RoleImplementer)
 		if err != nil {
@@ -895,7 +923,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		}
 		in.Sections = append(first, in.Sections...)
 	}
-	if session == "" {
+	if session == "" && in.Handoff == nil {
 		in.Earlier = e.earlierReports(rec)
 	}
 	in.ReadOnly = perm.ReadOnly
@@ -942,6 +970,8 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		// leaves DirtyPaths nil and does not pause the run.
 		if in.Tree != "" {
 			in.DirtyPaths = uncommittedPaths(in.Tree)
+		} else if in.Handoff != nil {
+			in.DirtyPaths = uncommittedPaths(in.Handoff.Status)
 		} else if status, err := e.treeStatus(ctx, rec.Worktree); err == nil {
 			in.DirtyPaths = uncommittedPaths(status)
 		}
@@ -1007,7 +1037,8 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	var statBaseline string
 	var startErr error
 	if trackStat {
-		if statBaseline, startErr = e.gitRead(runCtx, rec.Worktree, "diff", "--stat", "HEAD"); startErr != nil {
+		// The handoff's stat read above (S1244).
+		if statBaseline, startErr = startStat, startStatErr; startErr != nil {
 			runErr = fmt.Errorf("restart git diff: %w", startErr)
 		}
 	}

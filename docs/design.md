@@ -1896,7 +1896,9 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   (`role.resume`). *Proposed (S256):* a resumed round's brief also has a
   fixed `## Resumed session` section after `## Your files` (see Brief). A
   resumed role keeps its memory of the tree; the section tells it that the
-  worktree may have changed and to read it again before it judges.
+  worktree may have changed and to read it again before it judges. A
+  claude-local role never resumes (S1244, adj 960, narrowing adj 26): see the
+  **Resume.** bullet under Roles.
 - **Report checks.** `CheckReport` refuses a gate report whose first line is
   not exactly `VERDICT: PASS` or `VERDICT: FAIL`, an implementer or gate
   report with no `Tests: N passed, M failed` line (the finish step needs
@@ -3293,7 +3295,17 @@ was already red.
   (S740, S755; adj 658).
 - **Resume.** For fix rounds and the lite gate, ork resumes a session from the same
   vendor and model where the vendor supports it. Otherwise it starts fresh with the
-  earlier reports in the brief (`role.resume`).
+  earlier reports in the brief (`role.resume`). A claude-local role never
+  resumes (S1244, adj 960, narrowing adj 26): fix rounds, shape retries,
+  answered questions and connection retries all start a fresh session
+  (`runRound`). A claude-local implementer or part gets a `## Handoff` section
+  after the slice instead of the earlier reports (`BuildBrief`, `Handoff`): the
+  slice id, `git diff --stat HEAD` and `git status --porcelain` of the worktree
+  read once when the round starts, its progress note path, and on a shape
+  retry the refused report when it is at most 8 KB, else a line saying it was
+  over 8 KB. The open findings stay in the round's own `Review findings` or
+  `Checks failed` section. The stat read is also the S841 baseline. A
+  read-only claude-local role keeps the earlier reports.
 - **Fresh local sessions** (S358, *proposed*; owner decisions 335, 347, 348 and
   the relay's progress-permission and restart-record answers): a claude-local
   role whose current input context exceeds 70,000 tokens ends its session

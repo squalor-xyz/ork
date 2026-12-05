@@ -4496,3 +4496,183 @@ func TestBriefOmitsReferenceCopiesWhenNoneStaged(t *testing.T) {
 		})
 	}
 }
+
+// handoffStatus is the worktree's `git status --porcelain` in the S1244 tests:
+// one changed and one untracked file.
+const handoffStatus = " M internal/engine/engine.go\n?? internal/tui/card.go\n"
+
+// withHandoffStatus answers `git status --porcelain` with handoffStatus.
+func withHandoffStatus(o *harnessOpts) {
+	prev := o.routesFor
+	o.routesFor = func(P, W string) []clitest.Route {
+		var routes []clitest.Route
+		if prev != nil {
+			routes = prev(P, W)
+		}
+		return append(routes, clitest.Route{Tool: "git", Args: []string{"-C", W, "status", "--porcelain"}, Stdout: handoffStatus})
+	}
+}
+
+// S1244 (adj 960): a claude-local fix round starts fresh with the handoff and
+// the open findings, not the earlier reports.
+func TestLocalFixBriefCarriesTheHandoff(t *testing.T) {
+	h := newHarness(t, withDiff, withHandoffStatus)
+	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleReviewer {
+			return Result{Exit: ExitOK, Session: "sess-reviewer", Report: findingsReview("1. engine.go:42 drops the error.")}, nil
+		}
+		return Result{}, nil
+	}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	fix := secondImplementerRequest(t, h)
+	handoff, ok := briefSection(fix.Brief, "Handoff")
+	if !ok {
+		t.Fatalf("fix brief has no Handoff section:\n%s", fix.Brief)
+	}
+	if fix.ProgressFile == "" {
+		t.Fatal("the local fix round has no progress file")
+	}
+	for _, want := range []string{"Slice: S04\n", strings.TrimRight(stat, "\n"), " M internal/engine/engine.go", "?? internal/tui/card.go", "Progress note: " + fix.ProgressFile + " (read it first)"} {
+		if !strings.Contains(handoff, want) {
+			t.Errorf("handoff lacks %q:\n%s", want, handoff)
+		}
+	}
+	// The reviewer's report inside the section has its own ## headings.
+	_, findings, ok := strings.Cut(fix.Brief, "## Review findings\n")
+	if !ok || !strings.Contains(findings, "engine.go:42 drops the error.") {
+		t.Errorf("fix brief lost the review findings:\n%s", fix.Brief)
+	}
+	for _, unwanted := range []string{"## Earlier reports", "## Resumed session"} {
+		if strings.Contains(fix.Brief, unwanted) {
+			t.Errorf("local fix brief has %q", unwanted)
+		}
+	}
+	slice, hand, review := strings.Index(fix.Brief, "## Slice\n"), strings.Index(fix.Brief, "## Handoff\n"), strings.Index(fix.Brief, "## Review findings\n")
+	if !(slice < hand && hand < review) {
+		t.Errorf("Handoff at %d, want after the slice (%d) and before the round sections (%d)", hand, slice, review)
+	}
+}
+
+// S1244 step 2: the handoff reads the worktree once: one `git diff --stat
+// HEAD` (also the S841 baseline) and one `git status --porcelain`.
+func TestLocalHandoffReadsTheWorktreeOnce(t *testing.T) {
+	h := newHarness(t, withHandoffStatus)
+	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
+	h.runner.script = func(req Request, n int) (Result, error) {
+		res := defaultResult(req)
+		res.Report = strings.Replace(implReport, "none", retryQuestion, 1)
+		return res, nil
+	}
+	requireState(t, h.start(), runrec.StatePaused)
+	if n := len(shapeRequests(h, RoleImplementer)); n != 1 {
+		t.Fatalf("implementer calls = %d, want 1", n)
+	}
+	exact := func(args ...string) int {
+		n := 0
+		for _, c := range h.calls("git", args...) {
+			if len(c) == len(args) {
+				n++
+			}
+		}
+		return n
+	}
+	if stat, status := exact("-C", h.W, "diff", "--stat", "HEAD"), exact("-C", h.W, "status", "--porcelain"); stat != 1 || status != 1 {
+		t.Errorf("git diff --stat HEAD read %d times, git status --porcelain %d times; want 1 and 1", stat, status)
+	}
+}
+
+// S1244: a claude-local part also gets the handoff.
+func TestLocalPartBriefCarriesTheHandoff(t *testing.T) {
+	h, _ := splitHarness(t, "M", []string{partOne})
+	h.cfg.Lineup[RolePart] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	parts := requestsOf(h, RolePart)
+	if len(parts) == 0 {
+		t.Fatalf("roles %v, want a part", h.runner.roles())
+	}
+	handoff, ok := briefSection(parts[0].Brief, "Handoff")
+	if !ok || !strings.Contains(handoff, "Slice: S04\n") || !strings.Contains(handoff, "Progress note: "+parts[0].ProgressFile+" (read it first)") {
+		t.Fatalf("local part brief lacks the handoff:\n%s", parts[0].Brief)
+	}
+}
+
+// S1244: a shape retry on claude-local carries the refused report when it is
+// at most 8 KB; a larger one is named, not shown.
+func TestLocalShapeRetryCarriesASmallRefusedReport(t *testing.T) {
+	const head, tail = "Done.\nrefused-marker\n", "\n" + ownerNone
+	sized := func(n int) string { return head + strings.Repeat("p", n-len(head)-len(tail)) + tail }
+	for _, tc := range []struct {
+		name    string
+		report  string
+		carried bool
+	}{
+		{"small", head + tail, true},
+		{"exactly 8 KB", sized(8 << 10), true},
+		{"over 8 KB", sized(8<<10 + 1), false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newHarness(t)
+			h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
+			h.runner.script = func(req Request, n int) (Result, error) {
+				res := defaultResult(req)
+				if n == 0 {
+					res.Report = tc.report
+				}
+				return res, nil
+			}
+			requireState(t, h.start(), runrec.StateAwaitingApproval)
+			retry := secondImplementerRequest(t, h)
+			if retry.Resume != "" || !strings.Contains(retry.Brief, "## Report shape") {
+				t.Fatalf("retry resume %q, or no Report shape section", retry.Resume)
+			}
+			handoff, ok := briefSection(retry.Brief, "Handoff")
+			if !ok {
+				t.Fatalf("retry brief has no Handoff section:\n%.2000s", retry.Brief)
+			}
+			if got := strings.Contains(retry.Brief, "refused-marker"); got != tc.carried {
+				t.Errorf("refused report text in the brief: %v, want %v", got, tc.carried)
+			}
+			if over := strings.Contains(handoff, "over 8 KB") && strings.Contains(handoff, "write a new one"); over == tc.carried {
+				t.Errorf("handoff names the report as over 8 KB: %v, want %v:\n%s", over, !tc.carried, handoff)
+			}
+		})
+	}
+}
+
+// S1244: a cloud implementer that has no session to resume still gets the
+// earlier reports in full, and no handoff.
+//
+// ork:passes-on-base
+func TestCloudFreshBriefKeepsEarlierReports(t *testing.T) {
+	h := newHarness(t)
+	h.runner.script = func(req Request, n int) (Result, error) {
+		switch req.Role {
+		case RoleReviewer:
+			return Result{Exit: ExitOK, Session: "sess-reviewer", Report: findingsReview("1. engine.go:42 drops the error.")}, nil
+		case RoleImplementer:
+			return Result{Exit: ExitOK, Report: implReport}, nil
+		}
+		return Result{}, nil
+	}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	fix := secondImplementerRequest(t, h)
+	if fix.Resume != "" || !strings.Contains(fix.Brief, "## Earlier reports") || strings.Contains(fix.Brief, "## Handoff") {
+		t.Errorf("cloud fresh fix round: resume %q\n%s", fix.Resume, fix.Brief)
+	}
+}
+
+// S1244: a claude-local read-only role does not resume either, and keeps the
+// earlier reports in its fresh brief (no handoff).
+func TestClaudeLocalGateNeverResumesTheReviewer(t *testing.T) {
+	h := newHarness(t)
+	h.cfg.Lineup[RoleReviewer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	gate := lastRequest(t, h, RoleGate)
+	if gate.Vendor != "claude-local" || gate.Resume != "" {
+		t.Fatalf("local gate: vendor %q resume %q, want a fresh session", gate.Vendor, gate.Resume)
+	}
+	if !strings.Contains(gate.Brief, "## Earlier reports") || strings.Contains(gate.Brief, "## Handoff") {
+		t.Errorf("local gate brief: want earlier reports and no handoff\n%s", gate.Brief)
+	}
+}

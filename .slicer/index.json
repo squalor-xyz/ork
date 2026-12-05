@@ -59400,7 +59400,7 @@
       "id": "S1244",
       "title": "Start every claude-local round in a fresh session (never --resume) with a short handoff: the slice, the current diff stat, the files changed so far and only the open findings. Evidence: slicer-go S09 (ork-20261204-232823-50699615) local fix rounds 3-5 all resumed session 8bd02cff from round 1 and started at 80K, 91K and 101K tokens, each exiting in about 40 s; S17 (ork-20261205-002140-f5762635) attempt 2 resumed the session holding the 380 KB junk report (75K tokens in 28 s). Owner chose this fix 2026-12-05, session 1783f04d. See .scratch/local-model-brief-2026-12-04.md.",
       "short_title": "Start every claude-local round in a fresh session (never --resume) with a short handoff: the slice, the current diff stat, the files changed so far and only the open findings. Evidence: slicer-go S09 (ork-20261204-232823-50699615) local fix rounds 3-5 all resumed session 8bd02cff from round 1 and started at 80K, 91K and 101K tokens, each exiting in about 40 s; S17 (ork-20261205-002140-f5762635) attempt 2 resumed the session holding the 380 KB junk report (75K tokens in 28 s). Owner chose this fix 2026-12-05, session 1783f04d. See .scratch/local-model-brief-2026-12-04.md.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -59431,6 +59431,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "23a4b668-e444-4269-9bbb-570fa15358a3",
+          "kind": "",
+          "text": "**2026-12-05** — A claude-local round never passes --resume (fix rounds, shape retries, answered questions, connection retries); a claude-local implementer or part gets a ## Handoff section (slice id, git diff --stat HEAD, git status --porcelain, progress note path, refused report up to 8 KB) and no earlier reports, while cloud rounds resume and brief as before.",
+          "created_at": "2026-12-05T08:52:54Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -59450,7 +59464,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

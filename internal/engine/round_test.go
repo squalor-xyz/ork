@@ -1980,3 +1980,103 @@ func TestShapeRetryIsRecorded(t *testing.T) {
 		})
 	}
 }
+
+// resumeHistory is one way an implementer runs again after a round that kept a
+// session: run drives the harness and returns the implementer's second request.
+type resumeHistory struct {
+	name string
+	run  func(t *testing.T, h *harness) Request
+}
+
+// resumeHistories are the S1244 histories: a fix round after review findings,
+// an automatic shape retry, an answered owner question and a connection retry.
+func resumeHistories() []resumeHistory {
+	return []resumeHistory{
+		{"fix round", func(t *testing.T, h *harness) Request {
+			h.runner.script = func(req Request, n int) (Result, error) {
+				if req.Role == RoleReviewer {
+					return Result{Exit: ExitOK, Session: "sess-reviewer", Report: findingsReview("1. engine.go:42 drops the error.")}, nil
+				}
+				return Result{}, nil
+			}
+			requireState(t, h.start(), runrec.StateAwaitingApproval)
+			return secondImplementerRequest(t, h)
+		}},
+		{"shape retry", func(t *testing.T, h *harness) Request {
+			h.runner.script = func(req Request, n int) (Result, error) {
+				res := defaultResult(req)
+				if n == 0 {
+					res.Report = "Done.\n" + ownerNone
+				}
+				return res, nil
+			}
+			requireState(t, h.start(), runrec.StateAwaitingApproval)
+			return secondImplementerRequest(t, h)
+		}},
+		{"answered question", func(t *testing.T, h *harness) Request {
+			h.runner.script = func(req Request, n int) (Result, error) {
+				res := defaultResult(req)
+				if req.Role == RoleImplementer && n == 0 {
+					res.Report = strings.Replace(implReport, "none", retryQuestion, 1)
+				}
+				return res, nil
+			}
+			e := h.start()
+			requireState(t, e, runrec.StatePaused)
+			if err := e.Answer(context.Background(), "1"); err != nil {
+				t.Fatal(err)
+			}
+			requireState(t, e, runrec.StateAwaitingApproval)
+			return secondImplementerRequest(t, h)
+		}},
+		{"connection retry", func(t *testing.T, h *harness) Request {
+			h.runner.script = func(req Request, n int) (Result, error) {
+				if req.Role == RoleImplementer && n == 0 {
+					return Result{Exit: ExitConnection, Session: "sess-implementer", Reason: "api_error connection_failed"}, nil
+				}
+				return Result{}, nil
+			}
+			requireState(t, h.start(), runrec.StateAwaitingApproval)
+			return secondImplementerRequest(t, h)
+		}},
+	}
+}
+
+func secondImplementerRequest(t *testing.T, h *harness) Request {
+	t.Helper()
+	reqs := shapeRequests(h, RoleImplementer)
+	if len(reqs) < 2 {
+		t.Fatalf("implementer calls = %d, want at least 2", len(reqs))
+	}
+	return reqs[1]
+}
+
+// S1244 (adj 960): a claude-local round never resumes. Fix rounds, automatic
+// shape retries and answered questions all start a fresh session.
+func TestClaudeLocalRoundNeverResumes(t *testing.T) {
+	for _, hist := range resumeHistories() {
+		t.Run(hist.name, func(t *testing.T) {
+			h := newHarness(t)
+			h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
+			again := hist.run(t, h)
+			if again.Vendor != "claude-local" || again.Resume != "" {
+				t.Fatalf("second claude-local implementer: vendor %q resume %q, want a fresh session", again.Vendor, again.Resume)
+			}
+		})
+	}
+}
+
+// S1244: the same histories on a cloud row resume the stored session (adj 26).
+//
+// ork:passes-on-base
+func TestCloudFixRoundStillResumes(t *testing.T) {
+	for _, hist := range resumeHistories() {
+		t.Run(hist.name, func(t *testing.T) {
+			h := newHarness(t)
+			again := hist.run(t, h)
+			if again.Vendor != "claude" || again.Resume != "sess-implementer" {
+				t.Fatalf("second claude implementer: vendor %q resume %q, want sess-implementer", again.Vendor, again.Resume)
+			}
+		})
+	}
+}
