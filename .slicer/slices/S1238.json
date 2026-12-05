@@ -1,0 +1,39 @@
+{
+  "id": "S1238",
+  "title": "ork vendor out VENDOR does not move a running run whose implementer chain holds only that vendor, and ork retry --restart-chain then reruns the out vendor (S09 ork-20261204-232823-50699615 round 5 ran claude-local while it was out); fall back to the cloud lineup or pause with a reason. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Widened 2026-12-05 (owner): after a claude-local round exits with an error or junk output, fall back to the cloud lineup instead of resuming or retrying the local session."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
