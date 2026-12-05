@@ -12874,3 +12874,5 @@
 {"when": "2026-12-05T12:55:51Z", "item": "S1317", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T12:56:00Z", "item": "S1318", "action": "add", "from": "", "to": "open", "note": "when a slice changes the text that internal/cli prints, list the render_test.go assertions whose hardcoded bodies contain the strings the slice changes, so the spec can name them in Files"}
 {"when": "2026-12-05T12:56:00Z", "item": "S1318", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T12:59:26Z", "item": "S1319", "action": "add", "from": "", "to": "open", "note": "When a brief cites a read-only reference (SLICER_PY_SRC, ../slicer docs or Python file:line), add that path to the role sandbox allowlist, or flag the mismatch before the run starts"}
+{"when": "2026-12-05T12:59:27Z", "item": "S1319", "action": "promote", "from": "", "to": "", "note": ""}
