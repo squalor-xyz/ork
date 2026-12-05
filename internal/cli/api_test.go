@@ -4,11 +4,14 @@ package cli
 
 import (
 	"context"
+	"debug/buildinfo"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"testing"
 
@@ -1506,4 +1509,164 @@ func TestAPISubcommandsVarMatchesDispatch(t *testing.T) {
 	if code != ExitUsage || !strings.Contains(stderr, `unknown api subcommand "nosuch"`) {
 		t.Errorf("ork api nosuch: exit %d, stderr %q", code, stderr)
 	}
+}
+
+// apiCodemapRepo is a git repo with one commit of internal/codemap/codemap.go.
+// It returns the directory and the commit's full hash.
+func apiCodemapRepo(t *testing.T) (dir, rev string) {
+	t.Helper()
+	dir = t.TempDir()
+	apiGit(t, dir, "init", "-b", "main")
+	if err := os.MkdirAll(filepath.Join(dir, "internal", "codemap"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "internal", "codemap", "codemap.go"), []byte("package codemap\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	apiGit(t, dir, "add", "internal/codemap/codemap.go")
+	apiGit(t, dir, "commit", "-m", "codemap")
+	out, err := exec.Command("git", "-C", dir, "rev-parse", "HEAD").Output()
+	if err != nil {
+		t.Fatalf("rev-parse: %v\n%s", err, out)
+	}
+	return dir, strings.TrimSpace(string(out))
+}
+
+// setAPIBuildRevision replaces apiBuildRevision for one test.
+func setAPIBuildRevision(t *testing.T, rev string) {
+	t.Helper()
+	old := apiBuildRevision
+	t.Cleanup(func() { apiBuildRevision = old })
+	apiBuildRevision = func() string { return rev }
+}
+
+func apiCodemapNote(rev string) string {
+	return "Note: this ork was built at " + rev[:12] + ", and internal/codemap here differs from that commit, so this output may not show this checkout's codemap changes; read the code for them."
+}
+
+func TestAPINotesACodemapNewerThanTheBinary(t *testing.T) {
+	dir, rev := apiCodemapRepo(t)
+	setAPIBuildRevision(t, rev)
+	path := filepath.Join(dir, "internal", "codemap", "codemap.go")
+	if err := os.WriteFile(path, []byte("package codemap\nfunc X() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	app := apiChangedApp(t, dir)
+	note := apiCodemapNote(rev)
+
+	code, stdout, stderr := run(t, app, "api", "outline", "internal/codemap/codemap.go")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	first, rest, _ := strings.Cut(stdout, "\n")
+	if first != note {
+		t.Fatalf("first stdout line is not the note:\n%s", stdout)
+	}
+	if !strings.Contains(rest, "func  X") {
+		t.Fatalf("the outline after the note does not list X:\n%s", stdout)
+	}
+
+	code, stdout, stderr = run(t, app, "api", "outline", "internal/codemap/codemap.go", "--json")
+	if code != 0 {
+		t.Fatalf("--json: exit %d, stderr %q\n%s", code, stderr, stdout)
+	}
+	var doc any
+	if err := json.Unmarshal([]byte(stdout), &doc); err != nil {
+		t.Fatalf("--json stdout is not one JSON value: %v\n%s", err, stdout)
+	}
+	if !strings.Contains(stdout, `"X"`) {
+		t.Fatalf("--json outline does not list X:\n%s", stdout)
+	}
+	if stderr != note+"\n" {
+		t.Fatalf("--json stderr is not the note line: %q", stderr)
+	}
+}
+
+// TestAPIBuildRevisionReadsTheExecutable checks that apiBuildRevision is the
+// vcs.revision setting of the running binary, and "" on an error or when the
+// setting is missing (S1045).
+func TestAPIBuildRevisionReadsTheExecutable(t *testing.T) {
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := readBuildInfo
+	t.Cleanup(func() { readBuildInfo = old })
+	for _, tc := range []struct {
+		name string
+		info *buildinfo.BuildInfo
+		err  error
+		want string
+	}{
+		{"revision", &debug.BuildInfo{Settings: []debug.BuildSetting{{Key: "vcs.modified", Value: "true"}, {Key: "vcs.revision", Value: "656a7c1deadbeef"}}}, nil, "656a7c1deadbeef"},
+		{"no revision", &debug.BuildInfo{Settings: []debug.BuildSetting{{Key: "vcs.modified", Value: "true"}}}, nil, ""},
+		{"error", nil, errors.New("not a Go binary"), ""},
+	} {
+		var asked []string
+		readBuildInfo = func(name string) (*buildinfo.BuildInfo, error) {
+			asked = append(asked, name)
+			return tc.info, tc.err
+		}
+		if got := apiBuildRevision(); got != tc.want {
+			t.Errorf("%s: apiBuildRevision() = %q, want %q", tc.name, got, tc.want)
+		}
+		if len(asked) != 1 || asked[0] != exe {
+			t.Errorf("%s: readBuildInfo asked for %v, want [%s]", tc.name, asked, exe)
+		}
+	}
+}
+
+// TestAPINoCodemapNoteWhenItMatches guards against a note where none is due.
+// The no-build-commit and no-internal/codemap cases run a fake git that says
+// the directory differs, so only ork's own checks keep the note out.
+// ork:passes-on-base
+func TestAPINoCodemapNoteWhenItMatches(t *testing.T) {
+	dir, rev := apiCodemapRepo(t)
+	outline := [][]string{
+		{"api", "outline", "internal/codemap/codemap.go"},
+		{"api", "outline", "internal/codemap/codemap.go", "--json"},
+	}
+	noNote := func(t *testing.T, app *App, calls [][]string) {
+		t.Helper()
+		for _, args := range calls {
+			code, stdout, stderr := run(t, app, args...)
+			if code != 0 || stderr != "" || strings.Contains(stdout, "Note:") {
+				t.Fatalf("%v: exit %d, stderr %q\n%s", args, code, stderr, stdout)
+			}
+		}
+	}
+	differs := func(t *testing.T) *clitest.Fake {
+		return clitest.Install(t, clitest.Route{Tool: "git", Args: []string{"diff"}, Prefix: true, Exit: 1})
+	}
+	t.Run("unchanged", func(t *testing.T) {
+		setAPIBuildRevision(t, rev)
+		noNote(t, apiChangedApp(t, dir), outline)
+	})
+	t.Run("no build commit", func(t *testing.T) {
+		setAPIBuildRevision(t, "")
+		fake := differs(t)
+		app := apiChangedApp(t, dir)
+		app.Tools.Git = fake.Bin("git")
+		noNote(t, app, outline)
+		if calls := fake.CallsTo("git"); len(calls) != 0 {
+			t.Fatalf("git ran with no build commit: %v", calls)
+		}
+	})
+	t.Run("commit the repo lacks", func(t *testing.T) {
+		setAPIBuildRevision(t, strings.Repeat("f", 40))
+		if err := os.WriteFile(filepath.Join(dir, "internal", "codemap", "codemap.go"), []byte("package codemap\nfunc X() {}\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		noNote(t, apiChangedApp(t, dir), outline)
+	})
+	t.Run("no internal/codemap", func(t *testing.T) {
+		setAPIBuildRevision(t, rev)
+		fake := differs(t)
+		app := apiFixture(t)
+		app.Tools.Git = fake.Bin("git")
+		noNote(t, app, [][]string{{"api", "outline", "sample.go"}, {"api", "outline", "sample.go", "--json"}})
+		if calls := fake.CallsTo("git"); len(calls) != 0 {
+			t.Fatalf("git ran without internal/codemap: %v", calls)
+		}
+	})
 }

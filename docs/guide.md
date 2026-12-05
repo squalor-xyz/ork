@@ -1708,6 +1708,13 @@ at least 8 characters), `the SNNN paragraph` or `the adj N paragraph` after
 the path, and the cited range is not in that heading section or paragraph,
 Files resolution also prints the named target's current range (moved).
 
+*Proposed (S1045):* in a checkout that has `internal/codemap`, `ork api
+outline`, `sym`, `refs` and `files` first print a note when that directory
+differs from the commit the running ork was built at, uncommitted changes
+included, since their output then comes from older codemap code. With
+`--json` the note goes to stderr. A binary with no build commit, or a commit
+the checkout lacks, prints no note.
+
 *Proposed (S805, adj 822):* `ork api spec ID` prints that slice's sections and
 the status of every adj key they cite. It has no 150-line cap and needs no
 daemon. The spec draft and spec check briefs carry those key lines and keep

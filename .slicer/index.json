@@ -52979,10 +52979,25 @@
       "id": "S1045",
       "title": "have ork api files say when the installed binary is older than the worktree's codemap code, since its output then does not show the slice's change",
       "short_title": "have ork api files say when the installed binary is older than the worktree's codemap code, since its output then does not show the slice's change",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "1c7672a7-15fe-47b0-8459-e230aeebd2f9",
+          "kind": "",
+          "text": "**2026-12-05** — ork api outline, sym, refs and files now print a note (stdout in text mode, stderr with --json) when the checkout has internal/codemap and git diff --quiet BUILD_REV -- internal/codemap exits 1, so stale codemap output is flagged; no note without a build commit, for a commit the checkout lacks, or without internal/codemap.",
+          "created_at": "2026-12-05T12:18:31Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -53000,7 +53015,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

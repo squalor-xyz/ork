@@ -12840,3 +12840,6 @@
 {"when": "2026-12-05T11:59:45Z", "item": "S1309", "action": "edit", "from": "", "to": "", "note": "Git"}
 {"when": "2026-12-05T11:59:53Z", "item": "S1309", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-05T11:59:53Z", "item": "S1309", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T12:08:32Z", "item": "S1045", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T12:18:31Z", "item": "S1045", "action": "note", "from": "", "to": "", "note": "ork api outline, sym, refs and files now print a note (stdou", "by": "Jon Robbins"}
+{"when": "2026-12-05T12:18:32Z", "item": "S1045", "action": "status", "from": "started", "to": "done", "note": "ork api outline, sym, refs and files now print a note (stdout in text mode, stderr with --json) when the checkout has internal/codemap and git diff --quiet BUILD_REV -- internal/codemap exits 1, so stale codemap output is flagged; no note without a build commit, for a commit the checkout lacks, or without internal/codemap.", "by": "Jon Robbins"}

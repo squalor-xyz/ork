@@ -8,6 +8,8 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 
@@ -25,6 +27,25 @@ import (
 // subcommand, which the installed ork lacks until the slice lands (S852).
 var apiSubcommands = []string{"outline", "sym", "refs", "spec", "files", "changed", "tests"}
 
+// apiBuildRevision is the vcs.revision build setting of the running ork, or ""
+// on any error or when the binary has none (S1045). Tests replace it.
+var apiBuildRevision = func() string {
+	path, err := os.Executable()
+	if err != nil {
+		return ""
+	}
+	info, err := readBuildInfo(strings.TrimSuffix(path, " (deleted)"))
+	if err != nil || info == nil {
+		return ""
+	}
+	for _, s := range info.Settings {
+		if s.Key == "vcs.revision" {
+			return s.Value
+		}
+	}
+	return ""
+}
+
 // api is `ork api outline`, `ork api sym` (S811), `ork api refs` (S813,
 // *proposed*), `ork api spec` (S805, adj 822), `ork api files` (S804,
 // *proposed*), `ork api changed` (S812, *proposed*) and `ork api tests` (S851,
@@ -32,7 +53,9 @@ var apiSubcommands = []string{"outline", "sym", "refs", "spec", "files", "change
 // `go test` and is the one subcommand that is not read-only. Outline, sym,
 // refs, files, changed and tests print at most 150 lines. Spec prints the
 // whole slice. Outline and refs accept --match to filter item names and enclosing
-// names, respectively (S1076).
+// names, respectively (S1076). Outline, sym, refs and files first print
+// codemapStaleNote, if any, to stdout, or to stderr with --json; it does not
+// count against the 150-line cap (S1045, *proposed*).
 func (a *App) api(ctx context.Context, o *output, args []string) int {
 	if len(args) == 0 || strings.HasPrefix(args[0], "-") {
 		return apiUsage(o, "api needs a subcommand")
@@ -99,6 +122,7 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	if sub == "tests" {
 		return a.apiTests(ctx, o, root, testRun, testCount, pos, testCIPath)
 	}
+	note := a.codemapStaleNote(ctx, root)
 	var doc any
 	var text string
 	var code int
@@ -116,6 +140,11 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 		}
 		doc, text, code = codemap.ResolveFiles(root, pos[0], filesBody(raw))
 	}
+	if o.json {
+		fmt.Fprint(o.stderr, note)
+	} else {
+		fmt.Fprint(o.stdout, note)
+	}
 	if o.json && code == ExitOK && doc != nil {
 		if c := o.printJSON(doc); c != ExitOK {
 			return c
@@ -124,6 +153,35 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	}
 	fmt.Fprint(o.stdout, text)
 	return code
+}
+
+// codemapStaleNote is the note `ork api outline`, `sym`, `refs` and `files`
+// print first when root has internal/codemap and `git diff --quiet REV --
+// internal/codemap` exits 1 there, REV being the commit the running ork was
+// built at (S1045, *proposed*). Uncommitted changes count. No build commit, a
+// commit the checkout lacks, or any other git result gives "".
+func (a *App) codemapStaleNote(ctx context.Context, root string) string {
+	if st, err := os.Stat(filepath.Join(root, "internal", "codemap")); err != nil || !st.IsDir() {
+		return ""
+	}
+	rev := apiBuildRevision()
+	if rev == "" {
+		return ""
+	}
+	git := a.Tools.Git
+	if git == "" {
+		git = "git"
+	}
+	_, err := clirun.Run(ctx, clirun.Call{Bin: git, Args: []string{"diff", "--quiet", rev, "--", "internal/codemap"}, Dir: root, Timeout: versionTimeout})
+	var ee *clirun.ExitError
+	if !errors.As(err, &ee) || ee.Result.ExitCode != 1 {
+		return ""
+	}
+	short := rev
+	if len(short) > 12 {
+		short = short[:12]
+	}
+	return "Note: this ork was built at " + short + ", and internal/codemap here differs from that commit, so this output may not show this checkout's codemap changes; read the code for them.\n"
 }
 
 // filesBody is the Files section of `slicer show --json --lean`, matched
