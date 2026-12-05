@@ -885,6 +885,14 @@ func (d *Daemon) planRun(ctx context.Context, p RunParams) (*RunPlan, error) {
 			replaced[i] = chainEntry{LineupEntry: entry}
 		}
 		chains[role] = replaced
+		// S1238 (adj 963): the caller passes the cloud row after a local
+		// implementer; a chain of only local rows is kept, with a warning.
+		if role == engine.RoleImplementer && !slices.ContainsFunc(entries, func(entry runrec.LineupEntry) bool { return !engine.IsLocalVendor(entry.Vendor) }) {
+			if plan.Note != "" {
+				plan.Note += "; "
+			}
+			plan.Note += "implementer chain has only local rows; a local failure has no cloud row to fall back to"
+		}
 		if role == engine.RoleReviewer {
 			chains[engine.RoleGate] = slices.Clone(replaced)
 		}

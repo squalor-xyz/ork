@@ -66,6 +66,12 @@ func sliceStatusDone(raw []byte) bool {
 
 const localFreshTokens = 70000
 
+// localJunkReportBytes is the size above which a local implementer or part
+// report is junk and its round an error exit (S1238, adj 964). Real
+// implementer reports are 3-5 KB; the S17 junk report
+// (ork-20261205-002140-f5762635) was 380,362 bytes.
+const localJunkReportBytes = 64 << 10
+
 // sliceStatus reads the top-level tracking status, or an empty string on error.
 func sliceStatus(raw []byte) string {
 	var s struct {
@@ -1197,6 +1203,14 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	text, file := "", ""
 	if class == ExitOK {
 		text, file = e.readReport(reportPath, reportName, res.Report)
+		// A local implementer or part report over the cap is junk (S1238, adj
+		// 964): an error exit, so the round falls back to the next row, or stops
+		// on the last row, with no automatic shape retry on the local row. The
+		// report file stays recorded on the role row.
+		if IsLocalVendor(entry.Vendor) && (r.role == RoleImplementer || r.role == RolePart) && len(text) > localJunkReportBytes {
+			class = ExitError
+			runErr = fmt.Errorf("local report is %d bytes, over the 64 KB cap", len(text))
+		}
 	}
 	// An implementer or part round that did not exit ok keeps its runner's exit
 	// tail in an exit log beside its report (S1218, *proposed*). A failed write

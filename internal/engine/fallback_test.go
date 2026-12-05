@@ -1415,3 +1415,221 @@ func TestChainResetAppliesToEveryRoleWithAFallback(t *testing.T) {
 		t.Fatalf("roles %v after the retry, want a gate on codex (the reviewer's row 0)", h.runner.roles()[before:])
 	}
 }
+
+// S1238 (adj 964): a claude-local implementer report over 64 KB is junk. The
+// S17 junk report was 380,362 bytes; real implementer reports are 3-5 KB.
+
+// localJunkHarness is a fallback harness whose implementer chain is the given
+// rows and whose first implementer round, on any vendor, returns a report of
+// size bytes that breaks the report shape. Later rounds get the default result.
+func localJunkHarness(t *testing.T, size int, rows ...runrec.LineupEntry) *harness {
+	t.Helper()
+	h := newHarness(t)
+	h.cfg.Lineup[RoleImplementer] = rows
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RoleImplementer && n == 0 {
+			return Result{Exit: ExitOK, Session: "junk-" + req.Vendor, Report: strings.Repeat("x", size)}, nil
+		}
+		return Result{}, nil
+	}
+	return h
+}
+
+func implementerRequests(h *harness) []Request {
+	var out []Request
+	for _, req := range h.runner.requests() {
+		if req.Role == RoleImplementer {
+			out = append(out, req)
+		}
+	}
+	return out
+}
+
+var (
+	localRow = runrec.LineupEntry{Vendor: "claude-local", Model: "qwen", Effort: "low"}
+	cloudRow = runrec.LineupEntry{Vendor: "claude", Model: "sonnet", Effort: "high"}
+)
+
+const junkReason = "local report is 70000 bytes, over the 64 KB cap"
+
+func TestLocalJunkReportFallsBackToTheNextRow(t *testing.T) {
+	h := localJunkHarness(t, 70000, localRow, cloudRow)
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	if rec.Roles[0].Vendor != "claude-local" || rec.Roles[0].Exit != string(ExitError) || !strings.Contains(rec.Roles[0].Reason, junkReason) {
+		t.Fatalf("local role %+v, want exit error with %q", rec.Roles[0], junkReason)
+	}
+	if rec.Roles[0].ShapeRetry != nil {
+		t.Fatalf("local junk report got a shape retry: %+v", rec.Roles[0].ShapeRetry)
+	}
+	if got := h.readReport(rec, rec.Roles[0].Report); len(got) != 70000 {
+		t.Fatalf("local report file holds %d bytes, want the 70000-byte report kept", len(got))
+	}
+	impl := implementerRequests(h)
+	if len(impl) < 2 || impl[1].Vendor != "claude" || impl[1].Round != 1 {
+		t.Fatalf("implementer requests %+v, want claude-local then claude in round 1", impl)
+	}
+	for _, req := range impl[1:] {
+		if req.Vendor == "claude-local" {
+			t.Fatalf("claude-local ran again after its junk report: %+v", impl)
+		}
+	}
+}
+
+func TestLocalJunkReportOnTheLastRowStops(t *testing.T) {
+	h := localJunkHarness(t, 70000, localRow)
+	rec := requireState(t, h.start(), runrec.StateStopped)
+	if !strings.Contains(rec.Reason, junkReason) {
+		t.Fatalf("stop reason %q, want %q", rec.Reason, junkReason)
+	}
+	if impl := implementerRequests(h); len(impl) != 1 {
+		t.Fatalf("%d implementer sessions, want 1 and no automatic shape retry", len(impl))
+	}
+	if rec.Pending != nil {
+		t.Fatalf("pending %+v, want none", rec.Pending)
+	}
+}
+
+// ork:passes-on-base
+// TestLocalReportUnderTheCapKeepsTheShapeRetry guards S1238's cap against
+// over-reach: a local report at or under 64 KB and any cloud report keep the
+// automatic shape retry.
+func TestLocalReportUnderTheCapKeepsTheShapeRetry(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		size int
+		row  runrec.LineupEntry
+	}{
+		{"local-3000", 3000, localRow},
+		{"local-at-cap", 64 << 10, localRow},
+		{"cloud-70000", 70000, cloudRow},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := localJunkHarness(t, tc.size, tc.row)
+			rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+			impl := implementerRequests(h)
+			if len(impl) < 2 || impl[1].Vendor != tc.row.Vendor || impl[1].Round != 1 {
+				t.Fatalf("implementer requests %+v, want the shape retry on %s in round 1", impl, tc.row.Vendor)
+			}
+			// The retry's own role row carries the automatic shape retry context.
+			if len(rec.Roles) < 2 || rec.Roles[0].Exit != string(ExitOK) || rec.Roles[1].Vendor != tc.row.Vendor || rec.Roles[1].ShapeRetry == nil {
+				t.Fatalf("roles %+v, want an ok first role then its automatic shape retry on %s", rec.Roles, tc.row.Vendor)
+			}
+		})
+	}
+}
+
+// TestLocalJunkPartReportFallsBackToTheNextRow: a split part on claude-local
+// whose report is over 64 KB falls back to the part chain's next row too.
+func TestLocalJunkPartReportFallsBackToTheNextRow(t *testing.T) {
+	h, run := splitHarness(t, "M", []string{partOne})
+	run.hold = 0
+	h.cfg.Lineup[RolePart] = []runrec.LineupEntry{localRow, cloudRow}
+	split := h.runner.script
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role == RolePart && req.Vendor == "claude-local" {
+			return Result{Exit: ExitOK, Session: "junk-part", Report: strings.Repeat("x", 70000)}, nil
+		}
+		return split(req, n)
+	}
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	parts := requestsOf(h, RolePart)
+	if len(parts) != 2 || parts[0].Vendor != "claude-local" || parts[1].Vendor != "claude" {
+		t.Fatalf("part requests %+v, want claude-local then claude", parts)
+	}
+	var local *runrec.RoleRecord
+	for i := range rec.Roles {
+		if rec.Roles[i].Role == RolePart && rec.Roles[i].Vendor == "claude-local" {
+			local = &rec.Roles[i]
+		}
+	}
+	if local == nil || local.Exit != string(ExitError) || !strings.Contains(local.Reason, junkReason) {
+		t.Fatalf("local part role %+v, want exit error with %q", local, junkReason)
+	}
+}
+
+// ork:passes-on-base
+// TestLocalReviewerReportOverTheCapKeepsTheShapeRetry guards the role limit of
+// S1238's cap: only implementer and part reports are junk by size.
+func TestLocalReviewerReportOverTheCapKeepsTheShapeRetry(t *testing.T) {
+	h := newHarness(t)
+	h.cfg.Lineup[RoleReviewer] = []runrec.LineupEntry{localRow}
+	reviews := 0
+	h.runner.script = func(req Request, _ int) (Result, error) {
+		if req.Role == RoleReviewer {
+			reviews++
+			if reviews == 1 {
+				return Result{Exit: ExitOK, Session: "junk-review", Report: strings.Repeat("x", 70000)}, nil
+			}
+		}
+		return Result{}, nil
+	}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	reviewers := requestsOf(h, RoleReviewer)
+	if len(reviewers) < 2 || reviewers[1].Vendor != "claude-local" || reviewers[1].Round != reviewers[0].Round {
+		t.Fatalf("reviewer requests %+v, want the shape retry on claude-local in the same round", reviewers)
+	}
+}
+
+// ork:passes-on-base
+// TestRestartChainSkipsAnOutLocalRowForTheCloudRow guards the S1238 premise:
+// with a cloud row after the local row, a chain restart skips claude-local
+// while it is marked out.
+func TestRestartChainSkipsAnOutLocalRowForTheCloudRow(t *testing.T) {
+	h, clock := chainResetHarness(t, RoleImplementer)
+	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{localRow, cloudRow}
+	var broken atomic.Bool
+	broken.Store(true)
+	h.runner.script = func(req Request, _ int) (Result, error) {
+		if req.Role == RoleImplementer && broken.Load() {
+			// A report with no Tests line: refused, retried once, then a pause.
+			res := defaultResult(req)
+			res.Report = "Done.\n" + ownerNone
+			return res, nil
+		}
+		return Result{}, nil
+	}
+	e := h.start()
+	rec := requireState(t, e, runrec.StatePaused)
+	if rec.Pending == nil || rec.Pending.Kind != runrec.PendingShape || currentEntry(rec, RoleImplementer) != 0 {
+		t.Fatalf("pause: %+v row %d, want a shape pause on row 0 (claude-local)", rec.Pending, currentEntry(rec, RoleImplementer))
+	}
+	broken.Store(false)
+	h.checks.reset(CheckOutput{OK: true, Output: "ok\n"})
+	h.deps.Vendors.MarkOut("claude-local", "owner marked it out", clock.Now())
+	before := len(h.runner.requests())
+	if err := e.RetryWith(context.Background(), RetryOptions{RestartChain: true}); err != nil {
+		t.Fatal(err)
+	}
+	next := h.runner.requests()[before]
+	if next.Role != RoleImplementer || next.Vendor != "claude" {
+		t.Fatalf("next request %s on %s, want implementer on claude (claude-local is out)", next.Role, next.Vendor)
+	}
+}
+
+// ork:passes-on-base
+// TestMarkingTheLocalVendorOutMovesTheNextRoundToTheCloudRow guards the S1238
+// premise: a fix round after the owner marks claude-local out runs on the
+// cloud row after it.
+func TestMarkingTheLocalVendorOutMovesTheNextRoundToTheCloudRow(t *testing.T) {
+	h, vendors, clock := vendorHarness(t)
+	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{localRow, cloudRow}
+	reviews := 0
+	h.runner.script = func(req Request, _ int) (Result, error) {
+		if req.Role == RoleReviewer {
+			reviews++
+			if reviews == 1 {
+				vendors.MarkOut("claude-local", "owner marked it out", clock.Now())
+				return Result{Exit: ExitOK, Session: "review", Report: findingsReview("engine.go:10 fix it")}, nil
+			}
+		}
+		return Result{}, nil
+	}
+	requireState(t, h.start(), runrec.StateAwaitingApproval)
+	impl := implementerRequests(h)
+	if len(impl) != 2 || impl[0].Vendor != "claude-local" || impl[0].Round != 1 {
+		t.Fatalf("implementer requests %+v, want round 1 on claude-local then a fix round", impl)
+	}
+	if impl[1].Round != 2 || impl[1].Vendor != "claude" {
+		t.Fatalf("fix round %d on %s, want round 2 on claude", impl[1].Round, impl[1].Vendor)
+	}
+}

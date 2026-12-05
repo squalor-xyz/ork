@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1274,
+  "next_id": 1275,
   "preamble": "",
   "passes": [
     {
@@ -59230,10 +59230,25 @@
       "id": "S1238",
       "title": "ork vendor out VENDOR does not move a running run whose implementer chain holds only that vendor, and ork retry --restart-chain then reruns the out vendor (S09 ork-20261204-232823-50699615 round 5 ran claude-local while it was out); fall back to the cloud lineup or pause with a reason. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04)",
       "short_title": "ork vendor out VENDOR does not move a running run whose implementer chain holds only that vendor, and ork retry --restart-chain then reruns the out vendor (S09 ork-20261204-232823-50699615 round 5 ran claude-local while it was out); fall back to the cloud lineup or pause with a reason. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b27f2f21-ffa1-446a-ba93-4ec6d61b4391",
+          "kind": "",
+          "text": "**2026-12-05** — A claude-local implementer or part report over 64 KB is now an error exit that falls back to the next row (or stops with the size reason on the last row, with no automatic shape retry), and run.plan notes an implementer override of only local rows; guards confirm an out claude-local row is skipped for a later cloud row by a new round and by --restart-chain.",
+          "created_at": "2026-12-05T08:45:01Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -59251,7 +59266,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -60285,6 +60300,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-3d118d1d",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1274",
+      "title": "give the Check's multi-test -run line as one allowed command per test in Implementer-runnable Check commands, since the joined pattern is denied",
+      "short_title": "give the Check's multi-test -run line as one allowed command per test in Implementer-runnable Check commands, since the joined pattern is denied",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1244",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-c5540de2",
         "pass": "v1.4",
         "group": "",
         "reason": "",
