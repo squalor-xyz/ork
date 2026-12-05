@@ -12596,3 +12596,9 @@
 {"when": "2026-12-05T03:35:26Z", "item": "S1266", "action": "add", "from": "", "to": "open", "note": "Print tokens the same way in the Usage table and the Roles and models table"}
 {"when": "2026-12-05T03:35:27Z", "item": "S1266", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T03:35:27Z", "item": "S1266", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-05T03:35:27Z", "item": "S1267", "action": "add", "from": "", "to": "open", "note": "Hide the empty Roles and models table header when no row matches the filters"}
+{"when": "2026-12-05T03:35:28Z", "item": "S1267", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T03:35:28Z", "item": "S1267", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-05T03:35:29Z", "item": "S1268", "action": "add", "from": "", "to": "open", "note": "Mark an empty part of the exit log as empty"}
+{"when": "2026-12-05T03:35:29Z", "item": "S1268", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T03:35:29Z", "item": "S1268", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
