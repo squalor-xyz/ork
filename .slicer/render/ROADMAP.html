@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1276 items · — 196 · done 754 · retired 326</p>
+<p class="summary">1276 items · — 195 · done 755 · retired 326</p>
 <h2>v1.4</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>1</td><td>S862</td><td>Local models in other harnesses</td><td>S</td><td>2</td><td></td><td>Jon 2026-12-01: maybe try the local models in the other harnesses (grok build, openai codex); grok-local is not affected by the 2026-12-09 cloud-grok end. claude-local is 0 clean exits in 7 as implementer (goal C19, adj 848). ork design already names codex-local and grok-local vendors (docs/design.md:345, 708). Ask Jon before running any local trial outside the implementer row (memory local-implementer-trial). Spec must say how the trial is scored (S858). · discovered from S855</td><td class="status">—</td></tr>
@@ -207,7 +207,7 @@
 <tr class="done"><td>153</td><td>S1207</td><td>Dashboard history rows: per-step, per-run, per-day and per-model rows from every run record, the data of the deep dives</td><td>M</td><td>2</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="done"><td>154</td><td>S1208</td><td>Dashboard brand and drill-down: squalor palette and type, the page data embedded, a project filter on every section, sortable tables, view state kept across reloads</td><td>M</td><td>2</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="done"><td>155</td><td>S1209</td><td>Dashboard model stats panel: roles and models with steps, OK share, landed runs, tokens, cost and hours, filtered by 24 h, 7 d or all time, project and role, sortable</td><td>S</td><td>2</td><td></td><td></td><td class="status">done</td></tr>
-<tr class="open"><td>156</td><td>S1210</td><td>Dashboard trends: all-time per-day charts of landings, role steps by vendor, failed steps, tokens and cost, with hover values and a time-range brush</td><td>M</td><td>2</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="done"><td>156</td><td>S1210</td><td>Dashboard trends: all-time per-day charts of landings, role steps by vendor, failed steps, tokens and cost, with hover values and a time-range brush</td><td>M</td><td>2</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>157</td><td>S1211</td><td>Dashboard run detail: click a run to see its role steps and a step timeline with waits, fix rounds and gate retries</td><td>M</td><td>2</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="retired"><td>158</td><td>S1212</td><td>Put the read-only Python reference path in the reviewer brief, as the implementer brief already names python-ref (tool feedback adj 952, from slicer-go S11)</td><td></td><td>-</td><td></td><td>merged into S1223</td><td class="status">retired</td></tr>
 <tr class="open"><td>159</td><td>S1213</td><td>Fix flaky TestProjectsSetAutoRebuildRules (internal/daemon/rebuild_test.go): under go test -race on CI its TempDir cleanup failed with &#x27;unlinkat .../002: directory not empty&#x27;, so a goroutine still writes after the test returns; it failed the v1.3.0 release run 47451299820 on ubuntu</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>

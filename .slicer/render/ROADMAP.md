@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1276 items · — 196 · done 754 · retired 326
+1276 items · — 195 · done 755 · retired 326
 
 ## v1.4
 
@@ -207,7 +207,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 153 | [S1207](slices/S1207.md) | Dashboard history rows: per-step, per-run, per-day and per-model rows from every run record, the data of the deep dives | M | 2 |  |  | done |
 | 154 | [S1208](slices/S1208.md) | Dashboard brand and drill-down: squalor palette and type, the page data embedded, a project filter on every section, sortable tables, view state kept across reloads | M | 2 |  |  | done |
 | 155 | [S1209](slices/S1209.md) | Dashboard model stats panel: roles and models with steps, OK share, landed runs, tokens, cost and hours, filtered by 24 h, 7 d or all time, project and role, sortable | S | 2 |  |  | done |
-| 156 | [S1210](slices/S1210.md) | Dashboard trends: all-time per-day charts of landings, role steps by vendor, failed steps, tokens and cost, with hover values and a time-range brush | M | 2 |  |  | — |
+| 156 | [S1210](slices/S1210.md) | Dashboard trends: all-time per-day charts of landings, role steps by vendor, failed steps, tokens and cost, with hover values and a time-range brush | M | 2 |  |  | done |
 | 157 | [S1211](slices/S1211.md) | Dashboard run detail: click a run to see its role steps and a step timeline with waits, fix rounds and gate retries | M | 2 |  |  | — |
 | 158 | S1212 | Put the read-only Python reference path in the reviewer brief, as the implementer brief already names python-ref (tool feedback adj 952, from slicer-go S11) |  | - |  | merged into S1223 | retired |
 | 159 | S1213 | Fix flaky TestProjectsSetAutoRebuildRules (internal/daemon/rebuild_test.go): under go test -race on CI its TempDir cleanup failed with 'unlinkat .../002: directory not empty', so a goroutine still writes after the test returns; it failed the v1.3.0 release run 47451299820 on ubuntu |  | - |  |  | — |

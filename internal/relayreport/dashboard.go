@@ -508,6 +508,17 @@ type dashModelRow struct {
 	Hours, Cost, Spent string `json:"-"` // Spent is CostUSD to two decimals, the cost's sort value
 }
 
+// dashDayRow is one dash_day or dash_landed_day row, or a sum of them per
+// day: one line of the Trends no-script table (S1210, *proposed*; adj 946).
+// Cost is "$N.NN", or "not reported" when no step of the day reported a cost.
+type dashDayRow struct {
+	Day                           string
+	Landed, Steps, Failed, Tokens int
+	CostUSD                       float64 `json:"cost_usd"`
+
+	Cost string `json:"-"`
+}
+
 // dashboardView is what the template draws.
 type dashboardView struct {
 	Report              Report
@@ -529,6 +540,12 @@ type dashboardView struct {
 	// are the projects and roles of every dash_model row, in name order.
 	Models                    []dashModelRow
 	ModelProjects, ModelRoles []string
+
+	// The Trends section (S1210): Days are the dash_day and dash_landed_day
+	// rows summed per day over projects and vendors, newest first, the
+	// no-script table; FirstDay and LastDay bound the date inputs.
+	Days              []dashDayRow
+	FirstDay, LastDay string
 
 	// The page data and script (S1208): JSON is the report as json.Marshal
 	// writes it, which escapes <, > and &, as renderPage does; Script is
@@ -588,16 +605,22 @@ func dashboardViewOf(r Report, live bool) (dashboardView, error) {
 		return view, err
 	}
 	view.JSON = template.JS(all)
-	var picked, modelRows []map[string]any
+	var picked, modelRows, dayRows []map[string]any
 	for _, row := range r.Rows {
 		if kind, _ := row["kind"].(string); strings.HasPrefix(kind, "dash_") || kind == "outage" {
 			picked = append(picked, row)
 		}
-		if row["kind"] == "dash_model" {
+		switch row["kind"] {
+		case "dash_model":
 			modelRows = append(modelRows, row)
+		case "dash_day", "dash_landed_day":
+			dayRows = append(dayRows, row)
 		}
 	}
 	if err := view.models(modelRows); err != nil {
+		return view, err
+	}
+	if err := view.days(dayRows); err != nil {
 		return view, err
 	}
 	data, err := json.Marshal(picked)
@@ -714,6 +737,49 @@ func (v *dashboardView) models(raw []map[string]any) error {
 			s.Cost = "$" + s.Spent
 		}
 		v.Models = append(v.Models, *s)
+	}
+	return nil
+}
+
+// days sets the Trends no-script table from the dash_day and dash_landed_day
+// rows (S1210): one row per day that has a row, summed over projects and
+// vendors, newest first, and the first and last of those days. The cost
+// rounds half up in whole cents, as the script's Math.round does.
+func (v *dashboardView) days(raw []map[string]any) error {
+	if len(raw) == 0 {
+		return nil
+	}
+	data, err := json.Marshal(raw)
+	if err != nil {
+		return err
+	}
+	var rows []dashDayRow
+	if err := json.Unmarshal(data, &rows); err != nil {
+		return err
+	}
+	sums := map[string]*dashDayRow{}
+	for _, row := range rows {
+		s := sums[row.Day]
+		if s == nil {
+			s = &dashDayRow{Day: row.Day}
+			sums[row.Day] = s
+		}
+		s.Landed += row.Landed
+		s.Steps += row.Steps
+		s.Failed += row.Failed
+		s.Tokens += row.Tokens
+		s.CostUSD += row.CostUSD
+	}
+	days := slices.Sorted(maps.Keys(sums))
+	v.FirstDay, v.LastDay = days[0], days[len(days)-1]
+	for _, day := range slices.Backward(days) {
+		s := sums[day]
+		s.Cost = "not reported"
+		if s.CostUSD > 0 {
+			cents := int(math.Round(s.CostUSD * 100))
+			s.Cost = fmt.Sprintf("$%d.%02d", cents/100, cents%100)
+		}
+		v.Days = append(v.Days, *s)
 	}
 	return nil
 }
