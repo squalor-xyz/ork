@@ -12901,3 +12901,6 @@
 {"when": "2026-12-05T13:12:55Z", "item": "S1324", "action": "move", "from": "1324", "to": "5", "note": ""}
 {"when": "2026-12-05T13:14:19Z", "item": "S1325", "action": "add", "from": "", "to": "open", "note": "allow go run ./cmd/slicer with --root under the role temp dir so reviewers can smoke-test CLI behaviour without a probe test"}
 {"when": "2026-12-05T13:14:19Z", "item": "S1325", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T13:18:59Z", "item": "S1326", "action": "add", "from": "", "to": "open", "note": "Close S1252 as a duplicate of S1233 once S1233 lands"}
+{"when": "2026-12-05T13:18:59Z", "item": "S1252", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1233, which landed (finding from ork-20261205-125602-7370bfc7)"}
+{"when": "2026-12-05T13:18:59Z", "item": "S1326", "action": "promote", "from": "", "to": "", "note": ""}
