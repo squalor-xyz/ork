@@ -1,0 +1,39 @@
+{
+  "id": "S1400",
+  "title": "Add a `rebuild-released` TUI render fixture (and a CLI status fixture) for the rebuild state that S1365 adds",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261205-230708-1c781870 for S1365 (discovered from S1365):\n\nAdd a `rebuild-released` TUI render fixture (and a CLI status fixture) for the rebuild state that S1365 adds\nThe new `rebuild pending: hold released; restarts when no role runs` message has no fixture in `internal/tui/render_views_test.go:115-119` or in `TestRenderRebuildFixturesShowTheStatusLine` (`render_views_test.go:630-633`), so the owner's approval card cannot show it. At 80x24 it fits the 60-cell status line with one cell to spare; a fixture would guard that margin against later wording changes.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

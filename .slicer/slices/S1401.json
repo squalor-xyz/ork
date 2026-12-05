@@ -1,0 +1,39 @@
+{
+  "id": "S1401",
+  "title": "Update the stale spec-check hold comments in runs.go and hold.go",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261205-230708-1c781870 for S1365 (discovered from S1365):\n\nUpdate the stale spec-check hold comments in runs.go and hold.go\n`internal/daemon/runs.go:247` still says \"One hold for every run and spec check of the daemon (S431)\", and `internal/engine/hold.go:24-25` says the hold is shared by every engine and spec check. Since S1365 no spec check waits at the hold. These files are outside S1365's Files, so the fix belongs in a follow-up.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

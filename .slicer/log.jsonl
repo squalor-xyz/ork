@@ -13354,3 +13354,13 @@
 {"when": "2026-12-05T23:15:58Z", "item": "S1398", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T23:17:41Z", "item": "S1399", "action": "add", "from": "", "to": "open", "note": "the \"Proposed text cites a decided record\" check could skip lines whose proposed tag belongs to an older slice (S431) and not to the cited record"}
 {"when": "2026-12-05T23:17:41Z", "item": "S1399", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T23:35:19Z", "item": "S1400", "action": "add", "from": "", "to": "open", "note": "Add a `rebuild-released` TUI render fixture (and a CLI status fixture) for the rebuild state that S1365 adds"}
+{"when": "2026-12-05T23:35:20Z", "item": "S1400", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T23:35:20Z", "item": "S1400", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-05T23:35:21Z", "item": "S1401", "action": "add", "from": "", "to": "open", "note": "Update the stale spec-check hold comments in runs.go and hold.go"}
+{"when": "2026-12-05T23:35:21Z", "item": "S1401", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T23:35:21Z", "item": "S1401", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-05T23:35:22Z", "item": "S1402", "action": "add", "from": "", "to": "open", "note": "Rewrap the two changed design.md Drain lines"}
+{"when": "2026-12-05T23:35:22Z", "item": "S1402", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T23:35:23Z", "item": "S1402", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-05T23:35:27Z", "item": "S1403", "action": "add", "from": "", "to": "open", "note": "List the spec's Not covered write forms as probe rows in the brief for deny-rule slices, so reviewers need not hand-write them (tool feedback adj 1004)"}

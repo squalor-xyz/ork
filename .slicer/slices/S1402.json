@@ -1,0 +1,39 @@
+{
+  "id": "S1402",
+  "title": "Rewrap the two changed design.md Drain lines",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261205-230708-1c781870 for S1365 (discovered from S1365):\n\nRewrap the two changed design.md Drain lines\n`docs/design.md:6529` and `:6536` are far longer than their neighbours. The spec said to rewrap those lines, and the implementer reported that they were not rewrapped. This is cosmetic: docscheck passes.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
