@@ -1,0 +1,39 @@
+{
+  "id": "S1321",
+  "title": "Let ork api outline accept the read-only reference copies the brief names (for example the python-ref directory), or offer a symbol outline for Python files",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-125809-0a1aabba, project slicer-go, item S19:\n\nLet ork api outline accept the read-only reference copies the brief names (for example the python-ref directory), or offer a symbol outline for Python files\n\nEvidence: ork api outline on python-ref/cli_track.py returned \"is outside the working directory\", so I fell back to grepping for def lines"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

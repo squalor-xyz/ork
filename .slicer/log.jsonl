@@ -12885,3 +12885,19 @@
 {"when": "2026-12-05T12:59:27Z", "item": "S1319", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T13:04:46Z", "item": "S1320", "action": "add", "from": "", "to": "open", "note": "name hardcoded render-fixture tests (TestRender*Fixture) in the Files resolution when a slice changes the text of a command they render"}
 {"when": "2026-12-05T13:04:47Z", "item": "S1320", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T13:11:11Z", "item": "S1321", "action": "add", "from": "", "to": "open", "note": "Let ork api outline accept the read-only reference copies the brief names (for example the python-ref directory), or offer a symbol outline for Python files"}
+{"when": "2026-12-05T13:11:11Z", "item": "S1321", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T13:11:12Z", "item": "S1321", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1111", "by": "Jon Robbins"}
+{"when": "2026-12-05T13:11:18Z", "item": "S1322", "action": "add", "from": "", "to": "open", "note": "flag spec steps that use two-dot `git diff A B` to mean \"what B's new commits changed\" and suggest `A...B`"}
+{"when": "2026-12-05T13:11:19Z", "item": "S1322", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T13:12:37Z", "item": "S1323", "action": "add", "from": "", "to": "open", "note": "Fix the data race in captureRunErrors (internal/daemon/runs_test.go): it swaps os.Stderr while a cache goroutine started by the test (landingFetcher.Fetch -> checkMerged -> pruneRunsLocked, landed.go) still reads it; TestStatusSurvivesRunListError failed CI run 47522180487 under -race"}
+{"when": "2026-12-05T13:12:38Z", "item": "S1323", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T13:12:38Z", "item": "S1324", "action": "add", "from": "", "to": "open", "note": "Fix flaky TestPartsRunInParallelOnlyWhenFilesAreDisjoint (internal/engine/split_test.go): it asserts two parts overlap in time, which fails on a loaded CI runner when P1 ends before P2 starts"}
+{"when": "2026-12-05T13:12:39Z", "item": "S1324", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T13:12:54Z", "item": "S1239", "action": "move", "from": "1239", "to": "1", "note": ""}
+{"when": "2026-12-05T13:12:55Z", "item": "S1261", "action": "move", "from": "1261", "to": "2", "note": ""}
+{"when": "2026-12-05T13:12:55Z", "item": "S1315", "action": "move", "from": "1315", "to": "3", "note": ""}
+{"when": "2026-12-05T13:12:55Z", "item": "S1323", "action": "move", "from": "1323", "to": "4", "note": ""}
+{"when": "2026-12-05T13:12:55Z", "item": "S1324", "action": "move", "from": "1324", "to": "5", "note": ""}
+{"when": "2026-12-05T13:14:19Z", "item": "S1325", "action": "add", "from": "", "to": "open", "note": "allow go run ./cmd/slicer with --root under the role temp dir so reviewers can smoke-test CLI behaviour without a probe test"}
+{"when": "2026-12-05T13:14:19Z", "item": "S1325", "action": "promote", "from": "", "to": "", "note": ""}
