@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1393 items · — 261 · done 792 · retired 340
+1393 items · — 260 · done 792 · retired 341
 
 ## v1.4
 
@@ -360,7 +360,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 306 | [S1360](slices/S1360.md) | skip the "Proposed text cites decided" line when the cited record appears only inside a quoted anchor string and not in the text the step adds |  | - |  | discovered from S1106 | — |
 | 307 | [S1361](slices/S1361.md) | When setup refuses a reused worktree for uncommitted changes, do not suggest committing them on the branch: a branch with its own commits then fails git merge --ff-only main forever. Suggest stash or patch-and-reset, or have setup merge main (non-ff) itself when the branch has commits. | S | 1 |  |  | done |
 | 308 | [S1362](slices/S1362.md) | ork answer refuses a pending permission question with 'run is busy' while ork status shows it waiting (S983 and S1225 on 2026-12-05: read-only sed, tail and go test 2>&1 prompts; rounds ran 47m+ for 9 calls); accept the answer or say why it is not taken | S | 1 |  |  | — |
-| 309 | [S1363](slices/S1363.md) | Expose a pending permission question's full command in machine-readable form (ork status --json engine_runs[].wait or ork show --json question), so a delegate answering ork answer can check the whole call instead of the ~100-char truncated status line. |  | - |  |  | — |
+| 309 | [S1363](slices/S1363.md) | Expose a pending permission question's full command in machine-readable form (ork status --json engine_runs[].wait or ork show --json question), so a delegate answering ork answer can check the whole call instead of the ~100-char truncated status line. |  | - |  | Already provided: engine_runs[].question.detail and ork show --json pending.ask.detail hold the whole tool input (S370, internal/runrec/record.go OwnerQuestion.Detail); only the title is a preview. Verified 2026-12-05. | retired |
 | 310 | [S1364](slices/S1364.md) | In the claude-local approval hook, deny at once (no owner question) any Bash call that writes a source file in the worktree (sed -i, a > or >> redirect to a path, tee), with the reason 'edit files with the Edit tool only'. Today these block on the owner and the model retries a different shell write. | M | 2 |  |  | — |
 | 311 | [S1365](slices/S1365.md) | A pending daemon rebuild should not hold every spec check, review start and the spec lock hostage to one long-running role. Either rebuild between steps without waiting for all running roles (new steps use the new binary, running roles keep the old one), or let spec checks and reviews start on the current binary when the rebuild has waited longer than N minutes. | M | 2 |  |  | — |
 | 312 | [S1366](slices/S1366.md) | warn when a slice's Files names a parity/scenarios/ subdirectory, because the harness loads only flat *.json files |  | - |  |  | — |
