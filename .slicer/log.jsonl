@@ -12840,3 +12840,13 @@
 {"when": "2026-12-05T11:59:45Z", "item": "S1309", "action": "edit", "from": "", "to": "", "note": "Git"}
 {"when": "2026-12-05T11:59:53Z", "item": "S1309", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-05T11:59:53Z", "item": "S1309", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T12:07:58Z", "item": "S1310", "action": "add", "from": "", "to": "open", "note": "flag a planned test that uses requireCheckCommands with a command other than the faked go and gofmt"}
+{"when": "2026-12-05T12:07:58Z", "item": "S1310", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T12:08:52Z", "item": "S1311", "action": "add", "from": "", "to": "open", "note": "skip the Proposed-text-cites-decided listing when the Implement step removes the Proposed marker"}
+{"when": "2026-12-05T12:08:52Z", "item": "S1311", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T12:08:53Z", "item": "S1312", "action": "add", "from": "", "to": "open", "note": "warn when a single-line rg Check phrase sits next to a spot the Implement says to rewrap, because a rewrap can split the phrase across lines"}
+{"when": "2026-12-05T12:08:53Z", "item": "S1312", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T12:09:20Z", "item": "S1008", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T12:09:20Z", "item": "S1309", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T12:09:21Z", "item": "S1008", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T12:09:21Z", "item": "S1008", "action": "edit", "from": "", "to": "", "note": "Check"}

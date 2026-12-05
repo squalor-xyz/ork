@@ -1,0 +1,39 @@
+{
+  "id": "S1312",
+  "title": "warn when a single-line rg Check phrase sits next to a spot the Implement says to rewrap, because a rewrap can split the phrase across lines",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1309, project ork, item S1309:\n\nwarn when a single-line rg Check phrase sits next to a spot the Implement says to rewrap, because a rewrap can split the phrase across lines\n\nEvidence: S1309 Implement step 1 says \"Rewrap the paragraph's last lines\" while its Check runs `rg -n '\\(S993\\): a cited name adj does not find'` without -U"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

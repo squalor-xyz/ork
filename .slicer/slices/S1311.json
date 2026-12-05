@@ -1,0 +1,39 @@
+{
+  "id": "S1311",
+  "title": "skip the Proposed-text-cites-decided listing when the Implement step removes the Proposed marker",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1309, project ork, item S1309:\n\nskip the Proposed-text-cites-decided listing when the Implement step removes the Proposed marker\n\nEvidence: S1309 Implement step 1 says \"remove the `*Proposed (S993):*` marker\" and step 2's changelog text says \"no longer marks ... as proposed\"; both were listed as \"Proposed text cites decided adj 861\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
