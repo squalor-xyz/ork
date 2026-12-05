@@ -552,9 +552,9 @@ entries:
 		sliceJSON := "[" + strings.Join(raws, ",") + "]"
 		if cfg.Project.Adj {
 			w := runrec.Writer{Now: d.Now, Sleep: d.Sleep, Backoff: d.Backoff}
-			check := func(key string) (string, *adjcli.Record, error) {
+			check := SkipCodeNames(root, func(key string) (string, *adjcli.Record, error) {
 				return d.Adj.CheckRecord(ctx, w, root, key)
-			}
+			})
 			show := func(id int) (*adjcli.Record, error) {
 				return d.Adj.Show(ctx, root, id)
 			}

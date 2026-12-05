@@ -758,6 +758,39 @@ func specDraftBriefHarness(t *testing.T, raw string, adj bool, adjRoutes func(st
 	return h
 }
 
+// writeCodeName writes w/w.go, which declares the Go method
+// (*roleWatch).touch, under the project root (S993).
+func writeCodeName(t *testing.T, root string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Join(root, "w"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "w", "w.go"), []byte("package w\n\ntype roleWatch struct{}\n\nfunc (r *roleWatch) touch() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestSpecDraftBriefLeavesOutCodeNames(t *testing.T) {
+	raw := citedSliceJSON(t, "S10", "Stay inside.", "Call `watch.touch`. Missing `storage.missing-key`.")
+	notFound := `{"decided":[],"open":[],"closed":[]}`
+	h := specDraftBriefHarness(t, raw, true, func(P string) []clitest.Route {
+		return []clitest.Route{
+			{Tool: "adj", Args: []string{"check", "watch.touch", "--json", "--root", P}, Stdout: notFound},
+			{Tool: "adj", Args: []string{"check", "storage.missing-key", "--json", "--root", P}, Stdout: notFound},
+		}
+	})
+	writeCodeName(t, h.proj.Path)
+	brief := runSpecDraftBrief(t, h)
+	_, cited, _ := strings.Cut(brief, "\n## Cited decisions\n")
+	cited, _, _ = strings.Cut(cited, "\n## ")
+	if !strings.Contains(cited, "- storage.missing-key: not found") {
+		t.Fatalf("Cited decisions lacks the missing key:\n%s", cited)
+	}
+	if strings.Contains(cited, "watch.touch") {
+		t.Fatalf("Cited decisions lists the code name watch.touch:\n%s", cited)
+	}
+}
+
 func runSpecDraftBrief(t *testing.T, h *harness) string {
 	t.Helper()
 	if _, err := RunSpecDraft(context.Background(), h.deps, SpecDraftConfig{

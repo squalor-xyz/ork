@@ -528,6 +528,55 @@ func TestAPISpecPrintsSectionsAndKeyLines(t *testing.T) {
 	golden(t, "cli-api-spec.txt", stdout)
 }
 
+func TestAPISpecLeavesOutCodeNames(t *testing.T) {
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "w"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "w", "w.go"), []byte("package w\n\ntype roleWatch struct{}\n\nfunc (r *roleWatch) touch() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	b, err := json.Marshal(map[string]any{
+		"id": "S10", "title": "Spec view", "has_slice": true,
+		"slice": map[string]any{
+			"id": "S10", "title": "Spec view",
+			"sections": []map[string]string{{"heading": "Why", "body": "Call `watch.touch`. Missing `storage.missing-key`."}},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	notFound := `{"decided":[],"open":[],"closed":[]}`
+	fake := clitest.Install(t,
+		clitest.Route{Tool: "slicer", Args: []string{"show", "S10", "--json", "--lean", "--root", root}, Stdout: string(b)},
+		clitest.Route{Tool: "adj", Args: []string{"check", "watch.touch", "--json", "--root", root}, Stdout: notFound},
+		clitest.Route{Tool: "adj", Args: []string{"check", "storage.missing-key", "--json", "--root", root}, Stdout: notFound},
+	)
+	app := &App{
+		Getwd: func() (string, error) { return root, nil },
+		Tools: Tools{Slicer: fake.Bin("slicer"), Adj: fake.Bin("adj")},
+		Call: func(_ context.Context, method string, _, _ any) error {
+			t.Fatalf("daemon Call %s", method)
+			return nil
+		},
+		Start: func(context.Context) error {
+			t.Fatal("daemon Start")
+			return nil
+		},
+	}
+	code, stdout, stderr := run(t, app, "api", "spec", "S10")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q", code, stderr)
+	}
+	_, cited, _ := strings.Cut(stdout, "## Cited decisions\n")
+	if !strings.Contains(cited, "- storage.missing-key: not found") {
+		t.Fatalf("Cited decisions lacks the missing key:\n%s", stdout)
+	}
+	if strings.Contains(cited, "watch.touch") {
+		t.Fatalf("Cited decisions lists the code name watch.touch:\n%s", stdout)
+	}
+}
+
 func TestAPISpecHasItsOwnIntro(t *testing.T) {
 	root := t.TempDir()
 	raw := apiSpecRaw(t)
