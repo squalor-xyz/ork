@@ -12867,3 +12867,4 @@
 {"when": "2026-12-05T12:27:50Z", "item": "S1314", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T12:35:36Z", "item": "S1315", "action": "add", "from": "", "to": "open", "note": "Treat a Check line that says a command exits 1 (or exits nonzero / no match) as green when the command exits 1, instead of marking the row red"}
 {"when": "2026-12-05T12:35:36Z", "item": "S1315", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T12:55:01Z", "item": "S1309", "action": "edit", "from": "", "to": "", "note": "Check"}

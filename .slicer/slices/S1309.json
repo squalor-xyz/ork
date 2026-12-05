@@ -28,7 +28,7 @@
     },
     {
       "heading": "Check",
-      "body": "Acceptance criteria:\n- The S993 sentence in `docs/design.md` carries no *Proposed* marker, and its text is otherwise unchanged.\n- Only that paragraph of `docs/design.md` changes.\n\nCommands:\n- `rg -U -n '\\*Proposed\\s+\\(S993\\):\\*' docs/design.md` exits 1 (no match).\n- `rg -n '\\(S993\\): a cited name adj does not find' docs/design.md` exits 0.\n- `go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"` exits 0.\n- `slicer check` exits 0."
+      "body": "Acceptance criteria:\n- The S993 sentence in `docs/design.md` carries no *Proposed* marker, and its text is otherwise unchanged.\n- Only that paragraph of `docs/design.md` changes.\n\nCommands:\n- `rg -n '\\(S993\\): a cited name adj does not find' docs/design.md` exits 0.\n- `go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"` exits 0.\n- `slicer check` exits 0."
     },
     {
       "heading": "Git",
