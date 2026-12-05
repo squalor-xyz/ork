@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1213,
+  "next_id": 1214,
   "preamble": "",
   "passes": [
     {
@@ -58369,6 +58369,34 @@
       "id": "S1212",
       "title": "Put the read-only Python reference path in the reviewer brief, as the implementer brief already names python-ref (tool feedback adj 952, from slicer-go S11)",
       "short_title": "Put the read-only Python reference path in the reviewer brief, as the implementer brief already names python-ref (tool feedback adj 952, from slicer-go S11)",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1213",
+      "title": "Fix flaky TestProjectsSetAutoRebuildRules (internal/daemon/rebuild_test.go): under go test -race on CI its TempDir cleanup failed with 'unlinkat .../002: directory not empty', so a goroutine still writes after the test returns; it failed the v1.3.0 release run 47451299820 on ubuntu",
+      "short_title": "Fix flaky TestProjectsSetAutoRebuildRules (internal/daemon/rebuild_test.go): under go test -race on CI its TempDir cleanup failed with 'unlinkat .../002: directory not empty', so a goroutine still writes after the test returns; it failed the v1.3.0 release run 47451299820 on ubuntu",
       "status": "open",
       "has_slice": false,
       "depends_on": [],
