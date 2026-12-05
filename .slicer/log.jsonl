@@ -13047,3 +13047,5 @@
 {"when": "2026-12-05T15:34:15Z", "item": "S1339", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T15:34:16Z", "item": "S1340", "action": "add", "from": "", "to": "open", "note": "let ork api outline read .js files, since the dashboard script is the main UI file for dashboard slices"}
 {"when": "2026-12-05T15:34:17Z", "item": "S1340", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T15:56:20Z", "item": "S1341", "action": "add", "from": "", "to": "open", "note": "the cited-decisions scan should skip a code identifier in backticks (a JS field like state.project) instead of listing it as an adj key that was not found"}
+{"when": "2026-12-05T15:56:21Z", "item": "S1341", "action": "promote", "from": "", "to": "", "note": ""}
