@@ -11,7 +11,8 @@
   var data = source ? JSON.parse(source.textContent) : {};
   var rows = data.rows || [];
   // The view state: project, run, range, from, to and sort; later slices add
-  // keys (S1209: mproject and mrole, the Roles and models selects).
+  // keys (S1209: mproject and mrole, the Roles and models selects; S1211:
+  // runs=all, the Runs table's Show all).
   var state = {};
   var panels = [];
 
@@ -727,13 +728,367 @@
     });
   }
 
+  // The Runs section (S1211): one row per dash_record row of the page-wide
+  // project filter, newest update first, the newest runsShown of them until
+  // Show all sets runs=all in the view state. Each run cell is a button that
+  // sets run in the view state; the run detail under the table shows that
+  // run's dash_step rows and a timeline of them.
+  var runTable = document.getElementById("run-rows");
+  var runsAll = document.getElementById("runs-all");
+  var runsShown = 50;
+  var detail = document.getElementById("run-detail");
+  var focusDetail = false;
+
+  // fmtWhen is an RFC3339 time as "YYYY-MM-DD HH:MM" in the zone the builder
+  // wrote it in, as the builder's when writes it, or "-" when it is not set.
+  function fmtWhen(iso) { return iso && String(iso).length >= 16 ? fmtDay(iso) + " " + fmtTime(iso) : "-"; }
+
+  // recordTime is the time a run sorts by: its update, else its creation.
+  function recordTime(r) {
+    var t = Date.parse(r.updated || "");
+    if (isNaN(t)) { t = Date.parse(r.created || ""); }
+    return isNaN(t) ? -Infinity : t;
+  }
+
+  function cost(n) { return n > 0 ? money(n) : "not reported"; }
+
+  function runButton(id) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "run";
+    button.setAttribute("data-run", id);
+    button.textContent = id;
+    return button;
+  }
+
+  function drawRuns() {
+    if (!runTable) { return; }
+    var project = state.project || "";
+    var list = rows.filter(function (r) { return r.kind === "dash_record" && (!project || r.project === project); });
+    list.sort(function (a, b) { return recordTime(b) - recordTime(a) || byText(a.run, b.run); });
+    var all = state.runs === "all";
+    if (runsAll) {
+      runsAll.textContent = "Show all " + count(list.length, "run", "runs");
+      runsAll.hidden = all || list.length <= runsShown;
+    }
+    var fresh = (all ? list : list.slice(0, runsShown)).map(function (r) {
+      var tr = document.createElement("tr");
+      tr.setAttribute("data-project", r.project);
+      var runCell = document.createElement("td");
+      runCell.appendChild(runButton(r.run));
+      var cents = Math.round(r.cost_usd * 100);
+      [
+        modelCell(r.project, false), modelCell(r.item, false), runCell, modelCell(r.state, false),
+        modelCell(fmtWhen(r.created), false), modelCell(fmtWhen(r.updated), false),
+        modelCell(String(r.steps), true, r.steps), modelCell(String(r.fix_rounds), true, r.fix_rounds),
+        modelCell(String(r.gate_runs), true, r.gate_runs), modelCell(thousands(r.tokens), true, r.tokens),
+        modelCell(cost(r.cost_usd), true, r.cost_usd > 0 ? Math.floor(cents / 100) + "." + String(cents % 100).padStart(2, "0") : -1)
+      ].forEach(function (td) { tr.appendChild(td); });
+      return tr;
+    });
+    var body = runTable.tBodies[0];
+    body.textContent = "";
+    fresh.forEach(function (tr) { body.appendChild(tr); });
+    // The sort pass that follows orders the new rows by the kept sort.
+    original.set(runTable, fresh);
+  }
+
+  if (runsAll) {
+    runsAll.addEventListener("click", function () {
+      state.runs = "all";
+      writeHash();
+    });
+  }
+
+  // The readings of the run record (S1211, proposed). stepLabel names a fix
+  // round, an implementer step of round 2 or more ("fix round N-1"), and a
+  // gate retry, every gate step after the run's first ("gate retry K", where
+  // gates is the number of gate steps before it); other steps have no label.
+  function stepLabel(step, gates) {
+    if (step.role === "implementer" && step.round >= 2) { return "fix round " + (step.round - 1); }
+    if (step.role === "gate" && gates >= 1) { return "gate retry " + gates; }
+    return "";
+  }
+
+  // runSteps is the run's dash_step rows in record order, each with its start
+  // and end in milliseconds (a step that has not ended ends at now and is
+  // running) and its stepLabel.
+  function runSteps(id, now) {
+    var gates = 0;
+    return rows.filter(function (r) { return r.kind === "dash_step" && r.run === id; }).sort(function (a, b) { return a.i - b.i; }).map(function (r) {
+      var start = Date.parse(r.started || "");
+      var end = Date.parse(r.ended || "");
+      var step = { row: r, role: r.role, round: r.round, start: start, running: !r.ended, end: r.ended ? end : Math.max(now, start) };
+      step.label = stepLabel(r, gates);
+      if (r.role === "gate") { gates++; }
+      return step;
+    });
+  }
+
+  // runWaits is the run's waits: each gap between one step's end and the
+  // next step's start in which no step runs, and, for a run whose steps have
+  // all ended, the gap from the last end to the run's update.
+  function runWaits(record, steps) {
+    var waits = [];
+    var timed = steps.filter(function (s) { return !isNaN(s.start) && !isNaN(s.end); }).sort(function (a, b) { return a.start - b.start; });
+    var last = -Infinity;
+    timed.forEach(function (s) {
+      if (last > -Infinity && s.start > last) { waits.push({ from: last, to: s.start }); }
+      last = Math.max(last, s.end);
+    });
+    var updated = Date.parse(record.updated || "");
+    var running = steps.some(function (s) { return s.running; });
+    if (!running && last > -Infinity && updated > last) { waits.push({ from: last, to: updated }); }
+    return waits;
+  }
+
+  // span is a length of time in words: "40s", "12m", "2h 5m" or "3d 4h".
+  function span(ms) {
+    var s = Math.round(ms / 1000);
+    if (s < 60) { return s + "s"; }
+    var m = Math.round(s / 60);
+    if (m < 60) { return m + "m"; }
+    if (m < 48 * 60) { return Math.floor(m / 60) + "h " + (m % 60) + "m"; }
+    return Math.floor(m / 1440) + "d " + Math.floor((m % 1440) / 60) + "h";
+  }
+
+  // minSec is a step's time in minutes and seconds: "40m 0s", or "-" for a
+  // step with no start time.
+  function minSec(ms) {
+    if (isNaN(ms)) { return "-"; }
+    var s = Math.max(0, Math.round(ms / 1000));
+    return Math.floor(s / 60) + "m " + (s % 60) + "s";
+  }
+
+  // offsetOf is the zone offset of an RFC3339 time in minutes; whenAt writes
+  // a time in milliseconds as fmtWhen does, at that offset.
+  function offsetOf(iso) {
+    var m = /([+-])(\d{2}):(\d{2})$/.exec(String(iso || ""));
+    return m ? (m[1] === "-" ? -1 : 1) * (Number(m[2]) * 60 + Number(m[3])) : 0;
+  }
+  function whenAt(ms, offset) { return fmtWhen(new Date(ms + offset * 60000).toISOString()); }
+
+  function exitText(step) { return step.running ? "running" : step.row.exit || "-"; }
+
+  // stepLine is a step's values, as its title and the readout say them.
+  function stepLine(step, offset) {
+    var r = step.row;
+    var who = [r.role, r.vendor, r.model].filter(Boolean).join(" ");
+    return who + ", round " + r.round + (step.label ? " (" + step.label + ")" : "") + ": " + exitText(step) + "; " +
+      thousands(r.tokens) + " tokens; " + (r.cost_usd > 0 ? money(r.cost_usd) : "cost not reported") + "; " +
+      whenAt(step.start, offset) + " to " + (step.running ? "now (running)" : whenAt(step.end, offset)) + ", " + minSec(step.end - step.start);
+  }
+
+  function cellText(tr, text, num, warn) {
+    var td = document.createElement("td");
+    if (num) { td.className = "num"; }
+    if (warn) {
+      var gold = document.createElement("span");
+      gold.className = "warn";
+      gold.textContent = text;
+      td.appendChild(gold);
+    } else {
+      td.textContent = text;
+    }
+    tr.appendChild(td);
+  }
+
+  function element(parent, name, text, attrs) {
+    var el = document.createElement(name);
+    Object.keys(attrs || {}).forEach(function (key) { el.setAttribute(key, attrs[key]); });
+    if (text) { el.textContent = text; }
+    parent.appendChild(el);
+    return el;
+  }
+
+  var laneOrder = ["implementer", "architect", "reviewer", "ui", "gate"];
+
+  // drawTimeline draws the run's steps on a time axis from the first step's
+  // start to the last step's end (or now, while one runs; or the update, for
+  // a wait that ends the run), one lane per role in laneOrder, then the other
+  // roles in name order, and the waits on a lane under the roles.
+  function drawTimeline(svg, steps, waits, offset) {
+    var timed = steps.filter(function (s) { return !isNaN(s.start) && !isNaN(s.end); });
+    var roles = [];
+    timed.forEach(function (s) { if (roles.indexOf(s.role) < 0) { roles.push(s.role); } });
+    roles.sort(function (a, b) {
+      var ia = laneOrder.indexOf(a);
+      var ib = laneOrder.indexOf(b);
+      return (ia < 0 ? laneOrder.length : ia) - (ib < 0 ? laneOrder.length : ib) || byText(a, b);
+    });
+    var left = 96, right = 712, top = 22, laneH = 24, barH = 16;
+    var height = top + (roles.length + 1) * laneH + 4;
+    svg.setAttribute("viewBox", "0 0 720 " + height);
+    svg.textContent = "";
+    var defs = svgAdd(svg, "defs");
+    var hatch = svgAdd(defs, "pattern", { id: "run-hatch", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" });
+    svgAdd(hatch, "rect", { class: "hatch-bg", width: 6, height: 6 });
+    svgAdd(hatch, "line", { class: "hatch-line", x1: 0, y1: 0, x2: 0, y2: 6 });
+    if (!timed.length) { return; }
+    var t0 = Math.min.apply(null, timed.map(function (s) { return s.start; }));
+    var t1 = Math.max.apply(null, timed.map(function (s) { return s.end; }).concat(waits.map(function (w) { return w.to; })));
+    var scale = (right - left) / Math.max(t1 - t0, 1);
+    function x(t) { return left + (t - t0) * scale; }
+    var bottom = top + (roles.length + 1) * laneH;
+    svgAdd(svg, "line", { class: "axis", x1: left, y1: top - 4, x2: right, y2: top - 4 });
+    [[left, "start", t0], [(left + right) / 2, "middle", (t0 + t1) / 2], [right, "end", t1]].forEach(function (tick) {
+      svgAdd(svg, "line", { class: "axis", x1: tick[0], y1: top - 4, x2: tick[0], y2: bottom });
+      svgText(svg, tick[0], top - 8, tick[1], whenAt(tick[2], offset));
+    });
+    roles.concat(["waits"]).forEach(function (role, lane) {
+      svgText(svg, left - 6, top + lane * laneH + barH - 3, "end", role || "none");
+    });
+    timed.forEach(function (s) {
+      var lane = roles.indexOf(s.role);
+      var bx = x(s.start);
+      var w = Math.max(2, x(s.end) - bx);
+      var y = top + lane * laneH;
+      var g = svgAdd(svg, "g", { class: "tstep", tabindex: "0", "data-i": s.row.i });
+      svgAdd(g, "title").textContent = stepLine(s, offset);
+      var kind = s.running ? "running" : s.row.exit === "ok" ? "ok" : "fail";
+      svgAdd(g, "rect", { class: "tbar " + kind, x: bx, y: y, width: w, height: barH });
+      var text = s.label ? s.label + ", " + exitText(s) : exitText(s);
+      // About 6 units a character at 10px; the label goes after a bar too
+      // narrow for it, or before the bar when after it would pass the right
+      // edge, so a fix round or a gate retry is always labelled.
+      if (w >= text.length * 6 + 6) {
+        svgAdd(g, "text", { class: s.running ? "" : "on", x: bx + 3, y: y + barH - 4 }).textContent = text;
+      } else if (s.label && bx + w + 3 + s.label.length * 6 > right) {
+        svgAdd(g, "text", { x: bx - 3, y: y + barH - 4, "text-anchor": "end" }).textContent = s.label;
+      } else if (s.label) {
+        svgAdd(g, "text", { x: bx + w + 3, y: y + barH - 4 }).textContent = s.label;
+      }
+    });
+    var waitY = top + roles.length * laneH;
+    waits.forEach(function (wait) {
+      var wx = x(wait.from);
+      var w = Math.max(1, x(wait.to) - wx);
+      var label = "wait " + span(wait.to - wait.from);
+      var g = svgAdd(svg, "g", { class: "twaitg", tabindex: "0" });
+      svgAdd(g, "title").textContent = label + ", " + whenAt(wait.from, offset) + " to " + whenAt(wait.to, offset);
+      svgAdd(g, "rect", { class: "twait", x: wx, y: waitY, width: w, height: barH });
+      if (w >= label.length * 6 + 6) {
+        svgText(g, wx + w / 2, waitY + barH - 4, "middle", label);
+      }
+    });
+  }
+
+  // missingRun is the last run chosen that has no dash_record row; the Runs
+  // section says so on a line the script adds under its heading, focused
+  // after the click so it scrolls into view (a Runs in progress row can name
+  // a run the page has no record of yet).
+  var runsBox = document.getElementById("runs");
+  var missingRun = "";
+
+  function showMissing() {
+    var notice = document.getElementById("run-notice");
+    if (!notice && missingRun && runsBox) {
+      notice = element(runsBox, "p", "", { id: "run-notice", class: "warn", role: "status", tabindex: "-1" });
+      runsBox.insertBefore(notice, runsBox.querySelector("h2").nextSibling);
+    }
+    if (!notice) { return; }
+    notice.textContent = missingRun ? "Run " + missingRun + " has no record on this page yet." : "";
+    notice.hidden = !missingRun;
+    if (missingRun && focusDetail) {
+      focusDetail = false;
+      notice.focus();
+    }
+  }
+
+  // drawRunDetail fills the run detail panel for the run in the view state,
+  // or hides it; a run with no dash_record row clears the run from the state.
+  function drawRunDetail() {
+    var id = state.run || "";
+    document.querySelectorAll("[data-run]").forEach(function (button) {
+      button.classList.toggle("on", Boolean(id) && button.getAttribute("data-run") === id);
+    });
+    // A page with no records has no panel; a run chosen there is missing too.
+    var record = id && detail ? rows.find(function (r) { return r.kind === "dash_record" && r.run === id; }) : null;
+    if (detail) {
+      detail.textContent = "";
+      detail.hidden = !record;
+    }
+    if (!record) {
+      if (id) {
+        missingRun = id;
+        delete state.run;
+        writeHash();
+      }
+      showMissing();
+      return;
+    }
+    missingRun = "";
+    showMissing();
+    var now = Date.parse(totals.now || "");
+    if (isNaN(now)) { now = Date.now(); }
+    var steps = runSteps(id, now);
+    var offset = offsetOf(record.updated || record.created || (steps[0] && steps[0].row.started) || totals.now);
+    var head = element(detail, "div");
+    var title = element(head, "h3", "Run " + id, { tabindex: "-1" });
+    element(head, "button", "Close", { type: "button", id: "run-close" });
+    element(detail, "p", [record.project, record.item || "no slice", record.state || "no state"].join(", ") +"; created " + fmtWhen(record.created) + ", updated " + fmtWhen(record.updated) + ".");
+    if (!steps.length) {
+      element(detail, "p", "No role steps recorded for this run.");
+    } else {
+      var table = element(detail, "table", "", { id: "run-steps" });
+      var headRow = element(element(table, "thead"), "tr");
+      ["Role", "Vendor", "Model", "Round", "Exit", "Tokens", "Cost", "Started", "Ended", "Time"].forEach(function (name, i) {
+        element(headRow, "th", name, i === 3 || i === 5 || i === 6 || i === 9 ? { class: "num" } : {});
+      });
+      var body = element(table, "tbody");
+      steps.forEach(function (s) {
+        var tr = element(body, "tr");
+        var r = s.row;
+        cellText(tr, r.role, false);
+        cellText(tr, r.vendor, false);
+        cellText(tr, r.model, false);
+        cellText(tr, String(r.round) + (s.label ? " (" + s.label + ")" : ""), true);
+        cellText(tr, exitText(s), false, !s.running && r.exit !== "ok");
+        cellText(tr, thousands(r.tokens), true);
+        cellText(tr, cost(r.cost_usd), true);
+        cellText(tr, fmtWhen(r.started), false);
+        cellText(tr, s.running ? "running" : fmtWhen(r.ended), false);
+        cellText(tr, minSec(s.end - s.start), true);
+      });
+      element(detail, "div", "Timeline", { class: "label" });
+      // The SVG namespace is the page's own (XHTML 1999) namespace with
+      // 2000/svg for 1999/xhtml, so the page names no URL.
+      var svg = document.createElementNS(document.documentElement.namespaceURI.replace("1999/xhtml", "2000/svg"), "svg");
+      svg.setAttribute("id", "run-timeline");
+      svg.setAttribute("role", "img");
+      detail.appendChild(svg);
+      svg.setAttribute("aria-label", "Role steps of run " + id + " on a time axis, one lane per role, with the waits under them");
+      var waits = runWaits(record, steps);
+      drawTimeline(svg, steps, waits, offset);
+      var readout = element(detail, "p", "Point at or focus a step or a wait to read it.", { id: "run-readout" });
+      var idle = readout.textContent;
+      var mark = function (event) {
+        var g = event.target.closest ? event.target.closest("g.tstep, g.twaitg") : null;
+        svg.querySelectorAll("g.hot").forEach(function (el) { el.classList.remove("hot"); });
+        if (g) { g.classList.add("hot"); }
+        readout.textContent = g ? g.querySelector("title").textContent : idle;
+      };
+      svg.addEventListener("pointerover", mark);
+      svg.addEventListener("focusin", mark);
+      element(detail, "p").appendChild(document.createElement("small")).textContent = "Times in " + (totals.zone || "the builder's zone") +
+        ". Teal is an ok exit, gold any other exit, hatched a step still running. A wait is a gap between one step's end and the next step's start, " +
+        "or from the last end to the run's update; a fix round is an implementer step of round 2 or more; a gate retry is a gate step after the run's first.";
+    }
+    if (focusDetail) {
+      focusDetail = false;
+      title.focus();
+    }
+  }
+
   function render() {
     renderFilter();
     drawChart();
+    drawRuns();
     renderEmpty();
     drawModels();
     drawTrends();
     renderSort();
+    drawRunDetail();
     panels.forEach(function (panel) { panel(state, rows); });
   }
 
@@ -742,6 +1097,16 @@
     if (button) {
       state.project = button.getAttribute("data-filter-project");
       delete state.mproject;
+      writeHash();
+    }
+    var run = event.target.closest ? event.target.closest("[data-run]") : null;
+    if (run) {
+      state.run = run.getAttribute("data-run");
+      focusDetail = true;
+      writeHash();
+    }
+    if (event.target.closest && event.target.closest("#run-close")) {
+      delete state.run;
       writeHash();
     }
   });

@@ -1,0 +1,39 @@
+{
+  "id": "S1291",
+  "title": "A dead run's never-ended step stretches the timeline to now",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261205-093631-a9f1d157 for S1211 (discovered from S1211):\n\nA dead run's never-ended step stretches the timeline to now\n- In `runSteps`, a step with no `ended` is treated as running until now (`dashboard.js`, `runSteps`). For a failed or abandoned record with an unended step, the axis runs to now. The real steps get squeezed to the left and the bar is hatched as \"running\".\n- Treat such a step as running only when the record's state is a live state.\n- Importance: 2\n- Urgency: 1\n- Effort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

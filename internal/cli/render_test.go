@@ -697,7 +697,13 @@ func TestRenderReportFixtures(t *testing.T) {
 			`<tr><td>implementer</td><td>codex</td><td>gpt-5</td><td class="num" data-sort="3">3</td><td class="num" data-sort="33">33%</td><td class="num" data-sort="0">0</td><td class="num" data-sort="1200">1,200</td><td class="num" data-sort="-1">not reported</td><td class="num" data-sort="2160">0.6</td></tr>`,
 			`<td>reviewer</td><td>claude</td><td>opus</td><td class="num" data-sort="1">1</td><td class="num" data-sort="100">100%</td><td class="num" data-sort="-1">-</td><td class="num" data-sort="800">800</td><td class="num" data-sort="1.25">$1.25</td>`,
 			// The Trends section (S1210).
-			`<section class="wide" id="trends"><h2>Trends</h2>`, `id="trend-landed"`, `id="trend-steps"`, `id="trend-failed"`, `id="trend-tokens"`, `id="trend-cost"`)
+			`<section class="wide" id="trends"><h2>Trends</h2>`, `id="trend-landed"`, `id="trend-steps"`, `id="trend-failed"`, `id="trend-tokens"`, `id="trend-cost"`,
+			// The Runs section and the run detail panel (S1211): r5 lands with
+			// three steps, one gate run and $0.40 reported.
+			`<section class="wide" id="runs"><h2>Runs</h2>`, `<table class="sortable" id="run-rows">`, `id="run-detail"`, `<noscript><p>Run detail needs JavaScript.</p></noscript>`,
+			`<td><button type="button" class="run" data-run="r5">r5</button></td><td>committed</td>`,
+			`<td class="num" data-sort="3">3</td><td class="num" data-sort="0">0</td><td class="num" data-sort="1">1</td><td class="num" data-sort="1100">1,100</td><td class="num" data-sort="0.40">$0.40</td></tr>`,
+			`<td><button type="button" class="run" data-run="r1">r1</button></td></tr>`)
 		requireRender(t, "dashboard-html", text, true, "EventSource")
 	})
 	t.Run("dashboard-live", func(t *testing.T) {
@@ -708,7 +714,8 @@ func TestRenderReportFixtures(t *testing.T) {
 		requireRender(t, "dashboard-live", text, false, `new EventSource("events")`, "Relay runs across projects", "3 over cap",
 			"dashboard.layout: Which sections does the all-projects dashboard", `id="dashboard-data"`, `id="filter"`, `class="sortable"`, `"key":"step:r5:0"`,
 			"<h2>Roles and models</h2>", `<td>implementer</td><td>claude</td><td>sonnet</td><td class="num" data-sort="1">1</td><td class="num" data-sort="100">100%</td><td class="num" data-sort="1">1</td>`,
-			`<section class="wide" id="trends"><h2>Trends</h2>`, `id="trend-landed"`, `id="trend-steps"`, `id="trend-failed"`, `id="trend-tokens"`, `id="trend-cost"`)
+			`<section class="wide" id="trends"><h2>Trends</h2>`, `id="trend-landed"`, `id="trend-steps"`, `id="trend-failed"`, `id="trend-tokens"`, `id="trend-cost"`,
+			`<section class="wide" id="runs"><h2>Runs</h2>`, `id="run-detail"`, `data-run="r5"`, `data-run="b1"`)
 		requireRender(t, "dashboard-live", text, true, `http-equiv="refresh"`, "30000")
 	})
 	t.Run("dashboard-help", func(t *testing.T) {

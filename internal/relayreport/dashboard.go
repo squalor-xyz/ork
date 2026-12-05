@@ -435,6 +435,10 @@ var dashboardScript string
 // dashboardStaleMinutes is the age past which a run in progress is marked stale.
 const dashboardStaleMinutes = 30
 
+// dashboardRunsShown is how many runs the Runs table shows until Show all is
+// pressed (S1211); the script's runsShown is the same number.
+const dashboardRunsShown = 50
+
 // dashboardSeries are the chart fills, --p0 to --p7 (S1208, *proposed*; adj
 // 945): squalor teal and gold, then their shades and tints, each at least 3:1
 // against the surface #18242d.
@@ -464,6 +468,13 @@ type dashViewRow struct {
 	CostUSD                                    float64 `json:"cost_usd"`
 	CostKnown                                  bool    `json:"cost_known"`
 	RoleMinutes                                int     `json:"role_minutes"`
+
+	// The dash_record fields (S1211).
+	Created            string
+	Steps              int
+	FixRounds          int    `json:"fix_rounds"`
+	GateRuns           int    `json:"gate_runs"`
+	CostText, CostSort string `json:"-"` // "$N.NN" or "not reported", and its sort value ("-1" when not reported)
 
 	Stale      bool     `json:"-"` // a run row older than dashboardStaleMinutes
 	WindowText []string `json:"-"` // a dash_vendor row's failure windows, "HH:MM-HH:MM, N exits, CAUSE"
@@ -547,6 +558,12 @@ type dashboardView struct {
 	Days              []dashDayRow
 	FirstDay, LastDay string
 
+	// The Runs section (S1211): Records are the newest dashboardRunsShown
+	// dash_record rows, newest update first, the no-script table; RecordCount
+	// counts every dash_record row, for the Show all button.
+	Records     []dashViewRow
+	RecordCount int
+
 	// The page data and script (S1208): JSON is the report as json.Marshal
 	// writes it, which escapes <, > and &, as renderPage does; Script is
 	// dashboard.js; Series the chart fills.
@@ -585,6 +602,7 @@ func DashboardPage(r Report, live bool) ([]byte, error) {
 		},
 		"usd":       func(f float64) string { return fmt.Sprintf("$%.2f", f) },
 		"thousands": dashboardThousands,
+		"when":      dashboardWhen,
 	}).Parse(dashboardHTML)
 	if err != nil {
 		return nil, err
@@ -653,8 +671,24 @@ func dashboardViewOf(r Report, live bool) (dashboardView, error) {
 			view.Usage = append(view.Usage, row)
 		case "outage":
 			outages = append(outages, row)
+		case "dash_record":
+			row.CostText, row.CostSort = "not reported", "-1"
+			if row.CostUSD > 0 {
+				cents := int(math.Round(row.CostUSD * 100))
+				row.CostSort = fmt.Sprintf("%d.%02d", cents/100, cents%100)
+				row.CostText = "$" + row.CostSort
+			}
+			view.Records = append(view.Records, row)
 		}
 	}
+	view.RecordCount = len(view.Records)
+	slices.SortStableFunc(view.Records, func(a, b dashViewRow) int {
+		if c := dashboardRecordTime(b).Compare(dashboardRecordTime(a)); c != 0 {
+			return c
+		}
+		return strings.Compare(a.Run, b.Run)
+	})
+	view.Records = view.Records[:min(len(view.Records), dashboardRunsShown)]
 	if len(outages) > 0 {
 		if err := view.windows(outages); err != nil {
 			return view, err
@@ -782,6 +816,27 @@ func (v *dashboardView) days(raw []map[string]any) error {
 		v.Days = append(v.Days, *s)
 	}
 	return nil
+}
+
+// dashboardRecordTime is the time a dash_record row sorts by in the Runs
+// table (S1211): its update, or its creation when the update is not set, or
+// the zero time. The script's recordTime reads the row the same way.
+func dashboardRecordTime(row dashViewRow) time.Time {
+	for _, text := range []string{row.Updated, row.Created} {
+		if at, err := time.Parse(time.RFC3339, text); err == nil {
+			return at
+		}
+	}
+	return time.Time{}
+}
+
+// dashboardWhen is an RFC3339 time as "YYYY-MM-DD HH:MM" in the zone it was
+// written in, as the script's fmtWhen writes it, or "-" when it is not set.
+func dashboardWhen(iso string) string {
+	if len(iso) < 16 {
+		return "-"
+	}
+	return iso[:10] + " " + iso[11:16]
 }
 
 // dashboardThousands is n with a comma between each group of three digits, as

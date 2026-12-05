@@ -545,3 +545,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S1210 (run ork-20261205-090122-db6e561c, 2026-12-05)
 
 - [ ] On the page from ork dashboard --html --out DIR with real history, hover a day on each chart and read its values in the readout; drag the brush over one week and see all five charts narrow to it; pick a project and see the charts change; click Whole history.
+
+## S1211 (run ork-20261205-093631-a9f1d157, 2026-12-05)
+
+- [ ] On the page from ork dashboard --html --out DIR with real history, click a run with a fix round: its steps table and timeline show, the fix round and any gate retry are labelled, waits show between steps, and the detail is still open after the 30-second refresh.

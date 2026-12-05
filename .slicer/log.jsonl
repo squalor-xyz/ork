@@ -12664,6 +12664,10 @@
 {"when": "2026-12-05T09:17:59Z", "item": "S1282", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T09:35:41Z", "item": "S1283", "action": "add", "from": "", "to": "open", "note": "Offer an allowed way to syntax-check embedded JavaScript (for example a node --check entry when node is on PATH) so dashboard script edits are not reviewed by eye only (tool feedback adj 969)"}
 {"when": "2026-12-05T09:35:42Z", "item": "S1284", "action": "add", "from": "", "to": "open", "note": "Let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source (tool feedback adj 970)"}
+{"when": "2026-12-05T09:36:42Z", "item": "S1211", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T09:57:04Z", "item": "S1211", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S1211):", "by": "Jon Robbins"}
+{"when": "2026-12-05T09:57:04Z", "item": "S1211", "action": "note", "from": "", "to": "", "note": "The web dashboard has a Runs section listing every dash_reco", "by": "Jon Robbins"}
+{"when": "2026-12-05T09:57:05Z", "item": "S1211", "action": "status", "from": "started", "to": "done", "note": "The web dashboard has a Runs section listing every dash_record run (newest update first, newest 50 until Show all N runs, sortable, filtered by project), every run cell (Runs and Runs in progress) is a data-run button, and a click opens a run detail panel with the run's role steps and an SVG timeline labelling waits, fix rounds and gate retries, kept in the URL hash as run=ID; a run with no record says so in the Runs section, the last step's fix round or gate retry label is drawn before its bar when it would pass the right edge, and docs/dashboard.md documents it.", "by": "Jon Robbins"}
 {"when": "2026-12-05T09:36:29Z", "item": "S1285", "action": "add", "from": "", "to": "open", "note": "let ork api outline list the top-level functions of a .js file, or say which file types it reads in its help"}
 {"when": "2026-12-05T09:36:29Z", "item": "S1285", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T09:39:54Z", "item": "S1278", "action": "edit", "from": "", "to": "", "note": "Files"}
@@ -12724,3 +12728,23 @@
 {"when": "2026-12-05T09:48:24Z", "item": "S949", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-05T10:07:50Z", "item": "S949", "action": "note", "from": "", "to": "", "note": "In a test-only change, the Base overlays section now reads t", "by": "Jon Robbins"}
 {"when": "2026-12-05T10:07:50Z", "item": "S949", "action": "status", "from": "started", "to": "done", "note": "In a test-only change, the Base overlays section now reads the newest implementer (else lead) report's `Mutation: TEST | PATH:N-M deleted | red` lines, marks each Focused test line they name, and lists an Implementer mutation line with a vetted `go -C W test -overlay F -count=1 -run TEST PKG` command per deletion (numbered after the Check's own mutations); lines it cannot parse are listed as written; the implementer, lead, part and local prompts ask for those lines.", "by": "Jon Robbins"}
+{"when": "2026-12-05T09:48:18Z", "item": "S1286", "action": "add", "from": "", "to": "open", "note": "Do not flag the Proposed-text-cites-decided check when the Proposed word sits inside a negation such as \"No *Proposed* marker\""}
+{"when": "2026-12-05T09:48:18Z", "item": "S1286", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T09:48:19Z", "item": "S1287", "action": "add", "from": "", "to": "open", "note": "List a reply-sequence harness only when it reaches the code path the slice changes, for example the test-only branch"}
+{"when": "2026-12-05T09:48:19Z", "item": "S1287", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T09:50:23Z", "item": "S1288", "action": "add", "from": "", "to": "open", "note": "the dashboard-html and dashboard-live CLI fixtures exceed the 64 KiB card limit, so give the web dashboard a per-section render fixture"}
+{"when": "2026-12-05T09:50:23Z", "item": "S1288", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T09:55:16Z", "item": "S1289", "action": "add", "from": "", "to": "open", "note": "Run detail: stop re-announcing the whole panel on unrelated renders"}
+{"when": "2026-12-05T09:55:16Z", "item": "S1289", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T09:55:17Z", "item": "S1290", "action": "add", "from": "", "to": "open", "note": "Run detail stays open for a run the project filter hides"}
+{"when": "2026-12-05T09:55:17Z", "item": "S1290", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T09:55:18Z", "item": "S1291", "action": "add", "from": "", "to": "open", "note": "A dead run's never-ended step stretches the timeline to now"}
+{"when": "2026-12-05T09:55:18Z", "item": "S1291", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T10:04:58Z", "item": "S1292", "action": "add", "from": "", "to": "open", "note": "offer an allowed way to syntax-check embedded JavaScript (for example a node --check entry when node is on PATH) so dashboard script edits are not reviewed by eye only"}
+{"when": "2026-12-05T10:04:59Z", "item": "S1292", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T10:04:59Z", "item": "S1293", "action": "add", "from": "", "to": "open", "note": "let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source"}
+{"when": "2026-12-05T10:04:59Z", "item": "S1293", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T10:05:09Z", "item": "S1279", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T10:05:27Z", "item": "S1294", "action": "add", "from": "", "to": "open", "note": "do not list JavaScript identifiers such as state.from as cited adj keys in the Cited decisions section"}
+{"when": "2026-12-05T10:05:28Z", "item": "S1294", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T10:05:28Z", "item": "S1294", "action": "note", "from": "", "to": "", "note": "possible duplicate of S993", "by": "Jon Robbins"}
