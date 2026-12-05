@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1262,
+  "next_id": 1263,
   "preamble": "",
   "passes": [
     {
@@ -59876,6 +59876,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-2de2b224",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1262",
+      "title": "allow listing the staged python-ref directory with ls or Glob",
+      "short_title": "allow listing the staged python-ref directory with ls or Glob",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-0329accc",
         "pass": "v1.4",
         "group": "",
         "reason": "",
