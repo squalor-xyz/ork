@@ -13347,3 +13347,7 @@
 {"when": "2026-12-05T23:05:09Z", "item": "S1396", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T23:06:01Z", "item": "S1397", "action": "add", "from": "", "to": "open", "note": "allow a python3 probe that writes only inside the spec-check temp dir, so a spec checker can confirm a Python-parity claim"}
 {"when": "2026-12-05T23:06:02Z", "item": "S1397", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T23:15:58Z", "item": "S1398", "action": "add", "from": "", "to": "open", "note": "When a slice adds a new value of a message that a TUI fixture already shows, the UI brief could list that gap so the render covers the new state"}
+{"when": "2026-12-05T23:15:58Z", "item": "S1398", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T23:17:41Z", "item": "S1399", "action": "add", "from": "", "to": "open", "note": "the \"Proposed text cites a decided record\" check could skip lines whose proposed tag belongs to an older slice (S431) and not to the cited record"}
+{"when": "2026-12-05T23:17:41Z", "item": "S1399", "action": "promote", "from": "", "to": "", "note": ""}

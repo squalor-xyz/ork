@@ -1,0 +1,39 @@
+{
+  "id": "S1399",
+  "title": "the \"Proposed text cites a decided record\" check could skip lines whose proposed tag belongs to an older slice (S431) and not to the cited record",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261205-230708-1c781870, project ork, item S1365:\n\nthe \"Proposed text cites a decided record\" check could skip lines whose proposed tag belongs to an older slice (S431) and not to the cited record\n\nEvidence: guide.md row flagged for adj 761 although the *proposed* tag there is S431's, unchanged by this slice"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
