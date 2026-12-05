@@ -12578,3 +12578,5 @@
 {"when": "2026-12-05T02:35:30Z", "item": "S1260", "action": "add", "from": "", "to": "open", "note": "list a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail"}
 {"when": "2026-12-05T02:35:31Z", "item": "S1260", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T02:55:30Z", "item": "S1259", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1257 (adj 965)"}
+{"when": "2026-12-05T02:56:18Z", "item": "S1261", "action": "add", "from": "", "to": "open", "note": "When a spec check ends with no role process (or its launching ork run exits), release the daemon spec lock and mark the relay-run step failed, instead of holding the lock until the daemon restarts"}
+{"when": "2026-12-05T02:56:18Z", "item": "S1261", "action": "promote", "from": "", "to": "", "note": ""}
