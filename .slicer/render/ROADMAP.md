@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1245 items · — 178 · done 747 · retired 320
+1245 items · — 173 · done 747 · retired 325
 
 ## v1.4
 
@@ -150,7 +150,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 96 | [S1150](slices/S1150.md) | the spec check should flag a docs step that inserts a whole line inside a paragraph, since TestDocsInsertionsKeepParagraphsApart rejects it |  | - |  | discovered from S1041 | — |
 | 97 | [S1151](slices/S1151.md) | when the project check python3 tests/affected.py --run exits 2 with its run-the-full-discover message, treat a passing full discover as the result instead of failing the round |  | - |  |  | — |
 | 98 | [S1152](slices/S1152.md) | Let a grok plan-mode reviewer run the brief's go test -overlay commands without an approval prompt |  | - |  | discovered from S1041 | — |
-| 99 | [S1153](slices/S1153.md) | name the owner-granted reference copy directory in the reviewer brief's read-only references, and allow reading it |  | - |  |  | — |
+| 99 | [S1153](slices/S1153.md) | name the owner-granted reference copy directory in the reviewer brief's read-only references, and allow reading it |  | - |  | merged into S1223 | retired |
 | 100 | S1154 | Make ork api outline and ork api sym read Python files so spec checks of Python projects such as slicer can use them instead of Grep (tool feedback adj 934, from slicer s528) |  | - |  |  | — |
 | 101 | S1155 | For an orchestrator-run Check that compares against an external checkout, show the reviewer how many files the checkout holds and how many the test touches (tool feedback adj 935, from slicer-go S06) |  | - |  |  | — |
 | 102 | S1156 | Let the reviewer run the installed slicer CLI with --root inside its own temp dir, to check behaviour against the oracle; needs an owner call on the allowlist (tool feedback adj 936, from slicer-go S07) |  | - |  |  | — |
@@ -165,7 +165,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 111 | [S1165](slices/S1165.md) | name the Python reference paths (../slicer/src/slicer, ../slicer/docs) in the spec-check brief's read-only references when a slice says "Port X.py", so reading the reference does not conflict with the Workspace limit section |  | - |  |  | — |
 | 112 | [S1166](slices/S1166.md) | When a slice says Port X.py, add the Python reference path to the role sandbox allowlist or list it in the brief as a read-only reference |  | - |  |  | — |
 | 113 | S1167 | ork dashboard: add roles and models (steps, OK share, landed, tokens, cost, hours) for the last 24 hours and all time, and all-time charts of landings and role steps per day; Jon asked 2026-12-04 and the Claude artifact page already shows them from .scratch/projects-snapshot.py |  | - |  | Covered by S1209 (roles and models table with 24 h, 7 d and all-time, project and role filters; adj 946) and S1210 (all-time per-day charts of landings and role steps, plus failed steps, tokens and cost), both built on the dash_model and dash_day rows of S1207. | retired |
-| 114 | [S1168](slices/S1168.md) | name owner-provided reference copies (like python-ref) in the reviewer brief's read-only references so the reviewer need not take the path from an earlier role's answer |  | - |  |  | — |
+| 114 | [S1168](slices/S1168.md) | name owner-provided reference copies (like python-ref) in the reviewer brief's read-only references so the reviewer need not take the path from an earlier role's answer |  | - |  | merged into S1223 | retired |
 | 115 | [S1169](slices/S1169.md) | When a slice cites the Python reference repo, list it as a read-only reference in the brief so the hook allows reads |  | - |  |  | — |
 | 116 | [S1170](slices/S1170.md) | Warn in Files resolution when a spec lists new files under a testdata dir that a golden test requires to match a generator exactly |  | - |  |  | — |
 | 117 | [S1171](slices/S1171.md) | when a Files path changed after the spec, flag new occurrences in that commit of a string the slice's Implement rewrites (here `docs/dashboard.md`) |  | - |  | discovered from S1099 | — |
@@ -189,14 +189,14 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 135 | [S1189](slices/S1189.md) | allow a read-only `python3 -I -c` stdlib inspection, or name a stdlib reference path, so spec-check can verify stdlib claims a spec cites |  | - |  |  | — |
 | 136 | [S1190](slices/S1190.md) | add a CLI render fixture for the no-daemon dashboard page (LiveError set) so the partial page reaches the approval card |  | - |  | discovered from S1101 | — |
 | 137 | [S1191](slices/S1191.md) | let ork api outline read .py files (it refuses anything but .go and .md), since this project is Python |  | - |  |  | — |
-| 138 | [S1192](slices/S1192.md) | copy the owner-granted python-ref files into the reviewer temp directory too, so the reviewer can check the same Python source the implementer was given |  | - |  |  | — |
+| 138 | [S1192](slices/S1192.md) | copy the owner-granted python-ref files into the reviewer temp directory too, so the reviewer can check the same Python source the implementer was given |  | - |  | merged into S1223 | retired |
 | 139 | [S1193](slices/S1193.md) | allow running a python script from the reviewer's own temp dir so a probe can compare against the real stdlib loader |  | - |  |  | — |
 | 140 | [S1194](slices/S1194.md) | allow a plain `python3 -I -c` read-only probe of in-repo parsers such as paths.extract so a checker can confirm how a Files span parses |  | - |  |  | — |
 | 141 | [S1195](slices/S1195.md) | Do not launch a port slice whose spec says as in Python unless the Python reference path is in the role's permitted directories |  | - |  |  | — |
 | 142 | [S1196](slices/S1196.md) | in the brief's "Files changed after the spec", flag a spec sentence that names a behavior of a dependency slice ("the landings S1101 reads") when an adj record decided on that dependency since the spec was written contradicts it |  | - |  | discovered from S1102 | — |
 | 143 | [S1197](slices/S1197.md) | run the slice's Check command as written (PYTHONPATH=src python3 -m slicer check) for the round check, not the installed slicer, so a check.py change is actually exercised |  | - |  |  | — |
 | 144 | [S1198](slices/S1198.md) | When a brief says a slice is not started, check its status first, since a resumed attempt may already have started it |  | - |  |  | — |
-| 145 | [S1199](slices/S1199.md) | give the reviewer the same read-only python-ref copies the owner gave the implementer, so "as in Python" parity can be checked |  | - |  |  | — |
+| 145 | [S1199](slices/S1199.md) | give the reviewer the same read-only python-ref copies the owner gave the implementer, so "as in Python" parity can be checked |  | - |  | merged into S1223 | retired |
 | 146 | [S1200](slices/S1200.md) | let `ork api outline` take a package directory and list the symbols of every file in it |  | - |  |  | — |
 | 147 | [S1201](slices/S1201.md) | flag a `go test -run TestParity/NAME` Check line when parity/scenarios/NAME.json does not exist, because it passes without running anything |  | - |  |  | — |
 | 148 | [S1202](slices/S1202.md) | say in the brief when the project has no adj repo, so the role skips adj check |  | - |  |  | — |
@@ -209,7 +209,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 155 | [S1209](slices/S1209.md) | Dashboard model stats panel: roles and models with steps, OK share, landed runs, tokens, cost and hours, filtered by 24 h, 7 d or all time, project and role, sortable | S | 2 |  |  | — |
 | 156 | [S1210](slices/S1210.md) | Dashboard trends: all-time per-day charts of landings, role steps by vendor, failed steps, tokens and cost, with hover values and a time-range brush | M | 2 |  |  | — |
 | 157 | [S1211](slices/S1211.md) | Dashboard run detail: click a run to see its role steps and a step timeline with waits, fix rounds and gate retries | M | 2 |  |  | — |
-| 158 | S1212 | Put the read-only Python reference path in the reviewer brief, as the implementer brief already names python-ref (tool feedback adj 952, from slicer-go S11) |  | - |  |  | — |
+| 158 | S1212 | Put the read-only Python reference path in the reviewer brief, as the implementer brief already names python-ref (tool feedback adj 952, from slicer-go S11) |  | - |  | merged into S1223 | retired |
 | 159 | S1213 | Fix flaky TestProjectsSetAutoRebuildRules (internal/daemon/rebuild_test.go): under go test -race on CI its TempDir cleanup failed with 'unlinkat .../002: directory not empty', so a goroutine still writes after the test returns; it failed the v1.3.0 release run 47451299820 on ubuntu |  | - |  |  | — |
 | 160 | [S1214](slices/S1214.md) | when a slice ports a Python module, list the module's functions next to the Go functions the diff adds or changes, so a missing function or one with a different signature shows up |  | - |  |  | — |
 | 161 | [S1215](slices/S1215.md) | flag a Check line `go test -run TestParity/NAME` when there is no `parity/scenarios/NAME.json` and the slice's Files does not create it |  | - |  |  | — |
@@ -220,7 +220,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 166 | [S1220](slices/S1220.md) | flag any slice Files entry under parity/scenarios/ that is a directory, since the harness loads only top-level *.json and a -run TestParity/NAME check then passes vacuously |  | - |  |  | — |
 | 167 | [S1221](slices/S1221.md) | Stage the Python modules a port slice depends on (store.py State.template, the CLI handler module, model.py) with the named module, or list what was not staged in the brief |  | - |  |  | — |
 | 168 | [S1222](slices/S1222.md) | State the allowed Decision key character set in the relay prompt |  | - |  |  | — |
-| 169 | [S1223](slices/S1223.md) | Name the run's staged read-only reference copies (python-ref) and their path in both the implementer and reviewer briefs, so roles use them instead of asking for sibling-repo reads (adj 952, adj 954) |  | 2 |  |  | — |
+| 169 | [S1223](slices/S1223.md) | Name the run's staged read-only reference copies (python-ref) and their path in both the implementer and reviewer briefs, so roles use them instead of asking for sibling-repo reads (adj 952, adj 954) | M | 2 |  |  | — |
 | 170 | S1224 | For a revert check of a changed signature, offer a Base overlay that reverts only the function bodies and keeps the new signature (tool feedback adj 950, from S1102) |  | - |  |  | — |
 | 171 | S1225 | Let the role allowlist match an allowed call that adds only a trailing 2>&1 or single-quoted arguments; needs an owner call on the allowlist (tool feedback adj 955) |  | 2 |  |  | — |
 | 172 | S1226 | For claude-local implementers, send review findings one per fix round, or run fix rounds at medium effort (tool feedback adj 956) |  | 2 |  |  | — |
