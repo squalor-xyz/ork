@@ -10,7 +10,8 @@
   var source = document.getElementById("dashboard-data");
   var data = source ? JSON.parse(source.textContent) : {};
   var rows = data.rows || [];
-  // The view state: project, run, range, from, to and sort; later slices add keys.
+  // The view state: project, run, range, from, to and sort; later slices add
+  // keys (S1209: mproject and mrole, the Roles and models selects).
   var state = {};
   var panels = [];
 
@@ -285,10 +286,125 @@
     });
   }
 
+  // The Roles and models panel (S1209): the dash_model rows of the range
+  // (default 24h), project and role in the view state, summed per role, vendor
+  // and model and written in the formats of the builder's no-script view. The
+  // panel's project is mproject when the select set it ("*" is all projects),
+  // else the page-wide project filter; a page-wide filter click clears
+  // mproject, so the select follows it.
+  var modelTable = document.getElementById("model-rows");
+  var modelEmpty = document.getElementById("models-empty");
+  var modelProject = document.getElementById("models-project");
+  var modelRole = document.getElementById("models-role");
+  var rangeButtons = Array.from(document.querySelectorAll("[data-range]"));
+
+  function thousands(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+  function modelProjectOf() {
+    if (state.mproject === undefined) { return state.project || ""; }
+    return state.mproject === "*" ? "" : state.mproject;
+  }
+
+  // pick sets a select to value, adding an option when it has none for it.
+  function pick(select, value) {
+    if (!Array.from(select.options).some(function (o) { return o.value === value; })) {
+      var option = document.createElement("option");
+      option.value = value;
+      option.textContent = value;
+      select.appendChild(option);
+    }
+    select.value = value;
+  }
+
+  // modelCell is a cell with text; a number cell is right-aligned and sorts
+  // by sort when it is not null.
+  function modelCell(text, num, sort) {
+    var td = document.createElement("td");
+    if (num) { td.className = "num"; }
+    if (num && sort !== null) { td.setAttribute("data-sort", String(sort)); }
+    td.textContent = text;
+    return td;
+  }
+
+  function byText(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
+
+  function drawModels() {
+    if (!modelTable) { return; }
+    var range = state.range || "24h";
+    var project = modelProjectOf();
+    var role = state.mrole || "";
+    rangeButtons.forEach(function (button) {
+      button.setAttribute("aria-pressed", button.getAttribute("data-range") === range ? "true" : "false");
+    });
+    pick(modelProject, project);
+    pick(modelRole, role);
+    var sums = {};
+    var list = [];
+    rows.forEach(function (r) {
+      if (r.kind !== "dash_model" || r.window !== range || (project && r.project !== project) || (role && r.role !== role)) { return; }
+      var key = JSON.stringify([r.role, r.vendor, r.model]);
+      var s = sums[key];
+      if (!s) {
+        s = sums[key] = { role: r.role, vendor: r.vendor, model: r.model, steps: 0, ok: 0, tokens: 0, seconds: 0, landed: 0, cost: 0, known: false };
+        list.push(s);
+      }
+      s.steps += r.steps;
+      s.ok += r.ok;
+      s.tokens += r.tokens;
+      s.seconds += r.seconds;
+      s.landed += r.landed;
+      s.cost += r.cost_usd;
+      s.known = s.known || r.cost_known;
+    });
+    list.sort(function (a, b) { return byText(a.role, b.role) || byText(a.vendor, b.vendor) || byText(a.model, b.model); });
+    var fresh = list.map(function (s) {
+      var share = s.steps ? Math.round(s.ok * 100 / s.steps) : 0;
+      var tenths = Math.round(s.seconds / 360);
+      var cents = Math.round(s.cost * 100);
+      var spent = Math.floor(cents / 100) + "." + String(cents % 100).padStart(2, "0");
+      var tr = document.createElement("tr");
+      [
+        modelCell(s.role, false), modelCell(s.vendor, false), modelCell(s.model, false),
+        modelCell(String(s.steps), true, s.steps), modelCell(share + "%", true, share),
+        totals.live_error ? modelCell("Not known", true, null) : s.role === "implementer" ? modelCell(String(s.landed), true, s.landed) : modelCell("-", true, -1),
+        modelCell(thousands(s.tokens), true, s.tokens),
+        s.known ? modelCell("$" + spent, true, spent) : modelCell("not reported", true, -1),
+        modelCell(Math.floor(tenths / 10) + "." + (tenths % 10), true, s.seconds)
+      ].forEach(function (td) { tr.appendChild(td); });
+      return tr;
+    });
+    var body = modelTable.tBodies[0];
+    body.textContent = "";
+    fresh.forEach(function (tr) { body.appendChild(tr); });
+    // The sort pass that follows orders the new rows by the kept sort.
+    original.set(modelTable, fresh);
+    modelEmpty.hidden = fresh.length > 0;
+  }
+
+  rangeButtons.forEach(function (button) {
+    button.addEventListener("click", function () {
+      state.range = button.getAttribute("data-range");
+      writeHash();
+    });
+  });
+  if (modelProject) {
+    modelProject.addEventListener("change", function () {
+      state.mproject = modelProject.value || "*";
+      writeHash();
+    });
+  }
+  if (modelRole) {
+    modelRole.addEventListener("change", function () {
+      state.mrole = modelRole.value;
+      writeHash();
+    });
+  }
+
   function render() {
     renderFilter();
     drawChart();
     renderEmpty();
+    drawModels();
     renderSort();
     panels.forEach(function (panel) { panel(state, rows); });
   }
@@ -297,6 +413,7 @@
     var button = event.target.closest ? event.target.closest("[data-filter-project]") : null;
     if (button) {
       state.project = button.getAttribute("data-filter-project");
+      delete state.mproject;
       writeHash();
     }
   });
@@ -304,6 +421,7 @@
   if (clear) {
     clear.addEventListener("click", function () {
       delete state.project;
+      delete state.mproject;
       writeHash();
     });
   }

@@ -1027,3 +1027,201 @@ func TestWriteDashboard(t *testing.T) {
 		t.Errorf("dir holds %v, want %v", names, want)
 	}
 }
+
+// dashModelsOpen opens the Roles and models section (S1209).
+const dashModelsOpen = `<section class="wide" id="models">`
+
+// modelsSection returns the Roles and models section of page's markup.
+func modelsSection(t *testing.T, page string) string {
+	t.Helper()
+	markup, _, _ := dashboardDataCut(page)
+	return pageSection(t, markup, dashModelsOpen)
+}
+
+// modelCells returns the text of each cell of each row of the section's
+// table body, in order.
+func modelCells(t *testing.T, section string) [][]string {
+	t.Helper()
+	_, body, ok := strings.Cut(section, "<tbody>")
+	if !ok {
+		t.Fatalf("models section has no tbody:\n%s", section)
+	}
+	body, _, _ = strings.Cut(body, "</tbody>")
+	var rows [][]string
+	for _, tr := range regexp.MustCompile(`(?s)<tr>(.*?)</tr>`).FindAllStringSubmatch(body, -1) {
+		var cells []string
+		for _, td := range regexp.MustCompile(`<td[^>]*>([^<]*)</td>`).FindAllStringSubmatch(tr[1], -1) {
+			cells = append(cells, td[1])
+		}
+		rows = append(rows, cells)
+	}
+	return rows
+}
+
+// selectOptions returns the option texts of the select with id in section.
+func selectOptions(t *testing.T, section, id string) []string {
+	t.Helper()
+	_, rest, ok := strings.Cut(section, `<select id="`+id+`">`)
+	if !ok {
+		t.Fatalf("models section has no select %s:\n%s", id, section)
+	}
+	rest, _, _ = strings.Cut(rest, "</select>")
+	var texts []string
+	for _, m := range regexp.MustCompile(`<option[^>]*>([^<]*)</option>`).FindAllStringSubmatch(rest, -1) {
+		texts = append(texts, m[1])
+	}
+	return texts
+}
+
+func TestDashboardPageModelPanel(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	page := dashboardPage(t, in, now, false)
+	markup, _, _ := dashboardDataCut(page)
+	landings, models, vendors := strings.Index(markup, "<h2>Landings by hour</h2>"), strings.Index(markup, dashModelsOpen), strings.Index(markup, "<h2>Vendor availability</h2>")
+	if models < 0 || landings > models || models > vendors {
+		t.Errorf("models section at %d, want after Landings by hour (%d) and before Vendor availability (%d)", models, landings, vendors)
+	}
+	section := modelsSection(t, page)
+	for _, want := range []string{
+		"<h2>Roles and models</h2>",
+		`<button type="button" data-range="24h" aria-pressed="true">24 h</button>`,
+		`<button type="button" data-range="7d" aria-pressed="false">7 d</button>`,
+		`<button type="button" data-range="all" aria-pressed="false">All time</button>`,
+		`<table class="sortable" id="model-rows">`,
+		"Steps count when they end. OK share is steps that exited ok. Landed runs credit a committed run to its last OK implementer step.",
+	} {
+		if !strings.Contains(section, want) {
+			t.Errorf("models section lacks %q:\n%s", want, section)
+		}
+	}
+	if got, want := selectOptions(t, section, "models-project"), []string{"All projects", "alpha", "beta"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("project options = %v, want %v", got, want)
+	}
+	if got, want := selectOptions(t, section, "models-role"), []string{"All roles", "gate", "implementer", "reviewer"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("role options = %v, want %v", got, want)
+	}
+	var heads []string
+	for _, m := range regexp.MustCompile(`<th[^>]*><button type="button">([^<]*)</button></th>`).FindAllStringSubmatch(section, -1) {
+		heads = append(heads, m[1])
+	}
+	if want := []string{"Role", "Vendor", "Model", "Steps", "OK share", "Landed runs", "Tokens", "Cost", "Hours"}; !reflect.DeepEqual(heads, want) {
+		t.Errorf("headers = %v, want %v", heads, want)
+	}
+
+	// zeta's architect step of the last 24 hours comes after alpha's rows and
+	// before beta's all-time row; the selects still list names in order.
+	in.Records = append(in.Records, runrec.Record{ID: "r31", Project: "zeta", Item: "S31", State: runrec.StateStopped, Roles: []runrec.RoleRecord{
+		{Role: "architect", Round: 1, Vendor: "claude", Model: "opus", Exit: "ok", StartedAt: now.Add(-time.Hour), EndedAt: now.Add(-50 * time.Minute)}}})
+	section = modelsSection(t, dashboardPage(t, in, now, false))
+	if got, want := selectOptions(t, section, "models-project"), []string{"All projects", "alpha", "beta", "zeta"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("project options = %v, want %v", got, want)
+	}
+	if got, want := selectOptions(t, section, "models-role"), []string{"All roles", "architect", "gate", "implementer", "reviewer"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("role options = %v, want %v", got, want)
+	}
+}
+
+func TestDashboardPageModelPanelServerRows(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	section := modelsSection(t, dashboardPage(t, in, now, false))
+	want := [][]string{
+		{"gate", "grok", "grok-4", "1", "100%", "-", "0", "not reported", "0.1"},
+		{"implementer", "claude", "opus", "2", "100%", "1", "1,200", "$0.60", "0.8"},
+		{"implementer", "codex", "gpt-5", "1", "0%", "0", "100", "not reported", "0.3"},
+		{"reviewer", "codex", "gpt-5", "1", "100%", "-", "300", "not reported", "0.2"},
+	}
+	if got := modelCells(t, section); !reflect.DeepEqual(got, want) {
+		t.Errorf("model rows = %v, want %v", got, want)
+	}
+	// The numbers sort by their data-sort values.
+	if row := `<tr><td>implementer</td><td>claude</td><td>opus</td><td class="num" data-sort="2">2</td><td class="num" data-sort="100">100%</td><td class="num" data-sort="1">1</td><td class="num" data-sort="1200">1,200</td><td class="num" data-sort="0.60">$0.60</td><td class="num" data-sort="3000">0.8</td></tr>`; !strings.Contains(section, row) {
+		t.Errorf("models section lacks %q:\n%s", row, section)
+	}
+	if row := `<td class="num" data-sort="-1">-</td><td class="num" data-sort="300">300</td><td class="num" data-sort="-1">not reported</td>`; !strings.Contains(section, row) {
+		t.Errorf("models section lacks %q:\n%s", row, section)
+	}
+	if !strings.Contains(section, `<p id="models-empty" hidden>`) {
+		t.Errorf("models section lacks the hidden no-match line:\n%s", section)
+	}
+
+	// beta's step in the same 24 hours adds to alpha's in one row: 3 steps, 2 OK.
+	in.Records = append(in.Records, runrec.Record{ID: "r30", Project: "beta", Item: "S30", State: runrec.StateStopped, Roles: []runrec.RoleRecord{
+		{Role: "implementer", Round: 1, Vendor: "claude", Model: "opus", Exit: "error", StartedAt: now.Add(-time.Hour), EndedAt: now.Add(-30 * time.Minute), Tokens: 34, CostUSD: 0.05}}})
+	rows := modelCells(t, modelsSection(t, dashboardPage(t, in, now, false)))
+	if got, want := rows[1], []string{"implementer", "claude", "opus", "3", "67%", "1", "1,234", "$0.65", "1.3"}; len(rows) != 4 || !reflect.DeepEqual(got, want) {
+		t.Errorf("summed rows = %v, want 4 rows with %v", rows, want)
+	}
+
+	// A quarter hour and an eighth of a dollar round half up, as the script's
+	// Math.round does: 0.3 hours and $0.13.
+	in.Records = append(in.Records, runrec.Record{ID: "r32", Project: "alpha", Item: "S32", State: runrec.StateStopped, Roles: []runrec.RoleRecord{
+		{Role: "architect", Round: 1, Vendor: "local", Model: "qwen", Exit: "ok", StartedAt: now.Add(-time.Hour), EndedAt: now.Add(-45 * time.Minute), CostUSD: 0.125}}})
+	rows = modelCells(t, modelsSection(t, dashboardPage(t, in, now, false)))
+	if got, want := rows[0], []string{"architect", "local", "qwen", "1", "100%", "-", "0", "$0.13", "0.3"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("first row = %v, want %v", got, want)
+	}
+}
+
+func TestDashboardPageModelPanelLiveError(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	in.LiveError = "daemon: connection refused"
+	section := modelsSection(t, dashboardPage(t, in, now, false))
+	if want := "Landed runs are not known: the daemon status could not be read."; !strings.Contains(section, want) {
+		t.Errorf("models section lacks %q", want)
+	}
+	rows := modelCells(t, section)
+	if len(rows) != 4 {
+		t.Fatalf("model rows = %v, want 4", rows)
+	}
+	for _, row := range rows {
+		if len(row) != 9 || row[5] != "Not known" {
+			t.Errorf("row %v: want Not known for landed runs", row)
+		}
+	}
+	if want := []string{"implementer", "claude", "opus", "2", "100%", "Not known", "1,200", "$0.60", "0.8"}; !reflect.DeepEqual(rows[1], want) {
+		t.Errorf("row = %v, want %v", rows[1], want)
+	}
+}
+
+func TestDashboardPageModelPanelEmpty(t *testing.T) {
+	in, now := dashboardFixture()
+	section := modelsSection(t, dashboardPage(t, in, now, false))
+	if !strings.Contains(section, "<h2>Roles and models</h2><p>No role steps recorded.</p>") {
+		t.Errorf("models section lacks the empty line:\n%s", section)
+	}
+	for _, unwanted := range []string{"<table", "data-range", "<select"} {
+		if strings.Contains(section, unwanted) {
+			t.Errorf("empty models section holds %q", unwanted)
+		}
+	}
+}
+
+// With no step in the last 24 hours but steps before, the panel keeps its
+// controls and an empty table, and the no-match line shows.
+func TestDashboardPageModelPanelEmptyRange(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	section := modelsSection(t, dashboardPage(t, in, now.Add(48*time.Hour), false))
+	for _, want := range []string{`<p id="models-empty">No role steps match these filters.</p>`, `data-range="7d"`, `<table class="sortable" id="model-rows">`} {
+		if !strings.Contains(section, want) {
+			t.Errorf("models section lacks %q:\n%s", want, section)
+		}
+	}
+	if rows := modelCells(t, section); len(rows) != 0 {
+		t.Errorf("model rows = %v, want none", rows)
+	}
+	if strings.Contains(section, "No role steps recorded.") {
+		t.Error("models section says no steps are recorded")
+	}
+}
+
+// The script redraws the panel from the dash_model rows of the range,
+// project and role in the view state, and keeps the table's sort.
+func TestDashboardPageModelPanelScript(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	page := dashboardPage(t, in, now, false)
+	for _, want := range []string{`r.kind !== "dash_model"`, `state.range || "24h"`, "state.mproject", "state.mrole", `getElementById("model-rows")`, "original.set(modelTable, fresh)", `querySelectorAll("[data-range]")`, "delete state.mproject"} {
+		if !strings.Contains(page, want) {
+			t.Errorf("script lacks %q", want)
+		}
+	}
+}

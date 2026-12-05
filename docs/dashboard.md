@@ -176,6 +176,42 @@ panels list) so later views join the same render pass.
   builder's zone, through one helper, `fmtTime`, and a day as its first ten
   characters (`fmtDay`).
 
+### Roles and models
+
+Adj 946 decided the panel and its filters. *Proposed (S1209; adj 946):* the
+layout and the wording. After Landings by hour the page has a wide section
+"Roles and models" (`id="models"`): one row per role, vendor and model with
+Steps, OK share, Landed runs, Tokens ("1,200"), Cost ("$0.60", or "not
+reported" when no step reported a cost) and Hours (to one decimal). The rows
+are the `dash_model` rows of the chosen window, project and role, summed per
+role, vendor and model and sorted by role, vendor and model; the builder
+counts them, and the page only adds them up (`internal/relayreport/dashboard.go`,
+`models`).
+
+- Definitions, as the section's note says: steps count when they end; OK
+  share is the steps that exited ok over the steps, rounded to a whole
+  percent; landed runs credit a committed run to its last OK implementer
+  step, so they show on implementer rows only and other rows read "-".
+  Hours and cost round half up, in the builder and in the script alike.
+- Filters: three range buttons, "24 h", "7 d" and "All time"
+  (`data-range` 24h, 7d and all, with `aria-pressed`; 24 h by default), a
+  project select ("All projects" and each project of the `dash_model` rows)
+  and a role select ("All roles" and each role, in name order). The hash keys
+  are `range`, `mproject` (`*` is all projects) and `mrole`. The page-wide
+  project filter sets the project select too, and a click on it or on "Show
+  all projects" drops `mproject`; choosing a project in the select does not
+  change the page-wide filter. With no row for the filters the section says
+  "No role steps match these filters."
+- Sorting: the table (`model-rows`) sorts by every column like the other
+  tables; its number cells sort by `data-sort` (a cost not reported and a
+  "-" sort as -1), and the sort stays across a redraw.
+- Without JavaScript the table shows the 24-hour rows of all projects. With
+  no `dash_model` row the section says "No role steps recorded." When the
+  daemon status cannot be read, every landed runs cell says "Not known"
+  (adj 940, 942), the note adds "Landed runs are not known: the daemon
+  status could not be read.", and the other cells still show, since they
+  come from the run records.
+
 ## Command
 
 *Proposed (S1101; adj 924, 929, 932, 940, 942).*

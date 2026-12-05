@@ -58323,12 +58323,41 @@
       "id": "S1209",
       "title": "Dashboard model stats panel: roles and models with steps, OK share, landed runs, tokens, cost and hours, filtered by 24 h, 7 d or all time, project and role, sortable",
       "short_title": "Dashboard model stats panel: roles and models with steps, OK share, landed runs, tokens, cost and hours, filtered by 24 h, 7 d or all time, project and role, sortable",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1208"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a6cc80ff-69f5-4a1e-b2ff-4fbb1d896152",
+          "kind": "",
+          "text": "**2026-12-05** — Human checks at approval (S1209):\n- later: On the page from ork dashboard --html --out DIR, switch the range to 7 d and All time, pick a project and a role, and sort by Cost: the rows and sums change to match, and the choice survives the 30-second refresh.",
+          "created_at": "2026-12-05T03:20:37Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "a258688d-b325-4633-8342-0010c5158a10",
+          "kind": "",
+          "text": "**2026-12-05** — The web dashboard has a Roles and models section after Landings by hour: a sortable table of role, vendor, model, steps, OK share, landed runs, tokens, cost and hours. The server shows the 24 h dash_model rows summed over projects. The script sums the rows that match the 24 h / 7 d / All time buttons and the project and role selects, and keeps the sort. Under a live error, landed runs say Not known. With no records, the section says \"No role steps recorded.\"",
+          "created_at": "2026-12-05T03:20:37Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -58346,7 +58375,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
