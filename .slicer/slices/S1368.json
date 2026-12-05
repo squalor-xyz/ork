@@ -1,0 +1,39 @@
+{
+  "id": "S1368",
+  "title": "when a slice deletes a symbol, check that every file referencing it, including _test.go files in the same package, is listed under Files",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S62, project slicer-go, item S62:\n\nwhen a slice deletes a symbol, check that every file referencing it, including _test.go files in the same package, is listed under Files\n\nEvidence: S62 deletes prose.repr, but prose_test.go:94 calls repr and is not in Files"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

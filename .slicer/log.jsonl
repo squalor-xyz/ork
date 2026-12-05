@@ -13188,3 +13188,14 @@
 {"when": "2026-12-05T18:42:40Z", "item": "S1364", "action": "add", "from": "", "to": "open", "note": "In the claude-local approval hook, deny at once (no owner question) any Bash call that writes a source file in the worktree (sed -i, a > or >> redirect to a path, tee), with the reason 'edit files with the Edit tool only'. Today these block on the owner and the model retries a different shell write."}
 {"when": "2026-12-05T18:42:41Z", "item": "S1364", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T18:44:24Z", "item": "S1364", "action": "note", "from": "", "to": "", "note": "More evidence 2026-12-05 S983: after three denies (sed -i, t", "by": "Jon Robbins"}
+{"when": "2026-12-05T18:55:42Z", "item": "S1365", "action": "add", "from": "", "to": "open", "note": "A pending daemon rebuild should not hold every spec check, review start and the spec lock hostage to one long-running role. Either rebuild between steps without waiting for all running roles (new steps use the new binary, running roles keep the old one), or let spec checks and reviews start on the current binary when the rebuild has waited longer than N minutes."}
+{"when": "2026-12-05T18:55:42Z", "item": "S1365", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T18:56:11Z", "item": "S1364", "action": "note", "from": "", "to": "", "note": "Also 2026-12-05 S983: after a session reset (call 1) the mod", "by": "Jon Robbins"}
+{"when": "2026-12-05T18:56:37Z", "item": "S1366", "action": "add", "from": "", "to": "open", "note": "warn when a slice's Files names a parity/scenarios/ subdirectory, because the harness loads only flat *.json files"}
+{"when": "2026-12-05T18:56:37Z", "item": "S1366", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T18:57:04Z", "item": "S1367", "action": "add", "from": "", "to": "open", "note": "the check that flags proposed text citing a decided record should skip an Implement line that quotes an existing paragraph's opening only to place new text (an \"after the paragraph that starts\" pattern)"}
+{"when": "2026-12-05T18:57:04Z", "item": "S1367", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T18:58:02Z", "item": "S1368", "action": "add", "from": "", "to": "open", "note": "when a slice deletes a symbol, check that every file referencing it, including _test.go files in the same package, is listed under Files"}
+{"when": "2026-12-05T18:58:03Z", "item": "S1368", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T18:58:39Z", "item": "S1369", "action": "add", "from": "", "to": "open", "note": "do not treat code-style identifiers in a slice lead (such as a config or Python function name in backticks) as adj keys in the Cited decisions check"}
+{"when": "2026-12-05T18:58:39Z", "item": "S1369", "action": "promote", "from": "", "to": "", "note": ""}
