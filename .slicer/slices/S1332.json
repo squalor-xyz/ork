@@ -1,0 +1,39 @@
+{
+  "id": "S1332",
+  "title": "flag a slice whose Files names a directory under parity/scenarios/, because LoadScenarios only loads scenarios/*.json",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S24, project slicer-go, item S24:\n\nflag a slice whose Files names a directory under parity/scenarios/, because LoadScenarios only loads scenarios/*.json\n\nEvidence: S24 Files lists `parity/scenarios/import/`; parity/harness.go:110 uses filepath.Glob(filepath.Join(dir, \"*.json\")); S19's owner decision had to fix the same thing (add-set.json, not add-set/)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
