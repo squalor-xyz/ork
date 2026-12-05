@@ -68,7 +68,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 14 | [S993](slices/S993.md) | Do not list code identifiers such as watch.touch as cited adj keys in the Cited decisions section | S | 1 |  | discovered from S934 | — |
 | 15 | [S997](slices/S997.md) | run the round check's slicer check against the worktree code (PYTHONPATH=src python3 -m slicer) so a diff that changes check output is actually exercised |  | - |  |  | — |
 | 16 | [S1003](slices/S1003.md) | compute the citation-anchor line from the same checkout the role reads, so the anchor the brief reports matches the file |  | - |  | discovered from S937 | — |
-| 17 | [S1005](slices/S1005.md) | in Base overlays, mark a new test that fails against the base only because a hook is nil (not for its named behavior) |  | - |  | discovered from S934 | — |
+| 17 | [S1005](slices/S1005.md) | in Base overlays, mark a new test that fails against the base only because a hook is nil (not for its named behavior) | S | 1 |  | discovered from S934 | — |
 | 18 | [S1007](slices/S1007.md) | classify Check command lines that have no backticks too, or flag that a Commands list was not classified |  | - |  | discovered from S1006 | — |
 | 19 | [S1008](slices/S1008.md) | When sorting Check commands, do not treat backticked words inside a Check line's expected output as separate commands | S | 1 |  |  | — |
 | 20 | [S1009](slices/S1009.md) | Let a spec-check run read-only Python one-liners, such as recomputing a sha256 that a spec cites |  | - |  |  | — |
