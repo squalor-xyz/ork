@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1212 items · — 147 · done 745 · retired 320
+1212 items · — 146 · done 746 · retired 320
 
 ## v1.4
 
@@ -100,7 +100,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 46 | [S1100](slices/S1100.md) | All-projects dashboard builder and page | M | 2 |  |  | done |
 | 47 | [S1101](slices/S1101.md) | ork dashboard command | M | 2 |  |  | done |
 | 48 | [S1102](slices/S1102.md) | Dashboard vendor availability and usage | M | 2 |  |  | done |
-| 49 | [S1103](slices/S1103.md) | Remove ork stats --report and --serve | S | 1 |  |  | — |
+| 49 | [S1103](slices/S1103.md) | Remove ork stats --report and --serve | S | 1 |  |  | done |
 | 50 | [S1104](slices/S1104.md) | Do not start a Grok plan-mode reviewer when the brief forbids plan.md and says an approval prompt ends the run, because the listed go test commands then stay unverified by the role |  | - |  | discovered from S1078 | — |
 | 51 | [S1105](slices/S1105.md) | match a Prefix reply route only when its arguments are the command's leading words before listing it under Command reply sequences |  | - |  | discovered from S1089 | — |
 | 52 | [S1106](slices/S1106.md) | Spec-check skips adj without repo |  | 1 |  |  | — |

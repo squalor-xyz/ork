@@ -41,7 +41,7 @@ func TestStatsReportReadsRunStore(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			code, out, stderr := run(t, app, "stats", "p", "--report")
+			code, out, stderr := run(t, app, "dashboard", "--project", "p", "--html")
 			if mode == "broken" {
 				if code == 0 || !strings.Contains(stderr, "bad") {
 					t.Fatalf("broken store: %d %q", code, stderr)
@@ -54,7 +54,7 @@ func TestStatsReportReadsRunStore(t *testing.T) {
 			if (mode == "partial") != strings.Contains(stderr, "bad") {
 				t.Fatalf("partial warning: %q", stderr)
 			}
-			data, err := os.ReadFile(strings.TrimSpace(out))
+			data, err := os.ReadFile(strings.Split(out, "\n")[0])
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -96,11 +96,12 @@ func reportApp(t *testing.T, since string) *App {
 }
 
 func TestStatsReportWritesFilesAndPrintsPaths(t *testing.T) {
+	// ork dashboard --project NAME --html (S1103 moved these from ork stats
+	// --report) always writes the JSON and the page.
 	for _, tc := range []struct {
 		name  string
 		flags []string
-		html  bool
-	}{{"default", nil, false}, {"html", []string{"--html"}, true}, {"out", []string{"--html", "--out"}, true}, {"cwd", nil, false}, {"release", []string{"--release", "v9.0"}, false}} {
+	}{{"html", nil}, {"out", []string{"--out"}}, {"release", []string{"--release", "v9.0"}}} {
 		t.Run(tc.name, func(t *testing.T) {
 			state := t.TempDir()
 			t.Setenv("XDG_STATE_HOME", state)
@@ -111,15 +112,9 @@ func TestStatsReportWritesFilesAndPrintsPaths(t *testing.T) {
 				dir = t.TempDir()
 				flags = append(flags, dir)
 			}
-			args := append([]string{"stats", "p", "--report", "--since", "2026-12-03"}, flags...)
-			if tc.name == "cwd" {
-				args = []string{"stats", "--report", "--since", "2026-12-03"}
-			}
+			args := append([]string{"dashboard", "--project", "p", "--html", "--since", "2026-12-03"}, flags...)
 			code, out, stderr := run(t, app, args...)
-			want := filepath.Join(dir, "relay-report.json") + "\n"
-			if tc.html {
-				want += filepath.Join(dir, "relay-report.html") + "\n"
-			}
+			want := filepath.Join(dir, "relay-report.json") + "\n" + filepath.Join(dir, "relay-report.html") + "\n"
 			if code != 0 || stderr != "" || out != want {
 				t.Fatalf("exit %d, stdout %q, stderr %q; want %q", code, out, stderr, want)
 			}
@@ -139,10 +134,8 @@ func TestStatsReportWritesFilesAndPrintsPaths(t *testing.T) {
 					t.Errorf("release flag in file: %v", row)
 				}
 			}
-			if tc.html {
-				if _, err := os.Stat(filepath.Join(dir, "relay-report.html")); err != nil {
-					t.Fatal(err)
-				}
+			if _, err := os.Stat(filepath.Join(dir, "relay-report.html")); err != nil {
+				t.Fatal(err)
 			}
 		})
 	}
@@ -154,19 +147,18 @@ func TestStatsWithoutReportIsUnchanged(t *testing.T) {
 }
 
 func TestReportHelpNamesOptions(t *testing.T) {
-	code, out, stderr := run(t, &App{}, "stats", "--help")
+	code, out, stderr := run(t, &App{}, "dashboard", "--help")
 	if code != 0 || stderr != "" {
 		t.Fatalf("help: %d %s", code, stderr)
 	}
-	for _, flag := range []string{"--report", "--html", "--out", "--release"} {
+	for _, flag := range []string{"--project", "--html", "--out", "--release"} {
 		if !strings.Contains(out, flag) {
 			t.Errorf("help missing %s", flag)
 		}
 	}
 	for _, want := range []string{
-		"ork stats [PROJECT] [--since DATE] [--friction] [--usage] [--score]\n                              [--report [--html] [--out DIR] [--release KEY]]\n",
-		"finding kinds per role (proposed);\n",
-		"excludes --json, --friction, --usage and --score.",
+		"ork dashboard [--all | --project NAME] [--html [--out DIR]]\n                              [--addr HOST:PORT] [--since DATE] [--release KEY]\n",
+		"project's relay report page; --since and\n",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("help missing %q", want)
@@ -177,17 +169,30 @@ func TestReportHelpNamesOptions(t *testing.T) {
 			t.Errorf("help line over 80 columns: %q", line)
 		}
 	}
+	// ork stats --report was removed (S1103): its help names no report flag.
+	code, out, stderr = run(t, &App{}, "stats", "--help")
+	if code != 0 || stderr != "" {
+		t.Fatalf("stats help: %d %s", code, stderr)
+	}
+	for _, flag := range []string{"--report", "--html", "--out", "--release"} {
+		if strings.Contains(out, flag) {
+			t.Errorf("stats help still names %s", flag)
+		}
+	}
+	if !strings.Contains(out, "model and slice size, with its scorecard\n") {
+		t.Errorf("stats help lost its last line:\n%s", out)
+	}
 }
 
 func TestReportFlagsRequireReport(t *testing.T) {
 	app := reportApp(t, "")
-	code, out, stderr := run(t, app, "stats", "p", "--report", "--out", t.TempDir())
+	code, out, stderr := run(t, app, "dashboard", "--project", "p", "--html", "--out", t.TempDir())
 	if code != ExitOK || !strings.Contains(out, "relay-report.json") || stderr != "" {
 		t.Fatalf("valid report flags: %d %q %q", code, out, stderr)
 	}
-	for _, flags := range [][]string{{"--html"}, {"--out", "elsewhere"}, {"--release", "v1.2"}, {"--report", "--usage"}, {"--report", "--friction"}, {"--report", "--json"}} {
+	for _, flags := range [][]string{{"--out", "elsewhere"}, {"--release", "v1.2"}, {"--html", "--usage"}, {"--html", "--friction"}, {"--html", "--json"}} {
 		app := reportApp(t, "")
-		code, _, _ := run(t, app, append([]string{"stats", "p"}, flags...)...)
+		code, _, _ := run(t, app, append([]string{"dashboard", "--project", "p"}, flags...)...)
 		if code != ExitUsage {
 			t.Errorf("%v exit %d, want usage", flags, code)
 		}

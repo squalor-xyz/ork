@@ -28,8 +28,8 @@ const toolFeedbackKeyPrefix = "tool-feedback."
 // questionGroups orders the question rows.
 var questionGroups = []string{"decision", "slice", "feedback"}
 
-// AddLive adds the rows of what runs now to a report that ork stats --serve
-// serves (S892, adj 882, adj 897): active, stuck, question, vendor_out and
+// AddLive adds the rows of what runs now to a report that ork dashboard
+// --project NAME serves (S892, adj 882, adj 897): active, stuck, question, vendor_out and
 // live_error rows, from one daemon snapshot. It updates the summary row's live
 // counters in place. The static report file never carries these rows, because
 // it is rewritten only when a run ends (adj 830).

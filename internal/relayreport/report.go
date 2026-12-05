@@ -328,8 +328,8 @@ func renderReportHTML(r Report) ([]byte, error) {
 	return renderPage(r, false)
 }
 
-// LivePage renders the page that ork stats --serve serves (S859, adj 859,
-// adj 880): no meta refresh, and an inline EventSource on the relative
+// LivePage renders the page that ork dashboard --project NAME serves (S859,
+// adj 859, adj 880, S1103): no meta refresh, and an inline EventSource on the relative
 // "events" stream that reloads the page when the server sends a report event.
 // The static file Write produces stays the refreshing page.
 func LivePage(r Report) ([]byte, error) {

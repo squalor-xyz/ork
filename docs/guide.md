@@ -1157,9 +1157,9 @@ run, fix rounds with no fix finding and findings, and the empty report)
 empty report.
 
 *Proposed (S1033, adj 913):* the `report-html` fixture is the HTML source of
-the page `ork stats --report --html` writes, with a target release, and the
-`report-live` fixture is the HTML source of the page `ork stats --serve`
-serves, with stuck, running, needs-you and vendors-out rows from a fixed
+the page `ork dashboard --project NAME --html` writes, with a target release,
+and the `report-live` fixture is the HTML source of the page `ork dashboard
+--project NAME` serves (S1103), with stuck, running, needs-you and vendors-out rows from a fixed
 daemon snapshot, a title over 80 runes and a wait reason over 140 runes.
 
 *Proposed (S1100; adj 924, 925, 926):* the `dashboard-html` fixture is the
@@ -1397,14 +1397,15 @@ slicer's units; `-` means no measurement. `--json` returns slicer's aggregate
 keys with their null values and omits `per_run`. Ork computes no statistics,
 caches nothing and preserves slicer's error code and message when it fails.
 
-`ork stats [PROJECT] --report [--html] [--out DIR] [--since DATE]
-[--release KEY]` writes `relay-report.json` and prints its path. With
-`--html`, it also writes and prints `relay-report.html`. The default
-directory is `$XDG_STATE_HOME/ork/reports/<project-key>/`, falling back to
+The relay report of one project is on `ork dashboard --project NAME` (see
+Web dashboard below); `ork stats --report` and `ork stats --serve` were
+removed in S1103 (adj 927). `ork dashboard --project NAME --html [--out DIR]
+[--since DATE] [--release KEY]` writes `relay-report.json` and
+`relay-report.html` and prints both paths. The default directory is
+`$XDG_STATE_HOME/ork/reports/<project-key>/`, falling back to
 `~/.local/state/ork/reports/<project-key>/`. The key is the SHA-256 of the
-registered project name, or of the absolute current path for an unregistered
-project. `--out DIR` writes a one-off copy there. The command needs no daemon.
-Report output is separate from `--json`, `--usage`, `--friction` and `--score`.
+registered project name. `--out DIR` writes a one-off copy there. Writing
+needs no daemon.
 
 The version-1 data file has `generated_at`, `project` and `rows`.
 Progress and release scope is done plus open, with retired items separate.
@@ -1434,8 +1435,8 @@ Running, stuck and needs-you live rows are on the served page only
 (adj 897); in the file their counters stay zero.
 When there is no named target release, the page omits the What's left section.
 Empty vendor and fallback sections say that there are no failure windows or
-fallbacks. Partial run-store read errors go to the command's stderr in both
-report and serve modes; readable records still appear in the report.
+fallbacks. Partial run-store read errors go to the command's stderr both when
+it writes and when it serves; readable records still appear in the report.
 
 The page is a self-contained static file with no network resources. Open
 the printed path locally. It refreshes every 30 seconds and restores scroll
@@ -1446,11 +1447,11 @@ Ends during a write coalesce into one follow-up write. Failures are logged
 and do not change the run. Copies written with `--out` are updated only by
 the command.
 
-`ork stats [PROJECT] --serve [--addr HOST:PORT] [--since DATE]` (S859;
-adj 859, 880, 881) serves the same page live in the foreground until you
+`ork dashboard --project NAME [--addr HOST:PORT] [--since DATE]` (S859;
+adj 859, 880, 881; S1103) serves the same page live in the foreground until you
 press Ctrl-C. It listens on 127.0.0.1 only: a random free port by default,
 or the port `--addr` names, whose host must be `127.0.0.1` or `localhost`.
-It prints `serving PROJECT at http://127.0.0.1:PORT/TOKEN/` and
+It prints `serving NAME at http://127.0.0.1:PORT/TOKEN/` and
 `press Ctrl-C to stop`. The URL holds a random 32-character token; a wrong
 token or path is not found. The page has no 30-second refresh. It reloads
 itself a few seconds after a run of that project changes, and not for other
@@ -1459,13 +1460,12 @@ none answers); when that connection drops it keeps serving the last page and
 tries again every 30 seconds. *Proposed (S892):* the served page also shows
 the stuck runs and who they wait on, what is running now, what needs you
 (decisions, slices, tool feedback) and the vendors out, as of the last
-rebuild; the file `ork stats --report` writes does not. It also rebuilds when
+rebuild; the file `--html` writes does not. It also rebuilds when
 the open adj records or the items of the project change. When the daemon
 cannot be read, the page shows a "Live data incomplete" line, keeps the
 other rows, and each section it could not fill says "Not known" instead of
 "Nothing running." or "No vendor is out.". Nothing is written to disk, and the daemon
-opens no TCP port. `--serve` excludes `--json`, `--friction`, `--usage`
-and `--report`.
+opens no TCP port.
 
 *Proposed (S727):* `ork stats [PROJECT] [--since DATE] [--friction] [--json]`
 prints, instead of slicer's statistics, the relay friction in ork's own run
@@ -1538,7 +1538,7 @@ Without PROJECT it uses the registered project at the current directory.
 `--since` excludes runs created before that UTC date. `--json` lists every
 attempt and group without report text. Unknown size is `-`; unknown cost is
 `-` in text and null in JSON. With no attempts, text says
-`no implementer attempts recorded`. Score, usage, friction and report are
+`no implementer attempts recorded`. Score, usage and friction are
 separate reads.
 
 The fixed weights are landed 30, first pass 25, fewer fix rounds 15, fewer
@@ -1569,7 +1569,7 @@ are sums. Text columns are shortened to fit 80 columns; JSON keeps names.
 [--since DATE] [--release KEY]` is the web dashboard (adj 924; see
 [dashboard.md](dashboard.md)). With no flag, or with `--all`, it serves the
 all-projects page live in the foreground until you press Ctrl-C, on the same
-server as `ork stats --serve`: 127.0.0.1 only, a random free port or the
+server as the relay report page: 127.0.0.1 only, a random free port or the
 loopback `--addr`, a random 32-character token in the URL, and a Host check.
 It prints `serving all projects at http://127.0.0.1:PORT/TOKEN/` and
 `press Ctrl-C to stop`. The page reloads itself a few seconds after a run,
@@ -1588,9 +1588,9 @@ known" for runs, needs-you counts and landings (adj 940, adj 942). While
 serving, the command tries its daemon connection again every 30 seconds and
 rebuilds the page on the next change notice.
 
-`--project NAME` is that project's relay report page: served, it is the page
-`ork stats NAME --serve` serves, and with `--html` it writes the files
-`ork stats NAME --report --html` writes. `--since` and `--release` need
+`--project NAME` is that project's relay report page (Relay statistics
+above): it replaced `ork stats NAME --serve` and, with `--html`,
+`ork stats NAME --report --html` (S1103). `--since` and `--release` need
 `--project`, and `--release` also needs `--html`. `--addr` and `--html`,
 `--all` and `--project`, `--out` without `--html`, `--json` and any
 argument are usage errors (exit 2).
@@ -1604,7 +1604,6 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork --version
     ork status [--project P] [--summary]
     ork stats [PROJECT] [--since DATE] [--usage | --friction | --score] [--json]
-    ork stats [PROJECT] --serve [--addr HOST:PORT] [--since DATE]
     ork dashboard [--all | --project NAME] [--html [--out DIR]] [--addr HOST:PORT]
     ork show RUN [NAME]
     ork wait [RUN...] [--until STATE,...] [--timeout D] [--project P] [--stage] [--wake]

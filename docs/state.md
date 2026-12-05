@@ -37,12 +37,14 @@ of the project's uncommitted tracking files on the base branch (see
 `docs/boundaries.md`).
 
 The report key is SHA-256 of the registered project name, using the same
-identity hashing as spec-check files. An unregistered current-directory
-report hashes its absolute path instead. `ork stats --report --out DIR`
-writes an explicit copy outside the default state directory. Report files
-hold display rows from slicer CLI output, not a second relay ledger.
+identity hashing as spec-check files. `ork dashboard --project NAME --html`
+writes the report there, and with `--out DIR` an explicit copy outside the
+default state directory; it replaced `ork stats --report` (S1103, adj 927).
+Report files hold display rows from slicer CLI output, not a second relay
+ledger.
 
-`ork stats --serve` (S859) writes no file: it keeps the page in memory.
+`ork dashboard --project NAME` (S859; `ork stats --serve` until S1103) writes
+no file: it keeps the page in memory.
 
 *Proposed (S1101; adj 932):* `ork dashboard --html` writes the all-projects
 page as `~/.local/state/ork/reports/all/dashboard.json` and

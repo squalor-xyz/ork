@@ -55032,13 +55032,28 @@
       "id": "S1103",
       "title": "Remove ork stats --report and ork stats --serve; their behavior and tests live on ork dashboard --project NAME (adj 927)",
       "short_title": "Remove ork stats --report and --serve",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1101",
         "S1102"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "f1d076e3-498a-4673-aa03-51b24d9166e5",
+          "kind": "",
+          "text": "**2026-12-05** — ork stats --report, --html, --out, --release, --serve and --addr now run nothing and exit 2 with one usage line naming ork dashboard --project NAME; the report and serve tests, render fixtures and docs moved to ork dashboard --project NAME; full suite green (6193 passed).",
+          "created_at": "2026-12-05T00:29:49Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -55056,7 +55071,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

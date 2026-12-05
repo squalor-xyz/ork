@@ -508,13 +508,14 @@ func renderStatsScore(t *testing.T) string {
 	return renderSteps(t, renderStep{report, args}, renderStep{empty, args})
 }
 
-// renderReportHTML renders the written report page (S1033, adj 913).
+// renderReportHTML renders the written report page (S1033, adj 913) through
+// ork dashboard --project p --html (S1103).
 func renderReportHTML(t *testing.T) string {
 	t.Helper()
 	t.Setenv("XDG_STATE_HOME", t.TempDir())
 	app := reportApp(t, "")
 	dir := t.TempDir()
-	code, _, stderr := run(t, app, "stats", "p", "--report", "--html", "--out", dir)
+	code, _, stderr := run(t, app, "dashboard", "--project", "p", "--html", "--out", dir)
 	if code != 0 || stderr != "" {
 		t.Fatalf("report HTML: exit %d, stderr %q", code, stderr)
 	}
@@ -525,7 +526,8 @@ func renderReportHTML(t *testing.T) string {
 	return string(page)
 }
 
-// renderReportLive renders the served report page (S1033, adj 913).
+// renderReportLive renders the page ork dashboard --project p serves (S1033,
+// adj 913, S1103), built as the report server builds it.
 func renderReportLive(t *testing.T) string {
 	t.Helper()
 	t.Setenv("XDG_STATE_HOME", t.TempDir())

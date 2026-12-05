@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -17,6 +18,7 @@ import (
 
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/registry"
+	"github.com/squalor-xyz/ork/internal/relayreport"
 	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/source"
 )
@@ -173,8 +175,14 @@ func TestDashboardHTMLProjectIsTheRelayReport(t *testing.T) {
 	if code, _, stderr := run(t, app, "dashboard", "--project", "p", "--html", "--out", dash); code != ExitOK {
 		t.Fatalf("dashboard: exit %d, stderr %q", code, stderr)
 	}
-	if code, _, stderr := run(t, app, "stats", "p", "--report", "--html", "--out", stats); code != ExitOK {
-		t.Fatalf("stats: exit %d, stderr %q", code, stderr)
+	// The relay report of S839, written directly (ork stats --report wrote it
+	// until S1103).
+	r, err := app.buildReport(context.Background(), "p", "/projects/stats", "", "", io.Discard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := relayreport.Write(stats, r, true); err != nil {
+		t.Fatal(err)
 	}
 	for _, name := range []string{"relay-report.json", "relay-report.html"} {
 		got, err := os.ReadFile(filepath.Join(dash, name))
@@ -186,7 +194,7 @@ func TestDashboardHTMLProjectIsTheRelayReport(t *testing.T) {
 			t.Fatal(err)
 		}
 		if !bytes.Equal(got, want) {
-			t.Errorf("%s differs from ork stats --report --html", name)
+			t.Errorf("%s differs from the relay report", name)
 		}
 	}
 }
@@ -286,24 +294,33 @@ func TestDashboardServeProjectIsTheRelayPage(t *testing.T) {
 	app.ServeToken = func() string { return serveTestToken }
 	app.Socket = filepath.Join(t.TempDir(), "none.sock")
 	re := regexp.MustCompile(`^serving p at http://127\.0\.0\.1:[0-9]+/` + serveTestToken + `/$`)
+	lost := false
 	get := func(page *string) func(string, *lockedBuffer) {
-		return func(line string, _ *lockedBuffer) {
+		return func(line string, stderr *lockedBuffer) {
 			if !re.MatchString(line) {
 				t.Errorf("line 1 %q", line)
 				return
 			}
 			_, *page = httpGet(t, strings.TrimPrefix(line, "serving p at "), "")
+			// No daemon answers at app.Socket: the lost connection is told
+			// under the dashboard label, as ork stats --serve told it under its
+			// own until S1103.
+			for deadline := time.Now().Add(2 * time.Second); !lost && time.Now().Before(deadline); time.Sleep(5 * time.Millisecond) {
+				lost = strings.Contains(stderr.String(), "dashboard: daemon connection lost; retrying\n")
+			}
 		}
 	}
-	var dash, stats string
+	// ork stats p --serve, which this page was compared with, was removed in
+	// S1103; the served relay page is its live page with the live rows.
+	var dash string
 	if code, out, stderr := serveAndGet(t, app, get(&dash), "dashboard", "--project", "p"); code != ExitOK {
 		t.Fatalf("dashboard: exit %d, stdout %q, stderr %q", code, out, stderr)
 	}
-	if code, out, stderr := serveAndGet(t, app, get(&stats), "stats", "p", "--serve"); code != ExitOK {
-		t.Fatalf("stats: exit %d, stdout %q, stderr %q", code, out, stderr)
+	if !strings.Contains(dash, `new EventSource("events")`) || !strings.Contains(dash, "<h2>Running now</h2>") {
+		t.Errorf("dashboard --project p is not the live relay page:\n%s", dash)
 	}
-	if dash == "" || dash != stats || !strings.Contains(dash, "<h2>Running now</h2>") {
-		t.Errorf("dashboard --project p page differs from ork stats p --serve:\n%s\n---\n%s", dash, stats)
+	if !lost {
+		t.Error("stderr has no dashboard: daemon connection lost line")
 	}
 }
 

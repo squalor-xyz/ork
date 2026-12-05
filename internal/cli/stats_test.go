@@ -7,7 +7,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -343,6 +345,74 @@ func TestStatsUsage(t *testing.T) {
 	}
 }
 
+// TestStatsRemovedFlagsNameDashboard: ork stats --report and --serve were
+// removed (S1103, adj 927); for one release their flags still parse and only
+// name the ork dashboard replacement (adj 930).
+func TestStatsRemovedFlagsNameDashboard(t *testing.T) {
+	report := "stats: --report was removed; run ork dashboard --project NAME --html [--out DIR] [--release KEY] (it writes relay-report.json and the page)"
+	serve := "stats: --serve was removed; run ork dashboard --project NAME [--addr HOST:PORT] (ork dashboard serves all projects)"
+	for _, tc := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{"stats", "p", "--report"}, report},
+		{[]string{"stats", "p", "--report", "--html", "--out", "D"}, report},
+		{[]string{"stats", "--release", "v1", "--report"}, report},
+		{[]string{"stats", "p", "--serve"}, serve},
+		{[]string{"stats", "p", "--serve", "--addr", "127.0.0.1:0"}, serve},
+		// Each removed flag alone is refused too.
+		{[]string{"stats", "p", "--html"}, report},
+		{[]string{"stats", "p", "--out", "D"}, report},
+		{[]string{"stats", "p", "--release", "v1"}, report},
+		{[]string{"stats", "p", "--addr", "127.0.0.1:0"}, serve},
+	} {
+		t.Run(strings.Join(tc.args[1:], " "), func(t *testing.T) {
+			state := t.TempDir()
+			t.Setenv("XDG_STATE_HOME", state)
+			app := statsWorld(t, clitest.Route{})
+			fake := clitest.Install(t)
+			app.Tools.Slicer = fake.Bin("slicer")
+			app.Getwd = func() (string, error) { return "/projects/stats", nil }
+			app.Socket = filepath.Join(t.TempDir(), "none.sock")
+			out := t.TempDir()
+			args := slices.Clone(tc.args)
+			if i := slices.Index(args, "D"); i >= 0 {
+				args[i] = out
+			}
+			// A short context bounds a server that would wrongly start.
+			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+			defer cancel()
+			var stdout, stderr lockedBuffer
+			code := app.Run(ctx, args, &stdout, &stderr)
+			if code != ExitUsage || stdout.String() != "" {
+				t.Errorf("exit %d, stdout %q; want %d and no output", code, stdout.String(), ExitUsage)
+			}
+			if want := "ork: " + tc.want + "\nRun `ork help` for usage.\n"; stderr.String() != want {
+				t.Errorf("stderr %q, want %q", stderr.String(), want)
+			}
+			for _, phrase := range []string{"was removed", "ork dashboard --project NAME"} {
+				if !strings.Contains(stderr.String(), phrase) {
+					t.Errorf("stderr %q does not name %q", stderr.String(), phrase)
+				}
+			}
+			if tc.want == serve && !strings.Contains(stderr.String(), "ork dashboard serves all projects") {
+				t.Errorf("stderr %q does not say ork dashboard serves all projects", stderr.String())
+			}
+			for _, dir := range []string{state, out} {
+				filepath.WalkDir(dir, func(path string, d os.DirEntry, err error) error {
+					if err == nil && !d.IsDir() {
+						t.Errorf("wrote %s", path)
+					}
+					return nil
+				})
+			}
+			if calls := fake.Calls(); len(calls) != 0 {
+				t.Errorf("ran %v", calls)
+			}
+		})
+	}
+}
+
 func TestStatsEmptyLedgerText(t *testing.T) {
 	app := statsApp(t, "relay-run-stats-empty.json", "2099-01-01")
 	code, out, stderr := run(t, app, "stats", "--since", "2099-01-01")
@@ -423,7 +493,7 @@ func TestStatsScoreEmpty(t *testing.T) {
 }
 
 func TestStatsScoreSeparateReads(t *testing.T) {
-	for _, other := range []string{"--usage", "--friction", "--report"} {
+	for _, other := range []string{"--usage", "--friction"} {
 		t.Run(other, func(t *testing.T) {
 			code, out, stderr := run(t, &App{}, "stats", "--score", other)
 			if code != 2 || out != "" || !strings.Contains(stderr, "separate reads") {

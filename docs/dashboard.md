@@ -41,7 +41,7 @@ A need's kind is its `type` field, since `kind` names the row kind.
 Adj 926 decided that the page shows vendor availability and usage. *Proposed
 (S1102):* the vendor rows come from the daemon status's
 vendors out and its runs' roles, and from ork's run records of every
-project, read read-only as `ork stats --report` reads them
+project, read read-only as the relay report reads them
 (`internal/cli/statsreport.go`, `buildReport`; adj 896). A failure window
 is a run of failed exits (error, lost, out_of_credits) of one vendor with no
 clean exit between and no gap over 90 minutes, kept with 2 or more exits or
@@ -120,17 +120,26 @@ The command is `internal/cli/dashboard.go`, `dashboard`.
 - `--out DIR`: write there instead; needs `--html`.
 - `--addr HOST:PORT`: the port to serve on; the host must be `127.0.0.1` or
   `localhost`. Without it a random free port is used. Not with `--html`.
-- `--project NAME`: that registered project's relay report page instead.
-  Served, it is the page `ork stats NAME --serve` serves; with `--html` it
-  writes the `relay-report.json` and `relay-report.html` that
-  `ork stats NAME --report --html` writes. Not with `--all`.
+- `--project NAME`: that registered project's relay report page instead,
+  served, or with `--html` written as `relay-report.json` and
+  `relay-report.html`. Not with `--all`.
 - `--since DATE` and `--release KEY`: passed to the relay report; they need
   `--project`, and `--release` also needs `--html`.
 
 `--json` and any argument are usage errors, as is each pair refused above
 (exit 2).
 
-Serving uses the server of `ork stats --serve` (`internal/cli/statsserve.go`,
+The per-project page replaced `ork stats --report` and `ork stats --serve`
+in v1.4 (S1103, adj 927). For one release (adj 930) `ork stats` still
+parses their flags, runs nothing and exits 2 with one line:
+
+    ork: stats: --report was removed; run ork dashboard --project NAME --html [--out DIR] [--release KEY] (it writes relay-report.json and the page)
+    ork: stats: --serve was removed; run ork dashboard --project NAME [--addr HOST:PORT] (ork dashboard serves all projects)
+
+The first is for `--report`, `--html`, `--out` and `--release`, the second
+for `--serve` and `--addr`; a later release drops the flags.
+
+Serving uses the report server (`internal/cli/statsserve.go`,
 `serveReport`; adj 859, 880, 881): it listens on 127.0.0.1 only and prints
 `serving all projects at http://127.0.0.1:PORT/TOKEN/` and
 `press Ctrl-C to stop`. TOKEN is 16 random bytes in hex. A wrong token or
