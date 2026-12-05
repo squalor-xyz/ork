@@ -12779,3 +12779,5 @@
 {"when": "2026-12-05T10:45:03Z", "item": "S1300", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T10:51:22Z", "item": "S1301", "action": "add", "from": "", "to": "open", "note": "add the gate's temp directory to the session's working directories so overlay probes can be written there"}
 {"when": "2026-12-05T10:51:23Z", "item": "S1301", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T11:01:05Z", "item": "S1302", "action": "add", "from": "", "to": "open", "note": "let ork api outline read .js files so dashboard.js functions can be listed without grep"}
+{"when": "2026-12-05T11:01:06Z", "item": "S1302", "action": "promote", "from": "", "to": "", "note": ""}
