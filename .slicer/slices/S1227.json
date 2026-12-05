@@ -1,0 +1,39 @@
+{
+  "id": "S1227",
+  "title": "in the brief, list the test files outside the slice's Files that assert on strings in the templates the slice changes",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1208, project ork, item S1208:\n\nin the brief, list the test files outside the slice's Files that assert on strings in the templates the slice changes\n\nEvidence: internal/cli/dashboard_test.go:132 and :339 check the dashboard.html Projects row markup, which S1208 changes, and the file is not in the S1208 Files list"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
