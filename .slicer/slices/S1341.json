@@ -1,0 +1,39 @@
+{
+  "id": "S1341",
+  "title": "the cited-decisions scan should skip a code identifier in backticks (a JS field like state.project) instead of listing it as an adj key that was not found",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1290, project ork, item S1290:\n\nthe cited-decisions scan should skip a code identifier in backticks (a JS field like state.project) instead of listing it as an adj key that was not found\n\nEvidence: Cited decisions listed \"state.project: not found\", but state.project is a field in internal/relayreport/dashboard.js (lines 60, 1178), not an adj key"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

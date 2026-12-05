@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1341,
+  "next_id": 1342,
   "preamble": "",
   "passes": [
     {
@@ -62738,6 +62738,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-1fe94e85",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1341",
+      "title": "the cited-decisions scan should skip a code identifier in backticks (a JS field like state.project) instead of listing it as an adj key that was not found",
+      "short_title": "the cited-decisions scan should skip a code identifier in backticks (a JS field like state.project) instead of listing it as an adj key that was not found",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1290",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-21af27ed",
         "pass": "v1.4",
         "group": "",
         "reason": "",
