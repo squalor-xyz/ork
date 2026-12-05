@@ -12742,3 +12742,7 @@
 {"when": "2026-12-05T10:04:59Z", "item": "S1293", "action": "add", "from": "", "to": "open", "note": "let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source"}
 {"when": "2026-12-05T10:04:59Z", "item": "S1293", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T10:05:09Z", "item": "S1279", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T10:05:41Z", "item": "S1279", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T10:13:32Z", "item": "S1279", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S1279):", "by": "Jon Robbins"}
+{"when": "2026-12-05T10:13:32Z", "item": "S1279", "action": "note", "from": "", "to": "", "note": "A click on the Trends brush with no drag no longer narrows t", "by": "Jon Robbins"}
+{"when": "2026-12-05T10:13:33Z", "item": "S1279", "action": "status", "from": "started", "to": "done", "note": "A click on the Trends brush with no drag no longer narrows the range: the pointerup listener asks the new brushRange(a, b), which returns null when a === b, so state.from and state.to stay as they were and render() draws the brush selection back to the current range; a drag across two or more days still sets the range and writes the hash.", "by": "Jon Robbins"}

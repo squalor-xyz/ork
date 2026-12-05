@@ -1441,6 +1441,31 @@ func TestDashboardPageTrendsScript(t *testing.T) {
 	}
 }
 
+// A click on the brush with no drag leaves the range as it was: the pointerup
+// listener asks brushRange, which gives no range when the drag starts and ends
+// on the same day (S1279).
+func TestDashboardPageTrendsBrushClick(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	page := dashboardPage(t, in, now, false)
+	body := func(open, end string) string {
+		i := strings.Index(page, open)
+		if i < 0 {
+			t.Fatalf("script lacks %q", open)
+		}
+		j := strings.Index(page[i:], end)
+		if j < 0 {
+			t.Fatalf("script has no end %q after %q", end, open)
+		}
+		return page[i : i+j]
+	}
+	if fn := body("function brushRange(a, b) {", "\n  }\n"); !strings.Contains(fn, "a === b") {
+		t.Errorf("brushRange lacks the check a === b:\n%s", fn)
+	}
+	if up := body(`brush.addEventListener("pointerup"`, "\n    });\n"); !strings.Contains(up, "brushRange(") {
+		t.Errorf("the pointerup listener does not call brushRange:\n%s", up)
+	}
+}
+
 // The script redraws the panel from the dash_model rows of the range,
 // project and role in the view state, and keeps the table's sort.
 func TestDashboardPageModelPanelScript(t *testing.T) {

@@ -652,6 +652,14 @@
     return Math.min(trendDays.length - 1, Math.max(0, i));
   }
 
+  // brushRange is the range a brush drag from day a to day b sets, or null
+  // when the drag starts and ends on the same day: a click without a drag
+  // leaves the range as it was.
+  function brushRange(a, b) {
+    if (a === b) { return null; }
+    return { from: trendDays[Math.min(a, b)], to: trendDays[Math.max(a, b)] };
+  }
+
   // markDay marks day on every chart and writes its values to the readout.
   function markDay(day) {
     hotDay = trendByDay[day] ? day : "";
@@ -703,8 +711,13 @@
       var a = brushDrag.start;
       var b = brushIndex(event);
       brushDrag = null;
-      state.from = trendDays[Math.min(a, b)];
-      state.to = trendDays[Math.max(a, b)];
+      var range = brushRange(a, b);
+      if (!range) {
+        render();
+        return;
+      }
+      state.from = range.from;
+      state.to = range.to;
       writeHash();
     });
     brush.addEventListener("pointercancel", function () {

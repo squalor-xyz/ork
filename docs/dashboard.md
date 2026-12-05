@@ -245,10 +245,12 @@ script (`internal/relayreport/dashboard.js`, `drawTrends`) draws them.
   on every chart. A day with no reported cost ends "cost not reported".
 - Range: dragging across the brush (`trend-brush`, a strip of steps per day
   over the whole history) picks a range of days, and the five charts show
-  only that range. The two date inputs (`trend-from`, `trend-to`, with min
-  and max at the first and last day) show and set the same range, and
-  "Whole history" clears it. The range is `from` and `to` in the view state,
-  so a reload keeps it.
+  only that range; *proposed (S1279):* a click on the brush without a drag
+  leaves the range as it was, and a one-day range is set with the two date
+  inputs. The two date inputs (`trend-from`, `trend-to`, with min and max at
+  the first and last day) show and set the same range, and "Whole history"
+  clears it. The range is `from` and `to` in the view state, so a reload
+  keeps it.
 - Without JavaScript a `<noscript>` table lists each day that has a row,
   newest first, with Day, Landed, Steps, Failed, Tokens ("1,600") and Cost
   ("$0.60", or "not reported"), summed over projects and vendors
