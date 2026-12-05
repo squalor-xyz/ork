@@ -1067,7 +1067,8 @@
   }
 
   // drawRunDetail fills the run detail panel for the run in the view state,
-  // or hides it; a run with no dash_record row clears the run from the state.
+  // or hides it; a run with no dash_record row clears the run from the state,
+  // and so does a run of a project the filter leaves out.
   function drawRunDetail() {
     var id = state.run || "";
     document.querySelectorAll("[data-run]").forEach(function (button) {
@@ -1075,6 +1076,14 @@
     });
     // A page with no records has no panel; a run chosen there is missing too.
     var record = id && detail ? rows.find(function (r) { return r.kind === "dash_record" && r.run === id; }) : null;
+    // A project filter that leaves out the chosen run's project closes the
+    // panel and clears run (S1290); id "" keeps the missing-run notice off.
+    if (record && state.project && record.project !== state.project) {
+      delete state.run;
+      writeHash();
+      record = null;
+      id = "";
+    }
     if (record && id === drawnRun && detail && !detail.hidden) {
       if (focusDetail) {
         focusDetail = false;

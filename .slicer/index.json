@@ -61317,10 +61317,25 @@
       "id": "S1290",
       "title": "Run detail stays open for a run the project filter hides",
       "short_title": "Run detail stays open for a run the project filter hides",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "0eb587cd-d40f-43c9-ba77-8cc3390d1568",
+          "kind": "",
+          "text": "**2026-12-05** — In drawRunDetail, a dashboard project filter that leaves out the open run's project now clears run from the view state and hash and closes the run detail, without the missing-run notice; documented as Proposed (S1290) in docs/dashboard.md.",
+          "created_at": "2026-12-05T16:05:48Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -61338,7 +61353,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

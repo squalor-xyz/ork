@@ -1785,6 +1785,27 @@ func TestDashboardScriptRunMissingNotice(t *testing.T) {
 	}
 }
 
+// A project filter that leaves out the chosen run's project closes the run
+// detail and clears run from the view state, checked after the record lookup
+// and before the panel is emptied (S1290).
+func TestDashboardScriptRunDetailClosesForOtherProject(t *testing.T) {
+	check := "if (record && state.project && record.project !== state.project) {"
+	at := strings.Index(dashboardScript, check)
+	if at < 0 {
+		t.Fatalf("script lacks %q", check)
+	}
+	if lookup := strings.Index(dashboardScript, "var record = id && detail ? "); lookup < 0 || lookup > at {
+		t.Errorf("record lookup at %d, want before the project check at %d", lookup, at)
+	}
+	if clear := strings.Index(dashboardScript, `detail.textContent = "";`); clear < 0 || clear < at {
+		t.Errorf("panel clear at %d, want after the project check at %d", clear, at)
+	}
+	// The S1289 drawnRun check must not keep a hidden run's panel open.
+	if same := strings.Index(dashboardScript, "id === drawnRun"); same < 0 || same < at {
+		t.Errorf("drawnRun check at %d, want after the project check at %d", same, at)
+	}
+}
+
 func TestDashboardPageRunsEmpty(t *testing.T) {
 	in, now := dashboardFixture()
 	section := runsSection(t, dashboardPage(t, in, now, false))

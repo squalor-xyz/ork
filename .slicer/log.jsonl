@@ -13047,3 +13047,6 @@
 {"when": "2026-12-05T15:34:15Z", "item": "S1339", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T15:34:16Z", "item": "S1340", "action": "add", "from": "", "to": "open", "note": "let ork api outline read .js files, since the dashboard script is the main UI file for dashboard slices"}
 {"when": "2026-12-05T15:34:17Z", "item": "S1340", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T15:56:32Z", "item": "S1290", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T16:05:48Z", "item": "S1290", "action": "note", "from": "", "to": "", "note": "In drawRunDetail, a dashboard project filter that leaves out", "by": "Jon Robbins"}
+{"when": "2026-12-05T16:05:48Z", "item": "S1290", "action": "status", "from": "started", "to": "done", "note": "In drawRunDetail, a dashboard project filter that leaves out the open run's project now clears run from the view state and hash and closes the run detail, without the missing-run notice; documented as Proposed (S1290) in docs/dashboard.md.", "by": "Jon Robbins"}

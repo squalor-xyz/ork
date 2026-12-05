@@ -313,7 +313,9 @@ it too, with a line under the Runs heading, "Run ID has no record on this
 page yet.", focused so it scrolls into view. Without JavaScript the section
 says "Run detail needs JavaScript." *Proposed (S1289):* the panel is drawn
 again only when the chosen run changes, so a sort, a filter or Show all does
-not have a screen reader read it out again.
+not have a screen reader read it out again. *Proposed (S1290):* a project
+filter that leaves out the chosen run's project clears `run` too, so the
+panel closes.
 
 - Readings (`internal/relayreport/dashboard.js`): a wait is a gap between
   one step's end and the next step's start in which no step runs, or, for a
