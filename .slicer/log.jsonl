@@ -12868,6 +12868,10 @@
 {"when": "2026-12-05T12:35:36Z", "item": "S1315", "action": "add", "from": "", "to": "open", "note": "Treat a Check line that says a command exits 1 (or exits nonzero / no match) as green when the command exits 1, instead of marking the row red"}
 {"when": "2026-12-05T12:35:36Z", "item": "S1315", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T12:55:01Z", "item": "S1309", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T12:56:12Z", "item": "S1233", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T13:02:10Z", "item": "S1233", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T13:10:31Z", "item": "S1233", "action": "note", "from": "", "to": "", "note": "ork api tests now lists each skipped top-level test as a `Sk", "by": "Jon Robbins"}
+{"when": "2026-12-05T13:10:32Z", "item": "S1233", "action": "status", "from": "started", "to": "done", "note": "ork api tests now lists each skipped top-level test as a `Skipped test: PKG NAME` line after the failed lines (cut first by the 150-line cap) and as `skipped_tests` in `--json`; subtests stay out and the `Skipped: N` line is unchanged.", "by": "Jon Robbins"}
 {"when": "2026-12-05T12:56:23Z", "item": "S1309", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-05T13:00:59Z", "item": "S1309", "action": "note", "from": "", "to": "", "note": "docs/design.md no longer marks the S993 cited-name sentence ", "by": "Jon Robbins"}
 {"when": "2026-12-05T13:00:59Z", "item": "S1309", "action": "status", "from": "started", "to": "done", "note": "docs/design.md no longer marks the S993 cited-name sentence as *Proposed*, because adj 861 decides it. Only two lines of that paragraph changed, and the changelog entry is in landed-changed/S1309.md.", "by": "Jon Robbins"}
@@ -12882,3 +12886,26 @@
 {"when": "2026-12-05T13:01:15Z", "item": "S1239", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-05T13:23:12Z", "item": "S1239", "action": "note", "from": "", "to": "", "note": "When uncommitted changes in a reused worktree touch files th", "by": "Jon Robbins"}
 {"when": "2026-12-05T13:23:12Z", "item": "S1239", "action": "status", "from": "started", "to": "done", "note": "When uncommitted changes in a reused worktree touch files the base's newer commits change since the merge base, setup's fast-forward pause now names those files and says to commit them on the branch or discard them with git restore, then ork retry; ork changes nothing in the worktree, and a diverged branch, untracked files and other refusals keep today's reason.", "by": "Jon Robbins"}
+{"when": "2026-12-05T13:04:46Z", "item": "S1320", "action": "add", "from": "", "to": "open", "note": "name hardcoded render-fixture tests (TestRender*Fixture) in the Files resolution when a slice changes the text of a command they render"}
+{"when": "2026-12-05T13:04:47Z", "item": "S1320", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T13:11:11Z", "item": "S1321", "action": "add", "from": "", "to": "open", "note": "Let ork api outline accept the read-only reference copies the brief names (for example the python-ref directory), or offer a symbol outline for Python files"}
+{"when": "2026-12-05T13:11:11Z", "item": "S1321", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T13:11:12Z", "item": "S1321", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1111", "by": "Jon Robbins"}
+{"when": "2026-12-05T13:11:18Z", "item": "S1322", "action": "add", "from": "", "to": "open", "note": "flag spec steps that use two-dot `git diff A B` to mean \"what B's new commits changed\" and suggest `A...B`"}
+{"when": "2026-12-05T13:11:19Z", "item": "S1322", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T13:12:37Z", "item": "S1323", "action": "add", "from": "", "to": "open", "note": "Fix the data race in captureRunErrors (internal/daemon/runs_test.go): it swaps os.Stderr while a cache goroutine started by the test (landingFetcher.Fetch -> checkMerged -> pruneRunsLocked, landed.go) still reads it; TestStatusSurvivesRunListError failed CI run 47522180487 under -race"}
+{"when": "2026-12-05T13:12:38Z", "item": "S1323", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T13:12:38Z", "item": "S1324", "action": "add", "from": "", "to": "open", "note": "Fix flaky TestPartsRunInParallelOnlyWhenFilesAreDisjoint (internal/engine/split_test.go): it asserts two parts overlap in time, which fails on a loaded CI runner when P1 ends before P2 starts"}
+{"when": "2026-12-05T13:12:39Z", "item": "S1324", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T13:12:54Z", "item": "S1239", "action": "move", "from": "1239", "to": "1", "note": ""}
+{"when": "2026-12-05T13:12:55Z", "item": "S1261", "action": "move", "from": "1261", "to": "2", "note": ""}
+{"when": "2026-12-05T13:12:55Z", "item": "S1315", "action": "move", "from": "1315", "to": "3", "note": ""}
+{"when": "2026-12-05T13:12:55Z", "item": "S1323", "action": "move", "from": "1323", "to": "4", "note": ""}
+{"when": "2026-12-05T13:12:55Z", "item": "S1324", "action": "move", "from": "1324", "to": "5", "note": ""}
+{"when": "2026-12-05T13:14:19Z", "item": "S1325", "action": "add", "from": "", "to": "open", "note": "allow go run ./cmd/slicer with --root under the role temp dir so reviewers can smoke-test CLI behaviour without a probe test"}
+{"when": "2026-12-05T13:14:19Z", "item": "S1325", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T13:18:59Z", "item": "S1326", "action": "add", "from": "", "to": "open", "note": "Close S1252 as a duplicate of S1233 once S1233 lands"}
+{"when": "2026-12-05T13:18:59Z", "item": "S1252", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1233, which landed (finding from ork-20261205-125602-7370bfc7)"}
+{"when": "2026-12-05T13:18:59Z", "item": "S1326", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T13:19:00Z", "item": "S1326", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-05T13:19:11Z", "item": "S1326", "action": "retire", "from": "open", "to": "retired", "note": "Done already: S1252 was retired as a duplicate of S1233 in 53b96a43"}

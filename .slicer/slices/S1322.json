@@ -1,0 +1,39 @@
+{
+  "id": "S1322",
+  "title": "flag spec steps that use two-dot `git diff A B` to mean \"what B's new commits changed\" and suggest `A...B`",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261205-125624-db1cd968, project ork, item S1239:\n\nflag spec steps that use two-dot `git diff A B` to mean \"what B's new commits changed\" and suggest `A...B`\n\nEvidence: S1239 Implement step 2 prescribes `git diff --name-only HEAD BASE`, which includes the branch's own changes; my probe showed a wrong pause reason on a diverged branch"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -44,6 +44,18 @@ func TestCountTestEvents(t *testing.T) {
 	if len(got.FailedPackages) != 0 {
 		t.Fatalf("failed packages = %#v, want none", got.FailedPackages)
 	}
+	if want := []skippedTest{{Package: "pkg1", Test: "TestC"}}; !reflect.DeepEqual(got.SkippedTests, want) {
+		t.Fatalf("skipped tests = %#v, want %#v", got.SkippedTests, want)
+	}
+
+	t.Run("skipped subtest is not listed", func(t *testing.T) {
+		stream := testJSONStream + `{"Action":"skip","Package":"pkg1","Test":"TestC/sub","Elapsed":0}
+`
+		got := countTestEvents(strings.NewReader(stream))
+		if want := []skippedTest{{Package: "pkg1", Test: "TestC"}}; !reflect.DeepEqual(got.SkippedTests, want) {
+			t.Fatalf("skipped tests = %#v, want %#v", got.SkippedTests, want)
+		}
+	})
 
 	t.Run("package fail with no failed test", func(t *testing.T) {
 		stream := testJSONStream + `{"Action":"start","Package":"pkg3"}
@@ -72,11 +84,12 @@ func TestCountTestEvents(t *testing.T) {
 }
 
 func TestAPITestsText(t *testing.T) {
-	c := testCounts{Passed: 2, Failed: 1, Skipped: 1, FailedTests: []failedTest{{Package: "pkg1", Test: "TestB"}}, FailedPackages: []string{"pkg2"}}
+	c := testCounts{Passed: 2, Failed: 1, Skipped: 1, FailedTests: []failedTest{{Package: "pkg1", Test: "TestB"}}, FailedPackages: []string{"pkg2"}, SkippedTests: []skippedTest{{Package: "pkg1", Test: "TestC"}}}
 	want := "Tests: 2 passed, 1 failed\n" +
 		"Skipped: 1\n" +
 		"Failed: pkg1 TestB\n" +
-		"Package failed: pkg2 (no test failed; run go test on it for the output)\n"
+		"Package failed: pkg2 (no test failed; run go test on it for the output)\n" +
+		"Skipped test: pkg1 TestC\n"
 	if got := apiTestsText(c); got != want {
 		t.Fatalf("text =\n%s\nwant\n%s", got, want)
 	}
@@ -109,6 +122,45 @@ func TestAPITestsText(t *testing.T) {
 			t.Fatalf("last line = %q", lines[149])
 		}
 	})
+}
+
+// TestAPITestsSkippedNamesCutFirst checks that the 150-line cap cuts the
+// skipped names before the failed names (S1233).
+func TestAPITestsSkippedNamesCutFirst(t *testing.T) {
+	var c testCounts
+	for i := range 140 {
+		c.FailedTests = append(c.FailedTests, failedTest{Package: "pkg", Test: fmt.Sprintf("TestF%03d", i)})
+	}
+	for i := range 20 {
+		c.SkippedTests = append(c.SkippedTests, skippedTest{Package: "pkg", Test: fmt.Sprintf("TestS%03d", i)})
+	}
+	c.Failed, c.Skipped = len(c.FailedTests), len(c.SkippedTests)
+	lines := strings.Split(strings.TrimSuffix(apiTestsText(c), "\n"), "\n")
+	if len(lines) != 150 {
+		t.Fatalf("text has %d lines, want 150", len(lines))
+	}
+	if lines[149] != "Output cut after 150 lines." {
+		t.Fatalf("last line = %q", lines[149])
+	}
+	var failed, skipped []string
+	for _, line := range lines {
+		if strings.HasPrefix(line, "Failed: ") {
+			failed = append(failed, line)
+		}
+		if strings.HasPrefix(line, "Skipped test: ") {
+			skipped = append(skipped, line)
+		}
+	}
+	if len(failed) != 140 {
+		t.Fatalf("%d Failed lines kept, want 140", len(failed))
+	}
+	var wantSkipped []string
+	for i := range 7 {
+		wantSkipped = append(wantSkipped, fmt.Sprintf("Skipped test: pkg TestS%03d", i))
+	}
+	if !reflect.DeepEqual(skipped, wantSkipped) {
+		t.Fatalf("Skipped test lines = %q, want %q", skipped, wantSkipped)
+	}
 }
 
 // fakeGo writes a go script that logs its directory and arguments, prints
@@ -310,6 +362,7 @@ func TestAPITestsRunsGoTestJSON(t *testing.T) {
 			"skipped":         `1`,
 			"failed_tests":    `[{"package":"pkg1","test":"TestB"}]`,
 			"failed_packages": `[]`,
+			"skipped_tests":   `[{"package":"pkg1","test":"TestC"}]`,
 		}
 		if len(raw) != len(want) {
 			t.Fatalf("keys = %v, want %v", raw, want)
@@ -337,9 +390,10 @@ func TestAPITestsUsage(t *testing.T) {
 	if !strings.Contains(stderr, "  ork api tests [-run RE] [-count N] [--ci-path] [PKG...] [--json]") {
 		t.Fatalf("stderr lacks the api usage:\n%s", stderr)
 	}
-	// The entry describes what apiTestsText prints: a skipped count, not names.
+	// The entry describes what apiTestsText prints: a skipped count and the
+	// skipped names (S1233).
 	words := strings.Join(strings.Fields(stderr), " ")
-	const desc = "ork api tests [-run RE] [-count N] [--ci-path] [PKG...] [--json] run go test -json and print the Tests: N passed, M failed line, the skipped count and the failed names; at most 150 lines; needs no daemon; --ci-path runs it with only Go, git and system basics on PATH"
+	const desc = "ork api tests [-run RE] [-count N] [--ci-path] [PKG...] [--json] run go test -json and print the Tests: N passed, M failed line, the skipped count, the failed names and the skipped names; at most 150 lines; needs no daemon; --ci-path runs it with only Go, git and system basics on PATH"
 	if !strings.Contains(words, desc) {
 		t.Fatalf("usage entry does not say %q:\n%s", desc, stderr)
 	}
