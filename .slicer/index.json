@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1308,
+  "next_id": 1309,
   "preamble": "",
   "passes": [
     {
@@ -61500,6 +61500,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-1b3c9292",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1308",
+      "title": "in Base overlays, give a ready revert command for the regex guard in codeName-style helpers, or mark it an equivalent mutant automatically",
+      "short_title": "in Base overlays, give a ready revert command for the regex guard in codeName-style helpers, or mark it an equivalent mutant automatically",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S993",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-1a798c8f",
         "pass": "v1.4",
         "group": "",
         "reason": "",

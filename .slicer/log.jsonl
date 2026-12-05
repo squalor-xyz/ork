@@ -12822,3 +12822,5 @@
 {"when": "2026-12-05T11:35:55Z", "item": "S1307", "action": "add", "from": "", "to": "open", "note": "When ork run starts the slice, do not print 'held: ID has 0 open spec questions' and exit 1; print the run id and exit 0, or explain what is held"}
 {"when": "2026-12-05T11:35:56Z", "item": "S1307", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T11:36:15Z", "item": "S984", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S969 (landed 2026-12-05): ork api outline and sym read .py files; internal/codemap pyItems names S984"}
+{"when": "2026-12-05T11:40:47Z", "item": "S1308", "action": "add", "from": "", "to": "open", "note": "in Base overlays, give a ready revert command for the regex guard in codeName-style helpers, or mark it an equivalent mutant automatically"}
+{"when": "2026-12-05T11:40:47Z", "item": "S1308", "action": "promote", "from": "", "to": "", "note": ""}
