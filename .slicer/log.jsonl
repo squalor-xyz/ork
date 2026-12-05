@@ -12612,3 +12612,5 @@
 {"when": "2026-12-05T05:15:38Z", "item": "S1270", "action": "add", "from": "", "to": "open", "note": "Base overlays: flag a new test that passes in well under a millisecond while it launches a fake subprocess, so the reviewer checks with -v that it ran (tool feedback adj 968, from S1218)"}
 {"when": "2026-12-05T05:35:29Z", "item": "S1271", "action": "add", "from": "", "to": "open", "note": "Base overlays could flag a new test that passes in well under a millisecond while launching a fake subprocess, so the reviewer checks with -v that it ran"}
 {"when": "2026-12-05T05:35:29Z", "item": "S1271", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T08:04:49Z", "item": "S1244", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T08:04:49Z", "item": "S1244", "action": "edit", "from": "", "to": "", "note": "lead"}
