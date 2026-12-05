@@ -12905,3 +12905,4 @@
 {"when": "2026-12-05T13:18:59Z", "item": "S1252", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1233, which landed (finding from ork-20261205-125602-7370bfc7)"}
 {"when": "2026-12-05T13:18:59Z", "item": "S1326", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T13:19:00Z", "item": "S1326", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-05T13:19:11Z", "item": "S1326", "action": "retire", "from": "open", "to": "retired", "note": "Done already: S1252 was retired as a duplicate of S1233 in 53b96a43"}

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1326 items · — 227 · done 771 · retired 328
+1326 items · — 226 · done 771 · retired 329
 
 ## v1.4
 
@@ -323,7 +323,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 269 | [S1321](slices/S1321.md) | Let ork api outline accept the read-only reference copies the brief names (for example the python-ref directory), or offer a symbol outline for Python files |  | - |  |  | — |
 | 270 | [S1322](slices/S1322.md) | flag spec steps that use two-dot `git diff A B` to mean "what B's new commits changed" and suggest `A...B` |  | - |  | discovered from S1239 | — |
 | 271 | [S1325](slices/S1325.md) | allow go run ./cmd/slicer with --root under the role temp dir so reviewers can smoke-test CLI behaviour without a probe test |  | - |  |  | — |
-| 272 | [S1326](slices/S1326.md) | Close S1252 as a duplicate of S1233 once S1233 lands |  | 1 |  | discovered from S1233 | — |
+| 272 | [S1326](slices/S1326.md) | Close S1252 as a duplicate of S1233 once S1233 lands |  | 1 |  | Done already: S1252 was retired as a duplicate of S1233 in 53b96a43 · discovered from S1233 | retired |
 
 ---
 
