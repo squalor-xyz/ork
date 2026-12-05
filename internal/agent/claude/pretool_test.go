@@ -290,7 +290,7 @@ func TestOrkAPILogTests(t *testing.T) {
 
 func TestLocalSystemPromptNamesTheHelpers(t *testing.T) {
 	p := roles.LocalSystemPrompt()
-	for _, name := range []string{"ork api outline", "ork api sym"} {
+	for _, name := range []string{"ork api outline", "ork api sym", "that tab is not part of the file", "ork api is a Bash command"} {
 		if !strings.Contains(p, name) {
 			t.Fatalf("local system prompt lacks %q", name)
 		}
@@ -915,5 +915,148 @@ func TestOrkAPIFilesReadLog(t *testing.T) {
 		if got != "files S804" {
 			t.Fatalf("%s log %q, want %q", command, got, "files S804")
 		}
+	}
+}
+
+// S1225, adj 955: a trailing 2>&1 on an allowlisted Bash call is allowed.
+func TestEvaluateTrailingStderrToStdoutIsAllowed(t *testing.T) {
+	root := t.TempDir()
+	p := ApprovalPolicy{Worktree: root, Allowlist: []string{"Bash(go test*)", "Bash(slicer *)"}}
+	eval := func(command string) Approval {
+		return p.Evaluate(ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":` + strconvQuote(command) + `}`)})
+	}
+	for _, command := range []string{
+		"go test -count=1 -run 'NoAdj' ./internal/engine 2>&1",
+		"go test ./... 2>&1   ",
+		"slicer edit S09 --section Check --text 'a `b` c' --render --strict 2>&1",
+	} {
+		t.Run(command, func(t *testing.T) {
+			got := eval(command)
+			if got != (Approval{"allow", "role allowlist"}) {
+				t.Fatalf("%s: %+v, want allow", command, got)
+			}
+		})
+	}
+}
+
+// S1225: other redirects, doubled 2>&1, glued 2>&1, and 2>&1 alone still ask.
+// ork:passes-on-base
+func TestEvaluateOtherRedirectsStillAsk(t *testing.T) {
+	root := t.TempDir()
+	p := ApprovalPolicy{Worktree: root, Allowlist: []string{"Bash(go test*)", "Bash(slicer *)"}}
+	eval := func(command string) Approval {
+		return p.Evaluate(ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":` + strconvQuote(command) + `}`)})
+	}
+	for _, command := range []string{
+		"go test ./... 2>&1 | tail -5",
+		"go test ./... > out.txt 2>&1",
+		"go test ./... 2>&1 > out.txt",
+		"go test ./... 2> err.txt",
+		"go test ./... 2>&1; slicer check",
+		"go test ./... 2>&1 2>&1",
+		"go test ./...2>&1",
+		"2>&1",
+	} {
+		t.Run(command, func(t *testing.T) {
+			got := eval(command)
+			if got.Decision != "ask" {
+				t.Fatalf("%s: %+v, want ask", command, got)
+			}
+		})
+	}
+}
+
+// S1225: the drop applies only to the allowlist match; path and recursive-rm
+// checks use the full command.
+// ork:passes-on-base
+func TestEvaluateTrailingStderrKeepsPathAndRemoveChecks(t *testing.T) {
+	root := t.TempDir()
+	p := ApprovalPolicy{Worktree: root, Allowlist: []string{"Bash(rm *)", "Bash(go test*)"}}
+	eval := func(command string) Approval {
+		return p.Evaluate(ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":` + strconvQuote(command) + `}`)})
+	}
+	if got := eval("rm -r build 2>&1"); got.Decision == "allow" {
+		t.Fatalf("rm -r build 2>&1: %+v, must not allow", got)
+	}
+	got := eval("go test /etc/x 2>&1")
+	if got.Decision != "deny" || !strings.Contains(got.Reason, `"/etc/x"`) {
+		t.Fatalf("go test /etc/x 2>&1: %+v, want deny naming /etc/x", got)
+	}
+}
+
+const extraTabFile = "func f() {\n\tif x {\n\t\treturn\n\t}\n}\n"
+
+// extraTabRoot writes a.go with content into a new worktree.
+func extraTabRoot(t *testing.T, content string) string {
+	t.Helper()
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "a.go"), []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return root
+}
+
+// editInput is the JSON input of an Edit (or Write) call.
+func editInput(t *testing.T, path, old, new string, replaceAll bool) json.RawMessage {
+	t.Helper()
+	in := map[string]any{"file_path": path, "old_string": old, "new_string": new}
+	if replaceAll {
+		in["replace_all"] = true
+	}
+	data, err := json.Marshal(in)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return data
+}
+
+// S1371, adj 999: an Edit whose old_string carries one extra leading tab per
+// line (copied from the Read line prefix) is denied with the fix.
+func TestEvaluateEditWithExtraLeadingTabIsDenied(t *testing.T) {
+	root := extraTabRoot(t, extraTabFile)
+	p := ApprovalPolicy{Worktree: root, Role: "implementer", Allowlist: []string{"Read", "Edit"}}
+	got := p.Evaluate(ToolCall{ToolName: "Edit", ToolInput: editInput(t, filepath.Join(root, "a.go"), "\t\tif x {\n\t\t\treturn", "\t\tif y {\n\t\t\treturn", false)})
+	if got.Decision != "deny" || !strings.Contains(got.Reason, "one tab fewer") || !strings.Contains(got.Reason, "Read line number") {
+		t.Fatalf("got %+v, want deny naming one tab fewer and the Read line number", got)
+	}
+}
+
+// S1371, adj 999: every other Edit, a Write and a cloud policy are judged as
+// before.
+// ork:passes-on-base
+func TestEvaluateEditExtraTabGuards(t *testing.T) {
+	twice := "func f() {\n\tif x {\n\t}\n\tif y {\n\t}\n}\n"
+	cases := []struct {
+		name, content, tool, file, old string
+		replaceAll                     bool
+	}{
+		{"found as is", extraTabFile, "Edit", "a.go", "\tif x {", false},
+		{"not found either way", extraTabFile, "Edit", "a.go", "\t\tif z {", false},
+		{"not unique", twice, "Edit", "a.go", "\t\t}", false},
+		{"line without a tab", extraTabFile, "Edit", "a.go", "\t\tif x {\nreturn", false},
+		{"untabbed line that would match", extraTabFile, "Edit", "a.go", "\t\t\treturn\n\t\t}\n}", false},
+		{"replace_all", extraTabFile, "Edit", "a.go", "\t\tif x {", true},
+		{"missing file", extraTabFile, "Edit", "missing.go", "\t\tif x {", false},
+		{"write", extraTabFile, "Write", "a.go", "\t\tif x {", false},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			root := extraTabRoot(t, c.content)
+			p := ApprovalPolicy{Worktree: root, Role: "implementer", Allowlist: []string{"Read", "Edit", "Write"}}
+			got := p.Evaluate(ToolCall{ToolName: c.tool, ToolInput: editInput(t, filepath.Join(root, c.file), c.old, "x", c.replaceAll)})
+			if got != (Approval{"allow", "role allowlist"}) {
+				t.Fatalf("got %+v, want allow by the role allowlist", got)
+			}
+		})
+	}
+	for _, old := range []string{"\tif x {", "\t\tif x {\n\t\t\treturn"} {
+		t.Run("paths only "+strconvQuote(old), func(t *testing.T) {
+			root := extraTabRoot(t, extraTabFile)
+			p := ApprovalPolicy{Worktree: root, Role: "implementer", Allowlist: []string{"Read", "Edit"}, PathsOnly: true}
+			got := p.Evaluate(ToolCall{ToolName: "Edit", ToolInput: editInput(t, filepath.Join(root, "a.go"), old, "x", false)})
+			if got.Decision != DecisionDefer {
+				t.Fatalf("got %+v, want %s", got, DecisionDefer)
+			}
+		})
 	}
 }

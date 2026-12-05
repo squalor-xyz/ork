@@ -120,6 +120,10 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 		Command  string `json:"command"`
 		Limit    *int   `json:"limit"`
 		Offset   *int   `json:"offset"`
+		// OldString, NewString and ReplaceAll are the Edit input (S1371).
+		OldString  string `json:"old_string"`
+		NewString  string `json:"new_string"`
+		ReplaceAll bool   `json:"replace_all"`
 	}
 	deny := func(reason string) Approval { return Approval{"deny", reason} }
 	if err := json.Unmarshal(call.ToolInput, &in); err != nil {
@@ -212,13 +216,25 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 			}
 		}
 	}
+	// S1371, adj 999: an Edit whose old_string carries the tab Read prints
+	// after each line number is denied at once with the fix.
+	if call.ToolName == "Edit" && !p.PathsOnly && !in.ReplaceAll {
+		path := in.FilePath
+		if !filepath.IsAbs(path) {
+			path = filepath.Join(p.Worktree, path)
+		}
+		if content, err := os.ReadFile(path); err == nil && extraLeadingTab(string(content), in.OldString) {
+			return deny("old_string is not in the file, but it is with one tab fewer at the start of every line; the tab after each Read line number is not part of the file, so retry the Edit with one tab fewer on every line of old_string and new_string")
+		}
+	}
+	cmd := dropStderrToStdout(in.Command)
 	for _, rule := range p.Allowlist {
 		if rule == call.ToolName {
 			return Approval{"allow", "role allowlist"}
 		}
 		if strings.HasPrefix(rule, "Bash(") && strings.HasSuffix(rule, ")") && call.ToolName == "Bash" {
 			pattern := rule[5 : len(rule)-1]
-			if wildcard(pattern, in.Command) && shellOperators(pattern) == shellOperators(in.Command) {
+			if wildcard(pattern, cmd) && shellOperators(pattern) == shellOperators(cmd) {
 				if rule == "Bash(rm *)" && recursiveRemove(in.Command) {
 					continue
 				}
@@ -244,6 +260,53 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 		return Approval{"allow", "read-only pipe"}
 	}
 	return Approval{"ask", "call is not covered by the role allowlist"}
+}
+
+// extraLeadingTab implements S1371, adj 999: it reports whether old is not in
+// content, every non-empty line of old starts with a tab, and old with one
+// leading tab removed from each non-empty line occurs exactly once in content.
+func extraLeadingTab(content, old string) bool {
+	if old == "" || strings.Contains(content, old) {
+		return false
+	}
+	lines := strings.Split(old, "\n")
+	for i, line := range lines {
+		if line == "" {
+			continue
+		}
+		if !strings.HasPrefix(line, "\t") {
+			return false
+		}
+		lines[i] = line[1:]
+	}
+	return strings.Count(content, strings.Join(lines, "\n")) == 1
+}
+
+// dropStderrToStdout implements S1225, adj 955: a trailing 2>&1 after a space
+// is stripped before the allowlist match. It trims trailing whitespace, checks
+// for a space or tab before "2>&1", trims the text's trailing whitespace, and
+// returns the result only when scanShell of that shorter text reports valid
+// quoting. A doubled or glued 2>&1 is not dropped.
+func dropStderrToStdout(command string) string {
+	trimmed := strings.TrimRightFunc(command, unicode.IsSpace)
+	if len(trimmed) < 5 {
+		return command
+	}
+	if !strings.HasSuffix(trimmed, "2>&1") {
+		return command
+	}
+	if trimmed[len(trimmed)-5] != ' ' && trimmed[len(trimmed)-5] != '\t' {
+		return command
+	}
+	before := strings.TrimRight(trimmed[:len(trimmed)-5], " \t")
+	if before == "" {
+		return command
+	}
+	_, _, valid := scanShell(before)
+	if !valid {
+		return command
+	}
+	return before
 }
 
 // recursiveRemove checks decoded flags, including combined short options and
