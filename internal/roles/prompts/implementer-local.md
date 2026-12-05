@@ -83,7 +83,8 @@ concise, as Markdown, with these parts in order:
 2. Each slice item as done, or skipped with the reason.
 3. Red output: each new test's name and its failure line, seen before the code.
 4. The `Tests: N passed, M failed` line for the full suite, one per project.
-5. Mutation table: each mutation and the test that went red.
+5. Mutation table: one line per mutation, `Mutation: TEST | PATH:N-M deleted | red`,
+   or `Mutation: TEST | WHAT YOU CHANGED | red` when it is not a line deletion.
 6. Deviations (or "none"), doubts, checks your sandbox blocked, and Spec edits (or "none").
 7. `## Owner needed`: your question, or "none".
 

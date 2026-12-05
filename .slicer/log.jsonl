@@ -12721,3 +12721,6 @@
 {"when": "2026-12-05T09:47:11Z", "item": "S1008", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-05T09:47:11Z", "item": "S1008", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-05T09:47:12Z", "item": "S1008", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-05T09:48:24Z", "item": "S949", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T10:07:50Z", "item": "S949", "action": "note", "from": "", "to": "", "note": "In a test-only change, the Base overlays section now reads t", "by": "Jon Robbins"}
+{"when": "2026-12-05T10:07:50Z", "item": "S949", "action": "status", "from": "started", "to": "done", "note": "In a test-only change, the Base overlays section now reads the newest implementer (else lead) report's `Mutation: TEST | PATH:N-M deleted | red` lines, marks each Focused test line they name, and lists an Implementer mutation line with a vetted `go -C W test -overlay F -count=1 -run TEST PKG` command per deletion (numbered after the Check's own mutations); lines it cannot parse are listed as written; the implementer, lead, part and local prompts ask for those lines.", "by": "Jon Robbins"}

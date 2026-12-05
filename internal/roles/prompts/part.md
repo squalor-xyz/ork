@@ -130,7 +130,11 @@ concise, as Markdown, with these parts in order:
 3. Red output: each new test's name and its failure line, seen before the product
    code existed.
 4. One line `Tests: N passed, M failed` with the final counts of your own tests.
-5. Mutation table: each mutation and the test that went red.
+5. Mutation table: one line per mutation, each on its own line:
+   `Mutation: TEST | PATH:N-M deleted | red` when you deleted lines N-M (or one line,
+   `PATH:N`) of a product file, else `Mutation: TEST | WHAT YOU CHANGED | red`. Use
+   no `|` inside a value. ork reads these lines and gives the reviewer a command that
+   reruns each deletion.
 6. Deviations from your part or the brief (or "none"), and anything you were unsure
    about, such as a file you needed outside your list.
 7. `## Owner needed`: your questions for the owner, or "none". Do not put
