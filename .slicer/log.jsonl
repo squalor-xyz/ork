@@ -13114,3 +13114,9 @@
 {"when": "2026-12-05T16:29:01Z", "item": "S1346", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T16:33:14Z", "item": "S1347", "action": "add", "from": "", "to": "open", "note": "add the gate temp directory to the session's allowed working directories so the documented cp-then-overlay revert probe can run"}
 {"when": "2026-12-05T16:33:15Z", "item": "S1347", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T16:34:34Z", "item": "S1348", "action": "add", "from": "", "to": "open", "note": "Let ork api outline take --match more than once (or a comma list), and tell local implementers in the short prompt not to put a pipe character in a --match pattern, so a read-only outline call stays inside Bash(ork api *)"}
+{"when": "2026-12-05T16:34:34Z", "item": "S1348", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T16:34:47Z", "item": "S1349", "action": "add", "from": "", "to": "open", "note": "leave the adj check step out of the spec-check prompt for projects that have no .adjudicate.json"}
+{"when": "2026-12-05T16:34:48Z", "item": "S1349", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T16:34:48Z", "item": "S1350", "action": "add", "from": "", "to": "open", "note": "flag a parity Check whose `-run TestParity/NAME` has no matching parity/scenarios/NAME*.json, so a check that would pass without testing anything is caught before the spec check"}
+{"when": "2026-12-05T16:34:49Z", "item": "S1350", "action": "promote", "from": "", "to": "", "note": ""}
