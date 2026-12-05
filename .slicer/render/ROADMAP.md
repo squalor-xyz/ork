@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1383 items · — 255 · done 788 · retired 340
+1383 items · — 254 · done 789 · retired 340
 
 ## v1.4
 
@@ -227,7 +227,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 173 | [S1222](slices/S1222.md) | State the allowed Decision key character set in the relay prompt |  | - |  |  | — |
 | 174 | [S1223](slices/S1223.md) | Name the run's staged read-only reference copies (python-ref) and their path in both the implementer and reviewer briefs, so roles use them instead of asking for sibling-repo reads (adj 952, adj 954) | M | 2 |  |  | done |
 | 175 | S1224 | For a revert check of a changed signature, offer a Base overlay that reverts only the function bodies and keeps the new signature (tool feedback adj 950, from S1102) |  | - |  |  | — |
-| 176 | [S1225](slices/S1225.md) | Let the claude-local approval hook allow an allowlisted Bash call that ends in a trailing 2>&1 (tool feedback adj 955) | S | 2 |  |  | — |
+| 176 | [S1225](slices/S1225.md) | Let the claude-local approval hook allow an allowlisted Bash call that ends in a trailing 2>&1 (tool feedback adj 955) | S | 2 |  |  | done |
 | 177 | S1226 | For claude-local implementers, send review findings one per fix round, or run fix rounds at medium effort (tool feedback adj 956) |  | 2 |  |  | — |
 | 178 | [S1227](slices/S1227.md) | in the brief, list the test files outside the slice's Files that assert on strings in the templates the slice changes |  | - |  | discovered from S1208 | — |
 | 179 | [S1228](slices/S1228.md) | add an ork api command that computes the WCAG contrast ratio and HSL hue of hex colors, so a read-only role can check a color spec |  | - |  | discovered from S1208 | — |
