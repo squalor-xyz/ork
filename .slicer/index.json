@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1237,
+  "next_id": 1238,
   "preamble": "",
   "passes": [
     {
@@ -59107,6 +59107,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1237",
+      "title": "ork status keeps listing decided adj asks as open: 949, 950 and 953-956, decided at 19:56 ET on 2026-12-04, still show under needs you at 20:20 ET, while 957 and 958, decided later, cleared; the daemon snapshot's Open part seems not to refresh. There is no command to force a refresh (observed by the orchestrator)",
+      "short_title": "ork status keeps listing decided adj asks as open: 949, 950 and 953-956, decided at 19:56 ET on 2026-12-04, still show under needs you at 20:20 ET, while 957 and 958, decided later, cleared; the daemon snapshot's Open part seems not to refresh. There is no command to force a refresh (observed by the orchestrator)",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
