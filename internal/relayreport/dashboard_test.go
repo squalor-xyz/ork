@@ -1301,6 +1301,48 @@ func TestDashboardPageTrendsScriptOnlyHidden(t *testing.T) {
 	}
 }
 
+// Trends holds a hidden line the script fills when the project filter names a
+// project with no history, outside the script-only box (S1281). It takes no
+// filter-empty class: renderEmpty would pair it with the brush.
+func TestDashboardPageTrendsFilterEmpty(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	page := dashboardPage(t, in, now, false)
+	section := trendsSection(t, page)
+	const line = `<p id="trend-empty" hidden data-empty="No run history for {project}."></p>`
+	at, box := strings.Index(section, line), strings.Index(section, dashTrendBoxOpen)
+	if at < 0 || box < 0 || at > box {
+		t.Errorf("trends section has %s at %d, want before the script-only box at %d:\n%s", line, at, box, section)
+	}
+	inside, outside := trendBox(t, section)
+	if strings.Contains(inside, `id="trend-empty"`) || !strings.Contains(outside, line) {
+		t.Errorf("the empty line is not outside the script-only box:\n%s", section)
+	}
+	if regexp.MustCompile(`<p [^>]*class="[^"]*filter-empty[^"]*"[^>]*id="trend-empty"|<p id="trend-empty"[^>]*class="[^"]*filter-empty`).MatchString(section) {
+		t.Errorf("the trends empty line takes the filter-empty class:\n%s", section)
+	}
+	if !strings.Contains(page, `getElementById("trend-empty")`) {
+		t.Error(`script lacks getElementById("trend-empty")`)
+	}
+}
+
+// drawTrends shows the Trends empty line, and keeps the script-only box
+// hidden, when the filtered project has no dash_day or dash_landed_day row;
+// otherwise it hides the line and shows the box (S1281).
+func TestDashboardPageTrendsFilterEmptyScript(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	page := dashboardPage(t, in, now, false)
+	for _, want := range []string{
+		`(r.kind === "dash_day" || r.kind === "dash_landed_day") && r.project === project`,
+		`trendEmpty.getAttribute("data-empty").replace("{project}", project)`,
+		"trendEmpty.hidden = !none;",
+		"if (trendBox) { trendBox.hidden = true; }\n      return;",
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("script lacks %q", want)
+		}
+	}
+}
+
 // The y-axis peak label fits left of the plot: the tokens and cost axes write
 // a large peak in short form, and the plot leaves room for it (review fix,
 // S1210).

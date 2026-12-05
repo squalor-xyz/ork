@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1301 items · — 213 · done 762 · retired 326
+1301 items · — 212 · done 763 · retired 326
 
 ## v1.4
 
@@ -278,7 +278,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 224 | [S1278](slices/S1278.md) | Use one tab stop per chart, with arrow keys to move between days | S | 2 |  | discovered from S1210 | done |
 | 225 | [S1279](slices/S1279.md) | Do not narrow the range when the brush is only clicked | S | 1 |  | discovered from S1210 | done |
 | 226 | [S1280](slices/S1280.md) | Give each project the same color in Landings by hour and in Trends | S | 1 |  | discovered from S1210 | done |
-| 227 | [S1281](slices/S1281.md) | Show a message when the project filter leaves Trends empty | S | 1 |  | discovered from S1210 | — |
+| 227 | [S1281](slices/S1281.md) | Show a message when the project filter leaves Trends empty | S | 1 |  | discovered from S1210 | done |
 | 228 | [S1282](slices/S1282.md) | list the Check's joined-pattern go test lines in the brief as their equivalent prefix form (-run TestLocal) when every name shares a prefix, so roles need not rewrite them |  | - |  | discovered from S1240 | — |
 | 229 | S1283 | Offer an allowed way to syntax-check embedded JavaScript (for example a node --check entry when node is on PATH) so dashboard script edits are not reviewed by eye only (tool feedback adj 969) |  | - |  |  | — |
 | 230 | S1284 | Let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source (tool feedback adj 970) |  | - |  |  | — |

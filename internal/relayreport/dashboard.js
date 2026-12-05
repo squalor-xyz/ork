@@ -420,6 +420,9 @@
   // The controls, brush, readout and charts are hidden until drawTrends
   // draws them, so a page without JavaScript shows only the day table.
   var trendBox = document.getElementById("trend-charts");
+  // trendEmpty says the filtered project has no run history (S1281); it is
+  // not a filter-empty line, since renderEmpty would pair it with the brush.
+  var trendEmpty = document.getElementById("trend-empty");
   var dayMS = 86400000;
   // plotLeft leaves room for a y-axis label of about 8 characters.
   var trendW = 720, trendH = 150, plotBottom = 120, plotTop = 8, plotLeft = 48, brushH = 40;
@@ -691,8 +694,22 @@
     if (!trends || !brush) { return; }
     historyDays();
     if (!trendDays.length) { return; }
-    if (trendBox) { trendBox.hidden = false; }
     trendByDay = trendSums(state.project || "");
+    var project = state.project || "";
+    // A filtered project with no dash_day or dash_landed_day row: say so and
+    // keep the charts, brush and controls hidden.
+    var none = project !== "" && !rows.some(function (r) {
+      return (r.kind === "dash_day" || r.kind === "dash_landed_day") && r.project === project;
+    });
+    if (trendEmpty) {
+      trendEmpty.textContent = none ? trendEmpty.getAttribute("data-empty").replace("{project}", project) : "";
+      trendEmpty.hidden = !none;
+    }
+    if (none) {
+      if (trendBox) { trendBox.hidden = true; }
+      return;
+    }
+    if (trendBox) { trendBox.hidden = false; }
     var range = trendRange();
     var days = trendDays.filter(function (d) { return d >= range.from && d <= range.to; });
     trendCharts.forEach(function (chart) {

@@ -60698,10 +60698,39 @@
       "id": "S1281",
       "title": "Show a message when the project filter leaves Trends empty",
       "short_title": "Show a message when the project filter leaves Trends empty",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "2c4b681f-aa32-4f9f-b479-3967755c078e",
+          "kind": "",
+          "text": "**2026-12-05** — Human checks at approval (S1281):\n- later: On the page from `ork dashboard --html --out DIR` with a registered project that has no run history, click that project's filter: Trends says \"No run history for PROJECT.\"; clear the filter and the charts return.",
+          "created_at": "2026-12-05T11:05:46Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "062adb60-f72b-4273-8850-3a25716b024c",
+          "kind": "",
+          "text": "**2026-12-05** — Trends now holds a hidden trend-empty line outside the script-only box; drawTrends fills it with \"No run history for PROJECT.\" and keeps the charts, brush and controls hidden when the filtered project has no dash_day or dash_landed_day row, and hides it and draws as before otherwise; docs and changelog entry added.",
+          "created_at": "2026-12-05T11:05:47Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -60719,7 +60748,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
