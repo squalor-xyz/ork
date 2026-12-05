@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1274,
+  "next_id": 1275,
   "preamble": "",
   "passes": [
     {
@@ -60271,6 +60271,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-3d118d1d",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1274",
+      "title": "give the Check's multi-test -run line as one allowed command per test in Implementer-runnable Check commands, since the joined pattern is denied",
+      "short_title": "give the Check's multi-test -run line as one allowed command per test in Implementer-runnable Check commands, since the joined pattern is denied",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1244",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-c5540de2",
         "pass": "v1.4",
         "group": "",
         "reason": "",
