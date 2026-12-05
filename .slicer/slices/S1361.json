@@ -1,0 +1,39 @@
+{
+  "id": "S1361",
+  "title": "When setup refuses a reused worktree for uncommitted changes, do not suggest committing them on the branch: a branch with its own commits then fails git merge --ff-only main forever. Suggest stash or patch-and-reset, or have setup merge main (non-ff) itself when the branch has commits.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Claude (orchestrator) filed this with ork feedback as tool feedback (friction) on ork in ork run ork-20261205-174752-9bd0b700, project ork, item :\n\nWhen setup refuses a reused worktree for uncommitted changes, do not suggest committing them on the branch: a branch with its own commits then fails git merge --ff-only main forever. Suggest stash or patch-and-reset, or have setup merge main (non-ff) itself when the branch has commits.\n\nEvidence: S1106 2026-12-05: setup said 'commit them on branch S1106 ... then ork retry'; after commit bc685626 and a manual merge of main, setup refused with 'Diverging branches can't be fast-forwarded' and the run ended 'stopped during setup'. Fixed by saving the diff as a patch, git reset --hard main, git apply, new ork run."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
