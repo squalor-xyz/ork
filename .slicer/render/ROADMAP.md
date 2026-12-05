@@ -185,7 +185,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 131 | [S1185](slices/S1185.md) | the Files resolution section listed only line counts and no symbol ranges, so drifted anchors had to be found by hand |  | - |  |  | — |
 | 132 | [S1186](slices/S1186.md) | let `ork api outline` read .py files, or say in the brief that it reads only .go and .md |  | - |  |  | — |
 | 133 | S1187 | Let a spec-check role run a read-only python3 -I -c stdlib inspection, or name a stdlib reference path, so it can verify stdlib claims a spec cites; needs an owner call on the allowlist (tool feedback adj 943, from slicer s524) |  | - |  |  | — |
-| 134 | S1188 | Add a CLI render fixture for the no-daemon dashboard page (LiveError set) so the partial page reaches the approval card (tool feedback adj 944, from S1101) |  | - |  |  | — |
+| 134 | [S1188](slices/S1188.md) | Add a CLI render fixture for the no-daemon dashboard page (LiveError set) so the partial page reaches the approval card (tool feedback adj 944, from S1101) |  | - |  |  | — |
 | 135 | [S1189](slices/S1189.md) | allow a read-only `python3 -I -c` stdlib inspection, or name a stdlib reference path, so spec-check can verify stdlib claims a spec cites |  | - |  |  | — |
 | 136 | [S1190](slices/S1190.md) | add a CLI render fixture for the no-daemon dashboard page (LiveError set) so the partial page reaches the approval card |  | - |  | discovered from S1101 | — |
 | 137 | [S1191](slices/S1191.md) | let ork api outline read .py files (it refuses anything but .go and .md), since this project is Python |  | - |  |  | — |

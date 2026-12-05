@@ -12591,3 +12591,6 @@
 {"when": "2026-12-05T03:28:14Z", "item": "S1264", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T03:28:18Z", "item": "S1265", "action": "add", "from": "", "to": "open", "note": "flag a parity Check whose `-run TestParity/NAME` matches no file in parity/scenarios, and a Files entry naming a scenarios subdirectory that LoadScenarios does not read"}
 {"when": "2026-12-05T03:28:19Z", "item": "S1265", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T03:35:26Z", "item": "S1188", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T03:35:26Z", "item": "S1188", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T03:35:26Z", "item": "S1266", "action": "add", "from": "", "to": "open", "note": "Print tokens the same way in the Usage table and the Roles and models table"}
