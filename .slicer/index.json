@@ -61244,10 +61244,25 @@
       "id": "S1289",
       "title": "Run detail: stop re-announcing the whole panel on unrelated renders",
       "short_title": "Run detail: stop re-announcing the whole panel on unrelated renders",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "cd26d748-0c4b-414d-9d8c-cab67ec9e1c0",
+          "kind": "",
+          "text": "**2026-12-05** — The dashboard run detail panel is now drawn again only when the chosen run changes (drawnRun check before the panel is emptied), so sort, filter, Show all and trends range renders no longer re-announce it through its aria-live region; docs and changelog updated.",
+          "created_at": "2026-12-05T15:37:23Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -61265,7 +61280,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

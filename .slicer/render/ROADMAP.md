@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1338 items · — 229 · done 777 · retired 332
+1338 items · — 228 · done 778 · retired 332
 
 ## v1.4
 
@@ -289,7 +289,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 235 | [S1286](slices/S1286.md) | Do not flag the Proposed-text-cites-decided check when the Proposed word sits inside a negation such as "No *Proposed* marker" |  | - |  | discovered from S949 | — |
 | 236 | [S1287](slices/S1287.md) | List a reply-sequence harness only when it reaches the code path the slice changes, for example the test-only branch |  | - |  | discovered from S949 | — |
 | 237 | [S1288](slices/S1288.md) | the dashboard-html and dashboard-live CLI fixtures exceed the 64 KiB card limit, so give the web dashboard a per-section render fixture |  | - |  | discovered from S1211 | — |
-| 238 | [S1289](slices/S1289.md) | Run detail: stop re-announcing the whole panel on unrelated renders | S | - |  | discovered from S1211 | — |
+| 238 | [S1289](slices/S1289.md) | Run detail: stop re-announcing the whole panel on unrelated renders | S | - |  | discovered from S1211 | done |
 | 239 | [S1290](slices/S1290.md) | Run detail stays open for a run the project filter hides | S | - |  | discovered from S1211 | — |
 | 240 | [S1291](slices/S1291.md) | A dead run's never-ended step stretches the timeline to now | S | - |  | discovered from S1211 | — |
 | 241 | [S1292](slices/S1292.md) | offer an allowed way to syntax-check embedded JavaScript (for example a node --check entry when node is on PATH) so dashboard script edits are not reviewed by eye only |  | - |  | discovered from S1210 | — |

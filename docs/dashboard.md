@@ -311,7 +311,9 @@ the Runs table with `aria-live="polite"`) stays empty and hidden until a run
 is chosen; "Close" clears `run`, and a run with no `dash_record` row clears
 it too, with a line under the Runs heading, "Run ID has no record on this
 page yet.", focused so it scrolls into view. Without JavaScript the section
-says "Run detail needs JavaScript."
+says "Run detail needs JavaScript." *Proposed (S1289):* the panel is drawn
+again only when the chosen run changes, so a sort, a filter or Show all does
+not have a screen reader read it out again.
 
 - Readings (`internal/relayreport/dashboard.js`): a wait is a gap between
   one step's end and the next step's start in which no step runs, or, for a
