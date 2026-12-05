@@ -292,6 +292,27 @@ func TestReportHTMLIsSelfContained(t *testing.T) {
 	checkSelfContained(t, html, data)
 }
 
+// TestReportPageTicksSnapshotAge checks that the static and the live page
+// count the snapshot age again every minute, not only at load (S959).
+func TestReportPageTicksSnapshotAge(t *testing.T) {
+	static, err := renderReportHTML(runReport([]slicercli.Item{reportItem("S1", "open", "v1.2")}, nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	live, err := LivePage(liveFixture())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, page := range map[string][]byte{"static": static, "live": live} {
+		html := string(page)
+		for _, want := range []string{"function showAge(", "setInterval(showAge,60000)", "showAge();", "if(minutes>30)", "min old)", "Date.now()"} {
+			if !strings.Contains(html, want) {
+				t.Errorf("%s page missing %q", name, want)
+			}
+		}
+	}
+}
+
 // checkSelfContained checks that a page loads nothing from outside, escapes
 // its data and embeds the same rows as data.
 func checkSelfContained(t *testing.T, html string, data []byte) {
