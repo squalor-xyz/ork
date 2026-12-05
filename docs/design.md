@@ -2860,6 +2860,14 @@ was already red.
     (`internal/engine/prompthelpers.go`, `promptHelperFindings`). The list
     is advisory.
 
+    (S1322, *proposed*): the spec check brief lists under
+    `## Two-dot git diff` each backticked `git diff` in a slice's Implement
+    or Check section that names two revisions without `...`
+    (`git diff A B` or `git diff A..B`), and says that `A...B` is the form
+    for the changes B's own commits made; `--no-index` and paths after `--`
+    are skipped (`internal/engine/twodotdiff.go`, `twoDotDiffFindings`). The
+    list is advisory.
+
   - (S814, adj 869, `brief.spec-edits-section`): reviewer, gate, architect
     and UI briefs get a `## Spec edited on this branch` section naming each
     slice section (and Lead or Boundary) whose text in the worktree differs

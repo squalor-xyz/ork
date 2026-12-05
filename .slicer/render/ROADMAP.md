@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1337 items · — 229 · done 776 · retired 332
+1337 items · — 228 · done 777 · retired 332
 
 ## v1.4
 
@@ -321,7 +321,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 267 | [S1319](slices/S1319.md) | When a brief cites a read-only reference (SLICER_PY_SRC, ../slicer docs or Python file:line), add that path to the role sandbox allowlist, or flag the mismatch before the run starts |  | - |  |  | — |
 | 268 | [S1320](slices/S1320.md) | name hardcoded render-fixture tests (TestRender*Fixture) in the Files resolution when a slice changes the text of a command they render |  | - |  | discovered from S1233 | — |
 | 269 | [S1321](slices/S1321.md) | Let ork api outline accept the read-only reference copies the brief names (for example the python-ref directory), or offer a symbol outline for Python files |  | - |  |  | — |
-| 270 | [S1322](slices/S1322.md) | flag spec steps that use two-dot `git diff A B` to mean "what B's new commits changed" and suggest `A...B` | S | - |  | discovered from S1239 | — |
+| 270 | [S1322](slices/S1322.md) | flag spec steps that use two-dot `git diff A B` to mean "what B's new commits changed" and suggest `A...B` | S | - |  | discovered from S1239 | done |
 | 271 | [S1325](slices/S1325.md) | allow go run ./cmd/slicer with --root under the role temp dir so reviewers can smoke-test CLI behaviour without a probe test |  | - |  |  | — |
 | 272 | [S1326](slices/S1326.md) | Close S1252 as a duplicate of S1233 once S1233 lands |  | 1 |  | Done already: S1252 was retired as a duplicate of S1233 in 53b96a43 · discovered from S1233 | retired |
 | 273 | [S1327](slices/S1327.md) | Implementer sandbox denied a read-only grep -rn inside the worktree | S | 1 |  |  | — |
