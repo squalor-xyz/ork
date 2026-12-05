@@ -1,0 +1,39 @@
+{
+  "id": "S1219",
+  "title": "in the \"Proposed text cites a decided record\" check, skip a *proposed* marker that is attached to a different slice id than the decided record cited on the same line",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261204-235744-b8c25c88, project ork, item S1103:\n\nin the \"Proposed text cites a decided record\" check, skip a *proposed* marker that is attached to a different slice id than the decided record cited on the same line\n\nEvidence: it flagged `statsserve.go:33`, where \"(S1101, *proposed*)\" refers to the dashboard slice, not to adj 927 cited earlier on the line"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
