@@ -46,6 +46,19 @@ var apiBuildRevision = func() string {
 	return ""
 }
 
+// matchFlags is the repeatable --match of `ork api outline`: each --match
+// appends its text (S1348).
+type matchFlags []string
+
+// String joins the texts with ", ".
+func (m *matchFlags) String() string { return strings.Join(*m, ", ") }
+
+// Set appends s.
+func (m *matchFlags) Set(s string) error {
+	*m = append(*m, s)
+	return nil
+}
+
 // api is `ork api outline`, `ork api sym` (S811), `ork api refs` (S813,
 // *proposed*), `ork api spec` (S805, adj 822), `ork api files` (S804,
 // *proposed*), `ork api changed` (S812, *proposed*) and `ork api tests` (S851,
@@ -53,7 +66,9 @@ var apiBuildRevision = func() string {
 // `go test` and is the one subcommand that is not read-only. Outline, sym,
 // refs, files, changed and tests print at most 150 lines. Spec prints the
 // whole slice. Outline and refs accept --match to filter item names and enclosing
-// names, respectively (S1076). Outline, sym, refs and files first print
+// names, respectively (S1076). Outline takes --match more than once and keeps
+// the items whose name contains any of the texts; refs takes it once (S1348,
+// *proposed*). Outline, sym, refs and files first print
 // codemapStaleNote, if any, to stdout, or to stderr with --json; it does not
 // count against the 150-line cap (S1045, *proposed*).
 func (a *App) api(ctx context.Context, o *output, args []string) int {
@@ -67,14 +82,14 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	flags := flag.NewFlagSet("api "+sub, flag.ContinueOnError)
 	flags.BoolVar(&o.json, "json", o.json, "print JSON")
 	var match, testRun string
+	var outlineMatch matchFlags
 	var testCount int
 	var testCIPath bool
-	if sub == "outline" || sub == "refs" {
-		help := "keep items whose name contains TEXT"
-		if sub == "refs" {
-			help = "keep uses whose enclosing name contains TEXT"
-		}
-		flags.StringVar(&match, "match", "", help)
+	if sub == "outline" {
+		flags.Var(&outlineMatch, "match", "keep items whose name contains TEXT; repeat for more names")
+	}
+	if sub == "refs" {
+		flags.StringVar(&match, "match", "", "keep uses whose enclosing name contains TEXT")
 	}
 	if sub == "tests" {
 		flags.BoolVar(&testCIPath, "ci-path", false, "run go test with only Go, git and system basics on PATH")
@@ -128,7 +143,7 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	var code int
 	switch sub {
 	case "outline":
-		doc, text, code = codemap.OutlineValue(root, pos[0], match)
+		doc, text, code = codemap.OutlineValue(root, pos[0], outlineMatch...)
 	case "sym":
 		doc, text, code = codemap.SymValue(root, pos[0], pos[1:])
 	case "refs":

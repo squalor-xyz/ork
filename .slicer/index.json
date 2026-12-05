@@ -63037,10 +63037,25 @@
       "id": "S1348",
       "title": "Let ork api outline take --match more than once, and tell every brief that --match is plain text, so a local implementer stops writing --match a|b|c (a shell pipe)",
       "short_title": "Let ork api outline take --match more than once, and tell every brief that --match is plain text, so a local implementer stops writing --match a|b|c (a shell pipe)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "82872e7c-2ba1-4ba3-a381-c3d378a51b5e",
+          "kind": "",
+          "text": "**2026-12-05** — ork api outline now takes --match more than once and keeps items whose name contains any of the texts (text and JSON), refs keeps its single --match, and every role's Helpers section says to repeat --match and never put a pipe in it; docs mark it Proposed (S1348).",
+          "created_at": "2026-12-05T21:06:30Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -63058,7 +63073,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

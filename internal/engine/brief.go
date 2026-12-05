@@ -336,7 +336,8 @@ func BuildBrief(in BriefInput) (string, error) {
 	}
 	// Every role, local and cloud, gets a helper section (S811, adj 817).
 	// Spec draft and spec check also name ork api spec (S805, adj 822). Carve does not.
-	helpers := "Run `ork api outline PATH` before reading a long file, and `ork api sym NAME` instead of searching for a definition. `ork api outline PATH --match TEXT` keeps the items whose name contains TEXT. Each command prints at most 150 lines. Run `ork api refs NAME` instead of `git grep` to find where a Go identifier is used, as path:line with the enclosing function. It prints at most 150 lines."
+	// It says --match repeats and is plain text, never a `|` pattern (S1348).
+	helpers := "Run `ork api outline PATH` before reading a long file, and `ork api sym NAME` instead of searching for a definition. `ork api outline PATH --match TEXT` keeps the items whose name contains TEXT. Repeat --match to keep the items that contain any of the texts. TEXT is plain text, not a pattern: never put `|` in it, because an unquoted `|` is a shell pipe. Each command prints at most 150 lines. Run `ork api refs NAME` instead of `git grep` to find where a Go identifier is used, as path:line with the enclosing function. It prints at most 150 lines."
 	helpers += " `ork api refs NAME --match TEXT` keeps the uses whose enclosing function name contains TEXT."
 	helpers += " The ork api commands read the current directory, which is the worktree, and take no --root flag; --match works with outline and refs."
 	if in.Role == RoleSpecDraft || (in.Role == RoleSpecCheck && !in.Carve) {

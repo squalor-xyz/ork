@@ -163,6 +163,48 @@ func TestOutlineMatch(t *testing.T) {
 	}
 }
 
+// TestOutlineValueKeepsAnyMatch checks that OutlineValue keeps an item whose
+// name contains any of the texts, ignores an empty text, and keeps every item
+// when no text is given (S1348).
+func TestOutlineValueKeepsAnyMatch(t *testing.T) {
+	root := t.TempDir()
+	const src = "package m\n" +
+		"\n" +
+		"func Alpha() {}\n" +
+		"\n" +
+		"func Beta() {}\n" +
+		"\n" +
+		"func Gamma() {}\n"
+	writeFile(t, filepath.Join(root, "m.go"), src)
+	for _, tc := range []struct {
+		label   string
+		matches []string
+		keep    []string
+		drop    []string
+	}{
+		{"two texts", []string{"Alpha", "Gamma"}, []string{"Alpha", "Gamma"}, []string{"Beta"}},
+		{"empty text ignored", []string{"", "Beta"}, []string{"Beta"}, []string{"Alpha", "Gamma"}},
+		{"no text", nil, []string{"Alpha", "Beta", "Gamma"}, nil},
+	} {
+		t.Run(tc.label, func(t *testing.T) {
+			_, text, code := OutlineValue(root, "m.go", tc.matches...)
+			if code != 0 {
+				t.Fatalf("code %d\n%s", code, text)
+			}
+			for _, name := range tc.keep {
+				if !strings.Contains(text, "func  "+name+"\n") {
+					t.Fatalf("%s is missing:\n%s", name, text)
+				}
+			}
+			for _, name := range tc.drop {
+				if strings.Contains(text, name) {
+					t.Fatalf("%s is present:\n%s", name, text)
+				}
+			}
+		})
+	}
+}
+
 func TestOutlineIsBounded(t *testing.T) {
 	root := t.TempDir()
 	var b strings.Builder

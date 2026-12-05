@@ -81,6 +81,40 @@ func TestAPIOutlineJSON(t *testing.T) {
 	golden(t, "cli-api-outline.json", stdout)
 }
 
+// TestAPIOutlineRepeatedMatch checks that a repeated --match keeps the items
+// whose name contains any of the texts, in text and JSON output (S1348).
+func TestAPIOutlineRepeatedMatch(t *testing.T) {
+	app := apiFixture(t)
+	dir, err := app.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	const multi = "package sample\n\nfunc Alpha() {}\n\nfunc Beta() {}\n\nfunc Gamma() {}\n"
+	if err := os.WriteFile(filepath.Join(dir, "multi.go"), []byte(multi), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, stdout, stderr := run(t, app, "api", "outline", "multi.go", "--match", "Alpha", "--match", "Gamma")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q", code, stderr)
+	}
+	if !strings.Contains(stdout, "Alpha") || !strings.Contains(stdout, "Gamma") || strings.Contains(stdout, "Beta") {
+		t.Fatalf("text = %q, want Alpha and Gamma and not Beta", stdout)
+	}
+	code, stdout, stderr = run(t, app, "api", "outline", "multi.go", "--match", "Alpha", "--match", "Gamma", "--json")
+	if code != 0 || stderr != "" {
+		t.Fatalf("json: exit %d, stderr %q", code, stderr)
+	}
+	var doc struct {
+		Items []struct {
+			Name string `json:"name"`
+		} `json:"items"`
+	}
+	mustJSON(t, stdout, &doc)
+	if len(doc.Items) != 2 || doc.Items[0].Name != "Alpha" || doc.Items[1].Name != "Gamma" {
+		t.Fatalf("json items = %+v, want Alpha and Gamma", doc.Items)
+	}
+}
+
 func TestAPISymText(t *testing.T) {
 	code, stdout, stderr := run(t, apiFixture(t), "api", "sym", "Draw")
 	if code != 0 || stderr != "" {

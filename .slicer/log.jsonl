@@ -13205,3 +13205,6 @@
 {"when": "2026-12-05T18:58:39Z", "item": "S1369", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T19:10:44Z", "item": "S1370", "action": "add", "from": "", "to": "open", "note": "For port slices whose spec cites the reference repository, allow read-only access to that path, or run the parity Check outside the sandbox and feed its result into the round"}
 {"when": "2026-12-05T19:10:44Z", "item": "S1370", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T19:29:31Z", "item": "S1348", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T21:06:30Z", "item": "S1348", "action": "note", "from": "", "to": "", "note": "ork api outline now takes --match more than once and keeps i", "by": "Jon Robbins"}
+{"when": "2026-12-05T21:06:31Z", "item": "S1348", "action": "status", "from": "started", "to": "done", "note": "ork api outline now takes --match more than once and keeps items whose name contains any of the texts (text and JSON), refs keeps its single --match, and every role's Helpers section says to repeat --match and never put a pipe in it; docs mark it Proposed (S1348).", "by": "Jon Robbins"}

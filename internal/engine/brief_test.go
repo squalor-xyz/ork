@@ -3901,6 +3901,40 @@ func TestBriefHelpersSayNoRoot(t *testing.T) {
 	}
 }
 
+// TestBriefHelpersSayRepeatMatch checks that every role's Helpers section says
+// to repeat --match and never to put a pipe in it (S1348).
+func TestBriefHelpersSayRepeatMatch(t *testing.T) {
+	const phrase = "Repeat --match to keep the items that contain any of the texts. TEXT is plain text, not a pattern: never put `|` in it, because an unquoted `|` is a shell pipe."
+	for _, tc := range []struct {
+		name, role, vendor string
+		lead, readOnly     bool
+	}{
+		{"cloud implementer", RoleImplementer, "claude", false, false},
+		{"lead", RoleImplementer, "claude", true, false},
+		{"part", RolePart, "claude", false, false},
+		{"reviewer", RoleReviewer, "claude", false, true},
+		{"gate", RoleGate, "claude", false, true},
+		{"architect", RoleArchitect, "claude", false, true},
+		{"ui", RoleUI, "claude", false, true},
+		{"claude-local implementer", RoleImplementer, "claude-local", false, false},
+		{"spec draft", RoleSpecDraft, "claude", false, true},
+		{"spec check", RoleSpecCheck, "claude", false, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.Vendor, in.Lead, in.ReadOnly = tc.role, tc.vendor, tc.lead, tc.readOnly
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			body, _ := section(got, "## Helpers")
+			if !strings.Contains(body, phrase) {
+				t.Fatalf("helpers section lacks %q\n%s", phrase, body)
+			}
+		})
+	}
+}
+
 func TestBriefNamesTheHelpersForEveryRole(t *testing.T) {
 	const banned = "Never read a whole file over about 150 lines; Grep for the symbol and Read 150 lines around it."
 	for _, tc := range []struct {

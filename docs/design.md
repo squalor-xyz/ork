@@ -3581,6 +3581,11 @@ was already red.
   `--match` does. The Helpers paragraph says --match works with outline and
   refs.
 
+  *Proposed (S1348):* `ork api outline PATH --match A --match B` keeps the
+  items whose name contains A or B. `--match` is plain text, not a pattern,
+  so `a|b` matches nothing and, unquoted, is a shell pipe that the approval
+  hook asks about. Every brief's Helpers line says so.
+
   *Proposed (S851):* adj 867 (`roles.test-count-helper`, decided) chose
   `ork api tests [-run RE] [-count N] [PKG...]`. It runs
   `go test -json`, then `-run RE` and `-count N` when given, then the packages

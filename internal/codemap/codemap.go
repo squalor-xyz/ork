@@ -49,8 +49,10 @@ func Outline(root, path, match string) (string, int) {
 }
 
 // OutlineValue is Outline plus the value ork api encodes as JSON. The value
-// is nil when the exit code is not 0.
-func OutlineValue(root, path, match string) (any, string, int) {
+// is nil when the exit code is not 0. It takes any number of match texts and
+// drops the empty ones; when any text is left, it keeps an item whose name
+// contains at least one of them, case-sensitive (S1348).
+func OutlineValue(root, path string, matches ...string) (any, string, int) {
 	abs, rel, code, msg := locate(root, path)
 	if code != 0 {
 		return nil, msg, code
@@ -67,11 +69,20 @@ func OutlineValue(root, path, match string) (any, string, int) {
 		return nil, err.Error() + "\n", 1
 	}
 	items, errText := itemsOf(abs, src)
-	if match != "" {
+	var texts []string
+	for _, m := range matches {
+		if m != "" {
+			texts = append(texts, m)
+		}
+	}
+	if len(texts) > 0 {
 		kept := items[:0]
 		for _, it := range items {
-			if strings.Contains(it.Name, match) {
-				kept = append(kept, it)
+			for _, m := range texts {
+				if strings.Contains(it.Name, m) {
+					kept = append(kept, it)
+					break
+				}
 			}
 		}
 		items = kept

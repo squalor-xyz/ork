@@ -1650,7 +1650,7 @@ on a pipe or file line 1 is plain `ork VERSION`.
     ork ai instructions          print the guide for an agent that drives ork
     ork ai feedback              print the shared tool feedback entry
     ork ai skill [--output PATH | --install] [--force]
-    ork api outline PATH [--match TEXT] [--json]
+    ork api outline PATH [--match TEXT]... [--json]
     ork api sym NAME [PATH...] [--json]
     ork api refs NAME|PKG.NAME [PATH...] [--match TEXT] [--json]
     ork api files ID [--json]
@@ -1679,6 +1679,11 @@ and the bare uses of NAME in files of package PKG, so a common name such as
 *Proposed (S1076):* `ork api refs NAME --match TEXT` keeps the uses whose
 enclosing function name contains TEXT, case-sensitive, as outline's `--match`
 does.
+
+*Proposed (S1348):* `ork api outline PATH --match A --match B` keeps the
+items whose name contains A or B. `--match` is plain text, not a pattern, so
+`a|b` matches nothing and, unquoted, is a shell pipe that the approval hook
+asks about.
 
 *Proposed (S804):* `ork api files ID` prints each path in the slice's Files
 section, its line count, and the symbol each cited range sits in now, with
