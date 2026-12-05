@@ -451,20 +451,30 @@
     return "$" + (n < 1e4 ? String(Math.round(n)) : axisShort(n));
   }
 
+  // projectOrder is the project names of the dash_hour and dash_landed_day
+  // rows, each once, in name order, as the page's dashboardProjectOrder: a
+  // project keeps one fill in Landings by hour and in Trends (S1280).
+  function projectOrder() {
+    var projects = {};
+    rows.forEach(function (r) {
+      if ((r.kind === "dash_hour" || r.kind === "dash_landed_day") && typeof r.project === "string") { projects[r.project] = true; }
+    });
+    return Object.keys(projects).sort(byText);
+  }
+
   // historyDays lists every day from the first to the last day of the rows,
-  // and the project and vendor names in name order.
+  // the vendor names in name order, and the projects of projectOrder.
   function historyDays() {
     var first = "";
     var last = "";
-    var projects = {};
     var vendors = {};
     rows.forEach(function (r) {
       if ((r.kind !== "dash_day" && r.kind !== "dash_landed_day") || !isDay(r.day)) { return; }
       if (!first || r.day < first) { first = r.day; }
       if (!last || r.day > last) { last = r.day; }
-      if (r.kind === "dash_landed_day") { projects[r.project] = true; } else { vendors[r.vendor] = true; }
+      if (r.kind === "dash_day") { vendors[r.vendor] = true; }
     });
-    trendProjects = Object.keys(projects).sort(byText);
+    trendProjects = projectOrder();
     trendVendors = Object.keys(vendors).sort(byText);
     trendDays = [];
     if (!first) { return; }

@@ -81,9 +81,12 @@ any out_of_credits (S915). Counts cover only the runs ork keeps
    in gold.
 5. Needs you: project, kind, item and what.
 6. Landings by hour: 24 stacked bars for the 24 hours that end at the current
-   hour, one fill per project from a palette of 8, each part titled
-   "PROJECT: N landed, HH:00", the total above each bar, a legend with the
-   project names and the zone. A landing of the last 24 hours that falls in
+   hour, one fill per project from a palette of 8 (*proposed*, S1280: a
+   project's fill comes from its place in name order among the projects of
+   this chart and the Trends landings chart, so it has the same fill in
+   each), each part titled "PROJECT: N landed, HH:00", the total above each
+   bar, a legend with the names of the projects the chart draws and the
+   zone. A landing of the last 24 hours that falls in
    the hour before the first bar is not drawn; the page says "N earlier
    landing(s) (before HH:00) not drawn", and the Landed 24 h count includes
    it. With no landing it says "No landings in the last 24 hours."
@@ -232,8 +235,10 @@ script (`internal/relayreport/dashboard.js`, `drawTrends`) draws them.
   `dash_landed_day` rows, a day with no row drawn as zero, in now's zone.
   The page-wide project filter applies to every chart.
 - Look: each stacked chart has a legend, and each project or vendor keeps
-  its fill (`--p0` to `--p7`) by name order. The y-axis labels 0 and the
-  peak; the tokens axis writes a peak of 10,000 or more as "45k" or
+  its fill (`--p0` to `--p7`) by name order; *proposed* (S1280), a
+  project's place in that order is among the projects of both this chart
+  and Landings by hour, so it has the same fill in each. The y-axis labels
+  0 and the peak; the tokens axis writes a peak of 10,000 or more as "45k" or
   "12.3M", and the cost axis writes "$0.60" under $100, whole dollars to
   $9999, then "$45k", so the label fits left of the plot. Day labels mark
   the first day, the last day and each Monday, leaving out a Monday label

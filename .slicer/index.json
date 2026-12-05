@@ -60626,10 +60626,39 @@
       "id": "S1280",
       "title": "Give each project the same color in Landings by hour and in Trends",
       "short_title": "Give each project the same color in Landings by hour and in Trends",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "bf99ad5c-ddf3-4293-8b06-672a5ff5c075",
+          "kind": "",
+          "text": "**2026-12-05** — Human checks at approval (S1280):\n- later: On the page from `ork dashboard --html --out DIR` with real history from two or more projects, each project's swatch has the same color in the Landings by hour legend and the Trends landings legend.",
+          "created_at": "2026-12-05T10:47:19Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "0f4667ac-7e46-492d-a9a8-5ea649687526",
+          "kind": "",
+          "text": "**2026-12-05** — The Landings by hour chart and the Trends landings chart take each project's fill from one shared name order (dashboardProjectOrder in Go, projectOrder in the script), so a project has the same color in both, also when it landed in the history but not in the last 24 hours.",
+          "created_at": "2026-12-05T10:47:19Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -60647,7 +60676,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

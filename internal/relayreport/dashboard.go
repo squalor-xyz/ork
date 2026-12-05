@@ -705,7 +705,7 @@ func dashboardViewOf(r Report, live bool) (dashboardView, error) {
 		view.Projects = shown
 	}
 	if len(hours) > 0 {
-		if err := view.chart(hours); err != nil {
+		if err := view.chart(hours, dashboardProjectOrder(hours, dayRows)); err != nil {
 			return view, err
 		}
 	}
@@ -881,10 +881,39 @@ func (v *dashboardView) windows(outages []dashViewRow) error {
 	return nil
 }
 
+// dashboardProjectOrder is the project names of the dash_hour rows and of the
+// dash_landed_day rows, each once, in name order: the order both the landings
+// chart and the Trends landings chart take their fills from, so a project has
+// the same fill in each (S1280, *proposed*). The script's projectOrder builds
+// the same list.
+func dashboardProjectOrder(hours []dashViewRow, dayRows []map[string]any) []string {
+	order := []string{}
+	add := func(project string) {
+		if !slices.Contains(order, project) {
+			order = append(order, project)
+		}
+	}
+	for _, h := range hours {
+		add(h.Project)
+	}
+	for _, row := range dayRows {
+		if row["kind"] != "dash_landed_day" {
+			continue
+		}
+		if project, ok := row["project"].(string); ok {
+			add(project)
+		}
+	}
+	slices.Sort(order)
+	return order
+}
+
 // chart lays out 24 stacked bars for the 24 hours that end at the hour of the
-// totals row's now, one fill per project in name order. Hours match by
-// instant, so an offset change inside the 24 hours does not drop a bucket.
-func (v *dashboardView) chart(hours []dashViewRow) error {
+// totals row's now. Each project's fill is its index in projects (see
+// dashboardProjectOrder); the legend lists the projects the chart draws, in
+// name order. Hours match by instant, so an offset change inside the 24 hours
+// does not drop a bucket.
+func (v *dashboardView) chart(hours []dashViewRow, projects []string) error {
 	now, err := time.Parse(time.RFC3339, v.Totals.Now)
 	if err != nil {
 		return fmt.Errorf("dashboard totals now: %w", err)
@@ -925,9 +954,9 @@ func (v *dashboardView) chart(hours []dashViewRow) error {
 	v.FirstHour = starts[0].Format("15:00")
 	slices.Sort(order)
 	fills := map[string]int{}
-	for i, project := range order {
-		fills[project] = i % dashboardPalette
-		v.Legend = append(v.Legend, dashLegend{Name: project, Fill: i % dashboardPalette})
+	for _, project := range order {
+		fills[project] = max(0, slices.Index(projects, project)) % dashboardPalette
+		v.Legend = append(v.Legend, dashLegend{Name: project, Fill: fills[project]})
 	}
 	v.ChartW, v.ChartH, v.Top = 24*dashBarStep, dashChartH+dashAxisH, dashChartH
 	for i, start := range starts {
