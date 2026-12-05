@@ -17,7 +17,7 @@ import (
 func setupReusedWorktree(t *testing.T, env *landEnv) runrec.Record {
 	t.Helper()
 	if err := env.run.Update(func(r *runrec.Record) {
-		r.State, r.Card, r.Round = runrec.StateSetup, nil, 0
+		r.State, r.Card, r.Round, r.Pending = runrec.StateSetup, nil, 0, nil
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -81,7 +81,8 @@ func TestSetupPausesWhenAReusedWorktreeCannotFastForward(t *testing.T) {
 }
 
 // TestSetupNamesUncommittedChangesThatBlockTheFastForward checks that a
-// refusal caused by uncommitted edits names the files and the fix (S1239).
+// refusal caused by uncommitted edits names the files and the fix (S1239),
+// and that the fix is a stash or a restore, never a commit (S1361).
 func TestSetupNamesUncommittedChangesThatBlockTheFastForward(t *testing.T) {
 	env := newLandEnv(t, func(p *registry.Project) { p.NoVerifyCheck = true })
 	writeFile(t, filepath.Join(env.W, "shared.txt"), "edited in the worktree\n")
@@ -97,13 +98,15 @@ func TestSetupNamesUncommittedChangesThatBlockTheFastForward(t *testing.T) {
 		if rec.Pending.Kind != runrec.PendingError || rec.Pending.State != runrec.StateSetup {
 			t.Errorf("pending = %+v, want error at setup", rec.Pending)
 		}
-		for _, text := range []string{"uncommitted changes", "shared.txt", "commit them on branch S04", "restore -- shared.txt", "ork retry"} {
+		for _, text := range []string{"uncommitted changes", "shared.txt", "stash push -- shared.txt", "restore -- shared.txt", "ork retry"} {
 			if !strings.Contains(rec.Pending.Reason, text) {
 				t.Errorf("reason = %q, want %q", rec.Pending.Reason, text)
 			}
 		}
-		if strings.Contains(rec.Pending.Reason, "by hand") {
-			t.Errorf("reason = %q, want no %q", rec.Pending.Reason, "by hand")
+		for _, text := range []string{"by hand", "commit them", "git -C " + ShellWord(env.W) + " commit"} {
+			if strings.Contains(rec.Pending.Reason, text) {
+				t.Errorf("reason = %q, want no %q", rec.Pending.Reason, text)
+			}
 		}
 	}
 	content, err := os.ReadFile(filepath.Join(env.W, "shared.txt"))
@@ -112,6 +115,30 @@ func TestSetupNamesUncommittedChangesThatBlockTheFastForward(t *testing.T) {
 	}
 	if got := env.head(); got != tip {
 		t.Errorf("head = %s, want unchanged %s", got, tip)
+	}
+}
+
+// TestSetupStashAdviceLetsTheRetryFastForward checks that following the
+// pause's stash advice lets the next setup fast-forward to the base tip and
+// keeps the changes in the stash (S1361).
+// ork:passes-on-base
+func TestSetupStashAdviceLetsTheRetryFastForward(t *testing.T) {
+	env := newLandEnv(t, func(p *registry.Project) { p.NoVerifyCheck = true })
+	writeFile(t, filepath.Join(env.W, "shared.txt"), "edited in the worktree\n")
+	tip := env.moveBase("shared.txt", "two\n")
+	if rec := setupReusedWorktree(t, env); rec.State != runrec.StatePaused || rec.Pending == nil {
+		t.Fatalf("state = %s, pending = %+v; want paused with a setup error", rec.State, rec.Pending)
+	}
+	gitRun(t, env.W, "stash", "push", "--", "shared.txt")
+	rec := setupReusedWorktree(t, env)
+	if rec.State != runrec.StateImplement || rec.Pending != nil {
+		t.Errorf("state = %s, pending = %+v; want implement without pending", rec.State, rec.Pending)
+	}
+	if got := env.head(); got != tip {
+		t.Errorf("head = %s, want base tip %s", got, tip)
+	}
+	if got := gitRun(t, env.W, "stash", "list"); len(strings.Split(got, "\n")) != 1 || got == "" {
+		t.Errorf("stash list = %q, want one entry", got)
 	}
 }
 

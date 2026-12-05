@@ -63532,10 +63532,25 @@
       "id": "S1361",
       "title": "When setup refuses a reused worktree for uncommitted changes, do not suggest committing them on the branch: a branch with its own commits then fails git merge --ff-only main forever. Suggest stash or patch-and-reset, or have setup merge main (non-ff) itself when the branch has commits.",
       "short_title": "When setup refuses a reused worktree for uncommitted changes, do not suggest committing them on the branch: a branch with its own commits then fails git merge --ff-only main forever. Suggest stash or patch-and-reset, or have setup merge main (non-ff) itself when the branch has commits.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "fd1e95c2-e3d1-4e3d-ac2c-4399b2feb778",
+          "kind": "",
+          "text": "**2026-12-05** — When uncommitted changes in a reused worktree block setup's fast-forward, the pause now names the files and suggests git -C W stash push -- PATHS or git -C W restore -- PATHS, then ork retry, and no longer suggests a commit on the branch; following the stash advice lets the next setup fast-forward to the base tip with the stash kept; setup still never merges, stashes or resets (adj 739).",
+          "created_at": "2026-12-05T22:13:18Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -63553,7 +63568,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -68,6 +68,8 @@ func (e *Engine) setup(ctx context.Context) error {
 // ffReusedWorktree brings a checkout left by an earlier run up to the base
 // before roles read its spec (S1021). Like retry --merge-main (adj 738), it
 // fast-forwards only and leaves a refusal for the owner to resolve (adj 739).
+// When uncommitted changes block it, the pause suggests a stash or a restore,
+// never a commit, since a commit on the branch stops the fast-forward (S1361).
 func (e *Engine) ffReusedWorktree(ctx context.Context, rec runrec.Record) string {
 	out, err := e.gitRead(ctx, e.proj.Path, "symbolic-ref", "--short", "HEAD")
 	base := strings.TrimSpace(out)
@@ -89,7 +91,7 @@ func (e *Engine) ffReusedWorktree(ctx context.Context, rec runrec.Record) string
 			for i, p := range paths {
 				quoted[i] = ShellWord(p)
 			}
-			return oneLine(fmt.Sprintf("setup: the worktree %s is reused from an earlier run and holds uncommitted changes to %s that %s's newest commits also change, so git merge --ff-only %s refused; commit them on branch %s (git -C %s commit) or discard them (git -C %s restore -- %s), then ork retry %s", rec.Worktree, strings.Join(paths, ", "), base, base, rec.Branch, ShellWord(rec.Worktree), ShellWord(rec.Worktree), strings.Join(quoted, " "), rec.ID))
+			return oneLine(fmt.Sprintf("setup: the worktree %s is reused from an earlier run and holds uncommitted changes to %s that %s's newest commits also change, so git merge --ff-only %s refused; stash them (git -C %s stash push -- %s) or discard them (git -C %s restore -- %s); a commit on branch %s would stop it fast-forwarding, then ork retry %s", rec.Worktree, strings.Join(paths, ", "), base, base, ShellWord(rec.Worktree), strings.Join(quoted, " "), ShellWord(rec.Worktree), strings.Join(quoted, " "), rec.Branch, rec.ID))
 		}
 		return oneLine(fmt.Sprintf("setup: the worktree %s is reused from an earlier run and its branch %s lacks %s's newest commits; git merge --ff-only %s refused: %s; merge %s into %s by hand, or remove the worktree and the branch, then ork retry %s", rec.Worktree, rec.Branch, base, base, text, base, rec.Branch, rec.ID))
 	}

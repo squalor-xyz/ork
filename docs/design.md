@@ -1714,10 +1714,11 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   If git refuses, setup pauses with git's text and says to merge by hand or
   remove the worktree, then `ork retry`; *proposed (S1239):* when uncommitted
   changes in the worktree touch files the base's newer commits change, the
-  pause instead names those files and says to commit them on the branch or
-  discard them with `git restore`, then `ork retry`. It never merges, stashes
-  or resets for the owner (adj 739). A worktree that setup itself creates is
-  not checked.
+  pause instead names those files and says to stash them with `git stash push`
+  or discard them with `git restore`, then `ork retry` (*proposed (S1361):*
+  never to commit them, since a commit on the branch stops the fast-forward).
+  It never merges, stashes or resets for the owner (adj 739). A worktree that
+  setup itself creates is not checked.
 
   All slicer calls use the worktree as
   `--root`. The ledger is advisory: a failed `relay-run` call is in

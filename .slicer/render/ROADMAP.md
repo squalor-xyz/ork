@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1389 items · — 259 · done 790 · retired 340
+1389 items · — 258 · done 791 · retired 340
 
 ## v1.4
 
@@ -358,7 +358,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 304 | [S1358](slices/S1358.md) | have the slice Check grep also look for private repr or reprList functions in packages other than pytext |  | - |  |  | — |
 | 305 | [S1359](slices/S1359.md) | the Proposed-cites-decided detector should skip a Proposed marker that sits inside a quoted anchor such as "the paragraph that starts ..." and should not flag a step whose new text is marked Decided |  | - |  | discovered from S983 | — |
 | 306 | [S1360](slices/S1360.md) | skip the "Proposed text cites decided" line when the cited record appears only inside a quoted anchor string and not in the text the step adds |  | - |  | discovered from S1106 | — |
-| 307 | [S1361](slices/S1361.md) | When setup refuses a reused worktree for uncommitted changes, do not suggest committing them on the branch: a branch with its own commits then fails git merge --ff-only main forever. Suggest stash or patch-and-reset, or have setup merge main (non-ff) itself when the branch has commits. | S | 1 |  |  | — |
+| 307 | [S1361](slices/S1361.md) | When setup refuses a reused worktree for uncommitted changes, do not suggest committing them on the branch: a branch with its own commits then fails git merge --ff-only main forever. Suggest stash or patch-and-reset, or have setup merge main (non-ff) itself when the branch has commits. | S | 1 |  |  | done |
 | 308 | S1362 | ork answer refuses a pending permission question with 'run is busy' while ork status shows it waiting (S983 and S1225 on 2026-12-05: read-only sed, tail and go test 2>&1 prompts; rounds ran 47m+ for 9 calls); accept the answer or say why it is not taken |  | - |  |  | — |
 | 309 | [S1363](slices/S1363.md) | Expose a pending permission question's full command in machine-readable form (ork status --json engine_runs[].wait or ork show --json question), so a delegate answering ork answer can check the whole call instead of the ~100-char truncated status line. |  | - |  |  | — |
 | 310 | [S1364](slices/S1364.md) | In the claude-local approval hook, deny at once (no owner question) any Bash call that writes a source file in the worktree (sed -i, a > or >> redirect to a path, tee), with the reason 'edit files with the Edit tool only'. Today these block on the owner and the model retries a different shell write. | M | 2 |  |  | — |
