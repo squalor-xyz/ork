@@ -12725,6 +12725,9 @@
 {"when": "2026-12-05T09:47:11Z", "item": "S1008", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-05T09:47:11Z", "item": "S1008", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-05T09:47:12Z", "item": "S1008", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-05T09:48:24Z", "item": "S949", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T10:07:50Z", "item": "S949", "action": "note", "from": "", "to": "", "note": "In a test-only change, the Base overlays section now reads t", "by": "Jon Robbins"}
+{"when": "2026-12-05T10:07:50Z", "item": "S949", "action": "status", "from": "started", "to": "done", "note": "In a test-only change, the Base overlays section now reads the newest implementer (else lead) report's `Mutation: TEST | PATH:N-M deleted | red` lines, marks each Focused test line they name, and lists an Implementer mutation line with a vetted `go -C W test -overlay F -count=1 -run TEST PKG` command per deletion (numbered after the Check's own mutations); lines it cannot parse are listed as written; the implementer, lead, part and local prompts ask for those lines.", "by": "Jon Robbins"}
 {"when": "2026-12-05T09:48:18Z", "item": "S1286", "action": "add", "from": "", "to": "open", "note": "Do not flag the Proposed-text-cites-decided check when the Proposed word sits inside a negation such as \"No *Proposed* marker\""}
 {"when": "2026-12-05T09:48:18Z", "item": "S1286", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T09:48:19Z", "item": "S1287", "action": "add", "from": "", "to": "open", "note": "List a reply-sequence harness only when it reaches the code path the slice changes, for example the test-only branch"}
@@ -12746,3 +12749,8 @@
 {"when": "2026-12-05T10:13:32Z", "item": "S1279", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S1279):", "by": "Jon Robbins"}
 {"when": "2026-12-05T10:13:32Z", "item": "S1279", "action": "note", "from": "", "to": "", "note": "A click on the Trends brush with no drag no longer narrows t", "by": "Jon Robbins"}
 {"when": "2026-12-05T10:13:33Z", "item": "S1279", "action": "status", "from": "started", "to": "done", "note": "A click on the Trends brush with no drag no longer narrows the range: the pointerup listener asks the new brushRange(a, b), which returns null when a === b, so state.from and state.to stay as they were and render() draws the brush selection back to the current range; a drag across two or more days still sets the range and writes the hash.", "by": "Jon Robbins"}
+{"when": "2026-12-05T10:05:27Z", "item": "S1294", "action": "add", "from": "", "to": "open", "note": "do not list JavaScript identifiers such as state.from as cited adj keys in the Cited decisions section"}
+{"when": "2026-12-05T10:05:28Z", "item": "S1294", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T10:05:28Z", "item": "S1294", "action": "note", "from": "", "to": "", "note": "possible duplicate of S993", "by": "Jon Robbins"}
+{"when": "2026-12-05T10:11:05Z", "item": "S1295", "action": "add", "from": "", "to": "open", "note": "For a web-dashboard-only slice, the brief should name the dashboard renders with a size cap or say none are needed, since dashboard-html.txt is over the 64 KiB card limit"}
+{"when": "2026-12-05T10:11:05Z", "item": "S1295", "action": "promote", "from": "", "to": "", "note": ""}

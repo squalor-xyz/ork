@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1295,
+  "next_id": 1296,
   "preamble": "",
   "passes": [
     {
@@ -49362,7 +49362,7 @@
       "id": "S949",
       "title": "In the brief, list which focused tests the implementer's mutation table already proved so the reviewer need not re-derive revert evidence when every changed Go file is a test file",
       "short_title": "In the brief, list which focused tests the implementer's mutation table already proved so the reviewer need not re-derive revert evidence when every changed Go file is a test file",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -49393,6 +49393,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "268b546f-f21c-4ccc-a309-dff97d586a58",
+          "kind": "",
+          "text": "**2026-12-05** — In a test-only change, the Base overlays section now reads the newest implementer (else lead) report's `Mutation: TEST | PATH:N-M deleted | red` lines, marks each Focused test line they name, and lists an Implementer mutation line with a vetted `go -C W test -overlay F -count=1 -run TEST PKG` command per deletion (numbered after the Check's own mutations); lines it cannot parse are listed as written; the implementer, lead, part and local prompts ask for those lines.",
+          "created_at": "2026-12-05T10:07:50Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -49412,7 +49426,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -61005,6 +61019,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-65d658be",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1295",
+      "title": "For a web-dashboard-only slice, the brief should name the dashboard renders with a size cap or say none are needed, since dashboard-html.txt is over the 64 KiB card limit",
+      "short_title": "For a web-dashboard-only slice, the brief should name the dashboard renders with a size cap or say none are needed, since dashboard-html.txt is over the 64 KiB card limit",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1279",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-78c99db3",
         "pass": "v1.4",
         "group": "",
         "reason": "",

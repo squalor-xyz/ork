@@ -726,17 +726,18 @@ func TestCloudImplementerByteBaseline(t *testing.T) {
 			// S917 adds the passes-on-base marker exception to item 4.
 			// S1057 single-quotes the slicer edit body in step 2.
 			// S994: this allowlist admits no ork api, so Helpers says they are denied.
+			// S949 asks for one Mutation line per mutation in report part 5.
 			got = strings.Replace(got, "Role: implementer. Contract: relay v13\n", "Role: implementer. Contract: relay v12\n", 1)
 			var want string
 			switch vendor {
 			case "claude":
-				want = "f1d66acf86badf1ca0d159ad319010ecdf2564cebccf34441ae61e14e745410f"
+				want = "870d8fec56106b991a8ca84deeb84e3288f7dc285f8260f6190cb24a45be0eff"
 			case "codex":
 				// S928: a Codex write role gets the final-message report rule.
-				want = "418e05eb9ddeaf1b2cedda0926ff19457e145df8ce150208826e385890c4c0b3"
+				want = "9132cea8a133843872eba11977c763565df980f49058e5d94367d6ea16764766"
 			case "grok":
 				// S305: a grok implementer's checklist names dontAsk mode.
-				want = "f416776da6c8c817d9e85b9f3520462eaabbbb7dd04c7f13ff3fbdfe1fe73c27"
+				want = "f79c293d5e2fd62e12ac6312842be886e2577879eb1a487be35b5c2871ffe90d"
 			default:
 				t.Fatalf("no baseline hash for vendor %q", vendor)
 			}

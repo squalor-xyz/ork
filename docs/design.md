@@ -3078,6 +3078,15 @@ was already red.
     the closing paragraph, so a reviewer can rerun a test the implementer's
     mutation table names.
 
+    (S949, adj 904): the implementer, lead and part prompts ask for one line
+    per mutation, `Mutation: TEST | PATH:N-M deleted | red`. In the test-only
+    case ork reads the newest implementer report (else the lead's), marks
+    each Focused test line the table names with the deleted range, and lists
+    an Implementer mutation line for each deletion with a ready
+    `go test -overlay ... -run TEST PKG` command, built and vetted as the
+    Check's Mutation entries are. A mutation line that is not a line deletion
+    of a product file is listed as written, with no command.
+
     (S900, adj 876): for each changed test file in a package with no product
     entry, ork writes `TMPDIR/overlay-fixture-K.json`, a copy of the test file
     whose changed non-test declarations (fixture tables, helper functions,

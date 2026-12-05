@@ -738,9 +738,13 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		}
 		// A test-only change has no product change to revert, so the Check's own
 		// mutation is offered instead (S697, adj 743).
-		if deletions := checkLineDeletions(checkBody); len(deletions) > 0 {
+		deletions := checkLineDeletions(checkBody)
+		if len(deletions) > 0 {
 			body.WriteString("\n" + mutationIntro + "\n\n" + strings.Join(e.mutationEntries(ctx, rec, tmpDir, deletions), "\n") + "\n")
 		}
+		// The implementer's (else the lead's) Mutation lines mark the Focused
+		// tests they name and get their own overlays (S949, adj 904).
+		reported, unparsed := parseReportedMutations(e.mutationReport(rec))
 		var focused []string
 		focusedLeftOut := 0
 		for _, f := range testFiles {
@@ -756,7 +760,14 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 					focusedLeftOut++
 					continue
 				}
-				focused = append(focused, fmt.Sprintf("- Focused test `%s` (`%s`): `go -C %s test -count=1 -run %s %s`", name, f, ShellWord(rec.Worktree), ShellWord(perTestRunPattern(name)), ShellWord(packageArg(f))))
+				line := fmt.Sprintf("- Focused test `%s` (`%s`): `go -C %s test -count=1 -run %s %s`", name, f, ShellWord(rec.Worktree), ShellWord(perTestRunPattern(name)), ShellWord(packageArg(f)))
+				for _, m := range reported {
+					if top, _, _ := strings.Cut(m.Test, "/"); m.Test == name || top == name {
+						line += " Named in the implementer's mutation table: `" + (lineDeletion{path: m.Path, from: m.From, to: m.To}).label() + "` deleted."
+						break
+					}
+				}
+				focused = append(focused, line)
 			}
 		}
 		if len(focused) > 0 {
@@ -767,6 +778,15 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 					noun = "line was"
 				}
 				fmt.Fprintf(&body, "\n%d more focused test %s left out (ork lists at most %d).\n", focusedLeftOut, noun, baseOverlayLimit)
+			}
+		}
+		if len(reported) > 0 {
+			body.WriteString("\n" + implementerMutationIntro + "\n\n" + strings.Join(e.implementerMutationEntries(ctx, rec, tmpDir, len(deletions)+1, reported), "\n") + "\n")
+		}
+		if len(unparsed) > 0 {
+			body.WriteString("\n" + implementerMutationUnparsedIntro + "\n\n")
+			for _, line := range unparsed {
+				body.WriteString("- " + line + "\n")
 			}
 		}
 		body.WriteString("\n" + baseOverlayTestOnlyNote + "\n")
@@ -782,6 +802,20 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		body.WriteString(guidance + " To read the base version of any other changed file, run `git -C " + ShellWord(rec.Worktree) + " show " + ShellWord(mergeBase) + ":PATH`. `git grep` is not available on the read-only list.\n")
 	}
 	return &BriefSection{Title: title, Body: strings.TrimRight(body.String(), "\n")}
+}
+
+// mutationReport is the text of the newest implementer report, else the newest
+// lead report, whose Mutation lines the test-only Base overlays read (S949,
+// adj 904). It is empty for an engine with no run.
+func (e *Engine) mutationReport(rec runrec.Record) string {
+	if e.run == nil {
+		return ""
+	}
+	if _, text := e.latestReport(rec, RoleImplementer); text != "" {
+		return text
+	}
+	_, text := e.latestReport(rec, RoleLead)
+	return text
 }
 
 // overlayTest is a test function of a changed test file; guard is true when its
