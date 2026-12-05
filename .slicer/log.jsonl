@@ -12696,3 +12696,9 @@
 {"when": "2026-12-05T09:40:08Z", "item": "S949", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-05T09:40:09Z", "item": "S949", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-05T09:40:09Z", "item": "S949", "action": "set", "from": "", "to": "", "note": "importance 2→3; effort -→2"}
+{"when": "2026-12-05T09:42:11Z", "item": "S969", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T09:42:11Z", "item": "S969", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T09:42:11Z", "item": "S969", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T09:42:11Z", "item": "S969", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T09:42:12Z", "item": "S969", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T09:42:12Z", "item": "S969", "action": "set", "from": "", "to": "", "note": "size -→M; importance 2→3; effort -→2"}
