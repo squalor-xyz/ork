@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "Widened 2026-12-05 (owner): also give each claude-local round a turn or time budget sized to the server's context window, so one round cannot run 30 minutes (S17 round 1 ran 31.7 min)."
+      "body": "Widened 2026-12-05 (owner): also give each claude-local round a turn or time budget sized to the server's context window, so one round cannot run 30 minutes (S17 round 1 ran 31.7 min).\n\nOwner, 2026-12-05: the local model's ideal max context is about 64K tokens, but the claude CLI's autocompact window is set to 100K, so a local session compacts only after it is already past the model's good range. S09 fix rounds started at 80-101K. Size the per-round cap and the autocompact window for local roles below 64K (for example compact by about 48K), and have ork set or check it for claude-local rounds."
     },
     {
       "heading": "Files",
