@@ -1,0 +1,39 @@
+{
+  "id": "S1347",
+  "title": "add the gate temp directory to the session's allowed working directories so the documented cp-then-overlay revert probe can run",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (friction) on ork in ork run ork-20261205-160844-80c226d0, project slicer-go, item S20:\n\nadd the gate temp directory to the session's allowed working directories so the documented cp-then-overlay revert probe can run\n\nEvidence: cp of track.go into the gate temp dir was denied as outside the working directories, though the brief says the temp dir is writable"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
