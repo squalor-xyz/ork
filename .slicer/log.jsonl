@@ -12766,3 +12766,7 @@
 {"when": "2026-12-05T10:37:07Z", "item": "S1298", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T10:37:28Z", "item": "S1280", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-05T10:37:29Z", "item": "S1280", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T10:40:42Z", "item": "S1299", "action": "add", "from": "", "to": "open", "note": "flag a new `git diff MERGEBASE -- FILE` read on a path that `branchChange` may list as untracked, since it returns empty for those files"}
+{"when": "2026-12-05T10:40:42Z", "item": "S1299", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T10:45:03Z", "item": "S1300", "action": "add", "from": "", "to": "open", "note": "For a slice that changes only the web dashboard, the UI brief could say plainly that there are no TUI renders and name the dashboard-html fixture, instead of the default 15-file TUI render command"}
+{"when": "2026-12-05T10:45:03Z", "item": "S1300", "action": "promote", "from": "", "to": "", "note": ""}
