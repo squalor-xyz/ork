@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1393 items · — 260 · done 792 · retired 341</p>
+<p class="summary">1393 items · — 259 · done 792 · retired 342</p>
 <h2>v1.4</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S1239</td><td>At setup, a reused worktree with uncommitted tracking changes blocks git merge --ff-only main and pauses the run (S09 relaunch ork-20261205-010248-8ee26159); commit or stash the tracking edits, or name the fix in the pause reason. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04)</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
@@ -177,7 +177,7 @@
 <tr class="open"><td>123</td><td>S1172</td><td>when a slice&#x27;s diff has no change under internal/tui render code or testdata/golden, the brief could say so, so the UI pass knows the renders only show unchanged views</td><td></td><td>-</td><td></td><td>discovered from S1099</td><td class="status">—</td></tr>
 <tr class="open"><td>124</td><td>S1173</td><td>When a slice renames a doc, have the brief&#x27;s decision-key, friction-event and proposed-text checks follow the rename instead of reporting the old path as unreadable</td><td></td><td>-</td><td></td><td>discovered from S1099</td><td class="status">—</td></tr>
 <tr class="open"><td>125</td><td>S1174</td><td>Let the reviewer run git archive with -o into its own temp dir, to check end to end that slicer show reads an extracted .slicer; needs an owner call on the allowlist (tool feedback adj 938)</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
-<tr class="open"><td>126</td><td>S1175</td><td>List the decided option (for example rename) in the Cited decisions lines, not only the record id (tool feedback adj 939)</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="retired"><td>126</td><td>S1175</td><td>List the decided option (for example rename) in the Cited decisions lines, not only the record id (tool feedback adj 939)</td><td></td><td>-</td><td></td><td>Duplicate of S1390 (same request; specced for adj 1002 = brief-line).</td><td class="status">retired</td></tr>
 <tr class="open"><td>127</td><td>S1176</td><td>allow the reviewer to run git archive with -o into its own temp dir, so it can check end to end that slicer show reads an extracted .slicer</td><td></td><td>-</td><td></td><td>discovered from S1020</td><td class="status">—</td></tr>
 <tr class="open"><td>128</td><td>S1177</td><td>list the decided option (for example `rename`) in the Cited decisions lines, not only the status, so a spec that says &quot;pending&quot; can be checked against the outcome without adj show</td><td></td><td>-</td><td></td><td>discovered from S1099</td><td class="status">—</td></tr>
 <tr class="open"><td>129</td><td>S1178</td><td>when a slice adds entries to cliRenderFixtureFiles, have the spec-check brief check each listed path against the rule in TestCLIRenderFixtureFilesCoverEveryFixture (non-test .go directly under internal/cli)</td><td></td><td>-</td><td></td><td>discovered from S1100</td><td class="status">—</td></tr>

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1393 items · — 260 · done 792 · retired 341
+1393 items · — 259 · done 792 · retired 342
 
 ## v1.4
 
@@ -177,7 +177,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 123 | [S1172](slices/S1172.md) | when a slice's diff has no change under internal/tui render code or testdata/golden, the brief could say so, so the UI pass knows the renders only show unchanged views |  | - |  | discovered from S1099 | — |
 | 124 | [S1173](slices/S1173.md) | When a slice renames a doc, have the brief's decision-key, friction-event and proposed-text checks follow the rename instead of reporting the old path as unreadable |  | - |  | discovered from S1099 | — |
 | 125 | S1174 | Let the reviewer run git archive with -o into its own temp dir, to check end to end that slicer show reads an extracted .slicer; needs an owner call on the allowlist (tool feedback adj 938) |  | - |  |  | — |
-| 126 | S1175 | List the decided option (for example rename) in the Cited decisions lines, not only the record id (tool feedback adj 939) |  | - |  |  | — |
+| 126 | S1175 | List the decided option (for example rename) in the Cited decisions lines, not only the record id (tool feedback adj 939) |  | - |  | Duplicate of S1390 (same request; specced for adj 1002 = brief-line). | retired |
 | 127 | [S1176](slices/S1176.md) | allow the reviewer to run git archive with -o into its own temp dir, so it can check end to end that slicer show reads an extracted .slicer |  | - |  | discovered from S1020 | — |
 | 128 | [S1177](slices/S1177.md) | list the decided option (for example `rename`) in the Cited decisions lines, not only the status, so a spec that says "pending" can be checked against the outcome without adj show |  | - |  | discovered from S1099 | — |
 | 129 | [S1178](slices/S1178.md) | when a slice adds entries to cliRenderFixtureFiles, have the spec-check brief check each listed path against the rule in TestCLIRenderFixtureFilesCoverEveryFixture (non-test .go directly under internal/cli) |  | - |  | discovered from S1100 | — |
