@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/squalor-xyz/ork/internal/registry"
+	"github.com/squalor-xyz/ork/internal/runrec"
 	"github.com/squalor-xyz/ork/internal/source"
 )
 
@@ -92,6 +93,72 @@ func TestProjectsSetAutoRebuildRules(t *testing.T) {
 	}
 	if (SetProjectParams{Name: "p", AutoRebuild: new(bool)}).SetsNothing() {
 		t.Fatal("auto_rebuild alone counts as no setting")
+	}
+	// S1213: the drain that auto_rebuild: true started ends at once (its build
+	// fails); wait for it and its check before the TempDir cleanup.
+	d.rebuild.bg.Wait()
+}
+
+// S1213: the check that projects.set starts and the drain it starts are both
+// counted in rebuild.bg, so a test can wait for them before its cleanup.
+func TestSetAutoRebuildCountsItsCheckAndDrain(t *testing.T) {
+	d, _, _, fake := rebuildDaemon(t, false, nil)
+	fake.blockBuild(t)
+	fake.fail = &BuildError{Reason: "exit 1"}
+	if _, err := d.handle(context.Background(), MethodProjectsSet, json.RawMessage(`{"name":"p","auto_rebuild":true}`)); err != nil {
+		t.Fatal(err)
+	}
+	fake.waitBuilding(t)
+	done := make(chan struct{})
+	go func() {
+		d.rebuild.bg.Wait()
+		close(done)
+	}()
+	select {
+	case <-done:
+		t.Fatal("rebuild.bg was done while the drain's build was blocked")
+	case <-time.After(50 * time.Millisecond):
+	}
+	fake.releaseBuild()
+	select {
+	case <-done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("rebuild.bg never ended after the build was released")
+	}
+	if r := rebuildOf(t, d); r == nil || r.State != RebuildFailed {
+		t.Fatalf("rebuild status after the drain ended: %+v, want %s", r, RebuildFailed)
+	}
+}
+
+// S1213: rebuild.bg counts the check itself from the moment projects.set
+// returns, so a Wait right after the call does not end before the check has
+// started its drain, and the drain has built.
+func TestSetAutoRebuildWaitCoversTheCheck(t *testing.T) {
+	d, _, _, fake := rebuildDaemon(t, false, nil)
+	fake.fail = &BuildError{Reason: "exit 1"}
+	if _, err := d.handle(context.Background(), MethodProjectsSet, json.RawMessage(`{"name":"p","auto_rebuild":true}`)); err != nil {
+		t.Fatal(err)
+	}
+	d.rebuild.bg.Wait()
+	if builds, _ := fake.counts(); builds != 1 {
+		t.Fatalf("builds = %d when rebuild.bg ended, want 1", builds)
+	}
+}
+
+// S1213: the check a landing starts is counted in rebuild.bg as well.
+func TestLandingRebuildCheckIsCounted(t *testing.T) {
+	d, store, p, fake := rebuildDaemon(t, true, nil)
+	fake.fail = &BuildError{Reason: "exit 1"}
+	run, err := store.Create(runrec.Record{ID: "r1", Project: p.Name, Item: "S1", State: runrec.StateLand, Round: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := run.Update(func(r *runrec.Record) { r.State, r.LandedAt = runrec.StateCommitted, time.Unix(1, 0) }); err != nil {
+		t.Fatal(err)
+	}
+	d.rebuild.bg.Wait()
+	if builds, _ := fake.counts(); builds != 1 {
+		t.Fatalf("builds = %d when rebuild.bg ended after a landing, want 1", builds)
 	}
 }
 

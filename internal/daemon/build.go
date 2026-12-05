@@ -132,6 +132,7 @@ type rebuildState struct {
 	stop      context.CancelFunc          // ends Run
 	failures  map[string]rebuildFailure   // by project path
 	wake      chan struct{}               // a drain looks again when it receives; buffered by one
+	bg        sync.WaitGroup              // the checkRebuild and drain goroutines this daemon started; only tests wait on it (S1213)
 }
 
 type buildEntry struct {
@@ -452,7 +453,7 @@ func (d *Daemon) checkRebuild() {
 		}
 		d.rebuild.active, d.rebuild.state = p.Path, RebuildBuilding
 		d.rebuild.mu.Unlock()
-		go d.drain(ctx, p, head)
+		d.rebuild.bg.Go(func() { d.drain(ctx, p, head) })
 		return
 	}
 }

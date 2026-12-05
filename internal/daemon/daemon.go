@@ -198,7 +198,7 @@ func (d *Daemon) Run(ctx context.Context) error {
 	defer d.startSuccessor()
 	defer d.closeRuns()
 	// A daemon that starts behind main, for a project that opted in, rebuilds.
-	go d.checkRebuild()
+	d.rebuild.bg.Go(d.checkRebuild)
 	idle := &idleTimer{
 		clock:       d.cfg.Clock,
 		timeout:     d.idleTimeout,

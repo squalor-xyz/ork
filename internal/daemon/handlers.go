@@ -975,7 +975,7 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 			d.startQueuedLocked(f)
 		}
 		if p.AutoRebuild != nil && *p.AutoRebuild {
-			go d.checkRebuild() // a daemon already behind main starts its drain now (S431)
+			d.rebuild.bg.Go(d.checkRebuild) // a daemon already behind main starts its drain now (S431)
 		}
 	}
 	return *proj, nil

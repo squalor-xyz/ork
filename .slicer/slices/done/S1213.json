@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/daemon/build.go` (`rebuildState`, `checkRebuild`)\n- `internal/daemon/handlers.go` (`setProject`)\n- `internal/daemon/runs.go` (the `go d.checkRebuild()` after a landing)\n- `internal/daemon/daemon.go` (the `go d.checkRebuild()` in `Run`)\n- `internal/daemon/rebuild_test.go` (`TestProjectsSetAutoRebuildRules`)\n- `landed-changed/S1213.md` (new, through `slicer changelog add`)"
+      "body": "- `internal/daemon/build.go` (`rebuildState`, `checkRebuild`)\n- `internal/daemon/handlers.go` (`updateProject`, the `go d.checkRebuild()` that `setProject` reaches)\n- `internal/daemon/runs.go` (`initRunManager`, the `go d.checkRebuild()` after a landing)\n- `internal/daemon/daemon.go` (the `go d.checkRebuild()` in `Run`)\n- `internal/daemon/rebuild_test.go` (`TestProjectsSetAutoRebuildRules`)\n- `landed-changed/S1213.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",

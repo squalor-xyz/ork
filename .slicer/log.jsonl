@@ -12811,3 +12811,7 @@
 {"when": "2026-12-05T11:34:51Z", "item": "S1005", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-05T11:34:52Z", "item": "S1005", "action": "edit", "from": "", "to": "", "note": "Git"}
 {"when": "2026-12-05T11:34:52Z", "item": "S1005", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-05T11:35:55Z", "item": "S1213", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T11:42:15Z", "item": "S1213", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T11:54:30Z", "item": "S1213", "action": "note", "from": "", "to": "", "note": "The daemon now counts each checkRebuild and drain goroutine ", "by": "Jon Robbins"}
+{"when": "2026-12-05T11:54:30Z", "item": "S1213", "action": "status", "from": "started", "to": "done", "note": "The daemon now counts each checkRebuild and drain goroutine it starts in rebuildState.bg (a sync.WaitGroup that only tests wait on). TestProjectsSetAutoRebuildRules ends with d.rebuild.bg.Wait(), so it returns only after the rebuild check and drain have ended, and 50 runs under -race pass.", "by": "Jon Robbins"}

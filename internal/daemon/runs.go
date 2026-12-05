@@ -297,7 +297,7 @@ func (d *Daemon) initRunManager() {
 		}
 		// A landing can leave the daemon behind main (S431, *proposed*; adj 464).
 		if before.LandedAt.IsZero() && !after.LandedAt.IsZero() {
-			go d.checkRebuild()
+			d.rebuild.bg.Go(d.checkRebuild)
 		}
 		// A run that enters its land step frees its slot: look at the queue.
 		// The write may come from code that holds the manager lock, so the

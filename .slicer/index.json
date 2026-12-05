@@ -58572,10 +58572,25 @@
       "id": "S1213",
       "title": "Fix flaky TestProjectsSetAutoRebuildRules (internal/daemon/rebuild_test.go): under go test -race on CI its TempDir cleanup failed with 'unlinkat .../002: directory not empty', so a goroutine still writes after the test returns; it failed the v1.3.0 release run 47451299820 on ubuntu",
       "short_title": "Fix flaky TestProjectsSetAutoRebuildRules (internal/daemon/rebuild_test.go): under go test -race on CI its TempDir cleanup failed with 'unlinkat .../002: directory not empty', so a goroutine still writes after the test returns; it failed the v1.3.0 release run 47451299820 on ubuntu",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "41d00e49-9ac0-4688-9c9e-22876796271e",
+          "kind": "",
+          "text": "**2026-12-05** — The daemon now counts each checkRebuild and drain goroutine it starts in rebuildState.bg (a sync.WaitGroup that only tests wait on). TestProjectsSetAutoRebuildRules ends with d.rebuild.bg.Wait(), so it returns only after the rebuild check and drain have ended, and 50 runs under -race pass.",
+          "created_at": "2026-12-05T11:54:30Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -58593,7 +58608,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
