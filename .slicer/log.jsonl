@@ -12781,3 +12781,5 @@
 {"when": "2026-12-05T10:51:23Z", "item": "S1301", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T11:01:05Z", "item": "S1302", "action": "add", "from": "", "to": "open", "note": "let ork api outline read .js files so dashboard.js functions can be listed without grep"}
 {"when": "2026-12-05T11:01:06Z", "item": "S1302", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T11:06:07Z", "item": "S1303", "action": "add", "from": "", "to": "open", "note": "let an implementer build the worktree binary (or add an ork api command that runs the worktree's own outline/sym), so acceptance lines that name the live command can be run before landing"}
+{"when": "2026-12-05T11:06:08Z", "item": "S1303", "action": "promote", "from": "", "to": "", "note": ""}
