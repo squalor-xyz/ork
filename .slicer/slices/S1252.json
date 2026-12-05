@@ -1,0 +1,39 @@
+{
+  "id": "S1252",
+  "title": "have ork api tests list skipped test names, not only the count",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #957 was decided to file it:\n\nProposal: have ork api tests list skipped test names, not only the count\nRole: implementer\nRun: ork-20261205-010248-8ee26159\nProject: slicer-go\nItem: S09\nEvidence: ork api tests ./... printed Skipped: 2 and I had to run go test -v on parity to identify them"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
