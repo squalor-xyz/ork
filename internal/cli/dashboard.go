@@ -19,10 +19,10 @@ import (
 
 // dashboard is ork dashboard (S1101, *proposed*; adj 924, 929, 932, 940,
 // 942). With no flag it serves the all-projects page live on 127.0.0.1 until
-// ctx ends, through the server of ork stats --serve (serveReport); --html
-// writes the static page and its data instead. --project NAME is that
-// project's relay report page, served or written as ork stats NAME --serve
-// and --report --html do.
+// ctx ends, through the report server (serveReport); --html writes the static
+// page and its data instead. --project NAME is that project's relay report
+// page, served (statsServe) or written (statsReport); it replaced ork stats
+// --serve and --report (S1103, adj 927).
 func (a *App) dashboard(ctx context.Context, o *output, args []string) int {
 	fs := flag.NewFlagSet("dashboard", flag.ContinueOnError)
 	all := fs.Bool("all", false, "every registered project (the default)")

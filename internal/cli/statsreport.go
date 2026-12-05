@@ -15,6 +15,9 @@ import (
 	"time"
 )
 
+// statsReport writes one project's relay report and its page: ork dashboard
+// --project NAME --html (S1101), which replaced ork stats --report (S1103,
+// adj 927).
 func (a *App) statsReport(ctx context.Context, o *output, project registry.Project, root, since, release, out string, html bool) int {
 	// The registry name is the identity used by the daemon; unregistered cwd
 	// reports use the absolute path, so unrelated checkouts cannot collide.
@@ -60,8 +63,8 @@ func (a *App) statsReport(ctx context.Context, o *output, project registry.Proje
 }
 
 // buildReport reads slicer's per-run statistics and every item and lays out
-// the report rows. ork stats --report writes them; ork stats --serve (S859)
-// serves them.
+// the report rows. ork dashboard --project NAME --html writes them (statsReport);
+// ork dashboard --project NAME serves them (statsServe).
 func (a *App) buildReport(ctx context.Context, identity, root, since, release string, warnings io.Writer) (relayreport.Report, error) {
 	client := slicercli.Client{Bin: a.Tools.Slicer}
 	stats, err := client.RelayStatsPerRun(ctx, root, since)

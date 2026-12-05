@@ -12414,6 +12414,10 @@
 {"when": "2026-12-04T23:58:03Z", "item": "S1207", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-05T00:10:22Z", "item": "S1207", "action": "note", "from": "", "to": "", "note": "BuildDashboard now appends history rows built from every run", "by": "Jon Robbins"}
 {"when": "2026-12-05T00:10:22Z", "item": "S1207", "action": "status", "from": "started", "to": "done", "note": "BuildDashboard now appends history rows built from every run record (dash_step, dash_record, dash_day, dash_landed_day, dash_model) after the S1102 vendor rows, and the CLI's dashboard.json carries them. The page is unchanged, docs/dashboard.md and docs/design.md describe the rows, and the full suite passes.", "by": "Jon Robbins"}
+{"when": "2026-12-04T23:58:10Z", "item": "S1103", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T00:10:13Z", "item": "S1103", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T00:29:49Z", "item": "S1103", "action": "note", "from": "", "to": "", "note": "ork stats --report, --html, --out, --release, --serve and --", "by": "Jon Robbins"}
+{"when": "2026-12-05T00:29:50Z", "item": "S1103", "action": "status", "from": "started", "to": "done", "note": "ork stats --report, --html, --out, --release, --serve and --addr now run nothing and exit 2 with one usage line naming ork dashboard --project NAME; the report and serve tests, render fixtures and docs moved to ork dashboard --project NAME; full suite green (6193 passed).", "by": "Jon Robbins"}
 {"when": "2026-12-05T00:10:03Z", "item": "S1213", "action": "add", "from": "", "to": "open", "note": "Fix flaky TestProjectsSetAutoRebuildRules (internal/daemon/rebuild_test.go): under go test -race on CI its TempDir cleanup failed with 'unlinkat .../002: directory not empty', so a goroutine still writes after the test returns; it failed the v1.3.0 release run 47451299820 on ubuntu"}
 {"when": "2026-12-05T00:13:36Z", "item": "S1214", "action": "add", "from": "", "to": "open", "note": "when a slice ports a Python module, list the module's functions next to the Go functions the diff adds or changes, so a missing function or one with a different signature shows up"}
 {"when": "2026-12-05T00:13:36Z", "item": "S1214", "action": "promote", "from": "", "to": "", "note": ""}
@@ -12422,3 +12426,15 @@
 {"when": "2026-12-05T00:13:55Z", "item": "S1215", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1201", "by": "Jon Robbins"}
 {"when": "2026-12-05T00:13:55Z", "item": "S1216", "action": "add", "from": "", "to": "open", "note": "name the Python reference checkout as an allowed read-only reference in the brief (or say plainly that it is not one), because the session lists it as an extra working directory while the brief's workspace limit forbids reading it"}
 {"when": "2026-12-05T00:13:55Z", "item": "S1216", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T00:15:08Z", "item": "S1217", "action": "add", "from": "", "to": "open", "note": "When a slice ports code from a sibling reference repo, add that repo to the role's permitted read paths or name it in the brief, and fail the preflight when it is missing"}
+{"when": "2026-12-05T00:15:08Z", "item": "S1217", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T00:17:05Z", "item": "S1218", "action": "add", "from": "", "to": "open", "note": "Keep the stderr or transcript of an implementer round that exits error, and show it in ork show"}
+{"when": "2026-12-05T00:17:05Z", "item": "S1218", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T00:20:56Z", "item": "S1219", "action": "add", "from": "", "to": "open", "note": "in the \"Proposed text cites a decided record\" check, skip a *proposed* marker that is attached to a different slice id than the decided record cited on the same line"}
+{"when": "2026-12-05T00:20:56Z", "item": "S1219", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T00:21:39Z", "item": "S1220", "action": "add", "from": "", "to": "open", "note": "flag any slice Files entry under parity/scenarios/ that is a directory, since the harness loads only top-level *.json and a -run TestParity/NAME check then passes vacuously"}
+{"when": "2026-12-05T00:21:39Z", "item": "S1220", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T00:34:52Z", "item": "S1221", "action": "add", "from": "", "to": "open", "note": "Stage the Python modules a port slice depends on (store.py State.template, the CLI handler module, model.py) with the named module, or list what was not staged in the brief"}
+{"when": "2026-12-05T00:34:53Z", "item": "S1221", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T00:34:53Z", "item": "S1222", "action": "add", "from": "", "to": "open", "note": "State the allowed Decision key character set in the relay prompt"}
+{"when": "2026-12-05T00:34:54Z", "item": "S1222", "action": "promote", "from": "", "to": "", "note": ""}

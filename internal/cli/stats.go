@@ -23,30 +23,28 @@ func (a *App) stats(ctx context.Context, o *output, args []string) int {
 	friction := fs.Bool("friction", false, "show ork's relay friction instead of slicer's statistics")
 	usage := fs.Bool("usage", false, "show tokens, cost, exits and findings from run records")
 	score := fs.Bool("score", false, "show the 0-100 implementer score per model and slice size")
-	report := fs.Bool("report", false, "write the relay report")
-	html := fs.Bool("html", false, "also write the local report page")
-	out := fs.String("out", "", "report output directory")
-	release := fs.String("release", "", "report target release")
-	serve := fs.Bool("serve", false, "serve the report page live on 127.0.0.1 until Ctrl-C")
-	addr := fs.String("addr", "", "the loopback HOST:PORT for --serve")
+	// ork stats --report and --serve were removed (S1103, adj 927); ork
+	// dashboard --project NAME writes and serves the relay report page. For
+	// one release their flags still parse, out of the usage text, only to
+	// name the replacement (adj 930); a later release drops them.
+	report := fs.Bool("report", false, "removed; see ork dashboard")
+	html := fs.Bool("html", false, "removed; see ork dashboard")
+	out := fs.String("out", "", "removed; see ork dashboard")
+	release := fs.String("release", "", "removed; see ork dashboard")
+	serve := fs.Bool("serve", false, "removed; see ork dashboard")
+	addr := fs.String("addr", "", "removed; see ork dashboard")
 	pos, err := parse(fs, args)
 	if err != nil {
 		return o.usage("stats: %v", err)
 	}
+	if *serve || *addr != "" {
+		return o.usage("stats: --serve was removed; run ork dashboard --project NAME [--addr HOST:PORT] (ork dashboard serves all projects)")
+	}
+	if *report || *html || *out != "" || *release != "" {
+		return o.usage("stats: --report was removed; run ork dashboard --project NAME --html [--out DIR] [--release KEY] (it writes relay-report.json and the page)")
+	}
 	if len(pos) > 1 {
 		return o.usage("stats takes at most one PROJECT, got %d arguments", len(pos))
-	}
-	if *serve {
-		for _, other := range []struct {
-			set  bool
-			name string
-		}{{o.json, "--json"}, {*friction, "--friction"}, {*usage, "--usage"}, {*score, "--score"}, {*report, "--report"}} {
-			if other.set {
-				return o.usage("stats: --serve cannot be combined with %s", other.name)
-			}
-		}
-	} else if *addr != "" {
-		return o.usage("stats: --addr requires --serve")
 	}
 	reads := 0
 	for _, set := range []bool{*friction, *usage, *score} {
@@ -56,15 +54,6 @@ func (a *App) stats(ctx context.Context, o *output, args []string) int {
 	}
 	if reads > 1 {
 		return o.usage("stats: --friction, --usage and --score are separate reads")
-	}
-	if *score && *report {
-		return o.usage("stats: --score and --report are separate reads")
-	}
-	if !*report && (*html || *out != "" || *release != "") {
-		return o.usage("stats: --html, --out and --release require --report")
-	}
-	if *report && (*friction || *usage || o.json) {
-		return o.usage("stats: --report is separate from --friction, --usage and --json")
 	}
 	var root string
 	var project registry.Project
@@ -83,12 +72,6 @@ func (a *App) stats(ctx context.Context, o *output, args []string) int {
 		if err != nil {
 			return o.failErr(err)
 		}
-	}
-	if *serve {
-		return a.statsServe(ctx, o, project, root, *since, *addr)
-	}
-	if *report {
-		return a.statsReport(ctx, o, project, root, *since, *release, *out, *html)
 	}
 	if *friction {
 		return a.statsFriction(ctx, o, project, root, *since)

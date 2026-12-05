@@ -314,7 +314,7 @@ func TestLivePageShowsLiveSections(t *testing.T) {
 		"<h2>Running now</h2>", "S1 Running slice: implement, round 1, up 40 min; implementer claude/opus 39 min",
 		"<h2>Needs you</h2>", "adj 7 Which stat? (recommend: keep)", "S4 Flagged slice", "1 tool feedback question open.",
 		"<h2>Vendors out</h2>", "grok since 2026-12-03T11:40:00Z until back: rate limit",
-		"Rows as of " + r.GeneratedAt, "ork stats --serve",
+		"Rows as of " + r.GeneratedAt, "Served live by ork dashboard --project NAME;",
 		"reloads when a run, an open decision or a slice of this project changes.",
 		".warn{color:#f5b14c;overflow-wrap:anywhere}",
 		"Models unavailable: model rows are deferred to S916",
@@ -342,7 +342,7 @@ func TestLivePageShowsLiveSections(t *testing.T) {
 			t.Errorf("static page holds the live heading %q", bad)
 		}
 	}
-	if !strings.Contains(static, "Live rows (stuck runs, running now, needs you, vendors out) are on the served page (ork stats --serve) and stay zero in the report file.") {
+	if !strings.Contains(static, "Live rows (stuck runs, running now, needs you, vendors out) are on the served page (ork dashboard --project NAME) and stay zero in the report file.") {
 		t.Error("static page lost its closing note")
 	}
 

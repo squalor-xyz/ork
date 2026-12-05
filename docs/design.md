@@ -1036,9 +1036,9 @@ slice.
     tables and the empty report.
 
     *Proposed (S1033, adj 913):* the `report-html` fixture is the HTML source
-    of the page `ork stats --report --html` writes, with a target release,
-    and the `report-live` fixture is the HTML source of the page
-    `ork stats --serve` serves, with stuck, running, needs-you and vendors-out
+    of the page `ork dashboard --project NAME --html` writes, with a target
+    release, and the `report-live` fixture is the HTML source of the page
+    `ork dashboard --project NAME` serves (S1103), with stuck, running, needs-you and vendors-out
     rows from a fixed daemon snapshot, a title over 80 runes and a wait
     reason over 140 runes.
 
@@ -4540,8 +4540,9 @@ that run only (`lineup.override-scope`).
 
 ## CLI
 
-S839: `ork stats [PROJECT] --report [--html] [--out DIR] [--since DATE]
-[--release KEY]` reads slicer's per-run statistics and all list items.
+S839 added the relay report, which `ork stats --report` wrote until S1103
+(adj 927). `ork dashboard --project NAME --html [--out DIR] [--since DATE]
+[--release KEY]` now reads slicer's per-run statistics and all list items.
 It writes version-1 display rows and an optional embedded-data HTML page,
 then prints the paths. Each file uses a temporary file in its destination
 directory and a rename. Plain stats text and JSON keep their aggregate shape.
@@ -4582,9 +4583,10 @@ history; *proposed (S1207):* the builder also writes per-step, per-run,
 per-day and per-model rows from every run record for the page's deep dives
 (`dashboardHistoryRows`). See [dashboard.md](dashboard.md).
 
-S859 (adj 859 foreground-serve, adj 880 sse, adj 881 random-with-addr):
-`ork stats [PROJECT] --serve [--addr HOST:PORT]` is a foreground server for
-the same page (`internal/cli/statsserve.go`, `statsServe`). The daemon opens
+S859 (adj 859 foreground-serve, adj 880 sse, adj 881 random-with-addr) added
+a foreground server for the same page, which `ork stats --serve` ran until
+S1103; `ork dashboard --project NAME [--addr HOST:PORT]` now runs it
+(`internal/cli/statsserve.go`, `statsServe`). The daemon opens
 no TCP port and does not change. The command builds the report once with the
 S839 builder (`internal/cli/statsreport.go`, `buildReport`) and renders the
 live page (`internal/relayreport/report.go`, `LivePage`): no meta refresh,
@@ -4635,8 +4637,8 @@ static file and its page carry none of these rows (adj 830).
 *Proposed (S1101; adj 924, 929, 932, 940, 942):* `ork dashboard
 [--all | --project NAME] [--html [--out DIR]] [--addr HOST:PORT]`
 (`internal/cli/dashboard.go`, `dashboard`) serves or writes the web dashboard
-([dashboard.md](dashboard.md)). `ork stats --serve` and the all-projects
-page share one server (`internal/cli/statsserve.go`, `serveReport`): the
+([dashboard.md](dashboard.md)). The per-project and the all-projects
+pages share one server (`internal/cli/statsserve.go`, `serveReport`): the
 listener, the token, the `http.Server`, the rebuild loop, the subscribed
 daemon connection and the shutdown; each caller gives its build, its stderr
 label and the projects its connection subscribes to. The all-projects build
@@ -4652,7 +4654,12 @@ project takes the notices of every project. `--html` writes
 `reports/all/` under the state directory, or `--out DIR`
 (`relayreport.WriteDashboard`). `--project NAME` calls `statsServe` or
 `statsReport` with that registered project, so the per-project page is the
-relay report unchanged.
+relay report unchanged. S1103 (adj 927, adj 930) removed `ork stats --report`
+and `ork stats --serve`: for one release `stats` (`internal/cli/stats.go`,
+`stats`) still parses `--report`, `--html`, `--out`, `--release`, `--serve`
+and `--addr`, out of the usage text, and refuses each with one usage line that
+names `ork dashboard --project NAME` (exit 2), before it reads anything; a
+later release drops the flags.
 
 `cli.json`. Every command takes `--json`, except `ork dashboard` (S1101),
 whose data is its JSON file; there `--json` is a usage error. Exit codes: 0 ok, 1 failure, 2
@@ -4693,9 +4700,6 @@ ork stats [PROJECT] [--since DATE] [--friction] [--usage] [--score] [--json]
                             proposed);
                             --score: the 0-100 implementer score per model
                             and slice size (S858; adj 846)
-ork stats [PROJECT] --serve [--addr HOST:PORT]
-                            serve the relay report page live on 127.0.0.1
-                            until Ctrl-C (S859)
 ork dashboard [--all | --project NAME] [--html [--out DIR]] [--addr HOST:PORT]
                             serve the web dashboard live on 127.0.0.1, all
                             projects by default; --html writes the static

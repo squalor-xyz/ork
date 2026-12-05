@@ -212,8 +212,6 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               keeps owner findings that have no options,
                               --again runs the role once more
   ork stats [PROJECT] [--since DATE] [--friction] [--usage] [--score]
-                              [--report [--html] [--out DIR] [--release KEY]]
-                              [--serve [--addr HOST:PORT]]
                               show slicer's relay-run statistics; all-time
                               by default, current directory without PROJECT;
                               --friction shows ork's own count and cost of
@@ -226,16 +224,7 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
                               fix rounds that followed no fix finding, and
                               finding kinds per role (proposed);
                               --score shows the 0-100 implementer score per
-                              model and slice size, with its scorecard;
-                              --report writes relay-report.json; --html also
-                              writes the local page; --out DIR overrides the
-                              state directory; --release KEY picks the ring
-                              target. Report flags require --report, which
-                              excludes --json, --friction, --usage and --score.
-                              --serve serves the report page live on
-                              127.0.0.1 until Ctrl-C; --addr picks HOST:PORT
-                              (127.0.0.1 or localhost only); it excludes the
-                              other modes.
+                              model and slice size, with its scorecard
   ork dashboard [--all | --project NAME] [--html [--out DIR]]
                               [--addr HOST:PORT] [--since DATE] [--release KEY]
                               serve the web dashboard live on 127.0.0.1
@@ -449,8 +438,8 @@ type App struct {
 	Call    func(context.Context, string, any, any) error // nil uses the daemon socket
 	Now     func() time.Time                              // the clock for working times in status (S235); nil uses time.Now
 
-	// ServeToken makes the URL token of ork stats --serve (S859) and ork
-	// dashboard (S1101); nil uses newServeToken.
+	// ServeToken makes the URL token of ork dashboard (S1101; the report
+	// server of S859); nil uses newServeToken.
 	ServeToken func() string
 
 	WaitPoll time.Duration // how often ork wait reads the run when no notice comes (S257); zero means 30s

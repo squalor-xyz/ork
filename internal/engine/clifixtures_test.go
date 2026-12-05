@@ -105,6 +105,17 @@ func TestCLIFixturesForFeedback(t *testing.T) {
 	}
 }
 
+// dashboard.go runs the relay report pages since S1103 (ork dashboard --project
+// NAME replaced ork stats --report and --serve), so a change to it points the
+// UI pass at the report fixtures as well as its own.
+func TestCLIFixturesForDashboard(t *testing.T) {
+	path := "internal/cli/dashboard.go"
+	want := []string{"report-html", "report-live", "dashboard-html", "dashboard-live", "dashboard-help"}
+	if got := cliFixturesFor(cliRenderFixtureFiles, path); !reflect.DeepEqual(got, want) {
+		t.Errorf("cliFixturesFor(%s) = %v, want %v", path, got, want)
+	}
+}
+
 // api.go is printed by the api fixture, so a change to it points the UI pass at
 // it instead of none (S832, adj 823, adj 824).
 func TestCLIFixturesForAPI(t *testing.T) {

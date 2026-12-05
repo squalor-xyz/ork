@@ -24,13 +24,14 @@ import (
 	"github.com/squalor-xyz/ork/internal/source"
 )
 
-// ork stats --serve (S859, adj 859 foreground-serve, adj 880 sse, adj 881
+// The report server (S859, adj 859 foreground-serve, adj 880 sse, adj 881
 // random-with-addr) serves the S839 report page on a loopback port until the
 // context ends. It holds one subscribed daemon connection and rebuilds the
 // page when a run, the open adj records or the items of the project change;
 // each rebuild adds the live rows from one daemon snapshot (S892). The daemon
-// opens no TCP port, and the server writes no file. ork dashboard (S1101,
-// *proposed*) serves its pages through the same server (serveReport).
+// opens no TCP port, and the server writes no file. ork stats --serve served
+// it until S1103 (adj 927); ork dashboard (S1101, *proposed*) serves its
+// pages, the per-project one included, through it (serveReport).
 
 const (
 	serveDebounce  = 2 * time.Second  // how long notices settle before a rebuild
@@ -333,31 +334,12 @@ func serveSnapshot(ctx context.Context, connect func(context.Context) (snapshotC
 	return snap, nil
 }
 
-// statsServe is ork stats --serve. The project is the named one, else the
-// registered project at the current directory.
+// statsServe serves one registered project's relay report page: ork dashboard
+// --project NAME (S1101), which replaced ork stats --serve (S1103, adj 927).
 func (a *App) statsServe(ctx context.Context, o *output, project registry.Project, root, since, addr string) int {
-	if project.Name == "" {
-		path, err := registry.DefaultPath()
-		if err != nil {
-			return o.fail(ExitFailure, "registry", err.Error())
-		}
-		file, err := registry.Load(path)
-		if err != nil {
-			return o.fail(ExitFailure, "registry", err.Error())
-		}
-		for _, p := range file.Projects {
-			if p.Path == root {
-				project = p
-				break
-			}
-		}
-		if project.Name == "" {
-			return o.fail(ExitFailure, daemon.CodeNotFound, fmt.Sprintf("no registered project at %s; name one: ork stats PROJECT --serve", root))
-		}
-	}
 	return a.serveReport(ctx, o, serveSpec{
-		command: "stats",
-		label:   "stats --serve",
+		command: "dashboard",
+		label:   "dashboard",
 		name:    project.Name,
 		project: project.Name,
 		addr:    addr,
@@ -380,8 +362,8 @@ func (a *App) statsServe(ctx context.Context, o *output, project registry.Projec
 
 // serveSpec is one page that serveReport serves.
 type serveSpec struct {
-	command string                   // the usage error prefix: stats or dashboard
-	label   string                   // the stderr prefix: stats --serve or dashboard
+	command string                   // the usage error prefix
+	label   string                   // the stderr prefix
 	name    string                   // what the first line says is served
 	project string                   // the project whose notices rebuild; "" is every project
 	addr    string                   // --addr; "" picks a free port
@@ -389,9 +371,9 @@ type serveSpec struct {
 	build   func(context.Context) (data, page []byte, err error)
 }
 
-// serveReport is the server of ork stats --serve and ork dashboard (S859,
-// S1101): it listens on 127.0.0.1, builds once, prints the URL and serves the
-// page until ctx ends. One subscribed daemon connection feeds the rebuilds.
+// serveReport is the server of ork dashboard (S859, S1101, S1103): it listens
+// on 127.0.0.1, builds once, prints the URL and serves the page until ctx
+// ends. One subscribed daemon connection feeds the rebuilds.
 func (a *App) serveReport(ctx context.Context, o *output, spec serveSpec) int {
 	ln, err := newServeListener(spec.addr)
 	if err != nil {

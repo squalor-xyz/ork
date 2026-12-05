@@ -61,7 +61,7 @@ func TestStatsServeWritesRunStoreWarningToCommandStderr(t *testing.T) {
 		cancel()
 	}()
 	defer func() { cancel(); <-done }()
-	code := app.Run(ctx, []string{"stats", "p", "--serve"}, stdout, stderr)
+	code := app.Run(ctx, []string{"dashboard", "--project", "p"}, stdout, stderr)
 	if code != ExitOK {
 		t.Fatalf("serve exit %d: %s", code, stderr.String())
 	}
@@ -115,7 +115,7 @@ func (f *fakeBuild) count() int {
 
 func newTestReportServer(t *testing.T, port string, build func(context.Context) ([]byte, []byte, error), stderr *lockedBuffer) *reportServer {
 	t.Helper()
-	s := newReportServer(serveTestToken, port, build, stderr, "stats --serve")
+	s := newReportServer(serveTestToken, port, build, stderr, "dashboard")
 	s.debounce = 10 * time.Millisecond
 	if err := s.rebuild(context.Background()); err != nil {
 		t.Fatal(err)
@@ -146,7 +146,7 @@ func runServer(t *testing.T, s *reportServer, notices chan daemon.SnapshotChange
 	})
 }
 
-// runServeUsage runs a stats command line that should be refused at once. A
+// runServeUsage runs a command line that should be refused at once. A
 // short context bounds a server that would wrongly start.
 func runServeUsage(t *testing.T, args ...string) (code int, stdout, stderr string) {
 	t.Helper()
@@ -161,8 +161,8 @@ func runServeUsage(t *testing.T, args ...string) (code int, stdout, stderr strin
 
 func TestStatsServeBindsLoopbackOnly(t *testing.T) {
 	for _, addr := range []string{"0.0.0.0:0", ":0", "192.168.1.5:0"} {
-		code, stdout, stderr := runServeUsage(t, "stats", "p", "--serve", "--addr", addr)
-		if code != ExitUsage || !strings.Contains(stderr, "stats: --addr must be 127.0.0.1 or localhost") {
+		code, stdout, stderr := runServeUsage(t, "dashboard", "--project", "p", "--addr", addr)
+		if code != ExitUsage || !strings.Contains(stderr, "dashboard: --addr must be 127.0.0.1 or localhost") {
 			t.Errorf("--addr %s: exit %d, stdout %q, stderr %q", addr, code, stdout, stderr)
 		}
 	}
@@ -180,18 +180,19 @@ func TestStatsServeBindsLoopbackOnly(t *testing.T) {
 }
 
 func TestStatsServeRefusesOtherModes(t *testing.T) {
+	// ork dashboard --project p (S1103 moved these from ork stats p --serve)
+	// takes none of the stats modes.
 	for _, flag := range []string{"--json", "--friction", "--usage", "--report"} {
-		code, out, stderr := runServeUsage(t, "stats", "p", "--serve", flag)
-		msg := "stats: --serve cannot be combined with " + flag
-		if code != ExitUsage || !strings.Contains(stderr+out, msg) {
-			t.Errorf("%s: exit %d, stdout %q, stderr %q; want %q", flag, code, out, stderr, msg)
+		code, out, stderr := runServeUsage(t, "dashboard", "--project", "p", flag)
+		if msg := stderr + out; code != ExitUsage || !strings.Contains(msg, "dashboard: ") || !strings.Contains(msg, flag[1:]) {
+			t.Errorf("%s: exit %d, stdout %q, stderr %q; want a dashboard usage error naming it", flag, code, out, stderr)
 		}
 	}
 }
 
 func TestStatsAddrRequiresServe(t *testing.T) {
-	code, _, stderr := runServeUsage(t, "stats", "p", "--addr", "127.0.0.1:0")
-	if code != ExitUsage || !strings.Contains(stderr, "stats: --addr requires --serve") {
+	code, _, stderr := runServeUsage(t, "dashboard", "--project", "p", "--html", "--addr", "127.0.0.1:0")
+	if code != ExitUsage || !strings.Contains(stderr, "dashboard: --addr cannot be combined with --html") {
 		t.Fatalf("exit %d, stderr %q", code, stderr)
 	}
 }
@@ -626,7 +627,7 @@ func TestReportServerKeepsServingWhenTheBuildFails(t *testing.T) {
 		}
 		time.Sleep(5 * time.Millisecond)
 	}
-	if got := stderr.String(); got != "stats --serve: rebuild failed: slicer went away\n" {
+	if got := stderr.String(); got != "dashboard: rebuild failed: slicer went away\n" {
 		t.Errorf("stderr %q", got)
 	}
 	select {
@@ -673,7 +674,7 @@ func TestReportServerKeepsServingWhenTheDaemonDrops(t *testing.T) {
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		followDaemon(ctx, connect, 10*time.Millisecond, make(chan daemon.SnapshotChanged), stderr, "stats --serve")
+		followDaemon(ctx, connect, 10*time.Millisecond, make(chan daemon.SnapshotChanged), stderr, "dashboard")
 	}()
 	select {
 	case <-again:
@@ -688,7 +689,7 @@ func TestReportServerKeepsServingWhenTheDaemonDrops(t *testing.T) {
 	if gap < 10*time.Millisecond {
 		t.Errorf("reconnect after %v, want at least the 10ms retry interval", gap)
 	}
-	if got := stderr.String(); got != "stats --serve: daemon connection lost; retrying\n" {
+	if got := stderr.String(); got != "dashboard: daemon connection lost; retrying\n" {
 		t.Errorf("stderr %q", got)
 	}
 	if rec := serveGet(s, "GET", "/"+serveTestToken+"/", "127.0.0.1:8080"); rec.Code != 200 {
@@ -714,7 +715,7 @@ func TestReportServerReportsAFailedConnectOnce(t *testing.T) {
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		followDaemon(ctx, connect, time.Millisecond, make(chan daemon.SnapshotChanged), stderr, "stats --serve")
+		followDaemon(ctx, connect, time.Millisecond, make(chan daemon.SnapshotChanged), stderr, "dashboard")
 	}()
 	select {
 	case <-third:
@@ -723,7 +724,7 @@ func TestReportServerReportsAFailedConnectOnce(t *testing.T) {
 	}
 	cancel()
 	<-done
-	if got := stderr.String(); got != "stats --serve: daemon connection lost; retrying\n" {
+	if got := stderr.String(); got != "dashboard: daemon connection lost; retrying\n" {
 		t.Errorf("stderr %q, want one line for the whole outage", got)
 	}
 }
@@ -788,7 +789,7 @@ func TestStatsServePrintsTheURL(t *testing.T) {
 		<-stdout.first
 		cancel()
 	}()
-	code := app.Run(ctx, []string{"stats", "p", "--serve"}, stdout, stderr)
+	code := app.Run(ctx, []string{"dashboard", "--project", "p"}, stdout, stderr)
 	lines := strings.Split(stdout.String(), "\n")
 	if code != ExitOK || len(lines) < 2 {
 		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
@@ -830,7 +831,7 @@ func TestStatsServePageShowsTheDaemonError(t *testing.T) {
 		b.ReadFrom(resp.Body)
 		page = b.String()
 	}()
-	code := app.Run(ctx, []string{"stats", "p", "--serve"}, stdout, stderr)
+	code := app.Run(ctx, []string{"dashboard", "--project", "p"}, stdout, stderr)
 	<-done
 	if code != ExitOK || getErr != nil {
 		t.Fatalf("exit %d, get %v, stderr %q", code, getErr, stderr.String())
@@ -852,13 +853,23 @@ func TestServeTokenIsRandom(t *testing.T) {
 }
 
 func TestStatsServeHelp(t *testing.T) {
-	code, out, _ := run(t, &App{}, "stats", "--help")
+	code, out, _ := run(t, &App{}, "dashboard", "--help")
 	if code != ExitOK {
 		t.Fatalf("help exit %d", code)
 	}
-	for _, want := range []string{"[--serve [--addr HOST:PORT]]", "--serve serves the report page live on 127.0.0.1 until Ctrl-C"} {
+	for _, want := range []string{"[--addr HOST:PORT]", "serve the web dashboard live on 127.0.0.1 until Ctrl-C", "--project NAME is that project's relay report page"} {
 		if !strings.Contains(strings.Join(strings.Fields(out), " "), want) {
 			t.Errorf("help missing %q", want)
+		}
+	}
+	// ork stats --serve was removed (S1103): its help names neither flag.
+	code, out, _ = run(t, &App{}, "stats", "--help")
+	if code != ExitOK {
+		t.Fatalf("stats help exit %d", code)
+	}
+	for _, flag := range []string{"--serve", "--addr"} {
+		if strings.Contains(out, flag) {
+			t.Errorf("stats help still names %s", flag)
 		}
 	}
 }
