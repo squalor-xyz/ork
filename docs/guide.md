@@ -1429,9 +1429,10 @@ S915: the file also has `left` rows (open slices of the target release by
 state), `outage` and `outage_axis` rows (vendor failure windows in the last
 24 hours), one `fallback` row and two `trial` rows. These use only the run
 records ork still keeps (adj 896). The page shows the snapshot age, amber
-when it exceeds 30 minutes. Fallback share is the percentage of implementer
-rounds started in the last 24 hours whose first attempt failed and that
-later tried another vendor or model. Failure windows end at the last
+when it exceeds 30 minutes; *proposed (S959):* it counts the age again
+every minute while the page stays open. Fallback share is the percentage of
+implementer rounds started in the last 24 hours whose first attempt failed
+and that later tried another vendor or model. Failure windows end at the last
 failure, not recovery; *proposed (S960):* the page shows a window's start
 and end as `MM-DD HH:MM` in UTC, and the data file keeps the full times.
 Local runs have a `claude-local` implementer attempt;

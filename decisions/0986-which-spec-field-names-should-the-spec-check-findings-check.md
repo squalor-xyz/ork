@@ -2,10 +2,14 @@
 {
   "id": 986,
   "title": "Which spec field names should the spec-check findings check against a Go struct named in Files?",
-  "status": "open",
+  "status": "decided",
   "key": "spec.struct-field-names",
   "asked_by": "claude",
+  "decided_by": "Jon Robbins",
+  "recorded_by": "Claude (orchestrator)",
+  "via": "interactive question, session 1783f04d",
   "created": "2026-12-05",
+  "decided_at": "2026-12-05",
   "context": "S1029: S892 named a vendor_out `owner` field, but source.VendorOut (internal/source/source.go) has only Vendor, Reason, Since and Until (json vendor, reason, since, until). The spec check found it by reading; ork has no deterministic finding for it. Any check must decide which words in a spec count as a field name of which struct, or it will flag prose.",
   "options": [
     {
@@ -28,6 +32,8 @@
     "label": "dotted",
     "reasoning": "It is deterministic and cannot misread prose; the guide can ask spec authors to cite fields as Type.Field, which also helps the implementer."
   },
+  "decision": "dotted",
+  "rationale": "Owner chose 'Take all five (Recommended)' for adj 982-986 on 2026-12-05 11:02 ET.",
   "refs": [
     "S1029"
   ],
@@ -35,6 +41,10 @@
     {
       "date": "2026-12-05",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-05",
+      "event": "decide"
     }
   ]
 }

@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1342,
+  "next_id": 1343,
   "preamble": "",
   "passes": [
     {
@@ -50004,10 +50004,25 @@
       "id": "S959",
       "title": "Make the snapshot age tick while the live page is open",
       "short_title": "Make the snapshot age tick while the live page is open",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "00180400-48e2-40d1-a17a-3d9af3979d8a",
+          "kind": "",
+          "text": "**2026-12-05** — The static and the live relay report page now recount the snapshot age every minute through a named showAge function and setInterval(showAge,60000) in the load listener; guide marks it proposed (S959) and the changelog entry is written.",
+          "created_at": "2026-12-05T16:02:12Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -50025,7 +50040,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -50297,7 +50312,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -50986,7 +51001,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -51462,7 +51477,7 @@
       "id": "S997",
       "title": "run the round check's slicer check against the worktree code (PYTHONPATH=src python3 -m slicer) so a diff that changes check output is actually exercised",
       "short_title": "run the round check's slicer check against the worktree code (PYTHONPATH=src python3 -m slicer) so a diff that changes check output is actually exercised",
-      "status": "open",
+      "status": "retired",
       "has_slice": true,
       "depends_on": [],
       "note_records": [],
@@ -51479,7 +51494,7 @@
         "key": "tool-feedback-ork-90c35c66",
         "pass": "v1.4",
         "group": "",
-        "reason": "",
+        "reason": "adj 984 decided keep-installed: the slice's own PYTHONPATH=src Check lines already test worktree code",
         "importance": 2,
         "urgency": 2,
         "effort": null,
@@ -62781,6 +62796,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-21af27ed",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1342",
+      "title": "give the dashboard-html CLI render fixture a size under the 64 KiB card limit (for example strip the inlined script) or let the card truncate it",
+      "short_title": "give the dashboard-html CLI render fixture a size under the 64 KiB card limit (for example strip the inlined script) or let the card truncate it",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1290",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-416cd0f4",
         "pass": "v1.4",
         "group": "",
         "reason": "",

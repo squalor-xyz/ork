@@ -71,7 +71,7 @@ ul{margin:0;padding-left:20px}li{line-height:1.6;margin:4px 0}.warn{color:#f5b14
 </div><p>Models unavailable: model rows are deferred to S916 until slicer provides by_model.{{if not .Live}} Live rows (stuck runs, running now, needs you, vendors out) are on the served page (ork dashboard --project NAME) and stay zero in the report file.{{end}}</p>
 <script id="report-data" type="application/json">{{.JSON}}</script>
 <script>
-addEventListener('beforeunload',function(){try{sessionStorage.setItem('ork-report-scroll:'+location.pathname,String(scrollY))}catch(e){}});
-addEventListener('load',function(){var age=document.getElementById('snapshot-age');var minutes=Math.max(0,Math.floor((Date.now()-Date.parse(age.dataset.generated))/60000));age.textContent=' ('+minutes+' min old)';if(minutes>30){age.style.color='#f5b14c'}try{scrollTo(0,Number(sessionStorage.getItem('ork-report-scroll:'+location.pathname)||0))}catch(e){}});
+function showAge(){var age=document.getElementById('snapshot-age');var minutes=Math.max(0,Math.floor((Date.now()-Date.parse(age.dataset.generated))/60000));age.textContent=' ('+minutes+' min old)';if(minutes>30){age.style.color='#f5b14c'}}addEventListener('beforeunload',function(){try{sessionStorage.setItem('ork-report-scroll:'+location.pathname,String(scrollY))}catch(e){}});
+addEventListener('load',function(){showAge();setInterval(showAge,60000);try{scrollTo(0,Number(sessionStorage.getItem('ork-report-scroll:'+location.pathname)||0))}catch(e){}});
 {{if .Live}}new EventSource("events").addEventListener("report", function(){ location.reload(); });
 {{end}}</script></main></body></html>
