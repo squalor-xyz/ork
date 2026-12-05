@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/daemon/runner.go` (`claudeRunner.Run`: `writeTMP` and the copy entry)\n- `internal/engine/brief.go` (`BuildBrief`: `writesTMP` and the copy sentences)\n- `internal/engine/perm.go` (the `ReviewerTempCopies` comment)\n- `internal/daemon/runner_test.go`\n- `internal/engine/brief_test.go`\n- `docs/design.md` (the S668 copy paragraph and the S510/S931 temp-dir write paragraph)\n- `landed-changed/S966.md` (new, through `slicer changelog add`)"
+      "body": "- `internal/daemon/runner.go` (`claudeRunner.Run`: `writeTMP` and the copy entry)\n- `internal/engine/brief.go` (`BuildBrief`: `writesTMP` and the copy sentences)\n- `internal/engine/perm.go` (the `ReviewerTempCopies` comment)\n- `internal/daemon/runner_test.go`\n- `internal/engine/brief_test.go`\n- `internal/engine/brief_lint_test.go` (`briefGrantPairs`: the temp-write pair names the gate)\n- `docs/design.md` (the S668 copy paragraph and the S510/S931 temp-dir write paragraph)\n- `landed-changed/S966.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",

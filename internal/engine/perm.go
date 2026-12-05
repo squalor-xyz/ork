@@ -107,15 +107,15 @@ func ReviewerTempSlicerWrites(tmpDir string) []string {
 	return out
 }
 
-// ReviewerTempCopies lets a reviewer copy a file from its worktree into its
-// process temp dir with `cp WORKTREE/PATH TMPDIR`, the first step of a revert
-// probe: copy, change the copy with Edit, overlay it with `go test -overlay`
-// (S668, adj 726, roles.reviewer-temp-copy, pinned glob). It is one entry,
-// `Bash(cp WORKTREE/* TMPDIR)`: the command starts with the worktree and ends
-// with the temp dir, so a copy to any other target, a copy out of the temp
-// dir and a command that ends in anything else do not match. The runner grants
-// it under S510's reviewer-only temp-dir condition. Unsafe paths grant nothing.
-// Each call returns its own slice.
+// ReviewerTempCopies lets a reviewer or gate (S966, adj 982) copy a file from
+// its worktree into its process temp dir with `cp WORKTREE/PATH TMPDIR`, the
+// first step of a revert probe: copy, change the copy with Edit, overlay it
+// with `go test -overlay` (S668, adj 726, roles.reviewer-temp-copy, pinned
+// glob). It is one entry, `Bash(cp WORKTREE/* TMPDIR)`: the command starts
+// with the worktree and ends with the temp dir, so a copy to any other target,
+// a copy out of the temp dir and a command that ends in anything else do not
+// match. The runner grants it under the temp-dir condition of S510 and S966.
+// Unsafe paths grant nothing. Each call returns its own slice.
 //
 // Residual risk: the glob cannot refuse a `-t DIR` flag after the first source
 // (`cp /w/a -t /w/d TMPDIR` would copy into /w/d; the long form is

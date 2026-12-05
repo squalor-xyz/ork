@@ -554,9 +554,10 @@ func TestClaudeLocalArgvEditRulesAreInTheApprovalHook(t *testing.T) {
 	}
 }
 
-// A reviewer or architect may write its process temp dir (S510, S931). On claude-local the
-// approval hook gets the same rules, because the hook decides there.
-func TestClaudeRunnerGivesTheReviewerAndArchitectATMPDirWriteGrant(t *testing.T) {
+// A reviewer, architect or gate may write its process temp dir (S510, S931,
+// S966, adj 982). On claude-local the approval hook gets the same rules,
+// because the hook decides there.
+func TestClaudeRunnerGivesTheReviewerArchitectAndGateATMPDirWriteGrant(t *testing.T) {
 	const tmp = "/state/t/run/role-1"
 	rules := claude.EditRules(tmp)
 	for _, tc := range []struct {
@@ -566,7 +567,9 @@ func TestClaudeRunnerGivesTheReviewerAndArchitectATMPDirWriteGrant(t *testing.T)
 		{"cloud reviewer", "claude", engine.RoleReviewer, tmp, true, true},
 		{"local reviewer", "claude-local", engine.RoleReviewer, tmp, true, true},
 		{"reviewer without a process temp dir", "claude", engine.RoleReviewer, "", true, false},
-		{"gate", "claude", engine.RoleGate, tmp, true, false},
+		{"cloud gate", "claude", engine.RoleGate, tmp, true, true},
+		{"local gate", "claude-local", engine.RoleGate, tmp, true, true},
+		{"gate without a process temp dir", "claude", engine.RoleGate, "", true, false},
 		{"cloud architect", "claude", engine.RoleArchitect, tmp, true, true},
 		{"local architect", "claude-local", engine.RoleArchitect, tmp, true, true},
 		{"architect without a process temp dir", "claude", engine.RoleArchitect, "", true, false},
@@ -647,10 +650,10 @@ func TestClaudeRunnerGivesOnlyTheReviewerTheTempSlicerWrites(t *testing.T) {
 	}
 }
 
-// The reviewer's temp-dir copy grant (S668, adj 726) follows the same
-// condition as the temp slicer writes: a read-only reviewer with a process temp
-// dir, on claude or claude-local. The hook allowlist holds it on claude-local.
-func TestClaudeRunnerGivesOnlyTheReviewerTheTempCopies(t *testing.T) {
+// The temp-dir copy grant (S668, adj 726) goes to a read-only reviewer or
+// gate (S966, adj 982) with a process temp dir, on claude or claude-local.
+// The hook allowlist holds it on claude-local.
+func TestClaudeRunnerGivesTheReviewerAndGateTheTempCopies(t *testing.T) {
 	const tmp = "/state/t/run/role-1"
 	const worktree = "/work/tree"
 	entries := engine.ReviewerTempCopies(worktree, tmp)
@@ -664,7 +667,8 @@ func TestClaudeRunnerGivesOnlyTheReviewerTheTempCopies(t *testing.T) {
 		}{
 			{"reviewer", engine.RoleReviewer, tmp, true, true},
 			{"without TMPDir", engine.RoleReviewer, "", true, false},
-			{"gate", engine.RoleGate, tmp, true, false},
+			{"gate", engine.RoleGate, tmp, true, true},
+			{"write gate", engine.RoleGate, tmp, false, false},
 			{"architect", engine.RoleArchitect, tmp, true, false},
 			{"spec check", engine.RoleSpecCheck, tmp, true, false},
 			{"UI pass", engine.RoleUI, tmp, true, false},

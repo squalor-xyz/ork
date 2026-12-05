@@ -67,16 +67,19 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 		writeDir = req.TempDir
 		allowlist = engine.CloudUIAllowlist(req.Worktree)
 	}
-	// A reviewer or architect may write its own process temp dir (S510, S931,
-	// adj 541 and 895), as its prompt says. Args adds
+	// A reviewer, architect or gate may write its own process temp dir (S510,
+	// S931, S966, adj 541, 895 and 982), as its prompt says. Args adds
 	// the rules to the command line; a claude-local role's approval hook gets
 	// the same rules, because the hook decides there.
-	writeTMP := req.ReadOnly && (req.Role == engine.RoleReviewer || req.Role == engine.RoleArchitect) && req.TMPDir != ""
+	writeTMP := req.ReadOnly && (req.Role == engine.RoleReviewer || req.Role == engine.RoleArchitect || req.Role == engine.RoleGate) && req.TMPDir != ""
+	// The temp slicer writes (adj 634 and 639) stay reviewer-only.
 	if writeTMP && req.Role == engine.RoleReviewer {
 		allowlist = append(slices.Clone(allowlist), engine.ReviewerTempSlicerWrites(req.TMPDir)...)
-		// The copy entry (S668, adj 726) lets a reviewer copy a worktree file
-		// into its temp dir for a revert probe.
-		allowlist = append(allowlist, engine.ReviewerTempCopies(req.Worktree, req.TMPDir)...)
+	}
+	// The copy entry (S668, adj 726) lets a reviewer or gate (S966, adj 982)
+	// copy a worktree file into its temp dir for a revert probe.
+	if writeTMP && (req.Role == engine.RoleReviewer || req.Role == engine.RoleGate) {
+		allowlist = append(slices.Clone(allowlist), engine.ReviewerTempCopies(req.Worktree, req.TMPDir)...)
 	}
 	addDir := ""
 	if req.Vendor == "claude-local" && req.ProgressFile != "" {

@@ -50306,10 +50306,25 @@
       "id": "S966",
       "title": "add the gate's temp directory to the session's working directories so the brief's cp-to-temp recipe works",
       "short_title": "add the gate's temp directory to the session's working directories so the brief's cp-to-temp recipe works",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "60c492df-7b2e-479f-a28c-0ed3af3c94b5",
+          "kind": "",
+          "text": "**2026-12-05** — A read-only gate on claude or claude-local with a process temp dir now gets the reviewer's temp-dir write grant (WriteTMP, hook Edit rules on claude-local) and the pinned cp WORKTREE/* TMPDIR copy entry, and its brief carries the write and copy sentences; the temp slicer writes stay reviewer-only and Codex or Grok gates get nothing (adj 982).",
+          "created_at": "2026-12-05T16:33:45Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -50327,7 +50342,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

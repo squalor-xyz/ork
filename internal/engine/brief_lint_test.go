@@ -22,9 +22,10 @@ type briefGrantPair struct {
 // only to some vendors. Cite the runner site that grants the permission.
 var briefGrantPairs = []briefGrantPair{
 	{
-		name:     "Reviewer and architect temp-write",
+		// The gate joins the reviewer and architect (S966, adj 982).
+		name:     "Reviewer, architect and gate temp-write",
 		sentence: "You may create and change files under your temp directory with Edit or Write",
-		roles:    []string{RoleReviewer, RoleArchitect}, grantSite: "internal/daemon/runner.go:59",
+		roles:    []string{RoleReviewer, RoleArchitect, RoleGate}, grantSite: "internal/daemon/runner.go:59",
 		vendors: []string{"claude", "claude-local"},
 		input: func(role, vendor string) BriefInput {
 			in := baseBrief()

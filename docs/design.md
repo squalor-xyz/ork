@@ -4148,7 +4148,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   the temp-dir write grant (S510). The temp path must be absolute, clean and
   need no shell quoting. Other roots and trailing arguments are refused.
 
-  Under the same condition a reviewer may run `cp WORKTREE/PATH TMPDIR`, to
+  Under the same condition a reviewer or gate (S966, adj 982) may run `cp WORKTREE/PATH TMPDIR`, to
   copy a worktree file into its temp dir for a revert probe (S668, adj 726,
   pinned glob `Bash(cp WORKTREE/* TMPDIR)`). The brief names the exact
   destination form (the temp dir path itself, no trailing slash, no
@@ -4255,20 +4255,20 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   redirects and other argument forms retain the role allowlist rules.
   Reads of another run's directory remain denied by the hard path boundary,
   even when a Bash allowlist entry matches the command.
-  A reviewer (S510, adj 541) or architect (S931, adj 895) on cloud
+  A reviewer (S510, adj 541), architect (S931, adj 895) or gate (S966, adj 982) on cloud
   Claude or claude-local may write its own process TMPDIR (the temp directory
-  its brief names). A Codex or Grok reviewer or architect gets no such grant.
+  its brief names). A Codex or Grok reviewer, architect or gate gets no such grant.
   On cloud Claude the arguments add `--add-dir TMPDIR` and
   `Edit(//TMPDIR/**)` and `Write(//TMPDIR/**)` rules; on claude-local the
   `--tools` list keeps Edit and Write and the approval hook gets the same
   rules, and allows an Edit or Write whose path, symlinks resolved, is under
   that directory. A path outside the permitted directories is still denied.
-  The brief of a claude or claude-local reviewer or architect tells it that
-  it may write there, and nowhere else; the brief of a Codex or Grok reviewer
-  or architect does not.
-  The copy grant and temp slicer writes stay reviewer-only
-  (`internal/daemon/runner.go`, `Run`).
-  Gate, spec check and spec draft get no such grant. The reviewer prompt
+  The brief of a claude or claude-local reviewer, architect or gate tells it that
+  it may write there, and nowhere else; the brief of a Codex or Grok reviewer,
+  architect or gate does not.
+  The copy grant goes to the reviewer and the gate (S966, adj 982); the temp slicer
+  writes stay reviewer-only (`internal/daemon/runner.go`, `Run`).
+  Spec check and spec draft get no such grant. The reviewer prompt
   carries a `## Probe tests` recipe for the write (S554, adj 560): a probe test
   file in the temp directory, an overlay JSON that maps a new test file name in
   the package directory to it, and one `go -C WORKTREE test -overlay` command;
