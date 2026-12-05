@@ -805,6 +805,10 @@
   var runsShown = 50;
   var detail = document.getElementById("run-detail");
   var focusDetail = false;
+  // drawnRun is the run the panel was last drawn for; drawRunDetail draws the
+  // panel again only when the chosen run changes, so a sort, filter or Show
+  // all does not have the live region read it again (S1289).
+  var drawnRun = "";
 
   // fmtWhen is an RFC3339 time as "YYYY-MM-DD HH:MM" in the zone the builder
   // wrote it in, as the builder's when writes it, or "-" when it is not set.
@@ -1071,6 +1075,13 @@
     });
     // A page with no records has no panel; a run chosen there is missing too.
     var record = id && detail ? rows.find(function (r) { return r.kind === "dash_record" && r.run === id; }) : null;
+    if (record && id === drawnRun && detail && !detail.hidden) {
+      if (focusDetail) {
+        focusDetail = false;
+        detail.querySelector("h3").focus();
+      }
+      return;
+    }
     if (detail) {
       detail.textContent = "";
       detail.hidden = !record;
@@ -1081,11 +1092,13 @@
         delete state.run;
         writeHash();
       }
+      drawnRun = "";
       showMissing();
       return;
     }
     missingRun = "";
     showMissing();
+    drawnRun = id;
     var now = Date.parse(totals.now || "");
     if (isNaN(now)) { now = Date.now(); }
     var steps = runSteps(id, now);

@@ -1721,6 +1721,25 @@ func TestDashboardPageRunDetail(t *testing.T) {
 	}
 }
 
+// The run detail panel is drawn again only when the chosen run changes, so a
+// sort, filter or Show all does not have its live region read it again; the
+// check comes before the panel is emptied (S1289).
+func TestDashboardScriptRunDetailDrawnOnce(t *testing.T) {
+	for _, want := range []string{`var drawnRun = "";`, `id === drawnRun`, `drawnRun = id;`, `drawnRun = "";`} {
+		if !strings.Contains(dashboardScript, want) {
+			t.Errorf("script lacks %q", want)
+		}
+	}
+	// The declaration holds `drawnRun = "";` too; a run with no record clears it again.
+	if n := strings.Count(dashboardScript, `drawnRun = "";`); n < 2 {
+		t.Errorf("script sets drawnRun to \"\" %d times, want the declaration and the no-record branch", n)
+	}
+	check, empty := strings.Index(dashboardScript, "id === drawnRun"), strings.Index(dashboardScript, `detail.textContent = "";`)
+	if check < 0 || empty < 0 || check > empty {
+		t.Errorf("drawnRun check at %d, panel emptied at %d; want the check before the panel is emptied", check, empty)
+	}
+}
+
 // The script holds the readings of a wait, a fix round and a gate retry as
 // named functions, and the words the timeline labels them with (S1211).
 func TestDashboardScriptRunTimeline(t *testing.T) {
