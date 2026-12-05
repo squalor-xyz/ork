@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1325,
+  "next_id": 1326,
   "preamble": "",
   "passes": [
     {
@@ -62081,6 +62081,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-aadd938d",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1325",
+      "title": "allow go run ./cmd/slicer with --root under the role temp dir so reviewers can smoke-test CLI behaviour without a probe test",
+      "short_title": "allow go run ./cmd/slicer with --root under the role temp dir so reviewers can smoke-test CLI behaviour without a probe test",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-f6766815",
         "pass": "v1.4",
         "group": "",
         "reason": "",

@@ -12895,3 +12895,5 @@
 {"when": "2026-12-05T13:12:55Z", "item": "S1315", "action": "move", "from": "1315", "to": "3", "note": ""}
 {"when": "2026-12-05T13:12:55Z", "item": "S1323", "action": "move", "from": "1323", "to": "4", "note": ""}
 {"when": "2026-12-05T13:12:55Z", "item": "S1324", "action": "move", "from": "1324", "to": "5", "note": ""}
+{"when": "2026-12-05T13:14:19Z", "item": "S1325", "action": "add", "from": "", "to": "open", "note": "allow go run ./cmd/slicer with --root under the role temp dir so reviewers can smoke-test CLI behaviour without a probe test"}
+{"when": "2026-12-05T13:14:19Z", "item": "S1325", "action": "promote", "from": "", "to": "", "note": ""}
