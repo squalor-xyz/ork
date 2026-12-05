@@ -24,7 +24,7 @@
     },
     {
       "heading": "Implement",
-      "body": "1. In `docs/design.md`, in the paragraph that starts \"(S838, adj 861, `spec.cited-key-shape`)\", remove the `*Proposed (S993):*` marker (it spans a line break: \"*Proposed\" ends one line and \"(S993):*\" starts the next) so the sentence reads \"(S993): a cited name adj does not find is also left out when ...\". Rewrap the paragraph's last lines to its 4-space indent and width; change only those lines, no bare line insert (`TestDocsInsertionsKeepParagraphsApart`).\n2. Changelog: `slicer changelog add S1309 --text 'docs/design.md no longer marks the S993 cited-name rule as proposed; adj 861 decides it.'`"
+      "body": "1. In `docs/design.md`, in the paragraph that starts \"(S838, adj 861, `spec.cited-key-shape`)\", remove the `*Proposed (S993):*` marker (it spans a line break: \"*Proposed\" ends one line and \"(S993):*\" starts the next) so the sentence reads \"(S993): a cited name adj does not find is also left out when ...\". Smallest edit: on the line that ends \"after or before. *Proposed\", drop \" *Proposed\" so it ends at \"after or before.\"; on the next line change \"(S993):*\" to \"(S993):\". Keep \"(S993): a cited name adj does not find\" on one line, because the Check matches it on a single line. Change only those two lines, no bare line insert (`TestDocsInsertionsKeepParagraphsApart`).\n2. Changelog: `slicer changelog add S1309 --text 'docs/design.md no longer marks the S993 cited-name rule as proposed; adj 861 decides it.'`"
     },
     {
       "heading": "Check",

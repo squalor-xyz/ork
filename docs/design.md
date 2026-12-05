@@ -2951,8 +2951,10 @@ was already red.
     the reviewer matches fail names to the Failing tests. *Proposed (S1078):*
     it also says that a test whose fake commands answer with a fixed sequence
     of replies can fail at an earlier step when the reverted file changes the
-    number of calls, so the reviewer reads the first failure message.
-    Each built entry also gets indented
+    number of calls, so the reviewer reads the first failure message. *Proposed
+    (S1005):* it also says that a test can fail on the base only because a hook
+    or callback it relies on is nil or never called there, so the reviewer reads
+    the first failure message before counting the red. Each built entry also gets indented
     per-test commands for changed test files in the product file's directory,
     excluding test files reverted in that overlay. The form is
     `go -C WORKTREE test -overlay TMPDIR/overlay-N.json -count=1 -run TestName

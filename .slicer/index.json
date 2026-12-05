@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1311,
+  "next_id": 1313,
   "preamble": "",
   "passes": [
     {
@@ -51486,10 +51486,25 @@
       "id": "S1005",
       "title": "in Base overlays, mark a new test that fails against the base only because a hook is nil (not for its named behavior)",
       "short_title": "in Base overlays, mark a new test that fails against the base only because a hook is nil (not for its named behavior)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "aab62763-7d3a-4dab-8fb8-68f2157deff0",
+          "kind": "",
+          "text": "**2026-12-05** — The Base overlays intro now carries baseOverlayHookNote once, right after the shifted-replies note, warning that a test can be red on the base only because a hook it relies on is nil; docs/design.md describes it as proposed (S1005) and the changelog entry is written.",
+          "created_at": "2026-12-05T12:12:58Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -51507,7 +51522,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -61629,6 +61644,62 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-63b39531",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1311",
+      "title": "skip the Proposed-text-cites-decided listing when the Implement step removes the Proposed marker",
+      "short_title": "skip the Proposed-text-cites-decided listing when the Implement step removes the Proposed marker",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1309",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ee4f4f7d",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1312",
+      "title": "warn when a single-line rg Check phrase sits next to a spot the Implement says to rewrap, because a rewrap can split the phrase across lines",
+      "short_title": "warn when a single-line rg Check phrase sits next to a spot the Implement says to rewrap, because a rewrap can split the phrase across lines",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1309",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ba9b37b2",
         "pass": "v1.4",
         "group": "",
         "reason": "",
