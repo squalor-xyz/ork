@@ -296,7 +296,12 @@ ork (TUI)  ork status --json (CLI)
    owner confirms it as any plan; a split run is never chosen by ork alone. The primary row per role becomes the
    lineup, and the alternatives, in order, become that role's fallback
    chain (`lineup.source`). The owner can edit both.
-   An edit at launch applies to that run only (`lineup.override-scope`).
+   An edit at launch applies to that run only (`lineup.override-scope`). An
+   implementer chain of only local rows is kept as given, and the plan note
+   then says `implementer chain has only local rows; a local failure has no
+   cloud row to fall back to`: the caller passes the cloud row after a local
+   one with a repeated `--implementer` (S1238, adj 963,
+   `roles.local-cloud-fallback`; (`internal/daemon/runs.go`, `planRun`)).
    It may set any vendor, model and effort per role; ork refuses a vendor
    it has no adapter for (`lineup.launch-edit`). The edits travel as the
    full lineup per role plus budgets, and the plan echoes them
@@ -3834,7 +3839,12 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   is skipped. A plain retry is unchanged, so a run that fell back to Claude
   stays there after Codex is back unless the owner adds the flag. A stopped
   run and a `rounds` pause already restart the chain, so the flag changes
-  nothing there.
+  nothing there. A claude-local implementer or part report over 64 KB is junk
+  and an error exit, not a shape refusal: the round falls back to the next
+  row, or stops with `local report is N bytes, over the 64 KB cap` on the last
+  row, with no automatic shape retry on the local row, and the report file
+  stays on the role record (S1238, adj 964, `roles.local-junk-report`;
+  (`internal/engine/round.go`, `localJunkReportBytes`)).
 
   *Proposed (S695; adj 738 `retry.merge-main`, adj 739
   `retry.merge-main-failure`, adj 740 `retry.merge-main-checks-first`):* `ork

@@ -1137,6 +1137,31 @@ func TestRunPlanGateFallbackKeepsTheLocalMark(t *testing.T) {
 	}
 }
 
+// TestRunPlanWarnsWhenTheImplementerChainIsAllLocal checks the S1238 plan
+// note (adj 963): an implementer override of only local rows is kept as it is,
+// and the plan says a local failure has no cloud row to fall back to.
+func TestRunPlanWarnsWhenTheImplementerChainIsAllLocal(t *testing.T) {
+	const warning = "implementer chain has only local rows; a local failure has no cloud row to fall back to"
+	d, _, _ := runDaemon(t, nil)
+	claudeLocalOnPATH(t)
+	local := launchPlan(t, d, `{"project":"p","item":"S1","lineup":{"implementer":[{"vendor":"claude-local","model":"qwen3.8-27b","effort":"low"},{"vendor":"claude-local","model":"qwen3.8-27b","effort":"medium"}]}}`)
+	if !strings.Contains(local.Note, warning) {
+		t.Fatalf("all-local implementer note %q, want %q", local.Note, warning)
+	}
+	want := []runrec.LineupEntry{{Vendor: "claude-local", Model: "qwen3.8-27b", Effort: "low"}, {Vendor: "claude-local", Model: "qwen3.8-27b", Effort: "medium"}}
+	if !reflect.DeepEqual(local.Lineup[engine.RoleImplementer], want) {
+		t.Fatalf("all-local implementer chain %+v, want %+v", local.Lineup[engine.RoleImplementer], want)
+	}
+	mixed := launchPlan(t, d, `{"project":"p","item":"S1","lineup":{"implementer":[{"vendor":"claude-local","model":"qwen3.8-27b","effort":"low"},{"vendor":"claude","model":"sonnet","effort":"high"}]}}`)
+	if strings.Contains(mixed.Note, warning) {
+		t.Fatalf("local then cloud implementer note %q has the all-local warning", mixed.Note)
+	}
+	plain := launchPlan(t, d, `{"project":"p","item":"S1"}`)
+	if strings.Contains(plain.Note, warning) {
+		t.Fatalf("plan without an override note %q has the all-local warning", plain.Note)
+	}
+}
+
 func TestRunPlanWithoutOverrideIsUnchanged(t *testing.T) {
 	d, _, _ := runDaemon(t, nil)
 	want := map[string][]runrec.LineupEntry{
