@@ -12904,3 +12904,4 @@
 {"when": "2026-12-05T13:18:59Z", "item": "S1326", "action": "add", "from": "", "to": "open", "note": "Close S1252 as a duplicate of S1233 once S1233 lands"}
 {"when": "2026-12-05T13:18:59Z", "item": "S1252", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1233, which landed (finding from ork-20261205-125602-7370bfc7)"}
 {"when": "2026-12-05T13:18:59Z", "item": "S1326", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T13:19:00Z", "item": "S1326", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
