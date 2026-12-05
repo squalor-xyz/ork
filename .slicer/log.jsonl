@@ -13296,3 +13296,10 @@
 {"when": "2026-12-05T21:32:59Z", "item": "S1389", "action": "add", "from": "", "to": "open", "note": "when a slice maps a JSON value to text by first decoding it into a Go string, flag that JSON null also decodes into a string without error"}
 {"when": "2026-12-05T21:32:59Z", "item": "S1389", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T21:55:29Z", "item": "S1390", "action": "add", "from": "", "to": "open", "note": "Show each decided key's chosen option in the brief's Cited decisions lines, not only its status, so a spec that depends on one option can be checked without adj show (tool feedback adj 1000, adj 1001)"}
+{"when": "2026-12-05T22:04:23Z", "item": "S1391", "action": "add", "from": "", "to": "open", "note": "Show each decided key's chosen option in the Cited decisions lines, so a spec that depends on one option can be checked without adj show"}
+{"when": "2026-12-05T22:04:24Z", "item": "S1391", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T22:04:24Z", "item": "S1392", "action": "add", "from": "", "to": "open", "note": "put each decided key's chosen option in the brief's Cited decisions lines, not only its status"}
+{"when": "2026-12-05T22:04:24Z", "item": "S1392", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T22:05:49Z", "item": "S1393", "action": "add", "from": "", "to": "open", "note": "let `ork api outline` take a package directory and list its files with their symbols"}
+{"when": "2026-12-05T22:05:50Z", "item": "S1393", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T22:05:50Z", "item": "S1393", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1200", "by": "Jon Robbins"}

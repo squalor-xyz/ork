@@ -1,0 +1,39 @@
+{
+  "id": "S1391",
+  "title": "Show each decided key's chosen option in the Cited decisions lines, so a spec that depends on one option can be checked without adj show",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1000 was decided to file it:\n\nProposal: Show each decided key's chosen option in the Cited decisions lines, so a spec that depends on one option can be checked without adj show\nRole: spec-check\nSpec check: S1354\nProject: ork\nItem: S1354\nEvidence: S1354 depends on adj 995 = uppercase-not-on-path, but Cited decisions shows only \"(key roles.local-pipe-bare-word, decided)\" and the question title"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
