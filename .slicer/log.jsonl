@@ -12937,6 +12937,9 @@
 {"when": "2026-12-05T13:24:46Z", "item": "S1315", "action": "set", "from": "", "to": "", "note": "size -→S"}
 {"when": "2026-12-05T13:24:58Z", "item": "S1315", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-05T13:24:58Z", "item": "S1261", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T13:43:28Z", "item": "S1324", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T13:52:26Z", "item": "S1324", "action": "note", "from": "", "to": "", "note": "TestPartsRunInParallelOnlyWhenFilesAreDisjoint no longer dep", "by": "Jon Robbins"}
+{"when": "2026-12-05T13:52:26Z", "item": "S1324", "action": "status", "from": "started", "to": "done", "note": "TestPartsRunInParallelOnlyWhenFilesAreDisjoint no longer depends on sleep timing. Parts that ork may run together meet at a barrier (hold 0, 10s timeout), and the test passes with -race -count=30. A one-at-a-time schedule still fails it.", "by": "Jon Robbins"}
 {"when": "2026-12-05T13:43:30Z", "item": "S1323", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-05T13:50:29Z", "item": "S1323", "action": "note", "from": "", "to": "", "note": "TestStatusSurvivesRunListError and TestSnapshotReportsARunLi", "by": "Jon Robbins"}
 {"when": "2026-12-05T13:50:29Z", "item": "S1323", "action": "status", "from": "started", "to": "done", "note": "TestStatusSurvivesRunListError and TestSnapshotReportsARunListError now wait for every cache read of the project (settleCache, d.cache.Refresh with allParts) before captureRunErrors restores os.Stderr; both pass -race -count=500, where the base raced.", "by": "Jon Robbins"}
