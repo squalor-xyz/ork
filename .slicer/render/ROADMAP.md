@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1344 items · — 222 · done 782 · retired 340
+1344 items · — 221 · done 783 · retired 340
 
 ## v1.4
 
@@ -291,7 +291,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 237 | [S1288](slices/S1288.md) | the dashboard-html and dashboard-live CLI fixtures exceed the 64 KiB card limit, so give the web dashboard a per-section render fixture |  | - |  | discovered from S1211 | — |
 | 238 | [S1289](slices/S1289.md) | Run detail: stop re-announcing the whole panel on unrelated renders | S | - |  | discovered from S1211 | done |
 | 239 | [S1290](slices/S1290.md) | Run detail stays open for a run the project filter hides | S | - |  | discovered from S1211 | done |
-| 240 | [S1291](slices/S1291.md) | A dead run's never-ended step stretches the timeline to now | S | - |  | discovered from S1211 | — |
+| 240 | [S1291](slices/S1291.md) | A dead run's never-ended step stretches the timeline to now | S | - |  | discovered from S1211 | done |
 | 241 | [S1292](slices/S1292.md) | offer an allowed way to syntax-check embedded JavaScript (for example a node --check entry when node is on PATH) so dashboard script edits are not reviewed by eye only |  | - |  | discovered from S1210 | — |
 | 242 | [S1293](slices/S1293.md) | let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source |  | - |  | discovered from S1210 | — |
 | 243 | [S1294](slices/S1294.md) | do not list JavaScript identifiers such as state.from as cited adj keys in the Cited decisions section |  | - |  | discovered from S1279 | — |

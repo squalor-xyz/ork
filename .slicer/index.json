@@ -61375,10 +61375,25 @@
       "id": "S1291",
       "title": "A dead run's never-ended step stretches the timeline to now",
       "short_title": "A dead run's never-ended step stretches the timeline to now",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "0e6effb6-24f5-4b5d-98c5-969bb89cb9da",
+          "kind": "",
+          "text": "**2026-12-05** — dash_record rows carry live (false for committed, stopped and paused runs), and the run detail draws a step with no end as running to now only on a live run; on a run that is not live its Ended and Time read \"-\" and the timeline and waits leave it out.",
+          "created_at": "2026-12-05T16:22:15Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -61396,7 +61411,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

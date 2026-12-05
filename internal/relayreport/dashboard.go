@@ -262,9 +262,11 @@ func dashboardHistoryRows(in DashboardInput, now time.Time) []map[string]any {
 				}
 			}
 		}
+		// A live run may have a role still running; a step with no end on a
+		// run that is not live is not running (S1291).
 		recordRows = append(recordRows, map[string]any{"kind": "dash_record", "key": "record:" + rec.ID, "project": rec.Project, "item": rec.Item, "run": rec.ID, "state": rec.State,
 			"created": dashboardTime(rec.CreatedAt, loc), "updated": dashboardTime(rec.UpdatedAt, loc), "landed": rec.State == runrec.StateCommitted,
-			"steps": steps, "fix_rounds": max(maxImplRound-1, 0), "gate_runs": gates, "tokens": tokens, "cost_usd": cost})
+			"live": !runrec.IsFinal(rec.State) && rec.State != runrec.StatePaused, "steps": steps, "fix_rounds": max(maxImplRound-1, 0), "gate_runs": gates, "tokens": tokens, "cost_usd": cost})
 	}
 	rows := append(stepRows, recordRows...)
 	dayKeys := slices.SortedFunc(maps.Keys(days), func(a, b dayKey) int {

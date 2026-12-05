@@ -36,7 +36,7 @@ neither slicer nor adj, so adj-off projects show too. Counts follow
 | `dash_vendor` | `vendor:NAME` | vendor, out, reason, since, until, sentence, windows, last_failure | each vendor that the status says is out, that ended a role in the 24 hours before now, or that runs a role now; sentence is `VendorOut.SentenceAt` as `ork status` prints it; windows counts its `outage` rows (S1102) |
 | `dash_usage` | `usage:VENDOR:MODEL` | vendor, model, running, attempts, ok, failed, out_of_credits, tokens, cost_usd, cost_known, role_minutes, projects | running counts the status runs' roles with no end; the rest sums the run records' roles that ended in the 24 hours before now; cost_known is true when any of them reports a cost (S1102) |
 | `dash_step` | `step:RUN:I` | project, item, run, i, role, round, vendor, model, effort, step, started, ended, exit, tokens, cost_usd, seconds, landed | one row per role record with a role name of every run record; I is its index in the record's roles; ended is "" and seconds 0 while it runs; landed is true for the run's landed step (S1207) |
-| `dash_record` | `record:RUN` | project, item, run, state, created, updated, landed, steps, fix_rounds, gate_runs, tokens, cost_usd | one row per run record; landed when committed; steps counts its step rows; fix_rounds is the highest implementer round minus 1, at least 0; gate_runs counts its gate steps; tokens and cost_usd sum its steps (S1207) |
+| `dash_record` | `record:RUN` | project, item, run, state, created, updated, landed, live, steps, fix_rounds, gate_runs, tokens, cost_usd | one row per run record; landed when committed; live unless committed, stopped or paused (S1291, *proposed*); steps counts its step rows; fix_rounds is the highest implementer round minus 1, at least 0; gate_runs counts its gate steps; tokens and cost_usd sum its steps (S1207) |
 | `dash_day` | `day:DAY:PROJECT:VENDOR` | day, project, vendor, steps, failed, tokens, cost_usd | ended steps by the day of their end in now's zone (S1207) |
 | `dash_landed_day` | `landed_day:DAY:PROJECT` | day, project, landed | committed run records by the day of their update in now's zone (S1207) |
 | `dash_model` | `model:WINDOW:PROJECT:ROLE:VENDOR:MODEL` | window, project, role, vendor, model, steps, ok, tokens, cost_usd, cost_known, seconds, landed | ended steps whose end is within 24 hours (`24h`) or 7 days (`7d`) before now, or any ended step (`all`); landed counts landed steps, so it stays 0 off the implementer (S1207) |
@@ -328,7 +328,9 @@ panel closes.
   (`runSteps`): Role, Vendor, Model, Round (with its fix round or gate retry),
   Exit ("ok", or the exit in gold with its word), Tokens, Cost (or "not
   reported"), Started, Ended (or "running") and Time ("40m 0s"; a running
-  step counts to now).
+  step counts to now). *Proposed (S1291):* a step with no end is running
+  only while the run is live; on a run that is not live its Ended and Time
+  read "-" and the timeline leaves it out.
 - Timeline: an SVG with a time axis from the first step's start to the last
   step's end, or now while a step runs, or the run's update for a wait that
   ends the run, with the start, middle and end times. One lane per role, in
