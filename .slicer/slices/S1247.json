@@ -1,0 +1,39 @@
+{
+  "id": "S1247",
+  "title": "flag a Check of the form `go test ./parity/ -run TestParity/NAME` when `parity/scenarios/NAME.json` neither exists nor appears in the slice's Files, because the run would pass without testing anything",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S18, project slicer-go, item S18:\n\nflag a Check of the form `go test ./parity/ -run TestParity/NAME` when `parity/scenarios/NAME.json` neither exists nor appears in the slice's Files, because the run would pass without testing anything\n\nEvidence: S18 Check names TestParity/init but parity/scenarios/ holds only version, render, prose and prose-edge"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
