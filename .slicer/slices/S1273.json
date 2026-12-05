@@ -1,0 +1,39 @@
+{
+  "id": "S1273",
+  "title": "spec step \"mark the new text proposed\" conflicts with the brief rule not to mark text citing decided records proposed; the spec check could flag it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-080434-9cd5517e, project ork, item S1238:\n\nspec step \"mark the new text proposed\" conflicts with the brief rule not to mark text citing decided records proposed; the spec check could flag it\n\nEvidence: S1238 Implement step 5 says \"Mark the new text *proposed*\" while the brief's Cited decisions lists adj 963 and adj 964 as decided"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

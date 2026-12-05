@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1273,
+  "next_id": 1274,
   "preamble": "",
   "passes": [
     {
@@ -60228,6 +60228,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-c58d891c",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1273",
+      "title": "spec step \"mark the new text proposed\" conflicts with the brief rule not to mark text citing decided records proposed; the spec check could flag it",
+      "short_title": "spec step \"mark the new text proposed\" conflicts with the brief rule not to mark text citing decided records proposed; the spec check could flag it",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1238",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-3d118d1d",
         "pass": "v1.4",
         "group": "",
         "reason": "",

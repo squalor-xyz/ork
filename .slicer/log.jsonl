@@ -12616,3 +12616,5 @@
 {"when": "2026-12-05T08:04:49Z", "item": "S1244", "action": "edit", "from": "", "to": "", "note": "lead"}
 {"when": "2026-12-05T08:05:36Z", "item": "S1272", "action": "add", "from": "", "to": "open", "note": "the \"Command reply sequences\" advisory should also list Seq routes for git commands other than `git status`, such as `git diff --stat HEAD`, when the slice's Implement names that command"}
 {"when": "2026-12-05T08:05:36Z", "item": "S1272", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T08:10:57Z", "item": "S1273", "action": "add", "from": "", "to": "open", "note": "spec step \"mark the new text proposed\" conflicts with the brief rule not to mark text citing decided records proposed; the spec check could flag it"}
+{"when": "2026-12-05T08:10:57Z", "item": "S1273", "action": "promote", "from": "", "to": "", "note": ""}
