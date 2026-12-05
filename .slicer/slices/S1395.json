@@ -1,0 +1,39 @@
+{
+  "id": "S1395",
+  "title": "when a spec step says \"No other existing test changes\", list the existing test rows that hit the edited branch, so the implementer sees every row the change flips",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1364, project ork, item S1364:\n\nwhen a spec step says \"No other existing test changes\", list the existing test rows that hit the edited branch, so the implementer sees every row the change flips\n\nEvidence: rows in TestApprovalPathsOnlyKeepsCloudBehaviour, TestPretoolOwnFileReads and TestEvaluatePipeNotReadOnlyStillAsks flip from ask to deny and step 5 does not list them"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

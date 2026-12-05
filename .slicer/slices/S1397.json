@@ -1,0 +1,39 @@
+{
+  "id": "S1397",
+  "title": "allow a python3 probe that writes only inside the spec-check temp dir, so a spec checker can confirm a Python-parity claim",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S64, project slicer-go, item S64:\n\nallow a python3 probe that writes only inside the spec-check temp dir, so a spec checker can confirm a Python-parity claim\n\nEvidence: python3 -I -c probe of Path.is_file on ENOTDIR and EACCES in the spec-check tmp dir was denied with \"This command requires approval\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
