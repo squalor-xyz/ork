@@ -569,6 +569,22 @@ func TestBuildDashboardRecordRows(t *testing.T) {
 	wantFields(t, dashRow(t, r, "record:r6"), map[string]any{"steps": 1, "fix_rounds": 0, "tokens": 50})
 }
 
+// A dash_record row is live unless its run is committed, stopped or paused:
+// only a live run may have a role still running (S1291).
+func TestBuildDashboardRecordLive(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	unended := []runrec.RoleRecord{{Role: "implementer", Round: 1, Vendor: "codex", StartedAt: now.Add(-time.Hour)}}
+	states := []string{runrec.StateCommitted, runrec.StateStopped, runrec.StatePaused, runrec.StateImplement, runrec.StateQueued}
+	in.Records = nil
+	for i, state := range states {
+		in.Records = append(in.Records, runrec.Record{ID: fmt.Sprintf("q%d", i+1), Project: "alpha", State: state, Roles: unended})
+	}
+	r := BuildDashboard(in, now)
+	for i, live := range []bool{false, false, false, true, true} {
+		wantFields(t, dashRow(t, r, fmt.Sprintf("record:q%d", i+1)), map[string]any{"state": states[i], "live": live})
+	}
+}
+
 func TestBuildDashboardDayRows(t *testing.T) {
 	in, now := dashboardHistoryFixture()
 	// A stopped run is no landing. gamma's r13 ends and lands at 20:00 EST on
@@ -1746,6 +1762,20 @@ func TestDashboardScriptRunTimeline(t *testing.T) {
 	for _, want := range []string{
 		"function runSteps(", "function runWaits(", "function stepLabel(", `"fix round "`, `"gate retry "`, `"wait "`,
 		`["implementer", "architect", "reviewer", "ui", "gate"]`, `"not reported"`, `"running"`, "run-hatch", `id: "run-readout"`,
+	} {
+		if !strings.Contains(dashboardScript, want) {
+			t.Errorf("script lacks %q", want)
+		}
+	}
+}
+
+// A step with no end is running to now only while its run is live; on a run
+// that is not live it has no end, so the timeline and the waits leave it out
+// (S1291).
+func TestDashboardScriptRunStepLive(t *testing.T) {
+	for _, want := range []string{
+		"function runSteps(id, now, live)", "var running = !r.ended && live;",
+		"end: r.ended ? end : running ? Math.max(now, start) : NaN", "runSteps(id, now, record.live === true)",
 	} {
 		if !strings.Contains(dashboardScript, want) {
 			t.Errorf("script lacks %q", want)

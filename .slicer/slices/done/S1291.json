@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/relayreport/dashboard.go` (`BuildDashboard`, the `dash_record` row map)\n- `internal/relayreport/dashboard.js` (`runSteps`, and its call in `drawRunDetail`); also changed by S1289 and S1290\n- `internal/relayreport/dashboard_test.go` (next to `TestBuildDashboardRecordRows` and `TestDashboardScriptRunTimeline`)\n- `docs/dashboard.md` (the `dash_record` row of the row table; ### Run detail, the Steps and Timeline bullets)\n- `landed-changed/S1291.md` (new, through `slicer changelog add`)"
+      "body": "\n- `internal/relayreport/dashboard.go` (`dashboardHistoryRows`, called by `BuildDashboard`: the `dash_record` row map)\n- `internal/relayreport/dashboard.js` (`runSteps`, and its call in `drawRunDetail`); also changed by S1289 and S1290\n- `internal/relayreport/dashboard_test.go` (next to `TestBuildDashboardRecordRows` and `TestDashboardScriptRunTimeline`)\n- `docs/dashboard.md` (the `dash_record` row of the row table; ### Run detail, the Steps bullet; the Timeline bullet stays as is)\n- `landed-changed/S1291.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",

@@ -882,14 +882,18 @@
   }
 
   // runSteps is the run's dash_step rows in record order, each with its start
-  // and end in milliseconds (a step that has not ended ends at now and is
-  // running) and its stepLabel.
-  function runSteps(id, now) {
+  // and end in milliseconds and its stepLabel. A step that has not ended ends
+  // at now and is running only while the run is live (S1291); on a run that
+  // is not live it has no end (NaN), so runWaits and drawTimeline, which keep
+  // only steps with a start and an end, leave it out, and its Time cell reads
+  // "-" (minSec of NaN).
+  function runSteps(id, now, live) {
     var gates = 0;
     return rows.filter(function (r) { return r.kind === "dash_step" && r.run === id; }).sort(function (a, b) { return a.i - b.i; }).map(function (r) {
       var start = Date.parse(r.started || "");
       var end = Date.parse(r.ended || "");
-      var step = { row: r, role: r.role, round: r.round, start: start, running: !r.ended, end: r.ended ? end : Math.max(now, start) };
+      var running = !r.ended && live;
+      var step = { row: r, role: r.role, round: r.round, start: start, running: running, end: r.ended ? end : running ? Math.max(now, start) : NaN };
       step.label = stepLabel(r, gates);
       if (r.role === "gate") { gates++; }
       return step;
@@ -1110,7 +1114,7 @@
     drawnRun = id;
     var now = Date.parse(totals.now || "");
     if (isNaN(now)) { now = Date.now(); }
-    var steps = runSteps(id, now);
+    var steps = runSteps(id, now, record.live === true);
     var offset = offsetOf(record.updated || record.created || (steps[0] && steps[0].row.started) || totals.now);
     var head = element(detail, "div");
     var title = element(head, "h3", "Run " + id, { tabindex: "-1" });

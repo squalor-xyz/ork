@@ -110,6 +110,26 @@
       "note": "terra high per part of a split slice (owner 2026-11-03)"
     },
     {
+      "id": "r33",
+      "role": "implementer",
+      "when": {
+        "size": [
+          "S"
+        ],
+        "effort": [],
+        "importance": [],
+        "urgency": [],
+        "well_specified": true,
+        "split": null,
+        "sliver": null
+      },
+      "agent": "claude-local",
+      "vendor": "Local",
+      "model": "qwen3.6-35b-a3b",
+      "reasoning": "low",
+      "note": "First choice for a well-specified size S whole slice, cloud rows are the fallback (owner 2026-12-05 11:35 ET: 'Make local the first choice for small slices')"
+    },
+    {
       "id": "r15",
       "role": "implementer",
       "when": {
@@ -530,26 +550,6 @@
       "model": "grok-*@latest",
       "reasoning": "medium",
       "note": "Spec check row on Grok (owner 2026-11-02): one read-only pass over every ticked slice before a wave (rule u11); an alternative to r16"
-    },
-    {
-      "id": "r33",
-      "role": "implementer",
-      "when": {
-        "size": [
-          "S"
-        ],
-        "effort": [],
-        "importance": [],
-        "urgency": [],
-        "well_specified": true,
-        "split": null,
-        "sliver": null
-      },
-      "agent": "claude-local",
-      "vendor": "Local",
-      "model": "qwen3.6-35b-a3b",
-      "reasoning": "low",
-      "note": "Fallback only, after cloud rows; explicit local use until S304 measures role suitability (owner 2026-11-09). low reasoning bounds thinking (adj 854). Model qwen3.6-35b-a3b, the launcher default since 2026-12-03 (Jon: faster than the 27B; LLMNODE_MODEL=qwen3.8-27b overrides)."
     },
     {
       "id": "r35",
