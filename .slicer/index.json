@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1338,
+  "next_id": 1339,
   "preamble": "",
   "passes": [
     {
@@ -62594,6 +62594,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-d6946af5",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1338",
+      "title": "the Done when list should name the split form of the round check (go vet, ork api tests, gofmt -l) since the chained form with command substitution is always denied in the implementer sandbox",
+      "short_title": "the Done when list should name the split form of the round check (go vet, ork api tests, gofmt -l) since the chained form with command substitution is always denied in the implementer sandbox",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1322",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-46a71921",
         "pass": "v1.4",
         "group": "",
         "reason": "",

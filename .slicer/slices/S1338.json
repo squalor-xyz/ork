@@ -1,0 +1,39 @@
+{
+  "id": "S1338",
+  "title": "the Done when list should name the split form of the round check (go vet, ork api tests, gofmt -l) since the chained form with command substitution is always denied in the implementer sandbox",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-151624-62968118, project ork, item S1322:\n\nthe Done when list should name the split form of the round check (go vet, ork api tests, gofmt -l) since the chained form with command substitution is always denied in the implementer sandbox\n\nEvidence: `go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"` was denied with \"Quoted text in this command can't be checked before it runs\" although the Done when list names it as an allowed form"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
