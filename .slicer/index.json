@@ -174,10 +174,25 @@
       "id": "S1324",
       "title": "Fix flaky TestPartsRunInParallelOnlyWhenFilesAreDisjoint (internal/engine/split_test.go): it asserts two parts overlap in time, which fails on a loaded CI runner when P1 ends before P2 starts",
       "short_title": "Fix flaky TestPartsRunInParallelOnlyWhenFilesAreDisjoint (internal/engine/split_test.go): it asserts two parts overlap in time, which fails on a loaded CI runner when P1 ends before P2 starts",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "7f01dfc3-3b52-4fbd-ae72-066d99831039",
+          "kind": "",
+          "text": "**2026-12-05** — TestPartsRunInParallelOnlyWhenFilesAreDisjoint no longer depends on sleep timing. Parts that ork may run together meet at a barrier (hold 0, 10s timeout), and the test passes with -race -count=30. A one-at-a-time schedule still fails it.",
+          "created_at": "2026-12-05T13:52:26Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -195,7 +210,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

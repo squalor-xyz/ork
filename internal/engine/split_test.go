@@ -56,6 +56,30 @@ type splitRun struct {
 	leadReport    string
 	fixReport     string // the lead's report in a fix round; empty means the default report
 	partStartedAt map[string]time.Time
+	// together holds the parts that must all start before any of them ends;
+	// started counts those that have started, and allStarted is closed when
+	// all have (S1324).
+	together   map[string]bool
+	started    int
+	allStarted chan struct{}
+}
+
+// meetTimeout bounds how long a part of together waits for the others to
+// start, so a schedule that runs them one at a time ends and fails (S1324).
+const meetTimeout = 10 * time.Second
+
+// meet makes the given parts wait for each other before they end, so a test
+// that asserts they overlap depends on ork's scheduling, not on a sleep. It
+// sets hold to 0 (S1324).
+func (s *splitRun) meet(ids ...string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.together = make(map[string]bool, len(ids))
+	for _, id := range ids {
+		s.together[id] = true
+	}
+	s.allStarted = make(chan struct{})
+	s.hold = 0
 }
 
 func (s *splitRun) enter(id string) {
@@ -63,7 +87,20 @@ func (s *splitRun) enter(id string) {
 	s.active++
 	s.most = max(s.most, s.active)
 	s.events = append(s.events, "start "+id)
+	wait := s.together[id]
+	if wait {
+		s.started++
+		if s.started == len(s.together) {
+			close(s.allStarted)
+		}
+	}
 	s.mu.Unlock()
+	if wait {
+		select {
+		case <-s.allStarted:
+		case <-time.After(meetTimeout):
+		}
+	}
 	time.Sleep(s.hold)
 	s.mu.Lock()
 	s.active--
@@ -193,6 +230,7 @@ func TestSplitPartsShareTheSliceWorktree(t *testing.T) {
 func TestPartsRunInParallelOnlyWhenFilesAreDisjoint(t *testing.T) {
 	t.Run("disjoint parts run at the same time", func(t *testing.T) {
 		h, run := splitHarness(t, "M", []string{partOne, partTwo, partThree})
+		run.meet("P1", "P2", "P3")
 		requireState(t, h.start(), runrec.StateAwaitingApproval)
 		if run.most != 3 {
 			t.Fatalf("at most %d parts ran at once, want 3 (events %v)", run.most, run.events)
@@ -201,6 +239,7 @@ func TestPartsRunInParallelOnlyWhenFilesAreDisjoint(t *testing.T) {
 	t.Run("at most three at once", func(t *testing.T) {
 		four := "P4: files internal/d/d.go; tests TestD"
 		h, run := splitHarness(t, "M", []string{partOne, partTwo, partThree, four})
+		run.meet("P1", "P2", "P3")
 		requireState(t, h.start(), runrec.StateAwaitingApproval)
 		if run.most != 3 {
 			t.Fatalf("at most %d parts ran at once, want 3 (events %v)", run.most, run.events)
@@ -212,6 +251,7 @@ func TestPartsRunInParallelOnlyWhenFilesAreDisjoint(t *testing.T) {
 	t.Run("overlapping parts run one after another", func(t *testing.T) {
 		// P3 changes internal/a/a.go like P1: P3 waits for P1; P2 is disjoint from both.
 		h, run := splitHarness(t, "M", []string{partOne, partTwo, partAlsoA})
+		run.meet("P1", "P2")
 		requireState(t, h.start(), runrec.StateAwaitingApproval)
 		if run.most != 2 {
 			t.Fatalf("at most %d parts ran at once, want 2 (P1 with P2, P3 after P1): %v", run.most, run.events)
