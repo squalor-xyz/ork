@@ -4258,7 +4258,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   `this file has N lines; run ork api outline PATH for the line ranges, then Read at most 150 lines`.
   Bounded reads may start beyond line 150.
   A missing file passes the line-count check so Claude's Read can report
-  its absence; path boundaries and the role allowlist still apply.
+  its absence; path boundaries and the role allowlist still apply. On claude-local (S1371, adj 999), an Edit whose old_string is not in the file but is, exactly once, with one leading tab removed from every non-empty line is denied at once with a reason that says the tab after the Read line number is not part of the file.
   An allowlisted call proceeds. Bash wildcards cannot introduce shell
   operators or substitutions absent from the allowlist entry. For example,
   `Bash(go test*)` does not approve `go test; make test`, while a configured
