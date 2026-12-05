@@ -1,0 +1,39 @@
+{
+  "id": "S1364",
+  "title": "In the claude-local approval hook, deny at once (no owner question) any Bash call that writes a source file in the worktree (sed -i, a > or >> redirect to a path, tee), with the reason 'edit files with the Edit tool only'. Today these block on the owner and the model retries a different shell write.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Claude (orchestrator) filed this with ork feedback as tool feedback (friction) on ork in ork run ork-20261205-174724-13157673, project ork, item :\n\nIn the claude-local approval hook, deny at once (no owner question) any Bash call that writes a source file in the worktree (sed -i, a > or >> redirect to a path, tee), with the reason 'edit files with the Edit tool only'. Today these block on the owner and the model retries a different shell write.\n\nEvidence: 2026-12-05 S983 claude-local: after an unclosed else in internal/cli/api.go, call 23 asked 'sed -i '\\''373a\\t}\\n\\t}'\\'' .../api.go' (wrong fix, two braces); denied with a hint, call 25 asked 'head -n 373 .../api.go > ...' (shell rewrite). Each waited on the orchestrator."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

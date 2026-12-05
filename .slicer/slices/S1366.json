@@ -1,0 +1,39 @@
+{
+  "id": "S1366",
+  "title": "warn when a slice's Files names a parity/scenarios/ subdirectory, because the harness loads only flat *.json files",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S26, project slicer-go, item S26:\n\nwarn when a slice's Files names a parity/scenarios/ subdirectory, because the harness loads only flat *.json files\n\nEvidence: S26 Files lists `parity/scenarios/sync/`, while LoadScenarios globs `parity/scenarios/*.json` (parity/harness.go:110), and S28 has the same pattern with `parity/scenarios/check/`"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
