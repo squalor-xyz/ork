@@ -13054,3 +13054,4 @@
 {"when": "2026-12-05T15:56:21Z", "item": "S1341", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T16:02:17Z", "item": "S1342", "action": "add", "from": "", "to": "open", "note": "give the dashboard-html CLI render fixture a size under the 64 KiB card limit (for example strip the inlined script) or let the card truncate it"}
 {"when": "2026-12-05T16:02:17Z", "item": "S1342", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T16:02:35Z", "item": "S997", "action": "retire", "from": "open", "to": "retired", "note": "adj 984 decided keep-installed: the slice's own PYTHONPATH=src Check lines already test worktree code"}

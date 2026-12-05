@@ -2,10 +2,14 @@
 {
   "id": 985,
   "title": "Should a read-only spec check be allowed to run Python one-liners such as recomputing a sha256 a spec cites?",
-  "status": "open",
+  "status": "decided",
   "key": "launch.spec-check-python",
   "asked_by": "claude",
+  "decided_by": "Jon Robbins",
+  "recorded_by": "Claude (orchestrator)",
+  "via": "interactive question, session 1783f04d",
   "created": "2026-12-05",
+  "decided_at": "2026-12-05",
   "context": "S1009: a spec check of slicer s493 ran python3 -c 'import hashlib;...' to recompute a cited key and was denied (internal/engine/perm.go, LocalReadOnlyAllowlist has no python3 -c entry). python3 -c runs arbitrary code, so no allowlist pattern can keep it read-only. The cited key was already pinned by the slice's own test (test_EntryKey_DocExample_MatchesOrk), which the implementer and reviewer run.",
   "options": [
     {
@@ -28,6 +32,8 @@
     "label": "decline",
     "reasoning": "The value was already pinned by a test the run executes, and python3 -c cannot be limited to reads."
   },
+  "decision": "decline",
+  "rationale": "Owner chose 'Take all five (Recommended)' for adj 982-986 on 2026-12-05 11:02 ET.",
   "refs": [
     "S1009"
   ],
@@ -35,6 +41,10 @@
     {
       "date": "2026-12-05",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-05",
+      "event": "decide"
     }
   ]
 }
