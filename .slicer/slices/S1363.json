@@ -1,0 +1,39 @@
+{
+  "id": "S1363",
+  "title": "Expose a pending permission question's full command in machine-readable form (ork status --json engine_runs[].wait or ork show --json question), so a delegate answering ork answer can check the whole call instead of the ~100-char truncated status line.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Claude (orchestrator) filed this with ork feedback as tool feedback (friction) on ork in ork run ork-20261205-174724-13157673, project ork, item :\n\nExpose a pending permission question's full command in machine-readable form (ork status --json engine_runs[].wait or ork show --json question), so a delegate answering ork answer can check the whole call instead of the ~100-char truncated status line.\n\nEvidence: 2026-12-05 S983 call 13: status showed 'Allow Bash: go test -count=1 -run '\\''TestAPIConfig|TestSpecRoleBriefsNameAPIConfig'\\'' ./internal/cli ./interna...?'; ork show --json has only id,item,state,roles,checks,findings, and status --json has no wait field."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
