@@ -1,0 +1,39 @@
+{
+  "id": "S1315",
+  "title": "Treat a Check line that says a command exits 1 (or exits nonzero / no match) as green when the command exits 1, instead of marking the row red",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Jon Robbins filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project ork, item S1309:\n\nTreat a Check line that says a command exits 1 (or exits nonzero / no match) as green when the command exits 1, instead of marking the row red\n\nEvidence: 2026-12-05 07:27 ET, run ork-20261205-120855-4054fcc5 (S1309): the Check line \"rg -U -n '\\*Proposed\\s+\\(S993\\):\\*' docs/design.md exits 1 (no match)\" was marked red when rg exited 1 as the line expects; the role paused because fix rounds could not turn it green without restoring the marker"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
