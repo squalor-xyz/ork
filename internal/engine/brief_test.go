@@ -4764,3 +4764,30 @@ func TestClaudeLocalGateNeverResumesTheReviewer(t *testing.T) {
 		t.Errorf("local gate brief: want earlier reports and no handoff\n%s", gate.Brief)
 	}
 }
+
+// S983: the spec draft and spec check briefs name `ork api config KEY`.
+func TestSpecRoleBriefsNameAPIConfig(t *testing.T) {
+	for _, tc := range []struct {
+		name, role  string
+		carve, want bool
+	}{
+		{"spec draft", RoleSpecDraft, false, true},
+		{"spec check", RoleSpecCheck, false, true},
+		{"implementer", RoleImplementer, false, false},
+		{"reviewer", RoleReviewer, false, false},
+		{"carve", RoleSpecCheck, true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			in := baseBrief()
+			in.Role, in.Vendor, in.ReadOnly, in.Carve = tc.role, "claude", tc.role != RoleImplementer, tc.carve
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			has := strings.Contains(got, "Run `ork api config KEY`")
+			if has != tc.want {
+				t.Fatalf("ork api config KEY present = %v, want %v", has, tc.want)
+			}
+		})
+	}
+}

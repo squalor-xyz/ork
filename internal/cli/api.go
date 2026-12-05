@@ -3,6 +3,7 @@
 package cli
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -10,6 +11,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 
@@ -25,7 +27,11 @@ import (
 // apiSubcommands lists the subcommands `ork api` accepts. ork's reviewer and UI
 // briefs read this variable from the branch and its base to spot a new
 // subcommand, which the installed ork lacks until the slice lands (S852).
-var apiSubcommands = []string{"outline", "sym", "refs", "spec", "files", "changed", "tests"}
+var apiSubcommands = []string{"outline", "sym", "refs", "spec", "files", "changed", "tests", "config"}
+
+// apiConfigKey matches a valid slicer config key: a letter or underscore
+// followed by any number of letters, digits, underscores, or dots.
+var apiConfigKey = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_.]*$`)
 
 // apiBuildRevision is the vcs.revision build setting of the running ork, or ""
 // on any error or when the binary has none (S1045). Tests replace it.
@@ -61,16 +67,18 @@ func (m *matchFlags) Set(s string) error {
 
 // api is `ork api outline`, `ork api sym` (S811), `ork api refs` (S813,
 // *proposed*), `ork api spec` (S805, adj 822), `ork api files` (S804,
-// *proposed*), `ork api changed` (S812, *proposed*) and `ork api tests` (S851,
-// adj 867). None dials the daemon. All but tests are read-only; tests runs
-// `go test` and is the one subcommand that is not read-only. Outline, sym,
-// refs, files, changed and tests print at most 150 lines. Spec prints the
-// whole slice. Outline and refs accept --match to filter item names and enclosing
-// names, respectively (S1076). Outline takes --match more than once and keeps
-// the items whose name contains any of the texts; refs takes it once (S1348,
-// *proposed*). Outline, sym, refs and files first print
-// codemapStaleNote, if any, to stdout, or to stderr with --json; it does not
-// count against the 150-line cap (S1045, *proposed*).
+// *proposed*), `ork api changed` (S812, *proposed*), `ork api tests` (S851,
+// adj 867) and `ork api config`. `ork api config` (S983, adj 983) prints one
+// slicer config value of the current directory's project and is read-only.
+// None dials the daemon.
+// All but tests are read-only; tests runs `go test` and is the one subcommand
+// that is not read-only. Outline, sym, refs, files, changed and tests print at
+// most 150 lines. Spec prints the whole slice. Outline and refs accept --match
+// to filter item names and enclosing names, respectively (S1076). Outline takes
+// --match more than once and keeps the items whose name contains any of the
+// texts; refs takes it once (S1348, *proposed*). Outline, sym, refs and files
+// first print codemapStaleNote, if any, to stdout, or to stderr with --json; it
+// does not count against the 150-line cap (S1045, *proposed*).
 func (a *App) api(ctx context.Context, o *output, args []string) int {
 	if len(args) == 0 || strings.HasPrefix(args[0], "-") {
 		return apiUsage(o, "api needs a subcommand")
@@ -124,6 +132,14 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	if sub == "changed" && len(pos) != 0 {
 		return apiUsage(o, "api changed takes no arguments")
 	}
+	if sub == "config" {
+		if len(pos) != 1 {
+			return apiUsage(o, "api config takes one KEY")
+		}
+		if !apiConfigKey.MatchString(pos[0]) {
+			return apiUsage(o, fmt.Sprintf("api config: bad KEY %q", pos[0]))
+		}
+	}
 	root, err := a.getwd()
 	if err != nil {
 		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
@@ -133,6 +149,9 @@ func (a *App) api(ctx context.Context, o *output, args []string) int {
 	}
 	if sub == "changed" {
 		return a.apiChanged(ctx, o, root)
+	}
+	if sub == "config" {
+		return a.apiConfig(ctx, o, root, pos[0])
 	}
 	if sub == "tests" {
 		return a.apiTests(ctx, o, root, testRun, testCount, pos, testCIPath)
@@ -343,4 +362,27 @@ func apiUsage(o *output, msg string) int {
 	}
 	fmt.Fprintf(o.stderr, "ork: %s\n%s", msg, text)
 	return ExitUsage
+}
+
+// apiConfig is `ork api config KEY [--json]`. It reads one slicer config value
+// and prints it (S983, adj 983).
+func (a *App) apiConfig(ctx context.Context, o *output, root, key string) int {
+	val, err := (slicercli.Client{Bin: a.Tools.Slicer}).ConfigValue(ctx, root, key)
+	if err != nil {
+		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
+	}
+	if o.json {
+		return o.printJSON(map[string]any{"key": key, "value": json.RawMessage(val)})
+	}
+	// Print a human-readable value: a JSON string unquoted, any other value
+	// (null included, which would decode to "") as compact JSON.
+	var s string
+	if t := bytes.TrimSpace(val); len(t) > 0 && t[0] == '"' && json.Unmarshal(t, &s) == nil {
+		fmt.Fprintln(o.stdout, s)
+	} else {
+		var buf bytes.Buffer
+		json.Compact(&buf, val)
+		fmt.Fprintln(o.stdout, buf.String())
+	}
+	return ExitOK
 }
