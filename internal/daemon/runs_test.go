@@ -4531,7 +4531,8 @@ func TestPlanWarnsOnANonCommandCheckEntry(t *testing.T) {
 	}{
 		{"prose path", "- UI pass: `internal/cli` output changes.", []string{`Check entry "internal/cli": first word "internal/cli" is not a runnable command; this line is prose (it starts "UI pass:"), and ork reads every backticked span in a Check line as a command, so write the prose without backticks`}},
 		{"Files path", "- `scripts/new-check.sh --x`", nil},
-		{"quoted output", "- `slicer ai relay` prints `Contract: relay v13`.", []string{`Check entry "Contract: relay v13": first word "Contract:" is not a runnable command`}},
+		// S1008: a backticked span after "prints" is expected output, not a command.
+		{"quoted output", "- `slicer ai relay` prints `Contract: relay v13`.", nil},
 		{"go", "- `go test ./...`", nil},
 		{"gofmt", "- `gofmt -l .` prints nothing.", nil},
 		{"local executable", "- `./check-local`", nil},

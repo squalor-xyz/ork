@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/brief.go` (`checkBodyCommands`, `clauseEnd`)\n- `internal/engine/slicechecks_test.go`\n- `docs/design.md` (after the paragraph that starts `*Proposed (S407, `checks.acceptance-criteria`)`)\n- `landed-changed/S1008.md` (written by `slicer changelog add`)"
+      "body": "- `internal/engine/brief.go` (`checkBodyCommands`, `clauseEnd`, `joinsCommand`)\n- `internal/engine/slicechecks_test.go`\n- `internal/daemon/runs_test.go` (`TestPlanWarnsOnANonCommandCheckEntry`, case quoted output: the S1008 case, now no warning)\n- `docs/design.md` (after the paragraph that ends The run pane does not add a list of check rows.)\n- `landed-changed/S1008.md` (written by `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",

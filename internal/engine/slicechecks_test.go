@@ -631,6 +631,32 @@ func TestSliceChecksCriteriaWithoutCommandsLine(t *testing.T) {
 	requireCheckCommands(t, "- `true` exits 0.\n\nAcceptance criteria:\n- the run prints `friction` once\n- and `nothing-here` too", "true")
 }
 
+// S1008: backticked words in a Check line's expected output are not commands.
+// The command is not run here (python3 would run for real), so the test reads
+// the parsed list.
+func TestCheckCommandsSkipBacktickedWordsInExpectedOutput(t *testing.T) {
+	entry := "- `PYTHONPATH=src python3 -m slicer ai instructions` prints a Local feedback section that names `--proposal` and `deterministic-check`."
+	got := sliceCheckCommands(checksSpec(entry))
+	if len(got) != 1 || got[0].command != "PYTHONPATH=src python3 -m slicer ai instructions" {
+		t.Errorf("commands = %+v, want only the python3 command", got)
+	}
+}
+
+// S1008: commands joined by a comma, "and" or "then" stay commands.
+//
+// ork:passes-on-base
+func TestCheckCommandsKeepAJoinedList(t *testing.T) {
+	requireCheckCommands(t, "- `go test ./x`, `go vet ./...` and `gofmt -l .` exit 0.", "go test ./x", "go vet ./...", "gofmt -l .")
+	requireCheckCommands(t, "- `go test ./x` then `go vet ./...`.", "go test ./x", "go vet ./...")
+}
+
+// S1008: ", and" after a command ends a clause, so the next span is a
+// command; a span after an output word such as "prints" is not.
+func TestCheckCommandsAfterAnOutputWordStayOut(t *testing.T) {
+	requireCheckCommands(t, "- `go test ./x` passes, and `go vet ./...` exits 0.", "go test ./x", "go vet ./...")
+	requireCheckCommands(t, "- `go test ./x` prints `ok` and `PASS`.", "go test ./x")
+}
+
 func TestSliceChecksRepeatOnlyAfterProductChanges(t *testing.T) {
 	for _, name := range []string{"docs/guide.md", ".slicer/extra", "product.go", "internal/roles/prompts/gate.md", "CHANGELOG.md", "decisions/example.txt"} {
 		t.Run(name, func(t *testing.T) {

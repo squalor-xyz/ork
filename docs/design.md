@@ -2459,6 +2459,13 @@ re-check runs the same rows after merging the moved base. The gate receives
 every row's command, result and log alongside the project check evidence.
 The run pane does not add a list of check rows.
 
+*Proposed (S1008):* in a Check entry, the first backticked span is a command.
+A later span is a command only when the span before it was one and the text
+between them is empty or ends a clause (a word ending in a comma or semicolon,
+a sentence end, or `and`, `or` or `then`). So a backticked word in the expected
+output, such as --proposal after the word names, is not run or sorted as a
+command.
+
 *Proposed (S309, S406):* spec-check and gate briefs split slice Check commands
 three ways, in code (`checks.three-way-split`, adj 454, which supersedes adj
 280): implementer-runnable (the implementer's resolved allowlist), "Check

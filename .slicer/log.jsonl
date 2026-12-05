@@ -12857,3 +12857,7 @@
 {"when": "2026-12-05T12:09:21Z", "item": "S1008", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-05T12:09:21Z", "item": "S1008", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-05T12:10:27Z", "item": "S1008", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T12:23:02Z", "item": "S1008", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T12:28:40Z", "item": "S1008", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T12:36:26Z", "item": "S1008", "action": "note", "from": "", "to": "", "note": "A Check entry's backticked words in expected output (after a", "by": "Jon Robbins"}
+{"when": "2026-12-05T12:36:26Z", "item": "S1008", "action": "status", "from": "started", "to": "done", "note": "A Check entry's backticked words in expected output (after a word such as prints or names) are no longer sorted or run as commands; spans joined to a command by nothing, a clause end, and, or or then still are.", "by": "Jon Robbins"}

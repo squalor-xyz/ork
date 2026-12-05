@@ -51600,10 +51600,25 @@
       "id": "S1008",
       "title": "When sorting Check commands, do not treat backticked words inside a Check line's expected output as separate commands",
       "short_title": "When sorting Check commands, do not treat backticked words inside a Check line's expected output as separate commands",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "8e973704-e8da-4e2c-bad4-d3ba45b20293",
+          "kind": "",
+          "text": "**2026-12-05** — A Check entry's backticked words in expected output (after a word such as prints or names) are no longer sorted or run as commands; spans joined to a command by nothing, a clause end, and, or or then still are.",
+          "created_at": "2026-12-05T12:36:26Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -51621,7 +51636,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

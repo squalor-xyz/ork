@@ -1528,8 +1528,17 @@ func checkBodyCommands(body string) []sliceCheckCommand {
 				break
 			}
 		}
+		// S1008: a later span is a command only when it joins a command span.
+		first, prevCommand, between := true, true, ""
 		for i := 1; i+1 < len(parts); i += 2 {
+			between += parts[i-1]
 			if command := strings.TrimSpace(parts[i]); command != "" {
+				joined := first || prevCommand && joinsCommand(between)
+				first, between = false, ""
+				if !joined {
+					prevCommand = false
+					continue
+				}
 				// These wordings share the empty-output rule (S419, S525, adj 468).
 				lower := strings.ToLower(entry)
 				empty := strings.Contains(lower, "prints nothing") || strings.Contains(lower, "must print nothing") ||
@@ -1571,6 +1580,19 @@ func clauseEnd(word string) bool {
 	}
 	c := word[len(word)-2]
 	return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9'
+}
+
+// joinsCommand reports whether the text between a Check entry's command span
+// and the next backticked span joins that span to the command (S1008): the
+// text is empty, or its last word ends a clause (clauseEnd) or is "then".
+// Otherwise the span is expected output, such as `--proposal` after "names".
+func joinsCommand(between string) bool {
+	words := strings.Fields(between)
+	if len(words) == 0 {
+		return true
+	}
+	last := words[len(words)-1]
+	return clauseEnd(last) || last == "then"
 }
 
 // withoutAcceptanceCriteria drops the lines from an "Acceptance criteria:" line
