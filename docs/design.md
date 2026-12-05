@@ -4577,7 +4577,10 @@ reads no slicer and no adj, so adj-off projects show. Adj 926 decided the
 vendor scope; *proposed (S1102):* the input also carries the status's vendors out and every project's run
 records, and the builder adds the `outage` rows of all projects together, one
 `dash_vendor` row per vendor and one `dash_usage` row per vendor and model
-(`dashboardVendorRows`). See [dashboard.md](dashboard.md).
+(`dashboardVendorRows`). Adj 946 and 948 decided the deep dives and the
+history; *proposed (S1207):* the builder also writes per-step, per-run,
+per-day and per-model rows from every run record for the page's deep dives
+(`dashboardHistoryRows`). See [dashboard.md](dashboard.md).
 
 S859 (adj 859 foreground-serve, adj 880 sse, adj 881 random-with-addr):
 `ork stats [PROJECT] --serve [--addr HOST:PORT]` is a foreground server for

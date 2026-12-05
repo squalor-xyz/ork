@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1212 items · — 147 · done 745 · retired 320
+1212 items · — 146 · done 746 · retired 320
 
 ## v1.4
 
@@ -204,7 +204,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 150 | S1204 | Candidate: a per-project mute setting (ork projects set NAME --mute on\|off) that keeps a registered project out of the dashboard Needs you list and counts and out of ork status needs-you totals, without closing its asks; Jon muted sluice 2026-12-04 |  | - |  |  | — |
 | 151 | [S1205](slices/S1205.md) | let the implementer sandbox read the reference source a slice names in its Check line |  | - |  |  | — |
 | 152 | [S1206](slices/S1206.md) | run the drift check (go run ./parity/drift --py-src REF) in the round checks for slices whose Check lists it |  | - |  |  | — |
-| 153 | [S1207](slices/S1207.md) | Dashboard history rows: per-step, per-run, per-day and per-model rows from every run record, the data of the deep dives | M | 2 |  |  | — |
+| 153 | [S1207](slices/S1207.md) | Dashboard history rows: per-step, per-run, per-day and per-model rows from every run record, the data of the deep dives | M | 2 |  |  | done |
 | 154 | [S1208](slices/S1208.md) | Dashboard brand and drill-down: squalor palette and type, the page data embedded, a project filter on every section, sortable tables, view state kept across reloads | M | 2 |  |  | — |
 | 155 | [S1209](slices/S1209.md) | Dashboard model stats panel: roles and models with steps, OK share, landed runs, tokens, cost and hours, filtered by 24 h, 7 d or all time, project and role, sortable | S | 2 |  |  | — |
 | 156 | [S1210](slices/S1210.md) | Dashboard trends: all-time per-day charts of landings, role steps by vendor, failed steps, tokens and cost, with hover values and a time-range brush | M | 2 |  |  | — |

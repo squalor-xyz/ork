@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1212 items · — 147 · done 745 · retired 320</p>
+<p class="summary">1212 items · — 146 · done 746 · retired 320</p>
 <h2>v1.4</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="open"><td>1</td><td>S862</td><td>Local models in other harnesses</td><td>S</td><td>2</td><td></td><td>Jon 2026-12-01: maybe try the local models in the other harnesses (grok build, openai codex); grok-local is not affected by the 2026-12-09 cloud-grok end. claude-local is 0 clean exits in 7 as implementer (goal C19, adj 848). ork design already names codex-local and grok-local vendors (docs/design.md:345, 708). Ask Jon before running any local trial outside the implementer row (memory local-implementer-trial). Spec must say how the trial is scored (S858). · discovered from S855</td><td class="status">—</td></tr>
@@ -204,7 +204,7 @@
 <tr class="open"><td>150</td><td>S1204</td><td>Candidate: a per-project mute setting (ork projects set NAME --mute on|off) that keeps a registered project out of the dashboard Needs you list and counts and out of ork status needs-you totals, without closing its asks; Jon muted sluice 2026-12-04</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>151</td><td>S1205</td><td>let the implementer sandbox read the reference source a slice names in its Check line</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>152</td><td>S1206</td><td>run the drift check (go run ./parity/drift --py-src REF) in the round checks for slices whose Check lists it</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
-<tr class="open"><td>153</td><td>S1207</td><td>Dashboard history rows: per-step, per-run, per-day and per-model rows from every run record, the data of the deep dives</td><td>M</td><td>2</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="done"><td>153</td><td>S1207</td><td>Dashboard history rows: per-step, per-run, per-day and per-model rows from every run record, the data of the deep dives</td><td>M</td><td>2</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>154</td><td>S1208</td><td>Dashboard brand and drill-down: squalor palette and type, the page data embedded, a project filter on every section, sortable tables, view state kept across reloads</td><td>M</td><td>2</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>155</td><td>S1209</td><td>Dashboard model stats panel: roles and models with steps, OK share, landed runs, tokens, cost and hours, filtered by 24 h, 7 d or all time, project and role, sortable</td><td>S</td><td>2</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>156</td><td>S1210</td><td>Dashboard trends: all-time per-day charts of landings, role steps by vendor, failed steps, tokens and cost, with hover values and a time-range brush</td><td>M</td><td>2</td><td></td><td></td><td class="status">—</td></tr>

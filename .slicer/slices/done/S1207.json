@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/relayreport/dashboard.go` (new `dashboardHistoryRows(in DashboardInput, now time.Time)`, appended to the rows of `BuildDashboard`)\n- `internal/relayreport/dashboard_test.go`\n- `internal/relayreport/runrows.go` (`reportTime`, `inReportWindow`; read only)\n- `internal/runrec/record.go:71-95` (`RoleRecord`; read only)\n- `internal/runrec/record.go:513-575` (`Record`: `Project`, `Item`, `ID`, `State`, `CreatedAt`, `UpdatedAt`, `Roles`; read only)\n- `internal/cli/dashboard_test.go` (one test that the CLI page carries the history rows)\n- `docs/dashboard.md` (row kinds table)\n- `docs/design.md:4562-4578` (one sentence in the S1100 paragraph)\n- `landed-changed/S1207.md` (new, through `slicer changelog add`)"
+      "body": "- `internal/relayreport/dashboard.go` (new `dashboardHistoryRows(in DashboardInput, now time.Time)`, appended to the rows of `BuildDashboard`)\n- `internal/relayreport/dashboard_test.go`\n- `internal/relayreport/runrows.go` (`reportTime`, `inReportWindow`; read only)\n- `internal/runrec/record.go:70-115` (`RoleRecord`; read only)\n- `internal/runrec/record.go:513-575` (`Record`: `Project`, `Item`, `ID`, `State`, `CreatedAt`, `UpdatedAt`, `Roles`; read only)\n- `internal/cli/dashboard_test.go` (one test that the CLI page carries the history rows)\n- `docs/dashboard.md` (row kinds table)\n- `docs/design.md:4562-4580` (one sentence in the S1100 paragraph)\n- `landed-changed/S1207.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",

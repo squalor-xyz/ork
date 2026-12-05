@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -472,6 +473,205 @@ func TestDashboardPageVendorSectionsLiveError(t *testing.T) {
 	}
 	if strings.Contains(empty, "No vendor is out") {
 		t.Error("empty page under a live error says no vendor is out")
+	}
+}
+
+// dashboardHistoryFixture is dashboardFixture with the run records of the
+// history rows (S1207): alpha's r5 lands after a failed codex attempt, a claude
+// fix round, a review and a gate; alpha's r6 landed 30 hours ago; beta's r8
+// landed with no roles; and beta's r9 runs an implementer now, after a review
+// 10 days ago and next to one role with no name.
+func dashboardHistoryFixture() (DashboardInput, time.Time) {
+	in, now := dashboardFixture()
+	ago := func(d time.Duration) time.Time { return now.Add(-d) }
+	role := func(r string, round int, vendor, model, exit string, start, end time.Time, tokens int, cost float64) runrec.RoleRecord {
+		return runrec.RoleRecord{Role: r, Round: round, Vendor: vendor, Model: model, Exit: exit, StartedAt: start, EndedAt: end, Tokens: tokens, CostUSD: cost}
+	}
+	in.Records = []runrec.Record{
+		{ID: "r5", Project: "alpha", Item: "S5", State: runrec.StateCommitted, CreatedAt: ago(3 * time.Hour), UpdatedAt: ago(90 * time.Minute), Roles: []runrec.RoleRecord{
+			role("implementer", 1, "codex", "gpt-5", "error", ago(3*time.Hour), ago(2*time.Hour+40*time.Minute), 100, 0),
+			role("implementer", 1, "claude", "opus", "ok", ago(2*time.Hour+40*time.Minute), ago(2*time.Hour), 1000, 0.5),
+			role("reviewer", 1, "codex", "gpt-5", "ok", ago(2*time.Hour), ago(time.Hour+50*time.Minute), 300, 0),
+			role("implementer", 2, "claude", "opus", "ok", ago(time.Hour+50*time.Minute), ago(time.Hour+40*time.Minute), 200, 0.1),
+			role("gate", 1, "grok", "grok-4", "ok", ago(time.Hour+40*time.Minute), ago(time.Hour+35*time.Minute), 0, 0),
+		}},
+		{ID: "r6", Project: "alpha", Item: "S6", State: runrec.StateCommitted, CreatedAt: ago(31 * time.Hour), UpdatedAt: ago(30 * time.Hour), Roles: []runrec.RoleRecord{
+			role("implementer", 1, "codex", "gpt-5", "ok", ago(31*time.Hour), ago(30*time.Hour+30*time.Minute), 50, 0),
+		}},
+		{ID: "r8", Project: "beta", Item: "S8", State: runrec.StateCommitted, UpdatedAt: ago(20 * time.Minute)},
+		{ID: "r9", Project: "beta", Item: "S10", State: runrec.StateImplement, CreatedAt: ago(10 * 24 * time.Hour), Roles: []runrec.RoleRecord{
+			role("reviewer", 1, "claude", "opus", "ok", ago(10*24*time.Hour), ago(10*24*time.Hour-5*time.Minute), 0, 0),
+			role("implementer", 1, "codex", "gpt-5", "", ago(4*time.Minute), time.Time{}, 0, 0),
+			role("", 1, "codex", "gpt-5", "ok", ago(3*time.Minute), ago(2*time.Minute), 7, 0),
+		}},
+	}
+	return in, now
+}
+
+// dashKeys returns the keys of the rows of r of one kind, in order.
+func dashKeys(r Report, kind string) []string {
+	var keys []string
+	for _, row := range dashRows(r, kind) {
+		keys = append(keys, row["key"].(string))
+	}
+	return keys
+}
+
+// dashHistoryKinds are the row kinds of the history rows (S1207).
+var dashHistoryKinds = []string{"dash_step", "dash_record", "dash_day", "dash_landed_day", "dash_model"}
+
+func TestBuildDashboardStepRows(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	r := BuildDashboard(in, now)
+	want := []string{"step:r5:0", "step:r5:1", "step:r5:2", "step:r5:3", "step:r5:4", "step:r6:0", "step:r9:0", "step:r9:1"}
+	if got := dashKeys(r, "dash_step"); !reflect.DeepEqual(got, want) {
+		t.Errorf("dash_step rows = %v, want %v", got, want)
+	}
+	wantFields(t, dashRow(t, r, "step:r5:1"), map[string]any{"project": "alpha", "item": "S5", "run": "r5", "i": 1, "role": "implementer", "round": 1, "vendor": "claude", "model": "opus",
+		"effort": "", "step": "", "started": "2026-12-04T12:40:00-05:00", "ended": "2026-12-04T13:20:00-05:00", "exit": "ok", "tokens": 1000, "cost_usd": 0.5, "seconds": 2400, "landed": false})
+	wantFields(t, dashRow(t, r, "step:r5:3"), map[string]any{"role": "implementer", "round": 2, "landed": true})
+	wantFields(t, dashRow(t, r, "step:r9:1"), map[string]any{"role": "implementer", "started": "2026-12-04T15:16:00-05:00", "ended": "", "exit": "", "seconds": 0, "landed": false})
+	wantFields(t, dashRow(t, r, "step:r6:0"), map[string]any{"landed": true})
+	wantFields(t, dashRow(t, r, "step:r5:0"), map[string]any{"exit": "error", "landed": false})
+
+	// A failed implementer step after the last OK one is not the landed step,
+	// and a run that is not committed has none.
+	ok := runrec.RoleRecord{Role: "implementer", Round: 1, Vendor: "codex", Exit: "ok", StartedAt: now.Add(-time.Hour), EndedAt: now.Add(-50 * time.Minute)}
+	failed := runrec.RoleRecord{Role: "implementer", Round: 2, Vendor: "codex", Exit: "error", StartedAt: now.Add(-40 * time.Minute), EndedAt: now.Add(-30 * time.Minute)}
+	in.Records = []runrec.Record{{ID: "r10", Project: "alpha", State: runrec.StateCommitted, Roles: []runrec.RoleRecord{ok, failed}},
+		{ID: "r11", Project: "alpha", State: runrec.StateStopped, Roles: []runrec.RoleRecord{ok}}}
+	r = BuildDashboard(in, now)
+	wantFields(t, dashRow(t, r, "step:r10:0"), map[string]any{"landed": true})
+	wantFields(t, dashRow(t, r, "step:r10:1"), map[string]any{"landed": false})
+	wantFields(t, dashRow(t, r, "step:r11:0"), map[string]any{"landed": false})
+}
+
+func TestBuildDashboardRecordRows(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	// A record with no project or no run id is skipped.
+	in.Records = append(in.Records, runrec.Record{ID: "r20", State: runrec.StateCommitted, Roles: []runrec.RoleRecord{{Role: "implementer", Exit: "ok", EndedAt: now}}},
+		runrec.Record{Project: "alpha", State: runrec.StateCommitted, Roles: []runrec.RoleRecord{{Role: "implementer", Exit: "ok", EndedAt: now}}})
+	r := BuildDashboard(in, now)
+	if got, want := dashKeys(r, "dash_record"), []string{"record:r5", "record:r6", "record:r8", "record:r9"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("dash_record rows = %v, want %v", got, want)
+	}
+	if got := dashKeys(r, "dash_step"); len(got) != 8 {
+		t.Errorf("dash_step rows = %v, want the 8 of the fixture", got)
+	}
+	wantFields(t, dashRow(t, r, "record:r5"), map[string]any{"project": "alpha", "item": "S5", "run": "r5", "state": "committed", "landed": true,
+		"created": "2026-12-04T12:20:00-05:00", "updated": "2026-12-04T13:50:00-05:00", "steps": 5, "fix_rounds": 1, "gate_runs": 1, "tokens": 1600, "cost_usd": 0.6})
+	wantFields(t, dashRow(t, r, "record:r9"), map[string]any{"project": "beta", "state": "implement", "landed": false, "steps": 2, "fix_rounds": 0, "gate_runs": 0, "updated": "", "tokens": 0})
+	wantFields(t, dashRow(t, r, "record:r8"), map[string]any{"landed": true, "steps": 0, "fix_rounds": 0, "created": "", "updated": "2026-12-04T15:00:00-05:00", "tokens": 0, "cost_usd": 0.0})
+	wantFields(t, dashRow(t, r, "record:r6"), map[string]any{"steps": 1, "fix_rounds": 0, "tokens": 50})
+}
+
+func TestBuildDashboardDayRows(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	// A stopped run is no landing. gamma's r13 ends and lands at 20:00 EST on
+	// 2026-12-03, which is 2026-12-04 in UTC: it counts on 2026-12-03.
+	late := now.Add(-19*time.Hour - 20*time.Minute)
+	in.Records = append(in.Records, runrec.Record{ID: "r12", Project: "beta", State: runrec.StateStopped, UpdatedAt: now.Add(-time.Minute)},
+		runrec.Record{ID: "r13", Project: "gamma", State: runrec.StateCommitted, UpdatedAt: late, Roles: []runrec.RoleRecord{
+			{Role: "implementer", Round: 1, Vendor: "local", Exit: "ok", StartedAt: late.Add(-time.Minute), EndedAt: late}}})
+	r := BuildDashboard(in, now)
+	want := []string{"day:2026-11-24:beta:claude", "day:2026-12-03:alpha:codex", "day:2026-12-03:gamma:local", "day:2026-12-04:alpha:claude", "day:2026-12-04:alpha:codex", "day:2026-12-04:alpha:grok"}
+	if got := dashKeys(r, "dash_day"); !reflect.DeepEqual(got, want) {
+		t.Errorf("dash_day rows = %v, want %v", got, want)
+	}
+	wantFields(t, dashRow(t, r, "day:2026-12-04:alpha:claude"), map[string]any{"day": "2026-12-04", "project": "alpha", "vendor": "claude", "steps": 2, "failed": 0, "tokens": 1200, "cost_usd": 0.6})
+	wantFields(t, dashRow(t, r, "day:2026-12-04:alpha:codex"), map[string]any{"steps": 2, "failed": 1, "tokens": 400, "cost_usd": 0.0})
+	wantFields(t, dashRow(t, r, "day:2026-12-03:alpha:codex"), map[string]any{"steps": 1, "failed": 0, "tokens": 50})
+	wantFields(t, dashRow(t, r, "day:2026-11-24:beta:claude"), map[string]any{"steps": 1})
+	want = []string{"landed_day:2026-12-03:alpha", "landed_day:2026-12-03:gamma", "landed_day:2026-12-04:alpha", "landed_day:2026-12-04:beta"}
+	if got := dashKeys(r, "dash_landed_day"); !reflect.DeepEqual(got, want) {
+		t.Errorf("dash_landed_day rows = %v, want %v", got, want)
+	}
+	wantFields(t, dashRow(t, r, "landed_day:2026-12-04:alpha"), map[string]any{"day": "2026-12-04", "project": "alpha", "landed": 1})
+	wantFields(t, dashRow(t, r, "landed_day:2026-12-03:alpha"), map[string]any{"landed": 1})
+	wantFields(t, dashRow(t, r, "landed_day:2026-12-04:beta"), map[string]any{"project": "beta", "landed": 1})
+}
+
+func TestBuildDashboardModelRows(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	r := BuildDashboard(in, now)
+	alpha := []string{"alpha:gate:grok:grok-4", "alpha:implementer:claude:opus", "alpha:implementer:codex:gpt-5", "alpha:reviewer:codex:gpt-5"}
+	var want []string
+	for _, window := range []string{"24h", "7d", "all"} {
+		for _, k := range alpha {
+			want = append(want, "model:"+window+":"+k)
+		}
+	}
+	want = append(want, "model:all:beta:reviewer:claude:opus")
+	if got := dashKeys(r, "dash_model"); !reflect.DeepEqual(got, want) {
+		t.Errorf("dash_model rows = %v, want %v", got, want)
+	}
+	wantFields(t, dashRow(t, r, "model:24h:alpha:implementer:claude:opus"), map[string]any{"window": "24h", "project": "alpha", "role": "implementer", "vendor": "claude", "model": "opus",
+		"steps": 2, "ok": 2, "tokens": 1200, "cost_usd": 0.6, "cost_known": true, "seconds": 3000, "landed": 1})
+	wantFields(t, dashRow(t, r, "model:24h:alpha:implementer:codex:gpt-5"), map[string]any{"steps": 1, "ok": 0, "tokens": 100, "landed": 0})
+	wantFields(t, dashRow(t, r, "model:24h:alpha:reviewer:codex:gpt-5"), map[string]any{"steps": 1, "ok": 1, "cost_known": false, "landed": 0})
+	for _, window := range []string{"7d", "all"} {
+		wantFields(t, dashRow(t, r, "model:"+window+":alpha:implementer:codex:gpt-5"), map[string]any{"window": window, "steps": 2, "ok": 1, "tokens": 150, "landed": 1})
+	}
+	wantFields(t, dashRow(t, r, "model:all:beta:reviewer:claude:opus"), map[string]any{"steps": 1, "ok": 1, "seconds": 300, "landed": 0})
+}
+
+func TestBuildDashboardHistoryRowsAreFlat(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	r := BuildDashboard(in, now)
+	for _, kind := range dashHistoryKinds {
+		rows := dashRows(r, kind)
+		if len(rows) == 0 {
+			t.Errorf("no %s rows", kind)
+		}
+		for _, row := range rows {
+			if _, ok := row["key"].(string); !ok {
+				t.Errorf("row %v has no string key", row)
+			}
+			for field, value := range row {
+				switch value.(type) {
+				case string, bool, int, float64:
+				default:
+					t.Errorf("row %v field %s is %T, not a string, number or boolean", row["key"], field, value)
+				}
+			}
+		}
+	}
+}
+
+// An input with no records adds no history row, and the S1100 and S1102 rows
+// keep their keys and order.
+// ork:passes-on-base
+func TestBuildDashboardNoRecords(t *testing.T) {
+	in, now := dashboardFixture()
+	r := BuildDashboard(in, now)
+	for _, kind := range dashHistoryKinds {
+		if rows := dashRows(r, kind); len(rows) != 0 {
+			t.Errorf("%s rows = %v, want none", kind, rows)
+		}
+	}
+	var keys []string
+	for _, row := range r.Rows {
+		keys = append(keys, row["key"].(string))
+	}
+	want := []string{"totals", "project:alpha", "project:beta", "run:r1", "run:r2", "run:r3", "run:r4", "need:alpha:decision:#12", "need:alpha:run:S4", "need:beta:held slice:S9",
+		"landed:r5", "landed:r8", "hour:2026-12-04T13:00:00-05:00:alpha", "hour:2026-12-04T15:00:00-05:00:beta", "outage_axis", "vendor:codex", "usage:codex:gpt-5"}
+	if !reflect.DeepEqual(keys, want) {
+		t.Errorf("rows = %v, want %v", keys, want)
+	}
+}
+
+// The history rows come after the S1100 and S1102 rows.
+func TestBuildDashboardHistoryRowsLast(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	r := BuildDashboard(in, now)
+	first := slices.IndexFunc(r.Rows, func(row map[string]any) bool { return slices.Contains(dashHistoryKinds, row["kind"].(string)) })
+	if first < 0 {
+		t.Fatal("no history rows")
+	}
+	for _, row := range r.Rows[first:] {
+		if !slices.Contains(dashHistoryKinds, row["kind"].(string)) {
+			t.Errorf("row %v of kind %v follows the history rows", row["key"], row["kind"])
+		}
 	}
 }
 

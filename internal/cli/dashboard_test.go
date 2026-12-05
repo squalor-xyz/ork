@@ -374,6 +374,44 @@ func TestDashboardReadsRunStore(t *testing.T) {
 	}
 }
 
+// The page data carries the history rows of the run store's records (S1207).
+func TestDashboardHTMLCarriesHistory(t *testing.T) {
+	app, state := dashboardApp(t, dashboardTestStatus(), 0)
+	ended := reportClock.Add(-time.Hour)
+	// The store stamps the record's times from its own clock.
+	store := runrec.Store{Dir: filepath.Join(state, "ork", "runs"), Now: func() time.Time { return ended }}
+	role := runrec.RoleRecord{Role: "implementer", Round: 1, Vendor: "codex", Model: "gpt-5", Exit: "ok", StartedAt: ended.Add(-5 * time.Minute), EndedAt: ended, Tokens: 100}
+	if _, err := store.Create(runrec.Record{ID: "run-alpha", Project: "alpha", Item: "S1", State: runrec.StateCommitted, Roles: []runrec.RoleRecord{role}}); err != nil {
+		t.Fatal(err)
+	}
+	out := t.TempDir()
+	if code, stdout, stderr := run(t, app, "dashboard", "--html", "--out", out); code != ExitOK {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout, stderr)
+	}
+	data, err := os.ReadFile(filepath.Join(out, "dashboard.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := dashboardRows(t, data)
+	for key, kind := range map[string]string{
+		"step:run-alpha:0":                        "dash_step",
+		"record:run-alpha":                        "dash_record",
+		"day:2026-12-03:alpha:codex":              "dash_day",
+		"landed_day:2026-12-03:alpha":             "dash_landed_day",
+		"model:24h:alpha:implementer:codex:gpt-5": "dash_model",
+	} {
+		if got := rows[key]["kind"]; got != kind {
+			t.Errorf("%s kind %v, want %s", key, got, kind)
+		}
+	}
+	if got := rows["step:run-alpha:0"]["tokens"]; got != float64(100) {
+		t.Errorf("step tokens %v, want 100", got)
+	}
+	if got := rows["record:run-alpha"]["landed"]; got != true {
+		t.Errorf("record landed %v, want true", got)
+	}
+}
+
 func TestDashboardHelp(t *testing.T) {
 	const want = "ork dashboard [--all | --project NAME] [--html [--out DIR]] [--addr HOST:PORT]"
 	for _, args := range [][]string{{"dashboard", "--help"}, {"help"}, {"help", "dashboard"}} {

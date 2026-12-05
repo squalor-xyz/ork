@@ -140,7 +140,158 @@ func BuildDashboard(in DashboardInput, now time.Time) Report {
 		hour := b.hour.Format(time.RFC3339)
 		rows = append(rows, map[string]any{"kind": "dash_hour", "key": "hour:" + hour + ":" + b.project, "hour": hour, "project": b.project, "count": b.count})
 	}
-	return Report{Version: 1, GeneratedAt: at, Project: "", Rows: append(rows, dashboardVendorRows(in, now)...)}
+	rows = append(rows, dashboardVendorRows(in, now)...)
+	return Report{Version: 1, GeneratedAt: at, Project: "", Rows: append(rows, dashboardHistoryRows(in, now)...)}
+}
+
+// dashboardTime is t as RFC3339 in loc, or "" for the zero time.
+func dashboardTime(t time.Time, loc *time.Location) string {
+	if t.IsZero() {
+		return ""
+	}
+	return t.In(loc).Format(time.RFC3339)
+}
+
+// dashboardHistoryRows are the history rows of the web dashboard's deep dives
+// (S1207, *proposed*; adj 946, 948 decided the views and the history): one
+// dash_step row per role record with a role name and one dash_record row per
+// run record, then the ended steps by day (dash_day), landings by day
+// (dash_landed_day) and steps by model for the 24 h, 7 d and all-time windows
+// (dash_model). A step counts once it has ended, at its end; it is OK when its
+// exit is ok. A landing is a committed run, on the day of its UpdatedAt, and
+// its landed step is the run's last OK implementer step. Days and times are in
+// now's location. Records with no project or run id are skipped.
+func dashboardHistoryRows(in DashboardInput, now time.Time) []map[string]any {
+	loc := now.Location()
+	type dayKey struct{ day, project, vendor string }
+	type day struct {
+		steps, failed, tokens int
+		cost                  float64
+	}
+	type modelKey struct {
+		window                       int
+		project, role, vendor, model string
+	}
+	type model struct {
+		steps, ok, tokens, landed int
+		cost                      float64
+		costKnown                 bool
+		seconds                   int
+	}
+	windows := []struct {
+		name string
+		span time.Duration // 0 is all time
+	}{{"24h", 24 * time.Hour}, {"7d", 7 * 24 * time.Hour}, {"all", 0}}
+	days := map[dayKey]*day{}
+	landedDays := map[[2]string]int{}
+	models := map[modelKey]*model{}
+	var stepRows, recordRows []map[string]any
+	for _, rec := range in.Records {
+		if rec.Project == "" || rec.ID == "" {
+			continue
+		}
+		landedStep := -1
+		if rec.State == runrec.StateCommitted {
+			for i, role := range rec.Roles {
+				if role.Role == "implementer" && role.Exit == "ok" {
+					landedStep = i
+				}
+			}
+			if !rec.UpdatedAt.IsZero() {
+				landedDays[[2]string{rec.UpdatedAt.In(loc).Format("2006-01-02"), rec.Project}]++
+			}
+		}
+		var steps, maxImplRound, gates, tokens int
+		var cost float64
+		for i, role := range rec.Roles {
+			if role.Role == "" {
+				continue
+			}
+			ended := !role.EndedAt.IsZero()
+			seconds := 0
+			if ended {
+				seconds = int(role.EndedAt.Sub(role.StartedAt).Seconds())
+			}
+			stepRows = append(stepRows, map[string]any{"kind": "dash_step", "key": fmt.Sprintf("step:%s:%d", rec.ID, i), "project": rec.Project, "item": rec.Item, "run": rec.ID, "i": i,
+				"role": role.Role, "round": role.Round, "vendor": role.Vendor, "model": role.Model, "effort": role.Effort, "step": role.Step,
+				"started": dashboardTime(role.StartedAt, loc), "ended": dashboardTime(role.EndedAt, loc), "exit": role.Exit, "tokens": role.Tokens, "cost_usd": role.CostUSD,
+				"seconds": seconds, "landed": i == landedStep})
+			steps++
+			tokens += role.Tokens
+			cost += role.CostUSD
+			if role.Role == "implementer" {
+				maxImplRound = max(maxImplRound, role.Round)
+			}
+			if role.Role == "gate" {
+				gates++
+			}
+			if !ended {
+				continue
+			}
+			dk := dayKey{role.EndedAt.In(loc).Format("2006-01-02"), rec.Project, role.Vendor}
+			if days[dk] == nil {
+				days[dk] = &day{}
+			}
+			d := days[dk]
+			d.steps++
+			if role.Exit != "ok" {
+				d.failed++
+			}
+			d.tokens += role.Tokens
+			d.cost += role.CostUSD
+			for w, window := range windows {
+				if window.span > 0 && (role.EndedAt.Before(now.Add(-window.span)) || role.EndedAt.After(now)) {
+					continue
+				}
+				mk := modelKey{w, rec.Project, role.Role, role.Vendor, role.Model}
+				if models[mk] == nil {
+					models[mk] = &model{}
+				}
+				m := models[mk]
+				m.steps++
+				if role.Exit == "ok" {
+					m.ok++
+				}
+				m.tokens += role.Tokens
+				m.cost += role.CostUSD
+				m.costKnown = m.costKnown || role.CostUSD > 0
+				m.seconds += seconds
+				if i == landedStep {
+					m.landed++
+				}
+			}
+		}
+		recordRows = append(recordRows, map[string]any{"kind": "dash_record", "key": "record:" + rec.ID, "project": rec.Project, "item": rec.Item, "run": rec.ID, "state": rec.State,
+			"created": dashboardTime(rec.CreatedAt, loc), "updated": dashboardTime(rec.UpdatedAt, loc), "landed": rec.State == runrec.StateCommitted,
+			"steps": steps, "fix_rounds": max(maxImplRound-1, 0), "gate_runs": gates, "tokens": tokens, "cost_usd": cost})
+	}
+	rows := append(stepRows, recordRows...)
+	dayKeys := slices.SortedFunc(maps.Keys(days), func(a, b dayKey) int {
+		return slices.Compare([]string{a.day, a.project, a.vendor}, []string{b.day, b.project, b.vendor})
+	})
+	for _, k := range dayKeys {
+		d := days[k]
+		rows = append(rows, map[string]any{"kind": "dash_day", "key": "day:" + k.day + ":" + k.project + ":" + k.vendor, "day": k.day, "project": k.project, "vendor": k.vendor,
+			"steps": d.steps, "failed": d.failed, "tokens": d.tokens, "cost_usd": d.cost})
+	}
+	landedKeys := slices.SortedFunc(maps.Keys(landedDays), func(a, b [2]string) int { return slices.Compare(a[:], b[:]) })
+	for _, k := range landedKeys {
+		rows = append(rows, map[string]any{"kind": "dash_landed_day", "key": "landed_day:" + k[0] + ":" + k[1], "day": k[0], "project": k[1], "landed": landedDays[k]})
+	}
+	modelKeys := slices.SortedFunc(maps.Keys(models), func(a, b modelKey) int {
+		if a.window != b.window {
+			return a.window - b.window
+		}
+		return slices.Compare([]string{a.project, a.role, a.vendor, a.model}, []string{b.project, b.role, b.vendor, b.model})
+	})
+	for _, k := range modelKeys {
+		m := models[k]
+		window := windows[k.window].name
+		rows = append(rows, map[string]any{"kind": "dash_model", "key": "model:" + window + ":" + k.project + ":" + k.role + ":" + k.vendor + ":" + k.model, "window": window,
+			"project": k.project, "role": k.role, "vendor": k.vendor, "model": k.model, "steps": m.steps, "ok": m.ok, "tokens": m.tokens, "cost_usd": m.cost,
+			"cost_known": m.costKnown, "seconds": m.seconds, "landed": m.landed})
+	}
+	return rows
 }
 
 // dashboardVendorRows are the vendor rows of the web dashboard (S1102; adj
