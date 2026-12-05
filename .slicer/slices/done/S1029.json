@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/structfields.go` (new: `structFieldFindings`, `structFieldSection`)\n- `internal/engine/structfields_test.go` (new)\n- `internal/engine/speccheck.go` (`RunSpecCheck`: the per-slice findings maps and the brief sections)\n- `internal/roles/prompts/spec-draft.md` (step 3, the Files paragraph)\n- `docs/design.md` (the spec check brief lists: the S1322 two-dot git diff paragraph)\n- `landed-changed/S1029.md` (new, through `slicer changelog add`)"
+      "body": "- `internal/engine/structfields.go` (new: `structFieldFindings`, `structFieldSection`)\n- `internal/engine/structfields_test.go` (new)\n- `internal/engine/speccheck.go:407-767` (`runSpecCheckOnce`, which `RunSpecCheck` calls: the per-slice findings maps and the brief sections)\n- `internal/roles/prompts/spec-draft.md` (step 3, the Files paragraph)\n- `docs/design.md` (the spec check brief lists: the S1322 two-dot git diff paragraph)\n- `landed-changed/S1029.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",

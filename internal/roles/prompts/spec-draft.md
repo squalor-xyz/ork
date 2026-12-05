@@ -50,7 +50,8 @@ the brief and this prompt disagree, the brief wins; say so in your report.
    the checkout, or the line says `(new)`. Put each path in backticks at the start of
    its line, as a list item, with an optional `:N` or `:N-M` line anchor inside the
    backticks and nothing else inside them. Check each path with a read before you
-   write it.
+   write it. Name a field of a Go struct as `Type.Field` in backticks (S1029,
+   adj 986), so the spec check can test it against the struct.
 4. **Failing tests**: each test has a name and says what it asserts. **Check**: each
    entry is a command the implementer's sandbox can run with an expected result
    (counts, exit status, output text or an observable file or state), or a

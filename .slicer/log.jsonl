@@ -13146,6 +13146,10 @@
 {"when": "2026-12-05T16:53:00Z", "item": "S1225", "action": "set", "from": "", "to": "", "note": "title Let the role allowlist match an allowed call that adds only a trailing 2>&1 or single-quoted arguments; needs an owner call on the allowlist (tool feedback adj 955)→Let the claude-local approval hook allow an allowlisted Bash call that ends in a trailing 2>&1 (tool feedback adj 955); size -→S; short_title Let the role allowlist match an allowed call that adds only a trailing 2>&1 or single-quoted arguments; needs an owner call on the allowlist (tool feedback adj 955)→Let the claude-local approval hook allow an allowlisted Bash call that ends in a trailing 2>&1 (tool feedback adj 955)"}
 {"when": "2026-12-05T16:53:01Z", "item": "S1348", "action": "set", "from": "", "to": "", "note": "title Let ork api outline take --match more than once (or a comma list), and tell local implementers in the short prompt not to put a pipe character in a --match pattern, so a read-only outline call stays inside Bash(ork api *)→Let ork api outline take --match more than once, and tell every brief that --match is plain text, so a local implementer stops writing --match a|b|c (a shell pipe); size -→S; short_title Let ork api outline take --match more than once (or a comma list), and tell local implementers in the short prompt not to put a pipe character in a --match pattern, so a read-only outline call stays inside Bash(ork api *)→Let ork api outline take --match more than once, and tell every brief that --match is plain text, so a local implementer stops writing --match a|b|c (a shell pipe)"}
 {"when": "2026-12-05T16:53:40Z", "item": "S1348", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T17:48:33Z", "item": "S1029", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T17:53:51Z", "item": "S1029", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T19:02:40Z", "item": "S1029", "action": "note", "from": "", "to": "", "note": "The spec check brief now has a `## Struct field names` secti", "by": "Jon Robbins"}
+{"when": "2026-12-05T19:02:40Z", "item": "S1029", "action": "status", "from": "started", "to": "done", "note": "The spec check brief now has a `## Struct field names` section listing each backticked `Type.Field` span whose Type is a struct declared in a Files Go path and whose Field is not a Go field, json tag name or method of it (`internal/engine/structfields.go`, `structFieldFindings`, wired in `runSpecCheckOnce`); the spec draft prompt asks for the form and docs/design.md describes it (adj 986).", "by": "Jon Robbins"}
 {"when": "2026-12-05T17:04:28Z", "item": "S1354", "action": "add", "from": "", "to": "open", "note": "Deny a claude-local Bash call that pipes allowlisted or read-only commands at once, with a reason that names the allowed form (Read with offset and limit, one --match or -run name per call), instead of blocking on an owner question"}
 {"when": "2026-12-05T17:04:28Z", "item": "S1354", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T17:05:08Z", "item": "S1354", "action": "edit", "from": "", "to": "", "note": "Why"}
@@ -13202,3 +13206,57 @@
 {"when": "2026-12-05T18:59:10Z", "item": "S1106", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-05T19:39:02Z", "item": "S1106", "action": "note", "from": "", "to": "", "note": "Spec draft and spec check briefs for a project whose registr", "by": "Jon Robbins"}
 {"when": "2026-12-05T19:39:02Z", "item": "S1106", "action": "status", "from": "started", "to": "done", "note": "Spec draft and spec check briefs for a project whose registry entry has adj off now include a `## No decision log` section telling the role not to run adj commands; with adj on the section is absent.", "by": "Jon Robbins"}
+{"when": "2026-12-05T19:10:44Z", "item": "S1370", "action": "add", "from": "", "to": "open", "note": "For port slices whose spec cites the reference repository, allow read-only access to that path, or run the parity Check outside the sandbox and feed its result into the round"}
+{"when": "2026-12-05T19:10:44Z", "item": "S1370", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T19:21:08Z", "item": "S1371", "action": "add", "from": "", "to": "open", "note": "claude-local Edit failures on tab-indented Go: (1) in the claude-local PreToolUse hook, when an Edit old_string is not in the file but removing exactly one leading tab from every line of old_string and new_string gives a unique match, rewrite the tool input (updatedInput) to that form; (2) add one line to internal/roles/prompts/local-system.md: 'Read prints each line as NUMBER then a tab; that tab is not part of the file, so do not copy it into old_string.' (3) the same prompt should say ork api is a Bash command, not a tool name. Measure on the next local Go slice."}
+{"when": "2026-12-05T19:21:08Z", "item": "S1371", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T19:25:39Z", "item": "S1361", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T19:25:39Z", "item": "S1361", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T19:25:40Z", "item": "S1361", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T19:25:40Z", "item": "S1361", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T19:25:40Z", "item": "S1361", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T19:25:40Z", "item": "S1361", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-05T19:25:41Z", "item": "S1361", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-05T19:26:26Z", "item": "S1371", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T19:26:26Z", "item": "S1371", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T19:26:26Z", "item": "S1371", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T19:26:27Z", "item": "S1371", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T19:26:27Z", "item": "S1371", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T19:26:27Z", "item": "S1371", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-05T19:26:28Z", "item": "S1371", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→2"}
+{"when": "2026-12-05T19:26:28Z", "item": "S1371", "action": "note", "from": "", "to": "", "note": "**2026-12-05** — Specced for adj 999 (roles.local-edit-tab-f", "by": "Jon Robbins"}
+{"when": "2026-12-05T19:27:40Z", "item": "S1364", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T19:27:40Z", "item": "S1364", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T19:27:41Z", "item": "S1364", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T19:27:41Z", "item": "S1364", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T19:27:42Z", "item": "S1364", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T19:27:42Z", "item": "S1364", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-05T19:27:43Z", "item": "S1364", "action": "set", "from": "", "to": "", "note": "size -→M; depends_on -→S1225,S1354; effort -→2"}
+{"when": "2026-12-05T19:27:43Z", "item": "S1364", "action": "note", "from": "", "to": "", "note": "**2026-12-05** — Specced for adj 998 (roles.local-shell-writ", "by": "Jon Robbins"}
+{"when": "2026-12-05T19:27:54Z", "item": "S1364", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T19:27:54Z", "item": "S1364", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T19:27:55Z", "item": "S1364", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T19:27:55Z", "item": "S1364", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T19:27:56Z", "item": "S1364", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T19:27:56Z", "item": "S1364", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-05T19:28:04Z", "item": "S1363", "action": "note", "from": "", "to": "", "note": "**2026-12-05** — Spec-ahead check: the capability already ex", "by": "Jon Robbins"}
+{"when": "2026-12-05T19:28:05Z", "item": "S1365", "action": "note", "from": "", "to": "", "note": "**2026-12-05** — Not specced: narrowing adj 464 (selfhost.au", "by": "Jon Robbins"}
+{"when": "2026-12-05T19:28:31Z", "item": "S1372", "action": "add", "from": "", "to": "open", "note": "when a diff adds a new api subcommand with output strings, the brief could name the render fixture gap as a candidate fixture case so the approval card shows the new output"}
+{"when": "2026-12-05T19:28:31Z", "item": "S1372", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T19:29:12Z", "item": "S1373", "action": "add", "from": "", "to": "open", "note": "give the python-ref path in the slice note down to src/slicer/, or list its files in the brief"}
+{"when": "2026-12-05T19:29:12Z", "item": "S1373", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T19:29:36Z", "item": "S1354", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T19:34:47Z", "item": "S1374", "action": "add", "from": "", "to": "open", "note": "Flag a Base bodies or Unreached changes range that sits in a branch the slice's own tests never reach while the spec names that branch (here json.Compact) as the main path"}
+{"when": "2026-12-05T19:34:48Z", "item": "S1374", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T19:35:26Z", "item": "S1375", "action": "add", "from": "", "to": "open", "note": "Add an `ork api config` case to the `api` CLI render fixture"}
+{"when": "2026-12-05T19:35:27Z", "item": "S1375", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T19:35:27Z", "item": "S1375", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-05T19:35:28Z", "item": "S1376", "action": "add", "from": "", "to": "open", "note": "Offer an allowed form that captures stdout and stderr separately, such as ork api run-split CMD (tool feedback adj 996)"}
+{"when": "2026-12-05T19:36:33Z", "item": "S1377", "action": "add", "from": "", "to": "open", "note": "flag a Files path under parity/scenarios/ that names a subdirectory, since the harness only loads flat *.json files"}
+{"when": "2026-12-05T19:36:33Z", "item": "S1377", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T19:36:34Z", "item": "S1377", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1231, S1332, S1366", "by": "Jon Robbins"}
+{"when": "2026-12-05T19:36:35Z", "item": "S1378", "action": "add", "from": "", "to": "open", "note": "name the Python reference checkout as a read-only reference in the brief when a slice's Why cites ../slicer docs"}
+{"when": "2026-12-05T19:36:35Z", "item": "S1378", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T19:36:36Z", "item": "S1378", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1120, S1163", "by": "Jon Robbins"}
+{"when": "2026-12-05T19:38:42Z", "item": "S1379", "action": "add", "from": "", "to": "open", "note": "Let the role allowlist accept the project check command line verbatim, or have the brief say it will be denied for its quoted text"}
+{"when": "2026-12-05T19:38:43Z", "item": "S1379", "action": "promote", "from": "", "to": "", "note": ""}

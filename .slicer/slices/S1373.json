@@ -1,0 +1,39 @@
+{
+  "id": "S1373",
+  "title": "give the python-ref path in the slice note down to src/slicer/, or list its files in the brief",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261205-185840-8fcbee27, project slicer-go, item S26:\n\ngive the python-ref path in the slice note down to src/slicer/, or list its files in the brief\n\nEvidence: the note gives .../python-ref, but sync.py is at .../python-ref/src/slicer/sync.py; Read on python-ref/sync.py returned \"File does not exist\" and ls on the directory was denied"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
