@@ -13120,3 +13120,7 @@
 {"when": "2026-12-05T16:34:48Z", "item": "S1349", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T16:34:48Z", "item": "S1350", "action": "add", "from": "", "to": "open", "note": "flag a parity Check whose `-run TestParity/NAME` has no matching parity/scenarios/NAME*.json, so a check that would pass without testing anything is caught before the spec check"}
 {"when": "2026-12-05T16:34:49Z", "item": "S1350", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T16:35:26Z", "item": "S1351", "action": "add", "from": "", "to": "open", "note": "Update the stale `grantSite` citation `internal/daemon/runner.go:59` in `internal/engine/brief_lint_test.go:28`"}
+{"when": "2026-12-05T16:35:27Z", "item": "S1351", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T16:35:27Z", "item": "S1351", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-05T16:35:33Z", "item": "S1352", "action": "add", "from": "", "to": "open", "note": "Add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record (tool feedback adj 991)"}
