@@ -1,0 +1,39 @@
+{
+  "id": "S1375",
+  "title": "Add an `ork api config` case to the `api` CLI render fixture",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261205-174724-13157673 for S983 (discovered from S983):\n\nAdd an `ork api config` case to the `api` CLI render fixture\nThe `api` fixture shows no `ork api config` output or refusal text, so the approval card cannot show the new command's text, error or `--json` output.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
