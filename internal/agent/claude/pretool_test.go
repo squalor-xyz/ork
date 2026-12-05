@@ -28,6 +28,53 @@ func TestApprovalAllowsRemovingAFileInTheWorktree(t *testing.T) {
 	}
 }
 
+// The run's reference copies may be read, never changed (S1223, adj 959):
+// Read, Grep and Glob under RefsDir pass the outside check; Edit, Write, a
+// Bash token and the tool cwd under it are still outside the worktree.
+func TestApprovalPolicyRefsDirAllowsReadsOnly(t *testing.T) {
+	root, refs := t.TempDir(), t.TempDir()
+	file := filepath.Join(refs, "python-ref", "ids.py")
+	if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(file, []byte("x = 1\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	other := filepath.Join(filepath.Dir(refs), "other.py")
+	allow := []string{"Read", "Grep", "Glob", "Edit", "Write", "Bash(cat *)"}
+	for _, tc := range []struct {
+		name, tool, input, cwd string
+		refs                   bool
+		paths                  bool
+		want, reason           string
+	}{
+		{"read", "Read", `{"file_path":` + strconvQuote(file) + `}`, "", true, false, "allow", ""},
+		{"read with limit", "Read", `{"file_path":` + strconvQuote(file) + `,"limit":10}`, "", true, false, "allow", ""},
+		{"grep", "Grep", `{"pattern":"x","path":` + strconvQuote(refs) + `}`, "", true, false, "allow", ""},
+		{"glob path", "Glob", `{"pattern":"**/*.py","path":` + strconvQuote(refs) + `}`, "", true, false, "allow", ""},
+		{"glob pattern", "Glob", `{"pattern":` + strconvQuote(refs+"/**/*.py") + `}`, "", true, false, "allow", ""},
+		{"cloud hook read", "Read", `{"file_path":` + strconvQuote(file) + `}`, "", true, true, DecisionDefer, ""},
+		{"edit", "Edit", `{"file_path":` + strconvQuote(file) + `}`, "", true, false, "deny", "outside worktree"},
+		{"write", "Write", `{"file_path":` + strconvQuote(file) + `}`, "", true, false, "deny", "outside worktree"},
+		{"cloud hook write", "Write", `{"file_path":` + strconvQuote(file) + `}`, "", true, true, "deny", "outside worktree"},
+		{"bash token", "Bash", `{"command":` + strconvQuote("cat "+file) + `}`, "", true, false, "deny", "outside worktree"},
+		{"cwd", "Read", `{"file_path":` + strconvQuote(file) + `}`, refs, true, false, "deny", "tool cwd is outside"},
+		{"read beside refs", "Read", `{"file_path":` + strconvQuote(other) + `}`, "", true, false, "deny", "outside worktree"},
+		{"read without RefsDir", "Read", `{"file_path":` + strconvQuote(file) + `}`, "", false, false, "deny", "outside worktree"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := ApprovalPolicy{Worktree: root, Allowlist: allow, PathsOnly: tc.paths}
+			if tc.refs {
+				p.RefsDir = refs
+			}
+			got := p.Evaluate(ToolCall{ToolName: tc.tool, CWD: tc.cwd, ToolInput: json.RawMessage(tc.input)})
+			if got.Decision != tc.want || !strings.Contains(got.Reason, tc.reason) {
+				t.Fatalf("%+v, want %s with %q", got, tc.want, tc.reason)
+			}
+		})
+	}
+}
+
 func TestApprovalDeniesRemovingOutsideTheWorktree(t *testing.T) {
 	for _, command := range []string{"rm ../other/file", "rm /home/x/file", "git -C /elsewhere rm f"} {
 		t.Run(command, func(t *testing.T) {

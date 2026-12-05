@@ -12515,6 +12515,9 @@
 {"when": "2026-12-05T01:28:25Z", "item": "S1246", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T01:28:26Z", "item": "S1247", "action": "add", "from": "", "to": "open", "note": "flag a Check of the form `go test ./parity/ -run TestParity/NAME` when `parity/scenarios/NAME.json` neither exists nor appears in the slice's Files, because the run would pass without testing anything"}
 {"when": "2026-12-05T01:28:26Z", "item": "S1247", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:33:51Z", "item": "S1223", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T01:58:23Z", "item": "S1223", "action": "note", "from": "", "to": "", "note": "Implementer, reviewer and architect briefs now name the run ", "by": "Jon Robbins"}
+{"when": "2026-12-05T01:58:23Z", "item": "S1223", "action": "status", "from": "started", "to": "done", "note": "Implementer, reviewer and architect briefs now name the run refs dir (runrec.RunRefsDir, refs under the run role temp root) with its files and a read-only Workspace limit exception when files are staged; the round passes Request.RefsDir only then; Claude roles get a read-only --add-dir and the approval hook lets only Read, Grep and Glob through there; ork never creates the dir; Codex and Grok get no grant (adj 959).", "by": "Jon Robbins"}
 {"when": "2026-12-05T01:33:52Z", "item": "S1245", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T01:33:53Z", "item": "S1245", "action": "set", "from": "", "to": "", "note": "short_title Add a short local implementer prompt (about 5 KB, down from 13.6 KB) for claude-local: keep the rules, test-first, the mutation check and the report shape, and replace rare-case text (owner-question template, rename and rm notes, the adj 911 exception, the long tracking walkthrough) with one-line pointers. Evidence: slicer-go S09 (ork-20261204-232823-50699615) local fix rounds 3-5 all resumed session 8bd02cff from round 1 and started at 80K, 91K and 101K tokens, each exiting in about 40 s; S17 (ork-20261205-002140-f5762635) attempt 2 resumed the session holding the 380 KB junk report (75K tokens in 28 s). Owner chose this fix 2026-12-05, session 1783f04d. See .scratch/local-model-brief-2026-12-04.md.→Short local implementer prompt; size -→S"}
 {"when": "2026-12-05T01:33:58Z", "item": "S1218", "action": "edit", "from": "", "to": "", "note": "Files"}
@@ -12553,3 +12556,38 @@
 {"when": "2026-12-05T01:50:52Z", "item": "S1245", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-05T03:27:25Z", "item": "S1245", "action": "note", "from": "", "to": "", "note": "claude-local implementers now get their own 4,863-byte role ", "by": "Jon Robbins"}
 {"when": "2026-12-05T03:27:25Z", "item": "S1245", "action": "status", "from": "started", "to": "done", "note": "claude-local implementers now get their own 4,863-byte role prompt (`internal/roles/prompts/implementer-local.md`, via `LocalImplementerPrompt`), down from 10,682 bytes, with the same rules, local Work steps, owner question block and report shape; cloud briefs are byte-identical and `go test ./...` passes (6211 tests).", "by": "Jon Robbins"}
+{"when": "2026-12-05T01:43:04Z", "item": "S1248", "action": "add", "from": "", "to": "open", "note": "in the Files resolution section, flag a spec-named symbol that does not exist in the worktree (here RoleTempRoot in the docs sentence of step 11; only roleTempRoot exists)"}
+{"when": "2026-12-05T01:43:04Z", "item": "S1248", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:48:27Z", "item": "S1249", "action": "add", "from": "", "to": "open", "note": "For a revert check of a changed signature, Base overlays could offer an overlay that reverts only the function bodies while keeping the new signature, instead of reporting it does not build"}
+{"when": "2026-12-05T01:48:28Z", "item": "S1249", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:48:28Z", "item": "S1250", "action": "add", "from": "", "to": "open", "note": "Let the role allowlist match a call that is allowed apart from a trailing 2>&1 and single-quoted arguments, instead of raising a permission question"}
+{"when": "2026-12-05T01:48:29Z", "item": "S1250", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:48:29Z", "item": "S1251", "action": "add", "from": "", "to": "open", "note": "For claude-local implementers, send review findings one per fix round (or run fix rounds at medium effort) instead of the whole list"}
+{"when": "2026-12-05T01:48:29Z", "item": "S1251", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:48:30Z", "item": "S1252", "action": "add", "from": "", "to": "open", "note": "have ork api tests list skipped test names, not only the count"}
+{"when": "2026-12-05T01:48:30Z", "item": "S1252", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:48:30Z", "item": "S1253", "action": "add", "from": "", "to": "open", "note": "offer a headless HTML render (text dump of the page after the script runs, with a filter or sort applied by hash) so the UI pass can see the dashboard's interactive states"}
+{"when": "2026-12-05T01:48:31Z", "item": "S1253", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:50:27Z", "item": "S1254", "action": "add", "from": "", "to": "open", "note": "the Command reply sequences list should match only Go code that adds a call, not a Check or Implement test command the implementer runs by hand"}
+{"when": "2026-12-05T01:50:28Z", "item": "S1254", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:51:43Z", "item": "S1255", "action": "add", "from": "", "to": "open", "note": "check that each Files path under parity/scenarios/ is a NAME.json file, because LoadScenarios does not read subdirectories"}
+{"when": "2026-12-05T01:51:43Z", "item": "S1255", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:52:47Z", "item": "S1256", "action": "add", "from": "", "to": "open", "note": "add the project's read-only reference paths (the Python source named in Check and Why) to the implementer's permitted directories for port slices"}
+{"when": "2026-12-05T01:52:47Z", "item": "S1256", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T02:35:23Z", "item": "S1257", "action": "add", "from": "", "to": "open", "note": "When an owner decision asks for notes on other items, have ork check that the notes exist and list the missing ones in the brief (tool feedback adj 965, from slicer-go S18)"}
+{"when": "2026-12-05T02:35:23Z", "item": "S1258", "action": "add", "from": "", "to": "open", "note": "List a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail (tool feedback adj 966, from slicer-go S18)"}
+{"when": "2026-12-05T02:35:29Z", "item": "S1259", "action": "add", "from": "", "to": "open", "note": "when an owner decision asks for notes on other items, have ork check that they exist and list the missing ones in the brief"}
+{"when": "2026-12-05T02:35:30Z", "item": "S1259", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T02:35:30Z", "item": "S1260", "action": "add", "from": "", "to": "open", "note": "list a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail"}
+{"when": "2026-12-05T02:35:31Z", "item": "S1260", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T02:55:30Z", "item": "S1259", "action": "retire", "from": "open", "to": "retired", "note": "duplicate of S1257 (adj 965)"}
+{"when": "2026-12-05T02:56:18Z", "item": "S1261", "action": "add", "from": "", "to": "open", "note": "When a spec check ends with no role process (or its launching ork run exits), release the daemon spec lock and mark the relay-run step failed, instead of holding the lock until the daemon restarts"}
+{"when": "2026-12-05T02:56:18Z", "item": "S1261", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T03:18:02Z", "item": "S1262", "action": "add", "from": "", "to": "open", "note": "allow listing the staged python-ref directory with ls or Glob"}
+{"when": "2026-12-05T03:18:03Z", "item": "S1262", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T03:21:12Z", "item": "S1263", "action": "add", "from": "", "to": "open", "note": "allow go run on files under the role's own temp directory so a role can probe stdlib behavior without changing the tree"}
+{"when": "2026-12-05T03:21:13Z", "item": "S1263", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T03:28:14Z", "item": "S1264", "action": "add", "from": "", "to": "open", "note": "Let the brief's Files resolution flag a spec that needs ReadReport to serve a new file suffix, or name the reader the served file must pass"}
+{"when": "2026-12-05T03:28:14Z", "item": "S1264", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T03:28:18Z", "item": "S1265", "action": "add", "from": "", "to": "open", "note": "flag a parity Check whose `-run TestParity/NAME` matches no file in parity/scenarios, and a Files entry naming a scenarios subdirectory that LoadScenarios does not read"}
+{"when": "2026-12-05T03:28:19Z", "item": "S1265", "action": "promote", "from": "", "to": "", "note": ""}

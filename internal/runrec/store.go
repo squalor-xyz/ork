@@ -62,6 +62,14 @@ func RoleTMPDir(stateRoot, runID, label string, round int) string {
 	return filepath.Join(roleTempRoot(stateRoot, runID), fmt.Sprintf("%x", key[:8]))
 }
 
+// RunRefsDir is the run's one refs dir of read-only reference copies, beside
+// its role temp dirs (adj 959, roles.reference-copies). ork never creates or
+// writes it: the orchestrator stages copies there by hand. Prune removes it
+// with the run's temp root.
+func RunRefsDir(stateRoot, runID string) string {
+	return filepath.Join(roleTempRoot(stateRoot, runID), "refs")
+}
+
 // Run is one open run record. Its methods are safe for concurrent use.
 type Run struct {
 	store *Store

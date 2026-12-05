@@ -110,6 +110,12 @@ type BriefInput struct {
 	Tree         string // `git status --porcelain` when the round started; read only for a resumed round
 	Lead         bool   // the implementer's slot is the lead of a split run: the lead's prompt (S61, *proposed*)
 	Carve        bool   // the spec-check role carves the slice into slivers: the carve prompt and its checklist (S359, *proposed*)
+	// RefsDir is the run's absolute refs dir of read-only reference copies;
+	// empty means none is staged. RefFiles are its files, relative to RefsDir
+	// and sorted. Only the implementer, reviewer and architect briefs name them
+	// (S1223, adj 959).
+	RefsDir  string
+	RefFiles []string
 }
 
 // fenceFor returns a code fence longer than any backtick run in text.
@@ -144,6 +150,16 @@ func readOnlyReportPrompt(role, prompt string) (string, error) {
 // there (adj 27, role.report-io, fallback).
 func finalMessageReport(in BriefInput) bool {
 	return in.ReadOnly || in.Vendor == "codex" || in.Vendor == "codex-local"
+}
+
+// maxRefFiles caps the files a Reference copies section lists (S1223).
+const maxRefFiles = 60
+
+// refsBriefRole reports whether a role's brief names the run's reference
+// copies (S1223, adj 959): the implementer (the lead too, which runs in the
+// implementer's slot), the reviewer and the architect.
+func refsBriefRole(role string) bool {
+	return role == RoleImplementer || role == RoleReviewer || role == RoleArchitect
 }
 
 const goTestRunForms = "Do not end a `go test -run` pattern with `$`: that command is denied because it cannot be checked before it runs. Use `-run NAME` with the full test name and no anchor; it also runs any test whose name starts with NAME. Do not join test names in one `-run` pattern with `|`: that command is denied as multiple operations, so run one test per command."
@@ -242,10 +258,28 @@ func BuildBrief(in BriefInput) (string, error) {
 		fmt.Fprintf(&b, "## Orientation\n\n%s\n\n", strings.TrimSpace(in.Orientation))
 	}
 	fmt.Fprintf(&b, "## Tracking rule\n\n%s\n\n", trackingRule)
+	// The run's reference copies (S1223, adj 959): only the implementer,
+	// reviewer and architect briefs name them, and only when some are staged.
+	refs := in.RefsDir != "" && refsBriefRole(in.Role)
+	refsWords := ""
+	if refs {
+		refsWords = fmt.Sprintf(" You may also read, but not change, the run's reference copies in `%s`.", in.RefsDir)
+	}
 	if localImplementer && in.ProgressFile != "" {
-		fmt.Fprintf(&b, "## Workspace limit\n\nWork only in %s and stay inside the workspace: do not read or write outside it, except your temp directory, your report path and your progress note `%s`.\n\n", in.Worktree, in.ProgressFile)
+		fmt.Fprintf(&b, "## Workspace limit\n\nWork only in %s and stay inside the workspace: do not read or write outside it, except your temp directory, your report path and your progress note `%s`.%s\n\n", in.Worktree, in.ProgressFile, refsWords)
 	} else {
-		fmt.Fprintf(&b, "## Workspace limit\n\nWork only in %s and stay inside the workspace: do not read or write outside it, except your temp directory and your report path.\n\n", in.Worktree)
+		fmt.Fprintf(&b, "## Workspace limit\n\nWork only in %s and stay inside the workspace: do not read or write outside it, except your temp directory and your report path.%s\n\n", in.Worktree, refsWords)
+	}
+	if refs {
+		fmt.Fprintf(&b, "## Reference copies\n\nThe owner staged read-only copies of reference source for this run in `%s` (adj 959). Read them there, with Read, Grep or Glob and the absolute path. Do not read the original files in sibling repositories: the sandbox denies those paths. Do not copy them into the worktree. Files:\n\n", in.RefsDir)
+		for i, f := range in.RefFiles {
+			if i == maxRefFiles {
+				fmt.Fprintf(&b, "- ... and %d more\n", len(in.RefFiles)-maxRefFiles)
+				break
+			}
+			fmt.Fprintf(&b, "- %s\n", filepath.Join(in.RefsDir, f))
+		}
+		b.WriteString("\n")
 	}
 	// A spec may name .scratch/ paths, which the workspace limit forbids for a
 	// write role; name the role's temp directory instead (S1054). It is the

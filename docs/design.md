@@ -2556,7 +2556,13 @@ was already red.
   - the tracking rule and the workspace limit; *Proposed (S1054):* when
     the slice text names .scratch/ paths, the implementer and part briefs
     add a Scratch paths section that says to write those files under the
-    role's temp directory instead;
+    role's temp directory instead. S1223 (adj 959): when the run's refs dir
+    (`refs` under the run's role temp root, `internal/runrec/store.go`,
+    `RunRefsDir`; staged by hand) holds files, the implementer,
+    reviewer and architect briefs name its absolute path and files in a
+    Reference copies section, and the workspace limit lets them read it;
+    Claude roles get it as a read-only `--add-dir`, and Codex and Grok roles
+    get no grant;
   - the environment lines from the project's AGENTS.md;
   - the role's own temp directory;
   - the report path. *Proposed (S256):* for a read-only role (reviewer,

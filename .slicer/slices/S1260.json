@@ -1,0 +1,39 @@
+{
+  "id": "S1260",
+  "title": "list a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #966 was decided to file it:\n\nProposal: list a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail\nRole: gate\nRun: ork-20261205-012856-b6c0b747\nProject: slicer-go\nItem: S18\nEvidence: the brief lists TestInit_MatchesPythonInit under overlay-1 (common.go), which passes, while the revert that turns it red is overlay-3 (setup.go)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

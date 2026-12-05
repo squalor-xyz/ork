@@ -1,0 +1,39 @@
+{
+  "id": "S1264",
+  "title": "Let the brief's Files resolution flag a spec that needs ReadReport to serve a new file suffix, or name the reader the served file must pass",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-031633-2ef6c2b4, project ork, item S1218:\n\nLet the brief's Files resolution flag a spec that needs ReadReport to serve a new file suffix, or name the reader the served file must pass\n\nEvidence: S1218 step 5 asks runReport to serve implementer-N-exit.txt, but engine.ReadReport only accepts .md and .log, which was not in Files"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
