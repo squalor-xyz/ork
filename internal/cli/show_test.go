@@ -163,6 +163,28 @@ func TestShowSaysWhenThePendingReportCannotBeRead(t *testing.T) {
 	}
 }
 
+// S1218: ork show names a role's exit log on its line, after the report, and
+// an unknown name lists it among the names.
+func TestShowNamesTheExitLog(t *testing.T) {
+	show := daemon.ShowReply{ID: "r1", State: "stopped", Roles: []daemon.ShowRole{
+		{Role: "implementer", Round: 3, Attempt: 1, Exit: "error", ExitLog: "implementer-3-exit.txt"},
+	}}
+	code, out, errs := runCLI(&App{Call: showDouble(show, nil).call}, "show", "r1")
+	if code != ExitOK || errs != "" {
+		t.Fatalf("code %d, stderr %q", code, errs)
+	}
+	if !strings.Contains(out, "  implementer round 3 attempt 1  exit error  exit log implementer-3-exit.txt\n") {
+		t.Errorf("output lacks the exit log on the role line:\n%s", out)
+	}
+	if !strings.Contains(out, "read a report or log: `ork show r1 NAME`") {
+		t.Errorf("output lacks the read hint:\n%s", out)
+	}
+	code, _, errs = runCLI(&App{Call: showDouble(show, nil).call}, "show", "r1", "nope.md")
+	if code != ExitFailure || errs != "ork: no report or log nope.md for run r1; names: implementer-3-exit.txt\n" {
+		t.Fatalf("unknown name: code %d, stderr %q", code, errs)
+	}
+}
+
 func TestShowNamePrintsOneReportOrOneLog(t *testing.T) {
 	texts := map[string]string{"reviewer-3-attempt-3.md": "REPORT TEXT\n", "checks-2.log": "LOG TEXT\nline 2"}
 	for _, tc := range []struct{ name, want string }{

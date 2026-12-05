@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1272,
+  "next_id": 1274,
   "preamble": "",
   "passes": [
     {
@@ -58625,10 +58625,25 @@
       "id": "S1218",
       "title": "Keep the stderr or transcript of an implementer round that exits error, and show it in ork show",
       "short_title": "Keep the stderr or transcript of an implementer round that exits error, and show it in ork show",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "3902c34a-8814-4036-96db-7e473389a47f",
+          "kind": "",
+          "text": "**2026-12-05** — An implementer or part round that does not exit ok now keeps a redacted exit log (the whole claude stderr redacted, then cut to its last 4,096 bytes, then the stream tail) as `<report>-exit.txt` at mode 0600 in the run directory; `roles[].exit_log` names it, `run.report` serves it, and `ork show RUN` names it on the role line.",
+          "created_at": "2026-12-05T08:09:41Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -58646,7 +58661,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -60215,6 +60230,62 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-d69f0eab",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1272",
+      "title": "the \"Command reply sequences\" advisory should also list Seq routes for git commands other than `git status`, such as `git diff --stat HEAD`, when the slice's Implement names that command",
+      "short_title": "the \"Command reply sequences\" advisory should also list Seq routes for git commands other than `git status`, such as `git diff --stat HEAD`, when the slice's Implement names that command",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1244",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-c58d891c",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1273",
+      "title": "spec step \"mark the new text proposed\" conflicts with the brief rule not to mark text citing decided records proposed; the spec check could flag it",
+      "short_title": "spec step \"mark the new text proposed\" conflicts with the brief rule not to mark text citing decided records proposed; the spec check could flag it",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1238",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-3d118d1d",
         "pass": "v1.4",
         "group": "",
         "reason": "",

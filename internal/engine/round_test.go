@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -219,6 +220,138 @@ func TestApprovalDenialTimeoutFallback(t *testing.T) {
 				t.Fatalf("allowlist denial did not stop round: state=%s roles=%+v reason=%s", rec.State, rec.Roles, rec.Reason)
 			}
 		})
+	}
+}
+
+// S1218: an implementer round that ends with an error keeps its runner's exit
+// tail in an exit log named after its report, mode 0600, and the role record
+// names it. An error round with no exit tail and an ok round write none.
+func TestImplementerErrorExitWritesTheExitLog(t *testing.T) {
+	h := newHarness(t)
+	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{
+		{Vendor: "claude", Model: "sonnet", Effort: "high"},
+		{Vendor: "claude-local", Model: "local"},
+		{Vendor: "claude", Model: "opus", Effort: "high"},
+		{Vendor: "codex", Model: "sol", Effort: "high"},
+	}
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if req.Role != RoleImplementer {
+			return Result{}, nil
+		}
+		switch n {
+		case 0:
+			return Result{ExitTail: "stderr:\nfirst boom\n"}, fmt.Errorf("exit status 1")
+		case 1:
+			return Result{ExitTail: "stderr:\nsecond boom\n"}, fmt.Errorf("exit status 1")
+		case 2:
+			return Result{}, fmt.Errorf("exit status 1")
+		case 3:
+			// An ok round writes no exit log, even with an exit tail.
+			res := defaultResult(req)
+			res.ExitTail = "stderr:\nnot an error\n"
+			return res, nil
+		}
+		return Result{}, nil
+	}
+	rec := h.start().Snapshot()
+	if len(rec.Roles) < 4 {
+		t.Fatalf("roles = %+v, want three error rounds and an ok one", rec.Roles)
+	}
+	dir := h.store.RunDir(rec.ID)
+	for i, want := range []struct{ log, text string }{
+		{"implementer-1-exit.txt", "first boom"},
+		{"implementer-1-attempt-2-exit.txt", "second boom"},
+	} {
+		if rec.Roles[i].Exit != string(ExitError) || rec.Roles[i].ExitLog != want.log {
+			t.Fatalf("role %d = %+v, want an error exit with exit log %s", i, rec.Roles[i], want.log)
+		}
+		info, err := os.Stat(filepath.Join(dir, want.log))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if info.Mode().Perm() != 0o600 {
+			t.Errorf("%s mode %v, want 0600", want.log, info.Mode().Perm())
+		}
+		if b, _ := os.ReadFile(filepath.Join(dir, want.log)); !strings.Contains(string(b), want.text) {
+			t.Errorf("%s = %q, want %q", want.log, b, want.text)
+		}
+	}
+	for i := 2; i < 4; i++ {
+		if rec.Roles[i].ExitLog != "" {
+			t.Errorf("role %d exit log %q, want none", i, rec.Roles[i].ExitLog)
+		}
+	}
+	if rec.Roles[2].Exit != string(ExitError) || rec.Roles[3].Exit != string(ExitOK) {
+		t.Fatalf("roles 2 and 3 exit %q and %q, want error and ok", rec.Roles[2].Exit, rec.Roles[3].Exit)
+	}
+	for _, name := range []string{"implementer-1-attempt-3-exit.txt", "implementer-1-attempt-4-exit.txt"} {
+		if _, err := os.Stat(filepath.Join(dir, name)); !os.IsNotExist(err) {
+			t.Errorf("%s exists (%v), want no exit log", name, err)
+		}
+	}
+}
+
+// S1218 step 4: a part round keeps an exit log too, named after its own
+// report; a reviewer round that ends with an error keeps none.
+func TestExitLogIsKeptForAPartAndNotForAReviewer(t *testing.T) {
+	t.Run("part", func(t *testing.T) {
+		h, _ := splitHarness(t, "M", []string{partOne})
+		lead := h.runner.script
+		h.runner.script = func(req Request, n int) (Result, error) {
+			if req.Role == RolePart {
+				return Result{ExitTail: "stderr:\npart boom\n"}, fmt.Errorf("exit status 1")
+			}
+			return lead(req, n)
+		}
+		rec := h.start().Snapshot()
+		i := slices.IndexFunc(rec.Roles, func(r runrec.RoleRecord) bool { return r.Role == RolePart })
+		if i < 0 || rec.Roles[i].ExitLog != "part-P1-1-exit.txt" {
+			t.Fatalf("roles = %+v, want the part's exit log part-P1-1-exit.txt", rec.Roles)
+		}
+		if b, err := os.ReadFile(filepath.Join(h.store.RunDir(rec.ID), "part-P1-1-exit.txt")); err != nil || !strings.Contains(string(b), "part boom") {
+			t.Fatalf("part exit log %q, %v", b, err)
+		}
+	})
+	t.Run("reviewer", func(t *testing.T) {
+		h := newHarness(t, withDiff)
+		h.runner.script = func(req Request, n int) (Result, error) {
+			if req.Role == RoleReviewer {
+				return Result{ExitTail: "stderr:\nreviewer boom\n"}, fmt.Errorf("exit status 1")
+			}
+			return Result{}, nil
+		}
+		rec := h.start().Snapshot()
+		i := slices.IndexFunc(rec.Roles, func(r runrec.RoleRecord) bool { return r.Role == RoleReviewer })
+		if i < 0 || rec.Roles[i].Exit != string(ExitError) || rec.Roles[i].ExitLog != "" {
+			t.Fatalf("roles = %+v, want a reviewer error with no exit log", rec.Roles)
+		}
+		if _, err := os.Stat(filepath.Join(h.store.RunDir(rec.ID), "reviewer-1-exit.txt")); !os.IsNotExist(err) {
+			t.Fatalf("reviewer exit log exists (%v), want none", err)
+		}
+	})
+}
+
+// S1218 step 4: an exit log that cannot be written is named in the role's
+// cause after the exit cause, and the run goes on to the next row.
+func TestExitLogWriteErrorGoesIntoTheCause(t *testing.T) {
+	h := fallbackHarness(t, RoleImplementer)
+	h.runner.script = func(req Request, n int) (Result, error) {
+		if n != 0 {
+			return Result{}, nil
+		}
+		// A directory in the exit log's place makes its write fail.
+		if err := os.Mkdir(filepath.Join(filepath.Dir(req.ReportPath), "implementer-1-exit.txt"), 0o700); err != nil {
+			t.Error(err)
+		}
+		return Result{ExitTail: "stderr:\nboom\n"}, fmt.Errorf("exit status 1")
+	}
+	rec := requireState(t, h.start(), runrec.StateAwaitingApproval)
+	role := rec.Roles[0]
+	if role.ExitLog != "" || !strings.HasPrefix(role.Reason, "error: exit status 1; exit log: ") {
+		t.Fatalf("role = %+v, want no exit log and the write error after the cause", role)
+	}
+	if rec.Roles[1].Exit != string(ExitOK) {
+		t.Fatalf("roles = %+v, want the next row to run", rec.Roles)
 	}
 }
 

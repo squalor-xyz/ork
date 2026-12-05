@@ -1,0 +1,39 @@
+{
+  "id": "S1272",
+  "title": "the \"Command reply sequences\" advisory should also list Seq routes for git commands other than `git status`, such as `git diff --stat HEAD`, when the slice's Implement names that command",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (deterministic-check) on ork in spec check of S1244, project ork, item S1244:\n\nthe \"Command reply sequences\" advisory should also list Seq routes for git commands other than `git status`, such as `git diff --stat HEAD`, when the slice's Implement names that command\n\nEvidence: S1244 Implement step 2 names `git diff --stat HEAD`, and `internal/engine/round_test.go:238` (`withChangedFirstStat`) gives it a Seq, but the brief listed only `git status --porcelain` routes."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

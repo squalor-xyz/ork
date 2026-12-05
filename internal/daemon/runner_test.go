@@ -959,6 +959,121 @@ func TestInterruptedClaudeLocalKeepsObservedInput(t *testing.T) {
 	}
 }
 
+// exitTailLauncher installs a fake claude with the given shell body. It uses
+// shell builtins only, because PATH holds nothing but its directory (S1218).
+func exitTailLauncher(t *testing.T, body string) {
+	t.Helper()
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "claude"), []byte("#!/bin/sh\n"+body), 0700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", dir)
+}
+
+// exitTailRequest is a cloud claude implementer round in its own worktree.
+func exitTailRequest(t *testing.T) engine.Request {
+	return engine.Request{Vendor: "claude", Role: engine.RoleImplementer, Brief: "brief", Worktree: t.TempDir(), Allowlist: []string{"Read"}}
+}
+
+const streamedText = `{"type":"stream_event","event":{"type":"content_block_delta","index":0,"delta":{"type":"text_delta","text":"streamed words"}},"session_id":"s"}`
+
+// S1218: a round that exits 1 keeps the end of its stderr and its stream tail,
+// stderr first; an ok round keeps none.
+func TestClaudeRunnerKeepsTheExitTailOfAFailedRound(t *testing.T) {
+	exitTailLauncher(t, "printf '%s\\n' 'boom on stderr' >&2\nprintf '%s\\n' '"+streamedText+"'\nexit 1\n")
+	got, err := (claudeRunner{fixtureDir: t.TempDir()}).Run(context.Background(), exitTailRequest(t))
+	if err != nil || got.Exit == engine.ExitOK {
+		t.Fatalf("exit %q, err %v; want a failed round", got.Exit, err)
+	}
+	stderr, tail := strings.Index(got.ExitTail, "boom on stderr"), strings.Index(got.ExitTail, "streamed words")
+	if stderr < 0 || tail < 0 || stderr > tail {
+		t.Fatalf("exit tail %q, want stderr then the stream tail", got.ExitTail)
+	}
+	if !strings.HasPrefix(got.ExitTail, "stderr:\n") || !strings.Contains(got.ExitTail, "stream tail:\n") {
+		t.Fatalf("exit tail %q, want the stderr: and stream tail: labels", got.ExitTail)
+	}
+
+	exitTailLauncher(t, "printf '%s\\n' 'note on stderr' >&2\nprintf '%s\\n' '"+streamedText+"'\n"+
+		`printf '%s\n' '{"type":"result","subtype":"success","is_error":false,"result":"report","session_id":"s"}'`+"\nexit 0\n")
+	ok, err := (claudeRunner{fixtureDir: t.TempDir()}).Run(context.Background(), exitTailRequest(t))
+	if err != nil || ok.Exit != engine.ExitOK || ok.ExitTail != "" {
+		t.Fatalf("ok round: exit %q, exit tail %q, err %v; want ok with no exit tail", ok.Exit, ok.ExitTail, err)
+	}
+}
+
+// S1218: a round cancelled through its context, as the fresh-session path
+// ends one, keeps what it wrote to stderr.
+func TestClaudeRunnerKeepsTheExitTailOfACancelledRound(t *testing.T) {
+	mark := filepath.Join(t.TempDir(), "mark")
+	t.Setenv("ORK_MARK", mark)
+	exitTailLauncher(t, "printf '%s\\n' 'stuck on stderr' >&2\nprintf 'x' > \"$ORK_MARK\"\nwhile :; do :; done\n")
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go func() { waitFile(t, mark); cancel() }()
+	got, err := (claudeRunner{fixtureDir: t.TempDir()}).Run(ctx, exitTailRequest(t))
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("err %v, want a cancelled round", err)
+	}
+	if !strings.Contains(got.ExitTail, "stuck on stderr") {
+		t.Fatalf("exit tail %q, want the stderr of the cancelled round", got.ExitTail)
+	}
+}
+
+// S1218: a secret env value is redacted, and stderr is cut to its last 4,096
+// bytes at a rune start.
+func TestExitTailIsRedactedAndBounded(t *testing.T) {
+	const secret = "s3cr3t-token-value"
+	env := []string{"ORK_TEST_TOKEN=" + secret, "PLAIN=" + "not-a-secret-value"}
+	exitTailLauncher(t, "printf '%s\\n' 'leaked "+secret+" and not-a-secret-value' >&2\nexit 1\n")
+	got, _ := (claudeRunner{fixtureDir: t.TempDir(), env: env}).Run(context.Background(), exitTailRequest(t))
+	if strings.Contains(got.ExitTail, secret) || !strings.Contains(got.ExitTail, "leaked [redacted] and not-a-secret-value") {
+		t.Fatalf("exit tail %q, want the token value redacted and the plain value kept", got.ExitTail)
+	}
+
+	// 100 KB of stderr: an "é" (2 bytes) straddles the 4,096-byte cut, so the
+	// cut must move past its continuation byte.
+	big := strings.Repeat("a", 100*1024-4096) + "é" + strings.Repeat("b", 4095)
+	r := claudeRunner{fixtureDir: t.TempDir(), round: func(context.Context, claude.Spec) (claude.Round, error) {
+		return claude.Round{Class: claude.ClassUnclassified, Stderr: []byte(big)}, nil
+	}}
+	got, err := r.Run(context.Background(), exitTailRequest(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	head, _, ok := strings.Cut(got.ExitTail, "stream tail:")
+	if !ok {
+		t.Fatalf("exit tail %q has no stream tail label", got.ExitTail)
+	}
+	kept := strings.TrimSuffix(strings.TrimPrefix(head, "stderr:\n"), "\n\n")
+	if kept != strings.Repeat("b", 4095) {
+		t.Fatalf("kept %d bytes of stderr starting %q, want the last 4,095 bytes after the cut rune", len(kept), kept[:min(len(kept), 8)])
+	}
+
+	// A secret that straddles the cut is redacted before the cut, so no part of
+	// it is kept.
+	straddle := "x" + secret + strings.Repeat("c", 4096-len(secret)/2)
+	r = claudeRunner{env: env, round: func(context.Context, claude.Spec) (claude.Round, error) {
+		return claude.Round{Class: claude.ClassUnclassified, Stderr: []byte(straddle)}, nil
+	}}
+	got, _ = r.Run(context.Background(), exitTailRequest(t))
+	if strings.Contains(got.ExitTail, secret[len(secret)/2:]) {
+		t.Fatalf("exit tail %q keeps the end of a secret cut at the bound", got.ExitTail)
+	}
+
+	// A secret further back, followed by later copies that redaction shortens,
+	// is redacted too: no fragment of it moves into the kept bytes (reviewer-1
+	// probe, fix round 1).
+	const long = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123"
+	back := "head" + long + strings.Repeat("z", 4126-20-90) + strings.Repeat(long, 3)
+	r = claudeRunner{env: []string{"ORK_LONG_TOKEN=" + long}, round: func(context.Context, claude.Spec) (claude.Round, error) {
+		return claude.Round{Class: claude.ClassUnclassified, Stderr: []byte(back)}, nil
+	}}
+	got, _ = r.Run(context.Background(), exitTailRequest(t))
+	if strings.Contains(got.ExitTail, long[10:]) {
+		t.Fatalf("exit tail keeps the secret fragment %q (exit tail len %d)", long[10:], len(got.ExitTail))
+	}
+}
+
 func TestClaudeProgressPermissionIsOneAbsoluteFile(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "notes[1]", "progress-run-reviewer.md")
 	var args []string

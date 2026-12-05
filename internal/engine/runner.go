@@ -106,6 +106,10 @@ type Result struct {
 	SessionCostUSD  float64                // the vendor's session total, when CostUSD is one (set by stepUsage, S380)
 	Denials         []runrec.DeniedCommand // permission denials, one per denied call
 	ApprovalDenials int                    // denials from ork's approval point, included in Denials; not persisted
+	// ExitTail is the redacted end of the vendor's stderr and streamed text for
+	// a round that did not exit ok (S1218, *proposed*). It is not persisted in
+	// run.json; only its exit log file is.
+	ExitTail string
 }
 
 // Runner runs one role round to its end. A non-nil error means the round did

@@ -15,6 +15,7 @@ The files ork owns. Everything else is read live from slicer, adj and git
 | Daemon socket and pidfile (the pidfile is locked while a daemon lives) | `~/.local/state/ork/ork.sock`, `ork.pid` |
 | One record per slice run | `~/.local/state/ork/runs/<run>/run.json` |
 | Role reports; `roles[].report` keeps the name, read on demand by `run.report` (S176, *proposed*) and printed by `ork show RUN NAME` (S297, *proposed*); an implementer may print a report its slice names with this command, without reading the state directory directly (adj 488) | `~/.local/state/ork/runs/<run>/<role>-<round>.md` or `<role>-<round>-attempt-<attempt>.md` |
+| *Proposed (S1218):* the exit log of an implementer or part round that did not exit ok, mode 0600: the redacted last 4,096 bytes of the vendor's stderr, then its stream tail (Claude and claude-local only); `roles[].exit_log` keeps the name, read on demand by `run.report` and printed by `ork show RUN NAME` | `~/.local/state/ork/runs/<run>/<role>-<round>-exit.txt` or `<role>-<round>-attempt-<attempt>-exit.txt` |
 | Check output per round (S04); `checks[].log` keeps the name, read on demand by `run.report` and printed by `ork show RUN NAME` (S297, *proposed*) | `~/.local/state/ork/runs/<run>/checks-<round>.log`, and `land-checks-<round>.log` for the landing re-check |
 | A role's run assets (S04), including the local system prompt and Codex Go cache | `~/.local/state/ork/runs/<run>/tmp/<role>-<round>/` |
 | A slice-run role's process `TMPDIR` (S437, adj 491), mode 0700, removed when retention removes the run | `~/.local/state/ork/t/<run-key>/<round-key>/` |
@@ -970,7 +971,7 @@ role's `model`, `effort` and `denials`, a check's `log`, and a write's
 
 *Proposed (S864):* a role record has `reason`, omitted when empty: the
 one-line cause of an exit other than ok. It stays with that attempt when a
-later attempt runs. `ork show` prints it as a `cause:` line under the attempt.
+later attempt runs. `ork show` prints it as a `cause:` line under the attempt. *Proposed (S1218):* `roles[].exit_log`, omitted when empty, names the exit log file of an implementer or part round that did not exit ok; a failed write of that file adds `; exit log: ERROR` to `reason`, and `ork show` names the file on the attempt's line as `exit log NAME`.
 
 *Proposed (S380, adj `usage.session-total-fields`):* a role's `tokens` and
 `cost_usd` are that round's own usage. A resumed Claude session reports its

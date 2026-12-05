@@ -95,10 +95,13 @@ type RoleRecord struct {
 	// for Session, as the round ended (S380, *proposed*; adj usage.session-total-fields).
 	// The next round of the same session subtracts them. Zero for a vendor whose
 	// value is per step, and in a record written before S380.
-	SessionTokens  int      `json:"session_tokens,omitempty"`
-	SessionCostUSD float64  `json:"session_cost_usd,omitempty"`
-	Report         string   `json:"report,omitempty"`
-	Denials        []string `json:"denials,omitempty"`
+	SessionTokens  int     `json:"session_tokens,omitempty"`
+	SessionCostUSD float64 `json:"session_cost_usd,omitempty"`
+	Report         string  `json:"report,omitempty"`
+	// ExitLog names the redacted exit log of an implementer or part round
+	// that did not exit ok, in the run directory (S1218, *proposed*).
+	ExitLog string   `json:"exit_log,omitempty"`
+	Denials []string `json:"denials,omitempty"`
 	// DeniedCommands holds one entry per denial, in the same order as Denials.
 	DeniedCommands []DeniedCommand `json:"denied_commands,omitempty"`
 

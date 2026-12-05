@@ -3379,6 +3379,7 @@ type ShowRole struct {
 	Reason      string    `json:"reason,omitempty"`
 	EndedAt     time.Time `json:"ended_at,omitzero"` // zero while the round runs (S403, *proposed*)
 	Report      string    `json:"report,omitempty"`
+	ExitLog     string    `json:"exit_log,omitempty"` // the role's exit log (S1218, *proposed*)
 	Denied      int       `json:"denied,omitempty"`
 	DeniedFirst []string  `json:"denied_first,omitempty"`
 }
@@ -3441,7 +3442,8 @@ func (d *Daemon) unreadableCause(id string, err error) string {
 }
 
 // runReport reads only a file the stored record lists: a role report
-// (roles[].report) or a check log (checks[].log, S297). It does not wait for
+// (roles[].report), a role's exit log (roles[].exit_log, S1218) or a check
+// log (checks[].log, S297). It does not wait for
 // the run; every missing name or file is not_found, and so is a run with no
 // record. A record that cannot be read is an error that says so. The reader
 // applies its guards to the file (engine.ReadReport).
@@ -3452,7 +3454,7 @@ func (d *Daemon) runReport(p RunAction) (ReportReply, error) {
 	}
 	missing := &ipc.Error{Code: CodeNotFound, Message: "no report " + p.Name + " for run " + p.Run}
 	rec := run.Snapshot()
-	listed := slices.ContainsFunc(rec.Roles, func(r runrec.RoleRecord) bool { return r.Report == p.Name }) ||
+	listed := slices.ContainsFunc(rec.Roles, func(r runrec.RoleRecord) bool { return r.Report == p.Name || r.ExitLog == p.Name }) ||
 		slices.ContainsFunc(rec.Checks, func(c runrec.CheckRecord) bool { return c.Log == p.Name })
 	if p.Name == "" || !listed {
 		return ReportReply{}, missing
@@ -3507,7 +3509,7 @@ func (d *Daemon) runShow(p RunAction) (ShowReply, error) {
 	for _, role := range rec.Roles {
 		key := fmt.Sprintf("%s\x00%d", role.Role, role.Round)
 		attempts[key]++
-		row := ShowRole{Role: role.Role, Round: role.Round, Attempt: attempts[key], Exit: role.Exit, Reason: role.Reason, EndedAt: role.EndedAt, Report: role.Report}
+		row := ShowRole{Role: role.Role, Round: role.Round, Attempt: attempts[key], Exit: role.Exit, Reason: role.Reason, EndedAt: role.EndedAt, Report: role.Report, ExitLog: role.ExitLog}
 		denials := roleDenials(role)
 		row.Denied = len(denials)
 		row.DeniedFirst = denials[:min(len(denials), maxShownDenials)]
