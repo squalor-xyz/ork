@@ -58705,8 +58705,8 @@
     },
     {
       "id": "S1223",
-      "title": "put the read-only Python reference path in the reviewer brief, as the implementer got python-ref",
-      "short_title": "put the read-only Python reference path in the reviewer brief, as the implementer got python-ref",
+      "title": "Name the run's staged read-only reference copies (python-ref) and their path in both the implementer and reviewer briefs, so roles use them instead of asking for sibling-repo reads (adj 952, adj 954)",
+      "short_title": "Name the run's staged read-only reference copies (python-ref) and their path in both the implementer and reviewer briefs, so roles use them instead of asking for sibling-repo reads (adj 952, adj 954)",
       "status": "open",
       "has_slice": true,
       "depends_on": [],

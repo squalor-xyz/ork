@@ -1,6 +1,6 @@
 {
   "id": "S1223",
-  "title": "put the read-only Python reference path in the reviewer brief, as the implementer got python-ref",
+  "title": "Name the run's staged read-only reference copies (python-ref) and their path in both the implementer and reviewer briefs, so roles use them instead of asking for sibling-repo reads (adj 952, adj 954)",
   "lead": [],
   "depends_note": null,
   "findings_note": "",
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "A role proposed this as tool feedback, and adj #952 was decided to file it:\n\nProposal: put the read-only Python reference path in the reviewer brief, as the implementer got python-ref\nRole: reviewer\nRun: ork-20261204-232700-6258b732\nProject: slicer-go\nItem: S11\nEvidence: the brief named only the orchestrator-run drift path; ork api outline on /home/jon/code/squalor-xyz/slicer/src/slicer/cli_parser.py said \"is outside the working directory\", but Read worked"
+      "body": "A role proposed this as tool feedback, and adj #952 was decided to file it:\n\nProposal: put the read-only Python reference path in the reviewer brief, as the implementer got python-ref\nRole: reviewer\nRun: ork-20261204-232700-6258b732\nProject: slicer-go\nItem: S11\nEvidence: the brief named only the orchestrator-run drift path; ork api outline on /home/jon/code/squalor-xyz/slicer/src/slicer/cli_parser.py said \"is outside the working directory\", but Read worked\n\nWidened 2026-12-05 (owner): adj 954 asks for the same in the implementer brief. In slicer-go S09 (ork-20261204-232823-50699615) the claude-local implementer had python-ref staged but never used it, and tried to read ../slicer/src/slicer/ids.py instead, which was denied (.scratch/local-model-brief-2026-12-04.md)."
     },
     {
       "heading": "Files",
