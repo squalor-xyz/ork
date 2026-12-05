@@ -2,10 +2,14 @@
 {
   "id": 998,
   "title": "S1364: does the claude-local approval hook deny shell file writes (and home-dir reads) at once with a corrective reason, instead of asking the owner?",
-  "status": "open",
+  "status": "decided",
   "key": "roles.local-shell-write-deny",
   "asked_by": "Claude (spec-ahead subagent)",
+  "decided_by": "Jon Robbins",
+  "recorded_by": "Claude (orchestrator)",
+  "via": "Claude Code session afe4be19, AskUserQuestion, 2026-12-05 ~14:40 ET",
   "created": "2026-12-05",
+  "decided_at": "2026-12-05",
   "context": "2026-12-05 S983 claude-local (qwen3.6-35b-a3b): after Edit failed, the model asked sed -i '373a...' FILE (call 23), head -n 373 FILE > FILE2 (call 25) and python3 -c '... open(...)' (call 32), and after a session reset head -150 ~/.claude/projects/.../SESSION.jsonl. Each is not covered by the allowlist, so it blocked on the owner or orchestrator (adj 330, roles.local-approval-ask = block; internal/agent/claude/pretool.go ApprovalPolicy.evaluate returns ask). A deny reason reaches the model at once. adj 993 chose allow over corrective-deny for read-only pipes; this question is only about Bash calls that write files or read the home directory. Today an outside absolute path already denies; a leading tilde asks.",
   "options": [
     {
@@ -28,6 +32,8 @@
     "label": "deny-at-once",
     "reasoning": "These calls are never allowed for a local role, so the wait buys nothing; a corrective reason points the model back to Edit and to its progress note."
   },
+  "decision": "deny-at-once",
+  "rationale": "Jon chose 'Deny at once (Recommended)' for claude-local shell file writes and home-dir reads.",
   "refs": [
     "S1364",
     "adj-330",
@@ -45,6 +51,10 @@
       "was": {
         "context": "2026-12-05 S983 claude-local (qwen3.6-35b-a3b): after Edit failed, the model asked sed -i '373a...' FILE (call 23), head -n 373 FILE > FILE2 (call 25) and python3 -c '... open(...)' (call 32), and after a session reset head -150 ~/.claude/projects/.../SESSION.jsonl. Each is not covered by the allowlist, so it blocked on the owner or orchestrator (adj 330, roles.local-approval-ask = block; internal/agent/claude/pretool.go ApprovalPolicy.evaluate returns ask). A deny reason reaches the model at once. adj 993 chose allow over corrective-deny for read-only pipes; this question is only about calls that write files or read the home directory, which no owner should allow for a local role. Today an outside absolute path already denies; a leading tilde asks."
       }
+    },
+    {
+      "date": "2026-12-05",
+      "event": "decide"
     }
   ]
 }
