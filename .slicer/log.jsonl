@@ -13055,3 +13055,17 @@
 {"when": "2026-12-05T16:02:17Z", "item": "S1342", "action": "add", "from": "", "to": "open", "note": "give the dashboard-html CLI render fixture a size under the 64 KiB card limit (for example strip the inlined script) or let the card truncate it"}
 {"when": "2026-12-05T16:02:17Z", "item": "S1342", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T16:02:35Z", "item": "S997", "action": "retire", "from": "open", "to": "retired", "note": "adj 984 decided keep-installed: the slice's own PYTHONPATH=src Check lines already test worktree code"}
+{"when": "2026-12-05T16:04:13Z", "item": "S966", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T16:04:13Z", "item": "S966", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T16:04:13Z", "item": "S966", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T16:04:13Z", "item": "S966", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T16:04:14Z", "item": "S966", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T16:04:14Z", "item": "S966", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-05T16:04:14Z", "item": "S966", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-05T16:05:34Z", "item": "S983", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T16:05:34Z", "item": "S983", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T16:05:34Z", "item": "S983", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T16:05:34Z", "item": "S983", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T16:05:35Z", "item": "S983", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T16:05:35Z", "item": "S983", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-05T16:05:35Z", "item": "S983", "action": "set", "from": "", "to": "", "note": "size -→S"}
