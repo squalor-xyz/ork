@@ -1,0 +1,39 @@
+{
+  "id": "S1308",
+  "title": "in Base overlays, give a ready revert command for the regex guard in codeName-style helpers, or mark it an equivalent mutant automatically",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The reviewer reported this as tool feedback (friction) on ork in ork run ork-20261205-111601-0dbdff7b, project ork, item S993:\n\nin Base overlays, give a ready revert command for the regex guard in codeName-style helpers, or mark it an equivalent mutant automatically\n\nEvidence: the implementer reported the codeName identifier-regex deletion as an equivalent mutant by hand"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

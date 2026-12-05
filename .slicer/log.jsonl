@@ -12795,3 +12795,35 @@
 {"when": "2026-12-05T11:20:47Z", "item": "S993", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-05T11:49:38Z", "item": "S993", "action": "note", "from": "", "to": "", "note": "Spec check, spec draft and ork api spec now leave a cited do", "by": "Jon Robbins"}
 {"when": "2026-12-05T11:49:38Z", "item": "S993", "action": "status", "from": "started", "to": "done", "note": "Spec check, spec draft and ork api spec now leave a cited dotted name out of Cited decisions when adj does not find it and its last part is a symbol ork api sym finds in the project (such as watch.touch); found keys and non-code missing keys are listed as before.", "by": "Jon Robbins"}
+{"when": "2026-12-05T11:28:32Z", "item": "S993", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T11:29:02Z", "item": "S1305", "action": "add", "from": "", "to": "open", "note": "Do not raise the \"Proposed text cites decided\" line when the word Proposed comes right after a negation such as \"No *Proposed* marker\""}
+{"when": "2026-12-05T11:29:02Z", "item": "S1305", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T11:29:03Z", "item": "S1306", "action": "add", "from": "", "to": "open", "note": "Do not read a phrase like \"decided record 12\" inside a test fixture description as a cited adj id"}
+{"when": "2026-12-05T11:29:03Z", "item": "S1306", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T11:33:31Z", "item": "S1213", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T11:33:31Z", "item": "S1213", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-05T11:33:36Z", "item": "S1213", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T11:34:05Z", "item": "S1233", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T11:34:06Z", "item": "S1233", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-05T11:34:29Z", "item": "S1239", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T11:34:29Z", "item": "S1239", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-05T11:34:50Z", "item": "S1005", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T11:34:50Z", "item": "S1005", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T11:34:51Z", "item": "S1005", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T11:34:51Z", "item": "S1005", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T11:34:51Z", "item": "S1005", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T11:34:52Z", "item": "S1005", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-05T11:34:52Z", "item": "S1005", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-05T11:35:25Z", "item": "S1045", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T11:35:25Z", "item": "S1045", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T11:35:25Z", "item": "S1045", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T11:35:26Z", "item": "S1045", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T11:35:26Z", "item": "S1045", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T11:35:26Z", "item": "S1045", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-05T11:35:27Z", "item": "S1045", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-05T11:35:35Z", "item": "S1045", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T11:35:55Z", "item": "S1307", "action": "add", "from": "", "to": "open", "note": "When ork run starts the slice, do not print 'held: ID has 0 open spec questions' and exit 1; print the run id and exit 0, or explain what is held"}
+{"when": "2026-12-05T11:35:56Z", "item": "S1307", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T11:36:15Z", "item": "S984", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S969 (landed 2026-12-05): ork api outline and sym read .py files; internal/codemap pyItems names S984"}
+{"when": "2026-12-05T11:40:47Z", "item": "S1308", "action": "add", "from": "", "to": "open", "note": "in Base overlays, give a ready revert command for the regex guard in codeName-style helpers, or mark it an equivalent mutant automatically"}
+{"when": "2026-12-05T11:40:47Z", "item": "S1308", "action": "promote", "from": "", "to": "", "note": ""}
