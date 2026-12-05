@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1276,
+  "next_id": 1277,
   "preamble": "",
   "passes": [
     {
@@ -60362,6 +60362,34 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1276",
+      "title": "flag a new failing test that the base code already satisfies, by checking whether the section or field it asserts is already built on the same path",
+      "short_title": "flag a new failing test that the base code already satisfies, by checking whether the section or field it asserts is already built on the same path",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1240",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-13f07015",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

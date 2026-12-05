@@ -12633,3 +12633,7 @@
 {"when": "2026-12-05T08:55:39Z", "item": "S1275", "action": "add", "from": "", "to": "open", "note": "A failed `git status` now pauses a claude-local implementer or part round"}
 {"when": "2026-12-05T08:55:39Z", "item": "S1275", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T08:55:39Z", "item": "S1275", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-05T09:00:43Z", "item": "S1276", "action": "add", "from": "", "to": "open", "note": "flag a new failing test that the base code already satisfies, by checking whether the section or field it asserts is already built on the same path"}
+{"when": "2026-12-05T09:00:43Z", "item": "S1276", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T09:01:12Z", "item": "S1240", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T09:01:12Z", "item": "S1240", "action": "edit", "from": "", "to": "", "note": "Implement"}
