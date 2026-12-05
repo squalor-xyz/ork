@@ -1737,10 +1737,12 @@ branch.
 *Proposed (S851):* `ork api tests [PKG...]` runs `go test -json` in the
 current directory (adj 867, decided) and prints `Tests: N passed, M failed`
 for the top-level tests, then the skipped count and the failed tests and
-packages by name, at most 150 lines. It exits 1 when go test fails. `-run RE`
-and `-count N` pass through to go test; with no PKG it tests `./...`. It needs
-no daemon. Unlike the other `ork api` commands it runs a command. The
-implementer, lead, part and gate briefs name it.
+packages by name and, *proposed (S1233)*, each skipped test by name
+(`Skipped test: PKG NAME`, `skipped_tests` in `--json`), at most 150 lines.
+It exits 1 when go test fails. `-run RE` and `-count N` pass through to go
+test; with no PKG it tests `./...`. It needs no daemon. Unlike the other
+`ork api` commands it runs a command. The implementer, lead, part and gate
+briefs name it.
 
 *Proposed (S976):* `--ci-path` runs go test with PATH set to a temporary
 directory of links to Go, git and system basics, without claude-local,

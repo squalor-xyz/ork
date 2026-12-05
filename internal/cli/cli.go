@@ -411,10 +411,10 @@ const usageTemplate = `usage: ork COMMAND [ARGS] [--json]
   ork api tests [-run RE] [-count N] [--ci-path] [PKG...] [--json]
                               run go test -json and print the Tests:
                               N passed, M failed line, the skipped
-                              count and the failed names; at most
-                              150 lines; needs no daemon; --ci-path
-                              runs it with only Go, git and system
-                              basics on PATH
+                              count, the failed names and the skipped
+                              names; at most 150 lines; needs no
+                              daemon; --ci-path runs it with only Go,
+                              git and system basics on PATH
 
 RUN is the ork- id that starts a run's row in ork status. The run- id of a
 relay row is slicer's, and the commands refuse it.

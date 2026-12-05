@@ -1755,8 +1755,8 @@ func TestRenderAPIFixture(t *testing.T) {
 func TestRenderAPITestsFixture(t *testing.T) {
 	steps := renderStepTexts(t, "api-tests", 6)
 	want := []struct{ header, body string }{
-		{"api tests ./internal/a", "Tests: 2 passed, 0 failed\nSkipped: 1\n"},
-		{"api tests (exit 1)", "Tests: 2 passed, 1 failed\nSkipped: 1\nFailed: pkg1 TestB\nPackage failed: pkg3 (no test failed; run go test on it for the output)\n"},
+		{"api tests ./internal/a", "Tests: 2 passed, 0 failed\nSkipped: 1\nSkipped test: pkg1 TestC\n"},
+		{"api tests (exit 1)", "Tests: 2 passed, 1 failed\nSkipped: 1\nFailed: pkg1 TestB\nPackage failed: pkg3 (no test failed; run go test on it for the output)\nSkipped test: pkg1 TestC\n"},
 		{"api tests ./nosuch (exit 1)", "Tests: 2 passed, 0 failed\ngo test exited 1, no failed test or package; last 2 stderr lines:\ngo: downloading example.com/m v1.0.0\ngo: pattern ./nosuch: directory not found\n"},
 		{"api tests ./internal/b (exit 1)", "Tests: 2 passed, 0 failed\ngo test exited 2 with no failed test or package and no stderr output.\n"},
 	}
@@ -1783,7 +1783,7 @@ func TestRenderAPITestsFixture(t *testing.T) {
 		t.Errorf("step 5 passed %d, stderr_tail %#v; want 2 and %#v", got.Passed, got.StderrTail, wantTail)
 	}
 	header, body, _ = strings.Cut(steps[5], "\n")
-	if header != "api tests --ci-path ./internal/a" || body != "PATH: CI-like (Go, git and system basics only)\nTests: 2 passed, 0 failed\nSkipped: 1\n" {
+	if header != "api tests --ci-path ./internal/a" || body != "PATH: CI-like (Go, git and system basics only)\nTests: 2 passed, 0 failed\nSkipped: 1\nSkipped test: pkg1 TestC\n" {
 		t.Errorf("step 6 = %q", steps[5])
 	}
 }

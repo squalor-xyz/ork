@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/cli/apitests.go` (`testCounts`, `countTestEvents`, `apiTestsText`)\n- `internal/cli/apitests_test.go` (`TestCountTestEvents`, `TestAPITestsText`, `TestAPITestsRunsGoTestJSON`, `TestAPITestsUsage`)\n- `internal/cli/cli.go` (the `ork api tests` usage entry)\n- `docs/guide.md` (the `*Proposed (S851):*` paragraph on `ork api tests`)\n- `landed-changed/S1233.md` (new, through `slicer changelog add`)"
+      "body": "- `internal/cli/apitests.go` (`testCounts`, `countTestEvents`, `apiTestsText`)\n- `internal/cli/apitests_test.go` (`TestCountTestEvents`, `TestAPITestsText`, `TestAPITestsRunsGoTestJSON`, `TestAPITestsUsage`)\n- `internal/cli/render_test.go` (`TestRenderAPITestsFixture`: its expected api-tests bodies gain the `Skipped test:` lines)\n- `internal/cli/cli.go` (the `ork api tests` usage entry)\n- `docs/guide.md` (the `*Proposed (S851):*` paragraph on `ork api tests`)\n- `landed-changed/S1233.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",

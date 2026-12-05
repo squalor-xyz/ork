@@ -59267,10 +59267,25 @@
       "id": "S1233",
       "title": "Have ork api tests list skipped test names, not only the count (tool feedback adj 957)",
       "short_title": "Have ork api tests list skipped test names, not only the count (tool feedback adj 957)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a282abc2-5b11-4641-b86a-cba4aaf2ade5",
+          "kind": "",
+          "text": "**2026-12-05** — ork api tests now lists each skipped top-level test as a `Skipped test: PKG NAME` line after the failed lines (cut first by the 150-line cap) and as `skipped_tests` in `--json`; subtests stay out and the `Skipped: N` line is unchanged.",
+          "created_at": "2026-12-05T13:10:31Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -59288,7 +59303,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

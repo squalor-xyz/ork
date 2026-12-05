@@ -70,17 +70,19 @@ func ciPathDir(goBin string) (dir string, err error) {
 
 // testCounts is what `ork api tests` reads from a go test -json stream: the
 // top-level tests that passed, failed and were skipped, the failed tests by
-// name, and the packages that failed with no failed test (S851, adj 867).
-// StderrTail explains a non-zero exit with no failed test or package (S938).
+// name, the packages that failed with no failed test (S851, adj 867) and the
+// skipped tests by name (S1233). StderrTail explains a non-zero exit with no
+// failed test or package (S938).
 type testCounts struct {
-	Passed         int          `json:"passed"`
-	Failed         int          `json:"failed"`
-	Skipped        int          `json:"skipped"`
-	FailedTests    []failedTest `json:"failed_tests"`
-	FailedPackages []string     `json:"failed_packages"`
-	StderrTail     []string     `json:"stderr_tail,omitempty"`
-	ExitCode       int          `json:"-"`
-	CIPath         bool         `json:"ci_path,omitempty"`
+	Passed         int           `json:"passed"`
+	Failed         int           `json:"failed"`
+	Skipped        int           `json:"skipped"`
+	FailedTests    []failedTest  `json:"failed_tests"`
+	FailedPackages []string      `json:"failed_packages"`
+	SkippedTests   []skippedTest `json:"skipped_tests"`
+	StderrTail     []string      `json:"stderr_tail,omitempty"`
+	ExitCode       int           `json:"-"`
+	CIPath         bool          `json:"ci_path,omitempty"`
 }
 
 // failedTest is one failed top-level test.
@@ -89,13 +91,20 @@ type failedTest struct {
 	Test    string `json:"test"`
 }
 
+// skippedTest is one skipped top-level test (S1233).
+type skippedTest struct {
+	Package string `json:"package"`
+	Test    string `json:"test"`
+}
+
 // countTestEvents counts the pass, fail and skip events of top-level tests in
 // a go test -json stream. A subtest (a Test with a slash) is not counted. A
 // package-level fail event with no failed test in that package is listed in
-// FailedPackages, for example a build failure or a panic outside a test. A
-// line that is not a JSON event is ignored. Both lists keep first-seen order.
+// FailedPackages, for example a build failure or a panic outside a test. Each
+// skipped top-level test is listed in SkippedTests (S1233). A line that is not
+// a JSON event is ignored. All three lists keep first-seen order.
 func countTestEvents(r io.Reader) testCounts {
-	c := testCounts{FailedTests: []failedTest{}, FailedPackages: []string{}}
+	c := testCounts{FailedTests: []failedTest{}, FailedPackages: []string{}, SkippedTests: []skippedTest{}}
 	var failedPkgs []string
 	seen := map[string]bool{}
 	sc := bufio.NewScanner(r)
@@ -123,6 +132,7 @@ func countTestEvents(r io.Reader) testCounts {
 			c.FailedTests = append(c.FailedTests, failedTest{Package: ev.Package, Test: ev.Test})
 		case "skip":
 			c.Skipped++
+			c.SkippedTests = append(c.SkippedTests, skippedTest{Package: ev.Package, Test: ev.Test})
 		}
 	}
 	for _, pkg := range failedPkgs {
@@ -142,7 +152,8 @@ func countTestEvents(r io.Reader) testCounts {
 
 // apiTestsText is the text of `ork api tests`: the Tests line, the skipped
 // count, then the failed tests and the failed packages or an unexplained exit
-// and its stderr tail, cut at apiTestsCap lines.
+// and its stderr tail, then the skipped tests by name (S1233), cut at
+// apiTestsCap lines, so the skipped names are cut first.
 func apiTestsText(c testCounts) string {
 	lines := []string{fmt.Sprintf("Tests: %d passed, %d failed", c.Passed, c.Failed)}
 	if c.CIPath {
@@ -168,6 +179,9 @@ func apiTestsText(c testCounts) string {
 		} else {
 			lines = append(lines, fmt.Sprintf("go test exited %d with no failed test or package and no stderr output.", c.ExitCode))
 		}
+	}
+	for _, st := range c.SkippedTests {
+		lines = append(lines, "Skipped test: "+st.Package+" "+st.Test)
 	}
 	if len(lines) > apiTestsCap {
 		lines = append(lines[:apiTestsCap-1], fmt.Sprintf("Output cut after %d lines.", apiTestsCap))
