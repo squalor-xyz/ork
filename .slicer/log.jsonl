@@ -12742,3 +12742,6 @@
 {"when": "2026-12-05T10:04:59Z", "item": "S1293", "action": "add", "from": "", "to": "open", "note": "let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source"}
 {"when": "2026-12-05T10:04:59Z", "item": "S1293", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T10:05:09Z", "item": "S1279", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T10:05:27Z", "item": "S1294", "action": "add", "from": "", "to": "open", "note": "do not list JavaScript identifiers such as state.from as cited adj keys in the Cited decisions section"}
+{"when": "2026-12-05T10:05:28Z", "item": "S1294", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T10:05:28Z", "item": "S1294", "action": "note", "from": "", "to": "", "note": "possible duplicate of S993", "by": "Jon Robbins"}
