@@ -169,6 +169,7 @@ type Spec struct {
 	HookCommand string   // claude-local and cloud write roles: ork hook pretool, bound to this daemon attempt
 	AddDir      string   // additional directory for the exact progress-note permission
 	TMPDir      string   // assigned process TMPDIR, separate from run assets
+	RefsDir     string   // the run's read-only reference copies: --add-dir with no Edit or Write rule (adj 959)
 	Bin         string   // default "claude"
 	Dir         string   // working directory
 	Env         []string // full environment; nil inherits

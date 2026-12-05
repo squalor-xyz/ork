@@ -58736,10 +58736,25 @@
       "id": "S1223",
       "title": "Name the run's staged read-only reference copies (python-ref) and their path in both the implementer and reviewer briefs, so roles use them instead of asking for sibling-repo reads (adj 952, adj 954)",
       "short_title": "Name the run's staged read-only reference copies (python-ref) and their path in both the implementer and reviewer briefs, so roles use them instead of asking for sibling-repo reads (adj 952, adj 954)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "3820e5a2-87b2-459b-b00b-1a1437fcde78",
+          "kind": "",
+          "text": "**2026-12-05** — Implementer, reviewer and architect briefs now name the run refs dir (runrec.RunRefsDir, refs under the run role temp root) with its files and a read-only Workspace limit exception when files are staged; the round passes Request.RefsDir only then; Claude roles get a read-only --add-dir and the approval hook lets only Read, Grep and Glob through there; ork never creates the dir; Codex and Grok get no grant (adj 959).",
+          "created_at": "2026-12-05T01:58:23Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -58757,7 +58772,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

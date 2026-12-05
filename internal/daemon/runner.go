@@ -128,7 +128,7 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	if processTemp == "" {
 		processTemp = req.TempDir
 	}
-	round, err := call(ctx, claude.Spec{Bin: req.Vendor, Dir: req.Worktree, AddDir: addDir, TMPDir: req.TMPDir, WriteDir: writeDir, WriteTMP: writeTMP, Env: claudeEnv(r.env, processTemp, req.Vendor), Prompt: req.Brief, Model: req.Model, Effort: req.Effort,
+	round, err := call(ctx, claude.Spec{Bin: req.Vendor, Dir: req.Worktree, AddDir: addDir, TMPDir: req.TMPDir, RefsDir: req.RefsDir, WriteDir: writeDir, WriteTMP: writeTMP, Env: claudeEnv(r.env, processTemp, req.Vendor), Prompt: req.Brief, Model: req.Model, Effort: req.Effort,
 		HookCommand: hookCommand, SystemPromptFile: systemFile,
 		ReadOnly: req.ReadOnly, Allowlist: allowlist, KeepSkills: req.Role == engine.RoleUI, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev claude.Event) {
 			if ev.ContextTokens > 0 {

@@ -41,6 +41,10 @@ type ApprovalPolicy struct {
 	// and adds no read-only grant. Every other call gets DecisionDefer, so the
 	// CLI's own allowlist and deny rules decide it, as before the hook.
 	PathsOnly bool
+	// RefsDir is the run's read-only reference copies dir (S1223, adj 959).
+	// Read, Grep and Glob may name a path under it; every other use of such a
+	// path is still outside the worktree.
+	RefsDir string
 }
 
 const (
@@ -119,8 +123,11 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 	if err := json.Unmarshal(call.ToolInput, &in); err != nil {
 		return deny("invalid tool input: " + err.Error())
 	}
+	// A read tool may name a path under the run's reference copies (S1223,
+	// adj 959); contains stays unchanged, so nothing else may.
+	readTool := call.ToolName == "Read" || call.ToolName == "Grep" || call.ToolName == "Glob"
 	outside := func(path string) *Approval {
-		if path != "" && !p.contains(path) {
+		if path != "" && !p.contains(path) && !(readTool && p.inRefs(path)) {
 			a := deny(fmt.Sprintf("path %q is outside worktree %s and its permitted directories", path, p.Worktree))
 			return &a
 		}
@@ -633,6 +640,19 @@ func (p ApprovalPolicy) contains(path string) bool {
 		}
 	}
 	return false
+}
+
+// inRefs reports whether a path is under the run's reference copies dir,
+// resolved like contains (S1223, adj 959). It is false when RefsDir is empty.
+func (p ApprovalPolicy) inRefs(path string) bool {
+	if p.RefsDir == "" {
+		return false
+	}
+	if !filepath.IsAbs(path) {
+		path = filepath.Join(p.Worktree, path)
+	}
+	rel, err := filepath.Rel(resolveAncestor(p.RefsDir), resolveAncestor(path))
+	return err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
 }
 
 func resolveAncestor(path string) string {

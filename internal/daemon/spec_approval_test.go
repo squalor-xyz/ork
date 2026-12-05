@@ -66,6 +66,45 @@ func TestApprovalAssignedPathsWired(t *testing.T) {
 	}
 }
 
+// The round's refs dir reaches the claude Spec and the approval policy (S1223,
+// adj 959): the hook lets a Read of a reference copy through, on claude-local
+// and on a cloud write role's path hook.
+func TestClaudeRunnerPassesRefsDir(t *testing.T) {
+	for _, tc := range []struct{ vendor, want string }{{"claude-local", "allow"}, {"claude", claude.DecisionDefer}} {
+		t.Run(tc.vendor, func(t *testing.T) {
+			d, req := approvalRun(t)
+			req.Vendor = tc.vendor
+			req.TempDir = t.TempDir()
+			req.RefsDir = t.TempDir()
+			file := filepath.Join(req.RefsDir, "ids.py")
+			if err := os.WriteFile(file, []byte("x = 1\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			var spec claude.Spec
+			var got claude.Approval
+			runner := claudeRunner{approval: d.prepareApproval, round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
+				spec = s
+				words := strings.Fields(s.HookCommand)
+				token := strings.Trim(words[len(words)-1], "'")
+				d.runs.mu.Lock()
+				policy := d.runs.approvals[token].policy
+				d.runs.mu.Unlock()
+				got = policy.Evaluate(claude.ToolCall{ToolName: "Read", ToolInput: json.RawMessage(`{"file_path":` + quoteJSON(file) + `}`)})
+				return claude.Round{Class: claude.ClassOK}, nil
+			}}
+			if _, err := runner.Run(context.Background(), req); err != nil {
+				t.Fatal(err)
+			}
+			if spec.RefsDir != req.RefsDir {
+				t.Fatalf("Spec.RefsDir %q, want %q", spec.RefsDir, req.RefsDir)
+			}
+			if got.Decision != tc.want {
+				t.Fatalf("Read of a reference copy: %+v, want %s", got, tc.want)
+			}
+		})
+	}
+}
+
 func specPermissionRequest(d *Daemon, ctx context.Context, p SpecPermissionParams) (*SpecPermissionResult, error) {
 	raw, _ := json.Marshal(p)
 	result, err := d.handle(ctx, MethodSpecPermission, raw)

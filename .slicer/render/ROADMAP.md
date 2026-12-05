@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1247 items · — 174 · done 748 · retired 325
+1247 items · — 173 · done 749 · retired 325
 
 ## v1.4
 
@@ -220,7 +220,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 166 | [S1220](slices/S1220.md) | flag any slice Files entry under parity/scenarios/ that is a directory, since the harness loads only top-level *.json and a -run TestParity/NAME check then passes vacuously |  | - |  |  | — |
 | 167 | [S1221](slices/S1221.md) | Stage the Python modules a port slice depends on (store.py State.template, the CLI handler module, model.py) with the named module, or list what was not staged in the brief |  | - |  |  | — |
 | 168 | [S1222](slices/S1222.md) | State the allowed Decision key character set in the relay prompt |  | - |  |  | — |
-| 169 | [S1223](slices/S1223.md) | Name the run's staged read-only reference copies (python-ref) and their path in both the implementer and reviewer briefs, so roles use them instead of asking for sibling-repo reads (adj 952, adj 954) | M | 2 |  |  | — |
+| 169 | [S1223](slices/S1223.md) | Name the run's staged read-only reference copies (python-ref) and their path in both the implementer and reviewer briefs, so roles use them instead of asking for sibling-repo reads (adj 952, adj 954) | M | 2 |  |  | done |
 | 170 | S1224 | For a revert check of a changed signature, offer a Base overlay that reverts only the function bodies and keeps the new signature (tool feedback adj 950, from S1102) |  | - |  |  | — |
 | 171 | S1225 | Let the role allowlist match an allowed call that adds only a trailing 2>&1 or single-quoted arguments; needs an owner call on the allowlist (tool feedback adj 955) |  | 2 |  |  | — |
 | 172 | S1226 | For claude-local implementers, send review findings one per fix round, or run fix rounds at medium effort (tool feedback adj 956) |  | 2 |  |  | — |
