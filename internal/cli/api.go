@@ -67,9 +67,10 @@ func (m *matchFlags) Set(s string) error {
 
 // api is `ork api outline`, `ork api sym` (S811), `ork api refs` (S813,
 // *proposed*), `ork api spec` (S805, adj 822), `ork api files` (S804,
-// *proposed*), `ork api changed` (S812, *proposed*) and `ork api tests` (S851,
-// adj 867) and `ork api config` (S983, adj 983) prints one slicer config value
-// of the current directory's project and is read-only. None dials the daemon.
+// *proposed*), `ork api changed` (S812, *proposed*), `ork api tests` (S851,
+// adj 867) and `ork api config`. `ork api config` (S983, adj 983) prints one
+// slicer config value of the current directory's project and is read-only.
+// None dials the daemon.
 // All but tests are read-only; tests runs `go test` and is the one subcommand
 // that is not read-only. Outline, sym, refs, files, changed and tests print at
 // most 150 lines. Spec prints the whole slice. Outline and refs accept --match
@@ -368,15 +369,15 @@ func apiUsage(o *output, msg string) int {
 func (a *App) apiConfig(ctx context.Context, o *output, root, key string) int {
 	val, err := (slicercli.Client{Bin: a.Tools.Slicer}).ConfigValue(ctx, root, key)
 	if err != nil {
-		return o.failErr(err)
+		return o.fail(ExitFailure, ipc.CodeInternal, err.Error())
 	}
 	if o.json {
 		return o.printJSON(map[string]any{"key": key, "value": json.RawMessage(val)})
 	}
-	// Print a human-readable value. Try a JSON string first (print unquoted);
-	// otherwise compact the raw JSON bytes.
+	// Print a human-readable value: a JSON string unquoted, any other value
+	// (null included, which would decode to "") as compact JSON.
 	var s string
-	if json.Unmarshal(val, &s) == nil {
+	if t := bytes.TrimSpace(val); len(t) > 0 && t[0] == '"' && json.Unmarshal(t, &s) == nil {
 		fmt.Fprintln(o.stdout, s)
 	} else {
 		var buf bytes.Buffer

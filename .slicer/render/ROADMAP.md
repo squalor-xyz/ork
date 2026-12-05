@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1383 items · — 255 · done 788 · retired 340
+1383 items · — 254 · done 789 · retired 340
 
 ## v1.4
 
@@ -67,7 +67,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 13 | [S965](slices/S965.md) | in Base overlays, flag a new test case whose input makes the function take an early return before the branch it is named for | M | 2 |  | discovered from S955 | done |
 | 14 | [S966](slices/S966.md) | add the gate's temp directory to the session's working directories so the brief's cp-to-temp recipe works | S | - |  | discovered from S955 | done |
 | 15 | [S969](slices/S969.md) | make `ork api outline` accept .py files, or have the brief say it reads only .go and .md | M | 2 |  |  | done |
-| 16 | [S983](slices/S983.md) | let spec-check run read-only `slicer config KEY` against the worktree so a check can confirm that a cited config value such as changelog_categories is valid | S | - |  |  | — |
+| 16 | [S983](slices/S983.md) | let spec-check run read-only `slicer config KEY` against the worktree so a check can confirm that a cited config value such as changelog_categories is valid | S | - |  |  | done |
 | 17 | [S984](slices/S984.md) | make `ork api sym` find Python module-level functions |  | - |  | Duplicate of S969 (landed 2026-12-05): ork api outline and sym read .py files; internal/codemap pyItems names S984 | retired |
 | 18 | [S987](slices/S987.md) | tag a slice that changes only brief or prompt text in internal/engine as not touching the UI, or say in the brief that no screen changes, so the UI pass is not started for a diff with no view | S | - |  | discovered from S936 | done |
 | 19 | [S993](slices/S993.md) | Do not list code identifiers such as watch.touch as cited adj keys in the Cited decisions section | S | 1 |  | discovered from S934 | done |

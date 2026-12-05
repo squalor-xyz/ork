@@ -1734,7 +1734,12 @@ daemon. The spec draft and spec check briefs carry those key lines and keep
 the Slice JSON. *Proposed (S834):* the text view leaves out a section with no
 body and a boundary that holds only the label, and `--json` keeps both.
 
-*Decided (S983, adj 983, `launch.spec-check-slicer-config`):* `ork api config KEY` runs `slicer config KEY --json` on the current directory's project and prints the value: a string as is, any other value as one line of JSON; `--json` prints the key and value. It takes exactly one key name and no value or `--unset`, so it cannot change the config, and it needs no daemon. The spec draft and spec check briefs name it.
+*Decided (S983, adj 983, `launch.spec-check-slicer-config`):* `ork api config
+KEY` runs `slicer config KEY --json` on the current directory's project and
+prints the value: a string as is, any other value as one line of JSON;
+`--json` prints the key and value. It takes exactly one key name and no value
+or `--unset`, so it cannot change the config, and it needs no daemon. The spec
+draft and spec check briefs name it.
 
 *Proposed (S974):* when no section has text, the text view prints one line
 that says so and names the empty headings.

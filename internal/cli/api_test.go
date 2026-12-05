@@ -1713,6 +1713,7 @@ func TestAPIConfigText(t *testing.T) {
 		{Tool: "slicer", Args: []string{"config", "changelog_categories", "--json", "--root", dir}, Stdout: `{"key": "changelog_categories", "value": ["Added", "Fixed"]}`},
 		{Tool: "slicer", Args: []string{"config", "done_dir", "--json", "--root", dir}, Stdout: `{"key": "done_dir", "value": "landed"}`},
 		{Tool: "slicer", Args: []string{"config", "K", "--json", "--root", dir}, Stdout: `{"key": "K", "value": ["Bugs & fixes"]}`},
+		{Tool: "slicer", Args: []string{"config", "release.x", "--json", "--root", dir}, Stdout: `{"key": "release.x", "value": null}`},
 	}
 	app := apiFilesApp(t, dir, routes...)
 
@@ -1744,6 +1745,16 @@ func TestAPIConfigText(t *testing.T) {
 	want3 := `["Bugs & fixes"]` + "\n"
 	if stdout != want3 {
 		t.Fatalf("stdout %q, want %q", stdout, want3)
+	}
+
+	// Fourth case: an unset key (null) prints null, not an empty line, so it
+	// differs from a key set to the empty string.
+	code, stdout, stderr = run(t, app, "api", "config", "release.x")
+	if code != 0 || stderr != "" {
+		t.Fatalf("exit %d, stderr %q\nstdout: %s", code, stderr, stdout)
+	}
+	if stdout != "null\n" {
+		t.Fatalf("stdout %q, want %q", stdout, "null\n")
 	}
 }
 
@@ -1779,8 +1790,9 @@ func TestAPIConfigJSON(t *testing.T) {
 }
 
 // TestAPIConfigUsage: without routes, usage errors exit 2 without calling slicer.
+// The fake slicer has no route, so a call would exit 1 and fail the case.
 func TestAPIConfigUsage(t *testing.T) {
-	app := apiFixture(t)
+	app := apiFilesApp(t, t.TempDir())
 	cases := []struct {
 		args []string
 		msg  string
