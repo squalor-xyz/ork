@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1309,
+  "next_id": 1310,
   "preamble": "",
   "passes": [
     {
@@ -61564,6 +61564,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1309",
+      "title": "Drop the *Proposed (S993):* marker from the docs/design.md cited-key paragraph; adj 861 decides that rule",
+      "short_title": "Drop the *Proposed (S993):* marker from the docs/design.md cited-key paragraph; adj 861 decides that rule",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "ork-new-e8e534266fe8cd95",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 1,
         "attempts": 0
       }
     }
