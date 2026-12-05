@@ -12430,3 +12430,7 @@
 {"when": "2026-12-05T00:20:56Z", "item": "S1219", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T00:21:39Z", "item": "S1220", "action": "add", "from": "", "to": "open", "note": "flag any slice Files entry under parity/scenarios/ that is a directory, since the harness loads only top-level *.json and a -run TestParity/NAME check then passes vacuously"}
 {"when": "2026-12-05T00:21:39Z", "item": "S1220", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T00:34:52Z", "item": "S1221", "action": "add", "from": "", "to": "open", "note": "Stage the Python modules a port slice depends on (store.py State.template, the CLI handler module, model.py) with the named module, or list what was not staged in the brief"}
+{"when": "2026-12-05T00:34:53Z", "item": "S1221", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T00:34:53Z", "item": "S1222", "action": "add", "from": "", "to": "open", "note": "State the allowed Decision key character set in the relay prompt"}
+{"when": "2026-12-05T00:34:54Z", "item": "S1222", "action": "promote", "from": "", "to": "", "note": ""}
