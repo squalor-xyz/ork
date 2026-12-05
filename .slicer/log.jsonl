@@ -12652,3 +12652,5 @@
 {"when": "2026-12-05T09:15:20Z", "item": "S1281", "action": "add", "from": "", "to": "open", "note": "Show a message when the project filter leaves Trends empty"}
 {"when": "2026-12-05T09:15:21Z", "item": "S1281", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T09:15:21Z", "item": "S1281", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-05T09:17:59Z", "item": "S1282", "action": "add", "from": "", "to": "open", "note": "list the Check's joined-pattern go test lines in the brief as their equivalent prefix form (-run TestLocal) when every name shares a prefix, so roles need not rewrite them"}
+{"when": "2026-12-05T09:17:59Z", "item": "S1282", "action": "promote", "from": "", "to": "", "note": ""}
