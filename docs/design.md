@@ -2428,6 +2428,14 @@ any stage fails the row. Its judged and logged output is every stage's stderr
 in order, followed by the last stage's stdout. A part of an `&&` chain may
 be a pipeline. Unsupported pipelines stay orchestrator-run.
 
+*Proposed (S1315, `checks.expected-exit`, adj 980):* when the words right
+after a command's closing backtick are "exits N" or "exits nonzero" (or "exits
+non-zero", any case), the row is ok only when the command exits N, or with any
+code but 0. A timeout is never ok. The words elsewhere in the entry do not
+count. A line worded "prints nothing" is judged by that rule, and each part of
+an `&&` chain must exit 0, as before. The log of such a red row ends with
+"check expects exit N" or "check expects a nonzero exit".
+
 *Proposed (S419, `checks.prints-nothing-exit`, adj 468):* a line worded "prints
 nothing" or "must print nothing" (any case) is an empty-output check. Its row is
 ok when the output is empty and the exit is 0, or 1 from `rg`, `grep` or
@@ -2448,9 +2456,10 @@ of the section, are prose. ork neither runs them nor lists them as Check
 commands in a brief. A Check section without that line is read as before.
 HUMAN CHECK and `[AFTER LAND]` entries keep their existing workflow.
 Each command has the project's check timeout (ten minutes when unset), an exit
-status and its own log and check row. A nonzero exit, timeout or output on a
-line saying "prints nothing" or "must print nothing" (judged as above) sends the
-row's log to a fix round. All rows
+status and its own log and check row. An exit other than the one the line
+expects (0 unless it says otherwise, S1315), timeout or output on a line saying
+"prints nothing" or "must print nothing" (judged as above) sends the row's log
+to a fix round. All rows
 run even when one fails, except the parts of a chain after a failed part. Cancellation returns the context error without a row
 or a spent round. A command that cannot start, or returns an unexpected
 execution error, pauses at the current state instead of becoming a red row.

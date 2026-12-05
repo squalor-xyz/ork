@@ -330,6 +330,109 @@ func TestPrintsNothingOtherCommandExit1Fails(t *testing.T) {
 	}
 }
 
+// S1315 (checks.expected-exit, adj 980): only the words right after a command's
+// closing backtick set the exit the line expects.
+func TestCheckExpectedExitWording(t *testing.T) {
+	for _, tc := range []struct {
+		entry   string
+		exit    int
+		nonzero bool
+	}{
+		{"- `rg -n A f` exits 1 (no match).", 1, false},
+		{"- `rg -n A f` Exits 2.", 2, false},
+		{"- `rg -n A f` exits nonzero.", 0, true},
+		{"- `rg -n A f` exits non-zero.", 0, true},
+		{"- `go test ./...` exits 0.", 0, false},
+		{"- `go test -run TestHeld ./internal/cli`; it checks that ork run exits 1 when held.", 0, false},
+	} {
+		got := sliceCheckCommands(checksSpec(tc.entry))
+		if len(got) != 1 || got[0].exit != tc.exit || got[0].nonzero != tc.nonzero {
+			t.Errorf("%q: commands = %+v, want exit %d nonzero %v", tc.entry, got, tc.exit, tc.nonzero)
+		}
+	}
+}
+
+// S1315 (checks.expected-exit, adj 980): a line that says its command exits 1
+// is green on exit 1, the S1309 absence check.
+func TestCheckExpectedExit1Passes(t *testing.T) {
+	row, log := printsNothingRow(t, "- `rg -n ZZZ docs` exits 1 (no match).", "rg", "exit 1")
+	if !row.OK || row.Exit != 1 || row.NotRun != "" {
+		t.Errorf("row = %+v, want OK on the stated exit 1\n%s", row, log)
+	}
+}
+
+func TestCheckExpectedExit1FailsOnExit0(t *testing.T) {
+	row, log := printsNothingRow(t, "- `rg -n ZZZ docs` exits 1 (no match).", "rg", "echo docs/a.md:1:ZZZ")
+	if row.OK || !strings.Contains(log, "check expects exit 1") {
+		t.Errorf("row = %+v, want red with the expects-exit-1 line\n%s", row, log)
+	}
+}
+
+// TestCheckExpectedExitWrongCodeFails guards that an expected exit 1 does not
+// turn every nonzero exit green.
+// ork:passes-on-base
+func TestCheckExpectedExitWrongCodeFails(t *testing.T) {
+	row, log := printsNothingRow(t, "- `rg -n ZZZ docs` exits 1 (no match).", "rg", "exit 2")
+	if row.OK || row.Exit != 2 {
+		t.Errorf("row = %+v, want red on exit 2\n%s", row, log)
+	}
+}
+
+func TestCheckExpectedNonzeroPasses(t *testing.T) {
+	row, log := printsNothingRow(t, "- `gofmt -l .` exits nonzero.", "gofmt", "echo bad; exit 3")
+	if !row.OK || row.Exit != 3 {
+		t.Errorf("row = %+v, want OK on a nonzero exit\n%s", row, log)
+	}
+}
+
+func TestCheckExpectedNonzeroFailsOnExit0(t *testing.T) {
+	row, log := printsNothingRow(t, "- `gofmt -l .` exits nonzero.", "gofmt", "true")
+	if row.OK || !strings.Contains(log, "check expects a nonzero exit") {
+		t.Errorf("row = %+v, want red with the expects-nonzero line\n%s", row, log)
+	}
+}
+
+// TestCheckExpectedNonzeroTimeoutFails guards that a timed-out command is red
+// even on a line that expects a nonzero exit (S1315, step 5).
+// ork:passes-on-base
+func TestCheckExpectedNonzeroTimeoutFails(t *testing.T) {
+	// The deadline is set at base; the command would start 11 minutes later,
+	// past the 10 minute timeout.
+	base := time.Date(2026, 12, 5, 12, 0, 0, 0, time.UTC)
+	calls := 0
+	saved := sliceCheckNow
+	sliceCheckNow = func() time.Time {
+		calls++
+		if calls <= 1 {
+			return base
+		}
+		return base.Add(11 * time.Minute)
+	}
+	t.Cleanup(func() { sliceCheckNow = saved })
+	row, log := printsNothingRow(t, "- `gofmt -l .` exits nonzero.", "gofmt", "exit 3")
+	if row.OK || row.Exit != -1 || !strings.Contains(log, "timed out after") {
+		t.Errorf("row = %+v, want red on a timeout\n%s", row, log)
+	}
+}
+
+// TestCheckExpectedExitChainPartsExit0 guards that a chain's parts keep the
+// exit-0 rule when the line says "exits 1" (S1315, step 4).
+// ork:passes-on-base
+func TestCheckExpectedExitChainPartsExit0(t *testing.T) {
+	h := sliceChecksHarness(t, "- `false && true` exits 1.")
+	e, err := New(context.Background(), h.deps, h.cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, paused, err := e.runSliceChecks(context.Background(), e.Snapshot(), runrec.StateGate, "slice-checks", false); err != nil || paused {
+		t.Fatalf("runSliceChecks: paused=%v err=%v", paused, err)
+	}
+	rows := sliceCheckRows(e)
+	if len(rows) != 2 || rows[0].Command != "false" || rows[0].OK || rows[0].Exit != 1 {
+		t.Errorf("rows = %+v, want the first part red on exit 1", rows)
+	}
+}
+
 // flakyCheck makes the slice's `go test ./pkg` row a fake that counts its runs
 // in a file outside the worktree and is green only while a flag file outside
 // the worktree exists. Neither file is part of the product fingerprint, so a

@@ -118,10 +118,25 @@
       "id": "S1315",
       "title": "Treat a Check line that says a command exits 1 (or exits nonzero / no match) as green when the command exits 1, instead of marking the row red",
       "short_title": "Treat a Check line that says a command exits 1 (or exits nonzero / no match) as green when the command exits 1, instead of marking the row red",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "54943495-cc74-40a3-8093-dc60d47cb544",
+          "kind": "",
+          "text": "**2026-12-05** — A Check line whose command is followed directly by \"exits N\" or \"exits nonzero\" is now green only on that exit (a timeout is always red), so an absence check such as rg ... exits 1 (no match) passes; prints-nothing lines, && chain parts and lines without that wording are judged as before; docs/design.md, docs/guide.md and the changelog entry describe it.",
+          "created_at": "2026-12-05T14:02:18Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -139,7 +154,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
