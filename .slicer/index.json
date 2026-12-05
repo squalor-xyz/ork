@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1345,
+  "next_id": 1346,
   "preamble": "",
   "passes": [
     {
@@ -62910,6 +62910,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-a5171b61",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1345",
+      "title": "The Proposed-text-cites-decided detector should ignore a record that appears only inside quoted anchor text (a paragraph the step says to insert after), not in the text the step adds",
+      "short_title": "The Proposed-text-cites-decided detector should ignore a record that appears only inside quoted anchor text (a paragraph the step says to insert after), not in the text the step adds",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1106",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ae0aa460",
         "pass": "v1.4",
         "group": "",
         "reason": "",
