@@ -1,0 +1,39 @@
+{
+  "id": "S1342",
+  "title": "give the dashboard-html CLI render fixture a size under the 64 KiB card limit (for example strip the inlined script) or let the card truncate it",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261205-155624-4991d7ec, project ork, item S1290:\n\ngive the dashboard-html CLI render fixture a size under the 64 KiB card limit (for example strip the inlined script) or let the card truncate it\n\nEvidence: dashboard-html.txt rendered at 87878 bytes, over the 64 KiB per-file card limit"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
