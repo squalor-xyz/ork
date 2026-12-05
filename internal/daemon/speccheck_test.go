@@ -1475,6 +1475,54 @@ func TestSittingDoesNotFreezeWhileAnAnswerWaitsOnSpecMu(t *testing.T) {
 	}
 }
 
+// TestSpecCheckReleasesTheSpecLockWhenItsClientLeaves checks that a spec
+// check ends, and releases specMu, when the ork command that asked for it
+// closes its connection while the role still runs (S1261).
+func TestSpecCheckReleasesTheSpecLockWhenItsClientLeaves(t *testing.T) {
+	rig := newSpecRig(t, rulesJSON(u11))
+	rig.gate = make(chan struct{})
+	t.Cleanup(func() { close(rig.gate) })
+	socket := filepath.Join(shortDir(t), "s")
+	ln, err := ipc.Listen(socket)
+	if err != nil {
+		t.Fatal(err)
+	}
+	server := &ipc.Server{Handler: rig.d.handle}
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { done <- server.Serve(ctx, ln) }()
+	t.Cleanup(func() { cancel(); <-done })
+	client, err := Dial(ctx, socket)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { client.Close() })
+	callCtx, callCancel := context.WithCancel(context.Background())
+	defer callCancel()
+	checked := make(chan error, 1)
+	go func() {
+		_, err := client.SpecCheck(callCtx, "p", []string{"S1"}, nil)
+		checked <- err
+	}()
+	deadline := time.Now().Add(5 * time.Second)
+	for len(rig.requests()) < 1 {
+		if time.Now().After(deadline) {
+			t.Fatal("the spec check role did not start")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	callCancel()
+	<-checked
+	deadline = time.Now().Add(5 * time.Second)
+	for !rig.d.runs.specMu.TryLock() {
+		if time.Now().After(deadline) {
+			t.Fatal("specMu is still held 5s after the client left")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	rig.d.runs.specMu.Unlock()
+}
+
 func TestSpecCheckDirRemovedWhenTheRunLands(t *testing.T) {
 	d, store, _ := runDaemon(t, func(ctx context.Context, r engine.Request) (engine.Result, error) {
 		report := "Tests: 1 passed, 0 failed\n\n## Owner needed\nnone\n"

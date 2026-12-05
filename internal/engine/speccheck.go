@@ -635,6 +635,11 @@ entries:
 					}
 					if runErr != nil {
 						reason = runErr.Error()
+						// A cancel with a cause, such as the ork command that
+						// asked for the check exiting, names it (S1261).
+						if cause := context.Cause(ctx); ctx.Err() != nil && !errors.Is(cause, context.Canceled) && !errors.Is(cause, context.DeadlineExceeded) {
+							reason = cause.Error()
+						}
 					}
 				}
 				d.Slicer.RelayStep(context.WithoutCancel(ctx), cfg.ledger.writer, root, cfg.ledger.run, slicercli.StepSpec{Step: stepID, Phase: phase, Reason: strings.Join(strings.Fields(reason), " ")})

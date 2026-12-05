@@ -959,6 +959,32 @@ func TestSpecRoleKeepsTheCallersEventHooks(t *testing.T) {
 	}
 }
 
+// TestSpecCheckStepReasonNamesTheCancelCause checks that a spec check whose
+// context ends with a cause fails its spec-check step with the cause's text,
+// not "context canceled" (S1261).
+func TestSpecCheckStepReasonNamesTheCancelCause(t *testing.T) {
+	h := specHarness(t)
+	ctx, cancel := context.WithCancelCause(context.Background())
+	defer cancel(nil)
+	h.deps.Runner = contextRunner{run: func(ctx context.Context, req Request) (Result, error) {
+		cancel(errors.New("the ork command that started it exited"))
+		<-ctx.Done()
+		return Result{}, ctx.Err()
+	}}
+	if _, err := RunSpecCheck(ctx, h.deps, specConfig(h, t)); err == nil {
+		t.Fatal("a cancelled spec check returned no error")
+	}
+	var failed []string
+	for _, args := range h.calls("slicer", "relay-run", "step") {
+		if call := join(args); strings.Contains(call, "--phase fail") {
+			failed = append(failed, call)
+		}
+	}
+	if len(failed) != 1 || !strings.Contains(failed[0], "--reason the ork command that started it exited") {
+		t.Errorf("failed steps: %q", failed)
+	}
+}
+
 func TestSpecCheckBriefNamesTheRowsVendorLimits(t *testing.T) {
 	h := specHarness(t)
 	h.runner.script = func(req Request, n int) (Result, error) {

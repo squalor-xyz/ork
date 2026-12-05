@@ -90,10 +90,25 @@
       "id": "S1261",
       "title": "When a spec check ends with no role process (or its launching ork run exits), release the daemon spec lock and mark the relay-run step failed, instead of holding the lock until the daemon restarts",
       "short_title": "When a spec check ends with no role process (or its launching ork run exits), release the daemon spec lock and mark the relay-run step failed, instead of holding the lock until the daemon restarts",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "3a9e9e19-e2da-46ed-ac58-8f952b887344",
+          "kind": "",
+          "text": "**2026-12-05** — A spec check now ends when the ork command that asked for it closes its connection: ipc marks the Conn done while a handler runs, beginSpecJob cancels the job with cause \"the ork command that started it exited\", specMu is released, and the spec-check step fails with that reason.",
+          "created_at": "2026-12-05T14:20:20Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -111,7 +126,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

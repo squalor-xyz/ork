@@ -636,3 +636,44 @@ func TestConnDoneWhenTheClientLeaves(t *testing.T) {
 		t.Fatal("Done is not closed after the client left")
 	}
 }
+
+// TestConnDoneWhileAHandlerRuns checks that Done closes when the client
+// leaves while a handler still runs, not only after it returns (S1261).
+func TestConnDoneWhileAHandlerRuns(t *testing.T) {
+	conns := make(chan *Conn, 1)
+	sawDone := make(chan struct{})
+	path := serve(t, &Server{Handler: func(ctx context.Context, method string, params json.RawMessage) (any, error) {
+		if method != "wait" {
+			return echo(ctx, method, params)
+		}
+		conn := ConnFrom(ctx)
+		conns <- conn
+		select {
+		case <-conn.Done():
+			close(sawDone)
+		case <-time.After(5 * time.Second):
+		}
+		return nil, nil
+	}})
+	c, err := Dial(context.Background(), path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	called := make(chan error, 1)
+	go func() { called <- c.Call(ctx, "wait", nil, nil) }()
+	select {
+	case <-conns:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the handler got no connection")
+	}
+	cancel()
+	select {
+	case <-sawDone:
+	case <-time.After(5 * time.Second):
+		t.Fatal("Done is not closed while the handler runs after the client left")
+	}
+	<-called
+}

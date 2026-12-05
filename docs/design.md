@@ -3651,7 +3651,10 @@ was already red.
   It works in the project checkout, not in a worktree, and
   has no engine run record. It begins a ledger run on the batch, records
   `spec-check` steps with no parent, and ends it with `pass` after reading the
-  report, or `stopped` on failure or cancellation. The daemon runs it as a job,
+  report, or `stopped` on failure or cancellation. *Proposed (S1261):* the job
+  ends when the connection of the `ork` command that asked for it closes, which
+  releases the spec lock; the open `spec-check` step then fails with reason
+  "the ork command that started it exited". The daemon runs it as a job,
   reads HEAD and `git status --porcelain` before and after, and fails the check, keeping no verdict, when
   the tree changed during the role's own run with HEAD unchanged
   (`role.readonly-fingerprint`). If HEAD moves, the checkout's working-tree

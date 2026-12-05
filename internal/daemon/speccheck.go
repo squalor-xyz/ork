@@ -552,23 +552,40 @@ func specFindingNotices(item string, findings []string) []string {
 	return notices
 }
 
+// errSpecClientLeft is the cause a spec job ends with when the connection of
+// the ork command that asked for it closes (S1261). The spec-check step's
+// fail reason is its text.
+var errSpecClientLeft = errors.New("the ork command that started it exited")
+
 // beginSpecJob counts a read-only role job as active work, so the daemon does
 // not stop or restart under it. The job runs under the manager's context too,
 // so closing the manager (a forced daemon stop) cancels it without waiting for
-// the role. The caller runs the returned func when the job ends.
+// the role. The job also ends when the connection that asked for it closes,
+// with errSpecClientLeft as its cause, which releases specMu through the
+// caller's defer (S1261). The caller runs the returned func when the job ends.
 func (d *Daemon) beginSpecJob(ctx context.Context) (context.Context, func(), error) {
 	d.runs.mu.Lock()
 	if d.runs.closed {
 		d.runs.mu.Unlock()
 		return nil, nil, errors.New("run manager is closed")
 	}
-	jobCtx, cancel := context.WithCancel(d.runs.ctx)
+	jobCtx, cancelCause := context.WithCancelCause(d.runs.ctx)
+	cancel := func() { cancelCause(nil) }
 	d.runs.specSeq++
 	id := d.runs.specSeq
 	d.runs.specCancels[id] = cancel
 	d.runs.specJobs++
 	d.runs.wg.Add(1)
 	d.runs.mu.Unlock()
+	if conn := ipc.ConnFrom(ctx); conn != nil {
+		go func() {
+			select {
+			case <-conn.Done():
+				cancelCause(errSpecClientLeft)
+			case <-jobCtx.Done():
+			}
+		}()
+	}
 	stop := context.AfterFunc(ctx, cancel)
 	return jobCtx, func() {
 		stop()

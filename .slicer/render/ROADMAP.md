@@ -46,14 +46,14 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1331 items · — 228 · done 774 · retired 329
+1331 items · — 227 · done 775 · retired 329
 
 ## v1.4
 
 | # | Slice | Title | Size | Effort | Trees | Findings | Status |
 |---|---|---|---|---|---|---|---|
 | 1 | [S1239](slices/S1239.md) | At setup, a reused worktree with uncommitted tracking changes blocks git merge --ff-only main and pauses the run (S09 relaunch ork-20261205-010248-8ee26159); commit or stash the tracking edits, or name the fix in the pause reason. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04) | S | 1 |  |  | done |
-| 2 | [S1261](slices/S1261.md) | When a spec check ends with no role process (or its launching ork run exits), release the daemon spec lock and mark the relay-run step failed, instead of holding the lock until the daemon restarts | M | - |  | discovered from S1218 | — |
+| 2 | [S1261](slices/S1261.md) | When a spec check ends with no role process (or its launching ork run exits), release the daemon spec lock and mark the relay-run step failed, instead of holding the lock until the daemon restarts | M | - |  | discovered from S1218 | done |
 | 3 | [S1315](slices/S1315.md) | Treat a Check line that says a command exits 1 (or exits nonzero / no match) as green when the command exits 1, instead of marking the row red | S | - |  | discovered from S1309 | — |
 | 4 | [S1323](slices/S1323.md) | Fix the data race in captureRunErrors (internal/daemon/runs_test.go): it swaps os.Stderr while a cache goroutine started by the test (landingFetcher.Fetch -> checkMerged -> pruneRunsLocked, landed.go) still reads it; TestStatusSurvivesRunListError failed CI run 47522180487 under -race | S | - |  |  | done |
 | 5 | [S1324](slices/S1324.md) | Fix flaky TestPartsRunInParallelOnlyWhenFilesAreDisjoint (internal/engine/split_test.go): it asserts two parts overlap in time, which fails on a loaded CI runner when P1 ends before P2 starts | S | - |  |  | done |

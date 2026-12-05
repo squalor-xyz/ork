@@ -12961,3 +12961,6 @@
 {"when": "2026-12-05T13:45:39Z", "item": "S1331", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T13:45:40Z", "item": "S1331", "action": "edit", "from": "", "to": "", "note": "Why"}
 {"when": "2026-12-05T13:45:40Z", "item": "S1331", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T13:56:11Z", "item": "S1261", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T14:20:20Z", "item": "S1261", "action": "note", "from": "", "to": "", "note": "A spec check now ends when the ork command that asked for it", "by": "Jon Robbins"}
+{"when": "2026-12-05T14:20:21Z", "item": "S1261", "action": "status", "from": "started", "to": "done", "note": "A spec check now ends when the ork command that asked for it closes its connection: ipc marks the Conn done while a handler runs, beginSpecJob cancels the job with cause \"the ork command that started it exited\", specMu is released, and the spec-check step fails with that reason.", "by": "Jon Robbins"}
