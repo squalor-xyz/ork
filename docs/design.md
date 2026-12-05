@@ -3157,6 +3157,15 @@ was already red.
     base), an unreadable file or an unparseable file adds an incomplete-check
     notice. The section is advisory and never blocks or pauses the run. The
     gate and the architect get none;
+
+    *Proposed (S965):* an Unreached changes section runs the tests the slice
+    added, in each package that also holds a changed product file (at most 3
+    packages), with `go test -covermode=set -coverprofile`, and lists each
+    changed product line range none of them reaches, at most 20. A new file
+    that is not committed yet has no diff, so each of its lines counts as
+    changed. Only the slice's new tests in the same package count. It is
+    advisory and never blocks the run.
+
   - before the reviewer and the gate start, a `## Stale doc references` section
     when `docs/` still names a command that the branch removed from role
     prompt text (S569, adj 598, adj 599, `review.stale-doc-command-name`). A

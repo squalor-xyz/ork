@@ -814,6 +814,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		if section := e.untestedCallSitesSection(ctx, rec, change); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
+		if section := e.unreachedChangesSection(ctx, rec, tmpDir, change); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
 		if section := e.staleDocsSection(ctx, rec, change); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
