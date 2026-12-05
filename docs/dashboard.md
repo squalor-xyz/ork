@@ -233,7 +233,10 @@ script (`internal/relayreport/dashboard.js`, `drawTrends`) draws them.
 
 - Days: every day from the first to the last day of the `dash_day` and
   `dash_landed_day` rows, a day with no row drawn as zero, in now's zone.
-  The page-wide project filter applies to every chart.
+  The page-wide project filter applies to every chart. *Proposed (S1281):*
+  when the project filter names a project with no row in the history, the
+  section says "No run history for PROJECT." (`trend-empty`) and hides the
+  charts, the brush and the controls.
 - Look: each stacked chart has a legend, and each project or vendor keeps
   its fill (`--p0` to `--p7`) by name order; *proposed* (S1280), a
   project's place in that order is among the projects of both this chart

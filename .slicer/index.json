@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1302,
+  "next_id": 1304,
   "preamble": "",
   "passes": [
     {
@@ -60713,10 +60713,39 @@
       "id": "S1281",
       "title": "Show a message when the project filter leaves Trends empty",
       "short_title": "Show a message when the project filter leaves Trends empty",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "2c4b681f-aa32-4f9f-b479-3967755c078e",
+          "kind": "",
+          "text": "**2026-12-05** — Human checks at approval (S1281):\n- later: On the page from `ork dashboard --html --out DIR` with a registered project that has no run history, click that project's filter: Trends says \"No run history for PROJECT.\"; clear the filter and the charts return.",
+          "created_at": "2026-12-05T11:05:46Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "062adb60-f72b-4273-8850-3a25716b024c",
+          "kind": "",
+          "text": "**2026-12-05** — Trends now holds a hidden trend-empty line outside the script-only box; drawTrends fills it with \"No run history for PROJECT.\" and keeps the charts, brush and controls hidden when the filtered project has no dash_day or dash_landed_day row, and hides it and draws as before otherwise; docs and changelog entry added.",
+          "created_at": "2026-12-05T11:05:47Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -60734,7 +60763,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -61303,6 +61332,62 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-d8335b8a",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1302",
+      "title": "let ork api outline read .js files so dashboard.js functions can be listed without grep",
+      "short_title": "let ork api outline read .js files so dashboard.js functions can be listed without grep",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1281",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-cba631d7",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1303",
+      "title": "let an implementer build the worktree binary (or add an ork api command that runs the worktree's own outline/sym), so acceptance lines that name the live command can be run before landing",
+      "short_title": "let an implementer build the worktree binary (or add an ork api command that runs the worktree's own outline/sym), so acceptance lines that name the live command can be run before landing",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S969",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-8114f9db",
         "pass": "v1.4",
         "group": "",
         "reason": "",
