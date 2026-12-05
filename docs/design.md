@@ -1712,8 +1712,12 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
   base branch with `git merge --ff-only` before the ledger run begins, as
   `ork retry --merge-main` does (adj 738), so roles read the current spec.
   If git refuses, setup pauses with git's text and says to merge by hand or
-  remove the worktree, then `ork retry`; it never merges, stashes or resets
-  for the owner (adj 739). A worktree that setup itself creates is not checked.
+  remove the worktree, then `ork retry`; *proposed (S1239):* when uncommitted
+  changes in the worktree touch files the base's newer commits change, the
+  pause instead names those files and says to commit them on the branch or
+  discard them with `git restore`, then `ork retry`. It never merges, stashes
+  or resets for the owner (adj 739). A worktree that setup itself creates is
+  not checked.
 
   All slicer calls use the worktree as
   `--root`. The ledger is advisory: a failed `relay-run` call is in

@@ -84,9 +84,46 @@ func (e *Engine) ffReusedWorktree(ctx context.Context, rec runrec.Record) string
 		if errors.As(err, &exit) && strings.TrimSpace(string(exit.Result.Stderr)) != "" {
 			text = string(exit.Result.Stderr)
 		}
+		if paths := e.blockingLocalChanges(ctx, rec.Worktree, base); len(paths) > 0 {
+			quoted := make([]string, len(paths))
+			for i, p := range paths {
+				quoted[i] = ShellWord(p)
+			}
+			return oneLine(fmt.Sprintf("setup: the worktree %s is reused from an earlier run and holds uncommitted changes to %s that %s's newest commits also change, so git merge --ff-only %s refused; commit them on branch %s (git -C %s commit) or discard them (git -C %s restore -- %s), then ork retry %s", rec.Worktree, strings.Join(paths, ", "), base, base, rec.Branch, ShellWord(rec.Worktree), ShellWord(rec.Worktree), strings.Join(quoted, " "), rec.ID))
+		}
 		return oneLine(fmt.Sprintf("setup: the worktree %s is reused from an earlier run and its branch %s lacks %s's newest commits; git merge --ff-only %s refused: %s; merge %s into %s by hand, or remove the worktree and the branch, then ork retry %s", rec.Worktree, rec.Branch, base, base, text, base, rec.Branch, rec.ID))
 	}
 	return ""
+}
+
+// blockingLocalChanges lists the paths with uncommitted changes in the
+// worktree dir that base's commits also change, sorted and each once (S1239).
+// The three-dot diff lists only what base changed since the merge base, so a
+// file only the branch changed is not named. Any git read error returns nil,
+// so the caller keeps its plain reason.
+func (e *Engine) blockingLocalChanges(ctx context.Context, dir, base string) []string {
+	local, err := e.gitRead(ctx, dir, "diff", "--name-only", "HEAD")
+	if err != nil {
+		return nil
+	}
+	moved, err := e.gitRead(ctx, dir, "diff", "--name-only", "HEAD..."+base)
+	if err != nil {
+		return nil
+	}
+	inBase := map[string]bool{}
+	for _, p := range strings.Split(moved, "\n") {
+		if p = strings.TrimSpace(p); p != "" {
+			inBase[p] = true
+		}
+	}
+	var paths []string
+	for _, p := range strings.Split(local, "\n") {
+		if p = strings.TrimSpace(p); p != "" && inBase[p] && !slices.Contains(paths, p) {
+			paths = append(paths, p)
+		}
+	}
+	slices.Sort(paths)
+	return paths
 }
 
 // checkCannotRun is the static check (VerifyCheck) of the commands the run

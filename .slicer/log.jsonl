@@ -12879,3 +12879,6 @@
 {"when": "2026-12-05T12:56:00Z", "item": "S1318", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T12:59:26Z", "item": "S1319", "action": "add", "from": "", "to": "open", "note": "When a brief cites a read-only reference (SLICER_PY_SRC, ../slicer docs or Python file:line), add that path to the role sandbox allowlist, or flag the mismatch before the run starts"}
 {"when": "2026-12-05T12:59:27Z", "item": "S1319", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T13:01:15Z", "item": "S1239", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T13:23:12Z", "item": "S1239", "action": "note", "from": "", "to": "", "note": "When uncommitted changes in a reused worktree touch files th", "by": "Jon Robbins"}
+{"when": "2026-12-05T13:23:12Z", "item": "S1239", "action": "status", "from": "started", "to": "done", "note": "When uncommitted changes in a reused worktree touch files the base's newer commits change since the merge base, setup's fast-forward pause now names those files and says to commit them on the branch or discard them with git restore, then ork retry; ork changes nothing in the worktree, and a diverged branch, untracked files and other refusals keep today's reason.", "by": "Jon Robbins"}

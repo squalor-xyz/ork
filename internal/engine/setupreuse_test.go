@@ -80,6 +80,81 @@ func TestSetupPausesWhenAReusedWorktreeCannotFastForward(t *testing.T) {
 	}
 }
 
+// TestSetupNamesUncommittedChangesThatBlockTheFastForward checks that a
+// refusal caused by uncommitted edits names the files and the fix (S1239).
+func TestSetupNamesUncommittedChangesThatBlockTheFastForward(t *testing.T) {
+	env := newLandEnv(t, func(p *registry.Project) { p.NoVerifyCheck = true })
+	writeFile(t, filepath.Join(env.W, "shared.txt"), "edited in the worktree\n")
+	tip := env.head()
+	env.moveBase("shared.txt", "two\n")
+	rec := setupReusedWorktree(t, env)
+	if rec.State != runrec.StatePaused {
+		t.Errorf("state = %s, want paused", rec.State)
+	}
+	if rec.Pending == nil {
+		t.Error("pending = nil, want setup error")
+	} else {
+		if rec.Pending.Kind != runrec.PendingError || rec.Pending.State != runrec.StateSetup {
+			t.Errorf("pending = %+v, want error at setup", rec.Pending)
+		}
+		for _, text := range []string{"uncommitted changes", "shared.txt", "commit them on branch S04", "restore -- shared.txt", "ork retry"} {
+			if !strings.Contains(rec.Pending.Reason, text) {
+				t.Errorf("reason = %q, want %q", rec.Pending.Reason, text)
+			}
+		}
+		if strings.Contains(rec.Pending.Reason, "by hand") {
+			t.Errorf("reason = %q, want no %q", rec.Pending.Reason, "by hand")
+		}
+	}
+	content, err := os.ReadFile(filepath.Join(env.W, "shared.txt"))
+	if err != nil || string(content) != "edited in the worktree\n" {
+		t.Errorf("shared.txt = %q, %v; want the uncommitted edit kept", content, err)
+	}
+	if got := env.head(); got != tip {
+		t.Errorf("head = %s, want unchanged %s", got, tip)
+	}
+}
+
+// TestSetupKeepsTodaysReasonWhenADivergedBranchHasLocalEdits checks that an
+// uncommitted edit to a file only the branch changed is not named as the
+// cause when the branch has diverged from the base (S1239).
+func TestSetupKeepsTodaysReasonWhenADivergedBranchHasLocalEdits(t *testing.T) {
+	env := newLandEnv(t, func(p *registry.Project) { p.NoVerifyCheck = true })
+	writeFile(t, filepath.Join(env.W, "own.txt"), "own\n")
+	gitRun(t, env.W, "add", "own.txt")
+	gitRun(t, env.W, "commit", "-q", "-m", "own commit")
+	writeFile(t, filepath.Join(env.W, "own.txt"), "own, edited\n")
+	env.moveBase("base.txt", "from main\n")
+	rec := setupReusedWorktree(t, env)
+	if rec.State != runrec.StatePaused || rec.Pending == nil {
+		t.Fatalf("state = %s, pending = %+v; want paused with a setup error", rec.State, rec.Pending)
+	}
+	for _, text := range []string{"Not possible to fast-forward", "by hand", "ork retry"} {
+		if !strings.Contains(rec.Pending.Reason, text) {
+			t.Errorf("reason = %q, want %q", rec.Pending.Reason, text)
+		}
+	}
+	if strings.Contains(rec.Pending.Reason, "uncommitted changes") {
+		t.Errorf("reason = %q, want no %q", rec.Pending.Reason, "uncommitted changes")
+	}
+}
+
+// TestBlockingLocalChangesKeepsOnlyPathsTheBaseChanges checks that a local
+// change the base does not touch is left out, and a read error gives nil.
+func TestBlockingLocalChangesKeepsOnlyPathsTheBaseChanges(t *testing.T) {
+	env := newLandEnv(t, func(p *registry.Project) { p.NoVerifyCheck = true })
+	writeFile(t, filepath.Join(env.W, "shared.txt"), "edited in the worktree\n")
+	gitRun(t, env.W, "add", "feature.txt")
+	env.moveBase("shared.txt", "two\n")
+	ctx := context.Background()
+	if got := env.e.blockingLocalChanges(ctx, env.W, "main"); !reflect.DeepEqual(got, []string{"shared.txt"}) {
+		t.Errorf("blocking = %q, want [shared.txt]", got)
+	}
+	if got := env.e.blockingLocalChanges(ctx, env.W, "no-such-branch"); got != nil {
+		t.Errorf("blocking with a bad base = %q, want nil", got)
+	}
+}
+
 // TestSetupLeavesAReusedWorktreeThatHasMain preserves setup without a merge.
 // ork:passes-on-base
 func TestSetupLeavesAReusedWorktreeThatHasMain(t *testing.T) {
