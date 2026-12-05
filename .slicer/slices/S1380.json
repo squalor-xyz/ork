@@ -1,0 +1,39 @@
+{
+  "id": "S1380",
+  "title": "Offer an allowed form that captures stdout and stderr separately, such as ork api run-split CMD",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #996 was decided to file it:\n\nProposal: Offer an allowed form that captures stdout and stderr separately, such as ork api run-split CMD\nRole: implementer\nRun: ork-20261205-185840-8fcbee27\nProject: slicer-go\nItem: S26\nEvidence: no redirects are allowed and the Bash tool merges the streams, so I could not tell which stream Python's sync --check text goes to"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

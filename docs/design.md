@@ -2759,6 +2759,8 @@ was already red.
     decision or the rationale. The worktree section above still includes both
     for a decided record. Carve does not get the new section.
 
+    *Proposed (S1106):* when the project's registry entry has adj off, the spec draft and spec check briefs get a `## No decision log` section instead, which tells the role that adj commands fail there, not to run them, and to leave out a question's Decision key line.
+
     *Proposed (S881):* the spec draft and spec check Cited decisions section,
     and ork api spec, also list each Implement line that says proposed and
     cites a record the section lists as decided, as Proposed text cites
@@ -4260,7 +4262,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   An allowlisted call proceeds. Bash wildcards cannot introduce shell
   operators or substitutions absent from the allowlist entry. For example,
   `Bash(go test*)` does not approve `go test; make test`, while a configured
-  `Bash(go vet ./... && go test ./...*)` approves that check command.
+  `Bash(go vet ./... && go test ./...*)` approves that check command. *Decided (S1354, adj 993):* on claude-local, a call that is only stages joined by unquoted `|` is allowed with reason "read-only pipe" when the first stage is `head`, `tail`, `cat`, `grep`, `wc`, `sort`, `uniq`, `cut`, `git diff`, `git log`, `git show`, `git status` or `ork api`, every later stage is one of those filters, no word names a path outside the worktree or holds `..`, `~` or a glob, and the last stage is `wc` or a `head` or `tail` of at most the role's Read cap (adj 382); the pipe is written to the read log as `pipe COMMAND`. A later stage of one capitalized word that is not on PATH also counts (adj 995). Any other pipe still asks the owner (adj 330).
   S361 (adj 349) also allows simple `ls` (optionally `-la`), `wc`
   (optionally `-l`), `head`, `tail`, `cat` and `stat` calls on only the
   role's own temp directory and its descendants, exact report file or exact

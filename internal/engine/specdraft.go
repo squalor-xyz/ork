@@ -545,6 +545,8 @@ entries:
 			if s := SpecCitedDecisions(raw, check, show); s != nil {
 				sections = append(sections, *s)
 			}
+		} else {
+			sections = append(sections, BriefSection{Title: "No decision log", Body: noAdjBody})
 		}
 		brief, err := BuildBrief(BriefInput{
 			Allow: implementerPerm.Allow,

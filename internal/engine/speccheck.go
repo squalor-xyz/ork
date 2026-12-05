@@ -25,6 +25,10 @@ import (
 	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
+// noAdjBody is the body text appended to spec check briefs when a project has
+// no adj decision log (S1106).
+const noAdjBody = "This project has no adj decision log, so adj commands fail here: do not run adj check, adj show or any other adj command. Report a question without looking up existing decisions, and leave out its Decision key line."
+
 // SpecQuestion is one open question of a spec check: the parsed block, its
 // optional adj decision key and the block as the role wrote it.
 type SpecQuestion struct {
@@ -571,6 +575,8 @@ entries:
 			if s := SpecCitedDecisions([]byte(sliceJSON), check, show); s != nil {
 				sections = append(sections, *s)
 			}
+		} else {
+			sections = append(sections, BriefSection{Title: "No decision log", Body: noAdjBody})
 		}
 		if cmd := cfg.Project.HelpCommand; cmd != "" {
 			sections = append(sections, BriefSection{Title: "Project CLI help", Body: "You may run `" + cmd + " --help` and `" + cmd + " SUBCOMMAND --help` from the project root, with `--help` as the last word, to confirm a flag the slice cites."})
