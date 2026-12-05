@@ -94,6 +94,7 @@ func TestSnapshotReportsARunListError(t *testing.T) {
 		if strings.Contains(string(raw), `"engine_runs_error"`) {
 			t.Errorf("healthy snapshot carries engine_runs_error: %s", raw)
 		}
+		settleCache(t, d, p)
 	})
 	if healthy != "" {
 		t.Errorf("healthy snapshot wrote to stderr: %q", healthy)
@@ -109,6 +110,7 @@ func TestSnapshotReportsARunListError(t *testing.T) {
 		if !strings.Contains(string(raw), `"id":"good"`) {
 			t.Errorf("snapshot lost the healthy run: %s", raw)
 		}
+		settleCache(t, d, p)
 	})
 }
 
