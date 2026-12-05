@@ -229,7 +229,7 @@ func TestOutlineOtherFile(t *testing.T) {
 	root := t.TempDir()
 	writeFile(t, filepath.Join(root, "a.txt"), "hello\n")
 	got, code := Outline(root, "a.txt", "")
-	if code != 2 || got != "outline reads a .go or a .md file\n" {
+	if code != 2 || got != "outline reads a .go, .py or .md file\n" {
 		t.Fatalf("code %d, text %q", code, got)
 	}
 }

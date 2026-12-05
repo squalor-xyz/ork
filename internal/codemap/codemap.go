@@ -32,12 +32,16 @@ import (
 const maxLines = 150
 
 // skippedDirs are not walked unless a path argument names that directory.
+// .venv and venv hold installed Python packages, not project code (S969).
 var skippedDirs = map[string]bool{
 	".git": true, ".worktrees": true, ".scratch": true, "vendor": true, "testdata": true,
+	".venv": true, "venv": true,
 }
 
 // Outline returns the text outline of path and an exit code. A .go file lists
-// top-level types and functions. A .md file lists ATX headings. match keeps
+// top-level types and functions. A .py file lists top-level functions and
+// classes and the methods of top-level classes (S969). A .md file lists ATX
+// headings. match keeps
 // items whose name contains it, case-sensitive; an empty match keeps all.
 func Outline(root, path, match string) (string, int) {
 	_, text, code := OutlineValue(root, path, match)
@@ -55,8 +59,8 @@ func OutlineValue(root, path, match string) (any, string, int) {
 	if err != nil {
 		return nil, err.Error() + "\n", 1
 	}
-	if !info.Mode().IsRegular() || (ext(abs) != ".go" && ext(abs) != ".md") {
-		return nil, "outline reads a .go or a .md file\n", 2
+	if !info.Mode().IsRegular() || (ext(abs) != ".go" && ext(abs) != ".py" && ext(abs) != ".md") {
+		return nil, "outline reads a .go, .py or .md file\n", 2
 	}
 	src, err := os.ReadFile(abs)
 	if err != nil {
@@ -574,7 +578,8 @@ func trimFile(fd fileDoc, shown int) fileDoc {
 // root, skipping hidden and vendor trees. paths, when set, are the only files
 // or directories read. A bare name matches a type, function or method, or a
 // package-level var or const (S896). T.Name matches a method whose receiver
-// type's last identifier is T.
+// type's last identifier is T. It also reads .py files, where Class.name
+// matches a method of a top-level class (S969).
 func Sym(root, name string, paths []string) (string, int) {
 	_, text, code := SymValue(root, name, paths)
 	return text, code
@@ -610,6 +615,9 @@ func RefsValue(root, name string, paths []string, match string) (any, string, in
 	}
 	var uses []refUse
 	for _, f := range files {
+		if ext(f.abs) != ".go" {
+			continue // refs reads Go only; goFiles also keeps .py for sym (S969)
+		}
 		src, err := os.ReadFile(f.abs)
 		if err != nil {
 			return nil, err.Error() + "\n", 1
@@ -780,8 +788,13 @@ func SymValue(root, name string, paths []string) (any, string, int) {
 		if err != nil {
 			return nil, err.Error() + "\n", 1
 		}
-		items, _ := goDecls(f.abs, src)
-		items = append(items, goValues(f.abs, src)...)
+		var items []item
+		if ext(f.abs) == ".py" {
+			items = pyItems(string(src))
+		} else {
+			items, _ = goDecls(f.abs, src)
+			items = append(items, goValues(f.abs, src)...)
+		}
 		lines := splitLines(string(src))
 		for _, it := range items {
 			if !q.matches(it) {
@@ -889,8 +902,9 @@ func goFiles(root string, paths []string) ([]goFile, int, string) {
 		rootResolved = filepath.Clean(root)
 	}
 	var files []goFile
+	// add keeps .go and .py files; RefsValue reads only the .go ones (S969).
 	add := func(abs, rel string) {
-		if ext(abs) != ".go" {
+		if ext(abs) != ".go" && ext(abs) != ".py" {
 			return
 		}
 		files = append(files, goFile{abs: abs, rel: rel})
@@ -1030,7 +1044,167 @@ func itemsOf(abs string, src []byte) ([]item, string) {
 	if ext(abs) == ".md" {
 		return mdItems(string(src)), ""
 	}
+	if ext(abs) == ".py" {
+		return pyItems(string(src)), ""
+	}
 	return goDecls(abs, src)
+}
+
+// pyDef and pyClass match a Python def (async or not) and class header line.
+var (
+	pyDef   = regexp.MustCompile(`^([ \t]*)(?:async[ \t]+)?def[ \t]+([A-Za-z_][A-Za-z0-9_]*)[ \t]*\(`)
+	pyClass = regexp.MustCompile(`^([ \t]*)class[ \t]+([A-Za-z_][A-Za-z0-9_]*)[ \t]*[(:]`)
+)
+
+// pyItems lists the top-level functions and classes of a Python file and the
+// methods of its top-level classes, as Class.name (S969, S984). It is a line
+// scanner, not a Python parser, so ork adds no dependency: a line inside a
+// triple-quoted string or inside open brackets never opens or ends a block,
+// and a block ends before the next code line at its indent or less. A def
+// built by exec or a class body on its header line is not listed.
+func pyItems(src string) []item {
+	lines := splitLines(src)
+	state := pyScan(lines)
+	type open struct {
+		indent int
+		class  string // the name, for a top-level class
+		listed int    // index in items, or -1
+	}
+	var items []item
+	var stack []open
+	last, lastNonBlank := 0, 0
+	for i, line := range lines {
+		if strings.TrimSpace(line) == "" {
+			continue
+		}
+		lastNonBlank = i + 1
+		trimmed := strings.TrimLeft(line, " \t")
+		code := !state[i].inString && !state[i].cont
+		if code && strings.HasPrefix(trimmed, "#") {
+			continue
+		}
+		if !code {
+			last = i + 1
+			continue
+		}
+		indent := len(line) - len(trimmed)
+		for len(stack) > 0 && stack[len(stack)-1].indent >= indent {
+			if top := stack[len(stack)-1]; top.listed >= 0 {
+				items[top.listed].End = last
+			}
+			stack = stack[:len(stack)-1]
+		}
+		last = i + 1
+		isDef := true
+		m := pyDef.FindStringSubmatch(line)
+		if m == nil {
+			isDef = false
+			m = pyClass.FindStringSubmatch(line)
+		}
+		if m == nil {
+			continue
+		}
+		name := m[2]
+		it := item{Name: name, Bare: name, Start: pyStart(lines, i, indent) + 1}
+		o := open{indent: indent, listed: -1}
+		switch {
+		case indent == 0 && isDef:
+			it.Kind = "func"
+		case indent == 0:
+			it.Kind = "class"
+			o.class = name
+		case isDef && len(stack) > 0 && stack[len(stack)-1].class != "":
+			parent := stack[len(stack)-1].class
+			it.Kind, it.Name, it.Recv = "method", parent+"."+name, parent
+		}
+		if it.Kind != "" {
+			items = append(items, it)
+			o.listed = len(items) - 1
+		}
+		stack = append(stack, o)
+	}
+	for _, o := range stack {
+		if o.listed >= 0 {
+			items[o.listed].End = lastNonBlank
+		}
+	}
+	return items
+}
+
+// pyStart returns the 0-based index of the first of the contiguous decorator
+// lines right above header i at the same indent, or i when there are none.
+func pyStart(lines []string, i, indent int) int {
+	start := i
+	for j := i - 1; j >= 0; j-- {
+		line := lines[j]
+		trimmed := strings.TrimLeft(line, " \t")
+		if len(line)-len(trimmed) != indent || !strings.HasPrefix(trimmed, "@") {
+			break
+		}
+		start = j
+	}
+	return start
+}
+
+// pyLine is the state of a Python line where it starts: inside a
+// triple-quoted string, or a continuation inside open brackets.
+type pyLine struct {
+	inString bool
+	cont     bool
+}
+
+// pyScan reads each line once, outside a string tracking the bracket depth
+// and skipping text after a # and inside '...' or "..." on that line.
+func pyScan(lines []string) []pyLine {
+	out := make([]pyLine, len(lines))
+	triple := ""
+	depth := 0
+	for i, line := range lines {
+		out[i] = pyLine{inString: triple != "", cont: depth > 0}
+		j := 0
+		if triple != "" {
+			k := strings.Index(line, triple)
+			if k < 0 {
+				continue
+			}
+			j = k + 3
+			triple = ""
+		}
+		for j < len(line) {
+			c := line[j]
+			switch {
+			case c == '#':
+				j = len(line)
+				continue
+			case strings.HasPrefix(line[j:], `"""`) || strings.HasPrefix(line[j:], `'''`):
+				delim := line[j : j+3]
+				k := strings.Index(line[j+3:], delim)
+				if k < 0 {
+					triple = delim
+					j = len(line)
+					continue
+				}
+				j += 3 + k + 3
+				continue
+			case c == '"' || c == '\'':
+				j++
+				for j < len(line) && line[j] != c {
+					if line[j] == '\\' {
+						j++
+					}
+					j++
+				}
+			case c == '(' || c == '[' || c == '{':
+				depth++
+			case c == ')' || c == ']' || c == '}':
+				if depth > 0 {
+					depth--
+				}
+			}
+			j++
+		}
+	}
+	return out
 }
 
 func goDecls(filename string, src []byte) ([]item, string) {

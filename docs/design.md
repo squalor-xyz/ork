@@ -3416,6 +3416,13 @@ was already red.
   prints at most 150 lines. Every role brief names both commands. An allowed
   call is one read-log line, `outline PATH`, `sym NAME` or `sym NAME in PATH`.
 
+  *Proposed (S969):* `ork api outline` also reads a Python file: top-level
+  functions and classes, and the methods of a top-level class as `Class.name`.
+  `ork api sym` finds them too, with `Class.name` for a method, and its walk
+  skips `.venv` and `venv`. Files resolution, `ork api changed` and `ork api
+  refs` stay Go and Markdown only. It is a line scanner in `internal/codemap`,
+  not a Python parser, so ork adds no dependency.
+
   S826 (adj 862): the Helpers paragraph says the api commands read the current
   directory and take no `--root`, and that `--match` is for outline only.
 

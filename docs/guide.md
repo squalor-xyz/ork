@@ -1655,6 +1655,12 @@ on a pipe or file line 1 is plain `ork VERSION`.
 file, and `ork api sym` prints one definition or the places a name is defined.
 Each prints at most 150 lines. Neither needs the daemon.
 
+*Proposed (S969):* `ork api outline` also reads a Python file: top-level
+functions and classes, and the methods of a top-level class as `Class.name`.
+`ork api sym` finds them too, with `Class.name` for a method, and its walk
+skips `.venv` and `venv`. Files resolution, `ork api changed` and `ork api
+refs` stay Go and Markdown only.
+
 *Proposed (S813):* `ork api refs NAME` prints where a Go identifier is used,
 as path:line with the enclosing function. It prints at most 150 lines and
 needs no daemon. Every role brief names it.
