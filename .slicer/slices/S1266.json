@@ -1,0 +1,39 @@
+{
+  "id": "S1266",
+  "title": "Print tokens the same way in the Usage table and the Roles and models table",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261205-015036-2d5d1827 for S1209 (discovered from S1209):\n\nPrint tokens the same way in the Usage table and the Roles and models table\nThe new table prints \"1,200\" (`dashboard.html:70`, `thousands`). The Usage by vendor and model table further down the same page prints plain \"1200\" (`dashboard.html:76`). The two adjacent tables show the same kind of number in two formats. CONFIRMED in the markup.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

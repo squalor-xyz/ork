@@ -60017,7 +60017,7 @@
       "title": "Print tokens the same way in the Usage table and the Roles and models table",
       "short_title": "Print tokens the same way in the Usage table and the Roles and models table",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
@@ -60034,9 +60034,9 @@
         "pass": "v1.4",
         "group": "",
         "reason": "",
-        "importance": 2,
-        "urgency": 2,
-        "effort": null,
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
