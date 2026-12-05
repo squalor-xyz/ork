@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1371,
+  "next_id": 1374,
   "preamble": "",
   "passes": [
     {
@@ -63480,7 +63480,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -63494,7 +63494,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -63533,7 +63533,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "448f69e5-2206-4cae-9c79-fdf736657006",
+          "kind": "",
+          "text": "**2026-12-05** — **2026-12-05** — Spec-ahead check: the capability already exists. ork status --json has engine_runs[].question.detail (the whole tool input) and engine_runs[].wait; ork show RUN --json has pending.ask.detail (S370; internal/daemon/runs.go runShow and the EngineRun build in runs.go; daemon/approval.go approveTool sets OwnerQuestion.Detail). Verified live 2026-12-05 on run ork-20261205-185855-ce14cde5: status --json question.detail and show --json pending.ask.detail both held the full command. The S983 evidence was likely read while no question was pending. Not specced; candidate to retire (owner/orchestrator call).",
+          "created_at": "2026-12-05T19:28:04Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -63560,7 +63575,10 @@
       "short_title": "In the claude-local approval hook, deny at once (no owner question) any Bash call that writes a source file in the worktree (sed -i, a > or >> redirect to a path, tee), with the reason 'edit files with the Edit tool only'. Today these block on the owner and the model retries a different shell write.",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
+      "depends_on": [
+        "S1225",
+        "S1354"
+      ],
       "note_records": [
         {
           "id": "a2c11ca7-b44e-4122-89ea-c61a92a39ad1",
@@ -63589,11 +63607,25 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "56aa014c-de8b-47d6-8e1b-47b9ef872bea",
+          "kind": "",
+          "text": "**2026-12-05** — **2026-12-05** — Specced for adj 998 (roles.local-shell-write-deny) recommendation deny-at-once. Not ready until adj 998 is decided; respec steps 3-4 and tests if decided otherwise. Depends on S1225 and S1354 (same lines and guard rows).",
+          "created_at": "2026-12-05T19:27:43Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -63607,7 +63639,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -63618,7 +63650,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "23a57f38-371d-4462-b77b-0da4aee5a6a9",
+          "kind": "",
+          "text": "**2026-12-05** — **2026-12-05** — Not specced: narrowing adj 464 (selfhost.auto-rebuild = drain) is the owner's call. Filed adj 997 (selfhost.rebuild-drain-limit; options time-limit, spec-free, both, adopt, keep; recommends both). Mechanism: Deps.runSpecRole waits at Hold.WaitSpec while the spec lock is held, so ork tracking commit is refused (daemon/tracking.go waitSpecLock). Spec after adj 997 is decided.",
+          "created_at": "2026-12-05T19:28:05Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -63770,6 +63817,105 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-7de9e3c4",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1371",
+      "title": "claude-local Edit failures on tab-indented Go: (1) in the claude-local PreToolUse hook, when an Edit old_string is not in the file but removing exactly one leading tab from every line of old_string and new_string gives a unique match, rewrite the tool input (updatedInput) to that form; (2) add one line to internal/roles/prompts/local-system.md: 'Read prints each line as NUMBER then a tab; that tab is not part of the file, so do not copy it into old_string.' (3) the same prompt should say ork api is a Bash command, not a tool name. Measure on the next local Go slice.",
+      "short_title": "claude-local Edit failures on tab-indented Go: (1) in the claude-local PreToolUse hook, when an Edit old_string is not in the file but removing exactly one leading tab from every line of old_string and new_string gives a unique match, rewrite the tool input (updatedInput) to that form; (2) add one line to internal/roles/prompts/local-system.md: 'Read prints each line as NUMBER then a tab; that tab is not part of the file, so do not copy it into old_string.' (3) the same prompt should say ork api is a Bash command, not a tool name. Measure on the next local Go slice.",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "52971061-60cd-4c2d-a59a-324b43cc5178",
+          "kind": "",
+          "text": "**2026-12-05** — **2026-12-05** — Specced for adj 999 (roles.local-edit-tab-fix) recommendation corrective-deny. Not ready until adj 999 is decided; respec step 2 and its tests if it is decided rewrite or prompt-only.",
+          "created_at": "2026-12-05T19:26:28Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "S",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-9435a263",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": 2,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1372",
+      "title": "when a diff adds a new api subcommand with output strings, the brief could name the render fixture gap as a candidate fixture case so the approval card shows the new output",
+      "short_title": "when a diff adds a new api subcommand with output strings, the brief could name the render fixture gap as a candidate fixture case so the approval card shows the new output",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S983",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-59b8d633",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1373",
+      "title": "give the python-ref path in the slice note down to src/slicer/, or list its files in the brief",
+      "short_title": "give the python-ref path in the slice note down to src/slicer/, or list its files in the brief",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-a71bf950",
         "pass": "v1.4",
         "group": "",
         "reason": "",
