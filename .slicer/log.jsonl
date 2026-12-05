@@ -12443,3 +12443,24 @@
 {"when": "2026-12-05T00:55:59Z", "item": "S1224", "action": "add", "from": "", "to": "open", "note": "For a revert check of a changed signature, offer a Base overlay that reverts only the function bodies and keeps the new signature (tool feedback adj 950, from S1102)"}
 {"when": "2026-12-05T00:56:00Z", "item": "S1225", "action": "add", "from": "", "to": "open", "note": "Let the role allowlist match an allowed call that adds only a trailing 2>&1 or single-quoted arguments; needs an owner call on the allowlist (tool feedback adj 955)"}
 {"when": "2026-12-05T00:56:00Z", "item": "S1226", "action": "add", "from": "", "to": "open", "note": "For claude-local implementers, send review findings one per fix round, or run fix rounds at medium effort (tool feedback adj 956)"}
+{"when": "2026-12-05T00:57:26Z", "item": "S1227", "action": "add", "from": "", "to": "open", "note": "in the brief, list the test files outside the slice's Files that assert on strings in the templates the slice changes"}
+{"when": "2026-12-05T00:57:27Z", "item": "S1227", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T00:57:27Z", "item": "S1228", "action": "add", "from": "", "to": "open", "note": "add an ork api command that computes the WCAG contrast ratio and HSL hue of hex colors, so a read-only role can check a color spec"}
+{"when": "2026-12-05T00:57:28Z", "item": "S1228", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:02:47Z", "item": "S1229", "action": "add", "from": "", "to": "open", "note": "flag a Check line that a recorded owner decision in the same slice says to drop, and a `-run TestParity/NAME` pattern that matches no parity case"}
+{"when": "2026-12-05T01:02:48Z", "item": "S1229", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:07:56Z", "item": "S1230", "action": "add", "from": "", "to": "open", "note": "allow git show HEAD:PATH (read-only) in the implementer allowlist to inspect committed file content"}
+{"when": "2026-12-05T01:07:56Z", "item": "S1230", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:10:33Z", "item": "S1231", "action": "add", "from": "", "to": "open", "note": "flag a Files entry under parity/scenarios/ that is a directory, since the harness loads only top-level *.json"}
+{"when": "2026-12-05T01:10:33Z", "item": "S1231", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:10:34Z", "item": "S1231", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1220", "by": "Jon Robbins"}
+{"when": "2026-12-05T01:11:12Z", "item": "S1232", "action": "add", "from": "", "to": "open", "note": "warn in the implementer prompt that the Edit tool turns a backslash-u escape in new_string into the literal character, so mutations or code that need a literal backslash-u text must build it by concatenation"}
+{"when": "2026-12-05T01:11:13Z", "item": "S1232", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:15:28Z", "item": "S1233", "action": "add", "from": "", "to": "open", "note": "Have ork api tests list skipped test names, not only the count (tool feedback adj 957)"}
+{"when": "2026-12-05T01:15:29Z", "item": "S1234", "action": "add", "from": "", "to": "open", "note": "Offer a headless HTML render (text of the page after its script runs, with a hash filter or sort applied) so the UI pass can see the dashboard's interactive states (tool feedback adj 958, from S1208)"}
+{"when": "2026-12-05T01:15:29Z", "item": "S1235", "action": "add", "from": "", "to": "open", "note": "Mark sortable headers before the first sort"}
+{"when": "2026-12-05T01:15:29Z", "item": "S1235", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:15:30Z", "item": "S1235", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-05T01:15:30Z", "item": "S1236", "action": "add", "from": "", "to": "open", "note": "Sort the Tokens column by number when tokens are shown with thousands separators"}
+{"when": "2026-12-05T01:15:30Z", "item": "S1236", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:15:31Z", "item": "S1236", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}

@@ -1,0 +1,39 @@
+{
+  "id": "S1235",
+  "title": "Mark sortable headers before the first sort",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261205-005733-ba5a3b72 for S1208 (discovered from S1208):\n\nMark sortable headers before the first sort\nUnsorted headers look like plain teal header text; only the cursor changes on hover. The ▲/▼ arrow shows only on the header that is sorted (`dashboard.html:22`). An owner has no visual cue that headers can be clicked until they try one.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
