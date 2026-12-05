@@ -63561,6 +63561,34 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "7e7ae309-e01f-4f68-ab33-d1e7b2cf33ea",
+          "kind": "",
+          "text": "**2026-12-05** — Orchestrator verified 2026-12-05: ork status --json engine_runs[].wait holds the full untruncated permission text; only the human status line truncates. Retire unless the show --json gap matters.",
+          "created_at": "2026-12-05T19:53:08Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "00c720ff-5e2e-4897-b368-38d3edf3fec7",
+          "kind": "",
+          "text": "**2026-12-05** — Correction 2026-12-05 ~14:55 ET: ork status --json engine_runs[].wait is ALSO truncated for long calls (S983 call 9: '...Args: []string{\"config\", \"K\", \"--json\", \"--root\", dir}, Stdo...? (call 9)'). The earlier note was wrong; S1363 stands.",
+          "created_at": "2026-12-05T19:53:38Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,

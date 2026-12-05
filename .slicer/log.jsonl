@@ -13260,3 +13260,5 @@
 {"when": "2026-12-05T19:36:36Z", "item": "S1378", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1120, S1163", "by": "Jon Robbins"}
 {"when": "2026-12-05T19:38:42Z", "item": "S1379", "action": "add", "from": "", "to": "open", "note": "Let the role allowlist accept the project check command line verbatim, or have the brief say it will be denied for its quoted text"}
 {"when": "2026-12-05T19:38:43Z", "item": "S1379", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T19:53:08Z", "item": "S1363", "action": "note", "from": "", "to": "", "note": "Orchestrator verified 2026-12-05: ork status --json engine_r", "by": "Jon Robbins"}
+{"when": "2026-12-05T19:53:39Z", "item": "S1363", "action": "note", "from": "", "to": "", "note": "Correction 2026-12-05 ~14:55 ET: ork status --json engine_ru", "by": "Jon Robbins"}
