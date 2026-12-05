@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1342,
+  "next_id": 1343,
   "preamble": "",
   "passes": [
     {
@@ -62766,6 +62766,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-21af27ed",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1342",
+      "title": "give the dashboard-html CLI render fixture a size under the 64 KiB card limit (for example strip the inlined script) or let the card truncate it",
+      "short_title": "give the dashboard-html CLI render fixture a size under the 64 KiB card limit (for example strip the inlined script) or let the card truncate it",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1290",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-416cd0f4",
         "pass": "v1.4",
         "group": "",
         "reason": "",
