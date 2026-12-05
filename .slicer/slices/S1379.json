@@ -1,0 +1,39 @@
+{
+  "id": "S1379",
+  "title": "Let the role allowlist accept the project check command line verbatim, or have the brief say it will be denied for its quoted text",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-193037-6043311a, project ork, item S1354:\n\nLet the role allowlist accept the project check command line verbatim, or have the brief say it will be denied for its quoted text\n\nEvidence: the exact line go vet ./... && go test ./... && test -z \"$(gofmt -l .)\" is listed in the brief's allowed forms, yet it was denied with \"Quoted text in this command can't be checked before it runs\""
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -13249,3 +13249,11 @@
 {"when": "2026-12-05T19:35:27Z", "item": "S1375", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T19:35:27Z", "item": "S1375", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
 {"when": "2026-12-05T19:35:28Z", "item": "S1376", "action": "add", "from": "", "to": "open", "note": "Offer an allowed form that captures stdout and stderr separately, such as ork api run-split CMD (tool feedback adj 996)"}
+{"when": "2026-12-05T19:36:33Z", "item": "S1377", "action": "add", "from": "", "to": "open", "note": "flag a Files path under parity/scenarios/ that names a subdirectory, since the harness only loads flat *.json files"}
+{"when": "2026-12-05T19:36:33Z", "item": "S1377", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T19:36:34Z", "item": "S1377", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1231, S1332, S1366", "by": "Jon Robbins"}
+{"when": "2026-12-05T19:36:35Z", "item": "S1378", "action": "add", "from": "", "to": "open", "note": "name the Python reference checkout as a read-only reference in the brief when a slice's Why cites ../slicer docs"}
+{"when": "2026-12-05T19:36:35Z", "item": "S1378", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T19:36:36Z", "item": "S1378", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1120, S1163", "by": "Jon Robbins"}
+{"when": "2026-12-05T19:38:42Z", "item": "S1379", "action": "add", "from": "", "to": "open", "note": "Let the role allowlist accept the project check command line verbatim, or have the brief say it will be denied for its quoted text"}
+{"when": "2026-12-05T19:38:43Z", "item": "S1379", "action": "promote", "from": "", "to": "", "note": ""}
