@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1295,
+  "next_id": 1296,
   "preamble": "",
   "passes": [
     {
@@ -60990,6 +60990,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-65d658be",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1295",
+      "title": "For a web-dashboard-only slice, the brief should name the dashboard renders with a size cap or say none are needed, since dashboard-html.txt is over the 64 KiB card limit",
+      "short_title": "For a web-dashboard-only slice, the brief should name the dashboard renders with a size cap or say none are needed, since dashboard-html.txt is over the 64 KiB card limit",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1279",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-78c99db3",
         "pass": "v1.4",
         "group": "",
         "reason": "",

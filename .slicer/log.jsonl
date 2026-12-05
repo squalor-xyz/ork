@@ -12748,3 +12748,5 @@
 {"when": "2026-12-05T10:05:27Z", "item": "S1294", "action": "add", "from": "", "to": "open", "note": "do not list JavaScript identifiers such as state.from as cited adj keys in the Cited decisions section"}
 {"when": "2026-12-05T10:05:28Z", "item": "S1294", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T10:05:28Z", "item": "S1294", "action": "note", "from": "", "to": "", "note": "possible duplicate of S993", "by": "Jon Robbins"}
+{"when": "2026-12-05T10:11:05Z", "item": "S1295", "action": "add", "from": "", "to": "open", "note": "For a web-dashboard-only slice, the brief should name the dashboard renders with a size cap or say none are needed, since dashboard-html.txt is over the 64 KiB card limit"}
+{"when": "2026-12-05T10:11:05Z", "item": "S1295", "action": "promote", "from": "", "to": "", "note": ""}
