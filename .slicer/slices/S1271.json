@@ -1,0 +1,39 @@
+{
+  "id": "S1271",
+  "title": "Base overlays could flag a new test that passes in well under a millisecond while launching a fake subprocess, so the reviewer checks with -v that it ran",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #968 was decided to file it:\n\nProposal: Base overlays could flag a new test that passes in well under a millisecond while launching a fake subprocess, so the reviewer checks with -v that it ran\nRole: reviewer\nRun: ork-20261205-031633-2ef6c2b4\nProject: ork\nItem: S1218\nEvidence: TestClaudeRunnerKeepsTheExitTailOf* reported 0.005s for the package; -v confirmed both ran"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

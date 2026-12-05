@@ -537,3 +537,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S1208 (run ork-20261205-005733-ba5a3b72, 2026-12-05)
 
 - [ ] Open the page from ork dashboard --html --out DIR in a browser: it is in teal and gold on the dark ground with no blue, purple or red; clicking a project hides other projects' rows and bar parts and "Show all projects" brings them back; a header click sorts its table; after the 30-second refresh the filter and sort are unchanged.
+
+## S1209 (run ork-20261205-015036-2d5d1827, 2026-12-05)
+
+- [ ] On the page from ork dashboard --html --out DIR, switch the range to 7 d and All time, pick a project and a role, and sort by Cost: the rows and sums change to match, and the choice survives the 30-second refresh.

@@ -10,6 +10,7 @@ import (
 	"html/template"
 	"io"
 	"maps"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -492,6 +493,21 @@ type dashLegend struct {
 	Fill int
 }
 
+// dashModelRow is one dash_model row, or a sum of them per role, vendor and
+// model: one line of the Roles and models table (S1209, *proposed*; adj 946).
+// Share is OK steps over steps, a whole percent; Hours is Seconds in hours, to
+// one decimal; Cost is "$N.NN", or "not reported" when no step reported a cost
+// (Spent is then "-1", so it sorts below every cost).
+type dashModelRow struct {
+	Window, Project, Role, Vendor, Model string
+	Steps, OK, Tokens, Seconds, Landed   int
+	CostUSD                              float64 `json:"cost_usd"`
+	CostKnown                            bool    `json:"cost_known"`
+
+	Share              int    `json:"-"`
+	Hours, Cost, Spent string `json:"-"` // Spent is CostUSD to two decimals, the cost's sort value
+}
+
 // dashboardView is what the template draws.
 type dashboardView struct {
 	Report              Report
@@ -507,6 +523,12 @@ type dashboardView struct {
 	Undrawn             int    // landings in an hour before the first bar
 	FirstHour           string // the first bar's hour, HH:00
 	LabelH, BarW        int    // room above the tallest bar and a bar's width, for the script's redraw
+
+	// The Roles and models panel (S1209): Models are the 24h dash_model rows
+	// summed over projects, the no-script view; ModelProjects and ModelRoles
+	// are the projects and roles of every dash_model row, in name order.
+	Models                    []dashModelRow
+	ModelProjects, ModelRoles []string
 
 	// The page data and script (S1208): JSON is the report as json.Marshal
 	// writes it, which escapes <, > and &, as renderPage does; Script is
@@ -544,7 +566,8 @@ func DashboardPage(r Report, live bool) ([]byte, error) {
 			}
 			return fmt.Sprintf("%d %s", n, many)
 		},
-		"usd": func(f float64) string { return fmt.Sprintf("$%.2f", f) },
+		"usd":       func(f float64) string { return fmt.Sprintf("$%.2f", f) },
+		"thousands": dashboardThousands,
 	}).Parse(dashboardHTML)
 	if err != nil {
 		return nil, err
@@ -565,11 +588,17 @@ func dashboardViewOf(r Report, live bool) (dashboardView, error) {
 		return view, err
 	}
 	view.JSON = template.JS(all)
-	var picked []map[string]any
+	var picked, modelRows []map[string]any
 	for _, row := range r.Rows {
 		if kind, _ := row["kind"].(string); strings.HasPrefix(kind, "dash_") || kind == "outage" {
 			picked = append(picked, row)
 		}
+		if row["kind"] == "dash_model" {
+			modelRows = append(modelRows, row)
+		}
+	}
+	if err := view.models(modelRows); err != nil {
+		return view, err
 	}
 	data, err := json.Marshal(picked)
 	if err != nil {
@@ -624,6 +653,83 @@ func dashboardViewOf(r Report, live bool) (dashboardView, error) {
 		}
 	}
 	return view, nil
+}
+
+// models sets the Roles and models panel from the dash_model rows (S1209): the
+// rows of window 24h summed over projects per role, vendor and model, sorted
+// by role, vendor and model, and the projects and roles of every window. The
+// script sums the same rows for its filters and formats them the same way.
+func (v *dashboardView) models(raw []map[string]any) error {
+	if len(raw) == 0 {
+		return nil
+	}
+	data, err := json.Marshal(raw)
+	if err != nil {
+		return err
+	}
+	var rows []dashModelRow
+	if err := json.Unmarshal(data, &rows); err != nil {
+		return err
+	}
+	sums := map[[3]string]*dashModelRow{}
+	for _, row := range rows {
+		if !slices.Contains(v.ModelProjects, row.Project) {
+			v.ModelProjects = append(v.ModelProjects, row.Project)
+		}
+		if !slices.Contains(v.ModelRoles, row.Role) {
+			v.ModelRoles = append(v.ModelRoles, row.Role)
+		}
+		if row.Window != "24h" {
+			continue
+		}
+		key := [3]string{row.Role, row.Vendor, row.Model}
+		s := sums[key]
+		if s == nil {
+			s = &dashModelRow{Window: row.Window, Role: row.Role, Vendor: row.Vendor, Model: row.Model}
+			sums[key] = s
+		}
+		s.Steps += row.Steps
+		s.OK += row.OK
+		s.Tokens += row.Tokens
+		s.Seconds += row.Seconds
+		s.Landed += row.Landed
+		s.CostUSD += row.CostUSD
+		s.CostKnown = s.CostKnown || row.CostKnown
+	}
+	slices.Sort(v.ModelProjects)
+	slices.Sort(v.ModelRoles)
+	for _, key := range slices.SortedFunc(maps.Keys(sums), func(a, b [3]string) int { return slices.Compare(a[:], b[:]) }) {
+		s := sums[key]
+		if s.Steps > 0 {
+			s.Share = int(math.Round(float64(s.OK*100) / float64(s.Steps)))
+		}
+		// Hours and cost round half up in whole tenths and cents, as the
+		// script's Math.round does, so the two views print the same text.
+		tenths := (s.Seconds + 180) / 360
+		s.Hours = fmt.Sprintf("%d.%d", tenths/10, tenths%10)
+		s.Cost, s.Spent = "not reported", "-1"
+		if s.CostKnown {
+			cents := int(math.Round(s.CostUSD * 100))
+			s.Spent = fmt.Sprintf("%d.%02d", cents/100, cents%100)
+			s.Cost = "$" + s.Spent
+		}
+		v.Models = append(v.Models, *s)
+	}
+	return nil
+}
+
+// dashboardThousands is n with a comma between each group of three digits, as
+// the script's thousands writes it: 1200 is "1,200".
+func dashboardThousands(n int) string {
+	s := fmt.Sprint(n)
+	sign := ""
+	if strings.HasPrefix(s, "-") {
+		sign, s = "-", s[1:]
+	}
+	for i := len(s) - 3; i > 0; i -= 3 {
+		s = s[:i] + "," + s[i:]
+	}
+	return sign + s
 }
 
 // windows sets each vendor row's failure windows from the outage rows, as

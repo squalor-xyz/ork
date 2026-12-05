@@ -12553,6 +12553,14 @@
 {"when": "2026-12-05T01:39:30Z", "item": "S1238", "action": "set", "from": "", "to": "", "note": "flags needs-owner→-"}
 {"when": "2026-12-05T01:39:35Z", "item": "S1240", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-05T01:39:39Z", "item": "S1244", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T01:50:46Z", "item": "S1209", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T01:54:53Z", "item": "S1209", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T03:20:37Z", "item": "S1209", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S1209):", "by": "Jon Robbins"}
+{"when": "2026-12-05T03:20:38Z", "item": "S1209", "action": "note", "from": "", "to": "", "note": "The web dashboard has a Roles and models section after Landi", "by": "Jon Robbins"}
+{"when": "2026-12-05T03:20:38Z", "item": "S1209", "action": "status", "from": "started", "to": "done", "note": "The web dashboard has a Roles and models section after Landings by hour: a sortable table of role, vendor, model, steps, OK share, landed runs, tokens, cost and hours. The server shows the 24 h dash_model rows summed over projects. The script sums the rows that match the 24 h / 7 d / All time buttons and the project and role selects, and keeps the sort. Under a live error, landed runs say Not known. With no records, the section says \"No role steps recorded.\"", "by": "Jon Robbins"}
+{"when": "2026-12-05T01:50:52Z", "item": "S1245", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T03:27:25Z", "item": "S1245", "action": "note", "from": "", "to": "", "note": "claude-local implementers now get their own 4,863-byte role ", "by": "Jon Robbins"}
+{"when": "2026-12-05T03:27:25Z", "item": "S1245", "action": "status", "from": "started", "to": "done", "note": "claude-local implementers now get their own 4,863-byte role prompt (`internal/roles/prompts/implementer-local.md`, via `LocalImplementerPrompt`), down from 10,682 bytes, with the same rules, local Work steps, owner question block and report shape; cloud briefs are byte-identical and `go test ./...` passes (6211 tests).", "by": "Jon Robbins"}
 {"when": "2026-12-05T01:43:04Z", "item": "S1248", "action": "add", "from": "", "to": "open", "note": "in the Files resolution section, flag a spec-named symbol that does not exist in the worktree (here RoleTempRoot in the docs sentence of step 11; only roleTempRoot exists)"}
 {"when": "2026-12-05T01:43:04Z", "item": "S1248", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T01:48:27Z", "item": "S1249", "action": "add", "from": "", "to": "open", "note": "For a revert check of a changed signature, Base overlays could offer an overlay that reverts only the function bodies while keeping the new signature, instead of reporting it does not build"}
@@ -12584,3 +12592,31 @@
 {"when": "2026-12-05T03:23:02Z", "item": "S1218", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-05T08:09:41Z", "item": "S1218", "action": "note", "from": "", "to": "", "note": "An implementer or part round that does not exit ok now keeps", "by": "Jon Robbins"}
 {"when": "2026-12-05T08:09:41Z", "item": "S1218", "action": "status", "from": "started", "to": "done", "note": "An implementer or part round that does not exit ok now keeps a redacted exit log (the whole claude stderr redacted, then cut to its last 4,096 bytes, then the stream tail) as `<report>-exit.txt` at mode 0600 in the run directory; `roles[].exit_log` names it, `run.report` serves it, and `ork show RUN` names it on the role line.", "by": "Jon Robbins"}
+{"when": "2026-12-05T03:18:02Z", "item": "S1262", "action": "add", "from": "", "to": "open", "note": "allow listing the staged python-ref directory with ls or Glob"}
+{"when": "2026-12-05T03:18:03Z", "item": "S1262", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T03:21:12Z", "item": "S1263", "action": "add", "from": "", "to": "open", "note": "allow go run on files under the role's own temp directory so a role can probe stdlib behavior without changing the tree"}
+{"when": "2026-12-05T03:21:13Z", "item": "S1263", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T03:28:14Z", "item": "S1264", "action": "add", "from": "", "to": "open", "note": "Let the brief's Files resolution flag a spec that needs ReadReport to serve a new file suffix, or name the reader the served file must pass"}
+{"when": "2026-12-05T03:28:14Z", "item": "S1264", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T03:28:18Z", "item": "S1265", "action": "add", "from": "", "to": "open", "note": "flag a parity Check whose `-run TestParity/NAME` matches no file in parity/scenarios, and a Files entry naming a scenarios subdirectory that LoadScenarios does not read"}
+{"when": "2026-12-05T03:28:19Z", "item": "S1265", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T03:35:26Z", "item": "S1188", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T03:35:26Z", "item": "S1188", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T03:35:26Z", "item": "S1266", "action": "add", "from": "", "to": "open", "note": "Print tokens the same way in the Usage table and the Roles and models table"}
+{"when": "2026-12-05T03:35:27Z", "item": "S1266", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T03:35:27Z", "item": "S1266", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-05T03:35:27Z", "item": "S1267", "action": "add", "from": "", "to": "open", "note": "Hide the empty Roles and models table header when no row matches the filters"}
+{"when": "2026-12-05T03:35:28Z", "item": "S1267", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T03:35:28Z", "item": "S1267", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-05T03:35:29Z", "item": "S1268", "action": "add", "from": "", "to": "open", "note": "Mark an empty part of the exit log as empty"}
+{"when": "2026-12-05T03:35:29Z", "item": "S1268", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T03:35:29Z", "item": "S1268", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-05T03:49:17Z", "item": "S1269", "action": "add", "from": "", "to": "open", "note": "in the reviewer brief, warn next to the Grep exclusion rule that a glob such as *.md replaces the !{.slicer,decisions}/** exclusion, as S50 proposes for spec-check"}
+{"when": "2026-12-05T03:49:17Z", "item": "S1269", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T05:15:38Z", "item": "S1270", "action": "add", "from": "", "to": "open", "note": "Base overlays: flag a new test that passes in well under a millisecond while it launches a fake subprocess, so the reviewer checks with -v that it ran (tool feedback adj 968, from S1218)"}
+{"when": "2026-12-05T05:35:29Z", "item": "S1271", "action": "add", "from": "", "to": "open", "note": "Base overlays could flag a new test that passes in well under a millisecond while launching a fake subprocess, so the reviewer checks with -v that it ran"}
+{"when": "2026-12-05T05:35:29Z", "item": "S1271", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T08:04:49Z", "item": "S1244", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T08:04:49Z", "item": "S1244", "action": "edit", "from": "", "to": "", "note": "lead"}
+{"when": "2026-12-05T08:05:36Z", "item": "S1272", "action": "add", "from": "", "to": "open", "note": "the \"Command reply sequences\" advisory should also list Seq routes for git commands other than `git status`, such as `git diff --stat HEAD`, when the slice's Implement names that command"}
+{"when": "2026-12-05T08:05:36Z", "item": "S1272", "action": "promote", "from": "", "to": "", "note": ""}
