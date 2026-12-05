@@ -13262,3 +13262,9 @@
 {"when": "2026-12-05T19:38:43Z", "item": "S1379", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T19:53:08Z", "item": "S1363", "action": "note", "from": "", "to": "", "note": "Orchestrator verified 2026-12-05: ork status --json engine_r", "by": "Jon Robbins"}
 {"when": "2026-12-05T19:53:39Z", "item": "S1363", "action": "note", "from": "", "to": "", "note": "Correction 2026-12-05 ~14:55 ET: ork status --json engine_ru", "by": "Jon Robbins"}
+{"when": "2026-12-05T21:01:16Z", "item": "S1380", "action": "add", "from": "", "to": "open", "note": "Offer an allowed form that captures stdout and stderr separately, such as ork api run-split CMD"}
+{"when": "2026-12-05T21:01:16Z", "item": "S1380", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T21:02:30Z", "item": "S1381", "action": "add", "from": "", "to": "open", "note": "the Cited decisions \"Proposed text cites decided\" scan should skip a *Proposed* marker that Implement quotes as the anchor of an existing paragraph (for example after \"the paragraph that starts\"), and flag only marker text the slice would add"}
+{"when": "2026-12-05T21:02:31Z", "item": "S1381", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T21:02:38Z", "item": "S1382", "action": "add", "from": "", "to": "open", "note": "give the reviewer read access to the python-ref copy the slice note names, or copy it into the reviewer temp dir"}
+{"when": "2026-12-05T21:02:38Z", "item": "S1382", "action": "promote", "from": "", "to": "", "note": ""}
