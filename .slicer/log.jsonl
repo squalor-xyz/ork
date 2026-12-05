@@ -12411,3 +12411,10 @@
 {"when": "2026-12-04T23:44:41Z", "item": "S1203", "action": "set", "from": "", "to": "", "note": "flags needs-owner→-"}
 {"when": "2026-12-04T23:55:37Z", "item": "S1212", "action": "add", "from": "", "to": "open", "note": "Put the read-only Python reference path in the reviewer brief, as the implementer brief already names python-ref (tool feedback adj 952, from slicer-go S11)"}
 {"when": "2026-12-05T00:10:03Z", "item": "S1213", "action": "add", "from": "", "to": "open", "note": "Fix flaky TestProjectsSetAutoRebuildRules (internal/daemon/rebuild_test.go): under go test -race on CI its TempDir cleanup failed with 'unlinkat .../002: directory not empty', so a goroutine still writes after the test returns; it failed the v1.3.0 release run 47451299820 on ubuntu"}
+{"when": "2026-12-05T00:13:36Z", "item": "S1214", "action": "add", "from": "", "to": "open", "note": "when a slice ports a Python module, list the module's functions next to the Go functions the diff adds or changes, so a missing function or one with a different signature shows up"}
+{"when": "2026-12-05T00:13:36Z", "item": "S1214", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T00:13:54Z", "item": "S1215", "action": "add", "from": "", "to": "open", "note": "flag a Check line `go test -run TestParity/NAME` when there is no `parity/scenarios/NAME.json` and the slice's Files does not create it"}
+{"when": "2026-12-05T00:13:54Z", "item": "S1215", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T00:13:55Z", "item": "S1215", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1201", "by": "Jon Robbins"}
+{"when": "2026-12-05T00:13:55Z", "item": "S1216", "action": "add", "from": "", "to": "open", "note": "name the Python reference checkout as an allowed read-only reference in the brief (or say plainly that it is not one), because the session lists it as an extra working directory while the brief's workspace limit forbids reading it"}
+{"when": "2026-12-05T00:13:55Z", "item": "S1216", "action": "promote", "from": "", "to": "", "note": ""}
