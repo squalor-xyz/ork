@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1310,
+  "next_id": 1311,
   "preamble": "",
   "passes": [
     {
@@ -61592,6 +61592,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1310",
+      "title": "flag a planned test that uses requireCheckCommands with a command other than the faked go and gofmt",
+      "short_title": "flag a planned test that uses requireCheckCommands with a command other than the faked go and gofmt",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1008",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-63b39531",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }
