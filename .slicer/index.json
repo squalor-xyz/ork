@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1353,
+  "next_id": 1354,
   "preamble": "",
   "passes": [
     {
@@ -63134,6 +63134,34 @@
         "parent": "",
         "cites": [],
         "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1353",
+      "title": "add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record",
+      "short_title": "add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1291",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-aa119944",
         "pass": "v1.4",
         "group": "",
         "reason": "",
