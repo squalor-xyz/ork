@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1303,
+  "next_id": 1304,
   "preamble": "",
   "passes": [
     {
@@ -61345,6 +61345,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-cba631d7",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1303",
+      "title": "let an implementer build the worktree binary (or add an ork api command that runs the worktree's own outline/sym), so acceptance lines that name the live command can be run before landing",
+      "short_title": "let an implementer build the worktree binary (or add an ork api command that runs the worktree's own outline/sym), so acceptance lines that name the live command can be run before landing",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S969",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-8114f9db",
         "pass": "v1.4",
         "group": "",
         "reason": "",

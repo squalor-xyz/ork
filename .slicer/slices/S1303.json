@@ -1,0 +1,39 @@
+{
+  "id": "S1303",
+  "title": "let an implementer build the worktree binary (or add an ork api command that runs the worktree's own outline/sym), so acceptance lines that name the live command can be run before landing",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-105807-941b8f05, project ork, item S969:\n\nlet an implementer build the worktree binary (or add an ork api command that runs the worktree's own outline/sym), so acceptance lines that name the live command can be run before landing\n\nEvidence: the S969 Check lists `ork api outline FILE.py` but the installed ork is main's build and go build is not in the implementer allowlist"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
