@@ -59,7 +59,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 5 | [S959](slices/S959.md) | Make the snapshot age tick while the live page is open |  | 1 |  | discovered from S915 | — |
 | 6 | [S960](slices/S960.md) | Give the Vendor availability table readable column widths on narrow screens |  | 1 |  | discovered from S915 | — |
 | 7 | [S963](slices/S963.md) | when the spec-check brief says not to write a plan file, do not also require Grok plan mode's plan.md and exit_plan_mode |  | - |  | discovered from S927 | — |
-| 8 | [S965](slices/S965.md) | in Base overlays, flag a new test case whose input makes the function take an early return before the branch it is named for |  | - |  | discovered from S955 | — |
+| 8 | [S965](slices/S965.md) | in Base overlays, flag a new test case whose input makes the function take an early return before the branch it is named for | M | 2 |  | discovered from S955 | — |
 | 9 | [S966](slices/S966.md) | add the gate's temp directory to the session's working directories so the brief's cp-to-temp recipe works |  | - |  | discovered from S955 | — |
 | 10 | [S969](slices/S969.md) | make `ork api outline` accept .py files, or have the brief say it reads only .go and .md | M | 2 |  |  | — |
 | 11 | [S983](slices/S983.md) | let spec-check run read-only `slicer config KEY` against the worktree so a check can confirm that a cited config value such as changelog_categories is valid |  | - |  |  | — |
@@ -70,7 +70,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 16 | [S1003](slices/S1003.md) | compute the citation-anchor line from the same checkout the role reads, so the anchor the brief reports matches the file |  | - |  | discovered from S937 | — |
 | 17 | [S1005](slices/S1005.md) | in Base overlays, mark a new test that fails against the base only because a hook is nil (not for its named behavior) |  | - |  | discovered from S934 | — |
 | 18 | [S1007](slices/S1007.md) | classify Check command lines that have no backticks too, or flag that a Commands list was not classified |  | - |  | discovered from S1006 | — |
-| 19 | [S1008](slices/S1008.md) | When sorting Check commands, do not treat backticked words inside a Check line's expected output as separate commands |  | - |  |  | — |
+| 19 | [S1008](slices/S1008.md) | When sorting Check commands, do not treat backticked words inside a Check line's expected output as separate commands | S | 1 |  |  | — |
 | 20 | [S1009](slices/S1009.md) | Let a spec-check run read-only Python one-liners, such as recomputing a sha256 that a spec cites |  | - |  |  | — |
 | 21 | [S1020](slices/S1020.md) | compute "Spec edited on this branch" from section bodies that actually changed, not from any tracking diff | M | - |  | discovered from S956 | done |
 | 22 | [S1026](slices/S1026.md) | in "Likely duplicates", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items) | S | - |  | discovered from S941 | done |
