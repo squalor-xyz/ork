@@ -13199,3 +13199,6 @@
 {"when": "2026-12-05T18:58:03Z", "item": "S1368", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T18:58:39Z", "item": "S1369", "action": "add", "from": "", "to": "open", "note": "do not treat code-style identifiers in a slice lead (such as a config or Python function name in backticks) as adj keys in the Cited decisions check"}
 {"when": "2026-12-05T18:58:39Z", "item": "S1369", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T18:59:10Z", "item": "S1106", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T19:39:02Z", "item": "S1106", "action": "note", "from": "", "to": "", "note": "Spec draft and spec check briefs for a project whose registr", "by": "Jon Robbins"}
+{"when": "2026-12-05T19:39:02Z", "item": "S1106", "action": "status", "from": "started", "to": "done", "note": "Spec draft and spec check briefs for a project whose registry entry has adj off now include a `## No decision log` section telling the role not to run adj commands; with adj on the section is absent.", "by": "Jon Robbins"}

@@ -55513,7 +55513,7 @@
       "id": "S1106",
       "title": "Have the spec-check brief say when the project has no adj repo, so the role skips adj check",
       "short_title": "Spec-check skips adj without repo",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -55544,6 +55544,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "f8f09f76-3a66-4b21-b4d4-0bbbf4fa6488",
+          "kind": "",
+          "text": "**2026-12-05** — Spec draft and spec check briefs for a project whose registry entry has adj off now include a `## No decision log` section telling the role not to run adj commands; with adj on the section is absent.",
+          "created_at": "2026-12-05T19:39:02Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -55563,7 +55577,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

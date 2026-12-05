@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1369 items · — 245 · done 784 · retired 340</p>
+<p class="summary">1369 items · — 244 · done 785 · retired 340</p>
 <h2>v1.4</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S1239</td><td>At setup, a reused worktree with uncommitted tracking changes blocks git merge --ff-only main and pauses the run (S09 relaunch ork-20261205-010248-8ee26159); commit or stash the tracking edits, or name the fix in the pause reason. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04)</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
@@ -108,7 +108,7 @@
 <tr class="done"><td>54</td><td>S1103</td><td>Remove ork stats --report and --serve</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>55</td><td>S1104</td><td>Do not start a Grok plan-mode reviewer when the brief forbids plan.md and says an approval prompt ends the run, because the listed go test commands then stay unverified by the role</td><td></td><td>-</td><td></td><td>discovered from S1078</td><td class="status">—</td></tr>
 <tr class="retired"><td>56</td><td>S1105</td><td>match a Prefix reply route only when its arguments are the command&#x27;s leading words before listing it under Command reply sequences</td><td></td><td>-</td><td></td><td>Done by S1089 (landed): replySequenceFindings in internal/engine/replyseq.go matches a Prefix reply route only when its Args are the command&#x27;s leading words; docs/design.md S1075 paragraph says &#x27;(a Prefix route only when its arguments are the command&#x27;s first words, S1089)&#x27;. · discovered from S1089</td><td class="status">retired</td></tr>
-<tr class="open"><td>57</td><td>S1106</td><td>Spec-check skips adj without repo</td><td>S</td><td>1</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="done"><td>57</td><td>S1106</td><td>Spec-check skips adj without repo</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="retired"><td>58</td><td>S1107</td><td>do not report a Prefix Seq route on slicer add as answering slicer changelog add</td><td></td><td>-</td><td></td><td>Done by S1089 (landed): replySequenceFindings in internal/engine/replyseq.go matches a Prefix route only when its Args are the command&#x27;s leading words, so newslice_test.go&#x27;s Args [add] Prefix route no longer matches &#x27;slicer changelog add&#x27; (first word changelog). · discovered from S1076</td><td class="status">retired</td></tr>
 <tr class="open"><td>59</td><td>S1108</td><td>Let the Grok reviewer run the brief&#x27;s go test -run and base-overlay commands without an approval prompt, as git diff already is.</td><td></td><td>-</td><td></td><td>discovered from S1089</td><td class="status">—</td></tr>
 <tr class="open"><td>60</td><td>S1109</td><td>allow writes to the spec-check tmp directory the prompt names as writable, or stop saying it is writable</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>

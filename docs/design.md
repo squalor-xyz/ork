@@ -2759,6 +2759,8 @@ was already red.
     decision or the rationale. The worktree section above still includes both
     for a decided record. Carve does not get the new section.
 
+    *Proposed (S1106):* when the project's registry entry has adj off, the spec draft and spec check briefs get a `## No decision log` section instead, which tells the role that adj commands fail there, not to run them, and to leave out a question's Decision key line.
+
     *Proposed (S881):* the spec draft and spec check Cited decisions section,
     and ork api spec, also list each Implement line that says proposed and
     cites a record the section lists as decided, as Proposed text cites

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1369 items · — 245 · done 784 · retired 340
+1369 items · — 244 · done 785 · retired 340
 
 ## v1.4
 
@@ -108,7 +108,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 54 | [S1103](slices/S1103.md) | Remove ork stats --report and --serve | S | 1 |  |  | done |
 | 55 | [S1104](slices/S1104.md) | Do not start a Grok plan-mode reviewer when the brief forbids plan.md and says an approval prompt ends the run, because the listed go test commands then stay unverified by the role |  | - |  | discovered from S1078 | — |
 | 56 | [S1105](slices/S1105.md) | match a Prefix reply route only when its arguments are the command's leading words before listing it under Command reply sequences |  | - |  | Done by S1089 (landed): replySequenceFindings in internal/engine/replyseq.go matches a Prefix reply route only when its Args are the command's leading words; docs/design.md S1075 paragraph says '(a Prefix route only when its arguments are the command's first words, S1089)'. · discovered from S1089 | retired |
-| 57 | [S1106](slices/S1106.md) | Spec-check skips adj without repo | S | 1 |  |  | — |
+| 57 | [S1106](slices/S1106.md) | Spec-check skips adj without repo | S | 1 |  |  | done |
 | 58 | [S1107](slices/S1107.md) | do not report a Prefix Seq route on slicer add as answering slicer changelog add |  | - |  | Done by S1089 (landed): replySequenceFindings in internal/engine/replyseq.go matches a Prefix route only when its Args are the command's leading words, so newslice_test.go's Args [add] Prefix route no longer matches 'slicer changelog add' (first word changelog). · discovered from S1076 | retired |
 | 59 | [S1108](slices/S1108.md) | Let the Grok reviewer run the brief's go test -run and base-overlay commands without an approval prompt, as git diff already is. |  | - |  | discovered from S1089 | — |
 | 60 | [S1109](slices/S1109.md) | allow writes to the spec-check tmp directory the prompt names as writable, or stop saying it is writable |  | - |  |  | — |
