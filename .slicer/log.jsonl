@@ -13029,3 +13029,6 @@
 {"when": "2026-12-05T14:21:25Z", "item": "S1007", "action": "set", "from": "", "to": "", "note": "size -→S"}
 {"when": "2026-12-05T15:15:29Z", "item": "S1337", "action": "add", "from": "", "to": "open", "note": "Unreached-changes should also count older tests, or say plainly that a slice test reaching the code through another handler path is not counted"}
 {"when": "2026-12-05T15:15:29Z", "item": "S1337", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T15:17:02Z", "item": "S1007", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T15:28:38Z", "item": "S1007", "action": "note", "from": "", "to": "", "note": "The Check lint now flags each entry after a Commands: line t", "by": "Jon Robbins"}
+{"when": "2026-12-05T15:28:38Z", "item": "S1007", "action": "status", "from": "started", "to": "done", "note": "The Check lint now flags each entry after a Commands: line that has no backticked command (HUMAN CHECK and AFTER LAND entries excepted), in both SliceCheckCommandWarnings and CheckBodyCommandWarnings; checkBodyCommands is unchanged, and docs/guide.md marks the warning proposed (S1007).", "by": "Jon Robbins"}

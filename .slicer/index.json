@@ -51787,10 +51787,25 @@
       "id": "S1007",
       "title": "classify Check command lines that have no backticks too, or flag that a Commands list was not classified",
       "short_title": "classify Check command lines that have no backticks too, or flag that a Commands list was not classified",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "908cf779-a6aa-44ce-ab74-5e329327179a",
+          "kind": "",
+          "text": "**2026-12-05** — The Check lint now flags each entry after a Commands: line that has no backticked command (HUMAN CHECK and AFTER LAND entries excepted), in both SliceCheckCommandWarnings and CheckBodyCommandWarnings; checkBodyCommands is unchanged, and docs/guide.md marks the warning proposed (S1007).",
+          "created_at": "2026-12-05T15:28:38Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -51808,7 +51823,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

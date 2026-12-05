@@ -225,6 +225,49 @@ func TestSliceCheckCommandWarningsAllowsProseOutsideTheBackticks(t *testing.T) {
 	}
 }
 
+// TestCheckCommandsEntryWithoutBackticks: an entry under Commands: with no
+// backticked span is flagged instead of dropped (S1007).
+func TestCheckCommandsEntryWithoutBackticks(t *testing.T) {
+	unticked := func(entry string) string {
+		return fmt.Sprintf("Check entry %q under Commands: has no backticked command; ork runs only backticked commands, so put the command in backticks", entry)
+	}
+	for _, tc := range []struct {
+		name, body string
+		want       []string
+	}{
+		{"S1006", "Acceptance criteria:\n- the race is gone\nCommands:\n- go test -race ./internal/daemon\n- go vet ./...", []string{unticked("go test -race ./internal/daemon"), unticked("go vet ./...")}},
+		{"mixed", "Commands:\n- `go test ./...` exits 0.\n- gofmt -l . prints nothing", []string{unticked("gofmt -l . prints nothing")}},
+		{"human and after land", "Commands:\n- [HUMAN CHECK] open the page\n- [AFTER LAND] run ork status", nil},
+		{"acceptance prose", "Acceptance criteria:\n- the page shows the age\nCommands:\n- `go test ./...` exits 0.", nil},
+		{"no Commands line", "- go test ./... passes, go vet ./... prints nothing", nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := checkBodyWarnings(t, tc.body)
+			if strings.Join(got, "\n") != strings.Join(tc.want, "\n") {
+				t.Fatalf("warnings %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+// TestCheckCommandsBlockEndsAtAcceptanceCriteria: an "Acceptance criteria:"
+// line after a Commands: block ends it, so its prose gets no warning (S1007).
+func TestCheckCommandsBlockEndsAtAcceptanceCriteria(t *testing.T) {
+	if got := checkBodyWarnings(t, "Commands:\n- `go test ./...` exits 0.\nAcceptance criteria:\n- the page shows the age"); len(got) != 0 {
+		t.Fatalf("warnings %q, want none", got)
+	}
+}
+
+// TestCheckBodyCommandWarningsFlagsEntryWithoutBackticks: draft text gets the
+// same Commands: warning as a slice (S1007).
+func TestCheckBodyCommandWarningsFlagsEntryWithoutBackticks(t *testing.T) {
+	got := CheckBodyCommandWarnings("Commands:\n- `go test ./...` exits 0.\n- go vet ./...", "", t.TempDir())
+	want := `Check entry "go vet ./..." under Commands: has no backticked command; ork runs only backticked commands, so put the command in backticks`
+	if strings.Join(got, "\n") != want {
+		t.Fatalf("warnings %q, want %q", got, want)
+	}
+}
+
 func TestSliceCheckCommandWarningsNamesAProseLine(t *testing.T) {
 	prose := func(word, start string) string {
 		return fmt.Sprintf("Check entry %q: first word %q is not a runnable command; this line is prose (it starts %q), and ork reads every backticked span in a Check line as a command, so write the prose without backticks", word, word, start)

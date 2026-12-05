@@ -1361,12 +1361,45 @@ func proseStart(lead string) string {
 // exist there.
 func SliceCheckCommandWarnings(raw, worktree string) []string {
 	sections := sliceChecklistSections(raw)
-	return checkCommandWarnings(checkBodyCommands(sections["Check"]), sections["Files"], worktree)
+	warnings := checkCommandWarnings(checkBodyCommands(sections["Check"]), sections["Files"], worktree)
+	return append(warnings, untickedCommandWarnings(sections["Check"])...)
 }
 
 // CheckBodyCommandWarnings checks draft text using the slice-check parser.
 func CheckBodyCommandWarnings(body, files, worktree string) []string {
-	return checkCommandWarnings(checkBodyCommands(body), files, worktree)
+	warnings := checkCommandWarnings(checkBodyCommands(body), files, worktree)
+	return append(warnings, untickedCommandWarnings(body)...)
+}
+
+// untickedCommandWarnings flags each entry after a "Commands:" line, up to an
+// "Acceptance criteria:" line, that has no backticked span (S1007).
+// checkBodyCommands reads only backticked spans, so such an entry would add no
+// command. Human and after-land entries are skipped as checkBodyCommands skips
+// them. A body with no "Commands:" line gives none.
+func untickedCommandWarnings(body string) []string {
+	var block []string
+	in := false
+	for _, line := range strings.Split(body, "\n") {
+		switch strings.TrimSpace(line) {
+		case "Commands:":
+			in = true
+		case "Acceptance criteria:":
+			in = false
+		default:
+			if in {
+				block = append(block, line)
+			}
+		}
+	}
+	var warnings []string
+	for _, entry := range checklistEntries(strings.Join(block, "\n")) {
+		text := strings.TrimSpace(entry)
+		if text == "" || strings.Contains(entry, "`") || strings.Contains(entry, "HUMAN CHECK") || strings.Contains(entry, "[AFTER LAND]") {
+			continue
+		}
+		warnings = append(warnings, fmt.Sprintf("Check entry %q under Commands: has no backticked command; ork runs only backticked commands, so put the command in backticks", text))
+	}
+	return warnings
 }
 
 // filesPathNotYet reports whether a relative path inside the worktree does not
