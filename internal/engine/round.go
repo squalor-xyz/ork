@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
@@ -529,6 +530,25 @@ func roundCheckSection(runDir string, checks []runrec.CheckRecord) (BriefSection
 	return BriefSection{Title: "Ork round check result", Body: body}, nil
 }
 
+// listRefFiles returns the regular files under the run's refs dir, relative to
+// it, in WalkDir's lexical order (S1223, adj 959). A missing or unreadable dir
+// lists nil; an unreadable subdirectory lists none of its files.
+func listRefFiles(dir string) []string {
+	var files []string
+	filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		if d.Type().IsRegular() {
+			if rel, err := filepath.Rel(dir, path); err == nil {
+				files = append(files, rel)
+			}
+		}
+		return nil
+	})
+	return files
+}
+
 // runRound runs one role round: brief, ledger step, process, stop rules,
 // report checks. When it returns ok false the slice stopped, paused, or has
 // an automatic retry ready (or err says why not).
@@ -659,6 +679,16 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	if err := os.MkdirAll(tmpDir, 0o700); err != nil {
 		return fail("process temp directory", err)
 	}
+	// The run's read-only reference copies (S1223, adj 959). ork never creates
+	// the dir: a role gets it only when the orchestrator staged files there.
+	refsDir := ""
+	var refFiles []string
+	if refsBriefRole(r.role) {
+		dir := runrec.RunRefsDir(filepath.Dir(filepath.Dir(e.run.Dir())), rec.ID)
+		if refFiles = listRefFiles(dir); len(refFiles) > 0 {
+			refsDir = dir
+		}
+	}
 	if r.role == RoleUI {
 		// A rerun starts with no renders: an earlier attempt's files are not
 		// this attempt's views (S121, *proposed*).
@@ -698,6 +728,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		Finish:       r.finish,
 		Lead:         r.lead,
 		Sections:     append(append(lostSection(rec, r, pend), pendingSection(pend)...), r.sections...),
+	}
+	if refsDir != "" {
+		in.RefsDir, in.RefFiles = refsDir, refFiles
 	}
 	// The merge base the spec-edits section compares with: the reviewer's and
 	// gate's own branch read (adj 937).
@@ -985,7 +1018,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			RunID: rec.ID,
 			Role:  r.role, Part: r.part, Round: r.n, Vendor: entry.Vendor, Model: entry.Model, Effort: entry.Effort,
 			Brief: brief, Worktree: rec.Worktree, TempDir: tempDir, TMPDir: tmpDir, ReportPath: reportPath,
-			ProgressFile: progressFile, ReadLog: readLog,
+			ProgressFile: progressFile, ReadLog: readLog, RefsDir: refsDir,
 			OnContext: func(tokens int) {
 				if entry.Vendor == "claude-local" && tokens > localFreshLimit() && contextTokens.CompareAndSwap(0, int64(tokens)) {
 					endSession()

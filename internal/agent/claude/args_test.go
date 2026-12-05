@@ -5,6 +5,7 @@ package claude
 import (
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -301,6 +302,61 @@ func TestReviewerMayWriteOnlyItsTMPDir(t *testing.T) {
 		}
 		if slices.Contains(got, "--add-dir") || strings.Contains(strings.Join(got, " "), "Edit(") {
 			t.Fatalf("%s read-only role without the grant: %q", bin, got)
+		}
+	}
+}
+
+// The run's reference copies are a read-only --add-dir on every Claude role
+// (S1223, adj 959): no Edit or Write rule, and no Edit or Write tool for a
+// read-only claude-local role.
+func TestArgsAddsReadOnlyRefsDir(t *testing.T) {
+	const refs = "/state/t/0123456789abcdef/refs"
+	const tmp = "/state/t/0123456789abcdef/implementer-1"
+	for _, bin := range []string{"claude", "claude-local"} {
+		for _, readOnly := range []bool{false, true} {
+			t.Run(bin+"/read-only="+strconv.FormatBool(readOnly), func(t *testing.T) {
+				s := Spec{Bin: bin, TMPDir: tmp, RefsDir: refs, Prompt: "work", ReadOnly: readOnly, SystemPromptFile: localSystemPath, Allowlist: []string{"Read", "Bash(go test*)"}}
+				got, err := s.Args()
+				if err != nil {
+					t.Fatal(err)
+				}
+				i := slices.Index(got, refs)
+				if i < 1 || got[i-1] != "--add-dir" {
+					t.Fatalf("argv lacks --add-dir %s: %q", refs, got)
+				}
+				if a := slices.Index(got, "--allowedTools"); a < i {
+					t.Fatalf("--add-dir %s is not before --allowedTools: %q", refs, got)
+				}
+				if !readOnly {
+					if j := slices.Index(got, tmp); j < 0 || j > i {
+						t.Fatalf("refs --add-dir is not after the TMPDIR one: %q", got)
+					}
+				}
+				for _, arg := range got {
+					if strings.Contains(arg, "Edit(") || strings.Contains(arg, "Write(") {
+						t.Fatalf("refs dir got a write rule: %q", got)
+					}
+				}
+				if bin == "claude-local" && readOnly {
+					tools := got[slices.Index(got, "--tools")+1]
+					if strings.Contains(tools, "Edit") || strings.Contains(tools, "Write") {
+						t.Fatalf("read-only local role got write tools for the refs dir: %s", tools)
+					}
+				}
+				s.RefsDir = ""
+				without, err := s.Args()
+				if err != nil {
+					t.Fatal(err)
+				}
+				if slices.Contains(without, refs) || len(without) != len(got)-2 {
+					t.Fatalf("args without RefsDir: %q", without)
+				}
+			})
+		}
+	}
+	for _, refs := range []string{"state/refs", "/state/../t/refs", "/state/refs/"} {
+		if _, err := (Spec{Bin: "claude", RefsDir: refs, Prompt: "work", Allowlist: []string{"Read"}}).Args(); err == nil || !strings.Contains(err.Error(), "refs directory is not an absolute clean path") {
+			t.Fatalf("refs dir %q: err %v", refs, err)
 		}
 	}
 }

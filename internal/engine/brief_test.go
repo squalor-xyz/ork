@@ -4361,3 +4361,138 @@ func TestGateBriefChecklistNamesTheRelianceLine(t *testing.T) {
 		}
 	}
 }
+
+const testRefsDir = "/state/t/0123456789abcdef/refs"
+
+// refsBriefInputs are the briefs that name the run's reference copies
+// (S1223, adj 959): implementer (cloud, claude-local and the lead), reviewer
+// and architect.
+func refsBriefInputs() map[string]BriefInput {
+	out := map[string]BriefInput{}
+	impl := baseBrief()
+	out["implementer"] = impl
+	local := baseBrief()
+	local.Vendor = "claude-local"
+	local.ProgressFile = "/state/runs/r1/tmp/progress-implementer.md"
+	local.Allow = []string{"Read", "Edit", "Write", "Bash(go test*)"}
+	out["local implementer"] = local
+	lead := baseBrief()
+	lead.Lead = true
+	out["lead"] = lead
+	for _, role := range []string{RoleReviewer, RoleArchitect} {
+		in := baseBrief()
+		in.Role = role
+		in.ReadOnly = true
+		in.Vendor = "claude"
+		in.ReportPath = "/state/runs/r1/" + role + "-1.md"
+		out[role] = in
+	}
+	return out
+}
+
+// briefSection returns the body of a brief's ## section, up to the next one.
+func briefSection(brief, title string) (string, bool) {
+	_, body, ok := strings.Cut(brief, "## "+title+"\n")
+	if !ok {
+		return "", false
+	}
+	body, _, _ = strings.Cut(body, "\n## ")
+	return body, true
+}
+
+const refsLimitWords = "You may also read, but not change, the run's reference copies in"
+
+func TestBriefNamesReferenceCopies(t *testing.T) {
+	files := []string{"python-ref/src/slicer/cli_parser.py", "python-ref/src/slicer/ids.py"}
+	for name, in := range refsBriefInputs() {
+		t.Run(name, func(t *testing.T) {
+			in.RefsDir = testRefsDir
+			in.RefFiles = files
+			got, err := BuildBrief(in)
+			if err != nil {
+				t.Fatal(err)
+			}
+			limit, ok := briefSection(got, "Workspace limit")
+			if !ok {
+				t.Fatal("no Workspace limit section")
+			}
+			if !strings.Contains(limit, refsLimitWords+" `"+testRefsDir+"`.") {
+				t.Fatalf("Workspace limit does not name the refs dir as a read-only exception:\n%s", limit)
+			}
+			refs, ok := briefSection(got, "Reference copies")
+			if !ok {
+				t.Fatal("no Reference copies section")
+			}
+			if !strings.Contains(got, "\n\n## Reference copies\n") || strings.Index(got, "## Reference copies") < strings.Index(got, "## Workspace limit") {
+				t.Fatal("Reference copies section is not after the Workspace limit")
+			}
+			if after, _, _ := strings.Cut(got[strings.Index(got, "## Workspace limit"):], "## Reference copies"); strings.Count(after, "\n## ") != 0 {
+				t.Fatalf("a section sits between the Workspace limit and Reference copies:\n%s", after)
+			}
+			for _, want := range []string{"`" + testRefsDir + "`", "adj 959", "Do not read the original files in sibling repositories", "Do not copy them into the worktree"} {
+				if !strings.Contains(refs, want) {
+					t.Fatalf("Reference copies lacks %q:\n%s", want, refs)
+				}
+			}
+			for _, f := range files {
+				if !strings.Contains(refs, "\n- "+testRefsDir+"/"+f+"\n") {
+					t.Fatalf("Reference copies does not list %s:\n%s", f, refs)
+				}
+			}
+		})
+	}
+	t.Run("at most 60 files", func(t *testing.T) {
+		in := baseBrief()
+		in.RefsDir = testRefsDir
+		for i := range 63 {
+			in.RefFiles = append(in.RefFiles, fmt.Sprintf("ref/f%02d.py", i))
+		}
+		got, err := BuildBrief(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		refs, _ := briefSection(got, "Reference copies")
+		if n := strings.Count(refs, "\n- "+testRefsDir+"/ref/"); n != 60 {
+			t.Fatalf("listed %d files, want 60:\n%s", n, refs)
+		}
+		if !strings.Contains(refs, "ref/f59.py\n") || strings.Contains(refs, "ref/f60.py") {
+			t.Fatal("the list does not stop after the first 60 files")
+		}
+		if !strings.Contains(refs, "\n- ... and 3 more\n") {
+			t.Fatalf("no overflow line:\n%s", refs)
+		}
+	})
+}
+
+// With no refs dir, and on every other role's brief, nothing names the
+// reference copies (S1223). It asserts that something does not happen.
+// ork:passes-on-base
+func TestBriefOmitsReferenceCopiesWhenNoneStaged(t *testing.T) {
+	check := func(t *testing.T, in BriefInput) {
+		t.Helper()
+		got, err := BuildBrief(in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(got, "## Reference copies") || strings.Contains(got, refsLimitWords) || strings.Contains(got, testRefsDir) {
+			t.Fatal("brief names reference copies")
+		}
+	}
+	for name, in := range refsBriefInputs() {
+		t.Run(name, func(t *testing.T) {
+			in.RefFiles = []string{"python-ref/ids.py"}
+			check(t, in)
+		})
+	}
+	for _, role := range []string{RoleGate, RoleUI, RoleSpecCheck, RoleSpecDraft} {
+		t.Run(role+" with RefsDir set", func(t *testing.T) {
+			in := baseBrief()
+			in.Role = role
+			in.ReadOnly = true
+			in.Vendor = "claude"
+			in.RefsDir = testRefsDir
+			in.RefFiles = []string{"python-ref/ids.py"}
+			check(t, in)
+		})
+	}
+}

@@ -71,6 +71,7 @@ func EditRules(dir string) []string {
 //	   --include-partial-messages [--model M] [--effort E]
 //	   [--system-prompt-file F --tools a,b [--disable-slash-commands]]   (claude-local only)
 //	   [--disallowedTools a,b [--disable-slash-commands]]                (cloud Claude)
+//	   [--add-dir TMPDIR] [--add-dir REFS]                 (REFS: read-only, adj 959)
 //	   (--allowedTools a,b --permission-prompts none |
 //	    --add-dir DIR --allowedTools a,b,Edit(//DIR/**),Write(//DIR/**) --permission-prompts none)
 //	   [--permission-mode manual --settings JSON]          (claude-local only)
@@ -164,6 +165,14 @@ func (s Spec) Args() ([]string, error) {
 			return nil, errors.New("claude: TMPDIR is not an absolute clean path")
 		}
 		args = append(args, "--add-dir", s.TMPDir)
+	}
+	// The run's reference copies (S1223, adj 959) on every Claude role: an
+	// --add-dir with no Edit or Write rule, so the role may only read there.
+	if s.RefsDir != "" {
+		if !filepath.IsAbs(s.RefsDir) || filepath.Clean(s.RefsDir) != s.RefsDir {
+			return nil, errors.New("claude: refs directory is not an absolute clean path")
+		}
+		args = append(args, "--add-dir", s.RefsDir)
 	}
 	allow := s.Allowlist
 	if s.ReadOnly && s.WriteDir != "" {

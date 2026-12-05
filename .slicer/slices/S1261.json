@@ -1,0 +1,39 @@
+{
+  "id": "S1261",
+  "title": "When a spec check ends with no role process (or its launching ork run exits), release the daemon spec lock and mark the relay-run step failed, instead of holding the lock until the daemon restarts",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Jon Robbins filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project ork, item S1218:\n\nWhen a spec check ends with no role process (or its launching ork run exits), release the daemon spec lock and mark the relay-run step failed, instead of holding the lock until the daemon restarts\n\nEvidence: 2026-12-04 21:14 ET: ork run ork S1218 --yes started the spec check (relay run-20261205-021413-c57c); by 21:55 the launcher had logged nothing more and had no child process, slicer relay-run list showed the step stale, and after the launcher was stopped ork tracking commit ork still refused: 'a spec check, spec answer or spec draft on ork holds the spec lock' (daemon pid 3629248, only child S1245's implementer)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

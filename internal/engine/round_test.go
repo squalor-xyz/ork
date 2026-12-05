@@ -100,6 +100,73 @@ func TestRoleTMPDIRCreatedBeforeRunner(t *testing.T) {
 	requireState(t, h.start(), runrec.StateAwaitingApproval)
 }
 
+// A round gets the run's refs dir only when it holds a file, and only for a
+// role whose brief names it; ork never creates the dir (S1223, adj 959). The
+// implementer stages the dir after its own round, so the reviewer sees it.
+func TestRoundPassesRefsDirOnlyWhenStaged(t *testing.T) {
+	for _, tc := range []struct {
+		name          string
+		mkdir, staged bool
+	}{
+		{"missing", false, false},
+		{"empty", true, false},
+		{"staged", true, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newHarness(t)
+			var mu sync.Mutex
+			var refs string
+			roles := map[string]bool{}
+			h.runner.script = func(req Request, _ int) (Result, error) {
+				mu.Lock()
+				defer mu.Unlock()
+				roles[req.Role] = true
+				refs = runrec.RunRefsDir(filepath.Dir(h.store.Dir), req.RunID)
+				switch req.Role {
+				case RoleImplementer:
+					if req.RefsDir != "" || strings.Contains(req.Brief, "## Reference copies") {
+						t.Errorf("implementer before staging: RefsDir %q", req.RefsDir)
+					}
+					if tc.mkdir {
+						if err := os.MkdirAll(filepath.Join(refs, "python-ref", "src"), 0o700); err != nil {
+							t.Error(err)
+						}
+					}
+					if tc.staged {
+						if err := os.WriteFile(filepath.Join(refs, "python-ref", "src", "ids.py"), []byte("x = 1\n"), 0o600); err != nil {
+							t.Error(err)
+						}
+					}
+				case RoleReviewer:
+					want := ""
+					if tc.staged {
+						want = refs
+					}
+					if req.RefsDir != want {
+						t.Errorf("reviewer RefsDir %q, want %q", req.RefsDir, want)
+					}
+					named := strings.Contains(req.Brief, "## Reference copies") && strings.Contains(req.Brief, "- "+filepath.Join(refs, "python-ref", "src", "ids.py")+"\n")
+					if named != tc.staged {
+						t.Errorf("reviewer brief names the staged file: %v, want %v", named, tc.staged)
+					}
+				default:
+					if req.RefsDir != "" || strings.Contains(req.Brief, "## Reference copies") {
+						t.Errorf("%s gets the refs dir %q", req.Role, req.RefsDir)
+					}
+				}
+				return Result{}, nil
+			}
+			requireState(t, h.start(), runrec.StateAwaitingApproval)
+			if !roles[RoleImplementer] || !roles[RoleReviewer] {
+				t.Fatalf("roles run: %v", roles)
+			}
+			if _, err := os.Stat(refs); tc.mkdir == (err != nil) {
+				t.Fatalf("refs dir exists = %v, want %v (ork never creates it)", err == nil, tc.mkdir)
+			}
+		})
+	}
+}
+
 func TestApprovalDenialTimeoutFallback(t *testing.T) {
 	for _, tc := range []struct {
 		name                     string

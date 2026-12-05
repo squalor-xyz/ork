@@ -1338,3 +1338,21 @@ func TestAddToolFeedbackKeepsTheFirstThreeInOrder(t *testing.T) {
 		t.Fatalf("an empty record writes tool_feedback: %s", b)
 	}
 }
+
+// The run's read-only reference copies sit in one refs dir under the run's
+// role temp root, beside every role's TMPDIR (S1223, adj 959).
+func TestRunRefsDirIsUnderTheRunRoleTempRoot(t *testing.T) {
+	const root = "/home/jon/.local/state/ork"
+	const run = "ork-20261205-012855-c6d15e83"
+	got := RunRefsDir(root, run)
+	want := filepath.Join(filepath.Dir(RoleTMPDir(root, run, "implementer", 1)), "refs")
+	if got != want {
+		t.Fatalf("RunRefsDir = %q, want %q", got, want)
+	}
+	if other := filepath.Dir(RoleTMPDir(root, run, "reviewer", 3)); filepath.Dir(got) != other {
+		t.Fatalf("refs dir %q is not under the run root %q of another role", got, other)
+	}
+	if RunRefsDir(root, run+"-other") == got {
+		t.Fatal("two runs share a refs dir")
+	}
+}
