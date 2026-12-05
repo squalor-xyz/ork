@@ -12515,3 +12515,38 @@
 {"when": "2026-12-05T01:28:25Z", "item": "S1246", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T01:28:26Z", "item": "S1247", "action": "add", "from": "", "to": "open", "note": "flag a Check of the form `go test ./parity/ -run TestParity/NAME` when `parity/scenarios/NAME.json` neither exists nor appears in the slice's Files, because the run would pass without testing anything"}
 {"when": "2026-12-05T01:28:26Z", "item": "S1247", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:33:52Z", "item": "S1245", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:33:53Z", "item": "S1245", "action": "set", "from": "", "to": "", "note": "short_title Add a short local implementer prompt (about 5 KB, down from 13.6 KB) for claude-local: keep the rules, test-first, the mutation check and the report shape, and replace rare-case text (owner-question template, rename and rm notes, the adj 911 exception, the long tracking walkthrough) with one-line pointers. Evidence: slicer-go S09 (ork-20261204-232823-50699615) local fix rounds 3-5 all resumed session 8bd02cff from round 1 and started at 80K, 91K and 101K tokens, each exiting in about 40 s; S17 (ork-20261205-002140-f5762635) attempt 2 resumed the session holding the 380 KB junk report (75K tokens in 28 s). Owner chose this fix 2026-12-05, session 1783f04d. See .scratch/local-model-brief-2026-12-04.md.→Short local implementer prompt; size -→S"}
+{"when": "2026-12-05T01:33:58Z", "item": "S1218", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T01:33:58Z", "item": "S1218", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T01:33:59Z", "item": "S1218", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T01:33:59Z", "item": "S1218", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T01:33:59Z", "item": "S1238", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T01:34:00Z", "item": "S1238", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T01:34:00Z", "item": "S1238", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T01:34:00Z", "item": "S1238", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T01:34:01Z", "item": "S1238", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T01:34:01Z", "item": "S1218", "action": "set", "from": "", "to": "", "note": "size -→M"}
+{"when": "2026-12-05T01:34:01Z", "item": "S1238", "action": "set", "from": "", "to": "", "note": "size -→M"}
+{"when": "2026-12-05T01:35:04Z", "item": "S1240", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T01:35:04Z", "item": "S1240", "action": "set", "from": "", "to": "", "note": "size -→M; depends_on -→S1244"}
+{"when": "2026-12-05T01:35:04Z", "item": "S1240", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-05T01:35:05Z", "item": "S1238", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-05T01:35:05Z", "item": "S1244", "action": "note", "from": "", "to": "", "note": "Spec pass 2026-12-05: held. Every claude-local round fresh c", "by": "Jon Robbins"}
+{"when": "2026-12-05T01:35:05Z", "item": "S1244", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-05T01:36:04Z", "item": "S1240", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T01:36:04Z", "item": "S1245", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T01:36:04Z", "item": "S1244", "action": "note", "from": "", "to": "", "note": "Aim (Jon, 2026-12-05): keep each local round's context as ti", "by": "Jon Robbins"}
+{"when": "2026-12-05T01:39:01Z", "item": "S1244", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:39:02Z", "item": "S1244", "action": "set", "from": "", "to": "", "note": "size -→M; flags needs-owner→-"}
+{"when": "2026-12-05T01:39:27Z", "item": "S1240", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T01:39:28Z", "item": "S1240", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T01:39:28Z", "item": "S1240", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T01:39:28Z", "item": "S1240", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T01:39:29Z", "item": "S1240", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T01:39:29Z", "item": "S1240", "action": "set", "from": "", "to": "", "note": "flags needs-owner→-"}
+{"when": "2026-12-05T01:39:29Z", "item": "S1238", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T01:39:30Z", "item": "S1238", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T01:39:30Z", "item": "S1238", "action": "set", "from": "", "to": "", "note": "flags needs-owner→-"}
+{"when": "2026-12-05T01:39:35Z", "item": "S1240", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T01:39:39Z", "item": "S1244", "action": "edit", "from": "", "to": "", "note": "Check"}

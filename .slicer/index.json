@@ -58602,7 +58602,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -59177,7 +59177,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -59229,11 +59229,13 @@
       "short_title": "Record a claude-local round's prompt size (system prompt, brief, orientation, reads, findings, in tokens) next to the local server's context length, and warn before a round would exceed it; S17 round 1 wrote 266,514 characters of token salad and S09 rounds 3-5 exited in under 3 minutes. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04)",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
+      "depends_on": [
+        "S1244"
+      ],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -59340,12 +59342,41 @@
       "title": "Start every claude-local round in a fresh session (never --resume) with a short handoff: the slice, the current diff stat, the files changed so far and only the open findings. Evidence: slicer-go S09 (ork-20261204-232823-50699615) local fix rounds 3-5 all resumed session 8bd02cff from round 1 and started at 80K, 91K and 101K tokens, each exiting in about 40 s; S17 (ork-20261205-002140-f5762635) attempt 2 resumed the session holding the 380 KB junk report (75K tokens in 28 s). Owner chose this fix 2026-12-05, session 1783f04d. See .scratch/local-model-brief-2026-12-04.md.",
       "short_title": "Start every claude-local round in a fresh session (never --resume) with a short handoff: the slice, the current diff stat, the files changed so far and only the open findings. Evidence: slicer-go S09 (ork-20261204-232823-50699615) local fix rounds 3-5 all resumed session 8bd02cff from round 1 and started at 80K, 91K and 101K tokens, each exiting in about 40 s; S17 (ork-20261205-002140-f5762635) attempt 2 resumed the session holding the 380 KB junk report (75K tokens in 28 s). Owner chose this fix 2026-12-05, session 1783f04d. See .scratch/local-model-brief-2026-12-04.md.",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "4e4e3a14-da3d-43ba-b247-6a65cd32ecf7",
+          "kind": "",
+          "text": "**2026-12-05** — Spec pass 2026-12-05: held. Every claude-local round fresh changes decided adj 26 (role.resume, resume-else-fresh); the owner must narrow it first. Draft spec: .scratch/local-specs-1205/S1244-DRAFT.md.",
+          "created_at": "2026-12-05T01:35:05Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "adc37dfe-207b-46e0-be45-bcc8f089cb3b",
+          "kind": "",
+          "text": "**2026-12-05** — Aim (Jon, 2026-12-05): keep each local round's context as tight as possible, under about 64K, never reaching 100K; the fresh session with a short handoff serves that aim, as S1245's short prompt does.",
+          "created_at": "2026-12-05T01:36:04Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -59366,14 +59397,14 @@
     {
       "id": "S1245",
       "title": "Add a short local implementer prompt (about 5 KB, down from 13.6 KB) for claude-local: keep the rules, test-first, the mutation check and the report shape, and replace rare-case text (owner-question template, rename and rm notes, the adj 911 exception, the long tracking walkthrough) with one-line pointers. Evidence: slicer-go S09 (ork-20261204-232823-50699615) local fix rounds 3-5 all resumed session 8bd02cff from round 1 and started at 80K, 91K and 101K tokens, each exiting in about 40 s; S17 (ork-20261205-002140-f5762635) attempt 2 resumed the session holding the 380 KB junk report (75K tokens in 28 s). Owner chose this fix 2026-12-05, session 1783f04d. See .scratch/local-model-brief-2026-12-04.md.",
-      "short_title": "Add a short local implementer prompt (about 5 KB, down from 13.6 KB) for claude-local: keep the rules, test-first, the mutation check and the report shape, and replace rare-case text (owner-question template, rename and rm notes, the adj 911 exception, the long tracking walkthrough) with one-line pointers. Evidence: slicer-go S09 (ork-20261204-232823-50699615) local fix rounds 3-5 all resumed session 8bd02cff from round 1 and started at 80K, 91K and 101K tokens, each exiting in about 40 s; S17 (ork-20261205-002140-f5762635) attempt 2 resumed the session holding the 380 KB junk report (75K tokens in 28 s). Owner chose this fix 2026-12-05, session 1783f04d. See .scratch/local-model-brief-2026-12-04.md.",
+      "short_title": "Short local implementer prompt",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
