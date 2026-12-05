@@ -12760,3 +12760,9 @@
 {"when": "2026-12-05T10:29:57Z", "item": "S1278", "action": "status", "from": "started", "to": "done", "note": "Each Trends chart is one tab stop (trendStop: the marked day, else the last drawn day; the other days get tabindex -1), and a keydown listener on trends moves the stop with ArrowLeft/ArrowRight, Home and End, focusing the new day so focusin marks it and the readout follows; docs/dashboard.md Hover bullet and changelog entry updated.", "by": "Jon Robbins"}
 {"when": "2026-12-05T10:20:35Z", "item": "S1296", "action": "add", "from": "", "to": "open", "note": "when reporting command reply sequences, check whether the harness worktree can reach the new call at all (for example a missing go.mod or missing test files on disk) before flagging the harness"}
 {"when": "2026-12-05T10:20:36Z", "item": "S1296", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T10:36:34Z", "item": "S1297", "action": "add", "from": "", "to": "open", "note": "the Cited decisions list should skip file names such as dashboard.js, which look like dotted adj keys but are not keys"}
+{"when": "2026-12-05T10:36:34Z", "item": "S1297", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T10:37:07Z", "item": "S1298", "action": "add", "from": "", "to": "open", "note": "stop the cited-decision scan from reading a backticked file name such as dashboard.js as an adj key"}
+{"when": "2026-12-05T10:37:07Z", "item": "S1298", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T10:37:28Z", "item": "S1280", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T10:37:29Z", "item": "S1280", "action": "edit", "from": "", "to": "", "note": "Implement"}

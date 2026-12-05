@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1298,
+  "next_id": 1299,
   "preamble": "",
   "passes": [
     {
@@ -61132,6 +61132,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-899e1a94",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1298",
+      "title": "stop the cited-decision scan from reading a backticked file name such as dashboard.js as an adj key",
+      "short_title": "stop the cited-decision scan from reading a backticked file name such as dashboard.js as an adj key",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1280",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-b2d6729a",
         "pass": "v1.4",
         "group": "",
         "reason": "",
