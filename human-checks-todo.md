@@ -533,3 +533,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S858 (run ork-20261203-081843-9b1749c8, 2026-12-03)
 
 - [ ] Open .scratch/S858/stats-score.txt in the worktree. The two tables read clearly at 80 columns, the qwen row shows a dash for cost, and the empty step says no implementer attempts recorded.
+
+## S1208 (run ork-20261205-005733-ba5a3b72, 2026-12-05)
+
+- [ ] Open the page from ork dashboard --html --out DIR in a browser: it is in teal and gold on the dark ground with no blue, purple or red; clicking a project hides other projects' rows and bar parts and "Show all projects" brings them back; a header click sorts its table; after the 30-second refresh the filter and sort are unchanged.
