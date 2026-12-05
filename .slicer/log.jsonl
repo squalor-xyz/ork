@@ -13099,3 +13099,6 @@
 {"when": "2026-12-05T16:10:13Z", "item": "S1106", "action": "set", "from": "", "to": "", "note": "size -→S"}
 {"when": "2026-12-05T16:10:13Z", "item": "S1116", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1106: both ask that a spec-check brief say when the project has no adj repo (.adjudicate.json), so the role does not run adj check; S1106 is specced and cites this item's evidence (slicer-go S04)."}
 {"when": "2026-12-05T16:10:13Z", "item": "S1107", "action": "retire", "from": "open", "to": "retired", "note": "Done by S1089 (landed): replySequenceFindings in internal/engine/replyseq.go matches a Prefix route only when its Args are the command's leading words, so newslice_test.go's Args [add] Prefix route no longer matches 'slicer changelog add' (first word changelog)."}
+{"when": "2026-12-05T16:13:08Z", "item": "S966", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T16:13:08Z", "item": "S966", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T16:13:08Z", "item": "S1291", "action": "edit", "from": "", "to": "", "note": "Files"}
