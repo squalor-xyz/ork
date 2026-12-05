@@ -12518,3 +12518,56 @@
 {"when": "2026-12-05T01:33:51Z", "item": "S1223", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-05T01:58:23Z", "item": "S1223", "action": "note", "from": "", "to": "", "note": "Implementer, reviewer and architect briefs now name the run ", "by": "Jon Robbins"}
 {"when": "2026-12-05T01:58:23Z", "item": "S1223", "action": "status", "from": "started", "to": "done", "note": "Implementer, reviewer and architect briefs now name the run refs dir (runrec.RunRefsDir, refs under the run role temp root) with its files and a read-only Workspace limit exception when files are staged; the round passes Request.RefsDir only then; Claude roles get a read-only --add-dir and the approval hook lets only Read, Grep and Glob through there; ork never creates the dir; Codex and Grok get no grant (adj 959).", "by": "Jon Robbins"}
+{"when": "2026-12-05T01:33:52Z", "item": "S1245", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:33:53Z", "item": "S1245", "action": "set", "from": "", "to": "", "note": "short_title Add a short local implementer prompt (about 5 KB, down from 13.6 KB) for claude-local: keep the rules, test-first, the mutation check and the report shape, and replace rare-case text (owner-question template, rename and rm notes, the adj 911 exception, the long tracking walkthrough) with one-line pointers. Evidence: slicer-go S09 (ork-20261204-232823-50699615) local fix rounds 3-5 all resumed session 8bd02cff from round 1 and started at 80K, 91K and 101K tokens, each exiting in about 40 s; S17 (ork-20261205-002140-f5762635) attempt 2 resumed the session holding the 380 KB junk report (75K tokens in 28 s). Owner chose this fix 2026-12-05, session 1783f04d. See .scratch/local-model-brief-2026-12-04.md.→Short local implementer prompt; size -→S"}
+{"when": "2026-12-05T01:33:58Z", "item": "S1218", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T01:33:58Z", "item": "S1218", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T01:33:59Z", "item": "S1218", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T01:33:59Z", "item": "S1218", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T01:33:59Z", "item": "S1238", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T01:34:00Z", "item": "S1238", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T01:34:00Z", "item": "S1238", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T01:34:00Z", "item": "S1238", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T01:34:01Z", "item": "S1238", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T01:34:01Z", "item": "S1218", "action": "set", "from": "", "to": "", "note": "size -→M"}
+{"when": "2026-12-05T01:34:01Z", "item": "S1238", "action": "set", "from": "", "to": "", "note": "size -→M"}
+{"when": "2026-12-05T01:35:04Z", "item": "S1240", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T01:35:04Z", "item": "S1240", "action": "set", "from": "", "to": "", "note": "size -→M; depends_on -→S1244"}
+{"when": "2026-12-05T01:35:04Z", "item": "S1240", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-05T01:35:05Z", "item": "S1238", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-05T01:35:05Z", "item": "S1244", "action": "note", "from": "", "to": "", "note": "Spec pass 2026-12-05: held. Every claude-local round fresh c", "by": "Jon Robbins"}
+{"when": "2026-12-05T01:35:05Z", "item": "S1244", "action": "set", "from": "", "to": "", "note": "flags -→needs-owner"}
+{"when": "2026-12-05T01:36:04Z", "item": "S1240", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T01:36:04Z", "item": "S1245", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T01:36:04Z", "item": "S1244", "action": "note", "from": "", "to": "", "note": "Aim (Jon, 2026-12-05): keep each local round's context as ti", "by": "Jon Robbins"}
+{"when": "2026-12-05T01:39:01Z", "item": "S1244", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:39:02Z", "item": "S1244", "action": "set", "from": "", "to": "", "note": "size -→M; flags needs-owner→-"}
+{"when": "2026-12-05T01:39:27Z", "item": "S1240", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T01:39:28Z", "item": "S1240", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T01:39:28Z", "item": "S1240", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T01:39:28Z", "item": "S1240", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T01:39:29Z", "item": "S1240", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T01:39:29Z", "item": "S1240", "action": "set", "from": "", "to": "", "note": "flags needs-owner→-"}
+{"when": "2026-12-05T01:39:29Z", "item": "S1238", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T01:39:30Z", "item": "S1238", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T01:39:30Z", "item": "S1238", "action": "set", "from": "", "to": "", "note": "flags needs-owner→-"}
+{"when": "2026-12-05T01:39:35Z", "item": "S1240", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T01:39:39Z", "item": "S1244", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T01:43:04Z", "item": "S1248", "action": "add", "from": "", "to": "open", "note": "in the Files resolution section, flag a spec-named symbol that does not exist in the worktree (here RoleTempRoot in the docs sentence of step 11; only roleTempRoot exists)"}
+{"when": "2026-12-05T01:43:04Z", "item": "S1248", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:48:27Z", "item": "S1249", "action": "add", "from": "", "to": "open", "note": "For a revert check of a changed signature, Base overlays could offer an overlay that reverts only the function bodies while keeping the new signature, instead of reporting it does not build"}
+{"when": "2026-12-05T01:48:28Z", "item": "S1249", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:48:28Z", "item": "S1250", "action": "add", "from": "", "to": "open", "note": "Let the role allowlist match a call that is allowed apart from a trailing 2>&1 and single-quoted arguments, instead of raising a permission question"}
+{"when": "2026-12-05T01:48:29Z", "item": "S1250", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:48:29Z", "item": "S1251", "action": "add", "from": "", "to": "open", "note": "For claude-local implementers, send review findings one per fix round (or run fix rounds at medium effort) instead of the whole list"}
+{"when": "2026-12-05T01:48:29Z", "item": "S1251", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:48:30Z", "item": "S1252", "action": "add", "from": "", "to": "open", "note": "have ork api tests list skipped test names, not only the count"}
+{"when": "2026-12-05T01:48:30Z", "item": "S1252", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:48:30Z", "item": "S1253", "action": "add", "from": "", "to": "open", "note": "offer a headless HTML render (text dump of the page after the script runs, with a filter or sort applied by hash) so the UI pass can see the dashboard's interactive states"}
+{"when": "2026-12-05T01:48:31Z", "item": "S1253", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:50:27Z", "item": "S1254", "action": "add", "from": "", "to": "open", "note": "the Command reply sequences list should match only Go code that adds a call, not a Check or Implement test command the implementer runs by hand"}
+{"when": "2026-12-05T01:50:28Z", "item": "S1254", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:51:43Z", "item": "S1255", "action": "add", "from": "", "to": "open", "note": "check that each Files path under parity/scenarios/ is a NAME.json file, because LoadScenarios does not read subdirectories"}
+{"when": "2026-12-05T01:51:43Z", "item": "S1255", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:52:47Z", "item": "S1256", "action": "add", "from": "", "to": "open", "note": "add the project's read-only reference paths (the Python source named in Check and Why) to the implementer's permitted directories for port slices"}
+{"when": "2026-12-05T01:52:47Z", "item": "S1256", "action": "promote", "from": "", "to": "", "note": ""}

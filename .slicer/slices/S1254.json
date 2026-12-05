@@ -1,0 +1,39 @@
+{
+  "id": "S1254",
+  "title": "the Command reply sequences list should match only Go code that adds a call, not a Check or Implement test command the implementer runs by hand",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1245, project ork, item S1245:\n\nthe Command reply sequences list should match only Go code that adds a call, not a Check or Implement test command the implementer runs by hand\n\nEvidence: S1245 got 4 advisory reply-sequence lines for `go test ./internal/engine -run ...` and `slicer note`, but the slice adds no product-code call to either; one is prompt text and the other is the implementer's own check command."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
