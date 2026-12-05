@@ -1,0 +1,39 @@
+{
+  "id": "S1348",
+  "title": "Let ork api outline take --match more than once (or a comma list), and tell local implementers in the short prompt not to put a pipe character in a --match pattern, so a read-only outline call stays inside Bash(ork api *)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Jon Robbins filed this with ork feedback as tool feedback (friction) on ork in ork run ork-20261205-162736-d5c37247, project ork, item :\n\nLet ork api outline take --match more than once (or a comma list), and tell local implementers in the short prompt not to put a pipe character in a --match pattern, so a read-only outline call stays inside Bash(ork api *)\n\nEvidence: 2026-12-05 11:27-11:35 ET, S1106 claude-local implementer round 1: three permission waits for ork api outline FILE --match a|b|c calls although Bash(ork api *) is in the implementer allowlist; the alternation reads as a pipe (same class as S523 and S571 for go test -run)"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

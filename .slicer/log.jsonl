@@ -13118,3 +13118,15 @@
 {"when": "2026-12-05T16:29:01Z", "item": "S1346", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T16:33:14Z", "item": "S1347", "action": "add", "from": "", "to": "open", "note": "add the gate temp directory to the session's allowed working directories so the documented cp-then-overlay revert probe can run"}
 {"when": "2026-12-05T16:33:15Z", "item": "S1347", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T16:34:34Z", "item": "S1348", "action": "add", "from": "", "to": "open", "note": "Let ork api outline take --match more than once (or a comma list), and tell local implementers in the short prompt not to put a pipe character in a --match pattern, so a read-only outline call stays inside Bash(ork api *)"}
+{"when": "2026-12-05T16:34:34Z", "item": "S1348", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T16:34:47Z", "item": "S1349", "action": "add", "from": "", "to": "open", "note": "leave the adj check step out of the spec-check prompt for projects that have no .adjudicate.json"}
+{"when": "2026-12-05T16:34:48Z", "item": "S1349", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T16:34:48Z", "item": "S1350", "action": "add", "from": "", "to": "open", "note": "flag a parity Check whose `-run TestParity/NAME` has no matching parity/scenarios/NAME*.json, so a check that would pass without testing anything is caught before the spec check"}
+{"when": "2026-12-05T16:34:49Z", "item": "S1350", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T16:35:26Z", "item": "S1351", "action": "add", "from": "", "to": "open", "note": "Update the stale `grantSite` citation `internal/daemon/runner.go:59` in `internal/engine/brief_lint_test.go:28`"}
+{"when": "2026-12-05T16:35:27Z", "item": "S1351", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T16:35:27Z", "item": "S1351", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-05T16:35:33Z", "item": "S1352", "action": "add", "from": "", "to": "open", "note": "Add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record (tool feedback adj 991)"}
+{"when": "2026-12-05T16:35:38Z", "item": "S1353", "action": "add", "from": "", "to": "open", "note": "add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record"}
+{"when": "2026-12-05T16:35:39Z", "item": "S1353", "action": "promote", "from": "", "to": "", "note": ""}
