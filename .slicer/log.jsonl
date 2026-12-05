@@ -12664,3 +12664,29 @@
 {"when": "2026-12-05T09:17:59Z", "item": "S1282", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T09:35:41Z", "item": "S1283", "action": "add", "from": "", "to": "open", "note": "Offer an allowed way to syntax-check embedded JavaScript (for example a node --check entry when node is on PATH) so dashboard script edits are not reviewed by eye only (tool feedback adj 969)"}
 {"when": "2026-12-05T09:35:42Z", "item": "S1284", "action": "add", "from": "", "to": "open", "note": "Let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source (tool feedback adj 970)"}
+{"when": "2026-12-05T09:36:29Z", "item": "S1285", "action": "add", "from": "", "to": "open", "note": "let ork api outline list the top-level functions of a .js file, or say which file types it reads in its help"}
+{"when": "2026-12-05T09:36:29Z", "item": "S1285", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T09:39:54Z", "item": "S1278", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T09:39:54Z", "item": "S1278", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T09:39:54Z", "item": "S1278", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T09:39:55Z", "item": "S1278", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T09:39:55Z", "item": "S1278", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-05T09:39:55Z", "item": "S1278", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-05T09:39:55Z", "item": "S1279", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T09:39:56Z", "item": "S1279", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T09:39:56Z", "item": "S1279", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T09:39:56Z", "item": "S1279", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T09:39:56Z", "item": "S1279", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-05T09:39:56Z", "item": "S1279", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-05T09:39:57Z", "item": "S1280", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T09:39:57Z", "item": "S1280", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T09:39:57Z", "item": "S1280", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T09:39:57Z", "item": "S1280", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T09:39:58Z", "item": "S1280", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-05T09:39:58Z", "item": "S1280", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-05T09:39:58Z", "item": "S1281", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T09:39:58Z", "item": "S1281", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T09:39:59Z", "item": "S1281", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T09:39:59Z", "item": "S1281", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T09:39:59Z", "item": "S1281", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-05T09:39:59Z", "item": "S1281", "action": "set", "from": "", "to": "", "note": "size -→S"}

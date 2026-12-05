@@ -4,11 +4,11 @@
   "lead": [],
   "depends_note": null,
   "findings_note": "",
-  "size": "",
+  "size": "S",
   "flags": [],
   "trees_note": "",
   "trees_plural": false,
-  "boundary": "**Not in this slice:**",
+  "boundary": "**Not in this slice:** more than 8 projects or vendors, where fills repeat (`i % 8`) and the legend cannot tell those names apart; how to show them is an open owner question. The vendor fills of the steps chart.",
   "sections": [
     {
       "heading": "Why",
@@ -16,19 +16,19 @@
     },
     {
       "heading": "Files",
-      "body": ""
+      "body": "- `internal/relayreport/dashboard.go` (`dashboardViewOf`, `chart`, a new `dashboardProjectOrder`)\n- `internal/relayreport/dashboard.js` (`historyDays`, a new `projectOrder`)\n- `internal/relayreport/dashboard_test.go`\n- `docs/dashboard.md` (Landings by hour, item 6; Trends, the Look bullet)\n- `landed-changed/S1280.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",
-      "body": ""
+      "body": "In `internal/relayreport/dashboard_test.go`:\n- `TestDashboardProjectOrder`: `dashboardProjectOrder` of hour rows for \"beta\" and day rows (`dash_landed_day`) for \"alpha\" and \"beta\" returns `[\"alpha\", \"beta\"]`: the sorted union, each name once; a `dash_day` row's project does not count.\n- `TestDashboardPageProjectFillsShared`: from `dashboardHistoryFixture()`, with alpha's live run r5 moved to 30 hours ago (so only beta landed in the last 24 hours, while the records still hold alpha's landings), the Landings by hour legend holds `data-project=\"beta\" data-fill=\"1\"`, the fill beta has in Trends; and the page's script holds `function projectOrder(` and `trendProjects = projectOrder()`.\nFails now: the hour chart numbers only the projects of the last 24 hours, so beta gets fill 0."
     },
     {
       "heading": "Implement",
-      "body": ""
+      "body": "1. Write the tests (Failing tests); see them fail.\n\n2. `internal/relayreport/dashboard.go`: add `dashboardProjectOrder(hours []dashViewRow, dayRows []map[string]any) []string`: the project names of the hour rows and of the `dash_landed_day` rows, each once, in name order. In `dashboardViewOf`, compute it and pass it to `chart`; in `chart`, give each project the fill `i % dashboardPalette`, with `i` its index in that order, in place of its index among the hour chart's own projects. The legend still lists only the projects the hour chart draws, in name order, each with that fill.\n\n3. `internal/relayreport/dashboard.js`: add `projectOrder()`, the same union from the `dash_hour` and `dash_landed_day` rows in name order (`byText`), and set `trendProjects = projectOrder()` in `historyDays`. `stacked` and `legend` keep using the index in `trendProjects`, so a project keeps one fill in both charts. `drawChart` already takes its fills from the legend's `data-fill`, so the filtered hour chart follows.\n\n4. Docs, *Proposed (S1280)*: in `docs/dashboard.md`, change item 6's \"one fill per project from a palette of 8\" and the Trends Look bullet's \"by name order\" so both say a project's fill comes from its place in name order among the projects of both charts, so it has the same fill in each (rewrap the lines; no bare line insert).\n\n5. Run the Check commands. `slicer changelog add S1280 --text 'A project has the same color in the Landings by hour and Trends charts of the web dashboard.'`. Do not edit `CHANGELOG.md`."
     },
     {
       "heading": "Check",
-      "body": ""
+      "body": "- Acceptance: a project has the same fill in Landings by hour (with and without the project filter) and in the Trends landings chart, also when it landed in the history but not in the last 24 hours.\n- Acceptance: the hour chart's legend still lists only the projects it draws; no test needs claude, codex, grok, slicer, adj, rg or a browser on PATH.\n\n- `go test ./internal/relayreport -run 'TestDashboardProjectOrder|TestDashboardPageProjectFillsShared' -count=1`\n- `go test ./internal/relayreport -run 'TestDashboardPage|TestBuildDashboard' -count=1`\n- `go test ./internal/relayreport ./internal/cli ./internal/docscheck -count=1`\n- `go test ./...`\n- `go vet ./...`\n- `gofmt -l .`\n- `slicer check`\n- `adj lint`\n- [HUMAN CHECK] On the page from `ork dashboard --html --out DIR` with real history from two or more projects, each project's swatch has the same color in the Landings by hour legend and the Trends landings legend."
     },
     {
       "heading": "Git",
