@@ -2,10 +2,14 @@
 {
   "id": 982,
   "title": "Should the gate get the reviewer's write grant and cp recipe for its own role temp dir, or should its brief stop promising scratch files there?",
-  "status": "open",
+  "status": "decided",
   "key": "roles.gate-temp-write",
   "asked_by": "claude",
+  "decided_by": "Jon Robbins",
+  "recorded_by": "Claude (orchestrator)",
+  "via": "interactive question, session 1783f04d",
   "created": "2026-12-05",
+  "decided_at": "2026-12-05",
   "context": "S966: on run ork-20261203-151149-f04bd889 (S955) the gate's cp of report.go into its temp dir was denied as outside the working directories. internal/roles/prompts/gate.md:18 says the gate may write scratch files in {{temp_dir}}, and gate.md:177 mentions a probe overlay in the temp directory, but internal/daemon/runner.go (claudeRunner.Run, writeTMP) grants the temp-dir write only to RoleReviewer and RoleArchitect (adj 541 reviewer-only, adj 895 extend to the architect; its extend-all option, which named the gate, was not chosen).",
   "options": [
     {
@@ -23,6 +27,8 @@
     "label": "extend-gate",
     "reasoning": "The gate prompt already promises scratch files and overlay probes (gate.md:18, gate.md:177), the S955 gate needed one, and the grant stays limited to the role's own temp dir as adj 541, 726 and 895 set for the reviewer and architect."
   },
+  "decision": "extend-gate",
+  "rationale": "Owner chose 'Take all five (Recommended)' for adj 982-986 on 2026-12-05 11:02 ET.",
   "refs": [
     "S966",
     "adj 895",
@@ -32,6 +38,10 @@
     {
       "date": "2026-12-05",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-05",
+      "event": "decide"
     }
   ]
 }

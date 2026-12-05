@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1342 items · — 230 · done 780 · retired 332
+1342 items · — 229 · done 780 · retired 333
 
 ## v1.4
 
@@ -71,7 +71,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 17 | [S984](slices/S984.md) | make `ork api sym` find Python module-level functions |  | - |  | Duplicate of S969 (landed 2026-12-05): ork api outline and sym read .py files; internal/codemap pyItems names S984 | retired |
 | 18 | [S987](slices/S987.md) | tag a slice that changes only brief or prompt text in internal/engine as not touching the UI, or say in the brief that no screen changes, so the UI pass is not started for a diff with no view | S | - |  | discovered from S936 | done |
 | 19 | [S993](slices/S993.md) | Do not list code identifiers such as watch.touch as cited adj keys in the Cited decisions section | S | 1 |  | discovered from S934 | done |
-| 20 | [S997](slices/S997.md) | run the round check's slicer check against the worktree code (PYTHONPATH=src python3 -m slicer) so a diff that changes check output is actually exercised |  | - |  |  | — |
+| 20 | [S997](slices/S997.md) | run the round check's slicer check against the worktree code (PYTHONPATH=src python3 -m slicer) so a diff that changes check output is actually exercised |  | - |  | adj 984 decided keep-installed: the slice's own PYTHONPATH=src Check lines already test worktree code | retired |
 | 21 | [S1003](slices/S1003.md) | compute the citation-anchor line from the same checkout the role reads, so the anchor the brief reports matches the file |  | - |  | Duplicate of S952 (retired, same request: compute citation-anchor lines from the checkout the role reads) and covered by S940 (done: citation findings give the exact matching line or range). The spec check computes its findings from the same project checkout the role reads (internal/engine/speccheck.go, the per-item loop passes root to anchorQuoteFindings and fileAnchorDrift), and the S937 spec check it came from predates S937 landing its namedParagraph change. · discovered from S937 | retired |
 | 22 | [S1005](slices/S1005.md) | in Base overlays, mark a new test that fails against the base only because a hook is nil (not for its named behavior) | S | 1 |  | discovered from S934 | done |
 | 23 | [S1007](slices/S1007.md) | classify Check command lines that have no backticks too, or flag that a Commands list was not classified | S | - |  | discovered from S1006 | done |
