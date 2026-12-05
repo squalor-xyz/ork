@@ -1441,6 +1441,47 @@ func TestDashboardPageTrendsScript(t *testing.T) {
 	}
 }
 
+// Each Trends chart is one tab stop: trendStop picks the day that holds it, the
+// other days get tabindex -1, and a keydown listener moves between days with the
+// arrow keys, Home and End (S1278).
+func TestDashboardPageTrendsKeyboard(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	page := dashboardPage(t, in, now, false)
+	for _, want := range []string{
+		`"tabindex", "-1"`, `addEventListener("keydown"`, `"ArrowLeft"`, `"ArrowRight"`, `"Home"`, `"End"`, "function trendStop(",
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("script lacks %q", want)
+		}
+	}
+	body := func(open, end string) string {
+		i := strings.Index(page, open)
+		if i < 0 {
+			t.Fatalf("script lacks %q", open)
+		}
+		j := strings.Index(page[i:], end)
+		if j < 0 {
+			t.Fatalf("script has no end %q after %q", end, open)
+		}
+		return page[i : i+j]
+	}
+	if fn := body("function trendStop(days) {", "\n  }\n"); !strings.Contains(fn, "hotDay") || !strings.Contains(fn, "days[days.length - 1]") {
+		t.Errorf("trendStop does not pick the marked day, else the last day:\n%s", fn)
+	}
+	draw := body("function drawTrend(svg, days, chart) {", "\n  }\n")
+	for _, want := range []string{"trendStop(days)", `"tabindex", "0"`, `"tabindex", "-1"`} {
+		if !strings.Contains(draw, want) {
+			t.Errorf("drawTrend lacks %q:\n%s", want, draw)
+		}
+	}
+	keys := body(`trends.addEventListener("keydown"`, "\n    });\n")
+	for _, want := range []string{`"ArrowLeft"`, `"ArrowRight"`, `"Home"`, `"End"`, `"tabindex", "-1"`, `"tabindex", "0"`, ".focus()", "preventDefault()"} {
+		if !strings.Contains(keys, want) {
+			t.Errorf("the keydown listener lacks %q:\n%s", want, keys)
+		}
+	}
+}
+
 // A click on the brush with no drag leaves the range as it was: the pointerup
 // listener asks brushRange, which gives no range when the drag starts and ends
 // on the same day (S1279).

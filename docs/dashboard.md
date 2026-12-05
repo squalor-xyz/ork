@@ -238,8 +238,11 @@ script (`internal/relayreport/dashboard.js`, `drawTrends`) draws them.
   $9999, then "$45k", so the label fits left of the plot. Day labels mark
   the first day, the last day and each Monday, leaving out a Monday label
   too close to another label to read.
-- Hover: each day is a group with `tabindex="0"` and an SVG `<title>` that
-  holds its values. Pointing at or focusing a day writes "DAY: N landed
+- Hover: each day is a group with an SVG `<title>` that holds its values.
+  *Proposed (S1278):* each chart is one tab stop, on the marked day (or the
+  last day; that day has `tabindex="0"`, the others `tabindex="-1"`), and
+  the Left and Right arrows move between days, Home and End to the first
+  and last day. Pointing at or focusing a day writes "DAY: N landed
   (alpha 1, beta 1); N steps (claude 2, codex 2); N failed; N tokens; $N"
   to the readout (`trend-readout`, `aria-live="polite"`) and marks that day
   on every chart. A day with no reported cost ends "cost not reported".
