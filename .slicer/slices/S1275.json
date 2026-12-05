@@ -1,0 +1,39 @@
+{
+  "id": "S1275",
+  "title": "A failed `git status` now pauses a claude-local implementer or part round",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the reviewer in round 1 of ork run ork-20261205-080538-dde55af0 for S1244 (discovered from S1244):\n\nA failed `git status` now pauses a claude-local implementer or part round\nPLAUSIBLE. Before this slice, a failed `git status` only left DirtyPaths nil and did not pause the run (`round.go:969-977`, S1031 comment). For a claude-local implementer or part, the handoff's `treeStatus` failure now ends the round with `fail(\"handoff\", err)` (`round.go:846-849`). This is a rare edge, and the spec does not say what should happen when the read fails.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

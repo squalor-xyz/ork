@@ -12627,3 +12627,6 @@
 {"when": "2026-12-05T08:10:57Z", "item": "S1273", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T08:47:45Z", "item": "S1274", "action": "add", "from": "", "to": "open", "note": "give the Check's multi-test -run line as one allowed command per test in Implementer-runnable Check commands, since the joined pattern is denied"}
 {"when": "2026-12-05T08:47:46Z", "item": "S1274", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T08:55:39Z", "item": "S1275", "action": "add", "from": "", "to": "open", "note": "A failed `git status` now pauses a claude-local implementer or part round"}
+{"when": "2026-12-05T08:55:39Z", "item": "S1275", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T08:55:39Z", "item": "S1275", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
