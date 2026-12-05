@@ -289,9 +289,9 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 235 | [S1286](slices/S1286.md) | Do not flag the Proposed-text-cites-decided check when the Proposed word sits inside a negation such as "No *Proposed* marker" |  | - |  | discovered from S949 | — |
 | 236 | [S1287](slices/S1287.md) | List a reply-sequence harness only when it reaches the code path the slice changes, for example the test-only branch |  | - |  | discovered from S949 | — |
 | 237 | [S1288](slices/S1288.md) | the dashboard-html and dashboard-live CLI fixtures exceed the 64 KiB card limit, so give the web dashboard a per-section render fixture |  | - |  | discovered from S1211 | — |
-| 238 | [S1289](slices/S1289.md) | Run detail: stop re-announcing the whole panel on unrelated renders |  | - |  | discovered from S1211 | — |
-| 239 | [S1290](slices/S1290.md) | Run detail stays open for a run the project filter hides |  | - |  | discovered from S1211 | — |
-| 240 | [S1291](slices/S1291.md) | A dead run's never-ended step stretches the timeline to now |  | - |  | discovered from S1211 | — |
+| 238 | [S1289](slices/S1289.md) | Run detail: stop re-announcing the whole panel on unrelated renders | S | - |  | discovered from S1211 | — |
+| 239 | [S1290](slices/S1290.md) | Run detail stays open for a run the project filter hides | S | - |  | discovered from S1211 | — |
+| 240 | [S1291](slices/S1291.md) | A dead run's never-ended step stretches the timeline to now | S | - |  | discovered from S1211 | — |
 | 241 | [S1292](slices/S1292.md) | offer an allowed way to syntax-check embedded JavaScript (for example a node --check entry when node is on PATH) so dashboard script edits are not reviewed by eye only |  | - |  | discovered from S1210 | — |
 | 242 | [S1293](slices/S1293.md) | let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source |  | - |  | discovered from S1210 | — |
 | 243 | [S1294](slices/S1294.md) | do not list JavaScript identifiers such as state.from as cited adj keys in the Cited decisions section |  | - |  | discovered from S1279 | — |
@@ -321,7 +321,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 267 | [S1319](slices/S1319.md) | When a brief cites a read-only reference (SLICER_PY_SRC, ../slicer docs or Python file:line), add that path to the role sandbox allowlist, or flag the mismatch before the run starts |  | - |  |  | — |
 | 268 | [S1320](slices/S1320.md) | name hardcoded render-fixture tests (TestRender*Fixture) in the Files resolution when a slice changes the text of a command they render |  | - |  | discovered from S1233 | — |
 | 269 | [S1321](slices/S1321.md) | Let ork api outline accept the read-only reference copies the brief names (for example the python-ref directory), or offer a symbol outline for Python files |  | - |  |  | — |
-| 270 | [S1322](slices/S1322.md) | flag spec steps that use two-dot `git diff A B` to mean "what B's new commits changed" and suggest `A...B` |  | - |  | discovered from S1239 | — |
+| 270 | [S1322](slices/S1322.md) | flag spec steps that use two-dot `git diff A B` to mean "what B's new commits changed" and suggest `A...B` | S | - |  | discovered from S1239 | — |
 | 271 | [S1325](slices/S1325.md) | allow go run ./cmd/slicer with --root under the role temp dir so reviewers can smoke-test CLI behaviour without a probe test |  | - |  |  | — |
 | 272 | [S1326](slices/S1326.md) | Close S1252 as a duplicate of S1233 once S1233 lands |  | 1 |  | Done already: S1252 was retired as a duplicate of S1233 in 53b96a43 · discovered from S1233 | retired |
 | 273 | [S1327](slices/S1327.md) | Implementer sandbox denied a read-only grep -rn inside the worktree | S | 1 |  |  | — |
