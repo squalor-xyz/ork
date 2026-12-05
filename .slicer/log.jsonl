@@ -12721,3 +12721,15 @@
 {"when": "2026-12-05T09:47:11Z", "item": "S1008", "action": "edit", "from": "", "to": "", "note": "Implement"}
 {"when": "2026-12-05T09:47:11Z", "item": "S1008", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-05T09:47:12Z", "item": "S1008", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-05T09:48:18Z", "item": "S1286", "action": "add", "from": "", "to": "open", "note": "Do not flag the Proposed-text-cites-decided check when the Proposed word sits inside a negation such as \"No *Proposed* marker\""}
+{"when": "2026-12-05T09:48:18Z", "item": "S1286", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T09:48:19Z", "item": "S1287", "action": "add", "from": "", "to": "open", "note": "List a reply-sequence harness only when it reaches the code path the slice changes, for example the test-only branch"}
+{"when": "2026-12-05T09:48:19Z", "item": "S1287", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T09:50:23Z", "item": "S1288", "action": "add", "from": "", "to": "open", "note": "the dashboard-html and dashboard-live CLI fixtures exceed the 64 KiB card limit, so give the web dashboard a per-section render fixture"}
+{"when": "2026-12-05T09:50:23Z", "item": "S1288", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T09:55:16Z", "item": "S1289", "action": "add", "from": "", "to": "open", "note": "Run detail: stop re-announcing the whole panel on unrelated renders"}
+{"when": "2026-12-05T09:55:16Z", "item": "S1289", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T09:55:17Z", "item": "S1290", "action": "add", "from": "", "to": "open", "note": "Run detail stays open for a run the project filter hides"}
+{"when": "2026-12-05T09:55:17Z", "item": "S1290", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T09:55:18Z", "item": "S1291", "action": "add", "from": "", "to": "open", "note": "A dead run's never-ended step stretches the timeline to now"}
+{"when": "2026-12-05T09:55:18Z", "item": "S1291", "action": "promote", "from": "", "to": "", "note": ""}
