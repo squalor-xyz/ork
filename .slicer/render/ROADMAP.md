@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1342 items · — 227 · done 782 · retired 333
+1342 items · — 226 · done 782 · retired 334
 
 ## v1.4
 
@@ -76,7 +76,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 22 | [S1005](slices/S1005.md) | in Base overlays, mark a new test that fails against the base only because a hook is nil (not for its named behavior) | S | 1 |  | discovered from S934 | done |
 | 23 | [S1007](slices/S1007.md) | classify Check command lines that have no backticks too, or flag that a Commands list was not classified | S | - |  | discovered from S1006 | done |
 | 24 | [S1008](slices/S1008.md) | When sorting Check commands, do not treat backticked words inside a Check line's expected output as separate commands | S | 1 |  |  | done |
-| 25 | [S1009](slices/S1009.md) | Let a spec-check run read-only Python one-liners, such as recomputing a sha256 that a spec cites |  | - |  |  | — |
+| 25 | [S1009](slices/S1009.md) | Let a spec-check run read-only Python one-liners, such as recomputing a sha256 that a spec cites |  | - |  | adj 985 (launch.spec-check-python, decided decline, Jon Robbins 2026-12-05): python3 -c cannot be kept read-only; a computed value a spec cites is checked by the slice's tests or Check lines. The other evidence, a denied 'slicer changelog --help', is already covered by the project help_command grant (S1090, adj 918/923; internal/daemon/runner.go Run calls engine.SpecCheckHelpAllowlist); help_command is unset for the slicer project (ork projects show slicer), an owner registry setting, not ork code. | retired |
 | 26 | [S1020](slices/S1020.md) | compute "Spec edited on this branch" from section bodies that actually changed, not from any tracking diff | M | - |  | discovered from S956 | done |
 | 27 | [S1026](slices/S1026.md) | in "Likely duplicates", also list open items whose title matches the slice exactly or almost (S973 was only under Other open items) | S | - |  | discovered from S941 | done |
 | 28 | [S1029](slices/S1029.md) | when a Files path holds a Go struct used as a row or wire source, flag spec field names that the struct lacks |  | - |  | discovered from S892 | — |
