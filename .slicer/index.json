@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1275,
+  "next_id": 1276,
   "preamble": "",
   "passes": [
     {
@@ -60334,6 +60334,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1275",
+      "title": "A failed `git status` now pauses a claude-local implementer or part round",
+      "short_title": "A failed `git status` now pauses a claude-local implementer or part round",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1244",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261205-080538-dde55af0-later-1",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
