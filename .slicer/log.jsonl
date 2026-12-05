@@ -12879,3 +12879,5 @@
 {"when": "2026-12-05T12:56:00Z", "item": "S1318", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T12:59:26Z", "item": "S1319", "action": "add", "from": "", "to": "open", "note": "When a brief cites a read-only reference (SLICER_PY_SRC, ../slicer docs or Python file:line), add that path to the role sandbox allowlist, or flag the mismatch before the run starts"}
 {"when": "2026-12-05T12:59:27Z", "item": "S1319", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T13:04:46Z", "item": "S1320", "action": "add", "from": "", "to": "open", "note": "name hardcoded render-fixture tests (TestRender*Fixture) in the Files resolution when a slice changes the text of a command they render"}
+{"when": "2026-12-05T13:04:47Z", "item": "S1320", "action": "promote", "from": "", "to": "", "note": ""}

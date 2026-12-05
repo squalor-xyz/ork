@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1320,
+  "next_id": 1321,
   "preamble": "",
   "passes": [
     {
@@ -61926,6 +61926,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-6af0d3b1",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1320",
+      "title": "name hardcoded render-fixture tests (TestRender*Fixture) in the Files resolution when a slice changes the text of a command they render",
+      "short_title": "name hardcoded render-fixture tests (TestRender*Fixture) in the Files resolution when a slice changes the text of a command they render",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1233",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-c8722bbf",
         "pass": "v1.4",
         "group": "",
         "reason": "",
