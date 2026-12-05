@@ -2,10 +2,14 @@
 {
   "id": 993,
   "title": "Does the claude-local approval hook deny a piped command of allowed or read-only stages at once, with a corrective reason, instead of asking the owner?",
-  "status": "open",
+  "status": "decided",
   "key": "roles.local-corrective-deny",
   "asked_by": "claude",
+  "decided_by": "Jon Robbins",
+  "recorded_by": "Claude (orchestrator)",
+  "via": "Claude Code session afe4be19, AskUserQuestion, 2026-12-05 ~12:55 ET",
   "created": "2026-12-05",
+  "decided_at": "2026-12-05",
   "context": "S1106 claude-local run ork-20261205-162736-d5c37247 (2026-12-05) raised 8 permission questions in implementer round 1: three ork api outline FILE --match a|b|c (unquoted pipe), four go test ... 2>&1 (S1225 fixes these, adj 955), one head -580 FILE | tail -20. Each stopped the model until the owner answered, often 5-7 minutes. local-system.md already says one command per call and no pipes; the model ignores it. Today a call the allowlist does not cover always blocks for the owner (adj 330, roles.local-approval-ask = block; internal/agent/claude/pretool.go ApprovalPolicy.evaluate). A PreToolUse deny reason is shown to the model, so a deny that names the allowed form lets it continue at once. Jon, 2026-12-05 about 12:05 ET: 'Better to verify what it's doing and fix what is going wrong, than move it to cloud'.",
   "options": [
     {
@@ -28,6 +32,8 @@
     "label": "corrective-deny",
     "reasoning": "It removes the wait for the shapes seen in S1106 without granting anything new; unknown calls still reach the owner as adj 330 decided."
   },
+  "decision": "allow-read-only-pipes",
+  "rationale": "Jon chose 'Allow read-only pipes' over the corrective-deny recommendation: allow a pipe outright when every stage is read-only.",
   "refs": [
     "S1354",
     "S1348",
@@ -37,6 +43,10 @@
     {
       "date": "2026-12-05",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-05",
+      "event": "decide"
     }
   ]
 }

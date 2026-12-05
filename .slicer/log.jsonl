@@ -13171,3 +13171,4 @@
 {"when": "2026-12-05T17:47:49Z", "item": "S1360", "action": "add", "from": "", "to": "open", "note": "skip the \"Proposed text cites decided\" line when the cited record appears only inside a quoted anchor string and not in the text the step adds"}
 {"when": "2026-12-05T17:47:50Z", "item": "S1360", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T17:47:50Z", "item": "S1360", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1330, S1345", "by": "Jon Robbins"}
+{"when": "2026-12-05T17:53:44Z", "item": "S1354", "action": "note", "from": "", "to": "", "note": "adj 993 decided allow-read-only-pipes (Jon, 2026-12-05), not", "by": "Jon Robbins"}
