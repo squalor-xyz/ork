@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1370,
+  "next_id": 1371,
   "preamble": "",
   "passes": [
     {
@@ -63742,6 +63742,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-ff8a3fc4",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1370",
+      "title": "For port slices whose spec cites the reference repository, allow read-only access to that path, or run the parity Check outside the sandbox and feed its result into the round",
+      "short_title": "For port slices whose spec cites the reference repository, allow read-only access to that path, or run the parity Check outside the sandbox and feed its result into the round",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-7de9e3c4",
         "pass": "v1.4",
         "group": "",
         "reason": "",

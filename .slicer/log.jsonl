@@ -13203,3 +13203,5 @@
 {"when": "2026-12-05T18:58:03Z", "item": "S1368", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T18:58:39Z", "item": "S1369", "action": "add", "from": "", "to": "open", "note": "do not treat code-style identifiers in a slice lead (such as a config or Python function name in backticks) as adj keys in the Cited decisions check"}
 {"when": "2026-12-05T18:58:39Z", "item": "S1369", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T19:10:44Z", "item": "S1370", "action": "add", "from": "", "to": "open", "note": "For port slices whose spec cites the reference repository, allow read-only access to that path, or run the parity Check outside the sandbox and feed its result into the round"}
+{"when": "2026-12-05T19:10:44Z", "item": "S1370", "action": "promote", "from": "", "to": "", "note": ""}
