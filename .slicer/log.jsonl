@@ -12737,3 +12737,8 @@
 {"when": "2026-12-05T09:55:17Z", "item": "S1290", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T09:55:18Z", "item": "S1291", "action": "add", "from": "", "to": "open", "note": "A dead run's never-ended step stretches the timeline to now"}
 {"when": "2026-12-05T09:55:18Z", "item": "S1291", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T10:04:58Z", "item": "S1292", "action": "add", "from": "", "to": "open", "note": "offer an allowed way to syntax-check embedded JavaScript (for example a node --check entry when node is on PATH) so dashboard script edits are not reviewed by eye only"}
+{"when": "2026-12-05T10:04:59Z", "item": "S1292", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T10:04:59Z", "item": "S1293", "action": "add", "from": "", "to": "open", "note": "let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source"}
+{"when": "2026-12-05T10:04:59Z", "item": "S1293", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T10:05:09Z", "item": "S1279", "action": "edit", "from": "", "to": "", "note": "Check"}
