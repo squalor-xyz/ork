@@ -105,6 +105,11 @@ type RoleRecord struct {
 	// DeniedCommands holds one entry per denial, in the same order as Denials.
 	DeniedCommands []DeniedCommand `json:"denied_commands,omitempty"`
 
+	// PromptTokens is the first context size of a claude-local round's first
+	// session: the prompt it started with (S1240, *proposed*). A restart does not
+	// change it; a cloud round leaves it zero.
+	PromptTokens int `json:"prompt_tokens,omitempty"`
+
 	// ShapeRetry keeps the automatic retry context with its role, including
 	// when a concurrent sibling owns Pending (S275, proposed).
 	ShapeRetry *Pending `json:"shape_retry,omitempty"`

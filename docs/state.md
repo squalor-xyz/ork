@@ -1003,6 +1003,11 @@ exact-file Edit/Write exception for this note and no other file.
 The note stays in the run's state directory; ork creates no project
 `.scratch/` directory for it.
 
+*Proposed (S1240):* `roles[].prompt_tokens`, omitted when zero, is the first
+context size (input plus cached input) of a claude-local round's first
+session: the size of the prompt it started with. A fresh session does not
+change it, and a cloud round leaves it out.
+
 *Proposed (S371, S864):* the role's read log is
 `RUNDIR/tmp/readlog-<role>-<round>.txt` for attempt 1 and
 `RUNDIR/tmp/readlog-<role>-<round>-attempt-<n>.txt` for later attempts,

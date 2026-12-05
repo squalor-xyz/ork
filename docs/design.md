@@ -3333,6 +3333,25 @@ was already red.
   text. A differing stat keeps the restart and becomes the next session's
   baseline. Any other role keeps its fresh session whatever its stat.
 
+  The first claude-local turn at or over 90,000 context tokens ends the round
+  as an error exit (S1240, adj 961; `internal/engine/round.go`,
+  `localHardTokens`): ork starts no fresh session, records no restart and keeps
+  no session on the role row to resume. `ORK_LOCAL_FRESH_TOKENS` does not move
+  this ceiling. ork learns a turn's context only after the turn, so it ends the
+  round at the first such turn. One claude-local assistant message that streams
+  more than 64 KB of text ends its session, and the result is an error exit
+  with the reason `local message streamed over 64 KB` (adj 962;
+  `internal/daemon/runner.go`, `localStreamCapBytes`); a new message resets
+  the count, and cloud streams are not capped. Both error exits fall back to
+  the next lineup row when one exists (S1238). *Proposed (S1240):* a session
+  whose first turn is already over the fresh threshold ends the round with the
+  reason `local prompt is N tokens, over the 70,000-token threshold` and no
+  restart, because a fresh session would start from the same prompt. The
+  round's first context is kept as the role's `prompt_tokens`. The fresh
+  session after a threshold restart starts from the original brief, which holds
+  the S1244 handoff, with the progress note, the read log and a new diff stat
+  after it.
+
   Cloud roles keep their existing behavior. Other local adapters do not yet
   expose the per-message context signal used by this Claude-specific change.
 

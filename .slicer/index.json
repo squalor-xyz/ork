@@ -59301,12 +59301,27 @@
       "id": "S1240",
       "title": "Record a claude-local round's prompt size (system prompt, brief, orientation, reads, findings, in tokens) next to the local server's context length, and warn before a round would exceed it; S17 round 1 wrote 266,514 characters of token salad and S09 rounds 3-5 exited in under 3 minutes. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04)",
       "short_title": "Record a claude-local round's prompt size (system prompt, brief, orientation, reads, findings, in tokens) next to the local server's context length, and warn before a round would exceed it; S17 round 1 wrote 266,514 characters of token salad and S09 rounds 3-5 exited in under 3 minutes. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1244"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b47feadc-6664-4c34-9f10-ecfdde9a8c59",
+          "kind": "",
+          "text": "**2026-12-05** — A claude-local round now ends as an error exit at its first turn of 90,000 or more context tokens (no restart, no session kept), ends with `local prompt is N tokens, over the 70,000-token threshold` when a session's first turn is already over the fresh threshold, records `roles[].prompt_tokens`, and the daemon ends a claude-local session whose one assistant message streams over 64 KB of text as an error exit; the 70K fresh restart from the S1244 handoff is unchanged.",
+          "created_at": "2026-12-05T09:22:05Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -59324,7 +59339,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -959,6 +959,54 @@ func TestInterruptedClaudeLocalKeepsObservedInput(t *testing.T) {
 	}
 }
 
+// S1240, adj 962: a claude-local assistant message that streams more than
+// 64 KB of text ends its session, and the result is an error exit with the
+// stream cap reason. A usage start begins a new message and resets the count;
+// a cloud claude stream is not capped.
+func TestLocalStreamCapEndsTheSession(t *testing.T) {
+	chunk := strings.Repeat("x", 1024)
+	for _, tc := range []struct {
+		name     string
+		vendor   string
+		messages []int
+		capped   bool
+	}{
+		{"over", "claude-local", []int{65537}, true},
+		{"at", "claude-local", []int{65536}, false},
+		{"new-message-resets", "claude-local", []int{40000, 40000}, false},
+		{"cloud", "claude", []int{2 * 65537}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ended := false
+			r := claudeRunner{round: func(ctx context.Context, s claude.Spec) (claude.Round, error) {
+				for _, n := range tc.messages {
+					s.OnEvent(claude.Event{Kind: claude.EventUsage, UsageStart: true})
+					for ; n > 0; n -= len(chunk) {
+						s.OnEvent(claude.Event{Kind: claude.EventTextDelta, Text: chunk[:min(n, len(chunk))]})
+					}
+				}
+				if ended = ctx.Err() != nil; ended {
+					return claude.Round{Class: claude.ClassUnclassified}, ctx.Err()
+				}
+				return claude.Round{Class: claude.ClassOK, Report: "report"}, nil
+			}}
+			got, err := r.Run(context.Background(), engine.Request{Vendor: tc.vendor, Role: engine.RoleImplementer, Brief: "brief", TempDir: t.TempDir()})
+			if ended != tc.capped {
+				t.Fatalf("session ended = %t, want %t", ended, tc.capped)
+			}
+			if !tc.capped {
+				if err != nil || got.Exit != engine.ExitOK {
+					t.Fatalf("exit %q, err %v; want ok", got.Exit, err)
+				}
+				return
+			}
+			if err != nil || got.Exit != engine.ExitError || got.Reason != "local message streamed over 64 KB" {
+				t.Fatalf("exit %q reason %q err %v; want an error exit with the stream cap reason", got.Exit, got.Reason, err)
+			}
+		})
+	}
+}
+
 // exitTailLauncher installs a fake claude with the given shell body. It uses
 // shell builtins only, because PATH holds nothing but its directory (S1218).
 func exitTailLauncher(t *testing.T, body string) {

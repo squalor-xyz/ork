@@ -44,6 +44,7 @@ func TestFreshSessionsShareTheNinetyMinuteWatchdog(t *testing.T) {
 		if n == 1 {
 			clock.Advance(50 * time.Minute)
 			if req.OnContext != nil {
+				req.OnContext(firstTurnTokens)
 				req.OnContext(70001)
 			}
 		} else {

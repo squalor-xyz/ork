@@ -66,6 +66,27 @@ func sliceStatusDone(raw []byte) bool {
 
 const localFreshTokens = 70000
 
+// localHardTokens is the turn context a claude-local round never goes past: the
+// first turn at or over it ends the round as an error exit, with no fresh
+// session and no resume (adj 961). ORK_LOCAL_FRESH_TOKENS does not move it.
+const localHardTokens = 90000
+
+// localEnd is why ork ended a claude-local session without a fresh one: the
+// hard ceiling (adj 961) or a first turn over the fresh threshold (S1240).
+type localEnd struct {
+	reason  string
+	ceiling bool
+}
+
+// groupedTokens writes n with thousands commas, as 90,000.
+func groupedTokens(n int) string {
+	s := strconv.Itoa(n)
+	for i := len(s) - 3; i > 0 && s[i-1] != '-'; i -= 3 {
+		s = s[:i] + "," + s[i:]
+	}
+	return s
+}
+
 // localJunkReportBytes is the size above which a local implementer or part
 // report is junk and its round an error exit (S1238, adj 964). Real
 // implementer reports are 3-5 KB; the S17 junk report
@@ -1048,16 +1069,37 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			runErr = fmt.Errorf("restart git diff: %w", startErr)
 		}
 	}
+	// promptTokens is the round's first context: its prompt size (S1240).
+	var promptTokens atomic.Int64
 	for startErr == nil {
 		sessionCtx, endSession := context.WithCancel(runCtx)
-		var contextTokens atomic.Int64
+		var contextTokens, turns atomic.Int64
+		var stopLocal atomic.Pointer[localEnd]
 		res, runErr = e.d.Runner.Run(sessionCtx, Request{
 			RunID: rec.ID,
 			Role:  r.role, Part: r.part, Round: r.n, Vendor: entry.Vendor, Model: entry.Model, Effort: entry.Effort,
 			Brief: brief, Worktree: rec.Worktree, TempDir: tempDir, TMPDir: tmpDir, ReportPath: reportPath,
 			ProgressFile: progressFile, ReadLog: readLog, RefsDir: refsDir,
 			OnContext: func(tokens int) {
-				if entry.Vendor == "claude-local" && tokens > localFreshLimit() && contextTokens.CompareAndSwap(0, int64(tokens)) {
+				if entry.Vendor != "claude-local" {
+					return
+				}
+				first := turns.Add(1) == 1
+				if first && promptTokens.CompareAndSwap(0, int64(tokens)) {
+					e.run.Update(func(rr *runrec.Record) { rr.Roles[idx].PromptTokens = tokens })
+				}
+				switch {
+				case tokens >= localHardTokens:
+					// adj 961: no fresh session, even after a restart was asked for.
+					stopLocal.CompareAndSwap(nil, &localEnd{ceiling: true,
+						reason: "local turn reached " + groupedTokens(tokens) + " tokens, at or over the " + groupedTokens(localHardTokens) + "-token ceiling"})
+					endSession()
+				case tokens > localFreshLimit() && first:
+					// A fresh session would start from the same prompt (S1240).
+					stopLocal.CompareAndSwap(nil, &localEnd{
+						reason: "local prompt is " + groupedTokens(tokens) + " tokens, over the " + groupedTokens(localFreshLimit()) + "-token threshold"})
+					endSession()
+				case tokens > localFreshLimit() && contextTokens.CompareAndSwap(0, int64(tokens)):
 					endSession()
 				}
 			},
@@ -1072,6 +1114,13 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		res.CostUSD += spentCost
 		res.Denials = append(denials, res.Denials...)
 		res.ApprovalDenials += approvalDenials
+		if end := stopLocal.Load(); end != nil && runCtx.Err() == nil {
+			runErr = errors.New(end.reason)
+			if end.ceiling {
+				res.Session = "" // nothing resumes it (adj 961)
+			}
+			break
+		}
 		tokens := int(contextTokens.Load())
 		if tokens == 0 || runCtx.Err() != nil || !errors.Is(runErr, context.Canceled) {
 			break

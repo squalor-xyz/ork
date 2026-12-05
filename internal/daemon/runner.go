@@ -21,6 +21,14 @@ import (
 	"github.com/squalor-xyz/ork/internal/runrec"
 )
 
+// localStreamCapBytes is the most text one claude-local assistant message may
+// stream before ork ends its session as an error exit (adj 962). The S17 round
+// 1 junk report (ork-20261205-002140-f5762635) was 380,362 bytes.
+const localStreamCapBytes = 64 << 10
+
+// localStreamCapReason is the error reason of a session the stream cap ended.
+const localStreamCapReason = "local message streamed over 64 KB"
+
 // claudeRunner connects the engine's vendor-neutral request to S16.
 type claudeRunner struct {
 	approval   func(context.Context, engine.Request, []string, string) (string, func() []runrec.DeniedCommand, error)
@@ -128,7 +136,12 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	if processTemp == "" {
 		processTemp = req.TempDir
 	}
-	round, err := call(ctx, claude.Spec{Bin: req.Vendor, Dir: req.Worktree, AddDir: addDir, TMPDir: req.TMPDir, RefsDir: req.RefsDir, WriteDir: writeDir, WriteTMP: writeTMP, Env: claudeEnv(r.env, processTemp, req.Vendor), Prompt: req.Brief, Model: req.Model, Effort: req.Effort,
+	// A claude-local assistant message that streams more than
+	// localStreamCapBytes of text ends its session (S1240, adj 962).
+	callCtx, endStream := context.WithCancel(ctx)
+	defer endStream()
+	streamed, capped := 0, false
+	round, err := call(callCtx, claude.Spec{Bin: req.Vendor, Dir: req.Worktree, AddDir: addDir, TMPDir: req.TMPDir, RefsDir: req.RefsDir, WriteDir: writeDir, WriteTMP: writeTMP, Env: claudeEnv(r.env, processTemp, req.Vendor), Prompt: req.Brief, Model: req.Model, Effort: req.Effort,
 		HookCommand: hookCommand, SystemPromptFile: systemFile,
 		ReadOnly: req.ReadOnly, Allowlist: allowlist, KeepSkills: req.Role == engine.RoleUI, Resume: req.Resume, ReportFile: req.ReportPath, OnStart: req.OnStart, OnEvent: func(ev claude.Event) {
 			if ev.ContextTokens > 0 {
@@ -140,11 +153,18 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 			switch ev.Kind {
 			case claude.EventTextDelta:
 				live.send(ev.Text, 0, false)
+				if req.Vendor == "claude-local" && !capped {
+					if streamed += len(ev.Text); streamed > localStreamCapBytes {
+						capped = true
+						endStream()
+					}
+				}
 			case claude.EventUsage:
 				before := total(message)
 				if ev.UsageStart {
 					message = ev.Usage
 					before = 0
+					streamed = 0
 				} else {
 					if ev.Usage.InputTokens != 0 {
 						message.InputTokens = ev.Usage.InputTokens
@@ -185,6 +205,12 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 		Tokens: int(round.Usage.InputTokens + round.Usage.OutputTokens + round.Usage.CacheReadTokens + round.Usage.CacheCreationTokens)}
 	if req.Vendor == "claude-local" && err != nil && round.Result == nil {
 		result.Tokens = max(used, lastContext)
+	}
+	// The capped session is an error exit, not a cancelled one, so the engine
+	// falls back to the next row (S1238). A cancel from the caller stays one.
+	if capped && ctx.Err() == nil {
+		class, err = engine.ExitError, nil
+		result.Exit, result.Reason = class, localStreamCapReason
 	}
 	for _, d := range round.Denials {
 		result.Denials = append(result.Denials, runrec.DeniedCommand{Tool: d.ToolName, Command: d.Detail()})

@@ -198,6 +198,7 @@ func TestApprovalDenialTimeoutFallback(t *testing.T) {
 					}
 				}
 				if tc.restart && session == 1 {
+					req.OnContext(firstTurnTokens)
 					req.OnContext(70001)
 				} else {
 					clock.Advance(91 * time.Minute)
@@ -372,9 +373,12 @@ func withChangedFirstStat(o *harnessOpts) {
 	}
 }
 
-// crossesTheLimit is a session that passes the fresh-session limit and then
-// waits for its context to end, as a local role does when ork cancels it.
+// crossesTheLimit is a session that passes the fresh-session limit on its
+// second turn and then waits for its context to end, as a local role does when
+// ork cancels it. Its first turn is under the limit: a first turn over it is a
+// prompt too large to restart (S1240).
 func crossesTheLimit(ctx context.Context, req Request) (Result, error) {
+	req.OnContext(firstTurnTokens)
 	req.OnContext(localFreshLimit() + 1)
 	select {
 	case <-ctx.Done():
@@ -529,6 +533,7 @@ func freshSessionRoundWith(t *testing.T, vendor string, tokens int, onFirst func
 				}
 			}
 			if req.OnContext != nil {
+				req.OnContext(firstTurnTokens)
 				req.OnContext(tokens)
 			}
 			if vendor == "claude" || tokens <= localFreshLimit() {
@@ -822,11 +827,12 @@ func TestFreshSessionThresholdIsStrict(t *testing.T) {
 }
 
 // ORK_LOCAL_FRESH_TOKENS moves the threshold for a measurement only (S364,
-// *proposed*); an unset or unusable value leaves 70,000 (adj 335).
+// *proposed*); an unset or unusable value leaves 70,000 (adj 335). The value
+// stays under the 90,000-token ceiling, which it does not move (adj 961).
 func TestFreshSessionThresholdEnvOverride(t *testing.T) {
-	t.Setenv("ORK_LOCAL_FRESH_TOKENS", "95000")
-	_, _, below, belowOut := freshSessionRound(t, "claude-local", 95000)
-	_, _, over, overOut := freshSessionRound(t, "claude-local", 95001)
+	t.Setenv("ORK_LOCAL_FRESH_TOKENS", "80000")
+	_, _, below, belowOut := freshSessionRound(t, "claude-local", 80000)
+	_, _, over, overOut := freshSessionRound(t, "claude-local", 80001)
 	if !belowOut.ok || len(below) != 1 || !overOut.ok || len(over) != 2 || belowOut.text != overOut.text {
 		t.Fatalf("override differential: requests=%d/%d reports=%+v/%+v", len(below), len(over), belowOut, overOut)
 	}
@@ -842,6 +848,187 @@ func TestFreshSessionDiscardsInterruptedReport(t *testing.T) {
 	_, _, _, out := freshSessionRound(t, "claude-local", 70001, true)
 	if !out.ok || out.text != implReport {
 		t.Fatalf("fresh session used the interrupted report: %+v", out)
+	}
+}
+
+// firstTurnTokens is a first turn under every local threshold (S1240).
+const firstTurnTokens = 20000
+
+// localTurnsRunner is a claude-local implementer whose session i reports the
+// turn contexts sessions[i] in order and then finishes with the default
+// report. A session that ork ends returns its session id and the cancel error,
+// as the adapter does.
+func localTurnsRunner(sessions ...[]int) *hangRunner {
+	hr := &hangRunner{silent: onlyRole(RoleImplementer)}
+	n := 0
+	hr.script = func(ctx context.Context, req Request) (Result, error) {
+		n++
+		if n <= len(sessions) {
+			for _, tokens := range sessions[n-1] {
+				req.OnContext(tokens)
+				if ctx.Err() != nil {
+					return Result{Session: "local-session"}, ctx.Err()
+				}
+			}
+		}
+		return defaultResult(req), nil
+	}
+	return hr
+}
+
+// harnessOpt is one newHarness option.
+type harnessOpt = func(*harnessOpts)
+
+// localTurnsHarness runs a whole slice with a claude-local implementer whose
+// sessions report the given turns.
+func localTurnsHarness(t *testing.T, opts []harnessOpt, sessions ...[]int) (runrec.Record, int) {
+	t.Helper()
+	h := newHarness(t, opts...)
+	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}}
+	hr := localTurnsRunner(sessions...)
+	h.deps.Runner = hr
+	rec := h.start().Snapshot()
+	n := 0
+	for _, req := range hr.requests() {
+		if req.Role == RoleImplementer {
+			n++
+		}
+	}
+	return rec, n
+}
+
+// S1240, adj 961: a claude-local turn at or over 90,000 context tokens ends
+// the round on the error path, with no restart, no fresh session and no
+// session kept to resume. A turn just under it restarts fresh as before.
+func TestLocalHardCeilingEndsTheRound(t *testing.T) {
+	for _, tc := range []struct {
+		name, shown string
+		turn        int
+	}{
+		{"jump", "95,000", 95000},
+		{"at", "90,000", 90000},
+		{"under", "", 89999},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rec, sessions := localTurnsHarness(t, []harnessOpt{withChangedFirstStat, withDiff}, []int{40000, tc.turn})
+			role := rec.Roles[0]
+			if tc.shown == "" {
+				if len(role.Restarts) != 1 || sessions != 2 {
+					t.Fatalf("restarts %+v, sessions %d; want one fresh restart under the ceiling", role.Restarts, sessions)
+				}
+				return
+			}
+			want := "local turn reached " + tc.shown + " tokens, at or over the 90,000-token ceiling"
+			if rec.State != runrec.StateStopped || !strings.Contains(rec.Reason, want) {
+				t.Fatalf("state %q reason %q, want stopped with %q", rec.State, rec.Reason, want)
+			}
+			if role.Exit != string(ExitError) || !strings.Contains(role.Reason, want) {
+				t.Fatalf("role = %+v, want an error exit with %q", role, want)
+			}
+			if len(role.Restarts) != 0 || sessions != 1 {
+				t.Fatalf("restarts %+v, sessions %d; want no restart and one session", role.Restarts, sessions)
+			}
+			if role.Session != "" {
+				t.Fatalf("role keeps session %q to resume, want none", role.Session)
+			}
+		})
+	}
+}
+
+// S1240, adj 335: the fresh threshold stays at 70,000 under the ceiling: a
+// later turn of 70,001 restarts fresh and 70,000 does not.
+//
+// ork:passes-on-base
+func TestLocalFreshThresholdStaysAt70000(t *testing.T) {
+	over, overSessions := localTurnsHarness(t, []harnessOpt{withChangedFirstStat, withDiff}, []int{firstTurnTokens, 70001})
+	if r := over.Roles[0].Restarts; len(r) != 1 || r[0].Tokens != 70001 || overSessions != 2 {
+		t.Fatalf("70,001: restarts %+v, sessions %d; want one restart at 70001", r, overSessions)
+	}
+	at, atSessions := localTurnsHarness(t, []harnessOpt{withChangedFirstStat, withDiff}, []int{firstTurnTokens, 70000})
+	if r := at.Roles[0].Restarts; len(r) != 0 || atSessions != 1 || at.Roles[0].Exit != string(ExitOK) {
+		t.Fatalf("70,000: restarts %+v, sessions %d, exit %q; want no restart", r, atSessions, at.Roles[0].Exit)
+	}
+}
+
+// S1240: a session whose first turn is already over the fresh threshold has a
+// prompt too large to restart; the round ends with its size, not with the
+// unchanged diff stat a restart would read. A first turn at the threshold runs.
+func TestLocalPromptOverTheThresholdEndsTheRoundWithItsSize(t *testing.T) {
+	rec, sessions := localTurnsHarness(t, []harnessOpt{withDiff}, []int{75000})
+	want := "local prompt is 75,000 tokens, over the 70,000-token threshold"
+	if rec.State != runrec.StateStopped || !strings.Contains(rec.Reason, want) || strings.Contains(rec.Reason, "diff stat unchanged") {
+		t.Fatalf("state %q reason %q, want stopped with %q", rec.State, rec.Reason, want)
+	}
+	role := rec.Roles[0]
+	if role.Exit != string(ExitError) || len(role.Restarts) != 0 || sessions != 1 {
+		t.Fatalf("role = %+v, sessions %d; want one error session with no restart", role, sessions)
+	}
+	at, atSessions := localTurnsHarness(t, []harnessOpt{withDiff}, []int{70000})
+	if at.Roles[0].Exit != string(ExitOK) || atSessions != 1 {
+		t.Fatalf("first turn at the threshold: role = %+v, sessions %d; want ok", at.Roles[0], atSessions)
+	}
+}
+
+// S1240: the first context of the round's first session is its prompt size,
+// kept as roles[].prompt_tokens; a restart does not change it, and a cloud
+// round records none.
+func TestLocalRoundRecordsItsPromptTokens(t *testing.T) {
+	rec, sessions := localTurnsHarness(t, []harnessOpt{withChangedFirstStat, withDiff}, []int{30000, 70001}, []int{25000})
+	role := rec.Roles[0]
+	if sessions != 2 || len(role.Restarts) != 1 || role.PromptTokens != 30000 {
+		t.Fatalf("role = %+v, sessions %d; want prompt tokens 30000 after one restart", role, sessions)
+	}
+	b, err := json.Marshal(role)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(b), `"prompt_tokens":30000`) {
+		t.Fatalf("role JSON %s, want prompt_tokens 30000", b)
+	}
+	e, _, _, out := freshSessionRound(t, "claude", 70001)
+	cloud := e.Snapshot().Roles[1]
+	if b, _ := json.Marshal(cloud); !out.ok || cloud.PromptTokens != 0 || strings.Contains(string(b), "prompt_tokens") {
+		t.Fatalf("cloud role %s, want no prompt_tokens", b)
+	}
+}
+
+// S1240, S1244: the fresh session after the 70K restart starts from the
+// handoff, with the progress note and the read log after it.
+//
+// ork:passes-on-base
+func TestLocalRestartBriefUsesTheHandoff(t *testing.T) {
+	_, _, requests, _ := freshSessionRoundWith(t, "claude-local", 70001, func(req Request) { appendReadLog(t, req, "a.go:1-50") })
+	if len(requests) != 2 {
+		t.Fatalf("%d sessions, want a restart", len(requests))
+	}
+	brief := requests[1].Brief
+	handoff := strings.Index(brief, "## Handoff\n")
+	fresh := strings.Index(brief, "## Fresh local session")
+	if handoff < 0 || fresh < handoff {
+		t.Fatalf("handoff at %d, fresh session at %d; want the handoff before the restart section", handoff, fresh)
+	}
+	rest := brief[fresh:]
+	if !strings.Contains(rest, "Done: edits saved. Next: run narrow checks.") || !strings.Contains(rest, "## Already read") || !strings.Contains(rest, "a.go:1-50") {
+		t.Fatalf("restart section %q lacks the progress note or the read log", rest)
+	}
+}
+
+// S1240, adj 962: the daemon's stream cap result is an error exit, so the next
+// row runs (S1238 fallback).
+//
+// ork:passes-on-base
+func TestLocalStreamCapIsAnErrorExit(t *testing.T) {
+	h := newHarness(t, withDiff)
+	h.cfg.Lineup[RoleImplementer] = []runrec.LineupEntry{{Vendor: "claude-local", Model: "local"}, {Vendor: "claude", Model: "sonnet"}}
+	h.deps.Runner = &hangRunner{silent: func(req Request) bool { return req.Vendor == "claude-local" }, script: func(ctx context.Context, req Request) (Result, error) {
+		return Result{Exit: ExitError, Reason: "local message streamed over 64 KB"}, nil
+	}}
+	rec := h.start().Snapshot()
+	if rec.State == runrec.StateStopped {
+		t.Fatalf("run stopped: %s", rec.Reason)
+	}
+	if len(rec.Roles) < 2 || rec.Roles[0].Exit != string(ExitError) || !strings.Contains(rec.Roles[0].Reason, "local message streamed over 64 KB") || rec.Roles[1].Vendor != "claude" {
+		t.Fatalf("roles = %+v, want a claude-local error exit with the stream cap reason, then the claude row", rec.Roles)
 	}
 }
 
