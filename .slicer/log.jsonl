@@ -12571,3 +12571,5 @@
 {"when": "2026-12-05T01:51:43Z", "item": "S1255", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T01:52:47Z", "item": "S1256", "action": "add", "from": "", "to": "open", "note": "add the project's read-only reference paths (the Python source named in Check and Why) to the implementer's permitted directories for port slices"}
 {"when": "2026-12-05T01:52:47Z", "item": "S1256", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T02:35:23Z", "item": "S1257", "action": "add", "from": "", "to": "open", "note": "When an owner decision asks for notes on other items, have ork check that the notes exist and list the missing ones in the brief (tool feedback adj 965, from slicer-go S18)"}
+{"when": "2026-12-05T02:35:23Z", "item": "S1258", "action": "add", "from": "", "to": "open", "note": "List a new file's own revert overlay first in the Failing-tests lines, so the gate does not run a revert that cannot fail (tool feedback adj 966, from slicer-go S18)"}
