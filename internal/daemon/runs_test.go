@@ -2099,6 +2099,16 @@ func captureRunErrors(t *testing.T, fn func()) string {
 	return string(b)
 }
 
+// settleCache waits for every cache read of p in flight, so a background read
+// that writes to os.Stderr ends before captureRunErrors puts os.Stderr back
+// (S1323).
+func settleCache(t *testing.T, d *Daemon, p registry.Project) {
+	t.Helper()
+	if err := d.cache.Refresh(context.Background(), p, allParts...); err != nil {
+		t.Fatalf("settle cache: %v", err)
+	}
+}
+
 func TestRecoverySkipsBadRuns(t *testing.T) {
 	for _, kind := range []string{"removed-project", "kill", "list"} {
 		t.Run(kind, func(t *testing.T) {
@@ -2182,6 +2192,7 @@ func TestStatusSurvivesRunListError(t *testing.T) {
 		if !strings.Contains(string(raw), `"id":"good"`) {
 			t.Errorf("healthy run missing from status: %s", raw)
 		}
+		settleCache(t, d, p)
 	})
 	if !strings.Contains(log, "run record") {
 		t.Errorf("status stderr missing list error: %q", log)
