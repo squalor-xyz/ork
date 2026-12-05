@@ -12793,3 +12793,14 @@
 {"when": "2026-12-05T11:15:59Z", "item": "S1304", "action": "add", "from": "", "to": "open", "note": "do not flag \"Proposed text cites decided\" when the decided record appears only in text the step quotes to locate a paragraph, such as \"the paragraph that starts\""}
 {"when": "2026-12-05T11:15:59Z", "item": "S1304", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T11:28:32Z", "item": "S993", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T11:29:02Z", "item": "S1305", "action": "add", "from": "", "to": "open", "note": "Do not raise the \"Proposed text cites decided\" line when the word Proposed comes right after a negation such as \"No *Proposed* marker\""}
+{"when": "2026-12-05T11:29:02Z", "item": "S1305", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T11:29:03Z", "item": "S1306", "action": "add", "from": "", "to": "open", "note": "Do not read a phrase like \"decided record 12\" inside a test fixture description as a cited adj id"}
+{"when": "2026-12-05T11:29:03Z", "item": "S1306", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T11:33:31Z", "item": "S1213", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T11:33:31Z", "item": "S1213", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-05T11:33:36Z", "item": "S1213", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T11:34:05Z", "item": "S1233", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T11:34:06Z", "item": "S1233", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-05T11:34:29Z", "item": "S1239", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T11:34:29Z", "item": "S1239", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
