@@ -1,0 +1,39 @@
+{
+  "id": "S1297",
+  "title": "the Cited decisions list should skip file names such as dashboard.js, which look like dotted adj keys but are not keys",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1280, project ork, item S1280:\n\nthe Cited decisions list should skip file names such as dashboard.js, which look like dotted adj keys but are not keys\n\nEvidence: the brief lists \"- dashboard.js: not found\" under Cited decisions for S1280. The slice text uses `dashboard.js` only as a file path in Files and Implement."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

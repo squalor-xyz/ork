@@ -451,20 +451,30 @@
     return "$" + (n < 1e4 ? String(Math.round(n)) : axisShort(n));
   }
 
+  // projectOrder is the project names of the dash_hour and dash_landed_day
+  // rows, each once, in name order, as the page's dashboardProjectOrder: a
+  // project keeps one fill in Landings by hour and in Trends (S1280).
+  function projectOrder() {
+    var projects = {};
+    rows.forEach(function (r) {
+      if ((r.kind === "dash_hour" || r.kind === "dash_landed_day") && typeof r.project === "string") { projects[r.project] = true; }
+    });
+    return Object.keys(projects).sort(byText);
+  }
+
   // historyDays lists every day from the first to the last day of the rows,
-  // and the project and vendor names in name order.
+  // the vendor names in name order, and the projects of projectOrder.
   function historyDays() {
     var first = "";
     var last = "";
-    var projects = {};
     var vendors = {};
     rows.forEach(function (r) {
       if ((r.kind !== "dash_day" && r.kind !== "dash_landed_day") || !isDay(r.day)) { return; }
       if (!first || r.day < first) { first = r.day; }
       if (!last || r.day > last) { last = r.day; }
-      if (r.kind === "dash_landed_day") { projects[r.project] = true; } else { vendors[r.vendor] = true; }
+      if (r.kind === "dash_day") { vendors[r.vendor] = true; }
     });
-    trendProjects = Object.keys(projects).sort(byText);
+    trendProjects = projectOrder();
     trendVendors = Object.keys(vendors).sort(byText);
     trendDays = [];
     if (!first) { return; }
@@ -540,11 +550,19 @@
     });
   }
 
+  // trendStop is the day that holds a chart's one tab stop: the marked day
+  // when it is drawn, else the last drawn day.
+  function trendStop(days) {
+    return days.indexOf(hotDay) >= 0 ? hotDay : days[days.length - 1];
+  }
+
   // drawTrend draws one chart of days: an axis with 0 and the peak, and per
-  // day a focusable group titled with the day's values that holds one bar,
-  // or one part per series name.
+  // day a group titled with the day's values that holds one bar, or one part
+  // per series name. Only the trendStop day is a tab stop; the arrow keys
+  // move between the others.
   function drawTrend(svg, days, chart) {
     svg.textContent = "";
+    var stop = trendStop(days);
     var step = (trendW - plotLeft) / Math.max(days.length, 1);
     var barW = Math.max(1, step * 0.8);
     var peak = 0;
@@ -557,7 +575,7 @@
       var s = trendByDay[d];
       var x = plotLeft + i * step;
       var g = svgAdd(svg, "g", { class: "tday", "data-day": d });
-      g.setAttribute("tabindex", "0");
+      if (d === stop) { g.setAttribute("tabindex", "0"); } else { g.setAttribute("tabindex", "-1"); }
       var title = svgAdd(g, "title");
       title.textContent = trendText(d);
       svgAdd(g, "rect", { class: "thit", x: x, y: plotTop, width: step, height: plotBottom - plotTop });
@@ -696,6 +714,25 @@
     };
     trends.addEventListener("pointerover", pointAt);
     trends.addEventListener("focusin", pointAt);
+    // The arrow keys move a chart's tab stop to the previous or next day,
+    // Home and End to its first and last; focusin then marks the day.
+    trends.addEventListener("keydown", function (event) {
+      var g = event.target.closest ? event.target.closest("g.tday") : null;
+      if (!g || !g.ownerSVGElement) { return; }
+      var all = Array.prototype.slice.call(g.ownerSVGElement.querySelectorAll("g.tday"));
+      var i = all.indexOf(g);
+      var to = -1;
+      if (event.key === "ArrowLeft") { to = i - 1; }
+      else if (event.key === "ArrowRight") { to = i + 1; }
+      else if (event.key === "Home") { to = 0; }
+      else if (event.key === "End") { to = all.length - 1; }
+      else { return; }
+      if (to < 0 || to >= all.length || to === i) { return; }
+      g.setAttribute("tabindex", "-1");
+      all[to].setAttribute("tabindex", "0");
+      all[to].focus();
+      event.preventDefault();
+    });
     brush.addEventListener("pointerdown", function (event) {
       if (!trendDays.length) { return; }
       brushDrag = { start: brushIndex(event) };

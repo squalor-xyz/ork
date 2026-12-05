@@ -1441,6 +1441,87 @@ func TestDashboardPageTrendsScript(t *testing.T) {
 	}
 }
 
+// dashboardProjectOrder is the sorted union of the projects of the hour rows
+// and the dash_landed_day rows, each once; a dash_day row's project does not
+// count (S1280).
+func TestDashboardProjectOrder(t *testing.T) {
+	hours := []dashViewRow{{Kind: "dash_hour", Project: "beta"}}
+	days := []map[string]any{
+		{"kind": "dash_landed_day", "project": "beta"},
+		{"kind": "dash_landed_day", "project": "alpha"},
+		{"kind": "dash_day", "project": "gamma"},
+	}
+	if got, want := dashboardProjectOrder(hours, days), []string{"alpha", "beta"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("dashboardProjectOrder = %q, want %q", got, want)
+	}
+}
+
+// A project has the same fill in Landings by hour as in Trends, also when
+// another project landed in the history but not in the last 24 hours: the
+// hour chart numbers its projects in the order of both charts (S1280).
+func TestDashboardPageProjectFillsShared(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	for i, run := range in.Projects[0].Runs {
+		if run.ID == "r5" {
+			in.Projects[0].Runs[i].UpdatedAt = now.Add(-30 * time.Hour)
+		}
+	}
+	page := dashboardPage(t, in, now, false)
+	landings := pageSection(t, page, "<h2>Landings by hour</h2>")
+	if !strings.Contains(landings, `data-project="beta" data-fill="1"`) {
+		t.Errorf("Landings by hour legend lacks beta with fill 1, its Trends fill:\n%s", landings)
+	}
+	if strings.Contains(landings, `<span data-project="alpha"`) {
+		t.Error("Landings by hour legend lists alpha, which it does not draw")
+	}
+	for _, want := range []string{"function projectOrder(", "trendProjects = projectOrder()"} {
+		if !strings.Contains(page, want) {
+			t.Errorf("script lacks %q", want)
+		}
+	}
+}
+
+// Each Trends chart is one tab stop: trendStop picks the day that holds it, the
+// other days get tabindex -1, and a keydown listener moves between days with the
+// arrow keys, Home and End (S1278).
+func TestDashboardPageTrendsKeyboard(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	page := dashboardPage(t, in, now, false)
+	for _, want := range []string{
+		`"tabindex", "-1"`, `addEventListener("keydown"`, `"ArrowLeft"`, `"ArrowRight"`, `"Home"`, `"End"`, "function trendStop(",
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("script lacks %q", want)
+		}
+	}
+	body := func(open, end string) string {
+		i := strings.Index(page, open)
+		if i < 0 {
+			t.Fatalf("script lacks %q", open)
+		}
+		j := strings.Index(page[i:], end)
+		if j < 0 {
+			t.Fatalf("script has no end %q after %q", end, open)
+		}
+		return page[i : i+j]
+	}
+	if fn := body("function trendStop(days) {", "\n  }\n"); !strings.Contains(fn, "hotDay") || !strings.Contains(fn, "days[days.length - 1]") {
+		t.Errorf("trendStop does not pick the marked day, else the last day:\n%s", fn)
+	}
+	draw := body("function drawTrend(svg, days, chart) {", "\n  }\n")
+	for _, want := range []string{"trendStop(days)", `"tabindex", "0"`, `"tabindex", "-1"`} {
+		if !strings.Contains(draw, want) {
+			t.Errorf("drawTrend lacks %q:\n%s", want, draw)
+		}
+	}
+	keys := body(`trends.addEventListener("keydown"`, "\n    });\n")
+	for _, want := range []string{`"ArrowLeft"`, `"ArrowRight"`, `"Home"`, `"End"`, `"tabindex", "-1"`, `"tabindex", "0"`, ".focus()", "preventDefault()"} {
+		if !strings.Contains(keys, want) {
+			t.Errorf("the keydown listener lacks %q:\n%s", want, keys)
+		}
+	}
+}
+
 // A click on the brush with no drag leaves the range as it was: the pointerup
 // listener asks brushRange, which gives no range when the drag starts and ends
 // on the same day (S1279).
