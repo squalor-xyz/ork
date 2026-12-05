@@ -12438,3 +12438,8 @@
 {"when": "2026-12-05T00:34:53Z", "item": "S1221", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T00:34:53Z", "item": "S1222", "action": "add", "from": "", "to": "open", "note": "State the allowed Decision key character set in the relay prompt"}
 {"when": "2026-12-05T00:34:54Z", "item": "S1222", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T00:55:26Z", "item": "S1223", "action": "add", "from": "", "to": "open", "note": "put the read-only Python reference path in the reviewer brief, as the implementer got python-ref"}
+{"when": "2026-12-05T00:55:26Z", "item": "S1223", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T00:55:59Z", "item": "S1224", "action": "add", "from": "", "to": "open", "note": "For a revert check of a changed signature, offer a Base overlay that reverts only the function bodies and keeps the new signature (tool feedback adj 950, from S1102)"}
+{"when": "2026-12-05T00:56:00Z", "item": "S1225", "action": "add", "from": "", "to": "open", "note": "Let the role allowlist match an allowed call that adds only a trailing 2>&1 or single-quoted arguments; needs an owner call on the allowlist (tool feedback adj 955)"}
+{"when": "2026-12-05T00:56:00Z", "item": "S1226", "action": "add", "from": "", "to": "open", "note": "For claude-local implementers, send review findings one per fix round, or run fix rounds at medium effort (tool feedback adj 956)"}
