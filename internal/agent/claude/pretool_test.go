@@ -108,17 +108,18 @@ func TestApprovalPathsOnlyKeepsCloudBehaviour(t *testing.T) {
 		{"uncovered command", "Bash", `{"command":"make test"}`, "ask", "defer"},
 		{"tool outside the allowlist", "TodoWrite", `{"todos":[]}`, "ask", "defer"},
 		{"incomplete quoting", "Bash", `{"command":"git status 'x"}`, "ask", "defer"},
-		{"tilde expansion", "Bash", `{"command":"git status ~/x"}`, "ask", "defer"},
+		// S1364, adj 998: a home-directory word denies at once on claude-local.
+		{"tilde expansion", "Bash", `{"command":"git status ~/x"}`, "deny", "defer"},
 		{"cat of an own file", "Bash", `{"command":"cat ` + filepath.Join(root, "go.mod") + `"}`, "allow", "defer"},
 		{"ordinary removal", "Bash", `{"command":"git rm a.go"}`, "allow", "defer"},
 		{"ordinary plain rm", "Bash", `{"command":"rm a.go"}`, "allow", "defer"},
 		// What only an ask reached before must still be denied for a removal.
 		{"recursive rm", "Bash", `{"command":"rm -rf tests"}`, "ask", "deny"},
 		{"recursive rm after a file", "Bash", `{"command":"rm x -r"}`, "ask", "deny"},
-		{"rm with a tilde", "Bash", `{"command":"rm ~/x"}`, "ask", "deny"},
-		{"rm with a variable", "Bash", `{"command":"rm $HOME/x"}`, "ask", "deny"},
+		{"rm with a tilde", "Bash", `{"command":"rm ~/x"}`, "deny", "deny"},
+		{"rm with a variable", "Bash", `{"command":"rm $HOME/x"}`, "deny", "deny"},
 		{"rm with incomplete quoting", "Bash", `{"command":"rm 'x"}`, "ask", "deny"},
-		{"git mv with a variable", "Bash", `{"command":"git mv $HOME/a b"}`, "ask", "deny"},
+		{"git mv with a variable", "Bash", `{"command":"git mv $HOME/a b"}`, "deny", "deny"},
 		{"git rm with a substitution", "Bash", `{"command":"git rm $(echo a)"}`, "ask", "deny"},
 		{"compound removal", "Bash", `{"command":"rm a && rm b"}`, "ask", "deny"},
 		{"outside path", "Bash", `{"command":"rm ../other/file"}`, "deny", "deny"},
@@ -485,7 +486,8 @@ func TestEvaluateReadOnlyPipeKeepsReadCap(t *testing.T) {
 }
 
 // S1354: a pipe with a stage that is not read-only, a write or follow flag, or
-// any other shell operator still asks the owner.
+// any other shell operator still asks the owner; since S1364 a pipe that
+// writes a file from the shell or reads $HOME is denied instead.
 //
 // ork:passes-on-base
 func TestEvaluatePipeNotReadOnlyStillAsks(t *testing.T) {
@@ -498,18 +500,14 @@ func TestEvaluatePipeNotReadOnlyStillAsks(t *testing.T) {
 		"cat a.go | sort --compress-program=sh | head -5",
 		"tail -f a.go | head -5",
 		"git diff --output=x.patch | head -5",
-		"cat a.go | tee b.txt | head -5",
 		"uniq a.go b.txt | head -5",
 		"wc --files0-from=list | head -5",
 		"cat 'a*.go' | head -5",
-		"cat a.go | head -5 > b.txt",
 		"cat a.go | head -5; slicer check",
 		"cat a.go && head -5 a.go",
 		"cat a.go || head -5",
-		`cat "$HOME/x" | head -5`,
 		"cat $(echo a.go) | head -5",
 		"grep 'x$' a.go | head -5",
-		"cat a.go > b.txt | head -5",
 		"cat sub/../a.go | head -5",
 		"cat a.go; cat b.txt | head -5",
 		"git -C internal log | head -5",
@@ -525,6 +523,17 @@ func TestEvaluatePipeNotReadOnlyStillAsks(t *testing.T) {
 	} {
 		if got := p.Evaluate(bashCall(command)); got.Decision != "ask" {
 			t.Errorf("%q = %+v, want ask", command, got)
+		}
+	}
+	// S1364, adj 998: a pipe that writes a file or reads $HOME is denied at once.
+	for _, command := range []string{
+		"cat a.go | tee b.txt | head -5",
+		"cat a.go | head -5 > b.txt",
+		`cat "$HOME/x" | head -5`,
+		"cat a.go > b.txt | head -5",
+	} {
+		if got := p.Evaluate(bashCall(command)); got.Decision != "deny" {
+			t.Errorf("%q = %+v, want deny", command, got)
 		}
 	}
 }
@@ -700,7 +709,8 @@ func TestPretoolOwnFileReads(t *testing.T) {
 		t.Run(command, func(t *testing.T) {
 			got := p.Evaluate(ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":` + strconvQuote(command) + `}`)})
 			want := "ask"
-			if command == "ls "+filepath.Dir(progress) || command == "ls "+progress+"*" {
+			// S1364, adj 998: a redirect to a file is a shell write.
+			if command == "ls "+filepath.Dir(progress) || command == "ls "+progress+"*" || command == "cat "+progress+" > "+p.ReportFile {
 				want = "deny"
 			}
 			if got.Decision != want {
@@ -939,7 +949,8 @@ func TestEvaluateTrailingStderrToStdoutIsAllowed(t *testing.T) {
 	}
 }
 
-// S1225: other redirects, doubled 2>&1, glued 2>&1, and 2>&1 alone still ask.
+// S1225: other redirects, doubled 2>&1, glued 2>&1, and 2>&1 alone still ask;
+// since S1364 a redirect to a file is denied instead.
 // ork:passes-on-base
 func TestEvaluateOtherRedirectsStillAsk(t *testing.T) {
 	root := t.TempDir()
@@ -949,9 +960,6 @@ func TestEvaluateOtherRedirectsStillAsk(t *testing.T) {
 	}
 	for _, command := range []string{
 		"go test ./... 2>&1 | tail -5",
-		"go test ./... > out.txt 2>&1",
-		"go test ./... 2>&1 > out.txt",
-		"go test ./... 2> err.txt",
 		"go test ./... 2>&1; slicer check",
 		"go test ./... 2>&1 2>&1",
 		"go test ./...2>&1",
@@ -961,6 +969,19 @@ func TestEvaluateOtherRedirectsStillAsk(t *testing.T) {
 			got := eval(command)
 			if got.Decision != "ask" {
 				t.Fatalf("%s: %+v, want ask", command, got)
+			}
+		})
+	}
+	// S1364, adj 998: a redirect to a file is a shell write, denied at once.
+	for _, command := range []string{
+		"go test ./... > out.txt 2>&1",
+		"go test ./... 2>&1 > out.txt",
+		"go test ./... 2> err.txt",
+	} {
+		t.Run(command, func(t *testing.T) {
+			got := eval(command)
+			if got.Decision != "deny" {
+				t.Fatalf("%s: %+v, want deny", command, got)
 			}
 		})
 	}
@@ -1058,5 +1079,126 @@ func TestEvaluateEditExtraTabGuards(t *testing.T) {
 				t.Fatalf("got %+v, want %s", got, DecisionDefer)
 			}
 		})
+	}
+}
+
+// shellWritePolicy is the implementer policy of the S1364 tests (adj 998): a
+// worktree with a file a.go and the allowlist the slice names.
+func shellWritePolicy(t *testing.T) ApprovalPolicy {
+	t.Helper()
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "a.go"), []byte("package a\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	return ApprovalPolicy{Worktree: root, Role: "implementer", Allowlist: []string{"Read", "Edit", "Bash(go test*)", "Bash(git diff*)"}}
+}
+
+// S1364, adj 998: a claude-local Bash call that writes a file from the shell is
+// denied at once with a reason that points to the Edit tool.
+func TestEvaluateShellWriteIsDenied(t *testing.T) {
+	p := shellWritePolicy(t)
+	for _, command := range []string{
+		`sed -i '373a\t}' a.go`,
+		"sed --in-place s/a/b/ a.go",
+		"sed -i.bak s/a/b/ a.go",
+		"head -n 373 a.go > b.go",
+		"cat a.go >> b.go",
+		"go test ./... > out.txt",
+		"go test ./... &> out.txt",
+		`awk '{print}' a.go > b.go`,
+		"echo x | tee a.go",
+		"tee -a a.go",
+		`python3 -c "open('a.go','w')"`,
+		`python -c 'print(1)'`,
+		"perl -i -pe s/a/b/ a.go",
+		`perl -e 'print 1'`,
+		`node -e 'x'`,
+		`ruby -e 'x'`,
+	} {
+		got := p.Evaluate(bashCall(command))
+		if got.Decision != "deny" || !strings.Contains(got.Reason, "Edit tool") {
+			t.Errorf("%q = %+v, want deny naming the Edit tool", command, got)
+		}
+	}
+}
+
+// S1364, adj 998: a Bash call with a leading ~ word or $HOME is denied at once
+// with a reason that points to the progress note.
+func TestEvaluateHomeReadIsDenied(t *testing.T) {
+	p := shellWritePolicy(t)
+	for _, command := range []string{
+		"head -150 ~/.claude/projects/x/s.jsonl",
+		"cat ~/x",
+		"ls $HOME/.claude",
+		`cat "${HOME}/x"`,
+		"echo $HOME",
+	} {
+		got := p.Evaluate(bashCall(command))
+		if got.Decision != "deny" || !strings.Contains(got.Reason, "progress note") {
+			t.Errorf("%q = %+v, want deny naming the progress note", command, got)
+		}
+	}
+}
+
+// S1364, adj 998: a redirect to /dev/null is not a shell write. Evaluate
+// denies the /dev/null token as an outside path first, so shellWrite is
+// checked directly.
+func TestShellWriteDevNullIsNotAWrite(t *testing.T) {
+	for _, command := range []string{
+		"go build ./... 2>/dev/null",
+		"go build ./... >/dev/null 2>&1",
+	} {
+		if shellWrite(command) {
+			t.Errorf("shellWrite(%q) = true, want false", command)
+		}
+	}
+	if !shellWrite("go build ./... >/dev/nullx") {
+		t.Errorf("shellWrite of a redirect to /dev/nullx = false, want true")
+	}
+}
+
+// S1364: a redirect to a descriptor or /dev/null, quoted > or $HOME text, a
+// brace form, sed -n and an allowlisted call are judged as before, and a cloud
+// (PathsOnly) policy is unchanged.
+//
+// ork:passes-on-base
+func TestEvaluateShellWriteGuards(t *testing.T) {
+	p := shellWritePolicy(t)
+	// A /dev/null token already denies as a path outside the worktree, so the
+	// reason stays that path (TestShellWriteDevNullIsNotAWrite checks the rule).
+	for _, command := range []string{
+		"go build ./... 2>/dev/null",
+		"go build ./... >/dev/null 2>&1",
+	} {
+		if got := p.Evaluate(bashCall(command)); strings.Contains(got.Reason, "Edit tool") {
+			t.Errorf("%q = %+v, want the decision of before", command, got)
+		}
+	}
+	for _, command := range []string{
+		"go build ./... 2>&1",
+		"sed -n 1,5p a.go",
+		"grep -n '>' a.go",
+		"grep -n 'tee' a.go",
+		"grep '$HOME' a.go",
+		"echo hi",
+		"cat {a,b}.go",
+		"python3 a.py",
+		// A quoted word never counts as a program.
+		"'tee' a.go",
+		// $HOMEDIR is another variable.
+		"echo $HOMEDIR",
+	} {
+		if got := p.Evaluate(bashCall(command)); got.Decision == "deny" {
+			t.Errorf("%q = %+v, want a decision other than deny", command, got)
+		}
+	}
+	if got := p.Evaluate(bashCall("go test ./...")); got != (Approval{"allow", "role allowlist"}) {
+		t.Errorf("go test ./... = %+v, want allow with role allowlist", got)
+	}
+	p.PathsOnly = true
+	for _, command := range []string{"sed -i s/a/b/ a.go", "cat ~/x"} {
+		if got := p.Evaluate(bashCall(command)); got.Decision != DecisionDefer {
+			t.Errorf("cloud %q = %+v, want %s", command, got, DecisionDefer)
+		}
 	}
 }

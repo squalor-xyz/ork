@@ -4248,7 +4248,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   path denies even alongside expansion or incomplete quoting. A trailing
   backslash retains its preceding token for this check. If no token denies,
   unquoted leading tilde (also after `=`), brace forms with a comma and
-  incomplete quoting ask the owner instead of passing as unexpanded paths.
+  incomplete quoting ask the owner instead of passing as unexpanded paths. *Decided (S1364, adj 998):* on claude-local, a call that is not allowlisted and writes a file from the shell (`sed -i`, `perl -i`, a `>` or `>>` redirect to a file other than `/dev/null`, `tee`, or a `python`, `python3`, `perl`, `ruby` or `node` `-c` or `-e` program) is denied at once with a reason that points to the Edit tool, and a leading `~` or `$HOME` word is denied with a reason that points to the progress note; other uncovered calls still ask (adj 330).
   A read-only role's supplied `Read` limit must be at most 500. An unbounded
   read of a file with more than 500 lines is denied with its count and
   guidance to Grep first and Read a range. Bounded reads may start beyond
