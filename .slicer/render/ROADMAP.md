@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1373 items · — 248 · done 785 · retired 340
+1373 items · — 247 · done 786 · retired 340
 
 ## v1.4
 
@@ -351,7 +351,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 297 | [S1351](slices/S1351.md) | Update the stale `grantSite` citation `internal/daemon/runner.go:59` in `internal/engine/brief_lint_test.go:28` |  | 1 |  | discovered from S966 | — |
 | 298 | S1352 | Add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record (tool feedback adj 991) |  | - |  |  | — |
 | 299 | [S1353](slices/S1353.md) | add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record |  | - |  | discovered from S1291 | — |
-| 300 | [S1354](slices/S1354.md) | Allow a claude-local Bash call that pipes only read-only commands inside the worktree and ends in a head, tail or wc within the Read cap, instead of blocking on an owner question (adj 993) | M | 3 |  |  | — |
+| 300 | [S1354](slices/S1354.md) | Allow a claude-local Bash call that pipes only read-only commands inside the worktree and ends in a head, tail or wc within the Read cap, instead of blocking on an owner question (adj 993) | M | 3 |  |  | done |
 | 301 | [S1355](slices/S1355.md) | Design an outer-orchestrator ork skill: guidance for an AI agent session that drives ork across waves (tick loop, landing and push, spec-check findings, owner asks, spec-ahead, local-run watching), building on ork ai instructions and ork ai skill (S233) | M | - |  |  | — |
 | 302 | [S1356](slices/S1356.md) | Allow the brief's own Check command (with its SLICER_PY_SRC env prefix) in the implementer sandbox, or offer an ork api parity wrapper |  | - |  |  | — |
 | 303 | [S1357](slices/S1357.md) | extend the slice Check grep suggestion to flag any func whose body duplicates a pytext function, not only fixed names |  | - |  |  | — |

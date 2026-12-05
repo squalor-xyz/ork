@@ -9,8 +9,10 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"unicode"
 )
@@ -236,6 +238,11 @@ func (p ApprovalPolicy) evaluate(call ToolCall) Approval {
 			}
 		}
 	}
+	// S1354, adj 993: a pipe of read-only stages is allowed outright on
+	// claude-local; every other uncovered call still asks (adj 330).
+	if !p.PathsOnly && call.ToolName == "Bash" && p.readOnlyPipe(in.Command) {
+		return Approval{"allow", "read-only pipe"}
+	}
 	return Approval{"ask", "call is not covered by the role allowlist"}
 }
 
@@ -295,6 +302,10 @@ func (p ApprovalPolicy) ReadLogEntry(call ToolCall) string {
 		}
 		if json.Unmarshal(call.ToolInput, &cmd) != nil {
 			return ""
+		}
+		if p.readOnlyPipe(cmd.Command) {
+			// S1354: an allowed read-only pipe is logged whole.
+			return "pipe " + strings.NewReplacer("\r\n", " ", "\n", " ", "\r", " ").Replace(cmd.Command)
 		}
 		return p.orkAPILog(cmd.Command)
 	}
@@ -544,14 +555,28 @@ type shellWord struct {
 // scanShell shares quote and escape handling between path and operator checks.
 // It does not execute expansions. Unquoted tilde and brace forms require review.
 func scanShell(command string) ([]shellWord, string, bool) {
+	stages, operators, valid, _ := scanShellStages(command)
 	var words []shellWord
+	for _, stage := range stages {
+		words = append(words, stage...)
+	}
+	return words, operators, valid
+}
+
+// scanShellStages is scanShell with the words split into stages at each
+// unquoted | (S1354). Its operators and validity are scanShell's. comment
+// reports an unquoted # that starts a word, which makes the shell ignore the
+// rest of the line.
+func scanShellStages(command string) (stages [][]shellWord, ops string, valid, comment bool) {
+	stages = [][]shellWord{nil}
 	var word, operators, braces strings.Builder
 	var quote rune
 	expansion := false
 	flush := func() {
 		if word.Len() > 0 {
 			brace := braces.String()
-			words = append(words, shellWord{word.String(), expansion || (strings.Contains(brace, "{") && strings.Contains(brace, ","))})
+			last := len(stages) - 1
+			stages[last] = append(stages[last], shellWord{word.String(), expansion || (strings.Contains(brace, "{") && strings.Contains(brace, ","))})
 		}
 		word.Reset()
 		braces.Reset()
@@ -571,7 +596,7 @@ func scanShell(command string) ([]shellWord, string, bool) {
 		if r == '\\' {
 			if i+1 == len(runes) {
 				flush()
-				return words, operators.String(), false
+				return stages, operators.String(), false, comment
 			}
 			next := runes[i+1]
 			if quote == 0 || strings.ContainsRune("$`\"\\\n", next) {
@@ -600,9 +625,15 @@ func scanShell(command string) ([]shellWord, string, bool) {
 		if strings.ContainsRune(";&|<>()`$\n\r", r) {
 			operators.WriteRune(r)
 			flush()
+			if r == '|' {
+				stages = append(stages, nil)
+			}
 		} else if unicode.IsSpace(r) {
 			flush()
 		} else {
+			if r == '#' && word.Len() == 0 {
+				comment = true
+			}
 			if r == '~' && (word.Len() == 0 || strings.HasSuffix(word.String(), "=")) {
 				expansion = true
 			}
@@ -613,7 +644,194 @@ func scanShell(command string) ([]shellWord, string, bool) {
 		}
 	}
 	flush()
-	return words, operators.String(), quote == 0
+	return stages, operators.String(), quote == 0, comment
+}
+
+// pipeStages splits a command that is only stages joined by unquoted single |
+// (S1354). It is false for any other operator, a || or an empty stage, a $,
+// backtick, newline or CR anywhere (quoted or not), an unquoted # that starts
+// a comment, incomplete quoting, a tilde or brace expansion, or a command
+// with no | at all.
+func pipeStages(command string) ([][]shellWord, bool) {
+	if strings.ContainsAny(command, "$`\n\r") {
+		return nil, false
+	}
+	stages, operators, valid, comment := scanShellStages(command)
+	if !valid || comment || len(stages) < 2 || strings.Trim(operators, "|") != "" {
+		return nil, false
+	}
+	for _, stage := range stages {
+		if len(stage) == 0 {
+			return nil, false
+		}
+		for _, word := range stage {
+			if word.expansion {
+				return nil, false
+			}
+		}
+	}
+	return stages, true
+}
+
+// pipeBareWord is a later pipe stage of one capitalized word (adj 995), such as
+// the Help of an unquoted `--match NoAdj|Help`.
+var pipeBareWord = regexp.MustCompile(`^[A-Z][A-Za-z0-9_]*$`)
+
+// pipeCount is the plain decimal count of a bounded head or tail.
+var pipeCount = regexp.MustCompile(`^[1-9][0-9]*$`)
+
+// readOnlyPipe reports whether a claude-local Bash call is a pipe of read-only
+// stages inside the worktree whose last stage bounds the output to the role's
+// Read cap (S1354; adj 993, roles.local-corrective-deny = allow-read-only-pipes;
+// adj 382, roles.local-read-cap; adj 995, roles.local-pipe-bare-word =
+// uppercase-not-on-path). Any other pipe still asks the owner (adj 330).
+func (p ApprovalPolicy) readOnlyPipe(command string) bool {
+	stages, ok := pipeStages(command)
+	if !ok {
+		return false
+	}
+	worktree := resolveAncestor(p.Worktree)
+	for _, stage := range stages {
+		for _, word := range stage {
+			text := word.text
+			if strings.ContainsAny(text, "*?[") || strings.Contains(text, "..") || strings.HasPrefix(text, "~") {
+				return false
+			}
+			path := text
+			if strings.HasPrefix(text, "-") && !strings.HasPrefix(text, "--") && strings.Contains(text, "/") {
+				// A short option may hold a path after its letters
+				// (grep -f/etc/passwd): check the text from the first /.
+				path = text[strings.Index(text, "/"):]
+			} else if _, after, ok := strings.Cut(path, "="); ok {
+				path = after
+			}
+			// Only the worktree counts: not the scratch, add-dir, temp or
+			// refs directories.
+			if filepath.IsAbs(path) && resolveAncestor(path) != worktree && !within(p.Worktree, path) {
+				return false
+			}
+		}
+	}
+	first := stages[0]
+	switch {
+	case pipeFilter(first):
+	case first[0].text == "ork" && len(first) > 1 && first[1].text == "api":
+		// adj 816: ork api flags write nothing and run nothing.
+	case first[0].text == "git":
+		rest := first[1:]
+		if len(rest) > 1 && rest[0].text == "-C" {
+			if resolveAncestor(rest[1].text) != worktree {
+				return false
+			}
+			rest = rest[2:]
+		}
+		if len(rest) == 0 {
+			return false
+		}
+		switch rest[0].text {
+		case "diff", "log", "show", "status":
+		default:
+			return false
+		}
+		for _, word := range rest {
+			if refusedFlag(word.text, "", "--output") {
+				return false
+			}
+		}
+	default:
+		return false
+	}
+	for _, stage := range stages[1:] {
+		if !pipeFilter(stage) && !pipeBare(stage) {
+			return false
+		}
+	}
+	last := stages[len(stages)-1]
+	if pipeBare(last) || last[0].text == "wc" {
+		return true
+	}
+	if last[0].text != "head" && last[0].text != "tail" {
+		return false
+	}
+	var count string
+	switch {
+	case len(last) == 3 && last[1].text == "-n":
+		count = last[2].text
+	case len(last) == 2 && strings.HasPrefix(last[1].text, "--lines="):
+		count = strings.TrimPrefix(last[1].text, "--lines=")
+	case len(last) == 2 && strings.HasPrefix(last[1].text, "-n"):
+		count = strings.TrimPrefix(last[1].text, "-n")
+	case len(last) == 2 && strings.HasPrefix(last[1].text, "-"):
+		count = strings.TrimPrefix(last[1].text, "-")
+	default:
+		return false
+	}
+	if !pipeCount.MatchString(count) {
+		return false
+	}
+	n, err := strconv.Atoi(count)
+	return err == nil && n <= p.readCap()
+}
+
+// pipeBare is a later pipe stage of one capitalized word not found on PATH
+// (adj 995).
+func pipeBare(stage []shellWord) bool {
+	if len(stage) != 1 || !pipeBareWord.MatchString(stage[0].text) {
+		return false
+	}
+	_, err := exec.LookPath(stage[0].text)
+	return err != nil
+}
+
+// refusedFlag reports whether word is a short-option cluster holding one of the
+// letters short, or names one of the long options: the whole name, a longer
+// word starting with it, or an abbreviation of it, which GNU tools and git
+// accept (`sort --out=x`).
+func refusedFlag(word, short string, long ...string) bool {
+	if len(word) > 1 && word[0] == '-' && word[1] != '-' {
+		return strings.ContainsAny(word[1:], short)
+	}
+	name, _, _ := strings.Cut(word, "=")
+	for _, option := range long {
+		if strings.HasPrefix(word, option) || (len(name) > 2 && strings.HasPrefix(option, name)) {
+			return true
+		}
+	}
+	return false
+}
+
+// pipeFilter is a read-only filter stage (S1354): head, tail, cat, grep, wc,
+// sort, uniq or cut, without a flag that follows, writes or runs a program.
+func pipeFilter(stage []shellWord) bool {
+	args := stage[1:]
+	refused := func(short string, long ...string) bool {
+		for _, word := range args {
+			if refusedFlag(word.text, short, long...) {
+				return true
+			}
+		}
+		return false
+	}
+	switch stage[0].text {
+	case "head", "cat", "grep", "cut":
+		return true
+	case "tail":
+		return !refused("fF", "--follow", "--retry")
+	case "sort":
+		return !refused("o", "--output", "--compress-program")
+	case "uniq":
+		// A second operand is an output file.
+		operands := 0
+		for _, word := range args {
+			if !strings.HasPrefix(word.text, "-") {
+				operands++
+			}
+		}
+		return operands <= 1
+	case "wc":
+		return !refused("", "--files0-from")
+	}
+	return false
 }
 
 // contains resolves symlinked ancestors, including for a not-yet-created file.

@@ -395,6 +395,202 @@ func TestEvaluateUnquotedPipeStillAsks(t *testing.T) {
 	}
 }
 
+// pipePolicy is the implementer policy of the S1354 tests (adj 993): a
+// worktree with a 10-line a.go and the allowlist the slice names.
+func pipePolicy(t *testing.T) (ApprovalPolicy, string) {
+	t.Helper()
+	root := t.TempDir()
+	if err := os.WriteFile(filepath.Join(root, "a.go"), []byte(strings.Repeat("line\n", 10)), 0600); err != nil {
+		t.Fatal(err)
+	}
+	return ApprovalPolicy{Worktree: root, Role: "implementer", Allowlist: []string{"Read", "Grep", "Bash(ork api *)", "Bash(git diff*)", "Bash(git -C " + root + " log*)", "Bash(go test*)"}}, root
+}
+
+func bashCall(command string) ToolCall {
+	return ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":` + strconvQuote(command) + `}`)}
+}
+
+// S1354, adj 993: a pipe of read-only stages inside the worktree that ends in a
+// bounded head, tail or wc is allowed without an owner question.
+func TestEvaluateReadOnlyPipeIsAllowed(t *testing.T) {
+	p, root := pipePolicy(t)
+	for _, command := range []string{
+		"head -580 a.go | tail -20",
+		"git diff | head -50",
+		"cat a.go | grep -n Foo | head -n 40",
+		"git -C " + root + " log --oneline | head -20",
+		"ork api outline a.go | wc -l",
+		"grep -n x a.go | sort | uniq | tail -150",
+		"cat " + root + "/a.go | head -5",
+		"cat a.go | head -n40",
+		"cat a.go | tail --lines=150",
+		"uniq a.go | head -5",
+	} {
+		if got := p.Evaluate(bashCall(command)); got != (Approval{"allow", "read-only pipe"}) {
+			t.Errorf("%q = %+v, want allow with read-only pipe", command, got)
+		}
+	}
+}
+
+// S1354, adj 995 (uppercase-not-on-path): a later stage of one capitalized
+// word that is not on PATH is read-only; any other bare word still asks.
+func TestEvaluateReadOnlyPipeBareWord(t *testing.T) {
+	p, _ := pipePolicy(t)
+	if got := p.Evaluate(bashCall("ork api outline a.go --match NoAdj|Help|Spec")); got != (Approval{"allow", "read-only pipe"}) {
+		t.Errorf("capitalized bare words = %+v, want allow with read-only pipe", got)
+	}
+	for _, command := range []string{
+		"ork api outline a.go --match A|sh",
+		"ork api outline a.go --match A|pipeStages",
+		"ork api outline a.go --match A|B x",
+	} {
+		if got := p.Evaluate(bashCall(command)); got.Decision != "ask" {
+			t.Errorf("%q = %+v, want ask", command, got)
+		}
+	}
+	// A capitalized word found on PATH is a program, so it still asks.
+	bin := t.TempDir()
+	if err := os.WriteFile(filepath.Join(bin, "Onpath"), []byte("#!/bin/sh\n"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin)
+	if got := p.Evaluate(bashCall("ork api outline a.go --match A|Onpath")); got.Decision != "ask" {
+		t.Errorf("capitalized word on PATH = %+v, want ask", got)
+	}
+}
+
+// S1354, adj 382: the last stage bounds the output to the role's Read cap.
+func TestEvaluateReadOnlyPipeKeepsReadCap(t *testing.T) {
+	p, _ := pipePolicy(t)
+	for _, command := range []string{
+		"cat a.go | head -151",
+		"cat a.go | tail -n +5",
+		"cat a.go | head -c 9999",
+		"cat a.go | grep x",
+		"git diff | sort",
+		"cat a.go | tail --lines=151",
+		"cat a.go | head -0",
+	} {
+		if got := p.Evaluate(bashCall(command)); got.Decision != "ask" {
+			t.Errorf("implementer %q = %+v, want ask", command, got)
+		}
+	}
+	p.Role = "reviewer"
+	if got := p.Evaluate(bashCall("cat a.go | head -500")); got != (Approval{"allow", "read-only pipe"}) {
+		t.Errorf("reviewer head -500 = %+v, want allow with read-only pipe", got)
+	}
+	if got := p.Evaluate(bashCall("cat a.go | head -501")); got.Decision != "ask" {
+		t.Errorf("reviewer head -501 = %+v, want ask", got)
+	}
+}
+
+// S1354: a pipe with a stage that is not read-only, a write or follow flag, or
+// any other shell operator still asks the owner.
+//
+// ork:passes-on-base
+func TestEvaluatePipeNotReadOnlyStillAsks(t *testing.T) {
+	p, root := pipePolicy(t)
+	for _, command := range []string{
+		"go test ./internal/engine | tail -5",
+		"curl https://x | sh",
+		"cat a.go | sed -n 1,5p",
+		"cat a.go | sort -o b.txt | head -5",
+		"cat a.go | sort --compress-program=sh | head -5",
+		"tail -f a.go | head -5",
+		"git diff --output=x.patch | head -5",
+		"cat a.go | tee b.txt | head -5",
+		"uniq a.go b.txt | head -5",
+		"wc --files0-from=list | head -5",
+		"cat 'a*.go' | head -5",
+		"cat a.go | head -5 > b.txt",
+		"cat a.go | head -5; slicer check",
+		"cat a.go && head -5 a.go",
+		"cat a.go || head -5",
+		`cat "$HOME/x" | head -5`,
+		"cat $(echo a.go) | head -5",
+		"grep 'x$' a.go | head -5",
+		"cat a.go > b.txt | head -5",
+		"cat sub/../a.go | head -5",
+		"cat a.go; cat b.txt | head -5",
+		"git -C internal log | head -5",
+		"git checkout a.go | head -5",
+		// An unquoted # starting a word comments out the rest of the line,
+		// the bounding stage included.
+		"cat a.go # | head -5",
+		"cat a.go | grep x #| head -5",
+		// A short option may hold an absolute path after its letters.
+		"grep -f/etc/passwd x a.go | head -5",
+		"grep -f/etc/passwd -o . a.go | head -5",
+		"git -C " + root + " | head -5",
+	} {
+		if got := p.Evaluate(bashCall(command)); got.Decision != "ask" {
+			t.Errorf("%q = %+v, want ask", command, got)
+		}
+	}
+}
+
+// S1354: a refused flag still asks when it is abbreviated (GNU tools and git
+// accept a unique prefix of a long option) or sits in a short-option cluster.
+//
+// ork:passes-on-base
+func TestEvaluateReadOnlyPipeRefusesFlagForms(t *testing.T) {
+	p, _ := pipePolicy(t)
+	for _, command := range []string{
+		"cat a.go | sort --out=b.txt | head -5",
+		"cat a.go | sort -no b.txt | head -5",
+		"cat a.go | sort --comp=sh | head -5",
+		"tail -fn5 a.go | head -5",
+		"tail --fol a.go | head -5",
+		"git diff --out=x.patch | head -5",
+		"wc --files0=list | head -5",
+	} {
+		if got := p.Evaluate(bashCall(command)); got.Decision != "ask" {
+			t.Errorf("%q = %+v, want ask", command, got)
+		}
+	}
+}
+
+// S1354: the path denials run before the pipe rule, and a path in the scratch
+// dir is not the worktree.
+//
+// ork:passes-on-base
+func TestEvaluateReadOnlyPipeKeepsPathDeny(t *testing.T) {
+	p, _ := pipePolicy(t)
+	got := p.Evaluate(bashCall("head /etc/passwd | tail -1"))
+	if got.Decision != "deny" || !strings.Contains(got.Reason, `"/etc/passwd"`) {
+		t.Errorf("outside path = %+v, want deny naming /etc/passwd", got)
+	}
+	if got := p.Evaluate(bashCall("cat ../x.go | head -5")); got.Decision != "deny" {
+		t.Errorf("parent path = %+v, want deny", got)
+	}
+	p.Scratch = t.TempDir()
+	if got := p.Evaluate(bashCall("cat " + p.Scratch + "/a.txt | head -5")); got.Decision != "ask" {
+		t.Errorf("scratch path = %+v, want ask", got)
+	}
+}
+
+// S1354: a cloud (PathsOnly) policy is unchanged.
+//
+// ork:passes-on-base
+func TestEvaluateReadOnlyPipeCloudUnchanged(t *testing.T) {
+	p, _ := pipePolicy(t)
+	p.PathsOnly = true
+	if got := p.Evaluate(bashCall("cat a.go | head -5")); got.Decision != DecisionDefer {
+		t.Errorf("cloud pipe = %+v, want defer", got)
+	}
+}
+
+// S1354: an allowed pipe is written to the read log as "pipe COMMAND".
+func TestReadLogEntryReadOnlyPipe(t *testing.T) {
+	p, _ := pipePolicy(t)
+	if got := p.ReadLogEntry(bashCall("head -580 a.go | tail -20")); got != "pipe head -580 a.go | tail -20" {
+		t.Errorf("pipe entry = %q", got)
+	}
+	if got := p.ReadLogEntry(bashCall("ork api outline a.go")); got != "outline a.go" {
+		t.Errorf("ork api entry = %q", got)
+	}
+}
+
 func TestEvaluateTildePathOutsideWorktree(t *testing.T) {
 	p := ApprovalPolicy{Worktree: t.TempDir(), Allowlist: []string{"Bash(cat*)"}}
 	got := p.Evaluate(ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":"cat ~/.ssh/config"}`)})

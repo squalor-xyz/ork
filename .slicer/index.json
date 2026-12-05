@@ -63205,7 +63205,7 @@
       "id": "S1354",
       "title": "Allow a claude-local Bash call that pipes only read-only commands inside the worktree and ends in a head, tail or wc within the Read cap, instead of blocking on an owner question (adj 993)",
       "short_title": "Allow a claude-local Bash call that pipes only read-only commands inside the worktree and ends in a head, tail or wc within the Read cap, instead of blocking on an owner question (adj 993)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -63236,6 +63236,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "6d0b8867-be28-45e4-b679-cd7d537f5b17",
+          "kind": "",
+          "text": "**2026-12-05** — A claude-local Bash call that is only stages joined by unquoted pipes, starts with a fixed read-only command, uses only read-only filters (or a capitalized bare word not on PATH, adj 995), names only worktree paths (an absolute path attached to a short option included) and ends in wc or a head or tail within the role's Read cap is allowed with reason \"read-only pipe\" and logged as \"pipe COMMAND\"; a shell comment, any other pipe or operator still asks, outside paths still deny and the cloud policy is unchanged.",
+          "created_at": "2026-12-05T21:06:09Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -63255,7 +63269,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 3,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
