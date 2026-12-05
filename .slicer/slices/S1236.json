@@ -1,0 +1,39 @@
+{
+  "id": "S1236",
+  "title": "Sort the Tokens column by number when tokens are shown with thousands separators",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261205-005733-ba5a3b72 for S1208 (discovered from S1208):\n\nSort the Tokens column by number when tokens are shown with thousands separators\nTokens print as a plain int today (`dashboard.go:461`), so the leading-number rule sorts them correctly (`dashboard.js:189-191`). If a later slice adds separators (\"12,345\"), the regex stops matching and the column falls back to a text compare.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
