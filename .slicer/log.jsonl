@@ -12668,3 +12668,72 @@
 {"when": "2026-12-05T09:57:04Z", "item": "S1211", "action": "note", "from": "", "to": "", "note": "Human checks at approval (S1211):", "by": "Jon Robbins"}
 {"when": "2026-12-05T09:57:04Z", "item": "S1211", "action": "note", "from": "", "to": "", "note": "The web dashboard has a Runs section listing every dash_reco", "by": "Jon Robbins"}
 {"when": "2026-12-05T09:57:05Z", "item": "S1211", "action": "status", "from": "started", "to": "done", "note": "The web dashboard has a Runs section listing every dash_record run (newest update first, newest 50 until Show all N runs, sortable, filtered by project), every run cell (Runs and Runs in progress) is a data-run button, and a click opens a run detail panel with the run's role steps and an SVG timeline labelling waits, fix rounds and gate retries, kept in the URL hash as run=ID; a run with no record says so in the Runs section, the last step's fix round or gate retry label is drawn before its bar when it would pass the right edge, and docs/dashboard.md documents it.", "by": "Jon Robbins"}
+{"when": "2026-12-05T09:36:29Z", "item": "S1285", "action": "add", "from": "", "to": "open", "note": "let ork api outline list the top-level functions of a .js file, or say which file types it reads in its help"}
+{"when": "2026-12-05T09:36:29Z", "item": "S1285", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T09:39:54Z", "item": "S1278", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T09:39:54Z", "item": "S1278", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T09:39:54Z", "item": "S1278", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T09:39:55Z", "item": "S1278", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T09:39:55Z", "item": "S1278", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-05T09:39:55Z", "item": "S1278", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-05T09:39:55Z", "item": "S1279", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T09:39:56Z", "item": "S1279", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T09:39:56Z", "item": "S1279", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T09:39:56Z", "item": "S1279", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T09:39:56Z", "item": "S1279", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-05T09:39:56Z", "item": "S1279", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-05T09:39:57Z", "item": "S1280", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T09:39:57Z", "item": "S1280", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T09:39:57Z", "item": "S1280", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T09:39:57Z", "item": "S1280", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T09:39:58Z", "item": "S1280", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-05T09:39:58Z", "item": "S1280", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-05T09:39:58Z", "item": "S1281", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T09:39:58Z", "item": "S1281", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T09:39:59Z", "item": "S1281", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T09:39:59Z", "item": "S1281", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T09:39:59Z", "item": "S1281", "action": "edit", "from": "", "to": "", "note": "boundary"}
+{"when": "2026-12-05T09:39:59Z", "item": "S1281", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-05T09:40:07Z", "item": "S949", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T09:40:08Z", "item": "S949", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T09:40:08Z", "item": "S949", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T09:40:08Z", "item": "S949", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T09:40:09Z", "item": "S949", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T09:40:09Z", "item": "S949", "action": "set", "from": "", "to": "", "note": "importance 2→3; effort -→2"}
+{"when": "2026-12-05T09:42:11Z", "item": "S969", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T09:42:11Z", "item": "S969", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T09:42:11Z", "item": "S969", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T09:42:11Z", "item": "S969", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T09:42:12Z", "item": "S969", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T09:42:12Z", "item": "S969", "action": "set", "from": "", "to": "", "note": "size -→M; importance 2→3; effort -→2"}
+{"when": "2026-12-05T09:43:53Z", "item": "S993", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T09:43:53Z", "item": "S993", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T09:43:53Z", "item": "S993", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T09:43:54Z", "item": "S993", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T09:43:54Z", "item": "S993", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T09:43:54Z", "item": "S993", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-05T09:45:51Z", "item": "S965", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T09:45:51Z", "item": "S965", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T09:45:51Z", "item": "S965", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T09:45:52Z", "item": "S965", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T09:45:52Z", "item": "S965", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T09:45:52Z", "item": "S965", "action": "set", "from": "", "to": "", "note": "size -→M; effort -→2"}
+{"when": "2026-12-05T09:46:16Z", "item": "S965", "action": "set", "from": "", "to": "", "note": "importance 2→3"}
+{"when": "2026-12-05T09:47:10Z", "item": "S1008", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T09:47:10Z", "item": "S1008", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T09:47:11Z", "item": "S1008", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T09:47:11Z", "item": "S1008", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T09:47:11Z", "item": "S1008", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T09:47:12Z", "item": "S1008", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-05T09:48:18Z", "item": "S1286", "action": "add", "from": "", "to": "open", "note": "Do not flag the Proposed-text-cites-decided check when the Proposed word sits inside a negation such as \"No *Proposed* marker\""}
+{"when": "2026-12-05T09:48:18Z", "item": "S1286", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T09:48:19Z", "item": "S1287", "action": "add", "from": "", "to": "open", "note": "List a reply-sequence harness only when it reaches the code path the slice changes, for example the test-only branch"}
+{"when": "2026-12-05T09:48:19Z", "item": "S1287", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T09:50:23Z", "item": "S1288", "action": "add", "from": "", "to": "open", "note": "the dashboard-html and dashboard-live CLI fixtures exceed the 64 KiB card limit, so give the web dashboard a per-section render fixture"}
+{"when": "2026-12-05T09:50:23Z", "item": "S1288", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T09:55:16Z", "item": "S1289", "action": "add", "from": "", "to": "open", "note": "Run detail: stop re-announcing the whole panel on unrelated renders"}
+{"when": "2026-12-05T09:55:16Z", "item": "S1289", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T09:55:17Z", "item": "S1290", "action": "add", "from": "", "to": "open", "note": "Run detail stays open for a run the project filter hides"}
+{"when": "2026-12-05T09:55:17Z", "item": "S1290", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T09:55:18Z", "item": "S1291", "action": "add", "from": "", "to": "open", "note": "A dead run's never-ended step stretches the timeline to now"}
+{"when": "2026-12-05T09:55:18Z", "item": "S1291", "action": "promote", "from": "", "to": "", "note": ""}

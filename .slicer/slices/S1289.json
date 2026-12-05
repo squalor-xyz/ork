@@ -1,0 +1,39 @@
+{
+  "id": "S1289",
+  "title": "Run detail: stop re-announcing the whole panel on unrelated renders",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261205-093631-a9f1d157 for S1211 (discovered from S1211):\n\nRun detail: stop re-announcing the whole panel on unrelated renders\n- `run-detail` has `aria-live=\"polite\"` (`dashboard.html:105`), and `drawRunDetail` rebuilds it on every render. Every sort click, filter click and Show all therefore has a screen reader read out the whole steps table again.\n- Put `aria-live` on a short status line only, or rebuild the panel only when `state.run` changes.\n- Importance: 2\n- Urgency: 1\n- Effort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

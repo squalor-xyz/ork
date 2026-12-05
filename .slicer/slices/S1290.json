@@ -1,0 +1,39 @@
+{
+  "id": "S1290",
+  "title": "Run detail stays open for a run the project filter hides",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261205-093631-a9f1d157 for S1211 (discovered from S1211):\n\nRun detail stays open for a run the project filter hides\n- After a filter to project X, the Runs table can say \"No runs recorded for X.\" while the detail below it still shows a run from project Y (`renderFilter` does not touch `run-detail`).\n- Either close the detail or say that it belongs to another project.\n- Importance: 1\n- Urgency: 1\n- Effort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
