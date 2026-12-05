@@ -1,0 +1,39 @@
+{
+  "id": "S1356",
+  "title": "Allow the brief's own Check command (with its SLICER_PY_SRC env prefix) in the implementer sandbox, or offer an ork api parity wrapper",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The implementer reported this as tool feedback (friction) on ork in ork run ork-20261205-163454-04988a1e, project slicer-go, item S27:\n\nAllow the brief's own Check command (with its SLICER_PY_SRC env prefix) in the implementer sandbox, or offer an ork api parity wrapper\n\nEvidence: PreToolUse:Bash hook error: Bash token \"SLICER_PY_SRC=/home/jon/code/squalor-xyz/slicer/src\" is outside worktree ... and its permitted directories"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

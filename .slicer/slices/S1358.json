@@ -1,0 +1,39 @@
+{
+  "id": "S1358",
+  "title": "have the slice Check grep also look for private repr or reprList functions in packages other than pytext",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The gate reported this as tool feedback (deterministic-check) on ork in ork run ork-20261205-163209-a5e817d4, project slicer-go, item S55:\n\nhave the slice Check grep also look for private repr or reprList functions in packages other than pytext\n\nEvidence: config.go:1349, config.go:1381, ids.go:37 and prose.go:286 still define private repr helpers after S55"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,39 @@
+{
+  "id": "S1355",
+  "title": "Design an outer-orchestrator ork skill: guidance for an AI agent session that drives ork across waves (tick loop, landing and push, spec-check findings, owner asks, spec-ahead, local-run watching), building on ork ai instructions and ork ai skill (S233)",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "M",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Jon, 2026-12-05 ~12:20 ET: 'Create a slice to design an ork skill to help ai agents running as exterior orchestrator running ork (eg like this session)'. Today's ork ai instructions (S233) is a 100-line command guide (Check first, Launch, Ids, Steer, Owner-only steps, Tool feedback, Watch without polling); it does not cover the outer loop an orchestrator session runs. Evidence of gaps from session 1783f04d (2026-12-04/05): the orchestrator reconfirmed a changed plan without reading spec-check findings (S1280); filed a later finding that another process had already done (S1326, retired); hit index.lock and push races with concurrent orchestrators; had to learn that a stopped run's reused worktree blocks setup (S1239); kept procedure in private memory files (landing-needs-no-approval, push-after-landing, local-permission-delegate, fix-local-dont-fallback, spec-ahead-buffer, commit-tracking-promptly) and a .scratch watcher (.scratch/watch-local.py) that auto-answers read-only asks; and launched with shell loops that confirmed plans blindly. A skill should carry this procedure in the tool, not in one session's memory."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
