@@ -12607,3 +12607,5 @@
 {"when": "2026-12-05T03:35:29Z", "item": "S1268", "action": "add", "from": "", "to": "open", "note": "Mark an empty part of the exit log as empty"}
 {"when": "2026-12-05T03:35:29Z", "item": "S1268", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T03:35:29Z", "item": "S1268", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-05T03:49:17Z", "item": "S1269", "action": "add", "from": "", "to": "open", "note": "in the reviewer brief, warn next to the Grep exclusion rule that a glob such as *.md replaces the !{.slicer,decisions}/** exclusion, as S50 proposes for spec-check"}
+{"when": "2026-12-05T03:49:17Z", "item": "S1269", "action": "promote", "from": "", "to": "", "note": ""}
