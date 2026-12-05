@@ -454,6 +454,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 	promptLines := map[string][]string{}
 	seqLines := map[string][]string{}
 	hashLines := map[string][]string{}
+	diffLines := map[string][]string{}
 	for _, id := range cfg.Items {
 		raw, err := d.Slicer.ShowRaw(ctx, root, id)
 		if err != nil {
@@ -488,6 +489,7 @@ func runSpecCheckOnce(ctx context.Context, d Deps, cfg SpecCheckConfig) (*SpecCh
 		promptLines[id] = promptHelperFindings(root, string(raw))
 		seqLines[id] = replySequenceFindings(root, string(raw))
 		hashLines[id] = pinnedHashTestFindings(root, string(raw))
+		diffLines[id] = twoDotDiffFindings(string(raw))
 	}
 	tempDir := filepath.Join(cfg.Dir, "tmp")
 	if err := os.MkdirAll(tempDir, 0o700); err != nil {
@@ -547,6 +549,9 @@ entries:
 			sections = append(sections, *s)
 		}
 		if s := promptHelperSection(promptLines); s != nil {
+			sections = append(sections, *s)
+		}
+		if s := twoDotDiffSection(diffLines); s != nil {
 			sections = append(sections, *s)
 		}
 		sliceJSON := "[" + strings.Join(raws, ",") + "]"

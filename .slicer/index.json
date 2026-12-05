@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1338,
+  "next_id": 1339,
   "preamble": "",
   "passes": [
     {
@@ -62200,10 +62200,25 @@
       "id": "S1322",
       "title": "flag spec steps that use two-dot `git diff A B` to mean \"what B's new commits changed\" and suggest `A...B`",
       "short_title": "flag spec steps that use two-dot `git diff A B` to mean \"what B's new commits changed\" and suggest `A...B`",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "be6be761-d981-458e-abd8-0e27c6aef480",
+          "kind": "",
+          "text": "**2026-12-05** — The spec check brief now lists, under `## Two-dot git diff`, each backticked `git diff A B` or `git diff A..B` in a slice's Implement or Check section and suggests the `A...B` form (`internal/engine/twodotdiff.go`, `twoDotDiffFindings`, `twoDotDiffSection`, wired in `runSpecCheckOnce`); three-dot, one-revision, `--no-index`, after-`--` and non-git spans and Failing tests text are not listed; docs/design.md has the S1322 *proposed* paragraph and the changelog entry is written.",
+          "created_at": "2026-12-05T15:27:50Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -62221,7 +62236,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -62609,6 +62624,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-d6946af5",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1338",
+      "title": "the Done when list should name the split form of the round check (go vet, ork api tests, gofmt -l) since the chained form with command substitution is always denied in the implementer sandbox",
+      "short_title": "the Done when list should name the split form of the round check (go vet, ork api tests, gofmt -l) since the chained form with command substitution is always denied in the implementer sandbox",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1322",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-46a71921",
         "pass": "v1.4",
         "group": "",
         "reason": "",
