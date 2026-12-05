@@ -13027,3 +13027,5 @@
 {"when": "2026-12-05T14:21:25Z", "item": "S1007", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-05T14:21:25Z", "item": "S1007", "action": "edit", "from": "", "to": "", "note": "Git"}
 {"when": "2026-12-05T14:21:25Z", "item": "S1007", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-05T15:15:29Z", "item": "S1337", "action": "add", "from": "", "to": "open", "note": "Unreached-changes should also count older tests, or say plainly that a slice test reaching the code through another handler path is not counted"}
+{"when": "2026-12-05T15:15:29Z", "item": "S1337", "action": "promote", "from": "", "to": "", "note": ""}
