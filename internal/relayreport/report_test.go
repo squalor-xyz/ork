@@ -75,6 +75,38 @@ func TestReportHTMLShowsRunSections(t *testing.T) {
 	TestReportHTMLIsSelfContained(t)
 }
 
+// TestReportHTMLShortensOutageTimes checks that the Vendor availability table
+// shows a window's start and end as MM-DD HH:MM (S960) while the axis line
+// keeps the full times.
+func TestReportHTMLShortensOutageTimes(t *testing.T) {
+	b, err := renderReportHTML(runReport(nil, []runrec.Record{{Roles: []runrec.RoleRecord{ended("error", -60), ended("error", -30)}}}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, _, _ := strings.Cut(string(b), `<script id="report-data"`)
+	if want := "<td>12-03 11:00</td><td>12-03 11:30</td><td>30</td>"; !strings.Contains(page, want) {
+		t.Errorf("visible page missing %q", want)
+	}
+	if bad := "<td>2026-12-03T11:00:00Z"; strings.Contains(page, bad) {
+		t.Errorf("visible page holds full time in a cell: %q", bad)
+	}
+	if want := "<small>2026-12-02T12:00:00Z to 2026-12-03T12:00:00Z</small>"; !strings.Contains(page, want) {
+		t.Errorf("visible page missing axis line %q", want)
+	}
+}
+
+func TestReportOutageTimeShortForm(t *testing.T) {
+	for in, want := range map[string]string{
+		"2026-12-03T11:00:00Z":      "12-03 11:00",
+		"2026-12-03T11:00:00-05:00": "12-03 16:00",
+		"soon":                      "soon",
+	} {
+		if got := outageTime(in); got != want {
+			t.Errorf("outageTime(%q) = %q, want %q", in, got, want)
+		}
+	}
+}
+
 func TestReportHTMLPutsSlicesByReleaseBesideProgress(t *testing.T) {
 	r := runReport([]slicercli.Item{reportItem("S1", "open", "v1.2")}, nil)
 	static, err := renderReportHTML(r)

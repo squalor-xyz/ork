@@ -50032,10 +50032,25 @@
       "id": "S960",
       "title": "Give the Vendor availability table readable column widths on narrow screens",
       "short_title": "Give the Vendor availability table readable column widths on narrow screens",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b968e984-e2b2-4095-b586-9b48ac106807",
+          "kind": "",
+          "text": "**2026-12-05** — The relay report page's Vendor availability table now shows each failure window's Start and End as MM-DD HH:MM in UTC through the new outageTime template helper. The axis line, the outage and outage_axis data rows and the dashboard keep the full RFC 3339 times. docs/guide.md marks the format proposed (S960).",
+          "created_at": "2026-12-05T15:38:47Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -50053,7 +50068,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

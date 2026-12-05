@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1338 items · — 228 · done 778 · retired 332
+1338 items · — 227 · done 779 · retired 332
 
 ## v1.4
 
@@ -62,7 +62,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 8 | S916 | ork stats report: add the model rows (work and effectiveness by role and model), their tests and the by_model recording once slicer relay-run stats ships by_model | S `[needs-owner]` | 2 |  | Split out of S839 by the owner's answer of 2026-12-02 (stats.report-model-rows: split). slicer has no by_model field and no item for one (adj 825 says slicer adds it); a slicer item still has to be filed in the slicer project. Not specced yet. | — |
 | 9 | [S949](slices/S949.md) | In the brief, list which focused tests the implementer's mutation table already proved so the reviewer need not re-derive revert evidence when every changed Go file is a test file | M | 2 |  | discovered from S385 | done |
 | 10 | [S959](slices/S959.md) | Make the snapshot age tick while the live page is open | S | 1 |  | discovered from S915 | — |
-| 11 | [S960](slices/S960.md) | Give the Vendor availability table readable column widths on narrow screens | S | 1 |  | discovered from S915 | — |
+| 11 | [S960](slices/S960.md) | Give the Vendor availability table readable column widths on narrow screens | S | 1 |  | discovered from S915 | done |
 | 12 | [S963](slices/S963.md) | when the spec-check brief says not to write a plan file, do not also require Grok plan mode's plan.md and exit_plan_mode |  | - |  | Duplicate of S797 (done 2026-12-02): every read-only grok or grok-local brief already carries the Done when line that the brief is the report contract and that plan.md and exit_plan_mode must not be written or called; the S927 evidence says the brief was followed. S860 and S819 were retired the same way, and grok leaves the lineups on 2026-12-09. · discovered from S927 | retired |
 | 13 | [S965](slices/S965.md) | in Base overlays, flag a new test case whose input makes the function take an early return before the branch it is named for | M | 2 |  | discovered from S955 | done |
 | 14 | [S966](slices/S966.md) | add the gate's temp directory to the session's working directories so the brief's cp-to-temp recipe works |  | - |  | discovered from S955 | — |

@@ -336,13 +336,25 @@ func LivePage(r Report) ([]byte, error) {
 	return renderPage(r, true)
 }
 
+// outageTime shortens an RFC 3339 time to MM-DD HH:MM in UTC (S960): the page
+// shows a failure window's start and end short; the rows keep the full time.
+// A string that does not parse comes back unchanged.
+func outageTime(s string) string {
+	t, err := time.Parse(time.RFC3339, s)
+	if err != nil {
+		return s
+	}
+	return t.UTC().Format("01-02 15:04")
+}
+
 func renderPage(r Report, live bool) ([]byte, error) {
 	data, err := json.Marshal(r)
 	if err != nil {
 		return nil, err
 	}
 	tmpl, err := template.New("report").Funcs(template.FuncMap{
-		"percent": func(v any) string { return strconv.FormatFloat(v.(float64), 'f', 1, 64) },
+		"percent":    func(v any) string { return strconv.FormatFloat(v.(float64), 'f', 1, 64) },
+		"outageTime": outageTime,
 	}).Parse(reportHTML)
 	if err != nil {
 		return nil, err
