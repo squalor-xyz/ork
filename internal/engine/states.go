@@ -1640,6 +1640,12 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 			if row.empty {
 				// A timeout is never ok, whatever exit code it reports.
 				c.OK = timeoutErr == nil && printsNothingOK(row.command, c.Exit, output)
+			} else if row.nonzero {
+				// S1315 (checks.expected-exit): the line expects any exit but 0.
+				c.OK = timeoutErr == nil && exitErr != nil
+			} else if row.exit != 0 {
+				// S1315 (checks.expected-exit): the line expects exit N.
+				c.OK = timeoutErr == nil && exitErr != nil && c.Exit == row.exit
 			} else {
 				c.OK = runErr == nil
 			}
@@ -1651,6 +1657,13 @@ func (e *Engine) runSliceChecks(ctx context.Context, rec runrec.Record, state, p
 			}
 			if row.empty && !c.OK && strings.TrimSpace(output) != "" {
 				log += "\ncheck must print nothing\n"
+			}
+			if !row.empty && !c.OK {
+				if row.nonzero {
+					log += "\ncheck expects a nonzero exit\n"
+				} else if row.exit != 0 {
+					log += fmt.Sprintf("\ncheck expects exit %d\n", row.exit)
+				}
 			}
 		}
 		c.Log = fmt.Sprintf("%s-%d-%d.log", prefix, rec.Round, i+1)

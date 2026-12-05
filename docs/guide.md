@@ -659,8 +659,10 @@ prefix, an outside-worktree path, other shell syntax, or `rg --pre` or
 `--hostname-bin` (including `=` forms). Exit and ok come from the last stage;
 the judged output is every stage's stderr, then the last stage's stdout.
 Any stage timeout fails the row. Unsupported pipelines stay orchestrator-run,
-judged by their last command. A line not worded that way must exit 0.
-Backticked entries that are not commands refuse a start and hold the spec
+judged by their last command. A line not worded that way must exit 0, unless
+the words right after its backticked command are "exits N" or "exits nonzero"
+(S1315, `checks.expected-exit`, adj 980): then it must exit N, or with any code
+but 0. Backticked entries that are not commands refuse a start and hold the spec
 check or draft; paths listed in Files that do not exist yet are exempt, so edit Check before
 starting again when ork names a non-command entry. Give each command its own
 backticked entry, because ork applies the entry's wording to the backticked

@@ -12,6 +12,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"sync"
 	"unicode/utf8"
@@ -1326,7 +1327,19 @@ type sliceCheckCommand struct {
 	// lead is the entry's text before its first backtick, without spaces or a
 	// leading "- " or "* " bullet. It is set on the first command only (S935).
 	lead string
+	// exit is the exit code the line expects, from "exits N" right after the
+	// command's closing backtick; 0 when it says none (S1315,
+	// checks.expected-exit).
+	exit int
+	// nonzero is set when the words right after the command are "exits
+	// nonzero" or "exits non-zero": the line expects any exit but 0 (S1315,
+	// checks.expected-exit).
+	nonzero bool
 }
+
+// expectedExit matches the words right after a command's closing backtick that
+// state the exit the line expects (S1315, checks.expected-exit, adj 980).
+var expectedExit = regexp.MustCompile(`(?i)^\s*exits\s+(non-?zero|\d+)\b`)
 
 // proseStart is how a prose warning quotes a lead: its first two words, or up
 // to and including the first word that ends in ":" (S935).
@@ -1543,7 +1556,17 @@ func checkBodyCommands(body string) []sliceCheckCommand {
 				lower := strings.ToLower(entry)
 				empty := strings.Contains(lower, "prints nothing") || strings.Contains(lower, "must print nothing") ||
 					strings.Contains(lower, "finds nothing") || strings.Contains(lower, "matches nothing") || strings.Contains(lower, "returns nothing")
-				commands = append(commands, sliceCheckCommand{command: command, empty: empty, outside: text, lead: lead})
+				c := sliceCheckCommand{command: command, empty: empty, outside: text, lead: lead}
+				// Only the words right after the closing backtick state an
+				// expected exit (S1315, checks.expected-exit).
+				if m := expectedExit.FindStringSubmatch(parts[i+1]); m != nil {
+					if n, err := strconv.Atoi(m[1]); err == nil {
+						c.exit = n
+					} else if strings.HasPrefix(strings.ToLower(m[1]), "non") {
+						c.nonzero = true
+					}
+				}
+				commands = append(commands, c)
 				text, lead = "", ""
 			}
 		}
