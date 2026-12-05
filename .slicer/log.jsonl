@@ -13130,3 +13130,19 @@
 {"when": "2026-12-05T16:35:33Z", "item": "S1352", "action": "add", "from": "", "to": "open", "note": "Add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record (tool feedback adj 991)"}
 {"when": "2026-12-05T16:35:38Z", "item": "S1353", "action": "add", "from": "", "to": "open", "note": "add a render fixture that shows the dashboard run detail (Steps table and Timeline) as text for a given record"}
 {"when": "2026-12-05T16:35:39Z", "item": "S1353", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T16:51:12Z", "item": "S1225", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T16:52:58Z", "item": "S1225", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T16:52:58Z", "item": "S1225", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T16:52:58Z", "item": "S1225", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T16:52:59Z", "item": "S1225", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T16:52:59Z", "item": "S1225", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T16:52:59Z", "item": "S1225", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-05T16:52:59Z", "item": "S1348", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T16:52:59Z", "item": "S1348", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T16:53:00Z", "item": "S1348", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T16:53:00Z", "item": "S1348", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T16:53:00Z", "item": "S1348", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T16:53:00Z", "item": "S1348", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-05T16:53:00Z", "item": "S1225", "action": "set", "from": "", "to": "", "note": "title Let the role allowlist match an allowed call that adds only a trailing 2>&1 or single-quoted arguments; needs an owner call on the allowlist (tool feedback adj 955)→Let the claude-local approval hook allow an allowlisted Bash call that ends in a trailing 2>&1 (tool feedback adj 955); size -→S; short_title Let the role allowlist match an allowed call that adds only a trailing 2>&1 or single-quoted arguments; needs an owner call on the allowlist (tool feedback adj 955)→Let the claude-local approval hook allow an allowlisted Bash call that ends in a trailing 2>&1 (tool feedback adj 955)"}
+{"when": "2026-12-05T16:53:01Z", "item": "S1348", "action": "set", "from": "", "to": "", "note": "title Let ork api outline take --match more than once (or a comma list), and tell local implementers in the short prompt not to put a pipe character in a --match pattern, so a read-only outline call stays inside Bash(ork api *)→Let ork api outline take --match more than once, and tell every brief that --match is plain text, so a local implementer stops writing --match a|b|c (a shell pipe); size -→S; short_title Let ork api outline take --match more than once (or a comma list), and tell local implementers in the short prompt not to put a pipe character in a --match pattern, so a read-only outline call stays inside Bash(ork api *)→Let ork api outline take --match more than once, and tell every brief that --match is plain text, so a local implementer stops writing --match a|b|c (a shell pipe)"}
+{"when": "2026-12-05T16:53:40Z", "item": "S1348", "action": "edit", "from": "", "to": "", "note": "Check"}

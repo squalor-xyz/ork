@@ -227,7 +227,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 173 | [S1222](slices/S1222.md) | State the allowed Decision key character set in the relay prompt |  | - |  |  | — |
 | 174 | [S1223](slices/S1223.md) | Name the run's staged read-only reference copies (python-ref) and their path in both the implementer and reviewer briefs, so roles use them instead of asking for sibling-repo reads (adj 952, adj 954) | M | 2 |  |  | done |
 | 175 | S1224 | For a revert check of a changed signature, offer a Base overlay that reverts only the function bodies and keeps the new signature (tool feedback adj 950, from S1102) |  | - |  |  | — |
-| 176 | S1225 | Let the role allowlist match an allowed call that adds only a trailing 2>&1 or single-quoted arguments; needs an owner call on the allowlist (tool feedback adj 955) |  | 2 |  |  | — |
+| 176 | [S1225](slices/S1225.md) | Let the claude-local approval hook allow an allowlisted Bash call that ends in a trailing 2>&1 (tool feedback adj 955) | S | 2 |  |  | — |
 | 177 | S1226 | For claude-local implementers, send review findings one per fix round, or run fix rounds at medium effort (tool feedback adj 956) |  | 2 |  |  | — |
 | 178 | [S1227](slices/S1227.md) | in the brief, list the test files outside the slice's Files that assert on strings in the templates the slice changes |  | - |  | discovered from S1208 | — |
 | 179 | [S1228](slices/S1228.md) | add an ork api command that computes the WCAG contrast ratio and HSL hue of hex colors, so a read-only role can check a color spec |  | - |  | discovered from S1208 | — |
@@ -345,7 +345,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 291 | [S1345](slices/S1345.md) | The Proposed-text-cites-decided detector should ignore a record that appears only inside quoted anchor text (a paragraph the step says to insert after), not in the text the step adds |  | - |  | discovered from S1106 | — |
 | 292 | [S1346](slices/S1346.md) | name the reference copies directory in the reviewer's allowed read paths or point the brief at an allowed copy |  | - |  |  | — |
 | 293 | [S1347](slices/S1347.md) | add the gate temp directory to the session's allowed working directories so the documented cp-then-overlay revert probe can run |  | - |  |  | — |
-| 294 | [S1348](slices/S1348.md) | Let ork api outline take --match more than once (or a comma list), and tell local implementers in the short prompt not to put a pipe character in a --match pattern, so a read-only outline call stays inside Bash(ork api *) |  | - |  |  | — |
+| 294 | [S1348](slices/S1348.md) | Let ork api outline take --match more than once, and tell every brief that --match is plain text, so a local implementer stops writing --match a\|b\|c (a shell pipe) | S | - |  |  | — |
 | 295 | [S1349](slices/S1349.md) | leave the adj check step out of the spec-check prompt for projects that have no .adjudicate.json |  | - |  |  | — |
 | 296 | [S1350](slices/S1350.md) | flag a parity Check whose `-run TestParity/NAME` has no matching parity/scenarios/NAME*.json, so a check that would pass without testing anything is caught before the spec check |  | - |  |  | — |
 | 297 | [S1351](slices/S1351.md) | Update the stale `grantSite` citation `internal/daemon/runner.go:59` in `internal/engine/brief_lint_test.go:28` |  | 1 |  | discovered from S966 | — |
