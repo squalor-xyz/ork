@@ -3508,8 +3508,11 @@ was already red.
   one item for the single mutation check and full-suite run. Its fresh session reads the note first instead of rereading the
   files in the anchor log. Without a readable, nonempty note, it starts at step
   1 and writes the note first. Cloud implementer briefs remain byte-identical;
-  other local roles keep their existing prompts and restart instructions.
-  *Proposed (S365):* before a spec check, the daemon builds each item's run
+  other local roles keep their existing prompts and restart instructions. *Proposed
+  (S1245):* the local role prompt is its own file of at most 5,500 bytes
+  (`internal/roles/prompts/implementer-local.md`, `LocalImplementerPrompt`), with
+  the rules, the local Work steps and the report shape, and rare cases as one-line
+  rules. *Proposed (S365):* before a spec check, the daemon builds each item's run
   plan and uses `engine.IsLocalRun` to identify local primary implementers.
   The spec check writes a `## Orientation ID` section after `## Owner needed`
   for each such item: quoted code to change, the nearest test to copy, file

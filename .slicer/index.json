@@ -59398,10 +59398,25 @@
       "id": "S1245",
       "title": "Add a short local implementer prompt (about 5 KB, down from 13.6 KB) for claude-local: keep the rules, test-first, the mutation check and the report shape, and replace rare-case text (owner-question template, rename and rm notes, the adj 911 exception, the long tracking walkthrough) with one-line pointers. Evidence: slicer-go S09 (ork-20261204-232823-50699615) local fix rounds 3-5 all resumed session 8bd02cff from round 1 and started at 80K, 91K and 101K tokens, each exiting in about 40 s; S17 (ork-20261205-002140-f5762635) attempt 2 resumed the session holding the 380 KB junk report (75K tokens in 28 s). Owner chose this fix 2026-12-05, session 1783f04d. See .scratch/local-model-brief-2026-12-04.md.",
       "short_title": "Short local implementer prompt",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "e9896810-62f0-4082-8846-e516034c2043",
+          "kind": "",
+          "text": "**2026-12-05** — claude-local implementers now get their own 4,863-byte role prompt (`internal/roles/prompts/implementer-local.md`, via `LocalImplementerPrompt`), down from 10,682 bytes, with the same rules, local Work steps, owner question block and report shape; cloud briefs are byte-identical and `go test ./...` passes (6211 tests).",
+          "created_at": "2026-12-05T03:27:25Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -59419,7 +59434,7 @@
         "importance": 3,
         "urgency": 3,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -194,7 +194,8 @@ func TestCarvePromptCutsASliceIntoSliversReadOnly(t *testing.T) {
 }
 
 // The embedded prompts are exactly the named roles, one file each, plus the
-// local system prompt and the carve prompt.
+// local system prompt, the carve prompt, and the local implementer prompt (S1245,
+// *proposed*).
 func TestEmbeddedFilesMatchNames(t *testing.T) {
 	entries, err := promptFS.ReadDir("prompts")
 	if err != nil {
@@ -204,7 +205,7 @@ func TestEmbeddedFilesMatchNames(t *testing.T) {
 	for _, e := range entries {
 		got = append(got, strings.TrimSuffix(e.Name(), ".md"))
 	}
-	want := append(append([]string(nil), Names()...), "local-system", "carve")
+	want := append(append(append([]string(nil), Names()...), "local-system", "carve"), "implementer-local")
 	sort.Strings(got)
 	sort.Strings(want)
 	if !reflect.DeepEqual(got, want) {
@@ -1733,5 +1734,102 @@ func TestPartPromptUsesTheFilesResolution(t *testing.T) {
 		if !has(p, want) {
 			t.Errorf("part prompt lacks %q", want)
 		}
+	}
+}
+
+// The local implementer prompt is at most 5,500 bytes and under half the cloud
+// implementer (S1245, *proposed*).
+func TestLocalImplementerPromptIsShort(t *testing.T) {
+	p, err := LocalImplementerPrompt()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.TrimSpace(p) == "" {
+		t.Fatal("the local implementer prompt is empty")
+	}
+	n := len(p)
+	if n > 5500 {
+		t.Fatalf("the local implementer prompt has %d bytes, want at most 5,500", n)
+	}
+	cloud, err := Prompt("implementer")
+	if err != nil {
+		t.Fatal(err)
+	}
+	half := len(cloud) / 2
+	if n > half {
+		t.Fatalf("the local implementer prompt has %d bytes, want at most half of implementer (%d)", n, half)
+	}
+}
+
+// The local implementer prompt holds the contract, report shape, and all
+// cloud implementer contract phrases (S1245, *proposed*).
+func TestLocalImplementerPromptKeepsTheContract(t *testing.T) {
+	p, err := LocalImplementerPrompt()
+	if err != nil {
+		t.Fatal(err)
+	}
+	first, _, _ := strings.Cut(p, "\n")
+	if first != "Role: implementer. Contract: relay v13" {
+		t.Errorf("first line %q", first)
+	}
+	lines := strings.Split(p, "\n")
+	for _, want := range []string{"Tests: N passed, M failed", "## Owner needed"} {
+		found := false
+		for _, line := range lines {
+			if strings.TrimSpace(line) == want {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("no line equals %q", want)
+		}
+	}
+	for _, want := range []string{
+		"Outcome:",
+		"Question:",
+		"Options:",
+		"Recommend:",
+		"Decision key:",
+		"ork shows the question to the owner (and may file it)",
+		"{{slice_id}}",
+		"{{worktree}}",
+		"{{temp_dir}}",
+		"{{report_path}}",
+		"## Rules",
+		"## Work",
+		"## Later rounds",
+		"## Report",
+		"git mv",
+		"ork:passes-on-base",
+		"slicer changelog add",
+		"single quotes",
+		"Never commit",
+		".slicer/",
+		"mutation-check every new assertion",
+		"refutation",
+	} {
+		if !has(p, want) {
+			t.Errorf("local implementer prompt lacks %q", want)
+		}
+	}
+}
+
+// The local implementer prompt is its own file and is not a role (S1245,
+// *proposed*).
+func TestLocalImplementerPromptIsItsOwnFile(t *testing.T) {
+	p, err := LocalImplementerPrompt()
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := promptFS.ReadFile("prompts/implementer-local.md")
+	if err != nil {
+		t.Fatal("reading prompts/implementer-local.md:", err)
+	}
+	if string(b) != p {
+		t.Fatal("LocalImplementerPrompt does not equal the embedded file")
+	}
+	if _, err := Prompt("implementer-local"); err == nil {
+		t.Error("implementer-local is not a role, but Prompt returned it")
 	}
 }
