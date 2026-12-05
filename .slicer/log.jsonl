@@ -12587,3 +12587,5 @@
 {"when": "2026-12-05T02:56:18Z", "item": "S1261", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T03:18:02Z", "item": "S1262", "action": "add", "from": "", "to": "open", "note": "allow listing the staged python-ref directory with ls or Glob"}
 {"when": "2026-12-05T03:18:03Z", "item": "S1262", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T03:21:12Z", "item": "S1263", "action": "add", "from": "", "to": "open", "note": "allow go run on files under the role's own temp directory so a role can probe stdlib behavior without changing the tree"}
+{"when": "2026-12-05T03:21:13Z", "item": "S1263", "action": "promote", "from": "", "to": "", "note": ""}

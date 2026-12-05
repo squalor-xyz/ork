@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1263,
+  "next_id": 1264,
   "preamble": "",
   "passes": [
     {
@@ -59933,6 +59933,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-0329accc",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1263",
+      "title": "allow go run on files under the role's own temp directory so a role can probe stdlib behavior without changing the tree",
+      "short_title": "allow go run on files under the role's own temp directory so a role can probe stdlib behavior without changing the tree",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-5f8fd36a",
         "pass": "v1.4",
         "group": "",
         "reason": "",
