@@ -12872,3 +12872,16 @@
 {"when": "2026-12-05T13:02:10Z", "item": "S1233", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-05T13:10:31Z", "item": "S1233", "action": "note", "from": "", "to": "", "note": "ork api tests now lists each skipped top-level test as a `Sk", "by": "Jon Robbins"}
 {"when": "2026-12-05T13:10:32Z", "item": "S1233", "action": "status", "from": "started", "to": "done", "note": "ork api tests now lists each skipped top-level test as a `Skipped test: PKG NAME` line after the failed lines (cut first by the 150-line cap) and as `skipped_tests` in `--json`; subtests stay out and the `Skipped: N` line is unchanged.", "by": "Jon Robbins"}
+{"when": "2026-12-05T12:56:23Z", "item": "S1309", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-05T13:00:59Z", "item": "S1309", "action": "note", "from": "", "to": "", "note": "docs/design.md no longer marks the S993 cited-name sentence ", "by": "Jon Robbins"}
+{"when": "2026-12-05T13:00:59Z", "item": "S1309", "action": "status", "from": "started", "to": "done", "note": "docs/design.md no longer marks the S993 cited-name sentence as *Proposed*, because adj 861 decides it. Only two lines of that paragraph changed, and the changelog entry is in landed-changed/S1309.md.", "by": "Jon Robbins"}
+{"when": "2026-12-05T12:55:22Z", "item": "S1316", "action": "add", "from": "", "to": "open", "note": "the proposed-text check should not flag a step whose text removes a *Proposed* marker, or a step where \"proposed\" appears only inside a quoted changelog --text argument"}
+{"when": "2026-12-05T12:55:22Z", "item": "S1316", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T12:55:50Z", "item": "S1317", "action": "add", "from": "", "to": "open", "note": "allow cp from the worktree into the gate's temp directory, as the reviewer brief does, so a gate can run its own revert probe"}
+{"when": "2026-12-05T12:55:51Z", "item": "S1317", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T12:56:00Z", "item": "S1318", "action": "add", "from": "", "to": "open", "note": "when a slice changes the text that internal/cli prints, list the render_test.go assertions whose hardcoded bodies contain the strings the slice changes, so the spec can name them in Files"}
+{"when": "2026-12-05T12:56:00Z", "item": "S1318", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T12:59:26Z", "item": "S1319", "action": "add", "from": "", "to": "open", "note": "When a brief cites a read-only reference (SLICER_PY_SRC, ../slicer docs or Python file:line), add that path to the role sandbox allowlist, or flag the mismatch before the run starts"}
+{"when": "2026-12-05T12:59:27Z", "item": "S1319", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T13:04:46Z", "item": "S1320", "action": "add", "from": "", "to": "open", "note": "name hardcoded render-fixture tests (TestRender*Fixture) in the Files resolution when a slice changes the text of a command they render"}
+{"when": "2026-12-05T13:04:47Z", "item": "S1320", "action": "promote", "from": "", "to": "", "note": ""}
