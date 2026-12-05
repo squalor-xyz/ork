@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1360,
+  "next_id": 1361,
   "preamble": "",
   "passes": [
     {
@@ -63374,6 +63374,49 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-a816b6e5",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1360",
+      "title": "skip the \"Proposed text cites decided\" line when the cited record appears only inside a quoted anchor string and not in the text the step adds",
+      "short_title": "skip the \"Proposed text cites decided\" line when the cited record appears only inside a quoted anchor string and not in the text the step adds",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "b9a99e60-59e9-440e-a6fe-e4bc6d18fc49",
+          "kind": "",
+          "text": "**2026-12-05** — possible duplicate of S1330, S1345",
+          "created_at": "2026-12-05T17:47:50Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1106",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-21a03c97",
         "pass": "v1.4",
         "group": "",
         "reason": "",
