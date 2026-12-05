@@ -667,7 +667,9 @@ check or draft; paths listed in Files that do not exist yet are exempt, so edit 
 starting again when ork names a non-command entry. Give each command its own
 backticked entry, because ork applies the entry's wording to the backticked
 command only; an entry whose text names a second command outside the
-backticks is flagged the same way.
+backticks is flagged the same way. *Proposed (S1007):* so is an entry after a
+`Commands:` line that has no backticked command, because ork runs only
+backticked commands.
 
 *Proposed (S666, `checks.dir-placeholder`, adj 724):* `go -C DIR test ...` in a
 Check line runs in the slice's worktree. Before it runs a line, ork replaces an
