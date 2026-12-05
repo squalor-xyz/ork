@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1272,
+  "next_id": 1273,
   "preamble": "",
   "passes": [
     {
@@ -60200,6 +60200,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-d69f0eab",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1272",
+      "title": "the \"Command reply sequences\" advisory should also list Seq routes for git commands other than `git status`, such as `git diff --stat HEAD`, when the slice's Implement names that command",
+      "short_title": "the \"Command reply sequences\" advisory should also list Seq routes for git commands other than `git status`, such as `git diff --stat HEAD`, when the slice's Implement names that command",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1244",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-c58d891c",
         "pass": "v1.4",
         "group": "",
         "reason": "",
