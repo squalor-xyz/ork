@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1301,
+  "next_id": 1302,
   "preamble": "",
   "passes": [
     {
@@ -61245,6 +61245,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-26d8728d",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1301",
+      "title": "add the gate's temp directory to the session's working directories so overlay probes can be written there",
+      "short_title": "add the gate's temp directory to the session's working directories so overlay probes can be written there",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S965",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-d8335b8a",
         "pass": "v1.4",
         "group": "",
         "reason": "",
