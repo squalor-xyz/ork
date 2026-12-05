@@ -12662,3 +12662,5 @@
 {"when": "2026-12-05T09:15:21Z", "item": "S1281", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
 {"when": "2026-12-05T09:17:59Z", "item": "S1282", "action": "add", "from": "", "to": "open", "note": "list the Check's joined-pattern go test lines in the brief as their equivalent prefix form (-run TestLocal) when every name shares a prefix, so roles need not rewrite them"}
 {"when": "2026-12-05T09:17:59Z", "item": "S1282", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T09:35:41Z", "item": "S1283", "action": "add", "from": "", "to": "open", "note": "Offer an allowed way to syntax-check embedded JavaScript (for example a node --check entry when node is on PATH) so dashboard script edits are not reviewed by eye only (tool feedback adj 969)"}
+{"when": "2026-12-05T09:35:42Z", "item": "S1284", "action": "add", "from": "", "to": "open", "note": "Let the UI pass render HTML dashboard fixtures as text, without markup, or as a screenshot, so the role can judge the drawn page and not only its source (tool feedback adj 970)"}
