@@ -57701,7 +57701,22 @@
       "status": "open",
       "has_slice": false,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "6e760c0c-9f39-4683-bdfb-42fc899f229f",
+          "kind": "",
+          "text": "**2026-12-05** — 2026-12-05 spec-ahead: same request as S1390 (tool feedback adj 1000, adj 1001), specced for adj 1002 (roles.spec-cited-option). Candidate to retire as a duplicate of S1390.",
+          "created_at": "2026-12-05T22:19:58Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -63591,12 +63606,27 @@
       "title": "ork answer refuses a pending permission question with 'run is busy' while ork status shows it waiting (S983 and S1225 on 2026-12-05: read-only sed, tail and go test 2>&1 prompts; rounds ran 47m+ for 9 calls); accept the answer or say why it is not taken",
       "short_title": "ork answer refuses a pending permission question with 'run is busy' while ork status shows it waiting (S983 and S1225 on 2026-12-05: read-only sed, tail and go test 2>&1 prompts; rounds ran 47m+ for 9 calls); accept the answer or say why it is not taken",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b8714ae1-08ee-4056-bbcc-f2baaf6ec1cd",
+          "kind": "",
+          "text": "**2026-12-05** — 2026-12-05 spec-ahead: specced the \"say why\" half (busy refusal names the last permission call, its outcome and age). Root cause of the S983/S1225 refusals not found by code reading; the new message gives the evidence next time.",
+          "created_at": "2026-12-05T22:21:51Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -63610,7 +63640,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },
@@ -63655,6 +63685,20 @@
           "kind": "",
           "text": "**2026-12-05** — Correction 2026-12-05 ~14:55 ET: ork status --json engine_runs[].wait is ALSO truncated for long calls (S983 call 9: '...Args: []string{\"config\", \"K\", \"--json\", \"--root\", dir}, Stdo...? (call 9)'). The earlier note was wrong; S1363 stands.",
           "created_at": "2026-12-05T19:53:38Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "a904dc67-f6b3-4cb3-917c-89551b602351",
+          "kind": "",
+          "text": "**2026-12-05** — 2026-12-05 spec-ahead (code-read): not specced. The truncated text in engine_runs[].wait is the question title (approvalTitle, approvalTitleMax = 120 in internal/daemon/approval.go); the whole input is already in ork status --json engine_runs[].question.detail and ork show RUN --json pending.ask.detail (OwnerQuestion.Detail from ToolCall.ApprovalDetail, no cut; S370; tests approval_test.go \"status detail is not the whole command\" and local_approval_test.go long input). No doc names question.detail. Orchestrator call: retire, or respec as docs-only (guide line naming question.detail / pending.ask.detail for delegates).",
+          "created_at": "2026-12-05T22:19:50Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
@@ -63780,11 +63824,25 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "2fe0f098-a88e-44a1-bdac-abc1a1ce3b95",
+          "kind": "",
+          "text": "**2026-12-05** — 2026-12-05 — Specced for adj 997 (selfhost.rebuild-drain-limit) = both: spec checks skip the hold; the drain releases the hold after 20 minutes (adj 997 example value) and restarts when idle. Size M.",
+          "created_at": "2026-12-05T22:17:37Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -63798,7 +63856,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 2,
         "attempts": 0
       }
     },
@@ -64553,12 +64611,27 @@
       "title": "Show each decided key's chosen option in the brief's Cited decisions lines, not only its status, so a spec that depends on one option can be checked without adj show (tool feedback adj 1000, adj 1001)",
       "short_title": "Show each decided key's chosen option in the brief's Cited decisions lines, not only its status, so a spec that depends on one option can be checked without adj show (tool feedback adj 1000, adj 1001)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "cc0e238b-d5ea-43bf-afb9-36e1030fd9be",
+          "kind": "",
+          "text": "**2026-12-05** — 2026-12-05 — Specced for adj 1002 (roles.spec-cited-option) recommendation brief-line. Not ready until adj 1002 is decided; respec steps 2-4 and tests if decided brief-and-api or full-decision; retire if keep.",
+          "created_at": "2026-12-05T22:19:11Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -64572,7 +64645,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     },

@@ -13309,3 +13309,31 @@
 {"when": "2026-12-05T22:05:49Z", "item": "S1393", "action": "add", "from": "", "to": "open", "note": "let `ork api outline` take a package directory and list its files with their symbols"}
 {"when": "2026-12-05T22:05:50Z", "item": "S1393", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T22:05:50Z", "item": "S1393", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1200", "by": "Jon Robbins"}
+{"when": "2026-12-05T22:17:31Z", "item": "S1365", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T22:17:32Z", "item": "S1365", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T22:17:32Z", "item": "S1365", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T22:17:32Z", "item": "S1365", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T22:17:32Z", "item": "S1365", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T22:17:33Z", "item": "S1365", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-05T22:17:33Z", "item": "S1365", "action": "set", "from": "", "to": "", "note": "size -→M; effort -→2"}
+{"when": "2026-12-05T22:17:37Z", "item": "S1365", "action": "note", "from": "", "to": "", "note": "2026-12-05 — Specced for adj 997 (selfhost.rebuild-drain-lim", "by": "Jon Robbins"}
+{"when": "2026-12-05T22:18:12Z", "item": "S1390", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T22:19:09Z", "item": "S1390", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T22:19:10Z", "item": "S1390", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T22:19:10Z", "item": "S1390", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T22:19:10Z", "item": "S1390", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T22:19:10Z", "item": "S1390", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T22:19:11Z", "item": "S1390", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-05T22:19:11Z", "item": "S1390", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-05T22:19:11Z", "item": "S1390", "action": "note", "from": "", "to": "", "note": "2026-12-05 — Specced for adj 1002 (roles.spec-cited-option) ", "by": "Jon Robbins"}
+{"when": "2026-12-05T22:19:50Z", "item": "S1363", "action": "note", "from": "", "to": "", "note": "2026-12-05 spec-ahead (code-read): not specced. The truncate", "by": "Jon Robbins"}
+{"when": "2026-12-05T22:19:58Z", "item": "S1175", "action": "note", "from": "", "to": "", "note": "2026-12-05 spec-ahead: same request as S1390 (tool feedback ", "by": "Jon Robbins"}
+{"when": "2026-12-05T22:21:42Z", "item": "S1362", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T22:21:49Z", "item": "S1362", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T22:21:49Z", "item": "S1362", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T22:21:49Z", "item": "S1362", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T22:21:49Z", "item": "S1362", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T22:21:50Z", "item": "S1362", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T22:21:50Z", "item": "S1362", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-05T22:21:50Z", "item": "S1362", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-05T22:21:51Z", "item": "S1362", "action": "note", "from": "", "to": "", "note": "2026-12-05 spec-ahead: specced the \"say why\" half (busy refu", "by": "Jon Robbins"}
