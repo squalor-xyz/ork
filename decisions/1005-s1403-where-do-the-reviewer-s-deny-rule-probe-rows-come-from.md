@@ -2,10 +2,14 @@
 {
   "id": 1005,
   "title": "S1403: where do the reviewer's deny-rule probe rows come from, and which slices get them?",
-  "status": "open",
+  "status": "decided",
   "key": "brief.deny-probe-rows",
   "asked_by": "claude",
+  "decided_by": "Jon Robbins",
+  "recorded_by": "Claude (orchestrator)",
+  "via": "Claude Code session afe4be19, wave-tick standing instruction, 2026-12-05 ~18:50 ET",
   "created": "2026-12-05",
+  "decided_at": "2026-12-05",
   "context": "adj 1004 (decided file) asks ork to list a spec's 'Not covered' write forms as probe rows in the brief for deny-rule slices. Evidence: in S1364 (run ork-20261205-230604-68fc9658) the sed -ni, >& and >| gaps showed up only through a reviewer's hand-written probe test. No spec has a 'Not covered' section today: S1364 has a 'Not in this slice:' line in Implement. The role checklist in internal/engine/brief.go (doneWhen) already turns the slice's 'Failing tests' and 'Check' bullets into implementer rows (sliceChecklistSections, checklistEntries); the reviewer and gate cases of the same function could read another section. Open: the source of the rows and how ork knows a slice is a deny-rule slice.",
   "options": [
     {
@@ -33,6 +37,8 @@
     "label": "spec-list",
     "reasoning": "It is what adj 1004 filed, needs no hard-coded vendor list, and reuses the checklist path; spec writers for deny-rule slices can seed the section from earlier gaps (S1364's sed -ni, >&, >|)."
   },
+  "decision": "spec-list",
+  "rationale": "Routine follow-up to adj 1004 (file); Jon's wave-tick instruction: 'take the recommendation on routine owner questions'.",
   "refs": [
     "S1403",
     "adj-1004",
@@ -50,6 +56,10 @@
       "was": {
         "context": "adj 1004 (decided file) asks ork to list a spec's 'Not covered' write forms as probe rows in the brief for deny-rule slices. Evidence: in S1364 (run ork-20261205-230604-68fc9658) the sed -ni, >& and >| gaps showed up only through a reviewer's hand-written probe test. No spec has a 'Not covered' section today: S1364 has a 'Not in this slice:' line in Implement. The reviewer checklist in internal/engine/brief.go (writeChecklist) already turns the slice's 'Failing tests' and 'Check' bullets into rows (sliceChecklistSections, checklistEntries); the same path could read another section. Open: the source of the rows and how ork knows a slice is a deny-rule slice."
       }
+    },
+    {
+      "date": "2026-12-05",
+      "event": "decide"
     }
   ]
 }
