@@ -12550,3 +12550,21 @@
 {"when": "2026-12-05T01:39:30Z", "item": "S1238", "action": "set", "from": "", "to": "", "note": "flags needs-owner→-"}
 {"when": "2026-12-05T01:39:35Z", "item": "S1240", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-05T01:39:39Z", "item": "S1244", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T01:43:04Z", "item": "S1248", "action": "add", "from": "", "to": "open", "note": "in the Files resolution section, flag a spec-named symbol that does not exist in the worktree (here RoleTempRoot in the docs sentence of step 11; only roleTempRoot exists)"}
+{"when": "2026-12-05T01:43:04Z", "item": "S1248", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:48:27Z", "item": "S1249", "action": "add", "from": "", "to": "open", "note": "For a revert check of a changed signature, Base overlays could offer an overlay that reverts only the function bodies while keeping the new signature, instead of reporting it does not build"}
+{"when": "2026-12-05T01:48:28Z", "item": "S1249", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:48:28Z", "item": "S1250", "action": "add", "from": "", "to": "open", "note": "Let the role allowlist match a call that is allowed apart from a trailing 2>&1 and single-quoted arguments, instead of raising a permission question"}
+{"when": "2026-12-05T01:48:29Z", "item": "S1250", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:48:29Z", "item": "S1251", "action": "add", "from": "", "to": "open", "note": "For claude-local implementers, send review findings one per fix round (or run fix rounds at medium effort) instead of the whole list"}
+{"when": "2026-12-05T01:48:29Z", "item": "S1251", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:48:30Z", "item": "S1252", "action": "add", "from": "", "to": "open", "note": "have ork api tests list skipped test names, not only the count"}
+{"when": "2026-12-05T01:48:30Z", "item": "S1252", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:48:30Z", "item": "S1253", "action": "add", "from": "", "to": "open", "note": "offer a headless HTML render (text dump of the page after the script runs, with a filter or sort applied by hash) so the UI pass can see the dashboard's interactive states"}
+{"when": "2026-12-05T01:48:31Z", "item": "S1253", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:50:27Z", "item": "S1254", "action": "add", "from": "", "to": "open", "note": "the Command reply sequences list should match only Go code that adds a call, not a Check or Implement test command the implementer runs by hand"}
+{"when": "2026-12-05T01:50:28Z", "item": "S1254", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:51:43Z", "item": "S1255", "action": "add", "from": "", "to": "open", "note": "check that each Files path under parity/scenarios/ is a NAME.json file, because LoadScenarios does not read subdirectories"}
+{"when": "2026-12-05T01:51:43Z", "item": "S1255", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T01:52:47Z", "item": "S1256", "action": "add", "from": "", "to": "open", "note": "add the project's read-only reference paths (the Python source named in Check and Why) to the implementer's permitted directories for port slices"}
+{"when": "2026-12-05T01:52:47Z", "item": "S1256", "action": "promote", "from": "", "to": "", "note": ""}
