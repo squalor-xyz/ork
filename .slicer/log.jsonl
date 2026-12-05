@@ -12754,3 +12754,5 @@
 {"when": "2026-12-05T10:05:28Z", "item": "S1294", "action": "note", "from": "", "to": "", "note": "possible duplicate of S993", "by": "Jon Robbins"}
 {"when": "2026-12-05T10:11:05Z", "item": "S1295", "action": "add", "from": "", "to": "open", "note": "For a web-dashboard-only slice, the brief should name the dashboard renders with a size cap or say none are needed, since dashboard-html.txt is over the 64 KiB card limit"}
 {"when": "2026-12-05T10:11:05Z", "item": "S1295", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T10:20:35Z", "item": "S1296", "action": "add", "from": "", "to": "open", "note": "when reporting command reply sequences, check whether the harness worktree can reach the new call at all (for example a missing go.mod or missing test files on disk) before flagging the harness"}
+{"when": "2026-12-05T10:20:36Z", "item": "S1296", "action": "promote", "from": "", "to": "", "note": ""}
