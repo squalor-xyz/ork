@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1335,
+  "next_id": 1336,
   "preamble": "",
   "passes": [
     {
@@ -62495,6 +62495,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-f26e1332",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1335",
+      "title": "Unreached-changes should also count older tests, or say plainly that a slice test reaching the code through another handler path is not counted (tool feedback adj 981)",
+      "short_title": "Unreached-changes should also count older tests, or say plainly that a slice test reaching the code through another handler path is not counted (tool feedback adj 981)",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
         "pass": "v1.4",
         "group": "",
         "reason": "",

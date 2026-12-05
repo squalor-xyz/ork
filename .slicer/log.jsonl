@@ -12972,3 +12972,4 @@
 {"when": "2026-12-05T14:07:12Z", "item": "S1333", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1111, S1135", "by": "Jon Robbins"}
 {"when": "2026-12-05T14:08:23Z", "item": "S1334", "action": "add", "from": "", "to": "open", "note": "When a slice's Check or Why names a path outside the worktree (the Python reference), add it to the role's read-only references or warn before spawning"}
 {"when": "2026-12-05T14:08:24Z", "item": "S1334", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T14:15:39Z", "item": "S1335", "action": "add", "from": "", "to": "open", "note": "Unreached-changes should also count older tests, or say plainly that a slice test reaching the code through another handler path is not counted (tool feedback adj 981)"}
