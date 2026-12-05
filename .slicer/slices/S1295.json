@@ -1,0 +1,39 @@
+{
+  "id": "S1295",
+  "title": "For a web-dashboard-only slice, the brief should name the dashboard renders with a size cap or say none are needed, since dashboard-html.txt is over the 64 KiB card limit",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The ui reported this as tool feedback (friction) on ork in ork run ork-20261205-100531-4827efc9, project ork, item S1279:\n\nFor a web-dashboard-only slice, the brief should name the dashboard renders with a size cap or say none are needed, since dashboard-html.txt is over the 64 KiB card limit\n\nEvidence: dashboard-html.txt written by TestRenderCLIViews -render-fixture dashboard-html is 84419 bytes, over the 64 KiB card limit"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
