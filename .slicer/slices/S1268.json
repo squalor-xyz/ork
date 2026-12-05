@@ -1,0 +1,39 @@
+{
+  "id": "S1268",
+  "title": "Mark an empty part of the exit log as empty",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261205-031633-2ef6c2b4 for S1218 (discovered from S1218):\n\nMark an empty part of the exit log as empty\nWhen the runner is not ok, it always sets `ExitTail` (`internal/daemon/runner.go:208-209`). `exitTail` always prints both headers (`internal/daemon/runner.go:246`). A round that exits with no stderr and no streamed text therefore still writes a log, and `ork show RUN NAME` prints `stderr:` and `stream tail:` with nothing under either. The owner cannot tell an empty part apart from a lost one. Proposed text: print `(empty)` under a header that has nothing under it. CONFIRMED from the code; no render, since no fixture prints an exit log.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
