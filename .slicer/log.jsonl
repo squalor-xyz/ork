@@ -13106,3 +13106,5 @@
 {"when": "2026-12-05T16:14:43Z", "item": "S1291", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-05T16:22:15Z", "item": "S1291", "action": "note", "from": "", "to": "", "note": "dash_record rows carry live (false for committed, stopped an", "by": "Jon Robbins"}
 {"when": "2026-12-05T16:22:16Z", "item": "S1291", "action": "status", "from": "started", "to": "done", "note": "dash_record rows carry live (false for committed, stopped and paused runs), and the run detail draws a step with no end as running to now only on a live run; on a run that is not live its Ended and Time read \"-\" and the timeline and waits leave it out.", "by": "Jon Robbins"}
+{"when": "2026-12-05T16:26:53Z", "item": "relay-roles.r33", "action": "relay-roles", "from": "29", "to": "7", "note": "move"}
+{"when": "2026-12-05T16:26:54Z", "item": "relay-roles.r33", "action": "relay-roles", "from": "", "to": "note", "note": "set"}

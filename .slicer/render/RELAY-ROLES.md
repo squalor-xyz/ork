@@ -12,6 +12,7 @@
 | r4 | Implementer | split part | Claude Code | Claude | haiku | xhigh | per part of a split slice |
 | r29 | Implementer | split part | Codex | OpenAI | gpt-6.1-terra | medium | terra medium per part of a split slice (owner 2026-11-03) |
 | r30 | Implementer | split part | Codex | OpenAI | gpt-6.1-terra | high | terra high per part of a split slice (owner 2026-11-03) |
+| r33 | Implementer | well specified, size S | claude-local | Local | qwen3.6-35b-a3b | low | First choice for a well-specified size S whole slice, cloud rows are the fallback (owner 2026-12-05 11:35 ET: 'Make local the first choice for small slices') |
 | r15 | Implementer | whole slice, not a sliver, size L | Codex | OpenAI | gpt-6.1-sol | high | owner lineup 2026-10-23: Codex implementer at high on a size L slice |
 | r12 | Implementer | whole slice, effort 3 | Codex | OpenAI | gpt-6.1-sol | high | effort 3 slice: Codex at high (owner 2026-10-29) |
 | r9 | Implementer | whole slice | Codex | OpenAI | gpt-6.1-sol | medium | default implementer for a whole slice (owner lineup 2026-10-23: medium); Grok is not an implementer (owner 2026-12-02: most expensive; reviewer, gate and architect only); Codex sandbox cannot bind Unix sockets, so rerun socket-test packages outside it |
@@ -34,7 +35,6 @@
 | r16 | Reviewer | every slice | Claude Code | Claude | sonnet | high | Spec check row (sonnet high, owner 2026-10-29) |
 | r21 | Orchestrator | every slice | Grok | xAI | grok-*@latest | medium | Grok orchestrator alternative (owner 2026-11-02). Model 'latest' = do not pin a version: use the grok CLI default (grok-4.7 on 2026-11-02); owner 2026-11-02: default to the latest unless asked. ork cannot run Grok until S72 lands, so it is used by hand until then |
 | r24 | Reviewer | every slice | Grok | xAI | grok-*@latest | medium | Spec check row on Grok (owner 2026-11-02): one read-only pass over every ticked slice before a wave (rule u11); an alternative to r16 |
-| r33 | Implementer | well specified, size S | claude-local | Local | qwen3.6-35b-a3b | low | Fallback only, after cloud rows; explicit local use until S304 measures role suitability (owner 2026-11-09). low reasoning bounds thinking (adj 854). Model qwen3.6-35b-a3b, the launcher default since 2026-12-03 (Jon: faster than the 27B; LLMNODE_MODEL=qwen3.8-27b overrides). |
 | r35 | Reviewer | every slice | claude-local | Local | qwen3.6-35b-a3b | medium | Spec check row, local; S304 trial only (adj 296) |
 | r36 | Reviewer | every slice | claude-local | Local | qwen3.6-35b-a3b | medium | UI pass row, local; S304 trial only (adj 296) |
 | r39 | Implementer | well specified, size S | grok-local | Local | latest | low | One-slice trial (owner 2026-12-03, S862): fallback only, after cloud rows; run as --implementer grok-local:latest:low --implementer claude:sonnet:high (sonnet is the fallback). Cloud Grok stays no implementer; latest = the grok-local launcher default (no -m). |
