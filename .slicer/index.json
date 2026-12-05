@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1390,
+  "next_id": 1391,
   "preamble": "",
   "passes": [
     {
@@ -64509,6 +64509,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-5922be1f",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1390",
+      "title": "Show each decided key's chosen option in the brief's Cited decisions lines, not only its status, so a spec that depends on one option can be checked without adj show (tool feedback adj 1000, adj 1001)",
+      "short_title": "Show each decided key's chosen option in the brief's Cited decisions lines, not only its status, so a spec that depends on one option can be checked without adj show (tool feedback adj 1000, adj 1001)",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
         "pass": "v1.4",
         "group": "",
         "reason": "",
