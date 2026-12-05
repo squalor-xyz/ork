@@ -13364,3 +13364,20 @@
 {"when": "2026-12-05T23:35:22Z", "item": "S1402", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T23:35:23Z", "item": "S1402", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
 {"when": "2026-12-05T23:35:27Z", "item": "S1403", "action": "add", "from": "", "to": "open", "note": "List the spec's Not covered write forms as probe rows in the brief for deny-rule slices, so reviewers need not hand-write them (tool feedback adj 1004)"}
+{"when": "2026-12-05T23:37:13Z", "item": "S1401", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T23:37:13Z", "item": "S1401", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T23:37:14Z", "item": "S1401", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T23:37:14Z", "item": "S1401", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T23:37:14Z", "item": "S1401", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T23:37:14Z", "item": "S1401", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-05T23:37:15Z", "item": "S1401", "action": "set", "from": "", "to": "", "note": "size -→S; depends_on -→S1365"}
+{"when": "2026-12-05T23:37:26Z", "item": "S1401", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T23:37:31Z", "item": "S1400", "action": "set", "from": "", "to": "", "note": "size -→S; depends_on -→S1365"}
+{"when": "2026-12-05T23:37:31Z", "item": "S1402", "action": "set", "from": "", "to": "", "note": "size -→S; depends_on -→S1365"}
+{"when": "2026-12-05T23:37:32Z", "item": "S1400", "action": "note", "from": "", "to": "", "note": "2026-12-05 spec-ahead: not specced. Its target, the RebuildR", "by": "Jon Robbins"}
+{"when": "2026-12-05T23:37:32Z", "item": "S1402", "action": "note", "from": "", "to": "", "note": "2026-12-05 spec-ahead: not specced. The two Drain lines it r", "by": "Jon Robbins"}
+{"when": "2026-12-05T23:37:49Z", "item": "S1403", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T23:38:05Z", "item": "S1403", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T23:38:05Z", "item": "S1403", "action": "set", "from": "", "to": "", "note": "size -→S; effort -→1"}
+{"when": "2026-12-05T23:38:06Z", "item": "S1403", "action": "note", "from": "", "to": "", "note": "2026-12-05 spec-ahead: not specced; filed adj 1005 (brief.de", "by": "Jon Robbins"}
+{"when": "2026-12-05T23:38:09Z", "item": "S1403", "action": "edit", "from": "", "to": "", "note": "Why"}

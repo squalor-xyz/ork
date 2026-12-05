@@ -64936,11 +64936,28 @@
       "short_title": "Add a `rebuild-released` TUI render fixture (and a CLI status fixture) for the rebuild state that S1365 adds",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
-      "note_records": [],
+      "depends_on": [
+        "S1365"
+      ],
+      "note_records": [
+        {
+          "id": "82ff8b88-57b2-4964-85bc-bd5b3182948d",
+          "kind": "",
+          "text": "**2026-12-05** — 2026-12-05 spec-ahead: not specced. Its target, the RebuildReleased state and the 'rebuild pending: hold released; restarts when no role runs' message, exists only in the uncommitted S1365 worktree (.worktrees/S1365, internal/daemon/build.go), not on main. Depends on S1365; spec against main after S1365 lands (fixture list in internal/tui/render_views_test.go and TestRenderRebuildFixturesShowTheStatusLine).",
+          "created_at": "2026-12-05T23:37:32Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -64964,11 +64981,13 @@
       "short_title": "Update the stale spec-check hold comments in runs.go and hold.go",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
+      "depends_on": [
+        "S1365"
+      ],
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -64992,11 +65011,28 @@
       "short_title": "Rewrap the two changed design.md Drain lines",
       "status": "open",
       "has_slice": true,
-      "depends_on": [],
-      "note_records": [],
+      "depends_on": [
+        "S1365"
+      ],
+      "note_records": [
+        {
+          "id": "c2f40641-07ba-48d8-bfe7-3dc871ee8eb4",
+          "kind": "",
+          "text": "**2026-12-05** — 2026-12-05 spec-ahead: not specced. The two Drain lines it rewraps are written by S1365 (step 5 of its spec) and exist only in the uncommitted S1365 worktree's docs/design.md, not on main. Depends on S1365; spec against main after S1365 lands (rewrap in place, no bare inserted line: TestDocsInsertionsKeepParagraphsApart).",
+          "created_at": "2026-12-05T23:37:32Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -65019,12 +65055,27 @@
       "title": "List the spec's Not covered write forms as probe rows in the brief for deny-rule slices, so reviewers need not hand-write them (tool feedback adj 1004)",
       "short_title": "List the spec's Not covered write forms as probe rows in the brief for deny-rule slices, so reviewers need not hand-write them (tool feedback adj 1004)",
       "status": "open",
-      "has_slice": false,
+      "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "bf6fb977-0f9f-49df-a24a-5c663cc59722",
+          "kind": "",
+          "text": "**2026-12-05** — 2026-12-05 spec-ahead: not specced; filed adj 1005 (brief.deny-probe-rows; options spec-list, fixed-list, both, drop; recommends spec-list). Spec after it is decided.",
+          "created_at": "2026-12-05T23:38:06Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -65038,7 +65089,7 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
+        "effort": 1,
         "attempts": 0
       }
     }
