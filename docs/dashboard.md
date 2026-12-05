@@ -76,7 +76,9 @@ any out_of_credits (S915). Counts cover only the runs ork keeps
    and no cap are left out, with a line "N idle projects not shown". A line
    "Global cap: N." follows when the registry sets a global cap.
 4. Runs in progress: project, slice, stage, running role, minutes since the
-   last update and run id. Over 30 minutes reads "N stale" in gold.
+   last update and run id, a button that opens the run's detail, or says the
+   run has no record yet (Run detail below). Over 30 minutes reads "N stale"
+   in gold.
 5. Needs you: project, kind, item and what.
 6. Landings by hour: 24 stacked bars for the 24 hours that end at the current
    hour, one fill per project from a palette of 8, each part titled
@@ -164,7 +166,7 @@ panels list) so later views join the same render pass.
   when set, else by its text; a value that starts with a number sorts as that
   number.
 - View state: the URL hash holds `key=value` pairs joined by `&`, each
-  encoded with `encodeURIComponent`: `project`, the keys `run`, `range`,
+  encoded with `encodeURIComponent`: `project`, the keys `run`, `runs`, `range`,
   `from` and `to` that later views use, and `sort=TABLEID:COL:asc|desc`, one
   entry per sorted table joined by commas. The script reads it at load and on
   `hashchange`.
@@ -261,6 +263,68 @@ script (`internal/relayreport/dashboard.js`, `drawTrends`) draws them.
   readout says "landings not known". The Not known line sits outside the
   hidden box, so it shows with and without JavaScript. The step, token and
   cost charts still show, since they come from the run records.
+
+### Runs
+
+Adj 946 decided that a click on a run shows its role steps, and adj 948 that
+the page carries every run record. *Proposed (S1211; adj 946):* the table
+and the wording. After Trends the page has a wide section "Runs"
+(`id="runs"`) with one row per `dash_record` row: Project, Slice, Run,
+State, Started (created), Updated, Steps, Fix rounds, Gate runs, Tokens
+("1,600") and Cost ("$0.60", or "not reported"). Times read
+"YYYY-MM-DD HH:MM" in now's zone, or "-" when not set.
+
+- Order: newest update first; a run with no update sorts by its creation.
+  Only the newest 50 show until a "Show all N runs" button is pressed,
+  which sets `runs=all` in the view state, so a reload keeps it. The
+  builder's no-script table holds the same newest 50
+  (`internal/relayreport/dashboard.go`, `dashboardViewOf`); the script
+  draws the table again from the rows (`drawRuns`).
+- Filter and sort: the table (`run-rows`) follows the page-wide project
+  filter, and N counts that project's runs. When the filter leaves no row it
+  says "No runs recorded for NAME.". It sorts like the other tables.
+- Each run cell is a button with `data-run="ID"`, as is the run cell of each
+  Runs in progress row. With no `dash_record` row the section says "No runs
+  recorded."
+
+### Run detail
+
+Adj 946 decided the run timeline: the run's role steps on a time axis showing
+waits, fix rounds and gate retries. *Proposed (S1211; adj 946):* the
+readings of the run record below, the layout and the wording. A click on a
+run button sets `run` in the view state, so the detail survives a reload
+and a link with `#run=ID` opens it. The panel (`run-detail`, a section under
+the Runs table with `aria-live="polite"`) stays empty and hidden until a run
+is chosen; "Close" clears `run`, and a run with no `dash_record` row clears
+it too, with a line under the Runs heading, "Run ID has no record on this
+page yet.", focused so it scrolls into view. Without JavaScript the section
+says "Run detail needs JavaScript."
+
+- Readings (`internal/relayreport/dashboard.js`): a wait is a gap between
+  one step's end and the next step's start in which no step runs, or, for a
+  run whose steps have all ended, the gap from the last end to the run's
+  update (`runWaits`); a fix round is an implementer step of round 2 or more,
+  "fix round N-1"; a gate retry is every gate step after the run's first,
+  "gate retry K" (`stepLabel`). The run record holds no other wait times.
+- Head: the run's project, slice, state, created and updated times.
+- Steps: a table of the run's `dash_step` rows in record order
+  (`runSteps`): Role, Vendor, Model, Round (with its fix round or gate retry),
+  Exit ("ok", or the exit in gold with its word), Tokens, Cost (or "not
+  reported"), Started, Ended (or "running") and Time ("40m 0s"; a running
+  step counts to now).
+- Timeline: an SVG with a time axis from the first step's start to the last
+  step's end, or now while a step runs, or the run's update for a wait that
+  ends the run, with the start, middle and end times. One lane per role, in
+  the order implementer, architect, reviewer, ui, gate, then the other roles
+  in name order. Each step is a bar from its start to its end: teal for an
+  ok exit, gold for any other exit, hatched while it runs. The bar says its
+  exit when it is wide enough, and its `<title>` always says the step's
+  line. A fix round or a gate retry is labelled on its bar ("fix round 1",
+  "gate retry 1"), or just after a bar too narrow for it (before the bar when
+  after it would pass the timeline's right edge). Waits are dashed
+  gaps on a lane under the roles, labelled "wait 12m" when wide enough and
+  titled with their times. Pointing at or focusing a step or a wait writes
+  its line to the readout under the timeline (`run-readout`).
 
 ## Command
 

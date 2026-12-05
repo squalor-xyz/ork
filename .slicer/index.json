@@ -58441,12 +58441,41 @@
       "id": "S1211",
       "title": "Dashboard run detail: click a run to see its role steps and a step timeline with waits, fix rounds and gate retries",
       "short_title": "Dashboard run detail: click a run to see its role steps and a step timeline with waits, fix rounds and gate retries",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1210"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "422156f0-1fbd-47a2-af77-53e126bf7c02",
+          "kind": "",
+          "text": "**2026-12-05** — Human checks at approval (S1211):\n- later: On the page from ork dashboard --html --out DIR with real history, click a run with a fix round: its steps table and timeline show, the fix round and any gate retry are labelled, waits show between steps, and the detail is still open after the 30-second refresh.",
+          "created_at": "2026-12-05T09:57:04Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "fdd53906-e73a-4738-8e3b-c7fe0ae5901f",
+          "kind": "",
+          "text": "**2026-12-05** — The web dashboard has a Runs section listing every dash_record run (newest update first, newest 50 until Show all N runs, sortable, filtered by project), every run cell (Runs and Runs in progress) is a data-run button, and a click opens a run detail panel with the run's role steps and an SVG timeline labelling waits, fix rounds and gate retries, kept in the URL hash as run=ID; a run with no record says so in the Runs section, the last step's fix round or gate retry label is drawn before its bar when it would pass the right edge, and docs/dashboard.md documents it.",
+          "created_at": "2026-12-05T09:57:04Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "M",
@@ -58464,7 +58493,7 @@
         "importance": 3,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

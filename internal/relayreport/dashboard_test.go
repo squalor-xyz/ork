@@ -1452,3 +1452,176 @@ func TestDashboardPageModelPanelScript(t *testing.T) {
 		}
 	}
 }
+
+// dashRunsOpen opens the Runs section (S1211).
+const dashRunsOpen = `<section class="wide" id="runs">`
+
+// runsSection returns the Runs section of page's markup, up to the end of
+// the run detail panel it ends with.
+func runsSection(t *testing.T, page string) string {
+	t.Helper()
+	markup, _, _ := dashboardDataCut(page)
+	return pageSection(t, markup, dashRunsOpen)
+}
+
+// runButtons returns the data-run ids of the run buttons in text, in order.
+func runButtons(text string) []string {
+	var ids []string
+	for _, m := range regexp.MustCompile(`<button type="button" class="run" data-run="([^"]*)">([^<]*)</button>`).FindAllStringSubmatch(text, -1) {
+		if m[1] == m[2] {
+			ids = append(ids, m[1])
+		}
+	}
+	return ids
+}
+
+func TestDashboardPageRunsTable(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	page := dashboardPage(t, in, now, false)
+	markup, _, _ := dashboardDataCut(page)
+	trends, runs, vendors := strings.Index(markup, dashTrendsOpen), strings.Index(markup, dashRunsOpen), strings.Index(markup, "<h2>Vendor availability</h2>")
+	if runs < 0 || trends > runs || runs > vendors {
+		t.Errorf("runs section at %d, want after Trends (%d) and before Vendor availability (%d)", runs, trends, vendors)
+	}
+	section := runsSection(t, page)
+	if !strings.HasPrefix(section, "<h2>Runs</h2>") {
+		t.Errorf("runs section does not open with its heading:\n%s", section)
+	}
+	if !strings.Contains(section, `<table class="sortable" id="run-rows">`) || strings.Count(section, "<table") != 1 {
+		t.Errorf("runs section lacks its one sortable table:\n%s", section)
+	}
+	var heads []string
+	for _, m := range regexp.MustCompile(`<th[^>]*><button type="button">([^<]*)</button></th>`).FindAllStringSubmatch(section, -1) {
+		heads = append(heads, m[1])
+	}
+	if want := []string{"Project", "Slice", "Run", "State", "Started", "Updated", "Steps", "Fix rounds", "Gate runs", "Tokens", "Cost"}; !reflect.DeepEqual(heads, want) {
+		t.Errorf("headers = %v, want %v", heads, want)
+	}
+	rows, tagged := dashTaggedRows(t, section)
+	if want := map[string]int{"alpha": 2, "beta": 2}; rows != 4 || !reflect.DeepEqual(tagged, want) {
+		t.Errorf("%d rows, tagged %v, want one per dash_record, %v", rows, tagged, want)
+	}
+	// Newest update first: r8 (15:00), r5 (13:50), r6 (yesterday), then r9,
+	// which has no update and was created 10 days ago.
+	if got, want := runButtons(section), []string{"r8", "r5", "r6", "r9"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("run buttons = %v, want %v", got, want)
+	}
+	for _, want := range []string{
+		`<tr data-project="alpha"><td>alpha</td><td>S5</td><td><button type="button" class="run" data-run="r5">r5</button></td><td>committed</td><td>2026-12-04 12:20</td><td>2026-12-04 13:50</td>` +
+			`<td class="num" data-sort="5">5</td><td class="num" data-sort="1">1</td><td class="num" data-sort="1">1</td><td class="num" data-sort="1600">1,600</td><td class="num" data-sort="0.60">$0.60</td></tr>`,
+		`<td><button type="button" class="run" data-run="r9">r9</button></td><td>implement</td><td>2026-11-24 15:20</td><td>-</td><td class="num" data-sort="2">2</td><td class="num" data-sort="0">0</td><td class="num" data-sort="0">0</td><td class="num" data-sort="0">0</td><td class="num" data-sort="-1">not reported</td></tr>`,
+	} {
+		if !strings.Contains(section, want) {
+			t.Errorf("runs section lacks %q:\n%s", want, section)
+		}
+	}
+	if strings.Contains(section, "Show all") {
+		t.Error("runs section offers Show all with 4 runs")
+	}
+
+	// A run with no update sorts by its creation: r40, created a minute ago,
+	// comes first.
+	fresh := in
+	fresh.Records = append(slices.Clone(in.Records), runrec.Record{ID: "r40", Project: "beta", State: runrec.StateImplement, CreatedAt: now.Add(-time.Minute)})
+	if got, want := runButtons(runsSection(t, dashboardPage(t, fresh, now, false))), []string{"r40", "r8", "r5", "r6", "r9"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("run buttons = %v, want %v", got, want)
+	}
+
+	// Each Runs in progress row's run cell is a run button.
+	if got, want := runButtons(pageSection(t, markup, "<h2>Runs in progress</h2>")), []string{"r1", "r2", "r3"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("Runs in progress run buttons = %v, want %v", got, want)
+	}
+
+	// With 60 records only the newest 50 show, and a button offers all 60:
+	// x00 to x55 are updated from 180 to 125 minutes ago, between r5 (90)
+	// and r6 (30 hours).
+	for i := range 56 {
+		in.Records = append(in.Records, runrec.Record{ID: fmt.Sprintf("x%02d", i), Project: "alpha", State: runrec.StateStopped, CreatedAt: now.Add(-5 * time.Hour), UpdatedAt: now.Add(time.Duration(i-180) * time.Minute)})
+	}
+	section = runsSection(t, dashboardPage(t, in, now, false))
+	if rows, _ := dashTaggedRows(t, section); rows != 50 {
+		t.Errorf("%d rows with 60 records, want the newest 50", rows)
+	}
+	got := runButtons(section)
+	if len(got) != 50 || got[0] != "r8" || got[1] != "r5" || got[2] != "x55" || got[49] != "x08" || slices.Contains(got, "x07") || slices.Contains(got, "r6") || slices.Contains(got, "r9") {
+		t.Errorf("run buttons = %v, want r8, r5, x55 to x08 (the newest 50)", got)
+	}
+	if want := `<button type="button" id="runs-all" hidden>Show all 60 runs</button>`; !strings.Contains(section, want) {
+		t.Errorf("runs section lacks %q:\n%s", want, section)
+	}
+	for _, want := range []string{"runsShown = 50", `getElementById("runs-all")`, `state.runs === "all"`, `r.kind === "dash_record"`, "original.set(runTable, fresh)"} {
+		if !strings.Contains(dashboardScript, want) {
+			t.Errorf("script lacks %q", want)
+		}
+	}
+}
+
+func TestDashboardPageRunDetail(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	section := runsSection(t, dashboardPage(t, in, now, false))
+	table, noscript, panel := strings.Index(section, "</table>"), strings.Index(section, "<noscript><p>Run detail needs JavaScript.</p></noscript>"), strings.Index(section, `<section id="run-detail" aria-live="polite" hidden>`)
+	if table < 0 || noscript < table || panel < noscript {
+		t.Errorf("runs section: table end %d, noscript %d, detail panel %d; want the noscript line and the panel under the table:\n%s", table, noscript, panel, section)
+	}
+	if !strings.HasSuffix(section, `<section id="run-detail" aria-live="polite" hidden>`) {
+		t.Errorf("the run detail panel is not empty:\n%s", section)
+	}
+	for _, want := range []string{`getElementById("run-detail")`, `closest("[data-run]")`, "state.run = ", "delete state.run", `"button", "Close"`, `closest("#run-close")`, "drawRunDetail();"} {
+		if !strings.Contains(dashboardScript, want) {
+			t.Errorf("script lacks %q", want)
+		}
+	}
+}
+
+// The script holds the readings of a wait, a fix round and a gate retry as
+// named functions, and the words the timeline labels them with (S1211).
+func TestDashboardScriptRunTimeline(t *testing.T) {
+	for _, want := range []string{
+		"function runSteps(", "function runWaits(", "function stepLabel(", `"fix round "`, `"gate retry "`, `"wait "`,
+		`["implementer", "architect", "reviewer", "ui", "gate"]`, `"not reported"`, `"running"`, "run-hatch", `id: "run-readout"`,
+	} {
+		if !strings.Contains(dashboardScript, want) {
+			t.Errorf("script lacks %q", want)
+		}
+	}
+}
+
+// A fix round or gate retry label that would run past the timeline's right
+// edge goes before its bar, end-anchored, so the last step's label is not
+// clipped (UI pass fix, S1211).
+func TestDashboardScriptRunTimelineLabelFits(t *testing.T) {
+	for _, want := range []string{"bx + w + 3 + s.label.length * 6 > right", `{ x: bx - 3, y: y + barH - 4, "text-anchor": "end" }`} {
+		if !strings.Contains(dashboardScript, want) {
+			t.Errorf("script lacks %q", want)
+		}
+	}
+}
+
+// A run with no state says "no state" in the detail head, not an empty
+// field between commas (UI pass fix, S1211).
+func TestDashboardScriptRunHeadNoState(t *testing.T) {
+	if want := `[record.project, record.item || "no slice", record.state || "no state"].join(", ")`; !strings.Contains(dashboardScript, want) {
+		t.Errorf("script lacks %q", want)
+	}
+}
+
+// A click on a run with no dash_record row clears it and says so in the Runs
+// section, focused so it scrolls into view (UI pass fix, S1211).
+func TestDashboardScriptRunMissingNotice(t *testing.T) {
+	// A page with no records has no detail panel; its Runs in progress
+	// buttons still get the notice.
+	for _, want := range []string{`" has no record on this page yet."`, `missingRun = id;`, `missingRun = "";`, `id: "run-notice"`, `role: "status"`, "notice.focus()",
+		"var record = id && detail ? "} {
+		if !strings.Contains(dashboardScript, want) {
+			t.Errorf("script lacks %q", want)
+		}
+	}
+}
+
+func TestDashboardPageRunsEmpty(t *testing.T) {
+	in, now := dashboardFixture()
+	section := runsSection(t, dashboardPage(t, in, now, false))
+	if section != "<h2>Runs</h2><p>No runs recorded.</p>" {
+		t.Errorf("empty runs section = %q, want the heading and No runs recorded.", section)
+	}
+}
