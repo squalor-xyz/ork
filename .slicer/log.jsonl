@@ -13277,3 +13277,13 @@
 {"when": "2026-12-05T21:09:59Z", "item": "S1383", "action": "add", "from": "", "to": "open", "note": "flag a slice whose Files names a directory under parity/scenarios/, because LoadScenarios only loads top-level *.json files"}
 {"when": "2026-12-05T21:10:00Z", "item": "S1383", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T21:10:00Z", "item": "S1383", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1231, S1332", "by": "Jon Robbins"}
+{"when": "2026-12-05T21:11:04Z", "item": "S1384", "action": "add", "from": "", "to": "open", "note": "Before spawning the implementer, check that each read-only reference path the slice cites (Why or Check) is inside the role sandbox, and refuse to start otherwise"}
+{"when": "2026-12-05T21:11:04Z", "item": "S1384", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T21:26:40Z", "item": "S1385", "action": "add", "from": "", "to": "open", "note": "tell the implementer in the brief when the slice branch already holds a committed implementation from an earlier run, so the test-first step is planned for it"}
+{"when": "2026-12-05T21:26:41Z", "item": "S1385", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T21:27:09Z", "item": "S1386", "action": "add", "from": "", "to": "open", "note": "before starting an implementer on a not-started slice, warn when the branch already holds commits that touch the slice's Files beyond main, so the brief can say the code exists"}
+{"when": "2026-12-05T21:27:09Z", "item": "S1386", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T21:29:38Z", "item": "S1387", "action": "add", "from": "", "to": "open", "note": "flag a Check whose -run pattern matches no scenario or test as vacuous"}
+{"when": "2026-12-05T21:29:38Z", "item": "S1387", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T21:29:39Z", "item": "S1388", "action": "add", "from": "", "to": "open", "note": "run gofmt -l on changed Go files in the round check"}
+{"when": "2026-12-05T21:29:39Z", "item": "S1388", "action": "promote", "from": "", "to": "", "note": ""}
