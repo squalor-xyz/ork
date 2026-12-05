@@ -77,7 +77,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 23 | [S1029](slices/S1029.md) | when a Files path holds a Go struct used as a row or wire source, flag spec field names that the struct lacks |  | - |  | discovered from S892 | — |
 | 24 | [S1030](slices/S1030.md) | when a slice changes which notices or inputs a function accepts, flag existing tests in Files that assert the old rejection |  | - |  | discovered from S892 | — |
 | 25 | [S1041](slices/S1041.md) | allow read-only git check-ignore in the reviewer and gate allowlists when the slice under review calls it, so real git output can be checked end to end | S | - |  | discovered from S914 | done |
-| 26 | [S1045](slices/S1045.md) | have ork api files say when the installed binary is older than the worktree's codemap code, since its output then does not show the slice's change |  | - |  | discovered from S923 | — |
+| 26 | [S1045](slices/S1045.md) | have ork api files say when the installed binary is older than the worktree's codemap code, since its output then does not show the slice's change | S | 1 |  | discovered from S923 | — |
 | 27 | [S1061](slices/S1061.md) | do not treat ids named only as new decisionKeysHarness fixtures in Failing tests as cited adj records |  | - |  | discovered from S1043 | — |
 | 28 | [S1064](slices/S1064.md) | the Base overlays section could offer a ready "wiring-only revert" overlay for a states.go call-site change, not just "does not build" |  | - |  | discovered from S1047 | — |
 | 29 | [S1066](slices/S1066.md) | correct a moved anchor to the line that still holds the quoted phrase, not only the shifted range |  | - |  | discovered from S977 | — |
