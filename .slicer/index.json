@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1389,
+  "next_id": 1390,
   "preamble": "",
   "passes": [
     {
@@ -64467,6 +64467,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-35ed4aaa",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1389",
+      "title": "when a slice maps a JSON value to text by first decoding it into a Go string, flag that JSON null also decodes into a string without error",
+      "short_title": "when a slice maps a JSON value to text by first decoding it into a Go string, flag that JSON null also decodes into a string without error",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S983",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-5922be1f",
         "pass": "v1.4",
         "group": "",
         "reason": "",

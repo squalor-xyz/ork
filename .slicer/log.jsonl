@@ -13290,3 +13290,5 @@
 {"when": "2026-12-05T21:29:38Z", "item": "S1387", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T21:29:39Z", "item": "S1388", "action": "add", "from": "", "to": "open", "note": "run gofmt -l on changed Go files in the round check"}
 {"when": "2026-12-05T21:29:39Z", "item": "S1388", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T21:32:59Z", "item": "S1389", "action": "add", "from": "", "to": "open", "note": "when a slice maps a JSON value to text by first decoding it into a Go string, flag that JSON null also decodes into a string without error"}
+{"when": "2026-12-05T21:32:59Z", "item": "S1389", "action": "promote", "from": "", "to": "", "note": ""}
