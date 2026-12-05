@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1296,
+  "next_id": 1297,
   "preamble": "",
   "passes": [
     {
@@ -61047,6 +61047,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-78c99db3",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1296",
+      "title": "when reporting command reply sequences, check whether the harness worktree can reach the new call at all (for example a missing go.mod or missing test files on disk) before flagging the harness",
+      "short_title": "when reporting command reply sequences, check whether the harness worktree can reach the new call at all (for example a missing go.mod or missing test files on disk) before flagging the harness",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S965",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-9ce1d99d",
         "pass": "v1.4",
         "group": "",
         "reason": "",
