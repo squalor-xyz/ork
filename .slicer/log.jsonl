@@ -12625,3 +12625,5 @@
 {"when": "2026-12-05T08:05:36Z", "item": "S1272", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T08:10:57Z", "item": "S1273", "action": "add", "from": "", "to": "open", "note": "spec step \"mark the new text proposed\" conflicts with the brief rule not to mark text citing decided records proposed; the spec check could flag it"}
 {"when": "2026-12-05T08:10:57Z", "item": "S1273", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T08:47:45Z", "item": "S1274", "action": "add", "from": "", "to": "open", "note": "give the Check's multi-test -run line as one allowed command per test in Implementer-runnable Check commands, since the joined pattern is denied"}
+{"when": "2026-12-05T08:47:46Z", "item": "S1274", "action": "promote", "from": "", "to": "", "note": ""}
