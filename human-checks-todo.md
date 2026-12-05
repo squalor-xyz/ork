@@ -557,3 +557,7 @@ Tick a box when the check is done, or delete the line. Write `-> SNNN` after a c
 ## S1278 (run ork-20261205-102101-8585febb, 2026-12-05)
 
 - [ ] On the page from `ork dashboard --html --out DIR` with real history, Tab from the brush crosses each Trends chart in one stop, the arrow keys walk the days of a chart and the readout follows.
+
+## S1280 (run ork-20261205-103636-9dc46f54, 2026-12-05)
+
+- [ ] On the page from `ork dashboard --html --out DIR` with real history from two or more projects, each project's swatch has the same color in the Landings by hour legend and the Trends landings legend.
