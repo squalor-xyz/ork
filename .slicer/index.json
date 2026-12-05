@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1304,
+  "next_id": 1305,
   "preamble": "",
   "passes": [
     {
@@ -61388,6 +61388,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-8114f9db",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1304",
+      "title": "do not flag \"Proposed text cites decided\" when the decided record appears only in text the step quotes to locate a paragraph, such as \"the paragraph that starts\"",
+      "short_title": "do not flag \"Proposed text cites decided\" when the decided record appears only in text the step quotes to locate a paragraph, such as \"the paragraph that starts\"",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S993",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-39a65ac4",
         "pass": "v1.4",
         "group": "",
         "reason": "",
