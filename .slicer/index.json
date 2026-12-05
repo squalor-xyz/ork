@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1319,
+  "next_id": 1320,
   "preamble": "",
   "passes": [
     {
@@ -61898,6 +61898,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-c585ed9e",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1319",
+      "title": "When a brief cites a read-only reference (SLICER_PY_SRC, ../slicer docs or Python file:line), add that path to the role sandbox allowlist, or flag the mismatch before the run starts",
+      "short_title": "When a brief cites a read-only reference (SLICER_PY_SRC, ../slicer docs or Python file:line), add that path to the role sandbox allowlist, or flag the mismatch before the run starts",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-6af0d3b1",
         "pass": "v1.4",
         "group": "",
         "reason": "",
