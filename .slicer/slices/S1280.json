@@ -1,0 +1,39 @@
+{
+  "id": "S1280",
+  "title": "Give each project the same color in Landings by hour and in Trends",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261205-090122-db6e561c for S1210 (discovered from S1210):\n\nGive each project the same color in Landings by hour and in Trends\nBoth charts pick colors by name order, but over different sets of projects:\n- The hour chart uses only the projects that landed in the last 24 hours (`dashboard.go:871-875`).\n- The Trends charts use every project in the history (`dashboard.js` `historyDays`, `stacked`).\n- So the same project can have a different color in each chart.\n- Separately, more than 8 names repeat colors (`i % 8`), and the legend then cannot tell those names apart.\nImportance: 1\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

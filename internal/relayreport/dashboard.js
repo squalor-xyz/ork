@@ -400,11 +400,339 @@
     });
   }
 
+  // The Trends section (S1210): five per-day charts from the dash_landed_day
+  // and dash_day rows of the page-wide project filter, every day from the
+  // first to the last day of those rows (a day with no row is zero), drawn
+  // as SVG bars. Landings stack by project and steps by vendor, each name
+  // keeping its fill (--p0 to --p7) by name order. Each day is a focusable
+  // group titled with its values; pointing at or focusing one writes them to
+  // the readout and marks the day on every chart. The brush, a strip of steps
+  // per day over the whole history, and the two date inputs set the range,
+  // kept as from and to in the view state; Whole history clears it.
+  var trends = document.getElementById("trends");
+  var readout = document.getElementById("trend-readout");
+  var readoutIdle = readout ? readout.textContent : "";
+  var brush = document.getElementById("trend-brush");
+  var trendFrom = document.getElementById("trend-from");
+  var trendTo = document.getElementById("trend-to");
+  var trendAll = document.getElementById("trend-all");
+  // The controls, brush, readout and charts are hidden until drawTrends
+  // draws them, so a page without JavaScript shows only the day table.
+  var trendBox = document.getElementById("trend-charts");
+  var dayMS = 86400000;
+  // plotLeft leaves room for a y-axis label of about 8 characters.
+  var trendW = 720, trendH = 150, plotBottom = 120, plotTop = 8, plotLeft = 48, brushH = 40;
+  var trendDays = [];
+  var trendByDay = {};
+  var trendProjects = [];
+  var trendVendors = [];
+  var hotDay = "";
+  var brushDrag = null;
+
+  function isDay(text) { return /^\d{4}-\d{2}-\d{2}$/.test(text || "") && !isNaN(Date.parse(text + "T00:00:00Z")); }
+  function money(n) {
+    var cents = Math.round(n * 100);
+    return "$" + Math.floor(cents / 100) + "." + String(cents % 100).padStart(2, "0");
+  }
+
+  // axisShort is a y-axis count in at most about 6 characters: 9,999 in
+  // full, then 45k, then 12.3M; the readout and titles keep the full number.
+  function axisShort(n) {
+    if (n >= 1e6) { return String(Math.round(n / 1e5) / 10) + "M"; }
+    if (n >= 1e4) { return Math.round(n / 1e3) + "k"; }
+    return thousands(Math.round(n));
+  }
+
+  // axisMoney is a y-axis cost: $0.60 under $100, then whole dollars, then
+  // the short form of axisShort.
+  function axisMoney(n) {
+    if (n < 100) { return money(n); }
+    return "$" + (n < 1e4 ? String(Math.round(n)) : axisShort(n));
+  }
+
+  // historyDays lists every day from the first to the last day of the rows,
+  // and the project and vendor names in name order.
+  function historyDays() {
+    var first = "";
+    var last = "";
+    var projects = {};
+    var vendors = {};
+    rows.forEach(function (r) {
+      if ((r.kind !== "dash_day" && r.kind !== "dash_landed_day") || !isDay(r.day)) { return; }
+      if (!first || r.day < first) { first = r.day; }
+      if (!last || r.day > last) { last = r.day; }
+      if (r.kind === "dash_landed_day") { projects[r.project] = true; } else { vendors[r.vendor] = true; }
+    });
+    trendProjects = Object.keys(projects).sort(byText);
+    trendVendors = Object.keys(vendors).sort(byText);
+    trendDays = [];
+    if (!first) { return; }
+    for (var t = Date.parse(first + "T00:00:00Z"); t <= Date.parse(last + "T00:00:00Z"); t += dayMS) {
+      trendDays.push(new Date(t).toISOString().slice(0, 10));
+    }
+  }
+
+  // trendSums sums the rows of project ("" is every project) per day.
+  function trendSums(project) {
+    var by = {};
+    trendDays.forEach(function (d) {
+      by[d] = { landed: 0, byProject: {}, steps: 0, byVendor: {}, failed: 0, tokens: 0, cost: 0 };
+    });
+    rows.forEach(function (r) {
+      var s = by[r.day];
+      if (!s || (project && r.project !== project)) { return; }
+      if (r.kind === "dash_landed_day") {
+        s.landed += r.landed;
+        s.byProject[r.project] = (s.byProject[r.project] || 0) + r.landed;
+      } else if (r.kind === "dash_day") {
+        s.steps += r.steps;
+        s.byVendor[r.vendor] = (s.byVendor[r.vendor] || 0) + r.steps;
+        s.failed += r.failed;
+        s.tokens += r.tokens;
+        s.cost += r.cost_usd;
+      }
+    });
+    return by;
+  }
+
+  // parts is " (a 1, b 2)" for the names with a count, or "".
+  function parts(counts, names) {
+    var list = names.filter(function (n) { return counts[n]; }).map(function (n) { return (n || "none") + " " + counts[n]; });
+    return list.length ? " (" + list.join(", ") + ")" : "";
+  }
+
+  // trendText is a day's values, as the readout and each day's title say them.
+  function trendText(day) {
+    var s = trendByDay[day];
+    var landed = totals.live_error ? "landings not known" : s.landed + " landed" + parts(s.byProject, trendProjects);
+    return day + ": " + landed + "; " + s.steps + " steps" + parts(s.byVendor, trendVendors) + "; " + s.failed + " failed; " +
+      thousands(s.tokens) + " tokens; " + (s.cost > 0 ? money(s.cost) : "cost not reported");
+  }
+
+  function svgAdd(parent, name, attrs) {
+    var el = document.createElementNS(parent.namespaceURI, name);
+    Object.keys(attrs || {}).forEach(function (key) { el.setAttribute(key, attrs[key]); });
+    parent.appendChild(el);
+    return el;
+  }
+
+  function svgText(parent, x, y, anchor, text) {
+    svgAdd(parent, "text", { x: x, y: y, "text-anchor": anchor }).textContent = text;
+  }
+
+  // dayLabels marks the first day, the last day and the first day (Monday) of
+  // each week, leaving out a week label too close to another label to read.
+  function dayLabels(svg, days, step, y) {
+    var last = days.length - 1;
+    var lastX = -Infinity;
+    var endX = plotLeft + last * step;
+    days.forEach(function (d, i) {
+      var x = plotLeft + i * step;
+      var monday = new Date(Date.parse(d + "T00:00:00Z")).getUTCDay() === 1;
+      if (i === 0 || i === last) {
+        svgText(svg, i === 0 ? x : x + step, y, i === 0 ? "start" : "end", d.slice(5));
+        lastX = x;
+      } else if (monday && x - lastX >= 48 && endX - x >= 48) {
+        svgText(svg, x + step / 2, y, "middle", d.slice(5));
+        lastX = x;
+      }
+    });
+  }
+
+  // drawTrend draws one chart of days: an axis with 0 and the peak, and per
+  // day a focusable group titled with the day's values that holds one bar,
+  // or one part per series name.
+  function drawTrend(svg, days, chart) {
+    svg.textContent = "";
+    var step = (trendW - plotLeft) / Math.max(days.length, 1);
+    var barW = Math.max(1, step * 0.8);
+    var peak = 0;
+    days.forEach(function (d) { peak = Math.max(peak, chart.total(trendByDay[d])); });
+    svgAdd(svg, "line", { class: "axis", x1: plotLeft, y1: plotBottom, x2: trendW, y2: plotBottom });
+    svgAdd(svg, "line", { class: "axis", x1: plotLeft, y1: plotTop, x2: plotLeft, y2: plotBottom });
+    svgText(svg, plotLeft - 4, plotBottom, "end", chart.format(0));
+    if (peak > 0) { svgText(svg, plotLeft - 4, plotTop + 8, "end", chart.format(peak)); }
+    days.forEach(function (d, i) {
+      var s = trendByDay[d];
+      var x = plotLeft + i * step;
+      var g = svgAdd(svg, "g", { class: "tday", "data-day": d });
+      g.setAttribute("tabindex", "0");
+      var title = svgAdd(g, "title");
+      title.textContent = trendText(d);
+      svgAdd(g, "rect", { class: "thit", x: x, y: plotTop, width: step, height: plotBottom - plotTop });
+      var y = plotBottom;
+      chart.series(s).forEach(function (part) {
+        if (!(part.n > 0)) { return; }
+        var h = Math.max(1, part.n * (plotBottom - plotTop) / peak);
+        y -= h;
+        svgAdd(g, "rect", { class: part.fill, x: x + (step - barW) / 2, y: y, width: barW, height: h });
+      });
+    });
+    dayLabels(svg, days, step, trendH - 4);
+  }
+
+  // stacked is the parts of a stacked bar, one per name with its fill.
+  function stacked(counts, names) {
+    return names.map(function (n, i) { return { n: counts[n] || 0, fill: "p" + (i % 8) }; });
+  }
+
+  var trendCharts = [
+    { id: "trend-landed", total: function (s) { return s.landed; }, format: String,
+      series: function (s) { return stacked(s.byProject, trendProjects); }, names: function () { return trendProjects; }, key: "byProject" },
+    { id: "trend-steps", total: function (s) { return s.steps; }, format: String,
+      series: function (s) { return stacked(s.byVendor, trendVendors); }, names: function () { return trendVendors; }, key: "byVendor" },
+    { id: "trend-failed", total: function (s) { return s.failed; }, format: String,
+      series: function (s) { return [{ n: s.failed, fill: "p1" }]; } },
+    { id: "trend-tokens", total: function (s) { return s.tokens; }, format: axisShort,
+      series: function (s) { return [{ n: s.tokens, fill: "p0" }]; } },
+    { id: "trend-cost", total: function (s) { return s.cost; }, format: axisMoney,
+      series: function (s) { return [{ n: s.cost, fill: "p1" }]; } }
+  ];
+
+  // legend lists the names a stacked chart draws for the filter, each with
+  // its fill.
+  function legend(chart) {
+    var box = document.getElementById(chart.id + "-legend");
+    if (!box) { return; }
+    box.textContent = "";
+    chart.names().forEach(function (name, i) {
+      var drawn = trendDays.some(function (d) { return trendByDay[d][chart.key][name]; });
+      if (!drawn) { return; }
+      var entry = document.createElement("span");
+      var swatch = document.createElement("span");
+      swatch.className = "swatch p" + (i % 8);
+      entry.appendChild(swatch);
+      entry.appendChild(document.createTextNode((name || "none") + " "));
+      box.appendChild(entry);
+    });
+  }
+
+  // trendRange is the from and to days of the view state, kept inside the
+  // history; a range that misses the history is the whole history.
+  function trendRange() {
+    var first = trendDays[0];
+    var last = trendDays[trendDays.length - 1];
+    var from = isDay(state.from) ? state.from : first;
+    var to = isDay(state.to) ? state.to : last;
+    if (from > to) { var swap = from; from = to; to = swap; }
+    if (from > last || to < first) { return { from: first, to: last }; }
+    return { from: from < first ? first : from, to: to > last ? last : to };
+  }
+
+  function brushSelect(a, b) {
+    var sel = brush.querySelector(".tsel");
+    if (!sel) { return; }
+    var step = (trendW - plotLeft) / trendDays.length;
+    sel.setAttribute("x", plotLeft + Math.min(a, b) * step);
+    sel.setAttribute("width", (Math.abs(a - b) + 1) * step);
+  }
+
+  function drawBrush(range) {
+    brush.textContent = "";
+    var step = (trendW - plotLeft) / trendDays.length;
+    var peak = 0;
+    trendDays.forEach(function (d) { peak = Math.max(peak, trendByDay[d].steps); });
+    svgAdd(brush, "line", { class: "axis", x1: plotLeft, y1: brushH - 1, x2: trendW, y2: brushH - 1 });
+    trendDays.forEach(function (d, i) {
+      var n = trendByDay[d].steps;
+      if (!n) { return; }
+      var h = Math.max(1, n * (brushH - 4) / peak);
+      svgAdd(brush, "rect", { class: "p0", x: plotLeft + i * step, y: brushH - 1 - h, width: Math.max(1, step * 0.8), height: h });
+    });
+    svgAdd(brush, "rect", { class: "tsel", x: 0, y: 0, width: 0, height: brushH });
+    brushSelect(trendDays.indexOf(range.from), trendDays.indexOf(range.to));
+  }
+
+  // brushIndex is the history day under the pointer.
+  function brushIndex(event) {
+    var box = brush.getBoundingClientRect();
+    var x = (event.clientX - box.left) * trendW / Math.max(box.width, 1);
+    var i = Math.floor((x - plotLeft) / ((trendW - plotLeft) / trendDays.length));
+    return Math.min(trendDays.length - 1, Math.max(0, i));
+  }
+
+  // markDay marks day on every chart and writes its values to the readout.
+  function markDay(day) {
+    hotDay = trendByDay[day] ? day : "";
+    trends.querySelectorAll("g.tday").forEach(function (g) {
+      g.classList.toggle("hot", g.getAttribute("data-day") === hotDay);
+    });
+    if (readout) { readout.textContent = hotDay ? trendText(hotDay) : readoutIdle; }
+  }
+
+  function drawTrends() {
+    if (!trends || !brush) { return; }
+    historyDays();
+    if (!trendDays.length) { return; }
+    if (trendBox) { trendBox.hidden = false; }
+    trendByDay = trendSums(state.project || "");
+    var range = trendRange();
+    var days = trendDays.filter(function (d) { return d >= range.from && d <= range.to; });
+    trendCharts.forEach(function (chart) {
+      var svg = document.getElementById(chart.id);
+      if (!svg || svg.tagName.toLowerCase() !== "svg") { return; }
+      drawTrend(svg, days, chart);
+      if (chart.names) { legend(chart); }
+    });
+    drawBrush(range);
+    if (trendFrom) { trendFrom.value = range.from; }
+    if (trendTo) { trendTo.value = range.to; }
+    markDay(days.indexOf(hotDay) >= 0 ? hotDay : "");
+  }
+
+  if (trends && brush) {
+    var pointAt = function (event) {
+      var g = event.target.closest ? event.target.closest("g.tday") : null;
+      if (g) { markDay(g.getAttribute("data-day")); }
+    };
+    trends.addEventListener("pointerover", pointAt);
+    trends.addEventListener("focusin", pointAt);
+    brush.addEventListener("pointerdown", function (event) {
+      if (!trendDays.length) { return; }
+      brushDrag = { start: brushIndex(event) };
+      if (brush.setPointerCapture) { brush.setPointerCapture(event.pointerId); }
+      brushSelect(brushDrag.start, brushDrag.start);
+      event.preventDefault();
+    });
+    brush.addEventListener("pointermove", function (event) {
+      if (brushDrag) { brushSelect(brushDrag.start, brushIndex(event)); }
+    });
+    brush.addEventListener("pointerup", function (event) {
+      if (!brushDrag) { return; }
+      var a = brushDrag.start;
+      var b = brushIndex(event);
+      brushDrag = null;
+      state.from = trendDays[Math.min(a, b)];
+      state.to = trendDays[Math.max(a, b)];
+      writeHash();
+    });
+    brush.addEventListener("pointercancel", function () {
+      brushDrag = null;
+      render();
+    });
+  }
+  [trendFrom, trendTo].forEach(function (input, i) {
+    if (!input) { return; }
+    input.addEventListener("change", function () {
+      var key = i === 0 ? "from" : "to";
+      if (isDay(input.value)) { state[key] = input.value; } else { delete state[key]; }
+      writeHash();
+    });
+  });
+  if (trendAll) {
+    trendAll.addEventListener("click", function () {
+      delete state.from;
+      delete state.to;
+      writeHash();
+    });
+  }
+
   function render() {
     renderFilter();
     drawChart();
     renderEmpty();
     drawModels();
+    drawTrends();
     renderSort();
     panels.forEach(function (panel) { panel(state, rows); });
   }

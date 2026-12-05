@@ -212,6 +212,56 @@ counts them, and the page only adds them up (`internal/relayreport/dashboard.go`
   status could not be read.", and the other cells still show, since they
   come from the run records.
 
+### Trends
+
+Adj 946 decided the all-time charts, the hover values and the range brush,
+adj 947 inline SVG from the page's own script, and adj 945 the teal and gold
+series. *Proposed (S1210; adj 946, 947):* the chart forms and the wording.
+After Roles and models the page has a wide section "Trends" (`id="trends"`)
+with five per-day charts, each an `<svg role="img">` with an `aria-label`:
+Landings per day, by project (`trend-landed`, bars stacked by project, from
+the `dash_landed_day` rows); Role steps per day, by vendor (`trend-steps`,
+bars stacked by vendor, from the `dash_day` rows); Failed role steps per day
+(`trend-failed`); Tokens per day (`trend-tokens`); and Cost per day, where
+reported (`trend-cost`), which draws only the cost the steps report. The
+script (`internal/relayreport/dashboard.js`, `drawTrends`) draws them.
+
+- Days: every day from the first to the last day of the `dash_day` and
+  `dash_landed_day` rows, a day with no row drawn as zero, in now's zone.
+  The page-wide project filter applies to every chart.
+- Look: each stacked chart has a legend, and each project or vendor keeps
+  its fill (`--p0` to `--p7`) by name order. The y-axis labels 0 and the
+  peak; the tokens axis writes a peak of 10,000 or more as "45k" or
+  "12.3M", and the cost axis writes "$0.60" under $100, whole dollars to
+  $9999, then "$45k", so the label fits left of the plot. Day labels mark
+  the first day, the last day and each Monday, leaving out a Monday label
+  too close to another label to read.
+- Hover: each day is a group with `tabindex="0"` and an SVG `<title>` that
+  holds its values. Pointing at or focusing a day writes "DAY: N landed
+  (alpha 1, beta 1); N steps (claude 2, codex 2); N failed; N tokens; $N"
+  to the readout (`trend-readout`, `aria-live="polite"`) and marks that day
+  on every chart. A day with no reported cost ends "cost not reported".
+- Range: dragging across the brush (`trend-brush`, a strip of steps per day
+  over the whole history) picks a range of days, and the five charts show
+  only that range. The two date inputs (`trend-from`, `trend-to`, with min
+  and max at the first and last day) show and set the same range, and
+  "Whole history" clears it. The range is `from` and `to` in the view state,
+  so a reload keeps it.
+- Without JavaScript a `<noscript>` table lists each day that has a row,
+  newest first, with Day, Landed, Steps, Failed, Tokens ("1,600") and Cost
+  ("$0.60", or "not reported"), summed over projects and vendors
+  (`internal/relayreport/dashboard.go`, `days`). The controls, the brush,
+  the readout and the charts sit in a box (`trend-charts`) that stays
+  hidden until the script draws them, so the page without JavaScript shows
+  no empty chart or dead control. With no `dash_day` or `dash_landed_day`
+  row the section says "No run history yet."
+- When the daemon status cannot be read, the landings chart says "Not
+  known: the daemon status could not be read." and the table's Landed
+  column says "Not known" (adj 940, 942), as Landings by hour does; the
+  readout says "landings not known". The Not known line sits outside the
+  hidden box, so it shows with and without JavaScript. The step, token and
+  cost charts still show, since they come from the run records.
+
 ## Command
 
 *Proposed (S1101; adj 924, 929, 932, 940, 942).*

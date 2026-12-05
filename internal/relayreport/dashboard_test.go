@@ -979,7 +979,9 @@ func TestDashboardPageRefreshKeepsState(t *testing.T) {
 	if !strings.Contains(live, `new EventSource("events").addEventListener("report", function(){ location.reload(); });`) {
 		t.Error("live page lacks the EventSource")
 	}
-	for _, unwanted := range []string{`http-equiv="refresh"`, "30000", "<noscript>"} {
+	// The live page has no noscript refresh; the Trends day table (S1210) is
+	// its one noscript part.
+	for _, unwanted := range []string{`http-equiv="refresh"`, "30000", "<noscript><meta"} {
 		if strings.Contains(live, unwanted) {
 			t.Errorf("live page holds %q", unwanted)
 		}
@@ -1211,6 +1213,231 @@ func TestDashboardPageModelPanelEmptyRange(t *testing.T) {
 	}
 	if strings.Contains(section, "No role steps recorded.") {
 		t.Error("models section says no steps are recorded")
+	}
+}
+
+// dashTrendsOpen opens the Trends section (S1210).
+const dashTrendsOpen = `<section class="wide" id="trends">`
+
+// trendsSection returns the Trends section of page's markup.
+func trendsSection(t *testing.T, page string) string {
+	t.Helper()
+	markup, _, _ := dashboardDataCut(page)
+	return pageSection(t, markup, dashTrendsOpen)
+}
+
+// trendsNoScript returns the noscript part of the Trends section.
+func trendsNoScript(t *testing.T, section string) string {
+	t.Helper()
+	_, rest, ok := strings.Cut(section, "<noscript>")
+	if !ok {
+		t.Fatalf("trends section has no noscript:\n%s", section)
+	}
+	rest, _, _ = strings.Cut(rest, "</noscript>")
+	return rest
+}
+
+// dashTrendCharts are the ids and labels of the five Trends charts, in order.
+var dashTrendCharts = [][2]string{
+	{"trend-landed", "Landings per day, by project"},
+	{"trend-steps", "Role steps per day, by vendor"},
+	{"trend-failed", "Failed role steps per day"},
+	{"trend-tokens", "Tokens per day"},
+	{"trend-cost", "Cost per day, where reported"},
+}
+
+// dashTrendBoxOpen opens the Trends parts only the script can draw (review
+// fix, S1210): hidden until drawTrends shows it.
+const dashTrendBoxOpen = `<div id="trend-charts" hidden>`
+
+// trendBox returns the inside of the hidden script-only box of section, up to
+// its matching </div>, and the rest of the section around it.
+func trendBox(t *testing.T, section string) (inside, outside string) {
+	t.Helper()
+	before, rest, ok := strings.Cut(section, dashTrendBoxOpen)
+	if !ok {
+		t.Fatalf("trends section lacks %q:\n%s", dashTrendBoxOpen, section)
+	}
+	depth := 1
+	for _, m := range regexp.MustCompile(`</?div\b`).FindAllStringIndex(rest, -1) {
+		if rest[m[0]+1] == '/' {
+			depth--
+		} else {
+			depth++
+		}
+		if depth == 0 {
+			return rest[:m[0]], before + rest[m[0]:]
+		}
+	}
+	t.Fatalf("the script-only box is not closed:\n%s", section)
+	return "", ""
+}
+
+// Without JavaScript the controls, the brush, the readout and the empty
+// charts are hidden; the script shows them when it draws (review fix, S1210).
+func TestDashboardPageTrendsScriptOnlyHidden(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	inside, outside := trendBox(t, trendsSection(t, dashboardPage(t, in, now, false)))
+	for _, part := range []string{`id="trend-from"`, `id="trend-to"`, `id="trend-all"`, `id="trend-brush"`, `id="trend-readout"`,
+		`id="trend-landed"`, `id="trend-steps"`, `id="trend-failed"`, `id="trend-tokens"`, `id="trend-cost"`, `id="trend-landed-legend"`, `id="trend-steps-legend"`, "Drag across"} {
+		if !strings.Contains(inside, part) {
+			t.Errorf("the script-only box lacks %s:\n%s", part, inside)
+		}
+		if strings.Contains(outside, part) {
+			t.Errorf("%s shows outside the script-only box", part)
+		}
+	}
+	if !strings.Contains(outside, "<noscript>") {
+		t.Error("the day table is not outside the script-only box")
+	}
+	// Under a live error the landings Not known shows with and without script.
+	in.LiveError = "daemon: connection refused"
+	inside, outside = trendBox(t, trendsSection(t, dashboardPage(t, in, now, false)))
+	if !strings.Contains(outside, `<p class="warn" id="trend-landed">Not known: the daemon status could not be read.</p>`) || strings.Contains(inside, `id="trend-landed"`) {
+		t.Errorf("the landings Not known is not outside the script-only box:\n%s", outside)
+	}
+	if page := dashboardPage(t, in, now, false); !strings.Contains(page, "trendBox.hidden = false") {
+		t.Error("script does not show the script-only box")
+	}
+}
+
+// The y-axis peak label fits left of the plot: the tokens and cost axes write
+// a large peak in short form, and the plot leaves room for it (review fix,
+// S1210).
+func TestDashboardPageTrendsAxisLabels(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	page := dashboardPage(t, in, now, false)
+	for _, want := range []string{"plotLeft = 48", "function axisShort(n)", "function axisMoney(n)", "format: axisShort", "format: axisMoney"} {
+		if !strings.Contains(page, want) {
+			t.Errorf("script lacks %q", want)
+		}
+	}
+}
+
+func TestDashboardPageTrends(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	page := dashboardPage(t, in, now, false)
+	markup, _, _ := dashboardDataCut(page)
+	models, trends, vendors := strings.Index(markup, dashModelsOpen), strings.Index(markup, dashTrendsOpen), strings.Index(markup, "<h2>Vendor availability</h2>")
+	if trends < 0 || models > trends || trends > vendors {
+		t.Errorf("trends section at %d, want after Roles and models (%d) and before Vendor availability (%d)", trends, models, vendors)
+	}
+	section := trendsSection(t, page)
+	if !strings.HasPrefix(section, "<h2>Trends</h2>") {
+		t.Errorf("trends section does not open with its heading:\n%s", section)
+	}
+	tags := regexp.MustCompile(`<svg [^>]*>`).FindAllString(section, -1)
+	at := -1
+	for _, chart := range dashTrendCharts {
+		i := slices.IndexFunc(tags, func(tag string) bool { return strings.Contains(tag, `id="`+chart[0]+`"`) })
+		if i < 0 {
+			t.Errorf("trends section lacks the svg %s:\n%s", chart[0], section)
+			continue
+		}
+		if i < at {
+			t.Errorf("svg %s comes before the chart above it", chart[0])
+		}
+		at = i
+		for _, want := range []string{`role="img"`, `aria-label="` + chart[1] + `"`} {
+			if !strings.Contains(tags[i], want) {
+				t.Errorf("svg %s lacks %s: %s", chart[0], want, tags[i])
+			}
+		}
+		// The visible label says what the aria-label says (review fix).
+		if want := `<div class="label">` + chart[1] + `</div><svg id="` + chart[0] + `"`; !strings.Contains(section, want) {
+			t.Errorf("trends section lacks %q", want)
+		}
+	}
+	for _, want := range []string{
+		`<p id="trend-readout" aria-live="polite">`,
+		`<svg id="trend-brush"`,
+		`<input type="date" id="trend-from" min="2026-11-24" max="2026-12-04">`,
+		`<input type="date" id="trend-to" min="2026-11-24" max="2026-12-04">`,
+		`<button type="button" id="trend-all">Whole history</button>`,
+	} {
+		if !strings.Contains(section, want) {
+			t.Errorf("trends section lacks %q:\n%s", want, section)
+		}
+	}
+}
+
+func TestDashboardPageTrendsNoScript(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	noscript := trendsNoScript(t, trendsSection(t, dashboardPage(t, in, now, false)))
+	var heads []string
+	for _, m := range regexp.MustCompile(`<th[^>]*>([^<]*)</th>`).FindAllStringSubmatch(noscript, -1) {
+		heads = append(heads, m[1])
+	}
+	if want := []string{"Day", "Landed", "Steps", "Failed", "Tokens", "Cost"}; !reflect.DeepEqual(heads, want) {
+		t.Errorf("headers = %v, want %v", heads, want)
+	}
+	want := [][]string{
+		{"2026-12-04", "2", "5", "1", "1,600", "$0.60"},
+		{"2026-12-03", "1", "1", "0", "50", "not reported"},
+		{"2026-11-24", "0", "1", "0", "0", "not reported"},
+	}
+	if got := modelCells(t, noscript); !reflect.DeepEqual(got, want) {
+		t.Errorf("day rows = %v, want %v", got, want)
+	}
+}
+
+func TestDashboardPageTrendsLiveError(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	in.LiveError = "daemon: connection refused"
+	section := trendsSection(t, dashboardPage(t, in, now, false))
+	m := regexp.MustCompile(`id="trend-landed"[^>]*>([^<]*)<`).FindStringSubmatch(section)
+	if m == nil || !strings.Contains(m[1], "Not known") {
+		t.Errorf("landings chart container = %v, want Not known:\n%s", m, section)
+	}
+	for _, chart := range dashTrendCharts[1:] {
+		if !strings.Contains(section, `<svg id="`+chart[0]+`"`) {
+			t.Errorf("trends section lacks the svg %s under a live error", chart[0])
+		}
+	}
+	rows := modelCells(t, trendsNoScript(t, section))
+	if len(rows) != 3 {
+		t.Fatalf("day rows = %v, want 3", rows)
+	}
+	for _, row := range rows {
+		if len(row) != 6 || row[1] != "Not known" {
+			t.Errorf("row %v: want Not known for landed", row)
+		}
+	}
+	if want := []string{"2026-12-04", "Not known", "5", "1", "1,600", "$0.60"}; !reflect.DeepEqual(rows[0], want) {
+		t.Errorf("row = %v, want %v", rows[0], want)
+	}
+}
+
+func TestDashboardPageTrendsEmpty(t *testing.T) {
+	in, now := dashboardFixture()
+	section := trendsSection(t, dashboardPage(t, in, now, false))
+	if !strings.Contains(section, "<h2>Trends</h2><p>No run history yet.</p>") {
+		t.Errorf("trends section lacks the empty line:\n%s", section)
+	}
+	for _, unwanted := range []string{"<svg", "<input", "<noscript>", "Whole history"} {
+		if strings.Contains(section, unwanted) {
+			t.Errorf("empty trends section holds %q", unwanted)
+		}
+	}
+}
+
+// The script draws the Trends charts from the dash_day and dash_landed_day
+// rows of the page-wide project filter, every day from the first to the last,
+// with a focusable, titled group per day, the readout, the brush and the range
+// in the view state (S1210).
+func TestDashboardPageTrendsScript(t *testing.T) {
+	in, now := dashboardHistoryFixture()
+	page := dashboardPage(t, in, now, false)
+	for _, want := range []string{
+		`r.kind === "dash_landed_day"`, `r.kind === "dash_day"`, "t += dayMS",
+		`getElementById("trend-readout")`, `getElementById("trend-brush")`, `getElementById("trend-from")`, `getElementById("trend-to")`, `getElementById("trend-all")`,
+		`"tabindex", "0"`, "title.textContent = trendText(", `addEventListener("pointerover"`, `addEventListener("focusin"`,
+		`addEventListener("pointerdown"`, `addEventListener("pointerup"`, "state.from = ", "state.to = ", "delete state.from", "delete state.to",
+		"trendSums(state.project", "drawTrends();", "cost not reported",
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("script lacks %q", want)
+		}
 	}
 }
 
