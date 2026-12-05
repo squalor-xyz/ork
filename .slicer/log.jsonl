@@ -13339,3 +13339,11 @@
 {"when": "2026-12-05T22:21:51Z", "item": "S1362", "action": "note", "from": "", "to": "", "note": "2026-12-05 spec-ahead: specced the \"say why\" half (busy refu", "by": "Jon Robbins"}
 {"when": "2026-12-05T22:46:21Z", "item": "S1363", "action": "retire", "from": "open", "to": "retired", "note": "Already provided: engine_runs[].question.detail and ork show --json pending.ask.detail hold the whole tool input (S370, internal/runrec/record.go OwnerQuestion.Detail); only the title is a preview. Verified 2026-12-05."}
 {"when": "2026-12-05T22:46:25Z", "item": "S1175", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1390 (same request; specced for adj 1002 = brief-line)."}
+{"when": "2026-12-05T23:03:03Z", "item": "S1394", "action": "add", "from": "", "to": "open", "note": "until S1390 lands, the spec check brief cannot show which option a decided record chose, so a slice whose readiness depends on that option (as S1390 depends on adj 1002) cannot be verified without breaking the no-adj-show rule; the brief could add the chosen option for any record a slice's own note names as its readiness gate"}
+{"when": "2026-12-05T23:03:04Z", "item": "S1394", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T23:03:59Z", "item": "S1395", "action": "add", "from": "", "to": "open", "note": "when a spec step says \"No other existing test changes\", list the existing test rows that hit the edited branch, so the implementer sees every row the change flips"}
+{"when": "2026-12-05T23:04:00Z", "item": "S1395", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T23:05:09Z", "item": "S1396", "action": "add", "from": "", "to": "open", "note": "flag a spec whose Implement ports a Python function that has no Go counterpart and whose Files leaves out the package that should hold the port"}
+{"when": "2026-12-05T23:05:09Z", "item": "S1396", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T23:06:01Z", "item": "S1397", "action": "add", "from": "", "to": "open", "note": "allow a python3 probe that writes only inside the spec-check temp dir, so a spec checker can confirm a Python-parity claim"}
+{"when": "2026-12-05T23:06:02Z", "item": "S1397", "action": "promote", "from": "", "to": "", "note": ""}
