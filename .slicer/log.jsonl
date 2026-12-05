@@ -12942,3 +12942,11 @@
 {"when": "2026-12-05T13:37:29Z", "item": "S1327", "action": "add", "from": "", "to": "open", "note": "Implementer sandbox denied a read-only grep -rn inside the worktree"}
 {"when": "2026-12-05T13:37:33Z", "item": "S1327", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T13:37:33Z", "item": "S1327", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T13:43:16Z", "item": "S1328", "action": "add", "from": "", "to": "open", "note": "Let the implementer sandbox read the project's named Python reference checkout read-only, or provide its source through ork api"}
+{"when": "2026-12-05T13:43:16Z", "item": "S1328", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T13:43:17Z", "item": "S1329", "action": "add", "from": "", "to": "open", "note": "Allow the slice's own backticked Check command form (an env-prefixed go test) or offer an ork api wrapper that runs it"}
+{"when": "2026-12-05T13:43:17Z", "item": "S1329", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T13:44:03Z", "item": "S1330", "action": "add", "from": "", "to": "open", "note": "skip a \"Proposed text cites decided\" flag when the cited key appears only inside a quoted anchor of existing doc text, not in the text the slice adds"}
+{"when": "2026-12-05T13:44:04Z", "item": "S1330", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T13:44:16Z", "item": "S1315", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T13:44:16Z", "item": "S1315", "action": "edit", "from": "", "to": "", "note": "Implement"}
