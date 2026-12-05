@@ -12973,3 +12973,18 @@
 {"when": "2026-12-05T14:08:23Z", "item": "S1334", "action": "add", "from": "", "to": "open", "note": "When a slice's Check or Why names a path outside the worktree (the Python reference), add it to the role's read-only references or warn before spawning"}
 {"when": "2026-12-05T14:08:24Z", "item": "S1334", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-05T14:15:39Z", "item": "S1335", "action": "add", "from": "", "to": "open", "note": "Unreached-changes should also count older tests, or say plainly that a slice test reaching the code through another handler path is not counted (tool feedback adj 981)"}
+{"when": "2026-12-05T14:18:37Z", "item": "S1313", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1315 (landed d8de19fc): a Check line whose command is followed by 'exits N' or 'exits nonzero' is green only on that exit (adj 980, checks.expected-exit), which covers the S1309 'exits 1 (no match)' case this item reports."}
+{"when": "2026-12-05T14:18:55Z", "item": "S963", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S797 (done 2026-12-02): every read-only grok or grok-local brief already carries the Done when line that the brief is the report contract and that plan.md and exit_plan_mode must not be written or called; the S927 evidence says the brief was followed. S860 and S819 were retired the same way, and grok leaves the lineups on 2026-12-09."}
+{"when": "2026-12-05T14:18:56Z", "item": "S1003", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S952 (retired, same request: compute citation-anchor lines from the checkout the role reads) and covered by S940 (done: citation findings give the exact matching line or range). The spec check computes its findings from the same project checkout the role reads (internal/engine/speccheck.go, the per-item loop passes root to anchorQuoteFindings and fileAnchorDrift), and the S937 spec check it came from predates S937 landing its namedParagraph change."}
+{"when": "2026-12-05T14:19:52Z", "item": "S1336", "action": "add", "from": "", "to": "open", "note": "When a resumed brief says the slice is not started but the slice JSON says started, derive the Round line from the slice status"}
+{"when": "2026-12-05T14:19:52Z", "item": "S1336", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-05T14:20:09Z", "item": "S959", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T14:20:09Z", "item": "S959", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T14:20:09Z", "item": "S959", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-05T14:20:09Z", "item": "S959", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-05T14:20:10Z", "item": "S959", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-05T14:20:10Z", "item": "S959", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-05T14:20:12Z", "item": "S959", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-05T14:20:21Z", "item": "S1289", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-05T14:20:21Z", "item": "S1289", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-05T14:20:22Z", "item": "S1289", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
