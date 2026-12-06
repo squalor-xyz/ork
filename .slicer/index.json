@@ -61475,7 +61475,7 @@
       "id": "S1283",
       "title": "Offer an allowed way to syntax-check embedded JavaScript (for example a node --check entry when node is on PATH) so dashboard script edits are not reviewed by eye only (tool feedback adj 969)",
       "short_title": "Offer an allowed way to syntax-check embedded JavaScript (for example a node --check entry when node is on PATH) so dashboard script edits are not reviewed by eye only (tool feedback adj 969)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -61485,6 +61485,20 @@
           "text": "**2026-12-06** — Specced for adj 976 (review.js-syntax-check) decided go-test-node, 2026-12-06. Touches docs/dashboard.md, so the UI pass applies (rule u10).",
           "created_at": "2026-12-06T14:11:58Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "56688b09-b5b8-44e7-9d8b-19ac08f5cb30",
+          "kind": "",
+          "text": "**2026-12-06** — All three reviewer findings were fixed — `inlineScripts` now skips the entire JSON element (not just the tag), `TestDashboardScriptsParseWithNode` rejects a syntax error sub-test uses `t.Fatal` instead of `t.Skip`, and each extracted script body is written to its own file with a `t.Fatalf` when a page yields no scripts.",
+          "created_at": "2026-12-06T18:28:50Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -61511,7 +61525,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
