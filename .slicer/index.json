@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1438,
+  "next_id": 1439,
   "preamble": "",
   "passes": [
     {
@@ -66750,6 +66750,34 @@
         "parent": "",
         "cites": [],
         "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1438",
+      "title": "flag a comment block that appears twice in a row around one added line in the diff",
+      "short_title": "flag a comment block that appears twice in a row around one added line in the diff",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1417",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-d1a392a1",
         "pass": "v1.4",
         "group": "",
         "reason": "",
