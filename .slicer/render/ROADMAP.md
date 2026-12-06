@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1423 items · — 270 · done 811 · retired 342
+1423 items · — 269 · done 812 · retired 342
 
 ## v1.4
 
@@ -333,7 +333,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 279 | [S1333](slices/S1333.md) | let `ork api outline` and `ork api sym` read the read-only reference checkout the brief names |  | - |  |  | — |
 | 280 | [S1334](slices/S1334.md) | When a slice's Check or Why names a path outside the worktree (the Python reference), add it to the role's read-only references or warn before spawning |  | - |  |  | — |
 | 281 | S1335 | Unreached-changes should also count older tests, or say plainly that a slice test reaching the code through another handler path is not counted (tool feedback adj 981) |  | - |  |  | — |
-| 282 | [S1336](slices/S1336.md) | When a resumed brief says the slice is not started but the slice JSON says started, derive the Round line from the slice status | S | 1 |  |  | — |
+| 282 | [S1336](slices/S1336.md) | When a resumed brief says the slice is not started but the slice JSON says started, derive the Round line from the slice status | S | 1 |  |  | done |
 | 283 | [S1337](slices/S1337.md) | Unreached-changes should also count older tests, or say plainly that a slice test reaching the code through another handler path is not counted |  | - |  |  | — |
 | 284 | [S1338](slices/S1338.md) | the Done when list should name the split form of the round check (go vet, ork api tests, gofmt -l) since the chained form with command substitution is always denied in the implementer sandbox |  | - |  | discovered from S1322 | — |
 | 285 | [S1339](slices/S1339.md) | the dashboard-html and dashboard-live CLI render fixtures produce files over the 64 KiB card limit, and the UI role cannot delete them; give them a trimmed fixture or let the brief warn about it |  | - |  | discovered from S1289 | — |
