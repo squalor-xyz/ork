@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/engine/report.go` (`decisionKey`, `CheckReport`, `ParseOwnerQuestions`; new const `decisionKeyRule` and func `badDecisionKey`)\n- `internal/engine/kinds.go` (`segment.finding`)\n- `internal/engine/report_key_test.go`\n- `internal/roles/prompts/implementer.md`\n- `internal/roles/prompts/reviewer.md`\n- `internal/roles/prompts/gate.md`\n- `internal/roles/prompts/architect.md`\n- `internal/roles/prompts/lead.md`\n- `internal/roles/prompts/part.md`\n- `internal/roles/prompts/ui.md`\n- `internal/roles/prompts/spec-check.md`\n- `internal/roles/prompts/spec-draft.md`\n- `internal/roles/roles_test.go` (`TestSharedRules`)\n- `landed-changed/S1222.md` (new, through `slicer changelog add`)"
+      "body": "- `internal/engine/report.go` (`decisionKey`, `CheckReport`, `ParseOwnerQuestions`; new const `decisionKeyRule` and func `badDecisionKey`)\n- `internal/engine/kinds.go` (`segment.finding`)\n- `internal/engine/report_key_test.go`\n- `internal/engine/brief_test.go` (`TestCloudImplementerByteBaseline`: new baseline hashes)\n- `internal/roles/prompts/implementer.md`\n- `internal/roles/prompts/reviewer.md`\n- `internal/roles/prompts/gate.md`\n- `internal/roles/prompts/architect.md`\n- `internal/roles/prompts/lead.md`\n- `internal/roles/prompts/part.md`\n- `internal/roles/prompts/ui.md`\n- `internal/roles/prompts/spec-check.md`\n- `internal/roles/prompts/spec-draft.md`\n- `internal/roles/roles_test.go` (`TestSharedRules`)\n- `landed-changed/S1222.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",

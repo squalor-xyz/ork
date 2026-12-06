@@ -126,7 +126,9 @@ End the report with `## Owner needed`. Write "none" there, or one block for each
 decision that is the owner's, in this exact shape. Give 2 to 4 numbered options with
 distinct labels and one-line summaries. Recommend one option by number and give one-line
 reasoning. Omit the Decision key line when filing in adj is not appropriate. Use a
-lowercase dotted decision key, for example `Decision key: area.topic`. From `Question:`
+lowercase dotted decision key, for example `Decision key: area.topic`: parts of lowercase
+letters, digits and -, each starting with a letter, joined by dots (no _, capitals or
+spaces). From `Question:`
 onward, write the block as shown: no list marker before `Options:`, `Recommend:` or
 `Decision key:`, and no line between the options. ork keeps any other line as context
 and shows it with the question.

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1423 items · — 270 · done 811 · retired 342
+1423 items · — 269 · done 812 · retired 342
 
 ## v1.4
 
@@ -224,7 +224,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 170 | [S1219](slices/S1219.md) | in the "Proposed text cites a decided record" check, skip a *proposed* marker that is attached to a different slice id than the decided record cited on the same line |  | - |  | discovered from S1103 | — |
 | 171 | [S1220](slices/S1220.md) | flag any slice Files entry under parity/scenarios/ that is a directory, since the harness loads only top-level *.json and a -run TestParity/NAME check then passes vacuously |  | - |  |  | — |
 | 172 | [S1221](slices/S1221.md) | Stage the Python modules a port slice depends on (store.py State.template, the CLI handler module, model.py) with the named module, or list what was not staged in the brief |  | - |  |  | — |
-| 173 | [S1222](slices/S1222.md) | State the allowed Decision key character set in the relay prompt | S | 1 |  |  | — |
+| 173 | [S1222](slices/S1222.md) | State the allowed Decision key character set in the relay prompt | S | 1 |  |  | done |
 | 174 | [S1223](slices/S1223.md) | Name the run's staged read-only reference copies (python-ref) and their path in both the implementer and reviewer briefs, so roles use them instead of asking for sibling-repo reads (adj 952, adj 954) | M | 2 |  |  | done |
 | 175 | S1224 | For a revert check of a changed signature, offer a Base overlay that reverts only the function bodies and keeps the new signature (tool feedback adj 950, from S1102) |  | - |  |  | — |
 | 176 | [S1225](slices/S1225.md) | Let the claude-local approval hook allow an allowlisted Bash call that ends in a trailing 2>&1 (tool feedback adj 955) | S | 2 |  |  | done |

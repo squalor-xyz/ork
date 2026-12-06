@@ -126,7 +126,9 @@ affected tests and the full suite.
 ## Owner questions
 
 When a decision should be filed in adj, add one `Decision key: area.topic`
-line anywhere in `## Owner needed`. Use a lowercase dotted decision key.
+line anywhere in `## Owner needed`. Use a lowercase dotted decision key: parts of
+lowercase letters, digits and -, each starting with a letter, joined by dots (no _,
+capitals or spaces).
 
 For a question, use this exact block in `## Owner needed`. Give 2 to 4 numbered
 options with distinct labels and one-line summaries. Recommend one option by

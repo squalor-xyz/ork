@@ -119,6 +119,15 @@ func (e *ShapeError) Error() string {
 
 var decisionKey = regexp.MustCompile(`^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$`)
 
+// decisionKeyRule states what decisionKey allows (S1222).
+const decisionKeyRule = "two or more parts joined by dots, each a lowercase letter followed by lowercase letters, digits or -, such as area.topic-name (no _, capitals or spaces)"
+
+// badDecisionKey names a key that fails decisionKey and the allowed
+// characters (S1222).
+func badDecisionKey(key string) string {
+	return fmt.Sprintf("Decision key %q is not a lowercase dotted key: use %s", key, decisionKeyRule)
+}
+
 var testsLine = regexp.MustCompile(`(?m)^(?:(?:[-*+]|\d+[.)])[ \t]+)?Tests: (\d+) passed, (\d+) failed\r?$`)
 
 // adj 635 and adj 636 allow a gate's reliance line, including a list marker.
@@ -290,7 +299,11 @@ func CheckReport(role string, finish bool, text string, needsOutcome ...bool) (*
 			if strings.HasPrefix(line, "Decision key:") {
 				key := strings.TrimSpace(strings.TrimPrefix(line, "Decision key:"))
 				if rep.Key != "" || !decisionKey.MatchString(key) {
-					problems = append(problems, "Owner needed must have at most one Decision key: area.topic line with a lowercase dotted key")
+					problem := "Owner needed must have at most one Decision key: area.topic line with a lowercase dotted key"
+					if !decisionKey.MatchString(key) {
+						problem += "; " + badDecisionKey(key)
+					}
+					problems = append(problems, problem)
 				}
 				rep.Key = key
 			}
@@ -459,7 +472,11 @@ func ParseOwnerQuestions(body string) ([]SpecQuestion, error) {
 			}
 			key := strings.TrimSpace(strings.TrimPrefix(line, "Decision key:"))
 			if q.Key != "" || !decisionKey.MatchString(key) {
-				return nil, fmt.Errorf("question %d must have at most one Decision key: area.topic line with a lowercase dotted key", i+1)
+				msg := fmt.Sprintf("question %d must have at most one Decision key: area.topic line with a lowercase dotted key", i+1)
+				if !decisionKey.MatchString(key) {
+					msg += "; " + badDecisionKey(key)
+				}
+				return nil, errors.New(msg)
 			}
 			q.Key = key
 		}
