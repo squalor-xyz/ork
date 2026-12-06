@@ -63807,7 +63807,7 @@
       "id": "S1365",
       "title": "A pending daemon rebuild should not hold every spec check, review start and the spec lock hostage to one long-running role. Either rebuild between steps without waiting for all running roles (new steps use the new binary, running roles keep the old one), or let spec checks and reviews start on the current binary when the rebuild has waited longer than N minutes.",
       "short_title": "A pending daemon rebuild should not hold every spec check, review start and the spec lock hostage to one long-running role. Either rebuild between steps without waiting for all running roles (new steps use the new binary, running roles keep the old one), or let spec checks and reviews start on the current binary when the rebuild has waited longer than N minutes.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -63838,6 +63838,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "11c66179-77d1-4888-890b-674199e3e057",
+          "kind": "",
+          "text": "**2026-12-06** — Spec check roles no longer wait at the daemon rebuild hold, so a drain never keeps the spec lock; a drain releases its hold on role starts after RebuildHoldLimit (20 minutes, RebuildConfig.HoldLimit in tests), reports state released with \"rebuild pending: hold released; restarts when no role runs\", and restarts the daemon at the first moment no role runs (adj 997 = both).",
+          "created_at": "2026-12-06T00:58:56Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -63857,7 +63871,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

@@ -68,8 +68,10 @@ func TestNilHoldHoldsNothing(t *testing.T) {
 	}
 }
 
-// A spec check role start waits for the hold before it calls the runner.
-func TestSpecRoleWaitsForTheHold(t *testing.T) {
+// S1365 (adj 997 selfhost.rebuild-drain-limit = both): a spec check role
+// never waits at the rebuild hold, so it never keeps the spec lock behind a
+// drain. The runner is called while the hold stays set.
+func TestSpecRoleDoesNotWaitForTheHold(t *testing.T) {
 	h := NewHold(nil)
 	h.Set(true)
 	called := make(chan struct{}, 1)
@@ -84,16 +86,18 @@ func TestSpecRoleWaitsForTheHold(t *testing.T) {
 	}()
 	select {
 	case <-called:
-		t.Fatal("the spec check role started under the hold")
-	case <-time.After(50 * time.Millisecond):
-	}
-	h.Set(false)
-	select {
-	case <-called:
 	case <-time.After(5 * time.Second):
-		t.Fatal("the spec check role did not start after the release")
+		t.Fatal("the spec check role waited at the hold")
 	}
-	if err := <-done; err != nil {
-		t.Fatal(err)
+	if !h.Held() {
+		t.Fatal("the hold was released during the test")
+	}
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("the spec check role did not return")
 	}
 }

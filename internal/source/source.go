@@ -98,7 +98,7 @@ func result[T any](v T, err error) Result[T] {
 }
 
 // Rebuild is the daemon's own rebuild of a self-host project that opted in
-// (S431, *proposed*; adj 464): State is "draining", "building" or "failed".
+// (S431, *proposed*; adj 464): State is "draining", "released" (S1365), "building" or "failed".
 type Rebuild struct {
 	State   string   `json:"state"`
 	Waiting int      `json:"waiting,omitempty"` // roles and checks that still run
