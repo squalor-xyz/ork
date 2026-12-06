@@ -41,6 +41,7 @@ var cliRenderFixtureFiles = []CLIFixtureSource{
 	{"help", []string{"internal/cli/help.go", "internal/cli/cli.go"}},
 	{"projects-set", []string{"internal/cli/daemoncmds.go"}},
 	{"projects-set-refusals", []string{"internal/cli/daemoncmds.go", "internal/cli/run.go", "internal/cli/launchfmt.go", "internal/cli/prompt.go", "internal/cli/cli.go"}},
+	{"projects-show", []string{"internal/cli/daemoncmds.go"}},
 	{"wave-start", []string{"internal/cli/wave.go", "internal/cli/run.go", "internal/cli/launchfmt.go"}},
 	{"wave-start-finding", []string{"internal/cli/wave.go", "internal/cli/run.go", "internal/cli/launchfmt.go", "internal/cli/prompt.go"}},
 	{"matrix-copy-preview", []string{"internal/cli/roles.go"}},
@@ -90,7 +91,7 @@ const cliRenderTestPath = "internal/cli/render_test.go"
 
 // defaultRenderFixtureNames is the UI brief's list of -render-fixture names
 // when the worktree's renderFixtureNames cannot be read (S936, *proposed*).
-var defaultRenderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wave-start-finding", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-help"}
+var defaultRenderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wave-start-finding", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-help"}
 
 // renderFixtureNamesLine starts the line in cliRenderTestPath that lists the
 // fixtures -render-fixture accepts beside the five default files.
