@@ -13634,3 +13634,7 @@
 {"when": "2026-12-06T05:19:16Z", "item": "S1336", "action": "status", "from": "started", "to": "done", "note": "A later attempt of the same first implementer round on a started slice now gets a Round section saying an earlier attempt started it; first attempts, leftover-change bodies and fix rounds are unchanged.", "by": "Jon Robbins"}
 {"when": "2026-12-06T05:18:57Z", "item": "S1424", "action": "add", "from": "", "to": "open", "note": "when a Check line is a literal rg count over prompt files, warn if the phrase is wrapped across lines in some files, because it then matches only the unwrapped ones"}
 {"when": "2026-12-06T05:18:57Z", "item": "S1424", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T13:21:48Z", "item": "S1425", "action": "add", "from": "", "to": "open", "note": "put cli_track.py, cli_prose.py and errors.py in the python-ref bundle when a slice ports dispatcher-wide behaviour, so `mutates` and the error-class hierarchy can be checked"}
+{"when": "2026-12-06T13:21:48Z", "item": "S1425", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T13:21:48Z", "item": "S1426", "action": "add", "from": "", "to": "open", "note": "add a base overlay that reverts only the current round's change to a file, so the new fix-round tests can be shown red without also reverting earlier rounds"}
+{"when": "2026-12-06T13:21:49Z", "item": "S1426", "action": "promote", "from": "", "to": "", "note": ""}
