@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1441,
+  "next_id": 1443,
   "preamble": "",
   "passes": [
     {
@@ -66911,6 +66911,62 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1441",
+      "title": "List `--contract-probe` in `ork help`",
+      "short_title": "List `--contract-probe` in `ork help`",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1197",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261206-151555-68e3d384-later-1",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1442",
+      "title": "Show `slicer_check_command` in the TUI settings view",
+      "short_title": "Show `slicer_check_command` in the TUI settings view",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1197",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261206-151555-68e3d384-later-2",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
