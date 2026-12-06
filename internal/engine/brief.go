@@ -770,6 +770,15 @@ func doneWhen(in BriefInput) string {
 		case RoleReviewer, RoleGate:
 			add("Socket-bound tests may fail in sandbox; report them as sandbox-limited, not as findings. ork's round check is the evidence: its result and captured log, with the failing lines, are in the Ork round check result section; you need not run go test ./....")
 			add("Each [fix] has file:line and a reproduction or a test; each [later] has proposed Importance, Urgency and Effort scores (1 to 3). Apply owner answers and keep findings within the slice.")
+			// S1403, adj 1005 (brief.deny-probe-rows = spec-list): one probe row per
+			// bullet of the slice's optional Not covered section. An empty or
+			// missing section adds nothing.
+			sections := sliceChecklistSections(in.SliceJSON)
+			if strings.TrimSpace(sections["Not covered"]) != "" {
+				for _, entry := range checklistEntries(sections["Not covered"]) {
+					add("Probe: " + entry + "; it is judged as the spec says (a test or a stated reason).")
+				}
+			}
 			if in.Role == RoleReviewer {
 				add("A tracking step denied to the implementer is a Deviation for the orchestrator, never a [fix]: one untagged line under section (C), not a finding or a reason to start a fix round.")
 				if in.Vendor == "claude" || in.Vendor == "claude-local" {

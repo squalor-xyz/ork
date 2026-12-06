@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1413,
+  "next_id": 1414,
   "preamble": "",
   "passes": [
     {
@@ -60665,7 +60665,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -63201,7 +63201,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -64193,7 +64193,7 @@
       "note_records": [],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -64652,7 +64652,7 @@
       "id": "S1390",
       "title": "Show each decided key's chosen option in the brief's Cited decisions lines, not only its status, so a spec that depends on one option can be checked without adj show (tool feedback adj 1000, adj 1001)",
       "short_title": "Show each decided key's chosen option in the brief's Cited decisions lines, not only its status, so a spec that depends on one option can be checked without adj show (tool feedback adj 1000, adj 1001)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -64661,6 +64661,20 @@
           "kind": "",
           "text": "**2026-12-05** — 2026-12-05 — Specced for adj 1002 (roles.spec-cited-option) recommendation brief-line. Not ready until adj 1002 is decided; respec steps 2-4 and tests if decided brief-and-api or full-decision; retire if keep.",
           "created_at": "2026-12-05T22:19:11Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "8f24bd10-d572-4345-bedf-d428dbaa1429",
+          "kind": "",
+          "text": "**2026-12-06** — The spec draft and spec check briefs now name a decided record's chosen option (first line, cut at 200 runes) in their Cited decisions lines; ork api spec text and JSON stay status-only; gofmt, vet and the full suite are green.",
+          "created_at": "2026-12-06T02:46:58Z",
           "attempt": 0,
           "by": "Jon Robbins",
           "verified_by": "",
@@ -65121,7 +65135,7 @@
       "id": "S1403",
       "title": "List the spec's Not covered write forms as probe rows in the brief for deny-rule slices, so reviewers need not hand-write them (tool feedback adj 1004)",
       "short_title": "List the spec's Not covered write forms as probe rows in the brief for deny-rule slices, so reviewers need not hand-write them (tool feedback adj 1004)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -65131,6 +65145,20 @@
           "text": "**2026-12-05** — 2026-12-05 spec-ahead: not specced; filed adj 1005 (brief.deny-probe-rows; options spec-list, fixed-list, both, drop; recommends spec-list). Spec after it is decided.",
           "created_at": "2026-12-05T23:38:06Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "b564f921-415b-48b7-a083-b83415470be3",
+          "kind": "",
+          "text": "**2026-12-06** — Reviewer and gate Done when checklists now get one \"Probe: BULLET; it is judged as the spec says (a test or a stated reason).\" row per bullet of a slice's optional Not covered section (adj 1005, spec-list); implementer, architect and slices without or with an empty section get none; docs/design.md and the changelog entry describe it.",
+          "created_at": "2026-12-06T02:56:01Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -65157,7 +65185,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -65195,10 +65223,25 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "fd0d9e20-bddc-49dd-bf02-8e707a48877f",
+          "kind": "",
+          "text": "**2026-12-06** — Specced for adj 1008 (roles.local-api-timeout) recommendation both. Not ready until adj 1008 is decided; drop the cap steps if it is decided timeout, the env step if cap-2, respec if measure-first.",
+          "created_at": "2026-12-06T03:00:15Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "M",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -65335,10 +65378,25 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "73fef08c-7d2b-4627-b8ce-9df3ad10facd",
+          "kind": "",
+          "text": "**2026-12-06** — Specced for adj 1007 (roles.local-corrective-denials) recommendation reclassify. Not ready until adj 1007 is decided; respec step 2 and its tests if it is decided retry-local or reason-only.",
+          "created_at": "2026-12-06T02:59:26Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -65403,6 +65461,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-c05b7b69",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1413",
+      "title": "allow the brief project check command verbatim, or list its split forms in Done when, since the quoted gofmt part is denied",
+      "short_title": "allow the brief project check command verbatim, or list its split forms in Done when, since the quoted gofmt part is denied",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1400",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-0b966b37",
         "pass": "v1.4",
         "group": "",
         "reason": "",

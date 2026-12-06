@@ -2664,7 +2664,13 @@ was already red.
     reporting instructions. The implementer gets the slice's `Failing tests` and
     non-HUMAN `Check` items, or "the slice lists none", and one proving-test item
     per explicit `[fix]` finding in Review findings, Gate FAIL, or Architect
-    findings feedback. Slice bullets retain indented continuations; unindented
+    findings feedback. The reviewer and the gate get one row per bullet of the
+    slice's optional `Not covered` section (S1403, adj 1005
+    `brief.deny-probe-rows`): "Probe: BULLET; it is judged as the spec says (a
+    test or a stated reason)." A spec lists there one write form per bullet with
+    its expected decision, for example a shell write form a deny rule must judge;
+    a slice without the section gets no such row. Slice bullets retain indented
+    continuations; unindented
     prose ends the current item and is not appended to it. Finish rounds list the
     closing note and configured finish command in order, with no test-count
     requirement. A denied finish command goes under `## Owner needed` and is
@@ -2760,9 +2766,10 @@ was already red.
 
     *Proposed (S805, adj 822, `roles.spec-view-brief`):* the spec draft and
     spec check briefs use a separate `## Cited decisions` section that lists
-    only the status line of each cited key. That section does not include the
-    decision or the rationale. The worktree section above still includes both
-    for a decided record. Carve does not get the new section.
+    the status line of each cited key. A decided key's line also names its
+    decision's first line, cut at 200 runes (S1390, adj 1002). The section
+    does not include the rationale. The worktree section above still includes
+    both for a decided record. Carve does not get the new section.
 
     *Proposed (S1106):* when the project's registry entry has adj off, the spec draft and spec check briefs get a `## No decision log` section instead, which tells the role that adj commands fail there, not to run them, and to leave out a question's Decision key line.
 

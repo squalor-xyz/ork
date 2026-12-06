@@ -4450,6 +4450,65 @@ func TestGateBriefChecklistNamesTheRelianceLine(t *testing.T) {
 	}
 }
 
+// notCoveredSliceJSON is slice JSON whose optional Not covered section holds
+// body (S1403, adj 1005).
+func notCoveredSliceJSON(t *testing.T, body string) string {
+	t.Helper()
+	raw, err := json.Marshal(map[string]any{"slice": map[string]any{
+		"sections": []map[string]string{{"heading": "Not covered", "body": body}},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(raw)
+}
+
+const notCoveredBody = "- `sed -ni 's/a/b/' FILE`: deny\n- `cmd >| FILE`: deny"
+
+func TestReviewerAndGateChecklistProbeNotCoveredForms(t *testing.T) {
+	for _, role := range []string{RoleReviewer, RoleGate} {
+		t.Run(role, func(t *testing.T) {
+			in := baseBrief()
+			in.Role = role
+			in.SliceJSON = notCoveredSliceJSON(t, notCoveredBody)
+			got := checklist(t, in)
+			for _, want := range []string{
+				"- [ ] Probe: `sed -ni 's/a/b/' FILE`: deny; it is judged as the spec says (a test or a stated reason).",
+				"- [ ] Probe: `cmd >| FILE`: deny; it is judged as the spec says (a test or a stated reason).",
+			} {
+				if !strings.Contains(got, want+"\n") && !strings.HasSuffix(got, want) {
+					t.Fatalf("%s checklist lacks row %q:\n%s", role, want, got)
+				}
+			}
+		})
+	}
+}
+
+// ork:passes-on-base
+func TestNotCoveredProbeRowsOnlyForReviewerAndGate(t *testing.T) {
+	cases := map[string]BriefInput{}
+	for _, role := range []string{RoleImplementer, RoleArchitect} {
+		in := baseBrief()
+		in.Role = role
+		in.SliceJSON = notCoveredSliceJSON(t, notCoveredBody)
+		cases[role] = in
+	}
+	missing := baseBrief()
+	missing.Role = RoleReviewer
+	cases["reviewer without the section"] = missing
+	empty := baseBrief()
+	empty.Role = RoleReviewer
+	empty.SliceJSON = notCoveredSliceJSON(t, "  \n")
+	cases["reviewer with an empty section"] = empty
+	for name, in := range cases {
+		t.Run(name, func(t *testing.T) {
+			if got := checklist(t, in); strings.Contains(got, "Probe:") {
+				t.Fatalf("%s checklist has a Probe row:\n%s", name, got)
+			}
+		})
+	}
+}
+
 const testRefsDir = "/state/t/0123456789abcdef/refs"
 
 // refsBriefInputs are the briefs that name the run's reference copies

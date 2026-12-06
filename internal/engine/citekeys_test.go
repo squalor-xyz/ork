@@ -215,14 +215,14 @@ func citeKeysFakes(found map[string]*adjcli.Record) (check func(string) (string,
 	show = func(id int) (*adjcli.Record, error) {
 		*shown = append(*shown, id)
 		if id == 12 {
-			return &adjcli.Record{ID: 12, Key: "changelog.correct-entry", Status: "decided", Title: "Corrections edit the entry"}, nil
+			return &adjcli.Record{ID: 12, Key: "changelog.correct-entry", Status: "decided", Title: "Corrections edit the entry", Decision: "Edit the entry in place", Rationale: "One file per slice"}, nil
 		}
 		return nil, errors.New("not found")
 	}
 	return check, show, checked, shown
 }
 
-var citeKeysEntry = &adjcli.Record{ID: 12, Key: "changelog.correct-entry", Status: "decided", Title: "Corrections edit the entry"}
+var citeKeysEntry = &adjcli.Record{ID: 12, Key: "changelog.correct-entry", Status: "decided", Title: "Corrections edit the entry", Decision: "Edit the entry in place", Rationale: "One file per slice"}
 
 const citeKeysWhy = "decision 2026-11-17 (adj 12, `changelog.correct-entry`). Calls `e.stop`, files `z.go` and `spec-draft.md`, method `spec.check`, missing `storage.missing-key`."
 
@@ -232,7 +232,7 @@ func TestSpecCitedDecisionsSkipsCodeNames(t *testing.T) {
 	if sec == nil {
 		t.Fatal("no section")
 	}
-	for _, want := range []string{"- adj 12 (key changelog.correct-entry, decided)", "- storage.missing-key: not found"} {
+	for _, want := range []string{"- adj 12 (key changelog.correct-entry, decided: Edit the entry in place)", "- storage.missing-key: not found"} {
 		if !strings.Contains(sec.Body, want) {
 			t.Errorf("body lacks %q:\n%s", want, sec.Body)
 		}
@@ -387,7 +387,7 @@ func TestSpecCitedDecisionsLeavesOutCodeNames(t *testing.T) {
 	inner, show, _, _ := citeKeysFakes(map[string]*adjcli.Record{"roles.helper-bound": found})
 	raw := citeKeysSliceWith(t, slicercli.Section{Heading: "Implement", Body: "call `watch.touch` and see `roles.helper-bound`"})
 	sec := SpecCitedDecisions(raw, SkipCodeNames(root, inner), show)
-	if sec == nil || !strings.Contains(sec.Body, "- adj 12 (key roles.helper-bound, decided)") {
+	if sec == nil || !strings.Contains(sec.Body, "- adj 12 (key roles.helper-bound, decided):") {
 		t.Fatalf("section lacks adj 12: %+v", sec)
 	}
 	if strings.Contains(sec.Body, "watch.touch") {
@@ -396,5 +396,142 @@ func TestSpecCitedDecisionsLeavesOutCodeNames(t *testing.T) {
 	sec = SpecCitedDecisions(raw, inner, show)
 	if sec == nil || !strings.Contains(sec.Body, "- watch.touch: not found") {
 		t.Errorf("bare check lost watch.touch: %+v", sec)
+	}
+}
+
+// TestSpecCitedDecisionsShowsTheChosenOption verifies that the spec briefs
+// show the chosen option of a decided record in the Cited decisions lines
+// (S1390, adj 1002, brief-line).
+func TestSpecCitedDecisionsShowsTheChosenOption(t *testing.T) {
+	check, show, _, _ := citeKeysFakes(map[string]*adjcli.Record{"changelog.correct-entry": citeKeysEntry})
+	sec := SpecCitedDecisions(citeKeysSlice(t, citeKeysWhy), check, show)
+	if sec == nil {
+		t.Fatal("no section")
+	}
+	want := "- adj 12 (key changelog.correct-entry, decided: Edit the entry in place): Corrections edit the entry"
+	if !strings.Contains(sec.Body, want) {
+		t.Errorf("body lacks %q:\n%s", want, sec.Body)
+	}
+	if strings.Contains(sec.Body, "One file per slice") {
+		t.Errorf("body holds rationale: %s", sec.Body)
+	}
+	if strings.Contains(sec.Body, "Rationale:") {
+		t.Errorf("body holds rationale header: %s", sec.Body)
+	}
+}
+
+// TestSpecCitedDecisionsCutsALongDecision verifies that long decisions are
+// truncated to 200 runes with "..." appended (S1390, adj 1002, brief-line).
+func TestSpecCitedDecisionsCutsALongDecision(t *testing.T) {
+	check, show, _, _ := citeKeysFakes(nil)
+	// A decision of "line one " + 300 "x" + "\nline two" gives a label of
+	// the first line cut to 200 runes plus "...".
+	var shown []int
+	longShow := func(id int) (*adjcli.Record, error) {
+		shown = append(shown, id)
+		if id == 12 {
+			return &adjcli.Record{
+				ID: 12, Key: "changelog.correct-entry", Status: "decided",
+				Title:    "Corrections edit the entry",
+				Decision: "line one " + strings.Repeat("x", 300) + "\nline two",
+			}, nil
+		}
+		return nil, errors.New("not found")
+	}
+	sec := SpecCitedDecisions(citeKeysSlice(t, citeKeysWhy), check, longShow)
+	if sec == nil {
+		t.Fatal("no section")
+	}
+	// The label should be "line one " + 191 "x" + "...".
+	// 200 - len("line one ") = 200 - 9 = 191.
+	wantLabel := "- adj 12 (key changelog.correct-entry, decided: line one " + strings.Repeat("x", 191) + "...): Corrections edit the entry"
+	if !strings.Contains(sec.Body, wantLabel) {
+		t.Errorf("body lacks %q:\n%s", wantLabel, sec.Body)
+	}
+	if strings.Contains(sec.Body, "line two") {
+		t.Errorf("body holds second line: %s", sec.Body)
+	}
+	// Open record with Decision: line stays as open (no decision label).
+	var checked []string
+	openCheck := func(key string) (string, *adjcli.Record, error) {
+		checked = append(checked, key)
+		if key == "storage.missing-key" {
+			return "open", &adjcli.Record{ID: 99, Key: "storage.missing-key", Status: "open", Title: "A missing key", Decision: "Will decide later"}, nil
+		}
+		return "not found", nil, nil
+	}
+	sec = SpecCitedDecisions(citeKeysSlice(t, "citation of `storage.missing-key`"), openCheck, show)
+	if sec == nil {
+		t.Fatal("no section")
+	}
+	// Open records keep the original format: no decision label.
+	if !strings.Contains(sec.Body, "- adj 99 (key storage.missing-key, open): A missing key") {
+		t.Errorf("open line changed: %s", sec.Body)
+	}
+	if strings.Contains(sec.Body, "Will decide later") {
+		t.Errorf("open record shows decision: %s", sec.Body)
+	}
+	// A short decision of two lines shows only its first line.
+	twoLines := &adjcli.Record{ID: 30, Key: "storage.two-lines", Status: "decided", Title: "Two lines", Decision: "  first line\nsecond line\n"}
+	twoCheck, _, _, _ := citeKeysFakes(map[string]*adjcli.Record{"storage.two-lines": twoLines})
+	sec = SpecCitedDecisions(citeKeysSlice(t, "citation of `storage.two-lines`"), twoCheck, show)
+	if sec == nil {
+		t.Fatal("no section")
+	}
+	if want := "- adj 30 (key storage.two-lines, decided: first line): Two lines"; !strings.Contains(sec.Body, want) {
+		t.Errorf("body lacks %q:\n%s", want, sec.Body)
+	}
+	if strings.Contains(sec.Body, "second line") {
+		t.Errorf("body holds the second line: %s", sec.Body)
+	}
+}
+
+// TestSpecCitedDecisionsMergeFillsTheDecision verifies that a record read by
+// number with no decision takes the decision of the same record read by key
+// (S1390, adj 1002, Implement step 2).
+func TestSpecCitedDecisionsMergeFillsTheDecision(t *testing.T) {
+	check, _, _, _ := citeKeysFakes(map[string]*adjcli.Record{"changelog.correct-entry": citeKeysEntry})
+	bare := func(id int) (*adjcli.Record, error) {
+		return &adjcli.Record{ID: id, Key: "changelog.correct-entry", Status: "decided", Title: "Corrections edit the entry"}, nil
+	}
+	sec := SpecCitedDecisions(citeKeysSlice(t, "adj 12 and `changelog.correct-entry`"), check, bare)
+	if sec == nil {
+		t.Fatal("no section")
+	}
+	want := "- adj 12 (key changelog.correct-entry, decided: Edit the entry in place): Corrections edit the entry"
+	if !strings.Contains(sec.Body, want) {
+		t.Errorf("body lacks %q:\n%s", want, sec.Body)
+	}
+}
+
+// TestAPISpecLinesOmitTheDecision is a guard that ork api spec (not the
+// briefs) prints lines without the decision (S1390, adj 1002).
+func TestAPISpecLinesOmitTheDecision(t *testing.T) {
+	check, show, _, _ := citeKeysFakes(nil)
+	raw := citeKeysSlice(t, citeKeysWhy)
+	text, err := SpecText(raw, check, show)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "- adj 12 (key changelog.correct-entry, decided): Corrections edit the entry"
+	if !strings.Contains(text, want) {
+		t.Errorf("SpecText lacks %q:\n%s", want, text)
+	}
+	view, err := SpecViewOf(raw, check, show)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := json.Marshal(view)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(b), `"keys":[{"id":12,`) {
+		t.Fatalf("SpecView JSON lacks the adj 12 key: %s", b)
+	}
+	if strings.Contains(string(b), `"decision"`) {
+		t.Errorf("SpecView JSON holds a decision key: %s", b)
+	}
+	if strings.Contains(string(b), "Edit the entry in place") {
+		t.Errorf("SpecView JSON holds the decision text: %s", b)
 	}
 }

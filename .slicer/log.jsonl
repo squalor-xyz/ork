@@ -13339,6 +13339,9 @@
 {"when": "2026-12-05T22:21:51Z", "item": "S1362", "action": "note", "from": "", "to": "", "note": "2026-12-05 spec-ahead: specced the \"say why\" half (busy refu", "by": "Jon Robbins"}
 {"when": "2026-12-05T22:46:21Z", "item": "S1363", "action": "retire", "from": "open", "to": "retired", "note": "Already provided: engine_runs[].question.detail and ork show --json pending.ask.detail hold the whole tool input (S370, internal/runrec/record.go OwnerQuestion.Detail); only the title is a preview. Verified 2026-12-05."}
 {"when": "2026-12-05T22:46:25Z", "item": "S1175", "action": "retire", "from": "open", "to": "retired", "note": "Duplicate of S1390 (same request; specced for adj 1002 = brief-line)."}
+{"when": "2026-12-06T02:16:47Z", "item": "S1390", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T02:46:58Z", "item": "S1390", "action": "note", "from": "", "to": "", "note": "The spec draft and spec check briefs now name a decided reco", "by": "Jon Robbins"}
+{"when": "2026-12-06T02:46:59Z", "item": "S1390", "action": "status", "from": "open", "to": "done", "note": "The spec draft and spec check briefs now name a decided record's chosen option (first line, cut at 200 runes) in their Cited decisions lines; ork api spec text and JSON stay status-only; gofmt, vet and the full suite are green.", "by": "Jon Robbins"}
 {"when": "2026-12-06T02:21:58Z", "item": "S1362", "action": "note", "from": "", "to": "", "note": "ork answer on a busy run with no waiting permission call is ", "by": "Jon Robbins"}
 {"when": "2026-12-06T02:21:59Z", "item": "S1362", "action": "status", "from": "open", "to": "done", "note": "ork answer on a busy run with no waiting permission call is refused with a message that names the last call, how it ended (answered allow or deny, timed out, canceled when the hook call ended, ended with its role) and how long ago, or says its role runs and no permission question waits; retry text unchanged.", "by": "Jon Robbins"}
 {"when": "2026-12-05T23:07:12Z", "item": "S1365", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
@@ -13438,3 +13441,53 @@
 {"when": "2026-12-06T02:51:54Z", "item": "S1400", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-06T03:04:48Z", "item": "S1400", "action": "note", "from": "", "to": "", "note": "The TUI render fixture rebuild-released and the CLI render f", "by": "Jon Robbins"}
 {"when": "2026-12-06T03:04:49Z", "item": "S1400", "action": "status", "from": "started", "to": "done", "note": "The TUI render fixture rebuild-released and the CLI render fixture status-rebuild-released show the daemon rebuild line after the drain hold limit, guarded by TestRenderRebuildFixturesShowTheStatusLine and TestRenderStatusRebuildReleasedFixture, and every fixture list (renderFixtureNames, cliRenderFixtureFiles, defaultRenderFixtureNames, the UI brief tests, docs/guide.md, docs/design.md) names them.", "by": "Jon Robbins"}
+{"when": "2026-12-06T02:44:43Z", "item": "S1403", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-06T02:56:01Z", "item": "S1403", "action": "note", "from": "", "to": "", "note": "Reviewer and gate Done when checklists now get one \"Probe: B", "by": "Jon Robbins"}
+{"when": "2026-12-06T02:56:02Z", "item": "S1403", "action": "status", "from": "started", "to": "done", "note": "Reviewer and gate Done when checklists now get one \"Probe: BULLET; it is judged as the spec says (a test or a stated reason).\" row per bullet of a slice's optional Not covered section (adj 1005, spec-list); implementer, architect and slices without or with an empty section get none; docs/design.md and the changelog entry describe it.", "by": "Jon Robbins"}
+{"when": "2026-12-06T02:54:25Z", "item": "S1413", "action": "add", "from": "", "to": "open", "note": "allow the brief project check command verbatim, or list its split forms in Done when, since the quoted gofmt part is denied"}
+{"when": "2026-12-06T02:54:25Z", "item": "S1413", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T02:59:23Z", "item": "S1410", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T02:59:23Z", "item": "S1410", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T02:59:24Z", "item": "S1410", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T02:59:24Z", "item": "S1410", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T02:59:25Z", "item": "S1410", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T02:59:25Z", "item": "S1410", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T02:59:25Z", "item": "S1410", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-06T02:59:26Z", "item": "S1410", "action": "note", "from": "", "to": "", "note": "Specced for adj 1007 (roles.local-corrective-denials) recomm", "by": "Jon Robbins"}
+{"when": "2026-12-06T03:00:12Z", "item": "S1405", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T03:00:12Z", "item": "S1405", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T03:00:13Z", "item": "S1405", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T03:00:13Z", "item": "S1405", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T03:00:13Z", "item": "S1405", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T03:00:14Z", "item": "S1405", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T03:00:14Z", "item": "S1405", "action": "set", "from": "", "to": "", "note": "size -→M"}
+{"when": "2026-12-06T03:00:15Z", "item": "S1405", "action": "note", "from": "", "to": "", "note": "Specced for adj 1008 (roles.local-api-timeout) recommendatio", "by": "Jon Robbins"}
+{"when": "2026-12-06T03:00:25Z", "item": "S1405", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T03:00:49Z", "item": "S1268", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T03:00:50Z", "item": "S1268", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T03:00:50Z", "item": "S1268", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T03:00:51Z", "item": "S1268", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T03:00:51Z", "item": "S1268", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T03:00:51Z", "item": "S1268", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T03:00:52Z", "item": "S1268", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-06T03:01:22Z", "item": "S1351", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T03:01:23Z", "item": "S1351", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T03:01:23Z", "item": "S1351", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T03:01:24Z", "item": "S1351", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T03:01:24Z", "item": "S1351", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T03:01:24Z", "item": "S1351", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T03:01:25Z", "item": "S1351", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-06T03:01:30Z", "item": "S1351", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T03:01:30Z", "item": "S1351", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T03:02:27Z", "item": "S1375", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T03:02:27Z", "item": "S1375", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T03:02:28Z", "item": "S1375", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T03:02:28Z", "item": "S1375", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T03:02:28Z", "item": "S1375", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T03:02:29Z", "item": "S1375", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T03:02:29Z", "item": "S1375", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-06T03:02:40Z", "item": "S1410", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T03:02:40Z", "item": "S1405", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T03:02:41Z", "item": "S1268", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T03:02:41Z", "item": "S1351", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T03:02:42Z", "item": "S1375", "action": "edit", "from": "", "to": "", "note": "Check"}
