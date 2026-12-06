@@ -59832,7 +59832,7 @@
       "id": "S1237",
       "title": "ork status keeps listing decided adj asks as open: 949, 950 and 953-956, decided at 19:56 ET on 2026-12-04, still show under needs you at 20:20 ET, while 957 and 958, decided later, cleared; the daemon snapshot's Open part seems not to refresh. There is no command to force a refresh (observed by the orchestrator)",
       "short_title": "ork status keeps listing decided adj asks as open: 949, 950 and 953-956, decided at 19:56 ET on 2026-12-04, still show under needs you at 20:20 ET, while 957 and 958, decided later, cleared; the daemon snapshot's Open part seems not to refresh. There is no command to force a refresh (observed by the orchestrator)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -59863,6 +59863,20 @@
           "retracted_by": "",
           "retracted_at": "",
           "retracted_reason": ""
+        },
+        {
+          "id": "78dcb00a-b0ff-4a1c-88b9-51e817429769",
+          "kind": "",
+          "text": "**2026-12-06** — While idle, Cache.Get reads a part again before answering when the held value is an interval old or more, and a Get during that read joins it and returns the new value; the review findings are fixed and the full suite, vet and gofmt are clean.",
+          "created_at": "2026-12-06T15:15:11Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
         }
       ],
       "claim": null,
@@ -59882,7 +59896,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

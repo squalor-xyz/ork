@@ -11,7 +11,9 @@
 // value, and a read that fails with corrupt, locked or a timeout is tried once
 // more at once (R3). A change of a project's git HEAD reads its goals and
 // decided records again (boundary.git-head). With no client attached (SetIdle)
-// nothing is read on a timer. The cache keeps no files and watches none.
+// nothing is read on a timer; only a read that someone asks for happens, and a
+// Get of a part whose last read is an interval old or more reads it again
+// first (S1237, adj 1017). The cache keeps no files and watches none.
 package cache
 
 import (
@@ -127,9 +129,13 @@ type entry struct {
 	// has been sent; nil when none is being sent.
 	noticing chan struct{}
 	started  time.Time // when the last read started
-	flight   *flight   // the read in progress, if any
-	pending  bool      // a read came due during one in flight; it starts when that ends
-	timer    Timer     // the next scheduled read
+	// prevStarted is when the read before the last one started. While a read is
+	// in flight, the value held is from that earlier read, so Get judges its age
+	// by this time (S1237).
+	prevStarted time.Time
+	flight      *flight // the read in progress, if any
+	pending     bool    // a read came due during one in flight; it starts when that ends
+	timer       Timer   // the next scheduled read
 }
 
 // flight is one read in progress. done closes when it has finished.
@@ -235,6 +241,7 @@ func (c *Cache) startLocked(k key) *flight {
 	}
 	f := &flight{done: make(chan struct{})}
 	e.flight = f
+	e.prevStarted = e.started
 	e.started = c.clock.Now()
 	e.pending = false
 	if c.batcher != nil && batchable(k.part) {
@@ -548,6 +555,8 @@ func (e *entry) valueLocked() Value {
 // Get returns a part's value. Once a read has finished, Get returns the
 // cached value and makes no call. Before that, it waits for the first read
 // (ctx may end the wait). A part the project does not have is the zero Value.
+// While the cache is idle, a part whose last read started an interval ago or
+// more is read again before Get answers (S1237, adj 1017).
 func (c *Cache) Get(ctx context.Context, p registry.Project, part source.Part) Value {
 	c.mu.Lock()
 	c.ensureLocked(p)
@@ -558,13 +567,33 @@ func (c *Cache) Get(ctx context.Context, p registry.Project, part source.Part) V
 	}
 	k := key{p.Name, part}
 	if e.done {
-		// The read has finished but its change notice may still be being sent: wait
-		// for it, so a caller never sees the value before the notice is out (S698).
-		if err := c.waitNoticeLocked(ctx, k, e); err != nil {
-			return Value{Err: err}
+		// While idle, a part whose last read started its interval ago or more
+		// is read again (S1237, adj 1017 `poll.one-shot-freshness` =
+		// `stale-on-read`): fall through to start a new read, or to join
+		// the one in flight (`startLocked` returns it).  The age of the value held
+		// is judged by the start of the last finished read: `e.started` when no
+		// read is in flight, `e.prevStarted` when one is, because a read in flight
+		// has already reset `e.started`.  A read in flight over a value still
+		// within its interval is not joined (today's behavior).  `startLocked`
+		// schedules nothing while idle
+		// (`scheduleLocked` returns when `c.idle`), so no timer starts (adj 301
+		// still holds).  A failed stale read returns the last good value with
+		// the error, as any failed read does.
+		heldSince := e.started
+		if e.flight != nil {
+			heldSince = e.prevStarted
 		}
-		defer c.mu.Unlock()
-		return e.valueLocked()
+		stale := c.idle && !c.clock.Now().Before(heldSince.Add(c.intervalLocked(k)))
+		if !stale {
+			// The read has finished but its change notice may still be being sent:
+			// wait for it, so a caller never sees the value before the notice is
+			// out (S698).
+			if err := c.waitNoticeLocked(ctx, k, e); err != nil {
+				return Value{Err: err}
+			}
+			defer c.mu.Unlock()
+			return e.valueLocked()
+		}
 	}
 	f := c.startLocked(k)
 	c.mu.Unlock()
@@ -682,8 +711,8 @@ func (c *Cache) SetVisible(names []string) {
 }
 
 // SetIdle says whether no client is attached. While idle, no read comes on a
-// timer: the timers stop, and only a read that someone asks for (Get, Refresh, a
-// HEAD change) happens. When a client attaches (idle false), each part of a
+// timer: the timers stop, and only a read that someone asks for (Get of a stale
+// part, Refresh, a HEAD change) happens. When a client attaches (idle false), each part of a
 // visible project that is overdue is read at once (after a long idle, every
 // part; a part read within its interval waits for it); a
 // project that is not visible is read an interval from now (S336, adj 301).

@@ -18,8 +18,9 @@ var allParts = []source.Part{source.Items, source.Deps, source.Goals, source.Run
 
 // snapshotOf reads a project's parts from the cache (dash.cache). A part with
 // no value yet is read now, one call for each part however many clients ask;
-// the others are answered from the cache. Parts the project does not have are
-// empty, with no error.
+// the others are answered from the cache. With no TUI attached, a part whose
+// last read started an interval ago or more is also read again first (S1237,
+// adj 1017). Parts the project does not have are empty, with no error.
 func (d *Daemon) snapshotOf(ctx context.Context, p registry.Project) source.Snapshot {
 	s := source.Snapshot{Project: p}
 	calls := []func(){

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1429 items · — 273 · done 814 · retired 342
+1429 items · — 272 · done 815 · retired 342
 
 ## v1.4
 
@@ -239,7 +239,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 185 | S1234 | Offer a headless HTML render (text of the page after its script runs, with a hash filter or sort applied) so the UI pass can see the dashboard's interactive states (tool feedback adj 958, from S1208) |  | - |  |  | — |
 | 186 | [S1235](slices/S1235.md) | Mark sortable headers before the first sort |  | 1 |  | discovered from S1208 | — |
 | 187 | [S1236](slices/S1236.md) | Sort the Tokens column by number when tokens are shown with thousands separators |  | 1 |  | discovered from S1208 | — |
-| 188 | [S1237](slices/S1237.md) | ork status keeps listing decided adj asks as open: 949, 950 and 953-956, decided at 19:56 ET on 2026-12-04, still show under needs you at 20:20 ET, while 957 and 958, decided later, cleared; the daemon snapshot's Open part seems not to refresh. There is no command to force a refresh (observed by the orchestrator) | S | 1 |  |  | — |
+| 188 | [S1237](slices/S1237.md) | ork status keeps listing decided adj asks as open: 949, 950 and 953-956, decided at 19:56 ET on 2026-12-04, still show under needs you at 20:20 ET, while 957 and 958, decided later, cleared; the daemon snapshot's Open part seems not to refresh. There is no command to force a refresh (observed by the orchestrator) | S | 1 |  |  | done |
 | 189 | [S1238](slices/S1238.md) | ork vendor out VENDOR does not move a running run whose implementer chain holds only that vendor, and ork retry --restart-chain then reruns the out vendor (S09 ork-20261204-232823-50699615 round 5 ran claude-local while it was out); fall back to the cloud lineup or pause with a reason. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04) | M | 2 |  |  | done |
 | 190 | [S1240](slices/S1240.md) | Record a claude-local round's prompt size (system prompt, brief, orientation, reads, findings, in tokens) next to the local server's context length, and warn before a round would exceed it; S17 round 1 wrote 266,514 characters of token salad and S09 rounds 3-5 exited in under 3 minutes. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04) | M | 2 |  |  | done |
 | 191 | [S1241](slices/S1241.md) | allow the slice's own Check line verbatim (env-prefixed SLICER_PY_SRC go test) or expose a read-only Python oracle path so parity checks can run in the implementer sandbox |  | - |  |  | — |
