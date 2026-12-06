@@ -13935,3 +13935,6 @@
 {"when": "2026-12-06T22:18:48Z", "item": "S1467", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1465", "by": "Jon Robbins"}
 {"when": "2026-12-06T22:18:49Z", "item": "S1468", "action": "add", "from": "", "to": "open", "note": "Before starting the reviewer and UI pass, check that the worktree has a change outside tracking files, and return to the implementer when it has none"}
 {"when": "2026-12-06T22:18:49Z", "item": "S1468", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T22:35:20Z", "item": "S1469", "action": "add", "from": "", "to": "open", "note": "Name `--notify` and `--auto-rebuild` wherever the docs and help list the flags allowed while runs are unfinished"}
+{"when": "2026-12-06T22:35:21Z", "item": "S1469", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T22:35:21Z", "item": "S1469", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}

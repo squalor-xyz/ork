@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1469,
+  "next_id": 1470,
   "preamble": "",
   "passes": [
     {
@@ -67958,6 +67958,34 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1469",
+      "title": "Name `--notify` and `--auto-rebuild` wherever the docs and help list the flags allowed while runs are unfinished",
+      "short_title": "Name `--notify` and `--auto-rebuild` wherever the docs and help list the flags allowed while runs are unfinished",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1432",
+        "parent": "",
+        "cites": [],
+        "key": "ork-20261206-210312-66beb715-later-1",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 1,
+        "urgency": 1,
+        "effort": 1,
         "attempts": 0
       }
     }
