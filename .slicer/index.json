@@ -67492,7 +67492,7 @@
       "id": "S1458",
       "title": "ork wave spec-ahead counts unpromoted roadmap items as ready: on 2026-12-06 it said 'ork has 19 ready slices, buffer 8; nothing to draft' while ork wave suggest placed only S374 and ork run S1203 and S1187 said 'no slice spec; run slicer promote'. Count only slices ork run can start, so the buffer refills",
       "short_title": "ork wave spec-ahead counts unpromoted roadmap items as ready: on 2026-12-06 it said 'ork has 19 ready slices, buffer 8; nothing to draft' while ork wave suggest placed only S374 and ork run S1203 and S1187 said 'no slice spec; run slicer promote'. Count only slices ork run can start, so the buffer refills",
-      "status": "open",
+      "status": "retired",
       "has_slice": false,
       "depends_on": [],
       "note_records": [
@@ -67524,7 +67524,7 @@
         "key": "",
         "pass": "v1.4",
         "group": "",
-        "reason": "",
+        "reason": "Duplicate of S1457 (filed by another session minutes earlier).",
         "importance": 2,
         "urgency": 2,
         "effort": null,

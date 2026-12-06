@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1458 items · — 288 · done 827 · retired 343</p>
+<p class="summary">1458 items · — 287 · done 827 · retired 344</p>
 <h2>v1.4</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S1239</td><td>At setup, a reused worktree with uncommitted tracking changes blocks git merge --ff-only main and pauses the run (S09 relaunch ork-20261205-010248-8ee26159); commit or stash the tracking edits, or name the fix in the pause reason. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04)</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
@@ -455,7 +455,7 @@
 <tr class="open"><td>401</td><td>S1455</td><td>when the brief points to Earlier reports and there is no implementer report, say so in the brief</td><td></td><td>-</td><td></td><td>discovered from S1061</td><td class="status">—</td></tr>
 <tr class="open"><td>402</td><td>S1456</td><td>allow cp from the worktree into the role&#x27;s own temp directory, so a read-only role can run go test -overlay mutations</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>403</td><td>S1457</td><td>ork wave spec-ahead should count only the ready slices a wave can place (ork wave suggest&#x27;s placed set: no no_files or held slices), not every slice slicer marks ready, or it never drafts while the wave has nothing to start.</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
-<tr class="open"><td>404</td><td>S1458</td><td>ork wave spec-ahead counts unpromoted roadmap items as ready: on 2026-12-06 it said &#x27;ork has 19 ready slices, buffer 8; nothing to draft&#x27; while ork wave suggest placed only S374 and ork run S1203 and S1187 said &#x27;no slice spec; run slicer promote&#x27;. Count only slices ork run can start, so the buffer refills</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="retired"><td>404</td><td>S1458</td><td>ork wave spec-ahead counts unpromoted roadmap items as ready: on 2026-12-06 it said &#x27;ork has 19 ready slices, buffer 8; nothing to draft&#x27; while ork wave suggest placed only S374 and ork run S1203 and S1187 said &#x27;no slice spec; run slicer promote&#x27;. Count only slices ork run can start, so the buffer refills</td><td></td><td>-</td><td></td><td>Duplicate of S1457 (filed by another session minutes earlier).</td><td class="status">retired</td></tr>
 </tbody></table>
 <h2>v1.3.1</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>

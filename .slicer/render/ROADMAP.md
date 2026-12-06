@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1458 items · — 288 · done 827 · retired 343
+1458 items · — 287 · done 827 · retired 344
 
 ## v1.4
 
@@ -455,7 +455,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 401 | [S1455](slices/S1455.md) | when the brief points to Earlier reports and there is no implementer report, say so in the brief |  | - |  | discovered from S1061 | — |
 | 402 | [S1456](slices/S1456.md) | allow cp from the worktree into the role's own temp directory, so a read-only role can run go test -overlay mutations |  | - |  |  | — |
 | 403 | [S1457](slices/S1457.md) | ork wave spec-ahead should count only the ready slices a wave can place (ork wave suggest's placed set: no no_files or held slices), not every slice slicer marks ready, or it never drafts while the wave has nothing to start. |  | - |  |  | — |
-| 404 | S1458 | ork wave spec-ahead counts unpromoted roadmap items as ready: on 2026-12-06 it said 'ork has 19 ready slices, buffer 8; nothing to draft' while ork wave suggest placed only S374 and ork run S1203 and S1187 said 'no slice spec; run slicer promote'. Count only slices ork run can start, so the buffer refills |  | - |  |  | — |
+| 404 | S1458 | ork wave spec-ahead counts unpromoted roadmap items as ready: on 2026-12-06 it said 'ork has 19 ready slices, buffer 8; nothing to draft' while ork wave suggest placed only S374 and ork run S1203 and S1187 said 'no slice spec; run slicer promote'. Count only slices ork run can start, so the buffer refills |  | - |  | Duplicate of S1457 (filed by another session minutes earlier). | retired |
 
 ---
 
