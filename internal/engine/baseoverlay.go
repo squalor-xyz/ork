@@ -795,6 +795,14 @@ func (e *Engine) baseOverlaySection(ctx context.Context, rec runrec.Record, tmpD
 		}
 		body.WriteString("\n" + baseOverlayTestOnlyNote + "\n")
 	}
+	// S1270, adj 978: added tests that launch a fake subprocess and pass in
+	// (0.00s) are listed, in test-only and product changes alike.
+	if fast := e.fastFakeLines(ctx, rec, testFiles, addedOf); len(fast) > 0 {
+		if body.Len() > 0 {
+			body.WriteString("\n")
+		}
+		body.WriteString(baseOverlayFastFakeIntro + "\n\n" + strings.Join(fast, "\n") + "\n")
+	}
 	if len(otherFiles) > 0 {
 		if body.Len() > 0 {
 			body.WriteString("\n")

@@ -520,6 +520,21 @@ ork (TUI)  ork status --json (CLI)
    draft and its questions stay in memory, and the same call can be repeated: a
    key already filed is then reported as already decided.
 
+   S863 (adj 972, `wave.spec-ahead-trigger` = command; adj 857,
+   `wave.spec-ahead-approval` = batch-review; adj 1021,
+   `wave.spec-ahead-review-list` = slicer-note): `ork wave spec-ahead PROJECT
+   [--buffer N] [--batch K]` is a one-shot CLI command, not a daemon job
+   (`internal/cli/wave.go`, `waveSpecAhead`). It reads `slicer plan-parallel`
+   and `slicer list` once; a slice placed in a wave or unplaced counts as
+   ready. Below N it drafts, applies and spec-checks the next K open, unheld,
+   unblocked slices that plan-parallel lists as unspecified, in list order,
+   with the same calls as `ork spec draft --apply --check`, and notes each
+   applied slice as not reviewed (`slicer note`; the note shows in `slicer show
+   ID` and in the `notes` field of `slicer list --json`, and `slicer find` does
+   not search notes). A draft that applies no section gets no note. Nothing
+   starts it but a caller. *Proposed:* the defaults 8 and 5, the ready rule and
+   the note text.
+
 5. **Approve.** The owner approves the wave. This is checkpoint 1.
 6. **Run.** Items start as slots free up under the global cap (default 2, `engine.default-cap`, adj 172)
    and the per-project cap (`wave.limits`) for frontier-primary runs. The
@@ -1058,7 +1073,7 @@ slice.
     is the page `ork dashboard --html --out DIR` writes from a fixed daemon
     status and registry, and `dashboard-live` is one build of the page
     `ork dashboard` serves. The `dashboard-help` fixture is
-    `ork dashboard --help`.
+    `ork dashboard --help`. The `dashboard-text` fixture (S1284, adj 977) is the `dashboard-html` page as text for the UI pass: no markup or script, hidden sections dropped, each chart one `[chart: LABEL]` line.
 
     A relative `-renders` path
     is resolved against the module root (the worktree), not the package
@@ -1742,7 +1757,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
 - **Checks.** The project's check command runs with `sh -c` in the
   worktree, then `slicer check --json`. Either red sends the implementer
   back, resumed, with the output (last 30 KB) in the brief, and spends no
-  review. The output is saved as `checks-<round>.log`. *Proposed (S285):* with
+  review. The output is saved as `checks-<round>.log`. With `slicer_check_command` set (S1197, adj 979), that command also runs in the worktree after `slicer check --json`, and its output is logged beside it for the reviewer and left out of a fix brief; the installed slicer check stays the gate. *Proposed (S285):* with
   `round_check_command` set, the round check runs it, and when it differs from
   the check command a green result is followed by the check command, saved as
   `checks-full-<round>.log`; the landing re-check runs the check command only. *Proposed (S239):* an
@@ -3168,7 +3183,7 @@ was already red.
     `does not build: ERROR` without a command or Test sub-line. Separate
     notices count fixture entries and Test sub-lines left out. This block
     precedes the test-only paragraph; the Focused test lines are unchanged.
-    ork does not run these tests. (S943, adj 903): in a test-only change, a changed test file that is in the base and whose package gains a Test function in another changed test file also gets a Test file revert line: ork writes the whole base file and an overlay under the temp directory, vets it, and lists the command with a Test sub-line per added test, so a reviewer can run a guard test against the base file with no redirect.
+    ork does not run these tests. (S943, adj 903): in a test-only change, a changed test file that is in the base and whose package gains a Test function in another changed test file also gets a Test file revert line: ork writes the whole base file and an overlay under the temp directory, vets it, and lists the command with a Test sub-line per added test, so a reviewer can run a guard test against the base file with no redirect. For each test the slice added whose body, or a same-file function it calls, runs `exec.Command`, `exec.CommandContext` or `os.StartProcess` or holds a `#!/` string, ork runs (S1270, adj 978) `go test -v -count=1 -run '^NAME$'` on the worktree, at most five per section with the two-minute timeout, and lists a test that passed in (0.00s) under a Fast tests that launch a fake process paragraph with its PASS line and the rerun command; a failed, skipped or slower run adds nothing.
 
     S1421 (adj 1015, `engine.fix-round-overlay`): at the start of each implementer fix round (round 2 on; not the finish round or a part) ork writes the worktree to a git tree through a temporary index (`git add -A`, `git write-tree` with `GIT_INDEX_FILE`) and saves its id as `roles[].start_tree`; the worktree, its index and refs are unchanged. The reviewer and the gate then get a `## Fix round overlays` section after Base overlays: for each non-test Go file changed since the newest fix round's tree (the first attempt's, when a retry of that round ran), at most 20, an overlay that reverts only that round's change, vetted, with a `go test -overlay` command and a Test sub-line for each test added in that round. *Proposed:* a failed tree write leaves the section out; a failed read later says the check is incomplete; neither blocks the run.
 
@@ -6043,7 +6058,7 @@ Text output is plain lines meant to be stable. `--json` output, indented:
 - `projects set NAME [--push on|off] [--wake-commit on|off] [--file-later on|off] [--bell on|off] [--auto-land on|off] [--ui-doc PATH]
   [--ui-pass-skills A,B] [--spec-check-rows rNN,rNN] [--ui-pass-rows rNN,rNN]
   [--worktree-pattern P]
-  [--branch-pattern P] [--check CMD] [--contract-probe CMD] [--round-check CMD] [--no-verify] [--check-minutes N] [--cap N]
+  [--branch-pattern P] [--check CMD] [--contract-probe CMD] [--slicer-check CMD] [--round-check CMD] [--no-verify] [--check-minutes N] [--cap N]
   [--budget-minutes N] [--budget-tokens N] [--env-line LINE]...
   [--preset go|python] [--permission ROLE=read-only|ROLE=]...
   [--allow ROLE=PATTERN]... [--replace-allow]

@@ -116,6 +116,7 @@ func renderViews() []renderView {
 		{name: "report-live", text: renderReportLive},
 		{name: "dashboard-html", text: func(t *testing.T) string { return renderDashboardPage(t, false) }},
 		{name: "dashboard-live", text: func(t *testing.T) string { return renderDashboardPage(t, true) }},
+		{name: "dashboard-text", text: func(t *testing.T) string { return pageText(renderDashboardPage(t, false)) }},
 		{name: "dashboard-help", text: func(t *testing.T) string { return renderOK(t, &App{}, "dashboard", "--help") }},
 	}
 }
@@ -721,6 +722,18 @@ func TestRenderReportFixtures(t *testing.T) {
 			`<section class="wide" id="runs"><h2>Runs</h2>`, `id="run-detail"`, `data-run="r5"`, `data-run="b1"`)
 		requireRender(t, "dashboard-live", text, true, `http-equiv="refresh"`, "30000")
 	})
+	// The static page as text for the UI pass (S1284, adj 977): no markup or
+	// script, and under the 64 KiB card limit.
+	t.Run("dashboard-text", func(t *testing.T) {
+		text := renderViewText(t, "dashboard-text")
+		requireRender(t, "dashboard-text", text, false, "Relay runs across projects", "## Vendor availability",
+			"grok is out until back (since 11:40; rate limit)",
+			"[chart: Landings per hour over the last 24 hours, stacked by project]", "codex | gpt-5")
+		requireRender(t, "dashboard-text", text, true, "<", "dashboard-data", "location.reload", "setTimeout")
+		if len(text) >= 65536 {
+			t.Errorf("dashboard-text is %d bytes, want under 65,536", len(text))
+		}
+	})
 	t.Run("dashboard-help", func(t *testing.T) {
 		text := renderViewText(t, "dashboard-help")
 		if !strings.HasPrefix(text, "  ork dashboard [--all | --project NAME] [--html [--out DIR]]\n") {
@@ -1173,7 +1186,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "dashboard-html", "dashboard-live", "dashboard-help"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-help"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every

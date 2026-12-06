@@ -466,37 +466,38 @@ type ProjectSetupResult struct {
 // command as saved by the same call; AllowAdd then follows it. Neither may
 // name a role that Permissions also names.
 type SetProjectParams struct {
-	Name              string                          `json:"name"`
-	Push              *bool                           `json:"push,omitempty"`
-	WakeCommit        *bool                           `json:"wake_commit,omitempty"`    // S803; adj 806 (decided): true or false; a started run does not read it
-	FileLater         *bool                           `json:"file_later,omitempty"`     // S809; adj 808 (decided): true or false; a started run does not read it, and a relay wake does
-	Bell              *bool                           `json:"bell,omitempty"`           // S224, *proposed*: true or false; a started run does not read it
-	NotifyCommand     *string                         `json:"notify_command,omitempty"` // S311, proposed; empty clears it
-	AutoLand          *bool                           `json:"auto_land,omitempty"`      // S331, *proposed*; adj 281: false opts the project out of automatic landing; a started run reads it at its gate
-	UIDoc             *string                         `json:"ui_doc,omitempty"`
-	HelpCommand       *string                         `json:"help_command,omitempty"`
-	UIPassSkills      *[]string                       `json:"ui_pass_skills,omitempty"`
-	SpecCheckRows     *[]string                       `json:"spec_check_rows,omitempty"` // S258, *proposed*: the whole ordered list; [] clears it
-	UIPassRows        *[]string                       `json:"ui_pass_rows,omitempty"`    // S344: ordered list; [] clears it
-	WorktreePattern   *string                         `json:"worktree_pattern,omitempty"`
-	BranchPattern     *string                         `json:"branch_pattern,omitempty"`
-	CheckCommand      *string                         `json:"check_command,omitempty"`
-	ContractProbe     *string                         `json:"contract_probe,omitempty"`
-	BuildCommand      *string                         `json:"build_command,omitempty"`       // S315, proposed
-	AutoRebuild       *bool                           `json:"auto_rebuild,omitempty"`        // S431, *proposed*; adj 464: true lets a self-host daemon rebuild and restart itself after a landing; needs a build command
-	RoundCheckCommand *string                         `json:"round_check_command,omitempty"` // S285, *proposed*: needs a check command; "" clears it
-	CheckMinutes      *int                            `json:"check_minutes,omitempty"`
-	Cap               *int                            `json:"cap,omitempty"`
-	BudgetMinutes     *int                            `json:"budget_minutes,omitempty"`
-	BudgetTokens      *int                            `json:"budget_tokens,omitempty"`
-	EnvironmentLines  *[]string                       `json:"environment_lines,omitempty"`
-	RefBundle         *[]string                       `json:"ref_bundle,omitempty"` // S1420; adj 1014 (roles.reference-bundle): the whole list of absolute file paths; [] clears it; copied at run launch, so a started run does not read it
-	Permissions       map[string]*registry.Permission `json:"permissions,omitempty"`
-	Preset            *string                         `json:"implementer_preset,omitempty"` // S265, *proposed*: go or python
-	AllowAdd          map[string][]string             `json:"allow_add,omitempty"`          // S265, *proposed*
-	VendorEnv         map[string]map[string]*string   `json:"vendor_env,omitempty"`
-	NoVerify          bool                            `json:"no_verify,omitempty"` // S295, *proposed*: store a check command that failed the static check; not a field
-	DryRun            bool                            `json:"dry_run,omitempty"`   // S248, *proposed*: run every check and return the result without saving; not a field
+	Name               string                          `json:"name"`
+	Push               *bool                           `json:"push,omitempty"`
+	WakeCommit         *bool                           `json:"wake_commit,omitempty"`    // S803; adj 806 (decided): true or false; a started run does not read it
+	FileLater          *bool                           `json:"file_later,omitempty"`     // S809; adj 808 (decided): true or false; a started run does not read it, and a relay wake does
+	Bell               *bool                           `json:"bell,omitempty"`           // S224, *proposed*: true or false; a started run does not read it
+	NotifyCommand      *string                         `json:"notify_command,omitempty"` // S311, proposed; empty clears it
+	AutoLand           *bool                           `json:"auto_land,omitempty"`      // S331, *proposed*; adj 281: false opts the project out of automatic landing; a started run reads it at its gate
+	UIDoc              *string                         `json:"ui_doc,omitempty"`
+	HelpCommand        *string                         `json:"help_command,omitempty"`
+	UIPassSkills       *[]string                       `json:"ui_pass_skills,omitempty"`
+	SpecCheckRows      *[]string                       `json:"spec_check_rows,omitempty"` // S258, *proposed*: the whole ordered list; [] clears it
+	UIPassRows         *[]string                       `json:"ui_pass_rows,omitempty"`    // S344: ordered list; [] clears it
+	WorktreePattern    *string                         `json:"worktree_pattern,omitempty"`
+	BranchPattern      *string                         `json:"branch_pattern,omitempty"`
+	CheckCommand       *string                         `json:"check_command,omitempty"`
+	ContractProbe      *string                         `json:"contract_probe,omitempty"`
+	SlicerCheckCommand *string                         `json:"slicer_check_command,omitempty"` // S1197, adj 979; empty clears it
+	BuildCommand       *string                         `json:"build_command,omitempty"`        // S315, proposed
+	AutoRebuild        *bool                           `json:"auto_rebuild,omitempty"`         // S431, *proposed*; adj 464: true lets a self-host daemon rebuild and restart itself after a landing; needs a build command
+	RoundCheckCommand  *string                         `json:"round_check_command,omitempty"`  // S285, *proposed*: needs a check command; "" clears it
+	CheckMinutes       *int                            `json:"check_minutes,omitempty"`
+	Cap                *int                            `json:"cap,omitempty"`
+	BudgetMinutes      *int                            `json:"budget_minutes,omitempty"`
+	BudgetTokens       *int                            `json:"budget_tokens,omitempty"`
+	EnvironmentLines   *[]string                       `json:"environment_lines,omitempty"`
+	RefBundle          *[]string                       `json:"ref_bundle,omitempty"` // S1420; adj 1014 (roles.reference-bundle): the whole list of absolute file paths; [] clears it; copied at run launch, so a started run does not read it
+	Permissions        map[string]*registry.Permission `json:"permissions,omitempty"`
+	Preset             *string                         `json:"implementer_preset,omitempty"` // S265, *proposed*: go or python
+	AllowAdd           map[string][]string             `json:"allow_add,omitempty"`          // S265, *proposed*
+	VendorEnv          map[string]map[string]*string   `json:"vendor_env,omitempty"`
+	NoVerify           bool                            `json:"no_verify,omitempty"` // S295, *proposed*: store a check command that failed the static check; not a field
+	DryRun             bool                            `json:"dry_run,omitempty"`   // S248, *proposed*: run every check and return the result without saving; not a field
 }
 
 // SetProjectResult carries the saved (or dry-run) project and transient allow_add
@@ -511,7 +512,7 @@ type SetProjectResult struct {
 // so it cannot be compared with ==. The daemon and the command line both use it.
 func (p SetProjectParams) SetsNothing() bool {
 	return p.Push == nil && p.WakeCommit == nil && p.FileLater == nil && p.Bell == nil && p.NotifyCommand == nil && p.AutoLand == nil && p.UIDoc == nil && p.HelpCommand == nil && p.UIPassSkills == nil && p.SpecCheckRows == nil && p.UIPassRows == nil && p.WorktreePattern == nil && p.BranchPattern == nil &&
-		p.CheckCommand == nil && p.ContractProbe == nil && p.BuildCommand == nil && p.AutoRebuild == nil && p.RoundCheckCommand == nil && p.CheckMinutes == nil && p.Cap == nil && p.BudgetMinutes == nil &&
+		p.CheckCommand == nil && p.ContractProbe == nil && p.SlicerCheckCommand == nil && p.BuildCommand == nil && p.AutoRebuild == nil && p.RoundCheckCommand == nil && p.CheckMinutes == nil && p.Cap == nil && p.BudgetMinutes == nil &&
 		p.BudgetTokens == nil && p.EnvironmentLines == nil && p.RefBundle == nil && len(p.Permissions) == 0 && p.Preset == nil && len(p.AllowAdd) == 0 && len(p.VendorEnv) == 0
 }
 
@@ -536,8 +537,7 @@ func (p SetProjectParams) fieldsReadByARun() []string {
 		{"--help-command", p.HelpCommand != nil}, {"--ui-pass-skills", p.UIPassSkills != nil},
 		{"--spec-check-rows", p.SpecCheckRows != nil}, {"--ui-pass-rows", p.UIPassRows != nil}, {"--check", p.CheckCommand != nil},
 		{"--round-check", p.RoundCheckCommand != nil}, {"--check-minutes", p.CheckMinutes != nil}, {"--env-line", p.EnvironmentLines != nil},
-		{"--contract-probe", p.ContractProbe != nil},
-		{"--permission", len(p.Permissions) != 0}, {"--preset", p.Preset != nil},
+		{"--contract-probe", p.ContractProbe != nil}, {"--slicer-check", p.SlicerCheckCommand != nil}, {"--permission", len(p.Permissions) != 0}, {"--preset", p.Preset != nil},
 		{"--allow", len(p.AllowAdd) != 0}, {"--vendor-env", len(p.VendorEnv) != 0},
 	} {
 		if f.set {

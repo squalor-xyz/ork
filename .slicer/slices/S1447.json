@@ -1,0 +1,39 @@
+{
+  "id": "S1447",
+  "title": "when a parity scenario has an empty fixture, flag the code paths that only run inside a Git repo, since parity will not compare them",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "A role proposed this as tool feedback, and adj #1022 was decided to file it:\n\nProposal: when a parity scenario has an empty fixture, flag the code paths that only run inside a Git repo, since parity will not compare them\nRole: reviewer\nRun: ork-20261206-141944-5bb9ec62\nProject: slicer-go\nItem: S22\nEvidence: remove.json fixture {} skips vcs.Subjects and the retire staging hint"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}

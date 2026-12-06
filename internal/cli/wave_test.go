@@ -17,6 +17,7 @@ import (
 	"github.com/squalor-xyz/ork/internal/clitest"
 	"github.com/squalor-xyz/ork/internal/daemon"
 	"github.com/squalor-xyz/ork/internal/ipc"
+	"github.com/squalor-xyz/ork/internal/slicercli"
 )
 
 func TestWaveStartSpecCheckOffSkipsTheCheck(t *testing.T) {
@@ -1844,6 +1845,236 @@ func TestWaveProjectArgumentFollowsNWQ1(t *testing.T) {
 		code, _, errs := stub.run("wave", "start", "--project", "p", "p", "S1", "--yes")
 		if code != ExitUsage || !strings.Contains(errs, "--project") || len(stub.calls) != 0 {
 			t.Fatalf("%d %s calls %v", code, errs, stub.calls)
+		}
+	})
+}
+
+// specAheadPlan is the plan-parallel answer of the spec-ahead tests: S1 in a
+// wave and S2 unplaced (2 ready); S3 to S7 unspecified, S5 also held.
+const specAheadPlan = `{"width":2,"waves":[{"wave":1,"items":[{"id":"S1","title":"One"}]}],"unplaced":[{"id":"S2","title":"Two","reason":"no_files"}],"blocked":[],"held":[{"id":"S5","title":"Five","flags":["hold"]}],"unspecified":[{"id":"S3","missing":["Why"]},{"id":"S4","missing":["Why"]},{"id":"S5","missing":["Why"]},{"id":"S6","missing":["Why"]},{"id":"S7","missing":["Why"]}]}`
+
+// specAheadList is the slicer list order: S6, S5, S3, S4; S7 has no slice file.
+const specAheadList = `[{"id":"S1","status":"open","has_slice":true},{"id":"S2","status":"open","has_slice":true},{"id":"S6","status":"open","has_slice":true},{"id":"S5","status":"open","has_slice":true},{"id":"S7","status":"open","has_slice":false},{"id":"S3","status":"open","has_slice":true},{"id":"S4","status":"open","has_slice":true}]`
+
+const specAheadDraft = `{"item":"%s","sections":[{"name":"Why","current":"","text":"New.","command":"slicer edit %s --section Why --text 'New.' --render"}]}`
+
+// specAheadApp is the App of the spec-ahead tests: a daemon double that answers
+// projects.list and one spec.draft and spec.check reply per item, and a slicer
+// fake that answers plan-parallel and list and takes notes.
+func specAheadApp(t *testing.T, drafts map[string]string) (*App, *callLog, *clitest.Fake) {
+	t.Helper()
+	if drafts == nil {
+		drafts = map[string]string{"S6": fmt.Sprintf(specAheadDraft, "S6", "S6"), "S3": fmt.Sprintf(specAheadDraft, "S3", "S3")}
+	}
+	app, log := draftManyApp(t, drafts, map[string]string{
+		"S6": `{"items":[{"item":"S6","ready":true}]}`,
+		"S3": `{"items":[{"item":"S3","ready":false,"findings":["the Check section names no command"]}]}`,
+	}, nil, nil)
+	inner := log.reply
+	log.reply = func(method string, params any) (string, error) {
+		if method == daemon.MethodProjectsList {
+			return `{"projects":[{"name":"p","path":"/project/p"}]}`, nil
+		}
+		return inner(method, params)
+	}
+	fake := clitest.Install(t,
+		clitest.Route{Tool: "slicer", Args: []string{"plan-parallel", "--json", "--lean", "--root", "/project/p"}, Stdout: specAheadPlan},
+		clitest.Route{Tool: "slicer", Args: []string{"list", "--json", "--lean", "--root", "/project/p"}, Stdout: specAheadList},
+		clitest.Route{Tool: "slicer", Args: []string{"note"}, Prefix: true, Stdout: `{}`})
+	app.Tools = Tools{Slicer: fake.Bin("slicer")}
+	return app, log, fake
+}
+
+// specCalls are the spec.* calls of a log.
+func specCalls(log *callLog) []string {
+	var out []string
+	for _, c := range log.calls {
+		if strings.HasPrefix(c, "spec.") {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// noteCalls are the slicer note calls of a fake.
+func noteCalls(fake *clitest.Fake) []clitest.Call {
+	var out []clitest.Call
+	for _, c := range fake.CallsTo("slicer") {
+		if len(c.Args) > 0 && c.Args[0] == "note" {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+func TestWaveSpecAheadDraftsTheNextUnspecced(t *testing.T) {
+	app, log, fake := specAheadApp(t, nil)
+	code, out, errs := runCLI(app, "wave", "spec-ahead", "p", "--buffer", "4", "--batch", "2")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+	want := []string{
+		`spec.draft {"project":"p","item":"S6"}`,
+		`spec.draft-apply {"project":"p","item":"S6","sections":["Why"]}`,
+		`spec.check {"project":"p","items":["S6"]}`,
+		`spec.draft {"project":"p","item":"S3"}`,
+		`spec.draft-apply {"project":"p","item":"S3","sections":["Why"]}`,
+		`spec.check {"project":"p","items":["S3"]}`,
+	}
+	if got := specCalls(log); strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Fatalf("calls:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+	notes := noteCalls(fake)
+	if len(notes) != 2 {
+		t.Fatalf("notes: %v", notes)
+	}
+	for i, id := range []string{"S6", "S3"} {
+		n := strings.Join(notes[i].Args, " ")
+		if notes[i].Args[1] != id || !strings.Contains(n, "spec-ahead") || !strings.Contains(n, "adj 857") {
+			t.Errorf("note %d: %s", i, n)
+		}
+	}
+	for _, line := range []string{
+		"spec-ahead: p has 2 ready slices, buffer 4; drafting S6, S3\n",
+		"S6: ready\n", "S3: held\n",
+		"spec-ahead: 2 ready of buffer 4; drafted 2, ready 1, held 1, questions 0\n",
+	} {
+		if !strings.Contains(out, line) {
+			t.Errorf("output lacks %q:\n%s", line, out)
+		}
+	}
+	if !strings.Contains(out, "S6: ready\n\nSpec draft of S3:") {
+		t.Errorf("one blank line does not separate S6 and S3:\n%q", out)
+	}
+}
+
+func TestWaveSpecAheadSpendsNothingWhenTheBufferIsFull(t *testing.T) {
+	app, log, fake := specAheadApp(t, nil)
+	code, out, errs := runCLI(app, "wave", "spec-ahead", "p", "--buffer", "2")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+	if !strings.Contains(out, "2 ready") || !strings.Contains(out, "nothing to draft") {
+		t.Errorf("output: %s", out)
+	}
+	if got := specCalls(log); len(got) != 0 {
+		t.Errorf("spec calls: %q", got)
+	}
+	if got := noteCalls(fake); len(got) != 0 {
+		t.Errorf("notes: %v", got)
+	}
+}
+
+func TestWaveSpecAheadSkipsAQuestion(t *testing.T) {
+	app, log, fake := specAheadApp(t, map[string]string{
+		"S6": `{"item":"S6","sections":[{"name":"Why","current":"","text":"New.","command":"x"}],"owner_needed":"Question: Which store?"}`,
+		"S3": fmt.Sprintf(specAheadDraft, "S3", "S3"),
+	})
+	code, out, errs := runCLI(app, "wave", "spec-ahead", "p", "--buffer", "4", "--batch", "2")
+	if code != ExitOK {
+		t.Fatalf("exit %d: %s %s", code, out, errs)
+	}
+	want := []string{
+		`spec.draft {"project":"p","item":"S6"}`,
+		`spec.draft {"project":"p","item":"S3"}`,
+		`spec.draft-apply {"project":"p","item":"S3","sections":["Why"]}`,
+		`spec.check {"project":"p","items":["S3"]}`,
+	}
+	if got := specCalls(log); strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Fatalf("calls:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+	if !strings.Contains(out, "S6 QUESTION:\n  Question: Which store?\n") {
+		t.Errorf("output lacks the indented question:\n%s", out)
+	}
+	notes := noteCalls(fake)
+	if len(notes) != 1 || notes[0].Args[1] != "S3" {
+		t.Errorf("notes: %v", notes)
+	}
+	if !strings.Contains(out, "drafted 1, ready 0, held 1, questions 1") {
+		t.Errorf("summary: %s", out)
+	}
+}
+
+// A draft that applies no section (every section has a problem, or is
+// unchanged) is checked but gets no note: the note says ork applied the spec
+// (Implement step 4). It is not a question either, and it is not counted as
+// drafted.
+func TestWaveSpecAheadNothingAppliedGetsNoNote(t *testing.T) {
+	for name, section := range map[string]string{
+		"problem":   `{"name":"Files","current":"","text":"x","command":"x","problems":["b.go is not in the checkout"]}`,
+		"unchanged": `{"name":"Why","current":"Same.","unchanged":true}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			app, log, fake := specAheadApp(t, map[string]string{"S6": `{"item":"S6","sections":[` + section + `]}`})
+			code, out, errs := runCLI(app, "wave", "spec-ahead", "p", "--buffer", "4", "--batch", "1")
+			if code != ExitOK {
+				t.Fatalf("exit %d: %s %s", code, out, errs)
+			}
+			want := []string{
+				`spec.draft {"project":"p","item":"S6"}`,
+				`spec.check {"project":"p","items":["S6"]}`,
+			}
+			if got := specCalls(log); strings.Join(got, "\n") != strings.Join(want, "\n") {
+				t.Fatalf("calls:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+			}
+			if got := noteCalls(fake); len(got) != 0 {
+				t.Errorf("notes: %v", got)
+			}
+			if !strings.Contains(out, "0 of 1 sections applied") || !strings.Contains(out, "drafted 0, ready 1, held 0, questions 0") {
+				t.Errorf("output:\n%s", out)
+			}
+		})
+	}
+}
+
+// TestSpecAheadPickRules covers the pick rules of Implement step 3 that the
+// command tests above do not reach: a claim, a status other than open, a
+// blocked slice, a slice counted twice and the batch limit.
+func TestSpecAheadPickRules(t *testing.T) {
+	var plan slicercli.ParallelPlan
+	const planJSON = `{"waves":[{"wave":1,"items":[{"id":"A"},{"id":"B"}]}],"unplaced":[{"id":"B"},{"id":"C"}],"blocked":[{"id":"U4","waiting_on":["A"]}],"unspecified":[{"id":"U1"},{"id":"U2"},{"id":"U3"},{"id":"U4"},{"id":"U5"},{"id":"U6"}]}`
+	if err := json.Unmarshal([]byte(planJSON), &plan); err != nil {
+		t.Fatal(err)
+	}
+	var items []slicercli.Item
+	const listJSON = `[{"id":"U1","status":"open","has_slice":true,"claim":{"owner":"x"}},{"id":"U2","status":"done","has_slice":true},{"id":"U4","status":"open","has_slice":true},{"id":"U3","status":"open","has_slice":true},{"id":"U5","status":"open","has_slice":true},{"id":"U6","status":"open","has_slice":true}]`
+	if err := json.Unmarshal([]byte(listJSON), &items); err != nil {
+		t.Fatal(err)
+	}
+	ready, pick := specAheadPick(&plan, items, 1)
+	if ready != 3 || !reflect.DeepEqual(pick, []string{"U3"}) {
+		t.Errorf("batch 1: ready %d, pick %v", ready, pick)
+	}
+	if _, pick := specAheadPick(&plan, items, 5); !reflect.DeepEqual(pick, []string{"U3", "U5", "U6"}) {
+		t.Errorf("batch 5: pick %v", pick)
+	}
+}
+
+func TestWaveSpecAheadUsage(t *testing.T) {
+	const usage = "spec-ahead PROJECT [--buffer N] [--batch K]"
+	for _, args := range [][]string{
+		{"wave", "spec-ahead"},
+		{"wave", "spec-ahead", "p", "q"},
+		{"wave", "spec-ahead", "p", "--buffer", "0"},
+		{"wave", "spec-ahead", "p", "--batch", "0"},
+		{"wave", "spec-ahead", "p", "--buffer", "-1"},
+		{"wave", "spec-ahead", "p", "--buffer", "x"},
+	} {
+		t.Run(strings.Join(args, " "), func(t *testing.T) {
+			app, log, fake := specAheadApp(t, nil)
+			code, _, errs := runCLI(app, args...)
+			if code != ExitUsage || !strings.Contains(errs, usage) {
+				t.Errorf("exit %d, stderr %q", code, errs)
+			}
+			if len(log.calls) != 0 || len(fake.Calls()) != 0 {
+				t.Errorf("usage made calls: %q %v", log.calls, fake.Calls())
+			}
+		})
+	}
+	t.Run("wave alone", func(t *testing.T) {
+		code, _, errs := runCLI(&App{}, "wave")
+		if code != ExitUsage || !strings.Contains(errs, "spec-ahead") {
+			t.Errorf("exit %d, stderr %q", code, errs)
 		}
 	})
 }

@@ -946,6 +946,9 @@ func (d *Daemon) updateProject(ctx context.Context, p SetProjectParams, result *
 	if p.ContractProbe != nil {
 		proj.ContractProbe = *p.ContractProbe
 	}
+	if p.SlicerCheckCommand != nil {
+		proj.SlicerCheckCommand = *p.SlicerCheckCommand
+	}
 	if p.AutoRebuild != nil {
 		proj.AutoRebuild = *p.AutoRebuild
 	}
