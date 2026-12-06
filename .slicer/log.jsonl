@@ -13491,6 +13491,10 @@
 {"when": "2026-12-06T03:02:41Z", "item": "S1268", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-06T03:02:41Z", "item": "S1351", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-06T03:02:42Z", "item": "S1375", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T03:03:51Z", "item": "S1410", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-06T03:17:39Z", "item": "S1410", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T03:20:05Z", "item": "S1410", "action": "note", "from": "", "to": "", "note": "A Claude round that fails with only ork approval-hook denial", "by": "Jon Robbins"}
+{"when": "2026-12-06T03:20:05Z", "item": "S1410", "action": "status", "from": "started", "to": "done", "note": "A Claude round that fails with only ork approval-hook denials is now classified by its result and stderr alone (unclassified with the result's first line, connection, or out of credits from the result text or stderr) instead of error \"permission denied\"; a round with any vendor-only denial or a stream-capped round stays an error exit, and the denials and approval count are still recorded.", "by": "Jon Robbins"}
 {"when": "2026-12-06T03:08:57Z", "item": "S1414", "action": "add", "from": "", "to": "open", "note": "when a slice changes a const, list the tests outside Files that hard-code its current value, so the spec can name them"}
 {"when": "2026-12-06T03:08:57Z", "item": "S1414", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-06T03:11:23Z", "item": "S1351", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}

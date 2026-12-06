@@ -3,6 +3,7 @@
 package claude
 
 import (
+	"bytes"
 	"fmt"
 	"strings"
 )
@@ -57,6 +58,17 @@ func Classify(exit int, r *Result) (Class, string) {
 		status = fmt.Sprint(*r.APIErrorStatus)
 	}
 	return ClassUnclassified, fmt.Sprintf("exit %d, subtype %q, is_error %v, api_error_status %s", exit, r.Subtype, r.IsError, status)
+}
+
+// ClassifyRound is Classify plus stderr: the usage-limit sentence on stderr is
+// the same signal as in the result text. It turns only an unclassified round
+// into out of credits, never an ok or denied one (S780, adj 900; S1410).
+func ClassifyRound(exit int, r *Result, stderr []byte) (Class, string) {
+	class, reason := Classify(exit, r)
+	if class == ClassUnclassified && bytes.Contains(stderr, []byte(usageLimitText)) {
+		return ClassOutOfCredits, usageLimitReason
+	}
+	return class, reason
 }
 
 // firstLine is the first line of s, with space trimmed. TrimSpace also drops

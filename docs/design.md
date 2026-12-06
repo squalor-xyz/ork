@@ -4554,7 +4554,10 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   context kills the whole group. The report is the report file, else the
   result text (`role.report-io`). The exit class is:
   - ok: exit 0, `subtype` `success`, `is_error` false, including denials.
-  - denied: not ok and `permission_denials` is non-empty.
+  - denied: not ok and `permission_denials` is non-empty. When every
+    reported denial is one of ork's approval-hook denials, the round is
+    classified by its result alone (and stderr, as for any unclassified
+    round), because a hook deny does not end the round (S1410, adj 1007).
   - connection: `api_error` is `connection_failed` (S329, adj 291).
   - out of credits: the result text (or, for a round that would be
     unclassified, stderr) contains `You've hit your 5-hour limit`

@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/daemon/runner.go` (`claudeRunner.Run`; new helper `exitClassOf`)\n- `internal/daemon/runner_test.go`\n- `docs/design.md` (the exit class list line \"  - denied: not ok and `permission_denials` is non-empty.\")\n- `landed-changed/S1410.md` (new, through `slicer changelog add`)"
+      "body": "- `internal/daemon/runner.go` (`claudeRunner.Run`; new helper `exitClassOf`)\n- `internal/daemon/runner_test.go`\n- `internal/agent/claude/classify.go` (new helper `ClassifyRound`: Classify plus the stderr usage-limit rule; review fix round 1)\n- `internal/agent/claude/run.go` (`Run` calls `ClassifyRound`; review fix round 1)\n- `docs/design.md` (the exit class list line \"  - denied: not ok and `permission_denials` is non-empty.\")\n- `landed-changed/S1410.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",

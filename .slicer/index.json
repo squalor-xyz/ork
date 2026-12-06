@@ -65405,7 +65405,7 @@
       "id": "S1410",
       "title": "A claude-local attempt whose only denials are ork's own corrective denials (Read cap, unbounded Read, extra-tab Edit, shell write; pretool.go deny reasons meant as guidance) should not be classified 'exit error: permission denied' and should not advance the vendor fallback chain to cloud. Classify it by the model's own result (ok / unclassified) or retry on claude-local, and keep fallback for real vendor failures (credits, timeouts after N tries).",
       "short_title": "A claude-local attempt whose only denials are ork's own corrective denials (Read cap, unbounded Read, extra-tab Edit, shell write; pretool.go deny reasons meant as guidance) should not be classified 'exit error: permission denied' and should not advance the vendor fallback chain to cloud. Classify it by the model's own result (ok / unclassified) or retry on claude-local, and keep fallback for real vendor failures (credits, timeouts after N tries).",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -65415,6 +65415,20 @@
           "text": "**2026-12-06** — Specced for adj 1007 (roles.local-corrective-denials) recommendation reclassify. Not ready until adj 1007 is decided; respec step 2 and its tests if it is decided retry-local or reason-only.",
           "created_at": "2026-12-06T02:59:26Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "a769b48f-0f65-4556-91d0-d5bd0deaa856",
+          "kind": "",
+          "text": "**2026-12-06** — A Claude round that fails with only ork approval-hook denials is now classified by its result and stderr alone (unclassified with the result's first line, connection, or out of credits from the result text or stderr) instead of error \"permission denied\"; a round with any vendor-only denial or a stream-capped round stays an error exit, and the denials and approval count are still recorded.",
+          "created_at": "2026-12-06T03:20:05Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -65441,7 +65455,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
