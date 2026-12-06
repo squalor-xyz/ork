@@ -13786,3 +13786,6 @@
 {"when": "2026-12-06T14:55:20Z", "item": "S1439", "action": "add", "from": "", "to": "open", "note": "Restate the design.md S1417 sentence as decided rather than *Proposed*"}
 {"when": "2026-12-06T14:55:21Z", "item": "S1439", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-06T14:55:22Z", "item": "S1439", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-06T15:05:18Z", "item": "S1440", "action": "add", "from": "", "to": "open", "note": "allow the Check line's `SLICER_PY_SRC=<path> go test` form, or give the implementer a `go test` flag for the Python path, so the slice's own Check can run"}
+{"when": "2026-12-06T15:05:19Z", "item": "S1440", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T15:05:19Z", "item": "S1440", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1112, S1241", "by": "Jon Robbins"}
