@@ -16,7 +16,7 @@
     },
     {
       "heading": "Files",
-      "body": "- `internal/tui/render_views_test.go` (`renderViews`, `TestRenderRebuildFixturesShowTheStatusLine`)\n- `internal/cli/render_test.go` (`renderViews`, `renderFixtureNames`, new `renderStatusRebuildReleasedReply` and `TestRenderStatusRebuildReleasedFixture`)\n- `internal/engine/clifixtures.go` (`cliRenderFixtureFiles`, `defaultRenderFixtureNames`)\n- `docs/guide.md` (the CLI and TUI render fixture lists)\n- `docs/design.md` (the CLI and TUI render fixture lists)\n- `landed-changed/S1400.md` (new, through `slicer changelog add`)"
+      "body": "- `internal/tui/render_views_test.go` (`renderViews`, `TestRenderRebuildFixturesShowTheStatusLine`)\n- `internal/cli/render_test.go` (`renderViews`, `renderFixtureNames`, new `renderStatusRebuildReleasedReply` and `TestRenderStatusRebuildReleasedFixture`)\n- `internal/engine/clifixtures.go` (`cliRenderFixtureFiles`, `defaultRenderFixtureNames`)\n- `internal/engine/brief_test.go` (`TestUIPassBriefNamesRenderFixtures`, `TestUIPassBriefFallsBackToBuiltInFixtureNames`: the fixture name lists they expect)\n- `docs/guide.md` (the CLI and TUI render fixture lists)\n- `docs/design.md` (the CLI and TUI render fixture lists)\n- `landed-changed/S1400.md` (new, through `slicer changelog add`)"
     },
     {
       "heading": "Failing tests",

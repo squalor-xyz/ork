@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1412 items · — 273 · done 797 · retired 342
+1412 items · — 272 · done 798 · retired 342
 
 ## v1.4
 
@@ -397,7 +397,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 343 | [S1397](slices/S1397.md) | allow a python3 probe that writes only inside the spec-check temp dir, so a spec checker can confirm a Python-parity claim |  | - |  |  | — |
 | 344 | [S1398](slices/S1398.md) | When a slice adds a new value of a message that a TUI fixture already shows, the UI brief could list that gap so the render covers the new state |  | - |  | discovered from S1365 | — |
 | 345 | [S1399](slices/S1399.md) | the "Proposed text cites a decided record" check could skip lines whose proposed tag belongs to an older slice (S431) and not to the cited record |  | - |  | discovered from S1365 | — |
-| 346 | [S1400](slices/S1400.md) | Add a `rebuild-released` TUI render fixture (and a CLI status fixture) for the rebuild state that S1365 adds | S | 1 |  | discovered from S1365 | — |
+| 346 | [S1400](slices/S1400.md) | Add a `rebuild-released` TUI render fixture (and a CLI status fixture) for the rebuild state that S1365 adds | S | 1 |  | discovered from S1365 | done |
 | 347 | [S1401](slices/S1401.md) | Update the stale spec-check hold comments in runs.go and hold.go | S | 1 |  | discovered from S1365 | done |
 | 348 | [S1402](slices/S1402.md) | Rewrap the two changed design.md Drain lines | S | 1 |  | discovered from S1365 | done |
 | 349 | [S1403](slices/S1403.md) | List the spec's Not covered write forms as probe rows in the brief for deny-rule slices, so reviewers need not hand-write them (tool feedback adj 1004) | S | 1 |  |  | — |

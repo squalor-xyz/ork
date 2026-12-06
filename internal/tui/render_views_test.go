@@ -118,6 +118,10 @@ func renderViews() []renderView {
 		{name: "rebuild-draining", general: false, build: func(t *testing.T) *Model {
 			return rebuildStatusModel(&source.Rebuild{State: "draining", Waiting: 2, Held: 1, Message: "rebuild pending: waiting for 2 roles"})
 		}},
+		// S1400: the status line after the drain hold limit released role starts (S1365, adj 997).
+		{name: "rebuild-released", general: false, build: func(t *testing.T) *Model {
+			return rebuildStatusModel(&source.Rebuild{State: "released", Waiting: 2, Message: "rebuild pending: hold released; restarts when no role runs"})
+		}},
 		// S829: the lineup editor and its run-only line.
 		{name: "lineup-editor", general: false, build: func(t *testing.T) *Model { h, _ := lineupHarness(t); return h.m }},
 		// S843: the settings pane, at its top and at its end (G), from the settingsHarness the goldens use.
@@ -624,13 +628,15 @@ func TestTUIRenderFlagViewsFitTheirSize(t *testing.T) {
 	}
 }
 
-// The rebuild-building and rebuild-draining fixtures (S785) show the daemon's
-// rebuild notice in the status line: each render has one row with the message and
-// none with the behind notice, which the rebuild notice replaces.
+// The rebuild-building and rebuild-draining fixtures (S785) and the
+// rebuild-released fixture (S1400) show the daemon's rebuild notice in the
+// status line: each render has one row with the message and none with the
+// behind notice, which the rebuild notice replaces.
 func TestRenderRebuildFixturesShowTheStatusLine(t *testing.T) {
 	for name, message := range map[string]string{
 		"rebuild-building": "rebuild pending: building",
 		"rebuild-draining": "rebuild pending: waiting for 2 roles",
+		"rebuild-released": "rebuild pending: hold released; restarts when no role runs",
 	} {
 		t.Run(name, func(t *testing.T) {
 			files := renderViewTexts(name, renderViewByName(t, name).build(t))
