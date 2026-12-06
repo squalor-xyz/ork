@@ -55770,7 +55770,7 @@
       "id": "S1111",
       "title": "let ork api outline accept the read-only reference paths the brief names",
       "short_title": "let ork api outline accept the read-only reference paths the brief names",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -55780,6 +55780,20 @@
           "text": "**2026-12-06** — Specced for adj 988 (roles.api-outline-refs) decided env, 2026-12-06. Variable name ORK_REFS_DIR and refs-relative output paths are *proposed*. Closes S1321 (duplicate).",
           "created_at": "2026-12-06T14:12:16Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "5a022e12-56d2-4843-8599-da6634e4c4bc",
+          "kind": "",
+          "text": "**2026-12-06** — ork api outline, sym and refs print the absolute path for a file under the refs dir named in ORK_REFS_DIR (adj 1023) and keep relative worktree paths; tests, brief and docs/design.md say so; full suite 6433 passed, 0 failed.",
+          "created_at": "2026-12-06T15:09:55Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -55806,7 +55820,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

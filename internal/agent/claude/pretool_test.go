@@ -75,6 +75,78 @@ func TestApprovalPolicyRefsDirAllowsReadsOnly(t *testing.T) {
 	}
 }
 
+// refsAPIFixture builds a worktree, a refs dir with python-ref/ids.py, and a file
+// beside the refs dir (S1111, adj 988).
+func refsAPIFixture(t *testing.T) (root, refs, file, other string) {
+	t.Helper()
+	root, refs = t.TempDir(), t.TempDir()
+	file = filepath.Join(refs, "python-ref", "ids.py")
+	if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(file, []byte("def parse():\n    pass\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return root, refs, file, filepath.Join(filepath.Dir(refs), "other.py")
+}
+
+// TestApprovalAllowsOrkAPIOnRefsDir checks that ork api outline, sym and refs
+// may name a path under the refs dir (S1111, adj 988).
+func TestApprovalAllowsOrkAPIOnRefsDir(t *testing.T) {
+	root, refs, file, _ := refsAPIFixture(t)
+	allow := []string{"Read", "Bash(ork api *)", "Bash(cat *)"}
+	for _, tc := range []struct {
+		name, command string
+		paths         bool
+		want          string
+	}{
+		{"outline", "ork api outline " + file, false, "allow"},
+		{"sym", "ork api sym parse " + filepath.Join(refs, "python-ref"), false, "allow"},
+		{"refs", "ork api refs Draw " + refs, false, "allow"},
+		{"cloud hook outline", "ork api outline " + file, true, DecisionDefer},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := ApprovalPolicy{Worktree: root, RefsDir: refs, Allowlist: allow, PathsOnly: tc.paths}
+			got := p.Evaluate(ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":` + strconvQuote(tc.command) + `}`)})
+			if got.Decision != tc.want {
+				t.Fatalf("%+v, want %s", got, tc.want)
+			}
+			if tc.want == "allow" && got.Reason != "role allowlist" {
+				t.Fatalf("%+v, want reason role allowlist", got)
+			}
+		})
+	}
+}
+
+// TestApprovalOrkAPIRefsGuards checks that the refs grant covers nothing else
+// (S1111, adj 988).
+// ork:passes-on-base
+func TestApprovalOrkAPIRefsGuards(t *testing.T) {
+	root, refs, file, other := refsAPIFixture(t)
+	allow := []string{"Read", "Bash(ork api *)", "Bash(cat *)"}
+	for _, tc := range []struct {
+		name, command string
+		refs          bool
+	}{
+		{"no RefsDir", "ork api outline " + file, false},
+		{"beside refs", "ork api outline " + other, true},
+		{"spec", "ork api spec S1 " + file, true},
+		{"compound", "ork api outline " + file + " && cat " + file, true},
+		{"cat", "cat " + file, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := ApprovalPolicy{Worktree: root, Allowlist: allow}
+			if tc.refs {
+				p.RefsDir = refs
+			}
+			got := p.Evaluate(ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":` + strconvQuote(tc.command) + `}`)})
+			if got.Decision != "deny" || !strings.Contains(got.Reason, "outside worktree") {
+				t.Fatalf("%+v, want deny outside worktree", got)
+			}
+		})
+	}
+}
+
 func TestApprovalDeniesRemovingOutsideTheWorktree(t *testing.T) {
 	for _, command := range []string{"rm ../other/file", "rm /home/x/file", "git -C /elsewhere rm f"} {
 		t.Run(command, func(t *testing.T) {

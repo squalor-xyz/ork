@@ -1988,6 +1988,39 @@ func TestClaudeCloudEnvHasNoBashCap(t *testing.T) {
 	}
 }
 
+// S1111 (adj 988): a Claude round whose request has a refs dir gets ORK_REFS_DIR
+// set to it, for a cloud and a local role; a round without one gets no entry.
+func TestClaudeRoundEnvNamesRefsDir(t *testing.T) {
+	for _, vendor := range []string{"claude", "claude-local"} {
+		for _, refs := range []string{"/refs/run", ""} {
+			t.Run(vendor+"/"+refs, func(t *testing.T) {
+				runner := claudeRunner{env: []string{"KEY=value"}, round: func(_ context.Context, s claude.Spec) (claude.Round, error) {
+					var got []string
+					for _, entry := range s.Env {
+						if strings.HasPrefix(entry, "ORK_REFS_DIR=") {
+							got = append(got, entry)
+						}
+					}
+					if refs == "" && len(got) != 0 {
+						t.Errorf("environment %v has %v without a refs dir", s.Env, got)
+					}
+					if refs != "" && !reflect.DeepEqual(got, []string{"ORK_REFS_DIR=" + refs}) {
+						t.Errorf("environment %v, want ORK_REFS_DIR=%s once", s.Env, refs)
+					}
+					if !slices.Contains(s.Env, "KEY=value") {
+						t.Errorf("environment %v lost KEY=value", s.Env)
+					}
+					return claude.Round{Class: claude.ClassOK}, nil
+				}}
+				req := engine.Request{Vendor: vendor, TempDir: t.TempDir(), ReadOnly: true, RefsDir: refs}
+				if _, err := runner.Run(context.Background(), req); err != nil {
+					t.Fatal(err)
+				}
+			})
+		}
+	}
+}
+
 // S271: a Claude role's process sees TMPDIR as its own temp directory, so it
 // needs no "env TMPDIR=DIR" prefix (which no allowlist pattern matches) and no
 // mkdir. The owner's vendor_env TMPDIR does not win over the role's directory.

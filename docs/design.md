@@ -3490,7 +3490,12 @@ was already red.
   not a Python parser, so ork adds no dependency.
 
   S826 (adj 862): the Helpers paragraph says the api commands read the current
-  directory and take no `--root`, and that `--match` is for outline only.
+  directory and take no `--root`, and that `--match` is for outline only. S1111 (adj 988):
+  a Claude round whose run has a refs dir gets its path in
+  `ORK_REFS_DIR`, and `ork api outline`, `sym` and `refs` read a path under that
+  dir, and no other path outside the current directory; the approval hook lets
+  only those three commands name it. They print the absolute path for a file
+  under that dir (adj 1023), and a worktree path stays relative.
 
   *Proposed (S994):* when the implementer's or part's allowlist admits no ork
   api command, the Helpers section says so and points to Grep and ranged Read

@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1436 items · — 277 · done 816 · retired 343
+1436 items · — 276 · done 817 · retired 343
 
 ## v1.4
 
@@ -113,7 +113,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 59 | [S1108](slices/S1108.md) | Let the Grok reviewer run the brief's go test -run and base-overlay commands without an approval prompt, as git diff already is. |  | - |  | discovered from S1089 | — |
 | 60 | [S1109](slices/S1109.md) | allow writes to the spec-check tmp directory the prompt names as writable, or stop saying it is writable |  | - |  |  | — |
 | 61 | [S1110](slices/S1110.md) | name the owner-granted read-only reference paths in the brief's Workspace limit so spec-check need not choose between the brief and a standing owner grant |  | - |  |  | — |
-| 62 | [S1111](slices/S1111.md) | let ork api outline accept the read-only reference paths the brief names | M | 2 |  |  | — |
+| 62 | [S1111](slices/S1111.md) | let ork api outline accept the read-only reference paths the brief names | M | 2 |  |  | done |
 | 63 | [S1112](slices/S1112.md) | allow an env-prefixed go test form, or a go test flag, for Check lines that set SLICER_PY_SRC, so the implementer can run them |  | - |  |  | — |
 | 64 | [S1113](slices/S1113.md) | grant read access to the brief's named read-only reference (../slicer) when the slice cites it |  | - |  |  | — |
 | 65 | [S1114](slices/S1114.md) | Allow the grok reviewer the implementer-runnable go test commands without an approval prompt |  | - |  | discovered from S1076 | — |
