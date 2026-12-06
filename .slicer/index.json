@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1443,
+  "next_id": 1445,
   "preamble": "",
   "passes": [
     {
@@ -66967,6 +66967,62 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1443",
+      "title": "Re-check the Done when rule that a go test -run pattern ending in $ is denied, and limit it to the forms that are really denied",
+      "short_title": "Re-check the Done when rule that a go test -run pattern ending in $ is denied, and limit it to the forms that are really denied",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1270",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-64a4bbb9",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1444",
+      "title": "allow the Check line's `VAR=value go test ...` prefix form (or pass SLICER_PY_SRC to the implementer another way), so the parity Check can be run in the implementer round",
+      "short_title": "allow the Check line's `VAR=value go test ...` prefix form (or pass SLICER_PY_SRC to the implementer another way), so the parity Check can be run in the implementer round",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-035c6826",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

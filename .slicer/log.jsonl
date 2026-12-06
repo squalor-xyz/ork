@@ -13804,3 +13804,7 @@
 {"when": "2026-12-06T15:35:21Z", "item": "S1442", "action": "add", "from": "", "to": "open", "note": "Show `slicer_check_command` in the TUI settings view"}
 {"when": "2026-12-06T15:35:21Z", "item": "S1442", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-06T15:35:21Z", "item": "S1442", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-06T15:36:06Z", "item": "S1443", "action": "add", "from": "", "to": "open", "note": "Re-check the Done when rule that a go test -run pattern ending in $ is denied, and limit it to the forms that are really denied"}
+{"when": "2026-12-06T15:36:06Z", "item": "S1443", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T15:37:53Z", "item": "S1444", "action": "add", "from": "", "to": "open", "note": "allow the Check line's `VAR=value go test ...` prefix form (or pass SLICER_PY_SRC to the implementer another way), so the parity Check can be run in the implementer round"}
+{"when": "2026-12-06T15:37:53Z", "item": "S1444", "action": "promote", "from": "", "to": "", "note": ""}
