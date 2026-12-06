@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1413 items · — 272 · done 799 · retired 342
+1413 items · — 271 · done 800 · retired 342
 
 ## v1.4
 
@@ -407,7 +407,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 353 | [S1407](slices/S1407.md) | the absolute-path scan in the spec-check brief should skip quoted awk/sed program text, so a regex like /^- is not read as a path |  | - |  | discovered from S1402 | — |
 | 354 | [S1408](slices/S1408.md) | allow go list -tags and go env as read-only commands for reviewers |  | - |  |  | — |
 | 355 | [S1409](slices/S1409.md) | the two-dot git diff scan should not flag `git diff $(git merge-base main HEAD) -- PATH`, which compares one commit with the worktree and has no range |  | - |  | discovered from S1402 | — |
-| 356 | [S1410](slices/S1410.md) | A claude-local attempt whose only denials are ork's own corrective denials (Read cap, unbounded Read, extra-tab Edit, shell write; pretool.go deny reasons meant as guidance) should not be classified 'exit error: permission denied' and should not advance the vendor fallback chain to cloud. Classify it by the model's own result (ok / unclassified) or retry on claude-local, and keep fallback for real vendor failures (credits, timeouts after N tries). | S | - |  |  | — |
+| 356 | [S1410](slices/S1410.md) | A claude-local attempt whose only denials are ork's own corrective denials (Read cap, unbounded Read, extra-tab Edit, shell write; pretool.go deny reasons meant as guidance) should not be classified 'exit error: permission denied' and should not advance the vendor fallback chain to cloud. Classify it by the model's own result (ok / unclassified) or retry on claude-local, and keep fallback for real vendor failures (credits, timeouts after N tries). | S | - |  |  | done |
 | 357 | [S1411](slices/S1411.md) | flag a spec that says no changelog entry when the project requires one per slice, before the run starts |  | - |  | discovered from S1402 | — |
 | 358 | [S1412](slices/S1412.md) | allow the project check command verbatim in the implementer allowlist, or show the failing sub-check first in the Checks failed section |  | - |  | discovered from S1390 | — |
 | 359 | [S1413](slices/S1413.md) | allow the brief project check command verbatim, or list its split forms in Done when, since the quoted gofmt part is denied |  | - |  | discovered from S1400 | — |

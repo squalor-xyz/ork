@@ -208,6 +208,107 @@ func TestClaudeRunnerCountsApprovalDenials(t *testing.T) {
 	}
 }
 
+// deniedRoundRunner is a claude-local runner whose approval hook reports hooks
+// and whose round is a denied, failed round with vendor denials and the given
+// result text and api_error (S1410).
+func deniedRoundRunner(hooks []runrec.DeniedCommand, vendor []claude.Denial, text, apiError string) claudeRunner {
+	return claudeRunner{
+		approval: func(context.Context, engine.Request, []string, string) (string, func() []runrec.DeniedCommand, error) {
+			return "hook", func() []runrec.DeniedCommand { return slices.Clone(hooks) }, nil
+		},
+		round: func(context.Context, claude.Spec) (claude.Round, error) {
+			return claude.Round{Class: claude.ClassDenied, Reason: "permission denied for 1 tool call(s), first Read", ExitCode: 1, Denials: vendor,
+				Result: &claude.Result{Subtype: "error_during_execution", IsError: true, Text: text, APIError: apiError, Denials: vendor}}, nil
+		},
+	}
+}
+
+func TestClaudeRunnerHookOnlyDenialsUseTheResultClass(t *testing.T) {
+	hook := runrec.DeniedCommand{Tool: "Read", Command: "long.go"}
+	duplicate := claude.Denial{ToolName: "Read", ToolInput: json.RawMessage(`{"file_path":"long.go"}`)}
+	timeout := "Request timed out. Set API_TIMEOUT_MS higher.\nmore"
+	limit := "You've hit your 5-hour limit, resets 5pm"
+	for _, tc := range []struct {
+		name, text, api, stderr string
+		exit                    engine.ExitClass
+	}{
+		{"timeout", timeout, "", "", engine.ExitUnclassified},
+		{"connection", timeout, "connection_failed", "", engine.ExitConnection},
+		{"usage-limit-text", limit, "", "", engine.ExitOutOfCredits},
+		// The stderr usage-limit rule of an unclassified round still applies.
+		{"usage-limit-stderr", "", "", limit, engine.ExitOutOfCredits},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			r := deniedRoundRunner([]runrec.DeniedCommand{hook}, []claude.Denial{duplicate}, tc.text, tc.api)
+			denied := r.round
+			r.round = func(ctx context.Context, s claude.Spec) (claude.Round, error) {
+				round, err := denied(ctx, s)
+				round.Stderr = []byte(tc.stderr)
+				return round, err
+			}
+			got, err := r.Run(context.Background(), engine.Request{Vendor: "claude-local"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got.Exit != tc.exit {
+				t.Errorf("exit %q (reason %q), want %q", got.Exit, got.Reason, tc.exit)
+			}
+			if tc.exit == engine.ExitUnclassified && got.Reason != "Request timed out. Set API_TIMEOUT_MS higher." {
+				t.Errorf("reason %q, want the result's first line", got.Reason)
+			}
+			if !reflect.DeepEqual(got.Denials, []runrec.DeniedCommand{hook}) || got.ApprovalDenials != 1 {
+				t.Errorf("denials %+v approval count %d, want [%+v] and 1", got.Denials, got.ApprovalDenials, hook)
+			}
+		})
+	}
+}
+
+func TestClaudeRunnerVendorDenialsStayDenied(t *testing.T) {
+	hook := runrec.DeniedCommand{Tool: "Read", Command: "long.go"}
+	duplicate := claude.Denial{ToolName: "Read", ToolInput: json.RawMessage(`{"file_path":"long.go"}`)}
+	other := claude.Denial{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":"unlisted"}`)}
+	text := "Request timed out. Set API_TIMEOUT_MS higher.\nmore"
+	for _, tc := range []struct {
+		name   string
+		hooks  []runrec.DeniedCommand
+		vendor []claude.Denial
+	}{
+		{"mixed", []runrec.DeniedCommand{hook}, []claude.Denial{duplicate, other}},
+		{"vendor-only", nil, []claude.Denial{other}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			r := deniedRoundRunner(tc.hooks, tc.vendor, text, "")
+			got, err := r.Run(context.Background(), engine.Request{Vendor: "claude-local"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got.Exit != engine.ExitError || got.Reason != "permission denied for 1 tool call(s), first Read" {
+				t.Errorf("exit %q reason %q, want error with the permission denied reason", got.Exit, got.Reason)
+			}
+		})
+	}
+}
+
+// TestClaudeRunnerCappedHookOnlyDenialsStayAnError: a stream-capped round
+// whose only denials are ork's hook denials keeps the stream cap error exit
+// (S1410, adj 1007); the result is not reclassified.
+// ork:passes-on-base
+func TestClaudeRunnerCappedHookOnlyDenialsStayAnError(t *testing.T) {
+	hook := runrec.DeniedCommand{Tool: "Read", Command: "long.go"}
+	duplicate := claude.Denial{ToolName: "Read", ToolInput: json.RawMessage(`{"file_path":"long.go"}`)}
+	r := deniedRoundRunner([]runrec.DeniedCommand{hook}, []claude.Denial{duplicate}, "Request timed out. Set API_TIMEOUT_MS higher.", "")
+	denied := r.round
+	r.round = func(ctx context.Context, s claude.Spec) (claude.Round, error) {
+		s.OnEvent(claude.Event{Kind: claude.EventUsage, UsageStart: true})
+		s.OnEvent(claude.Event{Kind: claude.EventTextDelta, Text: strings.Repeat("x", 65537)})
+		return denied(ctx, s)
+	}
+	got, err := r.Run(context.Background(), engine.Request{Vendor: "claude-local"})
+	if err != nil || got.Exit != engine.ExitError || got.Reason != "local message streamed over 64 KB" {
+		t.Fatalf("exit %q reason %q err %v; want an error exit with the stream cap reason", got.Exit, got.Reason, err)
+	}
+}
+
 // These launchers exercise the real dispatcher and adapters without a server.
 func localLaunchers(t *testing.T) string {
 	t.Helper()
