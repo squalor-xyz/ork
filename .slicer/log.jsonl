@@ -13783,3 +13783,6 @@
 {"when": "2026-12-06T14:35:24Z", "item": "S1437", "action": "add", "from": "", "to": "open", "note": "When a parity scenario has an empty fixture, flag the code paths that only run inside a Git repo, since parity will not compare them (tool feedback adj 1022)"}
 {"when": "2026-12-06T14:44:02Z", "item": "S1438", "action": "add", "from": "", "to": "open", "note": "flag a comment block that appears twice in a row around one added line in the diff"}
 {"when": "2026-12-06T14:44:02Z", "item": "S1438", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T14:55:20Z", "item": "S1439", "action": "add", "from": "", "to": "open", "note": "Restate the design.md S1417 sentence as decided rather than *Proposed*"}
+{"when": "2026-12-06T14:55:21Z", "item": "S1439", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T14:55:22Z", "item": "S1439", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
