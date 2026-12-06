@@ -1742,7 +1742,7 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
 - **Checks.** The project's check command runs with `sh -c` in the
   worktree, then `slicer check --json`. Either red sends the implementer
   back, resumed, with the output (last 30 KB) in the brief, and spends no
-  review. The output is saved as `checks-<round>.log`. *Proposed (S285):* with
+  review. The output is saved as `checks-<round>.log`. With `slicer_check_command` set (S1197, adj 979), that command also runs in the worktree after `slicer check --json`, and its output is logged beside it for the reviewer and left out of a fix brief; the installed slicer check stays the gate. *Proposed (S285):* with
   `round_check_command` set, the round check runs it, and when it differs from
   the check command a green result is followed by the check command, saved as
   `checks-full-<round>.log`; the landing re-check runs the check command only. *Proposed (S239):* an
@@ -6037,7 +6037,7 @@ Text output is plain lines meant to be stable. `--json` output, indented:
 - `projects set NAME [--push on|off] [--wake-commit on|off] [--file-later on|off] [--bell on|off] [--auto-land on|off] [--ui-doc PATH]
   [--ui-pass-skills A,B] [--spec-check-rows rNN,rNN] [--ui-pass-rows rNN,rNN]
   [--worktree-pattern P]
-  [--branch-pattern P] [--check CMD] [--contract-probe CMD] [--round-check CMD] [--no-verify] [--check-minutes N] [--cap N]
+  [--branch-pattern P] [--check CMD] [--contract-probe CMD] [--slicer-check CMD] [--round-check CMD] [--no-verify] [--check-minutes N] [--cap N]
   [--budget-minutes N] [--budget-tokens N] [--env-line LINE]...
   [--preset go|python] [--permission ROLE=read-only|ROLE=]...
   [--allow ROLE=PATTERN]... [--replace-allow]

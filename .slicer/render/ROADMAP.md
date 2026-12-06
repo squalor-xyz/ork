@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1440 items · — 278 · done 819 · retired 343
+1440 items · — 277 · done 820 · retired 343
 
 ## v1.4
 
@@ -199,7 +199,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 145 | [S1194](slices/S1194.md) | allow a plain `python3 -I -c` read-only probe of in-repo parsers such as paths.extract so a checker can confirm how a Files span parses |  | - |  |  | — |
 | 146 | [S1195](slices/S1195.md) | Do not launch a port slice whose spec says as in Python unless the Python reference path is in the role's permitted directories |  | - |  |  | — |
 | 147 | [S1196](slices/S1196.md) | in the brief's "Files changed after the spec", flag a spec sentence that names a behavior of a dependency slice ("the landings S1101 reads") when an adj record decided on that dependency since the spec was written contradicts it |  | - |  | discovered from S1102 | — |
-| 148 | [S1197](slices/S1197.md) | run the slice's Check command as written (PYTHONPATH=src python3 -m slicer check) for the round check, not the installed slicer, so a check.py change is actually exercised | M | 2 |  |  | — |
+| 148 | [S1197](slices/S1197.md) | run the slice's Check command as written (PYTHONPATH=src python3 -m slicer check) for the round check, not the installed slicer, so a check.py change is actually exercised | M | 2 |  |  | done |
 | 149 | [S1198](slices/S1198.md) | When a brief says a slice is not started, check its status first, since a resumed attempt may already have started it |  | - |  |  | — |
 | 150 | [S1199](slices/S1199.md) | give the reviewer the same read-only python-ref copies the owner gave the implementer, so "as in Python" parity can be checked |  | - |  | merged into S1223 | retired |
 | 151 | [S1200](slices/S1200.md) | let `ork api outline` take a package directory and list the symbols of every file in it |  | - |  |  | — |

@@ -58462,7 +58462,7 @@
       "id": "S1197",
       "title": "run the slice's Check command as written (PYTHONPATH=src python3 -m slicer check) for the round check, not the installed slicer, so a check.py change is actually exercised",
       "short_title": "run the slice's Check command as written (PYTHONPATH=src python3 -m slicer check) for the round check, not the installed slicer, so a check.py change is actually exercised",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -58472,6 +58472,20 @@
           "text": "**2026-12-06** — Specced for adj 979 (checks.slicer-from-worktree) decided both, 2026-12-06. Flag name --slicer-check and running in every runChecks call are *proposed*. S997 (retired) was the same request. UI pass applies (internal/cli output).",
           "created_at": "2026-12-06T14:13:09Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "e0966f91-68ae-4a93-9cc5-d84fcb7d2edb",
+          "kind": "",
+          "text": "**2026-12-06** — A project's slicer_check_command runs in the worktree after the installed slicer check in every check and is logged for the reviewer; it never decides a check, and its output is left out of the fix and landing failure briefs so it cannot hide the gate's failure; the full suite passes (6451 passed, 0 failed).",
+          "created_at": "2026-12-06T18:48:41Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -58498,7 +58512,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
