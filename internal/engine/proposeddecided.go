@@ -18,11 +18,25 @@ var proposedWord = regexp.MustCompile(`(?i)\bproposed\b`)
 
 // The backticked text a step replaces or adds after or before is the old text,
 // so a record it cites is not cited by the new text (S927).
-var insertionQuote = regexp.MustCompile("(?i)\\b(?:replace|change|after|before)\\s+`[^`]*`")
+//
+// S1381: starts, ends, remove, drop and delete also locate or name old text,
+// and an optional "the" may stand between the keyword and the backtick.
+var insertionQuote = regexp.MustCompile("(?i)\\b(?:replace|change|after|before|starts|ends|remove|drop|delete)\\s+(?:the\\s+)?`[^`]*`")
+
+// S1381: a double-quoted span right after these words is existing text the step
+// locates or replaces, so a record it cites is not cited by the new text.
+var anchorQuote = regexp.MustCompile(`(?i)\b(?:starts|ends|replace|change|after|before|remove|drop|delete)(?:\s+with)?\s+"[^"]*"`)
+
+// S1381: "No *Proposed* marker" says the text is not proposed.
+var negatedProposed = regexp.MustCompile(`(?i)\b(?:no|not|without)\s+\*?proposed\b`)
 
 func withoutInsertionQuotes(text string) string {
-	return insertionQuote.ReplaceAllStringFunc(text, func(match string) string {
+	text = insertionQuote.ReplaceAllStringFunc(text, func(match string) string {
 		before, _, _ := strings.Cut(match, "`")
+		return before
+	})
+	return anchorQuote.ReplaceAllStringFunc(text, func(match string) string {
+		before, _, _ := strings.Cut(match, `"`)
 		return before
 	})
 }
@@ -53,7 +67,7 @@ func withoutCitedKeys(text string) string {
 func proposedSentences(text string) []string {
 	var out []string
 	keep := func(sentence string) {
-		if proposedWord.MatchString(withoutCitedKeys(sentence)) {
+		if proposedWord.MatchString(negatedProposed.ReplaceAllString(withoutCitedKeys(sentence), "")) {
 			out = append(out, sentence)
 		}
 	}

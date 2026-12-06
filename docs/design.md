@@ -2790,7 +2790,11 @@ was already red.
     not listed as not found. (S927, *proposed*): a dotted name in square
     brackets right after a name or a closing bracket is a Go index, not a
     key; and the proposed-text check ignores a record cited only inside the
-    backticked text a step replaces or adds after or before.
+    backticked text a step replaces or adds after or before. *Proposed (S1381):*
+    it also ignores a double-quoted span after starts, ends, replace, change,
+    after, before, remove, drop or delete (such as the paragraph that starts
+    and a quoted opening), a backticked span after starts, ends, remove, drop
+    or delete, and a proposed word right after no, not or without.
     (S993): a cited name adj does not find is also left out when its last
     part is a symbol `ork api sym` finds in the project, such as
     `watch.touch`, which is the Go method `(*roleWatch).touch`.
