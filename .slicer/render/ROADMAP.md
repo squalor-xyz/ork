@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1429 items · — 273 · done 814 · retired 342
+1429 items · — 272 · done 815 · retired 342
 
 ## v1.4
 
@@ -328,7 +328,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 274 | [S1328](slices/S1328.md) | Let the implementer sandbox read the project's named Python reference checkout read-only, or provide its source through ork api |  | - |  |  | — |
 | 275 | [S1329](slices/S1329.md) | Allow the slice's own backticked Check command form (an env-prefixed go test) or offer an ork api wrapper that runs it |  | - |  |  | — |
 | 276 | [S1330](slices/S1330.md) | skip a "Proposed text cites decided" flag when the cited key appears only inside a quoted anchor of existing doc text, not in the text the slice adds |  | - |  | discovered from S1315 | — |
-| 277 | [S1331](slices/S1331.md) | Role tool feedback about adj, Bash or Grep is filed into the run's project instead of ork | S | 1 |  |  | — |
+| 277 | [S1331](slices/S1331.md) | Role tool feedback about adj, Bash or Grep is filed into the run's project instead of ork | S | 1 |  |  | done |
 | 278 | [S1332](slices/S1332.md) | flag a slice whose Files names a directory under parity/scenarios/, because LoadScenarios only loads scenarios/*.json |  | - |  |  | — |
 | 279 | [S1333](slices/S1333.md) | let `ork api outline` and `ork api sym` read the read-only reference checkout the brief names |  | - |  |  | — |
 | 280 | [S1334](slices/S1334.md) | When a slice's Check or Why names a path outside the worktree (the Python reference), add it to the role's read-only references or warn before spawning |  | - |  |  | — |
