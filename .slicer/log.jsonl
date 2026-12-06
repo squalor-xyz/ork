@@ -13766,3 +13766,7 @@
 {"when": "2026-12-06T14:15:20Z", "item": "S1434", "action": "add", "from": "", "to": "open", "note": "The Reference copies brief text should not say the owner staged the copies."}
 {"when": "2026-12-06T14:15:20Z", "item": "S1434", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-06T14:15:21Z", "item": "S1434", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-06T14:20:18Z", "item": "S1435", "action": "add", "from": "", "to": "open", "note": "Add the read-only reference paths the brief names (here ../slicer) to the PreToolUse hook allowlist for implementer roles, or drop them from the brief"}
+{"when": "2026-12-06T14:20:18Z", "item": "S1435", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T14:21:35Z", "item": "S1436", "action": "add", "from": "", "to": "open", "note": "in a resumed gate brief, list the files changed since the previous role report, so the gate does not have to rediff the whole branch"}
+{"when": "2026-12-06T14:21:36Z", "item": "S1436", "action": "promote", "from": "", "to": "", "note": ""}
