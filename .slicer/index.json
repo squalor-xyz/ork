@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1424,
+  "next_id": 1425,
   "preamble": "",
   "passes": [
     {
@@ -66066,6 +66066,34 @@
         "parent": "",
         "cites": [],
         "key": "tool-feedback-ork-e70fd174",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1424",
+      "title": "when a Check line is a literal rg count over prompt files, warn if the phrase is wrapped across lines in some files, because it then matches only the unwrapped ones",
+      "short_title": "when a Check line is a literal rg count over prompt files, warn if the phrase is wrapped across lines in some files, because it then matches only the unwrapped ones",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1222",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ade9e451",
         "pass": "v1.4",
         "group": "",
         "reason": "",

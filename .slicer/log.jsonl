@@ -13623,3 +13623,5 @@
 {"when": "2026-12-06T05:03:09Z", "item": "S1421", "action": "note", "from": "", "to": "", "note": "Not specced 2026-12-06: ork keeps no per-round worktree snap", "by": "Jon Robbins"}
 {"when": "2026-12-06T05:03:10Z", "item": "S1331", "action": "note", "from": "", "to": "", "note": "Not specced 2026-12-06: changes adj 412 (feedback.target); a", "by": "Jon Robbins"}
 {"when": "2026-12-06T05:03:10Z", "item": "S1237", "action": "note", "from": "", "to": "", "note": "Not specced 2026-12-06: idle cache (adj 301) never re-reads ", "by": "Jon Robbins"}
+{"when": "2026-12-06T05:18:57Z", "item": "S1424", "action": "add", "from": "", "to": "open", "note": "when a Check line is a literal rg count over prompt files, warn if the phrase is wrapped across lines in some files, because it then matches only the unwrapped ones"}
+{"when": "2026-12-06T05:18:57Z", "item": "S1424", "action": "promote", "from": "", "to": "", "note": ""}
