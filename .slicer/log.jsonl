@@ -13820,3 +13820,19 @@
 {"when": "2026-12-06T18:35:33Z", "item": "S1446", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-06T18:35:33Z", "item": "S1447", "action": "add", "from": "", "to": "open", "note": "when a parity scenario has an empty fixture, flag the code paths that only run inside a Git repo, since parity will not compare them"}
 {"when": "2026-12-06T18:35:33Z", "item": "S1447", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T18:39:22Z", "item": "S1448", "action": "add", "from": "", "to": "open", "note": "stop before the reviewer starts when an implementer round leaves no diff against the merge base and the slice lists files to change"}
+{"when": "2026-12-06T18:39:23Z", "item": "S1448", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T18:39:23Z", "item": "S1449", "action": "add", "from": "", "to": "open", "note": "fail a Check line whose go test -run pattern names a test the slice requires but that matches no test"}
+{"when": "2026-12-06T18:39:24Z", "item": "S1450", "action": "add", "from": "", "to": "open", "note": "before starting the UI pass, check that the worktree has a diff against its base, and stop the round when it is empty"}
+{"when": "2026-12-06T18:39:24Z", "item": "S1449", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T18:39:24Z", "item": "S1450", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T18:39:27Z", "item": "S1451", "action": "add", "from": "", "to": "open", "note": "before starting a reviewer, stop or return to the implementer when the diff against the base touches no path outside tracking files and none of the slice's Files paths"}
+{"when": "2026-12-06T18:39:27Z", "item": "S1452", "action": "add", "from": "", "to": "open", "note": "before starting a reviewer, stop the round when the slice branch has no commits, no worktree changes and no untracked files against its base"}
+{"when": "2026-12-06T18:39:28Z", "item": "S1451", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T18:39:28Z", "item": "S1452", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T18:39:28Z", "item": "S1453", "action": "add", "from": "", "to": "open", "note": "fail the round check when a test named in the slice's Failing tests does not exist in the worktree"}
+{"when": "2026-12-06T18:39:29Z", "item": "S1454", "action": "add", "from": "", "to": "open", "note": "when the brief points to Earlier reports but has none to include, say so in the brief"}
+{"when": "2026-12-06T18:39:29Z", "item": "S1453", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T18:39:30Z", "item": "S1454", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T18:39:30Z", "item": "S1455", "action": "add", "from": "", "to": "open", "note": "when the brief points to Earlier reports and there is no implementer report, say so in the brief"}
+{"when": "2026-12-06T18:39:31Z", "item": "S1455", "action": "promote", "from": "", "to": "", "note": ""}
