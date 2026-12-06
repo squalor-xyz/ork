@@ -13690,3 +13690,76 @@
 {"when": "2026-12-06T13:55:20Z", "item": "S1432", "action": "add", "from": "", "to": "open", "note": "List `--ref-bundle` in docs/guide.md and in the docs/design.md `projects set` synopsis"}
 {"when": "2026-12-06T13:55:20Z", "item": "S1432", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-06T13:55:21Z", "item": "S1432", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}
+{"when": "2026-12-06T14:09:35Z", "item": "S863", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T14:09:35Z", "item": "S1270", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T14:09:35Z", "item": "S1283", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T14:09:36Z", "item": "S1284", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T14:09:36Z", "item": "S1030", "action": "retire", "from": "open", "to": "retired", "note": "adj 990 (spec.stale-rejection-tests) decided drop by Jon Robbins 2026-12-06: go test ./... in every Check already turns such a test red"}
+{"when": "2026-12-06T14:09:40Z", "item": "S1433", "action": "add", "from": "", "to": "open", "note": "Base overlays: mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage (tool feedback adj 1018)"}
+{"when": "2026-12-06T14:09:41Z", "item": "S1433", "action": "note", "from": "", "to": "", "note": "Filed from adj 1018 (tool-feedback.ork-5e122cbd), decided fi", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:10:51Z", "item": "S1250", "action": "note", "from": "", "to": "", "note": "adj 974 (roles.allowlist-trailing-redirect) decided all-role", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:11:18Z", "item": "S1275", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T14:11:18Z", "item": "S1275", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T14:11:18Z", "item": "S1275", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T14:11:18Z", "item": "S1275", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T14:11:19Z", "item": "S1275", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T14:11:19Z", "item": "S1275", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T14:11:19Z", "item": "S1275", "action": "set", "from": "", "to": "", "note": "size -→S"}
+{"when": "2026-12-06T14:11:22Z", "item": "S1275", "action": "note", "from": "", "to": "", "note": "Specced for adj 975 (roles.local-git-status-fail) decided pa", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:11:56Z", "item": "S1283", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T14:11:56Z", "item": "S1283", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T14:11:56Z", "item": "S1283", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T14:11:57Z", "item": "S1283", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T14:11:57Z", "item": "S1283", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T14:11:57Z", "item": "S1283", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T14:11:57Z", "item": "S1283", "action": "set", "from": "", "to": "", "note": "size -→S; urgency 2→1; effort -→1"}
+{"when": "2026-12-06T14:11:58Z", "item": "S1283", "action": "note", "from": "", "to": "", "note": "Specced for adj 976 (review.js-syntax-check) decided go-test", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:12:14Z", "item": "S1111", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T14:12:15Z", "item": "S1111", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T14:12:15Z", "item": "S1111", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T14:12:15Z", "item": "S1111", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T14:12:15Z", "item": "S1111", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T14:12:16Z", "item": "S1111", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T14:12:16Z", "item": "S1111", "action": "set", "from": "", "to": "", "note": "size -→M; effort -→2"}
+{"when": "2026-12-06T14:12:16Z", "item": "S1111", "action": "note", "from": "", "to": "", "note": "Specced for adj 988 (roles.api-outline-refs) decided env, 20", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:12:17Z", "item": "S1321", "action": "note", "from": "", "to": "", "note": "Duplicate of S1111, specced 2026-12-06 for adj 988 (env): or", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:12:34Z", "item": "S1284", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T14:12:34Z", "item": "S1284", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T14:12:34Z", "item": "S1284", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T14:12:35Z", "item": "S1284", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T14:12:35Z", "item": "S1284", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T14:12:35Z", "item": "S1284", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T14:12:36Z", "item": "S1284", "action": "set", "from": "", "to": "", "note": "size -→M; effort -→2"}
+{"when": "2026-12-06T14:12:36Z", "item": "S1284", "action": "note", "from": "", "to": "", "note": "Specced for adj 977 (ui.pass-dashboard-render) decided text,", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:13:04Z", "item": "S1061", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T14:13:05Z", "item": "S1061", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T14:13:05Z", "item": "S1061", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T14:13:05Z", "item": "S1061", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T14:13:06Z", "item": "S1061", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T14:13:06Z", "item": "S1061", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T14:13:06Z", "item": "S1061", "action": "set", "from": "", "to": "", "note": "size -→S; urgency 2→1; effort -→1"}
+{"when": "2026-12-06T14:13:07Z", "item": "S1197", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T14:13:07Z", "item": "S1197", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T14:13:07Z", "item": "S1197", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T14:13:07Z", "item": "S1197", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T14:13:08Z", "item": "S1197", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T14:13:08Z", "item": "S1197", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T14:13:08Z", "item": "S1197", "action": "set", "from": "", "to": "", "note": "size -→M; effort -→2"}
+{"when": "2026-12-06T14:13:09Z", "item": "S1061", "action": "note", "from": "", "to": "", "note": "Specced for adj 989 (spec.cited-fixture-ids) decided backtic", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:13:09Z", "item": "S1197", "action": "note", "from": "", "to": "", "note": "Specced for adj 979 (checks.slicer-from-worktree) decided bo", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:13:43Z", "item": "S863", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T14:13:43Z", "item": "S863", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T14:13:43Z", "item": "S863", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T14:13:43Z", "item": "S863", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T14:13:44Z", "item": "S863", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T14:13:44Z", "item": "S863", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T14:13:44Z", "item": "S863", "action": "set", "from": "", "to": "", "note": "importance 3→2"}
+{"when": "2026-12-06T14:13:45Z", "item": "S863", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-06 for adj 972 (wave.spec-ahead-trigger) dec", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:13:56Z", "item": "S1270", "action": "edit", "from": "", "to": "", "note": "Why"}
+{"when": "2026-12-06T14:13:56Z", "item": "S1270", "action": "edit", "from": "", "to": "", "note": "Files"}
+{"when": "2026-12-06T14:13:56Z", "item": "S1270", "action": "edit", "from": "", "to": "", "note": "Failing tests"}
+{"when": "2026-12-06T14:13:56Z", "item": "S1270", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T14:13:57Z", "item": "S1270", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T14:13:57Z", "item": "S1270", "action": "edit", "from": "", "to": "", "note": "Git"}
+{"when": "2026-12-06T14:13:58Z", "item": "S1270", "action": "set", "from": "", "to": "", "note": "size -→M; importance 2→1; urgency 2→1; effort -→2"}
+{"when": "2026-12-06T14:13:58Z", "item": "S1270", "action": "note", "from": "", "to": "", "note": "Specced for adj 978 (overlays.fast-fake-subprocess-test) dec", "by": "Jon Robbins"}
