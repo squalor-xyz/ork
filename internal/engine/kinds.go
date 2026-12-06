@@ -235,7 +235,11 @@ func (g segment) finding(lenient bool) (Finding, string) {
 		if strings.HasPrefix(line, "Decision key:") {
 			key := strings.TrimSpace(strings.TrimPrefix(line, "Decision key:"))
 			if f.Key != "" || !decisionKey.MatchString(key) {
-				return f, fmt.Sprintf("owner finding %q must have at most one Decision key: area.topic line with a lowercase dotted key", f.Title)
+				msg := fmt.Sprintf("owner finding %q must have at most one Decision key: area.topic line with a lowercase dotted key", f.Title)
+				if !decisionKey.MatchString(key) {
+					msg += "; " + badDecisionKey(key)
+				}
+				return f, msg
 			}
 			f.Key = key
 			continue

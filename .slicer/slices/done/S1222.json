@@ -1,0 +1,39 @@
+{
+  "id": "S1222",
+  "title": "State the allowed Decision key character set in the relay prompt",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Evidence: run `ork-20261205-001402-5aa07227` (slicer-go S12), the implementer wrote `Decision key: render.relay_roles`. ork refused the report with \"Owner needed must have at most one Decision key: area.topic line with a lowercase dotted key\", which does not say that `_` is the character that failed. The role prompts say only \"Use a lowercase dotted decision key\".\n\nMechanism (code): `decisionKey` (`internal/engine/report.go`) is `^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$`: two or more dot-joined parts, each a lowercase letter followed by lowercase letters, digits or `-`. Three checks use it and print the same rule-free message for a second key and for a malformed key alike: `CheckReport` (an `## Owner needed` Decision key line), `ParseOwnerQuestions` (a spec-check or spec-draft question block, same file) and `segment.finding` (`internal/engine/kinds.go`, an owner finding in a review). The prompts `internal/roles/prompts/{implementer,reviewer,gate,architect,lead,part,ui}.md` say \"Use a lowercase dotted decision key.\"; `spec-check.md` and `spec-draft.md` say \"Use a lowercase dotted decision key, for example `Decision key: area.topic`.\"\n\nFix (deterministic): name the failing key and the allowed characters in the shape problem, and state them once in each prompt. Role prompt text is ork's own (`roles.prompts`, adj 29); the wording is *proposed*. slicer has no such check (`slicer --root ../slicer find \"Decision key\"` lists no item about it)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/report.go` (`decisionKey`, `CheckReport`, `ParseOwnerQuestions`; new const `decisionKeyRule` and func `badDecisionKey`)\n- `internal/engine/kinds.go` (`segment.finding`)\n- `internal/engine/report_key_test.go`\n- `internal/engine/brief_test.go` (`TestCloudImplementerByteBaseline`: new baseline hashes)\n- `internal/roles/prompts/implementer.md`\n- `internal/roles/prompts/reviewer.md`\n- `internal/roles/prompts/gate.md`\n- `internal/roles/prompts/architect.md`\n- `internal/roles/prompts/lead.md`\n- `internal/roles/prompts/part.md`\n- `internal/roles/prompts/ui.md`\n- `internal/roles/prompts/spec-check.md`\n- `internal/roles/prompts/spec-draft.md`\n- `internal/roles/roles_test.go` (`TestSharedRules`)\n- `landed-changed/S1222.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In `internal/engine/report_key_test.go`:\n\n- `TestDecisionKeyProblemNamesTheRule` (new): each of these errors holds `\"render.relay_roles\" is not a lowercase dotted key` and `no _, capitals or spaces`: `CheckReport(RoleReviewer, false, \"## Owner needed\\nWhich?\\nDecision key: render.relay_roles\")`; `ParseOwnerQuestions(\"Question: Which?\\nOptions:\\n1. A: first\\n2. B: second\\nRecommend: 1 - simple\\nDecision key: render.relay_roles\")`; and `triage(review(\"- [owner] Q?\\n  Decision key: render.relay_roles\", \"nothing\", \"nothing\", \"nothing\"), true)` (the helper `review` of `internal/engine/kinds_report_test.go`). Fails now: the messages do not name the key or the rule.\n- Same test, guard (passes now): `CheckReport` with two valid keys (`Decision key: storage.engine` then `Decision key: storage.other`) still fails, and its error does not hold \"is not a lowercase dotted key\".\n- `TestReportDecisionKey`, `TestMalformedDecisionKeyPausesForShape` and the bad-key cases in `internal/engine/speccheck_test.go` and `internal/engine/kinds_report_test.go` keep passing unchanged.\n\nIn `internal/roles/roles_test.go`, `TestSharedRules` (changed): every prompt also says \"no _, capitals or spaces\". Fails now."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests; see them fail.\n\n2. `internal/engine/report.go`, beside `decisionKey`: add `const decisionKeyRule = \"two or more parts joined by dots, each a lowercase letter followed by lowercase letters, digits or -, such as area.topic-name (no _, capitals or spaces)\"` and `func badDecisionKey(key string) string`, which returns `fmt.Sprintf(\"Decision key %q is not a lowercase dotted key: use %s\", key, decisionKeyRule)`. Comment both with S1222.\n\n3. In `CheckReport` (the `Decision key:` loop over the Owner needed body), `ParseOwnerQuestions` and `segment.finding` (`internal/engine/kinds.go`): keep each current message as it is, and when the key itself fails `decisionKey` (not only a second key), append `\"; \" + badDecisionKey(key)` to it. A second valid key keeps the message as today. No other check changes; `checkDraftKeys` (`internal/engine/specdraft.go`) keeps skipping a malformed key.\n\n4. Prompts (*proposed*, `roles.prompts`): in `implementer.md`, `reviewer.md`, `gate.md`, `architect.md`, `lead.md`, `part.md` and `ui.md`, extend the sentence \"Use a lowercase dotted decision key.\" to \"Use a lowercase dotted decision key: parts of lowercase letters, digits and -, each starting with a letter, joined by dots (no _, capitals or spaces).\" In `spec-check.md` and `spec-draft.md`, change \"Use a lowercase dotted decision key, for example `Decision key: area.topic`.\" to \"Use a lowercase dotted decision key, for example `Decision key: area.topic`: parts of lowercase letters, digits and -, each starting with a letter, joined by dots (no _, capitals or spaces).\" Rewrap the paragraph lines as needed.\n\n5. Changelog: `slicer changelog add S1222 --text 'A malformed Decision key now names the key and the allowed characters in the shape error, and every role prompt states them (lowercase letters, digits and -, dot-joined; no _, capitals or spaces).'`\n\nNot in this slice: accepting `_` in keys (adj keys stay as `decisionKey` allows); changing the key regex."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- A report, spec question or review finding whose Decision key fails the key rule is refused with a message that names the key and says which characters are allowed (lowercase letters, digits and -, dot-joined parts starting with a letter; no _, capitals or spaces).\n- A second valid Decision key is refused as before, without the malformed-key text.\n- Every role prompt states the allowed characters; the keys ork accepts are unchanged.\n\nCommands:\n- `go test -count=1 -run 'TestDecisionKeyProblemNamesTheRule|TestReportDecisionKey|TestMalformedDecisionKey' ./internal/engine` exits 0.\n- `go test -count=1 ./internal/roles` exits 0.\n- `rg -c 'no _, capitals or spaces' internal/roles/prompts` exits 0.\n- `go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"` exits 0.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on the slice branch: \"S1222: name the allowed Decision key characters in the shape error and the role prompts\". The implementer does not commit tracking files by hand."
+    }
+  ],
+  "notes": []
+}

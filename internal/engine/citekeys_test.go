@@ -40,7 +40,7 @@ func TestProposedCitedLinesSkipDates(t *testing.T) {
 }
 
 func TestAdjKeyCandidate(t *testing.T) {
-	for _, key := range []string{"e.stop", "z.go", "a.go", "spec-draft.md", "notes.txt", "x.yaml"} {
+	for _, key := range []string{"e.stop", "z.go", "a.go", "spec-draft.md", "notes.txt", "x.yaml", "dashboard.js", "site.css"} {
 		if adjKeyCandidate(key) {
 			t.Errorf("adjKeyCandidate(%q) = true, want false", key)
 		}

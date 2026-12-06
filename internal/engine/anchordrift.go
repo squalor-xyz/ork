@@ -76,49 +76,62 @@ func anchorDriftFindings(files string, diffs map[string]string, lookup namedTarg
 		if !anchorListMarker.MatchString(line) {
 			continue
 		}
-		m := anchorSpan.FindStringSubmatch(line)
-		if m == nil || diffs[m[1]] == "" {
-			continue
-		}
-		start, _ := strconv.Atoi(m[2])
-		end := start
-		if m[3] != "" {
-			end, _ = strconv.Atoi(m[3])
-		}
-		a, b, changed := shiftRange(parseZeroContextHunks(diffs[m[1]]), start, end)
-		targetNote := ""
-		if lookup != nil && (changed || a != start) {
-			note := line[strings.Index(line, m[0])+len(m[0]):]
-			if kind, name, s, e, ok := lookup(m[1], note); ok && (changed || s < a || e > b) {
-				anchor := fmt.Sprintf("%s:%d", m[1], s)
-				if e != s {
-					anchor += fmt.Sprintf("-%d", e)
+		// S1179: every anchor on a line is mapped, not only the first.
+		spans := anchorSpan.FindAllStringSubmatchIndex(line, -1)
+		for k, idx := range spans {
+			m := make([]string, 4)
+			for i := range m {
+				if idx[2*i] >= 0 {
+					m[i] = line[idx[2*i]:idx[2*i+1]]
 				}
-				targetNote = fmt.Sprintf(" The bullet names %s `%s`, now at `%s`", kind, name, anchor)
-				if !changed {
-					targetNote += "; the moved range does not hold all of it"
-				}
-				targetNote += "."
 			}
+			if diffs[m[1]] == "" {
+				continue
+			}
+			start, _ := strconv.Atoi(m[2])
+			end := start
+			if m[3] != "" {
+				end, _ = strconv.Atoi(m[3])
+			}
+			a, b, changed := shiftRange(parseZeroContextHunks(diffs[m[1]]), start, end)
+			targetNote := ""
+			if lookup != nil && (changed || a != start) {
+				noteEnd := len(line)
+				if k+1 < len(spans) {
+					noteEnd = spans[k+1][0]
+				}
+				note := line[idx[1]:noteEnd]
+				if kind, name, s, e, ok := lookup(m[1], note); ok && (changed || s < a || e > b) {
+					anchor := fmt.Sprintf("%s:%d", m[1], s)
+					if e != s {
+						anchor += fmt.Sprintf("-%d", e)
+					}
+					targetNote = fmt.Sprintf(" The bullet names %s `%s`, now at `%s`", kind, name, anchor)
+					if !changed {
+						targetNote += "; the moved range does not hold all of it"
+					}
+					targetNote += "."
+				}
+			}
+			if changed {
+				out = append(out, "- "+m[0]+": commits since the Files section was written changed lines in this range; read it again."+targetNote)
+				continue
+			}
+			delta := a - start
+			if delta == 0 {
+				continue
+			}
+			direction := "down"
+			if delta < 0 {
+				direction = "up"
+				delta = -delta
+			}
+			current := fmt.Sprintf("%s:%d", m[1], a)
+			if m[3] != "" {
+				current += fmt.Sprintf("-%d", b)
+			}
+			out = append(out, fmt.Sprintf("- %s is now `%s` (moved %s %d lines since the Files section was written).", m[0], current, direction, delta)+targetNote)
 		}
-		if changed {
-			out = append(out, "- "+m[0]+": commits since the Files section was written changed lines in this range; read it again."+targetNote)
-			continue
-		}
-		delta := a - start
-		if delta == 0 {
-			continue
-		}
-		direction := "down"
-		if delta < 0 {
-			direction = "up"
-			delta = -delta
-		}
-		current := fmt.Sprintf("%s:%d", m[1], a)
-		if m[3] != "" {
-			current += fmt.Sprintf("-%d", b)
-		}
-		out = append(out, fmt.Sprintf("- %s is now `%s` (moved %s %d lines since the Files section was written).", m[0], current, direction, delta)+targetNote)
 	}
 	return out
 }
@@ -129,12 +142,14 @@ func fileAnchorDrift(ctx context.Context, d Deps, root, id, files string) []stri
 		if !anchorListMarker.MatchString(line) {
 			continue
 		}
-		m := anchorSpan.FindStringSubmatch(line)
-		if m == nil || !filepath.IsLocal(m[1]) {
-			continue
-		}
-		if _, err := os.Stat(filepath.Join(root, m[1])); err == nil {
-			paths[m[1]] = true
+		// S1179: every anchored path on the line, not only the first.
+		for _, m := range anchorSpan.FindAllStringSubmatch(line, -1) {
+			if !filepath.IsLocal(m[1]) {
+				continue
+			}
+			if _, err := os.Stat(filepath.Join(root, m[1])); err == nil {
+				paths[m[1]] = true
+			}
 		}
 	}
 	if len(paths) == 0 {

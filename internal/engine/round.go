@@ -749,6 +749,12 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	if err != nil {
 		return fail("slicer show", err)
 	}
+	// S1336: a later attempt of the same first round on a started slice is
+	// told so. Uses the slice JSON read above; no new call.
+	sections := r.sections
+	if r.role == RoleImplementer && slices.ContainsFunc(rec.Roles, r.is) {
+		sections = retriedFirstRound(rec.Item, sliceStatus(sliceJSON), sections)
+	}
 	in := BriefInput{
 		Role: r.role, SliceID: rec.Item, Worktree: rec.Worktree, TempDir: tempDir, TMPDir: tmpDir, ReportPath: reportPath,
 		SliceJSON: string(sliceJSON), SliceDone: sliceStatusDone(sliceJSON), EnvLines: e.proj.EnvironmentLines,
@@ -759,7 +765,7 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		UIPassSkills: e.proj.UIPassSkills,
 		Finish:       r.finish,
 		Lead:         r.lead,
-		Sections:     append(append(lostSection(rec, r, pend), pendingSection(pend)...), r.sections...),
+		Sections:     append(append(lostSection(rec, r, pend), pendingSection(pend)...), sections...),
 	}
 	if refsDir != "" {
 		in.RefsDir, in.RefFiles = refsDir, refFiles

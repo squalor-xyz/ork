@@ -987,7 +987,7 @@ Runs start as slots free. The global cap is 2 and a project's cap is its
 A paused frontier-primary run holds no slot, so other runs start while it waits
 for you. A paused local-primary run (the first implementer row of its admitted
 plan is `claude-local`, `codex-local` or `grok-local`) keeps its one slot in the
-shared local pool of four through pauses, approval waits and cloud review and
+shared local pool of two through pauses, approval waits and cloud review and
 gate rounds, until it stops or commits. It takes no global or project slot
 (`docs/design.md:434-444`). Answering or retrying it reuses that reservation
 and does not wait for a slot (`docs/design.md:486`). The rest of this paragraph
@@ -1224,7 +1224,7 @@ conflict, with the wrapped reason) and
 `rebuild-building` (S785, *proposed*; the status line with the build running) and
 `rebuild-draining` (S785, *proposed*; the status line while the daemon
 drains) and `rebuild-released` (S1400, *proposed*; the status line after the
-hold limit) and
+hold limit; *proposed* (S1418, adj 1006): the three rebuild fixtures also write `NAME-WxH.txt` at the widest width, at height 24, where the notice is cut to `rebuild pending`) and
 `running-landing-wait` (S784, *proposed*; a Running landing row whose line 2
 says it waits for the daemon's build) and
 `running-daemon-wait` (S792, *proposed*; two Running rows whose long titles

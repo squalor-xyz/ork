@@ -1,6 +1,6 @@
 {
-  "id": "S1179",
-  "title": "include every moved Files anchor in \"Files anchors moved after the spec\", not only the first range of a line",
+  "id": "S1419",
+  "title": "add gofmt -l to the round check command",
   "lead": [],
   "depends_note": null,
   "findings_note": "",
@@ -12,7 +12,7 @@
   "sections": [
     {
       "heading": "Why",
-      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1100, project ork, item S1100:\n\ninclude every moved Files anchor in \"Files anchors moved after the spec\", not only the first range of a line\n\nEvidence: registry.go:345-348 (File.GlobalCap) moved to 360-363 but only registry.go:245-249 was listed"
+      "body": "The reviewer reported this as tool feedback (deterministic-check) on ork in ork run ork-20261206-043836-143f769b, project slicer-go, item S64:\n\nadd gofmt -l to the round check command\n\nEvidence: round check `go vet ./... && go test ./... && slicer check` exited 0 while gofmt -l listed internal/sync/sync_other.go"
     },
     {
       "heading": "Files",

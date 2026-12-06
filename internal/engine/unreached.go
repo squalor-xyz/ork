@@ -6,6 +6,9 @@ import (
 	"cmp"
 	"context"
 	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"os"
 	"path"
 	"path/filepath"
@@ -22,7 +25,7 @@ import (
 const unreachedPackageLimit = 3
 
 // unreachedIntro opens the Unreached changes section (S965).
-const unreachedIntro = "ork ran the tests this slice added in each package that also holds a changed product file, with coverage, and lists the changed product lines none of them reaches. A new test that returns early, before the branch it is named for, leaves that branch here. Older tests and tests in other packages are not counted, so a listed range may be covered elsewhere: check that one of the slice's tests is meant to reach it. This list is advisory and never blocks the run."
+const unreachedIntro = "ork ran the tests this slice added or changed in each package that also holds a changed product file, with coverage, and lists the changed product lines none of them reaches. A new or changed test that returns early, before the branch it is named for, leaves that branch here. Older unchanged tests and tests in other packages are not counted, so a listed range may be covered elsewhere: check that one of the slice's tests is meant to reach it. This list is advisory and never blocks the run."
 
 // coverBlock is one block of a Go coverage profile, by line (S965).
 type coverBlock struct {
@@ -152,7 +155,7 @@ func unreachedRanges(blocks []coverBlock, added []int) []lineRange {
 	return ranges
 }
 
-// unreachedChangesSection runs the tests the slice added, in each package that
+// unreachedChangesSection runs the tests the slice added or changed (S1416), in each package that
 // also holds a changed product file, with coverage, and lists the changed
 // product line ranges none of them reaches (S965). It is reviewer-only and
 // advisory: a failed run gives a Check incomplete line and never pauses the
@@ -184,14 +187,14 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 	for _, p := range testFiles {
 		dir := path.Dir(p)
 		// A file that declares no run test adds none, so its base is not read.
-		if len(products[dir]) == 0 || len(addedTestNames(rec.Worktree, p, "", false)) == 0 {
+		if len(products[dir]) == 0 || len(sliceTestNames(rec.Worktree, p, "", false)) == 0 {
 			continue
 		}
 		source, err := e.gitRead(ctx, rec.Worktree, "show", mergeBase+":"+p)
 		if err != nil && !notInBase(err) {
 			continue
 		}
-		for _, name := range addedTestNames(rec.Worktree, p, source, err == nil) {
+		for _, name := range sliceTestNames(rec.Worktree, p, source, err == nil) {
 			if !slices.Contains(added[dir], name) {
 				added[dir] = append(added[dir], name)
 			}
@@ -235,7 +238,7 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 			data, err = os.ReadFile(profile)
 		}
 		if err != nil {
-			incomplete = append(incomplete, "Check incomplete for "+pkg+": the added tests did not pass with coverage; trace it yourself.")
+			incomplete = append(incomplete, "Check incomplete for "+pkg+": the added or changed tests did not pass with coverage; trace it yourself.")
 			continue
 		}
 		blocks := parseCoverProfile(string(data), module)
@@ -283,7 +286,7 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 		if text := worktreeLine(rec.Worktree, en.file, en.r.from); text != "" {
 			first = " (first line `" + text + "`)"
 		}
-		fmt.Fprintf(&body, "\n- `%s`%s: no test this slice added in %s reaches it.", label, first, en.pkg)
+		fmt.Fprintf(&body, "\n- `%s`%s: no test this slice added or changed in %s reaches it.", label, first, en.pkg)
 	}
 	if leftOut > 0 {
 		fmt.Fprintf(&body, "\n\n%d more ranges were left out (ork lists at most %d).", leftOut, baseOverlayLimit)
@@ -292,6 +295,50 @@ func (e *Engine) unreachedChangesSection(ctx context.Context, rec runrec.Record,
 		body.WriteString("\n\n" + line)
 	}
 	return &BriefSection{Title: title, Body: body.String()}
+}
+
+// sliceTestNames lists, in source order, the run tests of the worktree file
+// that the base does not declare or whose declaration text differs from the
+// base's (S1416). The text runs from the func keyword to the closing brace, so a
+// doc comment change does not count. With baseKnown false, or a base that does
+// not parse, every run test is listed, as addedTestNames does. Unreadable or
+// invalid worktree source gives nil.
+func sliceTestNames(worktree, file, baseSource string, baseKnown bool) []string {
+	if !filepath.IsLocal(file) {
+		return nil
+	}
+	source, err := os.ReadFile(filepath.Join(worktree, filepath.FromSlash(file)))
+	if err != nil {
+		return nil
+	}
+	fset := token.NewFileSet()
+	parsed, err := parser.ParseFile(fset, file, source, 0)
+	if err != nil {
+		return nil
+	}
+	baseText := make(map[string]string)
+	if baseKnown {
+		baseFset := token.NewFileSet()
+		if base, err := parser.ParseFile(baseFset, file, baseSource, 0); err == nil {
+			for _, decl := range base.Decls {
+				if fn, ok := decl.(*ast.FuncDecl); ok && isRunTest(fn) {
+					baseText[fn.Name.Name] = baseSource[baseFset.Position(fn.Pos()).Offset:baseFset.Position(fn.End()).Offset]
+				}
+			}
+		}
+	}
+	var names []string
+	for _, decl := range parsed.Decls {
+		fn, ok := decl.(*ast.FuncDecl)
+		if !ok || !isRunTest(fn) {
+			continue
+		}
+		text := string(source[fset.Position(fn.Pos()).Offset:fset.Position(fn.End()).Offset])
+		if was, declared := baseText[fn.Name.Name]; !declared || was != text {
+			names = append(names, fn.Name.Name)
+		}
+	}
+	return names
 }
 
 // goModulePath returns the module path of the worktree's go.mod, or "" when

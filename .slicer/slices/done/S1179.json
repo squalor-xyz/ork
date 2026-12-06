@@ -1,0 +1,39 @@
+{
+  "id": "S1179",
+  "title": "include every moved Files anchor in \"Files anchors moved after the spec\", not only the first range of a line",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "S",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "The spec-check reported this as tool feedback (friction) on ork in spec check of S1100, project ork, item S1100:\n\ninclude every moved Files anchor in \"Files anchors moved after the spec\", not only the first range of a line\n\nEvidence: registry.go:345-348 (File.GlobalCap) moved to 360-363 but only registry.go:245-249 was listed\n\nMechanism (code): `anchorDriftFindings` and `fileAnchorDrift` (`internal/engine/anchordrift.go`) read each Files list line with `anchorSpan.FindStringSubmatch`, so only the first backticked `path:N-M` anchor of a line is mapped through later commits and its diff read; a second anchor on the same line is never checked. S1100's Files line \"- `internal/registry/registry.go:257-261` (`Project.Cap`), `internal/registry/registry.go:360-363` (`File.GlobalCap`; read only)\" had its second range move and nothing was listed. The first-anchor rule came from S950's spec (no adj record; `adj check spec.files-anchor-drift`: not found), and the row \"list markers and first anchor\" in `TestAnchorDriftFindings` pins it; this slice changes that row. The doc text already says \"each Files anchor\" (docs/design.md, *Proposed (S950, S954)*), so no doc change is needed. slicer's own anchor tool (`slicer refs`) is a separate command; slicer has no brief section for this (`slicer --root ../slicer find \"anchor drift\"`: only retired s513)."
+    },
+    {
+      "heading": "Files",
+      "body": "- `internal/engine/anchordrift.go` (`anchorDriftFindings`, `fileAnchorDrift`)\n- `internal/engine/anchordrift_test.go` (`TestAnchorDriftFindings`, `TestAnchorDriftFindingsNamesTheTarget`, `TestFileAnchorDriftNamesTheTarget`)\n- `landed-changed/S1179.md` (new, through `slicer changelog add`)"
+    },
+    {
+      "heading": "Failing tests",
+      "body": "In `internal/engine/anchordrift_test.go`:\n\n- `TestAnchorDriftFindings`, row \"list markers and first anchor\" (changed, renamed \"list markers and every anchor\"): the list line \"  * `a/x.go:50` then `a/x.go:60`\" now gives two findings in anchor order, \"- `a/x.go:50` is now `a/x.go:53` (moved down 3 lines since the Files section was written).\" then \"- `a/x.go:60` is now `a/x.go:63` (moved down 3 lines since the Files section was written).\", so the row wants three findings in all (50 and 60 from that line, then 50 from the \"+ \" line). Fails now: the `a/x.go:60` finding is missing.\n- `TestAnchorDriftFindings`, new row \"two anchors, second moved\": files \"- `a/x.go:257-261` (`Cap`), `a/x.go:360-363` (`GlobalCap`; read only)\", diff \"@@ -300,0 +301,15 @@\", wants only \"- `a/x.go:360-363` is now `a/x.go:375-378` (moved down 15 lines since the Files section was written).\" Fails now: no finding.\n- `TestAnchorDriftFindingsSplitsTheNotePerAnchor` (new): files \"- `a/x.go:50-55` (`F`), `a/x.go:60` (`G`)\", diff \"@@ -10,0 +11,3 @@\", and a lookup that records each note it gets and returns not found. The recorded notes are exactly \" (`F`), \" and \" (`G`)\" in that order: each anchor's note runs from its end to the next anchor on the line, or to the line end. Fails now: one note, holding the rest of the line.\n- `TestFileAnchorDriftReadsEveryAnchorPath` (new, modelled on `TestFileAnchorDriftNamesTheTarget` and `driftRoutes`): the worktree also holds `internal/y.go`, a route answers `git -C ROOT diff -U0 base1 HEAD -- internal/y.go` with \"@@ -10,0 +11,3 @@\", and `internal/x.go`'s diff is empty. Files \"- `internal/x.go:50` (`F`), `internal/y.go:50`\" gives exactly \"- `internal/y.go:50` is now `internal/y.go:53` (moved down 3 lines since the Files section was written).\" Fails now: `internal/y.go` is never diffed, so nothing is listed.\n- Every other row and test in the file keeps passing unchanged."
+    },
+    {
+      "heading": "Implement",
+      "body": "1. Write the Failing tests; see them fail.\n\n2. `internal/engine/anchordrift.go`, `anchorDriftFindings`: for each list line, loop over `anchorSpan.FindAllStringSubmatchIndex(line, -1)` instead of taking the first match. For match k, the anchor text, path, N and M come from its indexes; its note (passed to `lookup`) is `line[end_k:start_(k+1)]`, or `line[end_k:]` for the last match. Everything else per anchor stays as now (skip a path with no diff, the changed, moved and target-note wording), and findings keep line order, then anchor order within a line. Comment the loop with S1179: every anchor on a line is mapped, not only the first.\n\n3. Same file, `fileAnchorDrift`: collect the paths of every `anchorSpan` match on a list line (`FindAllStringSubmatch`), with the same `filepath.IsLocal` and `os.Stat` guards, so each anchored path gets its `git diff -U0` read.\n\n4. Changelog: `slicer changelog add S1179 --text 'Files anchors moved after the spec now lists every anchor on a Files line, not only the first.'`\n\nNot in this slice: re-finding a moved symbol by name (S1157, S1182); anchors outside a list line."
+    },
+    {
+      "heading": "Check",
+      "body": "Acceptance criteria:\n- Each backticked `path:N` or `path:N-M` anchor on a Files list line is mapped through later commits and listed when it moved or changed, in line order and then anchor order.\n- The note handed to the target lookup for an anchor is only the text between it and the next anchor on the line (or the line end).\n- Every path anchored on a Files line gets its diff read.\n- A line with one anchor gives the same output as before.\n\nCommands:\n- `go test -count=1 -run 'TestAnchorDrift|TestFileAnchorDrift|TestSpecCheckBriefListsMovedFilesAnchors|TestImplementerBriefListsMovedFilesAnchors' ./internal/engine` exits 0.\n- `go vet ./... && go test ./... && test -z \"$(gofmt -l .)\"` exits 0.\n- `slicer check` exits 0.\n- `adj lint` exits 0."
+    },
+    {
+      "heading": "Git",
+      "body": "One commit on the slice branch: \"S1179: list every moved anchor on a Files line\". The implementer does not commit tracking files by hand."
+    }
+  ],
+  "notes": []
+}

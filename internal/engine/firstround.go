@@ -47,6 +47,34 @@ func firstRoundBody(item, status string, leftover []string) string {
 	return "This is the first round of this run, but the worktree already holds uncommitted changes from an earlier attempt:\n\n```\n" + listing + "```\n\n" + sentence + " Read `git diff HEAD` and the files above before you change anything; keep what fits the spec and finish the slice."
 }
 
+// startedRetryBody replaces the clean first-round body on a later attempt of
+// the same first round when the slice is already started (S1336).
+const startedRetryBody = "This is the first round of this run, but an earlier attempt already started the slice; do not start it again."
+
+// retriedFirstRound is S1336: when status is started, it returns a copy of
+// sections in which a Round section holding the clean first-round body gets
+// startedRetryBody. Otherwise it returns sections as given. It never changes
+// the input slice.
+func retriedFirstRound(item, status string, sections []BriefSection) []BriefSection {
+	if status != "started" {
+		return sections
+	}
+	clean := firstRoundBody(item, "", nil)
+	var out []BriefSection
+	for i, s := range sections {
+		if s.Title == "Round" && s.Body == clean {
+			if out == nil {
+				out = append([]BriefSection(nil), sections...)
+			}
+			out[i].Body = startedRetryBody
+		}
+	}
+	if out == nil {
+		return sections
+	}
+	return out
+}
+
 func (e *Engine) leftoverChanges(ctx context.Context, rec runrec.Record) (string, []string) {
 	out, err := e.gitRead(ctx, rec.Worktree, "status", "--untracked-files=normal", "--porcelain=v1", "-z")
 	if err != nil {

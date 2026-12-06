@@ -525,11 +525,11 @@ ork (TUI)  ork status --json (CLI)
    and the per-project cap (`wave.limits`) for frontier-primary runs. The
    first implementer row in the admitted plan fixes the cap class for the
    run's lifetime (S301, owner answer 2026-11-09, PRIMARY). A local-primary
-   run instead reserves one slot in the shared local pool of four, taking
+   run instead reserves one slot in the shared local pool of two (S1405, adj 1008), taking
    no global or project slot (adj 192). This reservation covers cloud
    fallback, review and gate rounds, pauses and approval waits. Its local
    roles use that reservation one at a time (RESERVED-ONE); cloud roles
-   still obey their cloud vendor caps. A fifth local run stays queued until
+   still obey their cloud vendor caps. A third local run stays queued until
    a local slot is free. Frontier-primary runs retain their cap class even
    when they fall back to a local role; that role takes an ordinary shared
    local slot. A stop or committed result releases the lifetime reservation.
@@ -1171,7 +1171,7 @@ slice.
     `rebuild-building` (S785, *proposed*; the status line with the build running) or
     `rebuild-draining` (S785, *proposed*; the status line while the daemon
     drains) or `rebuild-released` (S1400, *proposed*; the status line after
-    the hold limit) or
+    the hold limit; *proposed* (S1418, adj 1006): the three rebuild fixtures also write `NAME-WxH.txt` at the widest width, at height 24, where the notice is cut to `rebuild pending`) or
     `running-landing-wait` (S784, *proposed*; a Running landing row whose line 2
     says it waits for the daemon's build) or
     `running-daemon-wait` (S792, *proposed*; two Running rows whose long titles
@@ -2655,7 +2655,7 @@ was already red.
     before the round and lists those paths (at most 20). It says the slice is
     already started when slicer's status is `started`, not started when it is
     `open`, or to check `slicer show` otherwise. It asks the implementer to read
-    the diff and finish the slice;
+    the diff and finish the slice. *Proposed (S1336):* a later attempt of the same first round (a fallback row, a retry or a resume) whose slice is `started` is told an earlier attempt started it;
 
   - for the implementer, the project check command (when configured) and
     `slicer check`, which ork runs after the round (not the finish step)
@@ -2787,14 +2787,18 @@ was already red.
     (S838, adj 861, `spec.cited-key-shape`): a number after `adj` or
     `decision` that is followed by a hyphen and a digit is a date, not a
     record; a dotted name whose first part is one letter or whose last part is
-    a file extension (go, md, txt, sh, py, html, yml, yaml, toml, mod, sum,
-    jsonl) is not a key; a daemon wire method name that adj does not find is
-    not listed as not found. (S927, *proposed*): a dotted name in square
-    brackets right after a name or a closing bracket is a Go index, not a
-    key; and the proposed-text check ignores a record cited only inside the
-    backticked text a step replaces or adds after or before.
-    (S993): a cited name adj does not find is also left out when its last
-    part is a symbol `ork api sym` finds in the project, such as
+    a file extension (go, md, txt, sh, py, html, js, css (adj 1011), yml,
+    yaml, toml, mod, sum, jsonl) is not a key; a daemon wire method name that
+    adj does not find is not listed as not found. (S927, *proposed*): a
+    dotted name in square brackets right after a name or a closing bracket is
+    a Go index, not a key; and the proposed-text check ignores a record cited
+    only inside the backticked text a step replaces or adds after or before.
+    *Proposed (S1381):* it also ignores a double-quoted span after starts,
+    ends, replace, change, after, before, remove, drop or delete (such as the
+    paragraph that starts and a quoted opening), a backticked span after
+    starts, ends, remove, drop or delete, and a proposed word right after no,
+    not or without. (S993): a cited name adj does not find is also left out
+    when its last part is a symbol `ork api sym` finds in the project, such as
     `watch.touch`, which is the Go method `(*roleWatch).touch`.
 
     (S850, adj 871, `spec.vendor-command-step`): the spec check and spec
@@ -2882,8 +2886,9 @@ was already red.
     or Check section that names two revisions without `...`
     (`git diff A B` or `git diff A..B`), and says that `A...B` is the form
     for the changes B's own commits made; `--no-index` and paths after `--`
-    are skipped (`internal/engine/twodotdiff.go`, `twoDotDiffFindings`). The
-    list is advisory.
+    are skipped, and so is a span whose revisions hold a
+    command substitution (S1409) (`internal/engine/twodotdiff.go`,
+    `twoDotDiffFindings`). The list is advisory.
 
     (S1029, adj 986, `spec.struct-field-names`): the spec check brief lists
     under `## Struct field names` each backticked `Type.Field` span in a
@@ -3222,7 +3227,7 @@ was already red.
     packages), with `go test -covermode=set -coverprofile`, and lists each
     changed product line range none of them reaches, at most 20. A new file
     that is not committed yet has no diff, so each of its lines counts as
-    changed. Only the slice's new tests in the same package count. It is
+    changed. Only the slice's new tests in the same package count; *Proposed (S1416):* a test the slice changed counts too. It is
     advisory and never blocks the run.
 
   - before the reviewer and the gate start, a `## Stale doc references` section
@@ -4048,8 +4053,8 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
     slot and frees it when the process ends, except a local role in a
     local-primary run, which uses its run's reservation serially. The
     built-in caps are `codex` 1
-    and `claude` unlimited. The three local launchers share four slots total
-    (S301, adj 187), independently of cloud vendor slots. Rounds on a full
+    and `claude` unlimited. The three local launchers share two slots total
+    (S301, adj 187; S1405, adj 1008), independently of cloud vendor slots. Rounds on a full
     vendor wait, oldest first. The
     wait comes before the ledger step and the role record, so it is not role
     run time (the budget never counts it) and not silence for the watchdog.
@@ -4494,7 +4499,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   and a cloud model (the cap is client-side): unset, an 18.9 KB output
   reached the model whole; with `BASH_MAX_OUTPUT_LENGTH=2000` the same
   output became a "persisted-output" notice (the full output saved to a
-  file) plus a ~2.2 KB preview. The owner chose 10000 for local roles.
+  file) plus a ~2.2 KB preview. The owner chose 10000 for local roles. It also sets `API_TIMEOUT_MS` to 1800000 (30 minutes; S1405, adj 1008), above Claude Code's 600000 ms default, which a busy local server exceeded.
   A cloud Claude role gets `--disallowedTools` (six tools, five for a UI pass) and
   `--disable-slash-commands` (omitted for a UI pass), and no Bash cap
   (S382, adj 408, `roles.cloud-fixed-context`).
@@ -4582,7 +4587,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
     `$XDG_STATE_HOME/ork/fixtures/claude/` (else
     `~/.local/state/ork/fixtures/claude/`) at mode 0600. Nothing is redacted
     on save. Redaction happens when the owner promotes a candidate into
-    `testdata/` (`vendor.fixture-candidates`). *Proposed (S1218):* an implementer or part round on Claude or claude-local that does not exit ok, a cancelled one included, also keeps a redacted exit log in the run directory: the last 4,096 bytes of stderr, then the stream tail, with each secret env value (as the live ring finds them) replaced by `[redacted]` (`internal/daemon/runner.go`, `exitTail`; `internal/engine/round.go`, `runRound`). The role record names it, and `ork show RUN NAME` prints it.
+    `testdata/` (`vendor.fixture-candidates`). *Proposed (S1218):* an implementer or part round on Claude or claude-local that does not exit ok, a cancelled one included, also keeps a redacted exit log in the run directory: the last 4,096 bytes of stderr, then the stream tail, with each secret env value (as the live ring finds them) replaced by `[redacted]` (`internal/daemon/runner.go`, `exitTail`; `internal/engine/round.go`, `runRound`). The role record names it, and `ork show RUN NAME` prints it. *Proposed (S1268):* a part with nothing in it is written as `(empty)` under its header.
 
 
 The S17 engine-to-Claude bridge forwards the worktree, brief, model,

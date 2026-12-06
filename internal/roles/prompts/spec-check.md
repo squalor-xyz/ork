@@ -110,7 +110,9 @@ A slice that is not ready has one or more question blocks under its heading. Use
 exact block for each question. Give 2 to 4 numbered options with distinct labels and
 one-line summaries. Recommend one option by number and give one-line reasoning. Omit
 the Decision key line when filing in adj is not appropriate. Use a lowercase dotted
-decision key, for example `Decision key: area.topic`. Put a blank line between the
+decision key, for example `Decision key: area.topic`: parts of lowercase letters,
+digits and -, each starting with a letter, joined by dots (no _, capitals or spaces).
+Put a blank line between the
 blocks of one slice. From `Question:` onward, write the block as shown: no list marker before `Options:`, `Recommend:`
 or `Decision key:`, and no line between the options. ork keeps
 any other line in the block's text and files it with the adj record when the block

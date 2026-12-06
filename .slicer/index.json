@@ -2,7 +2,7 @@
   "version": 11,
   "id_prefix": "S",
   "id_width": 2,
-  "next_id": 1419,
+  "next_id": 1425,
   "preamble": "",
   "passes": [
     {
@@ -57855,13 +57855,28 @@
       "id": "S1179",
       "title": "include every moved Files anchor in \"Files anchors moved after the spec\", not only the first range of a line",
       "short_title": "include every moved Files anchor in \"Files anchors moved after the spec\", not only the first range of a line",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "8fb9bc8a-5c4c-4736-b434-44f598bca69c",
+          "kind": "",
+          "text": "**2026-12-06** — Files anchors moved after the spec now lists every backticked anchor on a Files list line (each with its own note up to the next anchor) and reads the diff of every anchored path; go vet, gofmt and go test ./... are green.",
+          "created_at": "2026-12-06T04:47:17Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -57875,8 +57890,8 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
-        "attempts": 0
+        "effort": 1,
+        "attempts": 1
       }
     },
     {
@@ -58420,7 +58435,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c2791066-f3d6-47f9-a8be-88ad047e79b3",
+          "kind": "",
+          "text": "**2026-12-06** — S1336 (specced 2026-12-06) covers this: a retried first round on a started slice is told an earlier attempt started it.",
+          "created_at": "2026-12-06T05:03:08Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -59307,13 +59337,28 @@
       "id": "S1222",
       "title": "State the allowed Decision key character set in the relay prompt",
       "short_title": "State the allowed Decision key character set in the relay prompt",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "a56e4c2b-23de-4647-b75a-a3e25e534c3c",
+          "kind": "",
+          "text": "**2026-12-06** — A malformed Decision key is now refused with a message that names the key and the allowed characters (report, spec question and review finding), a second valid key keeps its old message, and all nine role prompts state the characters.",
+          "created_at": "2026-12-06T05:22:18Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -59327,8 +59372,8 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
-        "attempts": 0
+        "effort": 1,
+        "attempts": 1
       }
     },
     {
@@ -59790,7 +59835,22 @@
       "status": "open",
       "has_slice": false,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "352ba09f-3abd-4fa7-8738-6ccc657325ac",
+          "kind": "",
+          "text": "**2026-12-06** — Not specced 2026-12-06: idle cache (adj 301) never re-reads Open on a one-shot read; only ork's own adj writes refresh it. Asked in adj 1017 (poll.one-shot-freshness).",
+          "created_at": "2026-12-06T05:03:10Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "",
@@ -60689,10 +60749,25 @@
       "id": "S1268",
       "title": "Mark an empty part of the exit log as empty",
       "short_title": "Mark an empty part of the exit log as empty",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "e337f745-1003-43d1-b6a5-7e3ecc8826a1",
+          "kind": "",
+          "text": "**2026-12-06** — exitTail writes (empty) under a stderr or stream tail header whose part is empty after redaction and trimming; design.md and the changelog entry are updated; the full suite is green.",
+          "created_at": "2026-12-06T04:15:06Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -60710,7 +60785,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -61692,13 +61767,42 @@
       "id": "S1297",
       "title": "the Cited decisions list should skip file names such as dashboard.js, which look like dotted adj keys but are not keys",
       "short_title": "the Cited decisions list should skip file names such as dashboard.js, which look like dotted adj keys but are not keys",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "123237ae-57d0-40e8-a4d3-8faf6920ad3a",
+          "kind": "",
+          "text": "**2026-12-06** — **2026-12-05** — Specced for adj 1011 (spec.cited-key-js-css) recommendation add-js-css. Not ready until adj 1011 is decided; retire if it is decided keep. Covers S1298.",
+          "created_at": "2026-12-06T04:22:51Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "2b6460c4-5920-4fff-ab57-1d284311817a",
+          "kind": "",
+          "text": "**2026-12-06** — Cited decisions no longer lists a js or css file name such as dashboard.js as a not-found adj key (adj 1011); js and css join keyFileExtensions, tested and documented.",
+          "created_at": "2026-12-06T04:50:18Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -61712,8 +61816,8 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
-        "attempts": 0
+        "effort": 1,
+        "attempts": 1
       }
     },
     {
@@ -62608,7 +62712,22 @@
       "status": "open",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "23f9f6ad-0d65-4f79-bdeb-402e552b2a46",
+          "kind": "",
+          "text": "**2026-12-06** — Not specced 2026-12-06: changes adj 412 (feedback.target); asked in adj 1016 (feedback.unregistered-tool).",
+          "created_at": "2026-12-06T05:03:10Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -62775,13 +62894,28 @@
       "id": "S1336",
       "title": "When a resumed brief says the slice is not started but the slice JSON says started, derive the Round line from the slice status",
       "short_title": "When a resumed brief says the slice is not started but the slice JSON says started, derive the Round line from the slice status",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "b5b38aac-7a89-4118-9014-a9446903c43d",
+          "kind": "",
+          "text": "**2026-12-06** — A later attempt of the same first implementer round on a started slice now gets a Round section saying an earlier attempt started it; first attempts, leftover-change bodies and fix rounds are unchanged.",
+          "created_at": "2026-12-06T05:19:15Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -62795,8 +62929,8 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
-        "attempts": 0
+        "effort": 1,
+        "attempts": 1
       }
     },
     {
@@ -64445,13 +64579,28 @@
       "id": "S1381",
       "title": "the Cited decisions \"Proposed text cites decided\" scan should skip a *Proposed* marker that Implement quotes as the anchor of an existing paragraph (for example after \"the paragraph that starts\"), and flag only marker text the slice would add",
       "short_title": "the Cited decisions \"Proposed text cites decided\" scan should skip a *Proposed* marker that Implement quotes as the anchor of an existing paragraph (for example after \"the paragraph that starts\"), and flag only marker text the slice would add",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "416dd947-8a34-4e71-b062-f028cd897678",
+          "kind": "",
+          "text": "**2026-12-06** — The Proposed and Held cited-decision scans now skip double-quoted and backticked anchors after starts, ends, remove, drop, delete and the like, and ignore a proposed word negated by no, not or without; the new rows and the full suite pass.",
+          "created_at": "2026-12-06T04:37:30Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -64465,8 +64614,8 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
-        "attempts": 0
+        "effort": 2,
+        "attempts": 1
       }
     },
     {
@@ -65280,7 +65429,7 @@
       "id": "S1405",
       "title": "For claude-local rounds, either set API_TIMEOUT_MS in the role env above Claude Code's 600000 default (a single local-model turn can exceed 10 minutes when the shared server is busy), or cap concurrent claude-local roles across projects (LocalSlotCap is 4; the owner's convention is 2) so turns stay under the timeout. Measure turn latency vs concurrent local roles first.",
       "short_title": "For claude-local rounds, either set API_TIMEOUT_MS in the role env above Claude Code's 600000 default (a single local-model turn can exceed 10 minutes when the shared server is busy), or cap concurrent claude-local roles across projects (LocalSlotCap is 4; the owner's convention is 2) so turns stay under the timeout. Measure turn latency vs concurrent local roles first.",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -65290,6 +65439,20 @@
           "text": "**2026-12-06** — Specced for adj 1008 (roles.local-api-timeout) recommendation both. Not ready until adj 1008 is decided; drop the cap steps if it is decided timeout, the env step if cap-2, respec if measure-first.",
           "created_at": "2026-12-06T03:00:15Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "9c282671-23df-433a-8025-a7ad8a88f90f",
+          "kind": "",
+          "text": "**2026-12-06** — claude-local roles get API_TIMEOUT_MS=1800000 (30 minutes), the shared local pool (LocalSlotCap) is 2 instead of 4, pool tests use LocalSlotCap, and docs and code comments say two slots and cite adj 1008; full suite green.",
+          "created_at": "2026-12-06T03:45:24Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -65316,7 +65479,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": null,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -65407,10 +65570,25 @@
       "id": "S1409",
       "title": "the two-dot git diff scan should not flag `git diff $(git merge-base main HEAD) -- PATH`, which compares one commit with the worktree and has no range",
       "short_title": "the two-dot git diff scan should not flag `git diff $(git merge-base main HEAD) -- PATH`, which compares one commit with the worktree and has no range",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "c0f90f5f-7c2b-41bb-9c29-d51c723c0060",
+          "kind": "",
+          "text": "**2026-12-06** — The two-dot git diff scan now skips a span whose revision words hold a command substitution, so `git diff $(git merge-base main HEAD) -- a.go` gives no finding; verified by three new TestTwoDotDiffFindings rows and a green full suite.",
+          "created_at": "2026-12-06T03:58:11Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -65428,7 +65606,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {
@@ -65632,13 +65810,28 @@
       "id": "S1416",
       "title": "Unreached changes should count the slice's changed tests, not only its added ones",
       "short_title": "Unreached changes should count the slice's changed tests, not only its added ones",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "678cbd56-2db1-4597-9d28-6ae1b4a4ec31",
+          "kind": "",
+          "text": "**2026-12-06** — The Unreached changes section now runs with coverage the tests a slice changed (declaration text differs from the base) as well as the ones it added, through the new sliceTestNames; wording says \"added or changed\" and docs/design.md marks it Proposed (S1416).",
+          "created_at": "2026-12-06T04:33:40Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
-        "size": "",
+        "size": "S",
         "flags": [],
         "trees": [],
         "trees_literal": false,
@@ -65652,8 +65845,8 @@
         "reason": "",
         "importance": 2,
         "urgency": 2,
-        "effort": null,
-        "attempts": 0
+        "effort": 2,
+        "attempts": 1
       }
     },
     {
@@ -65703,10 +65896,25 @@
       "id": "S1418",
       "title": "TUI render flag also writes the widest WxH render where a rebuild notice is cut (tool feedback adj 1006)",
       "short_title": "TUI render flag also writes the widest WxH render where a rebuild notice is cut (tool feedback adj 1006)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "3e32c8ad-ac4a-40bc-9584-3af6a9782069",
+          "kind": "",
+          "text": "**2026-12-06** — TestRenderTUIViews writes NAME-WxH.txt at the widest height-24 width where the rebuild notice is cut for the three rebuild fixtures (37, 54 and 78 wide), once even when -render-size names it; docs and changelog updated; the UI pass found nothing to fix; full suite 6403 passed, 0 failed.",
+          "created_at": "2026-12-06T04:00:56Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -65724,6 +65932,219 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
+        "attempts": 1
+      }
+    },
+    {
+      "id": "S1419",
+      "title": "add gofmt -l to the round check command",
+      "short_title": "add gofmt -l to the round check command",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "89004e7a-30c1-4fba-ad71-abd6827014bf",
+          "kind": "",
+          "text": "**2026-12-06** — possible duplicate of S1131",
+          "created_at": "2026-12-06T04:40:25Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-0912f3bd",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1420",
+      "title": "Put cli_track.py, cli_prose.py and errors.py in the python-ref bundle when a slice ports dispatcher-wide behaviour, so mutates and the error-class hierarchy can be checked (tool feedback adj 1012)",
+      "short_title": "Put cli_track.py, cli_prose.py and errors.py in the python-ref bundle when a slice ports dispatcher-wide behaviour, so mutates and the error-class hierarchy can be checked (tool feedback adj 1012)",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "70fd217d-8853-4724-a7ef-03dad6729f68",
+          "kind": "",
+          "text": "**2026-12-06** — Not specced 2026-12-06: ork has no refs staging code (adj 959); design asked in adj 1014 (roles.reference-bundle).",
+          "created_at": "2026-12-06T05:03:09Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1421",
+      "title": "Add a base overlay that reverts only the current round's change to a file, so new fix-round tests can be shown red without reverting earlier rounds (tool feedback adj 1013)",
+      "short_title": "Add a base overlay that reverts only the current round's change to a file, so new fix-round tests can be shown red without reverting earlier rounds (tool feedback adj 1013)",
+      "status": "open",
+      "has_slice": false,
+      "depends_on": [],
+      "note_records": [
+        {
+          "id": "0070bcb3-e253-470d-aae2-23739f2cc37d",
+          "kind": "",
+          "text": "**2026-12-06** — Not specced 2026-12-06: ork keeps no per-round worktree snapshot; design asked in adj 1015 (engine.fix-round-overlay).",
+          "created_at": "2026-12-06T05:03:09Z",
+          "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1422",
+      "title": "Do not start a reviewer round when the slice branch has no commits and no working-tree changes since the base; report the empty implementer output to the orchestrator instead",
+      "short_title": "Do not start a reviewer round when the slice branch has no commits and no working-tree changes since the base; report the empty implementer output to the orchestrator instead",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1122",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-2b9b9bc5",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1423",
+      "title": "put the python-ref directory in every implementer round's temp directory, or name a fixed readable path for it, when the slice notes cite one",
+      "short_title": "put the python-ref directory in every implementer round's temp directory, or name a fixed readable path for it, when the slice notes cite one",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-e70fd174",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
+        "attempts": 0
+      }
+    },
+    {
+      "id": "S1424",
+      "title": "when a Check line is a literal rg count over prompt files, warn if the phrase is wrapped across lines in some files, because it then matches only the unwrapped ones",
+      "short_title": "when a Check line is a literal rg count over prompt files, warn if the phrase is wrapped across lines in some files, because it then matches only the unwrapped ones",
+      "status": "open",
+      "has_slice": true,
+      "depends_on": [],
+      "note_records": [],
+      "claim": null,
+      "fields": {
+        "size": "",
+        "flags": [],
+        "trees": [],
+        "trees_literal": false,
+        "findings": "",
+        "discovered_from": "S1222",
+        "parent": "",
+        "cites": [],
+        "key": "tool-feedback-ork-ade9e451",
+        "pass": "v1.4",
+        "group": "",
+        "reason": "",
+        "importance": 2,
+        "urgency": 2,
+        "effort": null,
         "attempts": 0
       }
     }

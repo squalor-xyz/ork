@@ -267,7 +267,9 @@ const exitTailStderrBytes = 4096
 
 // exitTail is a failed round's exit log text: the last exitTailStderrBytes of
 // stderr, then the stream tail (already bounded by the adapter), each cut at a
-// rune start and with every secret value replaced by [redacted].
+// rune start and with every secret value replaced by [redacted]. A part with
+// nothing in it after that is written as (empty) (S1268, *proposed*), so a
+// reader can tell it from a lost one.
 func exitTail(stderr []byte, tail string, secrets []string) string {
 	redact := func(s string) string {
 		for _, secret := range secrets {
@@ -289,7 +291,13 @@ func exitTail(stderr []byte, tail string, secrets []string) string {
 		errText = errText[len(errText)-exitTailStderrBytes:]
 	}
 	errText, tail = runeStart(errText), runeStart(redact(tail))
-	return "stderr:\n" + strings.TrimRight(errText, "\n") + "\n\nstream tail:\n" + strings.TrimRight(tail, "\n") + "\n"
+	part := func(s string) string {
+		if s = strings.TrimRight(s, "\n"); s == "" {
+			return "(empty)"
+		}
+		return s
+	}
+	return "stderr:\n" + part(errText) + "\n\nstream tail:\n" + part(tail) + "\n"
 }
 
 // vendorRunner dispatches cloud identities and local launchers to the same
@@ -454,10 +462,17 @@ func roleEnv(base []string, set map[string]string) []string {
 // notice with a ~2.2 KB preview. The owner chose 10000 for local roles.
 const localBashOutputCap = "10000"
 
+// localAPITimeout is Claude Code's request timeout, in milliseconds, for a
+// claude-local role (S1405, adj 1008): 30 minutes, under the 90-minute local
+// role limit (adj 315). A turn on a busy shared local server can pass Claude
+// Code's 600000 ms default. Claude Code names the variable and the default in
+// its "Request timed out" error.
+const localAPITimeout = "1800000"
+
 // claudeEnv points the role's TMPDIR at its own temp directory (S271,
 // *proposed*), so it needs no "env TMPDIR=DIR" prefix or mkdir. The role's
 // directory wins over a vendor_env TMPDIR. A claude-local role also gets the
-// Bash output cap (S360).
+// Bash output cap (S360) and the API timeout (S1405).
 func claudeEnv(base []string, tempDir, vendor string) []string {
 	set := map[string]string{}
 	if tempDir != "" {
@@ -465,6 +480,7 @@ func claudeEnv(base []string, tempDir, vendor string) []string {
 	}
 	if vendor == "claude-local" {
 		set["BASH_MAX_OUTPUT_LENGTH"] = localBashOutputCap
+		set["API_TIMEOUT_MS"] = localAPITimeout
 	}
 	return roleEnv(base, set)
 }

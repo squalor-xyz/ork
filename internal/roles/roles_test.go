@@ -705,6 +705,7 @@ func TestSharedRules(t *testing.T) {
 			"{{worktree}}",
 			"Decision key: area.topic",
 			"lowercase dotted decision key",
+			"no _, capitals or spaces",
 			"Never change directory",
 			"Never open, search, parse or edit tracking files",
 			"Run your own shell commands in the foreground and background none.",

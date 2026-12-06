@@ -155,7 +155,7 @@ engine. The points that matter here:
 - Caps: global 2 by default (`runs.go:47-48`; adj 172), optional per project
   (`runs.go:849-873`; adj 20). One Codex slot daemon-wide
   (`internal/daemon/vendors.go:17`). A run whose implementer is local takes
-  a slot in a shared local pool of 4 and no global or project slot (adj 187,
+  a slot in a shared local pool of 2 and no global or project slot (adj 187, 1008,
   192). The slot is reserved for the run's whole lifetime, through pauses,
   approval waits and cloud review and gate rounds (`docs/design.md:434-444`).
   No role defaults to local; an unreachable local endpoint falls back

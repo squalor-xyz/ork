@@ -41,6 +41,17 @@ func TestProposedCitedLines(t *testing.T) {
 		{"reproposed", "reproposed, adj 752", nil, nil},
 		{"proposedly", "proposedly, adj 752", nil, nil},
 		{"proposed without a record", "proposed in S733 only", nil, nil},
+		// S1381: a quoted span that locates existing text is not cited by the new text.
+		{"starts anchor", `After the paragraph that starts "*Proposed (S805, adj 822):* x prints", add: "*Decided (S983, adj 983):* y."`, nil, nil},
+		{"ends anchor, proposed new text", `Extend the line that ends "x (adj 5)." in place with: " *Proposed (S1, adj 8):* y."`, []int{8}, nil},
+		{"two anchors", `Add a paragraph between the paragraph that starts "*Proposed (S524, adj 677" (it ends "stay.") and the next one: "(S1315, adj 980) z."`, nil, nil},
+		{"starts with anchor", `After the line that starts with "*proposed* (adj 7)" add "w."`, nil, nil},
+		{"ends backtick anchor", "After the paragraph that ends `x (adj 5).`, add a new paragraph: *Proposed (S1):* y.", nil, nil},
+		{"remove quote", "remove the `*Proposed (S993):*` marker; adj 861 decides it.", nil, nil},
+		{"negated marker", "No *Proposed* marker: adj 904 is decided.", nil, nil},
+		{"not proposed", "This is not proposed, adj 7 decides it.", nil, nil},
+		{"no that does not negate", "*Proposed (S1):* no change to adj 7.", []int{7}, nil},
+		{"add after quote keeps new text", `add after "old (adj 5)": "*Proposed (S1, adj 8):* new."`, []int{8}, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got := proposedCitedLines([]decisionLine{{"docs/x.md", tc.text}})

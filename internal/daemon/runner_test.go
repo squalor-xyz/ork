@@ -1172,6 +1172,34 @@ func TestClaudeRunnerKeepsTheExitTailOfACancelledRound(t *testing.T) {
 	}
 }
 
+// S1268: a part that is empty after trimming is written as (empty).
+func TestExitTailMarksEmptyParts(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		stderr []byte
+		tail   string
+		want   string
+	}{
+		{"both empty", nil, "", "stderr:\n(empty)\n\nstream tail:\n(empty)\n"},
+		{"stderr only", []byte("boom\n"), "", "stderr:\nboom\n\nstream tail:\n(empty)\n"},
+		{"tail only", nil, "last words\n", "stderr:\n(empty)\n\nstream tail:\nlast words\n"},
+		{"newlines only", []byte("\n\n"), "\n", "stderr:\n(empty)\n\nstream tail:\n(empty)\n"},
+	} {
+		if got := exitTail(tc.stderr, tc.tail, nil); got != tc.want {
+			t.Errorf("%s: exitTail = %q, want %q", tc.name, got, tc.want)
+		}
+	}
+}
+
+// S1268: parts with text are written as before.
+// ork:passes-on-base
+func TestExitTailKeepsFullParts(t *testing.T) {
+	const want = "stderr:\nerr\n\nstream tail:\ntail\n"
+	if got := exitTail([]byte("err\n"), "tail\n", nil); got != want {
+		t.Fatalf("exitTail = %q, want %q", got, want)
+	}
+}
+
 // S1218: a secret env value is redacted, and stderr is cut to its last 4,096
 // bytes at a rune start.
 func TestExitTailIsRedactedAndBounded(t *testing.T) {
@@ -1905,16 +1933,19 @@ func TestCodexRoundEnvSetsGOCACHEAndTMPDIR(t *testing.T) {
 // S360 (*proposed*): a claude-local role gets a Bash output cap in its
 // environment, replacing an inherited value, with or without a temp directory.
 // For a cloud role ork does not set or replace the variable, so an inherited
-// value stays.
+// value stays. S1405 (adj 1008): a claude-local role also gets API_TIMEOUT_MS
+// of 30 minutes, replacing an inherited value; a cloud role keeps its own.
+// roleEnv drops the replaced entries and appends the set names sorted, so
+// API_TIMEOUT_MS comes before BASH_MAX_OUTPUT_LENGTH.
 func TestClaudeLocalEnvCapsBashOutput(t *testing.T) {
-	base := []string{"KEY=value", "BASH_MAX_OUTPUT_LENGTH=150000"}
+	base := []string{"KEY=value", "BASH_MAX_OUTPUT_LENGTH=150000", "API_TIMEOUT_MS=5"}
 	for _, tc := range []struct {
 		vendor, temp string
 		want         []string
 	}{
-		{"claude-local", "/temp", []string{"KEY=value", "BASH_MAX_OUTPUT_LENGTH=10000", "TMPDIR=/temp"}},
-		{"claude-local", "", []string{"KEY=value", "BASH_MAX_OUTPUT_LENGTH=10000"}},
-		{"claude", "/temp", []string{"KEY=value", "BASH_MAX_OUTPUT_LENGTH=150000", "TMPDIR=/temp"}},
+		{"claude-local", "/temp", []string{"KEY=value", "API_TIMEOUT_MS=1800000", "BASH_MAX_OUTPUT_LENGTH=10000", "TMPDIR=/temp"}},
+		{"claude-local", "", []string{"KEY=value", "API_TIMEOUT_MS=1800000", "BASH_MAX_OUTPUT_LENGTH=10000"}},
+		{"claude", "/temp", []string{"KEY=value", "BASH_MAX_OUTPUT_LENGTH=150000", "API_TIMEOUT_MS=5", "TMPDIR=/temp"}},
 		{"claude", "", base},
 	} {
 		t.Run(tc.vendor+"/"+tc.temp, func(t *testing.T) {
