@@ -3398,8 +3398,9 @@ was already red.
   read once when the round starts, its progress note path, and on a shape
   retry the refused report when it is at most 8 KB, else a line saying it was
   over 8 KB. The open findings stay in the round's own `Review findings` or
-  `Checks failed` section. The stat read is also the S841 baseline. A
-  read-only claude-local role keeps the earlier reports.
+  `Checks failed` section. The stat read is also the S841 baseline. When the
+  status read fails, the round pauses before any session starts (S1275,
+  adj 975). A read-only claude-local role keeps the earlier reports.
 - **Fresh local sessions** (S358, *proposed*; owner decisions 335, 347, 348 and
   the relay's progress-permission and restart-record answers): a claude-local
   role whose current input context exceeds 70,000 tokens ends its session

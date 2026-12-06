@@ -13798,3 +13798,5 @@
 {"when": "2026-12-06T15:05:18Z", "item": "S1440", "action": "add", "from": "", "to": "open", "note": "allow the Check line's `SLICER_PY_SRC=<path> go test` form, or give the implementer a `go test` flag for the Python path, so the slice's own Check can run"}
 {"when": "2026-12-06T15:05:19Z", "item": "S1440", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-06T15:05:19Z", "item": "S1440", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1112, S1241", "by": "Jon Robbins"}
+{"when": "2026-12-06T20:18:36Z", "item": "S1275", "action": "note", "from": "", "to": "", "note": "Two tests pin that a failed `git status` at the start of a c", "by": "Jon Robbins"}
+{"when": "2026-12-06T20:18:36Z", "item": "S1275", "action": "status", "from": "open", "to": "done", "note": "Two tests pin that a failed `git status` at the start of a claude-local implementer or part round pauses the run with a PendingError (\"handoff: git status\") before any session starts (adj 975); the round.go comment and docs/design.md say so, and the changelog entry is written; no behavior changed.", "by": "Jon Robbins"}

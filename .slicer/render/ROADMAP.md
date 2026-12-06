@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1440 items · — 277 · done 820 · retired 343
+1440 items · — 276 · done 821 · retired 343
 
 ## v1.4
 
@@ -275,7 +275,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 221 | [S1272](slices/S1272.md) | the "Command reply sequences" advisory should also list Seq routes for git commands other than `git status`, such as `git diff --stat HEAD`, when the slice's Implement names that command |  | - |  | discovered from S1244 | — |
 | 222 | [S1273](slices/S1273.md) | spec step "mark the new text proposed" conflicts with the brief rule not to mark text citing decided records proposed; the spec check could flag it |  | - |  | discovered from S1238 | — |
 | 223 | [S1274](slices/S1274.md) | give the Check's multi-test -run line as one allowed command per test in Implementer-runnable Check commands, since the joined pattern is denied |  | - |  | discovered from S1244 | — |
-| 224 | [S1275](slices/S1275.md) | A failed `git status` now pauses a claude-local implementer or part round | S | 1 |  | discovered from S1244 | — |
+| 224 | [S1275](slices/S1275.md) | A failed `git status` now pauses a claude-local implementer or part round | S | 1 |  | discovered from S1244 | done |
 | 225 | [S1276](slices/S1276.md) | flag a new failing test that the base code already satisfies, by checking whether the section or field it asserts is already built on the same path |  | - |  | discovered from S1240 | — |
 | 226 | [S1277](slices/S1277.md) | let the Check section's joined -run pattern map to one allowed command, or have the brief list the per-test commands |  | - |  | discovered from S1240 | — |
 | 227 | [S1278](slices/S1278.md) | Use one tab stop per chart, with arrow keys to move between days | S | 2 |  | discovered from S1210 | done |

@@ -129,12 +129,17 @@ func splitHarnessStatus(t *testing.T, size string, parts []string, status []stri
 		status = []string{""}
 	}
 	opts = append(opts, func(o *harnessOpts) {
+		prev := o.routesFor
 		o.routesFor = func(P, W string) []clitest.Route {
+			var earlier []clitest.Route
+			if prev != nil {
+				earlier = prev(P, W)
+			}
 			var seq []clitest.Reply
 			for _, r := range status {
 				seq = append(seq, clitest.Reply{Stdout: r})
 			}
-			return []clitest.Route{{Tool: "git", Args: []string{"-C", W, "status", "--porcelain=v1", "-z", "--untracked-files=all"}, Seq: seq}}
+			return append(earlier, clitest.Route{Tool: "git", Args: []string{"-C", W, "status", "--porcelain=v1", "-z", "--untracked-files=all"}, Seq: seq})
 		}
 	}, splitSlice(size))
 	h := newHarness(t, opts...)
