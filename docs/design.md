@@ -3225,7 +3225,7 @@ was already red.
     packages), with `go test -covermode=set -coverprofile`, and lists each
     changed product line range none of them reaches, at most 20. A new file
     that is not committed yet has no diff, so each of its lines counts as
-    changed. Only the slice's new tests in the same package count. It is
+    changed. Only the slice's new tests in the same package count; *Proposed (S1416):* a test the slice changed counts too. It is
     advisory and never blocks the run.
 
   - before the reviewer and the gate start, a `## Stale doc references` section
