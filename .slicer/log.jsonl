@@ -13897,3 +13897,6 @@
 {"when": "2026-12-06T21:01:48Z", "item": "S1457", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-06 (spec-ahead refill); no open adj ask.", "by": "Jon Robbins"}
 {"when": "2026-12-06T21:01:49Z", "item": "S1432", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-06 (spec-ahead refill); no open adj ask.", "by": "Jon Robbins"}
 {"when": "2026-12-06T21:01:49Z", "item": "S1431", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-06 (spec-ahead refill); no open adj ask.", "by": "Jon Robbins"}
+{"when": "2026-12-06T21:03:23Z", "item": "S1432", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-06T23:55:04Z", "item": "S1432", "action": "note", "from": "", "to": "", "note": "docs/guide.md has a --ref-bundle row and names the flags all", "by": "Jon Robbins"}
+{"when": "2026-12-06T23:55:04Z", "item": "S1432", "action": "status", "from": "started", "to": "done", "note": "docs/guide.md has a --ref-bundle row and names the flags allowed while runs are unfinished as docs/state.md does, and the docs/design.md projects set synopsis names --ref-bundle (S1420, adj 1014).", "by": "Jon Robbins"}

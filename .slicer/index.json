@@ -66749,7 +66749,7 @@
       "id": "S1432",
       "title": "List `--ref-bundle` in docs/guide.md and in the docs/design.md `projects set` synopsis",
       "short_title": "List `--ref-bundle` in docs/guide.md and in the docs/design.md `projects set` synopsis",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -66759,6 +66759,20 @@
           "text": "**2026-12-06** — Specced 2026-12-06 (spec-ahead refill); no open adj ask.",
           "created_at": "2026-12-06T21:01:49Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "d288ee01-8f62-491d-a0c9-882ef54321a1",
+          "kind": "",
+          "text": "**2026-12-06** — docs/guide.md has a --ref-bundle row and names the flags allowed while runs are unfinished as docs/state.md does, and the docs/design.md projects set synopsis names --ref-bundle (S1420, adj 1014).",
+          "created_at": "2026-12-06T23:55:04Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -66785,7 +66799,7 @@
         "importance": 2,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

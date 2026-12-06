@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1458 items · — 284 · done 827 · retired 347
+1458 items · — 283 · done 828 · retired 347
 
 ## v1.4
 
@@ -429,7 +429,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 375 | [S1429](slices/S1429.md) | skip the reviewer round when the branch diff has no non-tracking changes and send it straight back to the implementer |  | - |  |  | — |
 | 376 | [S1430](slices/S1430.md) | when the Python reference is readable, diff each new command's _emit payload keys against the Go jsonio.Object keys |  | - |  |  | — |
 | 377 | [S1431](slices/S1431.md) | Add a CLI render fixture for `ork projects show` and for `projects set --ref-bundle` | S | 1 |  | discovered from S1420 | — |
-| 378 | [S1432](slices/S1432.md) | List `--ref-bundle` in docs/guide.md and in the docs/design.md `projects set` synopsis | S | 1 |  | discovered from S1420 | — |
+| 378 | [S1432](slices/S1432.md) | List `--ref-bundle` in docs/guide.md and in the docs/design.md `projects set` synopsis | S | 1 |  | discovered from S1420 | done |
 | 379 | S1433 | Base overlays: mark tests that fail only because a seam they replace is not wired on the base, so reviewers do not read that failure as behavior coverage (tool feedback adj 1018) |  | - |  |  | — |
 | 380 | [S1434](slices/S1434.md) | The Reference copies brief text should not say the owner staged the copies. |  | 1 |  | discovered from S1420 | — |
 | 381 | [S1435](slices/S1435.md) | Add the read-only reference paths the brief names (here ../slicer) to the PreToolUse hook allowlist for implementer roles, or drop them from the brief |  | - |  |  | — |

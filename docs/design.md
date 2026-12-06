@@ -6059,11 +6059,11 @@ Text output is plain lines meant to be stable. `--json` output, indented:
   [--ui-pass-skills A,B] [--spec-check-rows rNN,rNN] [--ui-pass-rows rNN,rNN]
   [--worktree-pattern P]
   [--branch-pattern P] [--check CMD] [--contract-probe CMD] [--slicer-check CMD] [--round-check CMD] [--no-verify] [--check-minutes N] [--cap N]
-  [--budget-minutes N] [--budget-tokens N] [--env-line LINE]...
+  [--budget-minutes N] [--budget-tokens N] [--env-line LINE]... [--ref-bundle PATH]...
   [--preset go|python] [--permission ROLE=read-only|ROLE=]...
   [--allow ROLE=PATTERN]... [--replace-allow]
   [--vendor-env VENDOR:KEY=VALUE]... [--unset-vendor-env VENDOR:KEY]...`
-  (*proposed*, S161; the last five groups S174): one flag per optional
+  (*proposed*, S161; the last five groups S174; `--ref-bundle` S1420, adj 1014, decided): one flag per optional
   registry field, as in state.md. A flag that is given sets its field; a flag
   that is left out keeps the value. An empty string or 0 clears a field.
   `--ui-pass-skills` (*proposed*, S209) takes one comma-separated value
