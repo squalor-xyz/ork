@@ -4294,7 +4294,7 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   commands and to its `## Go module imports` section for import paths (S589).
   Other calls block on an owner permission question. `ork answer RUN allow`
   or `ork answer RUN deny` answers one call; the run pane offers the same
-  choices. The run stays active, with no `PendingQuestion` or resume request.
+  choices. The run stays active, with no `PendingQuestion` or resume request. *Proposed (S1362):* an `ork answer` that finds no waiting call on a run whose role runs is refused with a message that says no permission question waits now and names the run's last call: its number, how it ended (answered allow or deny, timed out, canceled when the hook call ended, or ended with its role) and how long ago.
   Concurrent calls are presented in arrival order. Each question has a call
   number so repeated calls remain distinct. *Proposed (S370):* the question
   title is a one-line preview of at most 120 characters (tool, start of the
