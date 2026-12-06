@@ -13763,3 +13763,6 @@
 {"when": "2026-12-06T14:13:57Z", "item": "S1270", "action": "edit", "from": "", "to": "", "note": "Git"}
 {"when": "2026-12-06T14:13:58Z", "item": "S1270", "action": "set", "from": "", "to": "", "note": "size -→M; importance 2→1; urgency 2→1; effort -→2"}
 {"when": "2026-12-06T14:13:58Z", "item": "S1270", "action": "note", "from": "", "to": "", "note": "Specced for adj 978 (overlays.fast-fake-subprocess-test) dec", "by": "Jon Robbins"}
+{"when": "2026-12-06T14:15:20Z", "item": "S1434", "action": "add", "from": "", "to": "open", "note": "The Reference copies brief text should not say the owner staged the copies."}
+{"when": "2026-12-06T14:15:20Z", "item": "S1434", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T14:15:21Z", "item": "S1434", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
