@@ -13682,3 +13682,11 @@
 {"when": "2026-12-06T13:29:03Z", "item": "S1421", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-06 for adj 1015 (engine.fix-round-overlay = ", "by": "Jon Robbins"}
 {"when": "2026-12-06T13:29:04Z", "item": "S1331", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-06 for adj 1016 (feedback.unregistered-tool ", "by": "Jon Robbins"}
 {"when": "2026-12-06T13:29:04Z", "item": "S1237", "action": "note", "from": "", "to": "", "note": "Specced 2026-12-06 for adj 1017 (poll.one-shot-freshness = s", "by": "Jon Robbins"}
+{"when": "2026-12-06T13:48:11Z", "item": "S1430", "action": "add", "from": "", "to": "open", "note": "when the Python reference is readable, diff each new command's _emit payload keys against the Go jsonio.Object keys"}
+{"when": "2026-12-06T13:48:12Z", "item": "S1430", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T13:55:18Z", "item": "S1431", "action": "add", "from": "", "to": "open", "note": "Add a CLI render fixture for `ork projects show` and for `projects set --ref-bundle`"}
+{"when": "2026-12-06T13:55:19Z", "item": "S1431", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T13:55:19Z", "item": "S1431", "action": "set", "from": "", "to": "", "note": "importance 2→1; urgency 2→1; effort -→1"}
+{"when": "2026-12-06T13:55:20Z", "item": "S1432", "action": "add", "from": "", "to": "open", "note": "List `--ref-bundle` in docs/guide.md and in the docs/design.md `projects set` synopsis"}
+{"when": "2026-12-06T13:55:20Z", "item": "S1432", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T13:55:21Z", "item": "S1432", "action": "set", "from": "", "to": "", "note": "urgency 2→1; effort -→1"}

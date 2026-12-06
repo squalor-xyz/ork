@@ -1,0 +1,39 @@
+{
+  "id": "S1432",
+  "title": "List `--ref-bundle` in docs/guide.md and in the docs/design.md `projects set` synopsis",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Raised by the ui in round 1 of ork run ork-20261206-133034-8c8a20f6 for S1420 (discovered from S1420):\n\nList `--ref-bundle` in docs/guide.md and in the docs/design.md `projects set` synopsis\nTwo user-facing docs that list the `projects set` flags do not mention the new flag:\n- docs/guide.md:288-297 is the table of repeatable `projects set` flags. It has `--env-line` but no `--ref-bundle`.\n- docs/design.md:6025-6032 is the `projects set NAME ...` synopsis. It ends the S174 groups with `--env-line LINE]...` and does not name `--ref-bundle`.\ndocs/guide.md:281-284 also gives the fields allowed while runs are unfinished and does not include the new one. That list was already behind state.md before this slice. Neither file is in the slice's Files list, so this belongs to a follow-up, not this slice. The slice's own doc edits match the screens: design.md:2596, the `projects.set` row, and state.md:343 and 384.\nImportance: 2\nUrgency: 1\nEffort: 1"
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
