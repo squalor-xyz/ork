@@ -13901,3 +13901,5 @@
 {"when": "2026-12-06T21:04:11Z", "item": "S1459", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-06T21:04:12Z", "item": "S1460", "action": "add", "from": "", "to": "open", "note": "list a Command reply sequences line only when the slice's Files change code that makes the call, not for a command the implementer runs by hand"}
 {"when": "2026-12-06T21:04:13Z", "item": "S1460", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T21:14:55Z", "item": "S1461", "action": "add", "from": "", "to": "open", "note": "at spec time, when a spec adds a role to a brief condition, list the test table rows that pin that role to false for the same sentence"}
+{"when": "2026-12-06T21:14:55Z", "item": "S1461", "action": "promote", "from": "", "to": "", "note": ""}
