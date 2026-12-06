@@ -809,6 +809,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		if section := e.baseOverlaySection(ctx, rec, tmpDir, change, sliceChecklistSections(string(sliceJSON))["Check"]); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
+		if section := e.roundOverlaySection(ctx, rec, tmpDir); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
 		if section := goModuleImportsSection(rec.Worktree); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
@@ -906,6 +909,9 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 		}
 		in.Sections = append(in.Sections, e.decisionAdvisorySections(ctx, rec, sliceJSON, change, decisionChecker)...)
 		if section := e.baseOverlaySection(ctx, rec, tmpDir, change, sliceChecklistSections(string(sliceJSON))["Check"]); section != nil {
+			in.Sections = append(in.Sections, *section)
+		}
+		if section := e.roundOverlaySection(ctx, rec, tmpDir); section != nil {
 			in.Sections = append(in.Sections, *section)
 		}
 		if section := e.staleDocsSection(ctx, rec, change); section != nil {
@@ -1020,6 +1026,16 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 	stepID := e.stepStart(ctx, rec, r, entry)
 	stop := e.heartbeat(ctx, rec, stepID)
 	defer stop()
+	// S1421, adj 1015 (engine.fix-round-overlay = write-tree): the worktree as a
+	// git tree at the start of an implementer fix round, so the reviewer and the
+	// gate can revert only that round's change. A failed write leaves it empty:
+	// the overlays are advisory and never stop the run.
+	var fixStartTree string
+	if r.role == RoleImplementer && r.part == "" && !r.finish && r.n > 1 {
+		if id, err := e.worktreeTree(ctx, rec.Worktree, tmpDir); err == nil {
+			fixStartTree = id
+		}
+	}
 	idx := -1
 	err = e.run.Update(func(rr *runrec.Record) {
 		// Only the attempt that runs as the automatic retry carries its context;
@@ -1033,8 +1049,8 @@ func (e *Engine) runRound(ctx context.Context, r round, pend *runrec.Pending) (o
 			}
 		}
 		rr.Roles = append(rr.Roles, runrec.RoleRecord{
-			StartTreeSHA256: startTree,
-			Role:            r.role, Part: r.part, Round: r.n, Vendor: entry.Vendor, Model: entry.Model, Effort: entry.Effort,
+			StartTreeSHA256: startTree, StartTree: fixStartTree,
+			Role: r.role, Part: r.part, Round: r.n, Vendor: entry.Vendor, Model: entry.Model, Effort: entry.Effort,
 			ShapeRetry: retry,
 			Step:       stepID, StartedAt: e.d.now(),
 		})

@@ -677,7 +677,7 @@ slice is marked done and whether an implementer round ran after the role's last
 report. Neither fact is stored: the status comes from `slicer show`, and the
 fix round from the `roles[]` rows. A missing field leaves the
 original resumed instructions in place.
-This field does not replace `tree_sha256` or change its older comparisons.
+This field does not replace `tree_sha256` or change its older comparisons. S1421 (adj 1015): implementer fix-round rows save `roles[].start_tree`, the git tree id of the worktree when the round started, omitted when empty.
 *Proposed (S317):* slice Check commands add rows to `checks[]` with `slice:
 true`, `command`, `exit`, `ok`, `seconds`, `log` and `log_sha256`. Unsupported
 commands have `not_run: "not run by ork: orchestrator"` and no execution.

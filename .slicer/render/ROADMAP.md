@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1429 items · — 273 · done 814 · retired 342
+1429 items · — 272 · done 815 · retired 342
 
 ## v1.4
 
@@ -418,7 +418,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 364 | [S1418](slices/S1418.md) | TUI render flag also writes the widest WxH render where a rebuild notice is cut (tool feedback adj 1006) | S | 1 |  | discovered from S1400 | done |
 | 365 | [S1419](slices/S1419.md) | add gofmt -l to the round check command |  | - |  |  | — |
 | 366 | [S1420](slices/S1420.md) | Put cli_track.py, cli_prose.py and errors.py in the python-ref bundle when a slice ports dispatcher-wide behaviour, so mutates and the error-class hierarchy can be checked (tool feedback adj 1012) | M | 2 |  |  | — |
-| 367 | [S1421](slices/S1421.md) | Add a base overlay that reverts only the current round's change to a file, so new fix-round tests can be shown red without reverting earlier rounds (tool feedback adj 1013) | M | 3 |  |  | — |
+| 367 | [S1421](slices/S1421.md) | Add a base overlay that reverts only the current round's change to a file, so new fix-round tests can be shown red without reverting earlier rounds (tool feedback adj 1013) | M | 3 |  |  | done |
 | 368 | [S1422](slices/S1422.md) | Do not start a reviewer round when the slice branch has no commits and no working-tree changes since the base; report the empty implementer output to the orchestrator instead |  | - |  | discovered from S1122 | — |
 | 369 | [S1423](slices/S1423.md) | put the python-ref directory in every implementer round's temp directory, or name a fixed readable path for it, when the slice notes cite one |  | - |  |  | — |
 | 370 | [S1424](slices/S1424.md) | when a Check line is a literal rg count over prompt files, warn if the phrase is wrapped across lines in some files, because it then matches only the unwrapped ones |  | - |  | discovered from S1222 | — |
