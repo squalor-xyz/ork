@@ -247,6 +247,211 @@ func TestApprovalFakeClaudeDenialContinues(t *testing.T) {
 	}
 }
 
+// TestAnswerAfterTheCallWasAnsweredSaysWhy: a Bash call waits
+// (waitPermission), a first answer allow succeeds and the hook receives
+// allow; a second answer fails with an error that holds "no permission
+// question waits now", "(call 1) was answered allow" and " ago".
+func TestAnswerAfterTheCallWasAnsweredSaysWhy(t *testing.T) {
+	d, req := approvalRun(t)
+	token, finish := d.registerApproval(context.Background(), req, claude.ApprovalPolicy{Worktree: req.Worktree, Allowlist: req.Allowlist})
+	defer finish()
+	reply := make(chan claude.Approval, 1)
+	go func() {
+		a, _ := approvalRequest(d, context.Background(), ApprovalParams{Session: token, Call: claude.ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":"make test"}`)}})
+		reply <- a
+	}()
+	waitPermission(t, d, req.RunID)
+	// First answer succeeds
+	d.runs.mu.Lock()
+	d.runs.runs[req.RunID].busy = true
+	d.runs.mu.Unlock()
+	_, err := d.ownerRunReply(context.Background(), MethodRunAnswer, RunAction{Run: req.RunID, Text: "allow"})
+	d.runs.mu.Lock()
+	d.runs.runs[req.RunID].busy = false
+	d.runs.mu.Unlock()
+	if err != nil {
+		t.Fatalf("first answer failed: %v", err)
+	}
+	select {
+	case a := <-reply:
+		if a.Decision != "allow" {
+			t.Fatalf("first hook answer %+v", a)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("first hook did not receive answer")
+	}
+	// Second answer: the call is no longer waiting
+	d.runs.mu.Lock()
+	d.runs.runs[req.RunID].busy = true
+	d.runs.mu.Unlock()
+	_, err = d.ownerRunReply(context.Background(), MethodRunAnswer, RunAction{Run: req.RunID, Text: "deny"})
+	d.runs.mu.Lock()
+	d.runs.runs[req.RunID].busy = false
+	d.runs.mu.Unlock()
+	if err == nil {
+		t.Fatal("expected second answer to fail")
+	}
+	for _, sub := range []string{"no permission question waits now", "(call 1) was answered allow", " ago"} {
+		if !strings.Contains(err.Error(), sub) {
+			t.Errorf("error %q lacks %q", err.Error(), sub)
+		}
+	}
+}
+
+// TestAnswerAfterTheCallTimedOutSaysWhy: the call is sent with a Deadline
+// 50 ms ahead; once its reply is deny, an answer fails with an error that
+// holds "(call 1) timed out".
+func TestAnswerAfterTheCallTimedOutSaysWhy(t *testing.T) {
+	d, req := approvalRun(t)
+	token, finish := d.registerApproval(context.Background(), req, claude.ApprovalPolicy{Worktree: req.Worktree, Allowlist: req.Allowlist})
+	defer finish()
+	reply := make(chan claude.Approval, 1)
+	deadline := time.Now().Add(50 * time.Millisecond)
+	go func() {
+		a, _ := approvalRequest(d, context.Background(), ApprovalParams{Session: token, Deadline: deadline, Call: claude.ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":"make test"}`)}})
+		reply <- a
+	}()
+	waitPermission(t, d, req.RunID)
+	select {
+	case a := <-reply:
+		if a.Decision != "deny" {
+			t.Fatalf("timed out hook %+v", a)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out hook blocked")
+	}
+	// Now try to answer
+	d.runs.mu.Lock()
+	d.runs.runs[req.RunID].busy = true
+	d.runs.mu.Unlock()
+	_, err := d.ownerRunReply(context.Background(), MethodRunAnswer, RunAction{Run: req.RunID, Text: "allow"})
+	d.runs.mu.Lock()
+	d.runs.runs[req.RunID].busy = false
+	d.runs.mu.Unlock()
+	if err == nil {
+		t.Fatal("expected answer to fail")
+	}
+	if !strings.Contains(err.Error(), "(call 1) timed out") {
+		t.Errorf("error %q lacks timed out info", err.Error())
+	}
+}
+
+// TestAnswerAfterTheHookCallEndedSaysWhy: the call is sent with a context
+// that the test cancels once waitPermission sees it; once its reply is deny,
+// an answer fails with an error that holds "(call 1) was canceled".
+func TestAnswerAfterTheHookCallEndedSaysWhy(t *testing.T) {
+	d, req := approvalRun(t)
+	token, finish := d.registerApproval(context.Background(), req, claude.ApprovalPolicy{Worktree: req.Worktree, Allowlist: req.Allowlist})
+	defer finish()
+	ctx, cancel := context.WithCancel(context.Background())
+	reply := make(chan claude.Approval, 1)
+	go func() {
+		a, _ := approvalRequest(d, ctx, ApprovalParams{Session: token, Call: claude.ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":"make test"}`)}})
+		reply <- a
+	}()
+	waitPermission(t, d, req.RunID)
+	cancel()
+	select {
+	case a := <-reply:
+		if a.Decision != "deny" {
+			t.Fatalf("canceled hook %+v", a)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("canceled hook blocked")
+	}
+	// Now try to answer
+	d.runs.mu.Lock()
+	d.runs.runs[req.RunID].busy = true
+	d.runs.mu.Unlock()
+	_, err := d.ownerRunReply(context.Background(), MethodRunAnswer, RunAction{Run: req.RunID, Text: "allow"})
+	d.runs.mu.Lock()
+	d.runs.runs[req.RunID].busy = false
+	d.runs.mu.Unlock()
+	if err == nil {
+		t.Fatal("expected answer to fail")
+	}
+	if !strings.Contains(err.Error(), "(call 1) was canceled") {
+		t.Errorf("error %q lacks canceled info", err.Error())
+	}
+}
+
+// TestAnswerAfterTheRoleEndedSaysWhy: the role attempt ends while a call
+// waits, either its context ends or its approval session finishes; once the
+// reply is deny, an answer fails with an error that holds "(call 1) ended
+// with its role" (S1362).
+func TestAnswerAfterTheRoleEndedSaysWhy(t *testing.T) {
+	for _, end := range []string{"context", "finish"} {
+		t.Run(end, func(t *testing.T) {
+			d, req := approvalRun(t)
+			roleCtx, cancelRole := context.WithCancel(context.Background())
+			defer cancelRole()
+			token, finish := d.registerApproval(roleCtx, req, claude.ApprovalPolicy{Worktree: req.Worktree, Allowlist: req.Allowlist})
+			defer finish()
+			reply := make(chan claude.Approval, 1)
+			go func() {
+				a, _ := approvalRequest(d, context.Background(), ApprovalParams{Session: token, Call: claude.ToolCall{ToolName: "Bash", ToolInput: json.RawMessage(`{"command":"make test"}`)}})
+				reply <- a
+			}()
+			waitPermission(t, d, req.RunID)
+			if end == "context" {
+				cancelRole()
+			} else {
+				finish()
+			}
+			select {
+			case a := <-reply:
+				if a.Decision != "deny" {
+					t.Fatalf("ended role hook %+v", a)
+				}
+			case <-time.After(time.Second):
+				t.Fatal("ended role hook blocked")
+			}
+			d.runs.mu.Lock()
+			d.runs.runs[req.RunID].busy = true
+			d.runs.mu.Unlock()
+			_, err := d.ownerRunReply(context.Background(), MethodRunAnswer, RunAction{Run: req.RunID, Text: "allow"})
+			d.runs.mu.Lock()
+			d.runs.runs[req.RunID].busy = false
+			d.runs.mu.Unlock()
+			if err == nil || !strings.Contains(err.Error(), "(call 1) ended with its role") {
+				t.Fatalf("error %v lacks ended with its role", err)
+			}
+		})
+	}
+}
+
+// TestRetryOfABusyRunKeepsItsText guards the run.retry busy text, which
+// S1362 leaves unchanged.
+// ork:passes-on-base
+func TestRetryOfABusyRunKeepsItsText(t *testing.T) {
+	d, req := approvalRun(t)
+	d.runs.mu.Lock()
+	d.runs.runs[req.RunID].busy = true
+	d.runs.mu.Unlock()
+	_, err := d.ownerRunReply(context.Background(), MethodRunRetry, RunAction{Run: req.RunID})
+	want := "run permission-run is busy; use ork stop permission-run to stop it"
+	if err == nil || err.Error() != want {
+		t.Fatalf("error %v, want %q", err, want)
+	}
+}
+
+// TestAnswerWithNoPermissionCallSaysTheRoleRuns: no call was made; the
+// answer fails with exactly the message for no permission call.
+func TestAnswerWithNoPermissionCallSaysTheRoleRuns(t *testing.T) {
+	d, req := approvalRun(t)
+	d.runs.mu.Lock()
+	d.runs.runs[req.RunID].busy = true
+	d.runs.mu.Unlock()
+	_, err := d.ownerRunReply(context.Background(), MethodRunAnswer, RunAction{Run: req.RunID, Text: "allow"})
+	if err == nil {
+		t.Fatal("expected answer to fail")
+	}
+	want := "run permission-run is busy: its role runs and no permission question waits"
+	if err.Error() != want {
+		t.Errorf("error %q, want %q", err.Error(), want)
+	}
+}
+
 func quoteJSON(s string) string { b, _ := json.Marshal(s); return string(b) }
 
 func approvalRequest(d *Daemon, ctx context.Context, p ApprovalParams) (claude.Approval, error) {

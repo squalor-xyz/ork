@@ -166,6 +166,9 @@ type managedRun struct {
 	stopping       bool
 	stop           *stopCall // the owner stop in flight, which later stops join
 	queuedResume   *stopCall // a CLI waiter joins the next resume or stop job
+	// lastPermission is how the run's last permission call stopped waiting,
+	// guarded by d.runs.mu; approveTool replaces it and never changes it (S1362).
+	lastPermission *permissionEnd
 }
 
 // stopCall is an owner stop that has not returned. A stop that arrives while
@@ -2607,9 +2610,18 @@ func (d *Daemon) ownerRunReply(ctx context.Context, method string, p RunAction) 
 		}
 	}
 	if (r.busy || r.filing) && method != MethodRunStop {
+		busy, last := r.busy, r.lastPermission
 		d.runs.mu.Unlock()
 		if method == MethodRunRetry {
 			return RunReply{}, fmt.Errorf("run %s is busy; use ork stop %s to stop it", p.Run, p.Run)
+		}
+		// S1362: an answer that finds no waiting call says so and names the
+		// run's last permission call, how it ended and how long ago.
+		if method == MethodRunAnswer && busy {
+			if last != nil {
+				return RunReply{}, fmt.Errorf("run %s is busy: no permission question waits now; the last one (call %d) %s %s ago", p.Run, last.seq, last.outcome, time.Since(last.at).Round(time.Second))
+			}
+			return RunReply{}, fmt.Errorf("run %s is busy: its role runs and no permission question waits", p.Run)
 		}
 		return RunReply{}, fmt.Errorf("run %s is busy", p.Run)
 	}

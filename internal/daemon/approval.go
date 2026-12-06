@@ -112,6 +112,15 @@ type approvalSession struct {
 	waiting []*permissionWait
 	calls   sync.WaitGroup
 }
+
+// permissionEnd is how the last permission call of a run stopped waiting:
+// its number, the outcome and when. It is kept in memory only (S1362).
+type permissionEnd struct {
+	seq     uint64
+	outcome string
+	at      time.Time
+}
+
 type permissionWait struct {
 	seq      uint64
 	answered bool
@@ -230,16 +239,22 @@ func (d *Daemon) approveTool(ctx context.Context, p ApprovalParams) (claude.Appr
 				remaining = min(remaining, time.Until(p.Deadline))
 			}
 			timer := time.NewTimer(remaining)
+			var outcome string // S1362
 			select {
 			case answer = <-wait.reply:
+				outcome = "was answered " + answer.Decision
 			case <-timer.C:
 				answer = claude.Approval{Decision: "deny", Reason: "owner permission answer timed out"}
+				outcome = "timed out"
 			case <-ctx.Done():
 				answer = claude.Approval{Decision: "deny", Reason: "owner permission request canceled"}
+				outcome = "was canceled (the hook call ended)"
 			case <-s.ctx.Done():
 				answer = claude.Approval{Decision: "deny", Reason: "role ended while awaiting permission"}
+				outcome = "ended with its role"
 			case <-s.done:
 				answer = claude.Approval{Decision: "deny", Reason: "role ended while awaiting permission"}
+				outcome = "ended with its role"
 			}
 			timer.Stop()
 			d.runs.mu.Lock()
@@ -248,6 +263,10 @@ func (d *Daemon) approveTool(ctx context.Context, p ApprovalParams) (claude.Appr
 					s.waiting = append(s.waiting[:i], s.waiting[i+1:]...)
 					break
 				}
+			}
+			// A spec check call has no managed run and records nothing.
+			if run := d.runs.runs[s.req.RunID]; run != nil {
+				run.lastPermission = &permissionEnd{seq: wait.seq, outcome: outcome, at: time.Now()}
 			}
 			d.runs.mu.Unlock()
 		}
