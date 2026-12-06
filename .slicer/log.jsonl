@@ -13925,3 +13925,13 @@
 {"when": "2026-12-06T22:17:11Z", "item": "S1463", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
 {"when": "2026-12-06T22:26:15Z", "item": "S1463", "action": "note", "from": "", "to": "", "note": "claude-local roles now get CLAUDE_STREAM_IDLE_TIMEOUT_MS=180", "by": "Jon Robbins"}
 {"when": "2026-12-06T22:26:15Z", "item": "S1463", "action": "status", "from": "started", "to": "done", "note": "claude-local roles now get CLAUDE_STREAM_IDLE_TIMEOUT_MS=1800000, replacing an inherited value, and cloud Claude roles keep their own.", "by": "Jon Robbins"}
+{"when": "2026-12-06T22:18:43Z", "item": "S1465", "action": "add", "from": "", "to": "open", "note": "before starting a reviewer, stop the round when the branch diff touches none of the slice's Files paths"}
+{"when": "2026-12-06T22:18:43Z", "item": "S1465", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T22:18:44Z", "item": "S1465", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1451", "by": "Jon Robbins"}
+{"when": "2026-12-06T22:18:44Z", "item": "S1466", "action": "add", "from": "", "to": "open", "note": "include the Earlier reports section, or say that the implementer left no report"}
+{"when": "2026-12-06T22:18:45Z", "item": "S1466", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T22:18:47Z", "item": "S1467", "action": "add", "from": "", "to": "open", "note": "before starting a reviewer, fail the round when the diff touches none of the slice's Files paths, and run the slice's rg Check lines in the round check"}
+{"when": "2026-12-06T22:18:48Z", "item": "S1467", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T22:18:48Z", "item": "S1467", "action": "note", "from": "", "to": "", "note": "possible duplicate of S1465", "by": "Jon Robbins"}
+{"when": "2026-12-06T22:18:49Z", "item": "S1468", "action": "add", "from": "", "to": "open", "note": "Before starting the reviewer and UI pass, check that the worktree has a change outside tracking files, and return to the implementer when it has none"}
+{"when": "2026-12-06T22:18:49Z", "item": "S1468", "action": "promote", "from": "", "to": "", "note": ""}
