@@ -64991,12 +64991,27 @@
       "id": "S1401",
       "title": "Update the stale spec-check hold comments in runs.go and hold.go",
       "short_title": "Update the stale spec-check hold comments in runs.go and hold.go",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [
         "S1365"
       ],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "2154c305-5585-4d26-a35d-83ea75000bed",
+          "kind": "",
+          "text": "**2026-12-06** — The rebuild hold comments in internal/daemon/runs.go and internal/engine/hold.go no longer say spec checks share the hold; they now say no spec check role waits at it (S1365; adj 997); comment-only, with a changelog entry in landed-changed/S1401.md.",
+          "created_at": "2026-12-06T02:26:59Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -65014,7 +65029,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

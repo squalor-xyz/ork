@@ -22,8 +22,9 @@ const HoldReason = "waiting for daemon rebuild"
 const LandBuildReason = "landing waits for daemon build"
 
 // Hold stops new role starts while it is set (S431, *proposed*; adj 464,
-// selfhost.auto-rebuild). One value is shared by every engine and spec check
-// of a daemon, like Vendors. A role that already runs is never touched: the
+// selfhost.auto-rebuild). One value is shared by every engine of a daemon,
+// like Vendors; no spec check role waits at it (S1365; adj 997). A role that
+// already runs is never touched: the
 // hold is read only at the point where a role would start, and Wait only
 // blocks. A nil *Hold holds nothing, and every method is safe on it.
 type Hold struct {

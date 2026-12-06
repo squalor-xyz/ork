@@ -244,8 +244,9 @@ func (d *Daemon) initRunManager() {
 		}
 	}
 	if deps.Hold == nil {
-		// One hold for every run and spec check of the daemon (S431): a drain for
-		// a rebuild sets it, and a role start waits while it is set.
+		// One hold for every run of the daemon (S431): a drain for a rebuild sets
+		// it, and a run's role start waits while it is set. No spec check role
+		// waits at it (S1365; adj 997).
 		deps.Hold = engine.NewHold(d.rebuildKick)
 	}
 	if deps.Landings == nil {

@@ -13412,3 +13412,6 @@
 {"when": "2026-12-06T01:20:05Z", "item": "S1402", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-06T01:20:06Z", "item": "S1403", "action": "edit", "from": "", "to": "", "note": "Check"}
 {"when": "2026-12-06T01:20:11Z", "item": "S1400", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T02:10:18Z", "item": "S1401", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-06T02:26:59Z", "item": "S1401", "action": "note", "from": "", "to": "", "note": "The rebuild hold comments in internal/daemon/runs.go and int", "by": "Jon Robbins"}
+{"when": "2026-12-06T02:26:59Z", "item": "S1401", "action": "status", "from": "started", "to": "done", "note": "The rebuild hold comments in internal/daemon/runs.go and internal/engine/hold.go no longer say spec checks share the hold; they now say no spec check role waits at it (S1365; adj 997); comment-only, with a changelog entry in landed-changed/S1401.md.", "by": "Jon Robbins"}
