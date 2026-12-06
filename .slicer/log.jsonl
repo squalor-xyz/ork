@@ -13856,3 +13856,7 @@
 {"when": "2026-12-06T19:18:46Z", "item": "S1456", "action": "add", "from": "", "to": "open", "note": "allow cp from the worktree into the role's own temp directory, so a read-only role can run go test -overlay mutations"}
 {"when": "2026-12-06T19:18:47Z", "item": "S1456", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-06T19:35:43Z", "item": "S1284", "action": "edit", "from": "", "to": "", "note": "Check"}
+{"when": "2026-12-06T20:36:08Z", "item": "S1457", "action": "add", "from": "", "to": "open", "note": "ork wave spec-ahead should count only the ready slices a wave can place (ork wave suggest's placed set: no no_files or held slices), not every slice slicer marks ready, or it never drafts while the wave has nothing to start."}
+{"when": "2026-12-06T20:36:08Z", "item": "S1457", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T20:36:14Z", "item": "S1458", "action": "add", "from": "", "to": "open", "note": "ork wave spec-ahead counts unpromoted roadmap items as ready: on 2026-12-06 it said 'ork has 19 ready slices, buffer 8; nothing to draft' while ork wave suggest placed only S374 and ork run S1203 and S1187 said 'no slice spec; run slicer promote'. Count only slices ork run can start, so the buffer refills"}
+{"when": "2026-12-06T20:36:14Z", "item": "S1458", "action": "note", "from": "", "to": "", "note": "Seen in session 75648398, 2026-12-06 15:40 ET: wave suggest ", "by": "Jon Robbins"}

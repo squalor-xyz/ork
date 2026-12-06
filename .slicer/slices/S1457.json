@@ -1,0 +1,39 @@
+{
+  "id": "S1457",
+  "title": "ork wave spec-ahead should count only the ready slices a wave can place (ork wave suggest's placed set: no no_files or held slices), not every slice slicer marks ready, or it never drafts while the wave has nothing to start.",
+  "lead": [],
+  "depends_note": null,
+  "findings_note": "",
+  "size": "",
+  "flags": [],
+  "trees_note": "",
+  "trees_plural": false,
+  "boundary": "**Not in this slice:**",
+  "sections": [
+    {
+      "heading": "Why",
+      "body": "Claude (orchestrator) filed this with ork feedback as tool feedback (friction) on ork in a session outside a run, project ork, no item:\n\nork wave spec-ahead should count only the ready slices a wave can place (ork wave suggest's placed set: no no_files or held slices), not every slice slicer marks ready, or it never drafts while the wave has nothing to start.\n\nEvidence: 2026-12-06 ~15:40 ET: ork wave spec-ahead ork --buffer 8 --batch 5 printed 'ork has 19 ready slices, buffer 8; nothing to draft' while ork wave suggest ork listed only S374 (held until Dec 7) in Wave 1 and the rest as Unplaced (S862, S863, S1226 and others)."
+    },
+    {
+      "heading": "Files",
+      "body": ""
+    },
+    {
+      "heading": "Failing tests",
+      "body": ""
+    },
+    {
+      "heading": "Implement",
+      "body": ""
+    },
+    {
+      "heading": "Check",
+      "body": ""
+    },
+    {
+      "heading": "Git",
+      "body": ""
+    }
+  ],
+  "notes": []
+}
