@@ -129,12 +129,16 @@ type Item struct {
 }
 
 // FeedbackEntry is one entry of `slicer feedback --json --lean` (S726,
-// *proposed*). Item is empty when the entry was taken without an item.
+// *proposed*). Item is empty when the entry was taken without an item. Key
+// and Tool are the filing key and tool slicer stores (slicer 1.23.0, `_entry`
+// in slicer's feedback.py); empty from an older slicer (S1122).
 type FeedbackEntry struct {
 	At   string `json:"at"`
 	Kind string `json:"kind"`
 	Text string `json:"text"`
 	Item string `json:"item,omitempty"`
+	Key  string `json:"key,omitempty"`
+	Tool string `json:"tool,omitempty"`
 }
 
 // Section is one headed part of a slice spec.

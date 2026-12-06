@@ -13542,3 +13542,5 @@
 {"when": "2026-12-06T03:42:08Z", "item": "S1418", "action": "set", "from": "", "to": "", "note": "size"}
 {"when": "2026-12-06T03:42:17Z", "item": "S1122", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-06T03:42:17Z", "item": "S1122", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T06:37:07Z", "item": "S1122", "action": "note", "from": "", "to": "", "note": "Slicer feedback log entries are read with their stored key a", "by": "Jon Robbins"}
+{"when": "2026-12-06T06:37:07Z", "item": "S1122", "action": "status", "from": "open", "to": "done", "note": "Slicer feedback log entries are read with their stored key and tool, asked under that key with that tool in the title, and docs/design.md and the changelog describe it.", "by": "Jon Robbins"}

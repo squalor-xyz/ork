@@ -1419,6 +1419,82 @@ func TestAskFeedbackLogProjectWithoutAdjAsksNothing(t *testing.T) {
 	}
 }
 
+// An entry with a stored tool-feedback- key is asked under that key, with its
+// stored tool in the title (S1122).
+func TestFeedbackLogKeyUsesTheStoredKey(t *testing.T) {
+	entry := func(key string) slicercli.FeedbackEntry {
+		return slicercli.FeedbackEntry{At: "2026-11-30T01:00:00Z", Kind: "friction", Text: "Same line\nwith more", Key: key}
+	}
+	// A stored tool-feedback- key wins.
+	k, ok := FeedbackLogKey(entry("tool-feedback-ork-0123abcd"))
+	if !ok || k != "tool-feedback-ork-0123abcd" {
+		t.Fatalf("stored key %q, ok %v; want tool-feedback-ork-0123abcd, true", k, ok)
+	}
+	// An empty Key falls back to computing as today.
+	k, ok = FeedbackLogKey(entry(""))
+	if !ok {
+		t.Fatal("empty key: not ok; want ok")
+	}
+	want := ToolFeedbackKey("slicer", "friction", "Same line")
+	if k != want {
+		t.Errorf("empty key: %q, want %q", k, want)
+	}
+	// A Key without the tool-feedback- prefix is ignored, the key is computed.
+	k, ok = FeedbackLogKey(entry("x"))
+	if !ok {
+		t.Fatal("unknown key format: not ok; want ok")
+	}
+	if k == "x" {
+		t.Errorf("unknown key format: %q, want computed", k)
+	}
+	// kind "other" with a stored Key is still not ok.
+	if key, ok := FeedbackLogKey(slicercli.FeedbackEntry{At: "2026-11-30T01:00:00Z", Kind: "other", Text: "Same line", Key: "tool-feedback-ork-0123abcd"}); ok || key != "" {
+		t.Errorf("kind other with stored key: key %q, ok %v; want not ok", key, ok)
+	}
+}
+
+// An entry whose Key and Tool slicer stored is asked with that tool in the
+// title, under the entry's stored key (S1122).
+func TestAskFeedbackLogUsesTheStoredToolAndKey(t *testing.T) {
+	h, p := feedbackLogRig(t, true, adjList(t))
+	key := ToolFeedbackKey("ork", "friction", "Print the run id")
+	entry := slicercli.FeedbackEntry{At: "2026-11-30T01:00:00Z", Kind: "friction", Text: "Print the run id\nhad to run ork status", Item: "S10", Key: key, Tool: "ork"}
+	results, err := AskFeedbackLog(context.Background(), h.deps, p, []slicercli.FeedbackEntry{entry})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(results) != 1 || results[0].Key != key || results[0].Asked != 12 || results[0].Err != nil {
+		t.Fatalf("results %+v, want one asked as 12 with key %s", results, key)
+	}
+	asks := h.calls("adj", "ask")
+	if len(asks) != 1 {
+		t.Fatalf("adj ask ran %d times, want 1: %q", len(asks), asks)
+	}
+	ask := asks[0]
+	askKey := ToolFeedbackAskKey(key)
+	if got := flagValues(ask, "--key"); !reflect.DeepEqual(got, []string{askKey}) || !regexp.MustCompile(`^tool-feedback\.ork-[0-9a-f]{8}$`).MatchString(got[0]) {
+		t.Errorf("key %q, want the ask key of %s", got, key)
+	}
+	if ask[1] != "Tool feedback (friction, ork): Print the run id" {
+		t.Errorf("title %q, want 'Tool feedback (friction, ork): Print the run id'", ask[1])
+	}
+	if got := flagValues(ask, "--context"); len(got) != 1 || !strings.HasPrefix(got[0], "Proposal: Print the run id\n") {
+		t.Fatalf("context %q", got)
+	}
+	// Now test that an entry whose ask key adj holds is Existing.
+	h2, p2 := feedbackLogRig(t, true, adjList(t, adjcli.Record{ID: 7, Key: ToolFeedbackAskKey(key), Status: "open"}))
+	results2, err := AskFeedbackLog(context.Background(), h2.deps, p2, []slicercli.FeedbackEntry{entry})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if asks2 := h2.calls("adj", "ask"); len(asks2) != 0 {
+		t.Fatalf("adj ask ran for a held key: %q", asks2)
+	}
+	if len(results2) != 1 || results2[0].Asked != 0 || results2[0].Err != nil || !results2[0].Existing {
+		t.Errorf("results %+v, want one that is not asked, has no error and names an existing record", results2)
+	}
+}
+
 // A check log is not a role report: a line in it that starts with "tool
 // feedback:" stays in the fix round's brief.
 func TestChecksFailedBriefKeepsTheLogsToolFeedbackLine(t *testing.T) {

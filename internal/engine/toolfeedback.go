@@ -283,7 +283,8 @@ func feedbackLogKind(kind string) (string, bool) {
 
 // FeedbackLogKey is the filing key of an entry of slicer's feedback log (S726,
 // *proposed*): the key of tool slicer, the entry's kind (bug as friction) and
-// the proposal. An unknown kind or a text with no proposal is not ok.
+// the proposal. An unknown kind or a text with no proposal is not ok. The
+// stored key wins when present and starts with "tool-feedback-" (S1122).
 func FeedbackLogKey(e slicercli.FeedbackEntry) (key string, ok bool) {
 	kind, ok := feedbackLogKind(e.Kind)
 	if !ok {
@@ -292,6 +293,9 @@ func FeedbackLogKey(e slicercli.FeedbackEntry) (key string, ok bool) {
 	proposal, _ := FeedbackLogProposal(e.Text)
 	if proposal == "" {
 		return "", false
+	}
+	if strings.HasPrefix(e.Key, "tool-feedback-") {
+		return e.Key, true
 	}
 	return ToolFeedbackKey("slicer", kind, proposal), true
 }
@@ -339,7 +343,11 @@ func AskFeedbackLog(ctx context.Context, d Deps, p registry.Project, entries []s
 		held[askKey] = true
 		kind, _ := feedbackLogKind(e.Kind)
 		proposal, evidence := FeedbackLogProposal(e.Text)
-		f := ToolFeedback{Role: "feedback log", Tool: "slicer", Kind: kind, Proposal: proposal, Evidence: evidence}
+		tool := "slicer"
+		if e.Tool != "" {
+			tool = e.Tool
+		}
+		f := ToolFeedback{Role: "feedback log", Tool: tool, Kind: kind, Proposal: proposal, Evidence: evidence}
 		src := ToolFeedbackSource{Log: "slicer feedback log, entry at " + e.At}
 		spec := toolFeedbackAskSpec(FeedbackTarget{Project: p, Title: proposal}, f, p, e.Item, src, key)
 		id, err := AskRecord(ctx, d, AskRecordConfig{Project: p, Spec: spec})

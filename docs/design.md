@@ -2140,8 +2140,10 @@ S17; S04 is tested with a fake runner, fake `slicer`, `adj` and `git`
     entry's proposal is the first non-empty line of its text and the evidence
     is the rest; kind `bug` is `friction`, and `friction`, `feature` and
     `deterministic-check` keep their kind; any other kind, or an empty text, is
-    printed and skipped. The filing key is `ToolFeedbackKey("slicer", KIND,
-    PROPOSAL)`. The daemon lists the project's adj records once and asks, with
+    printed and skipped. The filing key is the entry's stored `key` when slicer gives
+    one, with the stored `tool` as its tool (S1122, *proposed*); else it is
+    `ToolFeedbackKey("slicer", KIND, PROPOSAL)`. The daemon lists the project's
+    adj records once and asks, with
     the question of **Ask a feature entry** (the context also names the log,
     the entry's time and item, and the reasoning says it came from the log; no
     `--ref`), about each entry whose ask key no record holds. An open, decided
