@@ -13420,3 +13420,9 @@
 {"when": "2026-12-06T02:10:09Z", "item": "S1408", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-06T02:10:10Z", "item": "S1409", "action": "add", "from": "", "to": "open", "note": "the two-dot git diff scan should not flag `git diff $(git merge-base main HEAD) -- PATH`, which compares one commit with the worktree and has no range"}
 {"when": "2026-12-06T02:10:10Z", "item": "S1409", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T02:15:52Z", "item": "S1410", "action": "add", "from": "", "to": "open", "note": "A claude-local attempt whose only denials are ork's own corrective denials (Read cap, unbounded Read, extra-tab Edit, shell write; pretool.go deny reasons meant as guidance) should not be classified 'exit error: permission denied' and should not advance the vendor fallback chain to cloud. Classify it by the model's own result (ok / unclassified) or retry on claude-local, and keep fallback for real vendor failures (credits, timeouts after N tries)."}
+{"when": "2026-12-06T02:15:53Z", "item": "S1410", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T02:20:16Z", "item": "S1411", "action": "add", "from": "", "to": "open", "note": "flag a spec that says no changelog entry when the project requires one per slice, before the run starts"}
+{"when": "2026-12-06T02:20:16Z", "item": "S1411", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T02:20:30Z", "item": "S1412", "action": "add", "from": "", "to": "open", "note": "allow the project check command verbatim in the implementer allowlist, or show the failing sub-check first in the Checks failed section"}
+{"when": "2026-12-06T02:20:30Z", "item": "S1412", "action": "promote", "from": "", "to": "", "note": ""}
