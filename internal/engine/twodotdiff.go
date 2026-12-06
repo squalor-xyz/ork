@@ -38,7 +38,9 @@ func twoDotDiffFindings(raw string) []string {
 }
 
 // twoDotDiffRevisions reads the words of one span as a git diff command and
-// returns the two revisions it compares when it names two without `...`.
+// returns the two revisions it compares when it names two without `...`. A
+// span with a command substitution among its revisions is skipped, because ork
+// cannot tell what it names (S1409).
 func twoDotDiffRevisions(words []string) (a, b string, ok bool) {
 	if len(words) == 0 || words[0] != "git" {
 		return "", "", false
@@ -69,6 +71,9 @@ func twoDotDiffRevisions(words []string) (a, b string, ok bool) {
 		}
 		if strings.HasPrefix(w, "-") {
 			continue
+		}
+		if strings.Contains(w, "$(") {
+			return "", "", false
 		}
 		revs = append(revs, w)
 	}

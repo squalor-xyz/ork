@@ -13545,3 +13545,6 @@
 {"when": "2026-12-06T03:42:08Z", "item": "S1418", "action": "set", "from": "", "to": "", "note": "size"}
 {"when": "2026-12-06T03:42:17Z", "item": "S1122", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-06T03:42:17Z", "item": "S1122", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T03:46:04Z", "item": "S1409", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-06T03:58:11Z", "item": "S1409", "action": "note", "from": "", "to": "", "note": "The two-dot git diff scan now skips a span whose revision wo", "by": "Jon Robbins"}
+{"when": "2026-12-06T03:58:11Z", "item": "S1409", "action": "status", "from": "started", "to": "done", "note": "The two-dot git diff scan now skips a span whose revision words hold a command substitution, so `git diff $(git merge-base main HEAD) -- a.go` gives no finding; verified by three new TestTwoDotDiffFindings rows and a green full suite.", "by": "Jon Robbins"}

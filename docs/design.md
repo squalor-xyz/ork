@@ -2880,8 +2880,9 @@ was already red.
     or Check section that names two revisions without `...`
     (`git diff A B` or `git diff A..B`), and says that `A...B` is the form
     for the changes B's own commits made; `--no-index` and paths after `--`
-    are skipped (`internal/engine/twodotdiff.go`, `twoDotDiffFindings`). The
-    list is advisory.
+    are skipped, and so is a span whose revisions hold a
+    command substitution (S1409) (`internal/engine/twodotdiff.go`,
+    `twoDotDiffFindings`). The list is advisory.
 
     (S1029, adj 986, `spec.struct-field-names`): the spec check brief lists
     under `## Struct field names` each backticked `Type.Field` span in a
