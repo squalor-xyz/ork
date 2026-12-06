@@ -2,10 +2,14 @@
 {
   "id": 990,
   "title": "Should ork flag existing tests that assert an old rejection when a slice widens what a function accepts?",
-  "status": "open",
+  "status": "decided",
   "key": "spec.stale-rejection-tests",
   "asked_by": "Claude (spec-ahead)",
+  "decided_by": "Jon Robbins",
+  "recorded_by": "Claude (orchestrator)",
+  "via": "Claude Code session afe4be19, AskUserQuestion, 2026-12-06 ~09:10 ET",
   "created": "2026-12-05",
+  "decided_at": "2026-12-06",
   "context": "S1030: S892 step 5 made the report server rebuild on items notices, while TestReportServerIgnoresOtherNotices sends Parts [items] and expects no rebuild; the spec check found it by reading. ork cannot tell from spec text which inputs a function newly accepts, so any deterministic list is a heuristic.",
   "options": [
     {
@@ -28,6 +32,8 @@
     "label": "drop",
     "reasoning": "go test ./... in every Check already fails on such a test, so the implementer finds and fixes it in round 1; a name heuristic adds noise to every spec check."
   },
+  "decision": "drop",
+  "rationale": "Jon chose 'drop' for adj 990 in the AskUserQuestion batch of 2026-12-06.",
   "refs": [
     "S1030"
   ],
@@ -35,6 +41,10 @@
     {
       "date": "2026-12-05",
       "event": "ask"
+    },
+    {
+      "date": "2026-12-06",
+      "event": "decide"
     }
   ]
 }
