@@ -72,6 +72,7 @@ func renderViews() []renderView {
 		}},
 		{name: "projects-set", text: renderProjectsSet},
 		{name: "projects-set-refusals", text: renderProjectsSetRefusals},
+		{name: "projects-show", text: renderProjectsShow},
 		{name: "wave-start", text: renderWaveStart},
 		{name: "wave-start-finding", text: renderWaveStartFinding},
 		{name: "matrix-copy-preview", text: func(t *testing.T) string { return renderMatrixCopy(t, true, false) }},
@@ -383,6 +384,9 @@ func renderProjectsSet(t *testing.T) string {
 		AlreadyListed: map[string][]string{"implementer": {"Bash(go vet*)"}},
 	}
 	cleared := daemon.SetProjectResult{Project: registry.Project{Name: "demo", Path: "/home/jon/code/squalor-xyz/demo"}}
+	envLines := []string{"Go 1.27", "Shell: zsh"}
+	refBundle := []string{"/home/jon/code/squalor-xyz/slicer/src/slicer/errors.py", "/home/jon/code/squalor-xyz/slicer/src/slicer/cli_track.py"}
+	lists := daemon.SetProjectResult{Project: registry.Project{Name: "demo", Path: "/home/jon/code/squalor-xyz/demo", EnvironmentLines: envLines, RefBundle: refBundle}}
 	reply := func(r daemon.SetProjectResult) *App {
 		b, _ := json.Marshal(r)
 		return fakeReplyApp(map[string]string{daemon.MethodProjectsSet: string(b)}, nil)
@@ -391,7 +395,34 @@ func renderProjectsSet(t *testing.T) string {
 		renderStep{reply(updated), []string{"projects", "set", "demo", "--push", "on", "--bell", "off", "--cap", "3", "--ui-doc", "docs/ui.md", "--ui-pass-skills", "frontend-design,ux-review", "--preset", "go", "--allow", "implementer=Bash(gofmt *)"}},
 		renderStep{reply(cleared), []string{"projects", "set", "demo", "--dry-run", "--ui-doc", "", "--ui-pass-skills", "", "--cap", "0"}},
 		renderStep{reply(cleared), []string{"projects", "set", "demo", "--unset-vendor-env", "codex:K"}},
+		renderStep{reply(lists), []string{"projects", "set", "demo", "--env-line", envLines[0], "--env-line", envLines[1], "--ref-bundle", refBundle[0], "--ref-bundle", refBundle[1]}},
 	)
+}
+
+// renderProjectsShow is ork projects show of a project with environment lines,
+// a ref bundle, an allow list and a preset permission, and a vendor_env key
+// whose value the text never prints (S1431).
+func renderProjectsShow(t *testing.T) string {
+	reply, err := json.Marshal(daemon.ProjectsShowResult{
+		Project: registry.Project{
+			Name: "demo", Path: "/home/jon/code/squalor-xyz/demo", Adj: true, CheckCommand: "go test ./...",
+			EnvironmentLines: []string{"Go 1.27", "Shell: zsh"},
+			RefBundle:        []string{"/home/jon/code/squalor-xyz/slicer/src/slicer/errors.py", "/home/jon/code/squalor-xyz/slicer/src/slicer/cli_track.py"},
+			Permissions: map[string]registry.Permission{
+				"implementer": {Allow: []string{"Bash(go test*)"}},
+				"reviewer":    {Preset: "read-only"},
+			},
+			VendorEnv: map[string]map[string]string{"claude": {"ANTHROPIC_BASE_URL": showSecret}},
+		},
+		Global: showFixture.Global,
+		Slicer: daemon.ShowSlicer{Config: json.RawMessage(`{"implement_finish":"done"}`), Errors: []daemon.PartError{}},
+		Adj:    daemon.ShowAdj{Enabled: true, ConfigFile: true},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	app := fakeReplyApp(map[string]string{daemon.MethodProjectsShow: string(reply)}, nil)
+	return renderSteps(t, renderStep{app, []string{"projects", "show", "demo"}})
 }
 
 // renderSpecDraft is ork spec draft in its default mode (S743, adj 763): it
@@ -1186,7 +1217,7 @@ func TestRenderCLIViews(t *testing.T) {
 
 // renderFixtureNames are the fixtures that -render-fixture adds beside the five
 // default files (adj 542, owner 2026-11-25).
-var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-help"}
+var renderFixtureNames = []string{"projects-set", "projects-set-refusals", "projects-show", "wave-start", "wave-start-finding", "status-queued-held", "status-engine", "summary-real", "projects-setup", "fake-reply", "matrix-copy-preview", "matrix-copy-ask", "matrix-copy-stale-preview", "wait-block", "wait-lines", "wait-stop", "wait-wake", "status-release-target", "summary-release-target", "spec-draft", "spec-draft-apply", "stats-friction", "status-rebuild-building", "status-rebuild-released", "api", "api-tests", "feedback", "stats-usage", "stats-score", "report-html", "report-live", "dashboard-html", "dashboard-live", "dashboard-text", "dashboard-help"}
 
 // TestCLIRenderFixtureFilesCoverEveryFixture keeps the engine's table of the
 // files each fixture prints in step with renderViews (S678, adj 729): every
@@ -1462,6 +1493,45 @@ func TestRenderProjectsSetFixture(t *testing.T) {
 func TestRenderProjectsSetFixtureNoKeysLabel(t *testing.T) {
 	assertRenderLine(t, "projects-set", "$ ork projects set demo --unset-vendor-env 'codex:K'")
 	assertRenderLine(t, "projects-set", "updated demo: vendor_env=codex:(no keys)")
+}
+
+// The list flags (S1431): the call with --env-line and --ref-bundle and the
+// summary words it prints for them.
+func TestRenderProjectsSetFixtureListFlags(t *testing.T) {
+	assertRenderLine(t, "projects-set", "$ ork projects set demo --env-line 'Go 1.27' --env-line 'Shell: zsh' --ref-bundle /home/jon/code/squalor-xyz/slicer/src/slicer/errors.py --ref-bundle /home/jon/code/squalor-xyz/slicer/src/slicer/cli_track.py")
+	assertRenderLine(t, "projects-set", "updated demo: environment_lines=2 lines, ref_bundle=2 files")
+}
+
+// The list rows of projects show (S1431): the ref bundle, environment line and
+// permission rows, and no vendor_env value.
+func TestRenderProjectsShowFixture(t *testing.T) {
+	text := renderViewText(t, "projects-show")
+	if first, _, _ := strings.Cut(text, "\n"); first != "$ ork projects show demo" {
+		t.Errorf("first line = %q, want the command", first)
+	}
+	var rows [][]string
+	for _, line := range strings.Split(text, "\n") {
+		rows = append(rows, strings.Fields(line))
+	}
+	for _, want := range [][]string{
+		{"ref_bundle", "/home/jon/code/squalor-xyz/slicer/src/slicer/errors.py"},
+		{"ref_bundle", "/home/jon/code/squalor-xyz/slicer/src/slicer/cli_track.py"},
+		{"environment_line", "Go", "1.27"},
+		{"environment_line", "Shell:", "zsh"},
+		{"permission", "implementer:", "allow", "Bash(go", "test*)"},
+		{"permission", "reviewer:", "read-only"},
+	} {
+		if !slices.ContainsFunc(rows, func(row []string) bool { return slices.Equal(row, want) }) {
+			t.Errorf("projects-show lacks the row %q:\n%s", want, text)
+		}
+	}
+	if strings.Contains(text, showSecret) {
+		t.Errorf("projects-show prints a vendor_env value:\n%s", text)
+	}
+	// The UI brief reads this list from the worktree.
+	if !slices.Contains(renderFixtureNames, "projects-show") {
+		t.Error("renderFixtureNames lacks projects-show")
+	}
 }
 
 // The run error: the no-check refusal of ork run.

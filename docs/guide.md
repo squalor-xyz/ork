@@ -1130,7 +1130,9 @@ package directory `go test` runs in, so `-renders .scratch/NAME` writes into
 the ignored `.scratch/NAME` at the worktree root; an absolute path is used as
 given (S770). Add `-render-fixture NAME[,NAME...]` to
 write only `NAME.txt` for each name. The names are the five above (without
-`.txt`) and `projects-set`, `projects-set-refusals`, `wave-start`,
+`.txt`) and `projects-set`, `projects-set-refusals`, `projects-show`
+(*proposed*, S1431: `ork projects show` with environment lines, a ref bundle,
+permissions and a masked vendor key), `wave-start`,
 `status-queued-held`, `status-engine`, `summary-real`, `projects-setup`,
 `fake-reply`, `matrix-copy-preview`, `matrix-copy-ask`,
 `matrix-copy-stale-preview`, `wave-start-finding` (a wave start with `--yes` that holds one

@@ -751,10 +751,10 @@ func TestClaudeRunnerGivesOnlyTheReviewerTheTempSlicerWrites(t *testing.T) {
 	}
 }
 
-// The temp-dir copy grant (S668, adj 726) goes to a read-only reviewer or
-// gate (S966, adj 982) with a process temp dir, on claude or claude-local.
-// The hook allowlist holds it on claude-local.
-func TestClaudeRunnerGivesTheReviewerAndGateTheTempCopies(t *testing.T) {
+// The temp-dir copy grant (S668, adj 726) goes to a read-only reviewer, gate
+// (S966, adj 982) or architect (S1456, adj 1025) with a process temp dir, on
+// claude or claude-local. The hook allowlist holds it on claude-local.
+func TestClaudeRunnerGivesTheReviewerGateAndArchitectTheTempCopies(t *testing.T) {
 	const tmp = "/state/t/run/role-1"
 	const worktree = "/work/tree"
 	entries := engine.ReviewerTempCopies(worktree, tmp)
@@ -770,7 +770,8 @@ func TestClaudeRunnerGivesTheReviewerAndGateTheTempCopies(t *testing.T) {
 			{"without TMPDir", engine.RoleReviewer, "", true, false},
 			{"gate", engine.RoleGate, tmp, true, true},
 			{"write gate", engine.RoleGate, tmp, false, false},
-			{"architect", engine.RoleArchitect, tmp, true, false},
+			{"architect", engine.RoleArchitect, tmp, true, true},
+			{"write architect", engine.RoleArchitect, tmp, false, false},
 			{"spec check", engine.RoleSpecCheck, tmp, true, false},
 			{"UI pass", engine.RoleUI, tmp, true, false},
 			{"write reviewer", engine.RoleReviewer, tmp, false, false},
@@ -1935,17 +1936,19 @@ func TestCodexRoundEnvSetsGOCACHEAndTMPDIR(t *testing.T) {
 // For a cloud role ork does not set or replace the variable, so an inherited
 // value stays. S1405 (adj 1008): a claude-local role also gets API_TIMEOUT_MS
 // of 30 minutes, replacing an inherited value; a cloud role keeps its own.
+// S1463 (adj 1008): the same holds for CLAUDE_STREAM_IDLE_TIMEOUT_MS.
 // roleEnv drops the replaced entries and appends the set names sorted, so
-// API_TIMEOUT_MS comes before BASH_MAX_OUTPUT_LENGTH.
+// API_TIMEOUT_MS comes before BASH_MAX_OUTPUT_LENGTH, which comes before
+// CLAUDE_STREAM_IDLE_TIMEOUT_MS.
 func TestClaudeLocalEnvCapsBashOutput(t *testing.T) {
-	base := []string{"KEY=value", "BASH_MAX_OUTPUT_LENGTH=150000", "API_TIMEOUT_MS=5"}
+	base := []string{"KEY=value", "BASH_MAX_OUTPUT_LENGTH=150000", "API_TIMEOUT_MS=5", "CLAUDE_STREAM_IDLE_TIMEOUT_MS=5"}
 	for _, tc := range []struct {
 		vendor, temp string
 		want         []string
 	}{
-		{"claude-local", "/temp", []string{"KEY=value", "API_TIMEOUT_MS=1800000", "BASH_MAX_OUTPUT_LENGTH=10000", "TMPDIR=/temp"}},
-		{"claude-local", "", []string{"KEY=value", "API_TIMEOUT_MS=1800000", "BASH_MAX_OUTPUT_LENGTH=10000"}},
-		{"claude", "/temp", []string{"KEY=value", "BASH_MAX_OUTPUT_LENGTH=150000", "API_TIMEOUT_MS=5", "TMPDIR=/temp"}},
+		{"claude-local", "/temp", []string{"KEY=value", "API_TIMEOUT_MS=1800000", "BASH_MAX_OUTPUT_LENGTH=10000", "CLAUDE_STREAM_IDLE_TIMEOUT_MS=1800000", "TMPDIR=/temp"}},
+		{"claude-local", "", []string{"KEY=value", "API_TIMEOUT_MS=1800000", "BASH_MAX_OUTPUT_LENGTH=10000", "CLAUDE_STREAM_IDLE_TIMEOUT_MS=1800000"}},
+		{"claude", "/temp", []string{"KEY=value", "BASH_MAX_OUTPUT_LENGTH=150000", "API_TIMEOUT_MS=5", "CLAUDE_STREAM_IDLE_TIMEOUT_MS=5", "TMPDIR=/temp"}},
 		{"claude", "", base},
 	} {
 		t.Run(tc.vendor+"/"+tc.temp, func(t *testing.T) {

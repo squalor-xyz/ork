@@ -1017,7 +1017,9 @@ slice.
     `status-summary-long.txt`, `show.txt` and `help.txt` using existing
     CLI fixtures, without editing the tree. `-render-fixture NAME[,NAME...]`
     writes only `NAME.txt` for each name: those five and `projects-set`,
-    `projects-set-refusals`, `wave-start`, `status-queued-held`,
+    `projects-set-refusals`, `projects-show` (*proposed*, S1431: `ork
+    projects show` with environment lines, a ref bundle, permissions and a
+    masked vendor key), `wave-start`, `status-queued-held`,
     `status-engine`, `summary-real`, `projects-setup`, `fake-reply`,
     `matrix-copy-preview`, `matrix-copy-ask`, `matrix-copy-stale-preview`,
     `wave-start-finding` (a wave start with `--yes` that holds one item on a
@@ -4212,7 +4214,8 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   the temp-dir write grant (S510). The temp path must be absolute, clean and
   need no shell quoting. Other roots and trailing arguments are refused.
 
-  Under the same condition a reviewer or gate (S966, adj 982) may run `cp WORKTREE/PATH TMPDIR`, to
+  Under the same condition a reviewer, gate (S966, adj 982) or architect
+  (S1456, adj 1025) may run `cp WORKTREE/PATH TMPDIR`, to
   copy a worktree file into its temp dir for a revert probe (S668, adj 726,
   pinned glob `Bash(cp WORKTREE/* TMPDIR)`). The brief names the exact
   destination form (the temp dir path itself, no trailing slash, no
@@ -4330,7 +4333,8 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   The brief of a claude or claude-local reviewer, architect or gate tells it that
   it may write there, and nowhere else; the brief of a Codex or Grok reviewer,
   architect or gate does not.
-  The copy grant goes to the reviewer and the gate (S966, adj 982); the temp slicer
+  The copy grant goes to the reviewer, the gate (S966, adj 982) and the
+  architect (S1456, adj 1025); the temp slicer
   writes stay reviewer-only (`internal/daemon/runner.go`, `Run`).
   Spec check and spec draft get no such grant. The reviewer prompt
   carries a `## Probe tests` recipe for the write (S554, adj 560): a probe test
@@ -4532,7 +4536,11 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   and a cloud model (the cap is client-side): unset, an 18.9 KB output
   reached the model whole; with `BASH_MAX_OUTPUT_LENGTH=2000` the same
   output became a "persisted-output" notice (the full output saved to a
-  file) plus a ~2.2 KB preview. The owner chose 10000 for local roles. It also sets `API_TIMEOUT_MS` to 1800000 (30 minutes; S1405, adj 1008), above Claude Code's 600000 ms default, which a busy local server exceeded.
+  file) plus a ~2.2 KB preview. The owner chose 10000 for local roles. It also
+  sets `API_TIMEOUT_MS` to 1800000 (30 minutes; S1405, adj 1008), above Claude
+  Code's 600000 ms default, which a busy local server exceeded. It sets
+  `CLAUDE_STREAM_IDLE_TIMEOUT_MS` to 1800000 too (S1463, adj 1008), above the
+  300000 ms default, which a slow first token on that server exceeded.
   A cloud Claude role gets `--disallowedTools` (six tools, five for a UI pass) and
   `--disable-slash-commands` (omitted for a UI pass), and no Bash cap
   (S382, adj 408, `roles.cloud-fixed-context`).
