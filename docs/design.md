@@ -2660,7 +2660,13 @@ was already red.
     reporting instructions. The implementer gets the slice's `Failing tests` and
     non-HUMAN `Check` items, or "the slice lists none", and one proving-test item
     per explicit `[fix]` finding in Review findings, Gate FAIL, or Architect
-    findings feedback. Slice bullets retain indented continuations; unindented
+    findings feedback. The reviewer and the gate get one row per bullet of the
+    slice's optional `Not covered` section (S1403, adj 1005
+    `brief.deny-probe-rows`): "Probe: BULLET; it is judged as the spec says (a
+    test or a stated reason)." A spec lists there one write form per bullet with
+    its expected decision, for example a shell write form a deny rule must judge;
+    a slice without the section gets no such row. Slice bullets retain indented
+    continuations; unindented
     prose ends the current item and is not appended to it. Finish rounds list the
     closing note and configured finish command in order, with no test-count
     requirement. A denied finish command goes under `## Owner needed` and is

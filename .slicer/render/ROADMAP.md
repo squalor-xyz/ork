@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1412 items · — 273 · done 797 · retired 342
+1412 items · — 272 · done 798 · retired 342
 
 ## v1.4
 
@@ -400,7 +400,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 346 | [S1400](slices/S1400.md) | Add a `rebuild-released` TUI render fixture (and a CLI status fixture) for the rebuild state that S1365 adds | S | 1 |  | discovered from S1365 | — |
 | 347 | [S1401](slices/S1401.md) | Update the stale spec-check hold comments in runs.go and hold.go | S | 1 |  | discovered from S1365 | done |
 | 348 | [S1402](slices/S1402.md) | Rewrap the two changed design.md Drain lines | S | 1 |  | discovered from S1365 | done |
-| 349 | [S1403](slices/S1403.md) | List the spec's Not covered write forms as probe rows in the brief for deny-rule slices, so reviewers need not hand-write them (tool feedback adj 1004) | S | 1 |  |  | — |
+| 349 | [S1403](slices/S1403.md) | List the spec's Not covered write forms as probe rows in the brief for deny-rule slices, so reviewers need not hand-write them (tool feedback adj 1004) | S | 1 |  |  | done |
 | 350 | [S1404](slices/S1404.md) | list the spec's "Not covered" write forms as probe rows in the brief for deny-rule slices so reviewers need not hand-write them |  | - |  | discovered from S1364 | — |
 | 351 | [S1405](slices/S1405.md) | For claude-local rounds, either set API_TIMEOUT_MS in the role env above Claude Code's 600000 default (a single local-model turn can exceed 10 minutes when the shared server is busy), or cap concurrent claude-local roles across projects (LocalSlotCap is 4; the owner's convention is 2) so turns stay under the timeout. Measure turn latency vs concurrent local roles first. |  | - |  |  | — |
 | 352 | [S1406](slices/S1406.md) | add a cross-OS build step (GOOS=windows and GOOS=darwin go vet ./...) to the round check whenever a diff adds or changes a //go:build line or an _GOOS.go file |  | - |  |  | — |

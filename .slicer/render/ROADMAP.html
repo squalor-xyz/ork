@@ -49,7 +49,7 @@
 <h3>C16 No scheduler: ork does not pick and run waves on its own</h3>
 <h3>C17 One workflow kind for now: the slice relay; no general pipeline language</h3>
 </section>
-<p class="summary">1412 items · — 273 · done 797 · retired 342</p>
+<p class="summary">1412 items · — 272 · done 798 · retired 342</p>
 <h2>v1.4</h2>
 <table><thead><tr><th>#</th><th>ID</th><th>Title</th><th>Size</th><th>Effort</th><th>Trees</th><th>Findings</th><th>Status</th></tr></thead><tbody>
 <tr class="done"><td>1</td><td>S1239</td><td>At setup, a reused worktree with uncommitted tracking changes blocks git merge --ff-only main and pauses the run (S09 relaunch ork-20261205-010248-8ee26159); commit or stash the tracking edits, or name the fix in the pause reason. From .scratch/local-model-brief-2026-12-04.md (slicer-go orchestrator, 2026-12-04)</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
@@ -400,7 +400,7 @@
 <tr class="open"><td>346</td><td>S1400</td><td>Add a `rebuild-released` TUI render fixture (and a CLI status fixture) for the rebuild state that S1365 adds</td><td>S</td><td>1</td><td></td><td>discovered from S1365</td><td class="status">—</td></tr>
 <tr class="done"><td>347</td><td>S1401</td><td>Update the stale spec-check hold comments in runs.go and hold.go</td><td>S</td><td>1</td><td></td><td>discovered from S1365</td><td class="status">done</td></tr>
 <tr class="done"><td>348</td><td>S1402</td><td>Rewrap the two changed design.md Drain lines</td><td>S</td><td>1</td><td></td><td>discovered from S1365</td><td class="status">done</td></tr>
-<tr class="open"><td>349</td><td>S1403</td><td>List the spec&#x27;s Not covered write forms as probe rows in the brief for deny-rule slices, so reviewers need not hand-write them (tool feedback adj 1004)</td><td>S</td><td>1</td><td></td><td></td><td class="status">—</td></tr>
+<tr class="done"><td>349</td><td>S1403</td><td>List the spec&#x27;s Not covered write forms as probe rows in the brief for deny-rule slices, so reviewers need not hand-write them (tool feedback adj 1004)</td><td>S</td><td>1</td><td></td><td></td><td class="status">done</td></tr>
 <tr class="open"><td>350</td><td>S1404</td><td>list the spec&#x27;s &quot;Not covered&quot; write forms as probe rows in the brief for deny-rule slices so reviewers need not hand-write them</td><td></td><td>-</td><td></td><td>discovered from S1364</td><td class="status">—</td></tr>
 <tr class="open"><td>351</td><td>S1405</td><td>For claude-local rounds, either set API_TIMEOUT_MS in the role env above Claude Code&#x27;s 600000 default (a single local-model turn can exceed 10 minutes when the shared server is busy), or cap concurrent claude-local roles across projects (LocalSlotCap is 4; the owner&#x27;s convention is 2) so turns stay under the timeout. Measure turn latency vs concurrent local roles first.</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
 <tr class="open"><td>352</td><td>S1406</td><td>add a cross-OS build step (GOOS=windows and GOOS=darwin go vet ./...) to the round check whenever a diff adds or changes a //go:build line or an _GOOS.go file</td><td></td><td>-</td><td></td><td></td><td class="status">—</td></tr>
