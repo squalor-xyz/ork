@@ -65688,10 +65688,25 @@
       "id": "S1418",
       "title": "TUI render flag also writes the widest WxH render where a rebuild notice is cut (tool feedback adj 1006)",
       "short_title": "TUI render flag also writes the widest WxH render where a rebuild notice is cut (tool feedback adj 1006)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "3e32c8ad-ac4a-40bc-9584-3af6a9782069",
+          "kind": "",
+          "text": "**2026-12-06** — TestRenderTUIViews writes NAME-WxH.txt at the widest height-24 width where the rebuild notice is cut for the three rebuild fixtures (37, 54 and 78 wide), once even when -render-size names it; docs and changelog updated; the UI pass found nothing to fix; full suite 6403 passed, 0 failed.",
+          "created_at": "2026-12-06T04:00:56Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -65709,7 +65724,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 1,
-        "attempts": 0
+        "attempts": 1
       }
     }
   ],

@@ -13542,3 +13542,6 @@
 {"when": "2026-12-06T03:42:08Z", "item": "S1418", "action": "set", "from": "", "to": "", "note": "size"}
 {"when": "2026-12-06T03:42:17Z", "item": "S1122", "action": "edit", "from": "", "to": "", "note": "Files"}
 {"when": "2026-12-06T03:42:17Z", "item": "S1122", "action": "edit", "from": "", "to": "", "note": "Implement"}
+{"when": "2026-12-06T03:43:09Z", "item": "S1418", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-06T04:00:56Z", "item": "S1418", "action": "note", "from": "", "to": "", "note": "TestRenderTUIViews writes NAME-WxH.txt at the widest height-", "by": "Jon Robbins"}
+{"when": "2026-12-06T04:00:57Z", "item": "S1418", "action": "status", "from": "started", "to": "done", "note": "TestRenderTUIViews writes NAME-WxH.txt at the widest height-24 width where the rebuild notice is cut for the three rebuild fixtures (37, 54 and 78 wide), once even when -render-size names it; docs and changelog updated; the UI pass found nothing to fix; full suite 6403 passed, 0 failed.", "by": "Jon Robbins"}

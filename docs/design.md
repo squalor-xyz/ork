@@ -1171,7 +1171,7 @@ slice.
     `rebuild-building` (S785, *proposed*; the status line with the build running) or
     `rebuild-draining` (S785, *proposed*; the status line while the daemon
     drains) or `rebuild-released` (S1400, *proposed*; the status line after
-    the hold limit) or
+    the hold limit; *proposed* (S1418, adj 1006): the three rebuild fixtures also write `NAME-WxH.txt` at the widest width, at height 24, where the notice is cut to `rebuild pending`) or
     `running-landing-wait` (S784, *proposed*; a Running landing row whose line 2
     says it waits for the daemon's build) or
     `running-daemon-wait` (S792, *proposed*; two Running rows whose long titles

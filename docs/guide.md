@@ -1224,7 +1224,7 @@ conflict, with the wrapped reason) and
 `rebuild-building` (S785, *proposed*; the status line with the build running) and
 `rebuild-draining` (S785, *proposed*; the status line while the daemon
 drains) and `rebuild-released` (S1400, *proposed*; the status line after the
-hold limit) and
+hold limit; *proposed* (S1418, adj 1006): the three rebuild fixtures also write `NAME-WxH.txt` at the widest width, at height 24, where the notice is cut to `rebuild pending`) and
 `running-landing-wait` (S784, *proposed*; a Running landing row whose line 2
 says it waits for the daemon's build) and
 `running-daemon-wait` (S792, *proposed*; two Running rows whose long titles
