@@ -60951,7 +60951,7 @@
       "id": "S1270",
       "title": "Base overlays: flag a new test that passes in well under a millisecond while it launches a fake subprocess, so the reviewer checks with -v that it ran (tool feedback adj 968, from S1218)",
       "short_title": "Base overlays: flag a new test that passes in well under a millisecond while it launches a fake subprocess, so the reviewer checks with -v that it ran (tool feedback adj 968, from S1218)",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
       "note_records": [
@@ -60961,6 +60961,20 @@
           "text": "**2026-12-06** — Specced for adj 978 (overlays.fast-fake-subprocess-test) decided gate-timing, 2026-12-06. Threshold (0.00s), cap 5 and one-level helper grep are *proposed*.",
           "created_at": "2026-12-06T14:13:58Z",
           "attempt": 0,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        },
+        {
+          "id": "8e709b82-b9dc-48c6-bf06-fa1e2e9da788",
+          "kind": "",
+          "text": "**2026-12-06** — Base overlays now runs go test -v on each added test that launches a fake subprocess (at most 5 per section) and lists one that passed in (0.00s) with its PASS line, marker and rerun command; all tests, vet and gofmt are green.",
+          "created_at": "2026-12-06T15:38:48Z",
+          "attempt": 1,
           "by": "Jon Robbins",
           "verified_by": "",
           "verified_at": "",
@@ -60987,7 +61001,7 @@
         "importance": 1,
         "urgency": 1,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

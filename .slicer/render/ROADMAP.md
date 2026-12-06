@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1440 items · — 278 · done 819 · retired 343
+1440 items · — 277 · done 820 · retired 343
 
 ## v1.4
 
@@ -270,7 +270,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 216 | [S1267](slices/S1267.md) | Hide the empty Roles and models table header when no row matches the filters |  | 1 |  | discovered from S1209 | — |
 | 217 | [S1268](slices/S1268.md) | Mark an empty part of the exit log as empty | S | 1 |  | discovered from S1218 | done |
 | 218 | [S1269](slices/S1269.md) | in the reviewer brief, warn next to the Grep exclusion rule that a glob such as *.md replaces the !{.slicer,decisions}/** exclusion, as S50 proposes for spec-check |  | - |  |  | — |
-| 219 | [S1270](slices/S1270.md) | Base overlays: flag a new test that passes in well under a millisecond while it launches a fake subprocess, so the reviewer checks with -v that it ran (tool feedback adj 968, from S1218) | M | 2 |  |  | — |
+| 219 | [S1270](slices/S1270.md) | Base overlays: flag a new test that passes in well under a millisecond while it launches a fake subprocess, so the reviewer checks with -v that it ran (tool feedback adj 968, from S1218) | M | 2 |  |  | done |
 | 220 | [S1271](slices/S1271.md) | Base overlays could flag a new test that passes in well under a millisecond while launching a fake subprocess, so the reviewer checks with -v that it ran |  | - |  | discovered from S1218 | — |
 | 221 | [S1272](slices/S1272.md) | the "Command reply sequences" advisory should also list Seq routes for git commands other than `git status`, such as `git diff --stat HEAD`, when the slice's Implement names that command |  | - |  | discovered from S1244 | — |
 | 222 | [S1273](slices/S1273.md) | spec step "mark the new text proposed" conflicts with the brief rule not to mark text citing decided records proposed; the spec check could flag it |  | - |  | discovered from S1238 | — |
