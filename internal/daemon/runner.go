@@ -76,9 +76,10 @@ func (r claudeRunner) Run(ctx context.Context, req engine.Request) (engine.Resul
 	if writeTMP && req.Role == engine.RoleReviewer {
 		allowlist = append(slices.Clone(allowlist), engine.ReviewerTempSlicerWrites(req.TMPDir)...)
 	}
-	// The copy entry (S668, adj 726) lets a reviewer or gate (S966, adj 982)
-	// copy a worktree file into its temp dir for a revert probe.
-	if writeTMP && (req.Role == engine.RoleReviewer || req.Role == engine.RoleGate) {
+	// The copy entry (S668, adj 726) lets a reviewer, gate (S966, adj 982) or
+	// architect (S1456, adj 1025) copy a worktree file into its temp dir for a
+	// revert or mutation probe.
+	if writeTMP && (req.Role == engine.RoleReviewer || req.Role == engine.RoleGate || req.Role == engine.RoleArchitect) {
 		allowlist = append(slices.Clone(allowlist), engine.ReviewerTempCopies(req.Worktree, req.TMPDir)...)
 	}
 	addDir := ""

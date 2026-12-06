@@ -13901,3 +13901,6 @@
 {"when": "2026-12-06T21:04:11Z", "item": "S1459", "action": "promote", "from": "", "to": "", "note": ""}
 {"when": "2026-12-06T21:04:12Z", "item": "S1460", "action": "add", "from": "", "to": "open", "note": "list a Command reply sequences line only when the slice's Files change code that makes the call, not for a command the implementer runs by hand"}
 {"when": "2026-12-06T21:04:13Z", "item": "S1460", "action": "promote", "from": "", "to": "", "note": ""}
+{"when": "2026-12-06T21:08:42Z", "item": "S1456", "action": "status", "from": "open", "to": "started", "note": "", "by": "Jon Robbins"}
+{"when": "2026-12-06T21:29:23Z", "item": "S1456", "action": "note", "from": "", "to": "", "note": "A read-only claude or claude-local architect with a process ", "by": "Jon Robbins"}
+{"when": "2026-12-06T21:29:23Z", "item": "S1456", "action": "status", "from": "started", "to": "done", "note": "A read-only claude or claude-local architect with a process temp dir now gets the pinned `Bash(cp WORKTREE/* TMPDIR)` grant and the matching copy sentences in its brief (adj 1025), with the full suite at 6478 passed and 0 failed.", "by": "Jon Robbins"}

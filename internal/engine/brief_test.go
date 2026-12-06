@@ -1000,7 +1000,9 @@ func TestArchitectBriefSaysItMayWriteItsTempDir(t *testing.T) {
 	}
 }
 
-func TestArchitectBriefHasNoCopySentence(t *testing.T) {
+// The architect holds the pinned copy grant too (S1456, adj 1025), so its
+// brief carries the same copy sentences as the reviewer and gate brief.
+func TestArchitectBriefSaysItMayCopyIntoItsTempDir(t *testing.T) {
 	for _, vendor := range []string{"claude", "claude-local"} {
 		t.Run(vendor, func(t *testing.T) {
 			in := baseBrief()
@@ -1016,16 +1018,16 @@ func TestArchitectBriefHasNoCopySentence(t *testing.T) {
 				"You may copy a file from the worktree into your temp directory",
 				"The destination must be exactly the temp directory path printed under \"Your temp directory\"",
 			} {
-				if strings.Contains(got, sentence) {
-					t.Errorf("architect has reviewer copy sentence %q", sentence)
+				if !strings.Contains(got, sentence) {
+					t.Errorf("architect copy sentence %q is missing", sentence)
 				}
 			}
 		})
 	}
 }
 
-// The reviewer and gate copy sentence (S668, adj 726; S966, adj 982) names the
-// form the grant allows.
+// The reviewer, gate and architect copy sentence (S668, adj 726; S966, adj
+// 982; S1456, adj 1025) names the form the grant allows.
 func TestReviewerBriefSaysItMayCopyIntoItsTempDir(t *testing.T) {
 	const copySentence = "You may copy a file from the worktree into your temp directory with `cp WORKTREE/PATH TMPDIR`, then change the copy there, for example to overlay a product file for a revert probe."
 	for _, tc := range []struct {
@@ -1043,7 +1045,8 @@ func TestReviewerBriefSaysItMayCopyIntoItsTempDir(t *testing.T) {
 		{"local gate", "claude-local", RoleGate, "/state/t/r1/gate-1", true},
 		{"codex gate", "codex", RoleGate, "/state/t/r1/gate-1", false},
 		{"gate without a process temp dir", "claude", RoleGate, "", false},
-		{"architect", "claude", RoleArchitect, "/state/t/r1/architect-1", false},
+		{"architect", "claude", RoleArchitect, "/state/t/r1/architect-1", true},
+		{"codex architect", "codex", RoleArchitect, "/state/t/r1/architect-1", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			in := baseBrief()
@@ -1082,7 +1085,7 @@ func TestReviewerBriefNamesTheExactCopyForm(t *testing.T) {
 		{"local gate", "claude-local", RoleGate, "/state/t/r1/gate-1", true},
 		{"codex gate", "codex", RoleGate, "/state/t/r1/gate-1", false},
 		{"gate without a process temp dir", "claude", RoleGate, "", false},
-		{"architect", "claude", RoleArchitect, "/state/t/r1/architect-1", false},
+		{"architect", "claude", RoleArchitect, "/state/t/r1/architect-1", true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			in := baseBrief()

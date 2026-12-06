@@ -4212,7 +4212,8 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   the temp-dir write grant (S510). The temp path must be absolute, clean and
   need no shell quoting. Other roots and trailing arguments are refused.
 
-  Under the same condition a reviewer or gate (S966, adj 982) may run `cp WORKTREE/PATH TMPDIR`, to
+  Under the same condition a reviewer, gate (S966, adj 982) or architect
+  (S1456, adj 1025) may run `cp WORKTREE/PATH TMPDIR`, to
   copy a worktree file into its temp dir for a revert probe (S668, adj 726,
   pinned glob `Bash(cp WORKTREE/* TMPDIR)`). The brief names the exact
   destination form (the temp dir path itself, no trailing slash, no
@@ -4330,7 +4331,8 @@ cites the first run, kept as `07-out-of-credits-403`. The adapter behaviour
   The brief of a claude or claude-local reviewer, architect or gate tells it that
   it may write there, and nowhere else; the brief of a Codex or Grok reviewer,
   architect or gate does not.
-  The copy grant goes to the reviewer and the gate (S966, adj 982); the temp slicer
+  The copy grant goes to the reviewer, the gate (S966, adj 982) and the
+  architect (S1456, adj 1025); the temp slicer
   writes stay reviewer-only (`internal/daemon/runner.go`, `Run`).
   Spec check and spec draft get no such grant. The reviewer prompt
   carries a `## Probe tests` recipe for the write (S554, adj 560): a probe test

@@ -107,20 +107,22 @@ func ReviewerTempSlicerWrites(tmpDir string) []string {
 	return out
 }
 
-// ReviewerTempCopies lets a reviewer or gate (S966, adj 982) copy a file from
-// its worktree into its process temp dir with `cp WORKTREE/PATH TMPDIR`, the
-// first step of a revert probe: copy, change the copy with Edit, overlay it
-// with `go test -overlay` (S668, adj 726, roles.reviewer-temp-copy, pinned
-// glob). It is one entry, `Bash(cp WORKTREE/* TMPDIR)`: the command starts
-// with the worktree and ends with the temp dir, so a copy to any other target,
-// a copy out of the temp dir and a command that ends in anything else do not
-// match. The runner grants it under the temp-dir condition of S510 and S966.
-// Unsafe paths grant nothing. Each call returns its own slice.
+// ReviewerTempCopies lets a reviewer, gate (S966, adj 982) or architect
+// (S1456, adj 1025) copy a file from its worktree into its process temp dir
+// with `cp WORKTREE/PATH TMPDIR`, the first step of a revert probe: copy,
+// change the copy with Edit, overlay it with `go test -overlay` (S668,
+// adj 726, roles.reviewer-temp-copy, pinned glob). It is one entry,
+// `Bash(cp WORKTREE/* TMPDIR)`: the command starts with the worktree and ends
+// with the temp dir, so a copy to any other target, a copy out of the temp dir
+// and a command that ends in anything else do not match. The runner grants it
+// under the temp-dir condition of S510 and S966. Unsafe paths grant nothing.
+// Each call returns its own slice.
 //
-// Residual risk: the glob cannot refuse a `-t DIR` flag after the first source
-// (`cp /w/a -t /w/d TMPDIR` would copy into /w/d; the long form is
-// --target-directory), a second source (`cp /w/a /etc/passwd TMPDIR` copies a
-// file from outside the worktree into the temp dir), or a `..` in the source.
+// Residual risk, which applies to all three roles: the glob cannot refuse a
+// `-t DIR` flag after the first source (`cp /w/a -t /w/d TMPDIR` would copy
+// into /w/d; the long form is --target-directory), a second source (`cp /w/a
+// /etc/passwd TMPDIR` copies a file from outside the worktree into the temp
+// dir), or a `..` in the source.
 // The first can write under the tree. It cannot refuse -l (--link) or -s
 // (--symbolic-link) after the first source either: `cp /w/a -l TMPDIR` or `cp
 // /w/a -s TMPDIR` puts a hard link or a symbolic link to the worktree file
