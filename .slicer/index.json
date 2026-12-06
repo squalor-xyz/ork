@@ -64460,10 +64460,25 @@
       "id": "S1381",
       "title": "the Cited decisions \"Proposed text cites decided\" scan should skip a *Proposed* marker that Implement quotes as the anchor of an existing paragraph (for example after \"the paragraph that starts\"), and flag only marker text the slice would add",
       "short_title": "the Cited decisions \"Proposed text cites decided\" scan should skip a *Proposed* marker that Implement quotes as the anchor of an existing paragraph (for example after \"the paragraph that starts\"), and flag only marker text the slice would add",
-      "status": "open",
+      "status": "done",
       "has_slice": true,
       "depends_on": [],
-      "note_records": [],
+      "note_records": [
+        {
+          "id": "416dd947-8a34-4e71-b062-f028cd897678",
+          "kind": "",
+          "text": "**2026-12-06** — The Proposed and Held cited-decision scans now skip double-quoted and backticked anchors after starts, ends, remove, drop, delete and the like, and ignore a proposed word negated by no, not or without; the new rows and the full suite pass.",
+          "created_at": "2026-12-06T04:37:30Z",
+          "attempt": 1,
+          "by": "Jon Robbins",
+          "verified_by": "",
+          "verified_at": "",
+          "stale_after": "",
+          "retracted_by": "",
+          "retracted_at": "",
+          "retracted_reason": ""
+        }
+      ],
       "claim": null,
       "fields": {
         "size": "S",
@@ -64481,7 +64496,7 @@
         "importance": 2,
         "urgency": 2,
         "effort": 2,
-        "attempts": 0
+        "attempts": 1
       }
     },
     {

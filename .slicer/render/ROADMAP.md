@@ -46,7 +46,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 
 ### C17 One workflow kind for now: the slice relay; no general pipeline language
 
-1418 items · — 269 · done 807 · retired 342
+1418 items · — 268 · done 808 · retired 342
 
 ## v1.4
 
@@ -378,7 +378,7 @@ Owner goal, stated 2026-12-02: improve and smooth out local model runs (claude-l
 | 324 | [S1378](slices/S1378.md) | name the Python reference checkout as a read-only reference in the brief when a slice's Why cites ../slicer docs |  | - |  |  | — |
 | 325 | [S1379](slices/S1379.md) | Let the role allowlist accept the project check command line verbatim, or have the brief say it will be denied for its quoted text |  | - |  | discovered from S1354 | — |
 | 326 | [S1380](slices/S1380.md) | Offer an allowed form that captures stdout and stderr separately, such as ork api run-split CMD |  | - |  |  | — |
-| 327 | [S1381](slices/S1381.md) | the Cited decisions "Proposed text cites decided" scan should skip a *Proposed* marker that Implement quotes as the anchor of an existing paragraph (for example after "the paragraph that starts"), and flag only marker text the slice would add | S | 2 |  | discovered from S983 | — |
+| 327 | [S1381](slices/S1381.md) | the Cited decisions "Proposed text cites decided" scan should skip a *Proposed* marker that Implement quotes as the anchor of an existing paragraph (for example after "the paragraph that starts"), and flag only marker text the slice would add | S | 2 |  | discovered from S983 | done |
 | 328 | [S1382](slices/S1382.md) | give the reviewer read access to the python-ref copy the slice note names, or copy it into the reviewer temp dir |  | - |  |  | — |
 | 329 | [S1383](slices/S1383.md) | flag a slice whose Files names a directory under parity/scenarios/, because LoadScenarios only loads top-level *.json files |  | - |  |  | — |
 | 330 | [S1384](slices/S1384.md) | Before spawning the implementer, check that each read-only reference path the slice cites (Why or Check) is inside the role sandbox, and refuse to start otherwise |  | - |  |  | — |

@@ -28,6 +28,7 @@ func TestHeldCitedLines(t *testing.T) {
 		{"case-and-space", "BLOCKED\tON adj 7.", []int{7}, nil},
 		{"unique-sorted", "held adj 12, adj 7, adj 12 and `b.key`, adj a.key, `b.key`.", []int{12, 7}, []string{"a.key", "b.key"}},
 		{"no-citation", "Held until tomorrow.", nil, nil},
+		{"starts anchor", `After the paragraph that starts "held on adj 7 (S1)", add: "x."`, nil, nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var want []proposedCite
